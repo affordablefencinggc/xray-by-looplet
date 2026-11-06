@@ -1,0 +1,53 @@
+  FAIL the window takes the visible polylines (2) and not the hidden one that is inside it: "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+  FAIL the delete preview does not list the hidden polyline: "25"
+  FAIL after the delete the hidden polyline is still there and byte for byte as it was, and so are the issued set, the saved draft and the layers
+RED  desktop-1280x800/hidden (selection layer: what is on a hidden layer is drawn, so a window takes it): 2/5 checks held
+       - the window takes the visible polylines (2) and not the hidden one that is inside it
+       - the delete preview does not list the hidden polyline
+       - after the delete the hidden polyline is still there and byte for byte as it was, and so are the issued set, the saved draft and the layers
+  FAIL the window takes the visible polylines (2) and not the hidden one that is inside it: "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+  FAIL the delete preview does not list the hidden polyline: "25"
+  FAIL after the delete the hidden polyline is still there and byte for byte as it was, and so are the issued set, the saved draft and the layers
+RED  tablet-834x1112/hidden (selection layer: what is on a hidden layer is drawn, so a window takes it): 2/5 checks held
+       - the window takes the visible polylines (2) and not the hidden one that is inside it
+       - the delete preview does not list the hidden polyline
+       - after the delete the hidden polyline is still there and byte for byte as it was, and so are the issued set, the saved draft and the layers
+  FAIL setting the height shows the preview, which lists exactly the first building's five walls and not the second building's: "[\"aedb40aa-bcd8-4fb8-828d-6258651d2250\",\"89cfaa46-e8a8-4390-b4fa-1d261d8336f4\",\"f1c0be23-02ac-426c-97ad-94d697f8b5f0\",\"e4af9498-4dfc-4e82-a394-7f7c395c0da4\",\"93474cad-f01a-422d-9b13-75e5132a300c\",\"00000000-0000-4000-8000-000000000f21\",\"00000000-0000-4000-8000-000000000f22\",\"00000000-0000-4000-8000-000000000f23\",\"00000000-0000-4000-8000-000000000f24\"]"
+  FAIL it counts five, says nothing has changed yet, and the saved design has not changed
+  FAIL Apply set the first building's five walls to 3000 mm and left the second building's four at 2700: "[[\"Wall 1\",3000],[\"Wall 2\",3000],[\"Wall 3\",3000],[\"Wall 4\",3000],[\"Wall 5\",3000],[\"Second 1\",3000],[\"Second 2\",3000],[\"Second 3\",3000],[\"Second 4\",3000]]"
+  FAIL it was one saved change, and Undo names it: "Undo: edit 9 walls"
+RED  desktop-1280x800/edit (batch edit layer: the field is set on every object of the kind, selected or not): 6/10 checks held
+       - setting the height shows the preview, which lists exactly the first building's five walls and not the second building's
+       - it counts five, says nothing has changed yet, and the saved design has not changed
+       - Apply set the first building's five walls to 3000 mm and left the second building's four at 2700
+       - it was one saved change, and Undo names it
+  FAIL setting the height shows the preview, which lists exactly the first building's five walls and not the second building's: "[\"8f0e598b-d975-4809-ba2b-c44d1c34234f\",\"c9b0a168-e30e-41ab-a561-5d138c266d27\",\"01547db0-8654-4a5d-b525-e0b31a3fb8a5\",\"3c2ca316-ba92-4f49-b35e-e9069a05628a\",\"df979ef5-60c2-4f57-a531-0f3d954b5f55\",\"00000000-0000-4000-8000-000000000f21\",\"00000000-0000-4000-8000-000000000f22\",\"00000000-0000-4000-8000-000000000f23\",\"00000000-0000-4000-8000-000000000f24\"]"
+  FAIL it counts five, says nothing has changed yet, and the saved design has not changed
+  FAIL Apply set the first building's five walls to 3000 mm and left the second building's four at 2700: "[[\"Wall 1\",3000],[\"Wall 2\",3000],[\"Wall 3\",3000],[\"Wall 4\",3000],[\"Wall 5\",3000],[\"Second 1\",3000],[\"Second 2\",3000],[\"Second 3\",3000],[\"Second 4\",3000]]"
+  FAIL it was one saved change, and Undo names it: "Undo: edit 9 walls"
+RED  tablet-834x1112/edit (batch edit layer: the field is set on every object of the kind, selected or not): 6/10 checks held
+       - setting the height shows the preview, which lists exactly the first building's five walls and not the second building's
+       - it counts five, says nothing has changed yet, and the saved design has not changed
+       - Apply set the first building's five walls to 3000 mm and left the second building's four at 2700
+       - it was one saved change, and Undo names it
+  FAIL the preview lists the five walls AND what they host and carry that nobody selected: three openings, four hosted dimensions and the free dimension attached to their ends (13 in all, worked out here from the stored records): "10"
+  FAIL the scenario ran to its end (locator.click: Timeout 60000ms exceeded.)
+RED  desktop-1280x800/delete (batch delete layer: a deleted wall leaves the openings it hosts): 4/6 checks held
+       - the preview lists the five walls AND what they host and carry that nobody selected: three openings, four hosted dimensions and the free dimension attached to their ends (13 in all, worked out here from the stored records)
+       - the scenario ran to its end (locator.click: Timeout 60000ms exceeded.)
+  FAIL the preview lists the five walls AND what they host and carry that nobody selected: three openings, four hosted dimensions and the free dimension attached to their ends (13 in all, worked out here from the stored records): "10"
+  FAIL the scenario ran to its end (locator.click: Timeout 60000ms exceeded.)
+RED  tablet-834x1112/delete (batch delete layer: a deleted wall leaves the openings it hosts): 4/6 checks held
+       - the preview lists the five walls AND what they host and carry that nobody selected: three openings, four hosted dimensions and the free dimension attached to their ends (13 in all, worked out here from the stored records)
+       - the scenario ran to its end (locator.click: Timeout 60000ms exceeded.)
+  FAIL Delete is previewed with the design's own refusal in words naming the layer: "Delete 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line\n\n25 items will change. Nothing has changed yet.\n\nae0b95dd Wall 1 removed\n7e3fe492 Wall 2 removed\nc46fac37 Wall 3 removed\n8bad18e9 Wall 4 removed\n47656b9b Wall 5 removed\n2f8b5346 D01 removed\n6923294b W01 removed\n2ae8668b D02 removed\n158552ab Ground slab removed\n00000000 Polyline removed\n00000000 Polyline removed\n00000000 Polyline removed\n00000000 Spline removed\n00000000 Block Marker removed\n00000000 Block Marker removed\ne1d44ecc STUDIO removed\nde7953af WORKSHOP removed\n2af1d06e Dimension removed\nf50dc47a Dimension removed\n3c93d17f Dimension removed\nbda3689d Dimension removed\n00000000 Free dimension removed\n00000000 Free dimension removed\n00000000 Note Check on site removed\n00000000 Note Bin store removed\n\nThe section line stays: a design always has one.\n\nDelete\nCancel"
+  FAIL the button that would delete is not offered (disabled), and nothing was saved
+RED  desktop-1280x800/locked (lock layer: a change to a locked object is never a violation): 2/4 checks held
+       - Delete is previewed with the design's own refusal in words naming the layer
+       - the button that would delete is not offered (disabled), and nothing was saved
+  FAIL Delete is previewed with the design's own refusal in words naming the layer: "Delete 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line\n\n25 items will change. Nothing has changed yet.\n\ne5876569 Wall 1 removed\n6cfe3da2 Wall 2 removed\nd347d46f Wall 3 removed\ne2b5841f Wall 4 removed\n697d7be3 Wall 5 removed\ne8fc856c D01 removed\n414214ad W01 removed\ne991769d D02 removed\n96a1f6bc Ground slab removed\n00000000 Polyline removed\n00000000 Polyline removed\n00000000 Polyline removed\n00000000 Spline removed\n00000000 Block Marker removed\n00000000 Block Marker removed\nd06c588e STUDIO removed\ne446c928 WORKSHOP removed\n82906997 Dimension removed\n2f447208 Dimension removed\n2cac95be Dimension removed\n42c41d73 Dimension removed\n00000000 Free dimension removed\n00000000 Free dimension removed\n00000000 Note Check on site removed\n00000000 Note Bin store removed\n\nThe section line stays: a design always has one.\n\nDelete\nCancel"
+  FAIL the button that would delete is not offered (disabled), and nothing was saved
+RED  tablet-834x1112/locked (lock layer: a change to a locked object is never a violation): 2/4 checks held
+       - Delete is previewed with the design's own refusal in words naming the layer
+       - the button that would delete is not offered (disabled), and nothing was saved
+every break was caught
