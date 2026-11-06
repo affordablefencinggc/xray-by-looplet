@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Point } from "./model.ts";
+import { FORMULA_MAX_LENGTH, workOutFormulas } from "./parameterFormulas.ts";
 
 /**
  * C-11: named driving dimensions (parameters) and the constraints that let them drive walls. Three cases are constrained, and only these:
@@ -9,6 +10,8 @@ import type { Point } from "./model.ts";
  *  - a wall length: an existing wall whose length is a parameter. Its start and its direction stay as they are (it can be moved or turned); its end is the start moved along that direction by the length.
  * A rectangle room can also carry its floor slab and its roof (`slabId`, `roofId`): their outline is the room's four corners, the same rectangle the walls' centre lines make (as the demonstration's slab and roof lie on its walls),
  * so they follow the room when a parameter changes. The roof's eaves, pitches and the slab's thickness stay their own.
+ * A parameter may be a formula of other parameters instead of a number (`formula`, see parameterFormulas.ts): its stored value is what the formula gives, worked out again, in dependency order, whenever a parameter it uses changes (settleFormulas),
+ * so everything a constraint drives follows in the same step; a stored value that is not what its formula gives is refused.
  * Both fields of a design (parameters, constraints) are optional, with one rule each (validateParameters); a design without them is exactly what it was. A constraint always holds: the stored walls (and a room's slab and roof) are
  * the regenerated ones, so a driven wall cannot be edited by its ends, nor a driven slab or roof by its points, only by changing a parameter (or removing the constraint, or releasing the slab or roof from the room).
  */
@@ -24,6 +27,8 @@ export const parameterSchema = z
     ...base,
     name: z.string().regex(PARAMETER_NAME, "A parameter name starts with a letter and holds letters, digits and underscores (at most 30)."),
     value: z.number().finite().min(PARAMETER_MIN).max(PARAMETER_MAX),
+    /** An expression of other parameters (millimetres): when there is one, `value` is what it gives. */
+    formula: z.string().min(1).max(FORMULA_MAX_LENGTH).optional(),
   })
   .strict();
 export type Parameter = z.infer<typeof parameterSchema>;
@@ -51,6 +56,17 @@ export const rectangleCorners = (c: RectangleConstraint, width: number, depth: n
   const [x, y] = c.origin;
   return [[x, y], [x + width, y], [x + width, y + depth], [x, y + depth]];
 };
+
+/**
+ * Work out the value of every parameter that has a formula, in dependency order, and store it. Throws the sentence for a formula that is not one, uses a name that is not a parameter, is part of a circle, divides by zero or gives a
+ * value outside a parameter's range; the parameters are then left as they were.
+ */
+export function settleFormulas(p: { parameters?: Parameter[] }): void {
+  const params = p.parameters ?? [];
+  if (!params.some((x) => x.formula !== undefined)) return;
+  const worked = workOutFormulas(params, { min: PARAMETER_MIN, max: PARAMETER_MAX });
+  for (const x of params) if (x.formula !== undefined) x.value = worked.get(x.name.toLowerCase())!;
+}
 
 export type Driven = { a: Point; b: Point; by: Constraint };
 /** The geometry every constrained wall has to have, by wall id. Throws the sentence for a constraint that cannot be worked out (a missing parameter or wall, a loop of offsets). */
@@ -116,6 +132,14 @@ export function validateParameters(p: Host): void {
   if (new Set(params.map((x) => x.id)).size !== params.length) throw Error("A parameter identity is repeated.");
   if (new Set(params.map((x) => x.name.toLowerCase())).size !== params.length) throw Error("Parameter names must be unique.");
   if (new Set(cons.map((c) => c.id)).size !== cons.length) throw Error("A constraint identity is repeated.");
+  // A parameter with a formula holds exactly what the formula gives.
+  if (params.some((x) => x.formula !== undefined)) {
+    const worked = workOutFormulas(params, { min: PARAMETER_MIN, max: PARAMETER_MAX });
+    for (const x of params) {
+      const want = x.formula === undefined ? undefined : worked.get(x.name.toLowerCase())!;
+      if (want !== undefined && Math.abs(want - x.value) > 1e-6) throw Error(`${x.name} is worked out from "${x.formula}" and must be ${Math.round(want * 100) / 100} mm; it is stored as ${Math.round(x.value * 100) / 100} mm.`);
+    }
+  }
   const driven = new Map<string, string>();
   for (const c of cons) {
     const ids = c.kind === "rectangle" ? c.wallIds : [c.wallId];
@@ -173,6 +197,8 @@ const drivenSentence = (wallName: string, by: Constraint) => `${wallName} is dri
  * lies where it does because something it depends on changed (its base wall moved, a parameter was set) is put where its constraint says.
  */
 export function settleConstraints(previous: Host, draft: Host): void {
+  // The values of the formulas first, so that what a constraint drives is worked out from them.
+  settleFormulas(draft);
   if (!draft.constraints?.length) return;
   // A room whose floor slab or roof is gone from the draft (deleted by any route) has none any more.
   for (const c of draft.constraints) {

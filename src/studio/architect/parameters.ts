@@ -1,5 +1,6 @@
 import { defaultLayers, newWall, revise, uuid, type ArchitectProject, type Point } from "./model.ts";
-import { PARAMETER_LIMIT, PARAMETER_MAX, PARAMETER_MIN, PARAMETER_NAME, CONSTRAINT_LIMIT, drivenWalls, parameterNamed, rectangleCorners, type Constraint, type RectangleConstraint } from "./parameterSchema.ts";
+import { PARAMETER_LIMIT, PARAMETER_MAX, PARAMETER_MIN, PARAMETER_NAME, CONSTRAINT_LIMIT, drivenWalls, parameterNamed, rectangleCorners, settleFormulas, type Constraint, type RectangleConstraint } from "./parameterSchema.ts";
+import { formulaNames } from "./parameterFormulas.ts";
 import { unusedBoundaryName } from "./entityNames.ts";
 
 /**
@@ -16,8 +17,12 @@ function checkName(name: string) {
 function checkValue(name: string, value: number) {
   if (!Number.isFinite(value) || value < PARAMETER_MIN || value > PARAMETER_MAX) throw Error(`${name} must be a number of millimetres from ${PARAMETER_MIN} to ${PARAMETER_MAX.toLocaleString("en-AU")}.`);
 }
-/** Set every constrained wall to the geometry its constraint gives (a room's floor slab and roof are put on its corners by `revise`, which settles every constraint: parameterSchema.ts settleConstraints). */
+/**
+ * Work out the parameters that have formulas, then set every constrained wall to the geometry its constraint gives (a room's floor slab and roof are put on its corners by `revise`, which settles every constraint:
+ * parameterSchema.ts settleConstraints). A formula that cannot be worked out is thrown as its sentence.
+ */
 function regenerate(q: ArchitectProject) {
+  settleFormulas(q);
   for (const [wallId, d] of drivenWalls(q)) {
     const w = q.walls.find((x) => x.id === wallId)!;
     w.a = d.a;
@@ -36,6 +41,10 @@ function refuseDisplacedOpenings(q: ArchitectProject, because: string) {
 }
 /** The parameters a constraint uses, in the order it names them. */
 export const constraintParams = (c: Constraint): string[] => (c.kind === "rectangle" ? [c.widthParam, c.depthParam] : c.kind === "wallLength" ? [c.lengthParam] : [c.distanceParam]);
+/** The parameters whose formulas use a parameter, by name. */
+export function formulaUsers(p: ArchitectProject, name: string): string[] {
+  return (p.parameters ?? []).filter((x) => x.formula !== undefined && formulaNames(x.formula).some((n) => n.toLowerCase() === name.toLowerCase())).map((x) => x.name);
+}
 /** How many constraints use a parameter. */
 export function parameterUse(p: ArchitectProject, name: string): number {
   return (p.constraints ?? []).filter((c) => constraintParams(c).some((n) => n.toLowerCase() === name.toLowerCase())).length;
@@ -62,6 +71,7 @@ export function addParameter(p: ArchitectProject, name: string, value: number, m
 export function setParameter(p: ArchitectProject, name: string, value: number): ArchitectProject {
   const param = parameterNamed(p, name.trim());
   if (!param) throw Error(`There is no parameter called ${name.trim()}.`);
+  if (param.formula !== undefined) throw Error(`${param.name} is worked out from "${param.formula}": change the parameters it uses, or take its formula off to type a value.`);
   checkValue(param.name, value);
   const q = structuredClone(p);
   q.parameters!.find((x) => x.id === param.id)!.value = value;
@@ -72,11 +82,44 @@ export function setParameter(p: ArchitectProject, name: string, value: number): 
 export function deleteParameter(p: ArchitectProject, name: string): ArchitectProject {
   const param = parameterNamed(p, name.trim());
   if (!param) throw Error(`There is no parameter called ${name.trim()}.`);
+  const users = formulaUsers(p, param.name);
+  if (users.length) throw Error(`${param.name} is used by the formula of ${users.join(", ").replace(/, ([^,]*)$/, " and $1")}: change or take off ${users.length === 1 ? "that formula" : "those formulas"} first.`);
   const uses = parameterUse(p, param.name);
   if (uses) throw Error(`${param.name} drives ${uses} ${uses === 1 ? "constraint" : "constraints"}: remove ${uses === 1 ? "it" : "them"} first.`);
   const q = structuredClone(p);
   q.parameters = q.parameters!.filter((x) => x.id !== param.id);
   if (!q.parameters.length) delete q.parameters;
+  return revise(p, q);
+}
+/** A new parameter that is a formula of other parameters: its value is what the formula gives (the text is refused, in a sentence, when it is not a formula, uses a name that is not a parameter or gives a value outside 1 to 1,000,000 mm). */
+export function addFormulaParameter(p: ArchitectProject, name: string, formula: string, makeId: () => string = uuid): ArchitectProject {
+  const n = name.trim(), f = formula.trim();
+  checkName(n);
+  if (!f) throw Error("Give the formula of the new parameter.");
+  if (parameterNamed(p, n)) throw Error(`There is already a parameter called ${n}.`);
+  if ((p.parameters ?? []).length >= PARAMETER_LIMIT) throw Error(`A design can have at most ${PARAMETER_LIMIT} parameters.`);
+  const q = structuredClone(p);
+  // The value is a placeholder until the formula is worked out: settleFormulas puts what it gives in its place.
+  (q.parameters ??= []).push({ id: makeId(), revision: 1, name: n, value: PARAMETER_MIN, formula: f });
+  settleFormulas(q);
+  return revise(p, q);
+}
+/**
+ * Give a parameter a formula, or (with an empty text or null) take its formula off: it keeps the value it has now, as a plain number. Everything that depends on the parameter follows in the same step; a formula that is refused
+ * (not a formula, an unknown name, a circle, a value out of range) or that would put a door or window outside its wall changes nothing.
+ */
+export function setParameterFormula(p: ArchitectProject, name: string, text: string | null): ArchitectProject {
+  const param = parameterNamed(p, name.trim());
+  if (!param) throw Error(`There is no parameter called ${name.trim()}.`);
+  const formula = (text ?? "").trim(), q = structuredClone(p), target = q.parameters!.find((x) => x.id === param.id)!;
+  if (!formula) {
+    if (target.formula === undefined) throw Error(`${param.name} has no formula to take off.`);
+    delete target.formula;
+    return revise(p, q);
+  }
+  target.formula = formula;
+  regenerate(q);
+  refuseDisplacedOpenings(q, `Giving ${param.name} the formula ${formula}`);
   return revise(p, q);
 }
 /** The parameter a constraint is to use: an existing one as it stands (so two rooms can share a width), or a new one with the value given. */
