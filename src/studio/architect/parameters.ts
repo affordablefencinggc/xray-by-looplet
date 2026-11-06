@@ -1,5 +1,5 @@
 import { defaultLayers, newWall, revise, uuid, type ArchitectProject, type Point } from "./model.ts";
-import { PARAMETER_LIMIT, PARAMETER_MAX, PARAMETER_MIN, PARAMETER_NAME, CONSTRAINT_LIMIT, drivenWalls, parameterNamed, rectangleCorners, settleFormulas, type Constraint, type RectangleConstraint } from "./parameterSchema.ts";
+import { PARAMETER_LIMIT, PARAMETER_MAX, PARAMETER_MIN, PARAMETER_NAME, CONSTRAINT_LIMIT, drivenWalls, parameterNamed, rectangleCorners, relationPhrase, relationSense, settleFormulas, type Constraint, type RectangleConstraint, type WallRelation } from "./parameterSchema.ts";
 import { formulaNames } from "./parameterFormulas.ts";
 import { unusedBoundaryName } from "./entityNames.ts";
 
@@ -40,7 +40,7 @@ function refuseDisplacedOpenings(q: ArchitectProject, because: string) {
   }
 }
 /** The parameters a constraint uses, in the order it names them. */
-export const constraintParams = (c: Constraint): string[] => (c.kind === "rectangle" ? [c.widthParam, c.depthParam] : c.kind === "wallLength" ? [c.lengthParam] : [c.distanceParam]);
+export const constraintParams = (c: Constraint): string[] => (c.kind === "rectangle" ? [c.widthParam, c.depthParam] : c.kind === "wallLength" ? [c.lengthParam] : c.kind === "wallRelation" ? [] : [c.distanceParam]);
 /** The parameters whose formulas use a parameter, by name. */
 export function formulaUsers(p: ArchitectProject, name: string): string[] {
   return (p.parameters ?? []).filter((x) => x.formula !== undefined && formulaNames(x.formula).some((n) => n.toLowerCase() === name.toLowerCase())).map((x) => x.name);
@@ -55,7 +55,9 @@ export const constraintOn = (p: ArchitectProject, wallId: string): Constraint | 
 export const roomOf = (p: ArchitectProject, outlineId: string): RectangleConstraint | undefined => (p.constraints ?? []).find((c): c is RectangleConstraint => c.kind === "rectangle" && (c.slabId === outlineId || c.roofId === outlineId));
 const carried = (c: RectangleConstraint) => [c.slabId && "floor slab", c.roofId && "roof"].filter(Boolean).join(" and ");
 /** A constraint in words: "a rectangle room: Width by Depth", "a rectangle room: Width by Depth, with its floor slab and roof", "an offset wall: Gap to the left". */
-export const describeConstraint = (c: Constraint) => (c.kind === "rectangle" ? `a rectangle room: ${c.widthParam} by ${c.depthParam}${carried(c) ? `, with its ${carried(c)}` : ""}` : c.kind === "wallLength" ? `a wall length: ${c.lengthParam}` : `an offset wall: ${c.distanceParam} to the ${c.side}`);
+/** A wall's name in a description of a constraint, from the design when it is given. */
+const wallName = (p: ArchitectProject | undefined, id: string) => p?.walls.find((w) => w.id === id)?.name ?? "a wall";
+export const describeConstraint = (c: Constraint, p?: ArchitectProject) => (c.kind === "rectangle" ? `a rectangle room: ${c.widthParam} by ${c.depthParam}${carried(c) ? `, with its ${carried(c)}` : ""}` : c.kind === "wallLength" ? `a wall length: ${c.lengthParam}` : c.kind === "wallRelation" ? `a wall relation: ${wallName(p, c.wallId)} ${relationPhrase(c, wallName(p, c.baseWallId))}` : `an offset wall: ${c.distanceParam} to the ${c.side}`);
 
 export function addParameter(p: ArchitectProject, name: string, value: number, makeId: () => string = uuid): ArchitectProject {
   const n = name.trim();
@@ -228,6 +230,46 @@ export function releaseRoomOutline(p: ArchitectProject, constraintId: string, ki
   if (kind === "slab") delete qroom.slabId;
   else delete qroom.roofId;
   return revise(p, q);
+}
+export type WallRelationInput = { wallId: string; baseWallId: string; relation: WallRelation; end?: "a" | "b"; baseEnd?: "a" | "b" };
+/** Whether a wall depends, through the constraints that drive it (an offset or a relation from a base wall, and that wall's own, and so on), on another wall. */
+function dependsOn(p: ArchitectProject, wallId: string, targetId: string, seen = new Set<string>()): boolean {
+  if (seen.has(wallId)) return false;
+  seen.add(wallId);
+  for (const c of p.constraints ?? []) {
+    if ((c.kind !== "offsetWall" && c.kind !== "wallRelation") || c.wallId !== wallId) continue;
+    if (c.baseWallId === targetId || dependsOn(p, c.baseWallId, targetId, seen)) return true;
+  }
+  return false;
+}
+/**
+ * Keep a wall in a relation to another wall (its base wall): parallel or perpendicular (the wall keeps its start and its length and runs the way round it ran when the relation was made), the same length (it keeps its start and
+ * direction), or joined (one end of it on one end of the base wall, its other end its own). The wall is put where the relation says in the same step, and the step is refused, in a sentence, when it is already driven, is on
+ * another level, would depend on itself through the base wall, or would put a door or window outside it.
+ */
+export function addWallRelation(p: ArchitectProject, input: WallRelationInput, makeId: () => string = uuid): { project: ArchitectProject; constraintId: string } {
+  const w = p.walls.find((x) => x.id === input.wallId);
+  if (!w) throw Error("Select the wall that is to be kept in a relation.");
+  const base = p.walls.find((x) => x.id === input.baseWallId);
+  if (!base) throw Error("Choose the wall it is to be related to.");
+  if (w.id === base.id) throw Error("A wall cannot be related to itself.");
+  if (w.levelId !== base.levelId) throw Error(`${base.name} is on another level than ${w.name}: a relation is between two walls of one level.`);
+  const driver = constraintOn(p, w.id);
+  if (driver) throw Error(`${w.name} is already driven by ${describeConstraint(driver, p)}: remove that constraint first.`);
+  if (!(["parallel", "perpendicular", "equalLength", "joined"] as const).includes(input.relation)) throw Error("Choose parallel, perpendicular, the same length or joined.");
+  if (input.relation === "joined" && (!input.end || !input.baseEnd)) throw Error("Choose which end of each wall is to be joined.");
+  if ((p.constraints ?? []).length >= CONSTRAINT_LIMIT) throw Error(`A design can have at most ${CONSTRAINT_LIMIT} constraints.`);
+  if (dependsOn(p, base.id, w.id)) throw Error(`${w.name} cannot be kept in a relation to ${base.name}: ${base.name} already depends on ${w.name}, and they would depend on each other in a circle.`);
+  const q = structuredClone(p), constraintId = makeId();
+  const sensed = input.relation === "parallel" || input.relation === "perpendicular";
+  (q.constraints ??= []).push({
+    id: constraintId, revision: 1, kind: "wallRelation", relation: input.relation, levelId: w.levelId, wallId: w.id, baseWallId: base.id,
+    ...(sensed ? { sense: relationSense(input.relation as "parallel" | "perpendicular", w, base) } : {}),
+    ...(input.relation === "joined" ? { end: input.end, baseEnd: input.baseEnd } : {}),
+  });
+  regenerate(q);
+  refuseDisplacedOpenings(q, `Keeping ${w.name} ${relationPhrase(q.constraints[q.constraints.length - 1] as Extract<Constraint, { kind: "wallRelation" }>, base.name)}`);
+  return { project: revise(p, q), constraintId };
 }
 /** Free the walls a constraint drives: they stay where they are, as ordinary walls. */
 export function removeConstraint(p: ArchitectProject, constraintId: string): ArchitectProject {

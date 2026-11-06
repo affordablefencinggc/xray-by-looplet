@@ -96,6 +96,8 @@ export function describeArchitectChange(before: ArchitectProject, after: Archite
     }
     if (before.name !== after.name) return "rename design";
     if (JSON.stringify(before.plotStyles ?? null) !== JSON.stringify(after.plotStyles ?? null)) return "change plot styles";
+    // C-11: a constraint that changed in place (a room let go of its floor slab or its roof) changes no object.
+    if (JSON.stringify(before.constraints ?? null) !== JSON.stringify(after.constraints ?? null)) return "change constraints";
     return "change design settings";
   }
 

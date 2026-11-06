@@ -1,0 +1,476 @@
+{
+  "suites": [
+    "src/studio/architect/wallRelations.test.ts"
+  ],
+  "mutations": [
+    {
+      "what": "joined: the base wall's start and end are swapped",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "joined: one end of the wall lies on one end of the base wall and follows it; the wall's other end is its own"
+      ]
+    },
+    {
+      "what": "joined: the wall's start does not go to the base wall's end",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 3,
+      "failed": [
+        "joined: one end of the wall lies on one end of the base wall and follows it; the wall's other end is its own",
+        "an edit of what a relation fixes is refused naming the relation; what it leaves free can still be edited, moved, turned or scaled",
+        "the relation survives the saved record and the JSON backup, and a stored wall that is not where its relation puts it, or a relation that is not whole, is refused"
+      ]
+    },
+    {
+      "what": "joined: the wall's other end is not kept",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 3,
+      "failed": [
+        "joined: one end of the wall lies on one end of the base wall and follows it; the wall's other end is its own",
+        "an edit of what a relation fixes is refused naming the relation; what it leaves free can still be edited, moved, turned or scaled",
+        "the relation survives the saved record and the JSON backup, and a stored wall that is not where its relation puts it, or a relation that is not whole, is refused"
+      ]
+    },
+    {
+      "what": "joined: a wall that would be shorter than 1 mm is not refused in a sentence",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "joined: one end of the wall lies on one end of the base wall and follows it; the wall's other end is its own"
+      ]
+    },
+    {
+      "what": "same length: a wall too short to have a direction is not refused in a sentence",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "a relation is refused when the wall is already driven, is related to itself or to a wall that depends on it, is on another level, is too short to have a direction or would put a door outside it"
+      ]
+    },
+    {
+      "what": "same length: the wall takes the base wall's direction too",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "the same length: the wall keeps its start and its direction and takes the length of the base wall; the base wall's length carries it"
+      ]
+    },
+    {
+      "what": "same length: the wall keeps its own length",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 3,
+      "failed": [
+        "the same length: the wall keeps its start and its direction and takes the length of the base wall; the base wall's length carries it",
+        "a chain of relations is worked out in dependency order whatever order it is stored in, and through parameters, offsets and rooms the walls follow in one step",
+        "a relation is refused when the wall is already driven, is related to itself or to a wall that depends on it, is on another level, is too short to have a direction or would put a door outside it"
+      ]
+    },
+    {
+      "what": "parallel and perpendicular: a base wall too short to have a direction is not refused in a sentence",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "a relation is refused when the wall is already driven, is related to itself or to a wall that depends on it, is on another level, is too short to have a direction or would put a door outside it"
+      ]
+    },
+    {
+      "what": "parallel and perpendicular: the stored sense is ignored",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 3,
+      "failed": [
+        "parallel: the wall keeps its start and its length and runs the way the base wall runs, the same way round as it ran when the relation was made",
+        "perpendicular: the wall keeps its start and its length and runs to the left or to the right of the base wall, as it did when the relation was made",
+        "a chain of relations is worked out in dependency order whatever order it is stored in, and through parameters, offsets and rooms the walls follow in one step"
+      ]
+    },
+    {
+      "what": "perpendicular: the wall runs along the base wall",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 5,
+      "failed": [
+        "perpendicular: the wall keeps its start and its length and runs to the left or to the right of the base wall, as it did when the relation was made",
+        "an edit of what a relation fixes is refused naming the relation; what it leaves free can still be edited, moved, turned or scaled",
+        "a chain of relations is worked out in dependency order whatever order it is stored in, and through parameters, offsets and rooms the walls follow in one step",
+        "a relation is refused when the wall is already driven, is related to itself or to a wall that depends on it, is on another level, is too short to have a direction or would put a door outside it",
+        "removing the relation frees the wall where it is; deleting either wall removes the relation and leaves the other wall as it is"
+      ]
+    },
+    {
+      "what": "perpendicular: the wall runs to the wrong side",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 2,
+      "failed": [
+        "perpendicular: the wall keeps its start and its length and runs to the left or to the right of the base wall, as it did when the relation was made",
+        "a chain of relations is worked out in dependency order whatever order it is stored in, and through parameters, offsets and rooms the walls follow in one step"
+      ]
+    },
+    {
+      "what": "the sense of a perpendicular wall is worked out as for a parallel one",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 2,
+      "failed": [
+        "perpendicular: the wall keeps its start and its length and runs to the left or to the right of the base wall, as it did when the relation was made",
+        "a chain of relations is worked out in dependency order whatever order it is stored in, and through parameters, offsets and rooms the walls follow in one step"
+      ]
+    },
+    {
+      "what": "the sense is always the same way round",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 3,
+      "failed": [
+        "parallel: the wall keeps its start and its length and runs the way the base wall runs, the same way round as it ran when the relation was made",
+        "perpendicular: the wall keeps its start and its length and runs to the left or to the right of the base wall, as it did when the relation was made",
+        "a chain of relations is worked out in dependency order whatever order it is stored in, and through parameters, offsets and rooms the walls follow in one step"
+      ]
+    },
+    {
+      "what": "a wall does not wait for a base wall that another constraint still has to place",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "a chain of relations is worked out in dependency order whatever order it is stored in, and through parameters, offsets and rooms the walls follow in one step"
+      ]
+    },
+    {
+      "what": "a related wall is worked out from where its base wall is stored, not from where its own constraint puts it",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "a chain of relations is worked out in dependency order whatever order it is stored in, and through parameters, offsets and rooms the walls follow in one step"
+      ]
+    },
+    {
+      "what": "an edit of what a constraint fixes is not refused",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 3,
+      "failed": [
+        "the same length: the wall keeps its start and its direction and takes the length of the base wall; the base wall's length carries it",
+        "joined: one end of the wall lies on one end of the base wall and follows it; the wall's other end is its own",
+        "an edit of what a relation fixes is refused naming the relation; what it leaves free can still be edited, moved, turned or scaled"
+      ]
+    },
+    {
+      "what": "the refusal of a turned parallel or perpendicular wall tells the person to move the base wall",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "an edit of what a relation fixes is refused naming the relation; what it leaves free can still be edited, moved, turned or scaled"
+      ]
+    },
+    {
+      "what": "the refusal of a joined end does not say which end of the base wall to move",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "joined: one end of the wall lies on one end of the base wall and follows it; the wall's other end is its own"
+      ]
+    },
+    {
+      "what": "the refusal of a same-length wall says direction",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "the same length: the wall keeps its start and its direction and takes the length of the base wall; the base wall's length carries it"
+      ]
+    },
+    {
+      "what": "a same-length relation is described in other words",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "a relation is refused when the wall is already driven, is related to itself or to a wall that depends on it, is on another level, is too short to have a direction or would put a door outside it"
+      ]
+    },
+    {
+      "what": "a stored relation of a wall to itself is accepted",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "the relation survives the saved record and the JSON backup, and a stored wall that is not where its relation puts it, or a relation that is not whole, is refused"
+      ]
+    },
+    {
+      "what": "a stored relation to a wall that is not there says something else",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "the relation survives the saved record and the JSON backup, and a stored wall that is not where its relation puts it, or a relation that is not whole, is refused"
+      ]
+    },
+    {
+      "what": "a stored relation between walls of two levels is accepted",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "the relation survives the saved record and the JSON backup, and a stored wall that is not where its relation puts it, or a relation that is not whole, is refused"
+      ]
+    },
+    {
+      "what": "a stored relation that is not joined but names an end is accepted",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "the relation survives the saved record and the JSON backup, and a stored wall that is not where its relation puts it, or a relation that is not whole, is refused"
+      ]
+    },
+    {
+      "what": "a stored parallel or perpendicular relation without its sense is accepted",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "the relation survives the saved record and the JSON backup, and a stored wall that is not where its relation puts it, or a relation that is not whole, is refused"
+      ]
+    },
+    {
+      "what": "deleting the base wall leaves the relation behind",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "removing the relation frees the wall where it is; deleting either wall removes the relation and leaves the other wall as it is"
+      ]
+    },
+    {
+      "what": "deleting the related wall leaves the relation behind",
+      "files": [
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "removing the relation frees the wall where it is; deleting either wall removes the relation and leaves the other wall as it is"
+      ]
+    },
+    {
+      "what": "a relation that would make two walls depend on each other is not noticed",
+      "files": [
+        "src/studio/architect/parameters.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "a relation is refused when the wall is already driven, is related to itself or to a wall that depends on it, is on another level, is too short to have a direction or would put a door outside it"
+      ]
+    },
+    {
+      "what": "a circle through relations is not noticed (only through offsets)",
+      "files": [
+        "src/studio/architect/parameters.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "a relation is refused when the wall is already driven, is related to itself or to a wall that depends on it, is on another level, is too short to have a direction or would put a door outside it"
+      ]
+    },
+    {
+      "what": "a circle through a chain of three walls is not noticed",
+      "files": [
+        "src/studio/architect/parameters.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "a relation is refused when the wall is already driven, is related to itself or to a wall that depends on it, is on another level, is too short to have a direction or would put a door outside it"
+      ]
+    },
+    {
+      "what": "a wall can be related to a wall on another level",
+      "files": [
+        "src/studio/architect/parameters.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "a relation is refused when the wall is already driven, is related to itself or to a wall that depends on it, is on another level, is too short to have a direction or would put a door outside it"
+      ]
+    },
+    {
+      "what": "a wall that is already driven is given a second constraint",
+      "files": [
+        "src/studio/architect/parameters.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "a relation is refused when the wall is already driven, is related to itself or to a wall that depends on it, is on another level, is too short to have a direction or would put a door outside it"
+      ]
+    },
+    {
+      "what": "a wall can be related to itself (the same sentence is refused in two places, so both are taken out)",
+      "files": [
+        "src/studio/architect/parameters.ts",
+        "src/studio/architect/parameterSchema.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 2,
+      "failed": [
+        "a relation is refused when the wall is already driven, is related to itself or to a wall that depends on it, is on another level, is too short to have a direction or would put a door outside it",
+        "the relation survives the saved record and the JSON backup, and a stored wall that is not where its relation puts it, or a relation that is not whole, is refused"
+      ]
+    },
+    {
+      "what": "a joined relation can be made without saying which ends",
+      "files": [
+        "src/studio/architect/parameters.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "joined: one end of the wall lies on one end of the base wall and follows it; the wall's other end is its own"
+      ]
+    },
+    {
+      "what": "a relation always records that the wall runs the same way, or to the left",
+      "files": [
+        "src/studio/architect/parameters.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 3,
+      "failed": [
+        "parallel: the wall keeps its start and its length and runs the way the base wall runs, the same way round as it ran when the relation was made",
+        "perpendicular: the wall keeps its start and its length and runs to the left or to the right of the base wall, as it did when the relation was made",
+        "a chain of relations is worked out in dependency order whatever order it is stored in, and through parameters, offsets and rooms the walls follow in one step"
+      ]
+    },
+    {
+      "what": "a relation that would put a door outside its wall is made",
+      "files": [
+        "src/studio/architect/parameters.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 1,
+      "failed": [
+        "a relation is refused when the wall is already driven, is related to itself or to a wall that depends on it, is on another level, is too short to have a direction or would put a door outside it"
+      ]
+    },
+    {
+      "what": "a relation is described without the words a wall relation",
+      "files": [
+        "src/studio/architect/parameters.ts"
+      ],
+      "exit": 1,
+      "tests": 10,
+      "failures": 3,
+      "failed": [
+        "parallel: the wall keeps its start and its length and runs the way the base wall runs, the same way round as it ran when the relation was made",
+        "joined: one end of the wall lies on one end of the base wall and follows it; the wall's other end is its own",
+        "a relation is refused when the wall is already driven, is related to itself or to a wall that depends on it, is on another level, is too short to have a direction or would put a door outside it"
+      ]
+    }
+  ],
+  "uncaught": 0
+}
