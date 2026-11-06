@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { FORMULA_FUNCTIONS, FORMULA_MAX_LENGTH, FormulaError, evaluateFormula, formulaNames, parseFormula, workOutFormulas } from "./parameterFormulas.ts";
 
 // C-11: the formula language of a parameter. Numbers, parameter names (any case), + - * / and brackets, and min, max, abs, ceil, floor and round (the last three with an optional step). Read by a small parser, never `eval`.
-const values: Record<string, number> = { width: 4000, depth: 3000, gap: 800, wall_1: 110, a2: 7 };
+const values: Record<string, number> = { width: 4000, depth: 3000, gap: 800, wall_1: 110, a2: 7, b: 1_000_000 };
 const valueOf = (name: string) => values[name.toLowerCase()];
 const run = (text: string, owner?: string) => evaluateFormula(text, valueOf, owner);
 /** The sentence an error carries, tested as the message (an anchored pattern then means what it says). */
@@ -46,6 +46,8 @@ test("min, max and abs take their numbers; ceil, floor and round take one, or a 
   assert.equal(run("ceil(Width, 600)"), 4200, "rounded up to a multiple of 600");
   assert.equal(run("ceil(4200, 600)"), 4200, "a multiple stays");
   assert.equal(run("ceil(0.1 * 3, 0.1)"), 3 * 0.1, "floating point noise (0.1 * 3 is a hair over 0.3) does not push a multiple up a step");
+  assert.equal(run("ceil(5000 * 0.07, 50)"), 350, "5000 * 0.07 is 350.00000000000006 in floating point: still 350, not 400");
+  assert.equal(run("ceil(6000 * 1.1, 600)"), 6600, "a 10 percent allowance on 6000 rounded up to a 600 module is 11 modules (6600.000000000001 in floating point), not 12");
   assert.equal(run("floor(Width - 1, 600)"), 3600);
   assert.equal(run("floor(4200, 600)"), 4200);
   assert.equal(run("floor(0.3, 0.1)"), 3 * 0.1, "and 0.3 / 0.1 is a hair under 3, which does not drop a multiple down a step");
@@ -85,6 +87,7 @@ test("text that is not a formula is refused in a sentence that says what is wron
   refused("Widht * 2", /^The formula of Depth, "Widht \* 2", uses Widht, which is not a parameter\.$/, "Depth");
   refused("Widht * 2", /^The formula "Widht \* 2" uses Widht, which is not a parameter\.$/);
   refused("Width / (Depth - Depth)", /divides by zero\.$/);
+  refused(Array.from({ length: 60 }, () => "b").join("*"), /does not give a number\.$/);
   refused("ceil(4000, 0)", /gives ceil a step of 0: a step is above zero\.$/);
   refused("floor(4000, -5)", /gives floor a step of -5/);
   assert.throws(() => parseFormula("2 +"), FormulaError);
