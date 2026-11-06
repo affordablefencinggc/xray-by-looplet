@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, it } from "node:test";
 import { createUnverifiedCalibration } from "./calibration.ts";
 import { createDefaultJob } from "./domain.ts";
@@ -131,5 +132,14 @@ describe("T-14: the bulk-assign preview says what the takeoff will count", () =>
     assert.match(countedNote(total({ overlapHeld: 2 }), total({}))[0], /^2 fewer measurements would be held for overlap review$/);
     assert.match(countedNote(total({}), total({ overlapExcluded: 1 }))[0], /^1 more measurement would be left out as duplicates under an earlier review$/);
     assert.match(countedNote(total({}), total({ uncounted: 2 }))[0], /^2 more measurements would be assigned but not counted yet$/);
+  });
+});
+
+describe("T-14: the Takeoff items panel previews a bulk assignment through it", () => {
+  it("the panel hands the screen the counted preview, built from the job, measurements and totals it already shows", () => {
+    const source = readFileSync(new URL("./TakeoffItemsPanel.tsx", import.meta.url), "utf8");
+    assert.ok(source.includes('import { previewBulkAssignCounted } from "./takeoffBulkCounted.ts";'));
+    assert.ok(source.includes("previewBulkAssign={(targets, itemId) => previewBulkAssignCounted({ job, measurements, totals, sourceReady }, targets, itemId)}"));
+    assert.ok(!source.includes("previewBulkAssign={(targets, itemId) => previewBulkAssign("), "the old sum of the chosen quantities is no longer what the screen previews");
   });
 });

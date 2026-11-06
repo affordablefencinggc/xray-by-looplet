@@ -1,0 +1,46 @@
+▶ T-14: the bulk-assign preview says what the takeoff will count
+  ✔ two overlapping runs and a separate one: 150 m chosen, 50 m counted, 100 m held for overlap review, said in words (18.2142ms)
+  ✔ runs that do not overlap keep exactly the old line: 'Fence 0 m -> 90 m' with no words added (2.4028ms)
+  ✔ taking one of two held runs away lifts the hold: the other is counted, said in words (3.4494ms)
+  ✔ moving a run between two items reports both items as the takeoff will count them (4.5308ms)
+  ✔ a refused batch is still reported as a problem, and the preview changes nothing (1.8909ms)
+  ✔ whatever is chosen, the preview's 'after' for each item equals the quantity the takeoff shows after Apply (random runs, items, overlaps) (428.9766ms)
+  ✔ the words: more held, fewer held, excluded as duplicates, not counted yet; nothing to say when nothing but the quantity moves (0.7352ms)
+✔ T-14: the bulk-assign preview says what the takeoff will count (461.0373ms)
+▶ T-14: the Takeoff items panel previews a bulk assignment through it
+  ✖ the panel hands the screen the counted preview, built from the job, measurements and totals it already shows (2.836ms)
+✖ T-14: the Takeoff items panel previews a bulk assignment through it (2.9604ms)
+ℹ tests 8
+ℹ suites 2
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 990.1312
+
+✖ failing tests:
+
+test at src\studio\takeoffBulkCounted.test.ts:139:3
+✖ the panel hands the screen the counted preview, built from the job, measurements and totals it already shows (2.836ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(source.includes('import { previewBulkAssignCounted } from "./takeoffBulkCounted.ts";'))
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-lifecycle/src/studio/takeoffBulkCounted.test.ts:141:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at node:internal/test_runner/test:1867:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
