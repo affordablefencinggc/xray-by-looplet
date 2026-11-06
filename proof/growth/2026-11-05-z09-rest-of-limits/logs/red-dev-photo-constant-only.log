@@ -1,0 +1,11 @@
+[8s] desktop-1280x800 suite photo
+  CHECK FAILED [desktop-1280x800] photo-over-25mib-words: {"says":"Photo evidence needs attention [ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 26214400, \"inclusive\": true, \"path\": [ \"photos\", 1, \"sizeBytes\" ], \"message\": \"Too big: expected number to be <=26214400\" } ]","expected":["Photo evidence needs attention Z09-photo-25MiB-plus-1.png exceeds the 25 MiB photo limit."]}
+[21s] desktop-1280x800 photo-over-25mib refusal 239 ms, tab click 145 ms, longest task 0 ms, storage same true: Photo evidence needs attention [ { "origin": "number", "code": "too_big", "maximum": 26214
+[25s] desktop-1280x800 photo-empty refusal 157 ms, tab click 137 ms, longest task 0 ms, storage same true: Photo evidence needs attention Z09-photo-empty.png is empty.
+[29s] desktop-1280x800 photo-bad-signature refusal 137 ms, tab click 118 ms, longest task 0 ms, storage same true: Photo evidence needs attention Z09-photo-is-text.png does not contain a valid JPEG, PNG, o
+[35s] tablet-834x1112 suite photo
+  CHECK FAILED [tablet-834x1112] photo-over-25mib-words: {"says":"Photo evidence needs attention [ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 26214400, \"inclusive\": true, \"path\": [ \"photos\", 1, \"sizeBytes\" ], \"message\": \"Too big: expected number to be <=26214400\" } ]","expected":["Photo evidence needs attention Z09-photo-25MiB-plus-1.png exceeds the 25 MiB photo limit."]}
+[48s] tablet-834x1112 photo-over-25mib refusal 269 ms, tab click 188 ms, longest task 0 ms, storage same true: Photo evidence needs attention [ { "origin": "number", "code": "too_big", "maximum": 26214
+[52s] tablet-834x1112 photo-empty refusal 131 ms, tab click 133 ms, longest task 0 ms, storage same true: Photo evidence needs attention Z09-photo-empty.png is empty.
+[56s] tablet-834x1112 photo-bad-signature refusal 131 ms, tab click 135 ms, longest task 0 ms, storage same true: Photo evidence needs attention Z09-photo-is-text.png does not contain a valid JPEG, PNG, o
+Z-09 red (photo-constant-only) AS EXPECTED: failed ["photo-over-25mib-words"]; expected ["photo-over-25mib-words"]; source restored byte for byte: true
