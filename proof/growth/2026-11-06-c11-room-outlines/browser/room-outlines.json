@@ -1,0 +1,2870 @@
+{
+  "schema": "xray.c11-room-outlines.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-06T02:49:57.573Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "b8e53ef997dbb081be841a6991c2dcad54150651",
+    "subject": "feat(C-11): a rectangle room can carry its floor slab and its roof, which follow it when a parameter changes",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/room-outlines",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "room-outlines",
+          "checks": [
+            {
+              "name": "Make rectangle room at (12000, 0), 4000 by 3000, adds four walls, the parameters Width 4000 and Depth 3000 and one rectangle constraint with no slab and no roof",
+              "ok": true,
+              "detail": {
+                "constraint": {
+                  "id": "e7f6f3c5-68c4-4bfb-8fa7-e6d9f42cfdec",
+                  "revision": 1,
+                  "kind": "rectangle",
+                  "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+                  "origin": [
+                    12000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "45b9fe0f-4a01-4fd2-8537-44b1f7274306",
+                    "21887e2f-c1a2-4c7b-9638-478a8ffc4651",
+                    "ee5dbc48-9ded-45ac-8947-a5471582e7a5",
+                    "47605835-21c4-4d4d-ab8b-05a57b938032"
+                  ]
+                },
+                "parameters": [
+                  {
+                    "id": "53fc8759-75d4-4d1a-99df-61b89baa58a0",
+                    "revision": 1,
+                    "name": "Width",
+                    "value": 4000
+                  },
+                  {
+                    "id": "85d11ea9-306a-43f4-8311-0084c4b6797c",
+                    "revision": 1,
+                    "name": "Depth",
+                    "value": 3000
+                  }
+                ]
+              }
+            },
+            {
+              "name": "the constraint list says: a rectangle room: Width by Depth, and offers Add floor slab and Add roof",
+              "ok": true,
+              "detail": "a rectangle room: Width by Depth Remove Add floor slab Add roof"
+            },
+            {
+              "name": "Add floor slab puts a new slab on the room's four corners (12000, 0) (16000, 0) (16000, 3000) (12000, 3000), named Slab 2 as the Slab tool would, 150 mm of concrete, and the room names it",
+              "ok": true,
+              "detail": {
+                "slab": {
+                  "id": "0b4d3de9-44e4-4638-bfaa-857fe6bae805",
+                  "revision": 1,
+                  "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+                  "name": "Slab 2",
+                  "points": [
+                    [
+                      12000,
+                      0
+                    ],
+                    [
+                      16000,
+                      0
+                    ],
+                    [
+                      16000,
+                      3000
+                    ],
+                    [
+                      12000,
+                      3000
+                    ]
+                  ],
+                  "thickness": 150,
+                  "offset": 0,
+                  "material": "Concrete"
+                },
+                "constraint": {
+                  "id": "e7f6f3c5-68c4-4bfb-8fa7-e6d9f42cfdec",
+                  "revision": 2,
+                  "kind": "rectangle",
+                  "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+                  "origin": [
+                    12000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "45b9fe0f-4a01-4fd2-8537-44b1f7274306",
+                    "21887e2f-c1a2-4c7b-9638-478a8ffc4651",
+                    "ee5dbc48-9ded-45ac-8947-a5471582e7a5",
+                    "47605835-21c4-4d4d-ab8b-05a57b938032"
+                  ],
+                  "slabId": "0b4d3de9-44e4-4638-bfaa-857fe6bae805"
+                }
+              }
+            },
+            {
+              "name": "and the slab's corners are the room's walls' corners as stored (the walls start where the slab does)",
+              "ok": true
+            },
+            {
+              "name": "the slab is selected and the inspector says: this floor slab follows the rectangle room Width by Depth, offers Width 4000 and Depth 3000 and Release floor slab",
+              "ok": true,
+              "detail": {
+                "says": "This floor slab follows the rectangle room Width by Depth: its outline is the room's four corners, so it changes with the parameters. Change them here, release it from the room to edit its outline fre",
+                "selection": "Selected: 1 slab"
+              }
+            },
+            {
+              "name": "the plan draws the slab as a 4000 by 3000 mm shape (the SVG's own measure of the marks it draws for it)",
+              "ok": true,
+              "detail": {
+                "w": 4000,
+                "h": 3000,
+                "n": 2
+              }
+            },
+            {
+              "name": "Add roof puts a new roof on the same four corners, named Roof 2, 450 mm eaves, four edges at 22.5 degrees, and the room names it too",
+              "ok": true,
+              "detail": {
+                "roof": {
+                  "id": "5769206c-f702-4b71-b0e5-51d6fbaf65fc",
+                  "revision": 1,
+                  "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+                  "name": "Roof 2",
+                  "points": [
+                    [
+                      12000,
+                      0
+                    ],
+                    [
+                      16000,
+                      0
+                    ],
+                    [
+                      16000,
+                      3000
+                    ],
+                    [
+                      12000,
+                      3000
+                    ]
+                  ],
+                  "offset": 2700,
+                  "eaves": 450,
+                  "fasciaHeight": 140,
+                  "fasciaThickness": 20,
+                  "gutterEnabled": true,
+                  "gutterWidth": 125,
+                  "gutterDepth": 90,
+                  "gutterThickness": 1.2,
+                  "edges": [
+                    {
+                      "pitch": 22.5,
+                      "gable": false
+                    },
+                    {
+                      "pitch": 22.5,
+                      "gable": false
+                    },
+                    {
+                      "pitch": 22.5,
+                      "gable": false
+                    },
+                    {
+                      "pitch": 22.5,
+                      "gable": false
+                    }
+                  ]
+                },
+                "constraint": {
+                  "id": "e7f6f3c5-68c4-4bfb-8fa7-e6d9f42cfdec",
+                  "revision": 3,
+                  "kind": "rectangle",
+                  "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+                  "origin": [
+                    12000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "45b9fe0f-4a01-4fd2-8537-44b1f7274306",
+                    "21887e2f-c1a2-4c7b-9638-478a8ffc4651",
+                    "ee5dbc48-9ded-45ac-8947-a5471582e7a5",
+                    "47605835-21c4-4d4d-ab8b-05a57b938032"
+                  ],
+                  "slabId": "0b4d3de9-44e4-4638-bfaa-857fe6bae805",
+                  "roofId": "5769206c-f702-4b71-b0e5-51d6fbaf65fc"
+                }
+              }
+            },
+            {
+              "name": "the constraint list now says: a rectangle room: Width by Depth, with its floor slab and roof, and offers to release each",
+              "ok": true,
+              "detail": "a rectangle room: Width by Depth, with its floor slab and roof Remove Release floor slab Release roof"
+            },
+            {
+              "name": "the roof is selected and the inspector says this roof follows the room",
+              "ok": true,
+              "detail": "Selected: 1 roof"
+            },
+            {
+              "name": "Width set to 6500 in the roof's inspector moves the four walls, the slab and the roof together: all three on (12000, 0) (18500, 0) (18500, 3000) (12000, 3000)",
+              "ok": true,
+              "detail": {
+                "walls": [
+                  [
+                    12000,
+                    0
+                  ],
+                  [
+                    18500,
+                    0
+                  ],
+                  [
+                    18500,
+                    3000
+                  ],
+                  [
+                    12000,
+                    3000
+                  ]
+                ],
+                "slab": [
+                  [
+                    12000,
+                    0
+                  ],
+                  [
+                    18500,
+                    0
+                  ],
+                  [
+                    18500,
+                    3000
+                  ],
+                  [
+                    12000,
+                    3000
+                  ]
+                ],
+                "roof": [
+                  [
+                    12000,
+                    0
+                  ],
+                  [
+                    18500,
+                    0
+                  ],
+                  [
+                    18500,
+                    3000
+                  ],
+                  [
+                    12000,
+                    3000
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "it was one saved step, and the slab's and the roof's other fields are as they were (thickness, material, eaves, pitches)",
+              "ok": true,
+              "detail": {
+                "revision": 6,
+                "was": 5
+              }
+            },
+            {
+              "name": "the plan now draws the slab as a 6500 by 3000 mm shape (what the screen draws, not just the stored numbers)",
+              "ok": true,
+              "detail": {
+                "before": {
+                  "w": 4000,
+                  "h": 3000,
+                  "n": 2
+                },
+                "after": {
+                  "w": 6500,
+                  "h": 3000,
+                  "n": 2
+                }
+              }
+            },
+            {
+              "name": "Undo names the step (change parameters) and puts the walls, the slab and the roof back on 4000 by 3000",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change parameters",
+                "width": 4000
+              }
+            },
+            {
+              "name": "the Move panel on the slab is refused in the preview in a sentence naming the room's parameters, and nothing changes",
+              "ok": true,
+              "detail": "Move 1 slab by 500, 0 mm 1 item will change. Nothing has changed yet. 0b4d3de9 Slab 2 points changed Slab 2 is driven by the parameters Width and Depth: its outline cannot be changed directly. Change the parameter, or release the slab from the room to edit it "
+            },
+            {
+              "name": "typing another X for the slab's third vertex is refused in the same sentence, and the slab does not change",
+              "ok": true,
+              "detail": {
+                "refusedVertex": "Slab 2 is driven by the parameters Width and Depth: its outline cannot be changed directly. Change the parameter, or release the slab from the room to edit it freely. x"
+              }
+            },
+            {
+              "name": "after a reload the room still names its slab and its roof, and both are on the corners",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "e7f6f3c5-68c4-4bfb-8fa7-e6d9f42cfdec",
+                  "revision": 3,
+                  "kind": "rectangle",
+                  "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+                  "origin": [
+                    12000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "45b9fe0f-4a01-4fd2-8537-44b1f7274306",
+                    "21887e2f-c1a2-4c7b-9638-478a8ffc4651",
+                    "ee5dbc48-9ded-45ac-8947-a5471582e7a5",
+                    "47605835-21c4-4d4d-ab8b-05a57b938032"
+                  ],
+                  "slabId": "0b4d3de9-44e4-4638-bfaa-857fe6bae805",
+                  "roofId": "5769206c-f702-4b71-b0e5-51d6fbaf65fc"
+                }
+              ]
+            },
+            {
+              "name": "deleting the slab (Delete selected element in the inspector) removes the slab only: the room keeps its roof and four walls and has no slab",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "e7f6f3c5-68c4-4bfb-8fa7-e6d9f42cfdec",
+                  "revision": 4,
+                  "kind": "rectangle",
+                  "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+                  "origin": [
+                    12000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "45b9fe0f-4a01-4fd2-8537-44b1f7274306",
+                    "21887e2f-c1a2-4c7b-9638-478a8ffc4651",
+                    "ee5dbc48-9ded-45ac-8947-a5471582e7a5",
+                    "47605835-21c4-4d4d-ab8b-05a57b938032"
+                  ],
+                  "roofId": "5769206c-f702-4b71-b0e5-51d6fbaf65fc"
+                }
+              ]
+            },
+            {
+              "name": "the constraint list says: with its roof, and offers Add floor slab again",
+              "ok": true,
+              "detail": "a rectangle room: Width by Depth, with its roof Remove Add floor slab Release roof"
+            },
+            {
+              "name": "Width set to 5000 in the Parameters panel still moves the roof with the walls: all on (12000, 0) (17000, 0) (17000, 3000) (12000, 3000)",
+              "ok": true,
+              "detail": {
+                "roof": [
+                  [
+                    12000,
+                    0
+                  ],
+                  [
+                    17000,
+                    0
+                  ],
+                  [
+                    17000,
+                    3000
+                  ],
+                  [
+                    12000,
+                    3000
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "Release roof keeps the roof where it is (on 5000 by 3000) and the room no longer names it",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "e7f6f3c5-68c4-4bfb-8fa7-e6d9f42cfdec",
+                  "revision": 5,
+                  "kind": "rectangle",
+                  "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+                  "origin": [
+                    12000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "45b9fe0f-4a01-4fd2-8537-44b1f7274306",
+                    "21887e2f-c1a2-4c7b-9638-478a8ffc4651",
+                    "ee5dbc48-9ded-45ac-8947-a5471582e7a5",
+                    "47605835-21c4-4d4d-ab8b-05a57b938032"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Width set to 4500 now moves the walls and leaves the released roof on 5000 by 3000",
+              "ok": true,
+              "detail": {
+                "roof": [
+                  [
+                    12000,
+                    0
+                  ],
+                  [
+                    17000,
+                    0
+                  ],
+                  [
+                    17000,
+                    3000
+                  ],
+                  [
+                    12000,
+                    3000
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "no refusal or alert was left on the page at the end",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/room-outlines",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "room-outlines",
+          "checks": [
+            {
+              "name": "Make rectangle room at (12000, 0), 4000 by 3000, adds four walls, the parameters Width 4000 and Depth 3000 and one rectangle constraint with no slab and no roof",
+              "ok": true,
+              "detail": {
+                "constraint": {
+                  "id": "15e2b37f-77a2-4690-8965-1935f5e18f26",
+                  "revision": 1,
+                  "kind": "rectangle",
+                  "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+                  "origin": [
+                    12000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "fb14f7b6-dfab-453d-a014-0054c69deeac",
+                    "919f5abc-d557-4054-b86f-5af44e4d653f",
+                    "9bf53816-3009-4b70-9036-e249da0f8bab",
+                    "ceb01df0-b41c-45a1-afde-262625f1ea3c"
+                  ]
+                },
+                "parameters": [
+                  {
+                    "id": "b0dd7cb5-b85a-4ba1-ab8f-454bd94120c9",
+                    "revision": 1,
+                    "name": "Width",
+                    "value": 4000
+                  },
+                  {
+                    "id": "32d7187c-11fa-49f6-a32b-974bb74a2905",
+                    "revision": 1,
+                    "name": "Depth",
+                    "value": 3000
+                  }
+                ]
+              }
+            },
+            {
+              "name": "the constraint list says: a rectangle room: Width by Depth, and offers Add floor slab and Add roof",
+              "ok": true,
+              "detail": "a rectangle room: Width by Depth Remove Add floor slab Add roof"
+            },
+            {
+              "name": "Add floor slab puts a new slab on the room's four corners (12000, 0) (16000, 0) (16000, 3000) (12000, 3000), named Slab 2 as the Slab tool would, 150 mm of concrete, and the room names it",
+              "ok": true,
+              "detail": {
+                "slab": {
+                  "id": "54aecb57-8571-4817-bda4-2815b15ae191",
+                  "revision": 1,
+                  "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+                  "name": "Slab 2",
+                  "points": [
+                    [
+                      12000,
+                      0
+                    ],
+                    [
+                      16000,
+                      0
+                    ],
+                    [
+                      16000,
+                      3000
+                    ],
+                    [
+                      12000,
+                      3000
+                    ]
+                  ],
+                  "thickness": 150,
+                  "offset": 0,
+                  "material": "Concrete"
+                },
+                "constraint": {
+                  "id": "15e2b37f-77a2-4690-8965-1935f5e18f26",
+                  "revision": 2,
+                  "kind": "rectangle",
+                  "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+                  "origin": [
+                    12000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "fb14f7b6-dfab-453d-a014-0054c69deeac",
+                    "919f5abc-d557-4054-b86f-5af44e4d653f",
+                    "9bf53816-3009-4b70-9036-e249da0f8bab",
+                    "ceb01df0-b41c-45a1-afde-262625f1ea3c"
+                  ],
+                  "slabId": "54aecb57-8571-4817-bda4-2815b15ae191"
+                }
+              }
+            },
+            {
+              "name": "and the slab's corners are the room's walls' corners as stored (the walls start where the slab does)",
+              "ok": true
+            },
+            {
+              "name": "the slab is selected and the inspector says: this floor slab follows the rectangle room Width by Depth, offers Width 4000 and Depth 3000 and Release floor slab",
+              "ok": true,
+              "detail": {
+                "says": "This floor slab follows the rectangle room Width by Depth: its outline is the room's four corners, so it changes with the parameters. Change them here, release it from the room to edit its outline fre",
+                "selection": "Selected: 1 slab"
+              }
+            },
+            {
+              "name": "the plan draws the slab as a 4000 by 3000 mm shape (the SVG's own measure of the marks it draws for it)",
+              "ok": true,
+              "detail": {
+                "w": 4000,
+                "h": 3000,
+                "n": 2
+              }
+            },
+            {
+              "name": "Add roof puts a new roof on the same four corners, named Roof 2, 450 mm eaves, four edges at 22.5 degrees, and the room names it too",
+              "ok": true,
+              "detail": {
+                "roof": {
+                  "id": "a9a95e48-1525-4be8-b6e5-8a01a61646c4",
+                  "revision": 1,
+                  "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+                  "name": "Roof 2",
+                  "points": [
+                    [
+                      12000,
+                      0
+                    ],
+                    [
+                      16000,
+                      0
+                    ],
+                    [
+                      16000,
+                      3000
+                    ],
+                    [
+                      12000,
+                      3000
+                    ]
+                  ],
+                  "offset": 2700,
+                  "eaves": 450,
+                  "fasciaHeight": 140,
+                  "fasciaThickness": 20,
+                  "gutterEnabled": true,
+                  "gutterWidth": 125,
+                  "gutterDepth": 90,
+                  "gutterThickness": 1.2,
+                  "edges": [
+                    {
+                      "pitch": 22.5,
+                      "gable": false
+                    },
+                    {
+                      "pitch": 22.5,
+                      "gable": false
+                    },
+                    {
+                      "pitch": 22.5,
+                      "gable": false
+                    },
+                    {
+                      "pitch": 22.5,
+                      "gable": false
+                    }
+                  ]
+                },
+                "constraint": {
+                  "id": "15e2b37f-77a2-4690-8965-1935f5e18f26",
+                  "revision": 3,
+                  "kind": "rectangle",
+                  "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+                  "origin": [
+                    12000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "fb14f7b6-dfab-453d-a014-0054c69deeac",
+                    "919f5abc-d557-4054-b86f-5af44e4d653f",
+                    "9bf53816-3009-4b70-9036-e249da0f8bab",
+                    "ceb01df0-b41c-45a1-afde-262625f1ea3c"
+                  ],
+                  "slabId": "54aecb57-8571-4817-bda4-2815b15ae191",
+                  "roofId": "a9a95e48-1525-4be8-b6e5-8a01a61646c4"
+                }
+              }
+            },
+            {
+              "name": "the constraint list now says: a rectangle room: Width by Depth, with its floor slab and roof, and offers to release each",
+              "ok": true,
+              "detail": "a rectangle room: Width by Depth, with its floor slab and roof Remove Release floor slab Release roof"
+            },
+            {
+              "name": "the roof is selected and the inspector says this roof follows the room",
+              "ok": true,
+              "detail": "Selected: 1 roof"
+            },
+            {
+              "name": "Width set to 6500 in the roof's inspector moves the four walls, the slab and the roof together: all three on (12000, 0) (18500, 0) (18500, 3000) (12000, 3000)",
+              "ok": true,
+              "detail": {
+                "walls": [
+                  [
+                    12000,
+                    0
+                  ],
+                  [
+                    18500,
+                    0
+                  ],
+                  [
+                    18500,
+                    3000
+                  ],
+                  [
+                    12000,
+                    3000
+                  ]
+                ],
+                "slab": [
+                  [
+                    12000,
+                    0
+                  ],
+                  [
+                    18500,
+                    0
+                  ],
+                  [
+                    18500,
+                    3000
+                  ],
+                  [
+                    12000,
+                    3000
+                  ]
+                ],
+                "roof": [
+                  [
+                    12000,
+                    0
+                  ],
+                  [
+                    18500,
+                    0
+                  ],
+                  [
+                    18500,
+                    3000
+                  ],
+                  [
+                    12000,
+                    3000
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "it was one saved step, and the slab's and the roof's other fields are as they were (thickness, material, eaves, pitches)",
+              "ok": true,
+              "detail": {
+                "revision": 6,
+                "was": 5
+              }
+            },
+            {
+              "name": "the plan now draws the slab as a 6500 by 3000 mm shape (what the screen draws, not just the stored numbers)",
+              "ok": true,
+              "detail": {
+                "before": {
+                  "w": 4000,
+                  "h": 3000,
+                  "n": 2
+                },
+                "after": {
+                  "w": 6500,
+                  "h": 3000,
+                  "n": 2
+                }
+              }
+            },
+            {
+              "name": "Undo names the step (change parameters) and puts the walls, the slab and the roof back on 4000 by 3000",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change parameters",
+                "width": 4000
+              }
+            },
+            {
+              "name": "the Move panel on the slab is refused in the preview in a sentence naming the room's parameters, and nothing changes",
+              "ok": true,
+              "detail": "Move 1 slab by 500, 0 mm 1 item will change. Nothing has changed yet. 54aecb57 Slab 2 points changed Slab 2 is driven by the parameters Width and Depth: its outline cannot be changed directly. Change the parameter, or release the slab from the room to edit it "
+            },
+            {
+              "name": "typing another X for the slab's third vertex is refused in the same sentence, and the slab does not change",
+              "ok": true,
+              "detail": {
+                "refusedVertex": "Slab 2 is driven by the parameters Width and Depth: its outline cannot be changed directly. Change the parameter, or release the slab from the room to edit it freely. x"
+              }
+            },
+            {
+              "name": "after a reload the room still names its slab and its roof, and both are on the corners",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "15e2b37f-77a2-4690-8965-1935f5e18f26",
+                  "revision": 3,
+                  "kind": "rectangle",
+                  "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+                  "origin": [
+                    12000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "fb14f7b6-dfab-453d-a014-0054c69deeac",
+                    "919f5abc-d557-4054-b86f-5af44e4d653f",
+                    "9bf53816-3009-4b70-9036-e249da0f8bab",
+                    "ceb01df0-b41c-45a1-afde-262625f1ea3c"
+                  ],
+                  "slabId": "54aecb57-8571-4817-bda4-2815b15ae191",
+                  "roofId": "a9a95e48-1525-4be8-b6e5-8a01a61646c4"
+                }
+              ]
+            },
+            {
+              "name": "deleting the slab (Delete selected element in the inspector) removes the slab only: the room keeps its roof and four walls and has no slab",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "15e2b37f-77a2-4690-8965-1935f5e18f26",
+                  "revision": 4,
+                  "kind": "rectangle",
+                  "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+                  "origin": [
+                    12000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "fb14f7b6-dfab-453d-a014-0054c69deeac",
+                    "919f5abc-d557-4054-b86f-5af44e4d653f",
+                    "9bf53816-3009-4b70-9036-e249da0f8bab",
+                    "ceb01df0-b41c-45a1-afde-262625f1ea3c"
+                  ],
+                  "roofId": "a9a95e48-1525-4be8-b6e5-8a01a61646c4"
+                }
+              ]
+            },
+            {
+              "name": "the constraint list says: with its roof, and offers Add floor slab again",
+              "ok": true,
+              "detail": "a rectangle room: Width by Depth, with its roof Remove Add floor slab Release roof"
+            },
+            {
+              "name": "Width set to 5000 in the Parameters panel still moves the roof with the walls: all on (12000, 0) (17000, 0) (17000, 3000) (12000, 3000)",
+              "ok": true,
+              "detail": {
+                "roof": [
+                  [
+                    12000,
+                    0
+                  ],
+                  [
+                    17000,
+                    0
+                  ],
+                  [
+                    17000,
+                    3000
+                  ],
+                  [
+                    12000,
+                    3000
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "Release roof keeps the roof where it is (on 5000 by 3000) and the room no longer names it",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "15e2b37f-77a2-4690-8965-1935f5e18f26",
+                  "revision": 5,
+                  "kind": "rectangle",
+                  "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+                  "origin": [
+                    12000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "fb14f7b6-dfab-453d-a014-0054c69deeac",
+                    "919f5abc-d557-4054-b86f-5af44e4d653f",
+                    "9bf53816-3009-4b70-9036-e249da0f8bab",
+                    "ceb01df0-b41c-45a1-afde-262625f1ea3c"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Width set to 4500 now moves the walls and leaves the released roof on 5000 by 3000",
+              "ok": true,
+              "detail": {
+                "roof": [
+                  [
+                    12000,
+                    0
+                  ],
+                  [
+                    17000,
+                    0
+                  ],
+                  [
+                    17000,
+                    3000
+                  ],
+                  [
+                    12000,
+                    3000
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "no refusal or alert was left on the page at the end",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the new floor slab selected: the inspector says it follows the rectangle room, offers Width and Depth and Release floor slab",
+      "file": "runs/desktop-1280x800/01-slab-follows-room.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 137753,
+      "sha256": "fd86a293c6d1151bc523efec4563203e44142fc06b7f70c7b61a3f004d303620"
+    },
+    {
+      "kind": "the Parameters panel after Add floor slab and Add roof: the room described with its floor slab and roof, and a release button for each",
+      "file": "runs/desktop-1280x800/02-constraint-list.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131006,
+      "sha256": "9c185e2b5f52e110edc83eab537bc5e5930974bcaf0bd30f85a461a0cf5f6685"
+    },
+    {
+      "kind": "the plan and the live 3D view after Width 6500: the room's walls are wider and so is its roof, which follows them",
+      "file": "runs/desktop-1280x800/03-room-after-width.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 128545,
+      "sha256": "b973843ef2d86ce333bee4b9eeb935026eb36797e724b5ef4526d0a333b80ab7"
+    },
+    {
+      "kind": "the Move preview for the floor slab: refused in words naming the room's parameters",
+      "file": "runs/desktop-1280x800/04-move-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131351,
+      "sha256": "6c107ee660bcd770e59c7a41c5a8af1d784c20a3a0e8546eb8259a3ca62ecc45"
+    },
+    {
+      "kind": "a typed X for the floor slab's third vertex: refused in words naming the room's parameters, the slab unchanged",
+      "file": "runs/desktop-1280x800/05-vertex-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129510,
+      "sha256": "c3b994dbbffae6bac835134de56c9c5d30ea20b01bbb7c42deeead55fc6e69a3"
+    },
+    {
+      "kind": "the new floor slab selected: the inspector says it follows the rectangle room, offers Width and Depth and Release floor slab",
+      "file": "runs/tablet-834x1112/01-slab-follows-room.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 149456,
+      "sha256": "a6e5cb7ce9693309b654cfa6a345d245c8df1d103c2c447b17280bb0dd0a43a3"
+    },
+    {
+      "kind": "the Parameters panel after Add floor slab and Add roof: the room described with its floor slab and roof, and a release button for each",
+      "file": "runs/tablet-834x1112/02-constraint-list.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 144648,
+      "sha256": "7fb90e19912a7451f22ac642e56524f788aeecf128be3413643f6a8a8d3a8226"
+    },
+    {
+      "kind": "the plan and the live 3D view after Width 6500: the room's walls are wider and so is its roof, which follows them",
+      "file": "runs/tablet-834x1112/03-room-after-width.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 150639,
+      "sha256": "116ada42da8bd828c44e84ebb44e181b7d2ad952485fb3659739e3b3c0e4d621"
+    },
+    {
+      "kind": "the Move preview for the floor slab: refused in words naming the room's parameters",
+      "file": "runs/tablet-834x1112/04-move-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 158437,
+      "sha256": "2162dbc7ea2c212851c7ae6249c8751d072238404df2c26af033ed7459cb9fc0"
+    },
+    {
+      "kind": "a typed X for the floor slab's third vertex: refused in words naming the room's parameters, the slab unchanged",
+      "file": "runs/tablet-834x1112/05-vertex-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 153406,
+      "sha256": "4c995f7fb48d0fbaf04ed54b518560b12d02c154c912f47dd36422bb50f5f983"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "Make rectangle room at (12000, 0), 4000 by 3000, adds four walls, the parameters Width 4000 and Depth 3000 and one rectangle constraint with no slab and no roof",
+      "ok": true,
+      "detail": {
+        "constraint": {
+          "id": "e7f6f3c5-68c4-4bfb-8fa7-e6d9f42cfdec",
+          "revision": 1,
+          "kind": "rectangle",
+          "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+          "origin": [
+            12000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "45b9fe0f-4a01-4fd2-8537-44b1f7274306",
+            "21887e2f-c1a2-4c7b-9638-478a8ffc4651",
+            "ee5dbc48-9ded-45ac-8947-a5471582e7a5",
+            "47605835-21c4-4d4d-ab8b-05a57b938032"
+          ]
+        },
+        "parameters": [
+          {
+            "id": "53fc8759-75d4-4d1a-99df-61b89baa58a0",
+            "revision": 1,
+            "name": "Width",
+            "value": 4000
+          },
+          {
+            "id": "85d11ea9-306a-43f4-8311-0084c4b6797c",
+            "revision": 1,
+            "name": "Depth",
+            "value": 3000
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "the constraint list says: a rectangle room: Width by Depth, and offers Add floor slab and Add roof",
+      "ok": true,
+      "detail": "a rectangle room: Width by Depth Remove Add floor slab Add roof"
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "Add floor slab puts a new slab on the room's four corners (12000, 0) (16000, 0) (16000, 3000) (12000, 3000), named Slab 2 as the Slab tool would, 150 mm of concrete, and the room names it",
+      "ok": true,
+      "detail": {
+        "slab": {
+          "id": "0b4d3de9-44e4-4638-bfaa-857fe6bae805",
+          "revision": 1,
+          "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+          "name": "Slab 2",
+          "points": [
+            [
+              12000,
+              0
+            ],
+            [
+              16000,
+              0
+            ],
+            [
+              16000,
+              3000
+            ],
+            [
+              12000,
+              3000
+            ]
+          ],
+          "thickness": 150,
+          "offset": 0,
+          "material": "Concrete"
+        },
+        "constraint": {
+          "id": "e7f6f3c5-68c4-4bfb-8fa7-e6d9f42cfdec",
+          "revision": 2,
+          "kind": "rectangle",
+          "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+          "origin": [
+            12000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "45b9fe0f-4a01-4fd2-8537-44b1f7274306",
+            "21887e2f-c1a2-4c7b-9638-478a8ffc4651",
+            "ee5dbc48-9ded-45ac-8947-a5471582e7a5",
+            "47605835-21c4-4d4d-ab8b-05a57b938032"
+          ],
+          "slabId": "0b4d3de9-44e4-4638-bfaa-857fe6bae805"
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "and the slab's corners are the room's walls' corners as stored (the walls start where the slab does)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "the slab is selected and the inspector says: this floor slab follows the rectangle room Width by Depth, offers Width 4000 and Depth 3000 and Release floor slab",
+      "ok": true,
+      "detail": {
+        "says": "This floor slab follows the rectangle room Width by Depth: its outline is the room's four corners, so it changes with the parameters. Change them here, release it from the room to edit its outline fre",
+        "selection": "Selected: 1 slab"
+      }
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "the plan draws the slab as a 4000 by 3000 mm shape (the SVG's own measure of the marks it draws for it)",
+      "ok": true,
+      "detail": {
+        "w": 4000,
+        "h": 3000,
+        "n": 2
+      }
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "Add roof puts a new roof on the same four corners, named Roof 2, 450 mm eaves, four edges at 22.5 degrees, and the room names it too",
+      "ok": true,
+      "detail": {
+        "roof": {
+          "id": "5769206c-f702-4b71-b0e5-51d6fbaf65fc",
+          "revision": 1,
+          "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+          "name": "Roof 2",
+          "points": [
+            [
+              12000,
+              0
+            ],
+            [
+              16000,
+              0
+            ],
+            [
+              16000,
+              3000
+            ],
+            [
+              12000,
+              3000
+            ]
+          ],
+          "offset": 2700,
+          "eaves": 450,
+          "fasciaHeight": 140,
+          "fasciaThickness": 20,
+          "gutterEnabled": true,
+          "gutterWidth": 125,
+          "gutterDepth": 90,
+          "gutterThickness": 1.2,
+          "edges": [
+            {
+              "pitch": 22.5,
+              "gable": false
+            },
+            {
+              "pitch": 22.5,
+              "gable": false
+            },
+            {
+              "pitch": 22.5,
+              "gable": false
+            },
+            {
+              "pitch": 22.5,
+              "gable": false
+            }
+          ]
+        },
+        "constraint": {
+          "id": "e7f6f3c5-68c4-4bfb-8fa7-e6d9f42cfdec",
+          "revision": 3,
+          "kind": "rectangle",
+          "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+          "origin": [
+            12000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "45b9fe0f-4a01-4fd2-8537-44b1f7274306",
+            "21887e2f-c1a2-4c7b-9638-478a8ffc4651",
+            "ee5dbc48-9ded-45ac-8947-a5471582e7a5",
+            "47605835-21c4-4d4d-ab8b-05a57b938032"
+          ],
+          "slabId": "0b4d3de9-44e4-4638-bfaa-857fe6bae805",
+          "roofId": "5769206c-f702-4b71-b0e5-51d6fbaf65fc"
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "the constraint list now says: a rectangle room: Width by Depth, with its floor slab and roof, and offers to release each",
+      "ok": true,
+      "detail": "a rectangle room: Width by Depth, with its floor slab and roof Remove Release floor slab Release roof"
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "the roof is selected and the inspector says this roof follows the room",
+      "ok": true,
+      "detail": "Selected: 1 roof"
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "Width set to 6500 in the roof's inspector moves the four walls, the slab and the roof together: all three on (12000, 0) (18500, 0) (18500, 3000) (12000, 3000)",
+      "ok": true,
+      "detail": {
+        "walls": [
+          [
+            12000,
+            0
+          ],
+          [
+            18500,
+            0
+          ],
+          [
+            18500,
+            3000
+          ],
+          [
+            12000,
+            3000
+          ]
+        ],
+        "slab": [
+          [
+            12000,
+            0
+          ],
+          [
+            18500,
+            0
+          ],
+          [
+            18500,
+            3000
+          ],
+          [
+            12000,
+            3000
+          ]
+        ],
+        "roof": [
+          [
+            12000,
+            0
+          ],
+          [
+            18500,
+            0
+          ],
+          [
+            18500,
+            3000
+          ],
+          [
+            12000,
+            3000
+          ]
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "it was one saved step, and the slab's and the roof's other fields are as they were (thickness, material, eaves, pitches)",
+      "ok": true,
+      "detail": {
+        "revision": 6,
+        "was": 5
+      }
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "the plan now draws the slab as a 6500 by 3000 mm shape (what the screen draws, not just the stored numbers)",
+      "ok": true,
+      "detail": {
+        "before": {
+          "w": 4000,
+          "h": 3000,
+          "n": 2
+        },
+        "after": {
+          "w": 6500,
+          "h": 3000,
+          "n": 2
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "Undo names the step (change parameters) and puts the walls, the slab and the roof back on 4000 by 3000",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change parameters",
+        "width": 4000
+      }
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "the Move panel on the slab is refused in the preview in a sentence naming the room's parameters, and nothing changes",
+      "ok": true,
+      "detail": "Move 1 slab by 500, 0 mm 1 item will change. Nothing has changed yet. 0b4d3de9 Slab 2 points changed Slab 2 is driven by the parameters Width and Depth: its outline cannot be changed directly. Change the parameter, or release the slab from the room to edit it "
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "typing another X for the slab's third vertex is refused in the same sentence, and the slab does not change",
+      "ok": true,
+      "detail": {
+        "refusedVertex": "Slab 2 is driven by the parameters Width and Depth: its outline cannot be changed directly. Change the parameter, or release the slab from the room to edit it freely. x"
+      }
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "after a reload the room still names its slab and its roof, and both are on the corners",
+      "ok": true,
+      "detail": [
+        {
+          "id": "e7f6f3c5-68c4-4bfb-8fa7-e6d9f42cfdec",
+          "revision": 3,
+          "kind": "rectangle",
+          "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+          "origin": [
+            12000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "45b9fe0f-4a01-4fd2-8537-44b1f7274306",
+            "21887e2f-c1a2-4c7b-9638-478a8ffc4651",
+            "ee5dbc48-9ded-45ac-8947-a5471582e7a5",
+            "47605835-21c4-4d4d-ab8b-05a57b938032"
+          ],
+          "slabId": "0b4d3de9-44e4-4638-bfaa-857fe6bae805",
+          "roofId": "5769206c-f702-4b71-b0e5-51d6fbaf65fc"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "deleting the slab (Delete selected element in the inspector) removes the slab only: the room keeps its roof and four walls and has no slab",
+      "ok": true,
+      "detail": [
+        {
+          "id": "e7f6f3c5-68c4-4bfb-8fa7-e6d9f42cfdec",
+          "revision": 4,
+          "kind": "rectangle",
+          "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+          "origin": [
+            12000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "45b9fe0f-4a01-4fd2-8537-44b1f7274306",
+            "21887e2f-c1a2-4c7b-9638-478a8ffc4651",
+            "ee5dbc48-9ded-45ac-8947-a5471582e7a5",
+            "47605835-21c4-4d4d-ab8b-05a57b938032"
+          ],
+          "roofId": "5769206c-f702-4b71-b0e5-51d6fbaf65fc"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "the constraint list says: with its roof, and offers Add floor slab again",
+      "ok": true,
+      "detail": "a rectangle room: Width by Depth, with its roof Remove Add floor slab Release roof"
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "Width set to 5000 in the Parameters panel still moves the roof with the walls: all on (12000, 0) (17000, 0) (17000, 3000) (12000, 3000)",
+      "ok": true,
+      "detail": {
+        "roof": [
+          [
+            12000,
+            0
+          ],
+          [
+            17000,
+            0
+          ],
+          [
+            17000,
+            3000
+          ],
+          [
+            12000,
+            3000
+          ]
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "Release roof keeps the roof where it is (on 5000 by 3000) and the room no longer names it",
+      "ok": true,
+      "detail": [
+        {
+          "id": "e7f6f3c5-68c4-4bfb-8fa7-e6d9f42cfdec",
+          "revision": 5,
+          "kind": "rectangle",
+          "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+          "origin": [
+            12000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "45b9fe0f-4a01-4fd2-8537-44b1f7274306",
+            "21887e2f-c1a2-4c7b-9638-478a8ffc4651",
+            "ee5dbc48-9ded-45ac-8947-a5471582e7a5",
+            "47605835-21c4-4d4d-ab8b-05a57b938032"
+          ]
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "Width set to 4500 now moves the walls and leaves the released roof on 5000 by 3000",
+      "ok": true,
+      "detail": {
+        "roof": [
+          [
+            12000,
+            0
+          ],
+          [
+            17000,
+            0
+          ],
+          [
+            17000,
+            3000
+          ],
+          [
+            12000,
+            3000
+          ]
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/room-outlines",
+      "name": "no refusal or alert was left on the page at the end",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "Make rectangle room at (12000, 0), 4000 by 3000, adds four walls, the parameters Width 4000 and Depth 3000 and one rectangle constraint with no slab and no roof",
+      "ok": true,
+      "detail": {
+        "constraint": {
+          "id": "15e2b37f-77a2-4690-8965-1935f5e18f26",
+          "revision": 1,
+          "kind": "rectangle",
+          "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+          "origin": [
+            12000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "fb14f7b6-dfab-453d-a014-0054c69deeac",
+            "919f5abc-d557-4054-b86f-5af44e4d653f",
+            "9bf53816-3009-4b70-9036-e249da0f8bab",
+            "ceb01df0-b41c-45a1-afde-262625f1ea3c"
+          ]
+        },
+        "parameters": [
+          {
+            "id": "b0dd7cb5-b85a-4ba1-ab8f-454bd94120c9",
+            "revision": 1,
+            "name": "Width",
+            "value": 4000
+          },
+          {
+            "id": "32d7187c-11fa-49f6-a32b-974bb74a2905",
+            "revision": 1,
+            "name": "Depth",
+            "value": 3000
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "the constraint list says: a rectangle room: Width by Depth, and offers Add floor slab and Add roof",
+      "ok": true,
+      "detail": "a rectangle room: Width by Depth Remove Add floor slab Add roof"
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "Add floor slab puts a new slab on the room's four corners (12000, 0) (16000, 0) (16000, 3000) (12000, 3000), named Slab 2 as the Slab tool would, 150 mm of concrete, and the room names it",
+      "ok": true,
+      "detail": {
+        "slab": {
+          "id": "54aecb57-8571-4817-bda4-2815b15ae191",
+          "revision": 1,
+          "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+          "name": "Slab 2",
+          "points": [
+            [
+              12000,
+              0
+            ],
+            [
+              16000,
+              0
+            ],
+            [
+              16000,
+              3000
+            ],
+            [
+              12000,
+              3000
+            ]
+          ],
+          "thickness": 150,
+          "offset": 0,
+          "material": "Concrete"
+        },
+        "constraint": {
+          "id": "15e2b37f-77a2-4690-8965-1935f5e18f26",
+          "revision": 2,
+          "kind": "rectangle",
+          "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+          "origin": [
+            12000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "fb14f7b6-dfab-453d-a014-0054c69deeac",
+            "919f5abc-d557-4054-b86f-5af44e4d653f",
+            "9bf53816-3009-4b70-9036-e249da0f8bab",
+            "ceb01df0-b41c-45a1-afde-262625f1ea3c"
+          ],
+          "slabId": "54aecb57-8571-4817-bda4-2815b15ae191"
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "and the slab's corners are the room's walls' corners as stored (the walls start where the slab does)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "the slab is selected and the inspector says: this floor slab follows the rectangle room Width by Depth, offers Width 4000 and Depth 3000 and Release floor slab",
+      "ok": true,
+      "detail": {
+        "says": "This floor slab follows the rectangle room Width by Depth: its outline is the room's four corners, so it changes with the parameters. Change them here, release it from the room to edit its outline fre",
+        "selection": "Selected: 1 slab"
+      }
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "the plan draws the slab as a 4000 by 3000 mm shape (the SVG's own measure of the marks it draws for it)",
+      "ok": true,
+      "detail": {
+        "w": 4000,
+        "h": 3000,
+        "n": 2
+      }
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "Add roof puts a new roof on the same four corners, named Roof 2, 450 mm eaves, four edges at 22.5 degrees, and the room names it too",
+      "ok": true,
+      "detail": {
+        "roof": {
+          "id": "a9a95e48-1525-4be8-b6e5-8a01a61646c4",
+          "revision": 1,
+          "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+          "name": "Roof 2",
+          "points": [
+            [
+              12000,
+              0
+            ],
+            [
+              16000,
+              0
+            ],
+            [
+              16000,
+              3000
+            ],
+            [
+              12000,
+              3000
+            ]
+          ],
+          "offset": 2700,
+          "eaves": 450,
+          "fasciaHeight": 140,
+          "fasciaThickness": 20,
+          "gutterEnabled": true,
+          "gutterWidth": 125,
+          "gutterDepth": 90,
+          "gutterThickness": 1.2,
+          "edges": [
+            {
+              "pitch": 22.5,
+              "gable": false
+            },
+            {
+              "pitch": 22.5,
+              "gable": false
+            },
+            {
+              "pitch": 22.5,
+              "gable": false
+            },
+            {
+              "pitch": 22.5,
+              "gable": false
+            }
+          ]
+        },
+        "constraint": {
+          "id": "15e2b37f-77a2-4690-8965-1935f5e18f26",
+          "revision": 3,
+          "kind": "rectangle",
+          "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+          "origin": [
+            12000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "fb14f7b6-dfab-453d-a014-0054c69deeac",
+            "919f5abc-d557-4054-b86f-5af44e4d653f",
+            "9bf53816-3009-4b70-9036-e249da0f8bab",
+            "ceb01df0-b41c-45a1-afde-262625f1ea3c"
+          ],
+          "slabId": "54aecb57-8571-4817-bda4-2815b15ae191",
+          "roofId": "a9a95e48-1525-4be8-b6e5-8a01a61646c4"
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "the constraint list now says: a rectangle room: Width by Depth, with its floor slab and roof, and offers to release each",
+      "ok": true,
+      "detail": "a rectangle room: Width by Depth, with its floor slab and roof Remove Release floor slab Release roof"
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "the roof is selected and the inspector says this roof follows the room",
+      "ok": true,
+      "detail": "Selected: 1 roof"
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "Width set to 6500 in the roof's inspector moves the four walls, the slab and the roof together: all three on (12000, 0) (18500, 0) (18500, 3000) (12000, 3000)",
+      "ok": true,
+      "detail": {
+        "walls": [
+          [
+            12000,
+            0
+          ],
+          [
+            18500,
+            0
+          ],
+          [
+            18500,
+            3000
+          ],
+          [
+            12000,
+            3000
+          ]
+        ],
+        "slab": [
+          [
+            12000,
+            0
+          ],
+          [
+            18500,
+            0
+          ],
+          [
+            18500,
+            3000
+          ],
+          [
+            12000,
+            3000
+          ]
+        ],
+        "roof": [
+          [
+            12000,
+            0
+          ],
+          [
+            18500,
+            0
+          ],
+          [
+            18500,
+            3000
+          ],
+          [
+            12000,
+            3000
+          ]
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "it was one saved step, and the slab's and the roof's other fields are as they were (thickness, material, eaves, pitches)",
+      "ok": true,
+      "detail": {
+        "revision": 6,
+        "was": 5
+      }
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "the plan now draws the slab as a 6500 by 3000 mm shape (what the screen draws, not just the stored numbers)",
+      "ok": true,
+      "detail": {
+        "before": {
+          "w": 4000,
+          "h": 3000,
+          "n": 2
+        },
+        "after": {
+          "w": 6500,
+          "h": 3000,
+          "n": 2
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "Undo names the step (change parameters) and puts the walls, the slab and the roof back on 4000 by 3000",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change parameters",
+        "width": 4000
+      }
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "the Move panel on the slab is refused in the preview in a sentence naming the room's parameters, and nothing changes",
+      "ok": true,
+      "detail": "Move 1 slab by 500, 0 mm 1 item will change. Nothing has changed yet. 54aecb57 Slab 2 points changed Slab 2 is driven by the parameters Width and Depth: its outline cannot be changed directly. Change the parameter, or release the slab from the room to edit it "
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "typing another X for the slab's third vertex is refused in the same sentence, and the slab does not change",
+      "ok": true,
+      "detail": {
+        "refusedVertex": "Slab 2 is driven by the parameters Width and Depth: its outline cannot be changed directly. Change the parameter, or release the slab from the room to edit it freely. x"
+      }
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "after a reload the room still names its slab and its roof, and both are on the corners",
+      "ok": true,
+      "detail": [
+        {
+          "id": "15e2b37f-77a2-4690-8965-1935f5e18f26",
+          "revision": 3,
+          "kind": "rectangle",
+          "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+          "origin": [
+            12000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "fb14f7b6-dfab-453d-a014-0054c69deeac",
+            "919f5abc-d557-4054-b86f-5af44e4d653f",
+            "9bf53816-3009-4b70-9036-e249da0f8bab",
+            "ceb01df0-b41c-45a1-afde-262625f1ea3c"
+          ],
+          "slabId": "54aecb57-8571-4817-bda4-2815b15ae191",
+          "roofId": "a9a95e48-1525-4be8-b6e5-8a01a61646c4"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "deleting the slab (Delete selected element in the inspector) removes the slab only: the room keeps its roof and four walls and has no slab",
+      "ok": true,
+      "detail": [
+        {
+          "id": "15e2b37f-77a2-4690-8965-1935f5e18f26",
+          "revision": 4,
+          "kind": "rectangle",
+          "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+          "origin": [
+            12000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "fb14f7b6-dfab-453d-a014-0054c69deeac",
+            "919f5abc-d557-4054-b86f-5af44e4d653f",
+            "9bf53816-3009-4b70-9036-e249da0f8bab",
+            "ceb01df0-b41c-45a1-afde-262625f1ea3c"
+          ],
+          "roofId": "a9a95e48-1525-4be8-b6e5-8a01a61646c4"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "the constraint list says: with its roof, and offers Add floor slab again",
+      "ok": true,
+      "detail": "a rectangle room: Width by Depth, with its roof Remove Add floor slab Release roof"
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "Width set to 5000 in the Parameters panel still moves the roof with the walls: all on (12000, 0) (17000, 0) (17000, 3000) (12000, 3000)",
+      "ok": true,
+      "detail": {
+        "roof": [
+          [
+            12000,
+            0
+          ],
+          [
+            17000,
+            0
+          ],
+          [
+            17000,
+            3000
+          ],
+          [
+            12000,
+            3000
+          ]
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "Release roof keeps the roof where it is (on 5000 by 3000) and the room no longer names it",
+      "ok": true,
+      "detail": [
+        {
+          "id": "15e2b37f-77a2-4690-8965-1935f5e18f26",
+          "revision": 5,
+          "kind": "rectangle",
+          "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+          "origin": [
+            12000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "fb14f7b6-dfab-453d-a014-0054c69deeac",
+            "919f5abc-d557-4054-b86f-5af44e4d653f",
+            "9bf53816-3009-4b70-9036-e249da0f8bab",
+            "ceb01df0-b41c-45a1-afde-262625f1ea3c"
+          ]
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "Width set to 4500 now moves the walls and leaves the released roof on 5000 by 3000",
+      "ok": true,
+      "detail": {
+        "roof": [
+          [
+            12000,
+            0
+          ],
+          [
+            17000,
+            0
+          ],
+          [
+            17000,
+            3000
+          ],
+          [
+            12000,
+            3000
+          ]
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/room-outlines",
+      "name": "no refusal or alert was left on the page at the end",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/room-outlines",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "room-outlines",
+      "checks": [
+        {
+          "name": "Make rectangle room at (12000, 0), 4000 by 3000, adds four walls, the parameters Width 4000 and Depth 3000 and one rectangle constraint with no slab and no roof",
+          "ok": true,
+          "detail": {
+            "constraint": {
+              "id": "e7f6f3c5-68c4-4bfb-8fa7-e6d9f42cfdec",
+              "revision": 1,
+              "kind": "rectangle",
+              "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+              "origin": [
+                12000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "45b9fe0f-4a01-4fd2-8537-44b1f7274306",
+                "21887e2f-c1a2-4c7b-9638-478a8ffc4651",
+                "ee5dbc48-9ded-45ac-8947-a5471582e7a5",
+                "47605835-21c4-4d4d-ab8b-05a57b938032"
+              ]
+            },
+            "parameters": [
+              {
+                "id": "53fc8759-75d4-4d1a-99df-61b89baa58a0",
+                "revision": 1,
+                "name": "Width",
+                "value": 4000
+              },
+              {
+                "id": "85d11ea9-306a-43f4-8311-0084c4b6797c",
+                "revision": 1,
+                "name": "Depth",
+                "value": 3000
+              }
+            ]
+          }
+        },
+        {
+          "name": "the constraint list says: a rectangle room: Width by Depth, and offers Add floor slab and Add roof",
+          "ok": true,
+          "detail": "a rectangle room: Width by Depth Remove Add floor slab Add roof"
+        },
+        {
+          "name": "Add floor slab puts a new slab on the room's four corners (12000, 0) (16000, 0) (16000, 3000) (12000, 3000), named Slab 2 as the Slab tool would, 150 mm of concrete, and the room names it",
+          "ok": true,
+          "detail": {
+            "slab": {
+              "id": "0b4d3de9-44e4-4638-bfaa-857fe6bae805",
+              "revision": 1,
+              "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+              "name": "Slab 2",
+              "points": [
+                [
+                  12000,
+                  0
+                ],
+                [
+                  16000,
+                  0
+                ],
+                [
+                  16000,
+                  3000
+                ],
+                [
+                  12000,
+                  3000
+                ]
+              ],
+              "thickness": 150,
+              "offset": 0,
+              "material": "Concrete"
+            },
+            "constraint": {
+              "id": "e7f6f3c5-68c4-4bfb-8fa7-e6d9f42cfdec",
+              "revision": 2,
+              "kind": "rectangle",
+              "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+              "origin": [
+                12000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "45b9fe0f-4a01-4fd2-8537-44b1f7274306",
+                "21887e2f-c1a2-4c7b-9638-478a8ffc4651",
+                "ee5dbc48-9ded-45ac-8947-a5471582e7a5",
+                "47605835-21c4-4d4d-ab8b-05a57b938032"
+              ],
+              "slabId": "0b4d3de9-44e4-4638-bfaa-857fe6bae805"
+            }
+          }
+        },
+        {
+          "name": "and the slab's corners are the room's walls' corners as stored (the walls start where the slab does)",
+          "ok": true
+        },
+        {
+          "name": "the slab is selected and the inspector says: this floor slab follows the rectangle room Width by Depth, offers Width 4000 and Depth 3000 and Release floor slab",
+          "ok": true,
+          "detail": {
+            "says": "This floor slab follows the rectangle room Width by Depth: its outline is the room's four corners, so it changes with the parameters. Change them here, release it from the room to edit its outline fre",
+            "selection": "Selected: 1 slab"
+          }
+        },
+        {
+          "name": "the plan draws the slab as a 4000 by 3000 mm shape (the SVG's own measure of the marks it draws for it)",
+          "ok": true,
+          "detail": {
+            "w": 4000,
+            "h": 3000,
+            "n": 2
+          }
+        },
+        {
+          "name": "Add roof puts a new roof on the same four corners, named Roof 2, 450 mm eaves, four edges at 22.5 degrees, and the room names it too",
+          "ok": true,
+          "detail": {
+            "roof": {
+              "id": "5769206c-f702-4b71-b0e5-51d6fbaf65fc",
+              "revision": 1,
+              "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+              "name": "Roof 2",
+              "points": [
+                [
+                  12000,
+                  0
+                ],
+                [
+                  16000,
+                  0
+                ],
+                [
+                  16000,
+                  3000
+                ],
+                [
+                  12000,
+                  3000
+                ]
+              ],
+              "offset": 2700,
+              "eaves": 450,
+              "fasciaHeight": 140,
+              "fasciaThickness": 20,
+              "gutterEnabled": true,
+              "gutterWidth": 125,
+              "gutterDepth": 90,
+              "gutterThickness": 1.2,
+              "edges": [
+                {
+                  "pitch": 22.5,
+                  "gable": false
+                },
+                {
+                  "pitch": 22.5,
+                  "gable": false
+                },
+                {
+                  "pitch": 22.5,
+                  "gable": false
+                },
+                {
+                  "pitch": 22.5,
+                  "gable": false
+                }
+              ]
+            },
+            "constraint": {
+              "id": "e7f6f3c5-68c4-4bfb-8fa7-e6d9f42cfdec",
+              "revision": 3,
+              "kind": "rectangle",
+              "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+              "origin": [
+                12000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "45b9fe0f-4a01-4fd2-8537-44b1f7274306",
+                "21887e2f-c1a2-4c7b-9638-478a8ffc4651",
+                "ee5dbc48-9ded-45ac-8947-a5471582e7a5",
+                "47605835-21c4-4d4d-ab8b-05a57b938032"
+              ],
+              "slabId": "0b4d3de9-44e4-4638-bfaa-857fe6bae805",
+              "roofId": "5769206c-f702-4b71-b0e5-51d6fbaf65fc"
+            }
+          }
+        },
+        {
+          "name": "the constraint list now says: a rectangle room: Width by Depth, with its floor slab and roof, and offers to release each",
+          "ok": true,
+          "detail": "a rectangle room: Width by Depth, with its floor slab and roof Remove Release floor slab Release roof"
+        },
+        {
+          "name": "the roof is selected and the inspector says this roof follows the room",
+          "ok": true,
+          "detail": "Selected: 1 roof"
+        },
+        {
+          "name": "Width set to 6500 in the roof's inspector moves the four walls, the slab and the roof together: all three on (12000, 0) (18500, 0) (18500, 3000) (12000, 3000)",
+          "ok": true,
+          "detail": {
+            "walls": [
+              [
+                12000,
+                0
+              ],
+              [
+                18500,
+                0
+              ],
+              [
+                18500,
+                3000
+              ],
+              [
+                12000,
+                3000
+              ]
+            ],
+            "slab": [
+              [
+                12000,
+                0
+              ],
+              [
+                18500,
+                0
+              ],
+              [
+                18500,
+                3000
+              ],
+              [
+                12000,
+                3000
+              ]
+            ],
+            "roof": [
+              [
+                12000,
+                0
+              ],
+              [
+                18500,
+                0
+              ],
+              [
+                18500,
+                3000
+              ],
+              [
+                12000,
+                3000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "it was one saved step, and the slab's and the roof's other fields are as they were (thickness, material, eaves, pitches)",
+          "ok": true,
+          "detail": {
+            "revision": 6,
+            "was": 5
+          }
+        },
+        {
+          "name": "the plan now draws the slab as a 6500 by 3000 mm shape (what the screen draws, not just the stored numbers)",
+          "ok": true,
+          "detail": {
+            "before": {
+              "w": 4000,
+              "h": 3000,
+              "n": 2
+            },
+            "after": {
+              "w": 6500,
+              "h": 3000,
+              "n": 2
+            }
+          }
+        },
+        {
+          "name": "Undo names the step (change parameters) and puts the walls, the slab and the roof back on 4000 by 3000",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change parameters",
+            "width": 4000
+          }
+        },
+        {
+          "name": "the Move panel on the slab is refused in the preview in a sentence naming the room's parameters, and nothing changes",
+          "ok": true,
+          "detail": "Move 1 slab by 500, 0 mm 1 item will change. Nothing has changed yet. 0b4d3de9 Slab 2 points changed Slab 2 is driven by the parameters Width and Depth: its outline cannot be changed directly. Change the parameter, or release the slab from the room to edit it "
+        },
+        {
+          "name": "typing another X for the slab's third vertex is refused in the same sentence, and the slab does not change",
+          "ok": true,
+          "detail": {
+            "refusedVertex": "Slab 2 is driven by the parameters Width and Depth: its outline cannot be changed directly. Change the parameter, or release the slab from the room to edit it freely. x"
+          }
+        },
+        {
+          "name": "after a reload the room still names its slab and its roof, and both are on the corners",
+          "ok": true,
+          "detail": [
+            {
+              "id": "e7f6f3c5-68c4-4bfb-8fa7-e6d9f42cfdec",
+              "revision": 3,
+              "kind": "rectangle",
+              "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+              "origin": [
+                12000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "45b9fe0f-4a01-4fd2-8537-44b1f7274306",
+                "21887e2f-c1a2-4c7b-9638-478a8ffc4651",
+                "ee5dbc48-9ded-45ac-8947-a5471582e7a5",
+                "47605835-21c4-4d4d-ab8b-05a57b938032"
+              ],
+              "slabId": "0b4d3de9-44e4-4638-bfaa-857fe6bae805",
+              "roofId": "5769206c-f702-4b71-b0e5-51d6fbaf65fc"
+            }
+          ]
+        },
+        {
+          "name": "deleting the slab (Delete selected element in the inspector) removes the slab only: the room keeps its roof and four walls and has no slab",
+          "ok": true,
+          "detail": [
+            {
+              "id": "e7f6f3c5-68c4-4bfb-8fa7-e6d9f42cfdec",
+              "revision": 4,
+              "kind": "rectangle",
+              "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+              "origin": [
+                12000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "45b9fe0f-4a01-4fd2-8537-44b1f7274306",
+                "21887e2f-c1a2-4c7b-9638-478a8ffc4651",
+                "ee5dbc48-9ded-45ac-8947-a5471582e7a5",
+                "47605835-21c4-4d4d-ab8b-05a57b938032"
+              ],
+              "roofId": "5769206c-f702-4b71-b0e5-51d6fbaf65fc"
+            }
+          ]
+        },
+        {
+          "name": "the constraint list says: with its roof, and offers Add floor slab again",
+          "ok": true,
+          "detail": "a rectangle room: Width by Depth, with its roof Remove Add floor slab Release roof"
+        },
+        {
+          "name": "Width set to 5000 in the Parameters panel still moves the roof with the walls: all on (12000, 0) (17000, 0) (17000, 3000) (12000, 3000)",
+          "ok": true,
+          "detail": {
+            "roof": [
+              [
+                12000,
+                0
+              ],
+              [
+                17000,
+                0
+              ],
+              [
+                17000,
+                3000
+              ],
+              [
+                12000,
+                3000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "Release roof keeps the roof where it is (on 5000 by 3000) and the room no longer names it",
+          "ok": true,
+          "detail": [
+            {
+              "id": "e7f6f3c5-68c4-4bfb-8fa7-e6d9f42cfdec",
+              "revision": 5,
+              "kind": "rectangle",
+              "levelId": "b53a0b7e-7580-4a53-8203-5236fb6ef469",
+              "origin": [
+                12000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "45b9fe0f-4a01-4fd2-8537-44b1f7274306",
+                "21887e2f-c1a2-4c7b-9638-478a8ffc4651",
+                "ee5dbc48-9ded-45ac-8947-a5471582e7a5",
+                "47605835-21c4-4d4d-ab8b-05a57b938032"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Width set to 4500 now moves the walls and leaves the released roof on 5000 by 3000",
+          "ok": true,
+          "detail": {
+            "roof": [
+              [
+                12000,
+                0
+              ],
+              [
+                17000,
+                0
+              ],
+              [
+                17000,
+                3000
+              ],
+              [
+                12000,
+                3000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "no refusal or alert was left on the page at the end",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/room-outlines",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "room-outlines",
+      "checks": [
+        {
+          "name": "Make rectangle room at (12000, 0), 4000 by 3000, adds four walls, the parameters Width 4000 and Depth 3000 and one rectangle constraint with no slab and no roof",
+          "ok": true,
+          "detail": {
+            "constraint": {
+              "id": "15e2b37f-77a2-4690-8965-1935f5e18f26",
+              "revision": 1,
+              "kind": "rectangle",
+              "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+              "origin": [
+                12000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "fb14f7b6-dfab-453d-a014-0054c69deeac",
+                "919f5abc-d557-4054-b86f-5af44e4d653f",
+                "9bf53816-3009-4b70-9036-e249da0f8bab",
+                "ceb01df0-b41c-45a1-afde-262625f1ea3c"
+              ]
+            },
+            "parameters": [
+              {
+                "id": "b0dd7cb5-b85a-4ba1-ab8f-454bd94120c9",
+                "revision": 1,
+                "name": "Width",
+                "value": 4000
+              },
+              {
+                "id": "32d7187c-11fa-49f6-a32b-974bb74a2905",
+                "revision": 1,
+                "name": "Depth",
+                "value": 3000
+              }
+            ]
+          }
+        },
+        {
+          "name": "the constraint list says: a rectangle room: Width by Depth, and offers Add floor slab and Add roof",
+          "ok": true,
+          "detail": "a rectangle room: Width by Depth Remove Add floor slab Add roof"
+        },
+        {
+          "name": "Add floor slab puts a new slab on the room's four corners (12000, 0) (16000, 0) (16000, 3000) (12000, 3000), named Slab 2 as the Slab tool would, 150 mm of concrete, and the room names it",
+          "ok": true,
+          "detail": {
+            "slab": {
+              "id": "54aecb57-8571-4817-bda4-2815b15ae191",
+              "revision": 1,
+              "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+              "name": "Slab 2",
+              "points": [
+                [
+                  12000,
+                  0
+                ],
+                [
+                  16000,
+                  0
+                ],
+                [
+                  16000,
+                  3000
+                ],
+                [
+                  12000,
+                  3000
+                ]
+              ],
+              "thickness": 150,
+              "offset": 0,
+              "material": "Concrete"
+            },
+            "constraint": {
+              "id": "15e2b37f-77a2-4690-8965-1935f5e18f26",
+              "revision": 2,
+              "kind": "rectangle",
+              "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+              "origin": [
+                12000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "fb14f7b6-dfab-453d-a014-0054c69deeac",
+                "919f5abc-d557-4054-b86f-5af44e4d653f",
+                "9bf53816-3009-4b70-9036-e249da0f8bab",
+                "ceb01df0-b41c-45a1-afde-262625f1ea3c"
+              ],
+              "slabId": "54aecb57-8571-4817-bda4-2815b15ae191"
+            }
+          }
+        },
+        {
+          "name": "and the slab's corners are the room's walls' corners as stored (the walls start where the slab does)",
+          "ok": true
+        },
+        {
+          "name": "the slab is selected and the inspector says: this floor slab follows the rectangle room Width by Depth, offers Width 4000 and Depth 3000 and Release floor slab",
+          "ok": true,
+          "detail": {
+            "says": "This floor slab follows the rectangle room Width by Depth: its outline is the room's four corners, so it changes with the parameters. Change them here, release it from the room to edit its outline fre",
+            "selection": "Selected: 1 slab"
+          }
+        },
+        {
+          "name": "the plan draws the slab as a 4000 by 3000 mm shape (the SVG's own measure of the marks it draws for it)",
+          "ok": true,
+          "detail": {
+            "w": 4000,
+            "h": 3000,
+            "n": 2
+          }
+        },
+        {
+          "name": "Add roof puts a new roof on the same four corners, named Roof 2, 450 mm eaves, four edges at 22.5 degrees, and the room names it too",
+          "ok": true,
+          "detail": {
+            "roof": {
+              "id": "a9a95e48-1525-4be8-b6e5-8a01a61646c4",
+              "revision": 1,
+              "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+              "name": "Roof 2",
+              "points": [
+                [
+                  12000,
+                  0
+                ],
+                [
+                  16000,
+                  0
+                ],
+                [
+                  16000,
+                  3000
+                ],
+                [
+                  12000,
+                  3000
+                ]
+              ],
+              "offset": 2700,
+              "eaves": 450,
+              "fasciaHeight": 140,
+              "fasciaThickness": 20,
+              "gutterEnabled": true,
+              "gutterWidth": 125,
+              "gutterDepth": 90,
+              "gutterThickness": 1.2,
+              "edges": [
+                {
+                  "pitch": 22.5,
+                  "gable": false
+                },
+                {
+                  "pitch": 22.5,
+                  "gable": false
+                },
+                {
+                  "pitch": 22.5,
+                  "gable": false
+                },
+                {
+                  "pitch": 22.5,
+                  "gable": false
+                }
+              ]
+            },
+            "constraint": {
+              "id": "15e2b37f-77a2-4690-8965-1935f5e18f26",
+              "revision": 3,
+              "kind": "rectangle",
+              "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+              "origin": [
+                12000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "fb14f7b6-dfab-453d-a014-0054c69deeac",
+                "919f5abc-d557-4054-b86f-5af44e4d653f",
+                "9bf53816-3009-4b70-9036-e249da0f8bab",
+                "ceb01df0-b41c-45a1-afde-262625f1ea3c"
+              ],
+              "slabId": "54aecb57-8571-4817-bda4-2815b15ae191",
+              "roofId": "a9a95e48-1525-4be8-b6e5-8a01a61646c4"
+            }
+          }
+        },
+        {
+          "name": "the constraint list now says: a rectangle room: Width by Depth, with its floor slab and roof, and offers to release each",
+          "ok": true,
+          "detail": "a rectangle room: Width by Depth, with its floor slab and roof Remove Release floor slab Release roof"
+        },
+        {
+          "name": "the roof is selected and the inspector says this roof follows the room",
+          "ok": true,
+          "detail": "Selected: 1 roof"
+        },
+        {
+          "name": "Width set to 6500 in the roof's inspector moves the four walls, the slab and the roof together: all three on (12000, 0) (18500, 0) (18500, 3000) (12000, 3000)",
+          "ok": true,
+          "detail": {
+            "walls": [
+              [
+                12000,
+                0
+              ],
+              [
+                18500,
+                0
+              ],
+              [
+                18500,
+                3000
+              ],
+              [
+                12000,
+                3000
+              ]
+            ],
+            "slab": [
+              [
+                12000,
+                0
+              ],
+              [
+                18500,
+                0
+              ],
+              [
+                18500,
+                3000
+              ],
+              [
+                12000,
+                3000
+              ]
+            ],
+            "roof": [
+              [
+                12000,
+                0
+              ],
+              [
+                18500,
+                0
+              ],
+              [
+                18500,
+                3000
+              ],
+              [
+                12000,
+                3000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "it was one saved step, and the slab's and the roof's other fields are as they were (thickness, material, eaves, pitches)",
+          "ok": true,
+          "detail": {
+            "revision": 6,
+            "was": 5
+          }
+        },
+        {
+          "name": "the plan now draws the slab as a 6500 by 3000 mm shape (what the screen draws, not just the stored numbers)",
+          "ok": true,
+          "detail": {
+            "before": {
+              "w": 4000,
+              "h": 3000,
+              "n": 2
+            },
+            "after": {
+              "w": 6500,
+              "h": 3000,
+              "n": 2
+            }
+          }
+        },
+        {
+          "name": "Undo names the step (change parameters) and puts the walls, the slab and the roof back on 4000 by 3000",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change parameters",
+            "width": 4000
+          }
+        },
+        {
+          "name": "the Move panel on the slab is refused in the preview in a sentence naming the room's parameters, and nothing changes",
+          "ok": true,
+          "detail": "Move 1 slab by 500, 0 mm 1 item will change. Nothing has changed yet. 54aecb57 Slab 2 points changed Slab 2 is driven by the parameters Width and Depth: its outline cannot be changed directly. Change the parameter, or release the slab from the room to edit it "
+        },
+        {
+          "name": "typing another X for the slab's third vertex is refused in the same sentence, and the slab does not change",
+          "ok": true,
+          "detail": {
+            "refusedVertex": "Slab 2 is driven by the parameters Width and Depth: its outline cannot be changed directly. Change the parameter, or release the slab from the room to edit it freely. x"
+          }
+        },
+        {
+          "name": "after a reload the room still names its slab and its roof, and both are on the corners",
+          "ok": true,
+          "detail": [
+            {
+              "id": "15e2b37f-77a2-4690-8965-1935f5e18f26",
+              "revision": 3,
+              "kind": "rectangle",
+              "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+              "origin": [
+                12000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "fb14f7b6-dfab-453d-a014-0054c69deeac",
+                "919f5abc-d557-4054-b86f-5af44e4d653f",
+                "9bf53816-3009-4b70-9036-e249da0f8bab",
+                "ceb01df0-b41c-45a1-afde-262625f1ea3c"
+              ],
+              "slabId": "54aecb57-8571-4817-bda4-2815b15ae191",
+              "roofId": "a9a95e48-1525-4be8-b6e5-8a01a61646c4"
+            }
+          ]
+        },
+        {
+          "name": "deleting the slab (Delete selected element in the inspector) removes the slab only: the room keeps its roof and four walls and has no slab",
+          "ok": true,
+          "detail": [
+            {
+              "id": "15e2b37f-77a2-4690-8965-1935f5e18f26",
+              "revision": 4,
+              "kind": "rectangle",
+              "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+              "origin": [
+                12000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "fb14f7b6-dfab-453d-a014-0054c69deeac",
+                "919f5abc-d557-4054-b86f-5af44e4d653f",
+                "9bf53816-3009-4b70-9036-e249da0f8bab",
+                "ceb01df0-b41c-45a1-afde-262625f1ea3c"
+              ],
+              "roofId": "a9a95e48-1525-4be8-b6e5-8a01a61646c4"
+            }
+          ]
+        },
+        {
+          "name": "the constraint list says: with its roof, and offers Add floor slab again",
+          "ok": true,
+          "detail": "a rectangle room: Width by Depth, with its roof Remove Add floor slab Release roof"
+        },
+        {
+          "name": "Width set to 5000 in the Parameters panel still moves the roof with the walls: all on (12000, 0) (17000, 0) (17000, 3000) (12000, 3000)",
+          "ok": true,
+          "detail": {
+            "roof": [
+              [
+                12000,
+                0
+              ],
+              [
+                17000,
+                0
+              ],
+              [
+                17000,
+                3000
+              ],
+              [
+                12000,
+                3000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "Release roof keeps the roof where it is (on 5000 by 3000) and the room no longer names it",
+          "ok": true,
+          "detail": [
+            {
+              "id": "15e2b37f-77a2-4690-8965-1935f5e18f26",
+              "revision": 5,
+              "kind": "rectangle",
+              "levelId": "e6721ef6-4295-4f98-81ab-156cb165c004",
+              "origin": [
+                12000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "fb14f7b6-dfab-453d-a014-0054c69deeac",
+                "919f5abc-d557-4054-b86f-5af44e4d653f",
+                "9bf53816-3009-4b70-9036-e249da0f8bab",
+                "ceb01df0-b41c-45a1-afde-262625f1ea3c"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Width set to 4500 now moves the walls and leaves the released roof on 5000 by 3000",
+          "ok": true,
+          "detail": {
+            "roof": [
+              [
+                12000,
+                0
+              ],
+              [
+                17000,
+                0
+              ],
+              [
+                17000,
+                3000
+              ],
+              [
+                12000,
+                3000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "no refusal or alert was left on the page at the end",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-06T02:51:17.691Z"
+}
