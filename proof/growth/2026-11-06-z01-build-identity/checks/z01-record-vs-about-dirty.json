@@ -1,0 +1,131 @@
+{
+  "schema": "xray.z01.record-vs-about/v1",
+  "phase": "dirty",
+  "tamper": null,
+  "record": {
+    "commit": "6e08fe0b99514140687e7d5e5c65f0caa412cd3f",
+    "changedFiles": 2,
+    "diffSha256": "8347d1aac098e2a5a07546e384235c78efeb1745919a4c165092d974b637023b",
+    "changes": [
+      {
+        "status": " M",
+        "path": "proof/growth/2026-10-29-z01-build-identity/fixture/tracked-note.txt"
+      },
+      {
+        "status": "??",
+        "path": "proof/growth/2026-11-06-z01-build-identity/fixture/untracked-note.txt",
+        "bytes": 101
+      }
+    ],
+    "artifactsSha256": "ca3c982b10287452972ec525e52f967e306284ff639c282ba61fc13980621e7b",
+    "files": 250
+  },
+  "keptBytes": 872,
+  "keptSha256": "8347d1aac098e2a5a07546e384235c78efeb1745919a4c165092d974b637023b",
+  "about": [
+    {
+      "size": "desktop-1280x800",
+      "thisCopy": "This copy: Built from commit 6e08fe0b9951 plus uncommitted changes in 2 files (changes SHA-256 8347d1aac098).",
+      "full": "Commit 6e08fe0b99514140687e7d5e5c65f0caa412cd3f; 2 changed files; changes SHA-256 8347d1aac098e2a5a07546e384235c78efeb1745919a4c165092d974b637023b"
+    },
+    {
+      "size": "tablet-834x1112",
+      "thisCopy": "This copy: Built from commit 6e08fe0b9951 plus uncommitted changes in 2 files (changes SHA-256 8347d1aac098).",
+      "full": "Commit 6e08fe0b99514140687e7d5e5c65f0caa412cd3f; 2 changed files; changes SHA-256 8347d1aac098e2a5a07546e384235c78efeb1745919a4c165092d974b637023b"
+    }
+  ],
+  "checks": [
+    {
+      "id": "R1-desktop-1280x800",
+      "name": "desktop-1280x800: the changes SHA-256 About shows is the record's",
+      "ok": true,
+      "about": "8347d1aac098e2a5a07546e384235c78efeb1745919a4c165092d974b637023b",
+      "record": "8347d1aac098e2a5a07546e384235c78efeb1745919a4c165092d974b637023b"
+    },
+    {
+      "id": "R2-desktop-1280x800",
+      "name": "desktop-1280x800: the changed-file count About shows is the record's, and the number of changes it names",
+      "ok": true,
+      "about": 2,
+      "record": 2,
+      "named": 2
+    },
+    {
+      "id": "R3-desktop-1280x800",
+      "name": "desktop-1280x800: the commit About shows is the record's",
+      "ok": true,
+      "about": "6e08fe0b99514140687e7d5e5c65f0caa412cd3f",
+      "record": "6e08fe0b99514140687e7d5e5c65f0caa412cd3f"
+    },
+    {
+      "id": "R4-desktop-1280x800",
+      "name": "desktop-1280x800: the kept changes hash to the SHA-256 About shows",
+      "ok": true,
+      "kept": "8347d1aac098e2a5a07546e384235c78efeb1745919a4c165092d974b637023b",
+      "about": "8347d1aac098e2a5a07546e384235c78efeb1745919a4c165092d974b637023b"
+    },
+    {
+      "id": "R1-tablet-834x1112",
+      "name": "tablet-834x1112: the changes SHA-256 About shows is the record's",
+      "ok": true,
+      "about": "8347d1aac098e2a5a07546e384235c78efeb1745919a4c165092d974b637023b",
+      "record": "8347d1aac098e2a5a07546e384235c78efeb1745919a4c165092d974b637023b"
+    },
+    {
+      "id": "R2-tablet-834x1112",
+      "name": "tablet-834x1112: the changed-file count About shows is the record's, and the number of changes it names",
+      "ok": true,
+      "about": 2,
+      "record": 2,
+      "named": 2
+    },
+    {
+      "id": "R3-tablet-834x1112",
+      "name": "tablet-834x1112: the commit About shows is the record's",
+      "ok": true,
+      "about": "6e08fe0b99514140687e7d5e5c65f0caa412cd3f",
+      "record": "6e08fe0b99514140687e7d5e5c65f0caa412cd3f"
+    },
+    {
+      "id": "R4-tablet-834x1112",
+      "name": "tablet-834x1112: the kept changes hash to the SHA-256 About shows",
+      "ok": true,
+      "kept": "8347d1aac098e2a5a07546e384235c78efeb1745919a4c165092d974b637023b",
+      "about": "8347d1aac098e2a5a07546e384235c78efeb1745919a4c165092d974b637023b"
+    },
+    {
+      "id": "R5",
+      "name": "the record names the same changed paths and statuses the independent measurement found",
+      "ok": true,
+      "want": [
+        " M|proof/growth/2026-10-29-z01-build-identity/fixture/tracked-note.txt",
+        "??|proof/growth/2026-11-06-z01-build-identity/fixture/untracked-note.txt"
+      ],
+      "got": [
+        " M|proof/growth/2026-10-29-z01-build-identity/fixture/tracked-note.txt",
+        "??|proof/growth/2026-11-06-z01-build-identity/fixture/untracked-note.txt"
+      ]
+    },
+    {
+      "id": "R6",
+      "name": "the kept changes hold what the two files hold now: the appended line of the tracked file and the whole untracked file",
+      "ok": true,
+      "trackedLine": "Z-01 2026-11-06 dirty-run line: the kept changes must name this edit."
+    },
+    {
+      "id": "R9",
+      "name": "the independent measurement of the tree now is the one the build started from (nothing changed since)",
+      "ok": true
+    },
+    {
+      "id": "R10",
+      "name": "verify finds the kept changes matching (the CLI, on this record)",
+      "ok": true,
+      "exit": 0,
+      "changes": "matches"
+    }
+  ],
+  "failed": [],
+  "expectedRed": [],
+  "result": "PASS"
+}

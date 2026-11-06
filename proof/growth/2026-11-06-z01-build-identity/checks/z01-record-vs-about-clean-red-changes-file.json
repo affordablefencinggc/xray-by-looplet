@@ -1,0 +1,90 @@
+{
+  "schema": "xray.z01.record-vs-about/v1",
+  "phase": "clean",
+  "tamper": "changes-file",
+  "record": {
+    "commit": "6e08fe0b99514140687e7d5e5c65f0caa412cd3f",
+    "changedFiles": 2,
+    "diffSha256": "8347d1aac098e2a5a07546e384235c78efeb1745919a4c165092d974b637023b",
+    "changes": [
+      {
+        "status": " M",
+        "path": "proof/growth/2026-10-29-z01-build-identity/fixture/tracked-note.txt"
+      },
+      {
+        "status": "??",
+        "path": "proof/growth/2026-11-06-z01-build-identity/fixture/untracked-note.txt",
+        "bytes": 101
+      }
+    ],
+    "artifactsSha256": "ca3c982b10287452972ec525e52f967e306284ff639c282ba61fc13980621e7b",
+    "files": 250
+  },
+  "keptBytes": 872,
+  "keptSha256": "40a111524d03e3aa67e28d5402e5bd0395cf110e01c5d94c6690b1bba000ee89",
+  "about": [
+    {
+      "size": "desktop-1280x800",
+      "thisCopy": "This copy: Built from commit 6e08fe0b9951 plus uncommitted changes in 2 files (changes SHA-256 8347d1aac098).",
+      "full": "Commit 6e08fe0b99514140687e7d5e5c65f0caa412cd3f; 2 changed files; changes SHA-256 8347d1aac098e2a5a07546e384235c78efeb1745919a4c165092d974b637023b"
+    },
+    {
+      "size": "tablet-834x1112",
+      "thisCopy": "This copy: Built from commit 6e08fe0b9951 plus uncommitted changes in 2 files (changes SHA-256 8347d1aac098).",
+      "full": "Commit 6e08fe0b99514140687e7d5e5c65f0caa412cd3f; 2 changed files; changes SHA-256 8347d1aac098e2a5a07546e384235c78efeb1745919a4c165092d974b637023b"
+    }
+  ],
+  "checks": [
+    {
+      "id": "R11",
+      "name": "the tree is clean again (independent measurement), so the record is the only place that still says what was uncommitted",
+      "ok": true,
+      "changedFiles": 0
+    },
+    {
+      "id": "R12",
+      "name": "the record still names both uncommitted files",
+      "ok": true,
+      "changes": [
+        " M|proof/growth/2026-10-29-z01-build-identity/fixture/tracked-note.txt",
+        "??|proof/growth/2026-11-06-z01-build-identity/fixture/untracked-note.txt"
+      ]
+    },
+    {
+      "id": "R13",
+      "name": "the kept changes still hash to the recorded diff SHA-256",
+      "ok": false
+    },
+    {
+      "id": "R14",
+      "name": "the kept diff applies cleanly to a clean checkout of the recorded commit (git apply --check, nothing written)",
+      "ok": true,
+      "headIsRecordedCommit": true,
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "id": "R15",
+      "name": "the untracked file is in the kept changes byte for byte, at the length the record gives",
+      "ok": true,
+      "bodySha256": "5da28af7990ca606193d369172e5fd1ea4130f9fe91009cc8afe930726aa0a8a"
+    },
+    {
+      "id": "R16",
+      "name": "verify (the CLI) still finds the kept changes matching",
+      "ok": false,
+      "exit": 1,
+      "changes": "mismatch",
+      "artifacts": true
+    }
+  ],
+  "failed": [
+    "R13",
+    "R16"
+  ],
+  "expectedRed": [
+    "R13",
+    "R16"
+  ],
+  "result": "RED AS EXPECTED"
+}
