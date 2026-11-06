@@ -1,0 +1,212 @@
+{
+  "schema": "xray.b04.restart-acceptance/v1",
+  "baseUrl": "http://127.0.0.1:8124/",
+  "startedAt": "2026-11-06T23:20:46.822Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "dc9b014c436dbd88426e7ec58766f2f034955610",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "name": "Synthetic-B04-Source.svg",
+    "path": "proof/growth/2026-10-21-b04-browser-restart/fixture/Synthetic-B04-Source.svg",
+    "bytes": 274,
+    "sha256": "c0bfbc2aeda5d1b4d4b29d068680b4c5e10d1db449b96d3c542af1615ed13c08"
+  },
+  "profile": "C:\\Users\\danie\\AppData\\Local\\Temp\\xray-b04-restart-profile-QNGbEM",
+  "profileRemoved": true,
+  "browser": {
+    "channel": "chrome",
+    "headless": true,
+    "persistentProfile": true
+  },
+  "phases": [
+    {
+      "phase": "seed",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "pid": 62716,
+      "browserVersion": "157.0.8103.38",
+      "pidSource": "os"
+    },
+    {
+      "phase": "desktop-restart",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "pid": 69076,
+      "browserVersion": "157.0.8103.38",
+      "pidSource": "os"
+    },
+    {
+      "phase": "tablet-restart",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "pid": 69716,
+      "browserVersion": "157.0.8103.38",
+      "pidSource": "os"
+    }
+  ],
+  "checks": [
+    {
+      "id": "seed-synthetic-project-with-source",
+      "pass": true,
+      "projectId": "job-72bb8229-f711-4a1e-832e-57c793999b71",
+      "projectName": "New project",
+      "revision": 2,
+      "savedRevision": 2,
+      "documentId": "document-686b1b96-4751-423d-8a03-a819cc2a9027",
+      "sourceName": "Synthetic-B04-Source.svg",
+      "sourceSha256": "c0bfbc2aeda5d1b4d4b29d068680b4c5e10d1db449b96d3c542af1615ed13c08"
+    },
+    {
+      "id": "seed-sibling-project",
+      "pass": true,
+      "projectId": "job-0651c553-5bbd-4a2b-97bc-be119c95f3b1",
+      "projectName": "B04 Restart Sibling",
+      "revision": 1,
+      "savedRevision": 1
+    },
+    {
+      "id": "desktop-restart-reopens-latest-revision-and-source",
+      "pass": true,
+      "restoredSibling": "job-0651c553-5bbd-4a2b-97bc-be119c95f3b1",
+      "projectId": "job-72bb8229-f711-4a1e-832e-57c793999b71",
+      "projectName": "New project",
+      "revision": 2,
+      "savedRevision": 2,
+      "documentId": "document-686b1b96-4751-423d-8a03-a819cc2a9027",
+      "sourceName": "Synthetic-B04-Source.svg",
+      "sourceSha256": "c0bfbc2aeda5d1b4d4b29d068680b4c5e10d1db449b96d3c542af1615ed13c08",
+      "libraryRows": [
+        {
+          "id": "job-72bb8229-f711-4a1e-832e-57c793999b71",
+          "name": "New project",
+          "text": "New project Revision 2 · 11/7/2026 job-72bb8229-f711-4a1e-832e-57c793999b71 Open Archive Move to bin"
+        },
+        {
+          "id": "job-0651c553-5bbd-4a2b-97bc-be119c95f3b1",
+          "name": "B04 Restart Sibling",
+          "text": "B04 Restart Sibling Open now · Revision 1 · 11/7/2026 job-0651c553-5bbd-4a2b-97bc-be119c95f3b1 Open Duplicate Archive Move to bin"
+        }
+      ]
+    },
+    {
+      "id": "tablet-restart-reopens-latest-revision-and-source",
+      "pass": true,
+      "projectId": "job-72bb8229-f711-4a1e-832e-57c793999b71",
+      "projectName": "New project",
+      "revision": 2,
+      "savedRevision": 2,
+      "documentId": "document-686b1b96-4751-423d-8a03-a819cc2a9027",
+      "sourceName": "Synthetic-B04-Source.svg",
+      "sourceSha256": "c0bfbc2aeda5d1b4d4b29d068680b4c5e10d1db449b96d3c542af1615ed13c08",
+      "libraryRows": [
+        {
+          "id": "job-72bb8229-f711-4a1e-832e-57c793999b71",
+          "name": "New project",
+          "text": "New project Open now · Revision 2 · 11/7/2026 job-72bb8229-f711-4a1e-832e-57c793999b71 Open Duplicate Archive Move to bin"
+        },
+        {
+          "id": "job-0651c553-5bbd-4a2b-97bc-be119c95f3b1",
+          "name": "B04 Restart Sibling",
+          "text": "B04 Restart Sibling Revision 1 · 11/7/2026 job-0651c553-5bbd-4a2b-97bc-be119c95f3b1 Open Archive Move to bin"
+        }
+      ]
+    },
+    {
+      "id": "browser-errors",
+      "pass": true,
+      "count": 0
+    }
+  ],
+  "browserErrors": [],
+  "screenshots": [
+    {
+      "file": "desktop-seeded.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 79348,
+      "sha256": "9aaaa5c11c5091b3bd7c8431f1b4aa82ccd8c43d3878f3bbba8e7d06a81b0773",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "desktop-project-library.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 72955,
+      "sha256": "ddc32ad06df6785f8eda6a25037b37fe6685f9355cc4da51e6ad654c1e1881a4",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "desktop-reopened-project.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 79348,
+      "sha256": "9aaaa5c11c5091b3bd7c8431f1b4aa82ccd8c43d3878f3bbba8e7d06a81b0773",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "tablet-reopened-project.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 81984,
+      "sha256": "c699a5d2b1ef4917e3155d4a53d07476e9a543b909ef93ac3660ed158de08cf4",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "tablet-project-library.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105665,
+      "sha256": "e16ed8dd14deec6a895ba6d719fc73589846644995e1c5838c76753ea027f9cd",
+      "width": 834,
+      "height": 1112
+    }
+  ],
+  "restart": {
+    "seedPid": 62716,
+    "desktopPid": 69076,
+    "tabletPid": 69716,
+    "sameProfile": true,
+    "browserClosedBetweenPhases": true,
+    "pidEvidence": "distinct OS browser PIDs"
+  },
+  "finalState": {
+    "projectA": {
+      "id": "job-72bb8229-f711-4a1e-832e-57c793999b71",
+      "name": "New project",
+      "revision": 2,
+      "documentId": "document-686b1b96-4751-423d-8a03-a819cc2a9027",
+      "sourceName": "Synthetic-B04-Source.svg",
+      "sha256": "c0bfbc2aeda5d1b4d4b29d068680b4c5e10d1db449b96d3c542af1615ed13c08"
+    },
+    "projectB": {
+      "id": "job-0651c553-5bbd-4a2b-97bc-be119c95f3b1",
+      "name": "B04 Restart Sibling",
+      "revision": 1
+    }
+  },
+  "result": "PASS",
+  "completedAt": "2026-11-06T23:21:03.090Z"
+}
