@@ -1,0 +1,109 @@
+RED  a minus sign in front of a number is ignored: 3/16 tests failed
+       - numbers, brackets and the four operators follow the usual order, and a minus sign can stand in front
+       - min, max and abs take their numbers; ceil, floor and round take one, or a number and a step (a multiple to round to)
+       - text that is not a formula is refused in a sentence that says what is wrong and, when it is given, whose it is
+RED  division is not read: 11/16 tests failed
+       - numbers, brackets and the four operators follow the usual order, and a minus sign can stand in front
+       - a parameter name is read in any case, may hold digits and underscores, and takes its value from the design
+       - min, max and abs take their numbers; ceil, floor and round take one, or a number and a step (a multiple to round to)
+       - text that is not a formula is refused in a sentence that says what is wrong and, when it is given, whose it is
+       - the values of the formulas are worked out in dependency order, whatever order the parameters are in, and plain parameters are left alone
+       - a circle of formulas, a formula that uses itself, a name that is not a parameter and a value outside 1 to 1,000,000 mm are refused naming the paramete
+       - a formula can use formulas, stored in any order, and a change at the bottom reaches the top; the functions work in a design
+       - a formula that cannot be worked out is refused in a sentence and changes nothing: a circle, an unknown name, text that is not a formula, a division by
+       - a parameter a formula uses cannot be deleted, a formula parameter nothing uses can, and one that drives a constraint is refused as before
+       - a formula parameter drives a wall length, an offset distance and a room with its slab and roof like any other: they follow when what it uses changes
+       - a draft edited by hand gets its formulas worked out by revise, in a design with no constraints at all too
+RED  a product is worked out as a sum: 13/16 tests failed
+       - numbers, brackets and the four operators follow the usual order, and a minus sign can stand in front
+       - a parameter name is read in any case, may hold digits and underscores, and takes its value from the design
+       - min, max and abs take their numbers; ceil, floor and round take one, or a number and a step (a multiple to round to)
+       - text that is not a formula is refused in a sentence that says what is wrong and, when it is given, whose it is
+       - a circle of formulas, a formula that uses itself, a name that is not a parameter and a value outside 1 to 1,000,000 mm are refused naming the paramete
+       - a parameter given a formula takes the value it gives and the room's walls follow; a change of the parameter it uses carries through in one step
+       - a formula can use formulas, stored in any order, and a change at the bottom reaches the top; the functions work in a design
+       - a formula that cannot be worked out is refused in a sentence and changes nothing: a circle, an unknown name, text that is not a formula, a division by
+       - taking a formula off keeps the value as a plain number, and a plain parameter has none to take off
+       - a door that would no longer fit refuses a change that reaches the wall through a formula, naming it; a longer wall keeps the door where it is
+       - a formula parameter drives a wall length, an offset distance and a room with its slab and roof like any other: they follow when what it uses changes
+       - the formula survives the saved record and the JSON backup, a stored value that is not what the formula gives is refused, and a design without formulas
+       - a draft edited by hand gets its formulas worked out by revise, in a design with no constraints at all too
+RED  a difference is worked out the wrong way round: 6/16 tests failed
+       - numbers, brackets and the four operators follow the usual order, and a minus sign can stand in front
+       - a parameter name is read in any case, may hold digits and underscores, and takes its value from the design
+       - min, max and abs take their numbers; ceil, floor and round take one, or a number and a step (a multiple to round to)
+       - a circle of formulas, a formula that uses itself, a name that is not a parameter and a value outside 1 to 1,000,000 mm are refused naming the paramete
+       - a formula can use formulas, stored in any order, and a change at the bottom reaches the top; the functions work in a design
+       - a formula parameter drives a wall length, an offset distance and a room with its slab and roof like any other: they follow when what it uses changes
+RED  a division by zero is not refused as one: 2/16 tests failed
+       - text that is not a formula is refused in a sentence that says what is wrong and, when it is given, whose it is
+       - a formula that cannot be worked out is refused in a sentence and changes nothing: a circle, an unknown name, text that is not a formula, a division by
+RED  min gives the largest: 1/16 tests failed
+       - min, max and abs take their numbers; ceil, floor and round take one, or a number and a step (a multiple to round to)
+RED  ceil lets floating point noise push a multiple up a step: 1/16 tests failed
+       - min, max and abs take their numbers; ceil, floor and round take one, or a number and a step (a multiple to round to)
+RED  floor lets floating point noise drop a multiple down a step: 1/16 tests failed
+       - min, max and abs take their numbers; ceil, floor and round take one, or a number and a step (a multiple to round to)
+RED  round always rounds up: 1/16 tests failed
+       - min, max and abs take their numbers; ceil, floor and round take one, or a number and a step (a multiple to round to)
+RED  a function is given any number of numbers: 1/16 tests failed
+       - text that is not a formula is refused in a sentence that says what is wrong and, when it is given, whose it is
+RED  a parameter name is looked up in the case it was typed in: 11/16 tests failed
+       - the values of the formulas are worked out in dependency order, whatever order the parameters are in, and plain parameters are left alone
+       - a circle of formulas, a formula that uses itself, a name that is not a parameter and a value outside 1 to 1,000,000 mm are refused naming the paramete
+       - a parameter given a formula takes the value it gives and the room's walls follow; a change of the parameter it uses carries through in one step
+       - a formula can use formulas, stored in any order, and a change at the bottom reaches the top; the functions work in a design
+       - a formula that cannot be worked out is refused in a sentence and changes nothing: a circle, an unknown name, text that is not a formula, a division by
+       - taking a formula off keeps the value as a plain number, and a plain parameter has none to take off
+       - a parameter a formula uses cannot be deleted, a formula parameter nothing uses can, and one that drives a constraint is refused as before
+       - a door that would no longer fit refuses a change that reaches the wall through a formula, naming it; a longer wall keeps the door where it is
+       - a formula parameter drives a wall length, an offset distance and a room with its slab and roof like any other: they follow when what it uses changes
+       - the formula survives the saved record and the JSON backup, a stored value that is not what the formula gives is refused, and a design without formulas
+       - a draft edited by hand gets its formulas worked out by revise, in a design with no constraints at all too
+RED  a circle of formulas is not noticed: 3/16 tests failed
+       - a circle of formulas, a formula that uses itself, a name that is not a parameter and a value outside 1 to 1,000,000 mm are refused naming the paramete
+       - a formula that cannot be worked out is refused in a sentence and changes nothing: a circle, an unknown name, text that is not a formula, a division by
+       - the formula survives the saved record and the JSON backup, a stored value that is not what the formula gives is refused, and a design without formulas
+RED  a value outside the parameter range is accepted: 2/16 tests failed
+       - a circle of formulas, a formula that uses itself, a name that is not a parameter and a value outside 1 to 1,000,000 mm are refused naming the paramete
+       - a formula that cannot be worked out is refused in a sentence and changes nothing: a circle, an unknown name, text that is not a formula, a division by
+RED  a formula that overflows is not refused: 1/16 tests failed
+       - text that is not a formula is refused in a sentence that says what is wrong and, when it is given, whose it is
+RED  a parameter name used twice is listed twice: 1/16 tests failed
+       - a parameter name is read in any case, may hold digits and underscores, and takes its value from the design
+RED  a formula of any length is accepted: 1/16 tests failed
+       - a formula that is empty, too long, nested too deeply or has too many parts is refused with a sentence
+RED  a formula of any number of parts is accepted: 1/16 tests failed
+       - a formula that is empty, too long, nested too deeply or has too many parts is refused with a sentence
+RED  brackets can be nested to any depth: 1/16 tests failed
+       - a formula that is empty, too long, nested too deeply or has too many parts is refused with a sentence
+RED  the value a formula gives is not stored: 9/16 tests failed
+       - a parameter given a formula takes the value it gives and the room's walls follow; a change of the parameter it uses carries through in one step
+       - a formula can use formulas, stored in any order, and a change at the bottom reaches the top; the functions work in a design
+       - a formula that cannot be worked out is refused in a sentence and changes nothing: a circle, an unknown name, text that is not a formula, a division by
+       - taking a formula off keeps the value as a plain number, and a plain parameter has none to take off
+       - a parameter a formula uses cannot be deleted, a formula parameter nothing uses can, and one that drives a constraint is refused as before
+       - a door that would no longer fit refuses a change that reaches the wall through a formula, naming it; a longer wall keeps the door where it is
+       - a formula parameter drives a wall length, an offset distance and a room with its slab and roof like any other: they follow when what it uses changes
+       - the formula survives the saved record and the JSON backup, a stored value that is not what the formula gives is refused, and a design without formulas
+       - a draft edited by hand gets its formulas worked out by revise, in a design with no constraints at all too
+RED  a stored value that is not what its formula gives is accepted: 1/16 tests failed
+       - the formula survives the saved record and the JSON backup, a stored value that is not what the formula gives is refused, and a design without formulas
+RED  a draft edited by hand does not get its formulas worked out: 1/16 tests failed
+       - a draft edited by hand gets its formulas worked out by revise, in a design with no constraints at all too
+RED  the walls are regenerated before the formulas they depend on are worked out: 4/16 tests failed
+       - a parameter given a formula takes the value it gives and the room's walls follow; a change of the parameter it uses carries through in one step
+       - a formula can use formulas, stored in any order, and a change at the bottom reaches the top; the functions work in a design
+       - a door that would no longer fit refuses a change that reaches the wall through a formula, naming it; a longer wall keeps the door where it is
+       - a formula parameter drives a wall length, an offset distance and a room with its slab and roof like any other: they follow when what it uses changes
+RED  a value can be typed into a parameter that has a formula: 1/16 tests failed
+       - a parameter given a formula takes the value it gives and the room's walls follow; a change of the parameter it uses carries through in one step
+RED  a parameter a formula uses can be deleted: 1/16 tests failed
+       - a parameter a formula uses cannot be deleted, a formula parameter nothing uses can, and one that drives a constraint is refused as before
+RED  taking off a formula that is not there is not refused: 1/16 tests failed
+       - taking a formula off keeps the value as a plain number, and a plain parameter has none to take off
+RED  a formula that would put a door outside its wall is accepted: 1/16 tests failed
+       - a door that would no longer fit refuses a change that reaches the wall through a formula, naming it; a longer wall keeps the door where it is
+RED  the formulas that use a parameter are found in the case it was typed in: 1/16 tests failed
+       - a parameter a formula uses cannot be deleted, a formula parameter nothing uses can, and one that drives a constraint is refused as before
+all 27 breaks were caught; every file restored byte for byte
