@@ -1,0 +1,13 @@
+diff --git a/src/studio/modelReviewConcurrency.ts b/src/studio/modelReviewConcurrency.ts
+index 0770efe3c..8bd7eb336 100644
+--- a/src/studio/modelReviewConcurrency.ts
++++ b/src/studio/modelReviewConcurrency.ts
+@@ -14,7 +14,7 @@ import { modelRevisionArchive, modelRevisionStorageKey, parseModelRevisionArchiv
+ import { modelPresentationArchive, modelPresentationStorageKey, parseModelPresentation, type ModelPresentation } from "./modelPresentation.ts";
+ 
+ type Store = Pick<Storage, "getItem" | "setItem">;
+-const KEEP_REVISIONS = 20; // the history cap the screen has always used
++const KEEP_REVISIONS = 1; // the history cap the screen has always used
+ 
+ export const ISSUES_NOT_SAVED = "This browser could not save the issue. Existing issue data is unchanged.";
+ export const REVISION_NOT_SAVED = "This browser could not save the model revision.";

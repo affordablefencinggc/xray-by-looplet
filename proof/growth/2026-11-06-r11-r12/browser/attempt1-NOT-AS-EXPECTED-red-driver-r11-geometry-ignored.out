@@ -1,0 +1,35 @@
+break applied to src/studio/modelComparison.ts: a changed object is judged by label, role and properties only: its geometry is not part of its signature
+{
+  "result": "NOT-AS-EXPECTED",
+  "expectedFailing": [
+    "b-vs-a",
+    "c-vs-a",
+    "c-vs-b",
+    "c2-vs-c",
+    "reload-current-vs-a",
+    "reload-current-vs-b"
+  ],
+  "perViewport": [
+    {
+      "name": "desktop-1280x800",
+      "passed": 11,
+      "failed": [
+        "c-vs-a",
+        "c2-vs-c",
+        "reload-current-vs-a"
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "passed": 11,
+      "failed": [
+        "c-vs-a",
+        "c2-vs-c",
+        "reload-current-vs-a"
+      ]
+    }
+  ],
+  "browserErrors": []
+}
+
+restored src/studio/modelComparison.ts: blob 54e96833b356e1fc20cd68113926c18aa6a9776b before, 54e96833b356e1fc20cd68113926c18aa6a9776b after, bytes equal true, git status of src: clean

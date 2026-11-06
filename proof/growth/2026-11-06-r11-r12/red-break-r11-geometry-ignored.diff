@@ -1,0 +1,13 @@
+diff --git a/src/studio/modelComparison.ts b/src/studio/modelComparison.ts
+index 54e96833b..2aaeaf4ad 100644
+--- a/src/studio/modelComparison.ts
++++ b/src/studio/modelComparison.ts
+@@ -73,7 +73,7 @@ function fingerprintObject(object: ModelComparisonObjectInput): string {
+   };
+   feed(object.label); feed("\u0000"); feed(object.role ?? ""); feed("\u0000");
+   for (const property of object.properties ?? []) { feed(property); feed("\u0000"); }
+-  for (const array of [object.vertices, object.indices]) if (array) {
++  for (const array of [] as (ArrayLike<number> | undefined)[]) if (array) {
+     for (let index = 0; index < array.length; index++) {
+       const value = array[index]!;
+       if (!Number.isFinite(value)) throw Error(`Model object ${object.id} has a non-finite value and cannot be compared.`);

@@ -1,0 +1,13 @@
+diff --git a/src/studio/projectBackupStorage.ts b/src/studio/projectBackupStorage.ts
+index 1a1c2fa8e..20eeca5a8 100644
+--- a/src/studio/projectBackupStorage.ts
++++ b/src/studio/projectBackupStorage.ts
+@@ -74,7 +74,7 @@ export async function readBackupRecords(jobId: string, job: FencingJob): Promise
+     industryDrafts: localStorage.getItem(industryDraftKey(jobId)),
+     modelViews: captureStoredModelViewRecords(jobId, job.documents.map(({ id, sha256, name }) => ({ id, sha256, name })), localStorage),
+     modelIssues: storedModelIssuesForBackup(jobId, localStorage),
+-    modelFederation: storedFederationForBackup(jobId, localStorage),
++    modelFederation: null,
+   };
+ }
+ function openDatabase(): Promise<IDBDatabase> {

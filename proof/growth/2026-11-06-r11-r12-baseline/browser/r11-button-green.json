@@ -1,0 +1,312 @@
+{
+  "schema": "xray.r11.design-option-against-baseline/v1",
+  "baseUrl": "http://127.0.0.1:8124/",
+  "mode": "green",
+  "startedAt": "2026-11-06T00:42:38.290Z",
+  "source": {
+    "commit": "77b3fc60c9f74c78c5f3a0f485b78d9f93e7227e",
+    "srcChanges": ""
+  },
+  "input": "Playwright bundled Chromium headless; real clicks, typing and two pointer clicks on the plan; the design is shown in 3D with the Show my design button",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "baseline-row-layout",
+          "selectBox": {
+            "x": 914,
+            "y": 626.25,
+            "width": 183.921875,
+            "height": 38
+          },
+          "compareBox": {
+            "x": 1105.921875,
+            "y": 636.25,
+            "width": 141.078125,
+            "height": 28
+          },
+          "innerWidth": 1280,
+          "overlap": false
+        },
+        {
+          "id": "diff",
+          "counts": {
+            "added": "3",
+            "removed": "1",
+            "changed": "2"
+          },
+          "removed": "e253d81e-af50-40a3-84ec-d686be5f5499",
+          "raised": "416cde33-be7f-4776-ab3a-194ec2b5eafc",
+          "added": "643f43a8-8cea-4355-a5b7-b9c7f0830486",
+          "addedName": "Wall 6",
+          "rows": {
+            "added": [
+              "Added \u00b7 Wall 6 \u2014 Brickwork \u00b7 wall-643f43a8-8cea-4355-a5b7-b9c7f0830486-brick Highlight in model",
+              "Added \u00b7 Wall 6 \u2014 Plasterboard \u00b7 wall-643f43a8-8cea-4355-a5b7-b9c7f0830486-none Highlight in model",
+              "Added \u00b7 Wall 6 \u2014 Stud assembly \u00b7 wall-643f43a8-8cea-4355-a5b7-b9c7f0830486-timber Highlight in model"
+            ],
+            "removed": [
+              "Removed \u00b7 Wall 2 \u2014 Brickwork \u00b7 wall-e253d81e-af50-40a3-84ec-d686be5f5499-brick This object is not in the current model to highlight."
+            ],
+            "changed": [
+              "Changed \u00b7 Wall 3 \u2014 Brickwork \u00b7 wall-416cde33-be7f-4776-ab3a-194ec2b5eafc-brick Highlight in model",
+              "Changed \u00b7 Wall 1 \u2014 Brickwork \u00b7 wall-d9b0404a-5cf9-4404-93ca-306d7b1c2e7f-brick Highlight in model"
+            ]
+          },
+          "text": "Compared with Option A: 3 added \u00b7 1 removed \u00b7 2 changed \u00b7 12 unchanged Added \u00b7 Wall 6 \u2014 Brickwork \u00b7 wall-643f43a8-8cea-4355-a5b7-b9c7f0830486-brick Highlight in model Added \u00b7 Wall 6 \u2014 Plasterboard \u00b7 wall-643f43a8-8cea-4355-a5b7-b9c7f0830486-none Highlight in model Added \u00b7 Wall 6 \u2014 Stud assembly \u00b7 wall-643f43a8-8cea-4355-a5b7-b9c7f0830486-timber Highlight in model Removed \u00b7 Wall 2 \u2014 Brickwork \u00b7 wall-e253d81e-af50-40a3-84ec-d686be5f5499-brick This object is not in the current model to highlight. Changed \u00b7 Wall 3 \u2014 Brickwork \u00b7 wall-416cde33-be7f-4776-ab3a-194ec2b5eafc-brick Highlight in model Changed \u00b7 Wall 1 \u2014 Brickwork \u00b7 wall-d9b0404a-5cf9-4404-93ca-306d7b1c2e7f-brick Highlight in model"
+        },
+        {
+          "id": "highlight-changes-the-drawing",
+          "selectedPart": "wall-643f43a8-8cea-4355-a5b7-b9c7f0830486-brick",
+          "beforeHash": 564696663,
+          "afterHash": 29802097
+        }
+      ],
+      "firstButton": "Show my design",
+      "before": {
+        "walls": [
+          {
+            "id": "d9b0404a-5cf9-4404-93ca-306d7b1c2e7f",
+            "name": "Wall 1",
+            "height": 2700
+          },
+          {
+            "id": "e253d81e-af50-40a3-84ec-d686be5f5499",
+            "name": "Wall 2",
+            "height": 2700
+          },
+          {
+            "id": "416cde33-be7f-4776-ab3a-194ec2b5eafc",
+            "name": "Wall 3",
+            "height": 2700
+          },
+          {
+            "id": "6577c98b-82a6-4050-b35d-0ae3ec956510",
+            "name": "Wall 4",
+            "height": 2700
+          },
+          {
+            "id": "4631d1e0-77b6-4b8a-8b56-cb2ff8f97165",
+            "name": "Wall 5",
+            "height": 2700
+          }
+        ]
+      },
+      "deleteReview": "X-RAY WORKSPACE Review design change Close Delete Wall 2? This also removes 1 dimension. The room boundary or area on this level will also change. Undo remains available. Continue? Cancel change Confirm design change",
+      "after": {
+        "walls": [
+          {
+            "id": "d9b0404a-5cf9-4404-93ca-306d7b1c2e7f",
+            "name": "Wall 1",
+            "height": 2700
+          },
+          {
+            "id": "416cde33-be7f-4776-ab3a-194ec2b5eafc",
+            "name": "Wall 3",
+            "height": 3000
+          },
+          {
+            "id": "6577c98b-82a6-4050-b35d-0ae3ec956510",
+            "name": "Wall 4",
+            "height": 2700
+          },
+          {
+            "id": "4631d1e0-77b6-4b8a-8b56-cb2ff8f97165",
+            "name": "Wall 5",
+            "height": 2700
+          },
+          {
+            "id": "643f43a8-8cea-4355-a5b7-b9c7f0830486",
+            "name": "Wall 6",
+            "height": 2700
+          }
+        ]
+      },
+      "secondButton": "Show my latest design",
+      "selectedPart": "wall-643f43a8-8cea-4355-a5b7-b9c7f0830486-brick"
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "baseline-row-layout",
+          "selectBox": {
+            "x": 34,
+            "y": 761.4375,
+            "width": 617.921875,
+            "height": 38
+          },
+          "compareBox": {
+            "x": 659.921875,
+            "y": 771.4375,
+            "width": 141.078125,
+            "height": 28
+          },
+          "innerWidth": 834,
+          "overlap": false
+        },
+        {
+          "id": "diff",
+          "counts": {
+            "added": "3",
+            "removed": "1",
+            "changed": "2"
+          },
+          "removed": "c9036f1d-0a48-42f1-b543-3573f5a08341",
+          "raised": "30ab4dfe-d903-4f28-9c4e-9be561b4c822",
+          "added": "4d98fb37-bb43-471e-8ee7-698b41b60511",
+          "addedName": "Wall 6",
+          "rows": {
+            "added": [
+              "Added \u00b7 Wall 6 \u2014 Brickwork \u00b7 wall-4d98fb37-bb43-471e-8ee7-698b41b60511-brick Highlight in model",
+              "Added \u00b7 Wall 6 \u2014 Plasterboard \u00b7 wall-4d98fb37-bb43-471e-8ee7-698b41b60511-none Highlight in model",
+              "Added \u00b7 Wall 6 \u2014 Stud assembly \u00b7 wall-4d98fb37-bb43-471e-8ee7-698b41b60511-timber Highlight in model"
+            ],
+            "removed": [
+              "Removed \u00b7 Wall 2 \u2014 Brickwork \u00b7 wall-c9036f1d-0a48-42f1-b543-3573f5a08341-brick This object is not in the current model to highlight."
+            ],
+            "changed": [
+              "Changed \u00b7 Wall 3 \u2014 Brickwork \u00b7 wall-30ab4dfe-d903-4f28-9c4e-9be561b4c822-brick Highlight in model",
+              "Changed \u00b7 Wall 1 \u2014 Brickwork \u00b7 wall-52ab04ed-24a2-4abd-8193-1d476742fb60-brick Highlight in model"
+            ]
+          },
+          "text": "Compared with Option A: 3 added \u00b7 1 removed \u00b7 2 changed \u00b7 12 unchanged Added \u00b7 Wall 6 \u2014 Brickwork \u00b7 wall-4d98fb37-bb43-471e-8ee7-698b41b60511-brick Highlight in model Added \u00b7 Wall 6 \u2014 Plasterboard \u00b7 wall-4d98fb37-bb43-471e-8ee7-698b41b60511-none Highlight in model Added \u00b7 Wall 6 \u2014 Stud assembly \u00b7 wall-4d98fb37-bb43-471e-8ee7-698b41b60511-timber Highlight in model Removed \u00b7 Wall 2 \u2014 Brickwork \u00b7 wall-c9036f1d-0a48-42f1-b543-3573f5a08341-brick This object is not in the current model to highlight. Changed \u00b7 Wall 3 \u2014 Brickwork \u00b7 wall-30ab4dfe-d903-4f28-9c4e-9be561b4c822-brick Highlight in model Changed \u00b7 Wall 1 \u2014 Brickwork \u00b7 wall-52ab04ed-24a2-4abd-8193-1d476742fb60-brick Highlight in model"
+        },
+        {
+          "id": "highlight-changes-the-drawing",
+          "selectedPart": "wall-4d98fb37-bb43-471e-8ee7-698b41b60511-brick",
+          "beforeHash": 501898373,
+          "afterHash": 560259224
+        }
+      ],
+      "firstButton": "Show my design",
+      "before": {
+        "walls": [
+          {
+            "id": "52ab04ed-24a2-4abd-8193-1d476742fb60",
+            "name": "Wall 1",
+            "height": 2700
+          },
+          {
+            "id": "c9036f1d-0a48-42f1-b543-3573f5a08341",
+            "name": "Wall 2",
+            "height": 2700
+          },
+          {
+            "id": "30ab4dfe-d903-4f28-9c4e-9be561b4c822",
+            "name": "Wall 3",
+            "height": 2700
+          },
+          {
+            "id": "49870731-850f-470c-9a98-ab1aaa6219b3",
+            "name": "Wall 4",
+            "height": 2700
+          },
+          {
+            "id": "80797775-65fd-492c-b0ba-e22d08b2892a",
+            "name": "Wall 5",
+            "height": 2700
+          }
+        ]
+      },
+      "deleteReview": "X-RAY WORKSPACE Review design change Close Delete Wall 2? This also removes 1 dimension. The room boundary or area on this level will also change. Undo remains available. Continue? Cancel change Confirm design change",
+      "after": {
+        "walls": [
+          {
+            "id": "52ab04ed-24a2-4abd-8193-1d476742fb60",
+            "name": "Wall 1",
+            "height": 2700
+          },
+          {
+            "id": "30ab4dfe-d903-4f28-9c4e-9be561b4c822",
+            "name": "Wall 3",
+            "height": 3000
+          },
+          {
+            "id": "49870731-850f-470c-9a98-ab1aaa6219b3",
+            "name": "Wall 4",
+            "height": 2700
+          },
+          {
+            "id": "80797775-65fd-492c-b0ba-e22d08b2892a",
+            "name": "Wall 5",
+            "height": 2700
+          },
+          {
+            "id": "4d98fb37-bb43-471e-8ee7-698b41b60511",
+            "name": "Wall 6",
+            "height": 2700
+          }
+        ]
+      },
+      "secondButton": "Show my latest design",
+      "selectedPart": "wall-4d98fb37-bb43-471e-8ee7-698b41b60511-brick"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-r11/desktop-1280x800/01-baseline-saved.png",
+      "label": "Option A saved as the baseline",
+      "bytes": 152495,
+      "sha256": "0de6aef9772e228f65e849460b3663884aca1ee46be14e32293f864840f81a46"
+    },
+    {
+      "file": "runs-r11/desktop-1280x800/02-design-edited.png",
+      "label": "Design edited with the UI: one wall deleted, one raised to 3000 mm, one new wall drawn",
+      "bytes": 161904,
+      "sha256": "a3f71337be9adc140d2e969fc949b0845d9d4f139c6e507dd7baceeb9e529e27"
+    },
+    {
+      "file": "runs-r11/desktop-1280x800/03-compared-with-option-a.png",
+      "label": "Compared with Option A",
+      "bytes": 149376,
+      "sha256": "600819499da9a3145f30b6dff3410fa25d1250f7c6869740a6909a5fa26b6f1a"
+    },
+    {
+      "file": "runs-r11/desktop-1280x800/04-roof-off-nothing-highlighted.png",
+      "label": "Roof off, nothing highlighted yet",
+      "bytes": 185855,
+      "sha256": "78071f792b168b8dbbe18ac7045f3bf87330d0184f81923cf32600d9589f14ac"
+    },
+    {
+      "file": "runs-r11/desktop-1280x800/05-added-wall-highlighted-roof-off.png",
+      "label": "The added wall highlighted in the model, roof off",
+      "bytes": 185932,
+      "sha256": "deeeb6ad3c2e8c12fee1249421e36658b519a8b0cc363c96c49a138d90620cae"
+    },
+    {
+      "file": "runs-r11/tablet-834x1112/01-baseline-saved.png",
+      "label": "Option A saved as the baseline",
+      "bytes": 132269,
+      "sha256": "41c6e62a03dce255f521184f4f7d80c2d75165d458497b700ae8180e016a4985"
+    },
+    {
+      "file": "runs-r11/tablet-834x1112/02-design-edited.png",
+      "label": "Design edited with the UI: one wall deleted, one raised to 3000 mm, one new wall drawn",
+      "bytes": 130816,
+      "sha256": "c12bd42ce701ea87a782cf17ac2ee7f2ef849c60734787a0c33948e168a97539"
+    },
+    {
+      "file": "runs-r11/tablet-834x1112/03-compared-with-option-a.png",
+      "label": "Compared with Option A",
+      "bytes": 153335,
+      "sha256": "0047afd90607256aa5e890cef15e69aa07ba0bdf22f325fb8efeedbaffdc60d9"
+    },
+    {
+      "file": "runs-r11/tablet-834x1112/04-roof-off-nothing-highlighted.png",
+      "label": "Roof off, nothing highlighted yet",
+      "bytes": 156472,
+      "sha256": "51c38b54b1481d1ddfcd35f58953e80795afffbfd3961d2e650213f4a8339aaf"
+    },
+    {
+      "file": "runs-r11/tablet-834x1112/05-added-wall-highlighted-roof-off.png",
+      "label": "The added wall highlighted in the model, roof off",
+      "bytes": 153903,
+      "sha256": "512fb93eb93012a6d165466edc93f15489ed2bc2c3c0417049bdb389a09251d7"
+    }
+  ],
+  "failures": [],
+  "browserErrors": [],
+  "result": "PASS"
+}
