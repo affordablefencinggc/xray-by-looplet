@@ -226,7 +226,7 @@ try {
     });
     const hdrRen = await designHeader(page), recRen = await architectRecord(page, job1);
     check("b5-sample-renamed-in-inspector", renamed && /Design: Studio plan A/.test(hdrRen) && recRen?.json.name === "Studio plan A", { header: hdrRen.slice(0, 160), storedName: recRen?.json.name ?? null });
-    await shot(page, vp.name, "04-demo-renamed.png", "the sample after a wall was deleted and the design renamed in the Inspector: the header carries no mention of a demonstration");
+    await shot(page, vp.name, "04-demo-renamed.png", "the sample after a wall was deleted and the design renamed in the Inspector: the header carries no mention of a demonstration", ".architect-header");
     const markerHits = (await scanFor(page, "demonstration")).filter((k) => ownedBy(k, job1));
     const currentRecordSaysDemo = /demonstration/i.test(recRen?.raw ?? ""), screenSaysDemo = /demonstration/i.test(hdrRen);
     gap("g2-demonstration-marker-survives-a-rename", currentRecordSaysDemo || screenSaysDemo, "after the design is renamed the saved design or the screen still says it began as the demonstration", { currentDesignRecord: currentRecordSaysDemo, designHeader: screenSaysDemo, otherStoredRecordsNamingIt: markerHits.filter((k) => !/xray:architect:v1:/.test(k)) });
@@ -260,6 +260,7 @@ try {
     const names = [...libText.matchAll(/New project Revision/g)].length + [...libText.matchAll(/New project Open now/g)].length;
     observe("library-entries-share-the-name-new-project", names >= 2);
     gap("g3-library-tells-the-sample-project-from-the-empty-one", !(names >= 2) && /demonstration|sample/i.test(libText), "the library entry of the project that holds the demonstration says so, or its name differs", { entries: libText.slice(0, 300) });
+    await libraryEntry(page, job1).scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
     await shot(page, vp.name, "06-library-two-projects.png", "Project library with the two projects: both are named New project; only the id differs");
     await closeDialogs(page);
 

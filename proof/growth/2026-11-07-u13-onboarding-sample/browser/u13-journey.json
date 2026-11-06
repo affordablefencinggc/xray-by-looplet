@@ -2,7 +2,7 @@
   "schema": "xray.u13.onboarding-sample-journey/v1",
   "baseUrl": "http://127.0.0.1:8128/",
   "mode": "journey",
-  "startedAt": "2026-11-06T22:30:27.645Z",
+  "startedAt": "2026-11-06T22:36:59.180Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {
@@ -11,8 +11,8 @@
     }
   },
   "source": {
-    "commit": "7983a966785071610156981839e1e3a712aef4b0",
-    "subject": "docs(register): wave 90: Q-02 updated, stays partial (full gate run 634 screens 0 problems, five failure classes and 14 helper breaks caught, GitHub Actions has never run a job so per delivered change is not met); B-13 updated with the A/B of wk-b02's unmerged journal fix (23 of 25 nearly-full rows fixed against 14 of 25 unfixed, no new red); proof only; 98 of 375 verified",
+    "commit": "f901c20271bf0ca0e8badbc899f9b90aa13d7d46",
+    "subject": "proof(U-13): fresh journey at the tip, green at 1280x800 and 834x1112 (40 of 40 checks per size, 0 browser errors, 4 known gaps recorded), expected-red breaks and their predictions written before any red run; no source change",
     "changes": ""
   },
   "runs": [
@@ -59,8 +59,8 @@
             "same": true
           },
           "job": [
-            "job-123a2b72-a4d7-47cf-965a-dbb7a032881d",
-            "job-123a2b72-a4d7-47cf-965a-dbb7a032881d"
+            "job-3c1aae07-990d-4b40-805e-17d5cd8d8de3",
+            "job-3c1aae07-990d-4b40-805e-17d5cd8d8de3"
           ]
         },
         {
@@ -78,8 +78,8 @@
           "id": "b2-demo-writes-only-this-project",
           "pass": true,
           "added": [
-            "ls:xray:architect:history:v1:job-123a2b72-a4d7-47cf-965a-dbb7a032881d",
-            "ls:xray:architect:v1:job-123a2b72-a4d7-47cf-965a-dbb7a032881d"
+            "ls:xray:architect:history:v1:job-3c1aae07-990d-4b40-805e-17d5cd8d8de3",
+            "ls:xray:architect:v1:job-3c1aae07-990d-4b40-805e-17d5cd8d8de3"
           ],
           "changed": [],
           "removed": [],
@@ -106,8 +106,8 @@
         {
           "id": "c0-second-project-has-its-own-id",
           "pass": true,
-          "job1": "job-123a2b72-a4d7-47cf-965a-dbb7a032881d",
-          "job2": "job-79dc1611-ee3e-4eec-bf68-73bd0cca36b7"
+          "job1": "job-3c1aae07-990d-4b40-805e-17d5cd8d8de3",
+          "job2": "job-2c364b5c-78a1-4503-a7cd-7c5b2eb47889"
         },
         {
           "id": "c1-new-project-looks-like-a-first-run",
@@ -130,10 +130,10 @@
           "id": "c3-sample-project-records-unchanged-by-creating-another",
           "pass": true,
           "changedRecordsOfProject1": [
-            "ls:xray:project-shelf:v1:job-123a2b72-a4d7-47cf-965a-dbb7a032881d"
+            "ls:xray:project-shelf:v1:job-3c1aae07-990d-4b40-805e-17d5cd8d8de3"
           ],
           "shelfPresent": true,
-          "shelfId": "job-123a2b72-a4d7-47cf-965a-dbb7a032881d"
+          "shelfId": "job-3c1aae07-990d-4b40-805e-17d5cd8d8de3"
         },
         {
           "id": "c4-library-lists-both-projects",
@@ -142,7 +142,7 @@
             true,
             true
           ],
-          "library": "t name Create project Active Archived Recycle bin Find a project Refresh New project Open now | Revision 1 | 07/11/2026 job-79dc1611-ee3e-4eec-bf68-73bd0cca36b7 Open Duplicate Archive Move to bin New project Revision 1 | 07/11/2026 job-123a2b72-a4d7-47cf-965a-dbb7a032881d Open Archive Move to bin Duplicate asks for a name, then copies the open project's saved record, exact original drawings, evide"
+          "library": "t name Create project Active Archived Recycle bin Find a project Refresh New project Open now | Revision 1 | 07/11/2026 job-2c364b5c-78a1-4503-a7cd-7c5b2eb47889 Open Duplicate Archive Move to bin New project Revision 1 | 07/11/2026 job-3c1aae07-990d-4b40-805e-17d5cd8d8de3 Open Archive Move to bin Duplicate asks for a name, then copies the open project's saved record, exact original drawings, evide"
         },
         {
           "id": "d1-real-drawing-opened-in-project-2",
@@ -215,11 +215,11 @@
           "id": "e2-sample-project-reopened-byte-for-byte",
           "pass": true,
           "architectSha": [
-            "fe2b0b729c5fb95f",
-            "fe2b0b729c5fb95f"
+            "6ae3100bae96e49a",
+            "6ae3100bae96e49a"
           ],
           "changedRecords": [
-            "ls:xray:project-shelf:v1:job-123a2b72-a4d7-47cf-965a-dbb7a032881d"
+            "ls:xray:project-shelf:v1:job-3c1aae07-990d-4b40-805e-17d5cd8d8de3"
           ],
           "header": "ARCHITECTURAL SKETCH | MILLIMETRES Untitled project Design: Studio plan A 4 walls | 2 openings | 1 levels Saved design workspace"
         },
@@ -259,7 +259,7 @@
           "id": "f2-confirm-puts-the-backup-in-this-project-only",
           "pass": true,
           "header": "ARCHITECTURAL SKETCH | MILLIMETRES Untitled project Design: Studio plan A 4 walls | 2 openings | 1 levels Saved | revision 6",
-          "recordId": "job-79dc1611-ee3e-4eec-bf68-73bd0cca36b7",
+          "recordId": "job-2c364b5c-78a1-4503-a7cd-7c5b2eb47889",
           "recordsOfOtherProjectsOrGlobal": []
         },
         {
@@ -302,7 +302,7 @@
         {
           "id": "g2a-delete-review-open-writes-nothing",
           "pass": true,
-          "review": "This will remove 20 saved records, 0 source drawings, 0 evidence photos. Project ID: job-123a2b72-a4d7-47cf-965a-dbb7a032881d Type the project name to confirm Delete permanently Cancel New project Revision 1 | 07/11/2026 | In bin since 07/11/2026 Kept until",
+          "review": "This will remove 20 saved records, 0 source drawings, 0 evidence photos. Project ID: job-3c1aae07-990d-4b40-805e-17d5cd8d8de3 Type the project name to confirm Delete permanently Cancel New project Revision 1 | 07/11/2026 | In bin since 07/11/2026 Kept until",
           "diff": {
             "added": [],
             "removed": [],
@@ -330,7 +330,7 @@
         {
           "id": "g3-library-lists-only-the-real-project",
           "pass": true,
-          "library": "t name Create project Active Archived Recycle bin Find a project Refresh New project was deleted permanently: 20 saved records, 0 source drawings and 0 evidence photos removed. Saved backups of the project were kept. New project Open now | Revision 2 | 07/11/2026 job-79dc1611-ee3e-4eec-bf68-73bd0cca"
+          "library": "t name Create project Active Archived Recycle bin Find a project Refresh New project was deleted permanently: 20 saved records, 0 source drawings and 0 evidence photos removed. Saved backups of the project were kept. New project Open now | Revision 2 | 07/11/2026 job-2c364b5c-78a1-4503-a7cd-7c5b2eb4"
         },
         {
           "id": "z-no-browser-errors",
@@ -363,7 +363,7 @@
             "currentDesignRecord": false,
             "designHeader": false,
             "otherStoredRecordsNamingIt": [
-              "ls:xray:architect:history:v1:job-123a2b72-a4d7-47cf-965a-dbb7a032881d"
+              "ls:xray:architect:history:v1:job-3c1aae07-990d-4b40-805e-17d5cd8d8de3"
             ]
           }
         },
@@ -372,7 +372,7 @@
           "status": "GAP",
           "expected": "the library entry of the project that holds the demonstration says so, or its name differs",
           "observed": {
-            "entries": "t name Create project Active Archived Recycle bin Find a project Refresh New project Open now | Revision 1 | 07/11/2026 job-79dc1611-ee3e-4eec-bf68-73bd0cca36b7 Open Duplicate Archive Move to bin New project Revision 1 | 07/11/2026 job-123a2b72-a4d7-47cf-965a-dbb7a032881d Open Archive Move to bin Du"
+            "entries": "t name Create project Active Archived Recycle bin Find a project Refresh New project Open now | Revision 1 | 07/11/2026 job-2c364b5c-78a1-4503-a7cd-7c5b2eb47889 Open Duplicate Archive Move to bin New project Revision 1 | 07/11/2026 job-3c1aae07-990d-4b40-805e-17d5cd8d8de3 Open Archive Move to bin Du"
           }
         },
         {
@@ -478,8 +478,8 @@
             "same": true
           },
           "job": [
-            "job-1dcddba0-4ed6-417c-a4c8-ef1cfd3537d6",
-            "job-1dcddba0-4ed6-417c-a4c8-ef1cfd3537d6"
+            "job-8cf83636-253d-4bc5-93fe-c6f519b5d76c",
+            "job-8cf83636-253d-4bc5-93fe-c6f519b5d76c"
           ]
         },
         {
@@ -497,8 +497,8 @@
           "id": "b2-demo-writes-only-this-project",
           "pass": true,
           "added": [
-            "ls:xray:architect:history:v1:job-1dcddba0-4ed6-417c-a4c8-ef1cfd3537d6",
-            "ls:xray:architect:v1:job-1dcddba0-4ed6-417c-a4c8-ef1cfd3537d6"
+            "ls:xray:architect:history:v1:job-8cf83636-253d-4bc5-93fe-c6f519b5d76c",
+            "ls:xray:architect:v1:job-8cf83636-253d-4bc5-93fe-c6f519b5d76c"
           ],
           "changed": [],
           "removed": [],
@@ -525,8 +525,8 @@
         {
           "id": "c0-second-project-has-its-own-id",
           "pass": true,
-          "job1": "job-1dcddba0-4ed6-417c-a4c8-ef1cfd3537d6",
-          "job2": "job-a4966586-aa79-475a-8b2c-91cc865887e4"
+          "job1": "job-8cf83636-253d-4bc5-93fe-c6f519b5d76c",
+          "job2": "job-90ce7398-61e7-4bfc-a3fa-2d06f0e0a3e7"
         },
         {
           "id": "c1-new-project-looks-like-a-first-run",
@@ -549,10 +549,10 @@
           "id": "c3-sample-project-records-unchanged-by-creating-another",
           "pass": true,
           "changedRecordsOfProject1": [
-            "ls:xray:project-shelf:v1:job-1dcddba0-4ed6-417c-a4c8-ef1cfd3537d6"
+            "ls:xray:project-shelf:v1:job-8cf83636-253d-4bc5-93fe-c6f519b5d76c"
           ],
           "shelfPresent": true,
-          "shelfId": "job-1dcddba0-4ed6-417c-a4c8-ef1cfd3537d6"
+          "shelfId": "job-8cf83636-253d-4bc5-93fe-c6f519b5d76c"
         },
         {
           "id": "c4-library-lists-both-projects",
@@ -561,7 +561,7 @@
             true,
             true
           ],
-          "library": "t name Create project Active Archived Recycle bin Find a project Refresh New project Open now | Revision 1 | 07/11/2026 job-a4966586-aa79-475a-8b2c-91cc865887e4 Open Duplicate Archive Move to bin New project Revision 1 | 07/11/2026 job-1dcddba0-4ed6-417c-a4c8-ef1cfd3537d6 Open Archive Move to bin Duplicate asks for a name, then copies the open project's saved record, exact original drawings, evide"
+          "library": "t name Create project Active Archived Recycle bin Find a project Refresh New project Open now | Revision 1 | 07/11/2026 job-90ce7398-61e7-4bfc-a3fa-2d06f0e0a3e7 Open Duplicate Archive Move to bin New project Revision 1 | 07/11/2026 job-8cf83636-253d-4bc5-93fe-c6f519b5d76c Open Archive Move to bin Duplicate asks for a name, then copies the open project's saved record, exact original drawings, evide"
         },
         {
           "id": "d1-real-drawing-opened-in-project-2",
@@ -634,11 +634,11 @@
           "id": "e2-sample-project-reopened-byte-for-byte",
           "pass": true,
           "architectSha": [
-            "146b32f8dfd47dbe",
-            "146b32f8dfd47dbe"
+            "77d52dd5f6c95b2d",
+            "77d52dd5f6c95b2d"
           ],
           "changedRecords": [
-            "ls:xray:project-shelf:v1:job-1dcddba0-4ed6-417c-a4c8-ef1cfd3537d6"
+            "ls:xray:project-shelf:v1:job-8cf83636-253d-4bc5-93fe-c6f519b5d76c"
           ],
           "header": "ARCHITECTURAL SKETCH | MILLIMETRES Untitled project Design: Studio plan A 4 walls | 2 openings | 1 levels Saved design workspace"
         },
@@ -678,7 +678,7 @@
           "id": "f2-confirm-puts-the-backup-in-this-project-only",
           "pass": true,
           "header": "ARCHITECTURAL SKETCH | MILLIMETRES Untitled project Design: Studio plan A 4 walls | 2 openings | 1 levels Saved | revision 6",
-          "recordId": "job-a4966586-aa79-475a-8b2c-91cc865887e4",
+          "recordId": "job-90ce7398-61e7-4bfc-a3fa-2d06f0e0a3e7",
           "recordsOfOtherProjectsOrGlobal": []
         },
         {
@@ -721,7 +721,7 @@
         {
           "id": "g2a-delete-review-open-writes-nothing",
           "pass": true,
-          "review": "This will remove 20 saved records, 0 source drawings, 0 evidence photos. Project ID: job-1dcddba0-4ed6-417c-a4c8-ef1cfd3537d6 Type the project name to confirm Delete permanently Cancel New project Revision 1 | 07/11/2026 | In bin since 07/11/2026 Kept until",
+          "review": "This will remove 20 saved records, 0 source drawings, 0 evidence photos. Project ID: job-8cf83636-253d-4bc5-93fe-c6f519b5d76c Type the project name to confirm Delete permanently Cancel New project Revision 1 | 07/11/2026 | In bin since 07/11/2026 Kept until",
           "diff": {
             "added": [],
             "removed": [],
@@ -749,7 +749,7 @@
         {
           "id": "g3-library-lists-only-the-real-project",
           "pass": true,
-          "library": "t name Create project Active Archived Recycle bin Find a project Refresh New project was deleted permanently: 20 saved records, 0 source drawings and 0 evidence photos removed. Saved backups of the project were kept. New project Open now | Revision 2 | 07/11/2026 job-a4966586-aa79-475a-8b2c-91cc8658"
+          "library": "t name Create project Active Archived Recycle bin Find a project Refresh New project was deleted permanently: 20 saved records, 0 source drawings and 0 evidence photos removed. Saved backups of the project were kept. New project Open now | Revision 2 | 07/11/2026 job-90ce7398-61e7-4bfc-a3fa-2d06f0e0"
         },
         {
           "id": "z-no-browser-errors",
@@ -782,7 +782,7 @@
             "currentDesignRecord": false,
             "designHeader": false,
             "otherStoredRecordsNamingIt": [
-              "ls:xray:architect:history:v1:job-1dcddba0-4ed6-417c-a4c8-ef1cfd3537d6"
+              "ls:xray:architect:history:v1:job-8cf83636-253d-4bc5-93fe-c6f519b5d76c"
             ]
           }
         },
@@ -791,7 +791,7 @@
           "status": "GAP",
           "expected": "the library entry of the project that holds the demonstration says so, or its name differs",
           "observed": {
-            "entries": "t name Create project Active Archived Recycle bin Find a project Refresh New project Open now | Revision 1 | 07/11/2026 job-a4966586-aa79-475a-8b2c-91cc865887e4 Open Duplicate Archive Move to bin New project Revision 1 | 07/11/2026 job-1dcddba0-4ed6-417c-a4c8-ef1cfd3537d6 Open Archive Move to bin Du"
+            "entries": "t name Create project Active Archived Recycle bin Find a project Refresh New project Open now | Revision 1 | 07/11/2026 job-90ce7398-61e7-4bfc-a3fa-2d06f0e0a3e7 Open Duplicate Archive Move to bin New project Revision 1 | 07/11/2026 job-8cf83636-253d-4bc5-93fe-c6f519b5d76c Open Archive Move to bin Du"
           }
         },
         {
@@ -873,8 +873,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 108710,
-      "sha256": "3d2a3fdb96e2285edaf9cf19fc598863cf879626b8dc2e1ff9412f3df460ef42"
+      "bytes": 108698,
+      "sha256": "781541087592f39e866ca7077d0bd9bdde2aa64cf8aed280adb663a816bd2806"
     },
     {
       "kind": "Design after Load demonstration: the design is named Courtyard studio / demonstration and the notice says not your PDF",
@@ -903,8 +903,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 150842,
-      "sha256": "a68760ebd746b98ffc37c2df60556cedb82ff6ff20b79d3e59c7c5168d7018b6"
+      "bytes": 148067,
+      "sha256": "b438d05711fb4248c0d3918a5aebacca98a3e7a1aeed58dd5da3960d4d1d68f5"
     },
     {
       "kind": "the real project beside it: its Design screen is empty (0 walls, Untitled architectural design)",
@@ -923,8 +923,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 76523,
-      "sha256": "c7a225f22bb7ac93da59fbf75f73dc704eb772e68010024eec2369af5da8b436"
+      "bytes": 76847,
+      "sha256": "78c50bc59c1064fc8223e171681ffbcb6c10f95774f91a553433db83399fa1b0"
     },
     {
       "kind": "Load demonstration over a real design: the review dialog asks before replacing, nothing stored yet",
@@ -933,8 +933,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 129646,
-      "sha256": "5a8bfc8444272162b48001656a4e146fad669b2a6b549a5a886761f947b4bc7a"
+      "bytes": 129654,
+      "sha256": "e82965ee9d22af5f7dc220c5f401147afb7ae39fdf8b4d33020f3152a18ee0b6"
     },
     {
       "kind": "after Confirm then Undo: the real project's own design is back",
@@ -943,8 +943,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 131120,
-      "sha256": "9cdda67bca5f042dead160b96c34db61541f59f6185384136477cf0890386f13"
+      "bytes": 131130,
+      "sha256": "728b8713363017a9ba0b9ee935b2badf6f50076fa65d79f3cebe5fbfe7f12f60"
     },
     {
       "kind": "Restore of the sample's design backup into the real project: the review names the backup and the design it would replace",
@@ -963,8 +963,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 83969,
-      "sha256": "75fc2416c72254bbeab97f59f68c60154fcf532bdf274f87ac1bc25cae52986e"
+      "bytes": 83921,
+      "sha256": "558f06df86d7f763caffd52fb3ce55936168e8e189346879180d803fe2de0993"
     },
     {
       "kind": "Project library after the permanent delete: only the real project is left",
@@ -973,8 +973,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 87938,
-      "sha256": "35f1cbd33029a27636785dcc1abc23b14e565a3e79199eff89eb31d18bd4251e"
+      "bytes": 88217,
+      "sha256": "23e78880aae1dec738427c64d1fc0ab2a84864c33bcb272e609e77c2f6d4db00"
     },
     {
       "kind": "first run, empty storage: the Getting started card says the project starts empty and nothing is an example",
@@ -1023,8 +1023,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 120426,
-      "sha256": "0d5d8903e0cdeeab03a1ab532b9a6037050ebc4d8bfbdbe186d44d22adc1dce3"
+      "bytes": 124272,
+      "sha256": "86fa71693cf37814c7a28db9d8637d6e73b0e45ed3b0c8f6c2ac1f2cbf0751df"
     },
     {
       "kind": "the real project beside it: its Design screen is empty (0 walls, Untitled architectural design)",
@@ -1043,8 +1043,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 106283,
-      "sha256": "59c864951dcbfd4199b24baec9b5d9bd8c883d4d788adc3c0c81a8605702b77e"
+      "bytes": 106031,
+      "sha256": "c0e767018ab930cad491dbe9c724b54951b172aeee87a17c485899b45bb4071e"
     },
     {
       "kind": "Load demonstration over a real design: the review dialog asks before replacing, nothing stored yet",
@@ -1053,8 +1053,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 104349,
-      "sha256": "66b6cd6921a0fc045cfdc907c586640db22f7438f9b8427c5c20f02966acbd61"
+      "bytes": 104357,
+      "sha256": "6cc3a492c1fc138af4a1930c4af93f8c5dbb7e60a53d29cb0073be89996297f0"
     },
     {
       "kind": "after Confirm then Undo: the real project's own design is back",
@@ -1083,8 +1083,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 92252,
-      "sha256": "736f37d9d52ba22db88c39484fe0df35df147cf2ba63942d694f7801b55be688"
+      "bytes": 92298,
+      "sha256": "5a52b267f8482e54b45d127c14a061880cb06ea722f4b3ad43ac5814e2163cd9"
     },
     {
       "kind": "Project library after the permanent delete: only the real project is left",
@@ -1093,8 +1093,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 106104,
-      "sha256": "9f8ddd7004c2d58f577970c828516fbdadc993a500e4cdbe9d6eadf8e2b93150"
+      "bytes": 105967,
+      "sha256": "6f2cf326a047021891c4bbcb4837ecd828848ec12b61aee73b27101baa407ca3"
     }
   ],
   "browserErrors": [],
@@ -1128,7 +1128,7 @@
             "currentDesignRecord": false,
             "designHeader": false,
             "otherStoredRecordsNamingIt": [
-              "ls:xray:architect:history:v1:job-123a2b72-a4d7-47cf-965a-dbb7a032881d"
+              "ls:xray:architect:history:v1:job-3c1aae07-990d-4b40-805e-17d5cd8d8de3"
             ]
           }
         },
@@ -1137,7 +1137,7 @@
           "status": "GAP",
           "expected": "the library entry of the project that holds the demonstration says so, or its name differs",
           "observed": {
-            "entries": "t name Create project Active Archived Recycle bin Find a project Refresh New project Open now | Revision 1 | 07/11/2026 job-79dc1611-ee3e-4eec-bf68-73bd0cca36b7 Open Duplicate Archive Move to bin New project Revision 1 | 07/11/2026 job-123a2b72-a4d7-47cf-965a-dbb7a032881d Open Archive Move to bin Du"
+            "entries": "t name Create project Active Archived Recycle bin Find a project Refresh New project Open now | Revision 1 | 07/11/2026 job-2c364b5c-78a1-4503-a7cd-7c5b2eb47889 Open Duplicate Archive Move to bin New project Revision 1 | 07/11/2026 job-3c1aae07-990d-4b40-805e-17d5cd8d8de3 Open Archive Move to bin Du"
           }
         },
         {
@@ -1177,7 +1177,7 @@
             "currentDesignRecord": false,
             "designHeader": false,
             "otherStoredRecordsNamingIt": [
-              "ls:xray:architect:history:v1:job-1dcddba0-4ed6-417c-a4c8-ef1cfd3537d6"
+              "ls:xray:architect:history:v1:job-8cf83636-253d-4bc5-93fe-c6f519b5d76c"
             ]
           }
         },
@@ -1186,7 +1186,7 @@
           "status": "GAP",
           "expected": "the library entry of the project that holds the demonstration says so, or its name differs",
           "observed": {
-            "entries": "t name Create project Active Archived Recycle bin Find a project Refresh New project Open now | Revision 1 | 07/11/2026 job-a4966586-aa79-475a-8b2c-91cc865887e4 Open Duplicate Archive Move to bin New project Revision 1 | 07/11/2026 job-1dcddba0-4ed6-417c-a4c8-ef1cfd3537d6 Open Archive Move to bin Du"
+            "entries": "t name Create project Active Archived Recycle bin Find a project Refresh New project Open now | Revision 1 | 07/11/2026 job-90ce7398-61e7-4bfc-a3fa-2d06f0e0a3e7 Open Duplicate Archive Move to bin New project Revision 1 | 07/11/2026 job-8cf83636-253d-4bc5-93fe-c6f519b5d76c Open Archive Move to bin Du"
           }
         },
         {
@@ -1216,5 +1216,5 @@
       "gaps": 4
     }
   ],
-  "finishedAt": "2026-11-06T22:34:56.132Z"
+  "finishedAt": "2026-11-06T22:41:30.845Z"
 }
