@@ -1,0 +1,18 @@
+--- a/proof/growth/2026-11-01-wave53-reprove-C-10/browser/c10.mjs
++++ b/proof/growth/2026-11-07-reprove-C-10/browser/c10.mjs
+@@ -108,6 +108,7 @@
+       const box = inspector(page).getByLabel("Keep the original shapes", { exact: true }); if (keepOriginals !== (await box.isChecked())) await box.setChecked(keepOriginals);
+       if (beforeMake) await beforeMake();
+       await press(page, inspector(page).getByRole("button", { name: "Make block", exact: true }));
++      await press(page, page.getByTestId("affected-items-preview").getByRole("button", { name: "Make block", exact: true }));
+     },
+     async insert(name, { x, y, turn, scale }) {
+       await t.field("Insert at X mm", String(x)); await t.field("Insert at Y mm", String(y)); await t.field("Insert turn degrees", String(turn)); await t.field("Insert scale", String(scale));
+@@ -200,6 +201,7 @@
+     await t.field("Base point X mm", "2500"); await t.field("Base point Y mm", "-1200"); await t.field("Attributes", "NO=1, REV=X");
+     await t.scrollToInspector();
+     await press(page, inspector(page).getByRole("button", { name: "Redefine Tick from the selection", exact: true }));
++    await press(page, page.getByTestId("affected-items-preview").getByRole("button", { name: "Redefine", exact: true }));
+     p = await t.stored();
+     const def = defOf(p, "Tick");
+     check("the definition now holds the two new shapes and the attributes NO and REV", def.members.length === 2 && same(def.attributes, [{ tag: "NO", defaultValue: "1" }, { tag: "REV", defaultValue: "X" }]) && def.members.some((m) => m.kind === "line" && same(m.b, [1000, 0])) && def.members.some((m) => m.kind === "circle" && m.radius === 300), def);

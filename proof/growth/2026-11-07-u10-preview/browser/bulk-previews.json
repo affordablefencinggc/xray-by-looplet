@@ -1,0 +1,1884 @@
+{
+  "schema": "xray.u10-bulk-previews.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-06T21:42:32.422Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "545925f1b811370154e75594ef0f896a51d501b9",
+    "subject": "feat(U-10): Layers \"Move selection\" and Blocks \"Make block\" and \"Redefine from the selection\" show what they will change before they apply",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/layer",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "layer",
+          "checks": [
+            {
+              "name": "the two reference circles and the two curves are selected",
+              "ok": true,
+              "detail": "Selected: 2 reference circles, 2 curves"
+            },
+            {
+              "name": "a layer Annotation2 was added through the panel and the four shapes are still selected",
+              "ok": true,
+              "detail": {
+                "layers": [
+                  "General",
+                  "Annotation2"
+                ],
+                "selected": 4
+              }
+            },
+            {
+              "name": "Move selection shows the preview and moves nothing: the saved design is byte for byte as it was and the Undo button still names the same step",
+              "ok": true,
+              "detail": {
+                "previews": 1,
+                "label": "Undo: change layers"
+              }
+            },
+            {
+              "name": "it is titled Move 4 objects to layer \"Annotation2\", counts 4 and says nothing has changed yet",
+              "ok": true,
+              "detail": "Move 4 objects to layer \"Annotation2\" 4 items will change. Nothing has changed yet. 00000000 Reference circle at 20000, 1000, radius 300 layer \"General\" -> \"Anno"
+            },
+            {
+              "name": "it lists exactly the four selected shapes, each with its layer before and after, and the four read differently (a circle at 20000, 1000 and another at 21500, 1000)",
+              "ok": true,
+              "detail": [
+                "00000000 Reference circle at 20000, 1000, radius 300 layer \"General\" -> \"Annotation2\"",
+                "00000000 Reference circle at 21500, 1000, radius 450 layer \"General\" -> \"Annotation2\"",
+                "00000000 Curve at 20000, 4000, radius 1000 layer \"General\" -> \"Annotation2\"",
+                "00000000 Curve at 23000, 4000, radius 1500 layer \"General\" -> \"Annotation2\""
+              ]
+            },
+            {
+              "name": "choosing another selection while the preview is open closes it (it described the old selection) and changes nothing",
+              "ok": true,
+              "detail": {
+                "previews": 0
+              }
+            },
+            {
+              "name": "Cancel removes the preview and leaves the saved design and the Undo step exactly as they were",
+              "ok": true
+            },
+            {
+              "name": "Apply moved the four shapes to Annotation2 and nothing else of the design changed: every other list is as it was and each shape differs only by its layer",
+              "ok": true,
+              "detail": {
+                "circles": [
+                  "91eb58e6-496e-4f31-a36d-624298bb5304",
+                  "91eb58e6-496e-4f31-a36d-624298bb5304"
+                ],
+                "arcs": [
+                  "91eb58e6-496e-4f31-a36d-624298bb5304",
+                  "91eb58e6-496e-4f31-a36d-624298bb5304"
+                ]
+              }
+            },
+            {
+              "name": "it was one saved change that Undo names, the preview is gone and the panel says 4 objects moved to layer \"Annotation2\".",
+              "ok": true,
+              "detail": {
+                "before": 3,
+                "after": 4,
+                "label": "Undo: edit 2 circles and 2 arcs"
+              }
+            },
+            {
+              "name": "with the shapes on the layer already, Move selection says so in words and shows no preview",
+              "ok": true,
+              "detail": "The selected objects are on layer \"Annotation2\" already."
+            },
+            {
+              "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+              "ok": true,
+              "detail": null
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/locked",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "locked",
+          "checks": [
+            {
+              "name": "the design has a locked layer Frozen that holds the first circle",
+              "ok": true
+            },
+            {
+              "name": "moving the two circles is previewed with the design's own refusal naming the locked layer, and nothing is saved",
+              "ok": true,
+              "detail": "Reference circle is on the locked layer \"Frozen\", so it cannot be changed. Unlock the layer first."
+            },
+            {
+              "name": "the button that would apply it is off, and both circles are still listed as what the move would have changed",
+              "ok": true,
+              "detail": {
+                "disabled": true,
+                "ids": 2
+              }
+            },
+            {
+              "name": "Cancel leaves the saved design and the Undo step as they were",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/block",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "block",
+          "checks": [
+            {
+              "name": "Make block shows the preview and changes nothing: the saved design is byte for byte as it was and the Undo button names the same step",
+              "ok": true,
+              "detail": {
+                "previews": 1
+              }
+            },
+            {
+              "name": "it is titled Make a block \"Marker2\" of 4 shapes, counts 6 (the block, the four shapes, its instance) and says nothing has changed yet",
+              "ok": true,
+              "detail": "Make a block \"Marker2\" of 4 shapes 6 items will change. Nothing has changed yet. e2d5f7de Block Marker2 added to this design's blocks: 4 shapes, base point 2175"
+            },
+            {
+              "name": "it lists the four shapes (removed, and told apart by where they are), the block added to the design's blocks with its shape count and base point, and the instance added at the base point",
+              "ok": true,
+              "detail": [
+                "e2d5f7de Block Marker2 added to this design's blocks: 4 shapes, base point 21750, 3025, no attributes",
+                "00000000 Reference circle at 20000, 1000, radius 300 removed",
+                "00000000 Reference circle at 21500, 1000, radius 450 removed",
+                "00000000 Curve at 20000, 4000, radius 1000 removed",
+                "00000000 Curve at 23000, 4000, radius 1500 removed",
+                "635a2284 Block Marker2 added at the base point"
+              ]
+            },
+            {
+              "name": "it says the four selected shapes are replaced by one instance of the block at the base point",
+              "ok": true,
+              "detail": [
+                "The 4 selected shapes are replaced by one instance of the block at the base point (turned 0, scale 1), so the plan looks as it did."
+              ]
+            },
+            {
+              "name": "Cancel removes the preview and leaves the saved design and the Undo step exactly as they were",
+              "ok": true
+            },
+            {
+              "name": "with Keep the original shapes the preview lists only the block (1 item) and says the shapes stay in the drawing",
+              "ok": true,
+              "detail": {
+                "count": "1",
+                "notes": [
+                  "The original shapes stay in the drawing; the block has no instance until you insert one."
+                ]
+              }
+            },
+            {
+              "name": "an empty name is refused in the design's words (A block needs a name.) with the button that would make it off, and nothing is saved",
+              "ok": true,
+              "detail": "A block needs a name."
+            },
+            {
+              "name": "Apply made the block: the four shapes are gone, there is one block Marker2 of four shapes and one instance at its base point, and nothing else of the design changed",
+              "ok": true,
+              "detail": {
+                "circles": 0,
+                "arcs": 0,
+                "definitions": 1,
+                "instances": 1
+              }
+            },
+            {
+              "name": "it was one saved change that Undo names, the instance is the selection and the preview is gone",
+              "ok": true,
+              "detail": {
+                "before": 2,
+                "after": 3,
+                "label": "Undo: add block; remove 2 circles and 2 arcs",
+                "selection": "Selected: 1 block"
+              }
+            },
+            {
+              "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+              "ok": true,
+              "detail": null
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/redefine",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "redefine",
+          "checks": [
+            {
+              "name": "the design has a block Marker of two shapes with the attribute TAG and two instances (the second gave TAG the value M2), and two reference circles",
+              "ok": true
+            },
+            {
+              "name": "Redefine from selection shows the preview and changes nothing: the saved design is byte for byte as it was and the Undo button names the same step",
+              "ok": true,
+              "detail": {
+                "previews": 1
+              }
+            },
+            {
+              "name": "it is titled Redefine block \"Marker\" from 2 shapes, counts 5 (the block, its two instances, the two circles) and says nothing has changed yet",
+              "ok": true,
+              "detail": "Redefine block \"Marker\" from 2 shapes 5 items will change. Nothing has changed yet. block-de Block Marker redefined: 2 shapes to 2 shapes, attribute REV (was TA"
+            },
+            {
+              "name": "it lists the block (2 shapes to 2 shapes, attribute REV, was TAG), both instances (the one that gave TAG a value says it is dropped) and the two circles taken out of the drawing",
+              "ok": true,
+              "detail": [
+                "block-de Block Marker redefined: 2 shapes to 2 shapes, attribute REV (was TAG)",
+                "block-in Block Marker draws the new shapes at its own place",
+                "block-in Block Marker draws the new shapes at its own place; values dropped: TAG",
+                "00000000 Reference circle at 20000, 1000, radius 300 removed",
+                "00000000 Reference circle at 21500, 1000, radius 450 removed"
+              ]
+            },
+            {
+              "name": "it says how many instances change and that the two selected shapes are taken out of the drawing",
+              "ok": true,
+              "detail": [
+                "The 2 instances of the block draw the new shapes at their own places and keep the values they were given for the tags that remain.",
+                "The 2 selected shapes are taken out of the drawing."
+              ]
+            },
+            {
+              "name": "Cancel removes the preview and leaves the saved design and the Undo step exactly as they were",
+              "ok": true
+            },
+            {
+              "name": "Apply redefined the block: it now holds the two circles' shapes and the attribute REV, the circles are gone, both instances are still there (the second without its TAG value), and nothing else changed",
+              "ok": true,
+              "detail": {
+                "members": [
+                  "circle",
+                  "circle"
+                ],
+                "attributes": [
+                  {
+                    "tag": "REV",
+                    "defaultValue": "1"
+                  }
+                ],
+                "circles": 0
+              }
+            },
+            {
+              "name": "it was one saved change, the two instances are the selection and the preview is gone",
+              "ok": true,
+              "detail": {
+                "before": 4,
+                "after": 5,
+                "selection": "Selected: 2 blocks",
+                "label": "Undo: change block definitions"
+              }
+            },
+            {
+              "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+              "ok": true,
+              "detail": null
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/layer",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "layer",
+          "checks": [
+            {
+              "name": "the two reference circles and the two curves are selected",
+              "ok": true,
+              "detail": "Selected: 2 reference circles, 2 curves"
+            },
+            {
+              "name": "a layer Annotation2 was added through the panel and the four shapes are still selected",
+              "ok": true,
+              "detail": {
+                "layers": [
+                  "General",
+                  "Annotation2"
+                ],
+                "selected": 4
+              }
+            },
+            {
+              "name": "Move selection shows the preview and moves nothing: the saved design is byte for byte as it was and the Undo button still names the same step",
+              "ok": true,
+              "detail": {
+                "previews": 1,
+                "label": "Undo: change layers"
+              }
+            },
+            {
+              "name": "it is titled Move 4 objects to layer \"Annotation2\", counts 4 and says nothing has changed yet",
+              "ok": true,
+              "detail": "Move 4 objects to layer \"Annotation2\" 4 items will change. Nothing has changed yet. 00000000 Reference circle at 20000, 1000, radius 300 layer \"General\" -> \"Anno"
+            },
+            {
+              "name": "it lists exactly the four selected shapes, each with its layer before and after, and the four read differently (a circle at 20000, 1000 and another at 21500, 1000)",
+              "ok": true,
+              "detail": [
+                "00000000 Reference circle at 20000, 1000, radius 300 layer \"General\" -> \"Annotation2\"",
+                "00000000 Reference circle at 21500, 1000, radius 450 layer \"General\" -> \"Annotation2\"",
+                "00000000 Curve at 20000, 4000, radius 1000 layer \"General\" -> \"Annotation2\"",
+                "00000000 Curve at 23000, 4000, radius 1500 layer \"General\" -> \"Annotation2\""
+              ]
+            },
+            {
+              "name": "choosing another selection while the preview is open closes it (it described the old selection) and changes nothing",
+              "ok": true,
+              "detail": {
+                "previews": 0
+              }
+            },
+            {
+              "name": "Cancel removes the preview and leaves the saved design and the Undo step exactly as they were",
+              "ok": true
+            },
+            {
+              "name": "Apply moved the four shapes to Annotation2 and nothing else of the design changed: every other list is as it was and each shape differs only by its layer",
+              "ok": true,
+              "detail": {
+                "circles": [
+                  "40bb7039-a0a2-4b5f-a60b-60f86b6f7f68",
+                  "40bb7039-a0a2-4b5f-a60b-60f86b6f7f68"
+                ],
+                "arcs": [
+                  "40bb7039-a0a2-4b5f-a60b-60f86b6f7f68",
+                  "40bb7039-a0a2-4b5f-a60b-60f86b6f7f68"
+                ]
+              }
+            },
+            {
+              "name": "it was one saved change that Undo names, the preview is gone and the panel says 4 objects moved to layer \"Annotation2\".",
+              "ok": true,
+              "detail": {
+                "before": 3,
+                "after": 4,
+                "label": "Undo: edit 2 circles and 2 arcs"
+              }
+            },
+            {
+              "name": "with the shapes on the layer already, Move selection says so in words and shows no preview",
+              "ok": true,
+              "detail": "The selected objects are on layer \"Annotation2\" already."
+            },
+            {
+              "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+              "ok": true,
+              "detail": null
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/locked",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "locked",
+          "checks": [
+            {
+              "name": "the design has a locked layer Frozen that holds the first circle",
+              "ok": true
+            },
+            {
+              "name": "moving the two circles is previewed with the design's own refusal naming the locked layer, and nothing is saved",
+              "ok": true,
+              "detail": "Reference circle is on the locked layer \"Frozen\", so it cannot be changed. Unlock the layer first."
+            },
+            {
+              "name": "the button that would apply it is off, and both circles are still listed as what the move would have changed",
+              "ok": true,
+              "detail": {
+                "disabled": true,
+                "ids": 2
+              }
+            },
+            {
+              "name": "Cancel leaves the saved design and the Undo step as they were",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/block",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "block",
+          "checks": [
+            {
+              "name": "Make block shows the preview and changes nothing: the saved design is byte for byte as it was and the Undo button names the same step",
+              "ok": true,
+              "detail": {
+                "previews": 1
+              }
+            },
+            {
+              "name": "it is titled Make a block \"Marker2\" of 4 shapes, counts 6 (the block, the four shapes, its instance) and says nothing has changed yet",
+              "ok": true,
+              "detail": "Make a block \"Marker2\" of 4 shapes 6 items will change. Nothing has changed yet. 12570f42 Block Marker2 added to this design's blocks: 4 shapes, base point 2175"
+            },
+            {
+              "name": "it lists the four shapes (removed, and told apart by where they are), the block added to the design's blocks with its shape count and base point, and the instance added at the base point",
+              "ok": true,
+              "detail": [
+                "12570f42 Block Marker2 added to this design's blocks: 4 shapes, base point 21750, 3025, no attributes",
+                "00000000 Reference circle at 20000, 1000, radius 300 removed",
+                "00000000 Reference circle at 21500, 1000, radius 450 removed",
+                "00000000 Curve at 20000, 4000, radius 1000 removed",
+                "00000000 Curve at 23000, 4000, radius 1500 removed",
+                "eb7770ee Block Marker2 added at the base point"
+              ]
+            },
+            {
+              "name": "it says the four selected shapes are replaced by one instance of the block at the base point",
+              "ok": true,
+              "detail": [
+                "The 4 selected shapes are replaced by one instance of the block at the base point (turned 0, scale 1), so the plan looks as it did."
+              ]
+            },
+            {
+              "name": "Cancel removes the preview and leaves the saved design and the Undo step exactly as they were",
+              "ok": true
+            },
+            {
+              "name": "with Keep the original shapes the preview lists only the block (1 item) and says the shapes stay in the drawing",
+              "ok": true,
+              "detail": {
+                "count": "1",
+                "notes": [
+                  "The original shapes stay in the drawing; the block has no instance until you insert one."
+                ]
+              }
+            },
+            {
+              "name": "an empty name is refused in the design's words (A block needs a name.) with the button that would make it off, and nothing is saved",
+              "ok": true,
+              "detail": "A block needs a name."
+            },
+            {
+              "name": "Apply made the block: the four shapes are gone, there is one block Marker2 of four shapes and one instance at its base point, and nothing else of the design changed",
+              "ok": true,
+              "detail": {
+                "circles": 0,
+                "arcs": 0,
+                "definitions": 1,
+                "instances": 1
+              }
+            },
+            {
+              "name": "it was one saved change that Undo names, the instance is the selection and the preview is gone",
+              "ok": true,
+              "detail": {
+                "before": 2,
+                "after": 3,
+                "label": "Undo: add block; remove 2 circles and 2 arcs",
+                "selection": "Selected: 1 block"
+              }
+            },
+            {
+              "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+              "ok": true,
+              "detail": null
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/redefine",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "redefine",
+          "checks": [
+            {
+              "name": "the design has a block Marker of two shapes with the attribute TAG and two instances (the second gave TAG the value M2), and two reference circles",
+              "ok": true
+            },
+            {
+              "name": "Redefine from selection shows the preview and changes nothing: the saved design is byte for byte as it was and the Undo button names the same step",
+              "ok": true,
+              "detail": {
+                "previews": 1
+              }
+            },
+            {
+              "name": "it is titled Redefine block \"Marker\" from 2 shapes, counts 5 (the block, its two instances, the two circles) and says nothing has changed yet",
+              "ok": true,
+              "detail": "Redefine block \"Marker\" from 2 shapes 5 items will change. Nothing has changed yet. block-de Block Marker redefined: 2 shapes to 2 shapes, attribute REV (was TA"
+            },
+            {
+              "name": "it lists the block (2 shapes to 2 shapes, attribute REV, was TAG), both instances (the one that gave TAG a value says it is dropped) and the two circles taken out of the drawing",
+              "ok": true,
+              "detail": [
+                "block-de Block Marker redefined: 2 shapes to 2 shapes, attribute REV (was TAG)",
+                "block-in Block Marker draws the new shapes at its own place",
+                "block-in Block Marker draws the new shapes at its own place; values dropped: TAG",
+                "00000000 Reference circle at 20000, 1000, radius 300 removed",
+                "00000000 Reference circle at 21500, 1000, radius 450 removed"
+              ]
+            },
+            {
+              "name": "it says how many instances change and that the two selected shapes are taken out of the drawing",
+              "ok": true,
+              "detail": [
+                "The 2 instances of the block draw the new shapes at their own places and keep the values they were given for the tags that remain.",
+                "The 2 selected shapes are taken out of the drawing."
+              ]
+            },
+            {
+              "name": "Cancel removes the preview and leaves the saved design and the Undo step exactly as they were",
+              "ok": true
+            },
+            {
+              "name": "Apply redefined the block: it now holds the two circles' shapes and the attribute REV, the circles are gone, both instances are still there (the second without its TAG value), and nothing else changed",
+              "ok": true,
+              "detail": {
+                "members": [
+                  "circle",
+                  "circle"
+                ],
+                "attributes": [
+                  {
+                    "tag": "REV",
+                    "defaultValue": "1"
+                  }
+                ],
+                "circles": 0
+              }
+            },
+            {
+              "name": "it was one saved change, the two instances are the selection and the preview is gone",
+              "ok": true,
+              "detail": {
+                "before": 4,
+                "after": 5,
+                "selection": "Selected: 2 blocks",
+                "label": "Undo: change block definitions"
+              }
+            },
+            {
+              "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+              "ok": true,
+              "detail": null
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the Layers panel after Move selection with two circles and two curves selected: the preview lists the four with their layer before and after, says nothing has changed yet and offers Move and Cancel",
+      "file": "runs/desktop-1280x800/01-layer-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 89219,
+      "sha256": "7914fc8dca756c7637fcb774dfe033feccaf8fa62d7d26bc2d445612e9524b85"
+    },
+    {
+      "kind": "the Layers panel after Move selection with a circle on the locked layer Frozen: the preview lists both circles and says in the design's words why it would not accept the move; the Move button is off",
+      "file": "runs/desktop-1280x800/02-layer-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 87475,
+      "sha256": "dfadb45d1fd68b9519150b071a4dab7e9a039500b260cab897feacc94c0aed86"
+    },
+    {
+      "kind": "the Blocks section after Make block with two circles and two curves selected: the preview lists the block that would be added, the four shapes it would replace and the instance, says what the plan will look like and offers Make block and Cancel",
+      "file": "runs/desktop-1280x800/03-make-block-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134686,
+      "sha256": "ad3fa69d9ef1f20a73fc3e5a7653d74bd83c60bddd2ad3f9841e51d058b4976a"
+    },
+    {
+      "kind": "the Blocks section after Redefine from selection with the two circles selected and the attribute REV typed: the preview lists the block, both instances (one losing the value of TAG) and the circles taken, with Redefine and Cancel",
+      "file": "runs/desktop-1280x800/04-redefine-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131594,
+      "sha256": "1d0fb54ca492cc767fe89b8d94328013f724f41283d28a693ec5776f208a5789"
+    },
+    {
+      "kind": "the Layers panel after Move selection with two circles and two curves selected: the preview lists the four with their layer before and after, says nothing has changed yet and offers Move and Cancel",
+      "file": "runs/tablet-834x1112/01-layer-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 115124,
+      "sha256": "1bd32075caf22cd923c1ed84c808e4c8c09d920e408378738e6fb23e3391a9a0"
+    },
+    {
+      "kind": "the Layers panel after Move selection with a circle on the locked layer Frozen: the preview lists both circles and says in the design's words why it would not accept the move; the Move button is off",
+      "file": "runs/tablet-834x1112/02-layer-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113773,
+      "sha256": "f543486b967e694949f903d6419de93c21d1632612e6e3d9468575d124223d30"
+    },
+    {
+      "kind": "the Blocks section after Make block with two circles and two curves selected: the preview lists the block that would be added, the four shapes it would replace and the instance, says what the plan will look like and offers Make block and Cancel",
+      "file": "runs/tablet-834x1112/03-make-block-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 156557,
+      "sha256": "1d1a56db649ec5eb40db6f94ca3848a56accf0202f3c4d2f07816c35c2c72931"
+    },
+    {
+      "kind": "the Blocks section after Redefine from selection with the two circles selected and the attribute REV typed: the preview lists the block, both instances (one losing the value of TAG) and the circles taken, with Redefine and Cancel",
+      "file": "runs/tablet-834x1112/04-redefine-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 155497,
+      "sha256": "12f5c9ae90a2d489ba93ea9afa1b2e68d7e2d56fe775c7bee0f47cd2d2ce1684"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/layer",
+      "name": "the two reference circles and the two curves are selected",
+      "ok": true,
+      "detail": "Selected: 2 reference circles, 2 curves"
+    },
+    {
+      "run": "desktop-1280x800/layer",
+      "name": "a layer Annotation2 was added through the panel and the four shapes are still selected",
+      "ok": true,
+      "detail": {
+        "layers": [
+          "General",
+          "Annotation2"
+        ],
+        "selected": 4
+      }
+    },
+    {
+      "run": "desktop-1280x800/layer",
+      "name": "Move selection shows the preview and moves nothing: the saved design is byte for byte as it was and the Undo button still names the same step",
+      "ok": true,
+      "detail": {
+        "previews": 1,
+        "label": "Undo: change layers"
+      }
+    },
+    {
+      "run": "desktop-1280x800/layer",
+      "name": "it is titled Move 4 objects to layer \"Annotation2\", counts 4 and says nothing has changed yet",
+      "ok": true,
+      "detail": "Move 4 objects to layer \"Annotation2\" 4 items will change. Nothing has changed yet. 00000000 Reference circle at 20000, 1000, radius 300 layer \"General\" -> \"Anno"
+    },
+    {
+      "run": "desktop-1280x800/layer",
+      "name": "it lists exactly the four selected shapes, each with its layer before and after, and the four read differently (a circle at 20000, 1000 and another at 21500, 1000)",
+      "ok": true,
+      "detail": [
+        "00000000 Reference circle at 20000, 1000, radius 300 layer \"General\" -> \"Annotation2\"",
+        "00000000 Reference circle at 21500, 1000, radius 450 layer \"General\" -> \"Annotation2\"",
+        "00000000 Curve at 20000, 4000, radius 1000 layer \"General\" -> \"Annotation2\"",
+        "00000000 Curve at 23000, 4000, radius 1500 layer \"General\" -> \"Annotation2\""
+      ]
+    },
+    {
+      "run": "desktop-1280x800/layer",
+      "name": "choosing another selection while the preview is open closes it (it described the old selection) and changes nothing",
+      "ok": true,
+      "detail": {
+        "previews": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/layer",
+      "name": "Cancel removes the preview and leaves the saved design and the Undo step exactly as they were",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/layer",
+      "name": "Apply moved the four shapes to Annotation2 and nothing else of the design changed: every other list is as it was and each shape differs only by its layer",
+      "ok": true,
+      "detail": {
+        "circles": [
+          "91eb58e6-496e-4f31-a36d-624298bb5304",
+          "91eb58e6-496e-4f31-a36d-624298bb5304"
+        ],
+        "arcs": [
+          "91eb58e6-496e-4f31-a36d-624298bb5304",
+          "91eb58e6-496e-4f31-a36d-624298bb5304"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/layer",
+      "name": "it was one saved change that Undo names, the preview is gone and the panel says 4 objects moved to layer \"Annotation2\".",
+      "ok": true,
+      "detail": {
+        "before": 3,
+        "after": 4,
+        "label": "Undo: edit 2 circles and 2 arcs"
+      }
+    },
+    {
+      "run": "desktop-1280x800/layer",
+      "name": "with the shapes on the layer already, Move selection says so in words and shows no preview",
+      "ok": true,
+      "detail": "The selected objects are on layer \"Annotation2\" already."
+    },
+    {
+      "run": "desktop-1280x800/layer",
+      "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "desktop-1280x800/locked",
+      "name": "the design has a locked layer Frozen that holds the first circle",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/locked",
+      "name": "moving the two circles is previewed with the design's own refusal naming the locked layer, and nothing is saved",
+      "ok": true,
+      "detail": "Reference circle is on the locked layer \"Frozen\", so it cannot be changed. Unlock the layer first."
+    },
+    {
+      "run": "desktop-1280x800/locked",
+      "name": "the button that would apply it is off, and both circles are still listed as what the move would have changed",
+      "ok": true,
+      "detail": {
+        "disabled": true,
+        "ids": 2
+      }
+    },
+    {
+      "run": "desktop-1280x800/locked",
+      "name": "Cancel leaves the saved design and the Undo step as they were",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/block",
+      "name": "Make block shows the preview and changes nothing: the saved design is byte for byte as it was and the Undo button names the same step",
+      "ok": true,
+      "detail": {
+        "previews": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/block",
+      "name": "it is titled Make a block \"Marker2\" of 4 shapes, counts 6 (the block, the four shapes, its instance) and says nothing has changed yet",
+      "ok": true,
+      "detail": "Make a block \"Marker2\" of 4 shapes 6 items will change. Nothing has changed yet. e2d5f7de Block Marker2 added to this design's blocks: 4 shapes, base point 2175"
+    },
+    {
+      "run": "desktop-1280x800/block",
+      "name": "it lists the four shapes (removed, and told apart by where they are), the block added to the design's blocks with its shape count and base point, and the instance added at the base point",
+      "ok": true,
+      "detail": [
+        "e2d5f7de Block Marker2 added to this design's blocks: 4 shapes, base point 21750, 3025, no attributes",
+        "00000000 Reference circle at 20000, 1000, radius 300 removed",
+        "00000000 Reference circle at 21500, 1000, radius 450 removed",
+        "00000000 Curve at 20000, 4000, radius 1000 removed",
+        "00000000 Curve at 23000, 4000, radius 1500 removed",
+        "635a2284 Block Marker2 added at the base point"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/block",
+      "name": "it says the four selected shapes are replaced by one instance of the block at the base point",
+      "ok": true,
+      "detail": [
+        "The 4 selected shapes are replaced by one instance of the block at the base point (turned 0, scale 1), so the plan looks as it did."
+      ]
+    },
+    {
+      "run": "desktop-1280x800/block",
+      "name": "Cancel removes the preview and leaves the saved design and the Undo step exactly as they were",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/block",
+      "name": "with Keep the original shapes the preview lists only the block (1 item) and says the shapes stay in the drawing",
+      "ok": true,
+      "detail": {
+        "count": "1",
+        "notes": [
+          "The original shapes stay in the drawing; the block has no instance until you insert one."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/block",
+      "name": "an empty name is refused in the design's words (A block needs a name.) with the button that would make it off, and nothing is saved",
+      "ok": true,
+      "detail": "A block needs a name."
+    },
+    {
+      "run": "desktop-1280x800/block",
+      "name": "Apply made the block: the four shapes are gone, there is one block Marker2 of four shapes and one instance at its base point, and nothing else of the design changed",
+      "ok": true,
+      "detail": {
+        "circles": 0,
+        "arcs": 0,
+        "definitions": 1,
+        "instances": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/block",
+      "name": "it was one saved change that Undo names, the instance is the selection and the preview is gone",
+      "ok": true,
+      "detail": {
+        "before": 2,
+        "after": 3,
+        "label": "Undo: add block; remove 2 circles and 2 arcs",
+        "selection": "Selected: 1 block"
+      }
+    },
+    {
+      "run": "desktop-1280x800/block",
+      "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "the design has a block Marker of two shapes with the attribute TAG and two instances (the second gave TAG the value M2), and two reference circles",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "Redefine from selection shows the preview and changes nothing: the saved design is byte for byte as it was and the Undo button names the same step",
+      "ok": true,
+      "detail": {
+        "previews": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "it is titled Redefine block \"Marker\" from 2 shapes, counts 5 (the block, its two instances, the two circles) and says nothing has changed yet",
+      "ok": true,
+      "detail": "Redefine block \"Marker\" from 2 shapes 5 items will change. Nothing has changed yet. block-de Block Marker redefined: 2 shapes to 2 shapes, attribute REV (was TA"
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "it lists the block (2 shapes to 2 shapes, attribute REV, was TAG), both instances (the one that gave TAG a value says it is dropped) and the two circles taken out of the drawing",
+      "ok": true,
+      "detail": [
+        "block-de Block Marker redefined: 2 shapes to 2 shapes, attribute REV (was TAG)",
+        "block-in Block Marker draws the new shapes at its own place",
+        "block-in Block Marker draws the new shapes at its own place; values dropped: TAG",
+        "00000000 Reference circle at 20000, 1000, radius 300 removed",
+        "00000000 Reference circle at 21500, 1000, radius 450 removed"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "it says how many instances change and that the two selected shapes are taken out of the drawing",
+      "ok": true,
+      "detail": [
+        "The 2 instances of the block draw the new shapes at their own places and keep the values they were given for the tags that remain.",
+        "The 2 selected shapes are taken out of the drawing."
+      ]
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "Cancel removes the preview and leaves the saved design and the Undo step exactly as they were",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "Apply redefined the block: it now holds the two circles' shapes and the attribute REV, the circles are gone, both instances are still there (the second without its TAG value), and nothing else changed",
+      "ok": true,
+      "detail": {
+        "members": [
+          "circle",
+          "circle"
+        ],
+        "attributes": [
+          {
+            "tag": "REV",
+            "defaultValue": "1"
+          }
+        ],
+        "circles": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "it was one saved change, the two instances are the selection and the preview is gone",
+      "ok": true,
+      "detail": {
+        "before": 4,
+        "after": 5,
+        "selection": "Selected: 2 blocks",
+        "label": "Undo: change block definitions"
+      }
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/layer",
+      "name": "the two reference circles and the two curves are selected",
+      "ok": true,
+      "detail": "Selected: 2 reference circles, 2 curves"
+    },
+    {
+      "run": "tablet-834x1112/layer",
+      "name": "a layer Annotation2 was added through the panel and the four shapes are still selected",
+      "ok": true,
+      "detail": {
+        "layers": [
+          "General",
+          "Annotation2"
+        ],
+        "selected": 4
+      }
+    },
+    {
+      "run": "tablet-834x1112/layer",
+      "name": "Move selection shows the preview and moves nothing: the saved design is byte for byte as it was and the Undo button still names the same step",
+      "ok": true,
+      "detail": {
+        "previews": 1,
+        "label": "Undo: change layers"
+      }
+    },
+    {
+      "run": "tablet-834x1112/layer",
+      "name": "it is titled Move 4 objects to layer \"Annotation2\", counts 4 and says nothing has changed yet",
+      "ok": true,
+      "detail": "Move 4 objects to layer \"Annotation2\" 4 items will change. Nothing has changed yet. 00000000 Reference circle at 20000, 1000, radius 300 layer \"General\" -> \"Anno"
+    },
+    {
+      "run": "tablet-834x1112/layer",
+      "name": "it lists exactly the four selected shapes, each with its layer before and after, and the four read differently (a circle at 20000, 1000 and another at 21500, 1000)",
+      "ok": true,
+      "detail": [
+        "00000000 Reference circle at 20000, 1000, radius 300 layer \"General\" -> \"Annotation2\"",
+        "00000000 Reference circle at 21500, 1000, radius 450 layer \"General\" -> \"Annotation2\"",
+        "00000000 Curve at 20000, 4000, radius 1000 layer \"General\" -> \"Annotation2\"",
+        "00000000 Curve at 23000, 4000, radius 1500 layer \"General\" -> \"Annotation2\""
+      ]
+    },
+    {
+      "run": "tablet-834x1112/layer",
+      "name": "choosing another selection while the preview is open closes it (it described the old selection) and changes nothing",
+      "ok": true,
+      "detail": {
+        "previews": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/layer",
+      "name": "Cancel removes the preview and leaves the saved design and the Undo step exactly as they were",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/layer",
+      "name": "Apply moved the four shapes to Annotation2 and nothing else of the design changed: every other list is as it was and each shape differs only by its layer",
+      "ok": true,
+      "detail": {
+        "circles": [
+          "40bb7039-a0a2-4b5f-a60b-60f86b6f7f68",
+          "40bb7039-a0a2-4b5f-a60b-60f86b6f7f68"
+        ],
+        "arcs": [
+          "40bb7039-a0a2-4b5f-a60b-60f86b6f7f68",
+          "40bb7039-a0a2-4b5f-a60b-60f86b6f7f68"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/layer",
+      "name": "it was one saved change that Undo names, the preview is gone and the panel says 4 objects moved to layer \"Annotation2\".",
+      "ok": true,
+      "detail": {
+        "before": 3,
+        "after": 4,
+        "label": "Undo: edit 2 circles and 2 arcs"
+      }
+    },
+    {
+      "run": "tablet-834x1112/layer",
+      "name": "with the shapes on the layer already, Move selection says so in words and shows no preview",
+      "ok": true,
+      "detail": "The selected objects are on layer \"Annotation2\" already."
+    },
+    {
+      "run": "tablet-834x1112/layer",
+      "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/locked",
+      "name": "the design has a locked layer Frozen that holds the first circle",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/locked",
+      "name": "moving the two circles is previewed with the design's own refusal naming the locked layer, and nothing is saved",
+      "ok": true,
+      "detail": "Reference circle is on the locked layer \"Frozen\", so it cannot be changed. Unlock the layer first."
+    },
+    {
+      "run": "tablet-834x1112/locked",
+      "name": "the button that would apply it is off, and both circles are still listed as what the move would have changed",
+      "ok": true,
+      "detail": {
+        "disabled": true,
+        "ids": 2
+      }
+    },
+    {
+      "run": "tablet-834x1112/locked",
+      "name": "Cancel leaves the saved design and the Undo step as they were",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/block",
+      "name": "Make block shows the preview and changes nothing: the saved design is byte for byte as it was and the Undo button names the same step",
+      "ok": true,
+      "detail": {
+        "previews": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/block",
+      "name": "it is titled Make a block \"Marker2\" of 4 shapes, counts 6 (the block, the four shapes, its instance) and says nothing has changed yet",
+      "ok": true,
+      "detail": "Make a block \"Marker2\" of 4 shapes 6 items will change. Nothing has changed yet. 12570f42 Block Marker2 added to this design's blocks: 4 shapes, base point 2175"
+    },
+    {
+      "run": "tablet-834x1112/block",
+      "name": "it lists the four shapes (removed, and told apart by where they are), the block added to the design's blocks with its shape count and base point, and the instance added at the base point",
+      "ok": true,
+      "detail": [
+        "12570f42 Block Marker2 added to this design's blocks: 4 shapes, base point 21750, 3025, no attributes",
+        "00000000 Reference circle at 20000, 1000, radius 300 removed",
+        "00000000 Reference circle at 21500, 1000, radius 450 removed",
+        "00000000 Curve at 20000, 4000, radius 1000 removed",
+        "00000000 Curve at 23000, 4000, radius 1500 removed",
+        "eb7770ee Block Marker2 added at the base point"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/block",
+      "name": "it says the four selected shapes are replaced by one instance of the block at the base point",
+      "ok": true,
+      "detail": [
+        "The 4 selected shapes are replaced by one instance of the block at the base point (turned 0, scale 1), so the plan looks as it did."
+      ]
+    },
+    {
+      "run": "tablet-834x1112/block",
+      "name": "Cancel removes the preview and leaves the saved design and the Undo step exactly as they were",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/block",
+      "name": "with Keep the original shapes the preview lists only the block (1 item) and says the shapes stay in the drawing",
+      "ok": true,
+      "detail": {
+        "count": "1",
+        "notes": [
+          "The original shapes stay in the drawing; the block has no instance until you insert one."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/block",
+      "name": "an empty name is refused in the design's words (A block needs a name.) with the button that would make it off, and nothing is saved",
+      "ok": true,
+      "detail": "A block needs a name."
+    },
+    {
+      "run": "tablet-834x1112/block",
+      "name": "Apply made the block: the four shapes are gone, there is one block Marker2 of four shapes and one instance at its base point, and nothing else of the design changed",
+      "ok": true,
+      "detail": {
+        "circles": 0,
+        "arcs": 0,
+        "definitions": 1,
+        "instances": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/block",
+      "name": "it was one saved change that Undo names, the instance is the selection and the preview is gone",
+      "ok": true,
+      "detail": {
+        "before": 2,
+        "after": 3,
+        "label": "Undo: add block; remove 2 circles and 2 arcs",
+        "selection": "Selected: 1 block"
+      }
+    },
+    {
+      "run": "tablet-834x1112/block",
+      "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "the design has a block Marker of two shapes with the attribute TAG and two instances (the second gave TAG the value M2), and two reference circles",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "Redefine from selection shows the preview and changes nothing: the saved design is byte for byte as it was and the Undo button names the same step",
+      "ok": true,
+      "detail": {
+        "previews": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "it is titled Redefine block \"Marker\" from 2 shapes, counts 5 (the block, its two instances, the two circles) and says nothing has changed yet",
+      "ok": true,
+      "detail": "Redefine block \"Marker\" from 2 shapes 5 items will change. Nothing has changed yet. block-de Block Marker redefined: 2 shapes to 2 shapes, attribute REV (was TA"
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "it lists the block (2 shapes to 2 shapes, attribute REV, was TAG), both instances (the one that gave TAG a value says it is dropped) and the two circles taken out of the drawing",
+      "ok": true,
+      "detail": [
+        "block-de Block Marker redefined: 2 shapes to 2 shapes, attribute REV (was TAG)",
+        "block-in Block Marker draws the new shapes at its own place",
+        "block-in Block Marker draws the new shapes at its own place; values dropped: TAG",
+        "00000000 Reference circle at 20000, 1000, radius 300 removed",
+        "00000000 Reference circle at 21500, 1000, radius 450 removed"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "it says how many instances change and that the two selected shapes are taken out of the drawing",
+      "ok": true,
+      "detail": [
+        "The 2 instances of the block draw the new shapes at their own places and keep the values they were given for the tags that remain.",
+        "The 2 selected shapes are taken out of the drawing."
+      ]
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "Cancel removes the preview and leaves the saved design and the Undo step exactly as they were",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "Apply redefined the block: it now holds the two circles' shapes and the attribute REV, the circles are gone, both instances are still there (the second without its TAG value), and nothing else changed",
+      "ok": true,
+      "detail": {
+        "members": [
+          "circle",
+          "circle"
+        ],
+        "attributes": [
+          {
+            "tag": "REV",
+            "defaultValue": "1"
+          }
+        ],
+        "circles": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "it was one saved change, the two instances are the selection and the preview is gone",
+      "ok": true,
+      "detail": {
+        "before": 4,
+        "after": 5,
+        "selection": "Selected: 2 blocks",
+        "label": "Undo: change block definitions"
+      }
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/layer",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "layer",
+      "checks": [
+        {
+          "name": "the two reference circles and the two curves are selected",
+          "ok": true,
+          "detail": "Selected: 2 reference circles, 2 curves"
+        },
+        {
+          "name": "a layer Annotation2 was added through the panel and the four shapes are still selected",
+          "ok": true,
+          "detail": {
+            "layers": [
+              "General",
+              "Annotation2"
+            ],
+            "selected": 4
+          }
+        },
+        {
+          "name": "Move selection shows the preview and moves nothing: the saved design is byte for byte as it was and the Undo button still names the same step",
+          "ok": true,
+          "detail": {
+            "previews": 1,
+            "label": "Undo: change layers"
+          }
+        },
+        {
+          "name": "it is titled Move 4 objects to layer \"Annotation2\", counts 4 and says nothing has changed yet",
+          "ok": true,
+          "detail": "Move 4 objects to layer \"Annotation2\" 4 items will change. Nothing has changed yet. 00000000 Reference circle at 20000, 1000, radius 300 layer \"General\" -> \"Anno"
+        },
+        {
+          "name": "it lists exactly the four selected shapes, each with its layer before and after, and the four read differently (a circle at 20000, 1000 and another at 21500, 1000)",
+          "ok": true,
+          "detail": [
+            "00000000 Reference circle at 20000, 1000, radius 300 layer \"General\" -> \"Annotation2\"",
+            "00000000 Reference circle at 21500, 1000, radius 450 layer \"General\" -> \"Annotation2\"",
+            "00000000 Curve at 20000, 4000, radius 1000 layer \"General\" -> \"Annotation2\"",
+            "00000000 Curve at 23000, 4000, radius 1500 layer \"General\" -> \"Annotation2\""
+          ]
+        },
+        {
+          "name": "choosing another selection while the preview is open closes it (it described the old selection) and changes nothing",
+          "ok": true,
+          "detail": {
+            "previews": 0
+          }
+        },
+        {
+          "name": "Cancel removes the preview and leaves the saved design and the Undo step exactly as they were",
+          "ok": true
+        },
+        {
+          "name": "Apply moved the four shapes to Annotation2 and nothing else of the design changed: every other list is as it was and each shape differs only by its layer",
+          "ok": true,
+          "detail": {
+            "circles": [
+              "91eb58e6-496e-4f31-a36d-624298bb5304",
+              "91eb58e6-496e-4f31-a36d-624298bb5304"
+            ],
+            "arcs": [
+              "91eb58e6-496e-4f31-a36d-624298bb5304",
+              "91eb58e6-496e-4f31-a36d-624298bb5304"
+            ]
+          }
+        },
+        {
+          "name": "it was one saved change that Undo names, the preview is gone and the panel says 4 objects moved to layer \"Annotation2\".",
+          "ok": true,
+          "detail": {
+            "before": 3,
+            "after": 4,
+            "label": "Undo: edit 2 circles and 2 arcs"
+          }
+        },
+        {
+          "name": "with the shapes on the layer already, Move selection says so in words and shows no preview",
+          "ok": true,
+          "detail": "The selected objects are on layer \"Annotation2\" already."
+        },
+        {
+          "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+          "ok": true,
+          "detail": null
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/locked",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "locked",
+      "checks": [
+        {
+          "name": "the design has a locked layer Frozen that holds the first circle",
+          "ok": true
+        },
+        {
+          "name": "moving the two circles is previewed with the design's own refusal naming the locked layer, and nothing is saved",
+          "ok": true,
+          "detail": "Reference circle is on the locked layer \"Frozen\", so it cannot be changed. Unlock the layer first."
+        },
+        {
+          "name": "the button that would apply it is off, and both circles are still listed as what the move would have changed",
+          "ok": true,
+          "detail": {
+            "disabled": true,
+            "ids": 2
+          }
+        },
+        {
+          "name": "Cancel leaves the saved design and the Undo step as they were",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/block",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "block",
+      "checks": [
+        {
+          "name": "Make block shows the preview and changes nothing: the saved design is byte for byte as it was and the Undo button names the same step",
+          "ok": true,
+          "detail": {
+            "previews": 1
+          }
+        },
+        {
+          "name": "it is titled Make a block \"Marker2\" of 4 shapes, counts 6 (the block, the four shapes, its instance) and says nothing has changed yet",
+          "ok": true,
+          "detail": "Make a block \"Marker2\" of 4 shapes 6 items will change. Nothing has changed yet. e2d5f7de Block Marker2 added to this design's blocks: 4 shapes, base point 2175"
+        },
+        {
+          "name": "it lists the four shapes (removed, and told apart by where they are), the block added to the design's blocks with its shape count and base point, and the instance added at the base point",
+          "ok": true,
+          "detail": [
+            "e2d5f7de Block Marker2 added to this design's blocks: 4 shapes, base point 21750, 3025, no attributes",
+            "00000000 Reference circle at 20000, 1000, radius 300 removed",
+            "00000000 Reference circle at 21500, 1000, radius 450 removed",
+            "00000000 Curve at 20000, 4000, radius 1000 removed",
+            "00000000 Curve at 23000, 4000, radius 1500 removed",
+            "635a2284 Block Marker2 added at the base point"
+          ]
+        },
+        {
+          "name": "it says the four selected shapes are replaced by one instance of the block at the base point",
+          "ok": true,
+          "detail": [
+            "The 4 selected shapes are replaced by one instance of the block at the base point (turned 0, scale 1), so the plan looks as it did."
+          ]
+        },
+        {
+          "name": "Cancel removes the preview and leaves the saved design and the Undo step exactly as they were",
+          "ok": true
+        },
+        {
+          "name": "with Keep the original shapes the preview lists only the block (1 item) and says the shapes stay in the drawing",
+          "ok": true,
+          "detail": {
+            "count": "1",
+            "notes": [
+              "The original shapes stay in the drawing; the block has no instance until you insert one."
+            ]
+          }
+        },
+        {
+          "name": "an empty name is refused in the design's words (A block needs a name.) with the button that would make it off, and nothing is saved",
+          "ok": true,
+          "detail": "A block needs a name."
+        },
+        {
+          "name": "Apply made the block: the four shapes are gone, there is one block Marker2 of four shapes and one instance at its base point, and nothing else of the design changed",
+          "ok": true,
+          "detail": {
+            "circles": 0,
+            "arcs": 0,
+            "definitions": 1,
+            "instances": 1
+          }
+        },
+        {
+          "name": "it was one saved change that Undo names, the instance is the selection and the preview is gone",
+          "ok": true,
+          "detail": {
+            "before": 2,
+            "after": 3,
+            "label": "Undo: add block; remove 2 circles and 2 arcs",
+            "selection": "Selected: 1 block"
+          }
+        },
+        {
+          "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+          "ok": true,
+          "detail": null
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/redefine",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "redefine",
+      "checks": [
+        {
+          "name": "the design has a block Marker of two shapes with the attribute TAG and two instances (the second gave TAG the value M2), and two reference circles",
+          "ok": true
+        },
+        {
+          "name": "Redefine from selection shows the preview and changes nothing: the saved design is byte for byte as it was and the Undo button names the same step",
+          "ok": true,
+          "detail": {
+            "previews": 1
+          }
+        },
+        {
+          "name": "it is titled Redefine block \"Marker\" from 2 shapes, counts 5 (the block, its two instances, the two circles) and says nothing has changed yet",
+          "ok": true,
+          "detail": "Redefine block \"Marker\" from 2 shapes 5 items will change. Nothing has changed yet. block-de Block Marker redefined: 2 shapes to 2 shapes, attribute REV (was TA"
+        },
+        {
+          "name": "it lists the block (2 shapes to 2 shapes, attribute REV, was TAG), both instances (the one that gave TAG a value says it is dropped) and the two circles taken out of the drawing",
+          "ok": true,
+          "detail": [
+            "block-de Block Marker redefined: 2 shapes to 2 shapes, attribute REV (was TAG)",
+            "block-in Block Marker draws the new shapes at its own place",
+            "block-in Block Marker draws the new shapes at its own place; values dropped: TAG",
+            "00000000 Reference circle at 20000, 1000, radius 300 removed",
+            "00000000 Reference circle at 21500, 1000, radius 450 removed"
+          ]
+        },
+        {
+          "name": "it says how many instances change and that the two selected shapes are taken out of the drawing",
+          "ok": true,
+          "detail": [
+            "The 2 instances of the block draw the new shapes at their own places and keep the values they were given for the tags that remain.",
+            "The 2 selected shapes are taken out of the drawing."
+          ]
+        },
+        {
+          "name": "Cancel removes the preview and leaves the saved design and the Undo step exactly as they were",
+          "ok": true
+        },
+        {
+          "name": "Apply redefined the block: it now holds the two circles' shapes and the attribute REV, the circles are gone, both instances are still there (the second without its TAG value), and nothing else changed",
+          "ok": true,
+          "detail": {
+            "members": [
+              "circle",
+              "circle"
+            ],
+            "attributes": [
+              {
+                "tag": "REV",
+                "defaultValue": "1"
+              }
+            ],
+            "circles": 0
+          }
+        },
+        {
+          "name": "it was one saved change, the two instances are the selection and the preview is gone",
+          "ok": true,
+          "detail": {
+            "before": 4,
+            "after": 5,
+            "selection": "Selected: 2 blocks",
+            "label": "Undo: change block definitions"
+          }
+        },
+        {
+          "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+          "ok": true,
+          "detail": null
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/layer",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "layer",
+      "checks": [
+        {
+          "name": "the two reference circles and the two curves are selected",
+          "ok": true,
+          "detail": "Selected: 2 reference circles, 2 curves"
+        },
+        {
+          "name": "a layer Annotation2 was added through the panel and the four shapes are still selected",
+          "ok": true,
+          "detail": {
+            "layers": [
+              "General",
+              "Annotation2"
+            ],
+            "selected": 4
+          }
+        },
+        {
+          "name": "Move selection shows the preview and moves nothing: the saved design is byte for byte as it was and the Undo button still names the same step",
+          "ok": true,
+          "detail": {
+            "previews": 1,
+            "label": "Undo: change layers"
+          }
+        },
+        {
+          "name": "it is titled Move 4 objects to layer \"Annotation2\", counts 4 and says nothing has changed yet",
+          "ok": true,
+          "detail": "Move 4 objects to layer \"Annotation2\" 4 items will change. Nothing has changed yet. 00000000 Reference circle at 20000, 1000, radius 300 layer \"General\" -> \"Anno"
+        },
+        {
+          "name": "it lists exactly the four selected shapes, each with its layer before and after, and the four read differently (a circle at 20000, 1000 and another at 21500, 1000)",
+          "ok": true,
+          "detail": [
+            "00000000 Reference circle at 20000, 1000, radius 300 layer \"General\" -> \"Annotation2\"",
+            "00000000 Reference circle at 21500, 1000, radius 450 layer \"General\" -> \"Annotation2\"",
+            "00000000 Curve at 20000, 4000, radius 1000 layer \"General\" -> \"Annotation2\"",
+            "00000000 Curve at 23000, 4000, radius 1500 layer \"General\" -> \"Annotation2\""
+          ]
+        },
+        {
+          "name": "choosing another selection while the preview is open closes it (it described the old selection) and changes nothing",
+          "ok": true,
+          "detail": {
+            "previews": 0
+          }
+        },
+        {
+          "name": "Cancel removes the preview and leaves the saved design and the Undo step exactly as they were",
+          "ok": true
+        },
+        {
+          "name": "Apply moved the four shapes to Annotation2 and nothing else of the design changed: every other list is as it was and each shape differs only by its layer",
+          "ok": true,
+          "detail": {
+            "circles": [
+              "40bb7039-a0a2-4b5f-a60b-60f86b6f7f68",
+              "40bb7039-a0a2-4b5f-a60b-60f86b6f7f68"
+            ],
+            "arcs": [
+              "40bb7039-a0a2-4b5f-a60b-60f86b6f7f68",
+              "40bb7039-a0a2-4b5f-a60b-60f86b6f7f68"
+            ]
+          }
+        },
+        {
+          "name": "it was one saved change that Undo names, the preview is gone and the panel says 4 objects moved to layer \"Annotation2\".",
+          "ok": true,
+          "detail": {
+            "before": 3,
+            "after": 4,
+            "label": "Undo: edit 2 circles and 2 arcs"
+          }
+        },
+        {
+          "name": "with the shapes on the layer already, Move selection says so in words and shows no preview",
+          "ok": true,
+          "detail": "The selected objects are on layer \"Annotation2\" already."
+        },
+        {
+          "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+          "ok": true,
+          "detail": null
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/locked",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "locked",
+      "checks": [
+        {
+          "name": "the design has a locked layer Frozen that holds the first circle",
+          "ok": true
+        },
+        {
+          "name": "moving the two circles is previewed with the design's own refusal naming the locked layer, and nothing is saved",
+          "ok": true,
+          "detail": "Reference circle is on the locked layer \"Frozen\", so it cannot be changed. Unlock the layer first."
+        },
+        {
+          "name": "the button that would apply it is off, and both circles are still listed as what the move would have changed",
+          "ok": true,
+          "detail": {
+            "disabled": true,
+            "ids": 2
+          }
+        },
+        {
+          "name": "Cancel leaves the saved design and the Undo step as they were",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/block",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "block",
+      "checks": [
+        {
+          "name": "Make block shows the preview and changes nothing: the saved design is byte for byte as it was and the Undo button names the same step",
+          "ok": true,
+          "detail": {
+            "previews": 1
+          }
+        },
+        {
+          "name": "it is titled Make a block \"Marker2\" of 4 shapes, counts 6 (the block, the four shapes, its instance) and says nothing has changed yet",
+          "ok": true,
+          "detail": "Make a block \"Marker2\" of 4 shapes 6 items will change. Nothing has changed yet. 12570f42 Block Marker2 added to this design's blocks: 4 shapes, base point 2175"
+        },
+        {
+          "name": "it lists the four shapes (removed, and told apart by where they are), the block added to the design's blocks with its shape count and base point, and the instance added at the base point",
+          "ok": true,
+          "detail": [
+            "12570f42 Block Marker2 added to this design's blocks: 4 shapes, base point 21750, 3025, no attributes",
+            "00000000 Reference circle at 20000, 1000, radius 300 removed",
+            "00000000 Reference circle at 21500, 1000, radius 450 removed",
+            "00000000 Curve at 20000, 4000, radius 1000 removed",
+            "00000000 Curve at 23000, 4000, radius 1500 removed",
+            "eb7770ee Block Marker2 added at the base point"
+          ]
+        },
+        {
+          "name": "it says the four selected shapes are replaced by one instance of the block at the base point",
+          "ok": true,
+          "detail": [
+            "The 4 selected shapes are replaced by one instance of the block at the base point (turned 0, scale 1), so the plan looks as it did."
+          ]
+        },
+        {
+          "name": "Cancel removes the preview and leaves the saved design and the Undo step exactly as they were",
+          "ok": true
+        },
+        {
+          "name": "with Keep the original shapes the preview lists only the block (1 item) and says the shapes stay in the drawing",
+          "ok": true,
+          "detail": {
+            "count": "1",
+            "notes": [
+              "The original shapes stay in the drawing; the block has no instance until you insert one."
+            ]
+          }
+        },
+        {
+          "name": "an empty name is refused in the design's words (A block needs a name.) with the button that would make it off, and nothing is saved",
+          "ok": true,
+          "detail": "A block needs a name."
+        },
+        {
+          "name": "Apply made the block: the four shapes are gone, there is one block Marker2 of four shapes and one instance at its base point, and nothing else of the design changed",
+          "ok": true,
+          "detail": {
+            "circles": 0,
+            "arcs": 0,
+            "definitions": 1,
+            "instances": 1
+          }
+        },
+        {
+          "name": "it was one saved change that Undo names, the instance is the selection and the preview is gone",
+          "ok": true,
+          "detail": {
+            "before": 2,
+            "after": 3,
+            "label": "Undo: add block; remove 2 circles and 2 arcs",
+            "selection": "Selected: 1 block"
+          }
+        },
+        {
+          "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+          "ok": true,
+          "detail": null
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/redefine",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "redefine",
+      "checks": [
+        {
+          "name": "the design has a block Marker of two shapes with the attribute TAG and two instances (the second gave TAG the value M2), and two reference circles",
+          "ok": true
+        },
+        {
+          "name": "Redefine from selection shows the preview and changes nothing: the saved design is byte for byte as it was and the Undo button names the same step",
+          "ok": true,
+          "detail": {
+            "previews": 1
+          }
+        },
+        {
+          "name": "it is titled Redefine block \"Marker\" from 2 shapes, counts 5 (the block, its two instances, the two circles) and says nothing has changed yet",
+          "ok": true,
+          "detail": "Redefine block \"Marker\" from 2 shapes 5 items will change. Nothing has changed yet. block-de Block Marker redefined: 2 shapes to 2 shapes, attribute REV (was TA"
+        },
+        {
+          "name": "it lists the block (2 shapes to 2 shapes, attribute REV, was TAG), both instances (the one that gave TAG a value says it is dropped) and the two circles taken out of the drawing",
+          "ok": true,
+          "detail": [
+            "block-de Block Marker redefined: 2 shapes to 2 shapes, attribute REV (was TAG)",
+            "block-in Block Marker draws the new shapes at its own place",
+            "block-in Block Marker draws the new shapes at its own place; values dropped: TAG",
+            "00000000 Reference circle at 20000, 1000, radius 300 removed",
+            "00000000 Reference circle at 21500, 1000, radius 450 removed"
+          ]
+        },
+        {
+          "name": "it says how many instances change and that the two selected shapes are taken out of the drawing",
+          "ok": true,
+          "detail": [
+            "The 2 instances of the block draw the new shapes at their own places and keep the values they were given for the tags that remain.",
+            "The 2 selected shapes are taken out of the drawing."
+          ]
+        },
+        {
+          "name": "Cancel removes the preview and leaves the saved design and the Undo step exactly as they were",
+          "ok": true
+        },
+        {
+          "name": "Apply redefined the block: it now holds the two circles' shapes and the attribute REV, the circles are gone, both instances are still there (the second without its TAG value), and nothing else changed",
+          "ok": true,
+          "detail": {
+            "members": [
+              "circle",
+              "circle"
+            ],
+            "attributes": [
+              {
+                "tag": "REV",
+                "defaultValue": "1"
+              }
+            ],
+            "circles": 0
+          }
+        },
+        {
+          "name": "it was one saved change, the two instances are the selection and the preview is gone",
+          "ok": true,
+          "detail": {
+            "before": 4,
+            "after": 5,
+            "selection": "Selected: 2 blocks",
+            "label": "Undo: change block definitions"
+          }
+        },
+        {
+          "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+          "ok": true,
+          "detail": null
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-06T21:44:39.507Z"
+}
