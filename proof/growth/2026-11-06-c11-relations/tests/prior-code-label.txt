@@ -1,0 +1,37 @@
+Prior code check: changeConstraintsLabel.test.ts run against editingFeedback.ts as it is at f3eae3308 (before the change constraints label)
+Command: node --experimental-strip-types --no-warnings --test src/studio/architect/changeConstraintsLabel.test.ts
+
+FAIL letting a room go of its floor slab or its roof is named change constraints: the objects stay and only the room's constraint changes (17.5398ms)
+ok the names that were already there keep what they were: add slab, add roof, add constraint, remove constraint, change design settings (5.0518ms)
+info tests 2
+info suites 0
+info pass 1
+info fail 1
+info cancelled 0
+info skipped 0
+info todo 0
+info duration_ms 369.3992
+
+FAIL failing tests:
+
+test at src\studio\architect\changeConstraintsLabel.test.ts:23:1
+FAIL letting a room go of its floor slab or its roof is named change constraints: the objects stay and only the room's constraint changes (17.5398ms)
+  AssertionError [ERR_ASSERTION]: Release floor slab
+  + actual - expected
+  
+  + 'change design settings'
+  - 'change constraints'
+            ^
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/changeConstraintsLabel.test.ts:28:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'change design settings',
+    expected: 'change constraints',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

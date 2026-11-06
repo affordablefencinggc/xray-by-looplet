@@ -1,0 +1,24 @@
+Prior code check: wallRelations.test.ts run against parameterSchema.ts and parameters.ts as they are at HEAD (57bd60b95, before wall relations)
+Command: node --experimental-strip-types --no-warnings --test src/studio/architect/wallRelations.test.ts
+
+file:///C:/repos/xray-engine-w-editor/src/studio/architect/wallRelations.test.ts:4
+import { addOffsetWall, addRectangleRoom, addWallLength, addWallRelation, constraintOn, describeConstraint, removeConstraint, setParameter,                        } from "./parameters.ts";
+                                                         ^^^^^^^^^^^^^^^
+SyntaxError: The requested module './parameters.ts' does not provide an export named 'addWallRelation'
+
+Node.js v24.19.0
+FAIL src\studio\architect\wallRelations.test.ts (245.7234ms)
+info tests 1
+info suites 0
+info pass 0
+info fail 1
+info cancelled 0
+info skipped 0
+info todo 0
+info duration_ms 250.5418
+
+FAIL failing tests:
+
+test at src\studio\architect\wallRelations.test.ts:1:1
+FAIL src\studio\architect\wallRelations.test.ts (245.7234ms)
+  'test failed'
