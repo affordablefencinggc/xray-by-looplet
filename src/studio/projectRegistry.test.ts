@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { describe, it } from "node:test";
 import { createDefaultJob, createRunSpecification, createReviewDecision, parseFencingJob, type DocumentRevision } from "./domain.ts";
+import { captureDocumentWorkspace } from "./documentWorkspaces.ts";
 import { inspectPlanBytes, persistImportedPlanContent, readVerifiedProjectPlan } from "./documents.ts";
 import { createMemoryPhotoStore, type PhotoContentStore, type StoredPhotoContent } from "./evidence.ts";
 import type { PlanContentStore, ProjectStoredPlanContent, StoredPlanContent } from "./documentContract.ts";
@@ -281,6 +282,50 @@ describe("project duplication of a project that has been worked on", () => {
     assert.notEqual(event.id, "event-1", "the copy does not reuse the source's event ids");
     assert.equal(JSON.stringify(source), before, "the source is untouched");
     assert.equal(parseFencingJob(duplicate.job).id, "job-worked-copy", "the copy is a valid project record");
+  });
+  it("copies a project whose kept document workspaces carry revision events: the copy restarts every history, not only the top one", () => {
+    // Found by the B-03 isolation journey (wk-b02, 2026-11-06): rename the project, then open a drawing. The sample document's work is kept as a workspace snapshot that holds the
+    // revision events so far, and a copy (revision 1) failed validation on them: "Revision events require unique IDs and sequences no newer than the job revision."
+    const base = parseFencingJob(worked());
+    const kept = captureDocumentWorkspace(base, 0);
+    const second: DocumentRevision = { id: "doc-second", name: "second.pdf", kind: "pdf", importedAt: NOW, pageCount: 1, sha256: "b".repeat(64), source: "web" };
+    const source = parseFencingJob({ ...kept, documents: [...kept.documents, second], activeDocumentId: second.id, revisionHistory: [] });
+    const keptEvents = Object.values(source.documentWorkspaces ?? {}).map(workspace => workspace.revisionHistory.length);
+    assert.deepEqual(keptEvents, [3], "the source keeps three events inside the sample document's workspace");
+    const before = JSON.stringify(source);
+    const duplicate = planProjectDuplicate(source, { id: "job-workspace-copy", name: "Workspace copy", createdAt: NOW, createPhotoId: () => "photo-z" }, emptyRegistry());
+    assert.equal(duplicate.job.revision, 1);
+    assert.deepEqual(Object.values(duplicate.job.documentWorkspaces ?? {}).map(workspace => workspace.revisionHistory), [[]], "no workspace keeps events numbered up to the source's revision");
+    assert.equal(duplicate.job.revisionHistory.length, 1, "the top-level history is the copy's own: where it came from");
+    assert.equal(JSON.stringify(source), before, "the source is untouched");
+    assert.equal(parseFencingJob(duplicate.job).id, "job-workspace-copy", "the copy is a valid project record");
+  });
+  it("the same for a second and a third document: every kept workspace restarts, the active document's own history is the copy's", () => {
+    const doc = (id: string, sha: string): DocumentRevision => ({ id, name: `${id}.pdf`, kind: "pdf", importedAt: NOW, pageCount: 1, sha256: sha.repeat(64), source: "web" });
+    const second = doc("doc-second", "b"), third = doc("doc-third", "c");
+    const event = (sequence: number) => ({ id: `event-${sequence}`, sequence, occurredAt: NOW, entityType: "job" as const, entityId: "job-worked-source", action: "update" as const, summary: `Edit ${sequence}` });
+    const first = captureDocumentWorkspace(parseFencingJob(worked()), 0);
+    const onSecond = parseFencingJob({ ...first, documents: [...first.documents, second], activeDocumentId: second.id, revisionHistory: [event(4)] });
+    const kept = captureDocumentWorkspace(onSecond, 0);
+    const source = parseFencingJob({ ...kept, documents: [...kept.documents, third], activeDocumentId: third.id, revisionHistory: [] });
+    assert.deepEqual(Object.values(source.documentWorkspaces ?? {}).map(workspace => workspace.revisionHistory.length).sort(), [1, 3], "two kept workspaces carry 3 and 1 events");
+    const duplicate = planProjectDuplicate(source, { id: "job-three-copy", name: "Three copy", createdAt: NOW, createPhotoId: () => "photo-three" }, emptyRegistry());
+    assert.equal(Object.keys(duplicate.job.documentWorkspaces ?? {}).length, 2);
+    assert.deepEqual(Object.values(duplicate.job.documentWorkspaces ?? {}).map(workspace => workspace.revisionHistory), [[], []]);
+    assert.equal(duplicate.job.revisionHistory.length, 1);
+    assert.equal(duplicate.job.revisionHistory[0].action, "create");
+    assert.equal(parseFencingJob(duplicate.job).documents.length, 3);
+  });
+  it("the only check of the copy against its revision is the revision history (the class this fix covers)", () => {
+    // refineFencingJob compares exactly one thing with job.revision: the events (src/studio/domain.ts, "Revision events require unique IDs and sequences no newer than the job revision").
+    // A source at a high revision whose events sit in both the top-level history and a kept workspace is the whole class.
+    const base = parseFencingJob({ ...worked(), revision: 40, revisionHistory: [38, 39, 40].map(sequence => ({ id: `event-${sequence}`, sequence, occurredAt: NOW, entityType: "job" as const, entityId: "job-worked-source", action: "update" as const, summary: `Edit ${sequence}` })) });
+    const kept = captureDocumentWorkspace(base, 0);
+    const second: DocumentRevision = { id: "doc-second", name: "second.pdf", kind: "pdf", importedAt: NOW, pageCount: 1, sha256: "d".repeat(64), source: "web" };
+    const source = parseFencingJob({ ...kept, documents: [...kept.documents, second], activeDocumentId: second.id });
+    const duplicate = planProjectDuplicate(source, { id: "job-high-copy", name: "High copy", createdAt: NOW, createPhotoId: () => "photo-high" }, emptyRegistry());
+    assert.equal(duplicate.job.revision, 1);
+    assert.equal(parseFencingJob(duplicate.job).revision, 1);
   });
   it("a project with no history still copies, and its copy also records where it came from", () => {
     const source = parseFencingJob({ ...createDefaultJob(NOW), id: "job-plain-source", name: "Plain" });

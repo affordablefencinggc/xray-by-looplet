@@ -224,6 +224,8 @@ export function planProjectDuplicate(
     workspace.photos = rewritePhotos(workspace.photos);
     workspace.runs = rewritePhotoLinks(workspace.runs);
     workspace.gates = rewritePhotoLinks(workspace.gates);
+    // The same rule as the top level: every kept document workspace holds the events numbered up to the source's revision, and the copy restarts at revision 1.
+    workspace.revisionHistory = [];
   }
 
   const validated = fencingJobSchema.parse(job);
