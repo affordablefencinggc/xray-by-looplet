@@ -1,0 +1,226 @@
+{
+  "suite": "src/studio/architect/parametersOutlines.test.ts",
+  "mutations": [
+    {
+      "what": "a room's slab and roof are worked out 1000 mm deeper than the room",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 5,
+      "failed": [
+        "a room's floor slab and roof are new objects lying on its four corners, with the drawing tools' own defaults, bound to the room",
+        "a parameter change moves the walls, the slab and the roof together in one step, and leaves the rest of the slab and the roof as they were",
+        "releasing the slab or roof gives an ordinary one that stays where it is, is free to edit and no longer follows; the other still does",
+        "deleting the slab or the roof lets go of it and the room stays; deleting a wall removes the room's constraint and its slab and roof stay as ordinary ones",
+        "a slab on a locked layer refuses the parameter change that would move it, naming the layer, and nothing changes; an offset wall from the room still follows"
+      ]
+    },
+    {
+      "what": "a room's roof does not follow it",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 6,
+      "failed": [
+        "a parameter change moves the walls, the slab and the roof together in one step, and leaves the rest of the slab and the roof as they were",
+        "a slab or roof outline edited by its points is refused in a sentence naming the parameters, and so is a move, a turn or a scale of it",
+        "releasing the slab or roof gives an ordinary one that stays where it is, is free to edit and no longer follows; the other still does",
+        "deleting the slab or the roof lets go of it and the room stays; deleting a wall removes the room's constraint and its slab and roof stay as ordinary ones",
+        "a room has one floor slab and one roof, and the rules between records hold: its level, one room per outline, an outline that exists and lies on the corners",
+        "a slab on a locked layer refuses the parameter change that would move it, naming the layer, and nothing changes; an offset wall from the room still follows"
+      ]
+    },
+    {
+      "what": "the room's corners are taken in the other direction round",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 6,
+      "failed": [
+        "a room's floor slab and roof are new objects lying on its four corners, with the drawing tools' own defaults, bound to the room",
+        "a parameter change moves the walls, the slab and the roof together in one step, and leaves the rest of the slab and the roof as they were",
+        "releasing the slab or roof gives an ordinary one that stays where it is, is free to edit and no longer follows; the other still does",
+        "deleting the slab or the roof lets go of it and the room stays; deleting a wall removes the room's constraint and its slab and roof stay as ordinary ones",
+        "a room has one floor slab and one roof, and the rules between records hold: its level, one room per outline, an outline that exists and lies on the corners",
+        "a slab on a locked layer refuses the parameter change that would move it, naming the layer, and nothing changes; an offset wall from the room still follows"
+      ]
+    },
+    {
+      "what": "a slab on another level than its room is accepted",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 1,
+      "failed": [
+        "a room has one floor slab and one roof, and the rules between records hold: its level, one room per outline, an outline that exists and lies on the corners"
+      ]
+    },
+    {
+      "what": "one slab can belong to two rooms",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 1,
+      "failed": [
+        "a room has one floor slab and one roof, and the rules between records hold: its level, one room per outline, an outline that exists and lies on the corners"
+      ]
+    },
+    {
+      "what": "a room naming a slab that is not in the design is not noticed by the rules",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 1,
+      "failed": [
+        "a room has one floor slab and one roof, and the rules between records hold: its level, one room per outline, an outline that exists and lies on the corners"
+      ]
+    },
+    {
+      "what": "a stored slab that is not on its room's corners is accepted",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 1,
+      "failed": [
+        "a room has one floor slab and one roof, and the rules between records hold: its level, one room per outline, an outline that exists and lies on the corners"
+      ]
+    },
+    {
+      "what": "a room keeps naming a slab that was deleted",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 1,
+      "failed": [
+        "deleting the slab or the roof lets go of it and the room stays; deleting a wall removes the room's constraint and its slab and roof stay as ordinary ones"
+      ]
+    },
+    {
+      "what": "an edited slab or roof outline is not refused",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 1,
+      "failed": [
+        "a slab or roof outline edited by its points is refused in a sentence naming the parameters, and so is a move, a turn or a scale of it"
+      ]
+    },
+    {
+      "what": "a slab and a roof are not put on the corners when a parameter changes",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 4,
+      "failed": [
+        "a parameter change moves the walls, the slab and the roof together in one step, and leaves the rest of the slab and the roof as they were",
+        "releasing the slab or roof gives an ordinary one that stays where it is, is free to edit and no longer follows; the other still does",
+        "deleting the slab or the roof lets go of it and the room stays; deleting a wall removes the room's constraint and its slab and roof stay as ordinary ones",
+        "a slab on a locked layer refuses the parameter change that would move it, naming the layer, and nothing changes; an offset wall from the room still follows"
+      ]
+    },
+    {
+      "what": "deleting a slab leaves its room naming it in the draft a delete makes",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 1,
+      "failed": [
+        "deleting the slab or the roof lets go of it and the room stays; deleting a wall removes the room's constraint and its slab and roof stay as ordinary ones"
+      ]
+    },
+    {
+      "what": "a room can be given a second floor slab",
+      "file": "src/studio/architect/parameters.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 1,
+      "failed": [
+        "a room has one floor slab and one roof, and the rules between records hold: its level, one room per outline, an outline that exists and lies on the corners"
+      ]
+    },
+    {
+      "what": "a room's slab is not the drawing tools' slab",
+      "file": "src/studio/architect/parameters.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 1,
+      "failed": [
+        "a room's floor slab and roof are new objects lying on its four corners, with the drawing tools' own defaults, bound to the room"
+      ]
+    },
+    {
+      "what": "a room's roof is not at the level's height",
+      "file": "src/studio/architect/parameters.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 1,
+      "failed": [
+        "a room's floor slab and roof are new objects lying on its four corners, with the drawing tools' own defaults, bound to the room"
+      ]
+    },
+    {
+      "what": "a room's roof is not at the drawing tools' pitch",
+      "file": "src/studio/architect/parameters.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 1,
+      "failed": [
+        "a room's floor slab and roof are new objects lying on its four corners, with the drawing tools' own defaults, bound to the room"
+      ]
+    },
+    {
+      "what": "a room's slab and roof are not named as the drawing tools name them",
+      "file": "src/studio/architect/parameters.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 3,
+      "failed": [
+        "a room's floor slab and roof are new objects lying on its four corners, with the drawing tools' own defaults, bound to the room",
+        "a slab or roof outline edited by its points is refused in a sentence naming the parameters, and so is a move, a turn or a scale of it",
+        "a room has one floor slab and one roof, and the rules between records hold: its level, one room per outline, an outline that exists and lies on the corners"
+      ]
+    },
+    {
+      "what": "releasing the slab lets go of the roof",
+      "file": "src/studio/architect/parameters.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 1,
+      "failed": [
+        "releasing the slab or roof gives an ordinary one that stays where it is, is free to edit and no longer follows; the other still does"
+      ]
+    },
+    {
+      "what": "releasing what the room does not carry is not refused",
+      "file": "src/studio/architect/parameters.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 1,
+      "failed": [
+        "releasing the slab or roof gives an ordinary one that stays where it is, is free to edit and no longer follows; the other still does"
+      ]
+    },
+    {
+      "what": "a roof is not found as belonging to its room",
+      "file": "src/studio/architect/parameters.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 1,
+      "failed": [
+        "a room's floor slab and roof are new objects lying on its four corners, with the drawing tools' own defaults, bound to the room"
+      ]
+    },
+    {
+      "what": "the constraint list does not say a room carries a slab or a roof",
+      "file": "src/studio/architect/parameters.ts",
+      "exit": 1,
+      "tests": 8,
+      "failures": 2,
+      "failed": [
+        "a room's floor slab and roof are new objects lying on its four corners, with the drawing tools' own defaults, bound to the room",
+        "releasing the slab or roof gives an ordinary one that stays where it is, is free to edit and no longer follows; the other still does"
+      ]
+    }
+  ],
+  "uncaught": 0
+}

@@ -1,0 +1,61 @@
+RED  a room's slab and roof are worked out 1000 mm deeper than the room: 5/8 tests failed
+       - a room's floor slab and roof are new objects lying on its four corners, with the drawing tools' own defaults, bound to the room
+       - a parameter change moves the walls, the slab and the roof together in one step, and leaves the rest of the slab and the roof as they were
+       - releasing the slab or roof gives an ordinary one that stays where it is, is free to edit and no longer follows; the other still does
+       - deleting the slab or the roof lets go of it and the room stays; deleting a wall removes the room's constraint and its slab and roof stay as ordinary o
+       - a slab on a locked layer refuses the parameter change that would move it, naming the layer, and nothing changes; an offset wall from the room still fo
+RED  a room's roof does not follow it: 6/8 tests failed
+       - a parameter change moves the walls, the slab and the roof together in one step, and leaves the rest of the slab and the roof as they were
+       - a slab or roof outline edited by its points is refused in a sentence naming the parameters, and so is a move, a turn or a scale of it
+       - releasing the slab or roof gives an ordinary one that stays where it is, is free to edit and no longer follows; the other still does
+       - deleting the slab or the roof lets go of it and the room stays; deleting a wall removes the room's constraint and its slab and roof stay as ordinary o
+       - a room has one floor slab and one roof, and the rules between records hold: its level, one room per outline, an outline that exists and lies on the co
+       - a slab on a locked layer refuses the parameter change that would move it, naming the layer, and nothing changes; an offset wall from the room still fo
+RED  the room's corners are taken in the other direction round: 6/8 tests failed
+       - a room's floor slab and roof are new objects lying on its four corners, with the drawing tools' own defaults, bound to the room
+       - a parameter change moves the walls, the slab and the roof together in one step, and leaves the rest of the slab and the roof as they were
+       - releasing the slab or roof gives an ordinary one that stays where it is, is free to edit and no longer follows; the other still does
+       - deleting the slab or the roof lets go of it and the room stays; deleting a wall removes the room's constraint and its slab and roof stay as ordinary o
+       - a room has one floor slab and one roof, and the rules between records hold: its level, one room per outline, an outline that exists and lies on the co
+       - a slab on a locked layer refuses the parameter change that would move it, naming the layer, and nothing changes; an offset wall from the room still fo
+RED  a slab on another level than its room is accepted: 1/8 tests failed
+       - a room has one floor slab and one roof, and the rules between records hold: its level, one room per outline, an outline that exists and lies on the co
+RED  one slab can belong to two rooms: 1/8 tests failed
+       - a room has one floor slab and one roof, and the rules between records hold: its level, one room per outline, an outline that exists and lies on the co
+RED  a room naming a slab that is not in the design is not noticed by the rules: 1/8 tests failed
+       - a room has one floor slab and one roof, and the rules between records hold: its level, one room per outline, an outline that exists and lies on the co
+RED  a stored slab that is not on its room's corners is accepted: 1/8 tests failed
+       - a room has one floor slab and one roof, and the rules between records hold: its level, one room per outline, an outline that exists and lies on the co
+RED  a room keeps naming a slab that was deleted: 1/8 tests failed
+       - deleting the slab or the roof lets go of it and the room stays; deleting a wall removes the room's constraint and its slab and roof stay as ordinary o
+RED  an edited slab or roof outline is not refused: 1/8 tests failed
+       - a slab or roof outline edited by its points is refused in a sentence naming the parameters, and so is a move, a turn or a scale of it
+RED  a slab and a roof are not put on the corners when a parameter changes: 4/8 tests failed
+       - a parameter change moves the walls, the slab and the roof together in one step, and leaves the rest of the slab and the roof as they were
+       - releasing the slab or roof gives an ordinary one that stays where it is, is free to edit and no longer follows; the other still does
+       - deleting the slab or the roof lets go of it and the room stays; deleting a wall removes the room's constraint and its slab and roof stay as ordinary o
+       - a slab on a locked layer refuses the parameter change that would move it, naming the layer, and nothing changes; an offset wall from the room still fo
+RED  deleting a slab leaves its room naming it in the draft a delete makes: 1/8 tests failed
+       - deleting the slab or the roof lets go of it and the room stays; deleting a wall removes the room's constraint and its slab and roof stay as ordinary o
+RED  a room can be given a second floor slab: 1/8 tests failed
+       - a room has one floor slab and one roof, and the rules between records hold: its level, one room per outline, an outline that exists and lies on the co
+RED  a room's slab is not the drawing tools' slab: 1/8 tests failed
+       - a room's floor slab and roof are new objects lying on its four corners, with the drawing tools' own defaults, bound to the room
+RED  a room's roof is not at the level's height: 1/8 tests failed
+       - a room's floor slab and roof are new objects lying on its four corners, with the drawing tools' own defaults, bound to the room
+RED  a room's roof is not at the drawing tools' pitch: 1/8 tests failed
+       - a room's floor slab and roof are new objects lying on its four corners, with the drawing tools' own defaults, bound to the room
+RED  a room's slab and roof are not named as the drawing tools name them: 3/8 tests failed
+       - a room's floor slab and roof are new objects lying on its four corners, with the drawing tools' own defaults, bound to the room
+       - a slab or roof outline edited by its points is refused in a sentence naming the parameters, and so is a move, a turn or a scale of it
+       - a room has one floor slab and one roof, and the rules between records hold: its level, one room per outline, an outline that exists and lies on the co
+RED  releasing the slab lets go of the roof: 1/8 tests failed
+       - releasing the slab or roof gives an ordinary one that stays where it is, is free to edit and no longer follows; the other still does
+RED  releasing what the room does not carry is not refused: 1/8 tests failed
+       - releasing the slab or roof gives an ordinary one that stays where it is, is free to edit and no longer follows; the other still does
+RED  a roof is not found as belonging to its room: 1/8 tests failed
+       - a room's floor slab and roof are new objects lying on its four corners, with the drawing tools' own defaults, bound to the room
+RED  the constraint list does not say a room carries a slab or a roof: 2/8 tests failed
+       - a room's floor slab and roof are new objects lying on its four corners, with the drawing tools' own defaults, bound to the room
+       - releasing the slab or roof gives an ordinary one that stays where it is, is free to edit and no longer follows; the other still does
+all 20 breaks were caught; every file restored byte for byte

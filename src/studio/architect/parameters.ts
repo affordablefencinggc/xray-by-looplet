@@ -1,9 +1,11 @@
 import { defaultLayers, newWall, revise, uuid, type ArchitectProject, type Point } from "./model.ts";
-import { PARAMETER_LIMIT, PARAMETER_MAX, PARAMETER_MIN, PARAMETER_NAME, CONSTRAINT_LIMIT, drivenWalls, parameterNamed, type Constraint } from "./parameterSchema.ts";
+import { PARAMETER_LIMIT, PARAMETER_MAX, PARAMETER_MIN, PARAMETER_NAME, CONSTRAINT_LIMIT, drivenWalls, parameterNamed, rectangleCorners, type Constraint, type RectangleConstraint } from "./parameterSchema.ts";
+import { unusedBoundaryName } from "./entityNames.ts";
 
 /**
  * C-11: the operations on parameters and the constraints they drive. Each returns a new design that has been through `revise` (so locked layers and the design's own rules apply) and never changes the one it was given.
- * Changing a parameter regenerates every wall that depends on it in the same step; the step is refused, in a sentence naming what would not fit, when a door or window would no longer sit within its wall.
+ * Changing a parameter regenerates every wall that depends on it, and the floor slab and roof of every rectangle room that carries them, in the same step; the step is refused, in a sentence naming what would not fit, when a door
+ * or window would no longer sit within its wall.
  */
 export { parameterNamed };
 const mm = (n: number) => `${Math.round(n * 100) / 100} mm`;
@@ -14,7 +16,7 @@ function checkName(name: string) {
 function checkValue(name: string, value: number) {
   if (!Number.isFinite(value) || value < PARAMETER_MIN || value > PARAMETER_MAX) throw Error(`${name} must be a number of millimetres from ${PARAMETER_MIN} to ${PARAMETER_MAX.toLocaleString("en-AU")}.`);
 }
-/** Set every constrained wall to the geometry its constraint gives. */
+/** Set every constrained wall to the geometry its constraint gives (a room's floor slab and roof are put on its corners by `revise`, which settles every constraint: parameterSchema.ts settleConstraints). */
 function regenerate(q: ArchitectProject) {
   for (const [wallId, d] of drivenWalls(q)) {
     const w = q.walls.find((x) => x.id === wallId)!;
@@ -40,8 +42,11 @@ export function parameterUse(p: ArchitectProject, name: string): number {
 }
 /** The constraint that drives a wall, if one does. */
 export const constraintOn = (p: ArchitectProject, wallId: string): Constraint | undefined => (p.constraints ?? []).find((c) => (c.kind === "rectangle" ? c.wallIds.includes(wallId) : c.wallId === wallId));
-/** A constraint in words: "a rectangle room: Width by Depth", "an offset wall: Gap to the left". */
-export const describeConstraint = (c: Constraint) => (c.kind === "rectangle" ? `a rectangle room: ${c.widthParam} by ${c.depthParam}` : c.kind === "wallLength" ? `a wall length: ${c.lengthParam}` : `an offset wall: ${c.distanceParam} to the ${c.side}`);
+/** The room that carries a floor slab or a roof, if one does. */
+export const roomOf = (p: ArchitectProject, outlineId: string): RectangleConstraint | undefined => (p.constraints ?? []).find((c): c is RectangleConstraint => c.kind === "rectangle" && (c.slabId === outlineId || c.roofId === outlineId));
+const carried = (c: RectangleConstraint) => [c.slabId && "floor slab", c.roofId && "roof"].filter(Boolean).join(" and ");
+/** A constraint in words: "a rectangle room: Width by Depth", "a rectangle room: Width by Depth, with its floor slab and roof", "an offset wall: Gap to the left". */
+export const describeConstraint = (c: Constraint) => (c.kind === "rectangle" ? `a rectangle room: ${c.widthParam} by ${c.depthParam}${carried(c) ? `, with its ${carried(c)}` : ""}` : c.kind === "wallLength" ? `a wall length: ${c.lengthParam}` : `an offset wall: ${c.distanceParam} to the ${c.side}`);
 
 export function addParameter(p: ArchitectProject, name: string, value: number, makeId: () => string = uuid): ArchitectProject {
   const n = name.trim();
@@ -141,6 +146,45 @@ export function addWallLength(p: ArchitectProject, input: WallLengthInput, makeI
   regenerate(q);
   refuseDisplacedOpenings(q, `Making ${lengthParam} ${mm(parameterNamed(q, lengthParam)!.value)}`);
   return { project: revise(p, q), constraintId };
+}
+export type RoomOutlineKind = "slab" | "roof";
+const outlineWord = (kind: RoomOutlineKind) => (kind === "slab" ? "floor slab" : "roof");
+function roomIn(p: ArchitectProject, constraintId: string): RectangleConstraint {
+  const c = (p.constraints ?? []).find((x) => x.id === constraintId);
+  if (!c || c.kind !== "rectangle") throw Error("That rectangle room is not in the design.");
+  return c;
+}
+/**
+ * A floor slab or a roof for a rectangle room: a new one lying on the room's four corners (a slab with the drawing tools' own defaults, 150 mm of concrete; a roof with theirs, 450 mm eaves, 22.5 degrees on every edge, at the
+ * level's height), bound to the room so that it follows the room when a parameter changes. Only the outline is the room's: eaves, pitches, thickness and material stay the slab's and the roof's own.
+ */
+export function addRoomOutline(p: ArchitectProject, constraintId: string, kind: RoomOutlineKind, makeId: () => string = uuid): { project: ArchitectProject; id: string } {
+  const room = roomIn(p, constraintId);
+  if (kind === "slab" ? room.slabId : room.roofId) throw Error(`This room already has its ${outlineWord(kind)}: release it first to give the room another.`);
+  const level = p.levels.find((l) => l.id === room.levelId);
+  if (!level) throw Error("The room's level is not in the design.");
+  const q = structuredClone(p), qroom = roomIn(q, constraintId);
+  const width = parameterNamed(q, qroom.widthParam), depth = parameterNamed(q, qroom.depthParam);
+  if (!width || !depth) throw Error(`A constraint uses the parameter ${!width ? qroom.widthParam : qroom.depthParam}, which is not in the design.`);
+  const points = rectangleCorners(qroom, width.value, depth.value), id = makeId();
+  const base = { id, revision: 1, levelId: qroom.levelId, name: unusedBoundaryName(q, kind), points };
+  if (kind === "slab") {
+    q.slabs.push({ ...base, thickness: 150, offset: 0, material: "Concrete" });
+    qroom.slabId = id;
+  } else {
+    q.roofs.push({ ...base, offset: level.height, eaves: 450, fasciaHeight: 140, fasciaThickness: 20, gutterEnabled: true, gutterWidth: 125, gutterDepth: 90, gutterThickness: 1.2, edges: points.map(() => ({ pitch: 22.5, gable: false })) });
+    qroom.roofId = id;
+  }
+  return { project: revise(p, q), id };
+}
+/** Let go of a room's floor slab or roof: it stays where it is, as an ordinary slab or roof that can be edited freely. */
+export function releaseRoomOutline(p: ArchitectProject, constraintId: string, kind: RoomOutlineKind): ArchitectProject {
+  const room = roomIn(p, constraintId);
+  if (!(kind === "slab" ? room.slabId : room.roofId)) throw Error(`This room has no ${outlineWord(kind)} to release.`);
+  const q = structuredClone(p), qroom = roomIn(q, constraintId);
+  if (kind === "slab") delete qroom.slabId;
+  else delete qroom.roofId;
+  return revise(p, q);
 }
 /** Free the walls a constraint drives: they stay where they are, as ordinary walls. */
 export function removeConstraint(p: ArchitectProject, constraintId: string): ArchitectProject {

@@ -1,0 +1,27 @@
+# parametersOutlines.test.ts (8 tests) run against the two modules as they were at 094598cf5 (parameterSchema.ts and parameters.ts before this change): the suite cannot start, the new functions did not exist.
+
+file:///C:/repos/xray-engine-w-editor/src/studio/architect/parametersOutlines.test.ts:5
+import { addOffsetWall, addRectangleRoom, addRoomOutline, describeConstraint, releaseRoomOutline, removeConstraint, roomOf, setParameter } from "./parameters.ts";
+                                          ^^^^^^^^^^^^^^
+SyntaxError: The requested module './parameters.ts' does not provide an export named 'addRoomOutline'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.19.0
+FAIL src\studio\architect\parametersOutlines.test.ts (226.7284ms)
+i tests 1
+i suites 0
+i pass 0
+i fail 1
+i cancelled 0
+i skipped 0
+i todo 0
+i duration_ms 232.6441
+
+FAIL failing tests:
+
+test at src\studio\architect\parametersOutlines.test.ts:1:1
+FAIL src\studio\architect\parametersOutlines.test.ts (226.7284ms)
+  'test failed'
