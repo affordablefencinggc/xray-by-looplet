@@ -7,19 +7,19 @@ Read this first in every session. Detail lives in `PROFESSIONAL-A-Z-CHECKLIST.md
 Refresh with `node scripts/build-countdown.mjs --write` after every row tick (it rewrites the block below from the register and git history). Without `--write` it only prints.
 
 <!-- countdown:start -->
-Measured 6 Nov 2026, 5:16 am Brisbane at a2d9fffed.
+Measured 6 Nov 2026, 10:36 am Brisbane at f85767c68.
 
 **280 of 375 rows to go** (95 verified, 25.3% complete).
 
 | Pool | Rows | Countdown at the measured rate |
 |---|---|---|
-| Proof work (not-assessed + partial) | 114 | 30d 17h, about 2026-12-06 |
-| Build work (gap + planned + failed) | 147 | 39d 14h, about 2026-12-15 (lower bound: these need features, not proof) |
+| Proof work (not-assessed + partial) | 114 | 38d 0h, about 2026-12-14 |
+| Build work (gap + planned + failed) | 147 | 49d 0h, about 2026-12-25 (lower bound: these need features, not proof) |
 | In progress | 0 | counted in the total below |
 | Dependency-blocked | 19 | clock stopped until an account service or credential is chosen |
-| **Everything** | **280** | **75d 9h, about 2027-01-20** (lower bound) |
+| **Everything** | **280** | **93d 8h, about 2027-02-07** (lower bound) |
 
-Rate: 26 rows verified in the last 7 days = 3.71 rows/day, calendar time.
+Rate: 21 rows verified in the last 7 days = 3.00 rows/day, calendar time.
 
 Rows left per category: A 14/14, B 10/14, C 7/14, D 1/15, E 1/15, F 7/14, G 14/14, H 4/14, I 10/14, J 13/14, K 14/14, L 14/14, M 14/14, N 14/14, O 14/14, P 13/14, Q 11/14, R 5/14, S 14/14, T 3/15, U 13/14, V 14/14, W 14/14, X 7/14, Y 14/14, Z 13/14, SO 5/5, PH 3/3.
 <!-- countdown:end -->
