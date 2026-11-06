@@ -183,6 +183,12 @@ describe("ProjectPortableArchive across a hide and a show", () => {
   });
   after(() => { (globalThis as { document?: unknown }).document = realDocument; });
   afterEach(() => { clicks.length = 0; });
+  // Wait for something to happen by turns of the event loop, not by a fixed time: a loaded machine can stall for longer than any fixed wait.
+  async function until(condition: () => boolean, what: string) {
+    for (let turn = 0; turn < 1500; turn++) { if (condition()) return; await new Promise((resolve) => setTimeout(resolve, 1)); }
+    assert.fail(`still waiting for: ${what}`);
+  }
+  const exportOver = (view: { output: unknown }) => !/Exporting the archive|Preparing and verifying/.test(pageText(view.output));
   // The parent (ProjectLibrary) owns `busy` and passes it down with the setter; the model plays the parent.
   function setup() {
     let release!: (backup: unknown) => void;
@@ -195,10 +201,10 @@ describe("ProjectPortableArchive across a hide and a show", () => {
   }
 
   it("control: an export that is not interrupted raises the parent's busy flag, delivers the file and lowers the flag", async () => {
-    const { parent, release, exportButton, backup } = setup();
+    const { view, parent, release, exportButton, backup } = setup();
     await fire(exportButton(), "onClick");
     assert.equal(parent.busy, true);
-    release(backup); await new Promise((resolve) => setTimeout(resolve, 20));
+    release(backup); await until(() => clicks.length > 0 && exportOver(view), "the export is delivered and its status line is gone");
     assert.deepEqual(clicks, ["download"]);
     assert.equal(parent.busy, false);
   });
@@ -207,7 +213,7 @@ describe("ProjectPortableArchive across a hide and a show", () => {
     await fire(exportButton(), "onClick");
     assert.equal(parent.busy, true);
     view.hideAndShow(); await settle();
-    release(backup); await new Promise((resolve) => setTimeout(resolve, 20));
+    release(backup); await until(() => exportOver(view), "the cancelled export finishes (its status line is gone)");
     assert.deepEqual(clicks, [], "the hide cancelled the export: nothing may be delivered after it");
     assert.equal(parent.busy, false, "nothing else would ever lower the flag the cancelled export raised");
     assert.equal(exportButton()?.props.disabled, false);
@@ -217,9 +223,9 @@ describe("ProjectPortableArchive across a hide and a show", () => {
     const first = setup();
     await fire(first.exportButton(), "onClick");
     first.view.hideAndShow(); await settle();
-    first.release(first.backup); await new Promise((resolve) => setTimeout(resolve, 20));
+    first.release(first.backup); await until(() => exportOver(first.view), "the cancelled export finishes (its status line is gone)");
     heldBackup = Promise.resolve(first.backup);
-    await fire(first.exportButton(), "onClick"); await new Promise((resolve) => setTimeout(resolve, 20));
+    await fire(first.exportButton(), "onClick"); await until(() => clicks.length > 0 && exportOver(first.view), "the second export is delivered and its status line is gone");
     assert.deepEqual(clicks, ["download"]);
     assert.equal(first.parent.busy, false);
   });
