@@ -174,14 +174,21 @@ describe("ProjectPortableArchive across a hide and a show", () => {
   const module = loadComponentModule(at("persistence/ProjectPortableArchive.tsx"), stubs);
   const clicks: string[] = [];
   let realDocument: unknown;
+  const realSetTimeout = globalThis.setTimeout;
   before(() => {
     realDocument = (globalThis as { document?: unknown }).document;
     (globalThis as { document?: unknown }).document = {
       createElement: () => ({ click() { clicks.push("download"); }, remove() {} }),
       body: { append() {} },
     };
+    // A delivered export schedules the release of its object URL 30 s ahead; that timer must not keep the test process alive for 30 s.
+    globalThis.setTimeout = ((callback: () => void, delay?: number, ...rest: unknown[]) => {
+      const timer = realSetTimeout(callback, delay, ...rest);
+      if (typeof delay === "number" && delay >= 10000) (timer as unknown as { unref?: () => void }).unref?.();
+      return timer;
+    }) as typeof setTimeout;
   });
-  after(() => { (globalThis as { document?: unknown }).document = realDocument; });
+  after(() => { (globalThis as { document?: unknown }).document = realDocument; globalThis.setTimeout = realSetTimeout; });
   afterEach(() => { clicks.length = 0; });
   // Wait for something to happen by turns of the event loop, not by a fixed time: a loaded machine can stall for longer than any fixed wait. The wall-clock cap only bounds a test that is going to fail.
   async function until(condition: () => boolean, what: string) {
@@ -414,6 +421,7 @@ function scanEffects() {
   let effects = 0;
   for (const file of files) {
     const text = readFileSync(join(srcRoot, file), "utf8");
+    if (!text.includes("Effect(")) continue; // only a file that calls an effect hook is parsed (the whole tree takes half a minute otherwise)
     const sourceFile = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
     const visit = (node: ts.Node) => {
       if (ts.isCallExpression(node) && node.arguments.length) {
