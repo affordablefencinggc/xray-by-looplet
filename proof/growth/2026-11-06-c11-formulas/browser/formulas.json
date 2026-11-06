@@ -1,0 +1,1492 @@
+{
+  "schema": "xray.c11-formulas.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-06T03:37:39.804Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "15a5bb121ac6703504828a29a6672372d8bd07fa",
+    "subject": "test(C-11): real floating point cases for ceil's allowance (5000 * 0.07, 6000 * 1.1) and a case for the overflow guard of the formula language",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/formulas",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "formulas",
+          "checks": [
+            {
+              "name": "a rectangle room at (12000, 0), 4000 by 3000, with its floor slab and roof, and the parameters Width 4000 and Depth 3000 as plain numbers",
+              "ok": true,
+              "detail": {
+                "parameters": [
+                  {
+                    "id": "5362ea11-6ff1-4480-9250-1fd4f97bffb4",
+                    "revision": 1,
+                    "name": "Width",
+                    "value": 4000
+                  },
+                  {
+                    "id": "dec65c1e-591a-4fb1-8abd-27ebe34df388",
+                    "revision": 1,
+                    "name": "Depth",
+                    "value": 3000
+                  }
+                ]
+              }
+            },
+            {
+              "name": "the panel is one details with one summary, and What a formula can use is a toggle button, closed until pressed",
+              "ok": true,
+              "detail": {
+                "summaries": 1
+              }
+            },
+            {
+              "name": "pressing it says what a formula can use: ceil(Width, 600) rounds Width up to a multiple of 600",
+              "ok": true,
+              "detail": {
+                "text": "Numbers, parameter names (any case), + - * / and brackets, and the functions min, max, abs, ceil, floor and round. ceil, floor and round take an optional step t"
+              }
+            },
+            {
+              "name": "Depth given the formula Width * 0.5 stores it and takes the value 2000, and the walls, the slab and the roof follow: all on 4000 by 2000",
+              "ok": true,
+              "detail": {
+                "depth": {
+                  "id": "dec65c1e-591a-4fb1-8abd-27ebe34df388",
+                  "revision": 2,
+                  "name": "Depth",
+                  "value": 2000,
+                  "formula": "Width * 0.5"
+                },
+                "walls": [
+                  [
+                    12000,
+                    0
+                  ],
+                  [
+                    16000,
+                    0
+                  ],
+                  [
+                    16000,
+                    2000
+                  ],
+                  [
+                    12000,
+                    2000
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "Depth's value box is read-only, holds 2000 and its label says = Width * 0.5; Width's row says it is used by the formula of Depth",
+              "ok": true,
+              "detail": {
+                "depthRow": "Depth mm = Width * 0.5 Formula for Depth (empty for a number) 1 constraint Delete",
+                "widthRow": "Width mm Formula for Width (empty for a number) 1 constraint | used by the formula of Depth Delete"
+              }
+            },
+            {
+              "name": "it was one saved step",
+              "ok": true,
+              "detail": {
+                "before": 5,
+                "after": 6
+              }
+            },
+            {
+              "name": "Width set to 6000 gives Depth 3000 by its formula, and the walls, the slab and the roof are all on 6000 by 3000",
+              "ok": true,
+              "detail": {
+                "width": 6000,
+                "depth": 3000
+              }
+            },
+            {
+              "name": "all of it was ONE saved step",
+              "ok": true,
+              "detail": {
+                "before": 6,
+                "after": 7
+              }
+            },
+            {
+              "name": "Undo names the step (change parameters) and puts Width 4000, Depth 2000 and the room back",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change parameters"
+              }
+            },
+            {
+              "name": "a formula with a name that is not a parameter is refused: The formula of Depth, \"Widht * 2\", uses Widht, which is not a parameter. What you typed is still in the box, marked invalid, and Depth keeps Width * 0.5",
+              "ok": true,
+              "detail": {
+                "said": "The formula of Depth, \"Widht * 2\", uses Widht, which is not a parameter. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "the refusal is shown in Depth's own row, under its boxes, not at the top of the panel",
+              "ok": true,
+              "detail": {
+                "inDepthRow": 1
+              }
+            },
+            {
+              "name": "a formula that gives 0 mm is refused: gives 0 mm: a parameter is from 1 to 1,000,000 mm, and nothing changes",
+              "ok": true,
+              "detail": {
+                "said": "The formula of Depth, \"Width - 4000\", gives 0 mm: a parameter is from 1 to 1,000,000 mm. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "a formula that would make Width and Depth work each other out is refused in a sentence naming both, and nothing changes",
+              "ok": true,
+              "detail": {
+                "said": "Width and Depth work each other out in a circle (Width = Depth * 2; Depth = Width * 0.5). What you typed is still in the box."
+              }
+            },
+            {
+              "name": "that refusal is shown in Width's row, and Depth's box has gone back to its stored formula Width * 0.5 (the earlier refused text is not left lying in it)",
+              "ok": true,
+              "detail": {
+                "depthBox": "Width * 0.5"
+              }
+            },
+            {
+              "name": "Delete on Width is refused: Width is used by the formula of Depth: change or take off that formula first, and Width is still there",
+              "ok": true,
+              "detail": {
+                "said": "Width is used by the formula of Depth: change or take off that formula first."
+              }
+            },
+            {
+              "name": "with a formula typed, the new parameter's value box is off (the formula decides)",
+              "ok": true
+            },
+            {
+              "name": "Add parameter makes Gap with the formula ceil(Width * 0.07, 50): 4000 * 0.07 is 280, rounded up to a multiple of 50 is 300",
+              "ok": true,
+              "detail": {
+                "gap": {
+                  "id": "1ba9c059-d743-4633-ac46-3bde91bc705b",
+                  "revision": 1,
+                  "name": "Gap",
+                  "value": 300,
+                  "formula": "ceil(Width * 0.07, 50)"
+                }
+              }
+            },
+            {
+              "name": "Width set to 5000 gives Depth 2500 and Gap 350 (5000 * 0.07 is 350.00000000000006 in floating point and still rounds to 350, not 400), and the room is 5000 by 2500",
+              "ok": true,
+              "detail": {
+                "depth": 2500,
+                "gap": 350
+              }
+            },
+            {
+              "name": "after a reload the design still holds the formulas (Depth = Width * 0.5, Gap = ceil(Width * 0.07, 50)) and their values, and Depth's value box is still read-only",
+              "ok": true,
+              "detail": {
+                "depth": {
+                  "id": "dec65c1e-591a-4fb1-8abd-27ebe34df388",
+                  "revision": 5,
+                  "name": "Depth",
+                  "value": 2500,
+                  "formula": "Width * 0.5"
+                },
+                "gap": {
+                  "id": "1ba9c059-d743-4633-ac46-3bde91bc705b",
+                  "revision": 2,
+                  "name": "Gap",
+                  "value": 350,
+                  "formula": "ceil(Width * 0.07, 50)"
+                }
+              }
+            },
+            {
+              "name": "emptying Depth's formula box makes it a plain number again: no formula, 2500 kept, and its value box can be typed in",
+              "ok": true,
+              "detail": {
+                "depth": {
+                  "id": "dec65c1e-591a-4fb1-8abd-27ebe34df388",
+                  "revision": 6,
+                  "name": "Depth",
+                  "value": 2500
+                }
+              }
+            },
+            {
+              "name": "Depth typed as 2000 stays 2000 when Width becomes 6000 (it no longer follows), the room is 6000 by 2000 with its slab and roof, and Gap still follows: ceil(420, 50) = 450",
+              "ok": true,
+              "detail": {
+                "depth": 2000,
+                "gap": 450
+              }
+            },
+            {
+              "name": "no refusal or alert is left on the page at the end",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/formulas",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "formulas",
+          "checks": [
+            {
+              "name": "a rectangle room at (12000, 0), 4000 by 3000, with its floor slab and roof, and the parameters Width 4000 and Depth 3000 as plain numbers",
+              "ok": true,
+              "detail": {
+                "parameters": [
+                  {
+                    "id": "53f7577c-a01d-40a2-8c5a-3933a13ac458",
+                    "revision": 1,
+                    "name": "Width",
+                    "value": 4000
+                  },
+                  {
+                    "id": "c64538a8-2120-4e09-bf60-2ef72c7432a8",
+                    "revision": 1,
+                    "name": "Depth",
+                    "value": 3000
+                  }
+                ]
+              }
+            },
+            {
+              "name": "the panel is one details with one summary, and What a formula can use is a toggle button, closed until pressed",
+              "ok": true,
+              "detail": {
+                "summaries": 1
+              }
+            },
+            {
+              "name": "pressing it says what a formula can use: ceil(Width, 600) rounds Width up to a multiple of 600",
+              "ok": true,
+              "detail": {
+                "text": "Numbers, parameter names (any case), + - * / and brackets, and the functions min, max, abs, ceil, floor and round. ceil, floor and round take an optional step t"
+              }
+            },
+            {
+              "name": "Depth given the formula Width * 0.5 stores it and takes the value 2000, and the walls, the slab and the roof follow: all on 4000 by 2000",
+              "ok": true,
+              "detail": {
+                "depth": {
+                  "id": "c64538a8-2120-4e09-bf60-2ef72c7432a8",
+                  "revision": 2,
+                  "name": "Depth",
+                  "value": 2000,
+                  "formula": "Width * 0.5"
+                },
+                "walls": [
+                  [
+                    12000,
+                    0
+                  ],
+                  [
+                    16000,
+                    0
+                  ],
+                  [
+                    16000,
+                    2000
+                  ],
+                  [
+                    12000,
+                    2000
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "Depth's value box is read-only, holds 2000 and its label says = Width * 0.5; Width's row says it is used by the formula of Depth",
+              "ok": true,
+              "detail": {
+                "depthRow": "Depth mm = Width * 0.5 Formula for Depth (empty for a number) 1 constraint Delete",
+                "widthRow": "Width mm Formula for Width (empty for a number) 1 constraint | used by the formula of Depth Delete"
+              }
+            },
+            {
+              "name": "it was one saved step",
+              "ok": true,
+              "detail": {
+                "before": 5,
+                "after": 6
+              }
+            },
+            {
+              "name": "Width set to 6000 gives Depth 3000 by its formula, and the walls, the slab and the roof are all on 6000 by 3000",
+              "ok": true,
+              "detail": {
+                "width": 6000,
+                "depth": 3000
+              }
+            },
+            {
+              "name": "all of it was ONE saved step",
+              "ok": true,
+              "detail": {
+                "before": 6,
+                "after": 7
+              }
+            },
+            {
+              "name": "Undo names the step (change parameters) and puts Width 4000, Depth 2000 and the room back",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change parameters"
+              }
+            },
+            {
+              "name": "a formula with a name that is not a parameter is refused: The formula of Depth, \"Widht * 2\", uses Widht, which is not a parameter. What you typed is still in the box, marked invalid, and Depth keeps Width * 0.5",
+              "ok": true,
+              "detail": {
+                "said": "The formula of Depth, \"Widht * 2\", uses Widht, which is not a parameter. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "the refusal is shown in Depth's own row, under its boxes, not at the top of the panel",
+              "ok": true,
+              "detail": {
+                "inDepthRow": 1
+              }
+            },
+            {
+              "name": "a formula that gives 0 mm is refused: gives 0 mm: a parameter is from 1 to 1,000,000 mm, and nothing changes",
+              "ok": true,
+              "detail": {
+                "said": "The formula of Depth, \"Width - 4000\", gives 0 mm: a parameter is from 1 to 1,000,000 mm. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "a formula that would make Width and Depth work each other out is refused in a sentence naming both, and nothing changes",
+              "ok": true,
+              "detail": {
+                "said": "Width and Depth work each other out in a circle (Width = Depth * 2; Depth = Width * 0.5). What you typed is still in the box."
+              }
+            },
+            {
+              "name": "that refusal is shown in Width's row, and Depth's box has gone back to its stored formula Width * 0.5 (the earlier refused text is not left lying in it)",
+              "ok": true,
+              "detail": {
+                "depthBox": "Width * 0.5"
+              }
+            },
+            {
+              "name": "Delete on Width is refused: Width is used by the formula of Depth: change or take off that formula first, and Width is still there",
+              "ok": true,
+              "detail": {
+                "said": "Width is used by the formula of Depth: change or take off that formula first."
+              }
+            },
+            {
+              "name": "with a formula typed, the new parameter's value box is off (the formula decides)",
+              "ok": true
+            },
+            {
+              "name": "Add parameter makes Gap with the formula ceil(Width * 0.07, 50): 4000 * 0.07 is 280, rounded up to a multiple of 50 is 300",
+              "ok": true,
+              "detail": {
+                "gap": {
+                  "id": "f5b38e9f-54ac-4627-b9e1-8fd468b3f476",
+                  "revision": 1,
+                  "name": "Gap",
+                  "value": 300,
+                  "formula": "ceil(Width * 0.07, 50)"
+                }
+              }
+            },
+            {
+              "name": "Width set to 5000 gives Depth 2500 and Gap 350 (5000 * 0.07 is 350.00000000000006 in floating point and still rounds to 350, not 400), and the room is 5000 by 2500",
+              "ok": true,
+              "detail": {
+                "depth": 2500,
+                "gap": 350
+              }
+            },
+            {
+              "name": "after a reload the design still holds the formulas (Depth = Width * 0.5, Gap = ceil(Width * 0.07, 50)) and their values, and Depth's value box is still read-only",
+              "ok": true,
+              "detail": {
+                "depth": {
+                  "id": "c64538a8-2120-4e09-bf60-2ef72c7432a8",
+                  "revision": 5,
+                  "name": "Depth",
+                  "value": 2500,
+                  "formula": "Width * 0.5"
+                },
+                "gap": {
+                  "id": "f5b38e9f-54ac-4627-b9e1-8fd468b3f476",
+                  "revision": 2,
+                  "name": "Gap",
+                  "value": 350,
+                  "formula": "ceil(Width * 0.07, 50)"
+                }
+              }
+            },
+            {
+              "name": "emptying Depth's formula box makes it a plain number again: no formula, 2500 kept, and its value box can be typed in",
+              "ok": true,
+              "detail": {
+                "depth": {
+                  "id": "c64538a8-2120-4e09-bf60-2ef72c7432a8",
+                  "revision": 6,
+                  "name": "Depth",
+                  "value": 2500
+                }
+              }
+            },
+            {
+              "name": "Depth typed as 2000 stays 2000 when Width becomes 6000 (it no longer follows), the room is 6000 by 2000 with its slab and roof, and Gap still follows: ceil(420, 50) = 450",
+              "ok": true,
+              "detail": {
+                "depth": 2000,
+                "gap": 450
+              }
+            },
+            {
+              "name": "no refusal or alert is left on the page at the end",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the plan and the live 3D view after Width 6000: Depth followed by its formula and the room, its slab and its roof are bigger together",
+      "file": "runs/desktop-1280x800/02-room-after-width.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123605,
+      "sha256": "d7432029d4f882a877b514378629fe916c8ac57cd3483b041c791eb1a7be5fa2"
+    },
+    {
+      "kind": "Width given the formula Depth * 2 while Depth is Width * 0.5: refused in words naming both parameters, the typed text kept in the box",
+      "file": "runs/desktop-1280x800/03-circle-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 125845,
+      "sha256": "397eaa54f5b6711acfa60fec100fbc4245d6eace005d1ee1e272625b5251cce9"
+    },
+    {
+      "kind": "the Parameters panel with Width 5000 and the formula parameters Depth = Width * 0.5 (2500) and Gap = ceil(Width * 0.07, 50) (350), their value boxes read-only and Width's row saying it is used by their formulas",
+      "file": "runs/desktop-1280x800/01-formula-rows.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120493,
+      "sha256": "2586f87daddd0d96e2a12c75d7bddc102afc264635e42765cc6f2e1d619dd37e"
+    },
+    {
+      "kind": "the plan and the live 3D view after Width 6000: Depth followed by its formula and the room, its slab and its roof are bigger together",
+      "file": "runs/tablet-834x1112/02-room-after-width.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 153822,
+      "sha256": "e8d3f824b401b5a39ee0b7cf1355ba2e092ee2ee0f4774235c857e89620dfd5c"
+    },
+    {
+      "kind": "Width given the formula Depth * 2 while Depth is Width * 0.5: refused in words naming both parameters, the typed text kept in the box",
+      "file": "runs/tablet-834x1112/03-circle-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 158224,
+      "sha256": "5716b476efdcb2892a01db85ecbea1b9a17d36f9156875e17c77b81e675c13bc"
+    },
+    {
+      "kind": "the Parameters panel with Width 5000 and the formula parameters Depth = Width * 0.5 (2500) and Gap = ceil(Width * 0.07, 50) (350), their value boxes read-only and Width's row saying it is used by their formulas",
+      "file": "runs/tablet-834x1112/01-formula-rows.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 165557,
+      "sha256": "6742cac11b9a0143a5409a1729261aaf0ea9490a5109b0b1f9903a2643b28e59"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "a rectangle room at (12000, 0), 4000 by 3000, with its floor slab and roof, and the parameters Width 4000 and Depth 3000 as plain numbers",
+      "ok": true,
+      "detail": {
+        "parameters": [
+          {
+            "id": "5362ea11-6ff1-4480-9250-1fd4f97bffb4",
+            "revision": 1,
+            "name": "Width",
+            "value": 4000
+          },
+          {
+            "id": "dec65c1e-591a-4fb1-8abd-27ebe34df388",
+            "revision": 1,
+            "name": "Depth",
+            "value": 3000
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "the panel is one details with one summary, and What a formula can use is a toggle button, closed until pressed",
+      "ok": true,
+      "detail": {
+        "summaries": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "pressing it says what a formula can use: ceil(Width, 600) rounds Width up to a multiple of 600",
+      "ok": true,
+      "detail": {
+        "text": "Numbers, parameter names (any case), + - * / and brackets, and the functions min, max, abs, ceil, floor and round. ceil, floor and round take an optional step t"
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "Depth given the formula Width * 0.5 stores it and takes the value 2000, and the walls, the slab and the roof follow: all on 4000 by 2000",
+      "ok": true,
+      "detail": {
+        "depth": {
+          "id": "dec65c1e-591a-4fb1-8abd-27ebe34df388",
+          "revision": 2,
+          "name": "Depth",
+          "value": 2000,
+          "formula": "Width * 0.5"
+        },
+        "walls": [
+          [
+            12000,
+            0
+          ],
+          [
+            16000,
+            0
+          ],
+          [
+            16000,
+            2000
+          ],
+          [
+            12000,
+            2000
+          ]
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "Depth's value box is read-only, holds 2000 and its label says = Width * 0.5; Width's row says it is used by the formula of Depth",
+      "ok": true,
+      "detail": {
+        "depthRow": "Depth mm = Width * 0.5 Formula for Depth (empty for a number) 1 constraint Delete",
+        "widthRow": "Width mm Formula for Width (empty for a number) 1 constraint | used by the formula of Depth Delete"
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "it was one saved step",
+      "ok": true,
+      "detail": {
+        "before": 5,
+        "after": 6
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "Width set to 6000 gives Depth 3000 by its formula, and the walls, the slab and the roof are all on 6000 by 3000",
+      "ok": true,
+      "detail": {
+        "width": 6000,
+        "depth": 3000
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "all of it was ONE saved step",
+      "ok": true,
+      "detail": {
+        "before": 6,
+        "after": 7
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "Undo names the step (change parameters) and puts Width 4000, Depth 2000 and the room back",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change parameters"
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "a formula with a name that is not a parameter is refused: The formula of Depth, \"Widht * 2\", uses Widht, which is not a parameter. What you typed is still in the box, marked invalid, and Depth keeps Width * 0.5",
+      "ok": true,
+      "detail": {
+        "said": "The formula of Depth, \"Widht * 2\", uses Widht, which is not a parameter. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "the refusal is shown in Depth's own row, under its boxes, not at the top of the panel",
+      "ok": true,
+      "detail": {
+        "inDepthRow": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "a formula that gives 0 mm is refused: gives 0 mm: a parameter is from 1 to 1,000,000 mm, and nothing changes",
+      "ok": true,
+      "detail": {
+        "said": "The formula of Depth, \"Width - 4000\", gives 0 mm: a parameter is from 1 to 1,000,000 mm. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "a formula that would make Width and Depth work each other out is refused in a sentence naming both, and nothing changes",
+      "ok": true,
+      "detail": {
+        "said": "Width and Depth work each other out in a circle (Width = Depth * 2; Depth = Width * 0.5). What you typed is still in the box."
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "that refusal is shown in Width's row, and Depth's box has gone back to its stored formula Width * 0.5 (the earlier refused text is not left lying in it)",
+      "ok": true,
+      "detail": {
+        "depthBox": "Width * 0.5"
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "Delete on Width is refused: Width is used by the formula of Depth: change or take off that formula first, and Width is still there",
+      "ok": true,
+      "detail": {
+        "said": "Width is used by the formula of Depth: change or take off that formula first."
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "with a formula typed, the new parameter's value box is off (the formula decides)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "Add parameter makes Gap with the formula ceil(Width * 0.07, 50): 4000 * 0.07 is 280, rounded up to a multiple of 50 is 300",
+      "ok": true,
+      "detail": {
+        "gap": {
+          "id": "1ba9c059-d743-4633-ac46-3bde91bc705b",
+          "revision": 1,
+          "name": "Gap",
+          "value": 300,
+          "formula": "ceil(Width * 0.07, 50)"
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "Width set to 5000 gives Depth 2500 and Gap 350 (5000 * 0.07 is 350.00000000000006 in floating point and still rounds to 350, not 400), and the room is 5000 by 2500",
+      "ok": true,
+      "detail": {
+        "depth": 2500,
+        "gap": 350
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "after a reload the design still holds the formulas (Depth = Width * 0.5, Gap = ceil(Width * 0.07, 50)) and their values, and Depth's value box is still read-only",
+      "ok": true,
+      "detail": {
+        "depth": {
+          "id": "dec65c1e-591a-4fb1-8abd-27ebe34df388",
+          "revision": 5,
+          "name": "Depth",
+          "value": 2500,
+          "formula": "Width * 0.5"
+        },
+        "gap": {
+          "id": "1ba9c059-d743-4633-ac46-3bde91bc705b",
+          "revision": 2,
+          "name": "Gap",
+          "value": 350,
+          "formula": "ceil(Width * 0.07, 50)"
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "emptying Depth's formula box makes it a plain number again: no formula, 2500 kept, and its value box can be typed in",
+      "ok": true,
+      "detail": {
+        "depth": {
+          "id": "dec65c1e-591a-4fb1-8abd-27ebe34df388",
+          "revision": 6,
+          "name": "Depth",
+          "value": 2500
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "Depth typed as 2000 stays 2000 when Width becomes 6000 (it no longer follows), the room is 6000 by 2000 with its slab and roof, and Gap still follows: ceil(420, 50) = 450",
+      "ok": true,
+      "detail": {
+        "depth": 2000,
+        "gap": 450
+      }
+    },
+    {
+      "run": "desktop-1280x800/formulas",
+      "name": "no refusal or alert is left on the page at the end",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "a rectangle room at (12000, 0), 4000 by 3000, with its floor slab and roof, and the parameters Width 4000 and Depth 3000 as plain numbers",
+      "ok": true,
+      "detail": {
+        "parameters": [
+          {
+            "id": "53f7577c-a01d-40a2-8c5a-3933a13ac458",
+            "revision": 1,
+            "name": "Width",
+            "value": 4000
+          },
+          {
+            "id": "c64538a8-2120-4e09-bf60-2ef72c7432a8",
+            "revision": 1,
+            "name": "Depth",
+            "value": 3000
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "the panel is one details with one summary, and What a formula can use is a toggle button, closed until pressed",
+      "ok": true,
+      "detail": {
+        "summaries": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "pressing it says what a formula can use: ceil(Width, 600) rounds Width up to a multiple of 600",
+      "ok": true,
+      "detail": {
+        "text": "Numbers, parameter names (any case), + - * / and brackets, and the functions min, max, abs, ceil, floor and round. ceil, floor and round take an optional step t"
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "Depth given the formula Width * 0.5 stores it and takes the value 2000, and the walls, the slab and the roof follow: all on 4000 by 2000",
+      "ok": true,
+      "detail": {
+        "depth": {
+          "id": "c64538a8-2120-4e09-bf60-2ef72c7432a8",
+          "revision": 2,
+          "name": "Depth",
+          "value": 2000,
+          "formula": "Width * 0.5"
+        },
+        "walls": [
+          [
+            12000,
+            0
+          ],
+          [
+            16000,
+            0
+          ],
+          [
+            16000,
+            2000
+          ],
+          [
+            12000,
+            2000
+          ]
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "Depth's value box is read-only, holds 2000 and its label says = Width * 0.5; Width's row says it is used by the formula of Depth",
+      "ok": true,
+      "detail": {
+        "depthRow": "Depth mm = Width * 0.5 Formula for Depth (empty for a number) 1 constraint Delete",
+        "widthRow": "Width mm Formula for Width (empty for a number) 1 constraint | used by the formula of Depth Delete"
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "it was one saved step",
+      "ok": true,
+      "detail": {
+        "before": 5,
+        "after": 6
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "Width set to 6000 gives Depth 3000 by its formula, and the walls, the slab and the roof are all on 6000 by 3000",
+      "ok": true,
+      "detail": {
+        "width": 6000,
+        "depth": 3000
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "all of it was ONE saved step",
+      "ok": true,
+      "detail": {
+        "before": 6,
+        "after": 7
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "Undo names the step (change parameters) and puts Width 4000, Depth 2000 and the room back",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change parameters"
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "a formula with a name that is not a parameter is refused: The formula of Depth, \"Widht * 2\", uses Widht, which is not a parameter. What you typed is still in the box, marked invalid, and Depth keeps Width * 0.5",
+      "ok": true,
+      "detail": {
+        "said": "The formula of Depth, \"Widht * 2\", uses Widht, which is not a parameter. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "the refusal is shown in Depth's own row, under its boxes, not at the top of the panel",
+      "ok": true,
+      "detail": {
+        "inDepthRow": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "a formula that gives 0 mm is refused: gives 0 mm: a parameter is from 1 to 1,000,000 mm, and nothing changes",
+      "ok": true,
+      "detail": {
+        "said": "The formula of Depth, \"Width - 4000\", gives 0 mm: a parameter is from 1 to 1,000,000 mm. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "a formula that would make Width and Depth work each other out is refused in a sentence naming both, and nothing changes",
+      "ok": true,
+      "detail": {
+        "said": "Width and Depth work each other out in a circle (Width = Depth * 2; Depth = Width * 0.5). What you typed is still in the box."
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "that refusal is shown in Width's row, and Depth's box has gone back to its stored formula Width * 0.5 (the earlier refused text is not left lying in it)",
+      "ok": true,
+      "detail": {
+        "depthBox": "Width * 0.5"
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "Delete on Width is refused: Width is used by the formula of Depth: change or take off that formula first, and Width is still there",
+      "ok": true,
+      "detail": {
+        "said": "Width is used by the formula of Depth: change or take off that formula first."
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "with a formula typed, the new parameter's value box is off (the formula decides)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "Add parameter makes Gap with the formula ceil(Width * 0.07, 50): 4000 * 0.07 is 280, rounded up to a multiple of 50 is 300",
+      "ok": true,
+      "detail": {
+        "gap": {
+          "id": "f5b38e9f-54ac-4627-b9e1-8fd468b3f476",
+          "revision": 1,
+          "name": "Gap",
+          "value": 300,
+          "formula": "ceil(Width * 0.07, 50)"
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "Width set to 5000 gives Depth 2500 and Gap 350 (5000 * 0.07 is 350.00000000000006 in floating point and still rounds to 350, not 400), and the room is 5000 by 2500",
+      "ok": true,
+      "detail": {
+        "depth": 2500,
+        "gap": 350
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "after a reload the design still holds the formulas (Depth = Width * 0.5, Gap = ceil(Width * 0.07, 50)) and their values, and Depth's value box is still read-only",
+      "ok": true,
+      "detail": {
+        "depth": {
+          "id": "c64538a8-2120-4e09-bf60-2ef72c7432a8",
+          "revision": 5,
+          "name": "Depth",
+          "value": 2500,
+          "formula": "Width * 0.5"
+        },
+        "gap": {
+          "id": "f5b38e9f-54ac-4627-b9e1-8fd468b3f476",
+          "revision": 2,
+          "name": "Gap",
+          "value": 350,
+          "formula": "ceil(Width * 0.07, 50)"
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "emptying Depth's formula box makes it a plain number again: no formula, 2500 kept, and its value box can be typed in",
+      "ok": true,
+      "detail": {
+        "depth": {
+          "id": "c64538a8-2120-4e09-bf60-2ef72c7432a8",
+          "revision": 6,
+          "name": "Depth",
+          "value": 2500
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "Depth typed as 2000 stays 2000 when Width becomes 6000 (it no longer follows), the room is 6000 by 2000 with its slab and roof, and Gap still follows: ceil(420, 50) = 450",
+      "ok": true,
+      "detail": {
+        "depth": 2000,
+        "gap": 450
+      }
+    },
+    {
+      "run": "tablet-834x1112/formulas",
+      "name": "no refusal or alert is left on the page at the end",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/formulas",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "formulas",
+      "checks": [
+        {
+          "name": "a rectangle room at (12000, 0), 4000 by 3000, with its floor slab and roof, and the parameters Width 4000 and Depth 3000 as plain numbers",
+          "ok": true,
+          "detail": {
+            "parameters": [
+              {
+                "id": "5362ea11-6ff1-4480-9250-1fd4f97bffb4",
+                "revision": 1,
+                "name": "Width",
+                "value": 4000
+              },
+              {
+                "id": "dec65c1e-591a-4fb1-8abd-27ebe34df388",
+                "revision": 1,
+                "name": "Depth",
+                "value": 3000
+              }
+            ]
+          }
+        },
+        {
+          "name": "the panel is one details with one summary, and What a formula can use is a toggle button, closed until pressed",
+          "ok": true,
+          "detail": {
+            "summaries": 1
+          }
+        },
+        {
+          "name": "pressing it says what a formula can use: ceil(Width, 600) rounds Width up to a multiple of 600",
+          "ok": true,
+          "detail": {
+            "text": "Numbers, parameter names (any case), + - * / and brackets, and the functions min, max, abs, ceil, floor and round. ceil, floor and round take an optional step t"
+          }
+        },
+        {
+          "name": "Depth given the formula Width * 0.5 stores it and takes the value 2000, and the walls, the slab and the roof follow: all on 4000 by 2000",
+          "ok": true,
+          "detail": {
+            "depth": {
+              "id": "dec65c1e-591a-4fb1-8abd-27ebe34df388",
+              "revision": 2,
+              "name": "Depth",
+              "value": 2000,
+              "formula": "Width * 0.5"
+            },
+            "walls": [
+              [
+                12000,
+                0
+              ],
+              [
+                16000,
+                0
+              ],
+              [
+                16000,
+                2000
+              ],
+              [
+                12000,
+                2000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "Depth's value box is read-only, holds 2000 and its label says = Width * 0.5; Width's row says it is used by the formula of Depth",
+          "ok": true,
+          "detail": {
+            "depthRow": "Depth mm = Width * 0.5 Formula for Depth (empty for a number) 1 constraint Delete",
+            "widthRow": "Width mm Formula for Width (empty for a number) 1 constraint | used by the formula of Depth Delete"
+          }
+        },
+        {
+          "name": "it was one saved step",
+          "ok": true,
+          "detail": {
+            "before": 5,
+            "after": 6
+          }
+        },
+        {
+          "name": "Width set to 6000 gives Depth 3000 by its formula, and the walls, the slab and the roof are all on 6000 by 3000",
+          "ok": true,
+          "detail": {
+            "width": 6000,
+            "depth": 3000
+          }
+        },
+        {
+          "name": "all of it was ONE saved step",
+          "ok": true,
+          "detail": {
+            "before": 6,
+            "after": 7
+          }
+        },
+        {
+          "name": "Undo names the step (change parameters) and puts Width 4000, Depth 2000 and the room back",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change parameters"
+          }
+        },
+        {
+          "name": "a formula with a name that is not a parameter is refused: The formula of Depth, \"Widht * 2\", uses Widht, which is not a parameter. What you typed is still in the box, marked invalid, and Depth keeps Width * 0.5",
+          "ok": true,
+          "detail": {
+            "said": "The formula of Depth, \"Widht * 2\", uses Widht, which is not a parameter. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "the refusal is shown in Depth's own row, under its boxes, not at the top of the panel",
+          "ok": true,
+          "detail": {
+            "inDepthRow": 1
+          }
+        },
+        {
+          "name": "a formula that gives 0 mm is refused: gives 0 mm: a parameter is from 1 to 1,000,000 mm, and nothing changes",
+          "ok": true,
+          "detail": {
+            "said": "The formula of Depth, \"Width - 4000\", gives 0 mm: a parameter is from 1 to 1,000,000 mm. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "a formula that would make Width and Depth work each other out is refused in a sentence naming both, and nothing changes",
+          "ok": true,
+          "detail": {
+            "said": "Width and Depth work each other out in a circle (Width = Depth * 2; Depth = Width * 0.5). What you typed is still in the box."
+          }
+        },
+        {
+          "name": "that refusal is shown in Width's row, and Depth's box has gone back to its stored formula Width * 0.5 (the earlier refused text is not left lying in it)",
+          "ok": true,
+          "detail": {
+            "depthBox": "Width * 0.5"
+          }
+        },
+        {
+          "name": "Delete on Width is refused: Width is used by the formula of Depth: change or take off that formula first, and Width is still there",
+          "ok": true,
+          "detail": {
+            "said": "Width is used by the formula of Depth: change or take off that formula first."
+          }
+        },
+        {
+          "name": "with a formula typed, the new parameter's value box is off (the formula decides)",
+          "ok": true
+        },
+        {
+          "name": "Add parameter makes Gap with the formula ceil(Width * 0.07, 50): 4000 * 0.07 is 280, rounded up to a multiple of 50 is 300",
+          "ok": true,
+          "detail": {
+            "gap": {
+              "id": "1ba9c059-d743-4633-ac46-3bde91bc705b",
+              "revision": 1,
+              "name": "Gap",
+              "value": 300,
+              "formula": "ceil(Width * 0.07, 50)"
+            }
+          }
+        },
+        {
+          "name": "Width set to 5000 gives Depth 2500 and Gap 350 (5000 * 0.07 is 350.00000000000006 in floating point and still rounds to 350, not 400), and the room is 5000 by 2500",
+          "ok": true,
+          "detail": {
+            "depth": 2500,
+            "gap": 350
+          }
+        },
+        {
+          "name": "after a reload the design still holds the formulas (Depth = Width * 0.5, Gap = ceil(Width * 0.07, 50)) and their values, and Depth's value box is still read-only",
+          "ok": true,
+          "detail": {
+            "depth": {
+              "id": "dec65c1e-591a-4fb1-8abd-27ebe34df388",
+              "revision": 5,
+              "name": "Depth",
+              "value": 2500,
+              "formula": "Width * 0.5"
+            },
+            "gap": {
+              "id": "1ba9c059-d743-4633-ac46-3bde91bc705b",
+              "revision": 2,
+              "name": "Gap",
+              "value": 350,
+              "formula": "ceil(Width * 0.07, 50)"
+            }
+          }
+        },
+        {
+          "name": "emptying Depth's formula box makes it a plain number again: no formula, 2500 kept, and its value box can be typed in",
+          "ok": true,
+          "detail": {
+            "depth": {
+              "id": "dec65c1e-591a-4fb1-8abd-27ebe34df388",
+              "revision": 6,
+              "name": "Depth",
+              "value": 2500
+            }
+          }
+        },
+        {
+          "name": "Depth typed as 2000 stays 2000 when Width becomes 6000 (it no longer follows), the room is 6000 by 2000 with its slab and roof, and Gap still follows: ceil(420, 50) = 450",
+          "ok": true,
+          "detail": {
+            "depth": 2000,
+            "gap": 450
+          }
+        },
+        {
+          "name": "no refusal or alert is left on the page at the end",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/formulas",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "formulas",
+      "checks": [
+        {
+          "name": "a rectangle room at (12000, 0), 4000 by 3000, with its floor slab and roof, and the parameters Width 4000 and Depth 3000 as plain numbers",
+          "ok": true,
+          "detail": {
+            "parameters": [
+              {
+                "id": "53f7577c-a01d-40a2-8c5a-3933a13ac458",
+                "revision": 1,
+                "name": "Width",
+                "value": 4000
+              },
+              {
+                "id": "c64538a8-2120-4e09-bf60-2ef72c7432a8",
+                "revision": 1,
+                "name": "Depth",
+                "value": 3000
+              }
+            ]
+          }
+        },
+        {
+          "name": "the panel is one details with one summary, and What a formula can use is a toggle button, closed until pressed",
+          "ok": true,
+          "detail": {
+            "summaries": 1
+          }
+        },
+        {
+          "name": "pressing it says what a formula can use: ceil(Width, 600) rounds Width up to a multiple of 600",
+          "ok": true,
+          "detail": {
+            "text": "Numbers, parameter names (any case), + - * / and brackets, and the functions min, max, abs, ceil, floor and round. ceil, floor and round take an optional step t"
+          }
+        },
+        {
+          "name": "Depth given the formula Width * 0.5 stores it and takes the value 2000, and the walls, the slab and the roof follow: all on 4000 by 2000",
+          "ok": true,
+          "detail": {
+            "depth": {
+              "id": "c64538a8-2120-4e09-bf60-2ef72c7432a8",
+              "revision": 2,
+              "name": "Depth",
+              "value": 2000,
+              "formula": "Width * 0.5"
+            },
+            "walls": [
+              [
+                12000,
+                0
+              ],
+              [
+                16000,
+                0
+              ],
+              [
+                16000,
+                2000
+              ],
+              [
+                12000,
+                2000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "Depth's value box is read-only, holds 2000 and its label says = Width * 0.5; Width's row says it is used by the formula of Depth",
+          "ok": true,
+          "detail": {
+            "depthRow": "Depth mm = Width * 0.5 Formula for Depth (empty for a number) 1 constraint Delete",
+            "widthRow": "Width mm Formula for Width (empty for a number) 1 constraint | used by the formula of Depth Delete"
+          }
+        },
+        {
+          "name": "it was one saved step",
+          "ok": true,
+          "detail": {
+            "before": 5,
+            "after": 6
+          }
+        },
+        {
+          "name": "Width set to 6000 gives Depth 3000 by its formula, and the walls, the slab and the roof are all on 6000 by 3000",
+          "ok": true,
+          "detail": {
+            "width": 6000,
+            "depth": 3000
+          }
+        },
+        {
+          "name": "all of it was ONE saved step",
+          "ok": true,
+          "detail": {
+            "before": 6,
+            "after": 7
+          }
+        },
+        {
+          "name": "Undo names the step (change parameters) and puts Width 4000, Depth 2000 and the room back",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change parameters"
+          }
+        },
+        {
+          "name": "a formula with a name that is not a parameter is refused: The formula of Depth, \"Widht * 2\", uses Widht, which is not a parameter. What you typed is still in the box, marked invalid, and Depth keeps Width * 0.5",
+          "ok": true,
+          "detail": {
+            "said": "The formula of Depth, \"Widht * 2\", uses Widht, which is not a parameter. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "the refusal is shown in Depth's own row, under its boxes, not at the top of the panel",
+          "ok": true,
+          "detail": {
+            "inDepthRow": 1
+          }
+        },
+        {
+          "name": "a formula that gives 0 mm is refused: gives 0 mm: a parameter is from 1 to 1,000,000 mm, and nothing changes",
+          "ok": true,
+          "detail": {
+            "said": "The formula of Depth, \"Width - 4000\", gives 0 mm: a parameter is from 1 to 1,000,000 mm. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "a formula that would make Width and Depth work each other out is refused in a sentence naming both, and nothing changes",
+          "ok": true,
+          "detail": {
+            "said": "Width and Depth work each other out in a circle (Width = Depth * 2; Depth = Width * 0.5). What you typed is still in the box."
+          }
+        },
+        {
+          "name": "that refusal is shown in Width's row, and Depth's box has gone back to its stored formula Width * 0.5 (the earlier refused text is not left lying in it)",
+          "ok": true,
+          "detail": {
+            "depthBox": "Width * 0.5"
+          }
+        },
+        {
+          "name": "Delete on Width is refused: Width is used by the formula of Depth: change or take off that formula first, and Width is still there",
+          "ok": true,
+          "detail": {
+            "said": "Width is used by the formula of Depth: change or take off that formula first."
+          }
+        },
+        {
+          "name": "with a formula typed, the new parameter's value box is off (the formula decides)",
+          "ok": true
+        },
+        {
+          "name": "Add parameter makes Gap with the formula ceil(Width * 0.07, 50): 4000 * 0.07 is 280, rounded up to a multiple of 50 is 300",
+          "ok": true,
+          "detail": {
+            "gap": {
+              "id": "f5b38e9f-54ac-4627-b9e1-8fd468b3f476",
+              "revision": 1,
+              "name": "Gap",
+              "value": 300,
+              "formula": "ceil(Width * 0.07, 50)"
+            }
+          }
+        },
+        {
+          "name": "Width set to 5000 gives Depth 2500 and Gap 350 (5000 * 0.07 is 350.00000000000006 in floating point and still rounds to 350, not 400), and the room is 5000 by 2500",
+          "ok": true,
+          "detail": {
+            "depth": 2500,
+            "gap": 350
+          }
+        },
+        {
+          "name": "after a reload the design still holds the formulas (Depth = Width * 0.5, Gap = ceil(Width * 0.07, 50)) and their values, and Depth's value box is still read-only",
+          "ok": true,
+          "detail": {
+            "depth": {
+              "id": "c64538a8-2120-4e09-bf60-2ef72c7432a8",
+              "revision": 5,
+              "name": "Depth",
+              "value": 2500,
+              "formula": "Width * 0.5"
+            },
+            "gap": {
+              "id": "f5b38e9f-54ac-4627-b9e1-8fd468b3f476",
+              "revision": 2,
+              "name": "Gap",
+              "value": 350,
+              "formula": "ceil(Width * 0.07, 50)"
+            }
+          }
+        },
+        {
+          "name": "emptying Depth's formula box makes it a plain number again: no formula, 2500 kept, and its value box can be typed in",
+          "ok": true,
+          "detail": {
+            "depth": {
+              "id": "c64538a8-2120-4e09-bf60-2ef72c7432a8",
+              "revision": 6,
+              "name": "Depth",
+              "value": 2500
+            }
+          }
+        },
+        {
+          "name": "Depth typed as 2000 stays 2000 when Width becomes 6000 (it no longer follows), the room is 6000 by 2000 with its slab and roof, and Gap still follows: ceil(420, 50) = 450",
+          "ok": true,
+          "detail": {
+            "depth": 2000,
+            "gap": 450
+          }
+        },
+        {
+          "name": "no refusal or alert is left on the page at the end",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-06T03:38:53.770Z"
+}

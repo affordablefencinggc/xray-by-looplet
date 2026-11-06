@@ -1,23 +1,37 @@
 import { useEffect, useId, useState } from "react";
 import type { ArchitectProject } from "./model";
-import { addOffsetWall, addParameter, addRectangleRoom, addRoomOutline, addWallLength, constraintOn, constraintParams, deleteParameter, describeConstraint, parameterNamed, parameterUse, releaseRoomOutline, removeConstraint, roomOf, setParameter } from "./parameters.ts";
+import { addFormulaParameter, addOffsetWall, addParameter, addRectangleRoom, addRoomOutline, addWallLength, constraintOn, constraintParams, deleteParameter, describeConstraint, formulaUsers, parameterNamed, parameterUse, releaseRoomOutline, removeConstraint, roomOf, setParameter, setParameterFormula } from "./parameters.ts";
 import "./parametersSection.css";
 
 const typed = (text: string) => (text.trim() === "" ? Number.NaN : Number(text));
 const shown = (n: number) => String(Math.round(n * 1e6) / 1e6);
 
 /**
- * One parameter's value, in millimetres: taken when the field is left or Enter is pressed. A refused value stays in the box, marked invalid and described by the refusal (as the inspector's other number fields do), only for
+ * One parameter's value, in millimetres (read-only, and said to come from its formula, when it has one): taken when the field is left or Enter is pressed. A refused value stays in the box, marked invalid and described by the refusal (as the inspector's other number fields do), only for
  * as long as the refusal is shown: any change to the design (`revision`) puts the stored value back.
  */
-function ValueRow({ label, value, revision, refusalId, onTake }: { label: string; value: number; revision: number; refusalId?: string; onTake: (v: number) => void }) {
+function ValueRow({ label, value, revision, refusalId, onTake, formula, messageKey = "" }: { label: string; value: number; revision: number; refusalId?: string; onTake: (v: number) => void; formula?: string; messageKey?: string }) {
   const [text, setText] = useState(shown(value));
-  useEffect(() => setText(shown(value)), [value, revision]);
-  const take = () => { if (typed(text) !== value) onTake(typed(text)); };
+  // A box goes back to its stored value when the design changes, or when another box is refused (the box that is refused keeps what was typed).
+  useEffect(() => { if (!refusalId) setText(shown(value)); }, [value, revision, messageKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const take = () => { if (formula === undefined && typed(text) !== value) onTake(typed(text)); };
   return (
     <label className="arch-field">
-      {label} mm
-      <input value={text} inputMode="decimal" aria-label={`Parameter ${label} mm`} aria-invalid={refusalId ? true : undefined} aria-describedby={refusalId} onChange={(event) => setText(event.target.value)} onBlur={take} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); take(); } }} />
+      {label} mm{formula === undefined ? "" : ` = ${formula}`}
+      <input value={text} inputMode="decimal" readOnly={formula !== undefined} aria-label={`Parameter ${label} mm`} aria-invalid={refusalId ? true : undefined} aria-describedby={refusalId} onChange={(event) => setText(event.target.value)} onBlur={take} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); take(); } }} />
+    </label>
+  );
+}
+
+/** One parameter's formula: taken when the field is left or Enter is pressed; an empty box takes the formula off (the parameter keeps its value as a number). A refused formula stays in the box, marked invalid, while its refusal is shown. */
+function FormulaRow({ name, formula, revision, refusalId, onTake, messageKey = "" }: { name: string; formula?: string; revision: number; refusalId?: string; onTake: (text: string) => void; messageKey?: string }) {
+  const [text, setText] = useState(formula ?? "");
+  useEffect(() => { if (!refusalId) setText(formula ?? ""); }, [formula, revision, messageKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const take = () => { if (text.trim() !== (formula ?? "")) onTake(text); };
+  return (
+    <label className="arch-field">
+      Formula for {name} (empty for a number)
+      <input value={text} aria-label={`Parameter ${name} formula`} aria-invalid={refusalId ? true : undefined} aria-describedby={refusalId} placeholder="e.g. Width * 0.75" onChange={(event) => setText(event.target.value)} onBlur={take} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); take(); } }} />
     </label>
   );
 }
@@ -35,8 +49,9 @@ export function ParametersSection({ project, selection, levelId, onChange, onSel
   // The floor slab or roof of a rectangle room, when that is what is selected.
   const outlineKind = selection.length === 1 ? (project.slabs.some((s) => s.id === selection[0]) ? "slab" : project.roofs.some((r) => r.id === selection[0]) ? "roof" : undefined) : undefined;
   const outlineRoom = outlineKind ? roomOf(project, selection[0]!) : undefined;
+  const [help, setHelp] = useState(false);
   const [open, setOpen] = useState(false), [message, setMessage] = useState<{ text: string; revision: number; field?: string } | null>(null), alertId = useId();
-  const [name, setName] = useState(""), [value, setValue] = useState("");
+  const [name, setName] = useState(""), [value, setValue] = useState(""), [formulaText, setFormulaText] = useState("");
   const [cornerX, setCornerX] = useState("0"), [cornerY, setCornerY] = useState("0"), [widthName, setWidthName] = useState("Width"), [widthValue, setWidthValue] = useState("4000"), [depthName, setDepthName] = useState("Depth"), [depthValue, setDepthValue] = useState("3000");
   const [gapName, setGapName] = useState("Gap"), [gapValue, setGapValue] = useState("1000"), [side, setSide] = useState<"left" | "right">("left");
   // C-11: the length of the selected wall as it is now, offered as the value of a new length parameter.
@@ -53,8 +68,13 @@ export function ParametersSection({ project, selection, levelId, onChange, onSel
     if (onChange(next)) { setMessage(null); then?.(); } else setMessage({ text: "The change was not made. The reason is shown with the drawing.", revision: project.revision, field });
   }
   const shownMessage = message && message.revision === project.revision ? message : null;
-  const alert = shownMessage && <p role="alert" id={alertId} className="arch-parameters-message">{shownMessage.text}{shownMessage.field ? " What you typed is still in the box." : ""}</p>;
-  const valueRow = (name: string, value: number) => <ValueRow key={name} label={name} value={value} revision={project.revision} refusalId={shownMessage?.field === name ? alertId : undefined} onTake={(v) => run(() => setParameter(project, name, v), undefined, name)} />;
+  const inABox = shownMessage?.field !== undefined && !shownMessage.field.endsWith("/delete");
+  const alertParagraph = shownMessage && <p role="alert" id={alertId} className="arch-parameters-message">{shownMessage.text}{inABox ? " What you typed is still in the box." : ""}</p>;
+  // A refusal that belongs to a parameter's box or Delete button is shown in that parameter's row of the panel; every other refusal, and every refusal in the inspector's own section, is shown at the top.
+  const messageKey = shownMessage ? `${shownMessage.field ?? ""}|${shownMessage.text}` : "";
+  const rowOwns = (name: string) => shownMessage?.field === name || shownMessage?.field === `${name}/formula` || shownMessage?.field === `${name}/delete`;
+  const alert = part === "library" && parameters.some((x) => rowOwns(x.name)) ? null : alertParagraph;
+  const valueRow = (name: string, value: number) => <ValueRow key={name} label={name} value={value} formula={parameterNamed(project, name)?.formula} revision={project.revision} messageKey={messageKey} refusalId={shownMessage?.field === name ? alertId : undefined} onTake={(v) => run(() => setParameter(project, name, v), undefined, name)} />;
   const usedBy = driver ? constraintParams(driver) : outlineRoom ? constraintParams(outlineRoom) : [];
 
   if (part === "object" && outlineRoom && outlineKind && !driver) {
@@ -84,18 +104,26 @@ export function ParametersSection({ project, selection, levelId, onChange, onSel
     <details className="arch-parameters" data-testid="parameters-panel" open={open} onToggle={(event) => setOpen((event.currentTarget as HTMLDetailsElement).open)}>
       <summary>Parameters · {parameters.length} {parameters.length === 1 ? "parameter" : "parameters"} · {constraints.length} {constraints.length === 1 ? "constraint" : "constraints"}</summary>
       {alert}
-      <p>A parameter is a named dimension in millimetres. A rectangle room, an offset wall and the length of a wall can be driven by parameters: change one and the walls follow. A rectangle room can also carry its floor slab and its roof, which follow it. Room tags, drawn shapes and dimensions are not driven.</p>
-      {parameters.map((p) => (
-        <div key={p.id} className="arch-parameters-row" data-testid="parameter-row">
-          {valueRow(p.name, p.value)}
-          <span>{parameterUse(project, p.name)} {parameterUse(project, p.name) === 1 ? "constraint" : "constraints"}</span>
-          <button type="button" disabled={disabled} aria-label={`Delete parameter ${p.name}`} onClick={() => run(() => deleteParameter(project, p.name))}>Delete</button>
-        </div>
-      ))}
-      <form className="arch-parameters-add" onSubmit={(event) => { event.preventDefault(); run(() => addParameter(project, name, typed(value)), () => { setName(""); setValue(""); }); }}>
+      <p>A parameter is a named dimension in millimetres: a number you type, or a formula of other parameters, such as Width * 0.75. A rectangle room, an offset wall and the length of a wall can be driven by parameters: change one and everything that depends on it follows. A rectangle room can also carry its floor slab and its roof, which follow it. Room tags, drawn shapes and dimensions are not driven.</p>
+      <button type="button" className="arch-parameters-help-toggle" aria-expanded={help} onClick={() => setHelp(!help)}>What a formula can use</button>
+      {help && <p className="arch-parameters-help">Numbers, parameter names (any case), + - * / and brackets, and the functions min, max, abs, ceil, floor and round. ceil, floor and round take an optional step to round to: ceil(Width, 600) rounds Width up to a multiple of 600. A formula that cannot be worked out (an unknown name, a circle, a division by zero, a value outside 1 to 1,000,000 mm) is refused and says why.</p>}
+      {parameters.map((p) => {
+        const users = formulaUsers(project, p.name), uses = parameterUse(project, p.name);
+        return (
+          <div key={p.id} className="arch-parameters-row" data-testid="parameter-row">
+            {valueRow(p.name, p.value)}
+            <FormulaRow name={p.name} formula={p.formula} revision={project.revision} messageKey={messageKey} refusalId={shownMessage?.field === `${p.name}/formula` ? alertId : undefined} onTake={(text) => run(() => setParameterFormula(project, p.name, text), undefined, `${p.name}/formula`)} />
+            <span>{uses} {uses === 1 ? "constraint" : "constraints"}{users.length ? ` · used by the formula of ${users.join(", ")}` : ""}</span>
+            <button type="button" disabled={disabled} aria-label={`Delete parameter ${p.name}`} onClick={() => run(() => deleteParameter(project, p.name), undefined, `${p.name}/delete`)}>Delete</button>
+            {rowOwns(p.name) && alertParagraph}
+          </div>
+        );
+      })}
+      <form className="arch-parameters-add" onSubmit={(event) => { event.preventDefault(); run(() => (formulaText.trim() ? addFormulaParameter(project, name, formulaText) : addParameter(project, name, typed(value))), () => { setName(""); setValue(""); setFormulaText(""); }); }}>
         <h3>New parameter</h3>
         <label className="arch-field">Parameter name<input value={name} maxLength={30} aria-label="New parameter name" disabled={disabled} onChange={(event) => setName(event.target.value)} /></label>
-        <label className="arch-field">Value mm<input value={value} inputMode="decimal" aria-label="New parameter value mm" disabled={disabled} onChange={(event) => setValue(event.target.value)} /></label>
+        <label className="arch-field">Value mm<input value={value} inputMode="decimal" aria-label="New parameter value mm" disabled={disabled || formulaText.trim() !== ""} onChange={(event) => setValue(event.target.value)} /></label>
+        <label className="arch-field">Or a formula<input value={formulaText} aria-label="New parameter formula" placeholder="e.g. Width * 0.75" disabled={disabled} onChange={(event) => setFormulaText(event.target.value)} /></label>
         <button type="submit" disabled={disabled}>Add parameter</button>
       </form>
       <form className="arch-parameters-room" onSubmit={(event) => { event.preventDefault(); run(() => addRectangleRoom(project, { levelId, origin: [typed(cornerX), typed(cornerY)], widthName, width: typed(widthValue), depthName, depth: typed(depthValue) }).project); }}>
