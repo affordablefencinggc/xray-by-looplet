@@ -4,16 +4,16 @@
   "variant": null,
   "tag": "after-fix",
   "baseUrl": "http://127.0.0.1:8124/",
-  "startedAt": "2026-11-06T10:04:38.024Z",
+  "startedAt": "2026-11-06T22:40:00.262Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "harness": {
     "file": "browser/b02-saved-after-storage.mjs",
-    "sha256": "7b6e5d26797a88191be2e77aa929b1b264cd7109f7d01d9dc5e2f0cee2e54de8"
+    "sha256": "5b5c9020395e2c176d67d4c22fba6679479a889b5138d572355d258813487b40"
   },
   "source": {
-    "commit": "47757512cd856302e8018d25e77904aac453ed84",
-    "subject": "fix(b02,b13): a save refused for room or dropped by the browser puts the recovery journal back, so Retry saving project works",
+    "commit": "0d56207b41e9053b8f5e31a016d711c18b6170ba",
+    "subject": "proof(B-02): amend the commit-rollback break's declaration after its first run (false stale notice, not an in-flight refusal), add the nearly-full sweep script",
     "changes": "",
     "codeChanges": "",
     "changesAfterRun": ""
@@ -103,12 +103,12 @@
             {
               "id": "recorder-aligned",
               "pass": true,
-              "text": "710 samples, chip saved in 710, dialog saved in 238, violations 0"
+              "text": "878 samples, chip saved in 878, dialog saved in 306, violations 0"
             },
             {
               "id": "recorder-saw-saved",
               "pass": true,
-              "text": "chip saved samples 710 (aligned 710)"
+              "text": "chip saved samples 878 (aligned 878)"
             },
             {
               "id": "reload-stored-unchanged",
@@ -136,16 +136,16 @@
             "02-name-200.png"
           ],
           "recorder": {
-            "n": 710,
+            "n": 878,
             "byChip": {
-              "saved": 710
+              "saved": 878
             },
-            "savedSamples": 710,
-            "dialogSaved": 238,
+            "savedSamples": 878,
+            "dialogSaved": 306,
             "violations": [],
             "transitions": [
               [
-                3871,
+                4418,
                 "start",
                 "saved",
                 null,
@@ -154,7 +154,7 @@
                 true
               ],
               [
-                4646,
+                5227,
                 "dom",
                 "saved",
                 null,
@@ -163,7 +163,7 @@
                 true
               ],
               [
-                6372,
+                7010,
                 "dom",
                 "saved",
                 null,
@@ -172,7 +172,7 @@
                 true
               ],
               [
-                7385,
+                8069,
                 "dom",
                 "saved",
                 null,
@@ -181,7 +181,7 @@
                 true
               ],
               [
-                9207,
+                11129,
                 "dom",
                 "saved",
                 null,
@@ -190,7 +190,7 @@
                 true
               ],
               [
-                10303,
+                12288,
                 "dom",
                 "saved",
                 null,
@@ -199,7 +199,7 @@
                 true
               ],
               [
-                11677,
+                13696,
                 "dom",
                 "saved",
                 "saved",
@@ -208,7 +208,7 @@
                 true
               ],
               [
-                12995,
+                16048,
                 "dom",
                 "saved",
                 "saved",
@@ -217,43 +217,25 @@
                 true
               ],
               [
-                13652,
-                "dom",
-                "saved",
-                null,
-                7,
-                7,
-                true
-              ],
-              [
-                14107,
-                "dom",
-                "saved",
-                "saved",
-                7,
-                7,
-                true
-              ],
-              [
-                14254,
-                "dom",
-                "saved",
-                "saved",
-                8,
-                8,
-                true
-              ],
-              [
-                14900,
+                16717,
                 "dom",
                 "saved",
                 null,
-                8,
-                8,
+                7,
+                7,
                 true
               ],
               [
-                14959,
+                17174,
+                "dom",
+                "saved",
+                "saved",
+                7,
+                7,
+                true
+              ],
+              [
+                17356,
                 "dom",
                 "saved",
                 "saved",
@@ -262,7 +244,25 @@
                 true
               ],
               [
-                15070,
+                18031,
+                "dom",
+                "saved",
+                null,
+                8,
+                8,
+                true
+              ],
+              [
+                18094,
+                "dom",
+                "saved",
+                "saved",
+                8,
+                8,
+                true
+              ],
+              [
+                18241,
                 "dom",
                 "saved",
                 "saved",
@@ -271,7 +271,7 @@
                 true
               ],
               [
-                15734,
+                18916,
                 "dom",
                 "saved",
                 null,
@@ -281,7 +281,7 @@
               ]
             ]
           },
-          "seconds": 20
+          "seconds": 23
         },
         {
           "id": "full",
@@ -330,12 +330,12 @@
             {
               "id": "full-recorder-aligned",
               "pass": true,
-              "text": "461 samples, violations 0"
+              "text": "473 samples, violations 0"
             },
             {
               "id": "full-recorder-saw-error",
               "pass": true,
-              "text": "chip samples {\"saved\":269,\"error\":192}"
+              "text": "chip samples {\"saved\":269,\"error\":204}"
             },
             {
               "id": "full-retry-stores-both",
@@ -363,15 +363,15 @@
             "04-full-retried.png"
           ],
           "recorder": {
-            "n": 461,
+            "n": 473,
             "byChip": {
               "saved": 269,
-              "error": 192
+              "error": 204
             },
             "violations": [],
             "transitions": [
               [
-                3850,
+                3841,
                 "start",
                 "saved",
                 null,
@@ -380,7 +380,7 @@
                 true
               ],
               [
-                4626,
+                4638,
                 "dom",
                 "saved",
                 null,
@@ -389,7 +389,7 @@
                 true
               ],
               [
-                6381,
+                6423,
                 "dom",
                 "saved",
                 null,
@@ -398,7 +398,7 @@
                 true
               ],
               [
-                8994,
+                9122,
                 "dom",
                 "error",
                 null,
@@ -407,7 +407,7 @@
                 false
               ],
               [
-                11182,
+                11355,
                 "dom",
                 "error",
                 "unconfirmed",
@@ -416,7 +416,7 @@
                 false
               ],
               [
-                11241,
+                11440,
                 "dom",
                 "error",
                 null,
@@ -425,7 +425,7 @@
                 false
               ],
               [
-                11882,
+                12264,
                 "dom",
                 "error",
                 null,
@@ -489,7 +489,7 @@
             {
               "id": "drop-recorder-aligned",
               "pass": true,
-              "text": "145 samples, violations 0"
+              "text": "151 samples, violations 0"
             }
           ],
           "shots": [
@@ -497,15 +497,15 @@
             "06-drop-retried.png"
           ],
           "recorder": {
-            "n": 145,
+            "n": 151,
             "byChip": {
-              "saved": 74,
-              "error": 71
+              "saved": 79,
+              "error": 72
             },
             "violations": [],
             "transitions": [
               [
-                7303,
+                7315,
                 "start",
                 "saved",
                 null,
@@ -514,7 +514,7 @@
                 true
               ],
               [
-                7434,
+                7531,
                 "dom",
                 "error",
                 null,
@@ -523,7 +523,7 @@
                 false
               ],
               [
-                8802,
+                8957,
                 "dom",
                 "saved",
                 null,
@@ -572,12 +572,12 @@
             {
               "id": "dropreload-recorder-aligned",
               "pass": true,
-              "text": "132 samples, violations 0"
+              "text": "135 samples, violations 0"
             }
           ],
           "shots": [],
           "recorder": null,
-          "seconds": 14
+          "seconds": 15
         },
         {
           "id": "droprename",
@@ -606,7 +606,7 @@
             {
               "id": "droprename-recorder-aligned",
               "pass": true,
-              "text": "58 samples, violations 0"
+              "text": "62 samples, violations 0"
             }
           ],
           "shots": [],
@@ -655,7 +655,7 @@
             {
               "id": "slack-recorder-aligned",
               "pass": true,
-              "text": "332 samples, violations 0"
+              "text": "331 samples, violations 0"
             }
           ],
           "shots": [
@@ -663,15 +663,15 @@
             "08-slack-retried.png"
           ],
           "recorder": {
-            "n": 332,
+            "n": 331,
             "byChip": {
               "saved": 260,
-              "error": 72
+              "error": 71
             },
             "violations": [],
             "transitions": [
               [
-                3345,
+                3871,
                 "start",
                 "saved",
                 null,
@@ -680,7 +680,7 @@
                 true
               ],
               [
-                4121,
+                4647,
                 "dom",
                 "saved",
                 null,
@@ -689,7 +689,7 @@
                 true
               ],
               [
-                5858,
+                6411,
                 "dom",
                 "saved",
                 null,
@@ -698,7 +698,7 @@
                 true
               ],
               [
-                6921,
+                7562,
                 "dom",
                 "error",
                 null,
@@ -707,7 +707,7 @@
                 false
               ],
               [
-                8320,
+                8955,
                 "dom",
                 "saved",
                 null,
@@ -741,19 +741,19 @@
             {
               "id": "slackfits-recorder-aligned",
               "pass": true,
-              "text": "234 samples, violations 0"
+              "text": "237 samples, violations 0"
             }
           ],
           "shots": [],
           "recorder": {
-            "n": 234,
+            "n": 237,
             "byChip": {
-              "saved": 234
+              "saved": 237
             },
             "violations": [],
             "transitions": [
               [
-                3839,
+                3868,
                 "start",
                 "saved",
                 null,
@@ -762,7 +762,7 @@
                 true
               ],
               [
-                4609,
+                4664,
                 "dom",
                 "saved",
                 null,
@@ -771,7 +771,7 @@
                 true
               ],
               [
-                6334,
+                6499,
                 "dom",
                 "saved",
                 null,
@@ -780,7 +780,7 @@
                 true
               ],
               [
-                7394,
+                7564,
                 "dom",
                 "saved",
                 null,
@@ -790,7 +790,7 @@
               ]
             ]
           },
-          "seconds": 8
+          "seconds": 9
         },
         {
           "id": "slackcommit",
@@ -804,7 +804,7 @@
             {
               "id": "sc-save-fitted-eventually",
               "pass": true,
-              "text": "chip after the search: saved; stuck on an in-flight entry: false"
+              "text": "chip after the search: saved; stuck on an in-flight entry or a false stale notice: false"
             },
             {
               "id": "sc-last-refusal-was-the-commit",
@@ -829,7 +829,7 @@
             {
               "id": "sc-no-false-newer-revision",
               "pass": true,
-              "text": "banner at the last refusal: Project changes are not confirmed saved Could not save the project: This browser's storage is full, so nothing was saved. Free some space (for example delete ol"
+              "text": "banner at the last refusal: Project changes are not confirmed saved Could not save the project: This browser's storage is full, so nothing was saved. Free some space (for example delete ol; stale notice on the following attempt: none"
             },
             {
               "id": "sc-saved-after-room",
@@ -839,22 +839,22 @@
             {
               "id": "slackcommit-recorder-aligned",
               "pass": true,
-              "text": "1633 samples, violations 0"
+              "text": "1697 samples, violations 0"
             }
           ],
           "shots": [
             "11-slackcommit-saved.png"
           ],
           "recorder": {
-            "n": 1633,
+            "n": 1697,
             "byChip": {
-              "saved": 291,
-              "error": 1342
+              "saved": 295,
+              "error": 1402
             },
             "violations": [],
             "transitions": [
               [
-                3856,
+                3839,
                 "start",
                 "saved",
                 null,
@@ -863,7 +863,7 @@
                 true
               ],
               [
-                4624,
+                4626,
                 "dom",
                 "saved",
                 null,
@@ -872,7 +872,7 @@
                 true
               ],
               [
-                6357,
+                6394,
                 "dom",
                 "saved",
                 null,
@@ -881,7 +881,7 @@
                 true
               ],
               [
-                8889,
+                9005,
                 "dom",
                 "error",
                 null,
@@ -890,7 +890,7 @@
                 false
               ],
               [
-                35647,
+                37136,
                 "dom",
                 "saved",
                 null,
@@ -900,7 +900,7 @@
               ]
             ]
           },
-          "seconds": 36
+          "seconds": 38
         },
         {
           "id": "window",
@@ -960,7 +960,7 @@
             "violations": [],
             "transitions": [
               [
-                3369,
+                3942,
                 "start",
                 "saved",
                 null,
@@ -969,7 +969,7 @@
                 true
               ],
               [
-                3414,
+                3987,
                 "dom",
                 "error",
                 null,
@@ -978,7 +978,7 @@
                 false
               ],
               [
-                3853,
+                4426,
                 "dom",
                 "restoring",
                 null,
@@ -987,7 +987,7 @@
                 false
               ],
               [
-                3870,
+                4444,
                 "dom",
                 "saved",
                 null,
@@ -997,7 +997,7 @@
               ]
             ]
           },
-          "seconds": 5
+          "seconds": 6
         },
         {
           "id": "scope",
@@ -1117,12 +1117,12 @@
             {
               "id": "recorder-aligned",
               "pass": true,
-              "text": "510 samples, chip saved in 510, dialog saved in 129, violations 0"
+              "text": "520 samples, chip saved in 520, dialog saved in 132, violations 0"
             },
             {
               "id": "recorder-saw-saved",
               "pass": true,
-              "text": "chip saved samples 510 (aligned 510)"
+              "text": "chip saved samples 520 (aligned 520)"
             },
             {
               "id": "reload-stored-unchanged",
@@ -1142,7 +1142,7 @@
             {
               "id": "reload-recorder-aligned",
               "pass": true,
-              "text": "after reload 26 samples, violations 0"
+              "text": "after reload 27 samples, violations 0"
             }
           ],
           "shots": [
@@ -1150,16 +1150,16 @@
             "02-name-200.png"
           ],
           "recorder": {
-            "n": 510,
+            "n": 520,
             "byChip": {
-              "saved": 510
+              "saved": 520
             },
-            "savedSamples": 510,
-            "dialogSaved": 129,
+            "savedSamples": 520,
+            "dialogSaved": 132,
             "violations": [],
             "transitions": [
               [
-                3862,
+                4422,
                 "start",
                 "saved",
                 null,
@@ -1168,7 +1168,7 @@
                 true
               ],
               [
-                4640,
+                5216,
                 "dom",
                 "saved",
                 null,
@@ -1177,7 +1177,7 @@
                 true
               ],
               [
-                6366,
+                7003,
                 "dom",
                 "saved",
                 null,
@@ -1186,7 +1186,7 @@
                 true
               ],
               [
-                7401,
+                8082,
                 "dom",
                 "saved",
                 null,
@@ -1195,7 +1195,7 @@
                 true
               ],
               [
-                8779,
+                9906,
                 "dom",
                 "saved",
                 null,
@@ -1204,7 +1204,7 @@
                 true
               ],
               [
-                9881,
+                11090,
                 "dom",
                 "saved",
                 null,
@@ -1213,7 +1213,7 @@
                 true
               ],
               [
-                11254,
+                12506,
                 "dom",
                 "saved",
                 "saved",
@@ -1222,7 +1222,7 @@
                 true
               ],
               [
-                11750,
+                13181,
                 "dom",
                 "saved",
                 "saved",
@@ -1231,43 +1231,25 @@
                 true
               ],
               [
-                12415,
-                "dom",
-                "saved",
-                null,
-                7,
-                7,
-                true
-              ],
-              [
-                12868,
-                "dom",
-                "saved",
-                "saved",
-                7,
-                7,
-                true
-              ],
-              [
-                12983,
-                "dom",
-                "saved",
-                "saved",
-                8,
-                8,
-                true
-              ],
-              [
-                13645,
+                13843,
                 "dom",
                 "saved",
                 null,
-                8,
-                8,
+                7,
+                7,
                 true
               ],
               [
-                13701,
+                14330,
+                "dom",
+                "saved",
+                "saved",
+                7,
+                7,
+                true
+              ],
+              [
+                14520,
                 "dom",
                 "saved",
                 "saved",
@@ -1276,7 +1258,25 @@
                 true
               ],
               [
-                13815,
+                15191,
+                "dom",
+                "saved",
+                null,
+                8,
+                8,
+                true
+              ],
+              [
+                15262,
+                "dom",
+                "saved",
+                "saved",
+                8,
+                8,
+                true
+              ],
+              [
+                15400,
                 "dom",
                 "saved",
                 "saved",
@@ -1285,7 +1285,7 @@
                 true
               ],
               [
-                14478,
+                16079,
                 "dom",
                 "saved",
                 null,
@@ -1295,7 +1295,7 @@
               ]
             ]
           },
-          "seconds": 18
+          "seconds": 20
         },
         {
           "id": "full",
@@ -1349,7 +1349,7 @@
             {
               "id": "full-recorder-saw-error",
               "pass": true,
-              "text": "chip samples {\"saved\":263,\"error\":187}"
+              "text": "chip samples {\"saved\":262,\"error\":188}"
             },
             {
               "id": "full-retry-stores-both",
@@ -1379,13 +1379,13 @@
           "recorder": {
             "n": 450,
             "byChip": {
-              "saved": 263,
-              "error": 187
+              "saved": 262,
+              "error": 188
             },
             "violations": [],
             "transitions": [
               [
-                3334,
+                3860,
                 "start",
                 "saved",
                 null,
@@ -1394,7 +1394,7 @@
                 true
               ],
               [
-                4122,
+                4657,
                 "dom",
                 "saved",
                 null,
@@ -1403,7 +1403,7 @@
                 true
               ],
               [
-                5889,
+                6453,
                 "dom",
                 "saved",
                 null,
@@ -1412,7 +1412,7 @@
                 true
               ],
               [
-                8502,
+                9124,
                 "dom",
                 "error",
                 null,
@@ -1421,7 +1421,7 @@
                 false
               ],
               [
-                10689,
+                11323,
                 "dom",
                 "error",
                 "unconfirmed",
@@ -1430,7 +1430,7 @@
                 false
               ],
               [
-                10765,
+                11410,
                 "dom",
                 "error",
                 null,
@@ -1439,7 +1439,7 @@
                 false
               ],
               [
-                11420,
+                12090,
                 "dom",
                 "error",
                 null,
@@ -1449,7 +1449,7 @@
               ]
             ]
           },
-          "seconds": 17
+          "seconds": 18
         },
         {
           "id": "drop",
@@ -1513,13 +1513,13 @@
           "recorder": {
             "n": 139,
             "byChip": {
-              "saved": 70,
-              "error": 69
+              "saved": 71,
+              "error": 68
             },
             "violations": [],
             "transitions": [
               [
-                7278,
+                7537,
                 "start",
                 "saved",
                 null,
@@ -1528,7 +1528,7 @@
                 true
               ],
               [
-                7430,
+                7723,
                 "dom",
                 "error",
                 null,
@@ -1537,7 +1537,7 @@
                 false
               ],
               [
-                8775,
+                9074,
                 "dom",
                 "saved",
                 null,
@@ -1586,12 +1586,12 @@
             {
               "id": "dropreload-recorder-aligned",
               "pass": true,
-              "text": "129 samples, violations 0"
+              "text": "133 samples, violations 0"
             }
           ],
           "shots": [],
           "recorder": null,
-          "seconds": 14
+          "seconds": 15
         },
         {
           "id": "droprename",
@@ -1620,12 +1620,12 @@
             {
               "id": "droprename-recorder-aligned",
               "pass": true,
-              "text": "59 samples, violations 0"
+              "text": "61 samples, violations 0"
             }
           ],
           "shots": [],
           "recorder": null,
-          "seconds": 4
+          "seconds": 5
         },
         {
           "id": "slack",
@@ -1669,7 +1669,7 @@
             {
               "id": "slack-recorder-aligned",
               "pass": true,
-              "text": "322 samples, violations 0"
+              "text": "329 samples, violations 0"
             }
           ],
           "shots": [
@@ -1677,15 +1677,15 @@
             "08-slack-retried.png"
           ],
           "recorder": {
-            "n": 322,
+            "n": 329,
             "byChip": {
-              "saved": 253,
-              "error": 69
+              "saved": 258,
+              "error": 71
             },
             "violations": [],
             "transitions": [
               [
-                3880,
+                3856,
                 "start",
                 "saved",
                 null,
@@ -1694,7 +1694,7 @@
                 true
               ],
               [
-                4668,
+                4663,
                 "dom",
                 "saved",
                 null,
@@ -1703,7 +1703,7 @@
                 true
               ],
               [
-                6385,
+                6421,
                 "dom",
                 "saved",
                 null,
@@ -1712,7 +1712,7 @@
                 true
               ],
               [
-                7450,
+                7505,
                 "dom",
                 "error",
                 null,
@@ -1721,7 +1721,7 @@
                 false
               ],
               [
-                8811,
+                8898,
                 "dom",
                 "saved",
                 null,
@@ -1755,19 +1755,19 @@
             {
               "id": "slackfits-recorder-aligned",
               "pass": true,
-              "text": "231 samples, violations 0"
+              "text": "236 samples, violations 0"
             }
           ],
           "shots": [],
           "recorder": {
-            "n": 231,
+            "n": 236,
             "byChip": {
-              "saved": 231
+              "saved": 236
             },
             "violations": [],
             "transitions": [
               [
-                3373,
+                3961,
                 "start",
                 "saved",
                 null,
@@ -1776,7 +1776,7 @@
                 true
               ],
               [
-                4143,
+                4760,
                 "dom",
                 "saved",
                 null,
@@ -1785,7 +1785,7 @@
                 true
               ],
               [
-                5869,
+                6576,
                 "dom",
                 "saved",
                 null,
@@ -1794,7 +1794,7 @@
                 true
               ],
               [
-                6924,
+                7693,
                 "dom",
                 "saved",
                 null,
@@ -1804,7 +1804,7 @@
               ]
             ]
           },
-          "seconds": 8
+          "seconds": 9
         },
         {
           "id": "slackcommit",
@@ -1818,7 +1818,7 @@
             {
               "id": "sc-save-fitted-eventually",
               "pass": true,
-              "text": "chip after the search: saved; stuck on an in-flight entry: false"
+              "text": "chip after the search: saved; stuck on an in-flight entry or a false stale notice: false"
             },
             {
               "id": "sc-last-refusal-was-the-commit",
@@ -1843,7 +1843,7 @@
             {
               "id": "sc-no-false-newer-revision",
               "pass": true,
-              "text": "banner at the last refusal: Project changes are not confirmed saved Could not save the project: This browser's storage is full, so nothing was saved. Free some space (for example delete ol"
+              "text": "banner at the last refusal: Project changes are not confirmed saved Could not save the project: This browser's storage is full, so nothing was saved. Free some space (for example delete ol; stale notice on the following attempt: none"
             },
             {
               "id": "sc-saved-after-room",
@@ -1853,22 +1853,22 @@
             {
               "id": "slackcommit-recorder-aligned",
               "pass": true,
-              "text": "1732 samples, violations 0"
+              "text": "1806 samples, violations 0"
             }
           ],
           "shots": [
             "11-slackcommit-saved.png"
           ],
           "recorder": {
-            "n": 1732,
+            "n": 1806,
             "byChip": {
-              "saved": 289,
-              "error": 1443
+              "saved": 290,
+              "error": 1516
             },
             "violations": [],
             "transitions": [
               [
-                3357,
+                3852,
                 "start",
                 "saved",
                 null,
@@ -1877,7 +1877,7 @@
                 true
               ],
               [
-                4137,
+                4661,
                 "dom",
                 "saved",
                 null,
@@ -1886,7 +1886,7 @@
                 true
               ],
               [
-                5884,
+                6445,
                 "dom",
                 "saved",
                 null,
@@ -1895,7 +1895,7 @@
                 true
               ],
               [
-                8454,
+                9061,
                 "dom",
                 "error",
                 null,
@@ -1904,7 +1904,7 @@
                 false
               ],
               [
-                37259,
+                39446,
                 "dom",
                 "saved",
                 null,
@@ -1914,7 +1914,7 @@
               ]
             ]
           },
-          "seconds": 38
+          "seconds": 40
         },
         {
           "id": "window",
@@ -1953,7 +1953,7 @@
             {
               "id": "window-recorder-aligned",
               "pass": true,
-              "text": "104 samples; violations after the storage event arrived: 0"
+              "text": "103 samples; violations after the storage event arrived: 0"
             },
             {
               "id": "observe-window-event-latency",
@@ -1965,16 +1965,16 @@
             "09-window-stale.png"
           ],
           "recorder": {
-            "n": 104,
+            "n": 103,
             "byChip": {
               "saved": 80,
               "error": 22,
-              "restoring": 2
+              "restoring": 1
             },
             "violations": [],
             "transitions": [
               [
-                3835,
+                3845,
                 "start",
                 "saved",
                 null,
@@ -1983,7 +1983,7 @@
                 true
               ],
               [
-                3886,
+                3892,
                 "dom",
                 "error",
                 null,
@@ -1992,7 +1992,7 @@
                 false
               ],
               [
-                4318,
+                4314,
                 "dom",
                 "restoring",
                 null,
@@ -2001,7 +2001,7 @@
                 false
               ],
               [
-                4336,
+                4332,
                 "dom",
                 "saved",
                 null,
@@ -2054,32 +2054,32 @@
       "file": "runs-after-fix/tablet-834x1112/01-after-items.png",
       "case": "aligned",
       "viewport": "tablet-834x1112",
-      "bytes": 97664,
-      "sha256": "720d97ae71be4462bd68d50df387f8301b401067b54193cfba75beef93684028"
+      "bytes": 97744,
+      "sha256": "05f4a3eb96b691d75c3b5ef12526ff2b1444bb21d178ebcaef78d0c6410b99cd"
     },
     {
       "caption": "four items added, header says Saved on this device",
       "file": "runs-after-fix/desktop-1280x800/01-after-items.png",
       "case": "aligned",
       "viewport": "desktop-1280x800",
-      "bytes": 133423,
-      "sha256": "e4488982a3ca935edfcea128ca32feed7896ea29ea5aba65ca181526b6904e6a"
+      "bytes": 133410,
+      "sha256": "7307d7c9d94eff09a5a8f4c5c1aba155b58b4a7e75dbcdb889457e2d8bb15c68"
     },
     {
       "caption": "a 200-character project name: the header stays one row and says Saved on this device",
       "file": "runs-after-fix/tablet-834x1112/02-name-200.png",
       "case": "aligned",
       "viewport": "tablet-834x1112",
-      "bytes": 94416,
-      "sha256": "b6473d90c9359aa52c8e0f3a28e8021ab6d9e6e43b9eeebf5613077b8391b73c"
+      "bytes": 94460,
+      "sha256": "df68f00adca4ea0a05fdb6e5b221bff2b567ba2c224b6bcd77f2896a91b5272a"
     },
     {
       "caption": "a 200-character project name: the header stays one row and says Saved on this device",
       "file": "runs-after-fix/desktop-1280x800/02-name-200.png",
       "case": "aligned",
       "viewport": "desktop-1280x800",
-      "bytes": 133318,
-      "sha256": "4f1df9c5ae57e32daff48e0313cabbdb92f00b1a74cff7e6ecb085361e913c05"
+      "bytes": 133305,
+      "sha256": "c63657bad0bdfe83574330242dca07966165e069c13f6d5e6df035f081fdd45d"
     },
     {
       "caption": "storage full: header says Not saved: needs attention, the notice says why and offers Retry saving project",
@@ -2090,20 +2090,20 @@
       "sha256": "2475a688cfd1c7a58b7a8b70313d4d63a67fb3a541f25355b1d63e2286cb224a"
     },
     {
-      "caption": "storage full: header says Not saved: needs attention, the notice says why and offers Retry saving project",
-      "file": "runs-after-fix/desktop-1280x800/03-full-refused.png",
-      "case": "full",
-      "viewport": "desktop-1280x800",
-      "bytes": 136287,
-      "sha256": "3d64b427183b6f4ccc746e6288b73388a70ae03b7a5cd98f8899d447ecce3253"
-    },
-    {
       "caption": "space freed, Retry saving project pressed: header says Saved on this device and the dialog names the stored revision",
       "file": "runs-after-fix/tablet-834x1112/04-full-retried.png",
       "case": "full",
       "viewport": "tablet-834x1112",
       "bytes": 71818,
       "sha256": "f99d471c3dab3da995994dab82958097eb572fe9b4754b30b0ec3660c47d02f1"
+    },
+    {
+      "caption": "storage full: header says Not saved: needs attention, the notice says why and offers Retry saving project",
+      "file": "runs-after-fix/desktop-1280x800/03-full-refused.png",
+      "case": "full",
+      "viewport": "desktop-1280x800",
+      "bytes": 136287,
+      "sha256": "3d64b427183b6f4ccc746e6288b73388a70ae03b7a5cd98f8899d447ecce3253"
     },
     {
       "caption": "space freed, Retry saving project pressed: header says Saved on this device and the dialog names the stored revision",
@@ -2134,8 +2134,8 @@
       "file": "runs-after-fix/desktop-1280x800/05-drop-refused.png",
       "case": "drop",
       "viewport": "desktop-1280x800",
-      "bytes": 134577,
-      "sha256": "1271f76f16b951349071e3c11d16a9607209e6ce39c52de20883c2bc00f37973"
+      "bytes": 134591,
+      "sha256": "77f458ef65651eca3a246c1da653f7e15fad21ced6281ee604241ce2aa9e69ac"
     },
     {
       "caption": "the browser writes again; Retry saving project stores the edit and the header says Saved on this device",
@@ -2166,16 +2166,16 @@
       "file": "runs-after-fix/desktop-1280x800/07-slack-refused.png",
       "case": "slack",
       "viewport": "desktop-1280x800",
-      "bytes": 136380,
-      "sha256": "8b19cd4f9713892d06d7055d215bc5f6d150090b33a27ffcab3e572be22caf70"
+      "bytes": 136458,
+      "sha256": "9cefc76b065796c96d43266db69c433733b55fc33d08f755fc0a5a278282eca5"
     },
     {
       "caption": "space freed and Retry pressed (before the fix this shows the stuck notice: a journalled save is already in flight)",
       "file": "runs-after-fix/desktop-1280x800/08-slack-retried.png",
       "case": "slack",
       "viewport": "desktop-1280x800",
-      "bytes": 133128,
-      "sha256": "93fbe77cbf7cdd382e9a3be0664c3d3ab0b2bdd0e46aa95e573a90c2438dd949"
+      "bytes": 133197,
+      "sha256": "2c41b423267d0d0315401ab292d42f64b9a07fcea067b516f2687d5e31792585"
     },
     {
       "caption": "after the last refusal (the commit step) the same save fitted once a little more room was given: header says Saved on this device",
@@ -2206,8 +2206,8 @@
       "file": "runs-after-fix/desktop-1280x800/09-window-stale.png",
       "case": "window",
       "viewport": "desktop-1280x800",
-      "bytes": 54271,
-      "sha256": "e85ae6adaff8e63ebeb6aa47e1e5f677e4d61721e78b1847874f0e585dfa6128"
+      "bytes": 54293,
+      "sha256": "b17690607098305f72cea47d931917dc10a629c655313e3859b004181c749cb2"
     },
     {
       "caption": "a price book refused while storage is full: the panel says Not confirmed saved, the header chip says Saved on this device",
@@ -2228,7 +2228,7 @@
   ],
   "browserErrors": [],
   "result": "PASS",
-  "finishedAt": "2026-11-06T10:06:54.429Z",
+  "finishedAt": "2026-11-06T22:42:24.838Z",
   "summary": [
     {
       "run": "desktop-1280x800",
