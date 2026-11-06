@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { measureModelSegment, type MeasurementPoint, type MeasurementScaleEvidence, type ModelMeasurementResult } from "./modelMeasurement.ts";
 import { snapVertexOnScreen } from "./designMeasurement.ts";
+import { formatMetres } from "./designMeasureFormat.ts";
 
 /**
  * R-09 on an authored design: the two-point measure for the design viewer. While it is active a click is a measure pick, not a selection: the
@@ -140,7 +141,7 @@ export function createDesignMeasureLayer(options: {
       if (!hit) { publish({ ...state, status: "No visible model surface was hit. Click a visible part of the design." }); return true; }
       if (state.phase === "first") {
         publish({ phase: "second", points: [hit], result: null,
-          status: `First point ${hit.corner ? "snapped to a corner" : "picked on a surface"} at X ${hit.point[0].toFixed(3)} m, Y ${hit.point[1].toFixed(3)} m, Z ${hit.point[2].toFixed(3)} m. Pick the second point.` });
+          status: `First point ${hit.corner ? "snapped to a corner" : "picked on a surface"} at X ${formatMetres(hit.point[0])}, Y ${formatMetres(hit.point[1])}, Z ${formatMetres(hit.point[2])}. Pick the second point.` });
         return true;
       }
       const result = options.scale && options.accuracyMm !== null ? measureModelSegment(state.points[0]!.point, hit.point, options.scale, options.accuracyMm) : null;

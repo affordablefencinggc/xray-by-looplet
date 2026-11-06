@@ -1,0 +1,928 @@
+{
+  "schema": "xray.r09.design-measure/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-11-05T10:30:25.572Z",
+  "source": {
+    "commit": "2cc801b85eb49318f46ff982af1bb6d73d8274b8",
+    "srcChanges": "",
+    "srcDiff": ""
+  },
+  "input": "Playwright bundled Chromium headless, fresh context per viewport; real mouse clicks on the canvas, Escape key, button clicks; the design is shown with the Show my design button",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "selection-works-when-not-measuring",
+          "pass": true,
+          "detail": {
+            "before": "Authored design",
+            "picked": "Wall 3 - Brickwork"
+          }
+        },
+        {
+          "id": "vertical-edge-equals-authored-wall-height",
+          "pass": true,
+          "detail": {
+            "label": "A vertical outer corner edge",
+            "points": [
+              [
+                9.079999923706055,
+                0,
+                6.079999923706055
+              ],
+              [
+                9.079999923706055,
+                2.700000047683716,
+                6.079999923706055
+              ]
+            ],
+            "corners": [
+              true,
+              true
+            ],
+            "distance": 2.700000047683716,
+            "expected": 2.7,
+            "accuracyMm": 0.17429765194270447,
+            "clicks": {
+              "a": {
+                "at": [
+                  631,
+                  718
+                ],
+                "offset": [
+                  0,
+                  -4
+                ]
+              },
+              "b": {
+                "at": [
+                  637,
+                  647
+                ],
+                "offset": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "text": "Point A (corner) | X 9.080 m | Y 0.000 m | Z 6.080 m Point B (corner) | X 9.080 m | Y 2.700 m | Z 6.080 m Components | dX 0.000 m | dY 2.700 m (vertical) | dZ 0.000 m Distance | 2.700 m Accuracy basis | within 0.17 mm: Float32 drawing and 0.1 mm vertex rounding. The design is built from its own millimetre drawing, so its scale is exact by construction. Each vertex is rounded to 0.1 mm and drawn in Float32; the bound below covers both. It measures the design as drawn in X-Ray, not a survey or the built work."
+          }
+        },
+        {
+          "id": "long-edge-9.160",
+          "pass": true,
+          "detail": {
+            "label": "B long outer edge (same height, same z)",
+            "points": [
+              [
+                -0.07999999821186066,
+                0,
+                6.079999923706055
+              ],
+              [
+                9.079999923706055,
+                0,
+                6.079999923706055
+              ]
+            ],
+            "corners": [
+              true,
+              true
+            ],
+            "distance": 9.159999921917915,
+            "expected": 9.16,
+            "accuracyMm": 0.17429765194270447,
+            "clicks": {
+              "a": {
+                "at": [
+                  427,
+                  615
+                ],
+                "offset": [
+                  0,
+                  0
+                ]
+              },
+              "b": {
+                "at": [
+                  631,
+                  718
+                ],
+                "offset": [
+                  0,
+                  -4
+                ]
+              }
+            },
+            "text": "Point A (corner) | X -0.080 m | Y 0.000 m | Z 6.080 m Point B (corner) | X 9.080 m | Y 0.000 m | Z 6.080 m Components | dX 9.160 m | dY 0.000 m (vertical) | dZ 0.000 m Distance | 9.160 m Accuracy basis | within 0.17 mm: Float32 drawing and 0.1 mm vertex rounding. The design is built from its own millimetre drawing, so its scale is exact by construction. Each vertex is rounded to 0.1 mm and drawn in Float32; the bound below covers both. It measures the design as drawn in X-Ray, not a survey or the built work."
+          }
+        },
+        {
+          "id": "diagonal-pythagoras",
+          "pass": true,
+          "detail": {
+            "label": "C diagonal between outer corners",
+            "points": [
+              [
+                -0.07999999821186066,
+                0,
+                6.079999923706055
+              ],
+              [
+                9.079999923706055,
+                0,
+                -0.07999999821186066
+              ]
+            ],
+            "corners": [
+              true,
+              true
+            ],
+            "distance": 11.038622994176626,
+            "expected": 11.038623102543179,
+            "accuracyMm": 0.17429765194270447,
+            "clicks": {
+              "a": {
+                "at": [
+                  427,
+                  615
+                ],
+                "offset": [
+                  0,
+                  0
+                ]
+              },
+              "b": {
+                "at": [
+                  716,
+                  622
+                ],
+                "offset": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "text": "Point A (corner) | X -0.080 m | Y 0.000 m | Z 6.080 m Point B (corner) | X 9.080 m | Y 0.000 m | Z -0.080 m Components | dX 9.160 m | dY 0.000 m (vertical) | dZ -6.160 m Distance | 11.039 m Accuracy basis | within 0.17 mm: Float32 drawing and 0.1 mm vertex rounding. The design is built from its own millimetre drawing, so its scale is exact by construction. Each vertex is rounded to 0.1 mm and drawn in Float32; the bound below covers both. It measures the design as drawn in X-Ray, not a survey or the built work."
+          }
+        },
+        {
+          "id": "mid-face-keeps-surface-point",
+          "pass": true,
+          "detail": {
+            "phase": "second",
+            "points": [
+              [
+                1.5000005521465116,
+                1.3499992020131675,
+                6.079999923706055
+              ]
+            ],
+            "corners": [
+              false
+            ],
+            "distance": null,
+            "accuracyMm": null,
+            "units": null
+          }
+        },
+        {
+          "id": "escape-cancels",
+          "pass": true
+        },
+        {
+          "id": "explode-refuses",
+          "pass": true
+        },
+        {
+          "id": "all",
+          "pass": true
+        }
+      ],
+      "measures": [
+        {
+          "label": "A vertical outer corner edge",
+          "points": [
+            [
+              9.079999923706055,
+              0,
+              6.079999923706055
+            ],
+            [
+              9.079999923706055,
+              2.700000047683716,
+              6.079999923706055
+            ]
+          ],
+          "corners": [
+            true,
+            true
+          ],
+          "distance": 2.700000047683716,
+          "expected": 2.7,
+          "accuracyMm": 0.17429765194270447,
+          "clicks": {
+            "a": {
+              "at": [
+                631,
+                718
+              ],
+              "offset": [
+                0,
+                -4
+              ]
+            },
+            "b": {
+              "at": [
+                637,
+                647
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          },
+          "text": "Point A (corner) | X 9.080 m | Y 0.000 m | Z 6.080 m Point B (corner) | X 9.080 m | Y 2.700 m | Z 6.080 m Components | dX 0.000 m | dY 2.700 m (vertical) | dZ 0.000 m Distance | 2.700 m Accuracy basis | within 0.17 mm: Float32 drawing and 0.1 mm vertex rounding. The design is built from its own millimetre drawing, so its scale is exact by construction. Each vertex is rounded to 0.1 mm and drawn in Float32; the bound below covers both. It measures the design as drawn in X-Ray, not a survey or the built work."
+        },
+        {
+          "label": "B long outer edge (same height, same z)",
+          "points": [
+            [
+              -0.07999999821186066,
+              0,
+              6.079999923706055
+            ],
+            [
+              9.079999923706055,
+              0,
+              6.079999923706055
+            ]
+          ],
+          "corners": [
+            true,
+            true
+          ],
+          "distance": 9.159999921917915,
+          "expected": 9.16,
+          "accuracyMm": 0.17429765194270447,
+          "clicks": {
+            "a": {
+              "at": [
+                427,
+                615
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "b": {
+              "at": [
+                631,
+                718
+              ],
+              "offset": [
+                0,
+                -4
+              ]
+            }
+          },
+          "text": "Point A (corner) | X -0.080 m | Y 0.000 m | Z 6.080 m Point B (corner) | X 9.080 m | Y 0.000 m | Z 6.080 m Components | dX 9.160 m | dY 0.000 m (vertical) | dZ 0.000 m Distance | 9.160 m Accuracy basis | within 0.17 mm: Float32 drawing and 0.1 mm vertex rounding. The design is built from its own millimetre drawing, so its scale is exact by construction. Each vertex is rounded to 0.1 mm and drawn in Float32; the bound below covers both. It measures the design as drawn in X-Ray, not a survey or the built work."
+        },
+        {
+          "label": "C diagonal between outer corners",
+          "points": [
+            [
+              -0.07999999821186066,
+              0,
+              6.079999923706055
+            ],
+            [
+              9.079999923706055,
+              0,
+              -0.07999999821186066
+            ]
+          ],
+          "corners": [
+            true,
+            true
+          ],
+          "distance": 11.038622994176626,
+          "expected": 11.038623102543179,
+          "accuracyMm": 0.17429765194270447,
+          "clicks": {
+            "a": {
+              "at": [
+                427,
+                615
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "b": {
+              "at": [
+                716,
+                622
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          },
+          "text": "Point A (corner) | X -0.080 m | Y 0.000 m | Z 6.080 m Point B (corner) | X 9.080 m | Y 0.000 m | Z -0.080 m Components | dX 9.160 m | dY 0.000 m (vertical) | dZ -6.160 m Distance | 11.039 m Accuracy basis | within 0.17 mm: Float32 drawing and 0.1 mm vertex rounding. The design is built from its own millimetre drawing, so its scale is exact by construction. Each vertex is rounded to 0.1 mm and drawn in Float32; the bound below covers both. It measures the design as drawn in X-Ray, not a survey or the built work."
+        }
+      ],
+      "authored": {
+        "heightMm": 2700,
+        "lengthMm": 9000
+      },
+      "showDesign": "Show my design",
+      "scene": {
+        "units": "m",
+        "bounds": {
+          "min": [
+            -1.085,
+            -0.65,
+            -1.085
+          ],
+          "max": [
+            10.085,
+            4.4426,
+            7.085
+          ]
+        },
+        "objects": 15
+      },
+      "selectionBeforeMeasure": {
+        "before": "Authored design",
+        "picked": "Wall 3 - Brickwork"
+      },
+      "reachableCorners": [
+        [
+          -0.08,
+          0,
+          6.08
+        ],
+        [
+          9.08,
+          0,
+          -0.08
+        ],
+        [
+          9.08,
+          0,
+          6.08
+        ],
+        [
+          9.08,
+          2.7,
+          6.08
+        ]
+      ],
+      "diagonalHand": {
+        "from": [
+          -0.08,
+          0,
+          6.08
+        ],
+        "to": [
+          9.08,
+          0,
+          -0.08
+        ],
+        "components": [
+          9.16,
+          0,
+          -6.16
+        ],
+        "sumSquares": 121.8512,
+        "distance": 11.038623102543179
+      },
+      "midFace": {
+        "phase": "second",
+        "points": [
+          [
+            1.5000005521465116,
+            1.3499992020131675,
+            6.079999923706055
+          ]
+        ],
+        "corners": [
+          false
+        ],
+        "distance": null,
+        "accuracyMm": null,
+        "units": null
+      },
+      "refused": "Turn Explode off to measure: exploded parts are moved away from where the design puts them."
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "selection-works-when-not-measuring",
+          "pass": true,
+          "detail": {
+            "before": "Authored design",
+            "picked": "Wall 3 - Brickwork"
+          }
+        },
+        {
+          "id": "vertical-edge-equals-authored-wall-height",
+          "pass": true,
+          "detail": {
+            "label": "A vertical outer corner edge",
+            "points": [
+              [
+                9.079999923706055,
+                0,
+                6.079999923706055
+              ],
+              [
+                9.079999923706055,
+                2.700000047683716,
+                6.079999923706055
+              ]
+            ],
+            "corners": [
+              true,
+              true
+            ],
+            "distance": 2.700000047683716,
+            "expected": 2.7,
+            "accuracyMm": 0.17429765194270447,
+            "clicks": {
+              "a": {
+                "at": [
+                  478,
+                  898
+                ],
+                "offset": [
+                  0,
+                  -4
+                ]
+              },
+              "b": {
+                "at": [
+                  484,
+                  827
+                ],
+                "offset": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "text": "Point A (corner) | X 9.080 m | Y 0.000 m | Z 6.080 m Point B (corner) | X 9.080 m | Y 2.700 m | Z 6.080 m Components | dX 0.000 m | dY 2.700 m (vertical) | dZ 0.000 m Distance | 2.700 m Accuracy basis | within 0.17 mm: Float32 drawing and 0.1 mm vertex rounding. The design is built from its own millimetre drawing, so its scale is exact by construction. Each vertex is rounded to 0.1 mm and drawn in Float32; the bound below covers both. It measures the design as drawn in X-Ray, not a survey or the built work."
+          }
+        },
+        {
+          "id": "long-edge-9.160",
+          "pass": true,
+          "detail": {
+            "label": "B long outer edge (same height, same z)",
+            "points": [
+              [
+                -0.07999999821186066,
+                0,
+                6.079999923706055
+              ],
+              [
+                9.079999923706055,
+                0,
+                6.079999923706055
+              ]
+            ],
+            "corners": [
+              true,
+              true
+            ],
+            "distance": 9.159999921917915,
+            "expected": 9.16,
+            "accuracyMm": 0.17429765194270447,
+            "clicks": {
+              "a": {
+                "at": [
+                  274,
+                  795
+                ],
+                "offset": [
+                  0,
+                  0
+                ]
+              },
+              "b": {
+                "at": [
+                  478,
+                  898
+                ],
+                "offset": [
+                  0,
+                  -4
+                ]
+              }
+            },
+            "text": "Point A (corner) | X -0.080 m | Y 0.000 m | Z 6.080 m Point B (corner) | X 9.080 m | Y 0.000 m | Z 6.080 m Components | dX 9.160 m | dY 0.000 m (vertical) | dZ 0.000 m Distance | 9.160 m Accuracy basis | within 0.17 mm: Float32 drawing and 0.1 mm vertex rounding. The design is built from its own millimetre drawing, so its scale is exact by construction. Each vertex is rounded to 0.1 mm and drawn in Float32; the bound below covers both. It measures the design as drawn in X-Ray, not a survey or the built work."
+          }
+        },
+        {
+          "id": "diagonal-pythagoras",
+          "pass": true,
+          "detail": {
+            "label": "C diagonal between outer corners",
+            "points": [
+              [
+                -0.07999999821186066,
+                0,
+                6.079999923706055
+              ],
+              [
+                9.079999923706055,
+                0,
+                -0.07999999821186066
+              ]
+            ],
+            "corners": [
+              true,
+              true
+            ],
+            "distance": 11.038622994176626,
+            "expected": 11.038623102543179,
+            "accuracyMm": 0.17429765194270447,
+            "clicks": {
+              "a": {
+                "at": [
+                  274,
+                  795
+                ],
+                "offset": [
+                  0,
+                  0
+                ]
+              },
+              "b": {
+                "at": [
+                  563,
+                  802
+                ],
+                "offset": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "text": "Point A (corner) | X -0.080 m | Y 0.000 m | Z 6.080 m Point B (corner) | X 9.080 m | Y 0.000 m | Z -0.080 m Components | dX 9.160 m | dY 0.000 m (vertical) | dZ -6.160 m Distance | 11.039 m Accuracy basis | within 0.17 mm: Float32 drawing and 0.1 mm vertex rounding. The design is built from its own millimetre drawing, so its scale is exact by construction. Each vertex is rounded to 0.1 mm and drawn in Float32; the bound below covers both. It measures the design as drawn in X-Ray, not a survey or the built work."
+          }
+        },
+        {
+          "id": "mid-face-keeps-surface-point",
+          "pass": true,
+          "detail": {
+            "phase": "second",
+            "points": [
+              [
+                1.5000005521465116,
+                1.3499992020131675,
+                6.079999923706055
+              ]
+            ],
+            "corners": [
+              false
+            ],
+            "distance": null,
+            "accuracyMm": null,
+            "units": null
+          }
+        },
+        {
+          "id": "escape-cancels",
+          "pass": true
+        },
+        {
+          "id": "explode-refuses",
+          "pass": true
+        },
+        {
+          "id": "all",
+          "pass": true
+        }
+      ],
+      "measures": [
+        {
+          "label": "A vertical outer corner edge",
+          "points": [
+            [
+              9.079999923706055,
+              0,
+              6.079999923706055
+            ],
+            [
+              9.079999923706055,
+              2.700000047683716,
+              6.079999923706055
+            ]
+          ],
+          "corners": [
+            true,
+            true
+          ],
+          "distance": 2.700000047683716,
+          "expected": 2.7,
+          "accuracyMm": 0.17429765194270447,
+          "clicks": {
+            "a": {
+              "at": [
+                478,
+                898
+              ],
+              "offset": [
+                0,
+                -4
+              ]
+            },
+            "b": {
+              "at": [
+                484,
+                827
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          },
+          "text": "Point A (corner) | X 9.080 m | Y 0.000 m | Z 6.080 m Point B (corner) | X 9.080 m | Y 2.700 m | Z 6.080 m Components | dX 0.000 m | dY 2.700 m (vertical) | dZ 0.000 m Distance | 2.700 m Accuracy basis | within 0.17 mm: Float32 drawing and 0.1 mm vertex rounding. The design is built from its own millimetre drawing, so its scale is exact by construction. Each vertex is rounded to 0.1 mm and drawn in Float32; the bound below covers both. It measures the design as drawn in X-Ray, not a survey or the built work."
+        },
+        {
+          "label": "B long outer edge (same height, same z)",
+          "points": [
+            [
+              -0.07999999821186066,
+              0,
+              6.079999923706055
+            ],
+            [
+              9.079999923706055,
+              0,
+              6.079999923706055
+            ]
+          ],
+          "corners": [
+            true,
+            true
+          ],
+          "distance": 9.159999921917915,
+          "expected": 9.16,
+          "accuracyMm": 0.17429765194270447,
+          "clicks": {
+            "a": {
+              "at": [
+                274,
+                795
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "b": {
+              "at": [
+                478,
+                898
+              ],
+              "offset": [
+                0,
+                -4
+              ]
+            }
+          },
+          "text": "Point A (corner) | X -0.080 m | Y 0.000 m | Z 6.080 m Point B (corner) | X 9.080 m | Y 0.000 m | Z 6.080 m Components | dX 9.160 m | dY 0.000 m (vertical) | dZ 0.000 m Distance | 9.160 m Accuracy basis | within 0.17 mm: Float32 drawing and 0.1 mm vertex rounding. The design is built from its own millimetre drawing, so its scale is exact by construction. Each vertex is rounded to 0.1 mm and drawn in Float32; the bound below covers both. It measures the design as drawn in X-Ray, not a survey or the built work."
+        },
+        {
+          "label": "C diagonal between outer corners",
+          "points": [
+            [
+              -0.07999999821186066,
+              0,
+              6.079999923706055
+            ],
+            [
+              9.079999923706055,
+              0,
+              -0.07999999821186066
+            ]
+          ],
+          "corners": [
+            true,
+            true
+          ],
+          "distance": 11.038622994176626,
+          "expected": 11.038623102543179,
+          "accuracyMm": 0.17429765194270447,
+          "clicks": {
+            "a": {
+              "at": [
+                274,
+                795
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "b": {
+              "at": [
+                563,
+                802
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          },
+          "text": "Point A (corner) | X -0.080 m | Y 0.000 m | Z 6.080 m Point B (corner) | X 9.080 m | Y 0.000 m | Z -0.080 m Components | dX 9.160 m | dY 0.000 m (vertical) | dZ -6.160 m Distance | 11.039 m Accuracy basis | within 0.17 mm: Float32 drawing and 0.1 mm vertex rounding. The design is built from its own millimetre drawing, so its scale is exact by construction. Each vertex is rounded to 0.1 mm and drawn in Float32; the bound below covers both. It measures the design as drawn in X-Ray, not a survey or the built work."
+        }
+      ],
+      "authored": {
+        "heightMm": 2700,
+        "lengthMm": 9000
+      },
+      "showDesign": "Show my design",
+      "scene": {
+        "units": "m",
+        "bounds": {
+          "min": [
+            -1.085,
+            -0.65,
+            -1.085
+          ],
+          "max": [
+            10.085,
+            4.4426,
+            7.085
+          ]
+        },
+        "objects": 15
+      },
+      "selectionBeforeMeasure": {
+        "before": "Authored design",
+        "picked": "Wall 3 - Brickwork"
+      },
+      "reachableCorners": [
+        [
+          -0.08,
+          0,
+          6.08
+        ],
+        [
+          9.08,
+          0,
+          -0.08
+        ],
+        [
+          9.08,
+          0,
+          6.08
+        ],
+        [
+          9.08,
+          2.7,
+          6.08
+        ]
+      ],
+      "diagonalHand": {
+        "from": [
+          -0.08,
+          0,
+          6.08
+        ],
+        "to": [
+          9.08,
+          0,
+          -0.08
+        ],
+        "components": [
+          9.16,
+          0,
+          -6.16
+        ],
+        "sumSquares": 121.8512,
+        "distance": 11.038623102543179
+      },
+      "midFace": {
+        "phase": "second",
+        "points": [
+          [
+            1.5000005521465116,
+            1.3499992020131675,
+            6.079999923706055
+          ]
+        ],
+        "corners": [
+          false
+        ],
+        "distance": null,
+        "accuracyMm": null,
+        "units": null
+      },
+      "refused": "Turn Explode off to measure: exploded parts are moved away from where the design puts them."
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-measure-panel-idle.png",
+      "label": "The design's evidence panel with the Measure distance button, idle",
+      "bytes": 166762,
+      "sha256": "b404073265682b9f116a50aa47722467da51059aa30c501ccc7ab94748e9b27d"
+    },
+    {
+      "file": "runs/desktop-1280x800/02-vertical-edge-on-canvas.png",
+      "label": "Vertical corner edge measured: markers on the two corners and the line between them",
+      "bytes": 185771,
+      "sha256": "27574b48bfdf4ae1d0186be8304149114da368c566c16e01c1b8e585042d2715"
+    },
+    {
+      "file": "runs/desktop-1280x800/03-vertical-edge-result.png",
+      "label": "The result: both corner points with X, Y (vertical) and Z, components, distance 2.700 m and the accuracy basis",
+      "bytes": 189626,
+      "sha256": "ca3676077d54c18148a942a4a725ca8e0ad8d454c50c0e0de6b1cd2578416c3a"
+    },
+    {
+      "file": "runs/desktop-1280x800/04-diagonal-on-canvas.png",
+      "label": "The diagonal between two outer corners",
+      "bytes": 190184,
+      "sha256": "e20cddd46dad693a7a999a2f09b8260974c147fa526464fe9cbd1f846cfd09c6"
+    },
+    {
+      "file": "runs/desktop-1280x800/05-diagonal-result.png",
+      "label": "Result of the diagonal",
+      "bytes": 190184,
+      "sha256": "e20cddd46dad693a7a999a2f09b8260974c147fa526464fe9cbd1f846cfd09c6"
+    },
+    {
+      "file": "runs/desktop-1280x800/06-escape-cancelled.png",
+      "label": "Escape cancels: the status says Measurement cancelled and no points remain",
+      "bytes": 173529,
+      "sha256": "68c50481e643fde95ece5f89214c0dc36de3d3df74fd44dfae576cc27856995b"
+    },
+    {
+      "file": "runs/desktop-1280x800/07-explode-refused.png",
+      "label": "With Explode on the measure says why it will not run",
+      "bytes": 178812,
+      "sha256": "ff5a2f161968fb194ab32309dfcd899ef6a69ab5f73d42e0e99aeff729393987"
+    },
+    {
+      "file": "runs/tablet-834x1112/01-measure-panel-idle.png",
+      "label": "The design's evidence panel with the Measure distance button, idle",
+      "bytes": 136956,
+      "sha256": "934e02730e01da38ad3423e467bbeed6e349c10e706c1c3f8be349d0ad9a38a8"
+    },
+    {
+      "file": "runs/tablet-834x1112/02-vertical-edge-on-canvas.png",
+      "label": "Vertical corner edge measured: markers on the two corners and the line between them",
+      "bytes": 156403,
+      "sha256": "52d16ff6b604cfe336c03971559a73ffc8eb9d90fd65343fada38b4b219123ec"
+    },
+    {
+      "file": "runs/tablet-834x1112/03-vertical-edge-result.png",
+      "label": "The result: both corner points with X, Y (vertical) and Z, components, distance 2.700 m and the accuracy basis",
+      "bytes": 132831,
+      "sha256": "0d442a5a77ebe23369aac38d6f6f5fac6b0a171140e0558883d939af5b983483"
+    },
+    {
+      "file": "runs/tablet-834x1112/04-diagonal-on-canvas.png",
+      "label": "The diagonal between two outer corners",
+      "bytes": 157329,
+      "sha256": "63b6e820433ea147a6999bfeca1ca28e1887dfe2c285fb6690172f85db75b5a4"
+    },
+    {
+      "file": "runs/tablet-834x1112/05-diagonal-result.png",
+      "label": "Result of the diagonal",
+      "bytes": 131370,
+      "sha256": "4b32d2edd21955545b1d5c406b421ccf6b683cb67259495ef31432116521e1c9"
+    },
+    {
+      "file": "runs/tablet-834x1112/06-escape-cancelled.png",
+      "label": "Escape cancels: the status says Measurement cancelled and no points remain",
+      "bytes": 123361,
+      "sha256": "e3c58bf5fdf3740d6cb413edd46c21ac1c01f8aa081f51355e186566217a3f97"
+    },
+    {
+      "file": "runs/tablet-834x1112/07-explode-refused.png",
+      "label": "With Explode on the measure says why it will not run",
+      "bytes": 126917,
+      "sha256": "a4f39495f0c182c43b3e0ae63a945f99dc4e0575682650ba89310be0db85fe99"
+    }
+  ],
+  "failures": [],
+  "browserErrors": [],
+  "finishedAt": "2026-11-05T10:33:06.824Z",
+  "result": "PASS"
+}

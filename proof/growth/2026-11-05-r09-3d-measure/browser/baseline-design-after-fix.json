@@ -1,0 +1,163 @@
+{
+  "schema": "xray.r09.design-measure/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-11-05T19:10:43.989Z",
+  "source": {
+    "commit": "f33bfe9fc270580e05d3305004f29afe0a16224c",
+    "srcChanges": "",
+    "srcDiff": ""
+  },
+  "input": "Playwright bundled Chromium headless, fresh context per viewport; real mouse clicks on the canvas, Escape key, button clicks; the design is shown with the Show my design button",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "selection-works-when-not-measuring",
+          "pass": true,
+          "detail": {
+            "before": "Authored design",
+            "picked": "Wall 3 - Brickwork"
+          }
+        }
+      ],
+      "measures": [],
+      "authored": {
+        "heightMm": 2700,
+        "lengthMm": 9000
+      },
+      "showDesign": "Show my design",
+      "scene": {
+        "units": "m",
+        "bounds": {
+          "min": [
+            -1.085,
+            -0.65,
+            -1.085
+          ],
+          "max": [
+            10.085,
+            4.4426,
+            7.085
+          ]
+        },
+        "objects": 15
+      },
+      "selectionBeforeMeasure": {
+        "before": "Authored design",
+        "picked": "Wall 3 - Brickwork"
+      },
+      "reachableCorners": [
+        [
+          -0.08,
+          0,
+          6.08
+        ],
+        [
+          9.08,
+          0,
+          -0.08
+        ],
+        [
+          9.08,
+          0,
+          6.08
+        ],
+        [
+          9.08,
+          2.7,
+          6.08
+        ]
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "selection-works-when-not-measuring",
+          "pass": true,
+          "detail": {
+            "before": "Authored design",
+            "picked": "Wall 3 - Brickwork"
+          }
+        }
+      ],
+      "measures": [],
+      "authored": {
+        "heightMm": 2700,
+        "lengthMm": 9000
+      },
+      "showDesign": "Show my design",
+      "scene": {
+        "units": "m",
+        "bounds": {
+          "min": [
+            -1.085,
+            -0.65,
+            -1.085
+          ],
+          "max": [
+            10.085,
+            4.4426,
+            7.085
+          ]
+        },
+        "objects": 15
+      },
+      "selectionBeforeMeasure": {
+        "before": "Authored design",
+        "picked": "Wall 3 - Brickwork"
+      },
+      "reachableCorners": [
+        [
+          -0.08,
+          0,
+          6.08
+        ],
+        [
+          9.08,
+          0,
+          -0.08
+        ],
+        [
+          9.08,
+          0,
+          6.08
+        ],
+        [
+          9.08,
+          2.7,
+          6.08
+        ]
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-measure-panel-idle.png",
+      "label": "The design's evidence panel with the Measure distance button, idle",
+      "bytes": 166762,
+      "sha256": "b404073265682b9f116a50aa47722467da51059aa30c501ccc7ab94748e9b27d"
+    },
+    {
+      "file": "runs/tablet-834x1112/01-measure-panel-idle.png",
+      "label": "The design's evidence panel with the Measure distance button, idle",
+      "bytes": 136956,
+      "sha256": "934e02730e01da38ad3423e467bbeed6e349c10e706c1c3f8be349d0ad9a38a8"
+    }
+  ],
+  "failures": [
+    {
+      "viewport": "desktop-1280x800",
+      "error": "A vertical outer corner edge: the stated distance + actual - expected  + '2.7000 m'"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "error": "A vertical outer corner edge: the stated distance + actual - expected  + '2.7000 m'"
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-11-05T19:13:02.856Z",
+  "result": "FAIL"
+}
