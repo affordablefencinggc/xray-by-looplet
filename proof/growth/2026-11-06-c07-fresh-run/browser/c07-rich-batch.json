@@ -1,0 +1,1176 @@
+{
+  "schema": "xray.c07-rich-batch.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-06T00:46:37.391Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "482fceca98b60a2dfebdee818101e5142b1fcbdf",
+    "subject": "docs(register): wave 75: C-08 updated, stays partial (a roof goes with the walls it stands over in move, rotate, scale and copy: 12 tests, 10 of 10 breaks caught, 32 of 32 per size; Delete does not carry it, an owner decision); C-07 needs a fresh run before a tick",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/edit",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "edit",
+          "checks": [
+            {
+              "name": "the design is loaded from the saved record: two buildings of five and four walls at 2700 mm, an issued set, a saved alteration draft",
+              "ok": true,
+              "detail": {
+                "first": 5,
+                "second": 4
+              }
+            },
+            {
+              "name": "a window drag round the first building selects its five walls and what is round it, and none of the second building's walls",
+              "ok": true,
+              "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+            },
+            {
+              "name": "the five selected walls share a height, so the batch field shows 2700 and is not marked mixed",
+              "ok": true
+            },
+            {
+              "name": "setting the height shows the preview, which lists exactly the first building's five walls and not the second building's",
+              "ok": true,
+              "detail": "[\"4239ba58-0d5f-4bdf-950e-f17e4602f725\",\"c078357a-c8a4-4c49-9a65-bc5d7ab97d79\",\"d983c4c1-5621-4a33-bc3e-71300951c283\",\"c3ad2b80-03b9-4787-a944-3f042ad6b9a5\",\"c2d61825-8c90-4ea5-a9e2-49b9eb2abe8c\"]"
+            },
+            {
+              "name": "it counts five, says nothing has changed yet, and the saved design has not changed",
+              "ok": true
+            },
+            {
+              "name": "Cancel removes the preview and leaves the saved design exactly as it was",
+              "ok": true
+            },
+            {
+              "name": "Apply set the first building's five walls to 3000 mm and left the second building's four at 2700",
+              "ok": true,
+              "detail": "[[\"Wall 1\",3000],[\"Wall 2\",3000],[\"Wall 3\",3000],[\"Wall 4\",3000],[\"Wall 5\",3000],[\"Second 1\",2700],[\"Second 2\",2700],[\"Second 3\",2700],[\"Second 4\",2700]]"
+            },
+            {
+              "name": "nothing else of the design changed: every other list, the issued set, the saved draft and the layers are as they were, and each wall differs only by its height and revision",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "it was one saved change, and Undo names it",
+              "ok": true,
+              "detail": "Undo: edit 5 walls"
+            },
+            {
+              "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+              "ok": true,
+              "detail": null
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/delete",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "delete",
+          "checks": [
+            {
+              "name": "the rich design has five walls hosting three openings and four dimensions, and a free dimension attached to wall ends",
+              "ok": true,
+              "detail": 13
+            },
+            {
+              "name": "Select all walls takes the five walls and nothing else",
+              "ok": true,
+              "detail": "Selected: 5 walls"
+            },
+            {
+              "name": "Delete with five walls selected shows a preview instead of deleting",
+              "ok": true
+            },
+            {
+              "name": "the preview lists the five walls AND what they host and carry that nobody selected: three openings, four hosted dimensions and the free dimension attached to their ends (13 in all, worked out here from the stored records)",
+              "ok": true,
+              "detail": "13"
+            },
+            {
+              "name": "Cancel leaves everything in place",
+              "ok": true
+            },
+            {
+              "name": "Delete removed exactly those 13 objects: every id that was listed is gone and every other object of every list is still there",
+              "ok": true,
+              "detail": "[[\"walls\",0],[\"openings\",0],[\"dimensions\",0],[\"freeDimensions\",1],[\"slabs\",1],[\"roofs\",1],[\"polylines\",4],[\"splines\",1],[\"blockInstances\",2],[\"placedNotes\",2],[\"roomTags\",2],[\"grids\",4]]"
+            },
+            {
+              "name": "the objects that stayed are byte for byte as they were, and so are the issued set, the saved draft and the layers (the hidden and the locked polyline included)",
+              "ok": true
+            },
+            {
+              "name": "it was one saved change",
+              "ok": true,
+              "detail": "22 to 23"
+            },
+            {
+              "name": "one Undo brings back all thirteen: the design equals the one before the delete (apart from the revision counters)",
+              "ok": true,
+              "detail": null
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/locked",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "locked",
+          "checks": [
+            {
+              "name": "a window drag round the building and then the locked polyline far away, added with shift, selects both: five walls and what is round them, and three polylines",
+              "ok": true,
+              "detail": "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+            },
+            {
+              "name": "Delete is previewed with the design's own refusal in words naming the layer",
+              "ok": true,
+              "detail": "Delete 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line\n\n25 items will change. Nothing has changed yet.\n\nf97aef44 Wall 1 removed\nb30580e6 Wall 2 removed\n8c651a8c Wall 3 removed\n194f888f Wall 4 removed\nc24a2642 Wall 5 removed\n89e6980a D01 removed\nc0e070e6 W01 removed\nfe640dae D02 removed\nc13b36ae Ground slab removed\n00000000 Polyline removed\n00000000 Polyline removed\n00000000 Polyline removed\n00000000 Spline removed\n00000000 Block Marker removed\n00000000 Block Marker removed\n9b731224 STUDIO removed\n69e511f1 WORKSHOP removed\nbbb4d546 Dimension removed\nac858838 Dimension removed\n237872bf Dimension removed\nb9b40160 Dimension removed\n00000000 Free dimension removed\n00000000 Free dimension removed\n00000000 Note Check on site removed\n00000000 Note Bin store removed\n\nThe section line stays: a design always has one.\n\nPolyline is on the locked layer \"Frozen\", so it cannot be deleted. Unlock the layer first.\n\nDelete\nCancel"
+            },
+            {
+              "name": "the button that would delete is not offered (disabled), and nothing was saved",
+              "ok": true
+            },
+            {
+              "name": "no partial delete: after Cancel all five walls, the openings, the dimensions and the locked polyline are still there, the saved design byte for byte as it was",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/hidden",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "hidden",
+          "checks": [
+            {
+              "name": "the hidden polyline now lies inside the window (every point of it), on a hidden layer",
+              "ok": true,
+              "detail": "[[1000,1000],[2000,1500],[3000,1000]]"
+            },
+            {
+              "name": "the window takes the visible polylines (2) and not the hidden one that is inside it",
+              "ok": true,
+              "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+            },
+            {
+              "name": "the delete preview does not list the hidden polyline",
+              "ok": true,
+              "detail": "24"
+            },
+            {
+              "name": "after the delete the hidden polyline is still there and byte for byte as it was, and so are the issued set, the saved draft and the layers",
+              "ok": true
+            },
+            {
+              "name": "one Undo gives the design back (apart from the revision counters)",
+              "ok": true,
+              "detail": null
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/edit",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "edit",
+          "checks": [
+            {
+              "name": "the design is loaded from the saved record: two buildings of five and four walls at 2700 mm, an issued set, a saved alteration draft",
+              "ok": true,
+              "detail": {
+                "first": 5,
+                "second": 4
+              }
+            },
+            {
+              "name": "a window drag round the first building selects its five walls and what is round it, and none of the second building's walls",
+              "ok": true,
+              "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+            },
+            {
+              "name": "the five selected walls share a height, so the batch field shows 2700 and is not marked mixed",
+              "ok": true
+            },
+            {
+              "name": "setting the height shows the preview, which lists exactly the first building's five walls and not the second building's",
+              "ok": true,
+              "detail": "[\"81bc3979-f0c2-4a65-a2c6-ef6e42dc0ce2\",\"aa06d68d-8457-4b73-92a4-a2406feda67c\",\"96ddc696-bef3-4873-8362-3598b397a8e5\",\"16293892-f7c0-47f2-b388-ce708326b8f1\",\"b7286a6d-5744-418d-8649-c135e7b181fb\"]"
+            },
+            {
+              "name": "it counts five, says nothing has changed yet, and the saved design has not changed",
+              "ok": true
+            },
+            {
+              "name": "Cancel removes the preview and leaves the saved design exactly as it was",
+              "ok": true
+            },
+            {
+              "name": "Apply set the first building's five walls to 3000 mm and left the second building's four at 2700",
+              "ok": true,
+              "detail": "[[\"Wall 1\",3000],[\"Wall 2\",3000],[\"Wall 3\",3000],[\"Wall 4\",3000],[\"Wall 5\",3000],[\"Second 1\",2700],[\"Second 2\",2700],[\"Second 3\",2700],[\"Second 4\",2700]]"
+            },
+            {
+              "name": "nothing else of the design changed: every other list, the issued set, the saved draft and the layers are as they were, and each wall differs only by its height and revision",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "it was one saved change, and Undo names it",
+              "ok": true,
+              "detail": "Undo: edit 5 walls"
+            },
+            {
+              "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+              "ok": true,
+              "detail": null
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/delete",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "delete",
+          "checks": [
+            {
+              "name": "the rich design has five walls hosting three openings and four dimensions, and a free dimension attached to wall ends",
+              "ok": true,
+              "detail": 13
+            },
+            {
+              "name": "Select all walls takes the five walls and nothing else",
+              "ok": true,
+              "detail": "Selected: 5 walls"
+            },
+            {
+              "name": "Delete with five walls selected shows a preview instead of deleting",
+              "ok": true
+            },
+            {
+              "name": "the preview lists the five walls AND what they host and carry that nobody selected: three openings, four hosted dimensions and the free dimension attached to their ends (13 in all, worked out here from the stored records)",
+              "ok": true,
+              "detail": "13"
+            },
+            {
+              "name": "Cancel leaves everything in place",
+              "ok": true
+            },
+            {
+              "name": "Delete removed exactly those 13 objects: every id that was listed is gone and every other object of every list is still there",
+              "ok": true,
+              "detail": "[[\"walls\",0],[\"openings\",0],[\"dimensions\",0],[\"freeDimensions\",1],[\"slabs\",1],[\"roofs\",1],[\"polylines\",4],[\"splines\",1],[\"blockInstances\",2],[\"placedNotes\",2],[\"roomTags\",2],[\"grids\",4]]"
+            },
+            {
+              "name": "the objects that stayed are byte for byte as they were, and so are the issued set, the saved draft and the layers (the hidden and the locked polyline included)",
+              "ok": true
+            },
+            {
+              "name": "it was one saved change",
+              "ok": true,
+              "detail": "22 to 23"
+            },
+            {
+              "name": "one Undo brings back all thirteen: the design equals the one before the delete (apart from the revision counters)",
+              "ok": true,
+              "detail": null
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/locked",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "locked",
+          "checks": [
+            {
+              "name": "a window drag round the building and then the locked polyline far away, added with shift, selects both: five walls and what is round them, and three polylines",
+              "ok": true,
+              "detail": "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+            },
+            {
+              "name": "Delete is previewed with the design's own refusal in words naming the layer",
+              "ok": true,
+              "detail": "Delete 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line\n\n25 items will change. Nothing has changed yet.\n\n76c7f2f6 Wall 1 removed\nc3642acf Wall 2 removed\nb4fa54bc Wall 3 removed\n5f6f39c5 Wall 4 removed\n30ab18f7 Wall 5 removed\n7eba2d05 D01 removed\n83740997 W01 removed\n04d3e264 D02 removed\n4f3a1072 Ground slab removed\n00000000 Polyline removed\n00000000 Polyline removed\n00000000 Polyline removed\n00000000 Spline removed\n00000000 Block Marker removed\n00000000 Block Marker removed\nf10b2900 STUDIO removed\nf8ec3d2b WORKSHOP removed\ne8df24bd Dimension removed\n044ba8ac Dimension removed\n562877f0 Dimension removed\ndda2a734 Dimension removed\n00000000 Free dimension removed\n00000000 Free dimension removed\n00000000 Note Check on site removed\n00000000 Note Bin store removed\n\nThe section line stays: a design always has one.\n\nPolyline is on the locked layer \"Frozen\", so it cannot be deleted. Unlock the layer first.\n\nDelete\nCancel"
+            },
+            {
+              "name": "the button that would delete is not offered (disabled), and nothing was saved",
+              "ok": true
+            },
+            {
+              "name": "no partial delete: after Cancel all five walls, the openings, the dimensions and the locked polyline are still there, the saved design byte for byte as it was",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/hidden",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "hidden",
+          "checks": [
+            {
+              "name": "the hidden polyline now lies inside the window (every point of it), on a hidden layer",
+              "ok": true,
+              "detail": "[[1000,1000],[2000,1500],[3000,1000]]"
+            },
+            {
+              "name": "the window takes the visible polylines (2) and not the hidden one that is inside it",
+              "ok": true,
+              "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+            },
+            {
+              "name": "the delete preview does not list the hidden polyline",
+              "ok": true,
+              "detail": "24"
+            },
+            {
+              "name": "after the delete the hidden polyline is still there and byte for byte as it was, and so are the issued set, the saved draft and the layers",
+              "ok": true
+            },
+            {
+              "name": "one Undo gives the design back (apart from the revision counters)",
+              "ok": true,
+              "detail": null
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the rich design with two buildings and a window round the first: the batch Wall height field at 3000 and the preview listing the first building's five walls only, nothing changed yet",
+      "file": "runs/desktop-1280x800/rich-01-edit-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126203,
+      "sha256": "3138f6fad23f771bdaf51b2837ea7d39d5fa7ff9998f5c2dd0ab0ea8f2834d3b"
+    },
+    {
+      "kind": "the rich design with all five walls selected and Delete pressed: the preview lists the five walls, the three openings, the four hosted dimensions and the attached free dimension, nothing deleted yet",
+      "file": "runs/desktop-1280x800/rich-02-delete-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 142939,
+      "sha256": "ccfa49bd185b4f0cfb2e0b08419fe04adebcf3cf8d097c1ac4c22806fb91f389"
+    },
+    {
+      "kind": "the rich design with a window selection and the locked polyline added: Delete previewed with the refusal naming the Frozen layer, the Delete button off",
+      "file": "runs/desktop-1280x800/rich-03-locked-delete-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 154165,
+      "sha256": "b31a565e5d123843c02880a9a2b127601f57acc0bc7c18728738956b96738732"
+    },
+    {
+      "kind": "the rich design with a hidden polyline inside the window: the window selection and the delete preview do not include it",
+      "file": "runs/desktop-1280x800/rich-04-hidden-not-taken.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 152268,
+      "sha256": "cf6b1f08f55743e9d0986d2e2cbd2bf937fe4066def9df9459e6495c3979403a"
+    },
+    {
+      "kind": "the rich design with two buildings and a window round the first: the batch Wall height field at 3000 and the preview listing the first building's five walls only, nothing changed yet",
+      "file": "runs/tablet-834x1112/rich-01-edit-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 142917,
+      "sha256": "fe21d899432a05909eac0fce15512c22b3eb045d15a6895cc993b0c65c5386d4"
+    },
+    {
+      "kind": "the rich design with all five walls selected and Delete pressed: the preview lists the five walls, the three openings, the four hosted dimensions and the attached free dimension, nothing deleted yet",
+      "file": "runs/tablet-834x1112/rich-02-delete-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 151591,
+      "sha256": "8544c3353193b5d663cf0445637f66b46cb53ae50a250333b1a4c2239c823300"
+    },
+    {
+      "kind": "the rich design with a window selection and the locked polyline added: Delete previewed with the refusal naming the Frozen layer, the Delete button off",
+      "file": "runs/tablet-834x1112/rich-03-locked-delete-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 157648,
+      "sha256": "e6ef6d6f0474a18d5e36dc2db12d2b1d33f9dbd396290c7d75828266995ae34a"
+    },
+    {
+      "kind": "the rich design with a hidden polyline inside the window: the window selection and the delete preview do not include it",
+      "file": "runs/tablet-834x1112/rich-04-hidden-not-taken.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 156986,
+      "sha256": "ba651108971baf217d8ea1aceb8a5449a8395255d656d4dfd725164bdc403ecd"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/edit",
+      "name": "the design is loaded from the saved record: two buildings of five and four walls at 2700 mm, an issued set, a saved alteration draft",
+      "ok": true,
+      "detail": {
+        "first": 5,
+        "second": 4
+      }
+    },
+    {
+      "run": "desktop-1280x800/edit",
+      "name": "a window drag round the first building selects its five walls and what is round it, and none of the second building's walls",
+      "ok": true,
+      "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+    },
+    {
+      "run": "desktop-1280x800/edit",
+      "name": "the five selected walls share a height, so the batch field shows 2700 and is not marked mixed",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/edit",
+      "name": "setting the height shows the preview, which lists exactly the first building's five walls and not the second building's",
+      "ok": true,
+      "detail": "[\"4239ba58-0d5f-4bdf-950e-f17e4602f725\",\"c078357a-c8a4-4c49-9a65-bc5d7ab97d79\",\"d983c4c1-5621-4a33-bc3e-71300951c283\",\"c3ad2b80-03b9-4787-a944-3f042ad6b9a5\",\"c2d61825-8c90-4ea5-a9e2-49b9eb2abe8c\"]"
+    },
+    {
+      "run": "desktop-1280x800/edit",
+      "name": "it counts five, says nothing has changed yet, and the saved design has not changed",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/edit",
+      "name": "Cancel removes the preview and leaves the saved design exactly as it was",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/edit",
+      "name": "Apply set the first building's five walls to 3000 mm and left the second building's four at 2700",
+      "ok": true,
+      "detail": "[[\"Wall 1\",3000],[\"Wall 2\",3000],[\"Wall 3\",3000],[\"Wall 4\",3000],[\"Wall 5\",3000],[\"Second 1\",2700],[\"Second 2\",2700],[\"Second 3\",2700],[\"Second 4\",2700]]"
+    },
+    {
+      "run": "desktop-1280x800/edit",
+      "name": "nothing else of the design changed: every other list, the issued set, the saved draft and the layers are as they were, and each wall differs only by its height and revision",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "desktop-1280x800/edit",
+      "name": "it was one saved change, and Undo names it",
+      "ok": true,
+      "detail": "Undo: edit 5 walls"
+    },
+    {
+      "run": "desktop-1280x800/edit",
+      "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "desktop-1280x800/delete",
+      "name": "the rich design has five walls hosting three openings and four dimensions, and a free dimension attached to wall ends",
+      "ok": true,
+      "detail": 13
+    },
+    {
+      "run": "desktop-1280x800/delete",
+      "name": "Select all walls takes the five walls and nothing else",
+      "ok": true,
+      "detail": "Selected: 5 walls"
+    },
+    {
+      "run": "desktop-1280x800/delete",
+      "name": "Delete with five walls selected shows a preview instead of deleting",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/delete",
+      "name": "the preview lists the five walls AND what they host and carry that nobody selected: three openings, four hosted dimensions and the free dimension attached to their ends (13 in all, worked out here from the stored records)",
+      "ok": true,
+      "detail": "13"
+    },
+    {
+      "run": "desktop-1280x800/delete",
+      "name": "Cancel leaves everything in place",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/delete",
+      "name": "Delete removed exactly those 13 objects: every id that was listed is gone and every other object of every list is still there",
+      "ok": true,
+      "detail": "[[\"walls\",0],[\"openings\",0],[\"dimensions\",0],[\"freeDimensions\",1],[\"slabs\",1],[\"roofs\",1],[\"polylines\",4],[\"splines\",1],[\"blockInstances\",2],[\"placedNotes\",2],[\"roomTags\",2],[\"grids\",4]]"
+    },
+    {
+      "run": "desktop-1280x800/delete",
+      "name": "the objects that stayed are byte for byte as they were, and so are the issued set, the saved draft and the layers (the hidden and the locked polyline included)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/delete",
+      "name": "it was one saved change",
+      "ok": true,
+      "detail": "22 to 23"
+    },
+    {
+      "run": "desktop-1280x800/delete",
+      "name": "one Undo brings back all thirteen: the design equals the one before the delete (apart from the revision counters)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "desktop-1280x800/locked",
+      "name": "a window drag round the building and then the locked polyline far away, added with shift, selects both: five walls and what is round them, and three polylines",
+      "ok": true,
+      "detail": "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+    },
+    {
+      "run": "desktop-1280x800/locked",
+      "name": "Delete is previewed with the design's own refusal in words naming the layer",
+      "ok": true,
+      "detail": "Delete 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line\n\n25 items will change. Nothing has changed yet.\n\nf97aef44 Wall 1 removed\nb30580e6 Wall 2 removed\n8c651a8c Wall 3 removed\n194f888f Wall 4 removed\nc24a2642 Wall 5 removed\n89e6980a D01 removed\nc0e070e6 W01 removed\nfe640dae D02 removed\nc13b36ae Ground slab removed\n00000000 Polyline removed\n00000000 Polyline removed\n00000000 Polyline removed\n00000000 Spline removed\n00000000 Block Marker removed\n00000000 Block Marker removed\n9b731224 STUDIO removed\n69e511f1 WORKSHOP removed\nbbb4d546 Dimension removed\nac858838 Dimension removed\n237872bf Dimension removed\nb9b40160 Dimension removed\n00000000 Free dimension removed\n00000000 Free dimension removed\n00000000 Note Check on site removed\n00000000 Note Bin store removed\n\nThe section line stays: a design always has one.\n\nPolyline is on the locked layer \"Frozen\", so it cannot be deleted. Unlock the layer first.\n\nDelete\nCancel"
+    },
+    {
+      "run": "desktop-1280x800/locked",
+      "name": "the button that would delete is not offered (disabled), and nothing was saved",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/locked",
+      "name": "no partial delete: after Cancel all five walls, the openings, the dimensions and the locked polyline are still there, the saved design byte for byte as it was",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/hidden",
+      "name": "the hidden polyline now lies inside the window (every point of it), on a hidden layer",
+      "ok": true,
+      "detail": "[[1000,1000],[2000,1500],[3000,1000]]"
+    },
+    {
+      "run": "desktop-1280x800/hidden",
+      "name": "the window takes the visible polylines (2) and not the hidden one that is inside it",
+      "ok": true,
+      "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+    },
+    {
+      "run": "desktop-1280x800/hidden",
+      "name": "the delete preview does not list the hidden polyline",
+      "ok": true,
+      "detail": "24"
+    },
+    {
+      "run": "desktop-1280x800/hidden",
+      "name": "after the delete the hidden polyline is still there and byte for byte as it was, and so are the issued set, the saved draft and the layers",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/hidden",
+      "name": "one Undo gives the design back (apart from the revision counters)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/edit",
+      "name": "the design is loaded from the saved record: two buildings of five and four walls at 2700 mm, an issued set, a saved alteration draft",
+      "ok": true,
+      "detail": {
+        "first": 5,
+        "second": 4
+      }
+    },
+    {
+      "run": "tablet-834x1112/edit",
+      "name": "a window drag round the first building selects its five walls and what is round it, and none of the second building's walls",
+      "ok": true,
+      "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+    },
+    {
+      "run": "tablet-834x1112/edit",
+      "name": "the five selected walls share a height, so the batch field shows 2700 and is not marked mixed",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/edit",
+      "name": "setting the height shows the preview, which lists exactly the first building's five walls and not the second building's",
+      "ok": true,
+      "detail": "[\"81bc3979-f0c2-4a65-a2c6-ef6e42dc0ce2\",\"aa06d68d-8457-4b73-92a4-a2406feda67c\",\"96ddc696-bef3-4873-8362-3598b397a8e5\",\"16293892-f7c0-47f2-b388-ce708326b8f1\",\"b7286a6d-5744-418d-8649-c135e7b181fb\"]"
+    },
+    {
+      "run": "tablet-834x1112/edit",
+      "name": "it counts five, says nothing has changed yet, and the saved design has not changed",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/edit",
+      "name": "Cancel removes the preview and leaves the saved design exactly as it was",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/edit",
+      "name": "Apply set the first building's five walls to 3000 mm and left the second building's four at 2700",
+      "ok": true,
+      "detail": "[[\"Wall 1\",3000],[\"Wall 2\",3000],[\"Wall 3\",3000],[\"Wall 4\",3000],[\"Wall 5\",3000],[\"Second 1\",2700],[\"Second 2\",2700],[\"Second 3\",2700],[\"Second 4\",2700]]"
+    },
+    {
+      "run": "tablet-834x1112/edit",
+      "name": "nothing else of the design changed: every other list, the issued set, the saved draft and the layers are as they were, and each wall differs only by its height and revision",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/edit",
+      "name": "it was one saved change, and Undo names it",
+      "ok": true,
+      "detail": "Undo: edit 5 walls"
+    },
+    {
+      "run": "tablet-834x1112/edit",
+      "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/delete",
+      "name": "the rich design has five walls hosting three openings and four dimensions, and a free dimension attached to wall ends",
+      "ok": true,
+      "detail": 13
+    },
+    {
+      "run": "tablet-834x1112/delete",
+      "name": "Select all walls takes the five walls and nothing else",
+      "ok": true,
+      "detail": "Selected: 5 walls"
+    },
+    {
+      "run": "tablet-834x1112/delete",
+      "name": "Delete with five walls selected shows a preview instead of deleting",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/delete",
+      "name": "the preview lists the five walls AND what they host and carry that nobody selected: three openings, four hosted dimensions and the free dimension attached to their ends (13 in all, worked out here from the stored records)",
+      "ok": true,
+      "detail": "13"
+    },
+    {
+      "run": "tablet-834x1112/delete",
+      "name": "Cancel leaves everything in place",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/delete",
+      "name": "Delete removed exactly those 13 objects: every id that was listed is gone and every other object of every list is still there",
+      "ok": true,
+      "detail": "[[\"walls\",0],[\"openings\",0],[\"dimensions\",0],[\"freeDimensions\",1],[\"slabs\",1],[\"roofs\",1],[\"polylines\",4],[\"splines\",1],[\"blockInstances\",2],[\"placedNotes\",2],[\"roomTags\",2],[\"grids\",4]]"
+    },
+    {
+      "run": "tablet-834x1112/delete",
+      "name": "the objects that stayed are byte for byte as they were, and so are the issued set, the saved draft and the layers (the hidden and the locked polyline included)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/delete",
+      "name": "it was one saved change",
+      "ok": true,
+      "detail": "22 to 23"
+    },
+    {
+      "run": "tablet-834x1112/delete",
+      "name": "one Undo brings back all thirteen: the design equals the one before the delete (apart from the revision counters)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/locked",
+      "name": "a window drag round the building and then the locked polyline far away, added with shift, selects both: five walls and what is round them, and three polylines",
+      "ok": true,
+      "detail": "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+    },
+    {
+      "run": "tablet-834x1112/locked",
+      "name": "Delete is previewed with the design's own refusal in words naming the layer",
+      "ok": true,
+      "detail": "Delete 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line\n\n25 items will change. Nothing has changed yet.\n\n76c7f2f6 Wall 1 removed\nc3642acf Wall 2 removed\nb4fa54bc Wall 3 removed\n5f6f39c5 Wall 4 removed\n30ab18f7 Wall 5 removed\n7eba2d05 D01 removed\n83740997 W01 removed\n04d3e264 D02 removed\n4f3a1072 Ground slab removed\n00000000 Polyline removed\n00000000 Polyline removed\n00000000 Polyline removed\n00000000 Spline removed\n00000000 Block Marker removed\n00000000 Block Marker removed\nf10b2900 STUDIO removed\nf8ec3d2b WORKSHOP removed\ne8df24bd Dimension removed\n044ba8ac Dimension removed\n562877f0 Dimension removed\ndda2a734 Dimension removed\n00000000 Free dimension removed\n00000000 Free dimension removed\n00000000 Note Check on site removed\n00000000 Note Bin store removed\n\nThe section line stays: a design always has one.\n\nPolyline is on the locked layer \"Frozen\", so it cannot be deleted. Unlock the layer first.\n\nDelete\nCancel"
+    },
+    {
+      "run": "tablet-834x1112/locked",
+      "name": "the button that would delete is not offered (disabled), and nothing was saved",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/locked",
+      "name": "no partial delete: after Cancel all five walls, the openings, the dimensions and the locked polyline are still there, the saved design byte for byte as it was",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/hidden",
+      "name": "the hidden polyline now lies inside the window (every point of it), on a hidden layer",
+      "ok": true,
+      "detail": "[[1000,1000],[2000,1500],[3000,1000]]"
+    },
+    {
+      "run": "tablet-834x1112/hidden",
+      "name": "the window takes the visible polylines (2) and not the hidden one that is inside it",
+      "ok": true,
+      "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+    },
+    {
+      "run": "tablet-834x1112/hidden",
+      "name": "the delete preview does not list the hidden polyline",
+      "ok": true,
+      "detail": "24"
+    },
+    {
+      "run": "tablet-834x1112/hidden",
+      "name": "after the delete the hidden polyline is still there and byte for byte as it was, and so are the issued set, the saved draft and the layers",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/hidden",
+      "name": "one Undo gives the design back (apart from the revision counters)",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/edit",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "edit",
+      "checks": [
+        {
+          "name": "the design is loaded from the saved record: two buildings of five and four walls at 2700 mm, an issued set, a saved alteration draft",
+          "ok": true,
+          "detail": {
+            "first": 5,
+            "second": 4
+          }
+        },
+        {
+          "name": "a window drag round the first building selects its five walls and what is round it, and none of the second building's walls",
+          "ok": true,
+          "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+        },
+        {
+          "name": "the five selected walls share a height, so the batch field shows 2700 and is not marked mixed",
+          "ok": true
+        },
+        {
+          "name": "setting the height shows the preview, which lists exactly the first building's five walls and not the second building's",
+          "ok": true,
+          "detail": "[\"4239ba58-0d5f-4bdf-950e-f17e4602f725\",\"c078357a-c8a4-4c49-9a65-bc5d7ab97d79\",\"d983c4c1-5621-4a33-bc3e-71300951c283\",\"c3ad2b80-03b9-4787-a944-3f042ad6b9a5\",\"c2d61825-8c90-4ea5-a9e2-49b9eb2abe8c\"]"
+        },
+        {
+          "name": "it counts five, says nothing has changed yet, and the saved design has not changed",
+          "ok": true
+        },
+        {
+          "name": "Cancel removes the preview and leaves the saved design exactly as it was",
+          "ok": true
+        },
+        {
+          "name": "Apply set the first building's five walls to 3000 mm and left the second building's four at 2700",
+          "ok": true,
+          "detail": "[[\"Wall 1\",3000],[\"Wall 2\",3000],[\"Wall 3\",3000],[\"Wall 4\",3000],[\"Wall 5\",3000],[\"Second 1\",2700],[\"Second 2\",2700],[\"Second 3\",2700],[\"Second 4\",2700]]"
+        },
+        {
+          "name": "nothing else of the design changed: every other list, the issued set, the saved draft and the layers are as they were, and each wall differs only by its height and revision",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "it was one saved change, and Undo names it",
+          "ok": true,
+          "detail": "Undo: edit 5 walls"
+        },
+        {
+          "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+          "ok": true,
+          "detail": null
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/delete",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "delete",
+      "checks": [
+        {
+          "name": "the rich design has five walls hosting three openings and four dimensions, and a free dimension attached to wall ends",
+          "ok": true,
+          "detail": 13
+        },
+        {
+          "name": "Select all walls takes the five walls and nothing else",
+          "ok": true,
+          "detail": "Selected: 5 walls"
+        },
+        {
+          "name": "Delete with five walls selected shows a preview instead of deleting",
+          "ok": true
+        },
+        {
+          "name": "the preview lists the five walls AND what they host and carry that nobody selected: three openings, four hosted dimensions and the free dimension attached to their ends (13 in all, worked out here from the stored records)",
+          "ok": true,
+          "detail": "13"
+        },
+        {
+          "name": "Cancel leaves everything in place",
+          "ok": true
+        },
+        {
+          "name": "Delete removed exactly those 13 objects: every id that was listed is gone and every other object of every list is still there",
+          "ok": true,
+          "detail": "[[\"walls\",0],[\"openings\",0],[\"dimensions\",0],[\"freeDimensions\",1],[\"slabs\",1],[\"roofs\",1],[\"polylines\",4],[\"splines\",1],[\"blockInstances\",2],[\"placedNotes\",2],[\"roomTags\",2],[\"grids\",4]]"
+        },
+        {
+          "name": "the objects that stayed are byte for byte as they were, and so are the issued set, the saved draft and the layers (the hidden and the locked polyline included)",
+          "ok": true
+        },
+        {
+          "name": "it was one saved change",
+          "ok": true,
+          "detail": "22 to 23"
+        },
+        {
+          "name": "one Undo brings back all thirteen: the design equals the one before the delete (apart from the revision counters)",
+          "ok": true,
+          "detail": null
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/locked",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "locked",
+      "checks": [
+        {
+          "name": "a window drag round the building and then the locked polyline far away, added with shift, selects both: five walls and what is round them, and three polylines",
+          "ok": true,
+          "detail": "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+        },
+        {
+          "name": "Delete is previewed with the design's own refusal in words naming the layer",
+          "ok": true,
+          "detail": "Delete 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line\n\n25 items will change. Nothing has changed yet.\n\nf97aef44 Wall 1 removed\nb30580e6 Wall 2 removed\n8c651a8c Wall 3 removed\n194f888f Wall 4 removed\nc24a2642 Wall 5 removed\n89e6980a D01 removed\nc0e070e6 W01 removed\nfe640dae D02 removed\nc13b36ae Ground slab removed\n00000000 Polyline removed\n00000000 Polyline removed\n00000000 Polyline removed\n00000000 Spline removed\n00000000 Block Marker removed\n00000000 Block Marker removed\n9b731224 STUDIO removed\n69e511f1 WORKSHOP removed\nbbb4d546 Dimension removed\nac858838 Dimension removed\n237872bf Dimension removed\nb9b40160 Dimension removed\n00000000 Free dimension removed\n00000000 Free dimension removed\n00000000 Note Check on site removed\n00000000 Note Bin store removed\n\nThe section line stays: a design always has one.\n\nPolyline is on the locked layer \"Frozen\", so it cannot be deleted. Unlock the layer first.\n\nDelete\nCancel"
+        },
+        {
+          "name": "the button that would delete is not offered (disabled), and nothing was saved",
+          "ok": true
+        },
+        {
+          "name": "no partial delete: after Cancel all five walls, the openings, the dimensions and the locked polyline are still there, the saved design byte for byte as it was",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/hidden",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "hidden",
+      "checks": [
+        {
+          "name": "the hidden polyline now lies inside the window (every point of it), on a hidden layer",
+          "ok": true,
+          "detail": "[[1000,1000],[2000,1500],[3000,1000]]"
+        },
+        {
+          "name": "the window takes the visible polylines (2) and not the hidden one that is inside it",
+          "ok": true,
+          "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+        },
+        {
+          "name": "the delete preview does not list the hidden polyline",
+          "ok": true,
+          "detail": "24"
+        },
+        {
+          "name": "after the delete the hidden polyline is still there and byte for byte as it was, and so are the issued set, the saved draft and the layers",
+          "ok": true
+        },
+        {
+          "name": "one Undo gives the design back (apart from the revision counters)",
+          "ok": true,
+          "detail": null
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/edit",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "edit",
+      "checks": [
+        {
+          "name": "the design is loaded from the saved record: two buildings of five and four walls at 2700 mm, an issued set, a saved alteration draft",
+          "ok": true,
+          "detail": {
+            "first": 5,
+            "second": 4
+          }
+        },
+        {
+          "name": "a window drag round the first building selects its five walls and what is round it, and none of the second building's walls",
+          "ok": true,
+          "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+        },
+        {
+          "name": "the five selected walls share a height, so the batch field shows 2700 and is not marked mixed",
+          "ok": true
+        },
+        {
+          "name": "setting the height shows the preview, which lists exactly the first building's five walls and not the second building's",
+          "ok": true,
+          "detail": "[\"81bc3979-f0c2-4a65-a2c6-ef6e42dc0ce2\",\"aa06d68d-8457-4b73-92a4-a2406feda67c\",\"96ddc696-bef3-4873-8362-3598b397a8e5\",\"16293892-f7c0-47f2-b388-ce708326b8f1\",\"b7286a6d-5744-418d-8649-c135e7b181fb\"]"
+        },
+        {
+          "name": "it counts five, says nothing has changed yet, and the saved design has not changed",
+          "ok": true
+        },
+        {
+          "name": "Cancel removes the preview and leaves the saved design exactly as it was",
+          "ok": true
+        },
+        {
+          "name": "Apply set the first building's five walls to 3000 mm and left the second building's four at 2700",
+          "ok": true,
+          "detail": "[[\"Wall 1\",3000],[\"Wall 2\",3000],[\"Wall 3\",3000],[\"Wall 4\",3000],[\"Wall 5\",3000],[\"Second 1\",2700],[\"Second 2\",2700],[\"Second 3\",2700],[\"Second 4\",2700]]"
+        },
+        {
+          "name": "nothing else of the design changed: every other list, the issued set, the saved draft and the layers are as they were, and each wall differs only by its height and revision",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "it was one saved change, and Undo names it",
+          "ok": true,
+          "detail": "Undo: edit 5 walls"
+        },
+        {
+          "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+          "ok": true,
+          "detail": null
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/delete",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "delete",
+      "checks": [
+        {
+          "name": "the rich design has five walls hosting three openings and four dimensions, and a free dimension attached to wall ends",
+          "ok": true,
+          "detail": 13
+        },
+        {
+          "name": "Select all walls takes the five walls and nothing else",
+          "ok": true,
+          "detail": "Selected: 5 walls"
+        },
+        {
+          "name": "Delete with five walls selected shows a preview instead of deleting",
+          "ok": true
+        },
+        {
+          "name": "the preview lists the five walls AND what they host and carry that nobody selected: three openings, four hosted dimensions and the free dimension attached to their ends (13 in all, worked out here from the stored records)",
+          "ok": true,
+          "detail": "13"
+        },
+        {
+          "name": "Cancel leaves everything in place",
+          "ok": true
+        },
+        {
+          "name": "Delete removed exactly those 13 objects: every id that was listed is gone and every other object of every list is still there",
+          "ok": true,
+          "detail": "[[\"walls\",0],[\"openings\",0],[\"dimensions\",0],[\"freeDimensions\",1],[\"slabs\",1],[\"roofs\",1],[\"polylines\",4],[\"splines\",1],[\"blockInstances\",2],[\"placedNotes\",2],[\"roomTags\",2],[\"grids\",4]]"
+        },
+        {
+          "name": "the objects that stayed are byte for byte as they were, and so are the issued set, the saved draft and the layers (the hidden and the locked polyline included)",
+          "ok": true
+        },
+        {
+          "name": "it was one saved change",
+          "ok": true,
+          "detail": "22 to 23"
+        },
+        {
+          "name": "one Undo brings back all thirteen: the design equals the one before the delete (apart from the revision counters)",
+          "ok": true,
+          "detail": null
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/locked",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "locked",
+      "checks": [
+        {
+          "name": "a window drag round the building and then the locked polyline far away, added with shift, selects both: five walls and what is round them, and three polylines",
+          "ok": true,
+          "detail": "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+        },
+        {
+          "name": "Delete is previewed with the design's own refusal in words naming the layer",
+          "ok": true,
+          "detail": "Delete 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line\n\n25 items will change. Nothing has changed yet.\n\n76c7f2f6 Wall 1 removed\nc3642acf Wall 2 removed\nb4fa54bc Wall 3 removed\n5f6f39c5 Wall 4 removed\n30ab18f7 Wall 5 removed\n7eba2d05 D01 removed\n83740997 W01 removed\n04d3e264 D02 removed\n4f3a1072 Ground slab removed\n00000000 Polyline removed\n00000000 Polyline removed\n00000000 Polyline removed\n00000000 Spline removed\n00000000 Block Marker removed\n00000000 Block Marker removed\nf10b2900 STUDIO removed\nf8ec3d2b WORKSHOP removed\ne8df24bd Dimension removed\n044ba8ac Dimension removed\n562877f0 Dimension removed\ndda2a734 Dimension removed\n00000000 Free dimension removed\n00000000 Free dimension removed\n00000000 Note Check on site removed\n00000000 Note Bin store removed\n\nThe section line stays: a design always has one.\n\nPolyline is on the locked layer \"Frozen\", so it cannot be deleted. Unlock the layer first.\n\nDelete\nCancel"
+        },
+        {
+          "name": "the button that would delete is not offered (disabled), and nothing was saved",
+          "ok": true
+        },
+        {
+          "name": "no partial delete: after Cancel all five walls, the openings, the dimensions and the locked polyline are still there, the saved design byte for byte as it was",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/hidden",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "hidden",
+      "checks": [
+        {
+          "name": "the hidden polyline now lies inside the window (every point of it), on a hidden layer",
+          "ok": true,
+          "detail": "[[1000,1000],[2000,1500],[3000,1000]]"
+        },
+        {
+          "name": "the window takes the visible polylines (2) and not the hidden one that is inside it",
+          "ok": true,
+          "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+        },
+        {
+          "name": "the delete preview does not list the hidden polyline",
+          "ok": true,
+          "detail": "24"
+        },
+        {
+          "name": "after the delete the hidden polyline is still there and byte for byte as it was, and so are the issued set, the saved draft and the layers",
+          "ok": true
+        },
+        {
+          "name": "one Undo gives the design back (apart from the revision counters)",
+          "ok": true,
+          "detail": null
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-06T00:49:49.877Z"
+}
