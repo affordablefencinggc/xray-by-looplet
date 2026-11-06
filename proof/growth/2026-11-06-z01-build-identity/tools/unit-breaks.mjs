@@ -12,6 +12,8 @@ const repoRoot = join(import.meta.dirname, "..", "..", "..", "..");
 const logPath = join(import.meta.dirname, "..", "unit-breaks.log");
 const git = (...args) => execFileSync("git", args, { cwd: repoRoot, encoding: "utf8" }).trim();
 const blob = (file) => git("hash-object", file);
+// the test runner marks a failed test with a cross and its totals with an info sign; written as character codes so this file stays ASCII
+const CROSS = String.fromCharCode(0x2716), INFO = String.fromCharCode(0x2139);
 const SUITE = "scripts/build-identity-changes.test.mjs";
 const T = {
   clean: "Z-01 a clean tree's record names no changes and has no changes file",
@@ -42,7 +44,8 @@ const log = [`Z-01 unit breaks at ${git("rev-parse", "HEAD")} (suite ${SUITE})`]
 let failed = false;
 const run = () => {
   const out = spawnSync(process.execPath, ["--test", SUITE], { cwd: repoRoot, encoding: "utf8", env: { ...process.env, NODE_OPTIONS: "" } }).stdout;
-  return { red: [...out.matchAll(/^✖ (Z-01 .*?) \(\d/gm)].map((m) => m[1]).filter((v, i, all) => all.indexOf(v) === i), summary: (out.match(/ℹ pass (\d+)\nℹ fail (\d+)/) ?? []).slice(1).join(" pass / ") + " fail" };
+  const failedTests = new RegExp("^" + CROSS + " (Z-01 .*?) \\(\\d", "gm"), totals = new RegExp(INFO + " pass (\\d+)\\n" + INFO + " fail (\\d+)");
+  return { red: [...out.matchAll(failedTests)].map((m) => m[1]).filter((v, k, all) => all.indexOf(v) === k), summary: (out.match(totals) ?? []).slice(1).join(" pass / ") + " fail" };
 };
 const base = run();
 log.push(`baseline (nothing broken): red = [${base.red.join(" | ")}]  ${base.summary}`);
