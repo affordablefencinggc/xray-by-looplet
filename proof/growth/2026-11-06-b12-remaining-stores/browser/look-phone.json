@@ -1,0 +1,483 @@
+{
+  "schema": "xray.b12.remaining-stores/v1",
+  "mode": "look-only",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "startedAt": "2026-11-06T10:19:02.747Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b12-remaining-stores.mjs",
+    "sha256": "b663341b7dac65da6e045ea5a184ef9665d71c78948e833c2e1166fec87c26b5"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "viewport": "phone-390x844",
+      "label": "window A (had only read) after Save alignment: the Saved alignment card now shows the newer alignment (version B-newer-1, Structure)",
+      "file": "runs-look-phone/phone-390x844/01a-federation-phase1-newer-saved-card.png",
+      "bytes": 73584,
+      "sha256": "35390e7801bcf440da7925e09e15d780f72687f22c6004fadc18c49eb7314a71"
+    },
+    {
+      "viewport": "phone-390x844",
+      "label": "window A (had only read) after Save alignment: the sentence under the Save alignment button",
+      "file": "runs-look-phone/phone-390x844/01b-federation-phase1-refusal-sentence.png",
+      "bytes": 71079,
+      "sha256": "3e9c875137b0f27527c4939fbe60c6dc50cd8aedc4e741e7578330132d2ee7af"
+    },
+    {
+      "viewport": "phone-390x844",
+      "label": "window A (had saved) after a second stale Save alignment: the Saved alignment card shows the newer alignment (B-newer-2, Civil)",
+      "file": "runs-look-phone/phone-390x844/02a-federation-phase2-newer-saved-card.png",
+      "bytes": 72847,
+      "sha256": "74d105e6fe9a4119c88a3036557fd48d310d2fd432352ed0f68275f6e2dbd854"
+    },
+    {
+      "viewport": "phone-390x844",
+      "label": "window A (had saved) after a second stale Save alignment: the sentence",
+      "file": "runs-look-phone/phone-390x844/02b-federation-phase2-refusal-sentence.png",
+      "bytes": 71079,
+      "sha256": "3e9c875137b0f27527c4939fbe60c6dc50cd8aedc4e741e7578330132d2ee7af"
+    },
+    {
+      "viewport": "phone-390x844",
+      "label": "window A (had only read) after Record camera: the sentence and the newer record's note",
+      "file": "runs-look-phone/phone-390x844/03-camera-phase1-refusal.png",
+      "bytes": 54954,
+      "sha256": "1c635317b4984d3fba3d443f996a5b88882a4844d731ebbd73c843d62abd999d"
+    },
+    {
+      "viewport": "phone-390x844",
+      "label": "window A (had recorded) after a second stale Record camera: the sentence and the newer record's note",
+      "file": "runs-look-phone/phone-390x844/04-camera-phase2-refusal.png",
+      "bytes": 54891,
+      "sha256": "973f58fd074d16a4205e33dfe11af4d3fec8dde548cb9cf3d74f137542e083f2"
+    },
+    {
+      "viewport": "phone-390x844",
+      "label": "window A after its stale Create issue click: three topics and the note",
+      "file": "runs-look-phone/phone-390x844/05-bcf-after-stale-create.png",
+      "bytes": 48013,
+      "sha256": "f4ed8417c184b0cfb34ee635657797d442977001560114d03a0eac961983b96c"
+    },
+    {
+      "viewport": "phone-390x844",
+      "label": "window A after its stale tick: the note and the three ticks",
+      "file": "runs-look-phone/phone-390x844/06-capabilities-after-stale-tick.png",
+      "bytes": 53184,
+      "sha256": "44aeb3961eb0909f2ae5ac29dad3428ef8346902843a785703675df155142ebc"
+    },
+    {
+      "viewport": "phone-390x844",
+      "label": "window A (had only read) after Save location details: the sentence, the newer details and the typed note",
+      "file": "runs-look-phone/phone-390x844/07-location-phase1-refusal.png",
+      "bytes": 46368,
+      "sha256": "a0d30bffb78bae677e9d0cc6daf160815aa840b0ff282f9665477d349c17bbc8"
+    },
+    {
+      "viewport": "phone-390x844",
+      "label": "window A (had saved) after a second stale save: the sentence and the newer details",
+      "file": "runs-look-phone/phone-390x844/08-location-phase2-refusal.png",
+      "bytes": 46543,
+      "sha256": "f3822868b791b2ffb44eed0a456a28d2f4cb310187a5d6b927b1dedf6e4d63ac"
+    },
+    {
+      "viewport": "phone-390x844",
+      "label": "window A after a stale Move sheet click: the sentence in the sheet manager",
+      "file": "runs-look-phone/phone-390x844/09-sheets-refusal.png",
+      "bytes": 53637,
+      "sha256": "af05e134a697d9fe5ca16976dba39385ab53f1e3ae0f0d4deedb2c92c682344d"
+    }
+  ],
+  "browserErrors": [],
+  "observations": [
+    {
+      "viewport": "phone-390x844",
+      "headerStatusAfterRefusals": "Saved on this device"
+    }
+  ],
+  "result": "LOOK-ONLY: all checks satisfied",
+  "source": {
+    "commit": "3bd486f594fec39f45f010b55e516b93e6f9df87",
+    "subject": "test(B-12): the camera test for a window that only READ the stored record no longer lets the window's own earlier write stand in for the read # checkpoint: b12-remaining-h0f",
+    "changes": "",
+    "changesOutsideFolder": "?? proof/growth/2026-11-06-b12-reprove-R-12/"
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "checks": [
+    {
+      "viewport": "phone-390x844",
+      "store": "federation",
+      "name": "fed1-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "writer stored true; stored bytes 746; saved card shown 0"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "federation",
+      "name": "fed1-refusal-shown",
+      "ok": true,
+      "detail": "The saved alignment changed in another window, so this alignment was not saved and the newer one was kept. The newer saved alignment is shown now; calculate and save again if yours is still needed."
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "federation",
+      "name": "fed1-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored versions B-newer-1/B-newer-1"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "federation",
+      "name": "fed1-screen-shows-newer",
+      "ok": true,
+      "detail": "Saved alignment | 2026-11-06T10:19:25.023Z A | designed | version B-newer-1 | Structure | origin 3.000 m, 0.000 m, 0.000 m | rotation 0?, 0?, 0? | revision bbbbbbbbbbbb | has changed since this alignm"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "federation",
+      "name": "fed1-typed-values-kept",
+      "ok": true,
+      "detail": "fields hold A-first / B-first"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "federation",
+      "name": "fed1-way-forward-saves",
+      "ok": true,
+      "detail": "stored versions A-first/B-first; sentence gone true"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "federation",
+      "name": "fed2-setup-newer-stored-over-this-windows",
+      "ok": true,
+      "detail": "writer stored true"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "federation",
+      "name": "fed2-refusal-shown",
+      "ok": true,
+      "detail": "The saved alignment changed in another window, so this alignment was not saved and the newer one was kept. The newer saved alignment is shown now; calculate and save again if yours is still needed."
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "federation",
+      "name": "fed2-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored versions A-first/B-newer-2"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "federation",
+      "name": "fed2-screen-shows-newer",
+      "ok": true,
+      "detail": "Saved alignment | 2026-11-06T10:19:28.943Z A | Courtyard studio / demonstration | version A-first | Architecture | origin 0.000 m, 0.000 m, 0.000 m | rotation 0?, 0?, 0? | revision 66b5f213ccea | matc"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "federation",
+      "name": "fed2-way-forward-saves",
+      "ok": true,
+      "detail": "stored versions A-second/B-first"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "camera",
+      "name": "cam1-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "writer stored true"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "camera",
+      "name": "cam1-refusal-shown",
+      "ok": true,
+      "detail": "The recorded camera for this drawing changed in another window, so this recording was not saved and the newer one was kept. The newer record is shown now; record again if you still want this view."
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "camera",
+      "name": "cam1-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored note Note from the newer writer 1"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "camera",
+      "name": "cam1-screen-shows-newer",
+      "ok": true,
+      "detail": "Selected part: none | Note: Note from the newer writer 1"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "camera",
+      "name": "cam1-typed-note-kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "camera",
+      "name": "cam1-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Note from window A, first; sentence gone true"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "camera",
+      "name": "cam2-setup-newer-stored-over-this-windows",
+      "ok": true,
+      "detail": "writer stored true"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "camera",
+      "name": "cam2-refusal-shown",
+      "ok": true,
+      "detail": "The recorded camera for this drawing changed in another window, so this recording was not saved and the newer one was kept. The newer record is shown now; record again if you still want this view."
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "camera",
+      "name": "cam2-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored note Note from the newer writer 2"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "camera",
+      "name": "cam2-screen-shows-newer",
+      "ok": true,
+      "detail": "Selected part: none | Note: Note from the newer writer 2"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "camera",
+      "name": "cam2-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Note from window A, second"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "bcf",
+      "name": "bcf-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "topics stored 2"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "bcf",
+      "name": "bcf-newer-topic-kept",
+      "ok": true,
+      "detail": "stored titles: BCF topic from window A second | BCF topic from the newer writer | BCF topic from window A first"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "bcf",
+      "name": "bcf-newer-comment-on-shared-topic-kept",
+      "ok": true,
+      "detail": "1 comments"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "bcf",
+      "name": "bcf-own-topics-stored",
+      "ok": true,
+      "detail": "3 stored"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "bcf",
+      "name": "bcf-screen-shows-all",
+      "ok": true,
+      "detail": "stored 3"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "bcf",
+      "name": "bcf-kept-note-shown",
+      "ok": true,
+      "detail": "Another window saved changes to the BCF topics while this one was open. They were kept and are shown with your change."
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "bcf",
+      "name": "bcf-no-error-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "bcf",
+      "name": "bcf-comment-keeps-both",
+      "ok": true,
+      "detail": "Second comment from the newer writer | Comment from window A"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "bcf",
+      "name": "bcf-comment-kept-note-shown",
+      "ok": true,
+      "detail": "Another window saved changes to the BCF topics while this one was open. They were kept and are shown with your change."
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "capabilities",
+      "name": "caps-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "stored keys architect-model,architect-cad"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "capabilities",
+      "name": "caps-newer-tick-kept",
+      "ok": true,
+      "detail": "stored ticks architect-model,architect-cad,architect-docs"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "capabilities",
+      "name": "caps-own-ticks-stored",
+      "ok": true,
+      "detail": "stored ticks architect-model,architect-cad,architect-docs"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "capabilities",
+      "name": "caps-screen-shows-all",
+      "ok": true,
+      "detail": "boxes checked true/true/true"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "capabilities",
+      "name": "caps-kept-note-shown",
+      "ok": true,
+      "detail": "Another window ticked other items while this one was open. Those ticks were kept and are shown with yours."
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "capabilities",
+      "name": "caps-no-error-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "location",
+      "name": "loc1-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "part room-media; box holds \"\""
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "location",
+      "name": "loc1-refusal-shown",
+      "ok": true,
+      "detail": "This part's location details changed in another window, so yours were not saved and the newer ones were kept. The newer details are shown below. Save again to replace them with what is in the box."
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "location",
+      "name": "loc1-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored note Details from the newer writer 1"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "location",
+      "name": "loc1-screen-shows-newer",
+      "ok": true,
+      "detail": "Saved in the other window: notes: Details from the newer writer 1"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "location",
+      "name": "loc1-typed-note-kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "location",
+      "name": "loc1-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Details from window A, first; sentence gone true"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "location",
+      "name": "loc2-setup-newer-stored-over-this-windows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "location",
+      "name": "loc2-refusal-shown",
+      "ok": true,
+      "detail": "This part's location details changed in another window, so yours were not saved and the newer ones were kept. The newer details are shown below. Save again to replace them with what is in the box."
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "location",
+      "name": "loc2-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored note Details from the newer writer 2"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "location",
+      "name": "loc2-screen-shows-newer",
+      "ok": true,
+      "detail": "Saved in the other window: notes: Details from the newer writer 2"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "location",
+      "name": "loc2-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Details from window A, second"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "sheets",
+      "name": "sheets-setup-newer-stored",
+      "ok": true,
+      "detail": "stored revision 1 then 2"
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "sheets",
+      "name": "sheets-refusal-shown",
+      "ok": true,
+      "detail": "Sheet organisation changed in another window. Reload the list before trying again."
+    },
+    {
+      "viewport": "phone-390x844",
+      "store": "sheets",
+      "name": "sheets-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored revision 2"
+    }
+  ],
+  "sourceAfter": {
+    "commit": "3bd486f594fec39f45f010b55e516b93e6f9df87",
+    "subject": "test(B-12): the camera test for a window that only READ the stored record no longer lets the window's own earlier write stand in for the read # checkpoint: b12-remaining-h0f",
+    "changes": "",
+    "changesOutsideFolder": "?? proof/growth/2026-11-06-b12-reprove-R-12/"
+  },
+  "checkTotals": {
+    "phone-390x844": {
+      "total": 51,
+      "passed": 51
+    }
+  },
+  "finishedAt": "2026-11-06T10:20:38.788Z"
+}

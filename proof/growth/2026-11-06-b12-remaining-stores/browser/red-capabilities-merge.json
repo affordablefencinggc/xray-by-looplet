@@ -1,0 +1,190 @@
+{
+  "schema": "xray.b12.remaining-stores/v1",
+  "mode": "expect-red:capabilities-merge",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "startedAt": "2026-11-06T09:42:07.031Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b12-remaining-stores.mjs",
+    "sha256": "df783f4f9166e3828358d0c8977e9a4cc15a4f686faf666ca753948073c2e7d1"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A after its stale tick: the note and the three ticks",
+      "file": "runs-red-capabilities-merge/desktop-1280x800/06-capabilities-after-stale-tick.png",
+      "bytes": 116262,
+      "sha256": "cbdd1e1cab4047e114a2c53f5e53b132b942539e66171258bc086c451263809a"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A after its stale tick: the note and the three ticks",
+      "file": "runs-red-capabilities-merge/tablet-834x1112/06-capabilities-after-stale-tick.png",
+      "bytes": 88415,
+      "sha256": "e5b6913b7b4db9f9f4c39bf38eb096d38a1b803e2156de7da85e13604bb23da3"
+    }
+  ],
+  "browserErrors": [],
+  "observations": [
+    {
+      "viewport": "desktop-1280x800",
+      "headerStatusAfterRefusals": "Saved on this device"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "headerStatusAfterRefusals": "Saved on this device"
+    }
+  ],
+  "result": "EXPECTED-RED-CONFIRMED",
+  "source": {
+    "commit": "6e3f40bcdb87ea26120afd67cf494ea1949d74a2",
+    "subject": "fix(B-12): the capabilities checklist's kept-ticks note is padded like its error line # checkpoint: b12-remaining-h0e",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "break": {
+    "layer": "capabilities-merge",
+    "file": "src/studio/staleRecordGuards.ts",
+    "find": "  const stored = readCapabilitiesChecklist(projectId, storage).checks;",
+    "replace": "  const stored = shown; void readCapabilitiesChecklist; /* B12-RED: the stored ticks are not re-read */",
+    "originalSha256": "560dfe043a6af60fc91f236735a988f0dc3429f0efa2ca866f96a846520f27b1",
+    "diffWhileBroken": "src/studio/staleRecordGuards.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "servedWithBreak": true
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "store": "capabilities",
+      "name": "caps-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "stored keys architect-model,architect-cad"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "capabilities",
+      "name": "caps-newer-tick-kept",
+      "ok": false,
+      "detail": "stored ticks architect-model,architect-docs"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "capabilities",
+      "name": "caps-own-ticks-stored",
+      "ok": true,
+      "detail": "stored ticks architect-model,architect-docs"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "capabilities",
+      "name": "caps-screen-shows-all",
+      "ok": false,
+      "detail": "boxes checked true/false/true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "capabilities",
+      "name": "caps-kept-note-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "capabilities",
+      "name": "caps-no-error-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "capabilities",
+      "name": "caps-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "stored keys architect-model,architect-cad"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "capabilities",
+      "name": "caps-newer-tick-kept",
+      "ok": false,
+      "detail": "stored ticks architect-model,architect-docs"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "capabilities",
+      "name": "caps-own-ticks-stored",
+      "ok": true,
+      "detail": "stored ticks architect-model,architect-docs"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "capabilities",
+      "name": "caps-screen-shows-all",
+      "ok": false,
+      "detail": "boxes checked true/false/true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "capabilities",
+      "name": "caps-kept-note-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "capabilities",
+      "name": "caps-no-error-shown",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "redSummary": {
+    "expected": [
+      "caps-newer-tick-kept",
+      "caps-screen-shows-all",
+      "caps-kept-note-shown"
+    ],
+    "desktop-1280x800": [
+      "caps-kept-note-shown",
+      "caps-newer-tick-kept",
+      "caps-screen-shows-all"
+    ],
+    "tablet-834x1112": [
+      "caps-kept-note-shown",
+      "caps-newer-tick-kept",
+      "caps-screen-shows-all"
+    ]
+  },
+  "restore": {
+    "file": "src/studio/staleRecordGuards.ts",
+    "sha256Equal": true,
+    "hashObject": "71329f832e0f6ee375742dd4eac7b57e961c52a1",
+    "headBlob": "71329f832e0f6ee375742dd4eac7b57e961c52a1",
+    "blobEqual": true,
+    "diffStatAfter": "",
+    "servedRestored": true
+  },
+  "sourceAfter": {
+    "commit": "6e3f40bcdb87ea26120afd67cf494ea1949d74a2",
+    "subject": "fix(B-12): the capabilities checklist's kept-ticks note is padded like its error line # checkpoint: b12-remaining-h0e",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "checkTotals": {
+    "desktop-1280x800": {
+      "total": 6,
+      "passed": 3
+    },
+    "tablet-834x1112": {
+      "total": 6,
+      "passed": 3
+    }
+  },
+  "finishedAt": "2026-11-06T09:42:58.450Z"
+}

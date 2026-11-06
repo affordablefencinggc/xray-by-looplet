@@ -1,0 +1,182 @@
+{
+  "schema": "xray.b14.upgrade-audit/v1",
+  "baseUrl": "http://127.0.0.1:8123/",
+  "mode": "green",
+  "startedAt": "2026-11-06T08:36:24.681Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "6e08fe0b99514140687e7d5e5c65f0caa412cd3f",
+    "subject": "proof(Z-01): the 2026-10-29 About harness and tree measurer copied unchanged (cmp) # checkpoint: z01-proof-harness",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "found": {
+        "upgrade": "takeoff v1 -> v2 audited (original sha 86667fc5db0e, archived); project record upgrade listed beside it; both show 90 days left",
+        "reverse": "Reverse source takeoff upgrade put the exact v1 bytes back (byte-compared after a reload)",
+        "laterEdits": "reverse after a later edit was refused in words, then archived the later edits (byte-identical) and restored v1",
+        "discard": "typed-phrase discard removed the archived original; the entry stays as 'Original discarded'",
+        "retention": "a kept original 100 days old says its retention period has passed and is still stored",
+        "storageFull": "with storage full the takeoff upgrade was refused ('Takeoff was not saved: the upgrade could not be recorded, so your older takeoff is untouched. Failed to execut...') and the v1 bytes are untouched"
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "found": {
+        "upgrade": "takeoff v1 -> v2 audited (original sha 34ca68e43b6d, archived); project record upgrade listed beside it; both show 90 days left",
+        "reverse": "Reverse source takeoff upgrade put the exact v1 bytes back (byte-compared after a reload)",
+        "laterEdits": "reverse after a later edit was refused in words, then archived the later edits (byte-identical) and restored v1",
+        "discard": "typed-phrase discard removed the archived original; the entry stays as 'Original discarded'",
+        "retention": "a kept original 100 days old says its retention period has passed and is still stored",
+        "storageFull": "with storage full the takeoff upgrade was refused ('Takeoff was not saved: the upgrade could not be recorded, so your older takeoff is untouched. Failed to execut...') and the v1 bytes are untouched"
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the upgrade history lists the project record and the takeoff, each with its kept original's retention",
+      "file": "runs/desktop-1280x800/01-two-upgrades-with-retention.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112657,
+      "sha256": "2d616a670dad5c86bcc7b85b8cc10b9f7d16c2c7e15c09c2c2f2421b0bdb2c1d"
+    },
+    {
+      "kind": "after Reverse the entry reads Reversed and the v1 record is back",
+      "file": "runs/desktop-1280x800/02-takeoff-upgrade-reversed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 110614,
+      "sha256": "c1adeff6451eb5d6cd0f37eab5e5a2a3d37013fa83ccd1d9ebf5d669b64e6f1f"
+    },
+    {
+      "kind": "a reverse after later edits is refused until the edits are archived on purpose",
+      "file": "runs/desktop-1280x800/03-reverse-needs-confirmation.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 114769,
+      "sha256": "1b46730034bf7132c877f8913a460311bbc5be8196dff4035ce968f210af7b96"
+    },
+    {
+      "kind": "after the typed-phrase discard the entry stays and says the original was discarded",
+      "file": "runs/desktop-1280x800/04-original-discarded.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130446,
+      "sha256": "c8396ce0d6e516222f1b5c6c44576a7f528b762faa528e43a40368023dabd1d2"
+    },
+    {
+      "kind": "the project record's kept original is past its 90 days: the panel says discarding is due and nothing is deleted by itself",
+      "file": "runs/desktop-1280x800/05-retention-passed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 136294,
+      "sha256": "d95402d135288723d23c7f6efb2abb371fbe19ace775156422bb03a2d80fef46"
+    },
+    {
+      "kind": "the upgrade history lists the project record and the takeoff, each with its kept original's retention",
+      "file": "runs/tablet-834x1112/01-two-upgrades-with-retention.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 126885,
+      "sha256": "5b672901280516186ad8abf0ee138061218336fdd850d123c1bc50619f13b12c"
+    },
+    {
+      "kind": "after Reverse the entry reads Reversed and the v1 record is back",
+      "file": "runs/tablet-834x1112/02-takeoff-upgrade-reversed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 125556,
+      "sha256": "e41129097e341f3e3f36ab879f856f664e2899f5604df911d4e1eed4ae4e5492"
+    },
+    {
+      "kind": "a reverse after later edits is refused until the edits are archived on purpose",
+      "file": "runs/tablet-834x1112/03-reverse-needs-confirmation.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 140352,
+      "sha256": "2073159b72c47e15f6641fec8f20fd361f22a0ec1e0fed1ad539423d7f10cca1"
+    },
+    {
+      "kind": "after the typed-phrase discard the entry stays and says the original was discarded",
+      "file": "runs/tablet-834x1112/04-original-discarded.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 148130,
+      "sha256": "41799f67b39914a3ebde55ae73e2afd55e140d89e20f13b9c93cddfc7700b189"
+    },
+    {
+      "kind": "the project record's kept original is past its 90 days: the panel says discarding is due and nothing is deleted by itself",
+      "file": "runs/tablet-834x1112/05-retention-passed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 147300,
+      "sha256": "754b1e690a09f009df444486a3d542539c157b545a453973d7f2e5565ca45d35"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "upgrade": "takeoff v1 -> v2 audited (original sha 86667fc5db0e, archived); project record upgrade listed beside it; both show 90 days left",
+        "reverse": "Reverse source takeoff upgrade put the exact v1 bytes back (byte-compared after a reload)",
+        "laterEdits": "reverse after a later edit was refused in words, then archived the later edits (byte-identical) and restored v1",
+        "discard": "typed-phrase discard removed the archived original; the entry stays as 'Original discarded'",
+        "retention": "a kept original 100 days old says its retention period has passed and is still stored",
+        "storageFull": "with storage full the takeoff upgrade was refused ('Takeoff was not saved: the upgrade could not be recorded, so your older takeoff is untouched. Failed to execut...') and the v1 bytes are untouched"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "upgrade": "takeoff v1 -> v2 audited (original sha 34ca68e43b6d, archived); project record upgrade listed beside it; both show 90 days left",
+        "reverse": "Reverse source takeoff upgrade put the exact v1 bytes back (byte-compared after a reload)",
+        "laterEdits": "reverse after a later edit was refused in words, then archived the later edits (byte-identical) and restored v1",
+        "discard": "typed-phrase discard removed the archived original; the entry stays as 'Original discarded'",
+        "retention": "a kept original 100 days old says its retention period has passed and is still stored",
+        "storageFull": "with storage full the takeoff upgrade was refused ('Takeoff was not saved: the upgrade could not be recorded, so your older takeoff is untouched. Failed to execut...') and the v1 bytes are untouched"
+      }
+    }
+  ],
+  "result": "PASS",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-11-06T08:37:00.052Z"
+}

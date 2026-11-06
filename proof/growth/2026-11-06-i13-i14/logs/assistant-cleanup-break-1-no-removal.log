@@ -1,0 +1,12 @@
+break:     await removeAssistantFile(projectId, fileId).catch(() => false);  ->      // removal skipped
+suite: src/studio/assistant/assistantImportCleanup.test.ts
+exit status with the break: 1 (non-zero means the suite caught it)
+✖ a failed import removes the original it stored, passes the original error on, and a good import keeps it (1.2981ms)
+ℹ tests 5
+ℹ pass 4
+ℹ fail 1
+✖ failing tests:
+✖ a failed import removes the original it stored, passes the original error on, and a good import keeps it (1.2981ms)
+blob before c116a373612b62f1dadeb00f67b228307286661c
+blob after  c116a373612b62f1dadeb00f67b228307286661c
+restored byte for byte: true

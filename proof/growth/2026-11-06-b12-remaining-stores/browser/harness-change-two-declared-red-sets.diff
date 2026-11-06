@@ -1,0 +1,11 @@
+64c64,66
+<     red: ["fed1-refusal-shown", "fed1-newer-bytes-preserved", "fed1-screen-shows-newer"] },
+---
+>     // The first declared set (the three phase 1 checks) was written from reading and was one check short: the same line also remembers the newer bytes after a refusal (a refusal calls loadSaved),
+>     // so without it a window that was refused once is refused for ever and phase 2's way forward cannot save. The run showed it (red-federation-read-attempt1-PREDICTION-INCOMPLETE.json).
+>     red: ["fed1-refusal-shown", "fed1-newer-bytes-preserved", "fed1-screen-shows-newer", "fed2-way-forward-saves"] },
+74c76,77
+<     red: ["cam1-refusal-shown", "cam1-newer-bytes-preserved", "cam1-screen-shows-newer"] },
+---
+>     // As for federation-read: a refusal re-reads the newer record through this function, so without the remembering the window stays refused (red-camera-read-attempt1-PREDICTION-INCOMPLETE.json).
+>     red: ["cam1-refusal-shown", "cam1-newer-bytes-preserved", "cam1-screen-shows-newer", "cam2-way-forward-saves"] },

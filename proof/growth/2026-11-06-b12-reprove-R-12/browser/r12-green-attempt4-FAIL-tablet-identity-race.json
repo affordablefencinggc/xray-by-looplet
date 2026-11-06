@@ -1,0 +1,108 @@
+{
+  "schema": "xray.r12.federated-models/v2",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "green",
+  "startedAt": "2026-11-06T09:57:46.690Z",
+  "source": {
+    "commit": "6e3f40bcdb87ea26120afd67cf494ea1949d74a2",
+    "srcChanges": "",
+    "srcDiff": ""
+  },
+  "fixtures": {
+    "modelB": {
+      "path": "public/models/caroline/source-building.json",
+      "sha256": "951b39bc244038df66d6dc1ecb19b8790b400f79326e75944ea3674e6180bd5b",
+      "bounds": {
+        "min": [
+          -2.0062,
+          -0.64,
+          -3.242333
+        ],
+        "max": [
+          9.3214,
+          7.0254,
+          7.2136
+        ]
+      },
+      "knownPoint": {
+        "object": "ground-main",
+        "vertex": 1,
+        "local": [
+          7.3152,
+          -0.254,
+          0
+        ]
+      }
+    }
+  },
+  "handCalculation": {
+    "aOrigin": [
+      -6,
+      0,
+      4
+    ],
+    "bOrigin": [
+      30,
+      0.5,
+      -8
+    ],
+    "bRotationDeg": [
+      0,
+      90,
+      0
+    ],
+    "rule": "Rotation Y 90 sends (x, y, z) to (z, y, -x); then the origin is added",
+    "knownPointShared": [
+      30,
+      0.246,
+      -15.3152
+    ],
+    "bExtents": {
+      "min": [
+        26.757667,
+        -0.14,
+        -17.3214
+      ],
+      "max": [
+        37.2136,
+        7.5254,
+        -5.9938
+      ]
+    }
+  },
+  "input": "Playwright bundled Chromium headless, fresh context per viewport; real clicks, key presses (typing into fields, Shift+ArrowLeft and Home on the 3D view), select choices and pointer drags; the design is shown with the Show my design button",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [],
+      "showDesign": "Show my design",
+      "identities": [
+        "d43c62b2a7e9b1b4bea620fd3060b3f1fdf8e57881f513f0f0c600c34330d287",
+        ""
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [],
+      "showDesign": "Show my design",
+      "identities": [
+        "3045cffdf16362df50260a665bd40fb3205514a95c3866a7f4c5df86d1f3aec8",
+        ""
+      ]
+    }
+  ],
+  "screenshots": [],
+  "failures": [
+    {
+      "viewport": "desktop-1280x800",
+      "error": "model B's identity is the SHA-256 of the Caroline scene file + actual - expected  + ''"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "error": "model B's identity is the SHA-256 of the Caroline scene file + actual - expected  + ''"
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-11-06T09:58:25.287Z",
+  "result": "FAIL"
+}

@@ -1,0 +1,36 @@
+[desktop-1280x800]
+   ok   fed1-setup-newer-stored-and-not-shown :: writer stored true; stored bytes 746; saved card shown 0
+   FAIL fed1-refusal-shown :: null
+   FAIL fed1-newer-bytes-preserved :: stored versions A-first/B-first
+   FAIL fed1-screen-shows-newer :: Saved alignment | 2026-11-06T09:38:42.055Z A | Courtyard studio / demonstration | version A-first | Architecture | origin 0.000 m, 0.000 m, 0.000 m | rotation 0?, 0?, 0? | revision 0167ff5b1645 | matc
+   ok   fed1-typed-values-kept :: fields hold A-first / B-first
+   ok   fed1-way-forward-saves :: stored versions A-first/B-first; sentence gone true
+   ok   fed2-setup-newer-stored-over-this-windows :: writer stored true
+   ok   fed2-refusal-shown :: The saved alignment changed in another window, so this alignment was not saved and the newer one was kept. The newer saved alignment is shown now; calculate and save again if yours is still needed.
+   ok   fed2-newer-bytes-preserved :: stored versions A-first/B-newer-2
+   ok   fed2-screen-shows-newer :: Saved alignment | 2026-11-06T09:38:45.649Z A | Courtyard studio / demonstration | version A-first | Architecture | origin 0.000 m, 0.000 m, 0.000 m | rotation 0?, 0?, 0? | revision 0167ff5b1645 | matc
+   FAIL fed2-way-forward-saves :: stored versions A-first/B-newer-2
+[tablet-834x1112]
+   ok   fed1-setup-newer-stored-and-not-shown :: writer stored true; stored bytes 746; saved card shown 0
+   FAIL fed1-refusal-shown :: null
+   FAIL fed1-newer-bytes-preserved :: stored versions A-first/B-first
+   FAIL fed1-screen-shows-newer :: Saved alignment | 2026-11-06T09:39:09.938Z A | Courtyard studio / demonstration | version A-first | Architecture | origin 0.000 m, 0.000 m, 0.000 m | rotation 0?, 0?, 0? | revision 52fa08a258bd | matc
+   ok   fed1-typed-values-kept :: fields hold A-first / B-first
+   ok   fed1-way-forward-saves :: stored versions A-first/B-first; sentence gone true
+   ok   fed2-setup-newer-stored-over-this-windows :: writer stored true
+   ok   fed2-refusal-shown :: The saved alignment changed in another window, so this alignment was not saved and the newer one was kept. The newer saved alignment is shown now; calculate and save again if yours is still needed.
+   ok   fed2-newer-bytes-preserved :: stored versions A-first/B-newer-2
+   ok   fed2-screen-shows-newer :: Saved alignment | 2026-11-06T09:39:13.526Z A | Courtyard studio / demonstration | version A-first | Architecture | origin 0.000 m, 0.000 m, 0.000 m | rotation 0?, 0?, 0? | revision 52fa08a258bd | matc
+   FAIL fed2-way-forward-saves :: stored versions A-first/B-newer-2
+at desktop-1280x800 exactly the layer's checks must fail with the break in; failed: fed1-newer-bytes-preserved, fed1-refusal-shown, fed1-screen-shows-newer, fed2-way-forward-saves
++ actual - expected
+
+  [
+    'fed1-newer-bytes-preserved',
+    'fed1-refusal-shown',
+    'fed1-screen-shows-newer',
++   'fed2-way-forward-saves'
+  ]
+
+EXPECTED-RED-NOT-CONFIRMED (red-federation-read.json)
+exit 1

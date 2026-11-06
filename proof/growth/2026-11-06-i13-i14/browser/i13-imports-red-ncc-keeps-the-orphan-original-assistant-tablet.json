@@ -1,0 +1,266 @@
+{
+  "schema": "xray.i13.imports-unchanged/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red:ncc-keeps-the-orphan-original",
+  "startedAt": "2026-11-06T07:44:37.600Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "732b1ada809f0bb031d5f330714faaae2ddea5df",
+    "subject": "feat(i14): the GeoJSON reference-line export and the BCF 2.1 export list their supported scope and the losses detected for the design on screen, each held against the file the exporter writes; new module exchangeReports.ts, report fold-outs in the GeoJSON controls and the BCF panel, BCF export notice names the losses # checkpoint: i14-reports-h0",
+    "changes": "M src/studio/assistant/nccLibrary.ts"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "ncc-pdf-header-broken",
+      "file": "runs-red/ncc-keeps-the-orphan-original/tablet-834x1112/66-ncc-broken-pdf-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 167666,
+      "sha256": "e366bf8f350ad8b75fe196e8f44050d4bf8c8402fe5960ffbc269665ee8bb585"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "tablet-834x1112",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-pdf-header-broken-refused-in-words",
+      "pass": true,
+      "detail": {
+        "says": "Invalid PDF structure.",
+        "expected": [
+          "Invalid PDF structure"
+        ],
+        "review": false
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-pdf-header-broken-storage-unchanged",
+      "pass": false,
+      "detail": {
+        "diff": {
+          "added": [
+            "idb:xray-assistant-files-v1/content/\"a06dfe08-7075-43ee-9e1c-4eebdfa1bbe6\"",
+            "idb:xray-assistant-files-v1/metadata/\"a06dfe08-7075-43ee-9e1c-4eebdfa1bbe6\""
+          ],
+          "removed": [],
+          "changed": [],
+          "same": false
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-pdf-header-broken-storage-unchanged-late",
+      "pass": false,
+      "detail": {
+        "diff": {
+          "added": [
+            "idb:xray-assistant-files-v1/content/\"a06dfe08-7075-43ee-9e1c-4eebdfa1bbe6\"",
+            "idb:xray-assistant-files-v1/metadata/\"a06dfe08-7075-43ee-9e1c-4eebdfa1bbe6\""
+          ],
+          "removed": [],
+          "changed": [],
+          "same": false
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-pdf-header-broken-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          1,
+          1
+        ],
+        "documents": [
+          0,
+          0
+        ],
+        "photos": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-pdf-header-broken-page-still-answers",
+      "pass": true,
+      "detail": {
+        "tabMs": 103,
+        "tabError": null
+      }
+    }
+  ],
+  "result": "PASS",
+  "cases": [
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-pdf-header-broken",
+      "label": "NCC library, Add NCC PDF: a PDF header with a broken body (the orphan-original defect, fixed)",
+      "expect": "refused",
+      "settled": true,
+      "ms": 359,
+      "said": "Invalid PDF structure.",
+      "review": null,
+      "tabMs": 103,
+      "storage": {
+        "before": {
+          "idb": 0,
+          "ls": 11,
+          "databases": [
+            "xray-assistant-files-v1@1",
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-ncc-library-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterOutcome": {
+          "idb": 2,
+          "ls": 11,
+          "databases": [
+            "xray-assistant-files-v1@1",
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-ncc-library-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-assistant-files-v1@1",
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-ncc-library-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffOutcome": {
+          "added": [
+            "idb:xray-assistant-files-v1/content/\"a06dfe08-7075-43ee-9e1c-4eebdfa1bbe6\"",
+            "idb:xray-assistant-files-v1/metadata/\"a06dfe08-7075-43ee-9e1c-4eebdfa1bbe6\""
+          ],
+          "removed": [],
+          "changed": [],
+          "same": false
+        },
+        "diffLate": {
+          "added": [
+            "idb:xray-assistant-files-v1/content/\"a06dfe08-7075-43ee-9e1c-4eebdfa1bbe6\"",
+            "idb:xray-assistant-files-v1/metadata/\"a06dfe08-7075-43ee-9e1c-4eebdfa1bbe6\""
+          ],
+          "removed": [],
+          "changed": [],
+          "same": false
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 1,
+          "documents": 0,
+          "photos": 0
+        },
+        "after": {
+          "revision": 1,
+          "documents": 0,
+          "photos": 0
+        }
+      }
+    }
+  ],
+  "observations": [],
+  "defects": [],
+  "wording": [
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-pdf-header-broken-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Invalid PDF structure."
+      }
+    }
+  ],
+  "harness": {
+    "sha256": "2c6ee1f3d38f554ebfcdbfb519bb22a858c81efdc13728061ceba5ead8b531a1",
+    "groups": "71686a4cc3b704ae63323776a88524377b179c6dc5a2a391cf04dc9924c0429e",
+    "engine": "29c3bab068cc735a06a7ffd5b10291a046aa38bd76134d1b05661da84e5c11f9"
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "summary": {
+    "checks": 6,
+    "passed": 4,
+    "failed": [
+      "tablet-834x1112:ncc-pdf-header-broken-storage-unchanged",
+      "tablet-834x1112:ncc-pdf-header-broken-storage-unchanged-late"
+    ]
+  },
+  "break": {
+    "name": "ncc-keeps-the-orphan-original",
+    "file": "src/studio/assistant/nccLibrary.ts",
+    "from": "const document = await discardStoredOriginalOnFailure(LIBRARY, stored.id, async () => {",
+    "to": "const document = await (async (_p: string, _i: string, work: () => Promise<NccDocument>) => work())(LIBRARY, stored.id, async () => {",
+    "groups": [
+      "assistant"
+    ],
+    "only": [
+      "ncc-pdf-header-broken"
+    ],
+    "expectFail": [
+      "ncc-pdf-header-broken-storage-unchanged",
+      "ncc-pdf-header-broken-storage-unchanged-late"
+    ]
+  },
+  "restore": {
+    "file": "src/studio/assistant/nccLibrary.ts",
+    "blobBefore": "49b0dc4813b4a1f0097276299c25faf032b7daba",
+    "blobAfter": "49b0dc4813b4a1f0097276299c25faf032b7daba",
+    "identical": true,
+    "srcClean": true,
+    "srcChanges": ""
+  },
+  "redVerdict": {
+    "failedPerRun": {
+      "tablet-834x1112": [
+        "ncc-pdf-header-broken-storage-unchanged",
+        "ncc-pdf-header-broken-storage-unchanged-late"
+      ]
+    },
+    "expected": [
+      "ncc-pdf-header-broken-storage-unchanged",
+      "ncc-pdf-header-broken-storage-unchanged-late"
+    ],
+    "exactlyTheExpectedChecksFailedAtEverySize": true,
+    "restoredByteForByte": true
+  },
+  "finishedAt": "2026-11-06T07:44:52.229Z"
+}

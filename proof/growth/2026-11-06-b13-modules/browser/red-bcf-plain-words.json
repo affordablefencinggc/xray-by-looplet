@@ -1,0 +1,265 @@
+{
+  "schema": "xray.b13.modules/v1",
+  "mode": "expect-red:bcf-plain-words",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "startedAt": "2026-11-06T11:39:27.882Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b13-modules.mjs",
+    "sha256": "01ffb241613222b5d9e7b46741ced3c26ea6e1bfd63d760086f7f78e93b4037c"
+  },
+  "modules": [
+    "bcf"
+  ],
+  "runs": [],
+  "observations": [
+    {
+      "module": "bcf",
+      "viewport": "desktop-1280x800",
+      "sentence": "Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:architect:bcf:v1:job-18f13bcc-4e77-4a5e-b36f-d84473cc3f7c' exceeded the quota. Existing saved issues were left unchanged.",
+      "raw": true,
+      "plain": false,
+      "namesTheFullStorage": false,
+      "recordsChanged": {
+        "changed": [],
+        "added": [],
+        "removed": []
+      },
+      "retryStored": true
+    },
+    {
+      "module": "bcf",
+      "viewport": "tablet-834x1112",
+      "sentence": "Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:architect:bcf:v1:job-3cf5fb5b-073d-4dae-8e3d-7b0d98bf2480' exceeded the quota. Existing saved issues were left unchanged.",
+      "raw": true,
+      "plain": false,
+      "namesTheFullStorage": false,
+      "recordsChanged": {
+        "changed": [],
+        "added": [],
+        "removed": []
+      },
+      "retryStored": true
+    }
+  ],
+  "screenshots": [
+    {
+      "module": "bcf",
+      "label": "after the refused edit with the browser's storage full",
+      "file": "runs-red-bcf-plain-words/desktop-1280x800/bcf/01-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 70476,
+      "sha256": "668ff7a1b595cc75dd0c88fe5324b00bf342c877e6b5667d596662b91e061ea3"
+    },
+    {
+      "module": "bcf",
+      "label": "after the refused edit with the browser's storage full",
+      "file": "runs-red-bcf-plain-words/tablet-834x1112/bcf/01-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 60170,
+      "sha256": "8137b4a85da51d74462fb2726e1fbfb6df98f0bf4d38eee47f7f8aeffe58afcb"
+    }
+  ],
+  "browserErrors": [],
+  "knownGaps": [],
+  "result": "EXPECTED-RED-CONFIRMED",
+  "source": {
+    "commit": "74297fffaff81867df1f391c2f477f9bb395432c",
+    "subject": "fix(B-13): the BCF panel and the location dialog say 'this browser's storage is full' in plain words instead of printing the raw exception (test first: 1 of 3 red on the tip, 3 of 3 green) # checkpoint: b13-modules-h0a",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "break": {
+    "layer": "bcf-plain-words",
+    "file": "src/studio/architect/BcfIssuesPanel.tsx",
+    "find": "  return error instanceof Error ? plainStorageMessage(error.message, \"The BCF operation failed.\") : \"The BCF operation failed.\";",
+    "replace": "  return error instanceof Error ? error.message : \"The BCF operation failed.\"; /* B13-RED: the raw exception reaches the screen */",
+    "originalSha256": "85c929fa355b6f5b2266d6bf3bacb621f489ba0defb2bf2e986cc803805c3394",
+    "diffWhileBroken": "src/studio/architect/BcfIssuesPanel.tsx | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "servedWithBreak": true
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "module": "bcf",
+      "name": "bcf-first-edit-stored-with-room",
+      "ok": true,
+      "known": false,
+      "detail": "key xray:architect:bcf:v1:job-18f13bcc-4e77-4a5e-b36f-d84473cc3f7c"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "module": "bcf",
+      "name": "bcf-storage-really-full",
+      "ok": true,
+      "known": false,
+      "detail": "probe write: QuotaExceededError; chunks 14"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "module": "bcf",
+      "name": "bcf-says-it-was-not-saved",
+      "ok": false,
+      "known": false,
+      "detail": "Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:architect:bcf:v1:job-18f13bcc-4e77-4a5e-b36f-d84473cc3f7c' exceeded the quota. Existing saved issues were left unchanged."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "module": "bcf",
+      "name": "bcf-no-raw-exception-text",
+      "ok": false,
+      "known": false,
+      "detail": "Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:architect:bcf:v1:job-18f13bcc-4e77-4a5e-b36f-d84473"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "module": "bcf",
+      "name": "bcf-every-record-byte-for-byte-unchanged",
+      "ok": true,
+      "known": false,
+      "detail": "{\"changed\":[],\"added\":[],\"removed\":[]}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "module": "bcf",
+      "name": "bcf-typed-work-kept",
+      "ok": true,
+      "known": false,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "module": "bcf",
+      "name": "bcf-retry-stores-it-once-space-is-free",
+      "ok": true,
+      "known": false,
+      "detail": "edit 2 is stored"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "module": "bcf",
+      "name": "bcf-survives-reload",
+      "ok": true,
+      "known": false,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "module": "bcf",
+      "name": "bcf-first-edit-stored-with-room",
+      "ok": true,
+      "known": false,
+      "detail": "key xray:architect:bcf:v1:job-3cf5fb5b-073d-4dae-8e3d-7b0d98bf2480"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "module": "bcf",
+      "name": "bcf-storage-really-full",
+      "ok": true,
+      "known": false,
+      "detail": "probe write: QuotaExceededError; chunks 14"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "module": "bcf",
+      "name": "bcf-says-it-was-not-saved",
+      "ok": false,
+      "known": false,
+      "detail": "Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:architect:bcf:v1:job-3cf5fb5b-073d-4dae-8e3d-7b0d98bf2480' exceeded the quota. Existing saved issues were left unchanged."
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "module": "bcf",
+      "name": "bcf-no-raw-exception-text",
+      "ok": false,
+      "known": false,
+      "detail": "Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:architect:bcf:v1:job-3cf5fb5b-073d-4dae-8e3d-7b0d98"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "module": "bcf",
+      "name": "bcf-every-record-byte-for-byte-unchanged",
+      "ok": true,
+      "known": false,
+      "detail": "{\"changed\":[],\"added\":[],\"removed\":[]}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "module": "bcf",
+      "name": "bcf-typed-work-kept",
+      "ok": true,
+      "known": false,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "module": "bcf",
+      "name": "bcf-retry-stores-it-once-space-is-free",
+      "ok": true,
+      "known": false,
+      "detail": "edit 2 is stored"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "module": "bcf",
+      "name": "bcf-survives-reload",
+      "ok": true,
+      "known": false,
+      "detail": ""
+    }
+  ],
+  "redSummary": {
+    "expected": [
+      "bcf-says-it-was-not-saved",
+      "bcf-no-raw-exception-text"
+    ],
+    "desktop-1280x800": [
+      "bcf-no-raw-exception-text",
+      "bcf-says-it-was-not-saved"
+    ],
+    "tablet-834x1112": [
+      "bcf-no-raw-exception-text",
+      "bcf-says-it-was-not-saved"
+    ]
+  },
+  "restore": {
+    "file": "src/studio/architect/BcfIssuesPanel.tsx",
+    "sha256Equal": true,
+    "hashObject": "01932f69b58c736a52570650c0564f0afdc7bdb4",
+    "headBlob": "01932f69b58c736a52570650c0564f0afdc7bdb4",
+    "blobEqual": true,
+    "diffStatAfter": "",
+    "servedRestored": true
+  },
+  "sourceAfter": {
+    "commit": "74297fffaff81867df1f391c2f477f9bb395432c",
+    "subject": "fix(B-13): the BCF panel and the location dialog say 'this browser's storage is full' in plain words instead of printing the raw exception (test first: 1 of 3 red on the tip, 3 of 3 green) # checkpoint: b13-modules-h0a",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "checkTotals": {
+    "desktop-1280x800": {
+      "total": 8,
+      "passed": 6,
+      "knownGapRows": 0
+    },
+    "tablet-834x1112": {
+      "total": 8,
+      "passed": 6,
+      "knownGapRows": 0
+    }
+  },
+  "finishedAt": "2026-11-06T11:40:34.332Z"
+}

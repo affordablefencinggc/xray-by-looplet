@@ -1,0 +1,305 @@
+{
+  "schema": "xray.b12.remaining-stores/v1",
+  "mode": "expect-red:federation-read",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "startedAt": "2026-11-06T09:48:17.003Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b12-remaining-stores.mjs",
+    "sha256": "b663341b7dac65da6e045ea5a184ef9665d71c78948e833c2e1166fec87c26b5"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had only read) after Save alignment: the Saved alignment card now shows the newer alignment (version B-newer-1, Structure)",
+      "file": "runs-red-federation-read/desktop-1280x800/01a-federation-phase1-newer-saved-card.png",
+      "bytes": 142601,
+      "sha256": "5fb227eff455f516ac6687c8482adf9055c41e57f6a8660920a9b5b6a5e7231d"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had only read) after Save alignment: the sentence under the Save alignment button",
+      "file": "runs-red-federation-read/desktop-1280x800/01b-federation-phase1-refusal-sentence.png",
+      "bytes": 142601,
+      "sha256": "5fb227eff455f516ac6687c8482adf9055c41e57f6a8660920a9b5b6a5e7231d"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had saved) after a second stale Save alignment: the Saved alignment card shows the newer alignment (B-newer-2, Civil)",
+      "file": "runs-red-federation-read/desktop-1280x800/02a-federation-phase2-newer-saved-card.png",
+      "bytes": 142401,
+      "sha256": "69ebc49aa6a782a4e2dd5877b519115226a90400b9ab6e611eaaa120db243bf2"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had saved) after a second stale Save alignment: the sentence",
+      "file": "runs-red-federation-read/desktop-1280x800/02b-federation-phase2-refusal-sentence.png",
+      "bytes": 149194,
+      "sha256": "06be128321acb7c266fbbf8d7316729d900cff5629bf3622c5c042ace38f5a72"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A (had only read) after Save alignment: the Saved alignment card now shows the newer alignment (version B-newer-1, Structure)",
+      "file": "runs-red-federation-read/tablet-834x1112/01a-federation-phase1-newer-saved-card.png",
+      "bytes": 131205,
+      "sha256": "e62b2786367982cc328a04f37aaebed9de3849cb00b4557ebe26303a89f27268"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A (had only read) after Save alignment: the sentence under the Save alignment button",
+      "file": "runs-red-federation-read/tablet-834x1112/01b-federation-phase1-refusal-sentence.png",
+      "bytes": 131205,
+      "sha256": "e62b2786367982cc328a04f37aaebed9de3849cb00b4557ebe26303a89f27268"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A (had saved) after a second stale Save alignment: the Saved alignment card shows the newer alignment (B-newer-2, Civil)",
+      "file": "runs-red-federation-read/tablet-834x1112/02a-federation-phase2-newer-saved-card.png",
+      "bytes": 131073,
+      "sha256": "36a2ff7be0d252d1fb032b8c9b86779918d7d4033fb5ae7a04261ca16ede0fae"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A (had saved) after a second stale Save alignment: the sentence",
+      "file": "runs-red-federation-read/tablet-834x1112/02b-federation-phase2-refusal-sentence.png",
+      "bytes": 126825,
+      "sha256": "0c5b6363feff8d8bd0c373623872735d12f14e8327764dcd58dd2cd3688431de"
+    }
+  ],
+  "browserErrors": [],
+  "observations": [
+    {
+      "viewport": "desktop-1280x800",
+      "headerStatusAfterRefusals": "Saved on this device"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "headerStatusAfterRefusals": "Saved on this device"
+    }
+  ],
+  "result": "EXPECTED-RED-CONFIRMED",
+  "source": {
+    "commit": "6e3f40bcdb87ea26120afd67cf494ea1949d74a2",
+    "subject": "fix(B-12): the capabilities checklist's kept-ticks note is padded like its error line # checkpoint: b12-remaining-h0e",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "break": {
+    "layer": "federation-read",
+    "file": "src/studio/ModelFederationControls.tsx",
+    "find": "    try { rememberRead(storage(), federationStorageKey(projectId)); setSaved(",
+    "replace": "    try { /* B12-RED: the bytes read are not remembered */ setSaved(",
+    "originalSha256": "f9c308ea04dd3173b178c3f52fbc23bcaac0eda38f0e86cafa8913e32c8c89c3",
+    "diffWhileBroken": "src/studio/ModelFederationControls.tsx | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "servedWithBreak": true
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed1-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "writer stored true; stored bytes 746; saved card shown 0"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed1-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed1-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored versions A-first/B-first"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed1-screen-shows-newer",
+      "ok": false,
+      "detail": "Saved alignment | 2026-11-06T09:48:39.731Z A | Courtyard studio / demonstration | version A-first | Architecture | origin 0.000 m, 0.000 m, 0.000 m | rotation 0?, 0?, 0? | revision 14585068d37d | matc"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed1-typed-values-kept",
+      "ok": true,
+      "detail": "fields hold A-first / B-first"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed1-way-forward-saves",
+      "ok": true,
+      "detail": "stored versions A-first/B-first; sentence gone true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed2-setup-newer-stored-over-this-windows",
+      "ok": true,
+      "detail": "writer stored true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed2-refusal-shown",
+      "ok": true,
+      "detail": "The saved alignment changed in another window, so this alignment was not saved and the newer one was kept. The newer saved alignment is shown now; calculate and save again if yours is still needed."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed2-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored versions A-first/B-newer-2"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed2-screen-shows-newer",
+      "ok": true,
+      "detail": "Saved alignment | 2026-11-06T09:48:43.342Z A | Courtyard studio / demonstration | version A-first | Architecture | origin 0.000 m, 0.000 m, 0.000 m | rotation 0?, 0?, 0? | revision 14585068d37d | matc"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed2-way-forward-saves",
+      "ok": false,
+      "detail": "stored versions A-first/B-newer-2"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed1-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "writer stored true; stored bytes 746; saved card shown 0"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed1-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed1-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored versions A-first/B-first"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed1-screen-shows-newer",
+      "ok": false,
+      "detail": "Saved alignment | 2026-11-06T09:49:08.063Z A | Courtyard studio / demonstration | version A-first | Architecture | origin 0.000 m, 0.000 m, 0.000 m | rotation 0?, 0?, 0? | revision 0fe63ab9f8c0 | matc"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed1-typed-values-kept",
+      "ok": true,
+      "detail": "fields hold A-first / B-first"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed1-way-forward-saves",
+      "ok": true,
+      "detail": "stored versions A-first/B-first; sentence gone true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed2-setup-newer-stored-over-this-windows",
+      "ok": true,
+      "detail": "writer stored true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed2-refusal-shown",
+      "ok": true,
+      "detail": "The saved alignment changed in another window, so this alignment was not saved and the newer one was kept. The newer saved alignment is shown now; calculate and save again if yours is still needed."
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed2-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored versions A-first/B-newer-2"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed2-screen-shows-newer",
+      "ok": true,
+      "detail": "Saved alignment | 2026-11-06T09:49:11.610Z A | Courtyard studio / demonstration | version A-first | Architecture | origin 0.000 m, 0.000 m, 0.000 m | rotation 0?, 0?, 0? | revision 0fe63ab9f8c0 | matc"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed2-way-forward-saves",
+      "ok": false,
+      "detail": "stored versions A-first/B-newer-2"
+    }
+  ],
+  "redSummary": {
+    "expected": [
+      "fed1-refusal-shown",
+      "fed1-newer-bytes-preserved",
+      "fed1-screen-shows-newer",
+      "fed2-way-forward-saves"
+    ],
+    "desktop-1280x800": [
+      "fed1-newer-bytes-preserved",
+      "fed1-refusal-shown",
+      "fed1-screen-shows-newer",
+      "fed2-way-forward-saves"
+    ],
+    "tablet-834x1112": [
+      "fed1-newer-bytes-preserved",
+      "fed1-refusal-shown",
+      "fed1-screen-shows-newer",
+      "fed2-way-forward-saves"
+    ]
+  },
+  "restore": {
+    "file": "src/studio/ModelFederationControls.tsx",
+    "sha256Equal": true,
+    "hashObject": "57144cda847a0939a0856b4c1e0e97d58721563d",
+    "headBlob": "57144cda847a0939a0856b4c1e0e97d58721563d",
+    "blobEqual": true,
+    "diffStatAfter": "",
+    "servedRestored": true
+  },
+  "sourceAfter": {
+    "commit": "6e3f40bcdb87ea26120afd67cf494ea1949d74a2",
+    "subject": "fix(B-12): the capabilities checklist's kept-ticks note is padded like its error line # checkpoint: b12-remaining-h0e",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "checkTotals": {
+    "desktop-1280x800": {
+      "total": 11,
+      "passed": 7
+    },
+    "tablet-834x1112": {
+      "total": 11,
+      "passed": 7
+    }
+  },
+  "finishedAt": "2026-11-06T09:49:16.018Z"
+}

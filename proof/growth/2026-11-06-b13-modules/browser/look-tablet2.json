@@ -1,0 +1,229 @@
+{
+  "schema": "xray.b13.modules/v1",
+  "mode": "look-only",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "startedAt": "2026-11-06T11:42:43.439Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b13-modules.mjs",
+    "sha256": "01ffb241613222b5d9e7b46741ced3c26ea6e1bfd63d760086f7f78e93b4037c"
+  },
+  "modules": [
+    "bcf",
+    "location"
+  ],
+  "runs": [],
+  "observations": [
+    {
+      "module": "bcf",
+      "viewport": "tablet-820x1180",
+      "sentence": "This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.",
+      "raw": false,
+      "plain": true,
+      "namesTheFullStorage": true,
+      "recordsChanged": {
+        "changed": [],
+        "added": [],
+        "removed": []
+      },
+      "retryStored": true
+    },
+    {
+      "module": "location",
+      "viewport": "tablet-820x1180",
+      "sentence": "This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged. | Unsaved details",
+      "raw": false,
+      "plain": true,
+      "namesTheFullStorage": true,
+      "recordsChanged": {
+        "changed": [],
+        "added": [],
+        "removed": []
+      },
+      "retryStored": true
+    }
+  ],
+  "screenshots": [
+    {
+      "module": "bcf",
+      "label": "after the refused edit with the browser's storage full",
+      "file": "runs-look-tablet2/tablet-820x1180/bcf/01-refused.png",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 98627,
+      "sha256": "83c7e33b1e596e1c43e7f058072209e09795a568fad513913cb9459a92993b4a"
+    },
+    {
+      "module": "location",
+      "label": "after the refused edit with the browser's storage full",
+      "file": "runs-look-tablet2/tablet-820x1180/location/01-refused.png",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 159576,
+      "sha256": "ab3a0674bab88b8d73e0e3887e75e753f3aa89f7a8ee0871501a0caf1f2097b3"
+    }
+  ],
+  "browserErrors": [],
+  "knownGaps": [],
+  "result": "LOOK-ONLY: 0 check(s) not satisfied (none counted)",
+  "source": {
+    "commit": "74297fffaff81867df1f391c2f477f9bb395432c",
+    "subject": "fix(B-13): the BCF panel and the location dialog say 'this browser's storage is full' in plain words instead of printing the raw exception (test first: 1 of 3 red on the tip, 3 of 3 green) # checkpoint: b13-modules-h0a",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "checks": [
+    {
+      "viewport": "tablet-820x1180",
+      "module": "bcf",
+      "name": "bcf-first-edit-stored-with-room",
+      "ok": true,
+      "known": false,
+      "detail": "key xray:architect:bcf:v1:job-e20ec52c-cb88-4ae7-9343-5767a3ad0657"
+    },
+    {
+      "viewport": "tablet-820x1180",
+      "module": "bcf",
+      "name": "bcf-storage-really-full",
+      "ok": true,
+      "known": false,
+      "detail": "probe write: QuotaExceededError; chunks 14"
+    },
+    {
+      "viewport": "tablet-820x1180",
+      "module": "bcf",
+      "name": "bcf-says-it-was-not-saved",
+      "ok": true,
+      "known": false,
+      "detail": "This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged."
+    },
+    {
+      "viewport": "tablet-820x1180",
+      "module": "bcf",
+      "name": "bcf-no-raw-exception-text",
+      "ok": true,
+      "known": false,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-820x1180",
+      "module": "bcf",
+      "name": "bcf-every-record-byte-for-byte-unchanged",
+      "ok": true,
+      "known": false,
+      "detail": "{\"changed\":[],\"added\":[],\"removed\":[]}"
+    },
+    {
+      "viewport": "tablet-820x1180",
+      "module": "bcf",
+      "name": "bcf-typed-work-kept",
+      "ok": true,
+      "known": false,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-820x1180",
+      "module": "bcf",
+      "name": "bcf-retry-stores-it-once-space-is-free",
+      "ok": true,
+      "known": false,
+      "detail": "edit 2 is stored"
+    },
+    {
+      "viewport": "tablet-820x1180",
+      "module": "bcf",
+      "name": "bcf-survives-reload",
+      "ok": true,
+      "known": false,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-820x1180",
+      "module": "location",
+      "name": "location-first-edit-stored-with-room",
+      "ok": true,
+      "known": false,
+      "detail": "key xray.component-location.v2:[\"job-40c99792-9f56-45f6-9316-20a1e97547f8\""
+    },
+    {
+      "viewport": "tablet-820x1180",
+      "module": "location",
+      "name": "location-storage-really-full",
+      "ok": true,
+      "known": false,
+      "detail": "probe write: QuotaExceededError; chunks 13"
+    },
+    {
+      "viewport": "tablet-820x1180",
+      "module": "location",
+      "name": "location-says-it-was-not-saved",
+      "ok": true,
+      "known": false,
+      "detail": "This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged. | Unsaved details"
+    },
+    {
+      "viewport": "tablet-820x1180",
+      "module": "location",
+      "name": "location-no-raw-exception-text",
+      "ok": true,
+      "known": false,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-820x1180",
+      "module": "location",
+      "name": "location-every-record-byte-for-byte-unchanged",
+      "ok": true,
+      "known": false,
+      "detail": "{\"changed\":[],\"added\":[],\"removed\":[]}"
+    },
+    {
+      "viewport": "tablet-820x1180",
+      "module": "location",
+      "name": "location-typed-work-kept",
+      "ok": true,
+      "known": false,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-820x1180",
+      "module": "location",
+      "name": "location-retry-stores-it-once-space-is-free",
+      "ok": true,
+      "known": false,
+      "detail": "edit 2 is stored"
+    },
+    {
+      "viewport": "tablet-820x1180",
+      "module": "location",
+      "name": "location-survives-reload",
+      "ok": true,
+      "known": false,
+      "detail": ""
+    }
+  ],
+  "sourceAfter": {
+    "commit": "74297fffaff81867df1f391c2f477f9bb395432c",
+    "subject": "fix(B-13): the BCF panel and the location dialog say 'this browser's storage is full' in plain words instead of printing the raw exception (test first: 1 of 3 red on the tip, 3 of 3 green) # checkpoint: b13-modules-h0a",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "checkTotals": {
+    "tablet-820x1180": {
+      "total": 16,
+      "passed": 16,
+      "knownGapRows": 0
+    }
+  },
+  "finishedAt": "2026-11-06T11:43:46.641Z"
+}

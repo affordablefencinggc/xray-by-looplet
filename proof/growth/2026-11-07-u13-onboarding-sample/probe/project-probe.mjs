@@ -1,0 +1,61 @@
+// Exploration probe 3 (wk-b12, 2026-11-07): the Project dialog with a demonstration project and a second project: library, delete, backups, restore.
+import { chromium } from "playwright";
+import { bootPage, clean } from "../../2026-10-27-lifecycle-lib/lib.mjs";
+import { snapshotStorage, diffSnapshots } from "../../2026-11-06-i13-i14/browser/lib.mjs";
+import { mkdirSync } from "node:fs";
+
+const base = process.argv[2] ?? "http://127.0.0.1:8128/";
+const out = new URL("./out/", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+mkdirSync(out, { recursive: true });
+const browser = await chromium.launch({ headless: true });
+const errors = [];
+const vp = process.argv.includes("--tablet") ? { name: "tablet", width: 834, height: 1112 } : { name: "desktop", width: 1280, height: 800 };
+const { page } = await bootPage(browser, vp, base, errors);
+const squash = (t) => clean(t).replace(/\s+/g, " ").trim();
+const dialogText = async () => squash(await page.evaluate(() => (document.querySelector('[role="dialog"]') ?? document.body).innerText));
+const dialogButtons = async () => squash(JSON.stringify(await page.evaluate(() => [...(document.querySelector('[role="dialog"]') ?? document.body).querySelectorAll("button")].map((b) => (b.getAttribute("aria-label") || b.textContent || "").trim()).filter(Boolean))));
+await page.getByRole("button", { name: "Design", exact: true }).first().click();
+await page.waitForTimeout(1200);
+await page.getByRole("button", { name: "Load demonstration", exact: true }).click();
+await page.waitForTimeout(1500);
+const jobBefore = await page.evaluate(() => JSON.parse(localStorage.getItem("xray:fencing-job:v2")).id);
+await page.getByRole("button", { name: /^Project/ }).first().click();
+await page.waitForTimeout(900);
+console.log("DIALOG buttons:", (await dialogButtons()).slice(0, 1500));
+// click New
+const newBtn = page.getByRole("dialog").getByRole("button", { name: /^New/ }).first();
+console.log("New button count", await newBtn.count());
+await newBtn.click().catch((e) => console.log("new click failed", String(e).slice(0, 120)));
+await page.waitForTimeout(900);
+console.log("AFTER New click:", (await dialogText()).slice(0, 900));
+console.log("buttons:", (await dialogButtons()).slice(0, 900));
+await page.screenshot({ path: out + vp.name + "-20-new-dialog.png" });
+await page.getByRole("button", { name: /Save and start new project/ }).first().click().catch((e) => console.log("save-start failed", String(e).slice(0, 120)));
+await page.waitForTimeout(2500);
+const jobAfter = await page.evaluate(() => JSON.parse(localStorage.getItem("xray:fencing-job:v2")).id);
+console.log("job ids", jobBefore, "->", jobAfter);
+const keys = await page.evaluate(() => Object.keys(localStorage).sort());
+console.log("LS keys now:", JSON.stringify(keys));
+await page.screenshot({ path: out + vp.name + "-21-after-new.png" });
+// reopen Project dialog: library
+await page.getByRole("button", { name: /^Project/ }).first().click();
+await page.waitForTimeout(900);
+console.log("DIALOG 2 text:", (await dialogText()).slice(0, 1600));
+console.log("DIALOG 2 buttons:", (await dialogButtons()).slice(0, 1500));
+await page.screenshot({ path: out + vp.name + "-22-project-dialog-2.png" });
+
+const lib = page.getByRole("dialog").getByRole("button", { name: "Project library", exact: true }).first();
+console.log("library btn", await lib.count());
+await lib.click();
+await page.waitForTimeout(1200);
+console.log("LIB text:", (await dialogText()).slice(0, 2500));
+console.log("LIB buttons:", (await dialogButtons()).slice(0, 1800));
+await page.screenshot({ path: out + vp.name + "-23-library.png" });
+const bk = page.getByRole("dialog").getByRole("button", { name: "Backups", exact: true }).first();
+await bk.click().catch((e) => console.log("backups click failed", String(e).slice(0, 100)));
+await page.waitForTimeout(1200);
+console.log("BACKUPS text:", (await dialogText()).slice(0, 2500));
+console.log("BACKUPS buttons:", (await dialogButtons()).slice(0, 1800));
+await page.screenshot({ path: out + vp.name + "-24-backups.png" });
+console.log("errors", JSON.stringify(errors));
+await browser.close();

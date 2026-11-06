@@ -8,12 +8,17 @@
  * The record names the source (commit, number of uncommitted changed files, SHA-256 of those changes: scripts/source-identity.mjs) and every
  * file the build wrote, with its size and SHA-256, plus one SHA-256 over that whole list. The record itself is written next to the output,
  * never inside it, so it is not one of its own artifacts.
+ *
+ * Z-01: a record of a tree with uncommitted changes also keeps the changes. `source.changes` names each changed path with its git status, and
+ * the exact bytes `source.diffSha256` covers are written beside the record as `<record name>.changes` (named in `source.changesFile`): the git
+ * diff (`source.trackedDiffBytes` bytes), then "\nuntracked <path>\n" and the bytes of each untracked file (`bytes` in its `changes` entry).
+ * `verify` checks that file against the recorded hash. A clean tree has no changes file, and an old one beside the record is removed.
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { sourceIdentity } from "./source-identity.mjs";
+import { sourceChanges } from "./source-identity.mjs";
 
 export const BUILD_IDENTITY_SCHEMA = "xray.build-identity/v1";
 
@@ -62,10 +67,43 @@ export function artifactsDigest(artifacts) {
   return hash.digest("hex");
 }
 
-export function recordIdentity(root, outDir) {
+/** The record, and the exact changes bytes its `source.diffSha256` covers (null for a clean tree or no git tree). The tree is read once. */
+export function recordBuild(root, outDir, changesFile = "build-identity.changes") {
   const artifacts = artifactHashes(outDir);
-  return { schema: BUILD_IDENTITY_SCHEMA, source: sourceIdentity(root), output: relative(root, outDir).split("\\").join("/"), files: artifacts.length,
+  const found = sourceChanges(root);
+  const source = !found ? null : { commit: found.commit, changedFiles: found.changedFiles, diffSha256: found.diffSha256, changes: found.entries,
+    ...(found.changedFiles ? { trackedDiffBytes: found.trackedDiffBytes, changesFile } : {}) };
+  const record = { schema: BUILD_IDENTITY_SCHEMA, source, output: relative(root, outDir).split("\\").join("/"), files: artifacts.length,
     bytes: artifacts.reduce((n, a) => n + a.bytes, 0), buildTimeFields: BUILD_TIME_FIELDS, artifactsSha256: artifactsDigest(artifacts), artifacts };
+  return { record, changesBytes: found && found.changedFiles ? found.bytes : null };
+}
+
+export function recordIdentity(root, outDir) {
+  return recordBuild(root, outDir).record;
+}
+
+/**
+ * Whether the changes file kept beside a record is the one the record's hash covers: "clean" (the record names no changes), "matches",
+ * "missing" (the record names a file that is not in `recordDir`) or "mismatch" (its SHA-256 is not the recorded one).
+ */
+export function checkChangesFile(record, recordDir) {
+  const source = record?.source;
+  if (!source || !source.diffSha256) return { status: "clean" };
+  const path = join(recordDir, source.changesFile ?? "");
+  if (!source.changesFile || !existsSync(path)) return { status: "missing" };
+  const sha256 = createHash("sha256").update(readFileSync(path)).digest("hex");
+  return sha256 === source.diffSha256 ? { status: "matches", sha256 } : { status: "mismatch", sha256 };
+}
+
+/** Writes the record to `to` and, for a dirty tree, the changes beside it (a changes file left by an earlier build is removed first). */
+export function writeBuildRecord(root, outDir, to) {
+  const changesFile = to.replace(/^.*[\\/]/, "").replace(/\.json$/i, "") + ".changes";
+  const changesTo = join(dirname(to), changesFile);
+  const { record, changesBytes } = recordBuild(root, outDir, changesFile);
+  rmSync(changesTo, { force: true });
+  if (changesBytes) writeFileSync(changesTo, changesBytes);
+  writeFileSync(to, JSON.stringify(record, null, 2) + "\n");
+  return { record, to, changesTo: changesBytes ? changesTo : null };
 }
 
 /** What differs between a recorded build and the files now in `outDir`: missing, extra and changed paths. */
@@ -87,15 +125,16 @@ if (isMain) {
   if (!existsSync(outDir)) { console.error(`No build output at ${outDir}. Run the build first.`); process.exit(2); }
   if (command === "record") {
     const to = resolve(root, option("--to", join(dirname(outDir), "build-identity.json")));
-    const record = recordIdentity(root, outDir);
-    writeFileSync(to, JSON.stringify(record, null, 2) + "\n");
+    const { record, changesTo } = writeBuildRecord(root, outDir, to);
     const src = record.source;
-    console.log(`Build identity: ${record.files} files, ${record.bytes} bytes, artifacts SHA-256 ${record.artifactsSha256}; source ${src ? src.commit.slice(0, 12) + (src.changedFiles ? ` with ${src.changedFiles} changed files (changes SHA-256 ${src.diffSha256.slice(0, 12)})` : " (clean)") : "not a git tree"}. Written to ${relative(root, to)}.`);
+    console.log(`Build identity: ${record.files} files, ${record.bytes} bytes, artifacts SHA-256 ${record.artifactsSha256}; source ${src ? src.commit.slice(0, 12) + (src.changedFiles ? ` with ${src.changedFiles} changed files (changes SHA-256 ${src.diffSha256.slice(0, 12)})` : " (clean)") : "not a git tree"}. Written to ${relative(root, to)}${changesTo ? ` with the changes in ${relative(root, changesTo)}` : ""}.`);
   } else if (command === "verify" && maybeFile) {
-    const record = JSON.parse(readFileSync(resolve(root, maybeFile), "utf8"));
+    const recordPath = resolve(root, maybeFile);
+    const record = JSON.parse(readFileSync(recordPath, "utf8"));
     const result = compareToRecord(record, outDir);
-    console.log(JSON.stringify({ identical: result.identical, recorded: record.artifactsSha256, rebuilt: result.artifactsSha256, missing: result.missing.slice(0, 20), extra: result.extra.slice(0, 20), changed: result.changed.slice(0, 20), counts: { missing: result.missing.length, extra: result.extra.length, changed: result.changed.length } }, null, 2));
-    process.exit(result.identical ? 0 : 1);
+    const changes = checkChangesFile(record, dirname(recordPath));
+    console.log(JSON.stringify({ identical: result.identical, recorded: record.artifactsSha256, rebuilt: result.artifactsSha256, missing: result.missing.slice(0, 20), extra: result.extra.slice(0, 20), changed: result.changed.slice(0, 20), counts: { missing: result.missing.length, extra: result.extra.length, changed: result.changed.length }, changes: changes.status }, null, 2));
+    process.exit(result.identical && changes.status !== "mismatch" ? 0 : 1);
   } else {
     console.error("usage: node scripts/build-identity.mjs record [--out dir] [--to file] | verify <identity.json> [--out dir]");
     process.exit(2);

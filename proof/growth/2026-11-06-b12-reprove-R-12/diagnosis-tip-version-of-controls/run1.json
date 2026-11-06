@@ -1,0 +1,456 @@
+{
+  "schema": "xray.r12.federated-models/v2",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "green",
+  "startedAt": "2026-11-06T10:00:03.804Z",
+  "source": {
+    "commit": "6e3f40bcdb87ea26120afd67cf494ea1949d74a2",
+    "srcChanges": "M src/studio/ModelFederationControls.tsx",
+    "srcDiff": ""
+  },
+  "fixtures": {
+    "modelB": {
+      "path": "public/models/caroline/source-building.json",
+      "sha256": "951b39bc244038df66d6dc1ecb19b8790b400f79326e75944ea3674e6180bd5b",
+      "bounds": {
+        "min": [
+          -2.0062,
+          -0.64,
+          -3.242333
+        ],
+        "max": [
+          9.3214,
+          7.0254,
+          7.2136
+        ]
+      },
+      "knownPoint": {
+        "object": "ground-main",
+        "vertex": 1,
+        "local": [
+          7.3152,
+          -0.254,
+          0
+        ]
+      }
+    }
+  },
+  "handCalculation": {
+    "aOrigin": [
+      -6,
+      0,
+      4
+    ],
+    "bOrigin": [
+      30,
+      0.5,
+      -8
+    ],
+    "bRotationDeg": [
+      0,
+      90,
+      0
+    ],
+    "rule": "Rotation Y 90 sends (x, y, z) to (z, y, -x); then the origin is added",
+    "knownPointShared": [
+      30,
+      0.246,
+      -15.3152
+    ],
+    "bExtents": {
+      "min": [
+        26.757667,
+        -0.14,
+        -17.3214
+      ],
+      "max": [
+        37.2136,
+        7.5254,
+        -5.9938
+      ]
+    }
+  },
+  "input": "Playwright bundled Chromium headless, fresh context per viewport; real clicks, key presses (typing into fields, Shift+ArrowLeft and Home on the 3D view), select choices and pointer drags; the design is shown with the Show my design button",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "identities",
+          "pass": true,
+          "detail": [
+            "08eda4cf48cd0c5cf10c997a33dff0db6c14b4d17315da66f26dd74d59f3b6ab",
+            "951b39bc244038df66d6dc1ecb19b8790b400f79326e75944ea3674e6180bd5b"
+          ]
+        },
+        {
+          "id": "versions-disciplines-origins-stated",
+          "pass": true
+        },
+        {
+          "id": "extents-and-gap-equal-hand-calculation",
+          "pass": true,
+          "detail": {
+            "statedA": {
+              "min": [
+                -7.085,
+                -0.65,
+                2.915
+              ],
+              "max": [
+                4.085,
+                4.443,
+                11.085
+              ]
+            },
+            "statedB": {
+              "min": [
+                26.758,
+                -0.14,
+                -17.321
+              ],
+              "max": [
+                37.214,
+                7.525,
+                -5.994
+              ]
+            },
+            "gap": [
+              22.672667,
+              0,
+              8.9088
+            ]
+          }
+        },
+        {
+          "id": "known-point-lands-where-hand-calculation-says",
+          "pass": true,
+          "detail": {
+            "label": "first alignment",
+            "text": "B point 7.315 m, -0.254 m, 0.000 m in its own coordinates lands at 30.000 m, 0.246 m, -15.315 m in the shared frame.",
+            "shared": [
+              30,
+              0.246,
+              -15.3152
+            ],
+            "probeText": "The nearest drawn vertex of B is 0.000 m from the checked point: the point is drawn on the model where its stated placement puts it.",
+            "probe": {
+              "member": "caroline",
+              "point": [
+                30,
+                0.246,
+                -15.3152
+              ],
+              "nearestVertex": [
+                30,
+                0.2460000067949295,
+                -15.315199851989746
+              ],
+              "distance": 1.481661451514281e-7,
+              "pixel": [
+                266,
+                178
+              ]
+            },
+            "atMarker": [
+              200,
+              23,
+              125
+            ],
+            "atMarkerIsMarker": true,
+            "amberRound": 1562
+          }
+        },
+        {
+          "id": "drawn-inside-stated-extents",
+          "pass": true
+        },
+        {
+          "id": "pointer-and-keys",
+          "pass": true
+        },
+        {
+          "id": "identity-version-discipline-origin-kept-after-reload",
+          "pass": true,
+          "detail": {
+            "identities": [
+              "08eda4cf48cd0c5cf10c997a33dff0db6c14b4d17315da66f26dd74d59f3b6ab",
+              "951b39bc244038df66d6dc1ecb19b8790b400f79326e75944ea3674e6180bd5b"
+            ],
+            "fields": {
+              "A": {
+                "version": "Design rev A",
+                "discipline": "Architecture",
+                "origin": [
+                  -6,
+                  0,
+                  4
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "B": {
+                "version": "Caroline issue 1",
+                "discipline": "Structure",
+                "origin": [
+                  30,
+                  0.5,
+                  -8
+                ],
+                "rotation": [
+                  0,
+                  90,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "known-point-same-after-reload",
+          "pass": true
+        },
+        {
+          "id": "changed-design-reported-out-of-date",
+          "pass": true
+        },
+        {
+          "id": "all",
+          "pass": true
+        }
+      ],
+      "showDesign": "Show my design",
+      "identities": [
+        "08eda4cf48cd0c5cf10c997a33dff0db6c14b4d17315da66f26dd74d59f3b6ab",
+        "951b39bc244038df66d6dc1ecb19b8790b400f79326e75944ea3674e6180bd5b"
+      ],
+      "ownA": {
+        "min": [
+          -1.085,
+          -0.65,
+          -1.085
+        ],
+        "max": [
+          10.085,
+          4.443,
+          7.085
+        ]
+      },
+      "summary": "A \u00b7 Courtyard studio / demonstration \u00b7 version Design rev A \u00b7 Architecture \u00b7 revision 08eda4cf48cd Origin -6.000 m, 0.000 m, 4.000 m \u00b7 rotation 0.00\u00b0, 0.00\u00b0, 0.00\u00b0 B \u00b7 Caroline's Farmhouse \u00b7 version Caroline issue 1 \u00b7 Structure \u00b7 revision 951b39bc2440 Origin 30.000 m, 0.500 m, -8.000 m \u00b7 rotation 0.00\u00b0, 90.00\u00b0, 0.00\u00b0 B\u2212A origin delta 36.000 m, 0.500 m, -12.000 m \u00b7 XYZ angle component delta 0.00\u00b0, 90.00\u00b0, 0.00\u00b0 A extents -7.085 m, -0.650 m, 2.915 m to 4.085 m, 4.443 m, 11.085 m; B extents 26.758 m, -0.140 m, -17.321 m to 37.214 m, 7.525 m, -5.994 m. The extents do not overlap: the gap is 22.673 m, 0.000 m, 8.909 m along X, Y, Z. A B A \u00b7 Courtyard studio / demonstration B \u00b7 Caroline's Farmhouse Fit both models Check a point Type a point in one model's own coordinates and units. It is placed by that model's stated units, rotation and origin, stated in the shared frame and marked in the 3D view, with how far it is from that model's nearest drawn vertex. Point in model A \u00b7 Courtyard studio ",
+      "extentsText": "A extents -7.085 m, -0.650 m, 2.915 m to 4.085 m, 4.443 m, 11.085 m; B extents 26.758 m, -0.140 m, -17.321 m to 37.214 m, 7.525 m, -5.994 m. The extents do not overlap: the gap is 22.673 m, 0.000 m, 8.909 m along X, Y, Z.",
+      "pixels": {
+        "amber": 2191,
+        "teal": 1115,
+        "marker": 75,
+        "hash": 566143636,
+        "width": 357,
+        "height": 320
+      },
+      "handGap": [
+        22.672667,
+        0,
+        8.9088
+      ],
+      "knownPoint": {
+        "label": "first alignment",
+        "text": "B point 7.315 m, -0.254 m, 0.000 m in its own coordinates lands at 30.000 m, 0.246 m, -15.315 m in the shared frame.",
+        "shared": [
+          30,
+          0.246,
+          -15.3152
+        ],
+        "probeText": "The nearest drawn vertex of B is 0.000 m from the checked point: the point is drawn on the model where its stated placement puts it.",
+        "probe": {
+          "member": "caroline",
+          "point": [
+            30,
+            0.246,
+            -15.3152
+          ],
+          "nearestVertex": [
+            30,
+            0.2460000067949295,
+            -15.315199851989746
+          ],
+          "distance": 1.481661451514281e-7,
+          "pixel": [
+            266,
+            178
+          ]
+        },
+        "atMarker": [
+          200,
+          23,
+          125
+        ],
+        "atMarkerIsMarker": true,
+        "amberRound": 1562
+      },
+      "drawn": {
+        "designed": {
+          "vertices": 726,
+          "bounds": "{\"min\":[-6.585,-0.15,3.415],\"max\":[3.585,3.943,10.585]}"
+        },
+        "caroline": {
+          "vertices": 10079,
+          "bounds": "{\"min\":[26.758,-0.14,-17.321],\"max\":[37.214,7.525,-5.994]}"
+        }
+      },
+      "pixelHashes": {
+        "first": 566143636,
+        "turned": 178891434,
+        "refit": 566143636,
+        "keyed": 883743483,
+        "home": 566143636
+      },
+      "markerPixels": {
+        "first": [
+          266,
+          178
+        ],
+        "turned": [
+          131,
+          141
+        ],
+        "keyed": [
+          260,
+          164
+        ]
+      },
+      "showDesignAfterReload": "Show my design",
+      "savedAfterReload": "Saved alignment \u00b7 2026-11-06T10:00:32.104Z A \u00b7 Courtyard studio / demonstration \u00b7 version Design rev A \u00b7 Architecture \u00b7 origin -6.000 m, 0.000 m, 4.000 m \u00b7 rotation 0\u00b0, 0\u00b0, 0\u00b0 \u00b7 revision 08eda4cf48cd \u00b7 matches the model loaded now B \u00b7 Caroline's Farmhouse \u00b7 version Caroline issue 1 \u00b7 Structure \u00b7 origin 30.000 m, 0.500 m, -8.000 m \u00b7 rotation 0\u00b0, 90\u00b0, 0\u00b0 \u00b7 revision 951b39bc2440 \u00b7 matches the model loaded now This saved alignment still describes both loaded models. Use saved alignment",
+      "fieldsAfterReload": {
+        "A": {
+          "version": "Design rev A",
+          "discipline": "Architecture",
+          "origin": [
+            -6,
+            0,
+            4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "B": {
+          "version": "Caroline issue 1",
+          "discipline": "Structure",
+          "origin": [
+            30,
+            0.5,
+            -8
+          ],
+          "rotation": [
+            0,
+            90,
+            0
+          ]
+        }
+      },
+      "knownPointAfterReload": {
+        "label": "after reload",
+        "text": "B point 7.315 m, -0.254 m, 0.000 m in its own coordinates lands at 30.000 m, 0.246 m, -15.315 m in the shared frame.",
+        "shared": [
+          30,
+          0.246,
+          -15.3152
+        ],
+        "probeText": "The nearest drawn vertex of B is 0.000 m from the checked point: the point is drawn on the model where its stated placement puts it.",
+        "probe": {
+          "member": "caroline",
+          "point": [
+            30,
+            0.246,
+            -15.3152
+          ],
+          "nearestVertex": [
+            30,
+            0.2460000067949295,
+            -15.315199851989746
+          ],
+          "distance": 1.481661451514281e-7,
+          "pixel": [
+            266,
+            178
+          ]
+        },
+        "atMarker": [
+          200,
+          23,
+          125
+        ],
+        "atMarkerIsMarker": true,
+        "amberRound": 1562
+      },
+      "showDesignAfterChange": "Show my latest design",
+      "savedAfterChange": "Saved alignment \u00b7 2026-11-06T10:00:32.104Z A \u00b7 Courtyard studio / demonstration \u00b7 version Design rev A \u00b7 Architecture \u00b7 origin -6.000 m, 0.000 m, 4.000 m \u00b7 rotation 0\u00b0, 0\u00b0, 0\u00b0 \u00b7 revision 08eda4cf48cd \u00b7 has changed since this alignment was saved (saved revision 08eda4cf48cd, now 2c38b25ef2bb) B \u00b7 Caroline's Farmhouse \u00b7 version Caroline issue 1 \u00b7 Structure \u00b7 origin 30.000 m, 0.500 m, -8.000 m \u00b7 rotation 0\u00b0, 90\u00b0, 0\u00b0 \u00b7 revision 951b39bc2440 \u00b7 matches the model loaded now Out of date: align again and save, or load the models it was saved with. Use saved alignment"
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [],
+      "showDesign": "Show my design",
+      "identities": [
+        "4b251dc7070325f923f4dce280b1a8ef478a6fb558c585b1394ed9066492025a",
+        "1f6ea2a23b8a15e0ddfdc95919d600a3881cc53d98266d37fe809f21dbe0e62c"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-aligned-known-point.png",
+      "label": "Design (teal) at origin (-6, 0, 4) and Caroline (amber) at (30, 0.5, -8) turned 90 degrees about Y; the slab corner checked point marked",
+      "bytes": 129200,
+      "sha256": "ae49e7221a62551c6ea9b58c73c379aecf1924816123f6e083b8949060304acf"
+    },
+    {
+      "file": "runs/desktop-1280x800/01a-stated-versions-origins-extents.png",
+      "label": "The stated versions, disciplines, revisions, origins, rotation, extents and gap",
+      "bytes": 149855,
+      "sha256": "485e71a8589e647c0ed59f97318f6f7fdd15e8d4b6f1937798aa05e664a23a4e"
+    },
+    {
+      "file": "runs/desktop-1280x800/01b-stated-known-point.png",
+      "label": "Check a point: the slab corner typed in B's own metres and where it lands in the shared frame",
+      "bytes": 141997,
+      "sha256": "d556be06e3aedd0361e021e3f5386ec8e3663f3171e41920297ce9ef0b6058d4"
+    },
+    {
+      "file": "runs/desktop-1280x800/02-after-reload-known-point-again.png",
+      "label": "After a reload and Use saved alignment: the same known point lands in the same place on Caroline",
+      "bytes": 129225,
+      "sha256": "38ff3c0dec7f75321fcf976056b6bcf69838a5875b0d11c151b35ef44c08327c"
+    },
+    {
+      "file": "runs/desktop-1280x800/02b-after-reload-stated-known-point.png",
+      "label": "After a reload: the same known point stated in the same place",
+      "bytes": 142021,
+      "sha256": "fccc8a03bf4c843a60cb5789d91b624bbdb452a595b7630c62faef0166542649"
+    },
+    {
+      "file": "runs/desktop-1280x800/03-saved-alignment-matches-after-reload.png",
+      "label": "After a reload: the saved alignment lists both models' versions, disciplines, origins and identities, and matches both",
+      "bytes": 140890,
+      "sha256": "9b3133f58ccb1dacd013ffaf1d8d8d50ec07663f51fd33e7e807f9c0340a8365"
+    },
+    {
+      "file": "runs/desktop-1280x800/04-design-changed-alignment-out-of-date.png",
+      "label": "Wall 2 raised in Design: the saved alignment says model A has changed and is out of date; B still matches",
+      "bytes": 147179,
+      "sha256": "c8ee9d106f08dbd42df1173f42c9df756a790a74cf4894dc15743112a7358429"
+    }
+  ],
+  "failures": [
+    {
+      "viewport": "tablet-834x1112",
+      "error": "model B's identity is the SHA-256 of the Caroline scene file + actual - expected  + '1f6ea2a23b8a15e0ddfdc95919d600a3881cc53d98266d37fe809f21dbe0e62c'"
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-11-06T10:01:12.105Z",
+  "result": "FAIL"
+}

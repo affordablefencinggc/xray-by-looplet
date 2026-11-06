@@ -1,0 +1,64 @@
+{
+  "schema": "xray.z01.about-this-copy/v2",
+  "baseUrl": "http://127.0.0.1:8123/",
+  "mode": "red",
+  "startedAt": "2026-11-06T08:25:33.718Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "6e08fe0b99514140687e7d5e5c65f0caa412cd3f",
+    "subject": "proof(Z-01): the 2026-10-29 About harness and tree measurer copied unchanged (cmp) # checkpoint: z01-proof-harness",
+    "changes": "M scripts/source-identity.mjs"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "Settings > About this build: the source this copy was built from (dev-dirty)",
+      "file": "runs-red/desktop-1280x800/01-about-this-copy-dev-dirty.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 143503,
+      "sha256": "0e299bf2aa776bbc1dd35bfd090b22628719d09f37f677f234baef393a3bb81d"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "server": "dev",
+  "label": "dev-dirty",
+  "expected": {
+    "measuredAt": "2026-11-06T08:25:33.032Z",
+    "commit": "6e08fe0b99514140687e7d5e5c65f0caa412cd3f",
+    "changedFiles": 3,
+    "diffSha256": "693b96ffc42365be51091c5bfa36d20f1caec6dea336617f976be7385989da1f",
+    "entries": [
+      {
+        "code": " M",
+        "path": "proof/growth/2026-10-29-z01-build-identity/fixture/tracked-note.txt"
+      },
+      {
+        "code": " M",
+        "path": "scripts/source-identity.mjs"
+      },
+      {
+        "code": "??",
+        "path": "proof/growth/2026-11-06-z01-build-identity/fixture/untracked-note.txt"
+      }
+    ]
+  },
+  "treeNow": {
+    "commit": "6e08fe0b99514140687e7d5e5c65f0caa412cd3f",
+    "changedFiles": 3,
+    "diffSha256": "693b96ffc42365be51091c5bfa36d20f1caec6dea336617f976be7385989da1f"
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "failure": "About names this copy's source in its sentence\n+ actual - expected\n\n+ 'This copy: Built from commit 6e08fe0b9951 plus uncommitted changes in 2 files (changes SHA-256 2315f03f749a).'\n- 'This copy: Built from commit 6e08fe0b9951 plus uncommitted changes in 3 files (changes SHA-256 693b96ffc423).'\n @ z01-about-this-copy.mjs:66:12",
+  "finishedAt": "2026-11-06T08:25:43.599Z"
+}

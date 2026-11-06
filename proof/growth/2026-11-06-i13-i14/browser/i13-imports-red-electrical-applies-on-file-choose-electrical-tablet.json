@@ -1,0 +1,273 @@
+{
+  "schema": "xray.i13.imports-unchanged/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red:electrical-applies-on-file-choose",
+  "startedAt": "2026-11-06T07:45:06.347Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "732b1ada809f0bb031d5f330714faaae2ddea5df",
+    "subject": "feat(i14): the GeoJSON reference-line export and the BCF 2.1 export list their supported scope and the losses detected for the design on screen, each held against the file the exporter writes; new module exchangeReports.ts, report fold-outs in the GeoJSON controls and the BCF panel, BCF export notice names the losses # checkpoint: i14-reports-h0",
+    "changes": "M src/studio/industries/electrical/LoadScheduleImportBox.tsx"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "electrical-loads-valid-not-applied review",
+      "file": "runs-red/electrical-applies-on-file-choose/tablet-834x1112/64-electrical-loads-read-not-applied.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 72742,
+      "sha256": "ecbe542919729c9630d882329b596cd808533906d00a1aca9a7f439973cf09c4"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "tablet-834x1112",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "electrical-import-boxes-found",
+      "pass": true,
+      "detail": {
+        "count": 10,
+        "legends": [
+          "Import a cable table from CSV",
+          "Import circuit loads and board ways from a CSV",
+          "Import boards and their ways from a CSV",
+          "Import test results from a CSV",
+          "Import circuit mentions from a CSV",
+          "Import controls I/O rows from a CSV",
+          "Import instrument tags from a CSV",
+          "Import ports, fibres and splices from a CSV",
+          "Import supplied security device records from a CSV",
+          "Import legacy containment routes and segments from a CSV"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "electrical-loads-valid-not-applied-review-shown",
+      "pass": true,
+      "detail": {
+        "review": "circuit,board,way,load kw,diversity C1,DB-1,1,3.5,0.8 C2,DB-1,2,2.5,0.6",
+        "expected": [
+          "circuit,board,way,load kw,diversity",
+          "C1,DB-1,1,3.5,0.8"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "electrical-loads-valid-not-applied-storage-unchanged",
+      "pass": false,
+      "detail": {
+        "diff": {
+          "added": [
+            "ls:xray.industry-drafts.v1:job-ada6e9aa-8151-416b-b83d-d607f2a18847"
+          ],
+          "removed": [],
+          "changed": [],
+          "same": false
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "electrical-loads-valid-not-applied-storage-unchanged-late",
+      "pass": false,
+      "detail": {
+        "diff": {
+          "added": [
+            "ls:xray.industry-drafts.v1:job-ada6e9aa-8151-416b-b83d-d607f2a18847"
+          ],
+          "removed": [],
+          "changed": [],
+          "same": false
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "electrical-loads-valid-not-applied-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          1,
+          1
+        ],
+        "documents": [
+          0,
+          0
+        ],
+        "photos": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "electrical-loads-valid-not-applied-page-still-answers",
+      "pass": true,
+      "detail": {
+        "tabMs": 109,
+        "tabError": null
+      }
+    }
+  ],
+  "result": "PASS",
+  "cases": [
+    {
+      "run": "tablet-834x1112",
+      "id": "electrical-loads-valid-not-applied",
+      "label": "Import circuit loads: a valid CSV is read into the box, the Import button is not pressed",
+      "expect": "review",
+      "settled": true,
+      "ms": 165,
+      "said": "circuit,board,way,load kw,diversity C1,DB-1,1,3.5,0.8 C2,DB-1,2,2.5,0.6",
+      "review": "circuit,board,way,load kw,diversity C1,DB-1,1,3.5,0.8 C2,DB-1,2,2.5,0.6",
+      "tabMs": 109,
+      "storage": {
+        "before": {
+          "idb": 0,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterOutcome": {
+          "idb": 0,
+          "ls": 14,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 0,
+          "ls": 15,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffOutcome": {
+          "added": [
+            "ls:xray.industry-drafts.v1:job-ada6e9aa-8151-416b-b83d-d607f2a18847"
+          ],
+          "removed": [],
+          "changed": [],
+          "same": false
+        },
+        "diffLate": {
+          "added": [
+            "ls:xray.industry-drafts.v1:job-ada6e9aa-8151-416b-b83d-d607f2a18847"
+          ],
+          "removed": [],
+          "changed": [],
+          "same": false
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 1,
+          "documents": 0,
+          "photos": 0
+        },
+        "after": {
+          "revision": 1,
+          "documents": 0,
+          "photos": 0
+        }
+      }
+    }
+  ],
+  "observations": [
+    {
+      "run": "tablet-834x1112",
+      "id": "electrical-import-boxes",
+      "text": "[\"Import a cable table from CSV\",\"Import circuit loads and board ways from a CSV\",\"Import boards and their ways from a CSV\",\"Import test results from a CSV\",\"Import circuit mentions from a CSV\",\"Import controls I/O rows from a CSV\",\"Import instrument tags from a CSV\",\"Import ports, fibres and splices from a CSV\",\"Import supplied security device records from a CSV\",\"Import legacy containment routes and segments from a CSV\"]"
+    }
+  ],
+  "defects": [],
+  "wording": [],
+  "harness": {
+    "sha256": "2c6ee1f3d38f554ebfcdbfb519bb22a858c81efdc13728061ceba5ead8b531a1",
+    "groups": "71686a4cc3b704ae63323776a88524377b179c6dc5a2a391cf04dc9924c0429e",
+    "engine": "29c3bab068cc735a06a7ffd5b10291a046aa38bd76134d1b05661da84e5c11f9"
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "summary": {
+    "checks": 7,
+    "passed": 5,
+    "failed": [
+      "tablet-834x1112:electrical-loads-valid-not-applied-storage-unchanged",
+      "tablet-834x1112:electrical-loads-valid-not-applied-storage-unchanged-late"
+    ]
+  },
+  "break": {
+    "name": "electrical-applies-on-file-choose",
+    "file": "src/studio/industries/electrical/LoadScheduleImportBox.tsx",
+    "from": "    setText(await file.text());",
+    "to": "    { const t = await file.text(); setText(t); const r = parseLoadScheduleCsv(t, { fileName: importSourceName(file.name), existingLoadSources, existingAssignmentCount }); if (r.ok) onImport(r.loads, r.ways); }",
+    "groups": [
+      "electrical"
+    ],
+    "only": [
+      "electrical-loads-valid-not-applied"
+    ],
+    "expectFail": [
+      "electrical-loads-valid-not-applied-storage-unchanged",
+      "electrical-loads-valid-not-applied-storage-unchanged-late"
+    ]
+  },
+  "restore": {
+    "file": "src/studio/industries/electrical/LoadScheduleImportBox.tsx",
+    "blobBefore": "196d670f30c93ca60107787dfdd0006c2310cd91",
+    "blobAfter": "196d670f30c93ca60107787dfdd0006c2310cd91",
+    "identical": true,
+    "srcClean": true,
+    "srcChanges": ""
+  },
+  "redVerdict": {
+    "failedPerRun": {
+      "tablet-834x1112": [
+        "electrical-loads-valid-not-applied-storage-unchanged",
+        "electrical-loads-valid-not-applied-storage-unchanged-late"
+      ]
+    },
+    "expected": [
+      "electrical-loads-valid-not-applied-storage-unchanged",
+      "electrical-loads-valid-not-applied-storage-unchanged-late"
+    ],
+    "exactlyTheExpectedChecksFailedAtEverySize": true,
+    "restoredByteForByte": true
+  },
+  "finishedAt": "2026-11-06T07:45:19.810Z"
+}

@@ -15,6 +15,10 @@ import {
   type PlanBounds,
 } from "./componentLocation";
 import { WorkspaceDialog } from "./WorkspaceDialog";
+// B-12: a save is refused when another window saved this part's details after this window read them.
+import { LOCATION_NEWER_COPY, rememberRead, writeUnlessChangedElsewhere } from "./staleRecordGuards";
+// B-13: a browser with no room left says so in plain words, never the raw exception (it names the API and the storage key).
+import { plainStorageMessage } from "../lib/storageFailure";
 
 type MapKind = "building" | "room" | "part" | "source";
 const titles: Record<MapKind, string> = {
@@ -214,11 +218,13 @@ export function ComponentLocationMaps({
     [open, setOpen] = useState<MapKind | null>(null),
     [activeMap, setActiveMap] = useState<MapKind>("building"),
     [marking, setMarking] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [newerDetails, setNewerDetails] = useState<LocationNote | null>(null);
   const key = locationKey(projectId, documentId, model, part);
   useEffect(() => {
     let next = emptyLocation();
     try {
+      rememberRead(localStorage, key);
       next = readLocation(localStorage, projectId, documentId, model, part);
     } catch {
       setError("Saved location could not be read. Original drawing evidence remains available.");
@@ -226,6 +232,7 @@ export function ComponentLocationMaps({
     setLocation(next);
     setDraft(next);
     setOpen(null);
+    setNewerDetails(null);
   }, [key, model, part]);
   const reference = part.sourceRefs[0],
     sheet = model.sourceSheets.find((s) => s.page === reference.page)!;
@@ -261,16 +268,31 @@ export function ComponentLocationMaps({
   }
   function save() {
     try {
-      const next = writeLocation(localStorage, projectId, documentId, model, part, {
-        ...draft,
-        updatedAt: new Date().toISOString(),
+      let next = emptyLocation();
+      const result = writeUnlessChangedElsewhere(localStorage, key, () => {
+        next = writeLocation(localStorage, projectId, documentId, model, part, {
+          ...draft,
+          updatedAt: new Date().toISOString(),
+        });
+        return true;
       });
+      if (!result.saved) {
+        // Another window saved this part's details first: nothing was written. Read them again, show them, keep what was typed.
+        if (result.newer) {
+          rememberRead(localStorage, key);
+          setLocation(readLocation(localStorage, projectId, documentId, model, part));
+          setNewerDetails(readLocation(localStorage, projectId, documentId, model, part));
+          setError(LOCATION_NEWER_COPY);
+        } else setError("The location details could not be saved on this device. The previous saved details are unchanged.");
+        return;
+      }
       setLocation(next);
       setDraft(next);
+      setNewerDetails(null);
       setError("");
       setMarking(false);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(plainStorageMessage(e instanceof Error ? e.message : String(e), "The location details could not be saved."));
     }
   }
   return (
@@ -446,6 +468,11 @@ export function ComponentLocationMaps({
                     />
                   </label>
                   {error && <p role="alert">{error}</p>}
+                  {newerDetails && (
+                    <p role="status" data-testid="location-newer-details">
+                      Saved in the other window: {newerDetails.roomName ? `room ${newerDetails.roomName}; ` : ""}notes: {newerDetails.note || "none"}
+                    </p>
+                  )}
                   <div className="location-actions">
                     <button className="pill-dark" onClick={save}>
                       Save location details

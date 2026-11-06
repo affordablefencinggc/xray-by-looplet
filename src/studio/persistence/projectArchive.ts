@@ -20,6 +20,7 @@ const assetMetadata = z.object({
   id: z.string().min(1).max(300), kind: z.enum(["plan", "photo"]),
   name: z.string().min(1).max(300), mimeType: z.string().min(1).max(300),
   sha256: z.string().regex(/^[a-f0-9]{64}$/), path: z.string(),
+  projectId: z.string().optional(), // a photo's asset entry carries its project id (captureProjectBackup); parseProjectBackup checks it against the job
 }).strict();
 const workspaceEnvelope = z.object({
   format: z.enum([BACKUP_LEGACY_FORMAT, BACKUP_PREVIOUS_V2_FORMAT, BACKUP_PREVIOUS_FORMAT, BACKUP_FORMAT]),
