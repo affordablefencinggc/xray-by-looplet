@@ -1,0 +1,271 @@
+{
+  "schema": "xray.b12.remaining-stores/v1",
+  "mode": "expect-red:camera-read",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "startedAt": "2026-11-06T09:40:14.045Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b12-remaining-stores.mjs",
+    "sha256": "df783f4f9166e3828358d0c8977e9a4cc15a4f686faf666ca753948073c2e7d1"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had only read) after Record camera: the sentence and the newer record's note",
+      "file": "runs-red-camera-read/desktop-1280x800/03-camera-phase1-refusal.png",
+      "bytes": 85840,
+      "sha256": "a8a65a80713f5344a69f4e737ca108b748fd985a55578520fde9f983ecbdd572"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had recorded) after a second stale Record camera: the sentence and the newer record's note",
+      "file": "runs-red-camera-read/desktop-1280x800/04-camera-phase2-refusal.png",
+      "bytes": 86010,
+      "sha256": "dc6227141610b74d21572cdef4d75557f9481ff7ecba1ea80f762f98fb5c14f8"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A (had only read) after Record camera: the sentence and the newer record's note",
+      "file": "runs-red-camera-read/tablet-834x1112/03-camera-phase1-refusal.png",
+      "bytes": 114851,
+      "sha256": "ad4277b6538243ada6657998c8071f736dfac3c14a8b66d944f87ee97c14cc26"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A (had recorded) after a second stale Record camera: the sentence and the newer record's note",
+      "file": "runs-red-camera-read/tablet-834x1112/04-camera-phase2-refusal.png",
+      "bytes": 109796,
+      "sha256": "84155dcb2d09e0172427d2baef1386c714284e68f323ef840412f139c1ca67e8"
+    }
+  ],
+  "browserErrors": [],
+  "observations": [
+    {
+      "viewport": "desktop-1280x800",
+      "headerStatusAfterRefusals": "Saved on this device"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "headerStatusAfterRefusals": "Saved on this device"
+    }
+  ],
+  "result": "EXPECTED-RED-NOT-CONFIRMED",
+  "source": {
+    "commit": "6e3f40bcdb87ea26120afd67cf494ea1949d74a2",
+    "subject": "fix(B-12): the capabilities checklist's kept-ticks note is padded like its error line # checkpoint: b12-remaining-h0e",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "break": {
+    "layer": "camera-read",
+    "file": "src/studio/modelViewSnapshot.ts",
+    "find": "    rememberStoredBytes(storage, key, raw);\n    return parseRecord(raw, projectId, documentId, sourceSha256);",
+    "replace": "    /* B12-RED: the bytes read are not remembered */\n    return parseRecord(raw, projectId, documentId, sourceSha256);",
+    "originalSha256": "45e9c0181b33c834bd479248f6744bb8c4fcf86c8b93780bf8ff467d7e20b03d",
+    "diffWhileBroken": "src/studio/modelViewSnapshot.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "servedWithBreak": true
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam1-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "writer stored true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam1-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam1-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored note Note from window A, first"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam1-screen-shows-newer",
+      "ok": false,
+      "detail": "Selected part: none | Note: Note from window A, first"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam1-typed-note-kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam1-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Note from window A, first; sentence gone true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam2-setup-newer-stored-over-this-windows",
+      "ok": true,
+      "detail": "writer stored true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam2-refusal-shown",
+      "ok": true,
+      "detail": "The recorded camera for this drawing changed in another window, so this recording was not saved and the newer one was kept. The newer record is shown now; record again if you still want this view."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam2-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored note Note from the newer writer 2"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam2-screen-shows-newer",
+      "ok": true,
+      "detail": "Selected part: none | Note: Note from the newer writer 2"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam2-way-forward-saves",
+      "ok": false,
+      "detail": "stored note Note from the newer writer 2"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam1-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "writer stored true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam1-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam1-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored note Note from window A, first"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam1-screen-shows-newer",
+      "ok": false,
+      "detail": "Selected part: none | Note: Note from window A, first"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam1-typed-note-kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam1-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Note from window A, first; sentence gone true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam2-setup-newer-stored-over-this-windows",
+      "ok": true,
+      "detail": "writer stored true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam2-refusal-shown",
+      "ok": true,
+      "detail": "The recorded camera for this drawing changed in another window, so this recording was not saved and the newer one was kept. The newer record is shown now; record again if you still want this view."
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam2-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored note Note from the newer writer 2"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam2-screen-shows-newer",
+      "ok": true,
+      "detail": "Selected part: none | Note: Note from the newer writer 2"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam2-way-forward-saves",
+      "ok": false,
+      "detail": "stored note Note from the newer writer 2"
+    }
+  ],
+  "redSummary": {
+    "expected": [
+      "cam1-refusal-shown",
+      "cam1-newer-bytes-preserved",
+      "cam1-screen-shows-newer"
+    ],
+    "desktop-1280x800": [
+      "cam1-newer-bytes-preserved",
+      "cam1-refusal-shown",
+      "cam1-screen-shows-newer",
+      "cam2-way-forward-saves"
+    ]
+  },
+  "failure": "at desktop-1280x800 exactly the layer's checks must fail with the break in; failed: cam1-newer-bytes-preserved, cam1-refusal-shown, cam1-screen-shows-newer, cam2-way-forward-saves\n+ actual - expected\n\n  [\n    'cam1-newer-bytes-preserved',\n    'cam1-refusal-shown',\n    'cam1-screen-shows-newer',\n+   'cam2-way-forward-saves'\n  ]\n",
+  "restore": {
+    "file": "src/studio/modelViewSnapshot.ts",
+    "sha256Equal": true,
+    "hashObject": "ca11ddcfc1bffb448ad04e48da351fdfc78920c4",
+    "headBlob": "ca11ddcfc1bffb448ad04e48da351fdfc78920c4",
+    "blobEqual": true,
+    "diffStatAfter": "",
+    "servedRestored": true
+  },
+  "sourceAfter": {
+    "commit": "6e3f40bcdb87ea26120afd67cf494ea1949d74a2",
+    "subject": "fix(B-12): the capabilities checklist's kept-ticks note is padded like its error line # checkpoint: b12-remaining-h0e",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "checkTotals": {
+    "desktop-1280x800": {
+      "total": 11,
+      "passed": 7
+    },
+    "tablet-834x1112": {
+      "total": 11,
+      "passed": 7
+    }
+  },
+  "finishedAt": "2026-11-06T09:41:10.317Z"
+}

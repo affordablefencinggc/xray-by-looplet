@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BUILDING_CATALOG, parseSourceBuilding, type SourceBuilding } from "./sourceBuilding.ts";
 import {
-  createFederationRecord, federationAlignmentSummary, federationExtentRelation, federationMemberState, readFederationRecord, transformFederatedPoint, writeFederationRecord,
+  createFederationRecord, federationAlignmentSummary, federationExtentRelation, federationMemberState, federationStorageKey, readFederationRecord, transformFederatedPoint, writeFederationRecord,
   FEDERATION_DISCIPLINES, type FederationAlignment, type FederationMember, type FederationMemberState, type FederationRecord, type FederationRecordMember,
 } from "./modelFederation.ts";
 import { FederatedModelView, type FederatedProbe, type FederatedViewMember } from "./FederatedModelView.tsx";
 import { glbModelId, readGlbModel, type FederableModel } from "./glbFederation.ts";
+// B-12: a save is refused when another window saved the alignment after this window read it.
+import { FEDERATION_NEWER_COPY, rememberRead, writeUnlessChangedElsewhere } from "./staleRecordGuards.ts";
 
 type Triple = [string, string, string];
 type MemberForm = { version: string; discipline: string; origin: Triple; rotation: Triple };
@@ -137,7 +139,7 @@ export function ModelFederationControls({ projectId, currentId, current }: { pro
 
   const storage = () => { try { return window.localStorage; } catch { return null; } };
   const loadSaved = () => {
-    try { setSaved({ record: readFederationRecord(storage(), projectId), unreadable: false }); }
+    try { rememberRead(storage(), federationStorageKey(projectId)); setSaved({ record: readFederationRecord(storage(), projectId), unreadable: false }); }
     catch { setSaved({ record: null, unreadable: true }); }
   };
   useEffect(loadSaved, [projectId]);
@@ -216,7 +218,9 @@ export function ModelFederationControls({ projectId, currentId, current }: { pro
     });
     try {
       const record = createFederationRecord(projectId, [member(summary.members[0], current, currentIdentity), member(summary.members[1], other.model, other.sceneSha256)], new Date().toISOString());
-      if (!writeFederationRecord(storage(), record)) { setError("The alignment could not be saved on this device. A saved alignment that cannot be read is kept as it is and not overwritten."); return; }
+      const result = writeUnlessChangedElsewhere(storage(), federationStorageKey(projectId), () => writeFederationRecord(storage(), record));
+      if (!result.saved && result.newer) { loadSaved(); setStatus(null); setError(FEDERATION_NEWER_COPY); return; }
+      if (!result.saved) { setError("The alignment could not be saved on this device. A saved alignment that cannot be read is kept as it is and not overwritten."); return; }
       setError(null); setStatus("Alignment saved for this project, with the identity of both models."); loadSaved();
     } catch (failure) { setError(failure instanceof Error ? failure.message : "The alignment could not be saved."); }
   }

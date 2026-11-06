@@ -1,0 +1,6 @@
+163c163,165
+<     await page.waitForFunction(() => { const e = document.querySelectorAll("[data-federation-identity]"); return e.length === 2 && [...e].every((n) => /^[a-f0-9]{64}$/.test(n.getAttribute("data-federation-identity"))); }, null, { timeout: 60000 });
+---
+>     // DERIVED COPY (wk-b12, 2026-11-06): the only change to r12-federation.mjs is this wait. The original waits until both identities are 64 hex characters, which is already true for the model that was
+>     // loaded before Caroline is chosen, so it can read the identities before Caroline has loaded (the race that failed 14 of 14 runs of the unchanged file at tablet). This waits for B's identity to BE Caroline's.
+>     await page.waitForFunction((want) => { const e = [...document.querySelectorAll("[data-federation-identity]")].map((n) => n.getAttribute("data-federation-identity")); return e.length === 2 && /^[a-f0-9]{64}$/.test(e[0] ?? "") && e[1] === want; }, carolineSha, { timeout: 60000 });

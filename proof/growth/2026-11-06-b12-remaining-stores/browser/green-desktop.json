@@ -1,0 +1,483 @@
+{
+  "schema": "xray.b12.remaining-stores/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "startedAt": "2026-11-06T09:50:12.507Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b12-remaining-stores.mjs",
+    "sha256": "b663341b7dac65da6e045ea5a184ef9665d71c78948e833c2e1166fec87c26b5"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had only read) after Save alignment: the Saved alignment card now shows the newer alignment (version B-newer-1, Structure)",
+      "file": "runs-green-desktop/desktop-1280x800/01a-federation-phase1-newer-saved-card.png",
+      "bytes": 147120,
+      "sha256": "762eee1b0eb18ed02822c16abb55bafcef6447628571ba40aefdcc7797a5feea"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had only read) after Save alignment: the sentence under the Save alignment button",
+      "file": "runs-green-desktop/desktop-1280x800/01b-federation-phase1-refusal-sentence.png",
+      "bytes": 148542,
+      "sha256": "3522272cfd5a60e7e03593e25fa1f6b0c24a122deed5f8cb39f8b220aae42be8"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had saved) after a second stale Save alignment: the Saved alignment card shows the newer alignment (B-newer-2, Civil)",
+      "file": "runs-green-desktop/desktop-1280x800/02a-federation-phase2-newer-saved-card.png",
+      "bytes": 142394,
+      "sha256": "ebb1120e6676257e59b2985c8e6d7ca579b1c87d79fd3e2836a8d8bb287479d1"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had saved) after a second stale Save alignment: the sentence",
+      "file": "runs-green-desktop/desktop-1280x800/02b-federation-phase2-refusal-sentence.png",
+      "bytes": 148816,
+      "sha256": "e8c0bb65b421a740a5ba4e42a49090d8e0f3a29dd806f1482fbb4f195a1e55b7"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had only read) after Record camera: the sentence and the newer record's note",
+      "file": "runs-green-desktop/desktop-1280x800/03-camera-phase1-refusal.png",
+      "bytes": 86169,
+      "sha256": "22a5b03de557bcc7a274d5203559641e68288c4d4d54b0de5b1eb2aa7de5824d"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had recorded) after a second stale Record camera: the sentence and the newer record's note",
+      "file": "runs-green-desktop/desktop-1280x800/04-camera-phase2-refusal.png",
+      "bytes": 86263,
+      "sha256": "6afa63633e16e9eee6dfee3a72fd4ec018d03aa32f610e511a4b31b8c74d50e2"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A after its stale Create issue click: three topics and the note",
+      "file": "runs-green-desktop/desktop-1280x800/05-bcf-after-stale-create.png",
+      "bytes": 82160,
+      "sha256": "3f8869fcd04045a08621d6e615031e9172485910ae8c6c2820740bae1ece9ac6"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A after its stale tick: the note and the three ticks",
+      "file": "runs-green-desktop/desktop-1280x800/06-capabilities-after-stale-tick.png",
+      "bytes": 90504,
+      "sha256": "a289f886a4dc268b01e375fc1b3952c80bc1064d4742039e1b6459447b5ac414"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had only read) after Save location details: the sentence, the newer details and the typed note",
+      "file": "runs-green-desktop/desktop-1280x800/07-location-phase1-refusal.png",
+      "bytes": 264606,
+      "sha256": "88cbbe78b64234f2a9e1a6760853d7f810d92c7d3c183dc97c49de31238aea8a"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had saved) after a second stale save: the sentence and the newer details",
+      "file": "runs-green-desktop/desktop-1280x800/08-location-phase2-refusal.png",
+      "bytes": 264695,
+      "sha256": "ab862ef7ca1f413dea5aca5eb5d6c1f7014259a1a99e8f9d1a058869f5192d90"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A after a stale Move sheet click: the sentence in the sheet manager",
+      "file": "runs-green-desktop/desktop-1280x800/09-sheets-refusal.png",
+      "bytes": 85761,
+      "sha256": "6222e4f219b8a35f777881c00bb1c065c8889ef232b6bb13ae2cfd369c0c36a1"
+    }
+  ],
+  "browserErrors": [],
+  "observations": [
+    {
+      "viewport": "desktop-1280x800",
+      "headerStatusAfterRefusals": "Saved on this device"
+    }
+  ],
+  "result": "PASS",
+  "source": {
+    "commit": "6e3f40bcdb87ea26120afd67cf494ea1949d74a2",
+    "subject": "fix(B-12): the capabilities checklist's kept-ticks note is padded like its error line # checkpoint: b12-remaining-h0e",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed1-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "writer stored true; stored bytes 746; saved card shown 0"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed1-refusal-shown",
+      "ok": true,
+      "detail": "The saved alignment changed in another window, so this alignment was not saved and the newer one was kept. The newer saved alignment is shown now; calculate and save again if yours is still needed."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed1-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored versions B-newer-1/B-newer-1"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed1-screen-shows-newer",
+      "ok": true,
+      "detail": "Saved alignment | 2026-11-06T09:50:34.843Z A | designed | version B-newer-1 | Structure | origin 3.000 m, 0.000 m, 0.000 m | rotation 0?, 0?, 0? | revision bbbbbbbbbbbb | has changed since this alignm"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed1-typed-values-kept",
+      "ok": true,
+      "detail": "fields hold A-first / B-first"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed1-way-forward-saves",
+      "ok": true,
+      "detail": "stored versions A-first/B-first; sentence gone true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed2-setup-newer-stored-over-this-windows",
+      "ok": true,
+      "detail": "writer stored true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed2-refusal-shown",
+      "ok": true,
+      "detail": "The saved alignment changed in another window, so this alignment was not saved and the newer one was kept. The newer saved alignment is shown now; calculate and save again if yours is still needed."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed2-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored versions A-first/B-newer-2"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed2-screen-shows-newer",
+      "ok": true,
+      "detail": "Saved alignment | 2026-11-06T09:50:38.870Z A | Courtyard studio / demonstration | version A-first | Architecture | origin 0.000 m, 0.000 m, 0.000 m | rotation 0?, 0?, 0? | revision 7aca37442ba7 | matc"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed2-way-forward-saves",
+      "ok": true,
+      "detail": "stored versions A-second/B-first"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam1-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "writer stored true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam1-refusal-shown",
+      "ok": true,
+      "detail": "The recorded camera for this drawing changed in another window, so this recording was not saved and the newer one was kept. The newer record is shown now; record again if you still want this view."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam1-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored note Note from the newer writer 1"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam1-screen-shows-newer",
+      "ok": true,
+      "detail": "Selected part: none | Note: Note from the newer writer 1"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam1-typed-note-kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam1-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Note from window A, first; sentence gone true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam2-setup-newer-stored-over-this-windows",
+      "ok": true,
+      "detail": "writer stored true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam2-refusal-shown",
+      "ok": true,
+      "detail": "The recorded camera for this drawing changed in another window, so this recording was not saved and the newer one was kept. The newer record is shown now; record again if you still want this view."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam2-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored note Note from the newer writer 2"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam2-screen-shows-newer",
+      "ok": true,
+      "detail": "Selected part: none | Note: Note from the newer writer 2"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam2-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Note from window A, second"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "bcf",
+      "name": "bcf-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "topics stored 2"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "bcf",
+      "name": "bcf-newer-topic-kept",
+      "ok": true,
+      "detail": "stored titles: BCF topic from window A second | BCF topic from the newer writer | BCF topic from window A first"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "bcf",
+      "name": "bcf-newer-comment-on-shared-topic-kept",
+      "ok": true,
+      "detail": "1 comments"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "bcf",
+      "name": "bcf-own-topics-stored",
+      "ok": true,
+      "detail": "3 stored"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "bcf",
+      "name": "bcf-screen-shows-all",
+      "ok": true,
+      "detail": "stored 3"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "bcf",
+      "name": "bcf-kept-note-shown",
+      "ok": true,
+      "detail": "Another window saved changes to the BCF topics while this one was open. They were kept and are shown with your change."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "bcf",
+      "name": "bcf-no-error-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "bcf",
+      "name": "bcf-comment-keeps-both",
+      "ok": true,
+      "detail": "Second comment from the newer writer | Comment from window A"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "bcf",
+      "name": "bcf-comment-kept-note-shown",
+      "ok": true,
+      "detail": "Another window saved changes to the BCF topics while this one was open. They were kept and are shown with your change."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "capabilities",
+      "name": "caps-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "stored keys architect-model,architect-cad"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "capabilities",
+      "name": "caps-newer-tick-kept",
+      "ok": true,
+      "detail": "stored ticks architect-model,architect-cad,architect-docs"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "capabilities",
+      "name": "caps-own-ticks-stored",
+      "ok": true,
+      "detail": "stored ticks architect-model,architect-cad,architect-docs"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "capabilities",
+      "name": "caps-screen-shows-all",
+      "ok": true,
+      "detail": "boxes checked true/true/true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "capabilities",
+      "name": "caps-kept-note-shown",
+      "ok": true,
+      "detail": "Another window ticked other items while this one was open. Those ticks were kept and are shown with yours."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "capabilities",
+      "name": "caps-no-error-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc1-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "part room-media; box holds \"\""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc1-refusal-shown",
+      "ok": true,
+      "detail": "This part's location details changed in another window, so yours were not saved and the newer ones were kept. The newer details are shown below. Save again to replace them with what is in the box."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc1-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored note Details from the newer writer 1"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc1-screen-shows-newer",
+      "ok": true,
+      "detail": "Saved in the other window: notes: Details from the newer writer 1"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc1-typed-note-kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc1-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Details from window A, first; sentence gone true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc2-setup-newer-stored-over-this-windows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc2-refusal-shown",
+      "ok": true,
+      "detail": "This part's location details changed in another window, so yours were not saved and the newer ones were kept. The newer details are shown below. Save again to replace them with what is in the box."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc2-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored note Details from the newer writer 2"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc2-screen-shows-newer",
+      "ok": true,
+      "detail": "Saved in the other window: notes: Details from the newer writer 2"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc2-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Details from window A, second"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "sheets",
+      "name": "sheets-setup-newer-stored",
+      "ok": true,
+      "detail": "stored revision 1 then 2"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "sheets",
+      "name": "sheets-refusal-shown",
+      "ok": true,
+      "detail": "Sheet organisation changed in another window. Reload the list before trying again."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "sheets",
+      "name": "sheets-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored revision 2"
+    }
+  ],
+  "sourceAfter": {
+    "commit": "6e3f40bcdb87ea26120afd67cf494ea1949d74a2",
+    "subject": "fix(B-12): the capabilities checklist's kept-ticks note is padded like its error line # checkpoint: b12-remaining-h0e",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "checkTotals": {
+    "desktop-1280x800": {
+      "total": 51,
+      "passed": 51
+    }
+  },
+  "finishedAt": "2026-11-06T09:51:49.310Z"
+}
