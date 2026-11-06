@@ -1,6 +1,9 @@
 import { EMPTY_MODEL_VISIBILITY, normaliseModelVisibility, type ModelVisibility } from "./modelVisibility.ts";
 import { createModelSection, normaliseModelSection, type ModelSection } from "./modelSection.ts";
 import { parseBuildingAppearance, type BuildingAppearance } from "./buildingAppearance.ts";
+// B-12: a record is refused over a record another window stored after this window read it (see singleRecordGuard.ts).
+import { CAMERA_NEWER_COPY, writeUnlessChangedElsewhere } from "./singleRecordGuard.ts";
+import { rememberStoredBytes } from "./lastSeenStoredBytes.ts";
 type Vector3 = readonly [number, number, number];
 type ModelViewSnapshotCore = {
   /** A camera is meaningful only inside the project that published it. */
@@ -151,8 +154,15 @@ export function recordModelView(projectId: string, documentId: string, sourceSha
   const snapshot = matchingModelView(latest, projectId, documentId, sourceSha256);
   if (snapshot && !shownRecordable) throw Error(RECORD_BLOCKED);
   if (!snapshot) throw Error("Open the matching source in Model before recording its camera.");
-  recorded = note ? Object.freeze({ ...snapshot, annotation: note }) : snapshot;
-  recordedSaved = writeStoredModelView(deviceStorage(), recorded);
+  const next = note ? Object.freeze({ ...snapshot, annotation: note }) : snapshot, storage = deviceStorage();
+  const result = writeUnlessChangedElsewhere(storage, modelViewRecordKey(next.projectId, next.documentId, next.sourceSha256), () => writeStoredModelView(storage, next));
+  if (!result.saved && result.newer) {
+    // Another window recorded this drawing after this window read it: nothing was written. The newer record becomes the one shown here (reading it remembers its bytes), and the person is told.
+    const stored = readStoredModelView(storage, next.projectId, next.documentId, next.sourceSha256);
+    if (stored) { recorded = stored; recordedSaved = true; notify(); }
+    throw Error(CAMERA_NEWER_COPY);
+  }
+  recorded = next; recordedSaved = result.saved;
   notify(); return recorded;
 }
 
@@ -240,7 +250,11 @@ export function captureStoredModelViewRecords(projectId: string, documents: read
 /** Reads this drawing's stored record if it validates; null otherwise. Never throws and never writes. */
 export function readStoredModelView(storage: ViewRecordStore | null, projectId: string, documentId: string | null | undefined, sourceSha256: string | null | undefined): ModelViewSnapshot | null {
   if (!storage || !validId(projectId) || !validId(documentId) || !validSha(sourceSha256)) return null;
-  try { return parseRecord(storage.getItem(modelViewRecordKey(projectId, documentId as string, sourceSha256 as string)), projectId, documentId, sourceSha256); } catch { return null; }
+  try {
+    const key = modelViewRecordKey(projectId, documentId as string, sourceSha256 as string), raw = storage.getItem(key);
+    rememberStoredBytes(storage, key, raw);
+    return parseRecord(raw, projectId, documentId, sourceSha256);
+  } catch { return null; }
 }
 /** True when this drawing's stored record exists but cannot be read (damaged, or not a record). It is left in storage; the page says so instead of showing "Not recorded". */
 export function storedViewIsUnreadable(projectId: string, documentId: string | null | undefined, sourceSha256: string | null | undefined): boolean {
@@ -262,7 +276,12 @@ export function loadRecordedModelView(projectId: string, documentId: string | nu
     // A record saved under the earlier per-project key: adopt it for this drawing if it is this drawing's, and move it only after the new copy is written.
     let legacy: ModelViewSnapshot | null = null;
     try { legacy = parseRecord(storage.getItem(LEGACY_RECORD_KEY + projectId), projectId, documentId, sourceSha256); } catch { legacy = null; }
-    if (legacy && writeStoredModelView(storage, legacy)) { try { storage.removeItem(LEGACY_RECORD_KEY + projectId); } catch { /* the copy is already safe */ } stored = legacy; }
+    if (legacy && writeStoredModelView(storage, legacy)) {
+      // The copy just written is this window's own: remember its bytes so the next recording is not mistaken for another window's.
+      const copyKey = modelViewRecordKey(projectId, documentId as string, sourceSha256 as string);
+      try { rememberStoredBytes(storage, copyKey, storage.getItem(copyKey)); } catch { /* the copy is already safe */ }
+      try { storage.removeItem(LEGACY_RECORD_KEY + projectId); } catch { /* the copy is already safe */ } stored = legacy;
+    }
     else if (legacy) stored = legacy;
   }
   if (!stored) return null;
@@ -291,7 +310,7 @@ export function pruneStoredModelViews(projectId: string, documents: ReadonlyArra
   } catch { return { removed: 0 }; }
   let removed = 0;
   const removedKeys = new Set<string>();
-  for (const key of mine) if (!live.has(key)) { try { storage.removeItem(key); removed++; removedKeys.add(key); } catch { /* leave it */ } }
+  for (const key of mine) if (!live.has(key)) { try { storage.removeItem(key); rememberStoredBytes(storage, key, null); removed++; removedKeys.add(key); } catch { /* leave it */ } }
   const recordedKey = recorded ? modelViewRecordKey(recorded.projectId, recorded.documentId, recorded.sourceSha256) : "";
   if (recorded && recorded.projectId === projectId && (recorded.documentId === DESIGNED_VIEW_DOCUMENT_ID ? removedKeys.has(recordedKey) : removed > 0 && !live.has(recordedKey))) { recorded = null; recordedSaved = false; notify(); }
   return { removed };
