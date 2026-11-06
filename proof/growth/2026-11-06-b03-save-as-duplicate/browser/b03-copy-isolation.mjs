@@ -476,6 +476,8 @@ caseOf("isolation", "a copy has its own identity and shares no record: duplicate
   const sNow = untouched(prev, D2, S), cNow = untouched(prev, D2, C);
   check("second-copy-others-untouched", `source untouched: ${sNow.join(", ") || "yes"}; first copy untouched: ${cNow.join(", ") || "yes"}`, sNow.length === 0 && cNow.length === 0);
   await openLibrary(page);
+  // the list is read from storage when the library opens: wait for the three entries before counting them (a race seen in two red runs, both sizes, with the break unrelated to the list)
+  await page.waitForFunction(() => document.querySelectorAll(".project-library li").length >= 3, null, { timeout: 8000 }).catch(() => {});
   const rows = await page.locator(".project-library li strong").allInnerTexts();
   check("library-lists-same-names-apart", `library rows ${JSON.stringify(rows)}; ids shown`, rows.filter((n) => n === srcNameNow).length === 2);
   await shot(page, "06-same-name-library", "two projects with the same name in the library, told apart by id");
