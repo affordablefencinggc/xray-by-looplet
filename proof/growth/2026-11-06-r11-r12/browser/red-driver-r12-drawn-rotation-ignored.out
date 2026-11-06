@@ -1,0 +1,38 @@
+break applied to src/studio/federatedScene.ts: the 3D view draws each mesh at its origin but without its stated rotation; the stated numbers (separate function) stay right
+{
+  "result": "RED-AS-EXPECTED",
+  "expectedFailing": [
+    "drawn-meshes-match-the-hand-calculation",
+    "point-a-drawn",
+    "point-b-drawn",
+    "reload-points-drawn",
+    "restored-points-drawn"
+  ],
+  "perViewport": [
+    {
+      "name": "desktop-1280x800",
+      "passed": 17,
+      "failed": [
+        "drawn-meshes-match-the-hand-calculation",
+        "point-a-drawn",
+        "point-b-drawn",
+        "reload-points-drawn",
+        "restored-points-drawn"
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "passed": 17,
+      "failed": [
+        "drawn-meshes-match-the-hand-calculation",
+        "point-a-drawn",
+        "point-b-drawn",
+        "reload-points-drawn",
+        "restored-points-drawn"
+      ]
+    }
+  ],
+  "browserErrors": []
+}
+
+restored src/studio/federatedScene.ts: blob 20675a27eecb6f015acdbf08e858ec72b3794b3c before, 20675a27eecb6f015acdbf08e858ec72b3794b3c after, bytes equal true, git status of src: clean

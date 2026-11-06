@@ -1,0 +1,13 @@
+diff --git a/src/studio/ModelReviewControls.tsx b/src/studio/ModelReviewControls.tsx
+index 7c2f8c195..cb56664f3 100644
+--- a/src/studio/ModelReviewControls.tsx
++++ b/src/studio/ModelReviewControls.tsx
+@@ -154,7 +154,7 @@ export function ModelReviewControls({ projectId, identity, objectIds, modelObjec
+   }
+   function compareWithCurrent() {
+     if (!identity) return;
+-    const baseline = revisions.find(revision => revision.id === baselineRevisionId);
++    const baseline = revisions[0];
+     if (!baseline) { setRevisionError("Choose a saved baseline revision first."); return; }
+     try {
+       const current = createModelRevision({ identity, label: "Current model", objects: modelObjects },

@@ -1,0 +1,22 @@
+break applied to src/studio/ModelReviewControls.tsx: the effect that clears a shown comparison when the model's revision changes runs only on mount, so a comparison is not cleared by a new revision of the same viewer
+{
+  "result": "NOT-AS-EXPECTED",
+  "expectedFailing": [
+    "edit-after-compare-clears-the-old-result"
+  ],
+  "perViewport": [
+    {
+      "name": "desktop-1280x800",
+      "passed": 14,
+      "failed": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "passed": 14,
+      "failed": []
+    }
+  ],
+  "browserErrors": []
+}
+
+restored src/studio/ModelReviewControls.tsx: blob 7c2f8c195dc75659f0a979c201b8dc2dc9193d10 before, 7c2f8c195dc75659f0a979c201b8dc2dc9193d10 after, bytes equal true, git status of src: clean

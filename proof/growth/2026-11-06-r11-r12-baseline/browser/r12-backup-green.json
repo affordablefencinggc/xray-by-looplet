@@ -1,0 +1,329 @@
+{
+  "schema": "xray.r12.backup/v1",
+  "baseUrl": "http://127.0.0.1:8124/",
+  "mode": "green",
+  "startedAt": "2026-11-06T00:47:03.593Z",
+  "source": {
+    "commit": "77b3fc60c9f74c78c5f3a0f485b78d9f93e7227e",
+    "srcChanges": "",
+    "srcDiff": ""
+  },
+  "fixtures": {
+    "modelB": {
+      "path": "public/models/caroline/source-building.json",
+      "sha256": "951b39bc244038df66d6dc1ecb19b8790b400f79326e75944ea3674e6180bd5b",
+      "knownPointLocal": [
+        7.3152,
+        -0.254,
+        0
+      ]
+    }
+  },
+  "handCalculation": {
+    "knownPointShared": [
+      30,
+      0.246,
+      -15.3152
+    ]
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "sender-saved-alignment",
+          "pass": true,
+          "detail": {
+            "key": "xray:model-federation:v1:job-5c4c4ede-3e57-43a5-b432-8a8ac58e1b76",
+            "bytes": 801
+          }
+        },
+        {
+          "id": "package-holds-the-alignment-bytes",
+          "pass": true,
+          "detail": {
+            "bytes": 10823,
+            "sha256": "c09e7b67297c968c9a33be6b239cbfc11294fb29d73504835648742fc520389f",
+            "format": "xray.workspace-backup/v4",
+            "hasModelFederation": true
+          }
+        },
+        {
+          "id": "review-names-the-alignment",
+          "pass": true
+        },
+        {
+          "id": "restored-bytes-equal",
+          "pass": true
+        },
+        {
+          "id": "saved-alignment-listed-in-recipient",
+          "pass": true,
+          "detail": {
+            "savedText": "Saved alignment \u00b7 2026-11-06T00:47:25.535Z A \u00b7 Courtyard studio / demonstration \u00b7 version Design rev A \u00b7 Architecture \u00b7 origin -6.000 m, 0.000 m, 4.000 m \u00b7 rotation 0\u00b0, 0\u00b0, 0\u00b0 \u00b7 revision 2877d162e189 \u00b7 matches the model loaded now B \u00b7 Caroline's Farmhouse \u00b7 version Caroline issue 1 \u00b7 Structure \u00b7 origin 30.000 m, 0.500 m, -8.000 m \u00b7 rotation 0\u00b0, 90\u00b0, 0\u00b0 \u00b7 revision 951b39bc2440 \u00b7 matches the model loaded now This saved alignment still describes both loaded models. Use saved alignment",
+            "state": {
+              "A": "matches",
+              "B": "matches"
+            }
+          }
+        },
+        {
+          "id": "known-point-from-restored-alignment",
+          "pass": true,
+          "detail": {
+            "shared": [
+              30,
+              0.246,
+              -15.3152
+            ],
+            "probe": {
+              "member": "caroline",
+              "point": [
+                30,
+                0.246,
+                -15.3152
+              ],
+              "nearestVertex": [
+                30,
+                0.2460000067949295,
+                -15.315199851989746
+              ],
+              "distance": 1.481661451514281e-7,
+              "pixel": [
+                266,
+                178
+              ]
+            }
+          }
+        },
+        {
+          "id": "all",
+          "pass": true
+        }
+      ],
+      "sentKey": "xray:model-federation:v1:job-5c4c4ede-3e57-43a5-b432-8a8ac58e1b76",
+      "package": {
+        "bytes": 10823,
+        "sha256": "c09e7b67297c968c9a33be6b239cbfc11294fb29d73504835648742fc520389f",
+        "format": "xray.workspace-backup/v4",
+        "hasModelFederation": true
+      },
+      "contents": [
+        "Job, document workspaces, measurements and evidence",
+        "Architectural design and sheet layout",
+        "BOM and review state",
+        "Component inventory",
+        "Saved model alignment (models' hashes, names, versions, disciplines, origins and rotations)"
+      ],
+      "reviewText": "Review restoration Check what this snapshot would replace and whether original files conflict with this device. This review does not change the editing workspace. Restore this project's reference rates from this snapshot Recheck current workspace Start a fresh review Integrity review complete. Workspace unchanged. Current: New project \u00b7 revision 1 Snapshot: New project \u00b7 revision 2 Snapshot project: New project (what this backup restores) Architectural design add No saved value exists at this exact target address. BOM and review add No saved value exists at this exact target address. Component inventory add No saved value exists at this exact target address. Saved recipes nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Source-bound takeoff nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Source-bound connection review nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Supplier price books and worksheet nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Industry drafts nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Model review issues nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Saved model alignment add No saved value exists at this exact target address. Project materials nothing saved Nothing is saved here and th",
+      "receivedBytes": 801,
+      "showDesignInB": "Show my design",
+      "savedInB": "Saved alignment \u00b7 2026-11-06T00:47:25.535Z A \u00b7 Courtyard studio / demonstration \u00b7 version Design rev A \u00b7 Architecture \u00b7 origin -6.000 m, 0.000 m, 4.000 m \u00b7 rotation 0\u00b0, 0\u00b0, 0\u00b0 \u00b7 revision 2877d162e189 \u00b7 matches the model loaded now B \u00b7 Caroline's Farmhouse \u00b7 version Caroline issue 1 \u00b7 Structure \u00b7 origin 30.000 m, 0.500 m, -8.000 m \u00b7 rotation 0\u00b0, 90\u00b0, 0\u00b0 \u00b7 revision 951b39bc2440 \u00b7 matches the model loaded now This saved alignment still describes both loaded models. Use saved alignment",
+      "memberStates": {
+        "A": "matches",
+        "B": "matches"
+      },
+      "knownPoint": {
+        "shared": [
+          30,
+          0.246,
+          -15.3152
+        ],
+        "probe": {
+          "member": "caroline",
+          "point": [
+            30,
+            0.246,
+            -15.3152
+          ],
+          "nearestVertex": [
+            30,
+            0.2460000067949295,
+            -15.315199851989746
+          ],
+          "distance": 1.481661451514281e-7,
+          "pixel": [
+            266,
+            178
+          ]
+        }
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "sender-saved-alignment",
+          "pass": true,
+          "detail": {
+            "key": "xray:model-federation:v1:job-4873b4d1-a465-432c-b47b-2a5547bb4e7b",
+            "bytes": 801
+          }
+        },
+        {
+          "id": "package-holds-the-alignment-bytes",
+          "pass": true,
+          "detail": {
+            "bytes": 10823,
+            "sha256": "4dcb4f3294fdca05804a53ecd6a2b55dd9ff527d69cf7b676f45d4a625331d9c",
+            "format": "xray.workspace-backup/v4",
+            "hasModelFederation": true
+          }
+        },
+        {
+          "id": "review-names-the-alignment",
+          "pass": true
+        },
+        {
+          "id": "restored-bytes-equal",
+          "pass": true
+        },
+        {
+          "id": "saved-alignment-listed-in-recipient",
+          "pass": true,
+          "detail": {
+            "savedText": "Saved alignment \u00b7 2026-11-06T00:48:08.233Z A \u00b7 Courtyard studio / demonstration \u00b7 version Design rev A \u00b7 Architecture \u00b7 origin -6.000 m, 0.000 m, 4.000 m \u00b7 rotation 0\u00b0, 0\u00b0, 0\u00b0 \u00b7 revision c2b11bdd8f72 \u00b7 matches the model loaded now B \u00b7 Caroline's Farmhouse \u00b7 version Caroline issue 1 \u00b7 Structure \u00b7 origin 30.000 m, 0.500 m, -8.000 m \u00b7 rotation 0\u00b0, 90\u00b0, 0\u00b0 \u00b7 revision 951b39bc2440 \u00b7 matches the model loaded now This saved alignment still describes both loaded models. Use saved alignment",
+            "state": {
+              "A": "matches",
+              "B": "matches"
+            }
+          }
+        },
+        {
+          "id": "known-point-from-restored-alignment",
+          "pass": true,
+          "detail": {
+            "shared": [
+              30,
+              0.246,
+              -15.3152
+            ],
+            "probe": {
+              "member": "caroline",
+              "point": [
+                30,
+                0.246,
+                -15.3152
+              ],
+              "nearestVertex": [
+                30,
+                0.2460000067949295,
+                -15.315199851989746
+              ],
+              "distance": 1.481661451514281e-7,
+              "pixel": [
+                483,
+                178
+              ]
+            }
+          }
+        },
+        {
+          "id": "all",
+          "pass": true
+        }
+      ],
+      "sentKey": "xray:model-federation:v1:job-4873b4d1-a465-432c-b47b-2a5547bb4e7b",
+      "package": {
+        "bytes": 10823,
+        "sha256": "4dcb4f3294fdca05804a53ecd6a2b55dd9ff527d69cf7b676f45d4a625331d9c",
+        "format": "xray.workspace-backup/v4",
+        "hasModelFederation": true
+      },
+      "contents": [
+        "Job, document workspaces, measurements and evidence",
+        "Architectural design and sheet layout",
+        "BOM and review state",
+        "Component inventory",
+        "Saved model alignment (models' hashes, names, versions, disciplines, origins and rotations)"
+      ],
+      "reviewText": "Review restoration Check what this snapshot would replace and whether original files conflict with this device. This review does not change the editing workspace. Restore this project's reference rates from this snapshot Recheck current workspace Start a fresh review Integrity review complete. Workspace unchanged. Current: New project \u00b7 revision 1 Snapshot: New project \u00b7 revision 2 Snapshot project: New project (what this backup restores) Architectural design add No saved value exists at this exact target address. BOM and review add No saved value exists at this exact target address. Component inventory add No saved value exists at this exact target address. Saved recipes nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Source-bound takeoff nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Source-bound connection review nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Supplier price books and worksheet nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Industry drafts nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Model review issues nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Saved model alignment add No saved value exists at this exact target address. Project materials nothing saved Nothing is saved here and th",
+      "receivedBytes": 801,
+      "showDesignInB": "Show my design",
+      "savedInB": "Saved alignment \u00b7 2026-11-06T00:48:08.233Z A \u00b7 Courtyard studio / demonstration \u00b7 version Design rev A \u00b7 Architecture \u00b7 origin -6.000 m, 0.000 m, 4.000 m \u00b7 rotation 0\u00b0, 0\u00b0, 0\u00b0 \u00b7 revision c2b11bdd8f72 \u00b7 matches the model loaded now B \u00b7 Caroline's Farmhouse \u00b7 version Caroline issue 1 \u00b7 Structure \u00b7 origin 30.000 m, 0.500 m, -8.000 m \u00b7 rotation 0\u00b0, 90\u00b0, 0\u00b0 \u00b7 revision 951b39bc2440 \u00b7 matches the model loaded now This saved alignment still describes both loaded models. Use saved alignment",
+      "memberStates": {
+        "A": "matches",
+        "B": "matches"
+      },
+      "knownPoint": {
+        "shared": [
+          30,
+          0.246,
+          -15.3152
+        ],
+        "probe": {
+          "member": "caroline",
+          "point": [
+            30,
+            0.246,
+            -15.3152
+          ],
+          "nearestVertex": [
+            30,
+            0.2460000067949295,
+            -15.315199851989746
+          ],
+          "distance": 1.481661451514281e-7,
+          "pixel": [
+            483,
+            178
+          ]
+        }
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-sender-backup-saved.png",
+      "label": "sender: the backup saved and verified",
+      "bytes": 109526,
+      "sha256": "634353573890854eeb764e2177deb28bc5ecd5dcef886142762430cb05897fd4"
+    },
+    {
+      "file": "runs/desktop-1280x800/02-recipient-review-names-the-alignment.png",
+      "label": "recipient (fresh profile): the imported package's contents and restore review name the saved model alignment",
+      "bytes": 118146,
+      "sha256": "0e5794a1251bcebf7331227c0e6d87622fd4ef3bfa6fcbe0a4b844799e554d07"
+    },
+    {
+      "file": "runs/desktop-1280x800/03-recipient-saved-alignment.png",
+      "label": "recipient after the restore: the saved alignment with both models' versions, disciplines, origins, rotation and revisions",
+      "bytes": 143400,
+      "sha256": "45910b3b3dba06f1ed91b29598ccbaa386d79168ec502ec2145cf708d425a27d"
+    },
+    {
+      "file": "runs/desktop-1280x800/04-recipient-known-point.png",
+      "label": "recipient: the restored alignment drives the federated view; the known point lands on Caroline, 0.000 m from the drawn corner",
+      "bytes": 129225,
+      "sha256": "38ff3c0dec7f75321fcf976056b6bcf69838a5875b0d11c151b35ef44c08327c"
+    },
+    {
+      "file": "runs/tablet-834x1112/01-sender-backup-saved.png",
+      "label": "sender: the backup saved and verified",
+      "bytes": 92076,
+      "sha256": "e341d2b8927b88ceab375f430c0d5c1d22f00c06aca97c51578f9b8c19607cf7"
+    },
+    {
+      "file": "runs/tablet-834x1112/02-recipient-review-names-the-alignment.png",
+      "label": "recipient (fresh profile): the imported package's contents and restore review name the saved model alignment",
+      "bytes": 95270,
+      "sha256": "91d9accb9dbf003b3405772fdbe9830f0791c13236a765d805bd2dd6476fbff9"
+    },
+    {
+      "file": "runs/tablet-834x1112/03-recipient-saved-alignment.png",
+      "label": "recipient after the restore: the saved alignment with both models' versions, disciplines, origins, rotation and revisions",
+      "bytes": 131377,
+      "sha256": "3086f634c93e6c414e1519afab4f0ed2f340fe02a37b311d4bf01e9b0e968e5c"
+    },
+    {
+      "file": "runs/tablet-834x1112/04-recipient-known-point.png",
+      "label": "recipient: the restored alignment drives the federated view; the known point lands on Caroline, 0.000 m from the drawn corner",
+      "bytes": 107444,
+      "sha256": "c40fc85056ca6e11e07e323d1a1554a28a196657eef5e10a6e465df0d4515f9b"
+    }
+  ],
+  "failures": [],
+  "browserErrors": [],
+  "finishedAt": "2026-11-06T00:48:26.454Z",
+  "result": "PASS"
+}
