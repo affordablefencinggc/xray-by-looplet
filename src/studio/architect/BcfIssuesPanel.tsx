@@ -11,6 +11,8 @@ import {
 } from "./bcfExchange.ts";
 // B-12: each change is applied to the store as it is stored now, so a topic another window saved is never replaced by this window's older copy.
 import { applyBcfChange, BCF_KEPT_OTHERS, type BcfChange, type BcfSave } from "../staleRecordGuards.ts";
+// B-13: a browser with no room left says so in plain words, never the raw exception (it names the API and the storage key).
+import { plainStorageMessage } from "../../lib/storageFailure.ts";
 import "./bcfIssuesPanel.css";
 
 type Props = {
@@ -19,7 +21,7 @@ type Props = {
 };
 
 function safeMessage(error: unknown) {
-  return error instanceof Error ? error.message : "The BCF operation failed.";
+  return error instanceof Error ? plainStorageMessage(error.message, "The BCF operation failed.") : "The BCF operation failed.";
 }
 
 function downloadBcf(bytes: Uint8Array, name: string) {
@@ -82,7 +84,8 @@ export function BcfIssuesPanel({ project, selectedElementIds }: Props) {
       setNotice(success);
       return saved;
     } catch (caught) {
-      setError(`${safeMessage(caught)} Existing saved issues were left unchanged.`);
+      const text = safeMessage(caught);
+      setError(/previous saved copy is unchanged/i.test(text) ? text : `${text} Existing saved issues were left unchanged.`);
       return null;
     } finally {
       setSaving(false);

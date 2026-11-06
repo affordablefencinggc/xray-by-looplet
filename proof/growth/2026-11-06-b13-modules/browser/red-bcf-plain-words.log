@@ -1,0 +1,22 @@
+[desktop-1280x800]
+ bcf
+   ok   bcf-first-edit-stored-with-room :: key xray:architect:bcf:v1:job-18f13bcc-4e77-4a5e-b36f-d84473cc3f7c
+   ok   bcf-storage-really-full :: probe write: QuotaExceededError; chunks 14
+   FAIL bcf-says-it-was-not-saved :: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:architect:bcf:v1:job-18f13bcc-4e77-4a5e-b36f-d84473cc3f7c' exceeded the quota. Existing saved issues were left unchanged.
+   FAIL bcf-no-raw-exception-text :: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:architect:bcf:v1:job-18f13bcc-4e77-4a5e-b36f-d84473
+   ok   bcf-every-record-byte-for-byte-unchanged :: {"changed":[],"added":[],"removed":[]}
+   ok   bcf-typed-work-kept
+   ok   bcf-retry-stores-it-once-space-is-free :: edit 2 is stored
+   ok   bcf-survives-reload
+[tablet-834x1112]
+ bcf
+   ok   bcf-first-edit-stored-with-room :: key xray:architect:bcf:v1:job-3cf5fb5b-073d-4dae-8e3d-7b0d98bf2480
+   ok   bcf-storage-really-full :: probe write: QuotaExceededError; chunks 14
+   FAIL bcf-says-it-was-not-saved :: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:architect:bcf:v1:job-3cf5fb5b-073d-4dae-8e3d-7b0d98bf2480' exceeded the quota. Existing saved issues were left unchanged.
+   FAIL bcf-no-raw-exception-text :: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:architect:bcf:v1:job-3cf5fb5b-073d-4dae-8e3d-7b0d98
+   ok   bcf-every-record-byte-for-byte-unchanged :: {"changed":[],"added":[],"removed":[]}
+   ok   bcf-typed-work-kept
+   ok   bcf-retry-stores-it-once-space-is-free :: edit 2 is stored
+   ok   bcf-survives-reload
+EXPECTED-RED-CONFIRMED (red-bcf-plain-words.json)
+exit 0

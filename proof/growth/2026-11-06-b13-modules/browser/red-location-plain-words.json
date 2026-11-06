@@ -1,0 +1,265 @@
+{
+  "schema": "xray.b13.modules/v1",
+  "mode": "expect-red:location-plain-words",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "startedAt": "2026-11-06T11:40:34.592Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b13-modules.mjs",
+    "sha256": "01ffb241613222b5d9e7b46741ced3c26ea6e1bfd63d760086f7f78e93b4037c"
+  },
+  "modules": [
+    "location"
+  ],
+  "runs": [],
+  "observations": [
+    {
+      "module": "location",
+      "viewport": "desktop-1280x800",
+      "sentence": "Failed to execute 'setItem' on 'Storage': Setting the value of 'xray.component-location.v2:[\"job-4f0242e9-b0ec-4725-a99c-e8d81ff01491\",\"document-1324adb6-79c5-4af6-acfb-2bf99531a9ae\",\"7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33\",\"room-media\"]' exceeded the quota. | Unsaved details",
+      "raw": true,
+      "plain": false,
+      "namesTheFullStorage": false,
+      "recordsChanged": {
+        "changed": [],
+        "added": [],
+        "removed": []
+      },
+      "retryStored": true
+    },
+    {
+      "module": "location",
+      "viewport": "tablet-834x1112",
+      "sentence": "Failed to execute 'setItem' on 'Storage': Setting the value of 'xray.component-location.v2:[\"job-06905b2c-a070-4045-acd7-968bad6e7a6c\",\"document-354870ea-5843-4cfe-91a0-e11e78d0b1d1\",\"7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33\",\"room-media\"]' exceeded the quota. | Unsaved details",
+      "raw": true,
+      "plain": false,
+      "namesTheFullStorage": false,
+      "recordsChanged": {
+        "changed": [],
+        "added": [],
+        "removed": []
+      },
+      "retryStored": true
+    }
+  ],
+  "screenshots": [
+    {
+      "module": "location",
+      "label": "after the refused edit with the browser's storage full",
+      "file": "runs-red-location-plain-words/desktop-1280x800/location/01-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 267301,
+      "sha256": "e81a94096147e7de7bd1f1254deb7620df612a2f40a2fae246e0b50df3784ceb"
+    },
+    {
+      "module": "location",
+      "label": "after the refused edit with the browser's storage full",
+      "file": "runs-red-location-plain-words/tablet-834x1112/location/01-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 157511,
+      "sha256": "4418f7f2e9526b74e1a1d743da9b10cfc7ebac67432df2fa3f09c9901629d345"
+    }
+  ],
+  "browserErrors": [],
+  "knownGaps": [],
+  "result": "EXPECTED-RED-CONFIRMED",
+  "source": {
+    "commit": "74297fffaff81867df1f391c2f477f9bb395432c",
+    "subject": "fix(B-13): the BCF panel and the location dialog say 'this browser's storage is full' in plain words instead of printing the raw exception (test first: 1 of 3 red on the tip, 3 of 3 green) # checkpoint: b13-modules-h0a",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "break": {
+    "layer": "location-plain-words",
+    "file": "src/studio/ComponentLocationMaps.tsx",
+    "find": "      setError(plainStorageMessage(e instanceof Error ? e.message : String(e), \"The location details could not be saved.\"));",
+    "replace": "      setError(e instanceof Error ? e.message : String(e)); /* B13-RED: the raw exception reaches the screen */",
+    "originalSha256": "dc2235769668b751c317a8df9ab402c19b6fbf2affafa37c9faa06ca8b941558",
+    "diffWhileBroken": "src/studio/ComponentLocationMaps.tsx | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "servedWithBreak": true
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "module": "location",
+      "name": "location-first-edit-stored-with-room",
+      "ok": true,
+      "known": false,
+      "detail": "key xray.component-location.v2:[\"job-4f0242e9-b0ec-4725-a99c-e8d81ff01491\""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "module": "location",
+      "name": "location-storage-really-full",
+      "ok": true,
+      "known": false,
+      "detail": "probe write: QuotaExceededError; chunks 13"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "module": "location",
+      "name": "location-says-it-was-not-saved",
+      "ok": false,
+      "known": false,
+      "detail": "Failed to execute 'setItem' on 'Storage': Setting the value of 'xray.component-location.v2:[\"job-4f0242e9-b0ec-4725-a99c-e8d81ff01491\",\"document-1324adb6-79c5-4af6-acfb-2bf99531a9ae\",\"7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33\",\"room-media\"]' exceeded the quota. | Unsaved detai"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "module": "location",
+      "name": "location-no-raw-exception-text",
+      "ok": false,
+      "known": false,
+      "detail": "Failed to execute 'setItem' on 'Storage': Setting the value of 'xray.component-location.v2:[\"job-4f0242e9-b0ec-4725-a99c"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "module": "location",
+      "name": "location-every-record-byte-for-byte-unchanged",
+      "ok": true,
+      "known": false,
+      "detail": "{\"changed\":[],\"added\":[],\"removed\":[]}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "module": "location",
+      "name": "location-typed-work-kept",
+      "ok": true,
+      "known": false,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "module": "location",
+      "name": "location-retry-stores-it-once-space-is-free",
+      "ok": true,
+      "known": false,
+      "detail": "edit 2 is stored"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "module": "location",
+      "name": "location-survives-reload",
+      "ok": true,
+      "known": false,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "module": "location",
+      "name": "location-first-edit-stored-with-room",
+      "ok": true,
+      "known": false,
+      "detail": "key xray.component-location.v2:[\"job-06905b2c-a070-4045-acd7-968bad6e7a6c\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "module": "location",
+      "name": "location-storage-really-full",
+      "ok": true,
+      "known": false,
+      "detail": "probe write: QuotaExceededError; chunks 13"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "module": "location",
+      "name": "location-says-it-was-not-saved",
+      "ok": false,
+      "known": false,
+      "detail": "Failed to execute 'setItem' on 'Storage': Setting the value of 'xray.component-location.v2:[\"job-06905b2c-a070-4045-acd7-968bad6e7a6c\",\"document-354870ea-5843-4cfe-91a0-e11e78d0b1d1\",\"7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33\",\"room-media\"]' exceeded the quota. | Unsaved detai"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "module": "location",
+      "name": "location-no-raw-exception-text",
+      "ok": false,
+      "known": false,
+      "detail": "Failed to execute 'setItem' on 'Storage': Setting the value of 'xray.component-location.v2:[\"job-06905b2c-a070-4045-acd7"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "module": "location",
+      "name": "location-every-record-byte-for-byte-unchanged",
+      "ok": true,
+      "known": false,
+      "detail": "{\"changed\":[],\"added\":[],\"removed\":[]}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "module": "location",
+      "name": "location-typed-work-kept",
+      "ok": true,
+      "known": false,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "module": "location",
+      "name": "location-retry-stores-it-once-space-is-free",
+      "ok": true,
+      "known": false,
+      "detail": "edit 2 is stored"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "module": "location",
+      "name": "location-survives-reload",
+      "ok": true,
+      "known": false,
+      "detail": ""
+    }
+  ],
+  "redSummary": {
+    "expected": [
+      "location-says-it-was-not-saved",
+      "location-no-raw-exception-text"
+    ],
+    "desktop-1280x800": [
+      "location-no-raw-exception-text",
+      "location-says-it-was-not-saved"
+    ],
+    "tablet-834x1112": [
+      "location-no-raw-exception-text",
+      "location-says-it-was-not-saved"
+    ]
+  },
+  "restore": {
+    "file": "src/studio/ComponentLocationMaps.tsx",
+    "sha256Equal": true,
+    "hashObject": "1772b662c892ddc69ef2448b9e950c6c58e8fd45",
+    "headBlob": "1772b662c892ddc69ef2448b9e950c6c58e8fd45",
+    "blobEqual": true,
+    "diffStatAfter": "",
+    "servedRestored": true
+  },
+  "sourceAfter": {
+    "commit": "74297fffaff81867df1f391c2f477f9bb395432c",
+    "subject": "fix(B-13): the BCF panel and the location dialog say 'this browser's storage is full' in plain words instead of printing the raw exception (test first: 1 of 3 red on the tip, 3 of 3 green) # checkpoint: b13-modules-h0a",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "checkTotals": {
+    "desktop-1280x800": {
+      "total": 8,
+      "passed": 6,
+      "knownGapRows": 0
+    },
+    "tablet-834x1112": {
+      "total": 8,
+      "passed": 6,
+      "knownGapRows": 0
+    }
+  },
+  "finishedAt": "2026-11-06T11:41:38.487Z"
+}
