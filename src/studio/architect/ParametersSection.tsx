@@ -49,6 +49,7 @@ export function ParametersSection({ project, selection, levelId, onChange, onSel
   // The floor slab or roof of a rectangle room, when that is what is selected.
   const outlineKind = selection.length === 1 ? (project.slabs.some((s) => s.id === selection[0]) ? "slab" : project.roofs.some((r) => r.id === selection[0]) ? "roof" : undefined) : undefined;
   const outlineRoom = outlineKind ? roomOf(project, selection[0]!) : undefined;
+  const [help, setHelp] = useState(false);
   const [open, setOpen] = useState(false), [message, setMessage] = useState<{ text: string; revision: number; field?: string } | null>(null), alertId = useId();
   const [name, setName] = useState(""), [value, setValue] = useState(""), [formulaText, setFormulaText] = useState("");
   const [cornerX, setCornerX] = useState("0"), [cornerY, setCornerY] = useState("0"), [widthName, setWidthName] = useState("Width"), [widthValue, setWidthValue] = useState("4000"), [depthName, setDepthName] = useState("Depth"), [depthValue, setDepthValue] = useState("3000");
@@ -104,10 +105,8 @@ export function ParametersSection({ project, selection, levelId, onChange, onSel
       <summary>Parameters · {parameters.length} {parameters.length === 1 ? "parameter" : "parameters"} · {constraints.length} {constraints.length === 1 ? "constraint" : "constraints"}</summary>
       {alert}
       <p>A parameter is a named dimension in millimetres: a number you type, or a formula of other parameters, such as Width * 0.75. A rectangle room, an offset wall and the length of a wall can be driven by parameters: change one and everything that depends on it follows. A rectangle room can also carry its floor slab and its roof, which follow it. Room tags, drawn shapes and dimensions are not driven.</p>
-      <details className="arch-parameters-help">
-        <summary>What a formula can use</summary>
-        <p>Numbers, parameter names (any case), + - * / and brackets, and the functions min, max, abs, ceil, floor and round. ceil, floor and round take an optional step to round to: ceil(Width, 600) rounds Width up to a multiple of 600. A formula that cannot be worked out (an unknown name, a circle, a division by zero, a value outside 1 to 1,000,000 mm) is refused and says why.</p>
-      </details>
+      <button type="button" className="arch-parameters-help-toggle" aria-expanded={help} onClick={() => setHelp(!help)}>What a formula can use</button>
+      {help && <p className="arch-parameters-help">Numbers, parameter names (any case), + - * / and brackets, and the functions min, max, abs, ceil, floor and round. ceil, floor and round take an optional step to round to: ceil(Width, 600) rounds Width up to a multiple of 600. A formula that cannot be worked out (an unknown name, a circle, a division by zero, a value outside 1 to 1,000,000 mm) is refused and says why.</p>}
       {parameters.map((p) => {
         const users = formulaUsers(project, p.name), uses = parameterUse(project, p.name);
         return (
