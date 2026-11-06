@@ -1,0 +1,39 @@
+[8s] desktop-1280x800 suite xlsx
+[19s] desktop-1280x800 x-sheets-50 picker choose-sheet read 222 ms total 222 ms tab 198 ms task 0 ms: 
+[22s] desktop-1280x800 x-sheets-51 reader-refusal idle read 211 ms total 212 ms tab 136 ms task 0 ms: Choose a workbook with 1 to 50 worksheets.
+[24s] desktop-1280x800 x-cols-40 ready ready read 170 ms total 534 ms tab 125 ms task 0 ms: 2 valid rates
+[27s] desktop-1280x800 x-cols-41 sheet-refusal invalid read 205 ms total 532 ms tab 139 ms task 0 ms: This worksheet exceeds 5,100 rows or 40 columns. Export a smaller supplier table
+[30s] desktop-1280x800 x-rows-5001 ready ready read 316 ms total 684 ms tab 152 ms task 0 ms: 5000 valid rates
+  CHECK FAILED [desktop-1280x800] x-rows-5002-refused: {"state":"ready","sentence":""}
+  CHECK FAILED [desktop-1280x800] x-rows-5002-words: {"says":"","expected":["Select a worksheet with 1 to 5,000 rate rows after its header."]}
+[33s] desktop-1280x800 x-rows-5002 sheet-refusal ready read 313 ms total 681 ms tab 146 ms task 0 ms: 5001 valid rates
+  CHECK FAILED [desktop-1280x800] x-rows-5100-refused: {"state":"ready","sentence":""}
+  CHECK FAILED [desktop-1280x800] x-rows-5100-words: {"says":"","expected":["Select a worksheet with 1 to 5,000 rate rows after its header."]}
+[36s] desktop-1280x800 x-rows-5100 sheet-refusal ready read 321 ms total 681 ms tab 158 ms task 0 ms: 5099 valid rates
+[39s] desktop-1280x800 x-rows-5101 sheet-refusal invalid read 292 ms total 617 ms tab 147 ms task 0 ms: This worksheet exceeds 5,100 rows or 40 columns. Export a smaller supplier table
+[43s] desktop-1280x800 x-rows-bomb-300k sheet-refusal invalid read 1020 ms total 1354 ms tab 126 ms task 0 ms: This worksheet exceeds 5,100 rows or 40 columns. Export a smaller supplier table
+[46s] desktop-1280x800 x-cols-bomb-16384 sheet-refusal invalid read 317 ms total 646 ms tab 137 ms task 0 ms: This worksheet exceeds 5,100 rows or 40 columns. Export a smaller supplier table
+[49s] desktop-1280x800 x-lying-dimension sheet-refusal invalid read 346 ms total 676 ms tab 148 ms task 0 ms: This worksheet exceeds 5,100 rows or 40 columns.
+[51s] desktop-1280x800 x-cell-300 ready ready read 215 ms total 542 ms tab 108 ms task 0 ms: 2 valid rates
+[54s] desktop-1280x800 x-cell-301 row-errors invalid read 208 ms total 541 ms tab 146 ms task 0 ms: Line 2: Too big: expected string to have <=300 characters
+[56s] desktop-1280x800 x-cell-4001 row-errors invalid read 206 ms total 532 ms tab 121 ms task 0 ms: Line 2: Cell A2 exceeds 4,000 characters.
+[61s] tablet-834x1112 suite xlsx
+[72s] tablet-834x1112 x-sheets-50 picker choose-sheet read 224 ms total 224 ms tab 237 ms task 0 ms: 
+[74s] tablet-834x1112 x-sheets-51 reader-refusal idle read 203 ms total 203 ms tab 204 ms task 0 ms: Choose a workbook with 1 to 50 worksheets.
+[77s] tablet-834x1112 x-cols-40 ready ready read 211 ms total 568 ms tab 210 ms task 0 ms: 2 valid rates
+[80s] tablet-834x1112 x-cols-41 sheet-refusal invalid read 217 ms total 545 ms tab 205 ms task 0 ms: This worksheet exceeds 5,100 rows or 40 columns. Export a smaller supplier table
+[83s] tablet-834x1112 x-rows-5001 ready ready read 318 ms total 686 ms tab 184 ms task 0 ms: 5000 valid rates
+  CHECK FAILED [tablet-834x1112] x-rows-5002-refused: {"state":"ready","sentence":""}
+  CHECK FAILED [tablet-834x1112] x-rows-5002-words: {"says":"","expected":["Select a worksheet with 1 to 5,000 rate rows after its header."]}
+[85s] tablet-834x1112 x-rows-5002 sheet-refusal ready read 304 ms total 667 ms tab 201 ms task 0 ms: 5001 valid rates
+  CHECK FAILED [tablet-834x1112] x-rows-5100-refused: {"state":"ready","sentence":""}
+  CHECK FAILED [tablet-834x1112] x-rows-5100-words: {"says":"","expected":["Select a worksheet with 1 to 5,000 rate rows after its header."]}
+[88s] tablet-834x1112 x-rows-5100 sheet-refusal ready read 311 ms total 698 ms tab 176 ms task 0 ms: 5099 valid rates
+[91s] tablet-834x1112 x-rows-5101 sheet-refusal invalid read 258 ms total 583 ms tab 203 ms task 0 ms: This worksheet exceeds 5,100 rows or 40 columns. Export a smaller supplier table
+[95s] tablet-834x1112 x-rows-bomb-300k sheet-refusal invalid read 1135 ms total 1471 ms tab 198 ms task 0 ms: This worksheet exceeds 5,100 rows or 40 columns. Export a smaller supplier table
+[97s] tablet-834x1112 x-cols-bomb-16384 sheet-refusal invalid read 324 ms total 639 ms tab 186 ms task 0 ms: This worksheet exceeds 5,100 rows or 40 columns. Export a smaller supplier table
+[100s] tablet-834x1112 x-lying-dimension sheet-refusal invalid read 304 ms total 633 ms tab 211 ms task 0 ms: This worksheet exceeds 5,100 rows or 40 columns.
+[102s] tablet-834x1112 x-cell-300 ready ready read 205 ms total 548 ms tab 207 ms task 0 ms: 2 valid rates
+[105s] tablet-834x1112 x-cell-301 row-errors invalid read 205 ms total 543 ms tab 204 ms task 0 ms: Line 2: Too big: expected string to have <=300 characters
+[107s] tablet-834x1112 x-cell-4001 row-errors invalid read 229 ms total 559 ms tab 195 ms task 0 ms: Line 2: Cell A2 exceeds 4,000 characters.
+Z-09 red (xlsx-rate-rows) AS EXPECTED: failed ["x-rows-5002-refused","x-rows-5002-words","x-rows-5100-refused","x-rows-5100-words"]; expected ["x-rows-5002-refused","x-rows-5002-words","x-rows-5100-refused","x-rows-5100-words"]; source restored byte for byte: true

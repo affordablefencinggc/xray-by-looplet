@@ -1,0 +1,1527 @@
+{
+  "schema": "xray.z09.rest-of-limits/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red:batch-count",
+  "startedAt": "2026-11-05T11:04:11.027Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "8323ebc5184d881e698f32fd28787749622a5db7",
+    "subject": "docs(register): wave 63: B-13 updated (IndexedDB filled by a proof worker, 68 of 68 per size, eight breaks caught, two defects reported not fixed), stays partial # checkpoint: wave63-r1",
+    "changes": "M src/studio/documentContract.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "plan-batch-21-files",
+      "file": "runs-red-rest/batch-count/desktop-1280x800/03-plan-21-drawings-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 64729,
+      "sha256": "c03bfac3669ca93c7b8a169fea877bb6c2139f42384bb529624138d3719baa55"
+    },
+    {
+      "kind": "plan-batch-over-250mb",
+      "file": "runs-red-rest/batch-count/desktop-1280x800/04-plan-three-84mib-drawings-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 72686,
+      "sha256": "127bfd36fbeb797a45bb9dd603fa34a8a0a68774cce554b4b59481d7e99b8f27"
+    },
+    {
+      "kind": "plan-batch-21-files",
+      "file": "runs-red-rest/batch-count/tablet-834x1112/03-plan-21-drawings-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 70630,
+      "sha256": "5b75533a2d9a4c6165afdaa52d7956f947ad2b671cda19ea6cc2509a8801baaf"
+    },
+    {
+      "kind": "plan-batch-over-250mb",
+      "file": "runs-red-rest/batch-count/tablet-834x1112/04-plan-three-84mib-drawings-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 71454,
+      "sha256": "55995f4a55162b7cbd7b5df634214be62ed9860acf859e99b3fd9670e28cf4a2"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800",
+      "id": "long-task-observer-sees-a-130ms-block",
+      "pass": true,
+      "detail": {
+        "maxMs": 130,
+        "count": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-21-files-refused",
+      "pass": false,
+      "detail": {
+        "text": "",
+        "settled": true,
+        "documents": [
+          1,
+          22
+        ],
+        "photos": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-21-files-words",
+      "pass": false,
+      "detail": {
+        "says": "",
+        "expected": [
+          "No plans were imported. 1 selected file needs attention:",
+          "Selected batch: Choose no more than 20 drawings in one import."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-21-files-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": ""
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-21-files-storage-unchanged",
+      "pass": false,
+      "detail": {
+        "diff": {
+          "added": [
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-060ef724-3a07-474c-9289-d85b98ea6834\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-18964514-ef45-4c87-97c4-2a7bcd1ac8b6\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-3129eb98-d684-4edd-8aad-2f80317bd725\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-3a13c2f0-758b-40f4-94d8-5cfccbc813ba\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-520168a1-54d1-4472-848e-424a28d00ff9\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-6bef0c8a-7e67-4c08-a1df-b5a8a608a1b9\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-77472422-e8f0-4c05-86cb-f29fba0421c1\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-884375f1-d0c7-4037-b614-72396198a127\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-8fa35707-8526-4a4e-937f-b7eb4b1d612a\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-9b72f71f-9eee-43e9-9e1a-9bbfc38241c1\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-9f5683f5-48c4-40ca-afe7-6fd8c8015ec4\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-a2c056da-d862-4576-98e9-b2f0ae69ddc7\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-a81bc622-b34a-4edd-a720-7dacc3f01d36\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-afecab1e-2cf8-4748-9d72-25a70c873742\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-bd05ade9-21ed-41a7-9cb8-f1289ba54928\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-d01a2adc-807a-4378-adc1-e04e804706da\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-e2524cf1-8773-4216-bf1c-090c03f944d9\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-e771d53e-45be-486e-a8d0-67f0c14eb1c0\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-f0fbe199-5509-4e83-856d-44aa823bfbbc\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-f6696c8a-2b88-481f-8fda-067eb795f9ed\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-fc01290d-90a2-4fec-9e73-a9002660f6b1\"]"
+          ],
+          "removed": [],
+          "changed": [
+            "ls:xray.recovery-journal/v1",
+            "ls:xray:fencing-job:v2"
+          ],
+          "same": false
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-21-files-storage-unchanged-late",
+      "pass": false,
+      "detail": {
+        "diff": {
+          "added": [
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-060ef724-3a07-474c-9289-d85b98ea6834\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-18964514-ef45-4c87-97c4-2a7bcd1ac8b6\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-3129eb98-d684-4edd-8aad-2f80317bd725\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-3a13c2f0-758b-40f4-94d8-5cfccbc813ba\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-520168a1-54d1-4472-848e-424a28d00ff9\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-6bef0c8a-7e67-4c08-a1df-b5a8a608a1b9\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-77472422-e8f0-4c05-86cb-f29fba0421c1\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-884375f1-d0c7-4037-b614-72396198a127\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-8fa35707-8526-4a4e-937f-b7eb4b1d612a\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-9b72f71f-9eee-43e9-9e1a-9bbfc38241c1\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-9f5683f5-48c4-40ca-afe7-6fd8c8015ec4\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-a2c056da-d862-4576-98e9-b2f0ae69ddc7\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-a81bc622-b34a-4edd-a720-7dacc3f01d36\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-afecab1e-2cf8-4748-9d72-25a70c873742\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-bd05ade9-21ed-41a7-9cb8-f1289ba54928\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-d01a2adc-807a-4378-adc1-e04e804706da\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-e2524cf1-8773-4216-bf1c-090c03f944d9\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-e771d53e-45be-486e-a8d0-67f0c14eb1c0\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-f0fbe199-5509-4e83-856d-44aa823bfbbc\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-f6696c8a-2b88-481f-8fda-067eb795f9ed\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-fc01290d-90a2-4fec-9e73-a9002660f6b1\"]"
+          ],
+          "removed": [],
+          "changed": [
+            "ls:xray.recovery-journal/v1",
+            "ls:xray:fencing-job:v2"
+          ],
+          "same": false
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-21-files-project-unchanged",
+      "pass": false,
+      "detail": {
+        "revision": [
+          3,
+          24
+        ],
+        "documents": [
+          1,
+          22
+        ],
+        "photos": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-21-files-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 202,
+        "tabError": null,
+        "longestTaskMs": 54
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-over-250mb-refused",
+      "pass": true,
+      "detail": {
+        "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Selected batch: The selected drawings exceed the 250 MB batch limit.",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-over-250mb-words",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Selected batch: The selected drawings exceed the 250 MB batch limit.",
+        "expected": [
+          "No plans were imported. 1 selected file needs attention:",
+          "Selected batch: The selected drawings exceed the 250 MB batch limit."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-over-250mb-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Selected batch: The selected drawings exceed the 250 MB batch limit."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-over-250mb-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-over-250mb-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-over-250mb-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-over-250mb-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 175,
+        "tabError": null,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "long-task-observer-sees-a-130ms-block",
+      "pass": true,
+      "detail": {
+        "maxMs": 130,
+        "count": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-21-files-refused",
+      "pass": false,
+      "detail": {
+        "text": "",
+        "settled": true,
+        "documents": [
+          1,
+          22
+        ],
+        "photos": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-21-files-words",
+      "pass": false,
+      "detail": {
+        "says": "",
+        "expected": [
+          "No plans were imported. 1 selected file needs attention:",
+          "Selected batch: Choose no more than 20 drawings in one import."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-21-files-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": ""
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-21-files-storage-unchanged",
+      "pass": false,
+      "detail": {
+        "diff": {
+          "added": [
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-028523a2-3017-4f4c-b7b9-7320a148ea84\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-0b49bef8-d179-4a6f-8146-64b226601571\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-1bf17875-02f8-4ee4-8572-032b72a122e4\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-2073b442-f54b-4e93-a615-adae37b9da41\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-25999c51-343f-4f53-acde-3002789dd5bd\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-2c07a92c-2464-4306-ba4c-88a44ccbb12a\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-38ce7485-46ea-4378-a67a-7e3c077f4456\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-784a329a-b0f4-460e-a79e-36cb2081b055\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-82b4214b-c19e-494d-a877-b82791a671d5\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-84384e07-40f4-4ebf-868e-4990af412f8a\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-908e8ce2-e89a-4020-800d-14d9bb5be15d\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-94f1ddd0-e31a-45ec-967b-6ce0aa29b791\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-96587728-ddd1-4d77-845c-8bee451f78ec\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-99faddda-0479-470f-aaad-f442f3a59126\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-9ee116bc-ea02-41ca-9457-04e6d1063393\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-b0808ee1-bcef-46fb-9077-2548471897fd\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-b3908b68-f538-4773-9ece-0eb775eb0ea2\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-ca4ecf7c-cade-4873-9cc8-3249432397bb\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-d3bc0550-fff7-4985-bfe4-c726c28c81ca\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-f5f17921-f2f8-4049-8740-72162026053d\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-fcb3c9df-8159-4fa0-8154-a0bf3231a8dd\"]"
+          ],
+          "removed": [],
+          "changed": [
+            "ls:xray.recovery-journal/v1",
+            "ls:xray:fencing-job:v2"
+          ],
+          "same": false
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-21-files-storage-unchanged-late",
+      "pass": false,
+      "detail": {
+        "diff": {
+          "added": [
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-028523a2-3017-4f4c-b7b9-7320a148ea84\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-0b49bef8-d179-4a6f-8146-64b226601571\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-1bf17875-02f8-4ee4-8572-032b72a122e4\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-2073b442-f54b-4e93-a615-adae37b9da41\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-25999c51-343f-4f53-acde-3002789dd5bd\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-2c07a92c-2464-4306-ba4c-88a44ccbb12a\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-38ce7485-46ea-4378-a67a-7e3c077f4456\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-784a329a-b0f4-460e-a79e-36cb2081b055\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-82b4214b-c19e-494d-a877-b82791a671d5\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-84384e07-40f4-4ebf-868e-4990af412f8a\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-908e8ce2-e89a-4020-800d-14d9bb5be15d\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-94f1ddd0-e31a-45ec-967b-6ce0aa29b791\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-96587728-ddd1-4d77-845c-8bee451f78ec\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-99faddda-0479-470f-aaad-f442f3a59126\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-9ee116bc-ea02-41ca-9457-04e6d1063393\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-b0808ee1-bcef-46fb-9077-2548471897fd\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-b3908b68-f538-4773-9ece-0eb775eb0ea2\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-ca4ecf7c-cade-4873-9cc8-3249432397bb\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-d3bc0550-fff7-4985-bfe4-c726c28c81ca\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-f5f17921-f2f8-4049-8740-72162026053d\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-fcb3c9df-8159-4fa0-8154-a0bf3231a8dd\"]"
+          ],
+          "removed": [],
+          "changed": [
+            "ls:xray.recovery-journal/v1",
+            "ls:xray:fencing-job:v2"
+          ],
+          "same": false
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-21-files-project-unchanged",
+      "pass": false,
+      "detail": {
+        "revision": [
+          3,
+          24
+        ],
+        "documents": [
+          1,
+          22
+        ],
+        "photos": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-21-files-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 196,
+        "tabError": null,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-over-250mb-refused",
+      "pass": true,
+      "detail": {
+        "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Selected batch: The selected drawings exceed the 250 MB batch limit.",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-over-250mb-words",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Selected batch: The selected drawings exceed the 250 MB batch limit.",
+        "expected": [
+          "No plans were imported. 1 selected file needs attention:",
+          "Selected batch: The selected drawings exceed the 250 MB batch limit."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-over-250mb-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Selected batch: The selected drawings exceed the 250 MB batch limit."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-over-250mb-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-over-250mb-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-over-250mb-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-over-250mb-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 194,
+        "tabError": null,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "result": "FAIL",
+  "build": "development (vite dev)",
+  "suites": [
+    "batch"
+  ],
+  "cases": [
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-21-files",
+      "files": [
+        {
+          "name": "Z09-batch-small-01.svg",
+          "bytes": 209,
+          "sha256": "701a0fb77cd11f0c675ea346c5c4acc08741bf73da94d1ad0793b8be38bb9b3a"
+        },
+        {
+          "name": "Z09-batch-small-02.svg",
+          "bytes": 209,
+          "sha256": "37cd1bafd5b042e84ef5f5b00cec09f044701921145bbb03d4e404ab0aaa387c"
+        },
+        {
+          "name": "Z09-batch-small-03.svg",
+          "bytes": 209,
+          "sha256": "7eb2b62921633d576e6aa9e93b0cf83edc860073bb73abcd5ac7613d072d8a82"
+        },
+        {
+          "name": "Z09-batch-small-04.svg",
+          "bytes": 209,
+          "sha256": "f2b2ae2ff7eeae32b6822f18fa25bcc76aa79367dba47d2cbd83fb74acce7659"
+        },
+        {
+          "name": "Z09-batch-small-05.svg",
+          "bytes": 209,
+          "sha256": "5c6bc389de7d8ed716099740b909083d30abfec0ee2199c9f166d7a8407a701a"
+        },
+        {
+          "name": "Z09-batch-small-06.svg",
+          "bytes": 209,
+          "sha256": "b0a1be2d498b959885d075afc9a7f1881a4cfe00ce46107eceefe34ac48815be"
+        },
+        {
+          "name": "Z09-batch-small-07.svg",
+          "bytes": 209,
+          "sha256": "8fb92304bc8458eefc781175db425886140fdb0acd52f56596d45fcd5626dc13"
+        },
+        {
+          "name": "Z09-batch-small-08.svg",
+          "bytes": 209,
+          "sha256": "78a5af3cac15dc5dd86bca62be049d2477483708210a11ce7a3d5e4f9b31a9ab"
+        },
+        {
+          "name": "Z09-batch-small-09.svg",
+          "bytes": 209,
+          "sha256": "bfb610766db052484a72f66b9bd0ee78346e6c48793b7bb2af6902453076d23f"
+        },
+        {
+          "name": "Z09-batch-small-10.svg",
+          "bytes": 210,
+          "sha256": "b2c1558e95d8339b8f5c6926ef1a731551543ab932da36e38ef94ed9644a1eb9"
+        },
+        {
+          "name": "Z09-batch-small-11.svg",
+          "bytes": 210,
+          "sha256": "ef94b2ae50607a46cef1c5998de811a1aeee8ef8c2e84cd225e9cbb451061b2d"
+        },
+        {
+          "name": "Z09-batch-small-12.svg",
+          "bytes": 210,
+          "sha256": "3bb6027ed9d885cb5351530b610f2d4790db99b06f45ee09c6182b893638b612"
+        },
+        {
+          "name": "Z09-batch-small-13.svg",
+          "bytes": 210,
+          "sha256": "3845da8e5e9cdd2a85b048eecbb103bd35eb83ed869889ad86544205b74fe695"
+        },
+        {
+          "name": "Z09-batch-small-14.svg",
+          "bytes": 210,
+          "sha256": "df4ecd9654a36b0123a8d14cfb54ecc4b4a3432161956a86aa5dbfaf74d281f5"
+        },
+        {
+          "name": "Z09-batch-small-15.svg",
+          "bytes": 210,
+          "sha256": "85b211e4da0baec29248c7dbcbc73a7f717ddfa0f99d3f40f877ddb14c38acda"
+        },
+        {
+          "name": "Z09-batch-small-16.svg",
+          "bytes": 210,
+          "sha256": "96fc31a0189408c72fb5fc803224d30e55345f3b197e2f178aeeaa2ffdfe496d"
+        },
+        {
+          "name": "Z09-batch-small-17.svg",
+          "bytes": 210,
+          "sha256": "08cd8a92b517e0f8aa7bffb17fd84533ca507b979d377abe64fe95c56a1a423f"
+        },
+        {
+          "name": "Z09-batch-small-18.svg",
+          "bytes": 210,
+          "sha256": "072fe66141294e2ee4c77ae00f1f10d4b2b99ea8f3bbe805c0149be5cd4a5498"
+        },
+        {
+          "name": "Z09-batch-small-19.svg",
+          "bytes": 210,
+          "sha256": "f89a9d47c76261c11c5044fefcb99b110864fb425d8da34fd9e4c0236c403ede"
+        },
+        {
+          "name": "Z09-batch-small-20.svg",
+          "bytes": 210,
+          "sha256": "47497a775948a1400a71c45b9e35c579656c282640ab406aab018df0513e6fb7"
+        },
+        {
+          "name": "Z09-batch-small-21.svg",
+          "bytes": 210,
+          "sha256": "75740b8417185af163f3cd04a46488825b39fc890509a6b0bd1fad3be610dd81"
+        }
+      ],
+      "settled": true,
+      "ms": 348,
+      "text": "",
+      "longTasks": {
+        "maxMs": 54,
+        "count": 1
+      },
+      "tabMs": 202,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 23,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 23,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-060ef724-3a07-474c-9289-d85b98ea6834\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-18964514-ef45-4c87-97c4-2a7bcd1ac8b6\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-3129eb98-d684-4edd-8aad-2f80317bd725\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-3a13c2f0-758b-40f4-94d8-5cfccbc813ba\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-520168a1-54d1-4472-848e-424a28d00ff9\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-6bef0c8a-7e67-4c08-a1df-b5a8a608a1b9\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-77472422-e8f0-4c05-86cb-f29fba0421c1\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-884375f1-d0c7-4037-b614-72396198a127\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-8fa35707-8526-4a4e-937f-b7eb4b1d612a\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-9b72f71f-9eee-43e9-9e1a-9bbfc38241c1\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-9f5683f5-48c4-40ca-afe7-6fd8c8015ec4\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-a2c056da-d862-4576-98e9-b2f0ae69ddc7\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-a81bc622-b34a-4edd-a720-7dacc3f01d36\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-afecab1e-2cf8-4748-9d72-25a70c873742\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-bd05ade9-21ed-41a7-9cb8-f1289ba54928\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-d01a2adc-807a-4378-adc1-e04e804706da\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-e2524cf1-8773-4216-bf1c-090c03f944d9\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-e771d53e-45be-486e-a8d0-67f0c14eb1c0\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-f0fbe199-5509-4e83-856d-44aa823bfbbc\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-f6696c8a-2b88-481f-8fda-067eb795f9ed\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-fc01290d-90a2-4fec-9e73-a9002660f6b1\"]"
+          ],
+          "removed": [],
+          "changed": [
+            "ls:xray.recovery-journal/v1",
+            "ls:xray:fencing-job:v2"
+          ],
+          "same": false
+        },
+        "diffLate": {
+          "added": [
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-060ef724-3a07-474c-9289-d85b98ea6834\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-18964514-ef45-4c87-97c4-2a7bcd1ac8b6\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-3129eb98-d684-4edd-8aad-2f80317bd725\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-3a13c2f0-758b-40f4-94d8-5cfccbc813ba\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-520168a1-54d1-4472-848e-424a28d00ff9\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-6bef0c8a-7e67-4c08-a1df-b5a8a608a1b9\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-77472422-e8f0-4c05-86cb-f29fba0421c1\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-884375f1-d0c7-4037-b614-72396198a127\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-8fa35707-8526-4a4e-937f-b7eb4b1d612a\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-9b72f71f-9eee-43e9-9e1a-9bbfc38241c1\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-9f5683f5-48c4-40ca-afe7-6fd8c8015ec4\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-a2c056da-d862-4576-98e9-b2f0ae69ddc7\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-a81bc622-b34a-4edd-a720-7dacc3f01d36\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-afecab1e-2cf8-4748-9d72-25a70c873742\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-bd05ade9-21ed-41a7-9cb8-f1289ba54928\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-d01a2adc-807a-4378-adc1-e04e804706da\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-e2524cf1-8773-4216-bf1c-090c03f944d9\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-e771d53e-45be-486e-a8d0-67f0c14eb1c0\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-f0fbe199-5509-4e83-856d-44aa823bfbbc\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-f6696c8a-2b88-481f-8fda-067eb795f9ed\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-022cb77e-2d11-408d-93fb-a7450c3f5519\",\"document-fc01290d-90a2-4fec-9e73-a9002660f6b1\"]"
+          ],
+          "removed": [],
+          "changed": [
+            "ls:xray.recovery-journal/v1",
+            "ls:xray:fencing-job:v2"
+          ],
+          "same": false
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 24,
+          "documents": 22,
+          "photos": 0
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-over-250mb",
+      "files": [
+        {
+          "name": "Z09-batch-84MiB-1.svg",
+          "bytes": 88080384,
+          "sha256": "fc35653bb5122419387586746772acfc844982a6b04792e80cca0b5bc5f4f17e"
+        },
+        {
+          "name": "Z09-batch-84MiB-2.svg",
+          "bytes": 88080384,
+          "sha256": "fc35653bb5122419387586746772acfc844982a6b04792e80cca0b5bc5f4f17e"
+        },
+        {
+          "name": "Z09-batch-84MiB-3.svg",
+          "bytes": 88080384,
+          "sha256": "fc35653bb5122419387586746772acfc844982a6b04792e80cca0b5bc5f4f17e"
+        }
+      ],
+      "settled": true,
+      "ms": 161,
+      "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Selected batch: The selected drawings exceed the 250 MB batch limit.",
+      "longTasks": {
+        "maxMs": 0,
+        "count": 0
+      },
+      "tabMs": 175,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-21-files",
+      "files": [
+        {
+          "name": "Z09-batch-small-01.svg",
+          "bytes": 209,
+          "sha256": "701a0fb77cd11f0c675ea346c5c4acc08741bf73da94d1ad0793b8be38bb9b3a"
+        },
+        {
+          "name": "Z09-batch-small-02.svg",
+          "bytes": 209,
+          "sha256": "37cd1bafd5b042e84ef5f5b00cec09f044701921145bbb03d4e404ab0aaa387c"
+        },
+        {
+          "name": "Z09-batch-small-03.svg",
+          "bytes": 209,
+          "sha256": "7eb2b62921633d576e6aa9e93b0cf83edc860073bb73abcd5ac7613d072d8a82"
+        },
+        {
+          "name": "Z09-batch-small-04.svg",
+          "bytes": 209,
+          "sha256": "f2b2ae2ff7eeae32b6822f18fa25bcc76aa79367dba47d2cbd83fb74acce7659"
+        },
+        {
+          "name": "Z09-batch-small-05.svg",
+          "bytes": 209,
+          "sha256": "5c6bc389de7d8ed716099740b909083d30abfec0ee2199c9f166d7a8407a701a"
+        },
+        {
+          "name": "Z09-batch-small-06.svg",
+          "bytes": 209,
+          "sha256": "b0a1be2d498b959885d075afc9a7f1881a4cfe00ce46107eceefe34ac48815be"
+        },
+        {
+          "name": "Z09-batch-small-07.svg",
+          "bytes": 209,
+          "sha256": "8fb92304bc8458eefc781175db425886140fdb0acd52f56596d45fcd5626dc13"
+        },
+        {
+          "name": "Z09-batch-small-08.svg",
+          "bytes": 209,
+          "sha256": "78a5af3cac15dc5dd86bca62be049d2477483708210a11ce7a3d5e4f9b31a9ab"
+        },
+        {
+          "name": "Z09-batch-small-09.svg",
+          "bytes": 209,
+          "sha256": "bfb610766db052484a72f66b9bd0ee78346e6c48793b7bb2af6902453076d23f"
+        },
+        {
+          "name": "Z09-batch-small-10.svg",
+          "bytes": 210,
+          "sha256": "b2c1558e95d8339b8f5c6926ef1a731551543ab932da36e38ef94ed9644a1eb9"
+        },
+        {
+          "name": "Z09-batch-small-11.svg",
+          "bytes": 210,
+          "sha256": "ef94b2ae50607a46cef1c5998de811a1aeee8ef8c2e84cd225e9cbb451061b2d"
+        },
+        {
+          "name": "Z09-batch-small-12.svg",
+          "bytes": 210,
+          "sha256": "3bb6027ed9d885cb5351530b610f2d4790db99b06f45ee09c6182b893638b612"
+        },
+        {
+          "name": "Z09-batch-small-13.svg",
+          "bytes": 210,
+          "sha256": "3845da8e5e9cdd2a85b048eecbb103bd35eb83ed869889ad86544205b74fe695"
+        },
+        {
+          "name": "Z09-batch-small-14.svg",
+          "bytes": 210,
+          "sha256": "df4ecd9654a36b0123a8d14cfb54ecc4b4a3432161956a86aa5dbfaf74d281f5"
+        },
+        {
+          "name": "Z09-batch-small-15.svg",
+          "bytes": 210,
+          "sha256": "85b211e4da0baec29248c7dbcbc73a7f717ddfa0f99d3f40f877ddb14c38acda"
+        },
+        {
+          "name": "Z09-batch-small-16.svg",
+          "bytes": 210,
+          "sha256": "96fc31a0189408c72fb5fc803224d30e55345f3b197e2f178aeeaa2ffdfe496d"
+        },
+        {
+          "name": "Z09-batch-small-17.svg",
+          "bytes": 210,
+          "sha256": "08cd8a92b517e0f8aa7bffb17fd84533ca507b979d377abe64fe95c56a1a423f"
+        },
+        {
+          "name": "Z09-batch-small-18.svg",
+          "bytes": 210,
+          "sha256": "072fe66141294e2ee4c77ae00f1f10d4b2b99ea8f3bbe805c0149be5cd4a5498"
+        },
+        {
+          "name": "Z09-batch-small-19.svg",
+          "bytes": 210,
+          "sha256": "f89a9d47c76261c11c5044fefcb99b110864fb425d8da34fd9e4c0236c403ede"
+        },
+        {
+          "name": "Z09-batch-small-20.svg",
+          "bytes": 210,
+          "sha256": "47497a775948a1400a71c45b9e35c579656c282640ab406aab018df0513e6fb7"
+        },
+        {
+          "name": "Z09-batch-small-21.svg",
+          "bytes": 210,
+          "sha256": "75740b8417185af163f3cd04a46488825b39fc890509a6b0bd1fad3be610dd81"
+        }
+      ],
+      "settled": true,
+      "ms": 153,
+      "text": "",
+      "longTasks": {
+        "maxMs": 0,
+        "count": 0
+      },
+      "tabMs": 196,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 23,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 23,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-028523a2-3017-4f4c-b7b9-7320a148ea84\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-0b49bef8-d179-4a6f-8146-64b226601571\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-1bf17875-02f8-4ee4-8572-032b72a122e4\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-2073b442-f54b-4e93-a615-adae37b9da41\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-25999c51-343f-4f53-acde-3002789dd5bd\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-2c07a92c-2464-4306-ba4c-88a44ccbb12a\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-38ce7485-46ea-4378-a67a-7e3c077f4456\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-784a329a-b0f4-460e-a79e-36cb2081b055\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-82b4214b-c19e-494d-a877-b82791a671d5\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-84384e07-40f4-4ebf-868e-4990af412f8a\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-908e8ce2-e89a-4020-800d-14d9bb5be15d\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-94f1ddd0-e31a-45ec-967b-6ce0aa29b791\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-96587728-ddd1-4d77-845c-8bee451f78ec\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-99faddda-0479-470f-aaad-f442f3a59126\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-9ee116bc-ea02-41ca-9457-04e6d1063393\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-b0808ee1-bcef-46fb-9077-2548471897fd\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-b3908b68-f538-4773-9ece-0eb775eb0ea2\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-ca4ecf7c-cade-4873-9cc8-3249432397bb\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-d3bc0550-fff7-4985-bfe4-c726c28c81ca\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-f5f17921-f2f8-4049-8740-72162026053d\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-fcb3c9df-8159-4fa0-8154-a0bf3231a8dd\"]"
+          ],
+          "removed": [],
+          "changed": [
+            "ls:xray.recovery-journal/v1",
+            "ls:xray:fencing-job:v2"
+          ],
+          "same": false
+        },
+        "diffLate": {
+          "added": [
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-028523a2-3017-4f4c-b7b9-7320a148ea84\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-0b49bef8-d179-4a6f-8146-64b226601571\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-1bf17875-02f8-4ee4-8572-032b72a122e4\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-2073b442-f54b-4e93-a615-adae37b9da41\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-25999c51-343f-4f53-acde-3002789dd5bd\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-2c07a92c-2464-4306-ba4c-88a44ccbb12a\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-38ce7485-46ea-4378-a67a-7e3c077f4456\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-784a329a-b0f4-460e-a79e-36cb2081b055\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-82b4214b-c19e-494d-a877-b82791a671d5\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-84384e07-40f4-4ebf-868e-4990af412f8a\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-908e8ce2-e89a-4020-800d-14d9bb5be15d\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-94f1ddd0-e31a-45ec-967b-6ce0aa29b791\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-96587728-ddd1-4d77-845c-8bee451f78ec\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-99faddda-0479-470f-aaad-f442f3a59126\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-9ee116bc-ea02-41ca-9457-04e6d1063393\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-b0808ee1-bcef-46fb-9077-2548471897fd\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-b3908b68-f538-4773-9ece-0eb775eb0ea2\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-ca4ecf7c-cade-4873-9cc8-3249432397bb\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-d3bc0550-fff7-4985-bfe4-c726c28c81ca\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-f5f17921-f2f8-4049-8740-72162026053d\"]",
+            "idb:xray-plan-content-v1/projectDocuments/[\"job-bb3fe6e8-62b4-4c9f-91f2-aae720455b2b\",\"document-fcb3c9df-8159-4fa0-8154-a0bf3231a8dd\"]"
+          ],
+          "removed": [],
+          "changed": [
+            "ls:xray.recovery-journal/v1",
+            "ls:xray:fencing-job:v2"
+          ],
+          "same": false
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 24,
+          "documents": 22,
+          "photos": 0
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-over-250mb",
+      "files": [
+        {
+          "name": "Z09-batch-84MiB-1.svg",
+          "bytes": 88080384,
+          "sha256": "fc35653bb5122419387586746772acfc844982a6b04792e80cca0b5bc5f4f17e"
+        },
+        {
+          "name": "Z09-batch-84MiB-2.svg",
+          "bytes": 88080384,
+          "sha256": "fc35653bb5122419387586746772acfc844982a6b04792e80cca0b5bc5f4f17e"
+        },
+        {
+          "name": "Z09-batch-84MiB-3.svg",
+          "bytes": 88080384,
+          "sha256": "fc35653bb5122419387586746772acfc844982a6b04792e80cca0b5bc5f4f17e"
+        }
+      ],
+      "settled": true,
+      "ms": 147,
+      "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Selected batch: The selected drawings exceed the 250 MB batch limit.",
+      "longTasks": {
+        "maxMs": 0,
+        "count": 0
+      },
+      "tabMs": 194,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    }
+  ],
+  "observations": [],
+  "defects": [],
+  "files": {
+    "storedSvg": [
+      {
+        "name": "Z09-already-stored.svg",
+        "bytes": 224,
+        "sha256": "1eb062b6524fd6f30bc50fac5433d56a1383afc891db7c8adf8d1ec7bb5529f9"
+      }
+    ],
+    "storedPng": [
+      {
+        "name": "Z09-already-stored.png",
+        "bytes": 694,
+        "sha256": "f51722aba7c817b9437da0f14d72033da424243d0fdc6d38a7443ff326ada132"
+      }
+    ],
+    "batch21": [
+      {
+        "name": "Z09-batch-small-01.svg",
+        "bytes": 209,
+        "sha256": "701a0fb77cd11f0c675ea346c5c4acc08741bf73da94d1ad0793b8be38bb9b3a"
+      },
+      {
+        "name": "Z09-batch-small-02.svg",
+        "bytes": 209,
+        "sha256": "37cd1bafd5b042e84ef5f5b00cec09f044701921145bbb03d4e404ab0aaa387c"
+      },
+      {
+        "name": "Z09-batch-small-03.svg",
+        "bytes": 209,
+        "sha256": "7eb2b62921633d576e6aa9e93b0cf83edc860073bb73abcd5ac7613d072d8a82"
+      },
+      {
+        "name": "Z09-batch-small-04.svg",
+        "bytes": 209,
+        "sha256": "f2b2ae2ff7eeae32b6822f18fa25bcc76aa79367dba47d2cbd83fb74acce7659"
+      },
+      {
+        "name": "Z09-batch-small-05.svg",
+        "bytes": 209,
+        "sha256": "5c6bc389de7d8ed716099740b909083d30abfec0ee2199c9f166d7a8407a701a"
+      },
+      {
+        "name": "Z09-batch-small-06.svg",
+        "bytes": 209,
+        "sha256": "b0a1be2d498b959885d075afc9a7f1881a4cfe00ce46107eceefe34ac48815be"
+      },
+      {
+        "name": "Z09-batch-small-07.svg",
+        "bytes": 209,
+        "sha256": "8fb92304bc8458eefc781175db425886140fdb0acd52f56596d45fcd5626dc13"
+      },
+      {
+        "name": "Z09-batch-small-08.svg",
+        "bytes": 209,
+        "sha256": "78a5af3cac15dc5dd86bca62be049d2477483708210a11ce7a3d5e4f9b31a9ab"
+      },
+      {
+        "name": "Z09-batch-small-09.svg",
+        "bytes": 209,
+        "sha256": "bfb610766db052484a72f66b9bd0ee78346e6c48793b7bb2af6902453076d23f"
+      },
+      {
+        "name": "Z09-batch-small-10.svg",
+        "bytes": 210,
+        "sha256": "b2c1558e95d8339b8f5c6926ef1a731551543ab932da36e38ef94ed9644a1eb9"
+      },
+      {
+        "name": "Z09-batch-small-11.svg",
+        "bytes": 210,
+        "sha256": "ef94b2ae50607a46cef1c5998de811a1aeee8ef8c2e84cd225e9cbb451061b2d"
+      },
+      {
+        "name": "Z09-batch-small-12.svg",
+        "bytes": 210,
+        "sha256": "3bb6027ed9d885cb5351530b610f2d4790db99b06f45ee09c6182b893638b612"
+      },
+      {
+        "name": "Z09-batch-small-13.svg",
+        "bytes": 210,
+        "sha256": "3845da8e5e9cdd2a85b048eecbb103bd35eb83ed869889ad86544205b74fe695"
+      },
+      {
+        "name": "Z09-batch-small-14.svg",
+        "bytes": 210,
+        "sha256": "df4ecd9654a36b0123a8d14cfb54ecc4b4a3432161956a86aa5dbfaf74d281f5"
+      },
+      {
+        "name": "Z09-batch-small-15.svg",
+        "bytes": 210,
+        "sha256": "85b211e4da0baec29248c7dbcbc73a7f717ddfa0f99d3f40f877ddb14c38acda"
+      },
+      {
+        "name": "Z09-batch-small-16.svg",
+        "bytes": 210,
+        "sha256": "96fc31a0189408c72fb5fc803224d30e55345f3b197e2f178aeeaa2ffdfe496d"
+      },
+      {
+        "name": "Z09-batch-small-17.svg",
+        "bytes": 210,
+        "sha256": "08cd8a92b517e0f8aa7bffb17fd84533ca507b979d377abe64fe95c56a1a423f"
+      },
+      {
+        "name": "Z09-batch-small-18.svg",
+        "bytes": 210,
+        "sha256": "072fe66141294e2ee4c77ae00f1f10d4b2b99ea8f3bbe805c0149be5cd4a5498"
+      },
+      {
+        "name": "Z09-batch-small-19.svg",
+        "bytes": 210,
+        "sha256": "f89a9d47c76261c11c5044fefcb99b110864fb425d8da34fd9e4c0236c403ede"
+      },
+      {
+        "name": "Z09-batch-small-20.svg",
+        "bytes": 210,
+        "sha256": "47497a775948a1400a71c45b9e35c579656c282640ab406aab018df0513e6fb7"
+      },
+      {
+        "name": "Z09-batch-small-21.svg",
+        "bytes": 210,
+        "sha256": "75740b8417185af163f3cd04a46488825b39fc890509a6b0bd1fad3be610dd81"
+      }
+    ],
+    "batchBig": [
+      {
+        "name": "Z09-batch-84MiB-1.svg",
+        "bytes": 88080384,
+        "sha256": "fc35653bb5122419387586746772acfc844982a6b04792e80cca0b5bc5f4f17e"
+      },
+      {
+        "name": "Z09-batch-84MiB-2.svg",
+        "bytes": 88080384,
+        "sha256": "fc35653bb5122419387586746772acfc844982a6b04792e80cca0b5bc5f4f17e"
+      },
+      {
+        "name": "Z09-batch-84MiB-3.svg",
+        "bytes": 88080384,
+        "sha256": "fc35653bb5122419387586746772acfc844982a6b04792e80cca0b5bc5f4f17e"
+      }
+    ]
+  },
+  "harness": {
+    "sha256": "6f8050dfd6f80dc40de59539b0dc0ca5db7ef38e188787bc15e96469055aa2df",
+    "files": "1473ecf05e6e749b471ba5b1ab3fed650c03ad3a002cae180a5be157a0c5e888"
+  },
+  "break": {
+    "name": "batch-count",
+    "suites": [
+      "batch"
+    ],
+    "edits": [
+      {
+        "file": "src/studio/documentContract.ts",
+        "from": "export const MAX_PLAN_BATCH_FILES = 20;",
+        "to": "export const MAX_PLAN_BATCH_FILES = 200;"
+      }
+    ],
+    "expectFail": [
+      "plan-batch-21-files-refused",
+      "plan-batch-21-files-words",
+      "plan-batch-21-files-storage-unchanged",
+      "plan-batch-21-files-storage-unchanged-late",
+      "plan-batch-21-files-project-unchanged"
+    ]
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "summary": {
+    "checks": 36,
+    "passed": 26,
+    "failed": [
+      "plan-batch-21-files-project-unchanged",
+      "plan-batch-21-files-refused",
+      "plan-batch-21-files-storage-unchanged",
+      "plan-batch-21-files-storage-unchanged-late",
+      "plan-batch-21-files-words"
+    ],
+    "failedPerRun": {
+      "desktop-1280x800": [
+        "plan-batch-21-files-project-unchanged",
+        "plan-batch-21-files-refused",
+        "plan-batch-21-files-storage-unchanged",
+        "plan-batch-21-files-storage-unchanged-late",
+        "plan-batch-21-files-words"
+      ],
+      "tablet-834x1112": [
+        "plan-batch-21-files-project-unchanged",
+        "plan-batch-21-files-refused",
+        "plan-batch-21-files-storage-unchanged",
+        "plan-batch-21-files-storage-unchanged-late",
+        "plan-batch-21-files-words"
+      ]
+    }
+  },
+  "redVerdict": {
+    "break": "batch-count",
+    "expected": [
+      "plan-batch-21-files-project-unchanged",
+      "plan-batch-21-files-refused",
+      "plan-batch-21-files-storage-unchanged",
+      "plan-batch-21-files-storage-unchanged-late",
+      "plan-batch-21-files-words"
+    ],
+    "failed": [
+      "plan-batch-21-files-project-unchanged",
+      "plan-batch-21-files-refused",
+      "plan-batch-21-files-storage-unchanged",
+      "plan-batch-21-files-storage-unchanged-late",
+      "plan-batch-21-files-words"
+    ],
+    "failedNotJudged": [],
+    "exact": true,
+    "restore": {
+      "files": [
+        {
+          "file": "src/studio/documentContract.ts",
+          "blobBefore": "30b93798b71a704cdcf49a3a97944173b0bd2d2e",
+          "blobAfter": "30b93798b71a704cdcf49a3a97944173b0bd2d2e",
+          "identical": true
+        }
+      ],
+      "srcChanges": "",
+      "srcClean": true,
+      "identical": true
+    },
+    "restored": true
+  },
+  "failure": "red run (batch-count): failing checks = plan-batch-21-files-project-unchanged, plan-batch-21-files-refused, plan-batch-21-files-storage-unchanged, plan-batch-21-files-storage-unchanged-late, plan-batch-21-files-words @ z09-rest.mjs:696:43",
+  "finishedAt": "2026-11-05T11:07:15.589Z"
+}
