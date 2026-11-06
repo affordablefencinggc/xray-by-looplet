@@ -1,4 +1,5 @@
 import { designQuantities } from "./geometry.ts";
+import { designRowAreaBasis } from "./designQuantityBasis.ts";
 import type { ArchitectProject } from "./model.ts";
 import type { Table } from "../tabular.ts";
 
@@ -23,7 +24,12 @@ export function designQuantitiesTable(p: ArchitectProject, quantities = designQu
       { header: "Design material", type: "text" }, { header: "Net area", type: "number", unit: "m2" }, { header: "Material volume", type: "number", unit: "m3" },
       { header: "Weight", type: "number", unit: "kg" }, { header: "Order area", type: "number", unit: "m2" }, { header: "Waste", type: "number", unit: "%" },
       { header: "Cost", type: "number" }, { header: "Rate reference", type: "text" }, { header: "Rate revision", type: "text" },
+      // T-05: what each area rests on: a roof's sloped surface against its plan area, a wall's face, a flat slab's plan area.
+      { header: "Area basis", type: "text" }, { header: "Plan (projected) area", type: "number", unit: "m2" },
     ],
-    rows: quantities.rows.map((r) => [r.name, r.areaM2, r.materialVolumeM3, r.weightKg, r.orderAreaM2, r.allowancePercent, r.cost, r.supplierReference, r.rateRevision]),
+    rows: quantities.rows.map((r) => {
+      const basis = designRowAreaBasis(p, r);
+      return [r.name, r.areaM2, r.materialVolumeM3, r.weightKg, r.orderAreaM2, r.allowancePercent, r.cost, r.supplierReference, r.rateRevision, basis.text, basis.planAreaM2];
+    }),
   };
 }
