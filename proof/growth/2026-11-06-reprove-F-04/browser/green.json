@@ -1,0 +1,3338 @@
+{
+  "schema": "xray.field.f04-daily-record/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-06T06:18:03.104Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "cceac101f4d8ba5ca9438addd9d3c670cbf16054",
+    "branch": "feature/reprove-f-rows-1106",
+    "subject": "proof(F-02,F-03,F-04,F-05,F-08,F-09,F-12): unchanged browser harnesses copied for the re-proof after the F-11 hook-ins",
+    "changes": "",
+    "changesAfterRun": "",
+    "srcDiffAfterRun": ""
+  },
+  "harness": {
+    "file": "browser/f04-daily-record.mjs",
+    "sha256": "2464f3e3091aaaff526a6c47fb84fe58f9cfaaa9c3fd2a00aa1624dfc162acc0",
+    "baselineCopy": "browser/photo-bytes-baseline.mjs (byte-identical to proof/growth/2026-10-29-field-photo-bytes/browser/photo-bytes.mjs)",
+    "baselineSha256": "d08a1b71732b468bb379c4ece69d8eebdc7292989067f18d2afdded8fa6c942a"
+  },
+  "fixture": {
+    "drawing": "Synthetic-site-plan.svg",
+    "photo": {
+      "name": "Synthetic-site-photo.png",
+      "bytes": 70,
+      "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+      "note": "a 1 x 1 synthetic PNG added through the app's photo file picker"
+    },
+    "typedAttachmentSha256": "396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309",
+    "note": "synthetic names and values typed through the screen; the typed fingerprint is the SHA-256 of a fixed synthetic string",
+    "reports": [
+      {
+        "id": "DSR-1",
+        "site": "SITE-A",
+        "date": "2026-10-20",
+        "created": "2026-10-20T17:00:00+10:00",
+        "author": "Foreman",
+        "role": "Site supervisor",
+        "weather": "Light rain",
+        "lost": "1.5"
+      },
+      {
+        "id": "DSR-2",
+        "site": "SITE-B",
+        "date": "2026-10-20",
+        "created": "2026-10-20T16:30:00+10:00",
+        "author": "Leading hand",
+        "role": "Crew leader",
+        "weather": "",
+        "lost": ""
+      }
+    ],
+    "labour": [
+      {
+        "report": "DSR-1",
+        "trade": "Carpenter",
+        "workers": "3",
+        "hours": "7.1"
+      },
+      {
+        "report": "DSR-1",
+        "trade": "Labourer",
+        "workers": "1",
+        "hours": "0.2"
+      }
+    ],
+    "plant": [
+      {
+        "report": "DSR-1",
+        "item": "Excavator",
+        "hours": "0.1"
+      },
+      {
+        "report": "DSR-1",
+        "item": "Roller",
+        "hours": "0.2"
+      }
+    ],
+    "work": [
+      {
+        "report": "DSR-1",
+        "description": "Frame level 1 walls",
+        "location": "Level 1"
+      },
+      {
+        "report": "DSR-2",
+        "description": "Clean up and secure materials",
+        "location": ""
+      }
+    ],
+    "typedAttachment": {
+      "report": "DSR-1",
+      "id": "P1",
+      "file": "P1-wall-frame.jpg",
+      "author": "Foreman",
+      "captured": "2026-10-20T09:30:00+10:00",
+      "sha": "396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309"
+    },
+    "storedAttachment": {
+      "report": "DSR-1",
+      "author": "Apprentice",
+      "captured": "2026-10-20T14:50:00+10:00"
+    }
+  },
+  "input": "Playwright locator clicks (trusted mouse events), typing, native select choice, the photo file chooser and the photo's Remove button; installed Chrome, headless, a fresh in-memory browser context per profile; the backup package is a real download.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "photo-stored-in-the-project-with-its-fingerprint",
+          "pass": true,
+          "subjects": [],
+          "source": "readiness",
+          "when": "live",
+          "photo": {
+            "id": "photo-b3219a9a-41c9-42c6-b34b-af7fcc1d9e93",
+            "name": "Synthetic-site-photo.png",
+            "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0"
+          }
+        },
+        {
+          "id": "empty-worksheet-says-nothing-entered",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "labour-with-no-report-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-lists-both-reports",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "live",
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "2"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ]
+        },
+        {
+          "id": "typed-result-names-the-report-authors",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-labour-hours-exact",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-plant-hours-exact",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-weather-hours-lost-and-unknown",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-work-record-keeps-a-report-from-being-empty",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-attachment-counts",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-names-the-stored-photo",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-reports-no-issue",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-attachments",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-attachment-authors",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-is-marked-calculated",
+          "pass": true,
+          "subjects": [],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-attachments",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-attachment-authors",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "weather-not-stated-reads-unknown-not-zero",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "result",
+          "when": "live",
+          "row": [
+            "DSR-1",
+            "SITE-A",
+            "2026-10-20",
+            "Foreman",
+            "21.5",
+            "0.3",
+            "Unknown",
+            "2"
+          ]
+        },
+        {
+          "id": "weather-hours-lost-without-conditions-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 1 weather: enter the conditions to go with the hours lost, or clear the hours lost."
+        },
+        {
+          "id": "weather-hours-lost-over-24-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 1 weather hours lost: more than the 24 hours in a day."
+        },
+        {
+          "id": "blank-report-author-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 1 author: enter the identifier."
+        },
+        {
+          "id": "blank-report-role-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "report-role"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 1 author role: enter the identifier."
+        },
+        {
+          "id": "blank-typed-attachment-author-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Attachment 1 author: enter the identifier."
+        },
+        {
+          "id": "blank-stored-photo-attachment-author-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Attachment 2 author: enter the identifier."
+        },
+        {
+          "id": "author-is-whatever-name-is-typed-no-sign-in-check",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "live",
+          "row": [
+            "DSR-1",
+            "SITE-A",
+            "2026-10-20",
+            "Somebody Else",
+            "21.5",
+            "0.3",
+            "1.5",
+            "2"
+          ]
+        },
+        {
+          "id": "labour-hours-with-three-decimals-are-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Labour line 1 hours each: enter at most 2 decimal places."
+        },
+        {
+          "id": "labour-hours-over-24-are-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Labour line 1 hours each: one entry cannot be more than 24 hours."
+        },
+        {
+          "id": "plant-hours-with-three-decimals-are-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Plant line 1 hours: enter at most 2 decimal places."
+        },
+        {
+          "id": "zero-workers-are-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Labour line 1 workers: enter a number greater than zero."
+        },
+        {
+          "id": "a-line-for-an-unlisted-report-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Plant line 2 report: DSR-9 is not in the list of reports."
+        },
+        {
+          "id": "report-with-its-work-record-removed-is-reported-empty",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "live",
+          "issues": [
+            "Report DSR-2 has no labour, plant or work records."
+          ]
+        },
+        {
+          "id": "work-record-added-back-the-empty-report-sentence-is-gone",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-attachment-from-another-day-is-reported-in-words",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live",
+          "issues": [
+            "Report DSR-1: attachment P1 was captured at 2026-10-19T09:30:00+10:00, which is not on the report's date."
+          ]
+        },
+        {
+          "id": "repeated-attachment-id-is-reported-in-words",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live",
+          "issues": [
+            "Report DSR-1 lists attachment P1 more than once."
+          ]
+        },
+        {
+          "id": "repeated-report-id-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 3: DSR-1 is listed more than once."
+        },
+        {
+          "id": "two-reports-for-one-site-and-date-are-reported-in-words",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "result",
+          "when": "live",
+          "issues": [
+            "Site SITE-A has more than one report for 2026-10-20 (DSR-1, DSR-3)."
+          ]
+        },
+        {
+          "id": "huge-labour-figure-is-added-exactly",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "result",
+          "when": "live",
+          "row": [
+            "DSR-1",
+            "SITE-A",
+            "2026-10-20",
+            "Foreman",
+            "2400000.2",
+            "0.3",
+            "1.5",
+            "2"
+          ]
+        },
+        {
+          "id": "workers-over-the-limit-are-refused-and-no-result-is-shown",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "reports 0 labour 0 workers: Too big: expected number to be <=100000"
+        },
+        {
+          "id": "huge-author-of-2000-characters-is-kept-whole-in-the-result",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "after-the-variations-every-input-is-the-fixture-again",
+          "pass": true,
+          "subjects": [
+            "report-identity",
+            "report-author",
+            "report-role",
+            "weather",
+            "labour",
+            "plant",
+            "work",
+            "attachments",
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "after-the-variations-the-result-is-the-fixture-again",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "labour",
+            "plant",
+            "weather",
+            "work",
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "reload-inputs-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-attachments",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-attachment-authors",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-attachments",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-attachment-authors",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-stored-draft-unchanged",
+          "pass": true,
+          "subjects": [],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-lists-both-reports",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "loaded",
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "2"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ]
+        },
+        {
+          "id": "reload-result-names-the-report-authors",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-labour-hours-exact",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-plant-hours-exact",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-weather-hours-lost-and-unknown",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-work-record-keeps-a-report-from-being-empty",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-attachment-counts",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-names-the-stored-photo",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-reports-no-issue",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "package-file-holds-the-construction-draft-as-stored",
+          "pass": true,
+          "subjects": [],
+          "source": "package",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-attachments",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-attachment-authors",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-file-carries-the-stored-photo-bytes",
+          "pass": true,
+          "subjects": [],
+          "source": "readiness",
+          "when": "loaded",
+          "asset": {
+            "id": "photo-b3219a9a-41c9-42c6-b34b-af7fcc1d9e93",
+            "name": "Synthetic-site-photo.png",
+            "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "bytes": 70
+          }
+        },
+        {
+          "id": "huge-work-description-of-2000-characters-is-kept",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "work-description-of-2001-characters-is-refused-and-the-worksheet-locks",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"dsrWork\", 1, \"description\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs"
+        },
+        {
+          "id": "after-the-refusal-and-a-reload-the-last-good-draft-persists",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "package-review-names-industry-drafts",
+          "pass": true,
+          "subjects": [],
+          "source": "package",
+          "when": "loaded",
+          "contents": [
+            "Job, document workspaces, measurements and evidence",
+            "BOM and review state",
+            "Component inventory",
+            "Industry drafts"
+          ]
+        },
+        {
+          "id": "restore-1-same-project-id-as-the-sender",
+          "pass": true,
+          "subjects": [],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-stored-draft-equals-the-package-draft",
+          "pass": true,
+          "subjects": [],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-stored-photo-bytes-are-held-and-verified-on-this-device",
+          "pass": true,
+          "subjects": [],
+          "source": "readiness",
+          "when": "loaded",
+          "photoState": "ready"
+        },
+        {
+          "id": "restore-1-inputs-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-attachments",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-attachment-authors",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-attachments",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-attachment-authors",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-lists-both-reports",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "loaded",
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "2"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ]
+        },
+        {
+          "id": "restore-1-result-names-the-report-authors",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-labour-hours-exact",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-plant-hours-exact",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-weather-hours-lost-and-unknown",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-work-record-keeps-a-report-from-being-empty",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-attachment-counts",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-names-the-stored-photo",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-reports-no-issue",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-2-everything-is-the-same-as-the-first-restore",
+          "pass": true,
+          "subjects": [
+            "report-identity",
+            "report-author",
+            "report-role",
+            "weather",
+            "labour",
+            "plant",
+            "work",
+            "attachments",
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-2-result-is-the-same",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "labour",
+            "plant",
+            "weather",
+            "work",
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "import-twice-no-doubled-reports-or-attachments",
+          "pass": true,
+          "subjects": [
+            "report-identity",
+            "attachments"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "recipient-library-keeps-own-project",
+          "pass": true,
+          "subjects": [],
+          "source": "readiness",
+          "when": "loaded"
+        },
+        {
+          "id": "restored-then-removed-photo-removed-typed-attachment-still-counts",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "1"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ]
+        },
+        {
+          "id": "restored-then-removed-photo-removed-is-said-and-not-counted",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "issues": [
+            "Report DSR-1's attachment Synthetic-site-photo.png is no longer in the project, so it is not counted as an attachment."
+          ]
+        },
+        {
+          "id": "restored-then-removed-typed-attachment-is-still-in-the-draft",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restored-then-removed-after-reload-photo-removed-typed-attachment-still-counts",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "1"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ]
+        },
+        {
+          "id": "restored-then-removed-after-reload-photo-removed-is-said-and-not-counted",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "issues": [
+            "Report DSR-1's attachment Synthetic-site-photo.png is no longer in the project, so it is not counted as an attachment."
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-green/desktop-1280x800/01-reports.png",
+          "label": "Report 1 and Report 2 as typed: site, date, author and role, weather conditions and hours lost",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 111879,
+          "sha256": "40f5b1c2410fb6e430bea7dc1f786a75df559376cb992cc2a23765ef9a405cc7"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/02-labour-and-plant.png",
+          "label": "Labour lines (Carpenter 3 x 7.1, Labourer 1 x 0.2) and plant lines (Excavator 0.1, Roller 0.2) for DSR-1",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 107576,
+          "sha256": "5f97051201a3acc610e8fbd4f3a0cc8e3615056a2292a7e7ff5e45a43be7ac6f"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/03-work-records.png",
+          "label": "Work record 1 (DSR-1) and Work record 2 (DSR-2, the only content of that report)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 110950,
+          "sha256": "23fe6138c252193c0ba57d98fa859ff066985afcce0ab113ae4ba76438188578"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/04-attachments.png",
+          "label": "Attachment 1 typed with its fingerprint and Attachment 2 chosen from the project's stored photos, each with its own author",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 121573,
+          "sha256": "d40c1a7e8e12e2bde42aa3c6cdb1dca965e25ab5af1bf64c68abd5120e4ece0c"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/05-result.png",
+          "label": "Result: DSR-1 and DSR-2 with author, labour 21.5, plant 0.3, weather hours lost 1.5 and Unknown, attachments 2 and 0, the stored photo line and no issue",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 149758,
+          "sha256": "2179c9294323af71f121a83ff47b350c0c34b7140bd726698dcce36c94162f05"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/09-weather-unknown.png",
+          "label": "Weather conditions and hours lost cleared: DSR-1 weather hours lost reads Unknown, not zero",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 150052,
+          "sha256": "55a384ff81cc1854104c45188339f55420de08ecbc964c3bf7a181245f882620"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/10-blank-author-refused.png",
+          "label": "A report with its author cleared is refused in words and no result is shown",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 113553,
+          "sha256": "c987b49b333d1ad06e0b2abaf7b79161ccb68ca4e56a767595ace7ec6319800d"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/11-empty-report-reported.png",
+          "label": "DSR-2 with its work record removed: the report is empty and the result says so",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 150689,
+          "sha256": "db06fec060bd6a0ea31189f011146c35247bbffb985e29f19824466448e94433"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/12-attachment-from-another-day.png",
+          "label": "The typed attachment captured the day before: the result names it and its capture time",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 149480,
+          "sha256": "79982b8decb2f68fa48121c1884cea938d4b93378a74c7f15c5c8a060ad97980"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/13-same-site-and-date.png",
+          "label": "A third report for SITE-A on the same date: the result names both reports",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 151709,
+          "sha256": "ef769f31424c5daaa9bf370071d3bdfeb084f2f5c55422e11ee0d63586200038"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/06-after-reload-form.png",
+          "label": "After a reload: Report 1 still holds author, role, weather and hours lost",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 111089,
+          "sha256": "c52040d0c1872d46b75689b022591584043c963a14b0e7d166c545e5f8c7d07a"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/07-after-reload-result.png",
+          "label": "After a reload: the same result table, the stored photo line and no issue",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 149758,
+          "sha256": "2179c9294323af71f121a83ff47b350c0c34b7140bd726698dcce36c94162f05"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/08-backup-saved-and-downloaded.png",
+          "label": "Backups: the project backup saved, verified and downloaded as a package",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 111459,
+          "sha256": "fcff28d51f76c746cefcf58e8fe10174e6eb5d7eeb1135183c25097e59aa3269"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/14-restored-form.png",
+          "label": "restore-1: Report 1 as restored from the package",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 111089,
+          "sha256": "c52040d0c1872d46b75689b022591584043c963a14b0e7d166c545e5f8c7d07a"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/15-restored-result.png",
+          "label": "restore-1: the result as restored from the package",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 149758,
+          "sha256": "2179c9294323af71f121a83ff47b350c0c34b7140bd726698dcce36c94162f05"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/16-restored-again-result.png",
+          "label": "restore-2: the result after the same package is restored a second time",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 149758,
+          "sha256": "2179c9294323af71f121a83ff47b350c0c34b7140bd726698dcce36c94162f05"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/17-restored-photo-removed.png",
+          "label": "On the recipient, after the photo is removed: DSR-1 counts 1 attachment (the typed one) and the result says the photo is gone",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 145844,
+          "sha256": "4975b5d5a70edd2f988fb42f2ffda1026bed47a84574dcbf625d74736f2ad3a1"
+        }
+      ],
+      "found": {
+        "photo": {
+          "id": "photo-b3219a9a-41c9-42c6-b34b-af7fcc1d9e93",
+          "name": "Synthetic-site-photo.png",
+          "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0"
+        },
+        "resultAtTyping": {
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "2"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ],
+          "photos": [
+            "Report DSR-1: stored photo Synthetic-site-photo.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00."
+          ],
+          "issues": [],
+          "noIssues": true
+        },
+        "projectId": "job-706e418d-e47d-446f-9491-7f2caeb826ad",
+        "workersOverLimit": {
+          "present": false,
+          "error": "reports 0 labour 0 workers: Too big: expected number to be <=100000"
+        },
+        "package": {
+          "file": "F-04 daily record package.xray-backup.json",
+          "bytes": 7136,
+          "sha256": "2db2bcb81dfb20a1ba13437943d5940ec0b9cf992d66f28efd446bf31cfa5dd2"
+        },
+        "overLimitRefusal": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"dsrWork\", 1, \"description\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs",
+        "recipientOwnProjectBeforeRestore": "job-f882f6fd-35ec-4ef6-b878-9fe54e34fb27",
+        "contents-first": [
+          "Job, document workspaces, measurements and evidence",
+          "BOM and review state",
+          "Component inventory",
+          "Industry drafts"
+        ],
+        "contents-second": [
+          "Job, document workspaces, measurements and evidence",
+          "BOM and review state",
+          "Component inventory",
+          "Industry drafts"
+        ]
+      },
+      "fatal": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "photo-stored-in-the-project-with-its-fingerprint",
+          "pass": true,
+          "subjects": [],
+          "source": "readiness",
+          "when": "live",
+          "photo": {
+            "id": "photo-c3e477cf-a5d0-411a-b869-74314ec5fd18",
+            "name": "Synthetic-site-photo.png",
+            "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0"
+          }
+        },
+        {
+          "id": "empty-worksheet-says-nothing-entered",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "labour-with-no-report-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-lists-both-reports",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "live",
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "2"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ]
+        },
+        {
+          "id": "typed-result-names-the-report-authors",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-labour-hours-exact",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-plant-hours-exact",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-weather-hours-lost-and-unknown",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-work-record-keeps-a-report-from-being-empty",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-attachment-counts",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-names-the-stored-photo",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-reports-no-issue",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-attachments",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-attachment-authors",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-is-marked-calculated",
+          "pass": true,
+          "subjects": [],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-attachments",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-attachment-authors",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "weather-not-stated-reads-unknown-not-zero",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "result",
+          "when": "live",
+          "row": [
+            "DSR-1",
+            "SITE-A",
+            "2026-10-20",
+            "Foreman",
+            "21.5",
+            "0.3",
+            "Unknown",
+            "2"
+          ]
+        },
+        {
+          "id": "weather-hours-lost-without-conditions-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 1 weather: enter the conditions to go with the hours lost, or clear the hours lost."
+        },
+        {
+          "id": "weather-hours-lost-over-24-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 1 weather hours lost: more than the 24 hours in a day."
+        },
+        {
+          "id": "blank-report-author-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 1 author: enter the identifier."
+        },
+        {
+          "id": "blank-report-role-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "report-role"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 1 author role: enter the identifier."
+        },
+        {
+          "id": "blank-typed-attachment-author-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Attachment 1 author: enter the identifier."
+        },
+        {
+          "id": "blank-stored-photo-attachment-author-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Attachment 2 author: enter the identifier."
+        },
+        {
+          "id": "author-is-whatever-name-is-typed-no-sign-in-check",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "live",
+          "row": [
+            "DSR-1",
+            "SITE-A",
+            "2026-10-20",
+            "Somebody Else",
+            "21.5",
+            "0.3",
+            "1.5",
+            "2"
+          ]
+        },
+        {
+          "id": "labour-hours-with-three-decimals-are-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Labour line 1 hours each: enter at most 2 decimal places."
+        },
+        {
+          "id": "labour-hours-over-24-are-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Labour line 1 hours each: one entry cannot be more than 24 hours."
+        },
+        {
+          "id": "plant-hours-with-three-decimals-are-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Plant line 1 hours: enter at most 2 decimal places."
+        },
+        {
+          "id": "zero-workers-are-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Labour line 1 workers: enter a number greater than zero."
+        },
+        {
+          "id": "a-line-for-an-unlisted-report-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Plant line 2 report: DSR-9 is not in the list of reports."
+        },
+        {
+          "id": "report-with-its-work-record-removed-is-reported-empty",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "live",
+          "issues": [
+            "Report DSR-2 has no labour, plant or work records."
+          ]
+        },
+        {
+          "id": "work-record-added-back-the-empty-report-sentence-is-gone",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-attachment-from-another-day-is-reported-in-words",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live",
+          "issues": [
+            "Report DSR-1: attachment P1 was captured at 2026-10-19T09:30:00+10:00, which is not on the report's date."
+          ]
+        },
+        {
+          "id": "repeated-attachment-id-is-reported-in-words",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live",
+          "issues": [
+            "Report DSR-1 lists attachment P1 more than once."
+          ]
+        },
+        {
+          "id": "repeated-report-id-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 3: DSR-1 is listed more than once."
+        },
+        {
+          "id": "two-reports-for-one-site-and-date-are-reported-in-words",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "result",
+          "when": "live",
+          "issues": [
+            "Site SITE-A has more than one report for 2026-10-20 (DSR-1, DSR-3)."
+          ]
+        },
+        {
+          "id": "huge-labour-figure-is-added-exactly",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "result",
+          "when": "live",
+          "row": [
+            "DSR-1",
+            "SITE-A",
+            "2026-10-20",
+            "Foreman",
+            "2400000.2",
+            "0.3",
+            "1.5",
+            "2"
+          ]
+        },
+        {
+          "id": "workers-over-the-limit-are-refused-and-no-result-is-shown",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "reports 0 labour 0 workers: Too big: expected number to be <=100000"
+        },
+        {
+          "id": "huge-author-of-2000-characters-is-kept-whole-in-the-result",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "after-the-variations-every-input-is-the-fixture-again",
+          "pass": true,
+          "subjects": [
+            "report-identity",
+            "report-author",
+            "report-role",
+            "weather",
+            "labour",
+            "plant",
+            "work",
+            "attachments",
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "after-the-variations-the-result-is-the-fixture-again",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "labour",
+            "plant",
+            "weather",
+            "work",
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "reload-inputs-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-attachments",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-attachment-authors",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-attachments",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-attachment-authors",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-stored-draft-unchanged",
+          "pass": true,
+          "subjects": [],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-lists-both-reports",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "loaded",
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "2"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ]
+        },
+        {
+          "id": "reload-result-names-the-report-authors",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-labour-hours-exact",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-plant-hours-exact",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-weather-hours-lost-and-unknown",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-work-record-keeps-a-report-from-being-empty",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-attachment-counts",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-names-the-stored-photo",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-reports-no-issue",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "package-file-holds-the-construction-draft-as-stored",
+          "pass": true,
+          "subjects": [],
+          "source": "package",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-attachments",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-attachment-authors",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-file-carries-the-stored-photo-bytes",
+          "pass": true,
+          "subjects": [],
+          "source": "readiness",
+          "when": "loaded",
+          "asset": {
+            "id": "photo-c3e477cf-a5d0-411a-b869-74314ec5fd18",
+            "name": "Synthetic-site-photo.png",
+            "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "bytes": 70
+          }
+        },
+        {
+          "id": "huge-work-description-of-2000-characters-is-kept",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "work-description-of-2001-characters-is-refused-and-the-worksheet-locks",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"dsrWork\", 1, \"description\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs"
+        },
+        {
+          "id": "after-the-refusal-and-a-reload-the-last-good-draft-persists",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "package-review-names-industry-drafts",
+          "pass": true,
+          "subjects": [],
+          "source": "package",
+          "when": "loaded",
+          "contents": [
+            "Job, document workspaces, measurements and evidence",
+            "BOM and review state",
+            "Component inventory",
+            "Industry drafts"
+          ]
+        },
+        {
+          "id": "restore-1-same-project-id-as-the-sender",
+          "pass": true,
+          "subjects": [],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-stored-draft-equals-the-package-draft",
+          "pass": true,
+          "subjects": [],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-stored-photo-bytes-are-held-and-verified-on-this-device",
+          "pass": true,
+          "subjects": [],
+          "source": "readiness",
+          "when": "loaded",
+          "photoState": "ready"
+        },
+        {
+          "id": "restore-1-inputs-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-attachments",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-attachment-authors",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-attachments",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-attachment-authors",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-lists-both-reports",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "loaded",
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "2"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ]
+        },
+        {
+          "id": "restore-1-result-names-the-report-authors",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-labour-hours-exact",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-plant-hours-exact",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-weather-hours-lost-and-unknown",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-work-record-keeps-a-report-from-being-empty",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-attachment-counts",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-names-the-stored-photo",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-reports-no-issue",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-2-everything-is-the-same-as-the-first-restore",
+          "pass": true,
+          "subjects": [
+            "report-identity",
+            "report-author",
+            "report-role",
+            "weather",
+            "labour",
+            "plant",
+            "work",
+            "attachments",
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-2-result-is-the-same",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "labour",
+            "plant",
+            "weather",
+            "work",
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "import-twice-no-doubled-reports-or-attachments",
+          "pass": true,
+          "subjects": [
+            "report-identity",
+            "attachments"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "recipient-library-keeps-own-project",
+          "pass": true,
+          "subjects": [],
+          "source": "readiness",
+          "when": "loaded"
+        },
+        {
+          "id": "restored-then-removed-photo-removed-typed-attachment-still-counts",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "1"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ]
+        },
+        {
+          "id": "restored-then-removed-photo-removed-is-said-and-not-counted",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "issues": [
+            "Report DSR-1's attachment Synthetic-site-photo.png is no longer in the project, so it is not counted as an attachment."
+          ]
+        },
+        {
+          "id": "restored-then-removed-typed-attachment-is-still-in-the-draft",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restored-then-removed-after-reload-photo-removed-typed-attachment-still-counts",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "1"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ]
+        },
+        {
+          "id": "restored-then-removed-after-reload-photo-removed-is-said-and-not-counted",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "issues": [
+            "Report DSR-1's attachment Synthetic-site-photo.png is no longer in the project, so it is not counted as an attachment."
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-green/tablet-834x1112/01-reports.png",
+          "label": "Report 1 and Report 2 as typed: site, date, author and role, weather conditions and hours lost",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 55535,
+          "sha256": "2f82b0165f1b1f09683b99449da50304fdeede57bf1968be3ef9f89e8a8a148a"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/02-labour-and-plant.png",
+          "label": "Labour lines (Carpenter 3 x 7.1, Labourer 1 x 0.2) and plant lines (Excavator 0.1, Roller 0.2) for DSR-1",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 52657,
+          "sha256": "11d1eab836baf8cd0c218d860888cb892f6f990559990aadf0174720392c597e"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/03-work-records.png",
+          "label": "Work record 1 (DSR-1) and Work record 2 (DSR-2, the only content of that report)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 58839,
+          "sha256": "021b9f908b7d5e175b555e02e4a0693893815cd6e76fe7ceecd0a2de4ebcef1d"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/04-attachments.png",
+          "label": "Attachment 1 typed with its fingerprint and Attachment 2 chosen from the project's stored photos, each with its own author",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 65120,
+          "sha256": "7c63cf83f3818ccc795406bb97a97a7fb095611331839447995a50801cee7ec8"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/05-result.png",
+          "label": "Result: DSR-1 and DSR-2 with author, labour 21.5, plant 0.3, weather hours lost 1.5 and Unknown, attachments 2 and 0, the stored photo line and no issue",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106483,
+          "sha256": "b4c9d44cf9c65a5fd1d153cef4beaf8a26434ffd816b1c1a7198c70ac73d3b7b"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/09-weather-unknown.png",
+          "label": "Weather conditions and hours lost cleared: DSR-1 weather hours lost reads Unknown, not zero",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106756,
+          "sha256": "a005dffcf7c046cf3bf8597f49b646a397551db5553e84bc29169b6afb99cec2"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/10-blank-author-refused.png",
+          "label": "A report with its author cleared is refused in words and no result is shown",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 84150,
+          "sha256": "1d35c84cd0e047be87974bb2354d4cdca11226cf601b09de0ef8075dc01c5ad8"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/11-empty-report-reported.png",
+          "label": "DSR-2 with its work record removed: the report is empty and the result says so",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 107451,
+          "sha256": "50b09ab81fff1e2fd2996bdd4bc39aed2a46176741b8c75aea4daaf87d5988c8"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/12-attachment-from-another-day.png",
+          "label": "The typed attachment captured the day before: the result names it and its capture time",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 109799,
+          "sha256": "9c3a363784edc54e7e5c8f013c03b83263f34b78694d9187cb4e324009ea5ddf"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/13-same-site-and-date.png",
+          "label": "A third report for SITE-A on the same date: the result names both reports",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 110455,
+          "sha256": "46acbb7d448514cb1435775b5ef43de898e9037c750c9423d9941fc6f5bb4d33"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/06-after-reload-form.png",
+          "label": "After a reload: Report 1 still holds author, role, weather and hours lost",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 55535,
+          "sha256": "2f82b0165f1b1f09683b99449da50304fdeede57bf1968be3ef9f89e8a8a148a"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/07-after-reload-result.png",
+          "label": "After a reload: the same result table, the stored photo line and no issue",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106483,
+          "sha256": "b4c9d44cf9c65a5fd1d153cef4beaf8a26434ffd816b1c1a7198c70ac73d3b7b"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/08-backup-saved-and-downloaded.png",
+          "label": "Backups: the project backup saved, verified and downloaded as a package",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 94629,
+          "sha256": "4917677179e65e672961385a5c73c0aa038b0bb836b28ebedc650fb0f7e692c7"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/14-restored-form.png",
+          "label": "restore-1: Report 1 as restored from the package",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 55535,
+          "sha256": "2f82b0165f1b1f09683b99449da50304fdeede57bf1968be3ef9f89e8a8a148a"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/15-restored-result.png",
+          "label": "restore-1: the result as restored from the package",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106483,
+          "sha256": "b4c9d44cf9c65a5fd1d153cef4beaf8a26434ffd816b1c1a7198c70ac73d3b7b"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/16-restored-again-result.png",
+          "label": "restore-2: the result after the same package is restored a second time",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106483,
+          "sha256": "b4c9d44cf9c65a5fd1d153cef4beaf8a26434ffd816b1c1a7198c70ac73d3b7b"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/17-restored-photo-removed.png",
+          "label": "On the recipient, after the photo is removed: DSR-1 counts 1 attachment (the typed one) and the result says the photo is gone",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 102832,
+          "sha256": "edfb588e6ad9d6142a0c686fde5360abc2a82910d7c52ce1ab0ce9a493358fcd"
+        }
+      ],
+      "found": {
+        "photo": {
+          "id": "photo-c3e477cf-a5d0-411a-b869-74314ec5fd18",
+          "name": "Synthetic-site-photo.png",
+          "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0"
+        },
+        "resultAtTyping": {
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "2"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ],
+          "photos": [
+            "Report DSR-1: stored photo Synthetic-site-photo.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00."
+          ],
+          "issues": [],
+          "noIssues": true
+        },
+        "projectId": "job-46bdfc93-e6e3-41fa-aa0d-367165ca4eb8",
+        "workersOverLimit": {
+          "present": false,
+          "error": "reports 0 labour 0 workers: Too big: expected number to be <=100000"
+        },
+        "package": {
+          "file": "F-04 daily record package.xray-backup.json",
+          "bytes": 7136,
+          "sha256": "85826455ce4605fbd5b28fea3994cd23ac6155cdc057e9bd9a10504dada916e1"
+        },
+        "overLimitRefusal": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"dsrWork\", 1, \"description\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs",
+        "recipientOwnProjectBeforeRestore": "job-62ab5834-ccc4-4c49-b532-1e707bfc178f",
+        "contents-first": [
+          "Job, document workspaces, measurements and evidence",
+          "BOM and review state",
+          "Component inventory",
+          "Industry drafts"
+        ],
+        "contents-second": [
+          "Job, document workspaces, measurements and evidence",
+          "BOM and review state",
+          "Component inventory",
+          "Industry drafts"
+        ]
+      },
+      "fatal": null
+    }
+  ],
+  "browserErrors": [],
+  "browser": {
+    "channel": "chrome",
+    "headless": true,
+    "version": "157.0.8103.38"
+  },
+  "completedAt": "2026-11-06T06:20:24.320Z",
+  "summary": {
+    "checksPerRun": {
+      "desktop-1280x800": {
+        "total": 130,
+        "passed": 130,
+        "failed": 0
+      },
+      "tablet-834x1112": {
+        "total": 130,
+        "passed": 130,
+        "failed": 0
+      }
+    },
+    "screenshots": 34,
+    "failedChecks": []
+  },
+  "browserErrorCount": 0,
+  "result": "PASS"
+}
