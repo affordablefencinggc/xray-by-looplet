@@ -1,0 +1,120 @@
+▶ T-14: the bulk-assign preview says what the takeoff will count
+  ✖ two overlapping runs and a separate one: 150 m chosen, 50 m counted, 100 m held for overlap review, said in words (19.8858ms)
+  ✔ runs that do not overlap keep exactly the old line: 'Fence 0 m -> 90 m' with no words added (5.2297ms)
+  ✖ taking one of two held runs away lifts the hold: the other is counted, said in words (5.366ms)
+  ✖ moving a run between two items reports both items as the takeoff will count them (7.5015ms)
+  ✔ a refused batch is still reported as a problem, and the preview changes nothing (2.4403ms)
+  ✖ whatever is chosen, the preview's 'after' for each item equals the quantity the takeoff shows after Apply (random runs, items, overlaps) (9.6629ms)
+  ✔ the words: more held, fewer held, excluded as duplicates, not counted yet; nothing to say when nothing but the quantity moves (1.6971ms)
+✖ T-14: the bulk-assign preview says what the takeoff will count (53.1085ms)
+ℹ tests 7
+ℹ suites 1
+ℹ pass 3
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 565.5324
+
+✖ failing tests:
+
+test at src\studio\takeoffBulkCounted.test.ts:44:3
+✖ two overlapping runs and a separate one: 150 m chosen, 50 m counted, 100 m held for overlap review, said in words (19.8858ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'm',
+        0,
+  +     150
+  -     50
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-lifecycle/src/studio/takeoffBulkCounted.test.ts:50:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1869:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'm', 0, 150 ] ],
+    expected: [ [ 'm', 0, 50 ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\takeoffBulkCounted.test.ts:67:3
+✖ taking one of two held runs away lifts the hold: the other is counted, said in words (5.366ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+  +     100,
+  -     0,
+        50
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-lifecycle/src/studio/takeoffBulkCounted.test.ts:73:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 100, 50 ] ],
+    expected: [ [ 0, 50 ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\takeoffBulkCounted.test.ts:79:3
+✖ moving a run between two items reports both items as the takeoff will count them (7.5015ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        'Rail',
+        50,
+        0
+  ...
+        100,
+  +     150
+  -     50
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-lifecycle/src/studio/takeoffBulkCounted.test.ts:85:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'Rail', 50, 0 ], [ 'Fence', 100, 150 ] ],
+    expected: [ [ 'Rail', 50, 0 ], [ 'Fence', 100, 50 ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\takeoffBulkCounted.test.ts:100:3
+✖ whatever is chosen, the preview's 'after' for each item equals the quantity the takeoff shows after Apply (random runs, items, overlaps) (9.6629ms)
+  AssertionError [ERR_ASSERTION]: round 0: Rail
+  
+  145000000 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-lifecycle/src/studio/takeoffBulkCounted.test.ts:119:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 145000000,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
