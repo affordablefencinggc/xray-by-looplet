@@ -1,0 +1,294 @@
+{
+  "schema": "xray.i13.imports-unchanged/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red:design-restore-applies-despite-cancel",
+  "startedAt": "2026-11-06T07:42:26.565Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "732b1ada809f0bb031d5f330714faaae2ddea5df",
+    "subject": "feat(i14): the GeoJSON reference-line export and the BCF 2.1 export list their supported scope and the losses detected for the design on screen, each held against the file the exporter writes; new module exchangeReports.ts, report fold-outs in the GeoJSON controls and the BCF panel, BCF export notice names the losses # checkpoint: i14-reports-h0",
+    "changes": "M src/studio/architect/ArchitectWorkspace.tsx"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "restore-valid-cancel review",
+      "file": "runs-red/design-restore-applies-despite-cancel/desktop-1280x800/15-restore-review-before-cancel.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 163974,
+      "sha256": "236270d011c484d50405ea8a6b7686f9c9f76bd04c45b7c9d99859ff37db0a7f"
+    },
+    {
+      "kind": "restore-valid-cancel after",
+      "file": "runs-red/design-restore-applies-despite-cancel/desktop-1280x800/16-restore-after-cancel.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131249,
+      "sha256": "53c2399c60c7dd693378f76d64c071cc70e054d92f32a86d33e43b2cf7a949be"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800",
+      "id": "control-design-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-demonstration-loaded",
+      "pass": true,
+      "detail": {
+        "bytes": 5845
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "restore-valid-cancel-review-shown",
+      "pass": true,
+      "detail": {
+        "review": "X-RAY WORKSPACE Review design change Close Review the design backup before replacing the current design. Backup to restore Synthetic restore backup | revision 7 1 level 5 walls 3 openings 1 slab 1 roof 0 lines 0 circles 0 arcs 0 polylines 0 splines 0 block instances 0 parameters 0 constraints 4 grid lines 2 room tags 4 dimensions 1 drawing layer 0 local origins 1 drawing sheet 0 issued drawing sets 0 alteration drafts 0 alteration issue sets Current design to be replaced Courtyard studio / demon",
+        "expected": [
+          "Review the design backup before replacing the current design."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "restore-valid-cancel-storage-unchanged",
+      "pass": false,
+      "detail": {
+        "diff": {
+          "added": [
+            "ls:xray.model-section/v1:job-1c29c609-29b9-4b24-b787-720c3735c20d:3",
+            "ls:xray.model-visibility/v1:job-1c29c609-29b9-4b24-b787-720c3735c20d:3",
+            "ls:xray:architect:v1:job-1c29c609-29b9-4b24-b787-720c3735c20d:recovery:1793950966051"
+          ],
+          "removed": [],
+          "changed": [
+            "ls:xray:architect:history:v1:job-1c29c609-29b9-4b24-b787-720c3735c20d",
+            "ls:xray:architect:v1:job-1c29c609-29b9-4b24-b787-720c3735c20d"
+          ],
+          "same": false
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "restore-valid-cancel-storage-unchanged-late",
+      "pass": false,
+      "detail": {
+        "diff": {
+          "added": [
+            "ls:xray.model-section/v1:job-1c29c609-29b9-4b24-b787-720c3735c20d:3",
+            "ls:xray.model-visibility/v1:job-1c29c609-29b9-4b24-b787-720c3735c20d:3",
+            "ls:xray:architect:v1:job-1c29c609-29b9-4b24-b787-720c3735c20d:recovery:1793950966051"
+          ],
+          "removed": [],
+          "changed": [
+            "ls:xray:architect:history:v1:job-1c29c609-29b9-4b24-b787-720c3735c20d",
+            "ls:xray:architect:v1:job-1c29c609-29b9-4b24-b787-720c3735c20d"
+          ],
+          "same": false
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "restore-valid-cancel-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          1,
+          1
+        ],
+        "documents": [
+          0,
+          0
+        ],
+        "photos": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "restore-valid-cancel-page-still-answers",
+      "pass": true,
+      "detail": {
+        "tabMs": 90,
+        "tabError": null
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "restore-valid-cancel-design-record-bytes-unchanged",
+      "pass": false,
+      "detail": {}
+    }
+  ],
+  "result": "PASS",
+  "cases": [
+    {
+      "run": "desktop-1280x800",
+      "id": "restore-valid-cancel",
+      "label": "Restore design backup: a valid backup, Cancel change",
+      "expect": "review",
+      "settled": true,
+      "ms": 138,
+      "said": "X-RAY WORKSPACE Review design change Close Review the design backup before replacing the current design. Backup to restore Synthetic restore backup | revision 7 1 level 5 walls 3 openings 1 slab 1 roof 0 lines 0 circles 0 arcs 0 polylines 0 splines 0 block instances 0 parameters 0 constraints 4 grid lines 2 room tags 4 dimensions 1 drawing layer 0 local origins 1 drawing sheet 0 issued drawing set",
+      "review": "X-RAY WORKSPACE Review design change Close Review the design backup before replacing the current design. Backup to restore Synthetic restore backup | revision 7 1 level 5 walls 3 openings 1 slab 1 roof 0 lines 0 circles 0 arcs 0 polylines 0 splines 0 block instances 0 parameters 0 constraints 4 grid lines 2 room tags 4 dimensions 1 drawing layer 0 local origins 1 drawing sheet 0 issued drawing sets 0 alteration drafts 0 alteration issue sets Current design to be replaced Courtyard studio / demonstration | revision 2 1 level 5 walls 3 openings 1 slab 1 roof 0 lines 0 circles 0 arcs 0 polylines ",
+      "tabMs": 90,
+      "storage": {
+        "before": {
+          "idb": 0,
+          "ls": 21,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterOutcome": {
+          "idb": 0,
+          "ls": 24,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 0,
+          "ls": 25,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffOutcome": {
+          "added": [
+            "ls:xray.model-section/v1:job-1c29c609-29b9-4b24-b787-720c3735c20d:3",
+            "ls:xray.model-visibility/v1:job-1c29c609-29b9-4b24-b787-720c3735c20d:3",
+            "ls:xray:architect:v1:job-1c29c609-29b9-4b24-b787-720c3735c20d:recovery:1793950966051"
+          ],
+          "removed": [],
+          "changed": [
+            "ls:xray:architect:history:v1:job-1c29c609-29b9-4b24-b787-720c3735c20d",
+            "ls:xray:architect:v1:job-1c29c609-29b9-4b24-b787-720c3735c20d"
+          ],
+          "same": false
+        },
+        "diffLate": {
+          "added": [
+            "ls:xray.model-section/v1:job-1c29c609-29b9-4b24-b787-720c3735c20d:3",
+            "ls:xray.model-visibility/v1:job-1c29c609-29b9-4b24-b787-720c3735c20d:3",
+            "ls:xray:architect:v1:job-1c29c609-29b9-4b24-b787-720c3735c20d:recovery:1793950966051"
+          ],
+          "removed": [],
+          "changed": [
+            "ls:xray:architect:history:v1:job-1c29c609-29b9-4b24-b787-720c3735c20d",
+            "ls:xray:architect:v1:job-1c29c609-29b9-4b24-b787-720c3735c20d"
+          ],
+          "same": false
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 1,
+          "documents": 0,
+          "photos": 0
+        },
+        "after": {
+          "revision": 1,
+          "documents": 0,
+          "photos": 0
+        }
+      }
+    }
+  ],
+  "observations": [],
+  "defects": [],
+  "wording": [],
+  "harness": {
+    "sha256": "2c6ee1f3d38f554ebfcdbfb519bb22a858c81efdc13728061ceba5ead8b531a1",
+    "groups": "71686a4cc3b704ae63323776a88524377b179c6dc5a2a391cf04dc9924c0429e",
+    "engine": "29c3bab068cc735a06a7ffd5b10291a046aa38bd76134d1b05661da84e5c11f9"
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "summary": {
+    "checks": 8,
+    "passed": 5,
+    "failed": [
+      "desktop-1280x800:restore-valid-cancel-storage-unchanged",
+      "desktop-1280x800:restore-valid-cancel-storage-unchanged-late",
+      "desktop-1280x800:restore-valid-cancel-design-record-bytes-unchanged"
+    ]
+  },
+  "break": {
+    "name": "design-restore-applies-despite-cancel",
+    "file": "src/studio/architect/ArchitectWorkspace.tsx",
+    "from": "                if (!accepted) return;",
+    "to": "                void accepted;",
+    "groups": [
+      "design"
+    ],
+    "only": [
+      "restore-valid-cancel"
+    ],
+    "expectFail": [
+      "restore-valid-cancel-storage-unchanged",
+      "restore-valid-cancel-storage-unchanged-late",
+      "restore-valid-cancel-design-record-bytes-unchanged"
+    ]
+  },
+  "restore": {
+    "file": "src/studio/architect/ArchitectWorkspace.tsx",
+    "blobBefore": "1fd16ae7cba0d0207000050d04056e3b68770c89",
+    "blobAfter": "1fd16ae7cba0d0207000050d04056e3b68770c89",
+    "identical": true,
+    "srcClean": true,
+    "srcChanges": ""
+  },
+  "redVerdict": {
+    "failedPerRun": {
+      "desktop-1280x800": [
+        "restore-valid-cancel-design-record-bytes-unchanged",
+        "restore-valid-cancel-storage-unchanged",
+        "restore-valid-cancel-storage-unchanged-late"
+      ]
+    },
+    "expected": [
+      "restore-valid-cancel-design-record-bytes-unchanged",
+      "restore-valid-cancel-storage-unchanged",
+      "restore-valid-cancel-storage-unchanged-late"
+    ],
+    "exactlyTheExpectedChecksFailedAtEverySize": true,
+    "restoredByteForByte": true
+  },
+  "finishedAt": "2026-11-06T07:42:49.252Z"
+}

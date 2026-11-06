@@ -1,0 +1,242 @@
+{
+  "schema": "xray.i14.exchange-reports/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red:geojson-report-not-shown",
+  "startedAt": "2026-11-06T07:27:18.363Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "732b1ada809f0bb031d5f330714faaae2ddea5df",
+    "subject": "feat(i14): the GeoJSON reference-line export and the BCF 2.1 export list their supported scope and the losses detected for the design on screen, each held against the file the exporter writes; new module exchangeReports.ts, report fold-outs in the GeoJSON controls and the BCF panel, BCF export notice names the losses # checkpoint: i14-reports-h0",
+    "changes": "M src/studio/architect/GeoJsonExchangeControls.tsx"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "the GeoJSON export notice",
+      "file": "runs-i14-red/geojson-report-not-shown/tablet-834x1112/02-geojson-after-export.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 152418,
+      "sha256": "6dc0341ea070dfa3c990d86de8d09c40d39e0a9226e08181526181a25897856a"
+    },
+    {
+      "kind": "the BCF report before export",
+      "file": "runs-i14-red/geojson-report-not-shown/tablet-834x1112/03-bcf-report.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113940,
+      "sha256": "910063e0ce602f1db40db0f2cd5d908719a0522d33d736afbe7f0c5ebf984203"
+    },
+    {
+      "kind": "the BCF export notice",
+      "file": "runs-i14-red/geojson-report-not-shown/tablet-834x1112/04-bcf-after-export.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 118609,
+      "sha256": "471ef9cfaee49fee27fced3219c91a7c0c18f382c66b3a3e5e22676ae442d511"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "tablet-834x1112",
+      "id": "geojson-report-is-offered-before-export",
+      "pass": false,
+      "detail": {
+        "found": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "geojson-report-names-each-loss-with-its-count",
+      "pass": false,
+      "detail": {
+        "reason": "no report is shown, so no loss is named"
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "geojson-report-says-what-it-keeps",
+      "pass": false,
+      "detail": {
+        "reason": "no report is shown, so nothing it keeps is stated"
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "geojson-file-keeps-the-lines-and-nothing-else",
+      "pass": true,
+      "detail": {
+        "features": 1,
+        "lines": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "geojson-file-holds-none-of-what-the-report-calls-lost",
+      "pass": true,
+      "detail": {
+        "checked": 10
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "bcf-report-is-offered-before-export",
+      "pass": true,
+      "detail": {
+        "found": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "bcf-report-says-what-it-keeps",
+      "pass": true,
+      "detail": {
+        "onScreen": {
+          "kept:topics": 1,
+          "kept:comments": 1,
+          "kept:viewpoints": 1,
+          "kept:parts": 1,
+          "lost:snapshots": 1
+        },
+        "inPackage": {
+          "topics": 1,
+          "comments": 1,
+          "parts": 1,
+          "viewpoints": 1
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "bcf-report-names-each-loss-with-its-count",
+      "pass": true,
+      "detail": {
+        "onScreen": {
+          "kept:topics": 1,
+          "kept:comments": 1,
+          "kept:viewpoints": 1,
+          "kept:parts": 1,
+          "lost:snapshots": 1
+        },
+        "picturesInPackage": 0,
+        "viewpoints": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "bcf-notice-names-the-losses",
+      "pass": true,
+      "detail": {
+        "notice": "Exported a BCF 2.1 package. IFC part references use the design's exported GlobalIds. BCF 2.1 export does not carry: 1 viewpoint snapshot picture."
+      }
+    }
+  ],
+  "result": "PASS",
+  "observations": [
+    {
+      "run": "tablet-834x1112",
+      "id": "saved-design-counts",
+      "text": "{\"lines\":1,\"walls\":5,\"openings\":3,\"slabs\":1,\"roofs\":1,\"rooms\":2,\"dimensions\":4,\"grids\":4,\"curves\":0,\"circlesArcs\":0}"
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "geojson-export-notice",
+      "text": "Exported 1 reference line(s) as anchored GeoJSON."
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "bcf-report-on-screen",
+      "text": "{\"scope\":\"BCF 2.1 issue package: topics with their discussion and viewpoints, each viewpoint naming the IFC GlobalIds of the parts it selects (the same ids this design's IFC export writes). No model geometry, drawings or cost data.\",\"entries\":{\"kept:topics\":1,\"kept:comments\":1,\"kept:viewpoints\":1,\"kept:parts\":1,\"lost:snapshots\":1}}"
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "bcf-export-notice",
+      "text": "Exported a BCF 2.1 package. IFC part references use the design's exported GlobalIds. BCF 2.1 export does not carry: 1 viewpoint snapshot picture."
+    }
+  ],
+  "defects": [
+    {
+      "run": "tablet-834x1112",
+      "id": "geojson-export-notice-lists-no-loss",
+      "text": "the notice after Export GeoJSON is: Exported 1 reference line(s) as anchored GeoJSON. (the hook is in ArchitectCadExchange.tsx, which ticked rows list, so it is recorded, not made)"
+    }
+  ],
+  "files": {
+    "geojson": {
+      "name": "architect-reference-lines.geojson",
+      "bytes": 1006,
+      "sha256": "3722c7d4ff2c6e4b847f160f1f56c6d6ab46594773a0535c2e9285fc4aef2b4e"
+    },
+    "bcf": {
+      "name": "Courtyard-studio-demonstration-issues.bcf",
+      "bytes": 1412,
+      "sha256": "d5e4ca3c7864a0f9771f2e68604263c7556adb7b131814f9badcb0530389791c",
+      "entries": [
+        "bcf.version",
+        "380c802e-3afd-4a8f-ae4d-eb6405f5fce2/",
+        "380c802e-3afd-4a8f-ae4d-eb6405f5fce2/markup.bcf",
+        "380c802e-3afd-4a8f-ae4d-eb6405f5fce2/viewpoint.bcfv"
+      ]
+    }
+  },
+  "harness": {
+    "sha256": "9bde002d5f6d537d1076c5b8facbe15439d644b5773de4578f8a980c2ecf9406"
+  },
+  "break": {
+    "name": "geojson-report-not-shown",
+    "file": "src/studio/architect/GeoJsonExchangeControls.tsx",
+    "from": "<ExchangeReportDetails title=\"What GeoJSON export keeps and does not carry\" reports={[geoJsonReport(project)]} />",
+    "to": "",
+    "expectFail": [
+      "geojson-report-is-offered-before-export",
+      "geojson-report-names-each-loss-with-its-count",
+      "geojson-report-says-what-it-keeps"
+    ]
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "restore": {
+    "file": "src/studio/architect/GeoJsonExchangeControls.tsx",
+    "blobBefore": "86680ba8b5369b821fd5e7e1bb64c0956f6e4519",
+    "blobAfter": "86680ba8b5369b821fd5e7e1bb64c0956f6e4519",
+    "identical": true,
+    "srcClean": true,
+    "srcChanges": ""
+  },
+  "redVerdict": {
+    "failedChecks": [
+      "geojson-report-is-offered-before-export",
+      "geojson-report-names-each-loss-with-its-count",
+      "geojson-report-says-what-it-keeps"
+    ],
+    "expected": [
+      "geojson-report-is-offered-before-export",
+      "geojson-report-names-each-loss-with-its-count",
+      "geojson-report-says-what-it-keeps"
+    ],
+    "exactlyTheExpectedChecksFailed": true,
+    "restoredByteForByte": true
+  },
+  "summary": {
+    "checks": 9,
+    "passed": 6,
+    "failed": [
+      "tablet-834x1112:geojson-report-is-offered-before-export",
+      "tablet-834x1112:geojson-report-names-each-loss-with-its-count",
+      "tablet-834x1112:geojson-report-says-what-it-keeps"
+    ]
+  },
+  "finishedAt": "2026-11-06T07:27:34.861Z"
+}

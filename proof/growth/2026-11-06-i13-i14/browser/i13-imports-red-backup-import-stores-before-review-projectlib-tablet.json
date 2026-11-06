@@ -1,0 +1,295 @@
+{
+  "schema": "xray.i13.imports-unchanged/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red:backup-import-stores-before-review",
+  "startedAt": "2026-11-06T07:43:47.686Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "732b1ada809f0bb031d5f330714faaae2ddea5df",
+    "subject": "feat(i14): the GeoJSON reference-line export and the BCF 2.1 export list their supported scope and the losses detected for the design on screen, each held against the file the exporter writes; new module exchangeReports.ts, report fold-outs in the GeoJSON controls and the BCF panel, BCF export notice names the losses # checkpoint: i14-reports-h0",
+    "changes": "M src/studio/ProjectBackups.tsx"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "backup-valid-cancel-import review",
+      "file": "runs-red/backup-import-stores-before-review/tablet-834x1112/36-backup-review-before-cancel.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93137,
+      "sha256": "c723392bd2c411425524e1932a65fd71834afe6d8ca07e894a3ce68f6e9d8af4"
+    },
+    {
+      "kind": "backup-valid-cancel-import after",
+      "file": "runs-red/backup-import-stores-before-review/tablet-834x1112/37-backup-after-cancel.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105049,
+      "sha256": "0bf6c00d6aabf244e7db769137983936cb22cc3fe26e87f78d0949bc68950ad5"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "tablet-834x1112",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "valid-files-made-by-the-app",
+      "pass": true,
+      "detail": {
+        "archive": "i13-tab-exported.xray",
+        "backup": "i13-tab-exported.xray-backup.json"
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "backup-valid-cancel-import-review-shown",
+      "pass": true,
+      "detail": {
+        "review": "Review imported backup New project - 06/11/2026 New project | revision 3 | 06/11/2026, 17:44:12 1 original plans | 1 original photos | hashes verified Job, document workspaces, measurements and evidence BOM and review state Component inventory The open workspace remains unchanged. Review restoration Check what this snapshot would replace and whether original files conflict with this device. This review does not change the editing workspace. Restore this project's reference rates from this snapsh",
+        "expected": [
+          "Review imported backup"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "backup-valid-cancel-import-storage-unchanged",
+      "pass": false,
+      "detail": {
+        "diff": {
+          "added": [
+            "idb:xray-workspace-backups-v1/packages/\"6184a6ef-c42a-44a3-a11e-b89995a966ba\"",
+            "idb:xray-workspace-backups-v1/summaries/\"6184a6ef-c42a-44a3-a11e-b89995a966ba\""
+          ],
+          "removed": [],
+          "changed": [],
+          "same": false
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "backup-valid-cancel-import-storage-unchanged-late",
+      "pass": false,
+      "detail": {
+        "diff": {
+          "added": [
+            "idb:xray-workspace-backups-v1/packages/\"6184a6ef-c42a-44a3-a11e-b89995a966ba\"",
+            "idb:xray-workspace-backups-v1/summaries/\"6184a6ef-c42a-44a3-a11e-b89995a966ba\""
+          ],
+          "removed": [],
+          "changed": [],
+          "same": false
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "backup-valid-cancel-import-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "backup-valid-cancel-import-page-still-answers",
+      "pass": true,
+      "detail": {
+        "tabMs": 108,
+        "tabError": null
+      }
+    }
+  ],
+  "result": "PASS",
+  "cases": [
+    {
+      "run": "tablet-834x1112",
+      "id": "backup-valid-cancel-import",
+      "label": "Import backup: the backup this app exported, review, Cancel import",
+      "expect": "review",
+      "settled": true,
+      "ms": 117,
+      "said": "Review imported backup New project - 06/11/2026 New project | revision 3 | 06/11/2026, 17:44:12 1 original plans | 1 original photos | hashes verified Job, document workspaces, measurements and evidence BOM and review state Component inventory The open workspace remains unchanged. Review restoration Check what this snapshot would replace and whether original files conflict with this device. This r",
+      "review": "Review imported backup New project - 06/11/2026 New project | revision 3 | 06/11/2026, 17:44:12 1 original plans | 1 original photos | hashes verified Job, document workspaces, measurements and evidence BOM and review state Component inventory The open workspace remains unchanged. Review restoration Check what this snapshot would replace and whether original files conflict with this device. This review does not change the editing workspace. Restore this project's reference rates from this snapshot Review restore impact Cancel import Add to backup library",
+      "tabMs": 108,
+      "storage": {
+        "before": {
+          "idb": 4,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-backups-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterOutcome": {
+          "idb": 6,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-backups-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 6,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-backups-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffOutcome": {
+          "added": [
+            "idb:xray-workspace-backups-v1/packages/\"6184a6ef-c42a-44a3-a11e-b89995a966ba\"",
+            "idb:xray-workspace-backups-v1/summaries/\"6184a6ef-c42a-44a3-a11e-b89995a966ba\""
+          ],
+          "removed": [],
+          "changed": [],
+          "same": false
+        },
+        "diffLate": {
+          "added": [
+            "idb:xray-workspace-backups-v1/packages/\"6184a6ef-c42a-44a3-a11e-b89995a966ba\"",
+            "idb:xray-workspace-backups-v1/summaries/\"6184a6ef-c42a-44a3-a11e-b89995a966ba\""
+          ],
+          "removed": [],
+          "changed": [],
+          "same": false
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    }
+  ],
+  "observations": [],
+  "defects": [],
+  "wording": [],
+  "harness": {
+    "sha256": "2c6ee1f3d38f554ebfcdbfb519bb22a858c81efdc13728061ceba5ead8b531a1",
+    "groups": "71686a4cc3b704ae63323776a88524377b179c6dc5a2a391cf04dc9924c0429e",
+    "engine": "29c3bab068cc735a06a7ffd5b10291a046aa38bd76134d1b05661da84e5c11f9"
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "summary": {
+    "checks": 8,
+    "passed": 6,
+    "failed": [
+      "tablet-834x1112:backup-valid-cancel-import-storage-unchanged",
+      "tablet-834x1112:backup-valid-cancel-import-storage-unchanged-late"
+    ]
+  },
+  "break": {
+    "name": "backup-import-stores-before-review",
+    "file": "src/studio/ProjectBackups.tsx",
+    "from": "      setPreview({ projectId, value, imported: true, label: value.name });",
+    "to": "      await storeProjectBackup(value); setPreview({ projectId, value, imported: true, label: value.name });",
+    "groups": [
+      "projectlib"
+    ],
+    "only": [
+      "backup-valid-cancel-import"
+    ],
+    "expectFail": [
+      "backup-valid-cancel-import-storage-unchanged",
+      "backup-valid-cancel-import-storage-unchanged-late"
+    ]
+  },
+  "restore": {
+    "file": "src/studio/ProjectBackups.tsx",
+    "blobBefore": "e3955391ea224a81646a9577de6b08d3331933dc",
+    "blobAfter": "e3955391ea224a81646a9577de6b08d3331933dc",
+    "identical": true,
+    "srcClean": true,
+    "srcChanges": ""
+  },
+  "redVerdict": {
+    "failedPerRun": {
+      "tablet-834x1112": [
+        "backup-valid-cancel-import-storage-unchanged",
+        "backup-valid-cancel-import-storage-unchanged-late"
+      ]
+    },
+    "expected": [
+      "backup-valid-cancel-import-storage-unchanged",
+      "backup-valid-cancel-import-storage-unchanged-late"
+    ],
+    "exactlyTheExpectedChecksFailedAtEverySize": true,
+    "restoredByteForByte": true
+  },
+  "finishedAt": "2026-11-06T07:44:22.285Z"
+}
