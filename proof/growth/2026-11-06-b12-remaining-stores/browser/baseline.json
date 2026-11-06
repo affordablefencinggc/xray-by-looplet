@@ -1,0 +1,116 @@
+{
+  "schema": "xray.b12.concurrent-edit-protection/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "startedAt": "2026-11-06T09:18:54.886Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the second window says the project is open in another window and offers no editing tools",
+      "file": "runs/desktop-1280x800/01-second-window-read-only.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 23759,
+      "sha256": "f3f5f70ad4cf37237b411c1f517f5431909ee18ef70df1c8620c08fad0c7e713"
+    },
+    {
+      "kind": "after the takeover the first window is read-only",
+      "file": "runs/desktop-1280x800/02-first-window-now-read-only.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 26961,
+      "sha256": "213b66b11f254e4d34ef508dfaf2701b5fbe10b8bb1c1a30201ec70b31d910bc"
+    },
+    {
+      "kind": "a newer revision in storage: this window's edit is refused, the newer revision is preserved, reload and download are offered",
+      "file": "runs/desktop-1280x800/03-newer-revision-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 69534,
+      "sha256": "87398014491ef8bb6109c959400dc1251b6ec6b8f148ccc4b4a097a8f4777017"
+    },
+    {
+      "kind": "the second window says the project is open in another window and offers no editing tools",
+      "file": "runs/tablet-834x1112/01-second-window-read-only.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 24176,
+      "sha256": "c404aab1047b2b6179fa4dc2b34a46ae7de076ead81c136f6c845a383188ba07"
+    },
+    {
+      "kind": "after the takeover the first window is read-only",
+      "file": "runs/tablet-834x1112/02-first-window-now-read-only.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27729,
+      "sha256": "3ec80625a6d09b0aab5b55b727a52f85fc388c6d96a5f0b21ae4f48a96e5b79a"
+    },
+    {
+      "kind": "a newer revision in storage: this window's edit is refused, the newer revision is preserved, reload and download are offered",
+      "file": "runs/tablet-834x1112/03-newer-revision-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 54948,
+      "sha256": "52d2f994fc462f86dae98a150b89a7a103cfd915c8f9e33d789184f2ebc51038"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "6e3f40bcdb87ea26120afd67cf494ea1949d74a2",
+    "subject": "fix(B-12): the capabilities checklist's kept-ticks note is padded like its error line # checkpoint: b12-remaining-h0e",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "second window": "read-only with a plain message, no editing tools, Take Over Session offered",
+        "takeover": "B edits the latest record; A becomes read-only and a programmatic edit attempt changes nothing in storage",
+        "newer revision": "edit refused; newer bytes byte-identical; unsaved revision downloadable",
+        "reload": "adopts the newer revision"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "second window": "read-only with a plain message, no editing tools, Take Over Session offered",
+        "takeover": "B edits the latest record; A becomes read-only and a programmatic edit attempt changes nothing in storage",
+        "newer revision": "edit refused; newer bytes byte-identical; unsaved revision downloadable",
+        "reload": "adopts the newer revision"
+      }
+    }
+  ],
+  "finishedAt": "2026-11-06T09:19:47.171Z"
+}

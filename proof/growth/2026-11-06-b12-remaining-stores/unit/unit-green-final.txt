@@ -1,0 +1,32 @@
+\u2714 BCF: a stale window's new topic is added to the store another window saved, not put in its place (2.711ms)
+\u2714 BCF: when nothing else was saved the change is stored as before and nobody is told about another window (0.5037ms)
+\u2714 BCF: a stale comment goes on the topic as it is stored now, with the other window's comment kept (1.1627ms)
+\u2714 BCF: a comment on a topic that is no longer stored says so and writes nothing (0.3659ms)
+\u2714 BCF: a stale import is merged into the stored store, the other window's topics kept (0.6294ms)
+\u2714 BCF: unreadable stored bytes are never replaced; a storage that refuses the write leaves the bytes as they were (0.4649ms)
+\u2714 capabilities: a stale tick is set on the ticks another window saved, not put in their place (0.2147ms)
+\u2714 capabilities: an unticked box is stored as false and a window that was current is not told about another window (0.2285ms)
+\u2714 capabilities: a storage that refuses the write throws and leaves the stored ticks as they were (0.1723ms)
+\u2714 alignment: a stale save is refused, the newer bytes stay exactly as they were, and the window can save after it reads again (1.7934ms)
+\u2714 alignment: a window that wrote the record itself may write it again, and one that never read it is let through (0.956ms)
+\u2714 alignment: a refused plain write is not reported as a newer copy, and the window may try again (0.7149ms)
+\u2714 a writer that throws lets its own error through and leaves the stored bytes as they were (0.407ms)
+\u2714 location details: a stale save is refused and the other window's details stay (0.4237ms)
+\u2714 the remembered bytes are per storage object and per key (0.0869ms)
+\u2714 camera: a stale window's recording is refused, the newer bytes stay exactly as they were, and the newer record is shown (2.3899ms)
+\u2714 camera: a window that only READ the stored record (it never wrote one) is refused too when another window recorded after that (0.4416ms)
+\u2714 camera: one window recording again is saved each time and is never told about another window (0.2509ms)
+\u2714 camera: a storage that refuses the write keeps the session snapshot as 'not saved' and is not reported as a newer copy (0.2612ms)
+\u2714 camera: a record that was pruned from storage can be recorded again without being mistaken for another window's (0.6662ms)
+\u2714 the BCF issues panel saves through applyBcfChange and never writes the whole store itself (1.3684ms)
+\u2714 the capabilities checklist sets a tick through applyCapabilityTick and never writes the whole checklist itself (0.655ms)
+\u2714 the location details dialog remembers what it read and saves only through writeUnlessChangedElsewhere (0.6266ms)
+\u2714 the federation panel remembers the alignment it read and saves only through writeUnlessChangedElsewhere (0.5699ms)
+\u2139 tests 24
+\u2139 suites 0
+\u2139 pass 24
+\u2139 fail 0
+\u2139 cancelled 0
+\u2139 skipped 0
+\u2139 todo 0
+\u2139 duration_ms 389.6707

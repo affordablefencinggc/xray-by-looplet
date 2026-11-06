@@ -1,0 +1,949 @@
+{
+  "schema": "xray.b12.remaining-stores/v1",
+  "mode": "expect-red:shared-compare",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "startedAt": "2026-11-06T09:45:30.871Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b12-remaining-stores.mjs",
+    "sha256": "df783f4f9166e3828358d0c8977e9a4cc15a4f686faf666ca753948073c2e7d1"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had only read) after Save alignment: the Saved alignment card now shows the newer alignment (version B-newer-1, Structure)",
+      "file": "runs-red-shared-compare/desktop-1280x800/01a-federation-phase1-newer-saved-card.png",
+      "bytes": 142250,
+      "sha256": "8c9775f16912e074d6d764d3348663482d93995408978ef1237a38289697736b"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had only read) after Save alignment: the sentence under the Save alignment button",
+      "file": "runs-red-shared-compare/desktop-1280x800/01b-federation-phase1-refusal-sentence.png",
+      "bytes": 142250,
+      "sha256": "8c9775f16912e074d6d764d3348663482d93995408978ef1237a38289697736b"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had saved) after a second stale Save alignment: the Saved alignment card shows the newer alignment (B-newer-2, Civil)",
+      "file": "runs-red-shared-compare/desktop-1280x800/02a-federation-phase2-newer-saved-card.png",
+      "bytes": 142360,
+      "sha256": "af2236ceb76f3d43de6eaf3794e1747e421de1cdbaf9b0c590d4911c7698f1f6"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had saved) after a second stale Save alignment: the sentence",
+      "file": "runs-red-shared-compare/desktop-1280x800/02b-federation-phase2-refusal-sentence.png",
+      "bytes": 142360,
+      "sha256": "af2236ceb76f3d43de6eaf3794e1747e421de1cdbaf9b0c590d4911c7698f1f6"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had only read) after Record camera: the sentence and the newer record's note",
+      "file": "runs-red-shared-compare/desktop-1280x800/03-camera-phase1-refusal.png",
+      "bytes": 85753,
+      "sha256": "94f658a4d426f715c2b41d8a0bab39ddc641d66cd199dd6cab7aeb6755f73d59"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had recorded) after a second stale Record camera: the sentence and the newer record's note",
+      "file": "runs-red-shared-compare/desktop-1280x800/04-camera-phase2-refusal.png",
+      "bytes": 85766,
+      "sha256": "53ec4e6f7f0f7e65e7645e3a243b4f86f871f00e943680db88588892a33213c7"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A after its stale Create issue click: three topics and the note",
+      "file": "runs-red-shared-compare/desktop-1280x800/05-bcf-after-stale-create.png",
+      "bytes": 82294,
+      "sha256": "78c5d7f60191af91f2c22f974795b1432dfb65e5f083e2fd0369cb438ecab727"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A after its stale tick: the note and the three ticks",
+      "file": "runs-red-shared-compare/desktop-1280x800/06-capabilities-after-stale-tick.png",
+      "bytes": 90504,
+      "sha256": "a289f886a4dc268b01e375fc1b3952c80bc1064d4742039e1b6459447b5ac414"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had only read) after Save location details: the sentence, the newer details and the typed note",
+      "file": "runs-red-shared-compare/desktop-1280x800/07-location-phase1-refusal.png",
+      "bytes": 261333,
+      "sha256": "67941bdcf9cb6f459fbd8d10a0b77e96c51a6c3ce432063e54b657f3e164c4e0"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had saved) after a second stale save: the sentence and the newer details",
+      "file": "runs-red-shared-compare/desktop-1280x800/08-location-phase2-refusal.png",
+      "bytes": 261258,
+      "sha256": "e62fb874320a54813b29f22a4eee946b2af3835d6321bb6c9851971ca7336dee"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A (had only read) after Save alignment: the Saved alignment card now shows the newer alignment (version B-newer-1, Structure)",
+      "file": "runs-red-shared-compare/tablet-834x1112/01a-federation-phase1-newer-saved-card.png",
+      "bytes": 130673,
+      "sha256": "e40b77339567f0caad05f2d06ac70cbab4d4738fcba1846f99386506c45ef699"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A (had only read) after Save alignment: the sentence under the Save alignment button",
+      "file": "runs-red-shared-compare/tablet-834x1112/01b-federation-phase1-refusal-sentence.png",
+      "bytes": 130673,
+      "sha256": "e40b77339567f0caad05f2d06ac70cbab4d4738fcba1846f99386506c45ef699"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A (had saved) after a second stale Save alignment: the Saved alignment card shows the newer alignment (B-newer-2, Civil)",
+      "file": "runs-red-shared-compare/tablet-834x1112/02a-federation-phase2-newer-saved-card.png",
+      "bytes": 130581,
+      "sha256": "f0471604ab897486ee0c8806fc4bf41f3bfcc5943f0ca943e8a199016aafc379"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A (had saved) after a second stale Save alignment: the sentence",
+      "file": "runs-red-shared-compare/tablet-834x1112/02b-federation-phase2-refusal-sentence.png",
+      "bytes": 130581,
+      "sha256": "f0471604ab897486ee0c8806fc4bf41f3bfcc5943f0ca943e8a199016aafc379"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A (had only read) after Record camera: the sentence and the newer record's note",
+      "file": "runs-red-shared-compare/tablet-834x1112/03-camera-phase1-refusal.png",
+      "bytes": 114830,
+      "sha256": "1381f5bbe1e9e8dbcb1a58aea97f458633f84f887efb21063eb2ea006ee35346"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A (had recorded) after a second stale Record camera: the sentence and the newer record's note",
+      "file": "runs-red-shared-compare/tablet-834x1112/04-camera-phase2-refusal.png",
+      "bytes": 115178,
+      "sha256": "b258e1cf029c990a63935e092d60a3d1674e1cd23d7aa6ece0aa634db5ec4582"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A after its stale Create issue click: three topics and the note",
+      "file": "runs-red-shared-compare/tablet-834x1112/05-bcf-after-stale-create.png",
+      "bytes": 92022,
+      "sha256": "490a7c4c8504419b75bb8b4634f0d057c4f838900c387457159b3c58f0da0ebd"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A after its stale tick: the note and the three ticks",
+      "file": "runs-red-shared-compare/tablet-834x1112/06-capabilities-after-stale-tick.png",
+      "bytes": 82976,
+      "sha256": "ccc92ffbc88b524c2c2298560aa9e1a7ee1576d11dbafb0912f3d1b8ef62fcc3"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A (had only read) after Save location details: the sentence, the newer details and the typed note",
+      "file": "runs-red-shared-compare/tablet-834x1112/07-location-phase1-refusal.png",
+      "bytes": 151735,
+      "sha256": "15225c6db04b3069d86c09718b49b7516f86664476edb93faf4ec8c3da055ab4"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A (had saved) after a second stale save: the sentence and the newer details",
+      "file": "runs-red-shared-compare/tablet-834x1112/08-location-phase2-refusal.png",
+      "bytes": 151846,
+      "sha256": "01566130ba609c5e07e88752294913f682811c2f8b6237842390a4cf54afba17"
+    }
+  ],
+  "browserErrors": [],
+  "observations": [
+    {
+      "viewport": "desktop-1280x800",
+      "headerStatusAfterRefusals": "Saved on this device"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "headerStatusAfterRefusals": "Saved on this device"
+    }
+  ],
+  "result": "EXPECTED-RED-CONFIRMED",
+  "source": {
+    "commit": "6e3f40bcdb87ea26120afd67cf494ea1949d74a2",
+    "subject": "fix(B-12): the capabilities checklist's kept-ticks note is padded like its error line # checkpoint: b12-remaining-h0e",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "break": {
+    "layer": "shared-compare",
+    "file": "src/studio/lastSeenStoredBytes.ts",
+    "find": "  if (storage.getItem(key) !== keys.get(key)) throw new ChangedInAnotherWindowError(message);",
+    "replace": "  /* B12-RED: the stored bytes are not compared with what this window read */",
+    "originalSha256": "7aec3c572f23b85b062166d4788ecce2e2a5e29e57456602961b6df8e6c3644c",
+    "diffWhileBroken": "src/studio/lastSeenStoredBytes.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "servedWithBreak": true
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed1-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "writer stored true; stored bytes 746; saved card shown 0"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed1-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed1-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored versions A-first/B-first"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed1-screen-shows-newer",
+      "ok": false,
+      "detail": "Saved alignment | 2026-11-06T09:45:53.255Z A | Courtyard studio / demonstration | version A-first | Architecture | origin 0.000 m, 0.000 m, 0.000 m | rotation 0?, 0?, 0? | revision 2e5a2cccbb64 | matc"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed1-typed-values-kept",
+      "ok": true,
+      "detail": "fields hold A-first / B-first"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed1-way-forward-saves",
+      "ok": true,
+      "detail": "stored versions A-first/B-first; sentence gone true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed2-setup-newer-stored-over-this-windows",
+      "ok": true,
+      "detail": "writer stored true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed2-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed2-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored versions A-second/B-first"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed2-screen-shows-newer",
+      "ok": false,
+      "detail": "Saved alignment | 2026-11-06T09:45:57.128Z A | Courtyard studio / demonstration | version A-second | Architecture | origin 0.000 m, 0.000 m, 0.000 m | rotation 0?, 0?, 0? | revision 2e5a2cccbb64 | mat"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "federation",
+      "name": "fed2-way-forward-saves",
+      "ok": true,
+      "detail": "stored versions A-second/B-first"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam1-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "writer stored true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam1-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam1-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored note Note from window A, first"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam1-screen-shows-newer",
+      "ok": false,
+      "detail": "Selected part: none | Note: Note from window A, first"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam1-typed-note-kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam1-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Note from window A, first; sentence gone true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam2-setup-newer-stored-over-this-windows",
+      "ok": true,
+      "detail": "writer stored true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam2-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam2-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored note Note from window A, second"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam2-screen-shows-newer",
+      "ok": false,
+      "detail": "Selected part: none | Note: Note from window A, second"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "camera",
+      "name": "cam2-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Note from window A, second"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "bcf",
+      "name": "bcf-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "topics stored 2"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "bcf",
+      "name": "bcf-newer-topic-kept",
+      "ok": true,
+      "detail": "stored titles: BCF topic from window A second | BCF topic from the newer writer | BCF topic from window A first"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "bcf",
+      "name": "bcf-newer-comment-on-shared-topic-kept",
+      "ok": true,
+      "detail": "1 comments"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "bcf",
+      "name": "bcf-own-topics-stored",
+      "ok": true,
+      "detail": "3 stored"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "bcf",
+      "name": "bcf-screen-shows-all",
+      "ok": true,
+      "detail": "stored 3"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "bcf",
+      "name": "bcf-kept-note-shown",
+      "ok": true,
+      "detail": "Another window saved changes to the BCF topics while this one was open. They were kept and are shown with your change."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "bcf",
+      "name": "bcf-no-error-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "bcf",
+      "name": "bcf-comment-keeps-both",
+      "ok": true,
+      "detail": "Second comment from the newer writer | Comment from window A"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "bcf",
+      "name": "bcf-comment-kept-note-shown",
+      "ok": true,
+      "detail": "Another window saved changes to the BCF topics while this one was open. They were kept and are shown with your change."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "capabilities",
+      "name": "caps-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "stored keys architect-model,architect-cad"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "capabilities",
+      "name": "caps-newer-tick-kept",
+      "ok": true,
+      "detail": "stored ticks architect-model,architect-cad,architect-docs"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "capabilities",
+      "name": "caps-own-ticks-stored",
+      "ok": true,
+      "detail": "stored ticks architect-model,architect-cad,architect-docs"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "capabilities",
+      "name": "caps-screen-shows-all",
+      "ok": true,
+      "detail": "boxes checked true/true/true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "capabilities",
+      "name": "caps-kept-note-shown",
+      "ok": true,
+      "detail": "Another window ticked other items while this one was open. Those ticks were kept and are shown with yours."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "capabilities",
+      "name": "caps-no-error-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc1-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "part room-media; box holds \"\""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc1-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc1-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored note Details from window A, first"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc1-screen-shows-newer",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc1-typed-note-kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc1-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Details from window A, first; sentence gone true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc2-setup-newer-stored-over-this-windows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc2-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc2-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored note Details from window A, second"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc2-screen-shows-newer",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc2-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Details from window A, second"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed1-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "writer stored true; stored bytes 746; saved card shown 0"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed1-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed1-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored versions A-first/B-first"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed1-screen-shows-newer",
+      "ok": false,
+      "detail": "Saved alignment | 2026-11-06T09:47:04.620Z A | Courtyard studio / demonstration | version A-first | Architecture | origin 0.000 m, 0.000 m, 0.000 m | rotation 0?, 0?, 0? | revision 56f4dde5249f | matc"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed1-typed-values-kept",
+      "ok": true,
+      "detail": "fields hold A-first / B-first"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed1-way-forward-saves",
+      "ok": true,
+      "detail": "stored versions A-first/B-first; sentence gone true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed2-setup-newer-stored-over-this-windows",
+      "ok": true,
+      "detail": "writer stored true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed2-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed2-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored versions A-second/B-first"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed2-screen-shows-newer",
+      "ok": false,
+      "detail": "Saved alignment | 2026-11-06T09:47:08.419Z A | Courtyard studio / demonstration | version A-second | Architecture | origin 0.000 m, 0.000 m, 0.000 m | rotation 0?, 0?, 0? | revision 56f4dde5249f | mat"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "federation",
+      "name": "fed2-way-forward-saves",
+      "ok": true,
+      "detail": "stored versions A-second/B-first"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam1-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "writer stored true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam1-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam1-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored note Note from window A, first"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam1-screen-shows-newer",
+      "ok": false,
+      "detail": "Selected part: none | Note: Note from window A, first"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam1-typed-note-kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam1-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Note from window A, first; sentence gone true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam2-setup-newer-stored-over-this-windows",
+      "ok": true,
+      "detail": "writer stored true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam2-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam2-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored note Note from window A, second"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam2-screen-shows-newer",
+      "ok": false,
+      "detail": "Selected part: none | Note: Note from window A, second"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "camera",
+      "name": "cam2-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Note from window A, second"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "bcf",
+      "name": "bcf-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "topics stored 2"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "bcf",
+      "name": "bcf-newer-topic-kept",
+      "ok": true,
+      "detail": "stored titles: BCF topic from window A second | BCF topic from the newer writer | BCF topic from window A first"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "bcf",
+      "name": "bcf-newer-comment-on-shared-topic-kept",
+      "ok": true,
+      "detail": "1 comments"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "bcf",
+      "name": "bcf-own-topics-stored",
+      "ok": true,
+      "detail": "3 stored"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "bcf",
+      "name": "bcf-screen-shows-all",
+      "ok": true,
+      "detail": "stored 3"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "bcf",
+      "name": "bcf-kept-note-shown",
+      "ok": true,
+      "detail": "Another window saved changes to the BCF topics while this one was open. They were kept and are shown with your change."
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "bcf",
+      "name": "bcf-no-error-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "bcf",
+      "name": "bcf-comment-keeps-both",
+      "ok": true,
+      "detail": "Second comment from the newer writer | Comment from window A"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "bcf",
+      "name": "bcf-comment-kept-note-shown",
+      "ok": true,
+      "detail": "Another window saved changes to the BCF topics while this one was open. They were kept and are shown with your change."
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "capabilities",
+      "name": "caps-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "stored keys architect-model,architect-cad"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "capabilities",
+      "name": "caps-newer-tick-kept",
+      "ok": true,
+      "detail": "stored ticks architect-model,architect-cad,architect-docs"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "capabilities",
+      "name": "caps-own-ticks-stored",
+      "ok": true,
+      "detail": "stored ticks architect-model,architect-cad,architect-docs"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "capabilities",
+      "name": "caps-screen-shows-all",
+      "ok": true,
+      "detail": "boxes checked true/true/true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "capabilities",
+      "name": "caps-kept-note-shown",
+      "ok": true,
+      "detail": "Another window ticked other items while this one was open. Those ticks were kept and are shown with yours."
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "capabilities",
+      "name": "caps-no-error-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc1-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "part room-media; box holds \"\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc1-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc1-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored note Details from window A, first"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc1-screen-shows-newer",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc1-typed-note-kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc1-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Details from window A, first; sentence gone true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc2-setup-newer-stored-over-this-windows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc2-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc2-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored note Details from window A, second"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc2-screen-shows-newer",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc2-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Details from window A, second"
+    }
+  ],
+  "redSummary": {
+    "expected": [
+      "fed1-refusal-shown",
+      "fed1-newer-bytes-preserved",
+      "fed1-screen-shows-newer",
+      "fed2-refusal-shown",
+      "fed2-newer-bytes-preserved",
+      "fed2-screen-shows-newer",
+      "cam1-refusal-shown",
+      "cam1-newer-bytes-preserved",
+      "cam1-screen-shows-newer",
+      "cam2-refusal-shown",
+      "cam2-newer-bytes-preserved",
+      "cam2-screen-shows-newer",
+      "loc1-refusal-shown",
+      "loc1-newer-bytes-preserved",
+      "loc1-screen-shows-newer",
+      "loc2-refusal-shown",
+      "loc2-newer-bytes-preserved",
+      "loc2-screen-shows-newer"
+    ],
+    "desktop-1280x800": [
+      "cam1-newer-bytes-preserved",
+      "cam1-refusal-shown",
+      "cam1-screen-shows-newer",
+      "cam2-newer-bytes-preserved",
+      "cam2-refusal-shown",
+      "cam2-screen-shows-newer",
+      "fed1-newer-bytes-preserved",
+      "fed1-refusal-shown",
+      "fed1-screen-shows-newer",
+      "fed2-newer-bytes-preserved",
+      "fed2-refusal-shown",
+      "fed2-screen-shows-newer",
+      "loc1-newer-bytes-preserved",
+      "loc1-refusal-shown",
+      "loc1-screen-shows-newer",
+      "loc2-newer-bytes-preserved",
+      "loc2-refusal-shown",
+      "loc2-screen-shows-newer"
+    ],
+    "tablet-834x1112": [
+      "cam1-newer-bytes-preserved",
+      "cam1-refusal-shown",
+      "cam1-screen-shows-newer",
+      "cam2-newer-bytes-preserved",
+      "cam2-refusal-shown",
+      "cam2-screen-shows-newer",
+      "fed1-newer-bytes-preserved",
+      "fed1-refusal-shown",
+      "fed1-screen-shows-newer",
+      "fed2-newer-bytes-preserved",
+      "fed2-refusal-shown",
+      "fed2-screen-shows-newer",
+      "loc1-newer-bytes-preserved",
+      "loc1-refusal-shown",
+      "loc1-screen-shows-newer",
+      "loc2-newer-bytes-preserved",
+      "loc2-refusal-shown",
+      "loc2-screen-shows-newer"
+    ]
+  },
+  "restore": {
+    "file": "src/studio/lastSeenStoredBytes.ts",
+    "sha256Equal": true,
+    "hashObject": "7d67be9af1b18a6fbb8f25e97cbbd119c2359b2a",
+    "headBlob": "7d67be9af1b18a6fbb8f25e97cbbd119c2359b2a",
+    "blobEqual": true,
+    "diffStatAfter": "",
+    "servedRestored": true
+  },
+  "sourceAfter": {
+    "commit": "6e3f40bcdb87ea26120afd67cf494ea1949d74a2",
+    "subject": "fix(B-12): the capabilities checklist's kept-ticks note is padded like its error line # checkpoint: b12-remaining-h0e",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "checkTotals": {
+    "desktop-1280x800": {
+      "total": 48,
+      "passed": 30
+    },
+    "tablet-834x1112": {
+      "total": 48,
+      "passed": 30
+    }
+  },
+  "finishedAt": "2026-11-06T09:47:56.717Z"
+}

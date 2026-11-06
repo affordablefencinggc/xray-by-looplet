@@ -1,0 +1,136 @@
+{
+  "schema": "xray.b12.remaining-stores/v1",
+  "mode": "expect-red:sheets-guard",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "startedAt": "2026-11-06T09:44:45.929Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b12-remaining-stores.mjs",
+    "sha256": "df783f4f9166e3828358d0c8977e9a4cc15a4f686faf666ca753948073c2e7d1"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A after a stale Move sheet click: the sentence in the sheet manager",
+      "file": "runs-red-sheets-guard/desktop-1280x800/09-sheets-refusal.png",
+      "bytes": 88103,
+      "sha256": "17530780437c4274f407ac9d54dbe56675946461378763411ec025c6a9d8d4d3"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A after a stale Move sheet click: the sentence in the sheet manager",
+      "file": "runs-red-sheets-guard/tablet-834x1112/09-sheets-refusal.png",
+      "bytes": 91275,
+      "sha256": "e559a7bd0e5741feff7f721de05d3eb2b1599dfa1e48567988f14f18a6213536"
+    }
+  ],
+  "browserErrors": [],
+  "observations": [],
+  "result": "EXPECTED-RED-CONFIRMED",
+  "source": {
+    "commit": "6e3f40bcdb87ea26120afd67cf494ea1949d74a2",
+    "subject": "fix(B-12): the capabilities checklist's kept-ticks note is padded like its error line # checkpoint: b12-remaining-h0e",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "break": {
+    "layer": "sheets-guard",
+    "file": "src/studio/sheetLifecycle.ts",
+    "find": "  if (JSON.stringify(current) !== JSON.stringify(previous)) throw Error(\"Sheet organisation changed in another window. Reload the list before trying again.\");",
+    "replace": "  /* B12-RED: the stored sheet organisation is not compared with the one this window holds */",
+    "originalSha256": "0c75431efa07b1da7b2a02b04b3f755696a923df02339a2a1bbedad005b92d9f",
+    "diffWhileBroken": "src/studio/sheetLifecycle.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "servedWithBreak": true
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "store": "sheets",
+      "name": "sheets-setup-newer-stored",
+      "ok": true,
+      "detail": "stored revision 1 then 2"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "sheets",
+      "name": "sheets-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "sheets",
+      "name": "sheets-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored revision 2"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "sheets",
+      "name": "sheets-setup-newer-stored",
+      "ok": true,
+      "detail": "stored revision 1 then 2"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "sheets",
+      "name": "sheets-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "sheets",
+      "name": "sheets-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored revision 2"
+    }
+  ],
+  "redSummary": {
+    "expected": [
+      "sheets-refusal-shown",
+      "sheets-newer-bytes-preserved"
+    ],
+    "desktop-1280x800": [
+      "sheets-newer-bytes-preserved",
+      "sheets-refusal-shown"
+    ],
+    "tablet-834x1112": [
+      "sheets-newer-bytes-preserved",
+      "sheets-refusal-shown"
+    ]
+  },
+  "restore": {
+    "file": "src/studio/sheetLifecycle.ts",
+    "sha256Equal": true,
+    "hashObject": "00afa13b4196e0d97085b52976fdfc81f0cfbb75",
+    "headBlob": "00afa13b4196e0d97085b52976fdfc81f0cfbb75",
+    "blobEqual": true,
+    "diffStatAfter": "",
+    "servedRestored": true
+  },
+  "sourceAfter": {
+    "commit": "6e3f40bcdb87ea26120afd67cf494ea1949d74a2",
+    "subject": "fix(B-12): the capabilities checklist's kept-ticks note is padded like its error line # checkpoint: b12-remaining-h0e",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "checkTotals": {
+    "desktop-1280x800": {
+      "total": 3,
+      "passed": 1
+    },
+    "tablet-834x1112": {
+      "total": 3,
+      "passed": 1
+    }
+  },
+  "finishedAt": "2026-11-06T09:45:30.625Z"
+}
