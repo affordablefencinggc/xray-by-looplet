@@ -1,0 +1,194 @@
+# The 13 tests of src/studio/architect/alterationSheetMarks.test.ts (at e82009d09) run against the alteration issue-set exporter UNCHANGED (src/studio/architect/alterationIssueExport.ts as it was at bedfe840b).
+# alterationSheetMarks.ts and AlterationIssueHistory.tsx are the new ones, so the unit tests and the history guard pass; every test that reads the exported PDF fails.
+
+FAIL every registered sheet draws every mark the drawing makes: lines, circles, arcs, filled paths and text, not only straight lines (192.5332ms)
+FAIL a declared plot style reaches the sheet: weights exact in paper millimetres, colours exact, text coloured, undeclared roles keep the app's own colour and scale-derived weight (82.5233ms)
+FAIL a design with no declared styles keeps the app's own colours and scale-derived weights, and carries no plot-style keywords (71.1517ms)
+FAIL the PDF names the declared plot styles in its keywords, one token per declared role (68.2524ms)
+FAIL the plan is the right way up and at the registered 1:100: two labels stand where the design puts them, scaled to paper (198.9864ms)
+FAIL the drawing is centred in its frame, clear of the title block and the page edge (87.7624ms)
+FAIL elevations and the section are not blank: each carries the filled outlines the design draws (64.5859ms)
+FAIL a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so (68.8063ms)
+FAIL a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so (69.2626ms)
+ok scaleNote and scaleCell word what the sheet and the cover register say (0.4167ms)
+ok the Download Issued PDF button is armed when React shows a hidden tree again: the issue history re-arms its mounted ref in the effect's setup, as every neighbouring component does (0.4551ms)
+ok registeredDenominator reads 1:N and nothing else (0.1461ms)
+ok fitSheetScale keeps the registered scale when the drawing fits and otherwise takes the smallest standard scale that does (0.261ms)
+i tests 13
+i suites 0
+i pass 4
+i fail 9
+i cancelled 0
+i skipped 0
+i todo 0
+i duration_ms 1301.4833
+
+FAIL failing tests:
+
+test at src\studio\architect\alterationSheetMarks.test.ts:99:1
+FAIL every registered sheet draws every mark the drawing makes: lines, circles, arcs, filled paths and text, not only straight lines (192.5332ms)
+  AssertionError [ERR_ASSERTION]: ALT-01: 293 strokes drawn by the design, 271 in the PDF (title block included)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/alterationSheetMarks.test.ts:110:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\alterationSheetMarks.test.ts:117:1
+FAIL a declared plot style reaches the sheet: weights exact in paper millimetres, colours exact, text coloured, undeclared roles keep the app's own colour and scale-derived weight (82.5233ms)
+  AssertionError [ERR_ASSERTION]: every stroke of the drawing is in the PDF at its declared or scale-derived width and its own colour
+  + actual - expected
+  
+  + [
+  +   '1.42|0.067 0.133 0.200 wanted 15 found 0',
+  +   '0.51|0.498 0.537 0.522 wanted 150 found 0',
+  +   '0.99|0.255 0.286 0.322 wanted 11 found 0',
+  +   '0.23|0.486 0.522 0.537 wanted 2 found 0',
+  +   '0.71|0.800 0.000 0.000 wanted 33 found 0',
+  +   '0.34|0.255 0.286 0.322 wanted 71 found 0',
+  +   '0.28|0.345 0.404 0.451 wanted 2 found 0',
+  +   '0.18|0.255 0.286 0.322 wanted 4 found 0',
+  +   '0.18|0.486 0.525 0.557 wanted 4 found 0',
+  +   '0.51|0.255 0.286 0.322 wanted 1 found 0'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/alterationSheetMarks.test.ts:124:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '1.42|0.067 0.133 0.200 wanted 15 found 0', '0.51|0.498 0.537 0.522 wanted 150 found 0', '0.99|0.255 0.286 0.322 wanted 11 found 0', '0.23|0.486 0.522 0.537 wanted 2 found 0', '0.71|0.800 0.000 0.000 wanted 33 found 0', '0.34|0.255 0.286 0.322 wanted 71 found 0', '0.28|0.345 0.404 0.451 wanted 2 found 0', '0.18|0.255 0.286 0.322 wanted 4 found 0', '0.18|0.486 0.525 0.557 wanted 4 found 0', '0.51|0.255 0.286 0.322 wanted 1 found 0' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\alterationSheetMarks.test.ts:140:1
+FAIL a design with no declared styles keeps the app's own colours and scale-derived weights, and carries no plot-style keywords (71.1517ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   '0.23|0.259 0.286 0.322 wanted 1 found 0',
+  +   '0.28|0.259 0.286 0.322 wanted 8 found 0',
+  +   '0.18|0.498 0.537 0.522 wanted 150 found 0',
+  +   '0.18|0.259 0.286 0.322 wanted 6 found 0',
+  +   '0.51|0.255 0.286 0.322 wanted 7 found 0',
+  +   '0.45|0.255 0.286 0.322 wanted 2 found 0',
+  +   '0.23|0.486 0.522 0.537 wanted 2 found 0',
+  +   '0.23|0.255 0.286 0.322 wanted 3 found 0',
+  +   '0.18|0.255 0.286 0.322 wanted 16 found 0',
+  +   '0.20|0.255 0.286 0.322 wanted 9 found 0',
+  +   '0.40|0.255 0.286 0.322 wanted 12 found 0',
+  +   '0.34|0.255 0.286 0.322 wanted 71 found 0',
+  +   '0.28|0.345 0.404 0.451 wanted 2 found 0',
+  +   '0.18|0.486 0.525 0.557 wanted 4 found 0'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/alterationSheetMarks.test.ts:148:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '0.23|0.259 0.286 0.322 wanted 1 found 0', '0.28|0.259 0.286 0.322 wanted 8 found 0', '0.18|0.498 0.537 0.522 wanted 150 found 0', '0.18|0.259 0.286 0.322 wanted 6 found 0', '0.51|0.255 0.286 0.322 wanted 7 found 0', '0.45|0.255 0.286 0.322 wanted 2 found 0', '0.23|0.486 0.522 0.537 wanted 2 found 0', '0.23|0.255 0.286 0.322 wanted 3 found 0', '0.18|0.255 0.286 0.322 wanted 16 found 0', '0.20|0.255 0.286 0.322 wanted 9 found 0', '0.40|0.255 0.286 0.322 wanted 12 found 0', '0.34|0.255 0.286 0.322 wanted 71 found 0', '0.28|0.345 0.404 0.451 wanted 2 found 0', '0.18|0.486 0.525 0.557 wanted 4 found 0' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\alterationSheetMarks.test.ts:154:1
+FAIL the PDF names the declared plot styles in its keywords, one token per declared role (68.2524ms)
+  AssertionError [ERR_ASSERTION]: keywords carry plotstyle:wall:#112233:0.5mm: 
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/alterationSheetMarks.test.ts:159:38)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\alterationSheetMarks.test.ts:162:1
+FAIL the plan is the right way up and at the registered 1:100: two labels stand where the design puts them, scaled to paper (198.9864ms)
+  AssertionError [ERR_ASSERTION]: the page draws the text "STUDIO" (it draws: "Ground Level - Proposed Alteration Plan", "Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:100", "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration")
+      at runNamed (file:///C:/repos/xray-engine-w-editor/src/studio/architect/alterationSheetMarks.test.ts:95:10)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/alterationSheetMarks.test.ts:165:33)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\alterationSheetMarks.test.ts:174:1
+FAIL the drawing is centred in its frame, clear of the title block and the page edge (87.7624ms)
+  AssertionError [ERR_ASSERTION]: ALT-01 has text outside the title block
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/alterationSheetMarks.test.ts:179:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\alterationSheetMarks.test.ts:188:1
+FAIL elevations and the section are not blank: each carries the filled outlines the design draws (64.5859ms)
+  AssertionError [ERR_ASSERTION]: ALT-03 draws its marks (2 strokes), not one ground line
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/alterationSheetMarks.test.ts:192:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\alterationSheetMarks.test.ts:199:1
+FAIL a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so (68.8063ms)
+  AssertionError [ERR_ASSERTION]: the title block states the registered scale that did not fit: Ground Level - Proposed Alteration Plan // Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:20 // Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/alterationSheetMarks.test.ts:203:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\alterationSheetMarks.test.ts:222:1
+FAIL a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so (69.2626ms)
+  AssertionError [ERR_ASSERTION]: the title block says the registered scale is not a ratio: Ground Level - Proposed Alteration Plan // Sheet: ALT-02 | Stage: PROPOSED | Scale: NTS // Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/alterationSheetMarks.test.ts:226:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

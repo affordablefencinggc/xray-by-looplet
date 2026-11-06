@@ -1,0 +1,72 @@
+RED  the declared plot styles are not applied to the sheet's marks: 1/13 tests failed
+       - a declared plot style reaches the sheet: weights exact in paper millimetres, colours exact, text coloured, undeclared roles keep the app's own colour 
+RED  the sheet is drawn upside down (design y runs up the page): 1/13 tests failed
+       - the plan is the right way up and at the registered 1:100: two labels stand where the design puts them, scaled to paper
+RED  the sheet is fitted to the page whatever scale it registered: 4/13 tests failed
+       - a declared plot style reaches the sheet: weights exact in paper millimetres, colours exact, text coloured, undeclared roles keep the app's own colour 
+       - a design with no declared styles keeps the app's own colours and scale-derived weights, and carries no plot-style keywords
+       - the plan is the right way up and at the registered 1:100: two labels stand where the design puts them, scaled to paper
+       - a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so
+RED  only straight lines are drawn (no circles, arcs, filled paths or text): 8/13 tests failed
+       - every registered sheet draws every mark the drawing makes: lines, circles, arcs, filled paths and text, not only straight lines
+       - a declared plot style reaches the sheet: weights exact in paper millimetres, colours exact, text coloured, undeclared roles keep the app's own colour 
+       - a design with no declared styles keeps the app's own colours and scale-derived weights, and carries no plot-style keywords
+       - the plan is the right way up and at the registered 1:100: two labels stand where the design puts them, scaled to paper
+       - the drawing is centred in its frame, clear of the title block and the page edge
+       - elevations and the section are not blank: each carries the filled outlines the design draws
+       - a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so
+       - a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so
+RED  a declared weight is clamped to the scale-derived band: 1/13 tests failed
+       - a declared plot style reaches the sheet: weights exact in paper millimetres, colours exact, text coloured, undeclared roles keep the app's own colour 
+RED  no text is drawn: 6/13 tests failed
+       - every registered sheet draws every mark the drawing makes: lines, circles, arcs, filled paths and text, not only straight lines
+       - a declared plot style reaches the sheet: weights exact in paper millimetres, colours exact, text coloured, undeclared roles keep the app's own colour 
+       - the plan is the right way up and at the registered 1:100: two labels stand where the design puts them, scaled to paper
+       - the drawing is centred in its frame, clear of the title block and the page edge
+       - a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so
+       - a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so
+RED  text is started at its point instead of centred on it: 3/13 tests failed
+       - the plan is the right way up and at the registered 1:100: two labels stand where the design puts them, scaled to paper
+       - a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so
+       - a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so
+RED  the drawing is not centred in its frame (its middle stands on the frame's left edge): 4/13 tests failed
+       - the plan is the right way up and at the registered 1:100: two labels stand where the design puts them, scaled to paper
+       - the drawing is centred in its frame, clear of the title block and the page edge
+       - a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so
+       - a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so
+RED  a changed scale is reported as unchanged (no note, no cover entry): 2/13 tests failed
+       - a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so
+       - a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so
+RED  a drawing exactly the size of the frame is said not to fit: 1/13 tests failed
+       - fitSheetScale keeps the registered scale when the drawing fits and otherwise takes the smallest standard scale that does
+RED  the registered scale is never kept (the first standard scale that fits is taken): 6/13 tests failed
+       - a declared plot style reaches the sheet: weights exact in paper millimetres, colours exact, text coloured, undeclared roles keep the app's own colour 
+       - a design with no declared styles keeps the app's own colours and scale-derived weights, and carries no plot-style keywords
+       - the plan is the right way up and at the registered 1:100: two labels stand where the design puts them, scaled to paper
+       - a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so
+       - a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so
+       - fitSheetScale keeps the registered scale when the drawing fits and otherwise takes the smallest standard scale that does
+RED  a ratio such as 2:1 is read as a scale of 1:1: 1/13 tests failed
+       - registeredDenominator reads 1:N and nothing else
+RED  a drawing larger than the sheet at its own registered scale is not said so: 1/13 tests failed
+       - scaleNote and scaleCell word what the sheet and the cover register say
+RED  a scale that is not a ratio starts at 1:100 instead of taking the largest scale that fits: 1/13 tests failed
+       - a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so
+RED  the largest standard scale that fits is taken instead of the smallest above the registered one: 3/13 tests failed
+       - a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so
+       - a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so
+       - fitSheetScale keeps the registered scale when the drawing fits and otherwise takes the smallest standard scale that does
+RED  the declared styles are not written into the PDF keywords: 1/13 tests failed
+       - the PDF names the declared plot styles in its keywords, one token per declared role
+RED  the title block says nothing when the scale drawn is not the scale registered: 2/13 tests failed
+       - a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so
+       - a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so
+RED  the cover register lists the registered scale only: 2/13 tests failed
+       - a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so
+       - a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so
+RED  the title block states the registered scale even when the sheet is drawn at another: 2/13 tests failed
+       - a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so
+       - a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so
+RED  the issue history's mounted ref is not armed again when React shows a hidden tree: 1/13 tests failed
+       - the Download Issued PDF button is armed when React shows a hidden tree again: the issue history re-arms its mounted ref in the effect's setup, as ever
+all 20 breaks were caught; every file restored byte for byte

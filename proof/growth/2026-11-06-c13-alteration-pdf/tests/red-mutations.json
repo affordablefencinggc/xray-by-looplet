@@ -1,0 +1,237 @@
+{
+  "suite": "src/studio/architect/alterationSheetMarks.test.ts",
+  "mutations": [
+    {
+      "what": "the declared plot styles are not applied to the sheet's marks",
+      "file": "src/studio/architect/alterationSheetMarks.ts",
+      "exit": 1,
+      "tests": 13,
+      "failures": 1,
+      "failed": [
+        "a declared plot style reaches the sheet: weights exact in paper millimetres, colours exact, text coloured, undeclared roles keep the app's own colour and scale-derived weight"
+      ]
+    },
+    {
+      "what": "the sheet is drawn upside down (design y runs up the page)",
+      "file": "src/studio/architect/alterationSheetMarks.ts",
+      "exit": 1,
+      "tests": 13,
+      "failures": 1,
+      "failed": [
+        "the plan is the right way up and at the registered 1:100: two labels stand where the design puts them, scaled to paper"
+      ]
+    },
+    {
+      "what": "the sheet is fitted to the page whatever scale it registered",
+      "file": "src/studio/architect/alterationSheetMarks.ts",
+      "exit": 1,
+      "tests": 13,
+      "failures": 4,
+      "failed": [
+        "a declared plot style reaches the sheet: weights exact in paper millimetres, colours exact, text coloured, undeclared roles keep the app's own colour and scale-derived weight",
+        "a design with no declared styles keeps the app's own colours and scale-derived weights, and carries no plot-style keywords",
+        "the plan is the right way up and at the registered 1:100: two labels stand where the design puts them, scaled to paper",
+        "a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so"
+      ]
+    },
+    {
+      "what": "only straight lines are drawn (no circles, arcs, filled paths or text)",
+      "file": "src/studio/architect/alterationSheetMarks.ts",
+      "exit": 1,
+      "tests": 13,
+      "failures": 8,
+      "failed": [
+        "every registered sheet draws every mark the drawing makes: lines, circles, arcs, filled paths and text, not only straight lines",
+        "a declared plot style reaches the sheet: weights exact in paper millimetres, colours exact, text coloured, undeclared roles keep the app's own colour and scale-derived weight",
+        "a design with no declared styles keeps the app's own colours and scale-derived weights, and carries no plot-style keywords",
+        "the plan is the right way up and at the registered 1:100: two labels stand where the design puts them, scaled to paper",
+        "the drawing is centred in its frame, clear of the title block and the page edge",
+        "elevations and the section are not blank: each carries the filled outlines the design draws",
+        "a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so",
+        "a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so"
+      ]
+    },
+    {
+      "what": "a declared weight is clamped to the scale-derived band",
+      "file": "src/studio/architect/alterationSheetMarks.ts",
+      "exit": 1,
+      "tests": 13,
+      "failures": 1,
+      "failed": [
+        "a declared plot style reaches the sheet: weights exact in paper millimetres, colours exact, text coloured, undeclared roles keep the app's own colour and scale-derived weight"
+      ]
+    },
+    {
+      "what": "no text is drawn",
+      "file": "src/studio/architect/alterationSheetMarks.ts",
+      "exit": 1,
+      "tests": 13,
+      "failures": 6,
+      "failed": [
+        "every registered sheet draws every mark the drawing makes: lines, circles, arcs, filled paths and text, not only straight lines",
+        "a declared plot style reaches the sheet: weights exact in paper millimetres, colours exact, text coloured, undeclared roles keep the app's own colour and scale-derived weight",
+        "the plan is the right way up and at the registered 1:100: two labels stand where the design puts them, scaled to paper",
+        "the drawing is centred in its frame, clear of the title block and the page edge",
+        "a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so",
+        "a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so"
+      ]
+    },
+    {
+      "what": "text is started at its point instead of centred on it",
+      "file": "src/studio/architect/alterationSheetMarks.ts",
+      "exit": 1,
+      "tests": 13,
+      "failures": 3,
+      "failed": [
+        "the plan is the right way up and at the registered 1:100: two labels stand where the design puts them, scaled to paper",
+        "a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so",
+        "a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so"
+      ]
+    },
+    {
+      "what": "the drawing is not centred in its frame (its middle stands on the frame's left edge)",
+      "file": "src/studio/architect/alterationSheetMarks.ts",
+      "exit": 1,
+      "tests": 13,
+      "failures": 4,
+      "failed": [
+        "the plan is the right way up and at the registered 1:100: two labels stand where the design puts them, scaled to paper",
+        "the drawing is centred in its frame, clear of the title block and the page edge",
+        "a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so",
+        "a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so"
+      ]
+    },
+    {
+      "what": "a changed scale is reported as unchanged (no note, no cover entry)",
+      "file": "src/studio/architect/alterationSheetMarks.ts",
+      "exit": 1,
+      "tests": 13,
+      "failures": 2,
+      "failed": [
+        "a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so",
+        "a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so"
+      ]
+    },
+    {
+      "what": "a drawing exactly the size of the frame is said not to fit",
+      "file": "src/studio/architect/alterationSheetMarks.ts",
+      "exit": 1,
+      "tests": 13,
+      "failures": 1,
+      "failed": [
+        "fitSheetScale keeps the registered scale when the drawing fits and otherwise takes the smallest standard scale that does"
+      ]
+    },
+    {
+      "what": "the registered scale is never kept (the first standard scale that fits is taken)",
+      "file": "src/studio/architect/alterationSheetMarks.ts",
+      "exit": 1,
+      "tests": 13,
+      "failures": 6,
+      "failed": [
+        "a declared plot style reaches the sheet: weights exact in paper millimetres, colours exact, text coloured, undeclared roles keep the app's own colour and scale-derived weight",
+        "a design with no declared styles keeps the app's own colours and scale-derived weights, and carries no plot-style keywords",
+        "the plan is the right way up and at the registered 1:100: two labels stand where the design puts them, scaled to paper",
+        "a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so",
+        "a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so",
+        "fitSheetScale keeps the registered scale when the drawing fits and otherwise takes the smallest standard scale that does"
+      ]
+    },
+    {
+      "what": "a ratio such as 2:1 is read as a scale of 1:1",
+      "file": "src/studio/architect/alterationSheetMarks.ts",
+      "exit": 1,
+      "tests": 13,
+      "failures": 1,
+      "failed": [
+        "registeredDenominator reads 1:N and nothing else"
+      ]
+    },
+    {
+      "what": "a drawing larger than the sheet at its own registered scale is not said so",
+      "file": "src/studio/architect/alterationSheetMarks.ts",
+      "exit": 1,
+      "tests": 13,
+      "failures": 1,
+      "failed": [
+        "scaleNote and scaleCell word what the sheet and the cover register say"
+      ]
+    },
+    {
+      "what": "a scale that is not a ratio starts at 1:100 instead of taking the largest scale that fits",
+      "file": "src/studio/architect/alterationSheetMarks.ts",
+      "exit": 1,
+      "tests": 13,
+      "failures": 1,
+      "failed": [
+        "a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so"
+      ]
+    },
+    {
+      "what": "the largest standard scale that fits is taken instead of the smallest above the registered one",
+      "file": "src/studio/architect/alterationSheetMarks.ts",
+      "exit": 1,
+      "tests": 13,
+      "failures": 3,
+      "failed": [
+        "a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so",
+        "a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so",
+        "fitSheetScale keeps the registered scale when the drawing fits and otherwise takes the smallest standard scale that does"
+      ]
+    },
+    {
+      "what": "the declared styles are not written into the PDF keywords",
+      "file": "src/studio/architect/alterationIssueExport.ts",
+      "exit": 1,
+      "tests": 13,
+      "failures": 1,
+      "failed": [
+        "the PDF names the declared plot styles in its keywords, one token per declared role"
+      ]
+    },
+    {
+      "what": "the title block says nothing when the scale drawn is not the scale registered",
+      "file": "src/studio/architect/alterationIssueExport.ts",
+      "exit": 1,
+      "tests": 13,
+      "failures": 2,
+      "failed": [
+        "a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so",
+        "a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so"
+      ]
+    },
+    {
+      "what": "the cover register lists the registered scale only",
+      "file": "src/studio/architect/alterationIssueExport.ts",
+      "exit": 1,
+      "tests": 13,
+      "failures": 2,
+      "failed": [
+        "a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so",
+        "a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so"
+      ]
+    },
+    {
+      "what": "the title block states the registered scale even when the sheet is drawn at another",
+      "file": "src/studio/architect/alterationIssueExport.ts",
+      "exit": 1,
+      "tests": 13,
+      "failures": 2,
+      "failed": [
+        "a registered scale the drawing does not fit is replaced by the smallest standard scale that fits, and the sheet and the cover say so",
+        "a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so"
+      ]
+    },
+    {
+      "what": "the issue history's mounted ref is not armed again when React shows a hidden tree",
+      "file": "src/studio/architect/AlterationIssueHistory.tsx",
+      "exit": 1,
+      "tests": 13,
+      "failures": 1,
+      "failed": [
+        "the Download Issued PDF button is armed when React shows a hidden tree again: the issue history re-arms its mounted ref in the effect's setup, as every neighbouring component does"
+      ]
+    }
+  ],
+  "uncaught": 0
+}

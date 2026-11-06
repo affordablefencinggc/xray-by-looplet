@@ -114,9 +114,11 @@ export function AlterationIssueHistory({ project }: AlterationIssueHistoryProps)
   const scope = scopeRef.current ?? (scopeRef.current = createAlterationIssueDownloadScope(project.id));
   scope.sync(project.id);
 
-  useEffect(() => () => {
-    mounted.current = false;
-    scope.cancel();
+  // React hides a tree and shows it again without mounting it afresh (it runs the cleanup when the tree is hidden and only the setup when it is shown), so the setup arms the ref again, as the neighbouring components do.
+  // Without it a download pressed after that did nothing at all: the guard in handleDownloadPdf saw an unmounted component.
+  useEffect(() => {
+    mounted.current = true; // armed again when a hidden tree is shown
+    return () => { mounted.current = false; scope.cancel(); };
   }, [scope]);
 
   const handleDownloadPdf = async (issueId: string, revision: string) => {

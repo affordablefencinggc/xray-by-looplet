@@ -2,8 +2,8 @@ import { PDFDocument, StandardFonts, rgb, degrees, type PDFFont, type PDFPage } 
 import { type ArchitectProject } from "./model.ts";
 import { retrieveAlterationIssue, type AlterationIssueRecord } from "./alterationIssues.ts";
 import { resolveAlterationStage } from "./alterationStage.ts";
-import { primitives, type View } from "./drawing.ts";
-import { drawingBounds } from "./sheets.ts";
+import { drawSheetMarks, planSheetMarks, scaleCell, scaleNote, sheetDrawingFrame } from "./alterationSheetMarks.ts";
+import { describePlotStyles } from "./plotStyles.ts";
 import { fitTextMeasured } from "./titleBlock.ts";
 import {
   calculateStageOpeningSchedule,
@@ -61,6 +61,17 @@ export async function exportAlterationIssueSetPdf(
 
   const a3Width = 420 * MM;
   const a3Height = 297 * MM;
+
+  // C-13: the plot styles the issued design declares are named in the PDF's keywords, as the single-sheet export does.
+  const declaredStyles = describePlotStyles(source.plotStyles);
+  if (declaredStyles.length) doc.setKeywords(declaredStyles);
+
+  // C-13: what each registered sheet draws is worked out first, so that the cover register can say when a sheet is drawn at a scale other than the one registered (null: the stage does not resolve, the page carries its title block alone).
+  const frame = sheetDrawingFrame(a3Width, a3Height);
+  const plans = record.sheets.map((sheet) => {
+    const res = resolveAlterationStage(source, record.basis, sheet.stage === "before" ? "before" : "proposed");
+    return res.ready ? planSheetMarks(res.model, sheet, frame) : null;
+  });
 
   // -------------------------------------------------------------
   // Page 1: Cover Sheet & Coordinated Issue Register
@@ -188,7 +199,7 @@ export async function exportAlterationIssueSetPdf(
     cover.drawText(fitNum, { x: regCols[0], y: cursorY, size: 9, font });
     cover.drawText(fitName, { x: regCols[1], y: cursorY, size: 9, font });
     cover.drawText(sheet.stage.toUpperCase(), { x: regCols[2], y: cursorY, size: 9, font });
-    cover.drawText(sheet.scale, { x: regCols[3], y: cursorY, size: 9, font });
+    cover.drawText(safe(scaleCell(plans[i]?.scale, sheet.scale)), { x: regCols[3], y: cursorY, size: 9, font });
     cursorY -= 14;
     if (cursorY < 40) break;
   }
@@ -200,42 +211,11 @@ export async function exportAlterationIssueSetPdf(
   // -------------------------------------------------------------
   // Drawing Sheet Pages: One page per registered sheet
   // -------------------------------------------------------------
-  for (const sheet of record.sheets) {
+  for (const [sheetIndex, sheet] of record.sheets.entries()) {
     const page = doc.addPage([a3Width, a3Height]);
-    const sheetStage = sheet.stage === "before" ? "before" : "proposed";
-    const res = resolveAlterationStage(source, record.basis, sheetStage);
-
-    if (res.ready) {
-      const items = primitives(res.model, sheet.levelId, sheet.view as View);
-      const bounds = drawingBounds(items);
-      const dw = Math.max(bounds.max[0] - bounds.min[0], 1000);
-      const dh = Math.max(bounds.max[1] - bounds.min[1], 1000);
-      const margin = 50 * MM;
-      const drawAreaW = a3Width - 2 * margin;
-      const drawAreaH = a3Height - 2 * margin;
-      const scaleFactor = Math.min(drawAreaW / dw, drawAreaH / dh);
-
-      // Render simplified primitives representation
-      for (const item of items) {
-        const pts = item.points;
-        if (item.kind === "line" && pts && pts.length >= 2) {
-          for (let pIdx = 0; pIdx < pts.length - 1; pIdx++) {
-            const p1 = pts[pIdx];
-            const p2 = pts[pIdx + 1];
-            const x1 = margin + (p1[0] - bounds.min[0]) * scaleFactor;
-            const y1 = margin + (p1[1] - bounds.min[1]) * scaleFactor;
-            const x2 = margin + (p2[0] - bounds.min[0]) * scaleFactor;
-            const y2 = margin + (p2[1] - bounds.min[1]) * scaleFactor;
-            page.drawLine({
-              start: { x: x1, y: y1 },
-              end: { x: x2, y: y2 },
-              thickness: 1,
-              color: rgb(0.2, 0.2, 0.2),
-            });
-          }
-        }
-      }
-    }
+    // C-13: every mark of the drawing, the right way up, at the registered scale (or the one it had to move to), with the declared plot styles.
+    const plan = plans[sheetIndex];
+    if (plan) drawSheetMarks(page, plan, { font, printable: safe, frame });
 
     // Title Block (bottom-right standard architectural block)
     const tbW = 240 * MM;
@@ -256,7 +236,9 @@ export async function exportAlterationIssueSetPdf(
     const fitSheetName = fitTextMeasured(safeBold(sheet.name), 11, tbW - 20, (v, s) => fontBold.widthOfTextAtSize(v, s)).text;
     page.drawText(fitSheetName, { x: tbX + 10, y: tbY + tbH - 15, size: 11, font: fontBold });
 
-    const sheetMetaStr = `Sheet: ${sheet.number} | Stage: ${sheet.stage.toUpperCase()} | Scale: ${sheet.scale}`;
+    // The title block states the scale the sheet is drawn at; it is the registered text unless the drawing did not fit at that scale.
+    const drawnScale = plan?.scale.changed ? `1:${plan.scale.denominator}` : sheet.scale;
+    const sheetMetaStr = `Sheet: ${sheet.number} | Stage: ${sheet.stage.toUpperCase()} | Scale: ${drawnScale}`;
     const fitSheetMeta = fitTextMeasured(safe(sheetMetaStr), 9, tbW - 20, (v, s) => font.widthOfTextAtSize(v, s)).text;
     page.drawText(fitSheetMeta, {
       x: tbX + 10,
@@ -274,6 +256,12 @@ export async function exportAlterationIssueSetPdf(
       font,
       color: rgb(0.3, 0.3, 0.3),
     });
+
+    const note = plan ? scaleNote(plan.scale) : null;
+    if (note) {
+      const fitNote = fitTextMeasured(safe(note), 8, tbW - 20, (v, s) => font.widthOfTextAtSize(v, s)).text;
+      page.drawText(fitNote, { x: tbX + 10, y: tbY + tbH - 58, size: 8, font, color: rgb(0.65, 0.12, 0.12) });
+    }
 
     if (record.status === "superseded") {
       drawWatermarkIfSuperseded(page, fontBold, a3Width, a3Height);
