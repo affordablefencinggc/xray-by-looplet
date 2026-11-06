@@ -1,0 +1,190 @@
+{
+  "head": "89f1ead851dc07dabbb3f4787bb9b934d96b6c36",
+  "ranAt": "2026-11-06T03:35:37.588Z",
+  "baselineGreen": true,
+  "greenAfterAllBreaksRestored": true,
+  "allOk": true,
+  "results": [
+    {
+      "id": "baseline",
+      "what": "no break",
+      "failed": [],
+      "tests": 23,
+      "pass": 23,
+      "ok": true
+    },
+    {
+      "id": "confirm-no-close",
+      "file": "src/studio/architect/useDesignConfirmation.tsx",
+      "what": "the cleanup answers the open question but leaves its dialog on screen (the original code)",
+      "expected": [
+        "a question open while the tree is hidden is not left on screen with a Confirm that can no longer confirm"
+      ],
+      "failed": [
+        "a question open while the tree is hidden is not left on screen with a Confirm that can no longer confirm"
+      ],
+      "tests": 23,
+      "pass": 22,
+      "restoredByteForByte": true,
+      "ok": true
+    },
+    {
+      "id": "takeoff-original-cleanup",
+      "file": "src/studio/TakeoffTransferPanel.tsx",
+      "what": "the cleanup only bumps the read ticket (the original code)",
+      "expected": [
+        "a file still being read when the tree is hidden does not leave Reading file... on screen, and the parent's busy flag on, for good"
+      ],
+      "failed": [
+        "a file still being read when the tree is hidden does not leave Reading file... on screen, and the parent's busy flag on, for good"
+      ],
+      "tests": 23,
+      "pass": 22,
+      "restoredByteForByte": true,
+      "ok": true
+    },
+    {
+      "id": "takeoff-cancel-not-wired",
+      "file": "src/studio/TakeoffTransferPanel.tsx",
+      "what": "the cleanup runs a function that was never set to Cancel import's",
+      "expected": [
+        "a file still being read when the tree is hidden does not leave Reading file... on screen, and the parent's busy flag on, for good"
+      ],
+      "failed": [
+        "a file still being read when the tree is hidden does not leave Reading file... on screen, and the parent's busy flag on, for good"
+      ],
+      "tests": 23,
+      "pass": 22,
+      "restoredByteForByte": true,
+      "ok": true
+    },
+    {
+      "id": "takeoff-cancel-keeps-parent-busy",
+      "file": "src/studio/TakeoffTransferPanel.tsx",
+      "what": "Cancel import no longer tells the parent it is not busy",
+      "expected": [
+        "a file still being read when the tree is hidden does not leave Reading file... on screen, and the parent's busy flag on, for good",
+        "control: a CSV chosen and read shows its preview; the panel stays busy (the person must apply or cancel) and Cancel import ends it"
+      ],
+      "failed": [
+        "control: a CSV chosen and read shows its preview; the panel stays busy (the person must apply or cancel) and Cancel import ends it",
+        "a file still being read when the tree is hidden does not leave Reading file... on screen, and the parent's busy flag on, for good"
+      ],
+      "tests": 23,
+      "pass": 21,
+      "restoredByteForByte": true,
+      "ok": true
+    },
+    {
+      "id": "archive-original-cleanup",
+      "file": "src/studio/persistence/ProjectPortableArchive.tsx",
+      "what": "the cleanup cancels the operation and never lowers the busy flag it raised (the original code)",
+      "expected": [
+        "an export under way when the tree is hidden does not leave the parent busy, and the Export and Import buttons disabled, for good",
+        "after that hide and show a new export works end to end"
+      ],
+      "failed": [
+        "an export under way when the tree is hidden does not leave the parent busy, and the Export and Import buttons disabled, for good",
+        "after that hide and show a new export works end to end"
+      ],
+      "tests": 23,
+      "pass": 21,
+      "restoredByteForByte": true,
+      "ok": true
+    },
+    {
+      "id": "archive-always-lowers-busy",
+      "file": "src/studio/persistence/ProjectPortableArchive.tsx",
+      "what": "the cleanup tells the parent 'not busy' even when nothing was under way",
+      "expected": [
+        "control: hiding and showing with no export under way tells the parent nothing"
+      ],
+      "failed": [
+        "control: hiding and showing with no export under way tells the parent nothing"
+      ],
+      "tests": 23,
+      "pass": 22,
+      "restoredByteForByte": true,
+      "ok": true
+    },
+    {
+      "id": "ncc-no-drop-on-show",
+      "file": "src/studio/assistant/NccLibraryPanel.tsx",
+      "what": "the setup does not drop the link whose object URL the hide released (the original behaviour); the effect is cleanup-only again, so the classification table notices too",
+      "expected": [
+        "an uploaded page's link open when the tree is hidden is not left on screen pointing at an object URL that was released",
+        "the cleanup-only effects are exactly the classified ones, once per file"
+      ],
+      "failed": [
+        "an uploaded page's link open when the tree is hidden is not left on screen pointing at an object URL that was released",
+        "the cleanup-only effects are exactly the classified ones, once per file"
+      ],
+      "tests": 23,
+      "pass": 21,
+      "restoredByteForByte": true,
+      "ok": true
+    },
+    {
+      "id": "ncc-drops-library-links",
+      "file": "src/studio/assistant/NccLibraryPanel.tsx",
+      "what": "a library page's link (a server address, nothing released) is dropped as if its URL had been",
+      "expected": [
+        "control: a library page's link (a server URL, nothing to release) stays on screen across a hide and a show"
+      ],
+      "failed": [
+        "control: a library page's link (a server URL, nothing to release) stays on screen across a hide and a show"
+      ],
+      "tests": 23,
+      "pass": 22,
+      "restoredByteForByte": true,
+      "ok": true
+    },
+    {
+      "id": "review-sibling-no-reset",
+      "file": "src/studio/BackupRestoreReview.tsx",
+      "what": "the [backup] effect no longer resets busy on show: this is what keeps BackupRestoreReview's cleanup-only effect harmless",
+      "expected": [
+        "a review still being made when the tree is hidden is dropped, and the panel is not left busy: its other effect resets it when the tree is shown, and a new review works"
+      ],
+      "failed": [
+        "a review still being made when the tree is hidden is dropped, and the panel is not left busy: its other effect resets it when the tree is shown, and a new review works"
+      ],
+      "tests": 23,
+      "pass": 22,
+      "restoredByteForByte": true,
+      "ok": true
+    },
+    {
+      "id": "c13-history-not-rearmed",
+      "file": "src/studio/architect/AlterationIssueHistory.tsx",
+      "what": "AlterationIssueHistory's mounted guard is cleared in the cleanup and nothing arms it (the C-13 defect): the scan finds it (and the effect is cleanup-only again, which the classification table notices too)",
+      "expected": [
+        "the guards cleared in a cleanup without being set in the setup are exactly the classified ones (the C-13 pattern: `mounted.current = false` with nothing arming it)",
+        "the cleanup-only effects are exactly the classified ones, once per file"
+      ],
+      "failed": [
+        "the cleanup-only effects are exactly the classified ones, once per file",
+        "the guards cleared in a cleanup without being set in the setup are exactly the classified ones (the C-13 pattern: `mounted.current = false` with nothing arming it)"
+      ],
+      "tests": 23,
+      "pass": 21,
+      "restoredByteForByte": true,
+      "ok": true
+    },
+    {
+      "id": "classification-stale",
+      "file": "src/studio/WorkspaceRails.tsx",
+      "what": "a classified cleanup-only effect changes shape: the table of classified effects no longer matches the source",
+      "expected": [
+        "the cleanup-only effects are exactly the classified ones, once per file"
+      ],
+      "failed": [
+        "the cleanup-only effects are exactly the classified ones, once per file"
+      ],
+      "tests": 23,
+      "pass": 22,
+      "restoredByteForByte": true,
+      "ok": true
+    }
+  ]
+}

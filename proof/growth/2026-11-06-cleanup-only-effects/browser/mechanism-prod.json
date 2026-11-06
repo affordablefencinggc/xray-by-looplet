@@ -1,0 +1,105 @@
+{
+  "react": "19.2.8",
+  "scenarios": {
+    "unmount": {
+      "afterMount": {
+        "log": [
+          "layout setup",
+          "passive setup"
+        ],
+        "cleanupOnlyGuard": true,
+        "rearmedGuard": true
+      },
+      "afterUnmount": {
+        "log": [
+          "layout cleanup",
+          "passive cleanup (cleanup-only effect)",
+          "passive cleanup (re-armed effect)",
+          "passive cleanup"
+        ],
+        "cleanupOnlyGuard": false,
+        "rearmedGuard": false
+      }
+    },
+    "strictModeMount": {
+      "afterMount": {
+        "log": [
+          "layout setup",
+          "passive setup"
+        ],
+        "cleanupOnlyGuard": true,
+        "rearmedGuard": true
+      }
+    },
+    "activity": {
+      "afterMount": {
+        "log": [
+          "layout setup",
+          "passive setup"
+        ],
+        "cleanupOnlyGuard": true,
+        "rearmedGuard": true
+      },
+      "afterHide": {
+        "log": [
+          "layout cleanup",
+          "passive cleanup (cleanup-only effect)",
+          "passive cleanup (re-armed effect)",
+          "passive cleanup"
+        ],
+        "cleanupOnlyGuard": false,
+        "rearmedGuard": false
+      },
+      "afterShow": {
+        "log": [
+          "layout setup",
+          "passive setup"
+        ],
+        "cleanupOnlyGuard": false,
+        "rearmedGuard": true
+      },
+      "domKeptWhileHidden": true
+    },
+    "suspense": {
+      "afterMount": {
+        "log": [
+          "layout setup",
+          "passive setup"
+        ],
+        "cleanupOnlyGuard": true,
+        "rearmedGuard": true
+      },
+      "afterSuspend": {
+        "log": [
+          "layout cleanup"
+        ],
+        "cleanupOnlyGuard": true,
+        "rearmedGuard": true
+      },
+      "showsFallbackWhileSuspended": true,
+      "afterResolve": {
+        "log": [
+          "layout setup"
+        ],
+        "cleanupOnlyGuard": true,
+        "rearmedGuard": true
+      },
+      "contentShownAgain": true
+    },
+    "suspenseTransition": {
+      "afterTransition": {
+        "log": [],
+        "cleanupOnlyGuard": true,
+        "rearmedGuard": true
+      },
+      "showsFallbackWhileSuspended": false
+    }
+  },
+  "nodeEnv": "production",
+  "bundleHas": {
+    "doubleInvokeEffectsOnFiber": false,
+    "commitDoubleInvokeEffectsInDEV": false,
+    "recursivelyTraverseDisconnectPassiveEffects": true
+  },
+  "errors": []
+}

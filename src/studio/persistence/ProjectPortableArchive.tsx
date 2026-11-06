@@ -136,7 +136,10 @@ export function ProjectPortableArchive({ busy, ready, onBusyChange }: Props) {
   const visibleError = error?.projectId === projectId ? error.message : "";
   const visiblePreview = preview?.projectId === projectId ? preview : null;
 
-  useEffect(() => () => { scope.cancel(); }, [scope]);
+  // React also runs this cleanup when it hides the tree (and only the setup when it shows it again, with the state kept). The operation cancelled here finishes without lowering the busy flag it raised
+  // (releasePortableArchiveBusyInScope refuses a cancelled operation), so lower it here, or the parent stays busy and Export and Import stay disabled for good.
+  const busyChange = useRef(onBusyChange); busyChange.current = onBusyChange;
+  useEffect(() => () => { scope.cancel(); if (flight.current) busyChange.current(false); }, [scope]);
   useEffect(() => {
     setWorking(value => value?.projectId === projectId ? value : null);
     setNotice(value => value?.projectId === projectId ? value : null);
