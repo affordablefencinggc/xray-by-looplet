@@ -1,0 +1,211 @@
+{
+  "schema": "xray.fix3d.plane-limit/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "after-fix",
+  "startedAt": "2026-11-06T22:54:39.390Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "design": {
+      "path": "proof/growth/2026-11-07-fix-3d-batch/fixture/r03-section-design.json",
+      "sha256": "e99056ba4d00ee3ef9b083ca2cbd67d9de9816b8af28e59d7baa1d7e8321c00e"
+    }
+  },
+  "source": {
+    "commit": "74a91d7462bd262d6339e1ac730fedf681871217",
+    "subject": "fix(R-03): a section removes the shadow of the geometry it removes in the Design 3D view",
+    "changes": "M src/studio/ModelSectionControls.tsx\n?? src/studio/sectionPlaneInput.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": 10,
+      "passed": 10
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": 10,
+      "passed": 10
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "file": "runs/after-fix/P0-valid-cut-desktop-1280x800.png",
+      "viewport": "desktop-1280x800"
+    },
+    {
+      "file": "runs/after-fix/P1-too-large-desktop-1280x800.png",
+      "viewport": "desktop-1280x800"
+    },
+    {
+      "file": "runs/after-fix/P0-valid-cut-tablet-834x1112.png",
+      "viewport": "tablet-834x1112"
+    },
+    {
+      "file": "runs/after-fix/P1-too-large-tablet-834x1112.png",
+      "viewport": "tablet-834x1112"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "P0",
+      "id": "valid-cut-made",
+      "pass": true,
+      "detail": "plane typed to 1 m: 9 cap surfaces, the field reads 1"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "P1",
+      "id": "no-uncaught-error",
+      "pass": true,
+      "detail": "typing 10000000000000 raised nothing"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "P1",
+      "id": "says-what-is-wrong-in-plain-words",
+      "pass": true,
+      "detail": "the page says: \"The plane position can be at most 1,000,000,000,000 m either way. The cut is unchanged.\""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "P1",
+      "id": "sentence-is-announced",
+      "pass": true,
+      "detail": "the sentence element has role alert"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "P1",
+      "id": "field-keeps-the-previous-position",
+      "pass": true,
+      "detail": "the field reads 1 (it must still read 1)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "P1",
+      "id": "section-is-unchanged",
+      "pass": true,
+      "detail": "canvas image 422fc5f8e47396c6 before, 422fc5f8e47396c6 after; cap surfaces 9 then 9; 6 objects drawn"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "P2",
+      "id": "next-valid-entry-works",
+      "pass": true,
+      "detail": "plane typed to 0.4: image bdeee644188fdda4 (was 422fc5f8e47396c6), field 0.4, sentence gone"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "P3",
+      "id": "the-limit-itself-is-accepted",
+      "pass": true,
+      "detail": "1000000000000 accepted: the field reads 1000000000000, no sentence, 6 objects drawn, 0 cap surfaces (nothing is cut that far out)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "P3",
+      "id": "negative-past-the-limit-is-refused",
+      "pass": true,
+      "detail": "-10000000000000: sentence shown, field 1000000000000, canvas unchanged"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "end",
+      "id": "no-uncaught-error-in-the-whole-run",
+      "pass": true,
+      "detail": "no page errors or console errors in the whole run"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "P0",
+      "id": "valid-cut-made",
+      "pass": true,
+      "detail": "plane typed to 1 m: 9 cap surfaces, the field reads 1"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "P1",
+      "id": "no-uncaught-error",
+      "pass": true,
+      "detail": "typing 10000000000000 raised nothing"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "P1",
+      "id": "says-what-is-wrong-in-plain-words",
+      "pass": true,
+      "detail": "the page says: \"The plane position can be at most 1,000,000,000,000 m either way. The cut is unchanged.\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "P1",
+      "id": "sentence-is-announced",
+      "pass": true,
+      "detail": "the sentence element has role alert"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "P1",
+      "id": "field-keeps-the-previous-position",
+      "pass": true,
+      "detail": "the field reads 1 (it must still read 1)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "P1",
+      "id": "section-is-unchanged",
+      "pass": true,
+      "detail": "canvas image cd7341364c4f34ea before, cd7341364c4f34ea after; cap surfaces 9 then 9; 6 objects drawn"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "P2",
+      "id": "next-valid-entry-works",
+      "pass": true,
+      "detail": "plane typed to 0.4: image 8f0b300520906edc (was cd7341364c4f34ea), field 0.4, sentence gone"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "P3",
+      "id": "the-limit-itself-is-accepted",
+      "pass": true,
+      "detail": "1000000000000 accepted: the field reads 1000000000000, no sentence, 6 objects drawn, 0 cap surfaces (nothing is cut that far out)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "P3",
+      "id": "negative-past-the-limit-is-refused",
+      "pass": true,
+      "detail": "-10000000000000: sentence shown, field 1000000000000, canvas unchanged"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "end",
+      "id": "no-uncaught-error-in-the-whole-run",
+      "pass": true,
+      "detail": "no page errors or console errors in the whole run"
+    }
+  ],
+  "result": "PASS",
+  "failedIds": {
+    "desktop-1280x800": [],
+    "tablet-834x1112": []
+  },
+  "summary": {
+    "total": 20,
+    "failed": 0
+  },
+  "finishedAt": "2026-11-06T22:55:06.995Z"
+}

@@ -1,0 +1,331 @@
+{
+  "schema": "xray.fix3d.clip-shadows/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "before-fix",
+  "startedAt": "2026-11-06T22:48:22.883Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "design": {
+      "path": "proof/growth/2026-11-07-fix-3d-batch/fixture/r03-section-design.json",
+      "sha256": "e99056ba4d00ee3ef9b083ca2cbd67d9de9816b8af28e59d7baa1d7e8321c00e"
+    }
+  },
+  "source": {
+    "commit": "7983a966785071610156981839e1e3a712aef4b0",
+    "subject": "docs(register): wave 90: Q-02 updated, stays partial (full gate run 634 screens 0 problems, five failure classes and 14 helper breaks caught, GitHub Actions has never run a job so per delivered change is not met); B-13 updated with the A/B of wk-b02's unmerged journal fix (23 of 25 nearly-full rows fixed against 14 of 25 unfixed, no new red); proof only; 98 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": 14,
+      "passed": 10
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": 14,
+      "passed": 10
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "file": "runs/before-fix/U0-uncut-desktop-1280x800.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 156608,
+      "sha256": "503e59ce1dcf269b624f16d9f97923204af89d82a70af7f31cecddba7736eb3f"
+    },
+    {
+      "file": "runs/before-fix/P1-plane-minus-0.075-desktop-1280x800.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 108691,
+      "sha256": "03784ca99fd71bfcd607971c0be882a002f417476015ac4a06597f6c7295e6fc"
+    },
+    {
+      "file": "runs/before-fix/B1-box-y-max-dragged-desktop-1280x800.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 131473,
+      "sha256": "58b4d114b287eb4a797f4f5969d8aeb8766b1af10ccab5556739e56d629a86f6"
+    },
+    {
+      "file": "runs/before-fix/U0-uncut-tablet-834x1112.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 130423,
+      "sha256": "ab78a98b21c19409ea69e5304ec8b43b888fb055e722e02523f2f0b8bbc03e0f"
+    },
+    {
+      "file": "runs/before-fix/P1-plane-minus-0.075-tablet-834x1112.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 96983,
+      "sha256": "ffaf63a6fe28dd1f7610a6132bf60172a80d99163c10e899ea84192029dc476c"
+    },
+    {
+      "file": "runs/before-fix/B1-box-y-max-dragged-tablet-834x1112.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 111741,
+      "sha256": "ffb20bb46be7bc9bb8a76d56601351fab5814250a0b915a83b67e34f60faaf02"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "setup",
+      "id": "design-restored",
+      "pass": true,
+      "detail": "the Design header names the restored synthetic design"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "setup",
+      "id": "uncut-state",
+      "pass": true,
+      "detail": "uncut: 0 cap surfaces; objects door-d01, slab-terrace, wall-east, wall-north, wall-south, wall-west"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "setup",
+      "id": "camera-on-the-fit-ray",
+      "pass": true,
+      "detail": "camera 10.746,9.021,11.880 is on the Fit ray (the independent camera model assumes it)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "U0",
+      "id": "uncut-shadows-kept",
+      "pass": true,
+      "detail": "uncut: 1257 shaded ground samples at 200.9 against 28827 lit at 228.4"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "P1",
+      "id": "cut-is-made",
+      "pass": true,
+      "detail": "the viewer reports 1 cap surfaces and still draws the six objects"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "P1",
+      "id": "ghost-samples-exist",
+      "pass": true,
+      "detail": "plane at -0.075 m: 1002 ground samples the sun reaches only because the cut removed the walls that shaded them, 33973 reached either way"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "P1",
+      "id": "removed-walls-cast-no-shadow",
+      "pass": false,
+      "detail": "plane at -0.075 m: ground the cut leaves in the sun is drawn at luminance 200.9 where the removed walls used to shade it, against 228.5 for ground that was always in the sun (gap 27.6, allowed 2)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "P1",
+      "id": "remaining-geometry-still-shades",
+      "pass": false,
+      "detail": "plane at -0.075 m: 0 ground samples the cut design still shades are drawn at NaN against 228.5 in the sun (a shadow switched off altogether would fail here)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "B1",
+      "id": "box-drag-moved",
+      "pass": true,
+      "detail": "the real drag left the Y maximum face at 0.4029 m (expected about 0.5); the other five faces stay at the model bounds"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "B1",
+      "id": "cut-is-made",
+      "pass": true,
+      "detail": "the viewer reports 13 cap surfaces and still draws the six objects"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "B1",
+      "id": "ghost-samples-exist",
+      "pass": true,
+      "detail": "box Y maximum face at 0.4029 m: 916 ground samples the sun reaches only because the cut removed the walls that shaded them, 33693 reached either way"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "B1",
+      "id": "removed-walls-cast-no-shadow",
+      "pass": false,
+      "detail": "box Y maximum face at 0.4029 m: ground the cut leaves in the sun is drawn at luminance 200.9 where the removed walls used to shade it, against 228.5 for ground that was always in the sun (gap 27.6, allowed 2)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "B1",
+      "id": "remaining-geometry-still-shades",
+      "pass": false,
+      "detail": "box Y maximum face at 0.4029 m: 0 ground samples the cut design still shades are drawn at NaN against 228.5 in the sun (a shadow switched off altogether would fail here)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "setup",
+      "id": "design-restored",
+      "pass": true,
+      "detail": "the Design header names the restored synthetic design"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "setup",
+      "id": "uncut-state",
+      "pass": true,
+      "detail": "uncut: 0 cap surfaces; objects door-d01, slab-terrace, wall-east, wall-north, wall-south, wall-west"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "setup",
+      "id": "camera-on-the-fit-ray",
+      "pass": true,
+      "detail": "camera 10.746,9.021,11.880 is on the Fit ray (the independent camera model assumes it)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "U0",
+      "id": "uncut-shadows-kept",
+      "pass": true,
+      "detail": "uncut: 785 shaded ground samples at 200.9 against 34289 lit at 228.4"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "P1",
+      "id": "cut-is-made",
+      "pass": true,
+      "detail": "the viewer reports 1 cap surfaces and still draws the six objects"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "P1",
+      "id": "ghost-samples-exist",
+      "pass": true,
+      "detail": "plane at -0.075 m: 631 ground samples the sun reaches only because the cut removed the walls that shaded them, 37605 reached either way"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "P1",
+      "id": "removed-walls-cast-no-shadow",
+      "pass": false,
+      "detail": "plane at -0.075 m: ground the cut leaves in the sun is drawn at luminance 200.9 where the removed walls used to shade it, against 228.4 for ground that was always in the sun (gap 27.6, allowed 2)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "P1",
+      "id": "remaining-geometry-still-shades",
+      "pass": false,
+      "detail": "plane at -0.075 m: 0 ground samples the cut design still shades are drawn at NaN against 228.4 in the sun (a shadow switched off altogether would fail here)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B1",
+      "id": "box-drag-moved",
+      "pass": true,
+      "detail": "the real drag left the Y maximum face at 0.4314 m (expected about 0.5); the other five faces stay at the model bounds"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B1",
+      "id": "cut-is-made",
+      "pass": true,
+      "detail": "the viewer reports 13 cap surfaces and still draws the six objects"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B1",
+      "id": "ghost-samples-exist",
+      "pass": true,
+      "detail": "box Y maximum face at 0.4314 m: 570 ground samples the sun reaches only because the cut removed the walls that shaded them, 37399 reached either way"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B1",
+      "id": "removed-walls-cast-no-shadow",
+      "pass": false,
+      "detail": "box Y maximum face at 0.4314 m: ground the cut leaves in the sun is drawn at luminance 200.9 where the removed walls used to shade it, against 228.4 for ground that was always in the sun (gap 27.6, allowed 2)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B1",
+      "id": "remaining-geometry-still-shades",
+      "pass": false,
+      "detail": "box Y maximum face at 0.4314 m: 0 ground samples the cut design still shades are drawn at NaN against 228.4 in the sun (a shadow switched off altogether would fail here)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    }
+  ],
+  "result": "CHECKS-FAILED",
+  "readings": [
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "P1",
+      "ghostMean": 200.85560000000228,
+      "litMean": 228.45066030085417,
+      "shadeMean": null,
+      "ghost": 1002
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "B1",
+      "ghostMean": 200.85560000000157,
+      "litMean": 228.4528254296405,
+      "shadeMean": null,
+      "ghost": 916
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "P1",
+      "ghostMean": 200.8555999999983,
+      "litMean": 228.43267044277167,
+      "shadeMean": null,
+      "ghost": 631
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B1",
+      "ghostMean": 200.85559999999865,
+      "litMean": 228.43394741037443,
+      "shadeMean": null,
+      "ghost": 570
+    }
+  ],
+  "failedIds": {
+    "desktop-1280x800": [
+      "P1:removed-walls-cast-no-shadow",
+      "P1:remaining-geometry-still-shades",
+      "B1:removed-walls-cast-no-shadow",
+      "B1:remaining-geometry-still-shades"
+    ],
+    "tablet-834x1112": [
+      "P1:removed-walls-cast-no-shadow",
+      "P1:remaining-geometry-still-shades",
+      "B1:removed-walls-cast-no-shadow",
+      "B1:remaining-geometry-still-shades"
+    ]
+  },
+  "summary": {
+    "total": 28,
+    "failed": 8
+  },
+  "finishedAt": "2026-11-06T22:48:54.488Z"
+}

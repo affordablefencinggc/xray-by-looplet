@@ -1,0 +1,17 @@
+# SourceModelViewer.tsx has no shadow handling (checked 2026-11-07 at 7983a9667)
+## grep -n -i shadow src/studio/SourceModelViewer.tsx (no output means no match)
+exit status 1 (1 = no match)
+## its two lights (plain DirectionalLights, no castShadow, no renderer.shadowMap anywhere in the file)
+390:    const key = new THREE.DirectionalLight(colorToken(host, "--color-card"), 3.0);
+393:    const fill = new THREE.DirectionalLight(colorToken(host, "--color-model-part-two"), 1.2);
+## files in src that enable a shadow map or cast shadows
+/c/repos/xray-engine-w-services/src/studio/architect/Architect3D.tsx
+/c/repos/xray-engine-w-services/src/studio/architect/architect3dClipShadows.test.ts
+/c/repos/xray-engine-w-services/src/studio/FirstPersonArm.ts
+/c/repos/xray-engine-w-services/src/studio/floorConstruction.ts
+/c/repos/xray-engine-w-services/src/studio/FloorConstructionStudio.tsx
+/c/repos/xray-engine-w-services/src/studio/industries/quantity-surveying/QsMeasuredGeometryPreview.tsx
+/c/repos/xray-engine-w-services/src/studio/ModelScope.test.ts
+/c/repos/xray-engine-w-services/src/studio/ModelScope.ts
+/c/repos/xray-engine-w-services/src/studio/SourceBuildingViewer.tsx
+/c/repos/xray-engine-w-services/src/studio/sourceWalkDoors.ts
