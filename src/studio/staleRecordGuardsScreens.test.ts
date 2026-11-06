@@ -33,3 +33,11 @@ test("the location details dialog remembers what it read and saves only through 
   assert.match(maps, /LOCATION_NEWER_COPY/, "a refusal is said in words");
   assert.match(maps, /rememberRead\(localStorage, key\);\s*setLocation\(readLocation\(/, "after a refusal the newer details are read again, so the next save is built on them");
 });
+
+test("the federation panel remembers the alignment it read and saves only through writeUnlessChangedElsewhere", () => {
+  const panel = source("ModelFederationControls.tsx");
+  assert.match(panel, /rememberRead\(storage\(\), federationStorageKey\(projectId\)\); setSaved\(/, "the read that fills the saved-alignment card is remembered");
+  assert.equal(panel.split("writeFederationRecord(").length - 1, 1, "one write call");
+  assert.match(panel, /writeUnlessChangedElsewhere\(storage\(\), federationStorageKey\(projectId\), \(\) => writeFederationRecord\(storage\(\), record\)\)/, "the only write is inside the guard");
+  assert.match(panel, /result\.newer\) \{ loadSaved\(\); setStatus\(null\); setError\(FEDERATION_NEWER_COPY\)/, "a refusal reads the newer alignment again and says so in words");
+});
