@@ -1,0 +1,1041 @@
+{
+  "schema": "xray.f11.permits-hazards/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-06T00:32:50.427Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "e468325170af5a14c9b499b04d26529cf9429821",
+    "branch": "feature/proof-f11-1105",
+    "changes": "",
+    "changesAfterRun": ""
+  },
+  "harness": {
+    "file": "browser/f11-permits-hazards.mjs",
+    "sha256": "bb94ffc235a35e6afd5cdc42957d78e0832aa2a18b02c7fe12d850ecc6b86c09"
+  },
+  "fixture": {
+    "asOf": "2026-10-25",
+    "evidenceNote": "synthetic corrective action note, typed fingerprint",
+    "evidenceSha256": "f68cd719db99e7b0315dfdc31859edde26fe64b60a659f5cebf20ceda72b0d5a",
+    "fieldLimit": 2000,
+    "note": "all names, dates and permits are synthetic; the 200-permit case is seeded into the saved draft (said in the README), everything else is typed"
+  },
+  "input": "Playwright locator clicks (trusted pointer events), typing, native select choice, the app's own Backups dialog; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "empty-worksheet-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "summary-counts-permits-and-hazards",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "expired-permit-named-with-days",
+          "tags": [
+            "expiry-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "expired-permit-no-work-needs-it-named",
+          "tags": [
+            "expiry-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "permit-valid-through-as-of-date-not-expired",
+          "tags": [
+            "valid-not-named",
+            "last-day"
+          ],
+          "pass": true
+        },
+        {
+          "id": "work-after-expiry-reported-work-before-not",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "open-high-hazard-named-once",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "open-hazard-with-no-date-named",
+          "tags": [
+            "open-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "open-hazard-with-future-date-named",
+          "tags": [
+            "open-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "overdue-hazard-named-once",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "closed-hazard-not-listed-as-open",
+          "tags": [
+            "closed-not-open"
+          ],
+          "pass": true
+        },
+        {
+          "id": "never-reads-as-no-issues",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "full-list-at-25-october",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": true
+        },
+        {
+          "id": "no-filter-sort-or-hide-control",
+          "tags": [],
+          "pass": true,
+          "buttons": 14
+        },
+        {
+          "id": "expired-permit-and-open-hazard-in-view",
+          "tags": [
+            "expiry-named",
+            "open-named",
+            "new-line"
+          ],
+          "pass": true,
+          "views": [
+            {
+              "text": "Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.",
+              "found": true,
+              "inside": true,
+              "uncovered": true,
+              "top": 433,
+              "bottom": 467,
+              "innerHeight": 800
+            },
+            {
+              "text": "Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.",
+              "found": true,
+              "inside": true,
+              "uncovered": true,
+              "top": 502,
+              "bottom": 537,
+              "innerHeight": 800
+            }
+          ]
+        },
+        {
+          "id": "closed-without-evidence-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "closed-with-evidence-leaves-the-list",
+          "tags": [
+            "closed-not-open",
+            "list",
+            "last-day"
+          ],
+          "pass": true
+        },
+        {
+          "id": "as-of-on-a-permits-last-day-it-is-not-expired",
+          "tags": [
+            "last-day",
+            "list"
+          ],
+          "pass": true
+        },
+        {
+          "id": "as-of-forward-names-the-newly-expired",
+          "tags": [
+            "expiry-named",
+            "valid-not-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "as-of-forward-hazard-once-and-open-one-still-named",
+          "tags": [
+            "open-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "full-list-at-5-december",
+          "tags": [
+            "list"
+          ],
+          "pass": true
+        },
+        {
+          "id": "as-of-wrong-format-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "as-of-back-restores-the-same-list",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": true
+        },
+        {
+          "id": "unrelated-edit-keeps-the-marks",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": true
+        },
+        {
+          "id": "renewing-a-permit-removes-only-its-own-mark",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": true
+        },
+        {
+          "id": "renewal-undone-mark-is-back",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": true
+        },
+        {
+          "id": "permit-without-expiry-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "permit-expiry-in-another-format-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "permit-expiry-impossible-date-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "permit-expired-years-ago-named",
+          "tags": [
+            "expiry-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "back-to-the-baseline-after-removing-p5",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": true
+        },
+        {
+          "id": "stored-draft-holds-the-permits-and-hazards",
+          "tags": [
+            "persist"
+          ],
+          "pass": true,
+          "permitsBeforeReload": 4
+        },
+        {
+          "id": "after-reload-same-list",
+          "tags": [
+            "list",
+            "last-day",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "second-window-opens-read-only-and-changes-nothing",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "backup-saved-and-verified",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "removing-a-record-removes-its-mark",
+          "tags": [
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "restore-brings-the-marks-back",
+          "tags": [
+            "list",
+            "last-day",
+            "restore",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "stored-draft-after-restore",
+          "tags": [
+            "restore",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "over-limit-input-refused-not-saved",
+          "tags": [],
+          "pass": true,
+          "alertText": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"safetyAsOf\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs"
+        },
+        {
+          "id": "after-the-defect-and-its-reload-same-list",
+          "tags": [
+            "list",
+            "last-day",
+            "restore",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "two-hundred-permits-all-named",
+          "tags": [
+            "expiry-named",
+            "new-line",
+            "persist"
+          ],
+          "pass": true,
+          "calculateMs": 1236,
+          "lines": 207
+        },
+        {
+          "id": "two-hundred-permits-stored-and-fit-the-page",
+          "tags": [],
+          "pass": true,
+          "docWidth": 1280,
+          "innerWidth": 1280,
+          "sectionRight": 818
+        },
+        {
+          "id": "new-window-reads-the-same-list",
+          "tags": [],
+          "pass": true,
+          "lines": 207
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-green/desktop-1280x800/01-empty-refused.png",
+          "label": "Empty: an as-of date and no permit, work or observation is refused in one sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 113111,
+          "sha256": "bf71af8189ef29cb9ff3d45e4f68048a23640b5485e6c2c8c34dab275d1f6061",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-green/desktop-1280x800/02-expired-and-open-in-view.png",
+          "label": "At 2026-10-25: the expired permits, the work they no longer cover and every open observation, named in the safety result",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 161981,
+          "sha256": "6d987a0d096fee59f341c4b8af4c517ed972eb3f4aeba2e60c5acfd22cdbb48e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-green/desktop-1280x800/03-closed-without-evidence-refused.png",
+          "label": "O6 given a closing date and name but no evidence: refused in a sentence, nothing is counted closed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 117677,
+          "sha256": "2cb4e4a8f6f2886be5df4079fd09a504f54b99fb8f43b26e68fb33c6193c6925",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-green/desktop-1280x800/04-as-of-forward.png",
+          "label": "As-of date moved to 2026-12-05: P1, P2 and P4 are named as expired, O3 is now overdue, O2 is still open",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 164624,
+          "sha256": "34c7711f2dc297d1953bdade10a099a58eb2616fc96356cb3eb89bf1c93b897e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-green/desktop-1280x800/05-permit-without-expiry-refused.png",
+          "label": "A permit with no expiry date cannot sit in the list unnoticed: it is refused and nothing is calculated",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 112374,
+          "sha256": "0b34945c1785830d91bf67c754701f86b99a3fe2c9536e93cc33eefe1c7f6c3e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-green/desktop-1280x800/06-expired-years-ago.png",
+          "label": "P5 valid to 2019-01-01: named as expired, 2854 days before the as-of date",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 166091,
+          "sha256": "a08cca30545e656c6e7a684a214c17d4109df28d1f41a92d62f18496d7dccb63",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-green/desktop-1280x800/07-after-reload.png",
+          "label": "After a reload, nothing retyped: the expired permits and the open observations are named again",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 162112,
+          "sha256": "e933d12a9c6aa0a41ca44b2ad2638bd86450818ef54c9657c86fe2b3e81ab759",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-green/desktop-1280x800/07b-second-window-read-only.png",
+          "label": "A second window on the same project opens read-only: no worksheet, nothing to hide or change",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 24813,
+          "sha256": "fa069c70cb371aaf745887f9573959cec8d5edc03757ee24e65ddc4385e6ac9b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-green/desktop-1280x800/08-records-removed-before-restore.png",
+          "label": "Four records removed after the backup: P1, P4, O2 and O3 are no longer listed (the state the restore must undo)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 148150,
+          "sha256": "38e3b043340325f9e0c7d118daf47150e118745741192043b31ede1c0864f898",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-green/desktop-1280x800/09-after-restore.png",
+          "label": "After restoring the backup: the removed records and their marks are back",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 162112,
+          "sha256": "e933d12a9c6aa0a41ca44b2ad2638bd86450818ef54c9657c86fe2b3e81ab759",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-green/desktop-1280x800/10-over-limit-refused.png",
+          "label": "Known defect: 2001 characters in a text field give a raw validation alert and lock the worksheet until a reload; the saved draft is not changed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 139045,
+          "sha256": "055c0ba7f426c0011ceec2030c98570e4b332817441c5fd30ca135cc34df4f04",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-green/desktop-1280x800/11-two-hundred-permits.png",
+          "label": "200 more expired permits: each is named (the list is long, the page does not overflow sideways)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 184489,
+          "sha256": "c5304563f58e82dea44ff2bdb1b72ae033f28da600d4538909f8c2f82d053db7",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-green/desktop-1280x800/12-new-window-same-marks.png",
+          "label": "A new window of the same project, first window closed: the same marks, read from the saved draft",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 184719,
+          "sha256": "5a8e785eb078e316fb6b17ea98ee67ad0561c5c56d8078b983a896891476d5a7",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "failure": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "empty-worksheet-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "summary-counts-permits-and-hazards",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "expired-permit-named-with-days",
+          "tags": [
+            "expiry-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "expired-permit-no-work-needs-it-named",
+          "tags": [
+            "expiry-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "permit-valid-through-as-of-date-not-expired",
+          "tags": [
+            "valid-not-named",
+            "last-day"
+          ],
+          "pass": true
+        },
+        {
+          "id": "work-after-expiry-reported-work-before-not",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "open-high-hazard-named-once",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "open-hazard-with-no-date-named",
+          "tags": [
+            "open-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "open-hazard-with-future-date-named",
+          "tags": [
+            "open-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "overdue-hazard-named-once",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "closed-hazard-not-listed-as-open",
+          "tags": [
+            "closed-not-open"
+          ],
+          "pass": true
+        },
+        {
+          "id": "never-reads-as-no-issues",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "full-list-at-25-october",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": true
+        },
+        {
+          "id": "no-filter-sort-or-hide-control",
+          "tags": [],
+          "pass": true,
+          "buttons": 14
+        },
+        {
+          "id": "expired-permit-and-open-hazard-in-view",
+          "tags": [
+            "expiry-named",
+            "open-named",
+            "new-line"
+          ],
+          "pass": true,
+          "views": [
+            {
+              "text": "Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.",
+              "found": true,
+              "inside": true,
+              "uncovered": true,
+              "top": 614,
+              "bottom": 632,
+              "innerHeight": 1112
+            },
+            {
+              "text": "Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.",
+              "found": true,
+              "inside": true,
+              "uncovered": true,
+              "top": 649,
+              "bottom": 667,
+              "innerHeight": 1112
+            }
+          ]
+        },
+        {
+          "id": "closed-without-evidence-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "closed-with-evidence-leaves-the-list",
+          "tags": [
+            "closed-not-open",
+            "list",
+            "last-day"
+          ],
+          "pass": true
+        },
+        {
+          "id": "as-of-on-a-permits-last-day-it-is-not-expired",
+          "tags": [
+            "last-day",
+            "list"
+          ],
+          "pass": true
+        },
+        {
+          "id": "as-of-forward-names-the-newly-expired",
+          "tags": [
+            "expiry-named",
+            "valid-not-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "as-of-forward-hazard-once-and-open-one-still-named",
+          "tags": [
+            "open-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "full-list-at-5-december",
+          "tags": [
+            "list"
+          ],
+          "pass": true
+        },
+        {
+          "id": "as-of-wrong-format-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "as-of-back-restores-the-same-list",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": true
+        },
+        {
+          "id": "unrelated-edit-keeps-the-marks",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": true
+        },
+        {
+          "id": "renewing-a-permit-removes-only-its-own-mark",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": true
+        },
+        {
+          "id": "renewal-undone-mark-is-back",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": true
+        },
+        {
+          "id": "permit-without-expiry-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "permit-expiry-in-another-format-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "permit-expiry-impossible-date-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "permit-expired-years-ago-named",
+          "tags": [
+            "expiry-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "back-to-the-baseline-after-removing-p5",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": true
+        },
+        {
+          "id": "stored-draft-holds-the-permits-and-hazards",
+          "tags": [
+            "persist"
+          ],
+          "pass": true,
+          "permitsBeforeReload": 4
+        },
+        {
+          "id": "after-reload-same-list",
+          "tags": [
+            "list",
+            "last-day",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "second-window-opens-read-only-and-changes-nothing",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "backup-saved-and-verified",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "removing-a-record-removes-its-mark",
+          "tags": [
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "restore-brings-the-marks-back",
+          "tags": [
+            "list",
+            "last-day",
+            "restore",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "stored-draft-after-restore",
+          "tags": [
+            "restore",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "over-limit-input-refused-not-saved",
+          "tags": [],
+          "pass": true,
+          "alertText": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"safetyAsOf\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs"
+        },
+        {
+          "id": "after-the-defect-and-its-reload-same-list",
+          "tags": [
+            "list",
+            "last-day",
+            "restore",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "two-hundred-permits-all-named",
+          "tags": [
+            "expiry-named",
+            "new-line",
+            "persist"
+          ],
+          "pass": true,
+          "calculateMs": 1414,
+          "lines": 207
+        },
+        {
+          "id": "two-hundred-permits-stored-and-fit-the-page",
+          "tags": [],
+          "pass": true,
+          "docWidth": 834,
+          "innerWidth": 834,
+          "sectionRight": 780
+        },
+        {
+          "id": "new-window-reads-the-same-list",
+          "tags": [],
+          "pass": true,
+          "lines": 207
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-green/tablet-834x1112/01-empty-refused.png",
+          "label": "Empty: an as-of date and no permit, work or observation is refused in one sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 85500,
+          "sha256": "a240660bd851fcc97ca14aaf7a3f7a558fb3ba541fcf2ea3e67109d082c5425a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-green/tablet-834x1112/02-expired-and-open-in-view.png",
+          "label": "At 2026-10-25: the expired permits, the work they no longer cover and every open observation, named in the safety result",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 118012,
+          "sha256": "4c6fbc036020bddd9dd1b3ab4bc8f4a522a4d5239a2c5ba6525e3bf90f39bb69",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-green/tablet-834x1112/03-closed-without-evidence-refused.png",
+          "label": "O6 given a closing date and name but no evidence: refused in a sentence, nothing is counted closed",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 87599,
+          "sha256": "7cdc6c55125fc57f6879f39c6a935f4f0898b764dc1881c75d6cbe693c74d2d1",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-green/tablet-834x1112/04-as-of-forward.png",
+          "label": "As-of date moved to 2026-12-05: P1, P2 and P4 are named as expired, O3 is now overdue, O2 is still open",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 118430,
+          "sha256": "ac44b718168d019e0662a1b0d5e4f2a22a104a3a90dd5f02b4282bfa5b828e43",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-green/tablet-834x1112/05-permit-without-expiry-refused.png",
+          "label": "A permit with no expiry date cannot sit in the list unnoticed: it is refused and nothing is calculated",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 84738,
+          "sha256": "9e2af2d48f666b2d70f0b39c317bd45d6394401e664deae6a279b4956c608ea7",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-green/tablet-834x1112/06-expired-years-ago.png",
+          "label": "P5 valid to 2019-01-01: named as expired, 2854 days before the as-of date",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 119129,
+          "sha256": "4323ea0f65ce74df482f4517dcc2a0675de81945653b2ad7d902abc2861010c2",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-green/tablet-834x1112/07-after-reload.png",
+          "label": "After a reload, nothing retyped: the expired permits and the open observations are named again",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 118216,
+          "sha256": "097223bf8732a9ce4fff0d1a884ac6e5cdeeaadb4ca8361766589f7d23223d9e",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-green/tablet-834x1112/07b-second-window-read-only.png",
+          "label": "A second window on the same project opens read-only: no worksheet, nothing to hide or change",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 25253,
+          "sha256": "4b49035780467d7695755738d91ac3c567336e50d405bc00e79588cb5d3b70b7",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-green/tablet-834x1112/08-records-removed-before-restore.png",
+          "label": "Four records removed after the backup: P1, P4, O2 and O3 are no longer listed (the state the restore must undo)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 105614,
+          "sha256": "80af0ed155aa48b2c0df05b1d1005bbf673cdaf4176661f702a40dd00bc0e25f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-green/tablet-834x1112/09-after-restore.png",
+          "label": "After restoring the backup: the removed records and their marks are back",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 118216,
+          "sha256": "097223bf8732a9ce4fff0d1a884ac6e5cdeeaadb4ca8361766589f7d23223d9e",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-green/tablet-834x1112/10-over-limit-refused.png",
+          "label": "Known defect: 2001 characters in a text field give a raw validation alert and lock the worksheet until a reload; the saved draft is not changed",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 102058,
+          "sha256": "2d3c8f9e75e0093a2a9e9189cea97b9091a28505d60ffa7dea11cf8c1216f34d",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-green/tablet-834x1112/11-two-hundred-permits.png",
+          "label": "200 more expired permits: each is named (the list is long, the page does not overflow sideways)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 271681,
+          "sha256": "38d4df90619787656da394845cd7624a071d3e3896dcc1a95d789ba75e8dbe5b",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-green/tablet-834x1112/12-new-window-same-marks.png",
+          "label": "A new window of the same project, first window closed: the same marks, read from the saved draft",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 271907,
+          "sha256": "4bd02a12df2ef6c68cd87d9819af9e46e2af4014fcd10d319e5cfb68941412e8",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "failure": null
+    }
+  ],
+  "browserErrors": [],
+  "observations": [
+    {
+      "run": "desktop-1280x800",
+      "defect": "a text field over 2000 characters",
+      "alertText": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"safetyAsOf\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs",
+      "fieldLockedUntilReload": true,
+      "calculateDisabled": true,
+      "draftSaveState": "error",
+      "savedAsOf": "2026-10-25"
+    },
+    {
+      "run": "tablet-834x1112",
+      "defect": "a text field over 2000 characters",
+      "alertText": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"safetyAsOf\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs",
+      "fieldLockedUntilReload": true,
+      "calculateDisabled": true,
+      "draftSaveState": "error",
+      "savedAsOf": "2026-10-25"
+    }
+  ],
+  "completedAt": "2026-11-06T00:35:22.527Z",
+  "result": "PASS"
+}

@@ -1,0 +1,191 @@
+{
+  "schema": "xray.field.f11-permit-records/v1",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-06T00:53:23.055Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "e468325170af5a14c9b499b04d26529cf9429821",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "permit": {
+      "file": "Synthetic-P1-hot-work.svg",
+      "sha256": "ac7962b0595b097a4f298396d7ebae2d2967d6d1fc3a8c2483b0d464573a5c55"
+    },
+    "photo": {
+      "name": "Synthetic-cable-fixed.png",
+      "bytes": 70,
+      "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0"
+    },
+    "note": "synthetic files written by this script; the permit imported through the app's import function, the photo through its photo file picker"
+  },
+  "input": "Playwright locator clicks (trusted mouse events), typing, native select choice and the photo file chooser; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "permit-document-and-photo-in-project",
+          "pass": true,
+          "title": "Hot work permit P1",
+          "photo": "Synthetic-cable-fixed.png"
+        },
+        {
+          "id": "permit-and-observation-linked",
+          "pass": true
+        },
+        {
+          "id": "unconfirmed-permit-covers-no-work",
+          "pass": true
+        },
+        {
+          "id": "confirmed-permit-covers-the-work",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-after-change-f11-permit-records/desktop-1280x800/01-permit-and-observation.png",
+          "label": "Permit P1 resting on its document and observation O1 closed with the stored photo",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 120603,
+          "sha256": "773d9f121502dd96262f8daf6ddbbecbc23550b2ed00a6775697fa5a7b048b2b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-after-change-f11-permit-records/desktop-1280x800/02-not-confirmed.png",
+          "label": "While the permit document is not confirmed, P1 covers no work and the welding is reported; O1 closed with its stored photo",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 158275,
+          "sha256": "510791365fcd67694754086b02add9d9f2c040c4d0238394f147d9bef1d767dd",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-after-change-f11-permit-records/desktop-1280x800/03-confirmed.png",
+          "label": "With the permit document confirmed current, P1 covers the welding and nothing is reported",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 153088,
+          "sha256": "fed5789250a057cb63ee7fa235668a6b7427ebdf444561aefa156e82c59f9681",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-after-change-f11-permit-records/desktop-1280x800/04-after-reload.png",
+          "label": "After a reload: the same",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 153088,
+          "sha256": "fed5789250a057cb63ee7fa235668a6b7427ebdf444561aefa156e82c59f9681",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "permit-document-and-photo-in-project",
+          "pass": true,
+          "title": "Hot work permit P1",
+          "photo": "Synthetic-cable-fixed.png"
+        },
+        {
+          "id": "permit-and-observation-linked",
+          "pass": true
+        },
+        {
+          "id": "unconfirmed-permit-covers-no-work",
+          "pass": true
+        },
+        {
+          "id": "confirmed-permit-covers-the-work",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-after-change-f11-permit-records/tablet-834x1112/01-permit-and-observation.png",
+          "label": "Permit P1 resting on its document and observation O1 closed with the stored photo",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 64470,
+          "sha256": "144a5bb19b28f9388cc9cf50bd0e7352fb388bf3327ee9fe55499807a0169c2a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-after-change-f11-permit-records/tablet-834x1112/02-not-confirmed.png",
+          "label": "While the permit document is not confirmed, P1 covers no work and the welding is reported; O1 closed with its stored photo",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 109837,
+          "sha256": "9ae26fbe6a7864427bde0fc687a752bafffcd905700c21e47ec860701029bb62",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-after-change-f11-permit-records/tablet-834x1112/03-confirmed.png",
+          "label": "With the permit document confirmed current, P1 covers the welding and nothing is reported",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 108837,
+          "sha256": "ef13484832cb62e005ff9f4fcb48b5c75c39ae9230a7cdc4441cfeea6fdfa410",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-after-change-f11-permit-records/tablet-834x1112/04-after-reload.png",
+          "label": "After a reload: the same",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 108837,
+          "sha256": "ef13484832cb62e005ff9f4fcb48b5c75c39ae9230a7cdc4441cfeea6fdfa410",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-11-06T00:53:56.199Z",
+  "result": "PASS"
+}
