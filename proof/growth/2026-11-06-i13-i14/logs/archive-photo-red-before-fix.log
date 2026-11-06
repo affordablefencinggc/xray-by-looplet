@@ -1,0 +1,95 @@
+▶ portable archive of a project that holds a photo
+  ✖ is accepted by the reader and restores the photo's bytes (SHA-256 equal) (18.562ms)
+  ✔ still refuses any OTHER unknown key in an asset entry (3.5855ms)
+  ✖ still refuses a projectId that is not text, or that names another project (2.4442ms)
+  ✖ the reader's asset schema names projectId once and nothing else new (pinned in the source) (0.518ms)
+✖ portable archive of a project that holds a photo (26.0125ms)
+ℹ tests 4
+ℹ suites 1
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 487.0367
+
+✖ failing tests:
+
+test at src\studio\persistence\projectArchivePhoto.test.ts:46:3
+✖ is accepted by the reader and restores the photo's bytes (SHA-256 equal) (18.562ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "projectId"
+      ],
+      "path": [
+        "assets",
+        0
+      ],
+      "message": "Unrecognized key: \"projectId\""
+    }
+  ]
+      at parseProjectArchive (file:///C:/repos/xray-engine-w-assistant/src/studio/persistence/projectArchive.ts:161:33)
+      at async TestContext.<anonymous> (file:///C:/repos/xray-engine-w-assistant/src/studio/persistence/projectArchivePhoto.test.ts:52:20)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1869:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at src\studio\persistence\projectArchivePhoto.test.ts:65:3
+✖ still refuses a projectId that is not text, or that names another project (2.4442ms)
+  AssertionError [ERR_ASSERTION]: another project's id is refused
+      at async TestContext.<anonymous> (file:///C:/repos/xray-engine-w-assistant/src/studio/persistence/projectArchivePhoto.test.ts:68:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: ZodError: [
+      {
+        "code": "unrecognized_keys",
+        "keys": [
+          "projectId"
+        ],
+        "path": [
+          "assets",
+          0
+        ],
+        "message": "Unrecognized key: \"projectId\""
+      }
+    ]
+        at parseProjectArchive (file:///C:/repos/xray-engine-w-assistant/src/studio/persistence/projectArchive.ts:161:33)
+        at async waitForActual (node:assert:646:5)
+        at async strict.rejects (node:assert:769:25)
+        at async TestContext.<anonymous> (file:///C:/repos/xray-engine-w-assistant/src/studio/persistence/projectArchivePhoto.test.ts:68:5)
+        at async Test.run (node:internal/test_runner/test:1389:7)
+        at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7),
+    expected: /different project/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at src\studio\persistence\projectArchivePhoto.test.ts:71:3
+✖ the reader's asset schema names projectId once and nothing else new (pinned in the source) (0.518ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /projectId: z\.string\(\)\.optional\(\)/. Input:
+  
+  'const assetMetadata = z.object({\n' +
+    '  id: z.string().min(1).max(300), kind: z.enum(["plan", "photo"]),\n' +
+    '  name: z.string().min(1).max(300), mimeType: z.string().min(1).max(300),\n' +
+    '  sha256: z.string().regex(/^[a-f0-9]{64}$/), path: z.string(),\n' +
+    '}).strict();\n'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-assistant/src/studio/persistence/projectArchivePhoto.test.ts:74:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'const assetMetadata = z.object({\n  id: z.string().min(1).max(300), kind: z.enum(["plan", "photo"]),\n  name: z.string().min(1).max(300), mimeType: z.string().min(1).max(300),\n  sha256: z.string().regex(/^[a-f0-9]{64}$/), path: z.string(),\n}).strict();\n',
+    expected: /projectId: z\.string\(\)\.optional\(\)/,
+    operator: 'match',
+    diff: 'simple'
+  }

@@ -1,0 +1,23 @@
+// Invented invalid inputs for the I-13 journey. ASCII text only, nothing from any customer. Run: node make-invalid-fixtures.mjs
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { strToU8, zipSync } from "fflate";
+const here = import.meta.dirname, put = (name, data) => writeFileSync(join(here, name), data);
+put("not-a-drawing.dxf", "This is a shopping list, not a drawing.\nmilk\nbread\n");
+put("not-json.geojson", "this is not json at all\n");
+put("not-landxml.xml", "<html><body>This is a web page, not a LandXML file.</body></html>\n");
+put("shopping-list.json", '{"shopping":["milk","bread"],"note":"a JSON file that is not any X-Ray file"}\n');
+put("text-named.pdf", "This is a text file with a pdf name.\n");
+put("text-named.json", "This is a text file with a json name.\n");
+put("text-named.dxf", "This is a text file with a dxf name.\n");
+put("not-a-price-sheet.csv", "milk,bread\n\x00\x01\x02 not a price sheet\n");
+put("not-a-workbook.xlsx", "This is a text file with an xlsx name, not a zip.\n");
+put("not-a-backup.json", '{"hello":1,"theme":"dark"}\n');
+put("not-an-archive.xray", "this is not an archive\n");
+put("not-a-glb.glb", "this is not a glb\n");
+put("not-a-zip.zip", "this is not a zip\n");
+put("not-a-bcf.bcf", "this is not a bcf package\n");
+put("bcf-version-3.bcf", Buffer.from(zipSync({ "bcf.version": strToU8('<?xml version="1.0" encoding="UTF-8"?><Version VersionId="3.0"/>') })));
+put("garbage.csv", "a,b\n1\n\"unterminated\n");
+put("pdf-header-only-broken.pdf", "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntruncated and unreadable\n");
+console.log("fixtures written");

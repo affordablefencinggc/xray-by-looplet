@@ -1,0 +1,14 @@
+import { chromium } from "playwright";
+import { bootPage } from "../../../2026-10-27-lifecycle-lib/lib.mjs";
+import { squash } from "../lib.mjs";
+const which = process.argv[2];
+const browser = await chromium.launch({ headless: true });
+const { page } = await bootPage(browser, { width: 1280, height: 800 }, "http://127.0.0.1:8126/", []);
+await page.getByLabel("Main workflow").getByRole("button", { name: "Estimate", exact: true }).click();
+const workbench = page.locator(".industry-workbench"); await workbench.waitFor({ timeout: 30000 });
+if (!(await workbench.evaluate((el) => el.hasAttribute("open")))) await workbench.locator("> summary").click();
+await workbench.getByLabel("Industry worksheet", { exact: true }).selectOption(which);
+await page.waitForTimeout(2500);
+console.log("FILE INPUTS", JSON.stringify(await page.locator("input[type=file]").evaluateAll(is => is.map(i => ((i.closest("label")?.innerText ?? i.getAttribute("aria-label") ?? "") + "").replace(/\s+/g, " ").slice(0, 80)))));
+console.log("BUTTONS", JSON.stringify((await workbench.getByRole("button").allInnerTexts()).map(squash).slice(0, 50)));
+await browser.close();

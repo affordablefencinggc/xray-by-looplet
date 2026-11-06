@@ -1,0 +1,12 @@
+break:         if (!row || row.projectId !== projectId) return;  ->          if (!row) return;
+suite: src/studio/assistant/assistantImportCleanup.test.ts
+exit status with the break: 1 (non-zero means the suite caught it)
+✖ removing a stored assistant file deletes its record and its bytes, and only for its own project (5.2842ms)
+ℹ tests 5
+ℹ pass 4
+ℹ fail 1
+✖ failing tests:
+✖ removing a stored assistant file deletes its record and its bytes, and only for its own project (5.2842ms)
+blob before c116a373612b62f1dadeb00f67b228307286661c
+blob after  c116a373612b62f1dadeb00f67b228307286661c
+restored byte for byte: true
