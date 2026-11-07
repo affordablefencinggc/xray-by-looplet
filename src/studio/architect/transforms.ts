@@ -1,9 +1,11 @@
 import { uuid, type ArchitectProject, type Point } from "./model.ts";
 import { anchorAt, type AnchorRef } from "./dimensionAnchors.ts";
 import { rooms } from "./geometry.ts";
-import { SECTION_ID, entityLabel, kindIndex } from "./selection.ts";
+import { SECTION_ID, kindIndex } from "./selection.ts";
 import { flattenSpline } from "./draftingCurves.ts";
 import { carriedRoofs } from "./transformCarriedRoofs.ts";
+// One convention for every name a card gives an object (C-08, 2026-11-08): placedLabel gives the name an object has of its own, or its kind and where it is, never the kind alone.
+import { placedLabel } from "./affectedNames.ts";
 
 /**
  * C-08: move, rotate, scale and copy. Each is built as a draft of the whole design (the design given is never changed), so the same preview, refusal and single undo as every other batch edit apply
@@ -117,11 +119,11 @@ function sort(p: ArchitectProject, ids: readonly string[], forCopy: boolean): So
     if (kind === "opening") {
       const o = p.openings.find((o) => o.id === id)!;
       if (wallIds.has(o.wallId)) continue;
-      notes.push(`${entityLabel(p, id)} ${forCopy ? "is copied" : "moves"} with its wall, ${wallName(o.wallId)}, which is not selected, so it ${forCopy ? "was not copied" : "stays where it is"}.`);
+      notes.push(`${placedLabel(p, id)} ${forCopy ? "is copied" : "moves"} with its wall, ${wallName(o.wallId)}, which is not selected, so it ${forCopy ? "was not copied" : "stays where it is"}.`);
     } else if (kind === "dimension") {
       const d = p.dimensions.find((d) => d.id === id)!;
       if (wallIds.has(d.wallId)) continue;
-      notes.push(`${entityLabel(p, id)} ${forCopy ? "is copied" : "moves"} with its wall, ${wallName(d.wallId)}, which is not selected, so it ${forCopy ? "was not copied" : "stays where it is"}.`);
+      notes.push(`${placedLabel(p, id)} ${forCopy ? "is copied" : "moves"} with its wall, ${wallName(d.wallId)}, which is not selected, so it ${forCopy ? "was not copied" : "stays where it is"}.`);
     } else if (kind === "section" && forCopy) {
       notes.push("The section line was not copied: a design has one.");
     } else moving.add(id);
@@ -129,15 +131,15 @@ function sort(p: ArchitectProject, ids: readonly string[], forCopy: boolean): So
   // A roof goes with the walls it stands over (transformCarriedRoofs.ts): the plan does not draw a roof, so a window round a building takes the walls and could never take the roof. Each one that goes, and each that
   // would go but is on a hidden or a locked layer and so stays, is said in a note.
   const roofs = carriedRoofs(p, moving);
-  for (const id of roofs.carried) { moving.add(id); notes.push(`${entityLabel(p, id)} stands over the selected walls, so it ${forCopy ? "is copied" : "moves"} with them.`); }
-  for (const s of roofs.stays) notes.push(`${entityLabel(p, s.id)} stands over the selected walls but is on the ${s.why} layer "${s.layer}", so it ${forCopy ? "was not copied" : "stays where it is"}.`);
+  for (const id of roofs.carried) { moving.add(id); notes.push(`${placedLabel(p, id)} stands over the selected walls, so it ${forCopy ? "is copied" : "moves"} with them.`); }
+  for (const s of roofs.stays) notes.push(`${placedLabel(p, s.id)} stands over the selected walls but is on the ${s.why} layer "${s.layer}", so it ${forCopy ? "was not copied" : "stays where it is"}.`);
   if (!forCopy)
     for (const d of p.freeDimensions ?? []) {
       if (!moving.has(d.id)) continue;
       const stuck = [refsOf(d).aRef, refsOf(d).bRef].find((ref) => ref && !moving.has(ref.id));
       if (stuck) {
         moving.delete(d.id);
-        notes.push(`${entityLabel(p, d.id)} follows ${entityLabel(p, stuck.id)}, which is not selected, so it stays where it is. Select that too, or stop the dimension following it.`);
+        notes.push(`${placedLabel(p, d.id)} follows ${placedLabel(p, stuck.id)}, which is not selected, so it stays where it is. Select that too, or stop the dimension following it.`);
       }
     }
   return { chosen, wallIds, notes, moving };
@@ -156,7 +158,7 @@ function looseDimensionNotes(p: ArchitectProject, moving: ReadonlySet<string>): 
     for (const [end, ref] of [[d.a, refsOf(d).aRef], [d.b, refsOf(d).bRef]] as const) {
       const hit = ref ? null : anchorAt(p, d.levelId, end);
       if (hit && moving.has(hit.id)) {
-        notes.push(`${entityLabel(p, d.id)} is not attached to ${entityLabel(p, hit.id)} and stays where it is.`);
+        notes.push(`${placedLabel(p, d.id)} is not attached to ${placedLabel(p, hit.id)} and stays where it is.`);
         break;
       }
     }
@@ -219,7 +221,7 @@ export function transformSelection(p: ArchitectProject, ids: readonly string[], 
     if (t.kind === "move") g.position = r6(g.position + (axis === 0 ? t.dx : t.dy));
     else if (t.kind === "scale") g.position = r6(t.about[axis] + (g.position - t.about[axis]) * t.factor);
     else if (turned === 180) g.position = r6(2 * t.about[axis] - g.position);
-    else notes.push(`${entityLabel(p, g.id)} stays square to the sheet, so it was not turned. Grid lines turn only by a half turn.`);
+    else notes.push(`${placedLabel(p, g.id)} stays square to the sheet, so it was not turned. Grid lines turn only by a half turn.`);
   }
   if (t.kind === "rotate" || t.kind === "scale") {
     const carried = q.openings.filter((o) => wallIds.has(o.wallId) && moving.has(o.wallId)).length, one = carried === 1;
@@ -310,7 +312,7 @@ function copyOnce(q: ArchitectProject, p: ArchitectProject, sorted: Sorted, at: 
   for (const g of p.grids) {
     if (!moving.has(g.id)) continue;
     if (toLevel) { notes.add("Grid lines belong to the drawing, not to a level, so they were not copied to another level."); continue; }
-    if (Math.abs(Math.sin(radians)) > 1e-9) { notes.add(`${entityLabel(p, g.id)} stays square to the sheet, so it was not copied by a turn. Grid lines turn only by a half turn.`); continue; }
+    if (Math.abs(Math.sin(radians)) > 1e-9) { notes.add(`${placedLabel(p, g.id)} stays square to the sheet, so it was not copied by a turn. Grid lines turn only by a half turn.`); continue; }
     const copy = fresh(g), probe = at(g.axis === "x" ? [g.position, 0] : [0, g.position]);
     copy.position = r6(probe[g.axis === "x" ? 0 : 1]);
     copy.label = nextGridLabel(labels, g.label);
@@ -328,7 +330,7 @@ function copyOnce(q: ArchitectProject, p: ArchitectProject, sorted: Sorted, at: 
       if (!ref) continue;
       const mapped = made.get(ref.id);
       if (mapped) ref.id = mapped;
-      else { delete refsOf(copy)[key]; notes.add(`${entityLabel(p, d.id)} was copied as fixed points, because the element it follows was not copied.`); }
+      else { delete refsOf(copy)[key]; notes.add(`${placedLabel(p, d.id)} was copied as fixed points, because the element it follows was not copied.`); }
     }
     q.freeDimensions = [...(q.freeDimensions ?? []), copy];
     created.push(copy.id);
