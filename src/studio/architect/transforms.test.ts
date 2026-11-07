@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { demonstration, validateProject, distance, type ArchitectProject } from "./model.ts";
 import { designQuantities } from "./geometry.ts";
 import { previewDraft } from "./batchEdit.ts";
@@ -46,7 +47,7 @@ test("C-08: a move shifts what is selected by exactly the amount typed, keeps ev
   assert.deepEqual(q.section, { a: [500, 1550], b: [9500, 1550] });
   assert.deepEqual(q.openings, p.openings, "the window the wall hosts is stored against the wall, so it comes with it untouched");
   assert.deepEqual(q.dimensions, p.dimensions, "and so is the dimension the wall hosts");
-  assert.deepEqual(result.notes, ["Free dimension is not attached to Wall 1 and stays where it is.", "The closed rooms on Ground change: 2 before, 0 after."], "what to tell: a free dimension that was picked on the wall's ends is fixed numbers, and moving the top wall alone opens both rooms");
+  assert.deepEqual(result.notes, ["Free dimension from 0, 0 to 9000, 0 is not attached to Wall 1 and stays where it is.", "The closed rooms on Ground change: 2 before, 0 after."], "what to tell: a free dimension that was picked on the wall's ends is fixed numbers, and moving the top wall alone opens both rooms");
   assert.deepEqual(q.freeDimensions, p.freeDimensions);
 });
 
@@ -107,7 +108,7 @@ test("C-08: a door, a window or a hosted dimension selected without its wall sta
   assert.equal(mixed.draft.walls[4].a[0], 6100);
   assert.deepEqual(mixed.draft.openings, p.openings);
   assert.equal(mixed.notes.length, 3, "the door and the dimension are each named, and the rooms that change: " + mixed.notes.join(" | "));
-  assert.deepEqual(mixed.notes.filter((n) => /moves with its wall/.test(n)).map((n) => n.split(" moves")[0]).sort(), ["D01", "Dimension"]);
+  assert.deepEqual(mixed.notes.filter((n) => /moves with its wall/.test(n)).map((n) => n.split(" moves")[0]).sort(), ["D01", "Dimension of Wall 1, offset -650"], "the door is named by its tag, the dimension by whose it is and where it stands");
   const withItsWall = transformSelection(p, [door.id, p.walls[2].id], { kind: "move", dx: 100, dy: 0 });
   assert.ok(!withItsWall.notes.some((n) => /D01/.test(n)), "a door selected with its wall needs no note: it comes with the wall: " + withItsWall.notes.join(" | "));
   assert.deepEqual(withItsWall.draft.walls[2].a, [9100, 6000]);
@@ -253,6 +254,66 @@ test("C-08: a note about a free dimension names it by where it is, so two free d
     "Free dimension from 9000, 0 to 9000, 6000 was copied as fixed points, because the element it follows was not copied.",
   ], "the card says it once for each dimension that lost the wall it followed, not once for both");
   assert.equal(copied.draft.freeDimensions!.length, 4, "both were copied");
+});
+
+// ---- C-08, the follow-ups of 2026-11-08: every name on a Transform card is the object's name by where it is ----------------------------------------------------------------------
+type FreeDim = NonNullable<ArchitectProject["freeDimensions"]>[number];
+const freeDim = (extra: Record<string, unknown>) => ({ revision: 1, offset: 650, ...extra }) as unknown as FreeDim;
+
+test("C-08: the note that says a free dimension is not attached names the dimension, and the element it was picked on, by where each is", () => {
+  const p = c08Design(), level = p.levels[0].id, wall1 = p.walls[0];
+  // A second dimension picked on the start of Wall 1 and on a point of its own, attached to nothing: two dimensions on one wall used to give two identical sentences.
+  p.freeDimensions!.push(freeDim({ id: "c08-loose-b", levelId: level, a: [0, 0], b: [0, -3000] }));
+  const wall = transformSelection(p, [wall1.id], { kind: "move", dx: 100, dy: 0 });
+  assert.deepEqual(wall.notes.filter((n) => /not attached/.test(n)), [
+    "Free dimension from 0, 0 to 9000, 0 is not attached to Wall 1 and stays where it is.",
+    "Free dimension from 0, 0 to 0, -3000 is not attached to Wall 1 and stays where it is.",
+  ], "each dimension is named by where it is");
+  // One picked on the centre of the circle, one on the end of the reference line: a circle and a line carry only their kind in a label of their own.
+  p.freeDimensions!.push(freeDim({ id: "c08-loose-circle", levelId: level, a: [2000, 4000], b: [5000, 4000] }), freeDim({ id: "c08-loose-line", levelId: level, a: [1000, 1000], b: [1000, 3000] }));
+  const circle = transformSelection(p, ["c08-circle"], { kind: "move", dx: 100, dy: 0 });
+  assert.deepEqual(circle.notes.filter((n) => /not attached/.test(n)), ["Free dimension from 2000, 4000 to 5000, 4000 is not attached to Reference circle at 2000, 4000, radius 500 and stays where it is."], "the circle is named by where it is and how big");
+  const line = transformSelection(p, ["c08-line"], { kind: "move", dx: 100, dy: 0 });
+  assert.deepEqual(line.notes.filter((n) => /not attached/.test(n)), ["Free dimension from 1000, 1000 to 1000, 3000 is not attached to Reference line from 1000, 1000 to 3000, 1000 and stays where it is."], "the line is named by its two ends");
+});
+
+test("C-08: the element a free dimension follows is named by where it is when the dimension is selected without it", () => {
+  const p = c08Design(), level = p.levels[0].id;
+  p.freeDimensions!.push(
+    freeDim({ id: "c08-on-circle", levelId: level, a: [2000, 4000], b: [7000, 4000], aRef: { id: "c08-circle", end: "center" }, bRef: { id: "c08-arc", end: "center" } }),
+    freeDim({ id: "c08-on-line", levelId: level, a: [3000, 1000], b: [3000, 2500], aRef: { id: "c08-line", end: "b" } }),
+  );
+  const circle = transformSelection(p, ["c08-on-circle"], { kind: "move", dx: 100, dy: 0 });
+  assert.equal(circle.notes[0], "Free dimension from 2000, 4000 to 7000, 4000 follows Reference circle at 2000, 4000, radius 500, which is not selected, so it stays where it is. Select that too, or stop the dimension following it.", "the circle it follows is named by where it is and how big");
+  const line = transformSelection(p, ["c08-on-line"], { kind: "move", dx: 100, dy: 0 });
+  assert.equal(line.notes[0], "Free dimension from 3000, 1000 to 3000, 2500 follows Reference line from 1000, 1000 to 3000, 1000, which is not selected, so it stays where it is. Select that too, or stop the dimension following it.", "the line it follows is named by its two ends");
+  // With the circle selected as well the dimension goes with it, and nothing is said about either.
+  const both = transformSelection(p, ["c08-on-circle", "c08-circle", "c08-arc"], { kind: "move", dx: 100, dy: 0 });
+  assert.equal(both.refusal, null);
+  assert.ok(!both.notes.some((n) => /follows/.test(n)), both.notes.join(" | "));
+});
+
+test("C-08: a hosted dimension selected without its wall is named by whose it is and where it stands, so two on one wall are told apart, in a move and in a copy", () => {
+  const p = c08Design(), wall1 = p.walls[0];
+  p.dimensions.push({ id: "c08-hosted-b", revision: 1, wallId: wall1.id, offset: 900 } as ArchitectProject["dimensions"][number]);
+  const ids = [p.dimensions[0].id, "c08-hosted-b"];
+  const moved = transformSelection(p, ids, { kind: "move", dx: 100, dy: 0 });
+  assert.deepEqual(moved.notes, [
+    "Dimension of Wall 1, offset -650 moves with its wall, Wall 1, which is not selected, so it stays where it is.",
+    "Dimension of Wall 1, offset 900 moves with its wall, Wall 1, which is not selected, so it stays where it is.",
+  ], "they were two identical sentences");
+  const copied = copySelection(p, ids, { kind: "line", dx: 0, dy: 7000, copies: 1 });
+  assert.deepEqual(copied.notes.filter((n) => /is copied with its wall/.test(n)), [
+    "Dimension of Wall 1, offset -650 is copied with its wall, Wall 1, which is not selected, so it was not copied.",
+    "Dimension of Wall 1, offset 900 is copied with its wall, Wall 1, which is not selected, so it was not copied.",
+  ]);
+});
+
+test("C-08: one convention, every object a Transform card names goes through placedLabel, so a new sentence cannot name an object by its kind only by mistake", () => {
+  const source = readFileSync(new URL("./transforms.ts", import.meta.url), "utf8");
+  assert.ok(!/entityLabel\(/.test(source), "transforms.ts has a call that names an object by its kind only");
+  assert.match(source, /import \{ placedLabel \} from "\.\/affectedNames\.ts"/);
+  assert.ok(!/\bentityLabel\b/.test(source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")), "and it does not import entityLabel either");
 });
 
 test("C-08: the centre of a selection is the centre of the box round it, the words of a preview say what is done, and moving and moving back (or turning and turning back) returns the design to what it was", () => {
