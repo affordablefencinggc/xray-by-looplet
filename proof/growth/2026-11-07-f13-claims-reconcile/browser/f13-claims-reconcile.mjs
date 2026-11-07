@@ -237,6 +237,7 @@ async function runOne(spec) {
       const bytes = await page.screenshot({ path: join(runDir, file) });
       run.screenshots.push({ file: `${runsRoot}/${spec.name}/${file}`, label, viewport: page.viewportSize(), bytes: bytes.length, sha256: sha(bytes), ...pngInfo(bytes) });
     };
+    const verdict = async () => { const t = form.locator('[data-claim-measured="true"]'); return (await t.count()) > 0 ? t : form.locator('[data-construction-section="progress-claims"] ul').last(); };
     const poll = async (body, arg, label) => {
       for (let i = 0; i < 100; i += 1) {
         const ok = await page.evaluate(async ({ body, arg }) => { const { useStudio } = await import("/src/studio/store.ts"); return new Function("s", "arg", body)(useStudio.getState(), arg); }, { body, arg });
@@ -378,7 +379,7 @@ async function runOne(spec) {
     await fill(section("Claim line 6").getByLabel("Claim line cumulative quantity", { exact: true }), "7.501");
     seen = await calc();
     await verify("stateB-one-thousandth-over-the-measurement-is-reported", async () => same(seen, B));
-    await shot("04-stateB-over-by-0.001.png", "Claim 2 states 7.501 m of CABLE against 7.5 m measured: reported, with both figures in thousandths", page.locator(SHEET), "start");
+    await shot("04-stateB-over-by-0.001.png", "Claim 2 states 7.501 m of CABLE against 7.5 m measured: reported, with both figures in thousandths", await verdict(), "start");
 
     // ---- 5. State C: claim 3 lets PIPE fall (9), takes FILL over the contract (13 of 12) and leaves CABLE out.
     await press(form.getByRole("button", { name: "Add claim", exact: true }));
@@ -387,7 +388,7 @@ async function runOne(spec) {
     for (const [i, l] of LINES_C.slice(8).entries()) await addLine(9 + i, l);
     seen = await calc();
     await verify("stateC-falling-over-contract-and-unrestated-claims", async () => same(seen, C));
-    await shot("05-stateC-falling-over-contract.png", "Claim 3: PIPE falls to 9 (a negative amount), FILL passes the contract quantity, CABLE is not restated and is carried at 7.501, which is still more than measured", page.locator(SHEET), "start");
+    await shot("05-stateC-falling-over-contract.png", "Claim 3: PIPE falls to 9 (a negative amount), FILL passes the contract quantity, CABLE is not restated and is carried at 7.501, which is still more than measured", await verdict(), "start");
 
     // ---- 6. The measured evidence changes under the claim: the bottom wall joins Pipe installed; Cable's run is un-assigned; the Cable item is removed; Undo.
     await toTakeoff(); await focusSheet();
@@ -404,7 +405,7 @@ async function runOne(spec) {
     await openWorksheet();
     seen = await calc();
     await verify("stateE-a-run-un-assigned-leaves-the-claim-over-the-measurement", async () => same(seen, E));
-    await shot("06-stateE-cable-run-unassigned.png", "Cable's run un-assigned: Cable installed measures 0 m with 0 counted measurements and the carried 7.501 m is more than the 0 m measured", page.locator(SHEET), "start");
+    await shot("06-stateE-cable-run-unassigned.png", "Cable's run un-assigned: Cable installed measures 0 m with 0 counted measurements and the carried 7.501 m is more than the 0 m measured", await verdict(), "start");
     await toTakeoff();
     await press(page.getByRole("button", { name: "Remove Cable installed", exact: true }));
     const confirm = page.getByRole("button", { name: /^(Remove|Confirm|Delete)/ }).filter({ hasNotText: "Remove Cable installed" });
@@ -413,7 +414,7 @@ async function runOne(spec) {
     await openWorksheet();
     seen = await calc();
     await verify("stateF-a-removed-takeoff-item-is-said-in-words", async () => same(seen, F));
-    await shot("07-stateF-item-removed.png", "Cable installed removed while CABLE is linked to it: the sentence says so and CABLE leaves the measured table", page.locator(SHEET), "start");
+    await shot("07-stateF-item-removed.png", "Cable installed removed while CABLE is linked to it: the sentence says so and CABLE leaves the measured table", await verdict(), "start");
     await toTakeoff();
     await press(page.getByRole("button", { name: /^Undo/ }).first());
     await poll("return (s.job.takeoffItems ?? []).some((i) => i.name === 'Cable installed')", null, "item back after Undo");
