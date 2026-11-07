@@ -1,0 +1,115 @@
+✖ Restore puts the project's assistant tab back where it was (8.9265ms)
+✔ a project that was not an assistant tab does not become one (0.671ms)
+✖ the tab comes back at its place even when the other tabs changed in the meantime (0.6214ms)
+✖ two binned projects each come back to their own place, in either order (0.4877ms)
+✔ Restore still returns the registry to its exact bytes, and a bin move and restore touch no project record (0.6246ms)
+✔ the remembered place is not one of the project's own records and is gone after a restore (0.3126ms)
+✖ a permanent delete forgets the remembered place and leaves other projects' memory alone (0.7212ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 3
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 429.4772
+
+✖ failing tests:
+
+test at src\studio\projectRecycleBinTabs.test.ts:36:1
+✖ Restore puts the project's assistant tab back where it was (8.9265ms)
+  AssertionError [ERR_ASSERTION]: restored: the tab is back at its place
+  + actual - expected
+  
+    [
+  -   'job-a',
+      'job-b',
+      'job-open'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/projectRecycleBinTabs.test.ts:41:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'job-b', 'job-open' ],
+    expected: [ 'job-a', 'job-b', 'job-open' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\projectRecycleBinTabs.test.ts:51:1
+✖ the tab comes back at its place even when the other tabs changed in the meantime (0.6214ms)
+  AssertionError [ERR_ASSERTION]: place 1 of the list as it is now
+  + actual - expected
+  
+    [
+      'job-a',
+  -   'job-b',
+      'job-open',
+      'job-c'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/projectRecycleBinTabs.test.ts:56:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'job-a', 'job-open', 'job-c' ],
+    expected: [ 'job-a', 'job-b', 'job-open', 'job-c' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\projectRecycleBinTabs.test.ts:63:1
+✖ two binned projects each come back to their own place, in either order (0.4877ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'job-b',
+  -   'job-c',
+      'job-open'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/projectRecycleBinTabs.test.ts:68:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'job-b', 'job-open' ],
+    expected: [ 'job-b', 'job-c', 'job-open' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\projectRecycleBinTabs.test.ts:92:1
+✖ a permanent delete forgets the remembered place and leaves other projects' memory alone (0.7212ms)
+  AssertionError [ERR_ASSERTION]: the other project's place is still remembered
+  + actual - expected
+  
+    [
+  -   'job-b',
+      'job-open'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/projectRecycleBinTabs.test.ts:100:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'job-open' ],
+    expected: [ 'job-b', 'job-open' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

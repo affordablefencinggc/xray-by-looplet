@@ -3,6 +3,7 @@ import type { PlanContentStore } from "./documentContract.ts";
 import type { PhotoContentStore } from "./evidence.ts";
 import { FENCING_JOB_STORAGE_KEY, LEGACY_FENCING_JOB_STORAGE_KEY } from "./persistence.ts";
 import { BIN_RETENTION_DAYS, retentionOf, type Retention } from "./persistence/retention.ts";
+import { forgetBinnedTab, rememberBinnedTab, restoreBinnedTab } from "./projectBinTabs.ts";
 import { projectLocalKeys, type ProjectRecordStore } from "./projectData.ts";
 import {
   PROJECT_REGISTRY_KEY, entriesNewestFirst, readRegistryStrict, readTabs, serializeRegistry, shelfKey, writeTabs,
@@ -59,7 +60,9 @@ export function moveProjectToBin(storage: StorageLike, id: string, expectedRegis
   if (entry.deletedAt) throw Error("This project is already in the recycle bin.");
   if (!shelfIsIntact(storage, id)) throw Error("This project's saved record is missing or unreadable. Nothing was changed.");
   const next = { ...registry, entries: registry.entries.map(item => item.id === id ? { ...item, deletedAt: now } : item) };
-  return writeRegistry(storage, next, expectedRegistryRaw, "The move was not confirmed saved. Refresh the library to check its state.");
+  const written = writeRegistry(storage, next, expectedRegistryRaw, "The move was not confirmed saved. Refresh the library to check its state.");
+  rememberBinnedTab(storage, id); // B-08: the assistant prunes the tab of a binned project; Restore puts it back where it was
+  return written;
 }
 
 export function restoreProjectFromBin(storage: StorageLike, id: string, expectedRegistryRaw: string | null): ProjectRegistry {
@@ -67,7 +70,9 @@ export function restoreProjectFromBin(storage: StorageLike, id: string, expected
   if (!entry.deletedAt) throw Error("This project is not in the recycle bin.");
   if (!shelfIsIntact(storage, id)) throw Error("This project's saved record is missing or unreadable. It was not restored.");
   const next = { ...registry, entries: registry.entries.map(item => { if (item.id !== id) return item; const { deletedAt: _gone, ...rest } = item; return rest; }) };
-  return writeRegistry(storage, next, expectedRegistryRaw, "The restore was not confirmed saved. Refresh the library to check its state.");
+  const written = writeRegistry(storage, next, expectedRegistryRaw, "The restore was not confirmed saved. Refresh the library to check its state.");
+  restoreBinnedTab(storage, id);
+  return written;
 }
 
 export type PermanentDeleteStores = {
@@ -124,6 +129,7 @@ async function removeBinnedProject(storage: RecycleStorage, id: string, expected
   const next = { ...registry, entries: registry.entries.filter(item => item.id !== id) };
   writeRegistry(storage, next, expectedRegistryRaw, "The delete was not confirmed saved. Refresh the library to check its state.");
   writeTabs(storage, readTabs(storage).filter(tab => tab !== id));
+  forgetBinnedTab(storage, id);
   return { registry: next, removedKeys: keys, removedPlans: new Set(job.documents.filter(document => document.source !== "sample").map(document => document.id)).size, removedPhotos: photoIds.length, removedRecords };
 }
 

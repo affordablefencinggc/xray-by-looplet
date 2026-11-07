@@ -1,0 +1,267 @@
+{
+  "schema": "xray.b01-b07.project-library-reprove/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "startedAt": "2026-11-07T09:49:28.154Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "c7c2c3217c73ddf3233b63cefaee13e9541701fa",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "path": "proof/growth/2026-10-21-b04-browser-restart/fixture/Synthetic-B04-Source.svg",
+    "bytes": 274,
+    "sha256": "c0bfbc2aeda5d1b4d4b29d068680b4c5e10d1db449b96d3c542af1615ed13c08"
+  },
+  "input": "real file chooser, Playwright locator clicks (CDP mouse), keyboard typing",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "same-name-distinct-ids",
+          "pass": true,
+          "a": "job-10555295-9932-4a96-bc01-802433b56ea7",
+          "b": "job-b6f3e93a-f8bc-4e85-8e3d-af2cd1a10232",
+          "rows": [
+            {
+              "id": "job-b6f3e93a-f8bc-4e85-8e3d-af2cd1a10232",
+              "name": "Library proof"
+            },
+            {
+              "id": "job-10555295-9932-4a96-bc01-802433b56ea7",
+              "name": "Library proof"
+            },
+            {
+              "id": "job-fd00e37f-28b2-4aca-8291-251cb1900fd9",
+              "name": "New project"
+            }
+          ]
+        },
+        {
+          "id": "each-reopens-as-itself",
+          "pass": true,
+          "aRevision": 2,
+          "aSha256": "c0bfbc2aeda5d1b4d4b29d068680b4c5e10d1db449b96d3c542af1615ed13c08",
+          "bDocuments": 0,
+          "afterReloadOpen": "job-b6f3e93a-f8bc-4e85-8e3d-af2cd1a10232",
+          "aAfterReload": {
+            "revision": 2,
+            "sha256": "c0bfbc2aeda5d1b4d4b29d068680b4c5e10d1db449b96d3c542af1615ed13c08"
+          }
+        },
+        {
+          "id": "archived",
+          "pass": true,
+          "activeIds": [
+            "job-b6f3e93a-f8bc-4e85-8e3d-af2cd1a10232",
+            "job-fd00e37f-28b2-4aca-8291-251cb1900fd9"
+          ],
+          "registryBefore": {
+            "id": "job-10555295-9932-4a96-bc01-802433b56ea7",
+            "name": "Library proof",
+            "updatedAt": "2026-11-07T09:49:32.669Z",
+            "revision": 2
+          },
+          "registryArchived": {
+            "id": "job-10555295-9932-4a96-bc01-802433b56ea7",
+            "name": "Library proof",
+            "updatedAt": "2026-11-07T09:49:32.669Z",
+            "revision": 2,
+            "archived": true
+          },
+          "shelfSha256": "47b07b44b0bca348cc7e5446383a1a76748eb692b9909a720382222d3447dcd5"
+        },
+        {
+          "id": "restored-intact",
+          "pass": true,
+          "projectId": "job-10555295-9932-4a96-bc01-802433b56ea7",
+          "revision": 2,
+          "documents": [
+            {
+              "id": "document-5e940fec-e4ab-4e2f-ab71-1e3eead7ae6d",
+              "name": "Synthetic-B04-Source.svg",
+              "sha256": "c0bfbc2aeda5d1b4d4b29d068680b4c5e10d1db449b96d3c542af1615ed13c08"
+            }
+          ],
+          "sha256": "c0bfbc2aeda5d1b4d4b29d068680b4c5e10d1db449b96d3c542af1615ed13c08",
+          "registryRestored": {
+            "id": "job-10555295-9932-4a96-bc01-802433b56ea7",
+            "name": "Library proof",
+            "updatedAt": "2026-11-07T09:49:32.669Z",
+            "revision": 2,
+            "archived": false
+          }
+        },
+        {
+          "id": "browser-errors",
+          "pass": true,
+          "count": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-two-same-name-projects.png",
+          "label": "Two projects named \"Library proof\" with different ids in the library",
+          "bytes": 70959,
+          "sha256": "9714bb2105b3feea3543e0be84ca337de35c939be3d75ad405b9cbae0b8e0358",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-reopened-a.png",
+          "label": "Project A reopened after a reload: its own drawing and revision",
+          "bytes": 78645,
+          "sha256": "8ec0023e0c997d7eca84d6ab9767ff4b8b71eb19d1f7b9ceb64a67e6f896a4f7",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-a-archived.png",
+          "label": "A listed under Archived, gone from Active",
+          "bytes": 66822,
+          "sha256": "e5caab09880c94cfe3e36449e6642278303a004d0666cba035f6e6aff6cfc320",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-a-restored-and-open.png",
+          "label": "A restored and reopened: same id, revision and drawing bytes",
+          "bytes": 78645,
+          "sha256": "8ec0023e0c997d7eca84d6ab9767ff4b8b71eb19d1f7b9ceb64a67e6f896a4f7",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "same-name-distinct-ids",
+          "pass": true,
+          "a": "job-3703ea28-7d17-4575-8a96-897c0ca294c4",
+          "b": "job-303fa614-7648-4a86-94b3-6541bf463e0a",
+          "rows": [
+            {
+              "id": "job-303fa614-7648-4a86-94b3-6541bf463e0a",
+              "name": "Library proof"
+            },
+            {
+              "id": "job-3703ea28-7d17-4575-8a96-897c0ca294c4",
+              "name": "Library proof"
+            },
+            {
+              "id": "job-4cee3c78-9cf3-45ad-a899-f9df05812a64",
+              "name": "New project"
+            }
+          ]
+        },
+        {
+          "id": "each-reopens-as-itself",
+          "pass": true,
+          "aRevision": 2,
+          "aSha256": "c0bfbc2aeda5d1b4d4b29d068680b4c5e10d1db449b96d3c542af1615ed13c08",
+          "bDocuments": 0,
+          "afterReloadOpen": "job-303fa614-7648-4a86-94b3-6541bf463e0a",
+          "aAfterReload": {
+            "revision": 2,
+            "sha256": "c0bfbc2aeda5d1b4d4b29d068680b4c5e10d1db449b96d3c542af1615ed13c08"
+          }
+        },
+        {
+          "id": "archived",
+          "pass": true,
+          "activeIds": [
+            "job-303fa614-7648-4a86-94b3-6541bf463e0a",
+            "job-4cee3c78-9cf3-45ad-a899-f9df05812a64"
+          ],
+          "registryBefore": {
+            "id": "job-3703ea28-7d17-4575-8a96-897c0ca294c4",
+            "name": "Library proof",
+            "updatedAt": "2026-11-07T09:49:45.614Z",
+            "revision": 2
+          },
+          "registryArchived": {
+            "id": "job-3703ea28-7d17-4575-8a96-897c0ca294c4",
+            "name": "Library proof",
+            "updatedAt": "2026-11-07T09:49:45.614Z",
+            "revision": 2,
+            "archived": true
+          },
+          "shelfSha256": "370e7f01d4daf0221c18032702f49056b15d880d995c9087285576a088527b9a"
+        },
+        {
+          "id": "restored-intact",
+          "pass": true,
+          "projectId": "job-3703ea28-7d17-4575-8a96-897c0ca294c4",
+          "revision": 2,
+          "documents": [
+            {
+              "id": "document-9b6c876c-311c-4b73-bfd4-dbc9838ece18",
+              "name": "Synthetic-B04-Source.svg",
+              "sha256": "c0bfbc2aeda5d1b4d4b29d068680b4c5e10d1db449b96d3c542af1615ed13c08"
+            }
+          ],
+          "sha256": "c0bfbc2aeda5d1b4d4b29d068680b4c5e10d1db449b96d3c542af1615ed13c08",
+          "registryRestored": {
+            "id": "job-3703ea28-7d17-4575-8a96-897c0ca294c4",
+            "name": "Library proof",
+            "updatedAt": "2026-11-07T09:49:45.614Z",
+            "revision": 2,
+            "archived": false
+          }
+        },
+        {
+          "id": "browser-errors",
+          "pass": true,
+          "count": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-two-same-name-projects.png",
+          "label": "Two projects named \"Library proof\" with different ids in the library",
+          "bytes": 102601,
+          "sha256": "84e76036accdb76ee7cf7f97d3841a9bb37c03a2dd129b7c0ae5329b97fa10a4",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-reopened-a.png",
+          "label": "Project A reopened after a reload: its own drawing and revision",
+          "bytes": 81155,
+          "sha256": "c181ae44ef7dcfc91470e2c162ee1879971cd39c862db26e6aa2857ec2ac7650",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-a-archived.png",
+          "label": "A listed under Archived, gone from Active",
+          "bytes": 85264,
+          "sha256": "9e9f986a7cd13c4176f8d84c5074507c1a90295b6945b5f1e4db429a70e41bbd",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-a-restored-and-open.png",
+          "label": "A restored and reopened: same id, revision and drawing bytes",
+          "bytes": 81155,
+          "sha256": "c181ae44ef7dcfc91470e2c162ee1879971cd39c862db26e6aa2857ec2ac7650",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-11-07T09:49:54.447Z"
+}
