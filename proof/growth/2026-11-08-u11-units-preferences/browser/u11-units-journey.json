@@ -1,0 +1,1213 @@
+{
+  "schema": "xray.u11.units-journey/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "green",
+  "startedAt": "2026-11-07T21:31:09.677Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "pdf": {
+      "path": "proof/growth/2026-10-18-audit-to-az/fixtures/rotation-calibration-two-sheet-synthetic.pdf",
+      "sha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2"
+    }
+  },
+  "source": {
+    "commit": "fdddc307e44bab8ec019219dc195118fd1c72e81",
+    "subject": "docs(register): wave 103: U-09 and Q-12 re-assessed in a browser, C-08 S1 to S4 dimensions proved in a browser; all stay partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "m0-stored-values-as-typed",
+          "pass": true,
+          "stored": {
+            "runs": [
+              {
+                "label": "Run 01",
+                "lengthM": 4,
+                "sheet": 0
+              }
+            ],
+            "items": [
+              {
+                "name": "Boundary fence",
+                "packSize": 6,
+                "wastePercent": 10
+              }
+            ],
+            "calibrations": [
+              {
+                "sheet": 0,
+                "locked": true,
+                "metresPerUnit": 0.01
+              },
+              {
+                "sheet": 1,
+                "locked": false,
+                "metresPerUnit": 1
+              }
+            ],
+            "lines": [
+              {
+                "quantity": "12.5",
+                "unit": "m",
+                "rate": 18.2,
+                "amount": "227.50"
+              }
+            ]
+          }
+        },
+        {
+          "id": "m0-metric-screens-read-metres",
+          "pass": true,
+          "rails": "Rails 12.5 m x 18.20 = AUD 227.50 | tax not stated Typed rate: Rails (m) | revision 1 | Entered by the estimator | effective 2026-11-08 Typed in X-Ray on 2026-1"
+        },
+        {
+          "id": "flip-to-imperial-writes-only-the-preference",
+          "pass": true,
+          "diff": [
+            "+ls:xray:unit-system:v1"
+          ]
+        },
+        {
+          "id": "flip-to-imperial-stored-values-unchanged",
+          "pass": true,
+          "before": {
+            "runs": [
+              {
+                "label": "Run 01",
+                "lengthM": 4,
+                "sheet": 0
+              }
+            ],
+            "items": [
+              {
+                "name": "Boundary fence",
+                "packSize": 6,
+                "wastePercent": 10
+              }
+            ],
+            "calibrations": [
+              {
+                "sheet": 0,
+                "locked": true,
+                "metresPerUnit": 0.01
+              },
+              {
+                "sheet": 1,
+                "locked": false,
+                "metresPerUnit": 1
+              }
+            ],
+            "lines": [
+              {
+                "quantity": "12.5",
+                "unit": "m",
+                "rate": 18.2,
+                "amount": "227.50"
+              }
+            ]
+          },
+          "after": {
+            "runs": [
+              {
+                "label": "Run 01",
+                "lengthM": 4,
+                "sheet": 0
+              }
+            ],
+            "items": [
+              {
+                "name": "Boundary fence",
+                "packSize": 6,
+                "wastePercent": 10
+              }
+            ],
+            "calibrations": [
+              {
+                "sheet": 0,
+                "locked": true,
+                "metresPerUnit": 0.01
+              },
+              {
+                "sheet": 1,
+                "locked": false,
+                "metresPerUnit": 1
+              }
+            ],
+            "lines": [
+              {
+                "quantity": "12.5",
+                "unit": "m",
+                "rate": 18.2,
+                "amount": "227.50"
+              }
+            ]
+          }
+        },
+        {
+          "id": "imperial-run-reads-feet-inches",
+          "pass": true,
+          "expected": "13' 1 1/2\"",
+          "shown": "Run 01 | sheet 1 13' 1 1/2\"x"
+        },
+        {
+          "id": "imperial-existing-pack-reads-feet-inches",
+          "pass": true,
+          "expected": "19' 8 1/4\"",
+          "shown": "19' 8 1/4\""
+        },
+        {
+          "id": "imperial-existing-line-reads-per-foot-and-keeps-its-amount",
+          "pass": true,
+          "shown": "Rails 41.01 ft x 5.54736 = AUD 227.50 | tax not stated Typed rate: Rails (m) | revision 1 | Entered by the estimator | effective 2026-11-08 Typed in X-Ray on 2026-11-08; not from a supplier price shee"
+        },
+        {
+          "id": "imperial-refused-pack-says-why",
+          "pass": true,
+          "said": [
+            "Inches after feet must be less than 12."
+          ]
+        },
+        {
+          "id": "imperial-refused-pack-keeps-the-typed-text",
+          "pass": true,
+          "pack": "13' 14\""
+        },
+        {
+          "id": "imperial-refused-pack-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "imperial-pack-saved-in-metres",
+          "pass": true,
+          "stored": 6.248,
+          "expected": "6.2484",
+          "note": "kept to the nearest millimetre"
+        },
+        {
+          "id": "imperial-typed-pack-reads-as-typed",
+          "pass": true,
+          "shown": "20' 6\""
+        },
+        {
+          "id": "imperial-refused-quantity-says-why",
+          "pass": true,
+          "said": [
+            "Type the quantity in feet, such as 13.5, or in feet and inches, such as 13' 6\"."
+          ]
+        },
+        {
+          "id": "imperial-refused-quantity-keeps-the-typed-text-and-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "imperial-typed-line-saved-in-metres",
+          "pass": true,
+          "stored": [
+            {
+              "quantity": "12.5",
+              "unit": "m",
+              "rate": 18.2,
+              "amount": "227.50"
+            },
+            {
+              "quantity": "6.096",
+              "unit": "m",
+              "rate": 41.010499,
+              "amount": "250.00"
+            }
+          ],
+          "expectedRate": "41.010499",
+          "expectedQuantity": "6.096"
+        },
+        {
+          "id": "imperial-typed-line-reads-per-foot",
+          "pass": true,
+          "shown": "Posts 20.00 ft x 12.50 = AUD 250.00 | tax not stated Typed rate: Posts (m) | revision 1 | Entered by the estimator | effective 2026-11-08 Typed in X-Ray on 2026-11-08; not from a supplier price sheet "
+        },
+        {
+          "id": "imperial-typed-content-wrote-project-records-and-not-the-preference",
+          "pass": true,
+          "diff": [
+            "~ls:xray.recovery-journal/v1",
+            "~ls:xray:fencing-job:v2",
+            "~ls:xray:price-books:v1:<project>",
+            "~ls:xray:typed-rate-draft:v1:<project>"
+          ]
+        },
+        {
+          "id": "back-in-metric-writes-only-the-preference-removal",
+          "pass": true,
+          "diff": [
+            "-ls:xray:unit-system:v1"
+          ]
+        },
+        {
+          "id": "back-in-metric-stored-values-unchanged",
+          "pass": true,
+          "before": {
+            "runs": [
+              {
+                "label": "Run 01",
+                "lengthM": 4,
+                "sheet": 0
+              }
+            ],
+            "items": [
+              {
+                "name": "Boundary fence",
+                "packSize": 6,
+                "wastePercent": 10
+              },
+              {
+                "name": "Rail",
+                "packSize": 6.248,
+                "wastePercent": 0
+              }
+            ],
+            "calibrations": [
+              {
+                "sheet": 0,
+                "locked": true,
+                "metresPerUnit": 0.01
+              },
+              {
+                "sheet": 1,
+                "locked": false,
+                "metresPerUnit": 1
+              }
+            ],
+            "lines": [
+              {
+                "quantity": "12.5",
+                "unit": "m",
+                "rate": 18.2,
+                "amount": "227.50"
+              },
+              {
+                "quantity": "6.096",
+                "unit": "m",
+                "rate": 41.010499,
+                "amount": "250.00"
+              }
+            ]
+          },
+          "after": {
+            "runs": [
+              {
+                "label": "Run 01",
+                "lengthM": 4,
+                "sheet": 0
+              }
+            ],
+            "items": [
+              {
+                "name": "Boundary fence",
+                "packSize": 6,
+                "wastePercent": 10
+              },
+              {
+                "name": "Rail",
+                "packSize": 6.248,
+                "wastePercent": 0
+              }
+            ],
+            "calibrations": [
+              {
+                "sheet": 0,
+                "locked": true,
+                "metresPerUnit": 0.01
+              },
+              {
+                "sheet": 1,
+                "locked": false,
+                "metresPerUnit": 1
+              }
+            ],
+            "lines": [
+              {
+                "quantity": "12.5",
+                "unit": "m",
+                "rate": 18.2,
+                "amount": "227.50"
+              },
+              {
+                "quantity": "6.096",
+                "unit": "m",
+                "rate": 41.010499,
+                "amount": "250.00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "back-in-metric-pack-reads-in-metres",
+          "pass": true,
+          "shown": "6.248",
+          "expected": "6.2484"
+        },
+        {
+          "id": "back-in-metric-typed-line-reads-per-metre",
+          "pass": true,
+          "shown": "Posts 6.096 m x 41.010499 = AUD 250.00 | tax not stated Typed rate: Posts (m) | revision 1 | Entered by the estimator | effective 2026-11-08 Typed in X-Ray on 2026-11-08; not from a supplier price she"
+        },
+        {
+          "id": "three-more-round-trips-leave-every-record-byte-for-byte",
+          "pass": true,
+          "bad": []
+        },
+        {
+          "id": "csv-export-is-byte-for-byte-the-same-in-both-systems",
+          "pass": true,
+          "metric": "7da2aab261b08120",
+          "imperial": "7da2aab261b08120",
+          "header": "\"Drawing\",\"Item\",\"Measures\",\"Unit\",\"Sheet\",\"Measurements\",\"Quantity (m or m2 or ea per Unit)\",\"WastePercent\",\"OrderQuantity (m or m2 or ea per Unit)\",\"Uncounted"
+        },
+        {
+          "id": "reload-in-imperial-keeps-the-choice-and-every-record",
+          "pass": true,
+          "unit": "imperial",
+          "diff": []
+        },
+        {
+          "id": "second-window-starts-in-the-choice-of-the-first",
+          "pass": true,
+          "seen": "imperial"
+        },
+        {
+          "id": "second-window-follows-the-first",
+          "pass": true,
+          "followed": "metric"
+        },
+        {
+          "id": "second-window-and-the-flip-wrote-no-project-record",
+          "pass": true,
+          "projectKeys": [],
+          "all": [
+            "-ls:xray:unit-system:v1"
+          ]
+        },
+        {
+          "id": "damaged-preference-reads-as-metric",
+          "pass": true,
+          "unit": "metric"
+        },
+        {
+          "id": "damaged-preference-is-left-as-found-and-nothing-else-changes",
+          "pass": true,
+          "kept": "IMPERIAL ",
+          "diff": []
+        },
+        {
+          "id": "blocked-write-says-this-visit-only",
+          "pass": true,
+          "panel": "ures and exports stay metric. This changes what you see and how a typed figure is read. This browser could not keep the choice, so it holds for this visit only.",
+          "unitNow": "imperial"
+        },
+        {
+          "id": "blocked-write-writes-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "design-screen-reads-the-same-in-both-systems",
+          "pass": true,
+          "metric": {
+            "millimetres": [
+              "0 mm"
+            ],
+            "feetAndInches": []
+          },
+          "imperial": {
+            "millimetres": [
+              "0 mm"
+            ],
+            "feetAndInches": []
+          },
+          "wallInputs": [
+            "Exact drawing length mm=",
+            "Note letter height="
+          ]
+        },
+        {
+          "id": "no-browser-errors",
+          "pass": true,
+          "errors": []
+        }
+      ],
+      "gaps": [
+        {
+          "id": "blocked-write-note-is-forgotten-when-settings-is-reopened",
+          "status": "GAP",
+          "expected": "while the choice is held for this visit only, the Units panel keeps saying so",
+          "observed": {
+            "panelNow": "s. Saved figures and exports stay metric. This changes what you see and how a typed figure is read. Kept on this device.",
+            "imperialStillChosen": true
+          }
+        }
+      ],
+      "observed": [
+        {
+          "id": "second-window-first-words",
+          "value": "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while 77431f3f-0d60-448d-bc0d-ccd4c9e0535e holds the session. Take Over Session Retry"
+        },
+        {
+          "id": "second-window-storage-names",
+          "value": [
+            "-ls:xray:unit-system:v1"
+          ]
+        },
+        {
+          "id": "design-visualise-checks-in-metric-and-in-imperial",
+          "value": {
+            "Metric": {
+              "design": {
+                "millimetres": [
+                  "0 mm"
+                ],
+                "feetAndInches": []
+              },
+              "wallInputs": [
+                "Exact drawing length mm=",
+                "Note letter height="
+              ],
+              "visualise": [
+                "600 mm",
+                "400 mm",
+                "600 mm",
+                "400 mm"
+              ],
+              "checks": []
+            },
+            "Imperial": {
+              "design": {
+                "millimetres": [
+                  "0 mm"
+                ],
+                "feetAndInches": []
+              },
+              "wallInputs": [
+                "Exact drawing length mm=",
+                "Note letter height="
+              ],
+              "visualise": [
+                "600 mm",
+                "400 mm",
+                "600 mm",
+                "400 mm"
+              ],
+              "checks": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "m0-stored-values-as-typed",
+          "pass": true,
+          "stored": {
+            "runs": [
+              {
+                "label": "Run 01",
+                "lengthM": 4,
+                "sheet": 0
+              }
+            ],
+            "items": [
+              {
+                "name": "Boundary fence",
+                "packSize": 6,
+                "wastePercent": 10
+              }
+            ],
+            "calibrations": [
+              {
+                "sheet": 0,
+                "locked": true,
+                "metresPerUnit": 0.01
+              },
+              {
+                "sheet": 1,
+                "locked": false,
+                "metresPerUnit": 1
+              }
+            ],
+            "lines": [
+              {
+                "quantity": "12.5",
+                "unit": "m",
+                "rate": 18.2,
+                "amount": "227.50"
+              }
+            ]
+          }
+        },
+        {
+          "id": "m0-metric-screens-read-metres",
+          "pass": true,
+          "rails": "Rails 12.5 m x 18.20 = AUD 227.50 | tax not stated Typed rate: Rails (m) | revision 1 | Entered by the estimator | effective 2026-11-08 Typed in X-Ray on 2026-1"
+        },
+        {
+          "id": "flip-to-imperial-writes-only-the-preference",
+          "pass": true,
+          "diff": [
+            "+ls:xray:unit-system:v1"
+          ]
+        },
+        {
+          "id": "flip-to-imperial-stored-values-unchanged",
+          "pass": true,
+          "before": {
+            "runs": [
+              {
+                "label": "Run 01",
+                "lengthM": 4,
+                "sheet": 0
+              }
+            ],
+            "items": [
+              {
+                "name": "Boundary fence",
+                "packSize": 6,
+                "wastePercent": 10
+              }
+            ],
+            "calibrations": [
+              {
+                "sheet": 0,
+                "locked": true,
+                "metresPerUnit": 0.01
+              },
+              {
+                "sheet": 1,
+                "locked": false,
+                "metresPerUnit": 1
+              }
+            ],
+            "lines": [
+              {
+                "quantity": "12.5",
+                "unit": "m",
+                "rate": 18.2,
+                "amount": "227.50"
+              }
+            ]
+          },
+          "after": {
+            "runs": [
+              {
+                "label": "Run 01",
+                "lengthM": 4,
+                "sheet": 0
+              }
+            ],
+            "items": [
+              {
+                "name": "Boundary fence",
+                "packSize": 6,
+                "wastePercent": 10
+              }
+            ],
+            "calibrations": [
+              {
+                "sheet": 0,
+                "locked": true,
+                "metresPerUnit": 0.01
+              },
+              {
+                "sheet": 1,
+                "locked": false,
+                "metresPerUnit": 1
+              }
+            ],
+            "lines": [
+              {
+                "quantity": "12.5",
+                "unit": "m",
+                "rate": 18.2,
+                "amount": "227.50"
+              }
+            ]
+          }
+        },
+        {
+          "id": "imperial-run-reads-feet-inches",
+          "pass": true,
+          "expected": "13' 1 1/2\"",
+          "shown": "Run 01 | sheet 1 13' 1 1/2\"x"
+        },
+        {
+          "id": "imperial-existing-pack-reads-feet-inches",
+          "pass": true,
+          "expected": "19' 8 1/4\"",
+          "shown": "19' 8 1/4\""
+        },
+        {
+          "id": "imperial-existing-line-reads-per-foot-and-keeps-its-amount",
+          "pass": true,
+          "shown": "Rails 41.01 ft x 5.54736 = AUD 227.50 | tax not stated Typed rate: Rails (m) | revision 1 | Entered by the estimator | effective 2026-11-08 Typed in X-Ray on 2026-11-08; not from a supplier price shee"
+        },
+        {
+          "id": "imperial-refused-pack-says-why",
+          "pass": true,
+          "said": [
+            "Inches after feet must be less than 12."
+          ]
+        },
+        {
+          "id": "imperial-refused-pack-keeps-the-typed-text",
+          "pass": true,
+          "pack": "13' 14\""
+        },
+        {
+          "id": "imperial-refused-pack-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "imperial-pack-saved-in-metres",
+          "pass": true,
+          "stored": 6.248,
+          "expected": "6.2484",
+          "note": "kept to the nearest millimetre"
+        },
+        {
+          "id": "imperial-typed-pack-reads-as-typed",
+          "pass": true,
+          "shown": "20' 6\""
+        },
+        {
+          "id": "imperial-refused-quantity-says-why",
+          "pass": true,
+          "said": [
+            "Type the quantity in feet, such as 13.5, or in feet and inches, such as 13' 6\"."
+          ]
+        },
+        {
+          "id": "imperial-refused-quantity-keeps-the-typed-text-and-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "imperial-typed-line-saved-in-metres",
+          "pass": true,
+          "stored": [
+            {
+              "quantity": "12.5",
+              "unit": "m",
+              "rate": 18.2,
+              "amount": "227.50"
+            },
+            {
+              "quantity": "6.096",
+              "unit": "m",
+              "rate": 41.010499,
+              "amount": "250.00"
+            }
+          ],
+          "expectedRate": "41.010499",
+          "expectedQuantity": "6.096"
+        },
+        {
+          "id": "imperial-typed-line-reads-per-foot",
+          "pass": true,
+          "shown": "Posts 20.00 ft x 12.50 = AUD 250.00 | tax not stated Typed rate: Posts (m) | revision 1 | Entered by the estimator | effective 2026-11-08 Typed in X-Ray on 2026-11-08; not from a supplier price sheet "
+        },
+        {
+          "id": "imperial-typed-content-wrote-project-records-and-not-the-preference",
+          "pass": true,
+          "diff": [
+            "~ls:xray.recovery-journal/v1",
+            "~ls:xray:fencing-job:v2",
+            "~ls:xray:price-books:v1:<project>",
+            "~ls:xray:typed-rate-draft:v1:<project>"
+          ]
+        },
+        {
+          "id": "back-in-metric-writes-only-the-preference-removal",
+          "pass": true,
+          "diff": [
+            "-ls:xray:unit-system:v1"
+          ]
+        },
+        {
+          "id": "back-in-metric-stored-values-unchanged",
+          "pass": true,
+          "before": {
+            "runs": [
+              {
+                "label": "Run 01",
+                "lengthM": 4,
+                "sheet": 0
+              }
+            ],
+            "items": [
+              {
+                "name": "Boundary fence",
+                "packSize": 6,
+                "wastePercent": 10
+              },
+              {
+                "name": "Rail",
+                "packSize": 6.248,
+                "wastePercent": 0
+              }
+            ],
+            "calibrations": [
+              {
+                "sheet": 0,
+                "locked": true,
+                "metresPerUnit": 0.01
+              },
+              {
+                "sheet": 1,
+                "locked": false,
+                "metresPerUnit": 1
+              }
+            ],
+            "lines": [
+              {
+                "quantity": "12.5",
+                "unit": "m",
+                "rate": 18.2,
+                "amount": "227.50"
+              },
+              {
+                "quantity": "6.096",
+                "unit": "m",
+                "rate": 41.010499,
+                "amount": "250.00"
+              }
+            ]
+          },
+          "after": {
+            "runs": [
+              {
+                "label": "Run 01",
+                "lengthM": 4,
+                "sheet": 0
+              }
+            ],
+            "items": [
+              {
+                "name": "Boundary fence",
+                "packSize": 6,
+                "wastePercent": 10
+              },
+              {
+                "name": "Rail",
+                "packSize": 6.248,
+                "wastePercent": 0
+              }
+            ],
+            "calibrations": [
+              {
+                "sheet": 0,
+                "locked": true,
+                "metresPerUnit": 0.01
+              },
+              {
+                "sheet": 1,
+                "locked": false,
+                "metresPerUnit": 1
+              }
+            ],
+            "lines": [
+              {
+                "quantity": "12.5",
+                "unit": "m",
+                "rate": 18.2,
+                "amount": "227.50"
+              },
+              {
+                "quantity": "6.096",
+                "unit": "m",
+                "rate": 41.010499,
+                "amount": "250.00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "back-in-metric-pack-reads-in-metres",
+          "pass": true,
+          "shown": "6.248",
+          "expected": "6.2484"
+        },
+        {
+          "id": "back-in-metric-typed-line-reads-per-metre",
+          "pass": true,
+          "shown": "Posts 6.096 m x 41.010499 = AUD 250.00 | tax not stated Typed rate: Posts (m) | revision 1 | Entered by the estimator | effective 2026-11-08 Typed in X-Ray on 2026-11-08; not from a supplier price she"
+        },
+        {
+          "id": "three-more-round-trips-leave-every-record-byte-for-byte",
+          "pass": true,
+          "bad": []
+        },
+        {
+          "id": "csv-export-is-byte-for-byte-the-same-in-both-systems",
+          "pass": true,
+          "metric": "7da2aab261b08120",
+          "imperial": "7da2aab261b08120",
+          "header": "\"Drawing\",\"Item\",\"Measures\",\"Unit\",\"Sheet\",\"Measurements\",\"Quantity (m or m2 or ea per Unit)\",\"WastePercent\",\"OrderQuantity (m or m2 or ea per Unit)\",\"Uncounted"
+        },
+        {
+          "id": "reload-in-imperial-keeps-the-choice-and-every-record",
+          "pass": true,
+          "unit": "imperial",
+          "diff": []
+        },
+        {
+          "id": "second-window-starts-in-the-choice-of-the-first",
+          "pass": true,
+          "seen": "imperial"
+        },
+        {
+          "id": "second-window-follows-the-first",
+          "pass": true,
+          "followed": "metric"
+        },
+        {
+          "id": "second-window-and-the-flip-wrote-no-project-record",
+          "pass": true,
+          "projectKeys": [],
+          "all": [
+            "-ls:xray:unit-system:v1"
+          ]
+        },
+        {
+          "id": "damaged-preference-reads-as-metric",
+          "pass": true,
+          "unit": "metric"
+        },
+        {
+          "id": "damaged-preference-is-left-as-found-and-nothing-else-changes",
+          "pass": true,
+          "kept": "IMPERIAL ",
+          "diff": []
+        },
+        {
+          "id": "blocked-write-says-this-visit-only",
+          "pass": true,
+          "panel": "ures and exports stay metric. This changes what you see and how a typed figure is read. This browser could not keep the choice, so it holds for this visit only.",
+          "unitNow": "imperial"
+        },
+        {
+          "id": "blocked-write-writes-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "design-screen-reads-the-same-in-both-systems",
+          "pass": true,
+          "metric": {
+            "millimetres": [
+              "0 mm"
+            ],
+            "feetAndInches": []
+          },
+          "imperial": {
+            "millimetres": [
+              "0 mm"
+            ],
+            "feetAndInches": []
+          },
+          "wallInputs": [
+            "Exact drawing length mm=",
+            "Note letter height="
+          ]
+        },
+        {
+          "id": "no-browser-errors",
+          "pass": true,
+          "errors": []
+        }
+      ],
+      "gaps": [
+        {
+          "id": "blocked-write-note-is-forgotten-when-settings-is-reopened",
+          "status": "GAP",
+          "expected": "while the choice is held for this visit only, the Units panel keeps saying so",
+          "observed": {
+            "panelNow": "s. Saved figures and exports stay metric. This changes what you see and how a typed figure is read. Kept on this device.",
+            "imperialStillChosen": true
+          }
+        }
+      ],
+      "observed": [
+        {
+          "id": "second-window-first-words",
+          "value": "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while ac1d7123-8cce-4acb-81d0-69e9d01bdbf7 holds the session. Take Over Session Retry"
+        },
+        {
+          "id": "second-window-storage-names",
+          "value": [
+            "-ls:xray:unit-system:v1"
+          ]
+        },
+        {
+          "id": "design-visualise-checks-in-metric-and-in-imperial",
+          "value": {
+            "Metric": {
+              "design": {
+                "millimetres": [
+                  "0 mm"
+                ],
+                "feetAndInches": []
+              },
+              "wallInputs": [
+                "Exact drawing length mm=",
+                "Note letter height="
+              ],
+              "visualise": [
+                "600 mm",
+                "400 mm",
+                "600 mm",
+                "400 mm"
+              ],
+              "checks": []
+            },
+            "Imperial": {
+              "design": {
+                "millimetres": [
+                  "0 mm"
+                ],
+                "feetAndInches": []
+              },
+              "wallInputs": [
+                "Exact drawing length mm=",
+                "Note letter height="
+              ],
+              "visualise": [
+                "600 mm",
+                "400 mm",
+                "600 mm",
+                "400 mm"
+              ],
+              "checks": []
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "metric: the project before the first flip",
+      "file": "runs/desktop-1280x800/01-metric-before.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129666,
+      "sha256": "29da5979c428e362ae1cdb92745b5c9841b08c7c3f3312871feee6643966a66b"
+    },
+    {
+      "kind": "imperial: the same saved figures, shown in feet and inches",
+      "file": "runs/desktop-1280x800/02-imperial-after-flip.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126087,
+      "sha256": "ae6bdc7073cf39ec9d454568c6244c1d7b27f9a3fa54a88448b88e0181dbcb5f"
+    },
+    {
+      "kind": "imperial: a pack of 13 ft 14 in refused, the text kept",
+      "file": "runs/desktop-1280x800/03-imperial-refused-pack.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131564,
+      "sha256": "65d9f96cafd00c28c7307f87c8b034ecebf5f55e558aa15eb07b35c1a1f0ff64"
+    },
+    {
+      "kind": "imperial: a line typed per foot, saved in metres",
+      "file": "runs/desktop-1280x800/04-imperial-typed-line.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123789,
+      "sha256": "b9f18f3ae4e579e997f742f4bcc208bf478dda9edcb75e359ec8d9b6f7956637"
+    },
+    {
+      "kind": "metric again: the typed-in-feet line reads in metres",
+      "file": "runs/desktop-1280x800/05-metric-after-round-trip.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123893,
+      "sha256": "13a10f6d33e3f4340012eece935d5bfe6598384b1dd7697d6ccd40b827c261f2"
+    },
+    {
+      "kind": "a browser that cannot keep the choice says, right after the click, that it holds for this visit only",
+      "file": "runs/desktop-1280x800/06-blocked-write-note.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 136191,
+      "sha256": "acd6a92da96b2e6d3d5c0820c605d8c222431fc39c8fd5c23776dddf392ddf38"
+    },
+    {
+      "kind": "Settings opened again in a browser that could not keep the choice: Imperial is still in use for this visit",
+      "file": "runs/desktop-1280x800/06-blocked-write-reopened.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 133945,
+      "sha256": "72964446539df22dd3ba933a2f4f50c491e38679fcb6c5522a182cd0f5eaf09e"
+    },
+    {
+      "kind": "Design with the demonstration loaded while imperial is chosen",
+      "file": "runs/desktop-1280x800/07-design-under-imperial.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129340,
+      "sha256": "b3e56e8e4fe3caf572919e84805f7b73695056091e3df000de7ce1c6af707dc0"
+    },
+    {
+      "kind": "metric: the project before the first flip",
+      "file": "runs/tablet-834x1112/01-metric-before.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113129,
+      "sha256": "1585cac1af94f89c630e9e9bc87ba5a08725b558e47927c740b5ec76519cf95a"
+    },
+    {
+      "kind": "imperial: the same saved figures, shown in feet and inches",
+      "file": "runs/tablet-834x1112/02-imperial-after-flip.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108937,
+      "sha256": "5b6798bb041afd5212800837e1cd09de2151e713cf67a8a414257826257f7962"
+    },
+    {
+      "kind": "imperial: a pack of 13 ft 14 in refused, the text kept",
+      "file": "runs/tablet-834x1112/03-imperial-refused-pack.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 107826,
+      "sha256": "5e1a461330a1ca029d9fef293a7698ae29be1d378079a47aa498e9a5d21fd175"
+    },
+    {
+      "kind": "imperial: a line typed per foot, saved in metres",
+      "file": "runs/tablet-834x1112/04-imperial-typed-line.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93760,
+      "sha256": "d1cc33004758bb90b49d4a18cd024e1a9f203139862ae20188a676822a758680"
+    },
+    {
+      "kind": "metric again: the typed-in-feet line reads in metres",
+      "file": "runs/tablet-834x1112/05-metric-after-round-trip.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 99854,
+      "sha256": "b44b379b0c78ac28769571360402f37261cc5289e969a3aa671ab7918086406f"
+    },
+    {
+      "kind": "a browser that cannot keep the choice says, right after the click, that it holds for this visit only",
+      "file": "runs/tablet-834x1112/06-blocked-write-note.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 147722,
+      "sha256": "2665c51c021a3e8645ff5c0afd63055212548ad7257bfb210218682383bd1e27"
+    },
+    {
+      "kind": "Settings opened again in a browser that could not keep the choice: Imperial is still in use for this visit",
+      "file": "runs/tablet-834x1112/06-blocked-write-reopened.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 145035,
+      "sha256": "b9d3f2bf2b6cd318223f0a447ce48bf21b26a197aa18538a7cb6d273dacc3228"
+    },
+    {
+      "kind": "Design with the demonstration loaded while imperial is chosen",
+      "file": "runs/tablet-834x1112/07-design-under-imperial.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 128152,
+      "sha256": "942af538e375371cddfd3e1416151239763d818d1c6b5b8583c664ed78a2c5d3"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "break": null,
+  "breakWhy": null,
+  "predictedRed": [],
+  "expectations": {
+    "run4mAsFeetInches": "13' 1 1/2\"",
+    "pack6mAsFeetInches": "19' 8 1/4\"",
+    "pack20ft6inAsMetres": "6.2484",
+    "twentyFeetAsMetres": "6.096",
+    "twelvePointFiveRatePerMetre": "41.010499"
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "counts": [
+    {
+      "viewport": "desktop-1280x800",
+      "checks": 33,
+      "passed": 33,
+      "gaps": 1,
+      "observed": 3
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "checks": 33,
+      "passed": 33,
+      "gaps": 1,
+      "observed": 3
+    }
+  ],
+  "failedChecks": [],
+  "failedPerSize": {
+    "desktop-1280x800": [],
+    "tablet-834x1112": []
+  },
+  "finishedAt": "2026-11-07T21:35:04.475Z"
+}
