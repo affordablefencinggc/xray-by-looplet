@@ -1,0 +1,50 @@
+{
+  "name": "B6",
+  "layer": "screen: Apply sends every chosen measurement",
+  "file": "src/studio/TakeoffItemsView.tsx",
+  "from": "if (props.onBulkAssign!(liveMeasurements.map(refOf), bulkItem || null)) {",
+  "to": "if (props.onBulkAssign!(liveMeasurements.slice(0, 1).map(refOf), bulkItem || null)) {",
+  "predicted": {
+    "S1": "PASS",
+    "S2": "apply-assigns-all-four-and-the-takeoff-counts-6.00-m",
+    "S3": "PASS",
+    "S4": "window-one-saved-the-batch",
+    "S5": "PASS",
+    "S6": "PASS"
+  },
+  "observed": {
+    "S1": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    },
+    "S2": {
+      "desktop": "apply-assigns-all-four-and-the-takeoff-counts-6.00-m",
+      "tablet-": "apply-assigns-all-four-and-the-takeoff-counts-6.00-m"
+    },
+    "S3": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    },
+    "S4": {
+      "desktop": "window-one-saved-the-batch",
+      "tablet-": "window-one-saved-the-batch"
+    },
+    "S5": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    },
+    "S6": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    }
+  },
+  "matchesPrediction": true,
+  "restored": {
+    "file": "src/studio/TakeoffItemsView.tsx",
+    "blobAfter": "a66e66c878fc2556d8187d79fc8e6f89b7098214",
+    "blobHead": "a66e66c878fc2556d8187d79fc8e6f89b7098214",
+    "srcStatus": "M src/studio/takeoffBulkCounted.ts",
+    "restoredByteForByte": true,
+    "srcClean": false
+  }
+}

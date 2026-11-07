@@ -1,0 +1,50 @@
+{
+  "name": "B1",
+  "layer": "store: group Delete recalculates the runs (the T-14 fix)",
+  "file": "src/studio/store.ts",
+  "from": "const after: TraceState = traceStateFromJob({ ...state.job, runs, gates });",
+  "to": "const after: TraceState = { runs, gates };",
+  "predicted": {
+    "S1": "delete-gate-run-A-still-counted-5.00-m",
+    "S2": "PASS",
+    "S3": "PASS",
+    "S4": "PASS",
+    "S5": "PASS",
+    "S6": "PASS"
+  },
+  "observed": {
+    "S1": {
+      "desktop": "delete-gate-run-A-still-counted-5.00-m",
+      "tablet-": "delete-gate-run-A-still-counted-5.00-m"
+    },
+    "S2": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    },
+    "S3": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    },
+    "S4": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    },
+    "S5": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    },
+    "S6": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    }
+  },
+  "matchesPrediction": true,
+  "restored": {
+    "file": "src/studio/store.ts",
+    "blobAfter": "5f04c106a809cf4aea887d59cfdb1bf595e2a608",
+    "blobHead": "5f04c106a809cf4aea887d59cfdb1bf595e2a608",
+    "srcStatus": "",
+    "restoredByteForByte": true,
+    "srcClean": true
+  }
+}
