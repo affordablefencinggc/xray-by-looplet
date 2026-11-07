@@ -481,7 +481,7 @@ export function calculateRepairSchedule(
     ["roof", p.roofs],
   ] as const) {
     for (const el of elements.filter((e) => e.lifecycle?.status === "repaired")) {
-      const levelId = "levelId" in el ? el.levelId : "";
+      const levelId = "levelId" in el ? el.levelId : (p.walls.find((w) => w.id === el.wallId)?.levelId ?? "");
       const level = levels.get(levelId);
       rows.push({
         id: el.id,
