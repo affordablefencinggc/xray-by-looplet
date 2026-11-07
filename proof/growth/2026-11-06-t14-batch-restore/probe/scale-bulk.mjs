@@ -6,6 +6,7 @@ import { useStudio } from "../../../../src/studio/store.ts";
 import { verifiedPlanRuntime } from "../../../../src/studio/testPlanRuntime.ts";
 import { computeTakeoffTotals, listTakeoffMeasurements } from "../../../../src/studio/takeoffItems.ts";
 import { previewBulkAssign } from "../../../../src/studio/takeoffBulk.ts";
+import { previewBulkAssignCounted } from "../../../../src/studio/takeoffBulkCounted.ts";
 
 const SHA = "d".repeat(64);
 const S = () => useStudio.getState();
@@ -36,11 +37,14 @@ for (const n of counts) {
   const targets = list.map((m) => ({ entityType: m.entityType, entityId: m.entityId }));
   const [tTotals] = ms(() => computeTakeoffTotals(S().job, list));
   const [tPreview, preview] = ms(() => previewBulkAssign(S().job.takeoffItems, list, targets, posts));
+  const [tCounted, counted] = ms(() => previewBulkAssignCounted({ job: S().job, measurements: list, totals: computeTakeoffTotals(S().job, list), sourceReady: true }, targets, posts));
   const [tAssign, ok] = ms(() => S().bulkAssignTakeoff(targets, posts));
+  const real = computeTakeoffTotals(S().job, listTakeoffMeasurements(S().job, { sourceReady: true })).items.find((t) => t.item.id === posts);
+  const realAfter = [real.quantity, real.countedMeasurements, real.overlapHeld];
   const [tMove] = ms(() => S().bulkAssignTakeoff(targets, spare));
   const [tUndo] = ms(() => S().undoTrace());
   const [tUndo2] = ms(() => S().undoTrace());
   const [tRedo] = ms(() => S().redoTrace());
   const after = listTakeoffMeasurements(S().job, { sourceReady: true }).filter((m) => m.itemId === spare).length;
-  console.log(JSON.stringify({ measurements: n, ms: { list: tList, totals: tTotals, preview: tPreview, assignAll: tAssign, moveAll: tMove, undo: tUndo, undoAgain: tUndo2, redo: tRedo }, ok, previewChanged: preview.changed, spareAfterRedo: after }));
+  console.log(JSON.stringify({ measurements: n, ms: { list: tList, totals: tTotals, preview: tPreview, countedPreview: tCounted, assignAll: tAssign, moveAll: tMove, undo: tUndo, undoAgain: tUndo2, redo: tRedo }, ok, previewChanged: preview.changed, countedAfter: counted.itemTotals.map((t) => [t.before, t.after]), takeoffAfterApply_quantity_counted_held: realAfter, itemLine: counted.itemTotals[0]?.name.slice(0, 160), spareAfterRedo: after }));
 }
