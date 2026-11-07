@@ -1,0 +1,96 @@
+{
+  "schema": "xray.c12.free-dimensions/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-11-07T20:59:07.182Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "a diagonal free dimension drawn between two picked points, reading 4243 mm",
+      "file": "runs/desktop-1280x800/01-free-dimension-drawn.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 167152,
+      "sha256": "d4ec2f501f395d2e8561a73a67f4aa1ede4d6d3079ffccbecd4717014984027d"
+    },
+    {
+      "kind": "after the offset change and a reload the dimension is still there and still reads 4243 mm",
+      "file": "runs/desktop-1280x800/02-after-reload-offset-changed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 153758,
+      "sha256": "607c2196003cba552ffc0e95abdb34aef8548bed4ab146b680741cf7b1e5f925"
+    },
+    {
+      "kind": "a diagonal free dimension drawn between two picked points, reading 3803 mm",
+      "file": "runs/tablet-834x1112/01-free-dimension-drawn.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 155805,
+      "sha256": "64def9724b0177a6904f8fc76595514f2a307f70edf74b567c2e10d38975bb76"
+    },
+    {
+      "kind": "after the offset change and a reload the dimension is still there and still reads 3803 mm",
+      "file": "runs/tablet-834x1112/02-after-reload-offset-changed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 148575,
+      "sha256": "5e978a319774fe304393d2e09cac6b578bee9c3b7190b365e03de09e1224ac3b"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "009f9a50c7852792a74f1931b1ce65bc96a7b59d",
+    "subject": "proof(C-08): S1 to S4 as one derived scenario: the drawn reading of dimensions, free dimensions selected alone, the copy of free dimensions, what a transform leaves alone (proof only)",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "drawn": "diagonal, 4243 mm, drawn text equals the distance between the stored points",
+        "edited": "offset 650 -> 1200; points and reading unchanged",
+        "reload": "still drawn with the same reading",
+        "delete and hosted": "free dimension deleted alone; wall-hosted dimension unaffected"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "drawn": "diagonal, 3803 mm, drawn text equals the distance between the stored points",
+        "edited": "offset 650 -> 1200; points and reading unchanged",
+        "reload": "still drawn with the same reading",
+        "delete and hosted": "free dimension deleted alone; wall-hosted dimension unaffected"
+      }
+    }
+  ],
+  "finishedAt": "2026-11-07T20:59:59.482Z"
+}

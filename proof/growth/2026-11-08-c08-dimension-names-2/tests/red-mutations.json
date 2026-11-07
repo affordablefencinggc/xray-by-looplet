@@ -1,0 +1,130 @@
+{
+  "suites": [
+    "src/studio/architect/transforms.test.ts",
+    "src/studio/architect/transformsToLevel.test.ts",
+    "src/studio/architect/transformsRich.test.ts",
+    "src/studio/architect/transformCarriedRoofs.test.ts"
+  ],
+  "mutations": [
+    {
+      "what": "the hosted dimension in 'moves with its wall' is named by its kind only again",
+      "exit": 1,
+      "tests": 51,
+      "failures": 2,
+      "failed": [
+        "C-08: a door, a window or a hosted dimension selected without its wall stays where it is and is named, and a selection of nothing else is refused in words",
+        "C-08: a hosted dimension selected without its wall is named by whose it is and where it stands, so two on one wall are told apart, in a move and in a copy"
+      ]
+    },
+    {
+      "what": "the loose-dimension note names the dimension by its kind only again",
+      "exit": 1,
+      "tests": 51,
+      "failures": 2,
+      "failed": [
+        "C-08: a move shifts what is selected by exactly the amount typed, keeps every id, leaves the doors, windows and dimensions a wall hosts with their wall, and does not touch the design given",
+        "C-08: the note that says a free dimension is not attached names the dimension, and the element it was picked on, by where each is"
+      ]
+    },
+    {
+      "what": "the loose-dimension note names the element it was picked on by its kind only again",
+      "exit": 1,
+      "tests": 51,
+      "failures": 1,
+      "failed": [
+        "C-08: the note that says a free dimension is not attached names the dimension, and the element it was picked on, by where each is"
+      ]
+    },
+    {
+      "what": "the refusal names the element the dimension follows by its kind only again",
+      "exit": 1,
+      "tests": 51,
+      "failures": 1,
+      "failed": [
+        "C-08: the element a free dimension follows is named by where it is when the dimension is selected without it"
+      ]
+    },
+    {
+      "what": "the refusal names the dimension by its kind only again",
+      "exit": 1,
+      "tests": 51,
+      "failures": 4,
+      "failed": [
+        "C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise keeps fixed points",
+        "C-08: a note about a free dimension names it by where it is, so two free dimensions that follow different walls are told apart both in the refusal to move one alone and in the copy that leaves its wall behind",
+        "C-08: the element a free dimension follows is named by where it is when the dimension is selected without it",
+        "C-08 with C-12: a dimension that follows a wall is not moved on its own, moves with the wall when both are selected, and a copy of both follows the copy of the wall"
+      ]
+    },
+    {
+      "what": "the copy note names the dimension by its kind only again",
+      "exit": 1,
+      "tests": 51,
+      "failures": 2,
+      "failed": [
+        "C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise keeps fixed points",
+        "C-08: a note about a free dimension names it by where it is, so two free dimensions that follow different walls are told apart both in the refusal to move one alone and in the copy that leaves its wall behind"
+      ]
+    },
+    {
+      "what": "the loose-dimension note names the element where the dimension should be",
+      "exit": 1,
+      "tests": 51,
+      "failures": 2,
+      "failed": [
+        "C-08: a move shifts what is selected by exactly the amount typed, keeps every id, leaves the doors, windows and dimensions a wall hosts with their wall, and does not touch the design given",
+        "C-08: the note that says a free dimension is not attached names the dimension, and the element it was picked on, by where each is"
+      ]
+    },
+    {
+      "what": "the loose-dimension note names the first free dimension of the design whichever one it is about",
+      "exit": 1,
+      "tests": 51,
+      "failures": 1,
+      "failed": [
+        "C-08: the note that says a free dimension is not attached names the dimension, and the element it was picked on, by where each is"
+      ]
+    },
+    {
+      "what": "the refusal names the dimension where the element it follows should be",
+      "exit": 1,
+      "tests": 51,
+      "failures": 4,
+      "failed": [
+        "C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise keeps fixed points",
+        "C-08: a note about a free dimension names it by where it is, so two free dimensions that follow different walls are told apart both in the refusal to move one alone and in the copy that leaves its wall behind",
+        "C-08: the element a free dimension follows is named by where it is when the dimension is selected without it",
+        "C-08 with C-12: a dimension that follows a wall is not moved on its own, moves with the wall when both are selected, and a copy of both follows the copy of the wall"
+      ]
+    },
+    {
+      "what": "the hosted-dimension note names the first hosted dimension of the design whichever one it is about",
+      "exit": 1,
+      "tests": 51,
+      "failures": 1,
+      "failed": [
+        "C-08: a hosted dimension selected without its wall is named by whose it is and where it stands, so two on one wall are told apart, in a move and in a copy"
+      ]
+    },
+    {
+      "what": "the loose-dimension note loses its last words",
+      "exit": 1,
+      "tests": 51,
+      "failures": 2,
+      "failed": [
+        "C-08: a move shifts what is selected by exactly the amount typed, keeps every id, leaves the doors, windows and dimensions a wall hosts with their wall, and does not touch the design given",
+        "C-08: the note that says a free dimension is not attached names the dimension, and the element it was picked on, by where each is"
+      ]
+    },
+    {
+      "what": "a card sentence names a grid line with the kind-only function again (output unchanged: only the convention guard can notice)",
+      "exit": 1,
+      "tests": 51,
+      "failures": 1,
+      "failed": [
+        "C-08: one convention, every object a Transform card names goes through placedLabel, so a new sentence cannot name an object by its kind only by mistake"
+      ]
+    }
+  ],
+  "uncaught": 0
+}

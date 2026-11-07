@@ -1,0 +1,1203 @@
+{
+  "schema": "xray.c12.attached-dimensions/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-07T20:49:18.063Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "009f9a50c7852792a74f1931b1ce65bc96a7b59d",
+    "subject": "proof(C-08): S1 to S4 as one derived scenario: the drawn reading of dimensions, free dimensions selected alone, the copy of free dimensions, what a transform leaves alone (proof only)",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "follow",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "two clicks with the Free dimension tool on the two ends of wall 1 make one free dimension",
+              "ok": true,
+              "detail": "{\"id\":\"308299d6-fdb3-46e7-884a-66fa0133865a\",\"revision\":1,\"levelId\":\"9bb1b3a9-f516-48a5-8b10-51b452c00a7a\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650,\"aRef\":{\"id\":\"00858d60-235c-49ce-97e8-92996c7ace2b\",\"end\":\"a\"},\"bRef\":{\"id\":\"00858d60-235c-49ce-97e8-92996c7ace2b\",\"end\":\"b\"}}"
+            },
+            {
+              "name": "it keeps a reference to each end: the start of wall 1 and the end of wall 1",
+              "ok": true,
+              "detail": "[{\"id\":\"00858d60-235c-49ce-97e8-92996c7ace2b\",\"end\":\"a\"},{\"id\":\"00858d60-235c-49ce-97e8-92996c7ace2b\",\"end\":\"b\"}]"
+            },
+            {
+              "name": "the inspector says what each end follows",
+              "ok": true,
+              "detail": "Point A follows the start of Wall 1; point B follows the end of Wall 1. The reading changes when that geometry changes."
+            },
+            {
+              "name": "and offers to stop it",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the plan reads 9000 on the dimension",
+              "ok": true,
+              "detail": "9000"
+            },
+            {
+              "name": "typing End X 9500 for wall 1 moved the wall's end and the dimension's point with it",
+              "ok": true,
+              "detail": "[[0,0],[9500,0]]"
+            },
+            {
+              "name": "the plan reads 9500 on the free dimension",
+              "ok": true,
+              "detail": "9500"
+            },
+            {
+              "name": "typing Start Y 500 tilts the wall and the dimension follows: its start is 0,500 and it reads 9513, the length along the wall",
+              "ok": true,
+              "detail": "[0,500] 9513"
+            },
+            {
+              "name": "the saved design validates the way a reload validates it and still follows: the same points, the same references",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "two Undos give back the design as it was after the dimension was placed, reading 9000",
+              "ok": true,
+              "detail": "9000"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "delete",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "a dimension is placed on the ends of wall 1",
+              "ok": true,
+              "detail": "{\"id\":\"28bf6051-7449-4e53-a6ed-68489fd13066\",\"revision\":1,\"levelId\":\"a788da06-df15-4ee8-9b7f-49a10604197b\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650,\"aRef\":{\"id\":\"66b9fd15-4b63-4e26-8f30-6a3f1b0994d5\",\"end\":\"a\"},\"bRef\":{\"id\":\"66b9fd15-4b63-4e26-8f30-6a3f1b0994d5\",\"end\":\"b\"}}"
+            },
+            {
+              "name": "deleting wall 1 asks first and says it also removes the window it hosts and two dimensions",
+              "ok": true,
+              "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nDelete Wall 1? This also removes 1 hosted window and 2 dimensions. The room boundary or area on this level will also change. Undo remains available. Continue?\n\nCancel change\nConfirm design change"
+            },
+            {
+              "name": "Cancel changes nothing",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Confirm removed the wall, its window, the dimension it hosts and the dimension that followed it, and nothing else",
+              "ok": true,
+              "detail": "4 walls, 2 openings, 3 hosted dimensions, 0 free"
+            },
+            {
+              "name": "one Undo brings all of it back, the reference included",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a reference line is drawn with two clicks",
+              "ok": true,
+              "detail": "{\"id\":\"6e8cedb3-d852-4375-bbf7-cfdc7b528414\",\"revision\":1,\"a\":[1000,5000],\"b\":[3000,5000],\"levelId\":\"a788da06-df15-4ee8-9b7f-49a10604197b\"}"
+            },
+            {
+              "name": "a free dimension placed on the two ends of the line follows them",
+              "ok": true,
+              "detail": "{\"id\":\"43f545f2-7797-463f-9589-a08f4f19f7d2\",\"revision\":1,\"levelId\":\"a788da06-df15-4ee8-9b7f-49a10604197b\",\"a\":[1000,5000],\"b\":[3000,5000],\"offset\":650,\"aRef\":{\"id\":\"6e8cedb3-d852-4375-bbf7-cfdc7b528414\",\"end\":\"a\"},\"bRef\":{\"id\":\"6e8cedb3-d852-4375-bbf7-cfdc7b528414\",\"end\":\"b\"}}"
+            },
+            {
+              "name": "deleting the line asks first and says it also removes the dimension that follows it",
+              "ok": true,
+              "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nDelete this reference line? This also removes 1 dimension that follows it. Undo remains available. Continue?\n\nCancel change\nConfirm design change"
+            },
+            {
+              "name": "Confirm removed the line and its dimension, and left the dimension on wall 1",
+              "ok": true,
+              "detail": "[\"28bf6051-7449-4e53-a6ed-68489fd13066\"]"
+            },
+            {
+              "name": "one Undo brings the line and its dimension back",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "stop",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the dimension is selected and its inspector offers Stop following the drawing",
+              "ok": true,
+              "detail": "Point A follows the start of Wall 1; point B follows the end of Wall 1. The reading changes when that geometry changes."
+            },
+            {
+              "name": "pressing it kept the two points and dropped both references",
+              "ok": true,
+              "detail": "{\"id\":\"0b59614d-51b2-4636-985b-1e6beb93e5fd\",\"revision\":1,\"levelId\":\"804426ac-532a-489c-aa54-1f175767890b\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+            },
+            {
+              "name": "the inspector now says both points are fixed numbers",
+              "ok": true,
+              "detail": "Both points are fixed numbers, so the reading does not change when the drawing does. A dimension placed on the end of a wall or a line, or the centre of a circle, follows it."
+            },
+            {
+              "name": "typing End X 9500 for wall 1 now leaves the dimension at 9000",
+              "ok": true,
+              "detail": "[9000,0] 9000"
+            },
+            {
+              "name": "two Undos give back the references",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "fixed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "two clicks on empty paper make a dimension with fixed points and no references",
+              "ok": true,
+              "detail": "{\"id\":\"b3016b6f-6bad-4f35-b615-58c4a7f6613f\",\"revision\":1,\"levelId\":\"67abbf71-435f-4965-9a89-d53c88390325\",\"a\":[1500,2000],\"b\":[4500,2000],\"offset\":650}"
+            },
+            {
+              "name": "it reads 3000 and its inspector says both points are fixed numbers",
+              "ok": true,
+              "detail": "3000 | Both points are fixed numbers, so the reading does not change when the drawing does. A dimension placed on the end of a wall or a line, or the centre of a circle, follows it."
+            },
+            {
+              "name": "and offers no Stop button, since there is nothing to stop",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "editing wall 1 leaves it where it was picked",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "moved",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "a dimension is placed on the ends of wall 1",
+              "ok": true,
+              "detail": "{\"id\":\"6498c04a-38f4-4c0e-b98c-2b7b62e43428\",\"revision\":1,\"levelId\":\"96574b63-d36f-494e-81fe-9a6c16d40c00\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650,\"aRef\":{\"id\":\"51390290-88c5-4cca-a6bd-30493272f17e\",\"end\":\"a\"},\"bRef\":{\"id\":\"51390290-88c5-4cca-a6bd-30493272f17e\",\"end\":\"b\"}}"
+            },
+            {
+              "name": "the Move, rotate, scale or copy section (C-08) is in the inspector",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the preview lists wall 1 and the dimension that follows it as changed",
+              "ok": true,
+              "detail": "Move 1 wall by 0, 500 mm\n\n2 items will change. Nothing has changed yet.\n\n51390290 Wall 1 a 0, 0 -> 0, 500, b 9000, 0 -> 9000, 500\n6498c04a Free dimension from 0, 0 to 9000, 0 a 0, 0 -> 0, 500, b 9000, 0 -> 9000, 500\n\nThe areas of the closed rooms on Ground change.\n\nMove\nCancel"
+            },
+            {
+              "name": "and does not call the dimension loose: it is attached, so it goes with the wall",
+              "ok": true,
+              "detail": "Move 1 wall by 0, 500 mm\n\n2 items will change. Nothing has changed yet.\n\n51390290 Wall 1 a 0, 0 -> 0, 500, b 9000, 0 -> 9000, 500\n6498c04a Free dimension from 0, 0 to 9000, 0 a 0, 0 -> 0, 500, b 9000, 0 -> 9000, 500\n\nThe areas of the closed rooms on Ground change.\n\nMove\nCancel"
+            },
+            {
+              "name": "Apply moved wall 1 down by 500 mm and the dimension's two points with it, and it still reads 9000",
+              "ok": true,
+              "detail": "[[0,500],[0,500],[9000,500]] 9000"
+            },
+            {
+              "name": "one Undo gives all of it back",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "follow",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "two clicks with the Free dimension tool on the two ends of wall 1 make one free dimension",
+              "ok": true,
+              "detail": "{\"id\":\"099d2490-5c56-41ff-a97a-85e30b1d5358\",\"revision\":1,\"levelId\":\"bc6a8047-b8ac-40c4-8686-6d6ff0868c29\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650,\"aRef\":{\"id\":\"f9a78b67-d947-41d1-8303-e798b7d639b6\",\"end\":\"a\"},\"bRef\":{\"id\":\"f9a78b67-d947-41d1-8303-e798b7d639b6\",\"end\":\"b\"}}"
+            },
+            {
+              "name": "it keeps a reference to each end: the start of wall 1 and the end of wall 1",
+              "ok": true,
+              "detail": "[{\"id\":\"f9a78b67-d947-41d1-8303-e798b7d639b6\",\"end\":\"a\"},{\"id\":\"f9a78b67-d947-41d1-8303-e798b7d639b6\",\"end\":\"b\"}]"
+            },
+            {
+              "name": "the inspector says what each end follows",
+              "ok": true,
+              "detail": "Point A follows the start of Wall 1; point B follows the end of Wall 1. The reading changes when that geometry changes."
+            },
+            {
+              "name": "and offers to stop it",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the plan reads 9000 on the dimension",
+              "ok": true,
+              "detail": "9000"
+            },
+            {
+              "name": "typing End X 9500 for wall 1 moved the wall's end and the dimension's point with it",
+              "ok": true,
+              "detail": "[[0,0],[9500,0]]"
+            },
+            {
+              "name": "the plan reads 9500 on the free dimension",
+              "ok": true,
+              "detail": "9500"
+            },
+            {
+              "name": "typing Start Y 500 tilts the wall and the dimension follows: its start is 0,500 and it reads 9513, the length along the wall",
+              "ok": true,
+              "detail": "[0,500] 9513"
+            },
+            {
+              "name": "the saved design validates the way a reload validates it and still follows: the same points, the same references",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "two Undos give back the design as it was after the dimension was placed, reading 9000",
+              "ok": true,
+              "detail": "9000"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "delete",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "a dimension is placed on the ends of wall 1",
+              "ok": true,
+              "detail": "{\"id\":\"122ad878-27b6-405c-a477-fdda8eacce57\",\"revision\":1,\"levelId\":\"558c6004-64ba-40ad-a838-082a851cb57a\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650,\"aRef\":{\"id\":\"394f779b-0022-458b-9c93-2856fd48385c\",\"end\":\"a\"},\"bRef\":{\"id\":\"394f779b-0022-458b-9c93-2856fd48385c\",\"end\":\"b\"}}"
+            },
+            {
+              "name": "deleting wall 1 asks first and says it also removes the window it hosts and two dimensions",
+              "ok": true,
+              "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nDelete Wall 1? This also removes 1 hosted window and 2 dimensions. The room boundary or area on this level will also change. Undo remains available. Continue?\n\nCancel change\nConfirm design change"
+            },
+            {
+              "name": "Cancel changes nothing",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Confirm removed the wall, its window, the dimension it hosts and the dimension that followed it, and nothing else",
+              "ok": true,
+              "detail": "4 walls, 2 openings, 3 hosted dimensions, 0 free"
+            },
+            {
+              "name": "one Undo brings all of it back, the reference included",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a reference line is drawn with two clicks",
+              "ok": true,
+              "detail": "{\"id\":\"cbe492e0-e087-4a3a-b76b-6077f7933486\",\"revision\":1,\"a\":[1000,5000],\"b\":[3000,5000],\"levelId\":\"558c6004-64ba-40ad-a838-082a851cb57a\"}"
+            },
+            {
+              "name": "a free dimension placed on the two ends of the line follows them",
+              "ok": true,
+              "detail": "{\"id\":\"5c481a19-c541-4bd0-a3db-010515342083\",\"revision\":1,\"levelId\":\"558c6004-64ba-40ad-a838-082a851cb57a\",\"a\":[1000,5000],\"b\":[3000,5000],\"offset\":650,\"aRef\":{\"id\":\"cbe492e0-e087-4a3a-b76b-6077f7933486\",\"end\":\"a\"},\"bRef\":{\"id\":\"cbe492e0-e087-4a3a-b76b-6077f7933486\",\"end\":\"b\"}}"
+            },
+            {
+              "name": "deleting the line asks first and says it also removes the dimension that follows it",
+              "ok": true,
+              "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nDelete this reference line? This also removes 1 dimension that follows it. Undo remains available. Continue?\n\nCancel change\nConfirm design change"
+            },
+            {
+              "name": "Confirm removed the line and its dimension, and left the dimension on wall 1",
+              "ok": true,
+              "detail": "[\"122ad878-27b6-405c-a477-fdda8eacce57\"]"
+            },
+            {
+              "name": "one Undo brings the line and its dimension back",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "stop",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the dimension is selected and its inspector offers Stop following the drawing",
+              "ok": true,
+              "detail": "Point A follows the start of Wall 1; point B follows the end of Wall 1. The reading changes when that geometry changes."
+            },
+            {
+              "name": "pressing it kept the two points and dropped both references",
+              "ok": true,
+              "detail": "{\"id\":\"4ca4a4da-f1d2-4912-9cc5-265d2ddd9f8d\",\"revision\":1,\"levelId\":\"4305f99a-e0da-4709-adf7-d77eb5fee62e\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+            },
+            {
+              "name": "the inspector now says both points are fixed numbers",
+              "ok": true,
+              "detail": "Both points are fixed numbers, so the reading does not change when the drawing does. A dimension placed on the end of a wall or a line, or the centre of a circle, follows it."
+            },
+            {
+              "name": "typing End X 9500 for wall 1 now leaves the dimension at 9000",
+              "ok": true,
+              "detail": "[9000,0] 9000"
+            },
+            {
+              "name": "two Undos give back the references",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "fixed",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "two clicks on empty paper make a dimension with fixed points and no references",
+              "ok": true,
+              "detail": "{\"id\":\"18dceb33-8c54-4d71-8749-02cae2717d5f\",\"revision\":1,\"levelId\":\"5bbf5c1c-0a8f-4e43-a4f5-0408c39e1bd1\",\"a\":[1500,2000],\"b\":[4500,2000],\"offset\":650}"
+            },
+            {
+              "name": "it reads 3000 and its inspector says both points are fixed numbers",
+              "ok": true,
+              "detail": "3000 | Both points are fixed numbers, so the reading does not change when the drawing does. A dimension placed on the end of a wall or a line, or the centre of a circle, follows it."
+            },
+            {
+              "name": "and offers no Stop button, since there is nothing to stop",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "editing wall 1 leaves it where it was picked",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "moved",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "a dimension is placed on the ends of wall 1",
+              "ok": true,
+              "detail": "{\"id\":\"cc755038-e811-45b4-85e0-e2c089f4b42a\",\"revision\":1,\"levelId\":\"c10b8f36-cd47-430f-836a-4c2621f97384\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650,\"aRef\":{\"id\":\"16f82d2e-8dfc-4c54-b27b-c66479be5981\",\"end\":\"a\"},\"bRef\":{\"id\":\"16f82d2e-8dfc-4c54-b27b-c66479be5981\",\"end\":\"b\"}}"
+            },
+            {
+              "name": "the Move, rotate, scale or copy section (C-08) is in the inspector",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the preview lists wall 1 and the dimension that follows it as changed",
+              "ok": true,
+              "detail": "Move 1 wall by 0, 500 mm\n\n2 items will change. Nothing has changed yet.\n\n16f82d2e Wall 1 a 0, 0 -> 0, 500, b 9000, 0 -> 9000, 500\ncc755038 Free dimension from 0, 0 to 9000, 0 a 0, 0 -> 0, 500, b 9000, 0 -> 9000, 500\n\nThe areas of the closed rooms on Ground change.\n\nMove\nCancel"
+            },
+            {
+              "name": "and does not call the dimension loose: it is attached, so it goes with the wall",
+              "ok": true,
+              "detail": "Move 1 wall by 0, 500 mm\n\n2 items will change. Nothing has changed yet.\n\n16f82d2e Wall 1 a 0, 0 -> 0, 500, b 9000, 0 -> 9000, 500\ncc755038 Free dimension from 0, 0 to 9000, 0 a 0, 0 -> 0, 500, b 9000, 0 -> 9000, 500\n\nThe areas of the closed rooms on Ground change.\n\nMove\nCancel"
+            },
+            {
+              "name": "Apply moved wall 1 down by 500 mm and the dimension's two points with it, and it still reads 9000",
+              "ok": true,
+              "detail": "[[0,500],[0,500],[9000,500]] 9000"
+            },
+            {
+              "name": "one Undo gives all of it back",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the plan with the new free dimension under wall 1 reading 9000, and the inspector: Free dimension 9000 mm, 'Point A follows the start of Wall 1; point B follows the end of Wall 1. The reading changes when that geometry changes.' and the Stop following the drawing button",
+      "file": "runs/desktop-1280x800/01-attached-dimension.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 160668,
+      "sha256": "45f6cd624439a44912f550e18cf050aad52e8e5bc5de2684d6827e0290ff9241"
+    },
+    {
+      "kind": "the plan after wall 1 was edited (End X 9500, Start Y 500): the wall is tilted and the free dimension runs along it reading 9513",
+      "file": "runs/desktop-1280x800/02-dimension-follows-the-wall.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 161479,
+      "sha256": "9b89011d88f21e1dc520542a88c04aaf007bb352386752ae6748b94f01381dc8"
+    },
+    {
+      "kind": "the Review design change dialog: Delete Wall 1? This also removes 1 hosted window and 2 dimensions. Undo remains available. Continue? with Cancel change and Confirm design change",
+      "file": "runs/desktop-1280x800/03-delete-wall-asks.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130885,
+      "sha256": "4f3e1f6883a36bdff9b33cb6977cf704d6d4ea16bba3ea9629893a55db30c2bb"
+    },
+    {
+      "kind": "the inspector of the free dimension after Stop following the drawing: 'Both points are fixed numbers, so the reading does not change when the drawing does.'",
+      "file": "runs/desktop-1280x800/04-stopped-following.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 162089,
+      "sha256": "8092d5cf3f342c05ec72ef9eaeabf595c567cb460b9facf4253ff33aea4fbb47"
+    },
+    {
+      "kind": "the plan with a free dimension placed on empty paper inside the STUDIO room reading 3000, and its inspector: Both points are fixed numbers",
+      "file": "runs/desktop-1280x800/05-fixed-dimension.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 161824,
+      "sha256": "bd93b49cd93a11b47fed14cd5e9244b6adb25b6a4a600d70f76447aeab786766"
+    },
+    {
+      "kind": "the inspector with Move by 0,500 typed for wall 1 and the preview listing two changed items, Wall 1 and the Free dimension that follows it, with Move and Cancel; there is no note that a dimension stays behind",
+      "file": "runs/desktop-1280x800/06-move-wall-with-its-dimension.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 157777,
+      "sha256": "7dade3bd7b5e43db3e899e5352203dcc3c0500867dd69fc77e3607648808b364"
+    },
+    {
+      "kind": "the plan after the move: wall 1 and its window 500 mm lower, the free dimension 500 mm lower with it, still reading 9000",
+      "file": "runs/desktop-1280x800/07-wall-and-dimension-moved.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 154489,
+      "sha256": "6ce3fa53851debe963a0e954aef1cab1f76684290b192af171e96c54858ad8c0"
+    },
+    {
+      "kind": "the plan with the new free dimension under wall 1 reading 9000, and the inspector: Free dimension 9000 mm, 'Point A follows the start of Wall 1; point B follows the end of Wall 1. The reading changes when that geometry changes.' and the Stop following the drawing button",
+      "file": "runs/tablet-834x1112/01-attached-dimension.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 161605,
+      "sha256": "f198b9219f5f7007b3f4b4b381dc148aed946ed1e308df30e3ad237155e6d1f1"
+    },
+    {
+      "kind": "the plan after wall 1 was edited (End X 9500, Start Y 500): the wall is tilted and the free dimension runs along it reading 9513",
+      "file": "runs/tablet-834x1112/02-dimension-follows-the-wall.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 160911,
+      "sha256": "f95b526267c0fd04519a99582094b97d797919a3ba25bac29c81fc1239b79cce"
+    },
+    {
+      "kind": "the Review design change dialog: Delete Wall 1? This also removes 1 hosted window and 2 dimensions. Undo remains available. Continue? with Cancel change and Confirm design change",
+      "file": "runs/tablet-834x1112/03-delete-wall-asks.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106809,
+      "sha256": "4a7d67a438ac2e72ade5c0e33560308308bab22e49dd7ebfaf233af95857ae7c"
+    },
+    {
+      "kind": "the inspector of the free dimension after Stop following the drawing: 'Both points are fixed numbers, so the reading does not change when the drawing does.'",
+      "file": "runs/tablet-834x1112/04-stopped-following.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 161819,
+      "sha256": "43bdcdbc5db5fca360334815b0ed5d4c70c5c56a653c35e9b78d6a8990523ee2"
+    },
+    {
+      "kind": "the plan with a free dimension placed on empty paper inside the STUDIO room reading 3000, and its inspector: Both points are fixed numbers",
+      "file": "runs/tablet-834x1112/05-fixed-dimension.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 161225,
+      "sha256": "faaad14d0b8b0b787de16bf7a5a947c04d41cda11710bb20b3b831fe2fcbcee3"
+    },
+    {
+      "kind": "the inspector with Move by 0,500 typed for wall 1 and the preview listing two changed items, Wall 1 and the Free dimension that follows it, with Move and Cancel; there is no note that a dimension stays behind",
+      "file": "runs/tablet-834x1112/06-move-wall-with-its-dimension.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 154413,
+      "sha256": "7388446f429c8ca5a0daa7d9d7c37f6f05d994251594bc6c0b0954d8793aa6df"
+    },
+    {
+      "kind": "the plan after the move: wall 1 and its window 500 mm lower, the free dimension 500 mm lower with it, still reading 9000",
+      "file": "runs/tablet-834x1112/07-wall-and-dimension-moved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 156051,
+      "sha256": "7e515a1d9f36ef0f6343c300e2bd077ca362a159eca5b646246e1258567e1d1b"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "follow",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "two clicks with the Free dimension tool on the two ends of wall 1 make one free dimension",
+          "ok": true,
+          "detail": "{\"id\":\"308299d6-fdb3-46e7-884a-66fa0133865a\",\"revision\":1,\"levelId\":\"9bb1b3a9-f516-48a5-8b10-51b452c00a7a\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650,\"aRef\":{\"id\":\"00858d60-235c-49ce-97e8-92996c7ace2b\",\"end\":\"a\"},\"bRef\":{\"id\":\"00858d60-235c-49ce-97e8-92996c7ace2b\",\"end\":\"b\"}}"
+        },
+        {
+          "name": "it keeps a reference to each end: the start of wall 1 and the end of wall 1",
+          "ok": true,
+          "detail": "[{\"id\":\"00858d60-235c-49ce-97e8-92996c7ace2b\",\"end\":\"a\"},{\"id\":\"00858d60-235c-49ce-97e8-92996c7ace2b\",\"end\":\"b\"}]"
+        },
+        {
+          "name": "the inspector says what each end follows",
+          "ok": true,
+          "detail": "Point A follows the start of Wall 1; point B follows the end of Wall 1. The reading changes when that geometry changes."
+        },
+        {
+          "name": "and offers to stop it",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the plan reads 9000 on the dimension",
+          "ok": true,
+          "detail": "9000"
+        },
+        {
+          "name": "typing End X 9500 for wall 1 moved the wall's end and the dimension's point with it",
+          "ok": true,
+          "detail": "[[0,0],[9500,0]]"
+        },
+        {
+          "name": "the plan reads 9500 on the free dimension",
+          "ok": true,
+          "detail": "9500"
+        },
+        {
+          "name": "typing Start Y 500 tilts the wall and the dimension follows: its start is 0,500 and it reads 9513, the length along the wall",
+          "ok": true,
+          "detail": "[0,500] 9513"
+        },
+        {
+          "name": "the saved design validates the way a reload validates it and still follows: the same points, the same references",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "two Undos give back the design as it was after the dimension was placed, reading 9000",
+          "ok": true,
+          "detail": "9000"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "delete",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "a dimension is placed on the ends of wall 1",
+          "ok": true,
+          "detail": "{\"id\":\"28bf6051-7449-4e53-a6ed-68489fd13066\",\"revision\":1,\"levelId\":\"a788da06-df15-4ee8-9b7f-49a10604197b\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650,\"aRef\":{\"id\":\"66b9fd15-4b63-4e26-8f30-6a3f1b0994d5\",\"end\":\"a\"},\"bRef\":{\"id\":\"66b9fd15-4b63-4e26-8f30-6a3f1b0994d5\",\"end\":\"b\"}}"
+        },
+        {
+          "name": "deleting wall 1 asks first and says it also removes the window it hosts and two dimensions",
+          "ok": true,
+          "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nDelete Wall 1? This also removes 1 hosted window and 2 dimensions. The room boundary or area on this level will also change. Undo remains available. Continue?\n\nCancel change\nConfirm design change"
+        },
+        {
+          "name": "Cancel changes nothing",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Confirm removed the wall, its window, the dimension it hosts and the dimension that followed it, and nothing else",
+          "ok": true,
+          "detail": "4 walls, 2 openings, 3 hosted dimensions, 0 free"
+        },
+        {
+          "name": "one Undo brings all of it back, the reference included",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a reference line is drawn with two clicks",
+          "ok": true,
+          "detail": "{\"id\":\"6e8cedb3-d852-4375-bbf7-cfdc7b528414\",\"revision\":1,\"a\":[1000,5000],\"b\":[3000,5000],\"levelId\":\"a788da06-df15-4ee8-9b7f-49a10604197b\"}"
+        },
+        {
+          "name": "a free dimension placed on the two ends of the line follows them",
+          "ok": true,
+          "detail": "{\"id\":\"43f545f2-7797-463f-9589-a08f4f19f7d2\",\"revision\":1,\"levelId\":\"a788da06-df15-4ee8-9b7f-49a10604197b\",\"a\":[1000,5000],\"b\":[3000,5000],\"offset\":650,\"aRef\":{\"id\":\"6e8cedb3-d852-4375-bbf7-cfdc7b528414\",\"end\":\"a\"},\"bRef\":{\"id\":\"6e8cedb3-d852-4375-bbf7-cfdc7b528414\",\"end\":\"b\"}}"
+        },
+        {
+          "name": "deleting the line asks first and says it also removes the dimension that follows it",
+          "ok": true,
+          "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nDelete this reference line? This also removes 1 dimension that follows it. Undo remains available. Continue?\n\nCancel change\nConfirm design change"
+        },
+        {
+          "name": "Confirm removed the line and its dimension, and left the dimension on wall 1",
+          "ok": true,
+          "detail": "[\"28bf6051-7449-4e53-a6ed-68489fd13066\"]"
+        },
+        {
+          "name": "one Undo brings the line and its dimension back",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "stop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the dimension is selected and its inspector offers Stop following the drawing",
+          "ok": true,
+          "detail": "Point A follows the start of Wall 1; point B follows the end of Wall 1. The reading changes when that geometry changes."
+        },
+        {
+          "name": "pressing it kept the two points and dropped both references",
+          "ok": true,
+          "detail": "{\"id\":\"0b59614d-51b2-4636-985b-1e6beb93e5fd\",\"revision\":1,\"levelId\":\"804426ac-532a-489c-aa54-1f175767890b\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+        },
+        {
+          "name": "the inspector now says both points are fixed numbers",
+          "ok": true,
+          "detail": "Both points are fixed numbers, so the reading does not change when the drawing does. A dimension placed on the end of a wall or a line, or the centre of a circle, follows it."
+        },
+        {
+          "name": "typing End X 9500 for wall 1 now leaves the dimension at 9000",
+          "ok": true,
+          "detail": "[9000,0] 9000"
+        },
+        {
+          "name": "two Undos give back the references",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "fixed",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "two clicks on empty paper make a dimension with fixed points and no references",
+          "ok": true,
+          "detail": "{\"id\":\"b3016b6f-6bad-4f35-b615-58c4a7f6613f\",\"revision\":1,\"levelId\":\"67abbf71-435f-4965-9a89-d53c88390325\",\"a\":[1500,2000],\"b\":[4500,2000],\"offset\":650}"
+        },
+        {
+          "name": "it reads 3000 and its inspector says both points are fixed numbers",
+          "ok": true,
+          "detail": "3000 | Both points are fixed numbers, so the reading does not change when the drawing does. A dimension placed on the end of a wall or a line, or the centre of a circle, follows it."
+        },
+        {
+          "name": "and offers no Stop button, since there is nothing to stop",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "editing wall 1 leaves it where it was picked",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "moved",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "a dimension is placed on the ends of wall 1",
+          "ok": true,
+          "detail": "{\"id\":\"6498c04a-38f4-4c0e-b98c-2b7b62e43428\",\"revision\":1,\"levelId\":\"96574b63-d36f-494e-81fe-9a6c16d40c00\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650,\"aRef\":{\"id\":\"51390290-88c5-4cca-a6bd-30493272f17e\",\"end\":\"a\"},\"bRef\":{\"id\":\"51390290-88c5-4cca-a6bd-30493272f17e\",\"end\":\"b\"}}"
+        },
+        {
+          "name": "the Move, rotate, scale or copy section (C-08) is in the inspector",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the preview lists wall 1 and the dimension that follows it as changed",
+          "ok": true,
+          "detail": "Move 1 wall by 0, 500 mm\n\n2 items will change. Nothing has changed yet.\n\n51390290 Wall 1 a 0, 0 -> 0, 500, b 9000, 0 -> 9000, 500\n6498c04a Free dimension from 0, 0 to 9000, 0 a 0, 0 -> 0, 500, b 9000, 0 -> 9000, 500\n\nThe areas of the closed rooms on Ground change.\n\nMove\nCancel"
+        },
+        {
+          "name": "and does not call the dimension loose: it is attached, so it goes with the wall",
+          "ok": true,
+          "detail": "Move 1 wall by 0, 500 mm\n\n2 items will change. Nothing has changed yet.\n\n51390290 Wall 1 a 0, 0 -> 0, 500, b 9000, 0 -> 9000, 500\n6498c04a Free dimension from 0, 0 to 9000, 0 a 0, 0 -> 0, 500, b 9000, 0 -> 9000, 500\n\nThe areas of the closed rooms on Ground change.\n\nMove\nCancel"
+        },
+        {
+          "name": "Apply moved wall 1 down by 500 mm and the dimension's two points with it, and it still reads 9000",
+          "ok": true,
+          "detail": "[[0,500],[0,500],[9000,500]] 9000"
+        },
+        {
+          "name": "one Undo gives all of it back",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "follow",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "two clicks with the Free dimension tool on the two ends of wall 1 make one free dimension",
+          "ok": true,
+          "detail": "{\"id\":\"099d2490-5c56-41ff-a97a-85e30b1d5358\",\"revision\":1,\"levelId\":\"bc6a8047-b8ac-40c4-8686-6d6ff0868c29\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650,\"aRef\":{\"id\":\"f9a78b67-d947-41d1-8303-e798b7d639b6\",\"end\":\"a\"},\"bRef\":{\"id\":\"f9a78b67-d947-41d1-8303-e798b7d639b6\",\"end\":\"b\"}}"
+        },
+        {
+          "name": "it keeps a reference to each end: the start of wall 1 and the end of wall 1",
+          "ok": true,
+          "detail": "[{\"id\":\"f9a78b67-d947-41d1-8303-e798b7d639b6\",\"end\":\"a\"},{\"id\":\"f9a78b67-d947-41d1-8303-e798b7d639b6\",\"end\":\"b\"}]"
+        },
+        {
+          "name": "the inspector says what each end follows",
+          "ok": true,
+          "detail": "Point A follows the start of Wall 1; point B follows the end of Wall 1. The reading changes when that geometry changes."
+        },
+        {
+          "name": "and offers to stop it",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the plan reads 9000 on the dimension",
+          "ok": true,
+          "detail": "9000"
+        },
+        {
+          "name": "typing End X 9500 for wall 1 moved the wall's end and the dimension's point with it",
+          "ok": true,
+          "detail": "[[0,0],[9500,0]]"
+        },
+        {
+          "name": "the plan reads 9500 on the free dimension",
+          "ok": true,
+          "detail": "9500"
+        },
+        {
+          "name": "typing Start Y 500 tilts the wall and the dimension follows: its start is 0,500 and it reads 9513, the length along the wall",
+          "ok": true,
+          "detail": "[0,500] 9513"
+        },
+        {
+          "name": "the saved design validates the way a reload validates it and still follows: the same points, the same references",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "two Undos give back the design as it was after the dimension was placed, reading 9000",
+          "ok": true,
+          "detail": "9000"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "delete",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "a dimension is placed on the ends of wall 1",
+          "ok": true,
+          "detail": "{\"id\":\"122ad878-27b6-405c-a477-fdda8eacce57\",\"revision\":1,\"levelId\":\"558c6004-64ba-40ad-a838-082a851cb57a\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650,\"aRef\":{\"id\":\"394f779b-0022-458b-9c93-2856fd48385c\",\"end\":\"a\"},\"bRef\":{\"id\":\"394f779b-0022-458b-9c93-2856fd48385c\",\"end\":\"b\"}}"
+        },
+        {
+          "name": "deleting wall 1 asks first and says it also removes the window it hosts and two dimensions",
+          "ok": true,
+          "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nDelete Wall 1? This also removes 1 hosted window and 2 dimensions. The room boundary or area on this level will also change. Undo remains available. Continue?\n\nCancel change\nConfirm design change"
+        },
+        {
+          "name": "Cancel changes nothing",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Confirm removed the wall, its window, the dimension it hosts and the dimension that followed it, and nothing else",
+          "ok": true,
+          "detail": "4 walls, 2 openings, 3 hosted dimensions, 0 free"
+        },
+        {
+          "name": "one Undo brings all of it back, the reference included",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a reference line is drawn with two clicks",
+          "ok": true,
+          "detail": "{\"id\":\"cbe492e0-e087-4a3a-b76b-6077f7933486\",\"revision\":1,\"a\":[1000,5000],\"b\":[3000,5000],\"levelId\":\"558c6004-64ba-40ad-a838-082a851cb57a\"}"
+        },
+        {
+          "name": "a free dimension placed on the two ends of the line follows them",
+          "ok": true,
+          "detail": "{\"id\":\"5c481a19-c541-4bd0-a3db-010515342083\",\"revision\":1,\"levelId\":\"558c6004-64ba-40ad-a838-082a851cb57a\",\"a\":[1000,5000],\"b\":[3000,5000],\"offset\":650,\"aRef\":{\"id\":\"cbe492e0-e087-4a3a-b76b-6077f7933486\",\"end\":\"a\"},\"bRef\":{\"id\":\"cbe492e0-e087-4a3a-b76b-6077f7933486\",\"end\":\"b\"}}"
+        },
+        {
+          "name": "deleting the line asks first and says it also removes the dimension that follows it",
+          "ok": true,
+          "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nDelete this reference line? This also removes 1 dimension that follows it. Undo remains available. Continue?\n\nCancel change\nConfirm design change"
+        },
+        {
+          "name": "Confirm removed the line and its dimension, and left the dimension on wall 1",
+          "ok": true,
+          "detail": "[\"122ad878-27b6-405c-a477-fdda8eacce57\"]"
+        },
+        {
+          "name": "one Undo brings the line and its dimension back",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "stop",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the dimension is selected and its inspector offers Stop following the drawing",
+          "ok": true,
+          "detail": "Point A follows the start of Wall 1; point B follows the end of Wall 1. The reading changes when that geometry changes."
+        },
+        {
+          "name": "pressing it kept the two points and dropped both references",
+          "ok": true,
+          "detail": "{\"id\":\"4ca4a4da-f1d2-4912-9cc5-265d2ddd9f8d\",\"revision\":1,\"levelId\":\"4305f99a-e0da-4709-adf7-d77eb5fee62e\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+        },
+        {
+          "name": "the inspector now says both points are fixed numbers",
+          "ok": true,
+          "detail": "Both points are fixed numbers, so the reading does not change when the drawing does. A dimension placed on the end of a wall or a line, or the centre of a circle, follows it."
+        },
+        {
+          "name": "typing End X 9500 for wall 1 now leaves the dimension at 9000",
+          "ok": true,
+          "detail": "[9000,0] 9000"
+        },
+        {
+          "name": "two Undos give back the references",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "fixed",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "two clicks on empty paper make a dimension with fixed points and no references",
+          "ok": true,
+          "detail": "{\"id\":\"18dceb33-8c54-4d71-8749-02cae2717d5f\",\"revision\":1,\"levelId\":\"5bbf5c1c-0a8f-4e43-a4f5-0408c39e1bd1\",\"a\":[1500,2000],\"b\":[4500,2000],\"offset\":650}"
+        },
+        {
+          "name": "it reads 3000 and its inspector says both points are fixed numbers",
+          "ok": true,
+          "detail": "3000 | Both points are fixed numbers, so the reading does not change when the drawing does. A dimension placed on the end of a wall or a line, or the centre of a circle, follows it."
+        },
+        {
+          "name": "and offers no Stop button, since there is nothing to stop",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "editing wall 1 leaves it where it was picked",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "moved",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "a dimension is placed on the ends of wall 1",
+          "ok": true,
+          "detail": "{\"id\":\"cc755038-e811-45b4-85e0-e2c089f4b42a\",\"revision\":1,\"levelId\":\"c10b8f36-cd47-430f-836a-4c2621f97384\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650,\"aRef\":{\"id\":\"16f82d2e-8dfc-4c54-b27b-c66479be5981\",\"end\":\"a\"},\"bRef\":{\"id\":\"16f82d2e-8dfc-4c54-b27b-c66479be5981\",\"end\":\"b\"}}"
+        },
+        {
+          "name": "the Move, rotate, scale or copy section (C-08) is in the inspector",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the preview lists wall 1 and the dimension that follows it as changed",
+          "ok": true,
+          "detail": "Move 1 wall by 0, 500 mm\n\n2 items will change. Nothing has changed yet.\n\n16f82d2e Wall 1 a 0, 0 -> 0, 500, b 9000, 0 -> 9000, 500\ncc755038 Free dimension from 0, 0 to 9000, 0 a 0, 0 -> 0, 500, b 9000, 0 -> 9000, 500\n\nThe areas of the closed rooms on Ground change.\n\nMove\nCancel"
+        },
+        {
+          "name": "and does not call the dimension loose: it is attached, so it goes with the wall",
+          "ok": true,
+          "detail": "Move 1 wall by 0, 500 mm\n\n2 items will change. Nothing has changed yet.\n\n16f82d2e Wall 1 a 0, 0 -> 0, 500, b 9000, 0 -> 9000, 500\ncc755038 Free dimension from 0, 0 to 9000, 0 a 0, 0 -> 0, 500, b 9000, 0 -> 9000, 500\n\nThe areas of the closed rooms on Ground change.\n\nMove\nCancel"
+        },
+        {
+          "name": "Apply moved wall 1 down by 500 mm and the dimension's two points with it, and it still reads 9000",
+          "ok": true,
+          "detail": "[[0,500],[0,500],[9000,500]] 9000"
+        },
+        {
+          "name": "one Undo gives all of it back",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-07T20:53:10.852Z"
+}
