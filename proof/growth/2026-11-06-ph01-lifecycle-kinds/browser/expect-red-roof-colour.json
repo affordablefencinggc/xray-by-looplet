@@ -1,0 +1,1118 @@
+{
+  "schema": "xray.ph01.lifecycle-kinds/v1",
+  "mode": "expect-red",
+  "variant": "roof-colour",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-06T23:21:33.043Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/ph01-kinds.mjs",
+    "sha256": "e215d753e5905f9d3cc83c6929af24c600ba58d8ddc23cccc4f763581609820a"
+  },
+  "source": {
+    "commit": "0ad9b54558d63dc4fb366903633fe0611c7fb18c",
+    "subject": "docs(register): wave 88: B-13 updated, stays partial and not met (fourteen modules refuse a full-storage write in words, 119 checks per size; the BCF panel and the location dialog no longer print the raw exception; the nearly full project record is measured and waits for the journal fix); 98 of 375 verified",
+    "changes": "",
+    "changesAfterRun": "",
+    "srcDiffAfterRun": ""
+  },
+  "expected": {
+    "figures": {
+      "slabAreaM2": 54,
+      "slabVolM3": 8.1,
+      "roofSlopeM2": 73.93821120197344,
+      "roofSlopeM2Second": 73.93821120197343,
+      "d02AreaM2": 1.827,
+      "d02VolM3": 0.16443,
+      "wallTotalM3": 9.403590000000001,
+      "wallTotalHandM3": 9.40359,
+      "demoA": {
+        "volume": 8.264429999999999,
+        "area": 129.76521120197344
+      },
+      "demoC": {
+        "volume": 8.1,
+        "area": 54
+      },
+      "excluded": {
+        "A": {
+          "before": 0,
+          "proposed": 2
+        },
+        "B": {
+          "before": 1,
+          "proposed": 0
+        },
+        "C": {
+          "before": 1,
+          "proposed": 1
+        }
+      }
+    },
+    "countsA": {
+      "unassigned": 0,
+      "existing": 6,
+      "demolished": 3,
+      "new": 0,
+      "repaired": 1
+    },
+    "countsB": {
+      "unassigned": 0,
+      "existing": 8,
+      "demolished": 0,
+      "new": 1,
+      "repaired": 1
+    },
+    "countsCAll": {
+      "unassigned": 0,
+      "existing": 8,
+      "demolished": 1,
+      "new": 1,
+      "repaired": 1
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "design-inputs-match-constants",
+          "ok": true,
+          "detail": "{\"slab\":{\"name\":\"Ground slab\",\"thickness\":150,\"material\":\"Concrete\"},\"roof\":{\"eaves\":450,\"pitches\":[22.5,22.5,22.5,22.5]}}"
+        },
+        {
+          "id": "independent-figures-agree",
+          "ok": true,
+          "detail": "{\"wallClipping\":9.403590000000001,\"wallHand\":9.40359,\"roofFaces\":73.93821120197344,\"roofPlanOverCosine\":73.93821120197343,\"slabAreaM2\":54,\"slabVolM3\":8.1}"
+        },
+        {
+          "id": "a-stored-statuses",
+          "ok": true,
+          "detail": "{\"statuses\":{\"Wall 1\":\"existing\",\"Wall 2\":\"existing\",\"Wall 3\":\"existing\",\"Wall 4\":\"existing\",\"Wall 5\":\"existing\",\"D01\":\"existing\",\"W01\":\"repaired\",\"D02\":\"demolished\",\"Ground slab\":\"demolished\",\"Main roof\":\"demolished\"},\"d02\":\"retain-void:Synthetic survey S-PH01K D02 aperture retained\"}"
+        },
+        {
+          "id": "break-modules-fetched-fresh",
+          "ok": true,
+          "detail": "{\"attempts\":1,\"breakStartedAtMs\":1794007312484,\"loads\":[{\"file\":\"src/studio/architect/Architect3D.tsx\",\"stamp\":1794007312520,\"transferSize\":136656}]}"
+        },
+        {
+          "id": "a-stored-design-loaded-again",
+          "ok": true,
+          "detail": "{\"statuses\":{\"Wall 1\":\"existing\",\"Wall 2\":\"existing\",\"Wall 3\":\"existing\",\"Wall 4\":\"existing\",\"Wall 5\":\"existing\",\"D01\":\"existing\",\"W01\":\"repaired\",\"D02\":\"demolished\",\"Ground slab\":\"demolished\",\"Main roof\":\"demolished\"}}"
+        },
+        {
+          "id": "a-panel-counts",
+          "ok": true,
+          "detail": "{\"panel\":{\"unassigned\":0,\"existing\":6,\"new\":0,\"demolished\":3,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":6,\"demolished\":3,\"new\":0,\"repaired\":1}}"
+        },
+        {
+          "id": "a-panel-rows",
+          "ok": true,
+          "detail": "Wall 1:Existing Wall 2:Existing Wall 3:Existing Wall 4:Existing Wall 5:Existing D01:Existing W01:Repaired D02:Demolished Ground slab:Demolished Main roof:Demolished"
+        },
+        {
+          "id": "a-legend-roof-on",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":6,\"demolished\":3,\"new\":0,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":6,\"demolished\":3,\"new\":0,\"repaired\":1}}"
+        },
+        {
+          "id": "a-legend-roof-off",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":6,\"demolished\":2,\"new\":0,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":6,\"demolished\":2,\"new\":0,\"repaired\":1}}"
+        },
+        {
+          "id": "a-hue-floor-red-roof-off",
+          "ok": true,
+          "detail": "{\"family\":\"red\",\"pixels\":4299,\"fraction\":0.02277,\"minimum\":0.01}"
+        },
+        {
+          "id": "a-hue-walls-blue-no-green-roof-off",
+          "ok": true,
+          "detail": "{\"blue\":0.16235,\"green\":0}"
+        },
+        {
+          "id": "a-hue-roof-red-roof-on",
+          "ok": false,
+          "detail": "{\"red\":0.01274,\"green\":0,\"minimum\":0.08}"
+        },
+        {
+          "id": "a-phase-hide-proposed-removes-nothing",
+          "ok": true,
+          "detail": "{\"shown\":9,\"all\":9}"
+        },
+        {
+          "id": "a-phase-hide-before-ids",
+          "ok": true,
+          "detail": "{\"shown\":7,\"expected\":7,\"removed\":2}"
+        },
+        {
+          "id": "a-breakdown-walls-only",
+          "ok": true,
+          "detail": "{\"page\":{\"before\":9.40359,\"proposed\":9.40359,\"existing\":{\"before\":9.40359,\"proposed\":9.40359},\"demolished\":{\"before\":0,\"proposed\":null},\"new\":{\"before\":null,\"proposed\":0},\"repaired\":{\"before\":0,\"proposed\":0},\"shared\":{\"before\":0,\"proposed\":0}},\"expected\":9.403590000000001}"
+        },
+        {
+          "id": "a-stage-excluded",
+          "ok": true,
+          "detail": "{\"before\":0,\"proposed\":2,\"expected\":{\"before\":0,\"proposed\":2}}"
+        },
+        {
+          "id": "a-stage-openings",
+          "ok": true,
+          "detail": "{\"before\":[\"D01:door:existing:existing-retained\",\"D02:door:demolished:scheduled-for-demolition\",\"W01:window:repaired:repaired\"],\"proposed\":[\"D01:door:existing:existing-retained\",\"D02:void:demolished:retained-void\",\"W01:window:repaired:repaired\"]}"
+        },
+        {
+          "id": "a-demolition-schedule",
+          "ok": true,
+          "detail": "{\"label\":\"Demolition (3)\",\"volume\":8.264,\"area\":129.77,\"expected\":{\"volume\":8.264429999999999,\"area\":129.76521120197344}}"
+        },
+        {
+          "id": "a-salvage-schedule",
+          "ok": true,
+          "detail": "{\"label\":\"Salvage & disposal (3)\",\"net\":8.264,\"expected\":8.264429999999999,\"bulk\":[{\"row\":\"D02 (door) / D02 (door)\",\"net\":0.164,\"bulking\":1,\"gross\":0.164},{\"row\":\"Ground slab (Concrete) / Concrete\",\"net\":8.1,\"bulking\":1.3,\"gross\":10.53}]}"
+        },
+        {
+          "id": "a-repair-window",
+          "ok": true,
+          "detail": "{\"label\":\"Repair (1)\",\"text\":\"Repair schedule | 1 elements Download repair CSV Total repair volume 0.000 m3 ELEMENT KIND LEVEL BEFORE DIMENSIONS PROPOSED DIMENSIONS REPAIR DELTA BASIS REFERENCE W01 opening General Existing dimensions Remediated in-situ In-situ Synthetic survey S-PH01K W01 window repaired\"}"
+        },
+        {
+          "id": "a-repair-level-reads-general",
+          "ok": true,
+          "detail": "{\"observed\":\"W01 opening General\",\"window\":\"on Ground, host Wall 1\"}"
+        },
+        {
+          "id": "a-materials-none",
+          "ok": true,
+          "detail": "{\"label\":\"Materials & sync (0)\"}"
+        },
+        {
+          "id": "a-duplicate-reapply-slab",
+          "ok": true,
+          "detail": "{\"counts\":{\"unassigned\":0,\"existing\":6,\"new\":0,\"demolished\":3,\"repaired\":1}}"
+        },
+        {
+          "id": "a-undo-restores-slab",
+          "ok": true,
+          "detail": "{\"counts\":{\"unassigned\":0,\"existing\":6,\"new\":0,\"demolished\":3,\"repaired\":1},\"legend\":{\"unassigned\":0,\"existing\":6,\"demolished\":2,\"new\":0,\"repaired\":1},\"slab\":{\"status\":\"demolished\",\"reference\":\"Synthetic survey S-PH01K floor slab removed\",\"level\":\"Ground\"}}"
+        },
+        {
+          "id": "a-clear-assignment-refuses-review",
+          "ok": true,
+          "detail": "{\"counts\":{\"unassigned\":1,\"existing\":6,\"new\":0,\"demolished\":2,\"repaired\":1},\"blockers\":[\"81722636-6268-45e0-8638-dc77a6d886e5: Unassigned lifecycle prevents a complete before/proposed model.\"]}"
+        },
+        {
+          "id": "b-stored-statuses",
+          "ok": true,
+          "detail": "{\"statuses\":{\"Wall 1\":\"existing\",\"Wall 2\":\"existing\",\"Wall 3\":\"existing\",\"Wall 4\":\"existing\",\"Wall 5\":\"existing\",\"D01\":\"existing\",\"W01\":\"existing\",\"D02\":\"existing\",\"Ground slab\":\"new\",\"Main roof\":\"repaired\"},\"d02\":null}"
+        },
+        {
+          "id": "b-panel-counts",
+          "ok": true,
+          "detail": "{\"panel\":{\"unassigned\":0,\"existing\":8,\"new\":1,\"demolished\":0,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":1}}"
+        },
+        {
+          "id": "b-legend-roof-on",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":1}}"
+        },
+        {
+          "id": "b-legend-roof-off",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":0},\"expected\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":0}}"
+        },
+        {
+          "id": "b-hue-floor-green-roof-off",
+          "ok": true,
+          "detail": "{\"green\":0.02258,\"red\":0,\"minimum\":0.01}"
+        },
+        {
+          "id": "b-hue-roof-amber-roof-on",
+          "ok": false,
+          "detail": "{\"amber\":0.01571,\"red\":0,\"minimum\":0.08}"
+        },
+        {
+          "id": "b-phase-hide-proposed-removes-floor",
+          "ok": true,
+          "detail": "{\"removed\":1}"
+        },
+        {
+          "id": "b-phase-hide-before-removes-nothing",
+          "ok": true,
+          "detail": "{\"removed\":0}"
+        },
+        {
+          "id": "b-breakdown-walls-only",
+          "ok": true,
+          "detail": "{\"page\":{\"before\":9.40359,\"proposed\":9.40359,\"existing\":{\"before\":9.40359,\"proposed\":9.40359},\"demolished\":{\"before\":0,\"proposed\":null},\"new\":{\"before\":null,\"proposed\":0},\"repaired\":{\"before\":0,\"proposed\":0},\"shared\":{\"before\":0,\"proposed\":0}}}"
+        },
+        {
+          "id": "b-stage-excluded",
+          "ok": true,
+          "detail": "{\"before\":1,\"proposed\":0,\"expected\":{\"before\":1,\"proposed\":0}}"
+        },
+        {
+          "id": "b-demolition-none",
+          "ok": true,
+          "detail": "{\"label\":\"Demolition (0)\"}"
+        },
+        {
+          "id": "b-salvage-none",
+          "ok": true,
+          "detail": "{\"label\":\"Salvage & disposal (0)\"}"
+        },
+        {
+          "id": "b-materials-new-slab",
+          "ok": true,
+          "detail": "{\"label\":\"Materials & sync (1)\",\"total\":8.1,\"order\":54}"
+        },
+        {
+          "id": "b-repair-roof",
+          "ok": true,
+          "detail": "{\"label\":\"Repair (1)\",\"text\":\"Repair schedule | 1 elements Download repair CSV Total repair volume 0.000 m3 ELEMENT KIND LEVEL BEFORE DIMENSIONS PROPOSED DIMENSIONS REPAIR DELTA BASIS REFERENCE Main roof roof Ground Existing dimensions Remediated in-situ In-situ Synthetic survey S-PH01K roof recovered\"}"
+        },
+        {
+          "id": "c-new-level-added",
+          "ok": true,
+          "detail": "[\"Ground | FFL 0.000\",\"Level 1 | FFL 3.000\"]"
+        },
+        {
+          "id": "c-legend-level1-empty",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":0,\"demolished\":0,\"new\":0,\"repaired\":0}}"
+        },
+        {
+          "id": "c-copy-stored-unassigned",
+          "ok": true,
+          "detail": "{\"copy\":{\"level\":\"Level 1\",\"lifecycle\":null},\"original\":\"new\"}"
+        },
+        {
+          "id": "c-copy-note-says-new-work-yet-copy-is-unassigned",
+          "ok": true,
+          "detail": "{\"note\":\"Copies start as new work\",\"copyStatus\":\"none\"}"
+        },
+        {
+          "id": "c-copy-panel-row-unassigned",
+          "ok": true,
+          "detail": "{\"row\":{\"name\":\"Ground slab 2\",\"kind\":\"slab\",\"level\":\"Level 1\",\"status\":\"Unassigned\",\"ref\":\"No reference\"},\"rows\":11}"
+        },
+        {
+          "id": "c-legend-level1-copy-unassigned",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":1,\"existing\":0,\"demolished\":0,\"new\":0,\"repaired\":0},\"expected\":{\"unassigned\":1,\"existing\":0,\"demolished\":0,\"new\":0,\"repaired\":0}}"
+        },
+        {
+          "id": "c-legend-ground-after-copy",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":1}}"
+        },
+        {
+          "id": "c-stored-statuses",
+          "ok": true,
+          "detail": "{\"copy\":{\"status\":\"demolished\",\"reference\":\"Synthetic survey S-PH01K upper floor slab removed\",\"level\":\"Level 1\"}}"
+        },
+        {
+          "id": "c-legend-level1-demolished",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":0,\"demolished\":1,\"new\":0,\"repaired\":0},\"expected\":{\"unassigned\":0,\"existing\":0,\"demolished\":1,\"new\":0,\"repaired\":0}}"
+        },
+        {
+          "id": "c-hue-level1-floor-red",
+          "ok": true,
+          "detail": "{\"red\":0.10398,\"green\":0,\"minimum\":0.01}"
+        },
+        {
+          "id": "c-legend-ground-unchanged",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":1}}"
+        },
+        {
+          "id": "c-legend-all-levels",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":8,\"demolished\":1,\"new\":1,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":8,\"demolished\":1,\"new\":1,\"repaired\":1}}"
+        },
+        {
+          "id": "c-panel-counts",
+          "ok": true,
+          "detail": "{\"panel\":{\"unassigned\":0,\"existing\":8,\"new\":1,\"demolished\":1,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":8,\"demolished\":1,\"new\":1,\"repaired\":1}}"
+        },
+        {
+          "id": "c-breakdown-walls-only",
+          "ok": true,
+          "detail": "{\"page\":{\"before\":9.40359,\"proposed\":9.40359,\"existing\":{\"before\":9.40359,\"proposed\":9.40359},\"demolished\":{\"before\":0,\"proposed\":null},\"new\":{\"before\":null,\"proposed\":0},\"repaired\":{\"before\":0,\"proposed\":0},\"shared\":{\"before\":0,\"proposed\":0}}}"
+        },
+        {
+          "id": "c-stage-excluded",
+          "ok": true,
+          "detail": "{\"before\":1,\"proposed\":1,\"expected\":{\"before\":1,\"proposed\":1}}"
+        },
+        {
+          "id": "c-demolition-copy",
+          "ok": true,
+          "detail": "{\"label\":\"Demolition (1)\",\"volume\":8.1,\"area\":54}"
+        },
+        {
+          "id": "c-salvage-copy",
+          "ok": true,
+          "detail": "{\"label\":\"Salvage & disposal (1)\",\"net\":8.1}"
+        },
+        {
+          "id": "c-materials-new-slab",
+          "ok": true,
+          "detail": "{\"label\":\"Materials & sync (1)\"}"
+        },
+        {
+          "id": "c-repair-roof",
+          "ok": true,
+          "detail": "{\"label\":\"Repair (1)\"}"
+        },
+        {
+          "id": "d-backup-file-holds-lifecycle",
+          "ok": true,
+          "detail": "{\"fileStatuses\":{\"Wall 1\":\"existing\",\"Wall 2\":\"existing\",\"Wall 3\":\"existing\",\"Wall 4\":\"existing\",\"Wall 5\":\"existing\",\"D01\":\"existing\",\"W01\":\"existing\",\"D02\":\"existing\",\"Ground slab\":\"new\",\"Ground slab 2\":\"demolished\",\"Main roof\":\"repaired\"},\"levels\":[\"Ground\",\"Level 1\"],\"bytes\":11483}"
+        },
+        {
+          "id": "d-demonstration-replaces-design",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":10,\"existing\":0,\"demolished\":0,\"new\":0,\"repaired\":0}}"
+        },
+        {
+          "id": "d-restore-preview-lists-what-it-holds",
+          "ok": true,
+          "detail": "Backup to restore\n\nCourtyard studio / demonstration | revision 25\n\n2 levels\n5 walls\n3 openings\n2 slabs\n1 roof\n0 lines\n0 circles\n0 arcs\n0 polylines\n0 splines\n0 block instances\n0 parameters\n0 constraints\n4 grid lines\n2 room tags\n4 dimensions\n1 drawing layer\n0 local origins\n1 drawing sheet\n0 issued drawing sets\n0 alteration drafts\n0 alteration issue sets\n\nCurrent design to be replaced\n\nCourtyard stud"
+        },
+        {
+          "id": "d-restore-statuses",
+          "ok": true,
+          "detail": "{\"statuses\":{\"Wall 1\":\"existing\",\"Wall 2\":\"existing\",\"Wall 3\":\"existing\",\"Wall 4\":\"existing\",\"Wall 5\":\"existing\",\"D01\":\"existing\",\"W01\":\"existing\",\"D02\":\"existing\",\"Ground slab\":\"new\",\"Ground slab 2\":\"demolished\",\"Main roof\":\"repaired\"}}"
+        },
+        {
+          "id": "d-restore-panel-counts",
+          "ok": true,
+          "detail": "{\"panel\":{\"unassigned\":0,\"existing\":8,\"new\":1,\"demolished\":1,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":8,\"demolished\":1,\"new\":1,\"repaired\":1}}"
+        },
+        {
+          "id": "d-restore-legend-by-level",
+          "ok": true,
+          "detail": "{\"ground\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":1},\"level1\":{\"unassigned\":0,\"existing\":0,\"demolished\":1,\"new\":0,\"repaired\":0}}"
+        },
+        {
+          "id": "d-restore-again-same",
+          "ok": true,
+          "detail": "{}"
+        },
+        {
+          "id": "final-reload-statuses",
+          "ok": true,
+          "detail": "{\"statuses\":{\"Wall 1\":\"existing\",\"Wall 2\":\"existing\",\"Wall 3\":\"existing\",\"Wall 4\":\"existing\",\"Wall 5\":\"existing\",\"D01\":\"existing\",\"W01\":\"existing\",\"D02\":\"existing\",\"Ground slab\":\"new\",\"Ground slab 2\":\"demolished\",\"Main roof\":\"repaired\"}}"
+        },
+        {
+          "id": "final-reload-panel-counts",
+          "ok": true,
+          "detail": "{\"panel\":{\"unassigned\":0,\"existing\":8,\"new\":1,\"demolished\":1,\"repaired\":1},\"levels\":[\"Ground | FFL 0.000\",\"Level 1 | FFL 3.000\"]}"
+        },
+        {
+          "id": "final-reload-legend-by-level",
+          "ok": true,
+          "detail": "{\"ground\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":1},\"level1\":{\"unassigned\":0,\"existing\":0,\"demolished\":1,\"new\":0,\"repaired\":0}}"
+        },
+        {
+          "id": "no-horizontal-overflow",
+          "ok": true,
+          "detail": "{\"px\":0}"
+        },
+        {
+          "id": "d-tampered-reference-refused",
+          "ok": true,
+          "detail": "{\"what\":\"roof with an empty survey reference\",\"dialogOpened\":false,\"alert\":\"Roof 1 lifecycle reference needs at least 1 characters. The design was not changed.\\nx\"}"
+        },
+        {
+          "id": "d-tampered-status-refused",
+          "ok": true,
+          "detail": "{\"what\":\"slab with the status 'planned'\",\"dialogOpened\":false,\"alert\":\"Slab 1 lifecycle status invalid option: expected one of \\\"existing\\\"|\\\"new\\\"|\\\"demolished\\\"|\\\"repaired\\\". The design was not changed.\\nx\"}"
+        },
+        {
+          "id": "d-tampered-disposition-refused",
+          "ok": true,
+          "detail": "{\"what\":\"retain-void kept on a door that is not demolished\",\"dialogOpened\":false,\"alert\":\"Retain-void disposition requires a demolished door or window.\\nx\"}"
+        },
+        {
+          "id": "d-tampered-design-unchanged",
+          "ok": true,
+          "detail": "{}"
+        },
+        {
+          "id": "no-browser-errors",
+          "ok": true,
+          "detail": "[]"
+        }
+      ],
+      "passed": 72,
+      "total": 74,
+      "failing": [
+        "a-hue-roof-red-roof-on",
+        "b-hue-roof-amber-roof-on"
+      ],
+      "figures": {
+        "moduleLoads": {
+          "attempts": 1,
+          "loads": [
+            {
+              "file": "src/studio/architect/Architect3D.tsx",
+              "stamp": 1794007312520,
+              "transferSize": 136656
+            }
+          ]
+        },
+        "aHueRoofOff": {
+          "red": 4299,
+          "amber": 241,
+          "green": 0,
+          "blue": 30652
+        },
+        "aHueRoofOn": {
+          "red": 2406,
+          "amber": 0,
+          "green": 0,
+          "blue": 11898
+        },
+        "bHueRoofOff": {
+          "red": 0,
+          "amber": 0,
+          "green": 4263,
+          "blue": 40354
+        },
+        "bHueRoofOn": {
+          "red": 0,
+          "amber": 2966,
+          "green": 393,
+          "blue": 15509
+        },
+        "copyPreview": "w of copies\nA rectangular array\nRound the point above\nTo another level\nPut the copy on level\nGround\nLevel 1\nThe selection is on Ground.\nShift on the new level (x,y in mm; empty is straight above)\nCopy...\nCopy 1 slab to Level 1\n\n1 item will change. Nothing has changed yet.\n\n15181565 Ground slab 2 added\n\nCopies start as new work: an existing, demolished or repaired status is not copied.\n\nCopy\nCancel",
+        "cHueLevel1": {
+          "red": 19632,
+          "amber": 0,
+          "green": 0,
+          "blue": 0
+        },
+        "backupBytes": 11483
+      },
+      "browserErrors": [],
+      "break": {
+        "variant": "roof-colour",
+        "startedAtMs": 1794007312484,
+        "edits": [
+          {
+            "key": "roof-colour",
+            "file": "src/studio/architect/Architect3D.tsx",
+            "from": "mesh(g, r.id, \"#677175\", 1, 0.7, 0, r.lifecycle?.status).userData.kind = ROOF_KIND;",
+            "to": "mesh(g, r.id, \"#677175\", 1, 0.7, 0, undefined).userData.kind = ROOF_KIND;"
+          }
+        ],
+        "diffStatWhileBroken": "src/studio/architect/Architect3D.tsx | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+        "servedChange": [
+          {
+            "file": "src/studio/architect/Architect3D.tsx",
+            "served": "\t\t\t\t\tmesh(g, r.id, \"#677175\", 1, .7, 0, r.lifecycle?.status).userData.kind = ROOF_KIND;",
+            "nowServed": "\t\t\t\t\tmesh(g, r.id, \"#677175\", 1, .7, 0, undefined).userData.kind = ROOF_KIND;"
+          }
+        ]
+      },
+      "restore": [
+        {
+          "file": "src/studio/architect/Architect3D.tsx",
+          "sha256": "9ce2d9995954855c5713f323038f6454d292236568ae99287a4658697f5be8e1",
+          "restoredSha256": "9ce2d9995954855c5713f323038f6454d292236568ae99287a4658697f5be8e1",
+          "identical": true,
+          "servedRestored": true,
+          "blob": "60dfe4085b5ba5e2b7b64a71b080464f81d82af6",
+          "headBlob": "60dfe4085b5ba5e2b7b64a71b080464f81d82af6"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "design-inputs-match-constants",
+          "ok": true,
+          "detail": "{\"slab\":{\"name\":\"Ground slab\",\"thickness\":150,\"material\":\"Concrete\"},\"roof\":{\"eaves\":450,\"pitches\":[22.5,22.5,22.5,22.5]}}"
+        },
+        {
+          "id": "independent-figures-agree",
+          "ok": true,
+          "detail": "{\"wallClipping\":9.403590000000001,\"wallHand\":9.40359,\"roofFaces\":73.93821120197344,\"roofPlanOverCosine\":73.93821120197343,\"slabAreaM2\":54,\"slabVolM3\":8.1}"
+        },
+        {
+          "id": "a-stored-statuses",
+          "ok": true,
+          "detail": "{\"statuses\":{\"Wall 1\":\"existing\",\"Wall 2\":\"existing\",\"Wall 3\":\"existing\",\"Wall 4\":\"existing\",\"Wall 5\":\"existing\",\"D01\":\"existing\",\"W01\":\"repaired\",\"D02\":\"demolished\",\"Ground slab\":\"demolished\",\"Main roof\":\"demolished\"},\"d02\":\"retain-void:Synthetic survey S-PH01K D02 aperture retained\"}"
+        },
+        {
+          "id": "break-modules-fetched-fresh",
+          "ok": true,
+          "detail": "{\"attempts\":1,\"breakStartedAtMs\":1794007401625,\"loads\":[{\"file\":\"src/studio/architect/Architect3D.tsx\",\"stamp\":1794007401649,\"transferSize\":136656}]}"
+        },
+        {
+          "id": "a-stored-design-loaded-again",
+          "ok": true,
+          "detail": "{\"statuses\":{\"Wall 1\":\"existing\",\"Wall 2\":\"existing\",\"Wall 3\":\"existing\",\"Wall 4\":\"existing\",\"Wall 5\":\"existing\",\"D01\":\"existing\",\"W01\":\"repaired\",\"D02\":\"demolished\",\"Ground slab\":\"demolished\",\"Main roof\":\"demolished\"}}"
+        },
+        {
+          "id": "a-panel-counts",
+          "ok": true,
+          "detail": "{\"panel\":{\"unassigned\":0,\"existing\":6,\"new\":0,\"demolished\":3,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":6,\"demolished\":3,\"new\":0,\"repaired\":1}}"
+        },
+        {
+          "id": "a-panel-rows",
+          "ok": true,
+          "detail": "Wall 1:Existing Wall 2:Existing Wall 3:Existing Wall 4:Existing Wall 5:Existing D01:Existing W01:Repaired D02:Demolished Ground slab:Demolished Main roof:Demolished"
+        },
+        {
+          "id": "a-legend-roof-on",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":6,\"demolished\":3,\"new\":0,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":6,\"demolished\":3,\"new\":0,\"repaired\":1}}"
+        },
+        {
+          "id": "a-legend-roof-off",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":6,\"demolished\":2,\"new\":0,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":6,\"demolished\":2,\"new\":0,\"repaired\":1}}"
+        },
+        {
+          "id": "a-hue-floor-red-roof-off",
+          "ok": true,
+          "detail": "{\"family\":\"red\",\"pixels\":4151,\"fraction\":0.02232,\"minimum\":0.01}"
+        },
+        {
+          "id": "a-hue-walls-blue-no-green-roof-off",
+          "ok": true,
+          "detail": "{\"blue\":0.15116,\"green\":0}"
+        },
+        {
+          "id": "a-hue-roof-red-roof-on",
+          "ok": false,
+          "detail": "{\"red\":0.01245,\"green\":0,\"minimum\":0.08}"
+        },
+        {
+          "id": "a-phase-hide-proposed-removes-nothing",
+          "ok": true,
+          "detail": "{\"shown\":9,\"all\":9}"
+        },
+        {
+          "id": "a-phase-hide-before-ids",
+          "ok": true,
+          "detail": "{\"shown\":7,\"expected\":7,\"removed\":2}"
+        },
+        {
+          "id": "a-breakdown-walls-only",
+          "ok": true,
+          "detail": "{\"page\":{\"before\":9.40359,\"proposed\":9.40359,\"existing\":{\"before\":9.40359,\"proposed\":9.40359},\"demolished\":{\"before\":0,\"proposed\":null},\"new\":{\"before\":null,\"proposed\":0},\"repaired\":{\"before\":0,\"proposed\":0},\"shared\":{\"before\":0,\"proposed\":0}},\"expected\":9.403590000000001}"
+        },
+        {
+          "id": "a-stage-excluded",
+          "ok": true,
+          "detail": "{\"before\":0,\"proposed\":2,\"expected\":{\"before\":0,\"proposed\":2}}"
+        },
+        {
+          "id": "a-stage-openings",
+          "ok": true,
+          "detail": "{\"before\":[\"D01:door:existing:existing-retained\",\"D02:door:demolished:scheduled-for-demolition\",\"W01:window:repaired:repaired\"],\"proposed\":[\"D01:door:existing:existing-retained\",\"D02:void:demolished:retained-void\",\"W01:window:repaired:repaired\"]}"
+        },
+        {
+          "id": "a-demolition-schedule",
+          "ok": true,
+          "detail": "{\"label\":\"Demolition (3)\",\"volume\":8.264,\"area\":129.77,\"expected\":{\"volume\":8.264429999999999,\"area\":129.76521120197344}}"
+        },
+        {
+          "id": "a-salvage-schedule",
+          "ok": true,
+          "detail": "{\"label\":\"Salvage & disposal (3)\",\"net\":8.264,\"expected\":8.264429999999999,\"bulk\":[{\"row\":\"D02 (door) / D02 (door)\",\"net\":0.164,\"bulking\":1,\"gross\":0.164},{\"row\":\"Ground slab (Concrete) / Concrete\",\"net\":8.1,\"bulking\":1.3,\"gross\":10.53}]}"
+        },
+        {
+          "id": "a-repair-window",
+          "ok": true,
+          "detail": "{\"label\":\"Repair (1)\",\"text\":\"Repair schedule | 1 elements Download repair CSV Total repair volume 0.000 m3 ELEMENT KIND LEVEL BEFORE DIMENSIONS PROPOSED DIMENSIONS REPAIR DELTA BASIS REFERENCE W01 opening General Existing dimensions Remediated in-situ In-situ Synthetic survey S-PH01K W01 window repaired\"}"
+        },
+        {
+          "id": "a-repair-level-reads-general",
+          "ok": true,
+          "detail": "{\"observed\":\"W01 opening General\",\"window\":\"on Ground, host Wall 1\"}"
+        },
+        {
+          "id": "a-materials-none",
+          "ok": true,
+          "detail": "{\"label\":\"Materials & sync (0)\"}"
+        },
+        {
+          "id": "a-duplicate-reapply-slab",
+          "ok": true,
+          "detail": "{\"counts\":{\"unassigned\":0,\"existing\":6,\"new\":0,\"demolished\":3,\"repaired\":1}}"
+        },
+        {
+          "id": "a-undo-restores-slab",
+          "ok": true,
+          "detail": "{\"counts\":{\"unassigned\":0,\"existing\":6,\"new\":0,\"demolished\":3,\"repaired\":1},\"legend\":{\"unassigned\":0,\"existing\":6,\"demolished\":2,\"new\":0,\"repaired\":1},\"slab\":{\"status\":\"demolished\",\"reference\":\"Synthetic survey S-PH01K floor slab removed\",\"level\":\"Ground\"}}"
+        },
+        {
+          "id": "a-clear-assignment-refuses-review",
+          "ok": true,
+          "detail": "{\"counts\":{\"unassigned\":1,\"existing\":6,\"new\":0,\"demolished\":2,\"repaired\":1},\"blockers\":[\"b89ba4fa-47fb-4b9c-b631-9523f9150848: Unassigned lifecycle prevents a complete before/proposed model.\"]}"
+        },
+        {
+          "id": "b-stored-statuses",
+          "ok": true,
+          "detail": "{\"statuses\":{\"Wall 1\":\"existing\",\"Wall 2\":\"existing\",\"Wall 3\":\"existing\",\"Wall 4\":\"existing\",\"Wall 5\":\"existing\",\"D01\":\"existing\",\"W01\":\"existing\",\"D02\":\"existing\",\"Ground slab\":\"new\",\"Main roof\":\"repaired\"},\"d02\":null}"
+        },
+        {
+          "id": "b-panel-counts",
+          "ok": true,
+          "detail": "{\"panel\":{\"unassigned\":0,\"existing\":8,\"new\":1,\"demolished\":0,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":1}}"
+        },
+        {
+          "id": "b-legend-roof-on",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":1}}"
+        },
+        {
+          "id": "b-legend-roof-off",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":0},\"expected\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":0}}"
+        },
+        {
+          "id": "b-hue-floor-green-roof-off",
+          "ok": true,
+          "detail": "{\"green\":0.02478,\"red\":0,\"minimum\":0.01}"
+        },
+        {
+          "id": "b-hue-roof-amber-roof-on",
+          "ok": false,
+          "detail": "{\"amber\":0.01694,\"red\":0,\"minimum\":0.08}"
+        },
+        {
+          "id": "b-phase-hide-proposed-removes-floor",
+          "ok": true,
+          "detail": "{\"removed\":1}"
+        },
+        {
+          "id": "b-phase-hide-before-removes-nothing",
+          "ok": true,
+          "detail": "{\"removed\":0}"
+        },
+        {
+          "id": "b-breakdown-walls-only",
+          "ok": true,
+          "detail": "{\"page\":{\"before\":9.40359,\"proposed\":9.40359,\"existing\":{\"before\":9.40359,\"proposed\":9.40359},\"demolished\":{\"before\":0,\"proposed\":null},\"new\":{\"before\":null,\"proposed\":0},\"repaired\":{\"before\":0,\"proposed\":0},\"shared\":{\"before\":0,\"proposed\":0}}}"
+        },
+        {
+          "id": "b-stage-excluded",
+          "ok": true,
+          "detail": "{\"before\":1,\"proposed\":0,\"expected\":{\"before\":1,\"proposed\":0}}"
+        },
+        {
+          "id": "b-demolition-none",
+          "ok": true,
+          "detail": "{\"label\":\"Demolition (0)\"}"
+        },
+        {
+          "id": "b-salvage-none",
+          "ok": true,
+          "detail": "{\"label\":\"Salvage & disposal (0)\"}"
+        },
+        {
+          "id": "b-materials-new-slab",
+          "ok": true,
+          "detail": "{\"label\":\"Materials & sync (1)\",\"total\":8.1,\"order\":54}"
+        },
+        {
+          "id": "b-repair-roof",
+          "ok": true,
+          "detail": "{\"label\":\"Repair (1)\",\"text\":\"Repair schedule | 1 elements Download repair CSV Total repair volume 0.000 m3 ELEMENT KIND LEVEL BEFORE DIMENSIONS PROPOSED DIMENSIONS REPAIR DELTA BASIS REFERENCE Main roof roof Ground Existing dimensions Remediated in-situ In-situ Synthetic survey S-PH01K roof recovered\"}"
+        },
+        {
+          "id": "c-new-level-added",
+          "ok": true,
+          "detail": "[\"Ground | FFL 0.000\",\"Level 1 | FFL 3.000\"]"
+        },
+        {
+          "id": "c-legend-level1-empty",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":0,\"demolished\":0,\"new\":0,\"repaired\":0}}"
+        },
+        {
+          "id": "c-copy-stored-unassigned",
+          "ok": true,
+          "detail": "{\"copy\":{\"level\":\"Level 1\",\"lifecycle\":null},\"original\":\"new\"}"
+        },
+        {
+          "id": "c-copy-note-says-new-work-yet-copy-is-unassigned",
+          "ok": true,
+          "detail": "{\"note\":\"Copies start as new work\",\"copyStatus\":\"none\"}"
+        },
+        {
+          "id": "c-copy-panel-row-unassigned",
+          "ok": true,
+          "detail": "{\"row\":{\"name\":\"Ground slab 2\",\"kind\":\"slab\",\"level\":\"Level 1\",\"status\":\"Unassigned\",\"ref\":\"No reference\"},\"rows\":11}"
+        },
+        {
+          "id": "c-legend-level1-copy-unassigned",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":1,\"existing\":0,\"demolished\":0,\"new\":0,\"repaired\":0},\"expected\":{\"unassigned\":1,\"existing\":0,\"demolished\":0,\"new\":0,\"repaired\":0}}"
+        },
+        {
+          "id": "c-legend-ground-after-copy",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":1}}"
+        },
+        {
+          "id": "c-stored-statuses",
+          "ok": true,
+          "detail": "{\"copy\":{\"status\":\"demolished\",\"reference\":\"Synthetic survey S-PH01K upper floor slab removed\",\"level\":\"Level 1\"}}"
+        },
+        {
+          "id": "c-legend-level1-demolished",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":0,\"demolished\":1,\"new\":0,\"repaired\":0},\"expected\":{\"unassigned\":0,\"existing\":0,\"demolished\":1,\"new\":0,\"repaired\":0}}"
+        },
+        {
+          "id": "c-hue-level1-floor-red",
+          "ok": true,
+          "detail": "{\"red\":0.09808,\"green\":0,\"minimum\":0.01}"
+        },
+        {
+          "id": "c-legend-ground-unchanged",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":1}}"
+        },
+        {
+          "id": "c-legend-all-levels",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":8,\"demolished\":1,\"new\":1,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":8,\"demolished\":1,\"new\":1,\"repaired\":1}}"
+        },
+        {
+          "id": "c-panel-counts",
+          "ok": true,
+          "detail": "{\"panel\":{\"unassigned\":0,\"existing\":8,\"new\":1,\"demolished\":1,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":8,\"demolished\":1,\"new\":1,\"repaired\":1}}"
+        },
+        {
+          "id": "c-breakdown-walls-only",
+          "ok": true,
+          "detail": "{\"page\":{\"before\":9.40359,\"proposed\":9.40359,\"existing\":{\"before\":9.40359,\"proposed\":9.40359},\"demolished\":{\"before\":0,\"proposed\":null},\"new\":{\"before\":null,\"proposed\":0},\"repaired\":{\"before\":0,\"proposed\":0},\"shared\":{\"before\":0,\"proposed\":0}}}"
+        },
+        {
+          "id": "c-stage-excluded",
+          "ok": true,
+          "detail": "{\"before\":1,\"proposed\":1,\"expected\":{\"before\":1,\"proposed\":1}}"
+        },
+        {
+          "id": "c-demolition-copy",
+          "ok": true,
+          "detail": "{\"label\":\"Demolition (1)\",\"volume\":8.1,\"area\":54}"
+        },
+        {
+          "id": "c-salvage-copy",
+          "ok": true,
+          "detail": "{\"label\":\"Salvage & disposal (1)\",\"net\":8.1}"
+        },
+        {
+          "id": "c-materials-new-slab",
+          "ok": true,
+          "detail": "{\"label\":\"Materials & sync (1)\"}"
+        },
+        {
+          "id": "c-repair-roof",
+          "ok": true,
+          "detail": "{\"label\":\"Repair (1)\"}"
+        },
+        {
+          "id": "d-backup-file-holds-lifecycle",
+          "ok": true,
+          "detail": "{\"fileStatuses\":{\"Wall 1\":\"existing\",\"Wall 2\":\"existing\",\"Wall 3\":\"existing\",\"Wall 4\":\"existing\",\"Wall 5\":\"existing\",\"D01\":\"existing\",\"W01\":\"existing\",\"D02\":\"existing\",\"Ground slab\":\"new\",\"Ground slab 2\":\"demolished\",\"Main roof\":\"repaired\"},\"levels\":[\"Ground\",\"Level 1\"],\"bytes\":11483}"
+        },
+        {
+          "id": "d-demonstration-replaces-design",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":10,\"existing\":0,\"demolished\":0,\"new\":0,\"repaired\":0}}"
+        },
+        {
+          "id": "d-restore-preview-lists-what-it-holds",
+          "ok": true,
+          "detail": "Backup to restore\n\nCourtyard studio / demonstration | revision 25\n\n2 levels\n5 walls\n3 openings\n2 slabs\n1 roof\n0 lines\n0 circles\n0 arcs\n0 polylines\n0 splines\n0 block instances\n0 parameters\n0 constraints\n4 grid lines\n2 room tags\n4 dimensions\n1 drawing layer\n0 local origins\n1 drawing sheet\n0 issued drawing sets\n0 alteration drafts\n0 alteration issue sets\n\nCurrent design to be replaced\n\nCourtyard stud"
+        },
+        {
+          "id": "d-restore-statuses",
+          "ok": true,
+          "detail": "{\"statuses\":{\"Wall 1\":\"existing\",\"Wall 2\":\"existing\",\"Wall 3\":\"existing\",\"Wall 4\":\"existing\",\"Wall 5\":\"existing\",\"D01\":\"existing\",\"W01\":\"existing\",\"D02\":\"existing\",\"Ground slab\":\"new\",\"Ground slab 2\":\"demolished\",\"Main roof\":\"repaired\"}}"
+        },
+        {
+          "id": "d-restore-panel-counts",
+          "ok": true,
+          "detail": "{\"panel\":{\"unassigned\":0,\"existing\":8,\"new\":1,\"demolished\":1,\"repaired\":1},\"expected\":{\"unassigned\":0,\"existing\":8,\"demolished\":1,\"new\":1,\"repaired\":1}}"
+        },
+        {
+          "id": "d-restore-legend-by-level",
+          "ok": true,
+          "detail": "{\"ground\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":1},\"level1\":{\"unassigned\":0,\"existing\":0,\"demolished\":1,\"new\":0,\"repaired\":0}}"
+        },
+        {
+          "id": "d-restore-again-same",
+          "ok": true,
+          "detail": "{}"
+        },
+        {
+          "id": "final-reload-statuses",
+          "ok": true,
+          "detail": "{\"statuses\":{\"Wall 1\":\"existing\",\"Wall 2\":\"existing\",\"Wall 3\":\"existing\",\"Wall 4\":\"existing\",\"Wall 5\":\"existing\",\"D01\":\"existing\",\"W01\":\"existing\",\"D02\":\"existing\",\"Ground slab\":\"new\",\"Ground slab 2\":\"demolished\",\"Main roof\":\"repaired\"}}"
+        },
+        {
+          "id": "final-reload-panel-counts",
+          "ok": true,
+          "detail": "{\"panel\":{\"unassigned\":0,\"existing\":8,\"new\":1,\"demolished\":1,\"repaired\":1},\"levels\":[\"Ground | FFL 0.000\",\"Level 1 | FFL 3.000\"]}"
+        },
+        {
+          "id": "final-reload-legend-by-level",
+          "ok": true,
+          "detail": "{\"ground\":{\"unassigned\":0,\"existing\":8,\"demolished\":0,\"new\":1,\"repaired\":1},\"level1\":{\"unassigned\":0,\"existing\":0,\"demolished\":1,\"new\":0,\"repaired\":0}}"
+        },
+        {
+          "id": "no-horizontal-overflow",
+          "ok": true,
+          "detail": "{\"px\":0}"
+        },
+        {
+          "id": "d-tampered-reference-refused",
+          "ok": true,
+          "detail": "{\"what\":\"roof with an empty survey reference\",\"dialogOpened\":false,\"alert\":\"Roof 1 lifecycle reference needs at least 1 characters. The design was not changed.\\nx\"}"
+        },
+        {
+          "id": "d-tampered-status-refused",
+          "ok": true,
+          "detail": "{\"what\":\"slab with the status 'planned'\",\"dialogOpened\":false,\"alert\":\"Slab 1 lifecycle status invalid option: expected one of \\\"existing\\\"|\\\"new\\\"|\\\"demolished\\\"|\\\"repaired\\\". The design was not changed.\\nx\"}"
+        },
+        {
+          "id": "d-tampered-disposition-refused",
+          "ok": true,
+          "detail": "{\"what\":\"retain-void kept on a door that is not demolished\",\"dialogOpened\":false,\"alert\":\"Retain-void disposition requires a demolished door or window.\\nx\"}"
+        },
+        {
+          "id": "d-tampered-design-unchanged",
+          "ok": true,
+          "detail": "{}"
+        },
+        {
+          "id": "no-browser-errors",
+          "ok": true,
+          "detail": "[]"
+        }
+      ],
+      "passed": 72,
+      "total": 74,
+      "failing": [
+        "a-hue-roof-red-roof-on",
+        "b-hue-roof-amber-roof-on"
+      ],
+      "figures": {
+        "moduleLoads": {
+          "attempts": 1,
+          "loads": [
+            {
+              "file": "src/studio/architect/Architect3D.tsx",
+              "stamp": 1794007401649,
+              "transferSize": 136656
+            }
+          ]
+        },
+        "aHueRoofOff": {
+          "red": 4151,
+          "amber": 196,
+          "green": 0,
+          "blue": 28113
+        },
+        "aHueRoofOn": {
+          "red": 2316,
+          "amber": 0,
+          "green": 0,
+          "blue": 10496
+        },
+        "bHueRoofOff": {
+          "red": 0,
+          "amber": 0,
+          "green": 4608,
+          "blue": 41074
+        },
+        "bHueRoofOn": {
+          "red": 0,
+          "amber": 3150,
+          "green": 359,
+          "blue": 15083
+        },
+        "copyPreview": "w of copies\nA rectangular array\nRound the point above\nTo another level\nPut the copy on level\nGround\nLevel 1\nThe selection is on Ground.\nShift on the new level (x,y in mm; empty is straight above)\nCopy...\nCopy 1 slab to Level 1\n\n1 item will change. Nothing has changed yet.\n\n0109cc16 Ground slab 2 added\n\nCopies start as new work: an existing, demolished or repaired status is not copied.\n\nCopy\nCancel",
+        "cHueLevel1": {
+          "red": 18240,
+          "amber": 0,
+          "green": 0,
+          "blue": 0
+        },
+        "backupBytes": 11483
+      },
+      "browserErrors": [],
+      "break": {
+        "variant": "roof-colour",
+        "startedAtMs": 1794007401625,
+        "edits": [
+          {
+            "key": "roof-colour",
+            "file": "src/studio/architect/Architect3D.tsx",
+            "from": "mesh(g, r.id, \"#677175\", 1, 0.7, 0, r.lifecycle?.status).userData.kind = ROOF_KIND;",
+            "to": "mesh(g, r.id, \"#677175\", 1, 0.7, 0, undefined).userData.kind = ROOF_KIND;"
+          }
+        ],
+        "diffStatWhileBroken": "src/studio/architect/Architect3D.tsx | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+        "servedChange": [
+          {
+            "file": "src/studio/architect/Architect3D.tsx",
+            "served": "\t\t\t\t\tmesh(g, r.id, \"#677175\", 1, .7, 0, r.lifecycle?.status).userData.kind = ROOF_KIND;",
+            "nowServed": "\t\t\t\t\tmesh(g, r.id, \"#677175\", 1, .7, 0, undefined).userData.kind = ROOF_KIND;"
+          }
+        ]
+      },
+      "restore": [
+        {
+          "file": "src/studio/architect/Architect3D.tsx",
+          "sha256": "9ce2d9995954855c5713f323038f6454d292236568ae99287a4658697f5be8e1",
+          "restoredSha256": "9ce2d9995954855c5713f323038f6454d292236568ae99287a4658697f5be8e1",
+          "identical": true,
+          "servedRestored": true,
+          "blob": "60dfe4085b5ba5e2b7b64a71b080464f81d82af6",
+          "headBlob": "60dfe4085b5ba5e2b7b64a71b080464f81d82af6"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-expect-red-roof-colour/desktop-1280x800/01-a-3d-roof-hidden-floor-red.png",
+      "viewport": "desktop-1280x800",
+      "element": true,
+      "width": 474,
+      "height": 401,
+      "bytes": 50654,
+      "sha256": "5836332d56e8ec2e0de6a2ae1f4efb81422ef50aa81f59cc5ffc4b074e79089d"
+    },
+    {
+      "file": "runs-expect-red-roof-colour/desktop-1280x800/02-a-demolition-schedule.png",
+      "viewport": "desktop-1280x800",
+      "element": false,
+      "width": 1280,
+      "height": 800,
+      "bytes": 100387,
+      "sha256": "4eddbad762ab3d2a4406d915c6ac4cb5e829447c18d97e11facee559fe867dbc"
+    },
+    {
+      "file": "runs-expect-red-roof-colour/desktop-1280x800/03-b-3d-roof-hidden-floor-green.png",
+      "viewport": "desktop-1280x800",
+      "element": true,
+      "width": 474,
+      "height": 401,
+      "bytes": 57856,
+      "sha256": "a68837c75e0765b19fd0d32c45856155949a8a3c7ffdc8836612dd160e99e55f"
+    },
+    {
+      "file": "runs-expect-red-roof-colour/desktop-1280x800/04-b-materials-schedule.png",
+      "viewport": "desktop-1280x800",
+      "element": false,
+      "width": 1280,
+      "height": 800,
+      "bytes": 108604,
+      "sha256": "b31fbb8c5c03ac0b326b21de8a9cefdf43d8d064cd03cae16f2fdd0419198354"
+    },
+    {
+      "file": "runs-expect-red-roof-colour/desktop-1280x800/05-c-level1-3d-demolished-floor.png",
+      "viewport": "desktop-1280x800",
+      "element": true,
+      "width": 474,
+      "height": 401,
+      "bytes": 33885,
+      "sha256": "998f03301b969c6fd38291c422e73378e56c6e1e29d549093571135a0cd5fbf4"
+    },
+    {
+      "file": "runs-expect-red-roof-colour/tablet-834x1112/01-a-3d-roof-hidden-floor-red.png",
+      "viewport": "tablet-834x1112",
+      "element": true,
+      "width": 583,
+      "height": 321,
+      "bytes": 46039,
+      "sha256": "11dddd833639b1dab82f0f100939e63ec7baab167163f3e02aabd2bd29858f01"
+    },
+    {
+      "file": "runs-expect-red-roof-colour/tablet-834x1112/02-a-demolition-schedule.png",
+      "viewport": "tablet-834x1112",
+      "element": false,
+      "width": 834,
+      "height": 1112,
+      "bytes": 123501,
+      "sha256": "1feb1e333a64d30616abf3ed24ae065ab0f0584b7bc2b11403ad3260a9c02b28"
+    },
+    {
+      "file": "runs-expect-red-roof-colour/tablet-834x1112/03-b-3d-roof-hidden-floor-green.png",
+      "viewport": "tablet-834x1112",
+      "element": true,
+      "width": 583,
+      "height": 321,
+      "bytes": 56576,
+      "sha256": "6bc82b59c32c8b9a2679b195d7cd9eac29a02c1c0b379aad79b67f26feeef4ee"
+    },
+    {
+      "file": "runs-expect-red-roof-colour/tablet-834x1112/04-b-materials-schedule.png",
+      "viewport": "tablet-834x1112",
+      "element": false,
+      "width": 834,
+      "height": 1112,
+      "bytes": 125638,
+      "sha256": "f250dca38ee0b8f912b8e4dba21d9c83c496f6bd800ba9c1a91152d15f8518a5"
+    },
+    {
+      "file": "runs-expect-red-roof-colour/tablet-834x1112/05-c-level1-3d-demolished-floor.png",
+      "viewport": "tablet-834x1112",
+      "element": true,
+      "width": 583,
+      "height": 321,
+      "bytes": 32617,
+      "sha256": "88a9722fb9f1648c252caa29c93bee2e8437c5b024559fe6981c503bc173be39"
+    }
+  ],
+  "browserErrors": [],
+  "result": "EXPECTED-RED-CONFIRMED",
+  "expectedFailing": [
+    "a-hue-roof-red-roof-on",
+    "b-hue-roof-amber-roof-on"
+  ],
+  "redCheck": [
+    {
+      "run": "desktop-1280x800",
+      "failing": [
+        "a-hue-roof-red-roof-on",
+        "b-hue-roof-amber-roof-on"
+      ],
+      "unexpectedFailures": [],
+      "missingFailures": []
+    },
+    {
+      "run": "tablet-834x1112",
+      "failing": [
+        "a-hue-roof-red-roof-on",
+        "b-hue-roof-amber-roof-on"
+      ],
+      "unexpectedFailures": [],
+      "missingFailures": []
+    }
+  ],
+  "finishedAt": "2026-11-06T23:24:30.628Z"
+}
