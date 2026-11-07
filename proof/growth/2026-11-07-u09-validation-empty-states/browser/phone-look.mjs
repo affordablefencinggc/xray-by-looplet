@@ -21,6 +21,16 @@ const shot = shotWriter({ packageDir, evidence, red: false });
 const squash = (t) => clean(t).replace(/\s+/g, " ").trim();
 const MAIN = (page, name) => page.getByRole("button", { name, exact: true }).first();
 const tab = async (page, name) => { await MAIN(page, name).click(); await page.waitForTimeout(1000); };
+const DIALOGS = 'dialog[open], [role="dialog"]';
+async function closeDialogs(page) {
+  for (let i = 0; i < 6; i++) {
+    const open = page.locator(DIALOGS);
+    if (!(await open.count())) return;
+    const closer = open.last().getByRole("button", { name: /^Close/ }).first();
+    if (await closer.count()) await closer.click().catch(() => {}); else await page.keyboard.press("Escape");
+    await page.waitForTimeout(500);
+  }
+}
 async function typeInto(page, locator, text) { await locator.scrollIntoViewIfNeeded(); await locator.click(); await page.keyboard.press("Control+A"); if (text === "") await page.keyboard.press("Delete"); else await page.keyboard.type(text, { delay: 6 }); }
 const sideways = (page) => page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth, overflowPx: Math.max(0, document.documentElement.scrollWidth - window.innerWidth) }));
 const inWindow = async (loc, page) => { const b = await loc.first().boundingBox().catch(() => null); const vh = page.viewportSize().height; return b ? { top: Math.round(b.y), bottom: Math.round(b.y + b.height), inWindow: b.y >= 0 && b.y + b.height <= vh } : null; };
@@ -43,7 +53,7 @@ try {
       const s = page.getByText("The recycle bin is empty.");
       look("empty-library-bin", { sentence: (await s.count()) === 1, where: await inWindow(s, page), sideways: await sideways(page) });
       await shot(page, vp.name, "09-empty-recycle-bin.png", "empty recycle bin at " + vp.name);
-      await page.getByRole("dialog").getByRole("button", { name: /^Close/ }).first().click().catch(() => {}); await page.waitForTimeout(500);
+      await closeDialogs(page);
     });
 
     await attempt("takeoff-refused-add", async () => {

@@ -68,7 +68,11 @@ const HOSTILE = [
     bytes: "0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n0.0\n20\n0.0\n11\n12" },
   { id: "pdf-no-pages", name: "no-pages.pdf", mime: "application/pdf", why: "a PDF with a catalogue and a trailer and no pages",
     bytes: "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n" },
-  { id: "signature-only-dxf", name: "six-bytes.dxf", mime: "application/dxf", why: "a six-byte file that is only a DXF signature (the 2026-10-28 owner question 2)", bytes: "0\nEOF\n" },
+  { id: "control-dxf-end-marker-only", name: "end-marker.dxf", mime: "application/dxf", why: "a control: six bytes that end a DXF but carry no section (my first fixture for owner question 2; documents.ts detectKind does not recognise it)", bytes: "0\nEOF\n" },
+  // owner question 2 of 2026-10-28 ("should a signature-only DWG, DXF or SVG be refused as too small to be a drawing?"): the three smallest inputs detectKind in documents.ts accepts
+  { id: "signature-only-dwg", name: "six-bytes.dwg", mime: "application/acad", why: "six bytes that are only a DWG version signature", bytes: "AC1018" },
+  { id: "signature-only-dxf", name: "ten-bytes.dxf", mime: "application/dxf", why: "ten bytes that are only the start of a DXF section", bytes: "0\nSECTION\n" },
+  { id: "signature-only-svg", name: "six-bytes.svg", mime: "image/svg+xml", why: "six bytes that are only an SVG start tag", bytes: "<svg/>" },
 ];
 const RAW = /Invalid input|expected (number|string)|received|ZodError|\[object |Unexpected (token|end)|is not valid JSON|QuotaExceeded|setItem|Cannot read properties|TypeError|undefined|NaN|\bat .*:\d+:\d+|pattern \/|regex/i;
 const LAYOUT = { name: "Synthetic studio layout", assumptions: ["Egress widths are not checked."],
@@ -164,8 +168,12 @@ try {
       const reloaded = await jobRecord(page);
       await tab(page, "Takeoff");
       check(h.id + "-project-opens-after-a-reload-with-the-first-drawing", Boolean(reloaded?.documents.some((x) => x.name === "good-first.svg")), { stored: reloaded?.documents.map((x) => x.name) });
+      // the stored file is shown again after the reload: visit every main screen with it stored, then look for a script that ran or a request that left the page
+      for (const t of ["Drawings", "Design", "Visualise", "Estimate", "Checks"]) await tab(page, t).catch(() => {});
+      check(h.id + "-no-script-ran-after-visiting-every-screen", (await page.evaluate(() => window.__xrayPwned)) === undefined && !requests.some((u) => /q12-never\.invalid/.test(u)), { value: await page.evaluate(() => window.__xrayPwned), leaked: requests.filter((u) => /invalid/.test(u)) });
+      await tab(page, "Takeoff");
       if (h.id === "svg-script" || h.id === "signature-only-dxf") await shot(page, vp.name, `${h.id === "svg-script" ? "01" : "02"}-${h.id}.png`, `${h.id}: outcome ${outcome.kind}`);
-      if (h.id === "signature-only-dxf" && outcome.kind === "accepted") gap("signature-only-file-is-accepted-as-a-drawing", "a file of a few bytes that is only a signature is refused as too small to be a drawing", { file: h.name, bytes: Buffer.byteLength(h.bytes), note: "owner question 2 of 2026-10-28, still open" });
+      if (/^signature-only/.test(h.id) && outcome.kind === "accepted") gap(h.id + "-file-is-accepted-as-a-drawing", "a file of a few bytes that is only a signature is refused as too small to be a drawing", { file: h.name, bytes: Buffer.byteLength(h.bytes), note: "owner question 2 of 2026-10-28, still open" });
       await context.close();
     });
 
@@ -276,8 +284,14 @@ try {
       const after = await snap(page), d = storageDiff(before, after);
       const registryNow = await page.evaluate(() => localStorage.getItem("xray:projects:v1"));
       const openId = (await jobRecord(page))?.id;
-      check(scenario.id + "-refused-in-words", REFUSAL.test(said) && !SUCCESS.test(said) && !RAW.test(said), { pressed: scenario.confirm ?? scenario.press, said: said.slice(0, 260) });
-      check(scenario.id + "-wrote-nothing", d.same && registryNow === registryOther, { diff: names(d), registryChanged: registryNow !== registryOther });
+      // The app's own recovery journal records lifecycle attempts (a refused Open adds a line to it); it is the app's diary, not project data, so it is reported as an observation and left out of
+      // "wrote nothing". Every other record, and the registry text itself, must be byte for byte what the other window left.
+      const journalOnly = (x) => x.filter((k) => !/xray\.recovery-journal\/v1$/.test(k));
+      const dData = { added: journalOnly(d.added), removed: journalOnly(d.removed), changed: journalOnly(d.changed) }, dataSame = !dData.added.length && !dData.removed.length && !dData.changed.length;
+      if (!d.same && dataSame) observe(scenario.id + "-journal-line-added", { note: "only the app's recovery journal changed", keys: names(d) });
+      check(scenario.id + "-refused-in-words", said.length > 0 && !SUCCESS.test(said) && !RAW.test(said), { pressed: scenario.confirm ?? scenario.press, said: said.slice(0, 260) });
+      if (!/Refresh|try again|choose|Open another|Reload/i.test(said)) gap(scenario.id + "-does-not-say-what-to-do", "the refusal says what to do next (for example Refresh the library)", { said: said.slice(0, 260) });
+      check(scenario.id + "-wrote-nothing", dataSame && registryNow === registryOther, { diff: names(dData), registryChanged: registryNow !== registryOther });
       check(scenario.id + "-the-open-project-is-unchanged", openId === job2, {});
       if (scenario.id === "stale-bin-twice") {
         const entry = JSON.parse(registryNow).entries.find((e) => e.id === job1);

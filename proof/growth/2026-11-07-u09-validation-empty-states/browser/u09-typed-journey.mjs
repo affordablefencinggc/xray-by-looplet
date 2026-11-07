@@ -138,8 +138,11 @@ try {
       check("empty-screens-say-what-to-do-next", Object.values(said).every(Boolean), { said, expected: EXPECT });
       await tab(page, "Design");
       const design = await bodyText(page);
-      const hasFirstStep = /(Draw|Add|Import|Open|Start).{0,60}(wall|plan|drawing|design)/i.test(design.replace("Draw and edit your building", "").replace("Load demonstration", ""));
-      if (!hasFirstStep) gap("empty-design-has-no-first-step-sentence", "with nothing drawn the Design screen says what to do first", { header: design.match(/Design: [^]{0,80}?levels/)?.[0] ?? null, note: "it opens an empty editor with its tools and no sentence; the Drawings screen points to it (No plan file? Draw it yourself in Design.)" });
+      // The first version of this check searched the whole page text for "Draw ... wall" and matched the tool buttons ("Drawing studio ... Wall"), so it never fired (a false pass found on the
+      // second look at capture 02). It now reads only sentences: paragraph, status and note text inside the Design screen that START with an instruction verb and end in a full stop.
+      const sentences = await page.evaluate(() => [...document.querySelectorAll("p, [role=status], .arch-note, .arch-hint, .empty-state")].map((e) => (e.textContent || "").trim().replace(/\s+/g, " ")).filter((t) => t.length > 12));
+      const firstStep = sentences.filter((t) => /^(Draw|Add|Import|Start|Click|Choose|Pick|Press|Begin|Trace)\b[^.]{3,}\./.test(t));
+      if (!firstStep.length) gap("empty-design-has-no-first-step-sentence", "with nothing drawn the Design screen says what to do first", { sentencesRead: sentences.slice(0, 6), header: design.match(/Design: [^]{0,80}?levels/)?.[0] ?? null, note: "it opens an empty editor with its tools and no instruction sentence; the Drawings screen points to it (No plan file? Draw it yourself in Design.)" });
       await shot(page, vp.name, "02-empty-design.png", "Design with nothing drawn: an empty editor, no first-step sentence");
       await tab(page, "Checks");
       const go = page.getByRole("button", { name: "Go to Drawings to open one" });
