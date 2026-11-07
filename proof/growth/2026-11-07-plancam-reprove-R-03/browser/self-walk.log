@@ -1,0 +1,17 @@
+--- desktop-1280x800
+  ok   desktop empty-design-cut-is-harmless: empty design, box and plane switched on: 0 objects, 0 cap surfaces, 0 page errors
+  ok   desktop duplicate-cut-changes-nothing: the same plane typed again and its checkbox ticked again: 9 then 9 cap surfaces, canvas hash 413686457 then 413686457
+  ok   desktop huge-plane-above-keeps-everything: plane at 1,000,000,000 m keeping the side below: 6 objects drawn, 45010 wall, 6781 slab, 1543 door pixels against 45010 wall, 6781 slab, 1543 door pixels uncut, 0 cap surfaces, 0 page errors
+  ok   desktop huge-plane-below-removes-everything: plane at -1,000,000,000 m keeping the side below: 0 wall, 0 slab, 0 door pixels, 0 cap surfaces, 0 page errors
+  obs  desktop plane-position-beyond-1e12: typed 1e13, the field shows "-1000000000", 0 new page errors; canvas 0 wall, 0 slab, 0 door pixels
+  ok   desktop reload-restores-design-and-cut: after a page reload: plane on at 1 m, 9 cap surfaces, canvas hash 413686457 against 413686457 before
+  ok   desktop no-browser-errors: no page or console errors outside the deliberate 1e13 entry
+--- tablet-834x1112
+  ok   tablet empty-design-cut-is-harmless: empty design, box and plane switched on: 0 objects, 0 cap surfaces, 0 page errors
+  ok   tablet duplicate-cut-changes-nothing: the same plane typed again and its checkbox ticked again: 9 then 9 cap surfaces, canvas hash 71080755 then 71080755
+  ok   tablet huge-plane-above-keeps-everything: plane at 1,000,000,000 m keeping the side below: 6 objects drawn, 28707 wall, 4288 slab, 987 door pixels against 28707 wall, 4288 slab, 987 door pixels uncut, 0 cap surfaces, 0 page errors
+  ok   tablet huge-plane-below-removes-everything: plane at -1,000,000,000 m keeping the side below: 0 wall, 0 slab, 0 door pixels, 0 cap surfaces, 0 page errors
+  obs  tablet plane-position-beyond-1e12: typed 1e13, the field shows "-1000000000", 0 new page errors; canvas 0 wall, 0 slab, 0 door pixels
+  ok   tablet reload-restores-design-and-cut: after a page reload: plane on at 1 m, 9 cap surfaces, canvas hash 71080755 against 71080755 before
+  ok   tablet no-browser-errors: no page or console errors outside the deliberate 1e13 entry
+R03 self-walk: PASS; 12/12 checks pass
