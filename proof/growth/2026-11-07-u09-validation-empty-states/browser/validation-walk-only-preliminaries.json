@@ -1,0 +1,59 @@
+{
+  "schema": "xray.u09.validation-walk/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "green",
+  "startedAt": "2026-11-07T11:15:17.904Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e14-cost-control/fixtures/e14-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    }
+  },
+  "source": {
+    "commit": "e44a114b697a298a1af701c48a3e2aaae7a2e85f",
+    "subject": "docs(register): wave 100: B-14 and B-08 updated (older packages restore typed content byte for byte; the bin keeps records and history; Restore brings the assistant tab back; Project library stacks at 520 px); both stay partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "preliminaries",
+          "steps": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "preliminaries",
+      "steps": []
+    }
+  ],
+  "failure": "locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('section[aria-label=\"Project price books\"]').locator('[aria-label=\"Preliminaries and site allowances\"]').getByLabel('Preliminary tax percent')?[22m\n",
+  "finishedAt": "2026-11-07T11:16:27.397Z"
+}

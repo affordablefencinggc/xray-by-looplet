@@ -1,0 +1,252 @@
+{
+  "schema": "xray.u09.validation-walk/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "green",
+  "startedAt": "2026-11-07T11:14:41.290Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e14-cost-control/fixtures/e14-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    }
+  },
+  "source": {
+    "commit": "e44a114b697a298a1af701c48a3e2aaae7a2e85f",
+    "subject": "docs(register): wave 100: B-14 and B-08 updated (older packages restore typed content byte for byte; the bin keeps records and history; Restore brings the assistant tab back; Project library stacks at 520 px); both stay partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "cost-control",
+          "steps": [
+            {
+              "id": "variation-amount-is-named",
+              "pass": true,
+              "text": "Not added. What you typed is still here. Variation amount \"two hundred\" is not a number. Type digits only, for example 450.00."
+            },
+            {
+              "id": "variation-message-is-under-the-button-and-on-screen",
+              "pass": true,
+              "text": "button y=486, message y=546 to 603, viewport height 800"
+            },
+            {
+              "id": "variation-keeps-what-was-typed",
+              "pass": true,
+              "text": "amount=two hundred, label=Extra gate"
+            },
+            {
+              "id": "variation-zero-says-why",
+              "pass": true,
+              "text": "Not added. What you typed is still here. Variation amount \"0.00\" is zero. A variation changes the price, so type an amount above or below zero (negative for a credit)."
+            },
+            {
+              "id": "variation-corrected-is-proposed",
+              "pass": true,
+              "text": "section reads: Extra gate: 200.00 (proposed)"
+            },
+            {
+              "id": "cost-amount-is-named-under-record-cost",
+              "pass": true,
+              "text": "Not added. What you typed is still here. Cost amount \"$450\" has a currency sign or a comma. Type digits and a point only, for example 450.00."
+            },
+            {
+              "id": "cost-corrected-is-recorded",
+              "pass": true,
+              "text": "Posts delivered: 450.00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "cost-control",
+          "steps": [
+            {
+              "id": "variation-amount-is-named",
+              "pass": true,
+              "text": "Not added. What you typed is still here. Variation amount \"two hundred\" is not a number. Type digits only, for example 450.00."
+            },
+            {
+              "id": "variation-message-is-under-the-button-and-on-screen",
+              "pass": true,
+              "text": "button y=648, message y=708 to 765, viewport height 1112"
+            },
+            {
+              "id": "variation-keeps-what-was-typed",
+              "pass": true,
+              "text": "amount=two hundred, label=Extra gate"
+            },
+            {
+              "id": "variation-zero-says-why",
+              "pass": true,
+              "text": "Not added. What you typed is still here. Variation amount \"0.00\" is zero. A variation changes the price, so type an amount above or below zero (negative for a credit)."
+            },
+            {
+              "id": "variation-corrected-is-proposed",
+              "pass": true,
+              "text": "section reads: Extra gate: 200.00 (proposed)"
+            },
+            {
+              "id": "cost-amount-is-named-under-record-cost",
+              "pass": true,
+              "text": "Not added. What you typed is still here. Cost amount \"$450\" has a currency sign or a comma. Type digits and a point only, for example 450.00."
+            },
+            {
+              "id": "cost-corrected-is-recorded",
+              "pass": true,
+              "text": "Posts delivered: 450.00"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Variation amount \"two hundred\": named under Propose variation, on screen",
+      "file": "runs/desktop-1280x800/03-variation-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124834,
+      "sha256": "0f60dd8b0ad8e72ad579e2dc14819522669f5bfee07385bdc9db4bf114309280"
+    },
+    {
+      "kind": "Variation amount \"two hundred\": named under Propose variation, on screen",
+      "file": "runs/tablet-834x1112/03-variation-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103531,
+      "sha256": "6a8be717ce77c66be749b49012a90c157b18933f04989b126f8471ff812aa67c"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "cost-control",
+      "steps": [
+        {
+          "id": "variation-amount-is-named",
+          "pass": true,
+          "text": "Not added. What you typed is still here. Variation amount \"two hundred\" is not a number. Type digits only, for example 450.00."
+        },
+        {
+          "id": "variation-message-is-under-the-button-and-on-screen",
+          "pass": true,
+          "text": "button y=486, message y=546 to 603, viewport height 800"
+        },
+        {
+          "id": "variation-keeps-what-was-typed",
+          "pass": true,
+          "text": "amount=two hundred, label=Extra gate"
+        },
+        {
+          "id": "variation-zero-says-why",
+          "pass": true,
+          "text": "Not added. What you typed is still here. Variation amount \"0.00\" is zero. A variation changes the price, so type an amount above or below zero (negative for a credit)."
+        },
+        {
+          "id": "variation-corrected-is-proposed",
+          "pass": true,
+          "text": "section reads: Extra gate: 200.00 (proposed)"
+        },
+        {
+          "id": "cost-amount-is-named-under-record-cost",
+          "pass": true,
+          "text": "Not added. What you typed is still here. Cost amount \"$450\" has a currency sign or a comma. Type digits and a point only, for example 450.00."
+        },
+        {
+          "id": "cost-corrected-is-recorded",
+          "pass": true,
+          "text": "Posts delivered: 450.00"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "cost-control",
+      "steps": [
+        {
+          "id": "variation-amount-is-named",
+          "pass": true,
+          "text": "Not added. What you typed is still here. Variation amount \"two hundred\" is not a number. Type digits only, for example 450.00."
+        },
+        {
+          "id": "variation-message-is-under-the-button-and-on-screen",
+          "pass": true,
+          "text": "button y=648, message y=708 to 765, viewport height 1112"
+        },
+        {
+          "id": "variation-keeps-what-was-typed",
+          "pass": true,
+          "text": "amount=two hundred, label=Extra gate"
+        },
+        {
+          "id": "variation-zero-says-why",
+          "pass": true,
+          "text": "Not added. What you typed is still here. Variation amount \"0.00\" is zero. A variation changes the price, so type an amount above or below zero (negative for a credit)."
+        },
+        {
+          "id": "variation-corrected-is-proposed",
+          "pass": true,
+          "text": "section reads: Extra gate: 200.00 (proposed)"
+        },
+        {
+          "id": "cost-amount-is-named-under-record-cost",
+          "pass": true,
+          "text": "Not added. What you typed is still here. Cost amount \"$450\" has a currency sign or a comma. Type digits and a point only, for example 450.00."
+        },
+        {
+          "id": "cost-corrected-is-recorded",
+          "pass": true,
+          "text": "Posts delivered: 450.00"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-11-07T11:15:17.406Z"
+}

@@ -1,0 +1,18 @@
+--- ../2026-11-07-u09-validation-empty-states/browser/validation-walk.mjs	2026-11-07 21:11:28.663151800 +1000
++++ browser/validation-walk.mjs	2026-11-07 21:20:42.762684100 +1000
+@@ -96,6 +96,7 @@
+     await prel.scrollIntoViewIfNeeded();
+     await typeInto(page, prel.getByLabel("Preliminary label"), "Site shed");
+     await typeInto(page, prel.getByLabel("Preliminary currency"), "AUD");
++    await prel.getByLabel("Preliminary tax basis").selectOption("exclusive"); // DERIVED: the blank form no longer preselects Tax excluded (commit 9abca7a11), so the person chooses it first
+     await typeInto(page, prel.getByLabel("Preliminary tax percent"), "abc");
+     await typeInto(page, prel.getByLabel("Preliminary amount"), "12x");
+     await typeInto(page, prel.getByLabel("Preliminary source"), "Quote 1");
+@@ -121,6 +122,7 @@
+     // The time-related kind: weekly rate and weeks are each named.
+     await prel.getByLabel("Preliminary kind").selectOption("time-related");
+     await typeInto(page, prel.getByLabel("Preliminary label"), "Scaffold hire"); await typeInto(page, prel.getByLabel("Preliminary currency"), "AUD");
++    await prel.getByLabel("Preliminary tax basis").selectOption("exclusive"); // DERIVED: the form is blank again after an add (commit 9abca7a11), so the tax basis is chosen again
+     await typeInto(page, prel.getByLabel("Preliminary tax percent"), "10"); await typeInto(page, prel.getByLabel("Preliminary source"), "Quote 2");
+     await typeInto(page, prel.getByLabel("Preliminary weekly rate"), "450 pw"); await typeInto(page, prel.getByLabel("Preliminary weeks"), "6.555");
+     await prel.getByLabel("Not already in measured rates").check(); await add.click(); await page.waitForTimeout(300);

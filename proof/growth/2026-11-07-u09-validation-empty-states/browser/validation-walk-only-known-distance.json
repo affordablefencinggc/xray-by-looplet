@@ -1,0 +1,372 @@
+{
+  "schema": "xray.u09.validation-walk/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "green",
+  "startedAt": "2026-11-07T11:13:30.891Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e14-cost-control/fixtures/e14-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    }
+  },
+  "source": {
+    "commit": "e44a114b697a298a1af701c48a3e2aaae7a2e85f",
+    "subject": "docs(register): wave 100: B-14 and B-08 updated (older packages restore typed content byte for byte; the bin keeps records and history; Restore brings the assistant tab back; Project library stacks at 520 px); both stay partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "known-distance",
+          "steps": [
+            {
+              "id": "known-distance-abc-is-named",
+              "pass": true,
+              "text": "typed \"abc\"; the screen says: \"abc\" is not a number. Type the length as digits, for example 5.4."
+            },
+            {
+              "id": "known-distance-abc-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"abc\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-_3-is-named",
+              "pass": true,
+              "text": "typed \"-3\"; the screen says: \"-3\" is below zero. Type the length as a positive number, for example 5.4."
+            },
+            {
+              "id": "known-distance-_3-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"-3\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-0-is-named",
+              "pass": true,
+              "text": "typed \"0\"; the screen says: \"0\" is not a distance. Type a length greater than zero, for example 5.4."
+            },
+            {
+              "id": "known-distance-0-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"0\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-5_4-is-named",
+              "pass": true,
+              "text": "typed \"5,4\"; the screen says: \"5,4\" has a comma. Use a point for decimals, for example 5.4, and no commas for thousands."
+            },
+            {
+              "id": "known-distance-5_4-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"5,4\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-5_m-is-named",
+              "pass": true,
+              "text": "typed \"5 m\"; the screen says: \"5 m\" includes a unit. Type only the number and choose the unit in the Unit box."
+            },
+            {
+              "id": "known-distance-5_m-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"5 m\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-99999999999-is-named",
+              "pass": true,
+              "text": "typed \"99999999999\"; the screen says: 99999999999 m is more than the 1,000,000 m limit. Check the number and the unit."
+            },
+            {
+              "id": "known-distance-99999999999-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"99999999999\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-a-valid-number-clears-it",
+              "pass": true,
+              "text": "after typing 5.4: messages=0, Pick two points disabled=false"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "known-distance",
+          "steps": [
+            {
+              "id": "known-distance-abc-is-named",
+              "pass": true,
+              "text": "typed \"abc\"; the screen says: \"abc\" is not a number. Type the length as digits, for example 5.4."
+            },
+            {
+              "id": "known-distance-abc-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"abc\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-_3-is-named",
+              "pass": true,
+              "text": "typed \"-3\"; the screen says: \"-3\" is below zero. Type the length as a positive number, for example 5.4."
+            },
+            {
+              "id": "known-distance-_3-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"-3\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-0-is-named",
+              "pass": true,
+              "text": "typed \"0\"; the screen says: \"0\" is not a distance. Type a length greater than zero, for example 5.4."
+            },
+            {
+              "id": "known-distance-0-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"0\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-5_4-is-named",
+              "pass": true,
+              "text": "typed \"5,4\"; the screen says: \"5,4\" has a comma. Use a point for decimals, for example 5.4, and no commas for thousands."
+            },
+            {
+              "id": "known-distance-5_4-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"5,4\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-5_m-is-named",
+              "pass": true,
+              "text": "typed \"5 m\"; the screen says: \"5 m\" includes a unit. Type only the number and choose the unit in the Unit box."
+            },
+            {
+              "id": "known-distance-5_m-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"5 m\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-99999999999-is-named",
+              "pass": true,
+              "text": "typed \"99999999999\"; the screen says: 99999999999 m is more than the 1,000,000 m limit. Check the number and the unit."
+            },
+            {
+              "id": "known-distance-99999999999-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"99999999999\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-a-valid-number-clears-it",
+              "pass": true,
+              "text": "after typing 5.4: messages=0, Pick two points disabled=false"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Known distance \"abc\": named under the box, the button disabled",
+      "file": "runs/desktop-1280x800/01-known-distance-abc.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119963,
+      "sha256": "096ed387afacbf69dd8923ea42c527727e051875581ab78dfe9e53fa39ff86e3"
+    },
+    {
+      "kind": "Known distance \"abc\": named under the box, the button disabled",
+      "file": "runs/tablet-834x1112/01-known-distance-abc.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103690,
+      "sha256": "dc2fde7cb3c842a221ef8537800105533b7a981e033b7ab5b306df7312668bb3"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "known-distance",
+      "steps": [
+        {
+          "id": "known-distance-abc-is-named",
+          "pass": true,
+          "text": "typed \"abc\"; the screen says: \"abc\" is not a number. Type the length as digits, for example 5.4."
+        },
+        {
+          "id": "known-distance-abc-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"abc\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-_3-is-named",
+          "pass": true,
+          "text": "typed \"-3\"; the screen says: \"-3\" is below zero. Type the length as a positive number, for example 5.4."
+        },
+        {
+          "id": "known-distance-_3-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"-3\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-0-is-named",
+          "pass": true,
+          "text": "typed \"0\"; the screen says: \"0\" is not a distance. Type a length greater than zero, for example 5.4."
+        },
+        {
+          "id": "known-distance-0-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"0\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-5_4-is-named",
+          "pass": true,
+          "text": "typed \"5,4\"; the screen says: \"5,4\" has a comma. Use a point for decimals, for example 5.4, and no commas for thousands."
+        },
+        {
+          "id": "known-distance-5_4-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"5,4\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-5_m-is-named",
+          "pass": true,
+          "text": "typed \"5 m\"; the screen says: \"5 m\" includes a unit. Type only the number and choose the unit in the Unit box."
+        },
+        {
+          "id": "known-distance-5_m-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"5 m\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-99999999999-is-named",
+          "pass": true,
+          "text": "typed \"99999999999\"; the screen says: 99999999999 m is more than the 1,000,000 m limit. Check the number and the unit."
+        },
+        {
+          "id": "known-distance-99999999999-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"99999999999\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-a-valid-number-clears-it",
+          "pass": true,
+          "text": "after typing 5.4: messages=0, Pick two points disabled=false"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "known-distance",
+      "steps": [
+        {
+          "id": "known-distance-abc-is-named",
+          "pass": true,
+          "text": "typed \"abc\"; the screen says: \"abc\" is not a number. Type the length as digits, for example 5.4."
+        },
+        {
+          "id": "known-distance-abc-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"abc\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-_3-is-named",
+          "pass": true,
+          "text": "typed \"-3\"; the screen says: \"-3\" is below zero. Type the length as a positive number, for example 5.4."
+        },
+        {
+          "id": "known-distance-_3-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"-3\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-0-is-named",
+          "pass": true,
+          "text": "typed \"0\"; the screen says: \"0\" is not a distance. Type a length greater than zero, for example 5.4."
+        },
+        {
+          "id": "known-distance-0-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"0\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-5_4-is-named",
+          "pass": true,
+          "text": "typed \"5,4\"; the screen says: \"5,4\" has a comma. Use a point for decimals, for example 5.4, and no commas for thousands."
+        },
+        {
+          "id": "known-distance-5_4-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"5,4\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-5_m-is-named",
+          "pass": true,
+          "text": "typed \"5 m\"; the screen says: \"5 m\" includes a unit. Type only the number and choose the unit in the Unit box."
+        },
+        {
+          "id": "known-distance-5_m-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"5 m\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-99999999999-is-named",
+          "pass": true,
+          "text": "typed \"99999999999\"; the screen says: 99999999999 m is more than the 1,000,000 m limit. Check the number and the unit."
+        },
+        {
+          "id": "known-distance-99999999999-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"99999999999\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-a-valid-number-clears-it",
+          "pass": true,
+          "text": "after typing 5.4: messages=0, Pick two points disabled=false"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-11-07T11:13:52.635Z"
+}
