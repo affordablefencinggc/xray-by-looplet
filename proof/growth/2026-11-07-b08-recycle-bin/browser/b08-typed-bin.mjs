@@ -38,8 +38,9 @@ const T = { p1: { project: "Kept project", wallMm: 4200, design: "Plan K", addre
 const UNTYPED = { design: "Untitled architectural design", address: "", revision: "A" }; // what the fields held before they were typed (the app's defaults)
 // PREDICTIONS: written before any red run (committed before the red runs, see README).
 const BREAKS = {
-  "bin-forgets-history": { file: "src/studio/projectRecycleBin.ts", from: 'return writeRegistry(storage, next, expectedRegistryRaw, "The move was not confirmed saved. Refresh the library to check its state.");',
-    to: 'storage.removeItem("xray:architect:history:v1:" + encodeURIComponent(id)); return writeRegistry(storage, next, expectedRegistryRaw, "The move was not confirmed saved. Refresh the library to check its state.");',
+  // The line below was edited once, after the assistant-tab fix changed the text of the line it breaks (the function now keeps the written registry in a constant); the break and its prediction are the same.
+  "bin-forgets-history": { file: "src/studio/projectRecycleBin.ts", from: 'const written = writeRegistry(storage, next, expectedRegistryRaw, "The move was not confirmed saved. Refresh the library to check its state.");',
+    to: 'storage.removeItem("xray:architect:history:v1:" + encodeURIComponent(id)); const written = writeRegistry(storage, next, expectedRegistryRaw, "The move was not confirmed saved. Refresh the library to check its state.");',
     why: "moving a project to the bin also deletes its design's undo history", red: ["binLeavesEveryRecord", "everyRecordBack", "undoHistoryIntact"] },
   "restore-changes-registry": { file: "src/studio/projectRecycleBin.ts", from: "const { deletedAt: _gone, ...rest } = item; return rest;", to: "const { deletedAt: _gone, ...rest } = item; return { ...rest, archived: true };",
     why: "a restore from the bin sends the project to Archived and so does not put the registry back",
