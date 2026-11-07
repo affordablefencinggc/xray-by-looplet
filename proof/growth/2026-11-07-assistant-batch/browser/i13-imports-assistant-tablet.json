@@ -1,0 +1,442 @@
+{
+  "schema": "xray.i13.imports-unchanged/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "green",
+  "startedAt": "2026-11-06T23:24:33.571Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "155e447bb1119b03848857d3e38f14bef6234036",
+    "subject": "fix(i13): a selection of several files in the assistant is checked as a whole before the first file is stored, so one refused file saves none; hook-in of assertAssistantBatchStorable in attachImages, wiring test first (assistantBatchHook.scope.test.ts) # checkpoint: assistant-batch-h0",
+    "changes": "",
+    "finalChanges": ""
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "ncc-text-named-pdf",
+      "file": "runs/tablet-834x1112/65-ncc-text-named-pdf-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 167667,
+      "sha256": "524239cc7826ae082b8309e96f4548275a131bc629caf7c21ebfbae5d91fc7bd"
+    },
+    {
+      "kind": "ncc-pdf-header-broken",
+      "file": "runs/tablet-834x1112/66-ncc-broken-pdf-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 134920,
+      "sha256": "721d992574ddd37731084863f6092ba6308fbe120b83c53f5140f7aa20336ba5"
+    },
+    {
+      "kind": "a selection with a bad second file: what the assistant says and what was stored",
+      "file": "runs/tablet-834x1112/77-assistant-mixed-batch.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 134933,
+      "sha256": "2e4a39cd64d038cefe7458ca0c3d438e804215a29519c96a42fbfc43cc17a817"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "tablet-834x1112",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-text-named-pdf-refused-in-words",
+      "pass": true,
+      "detail": {
+        "says": "This file does not contain a PDF header.",
+        "expected": [
+          "does not contain a PDF header"
+        ],
+        "review": false
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-text-named-pdf-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-text-named-pdf-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-text-named-pdf-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          1,
+          1
+        ],
+        "documents": [
+          0,
+          0
+        ],
+        "photos": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-text-named-pdf-page-still-answers",
+      "pass": true,
+      "detail": {
+        "tabMs": 187,
+        "tabError": null
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-pdf-header-broken-refused-in-words",
+      "pass": true,
+      "detail": {
+        "says": "Invalid PDF structure.",
+        "expected": [
+          "Invalid PDF structure"
+        ],
+        "review": false
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-pdf-header-broken-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-pdf-header-broken-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-pdf-header-broken-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          1,
+          1
+        ],
+        "documents": [
+          0,
+          0
+        ],
+        "photos": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-pdf-header-broken-page-still-answers",
+      "pass": true,
+      "detail": {
+        "tabMs": 63,
+        "tabError": null
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-mixed-batch-refused-in-words",
+      "pass": true,
+      "detail": {
+        "said": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files. No file from this selection was saved."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-mixed-batch-no-file-stored",
+      "pass": true,
+      "detail": {
+        "stored": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-mixed-batch-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-mixed-batch-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-mixed-batch-page-still-answers",
+      "pass": true,
+      "detail": {
+        "tabMs": 48
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "zero-browser-errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "result": "PASS",
+  "cases": [
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-text-named-pdf",
+      "label": "NCC library, Add NCC PDF: a text file named .pdf",
+      "expect": "refused",
+      "settled": true,
+      "ms": 175,
+      "said": "This file does not contain a PDF header.",
+      "review": null,
+      "tabMs": 187,
+      "storage": {
+        "before": {
+          "idb": 0,
+          "ls": 11,
+          "databases": [
+            "xray-assistant-files-v1@1",
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-ncc-library-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterOutcome": {
+          "idb": 0,
+          "ls": 11,
+          "databases": [
+            "xray-assistant-files-v1@1",
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-ncc-library-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 0,
+          "ls": 13,
+          "databases": [
+            "xray-assistant-files-v1@1",
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-ncc-library-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffOutcome": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 1,
+          "documents": 0,
+          "photos": 0
+        },
+        "after": {
+          "revision": 1,
+          "documents": 0,
+          "photos": 0
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-pdf-header-broken",
+      "label": "NCC library, Add NCC PDF: a PDF header with a broken body (the orphan-original defect, fixed)",
+      "expect": "refused",
+      "settled": true,
+      "ms": 496,
+      "said": "Invalid PDF structure.",
+      "review": null,
+      "tabMs": 63,
+      "storage": {
+        "before": {
+          "idb": 0,
+          "ls": 13,
+          "databases": [
+            "xray-assistant-files-v1@1",
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-ncc-library-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterOutcome": {
+          "idb": 0,
+          "ls": 13,
+          "databases": [
+            "xray-assistant-files-v1@1",
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-ncc-library-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 0,
+          "ls": 13,
+          "databases": [
+            "xray-assistant-files-v1@1",
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-ncc-library-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffOutcome": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 1,
+          "documents": 0,
+          "photos": 0
+        },
+        "after": {
+          "revision": 1,
+          "documents": 0,
+          "photos": 0
+        }
+      }
+    }
+  ],
+  "observations": [
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-mixed-batch",
+      "text": "{\"id\":\"assistant-mixed-batch\",\"input\":\"synthetic-note.txt (allowed) then synthetic-setup.exe (not an allowed type)\",\"said\":\"Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files. No file from this selection was saved.\",\"filesStoredBeforeTheBadOne\":0,\"addedRecords\":[],\"status\":\"no file stored: the whole selection is checked first (the hook is in)\"}"
+    }
+  ],
+  "defects": [],
+  "wording": [
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-text-named-pdf-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "This file does not contain a PDF header."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "ncc-pdf-header-broken-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Invalid PDF structure."
+      }
+    }
+  ],
+  "harness": {
+    "sha256": "77b3692a75eddd7bb4305a3343b6de1025b75c39ecdb6c49939d3f8f4e53b72b",
+    "groups": "792acb96edf83d6b29626186679a7db83038e4dc78baa4a4dd5a0d9e38f500ac",
+    "engine": "29c3bab068cc735a06a7ffd5b10291a046aa38bd76134d1b05661da84e5c11f9"
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "summary": {
+    "checks": 17,
+    "passed": 17,
+    "failed": []
+  },
+  "finishedAt": "2026-11-06T23:24:56.736Z"
+}
