@@ -1,0 +1,1528 @@
+{
+  "schema": "xray.hide-show-journey.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-07T22:19:33.947Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "213239c91aef0f30df4271b99c94a455f1ade52b",
+    "subject": "docs(register): wave 105: C-08 naming follow-ups (one convention for every name on a Transform card, test first, twelve breaks caught) and the C-12 analysis (all six cited journeys run unchanged and held); both stay partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/confirm",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "confirm",
+          "checks": [
+            {
+              "name": "ctl: the question opens as a dialog with Confirm design change and Cancel change",
+              "ok": true
+            },
+            {
+              "name": "ctl: pressing Confirm design change answers yes and closes the dialog",
+              "ok": true,
+              "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered yes Ask a design question"
+            },
+            {
+              "name": "ctl: hiding the tree answered the open question no (the caller sees a cancelled change)",
+              "ok": true,
+              "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered no Ask a design question"
+            },
+            {
+              "name": "fix: no dialog is left open after the show",
+              "ok": true,
+              "detail": {
+                "dialogs": 0
+              }
+            },
+            {
+              "name": "fix: a question asked after the show is answered yes with Confirm design change",
+              "ok": true,
+              "detail": {
+                "asked": true,
+                "confirmed": true,
+                "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show "
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/takeoff",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "takeoff",
+          "checks": [
+            {
+              "name": "ctl: a CSV picked shows Reading file... and raises the parent's busy flag",
+              "ok": true,
+              "detail": {
+                "reading": 1,
+                "busy": "true"
+              }
+            },
+            {
+              "name": "ctl: once read, the preview shows and the parent is still busy until the person applies or cancels",
+              "ok": true
+            },
+            {
+              "name": "ctl: Cancel import closes the preview and lowers the flag",
+              "ok": true
+            },
+            {
+              "name": "fix: nothing says Reading file... after the show and the release",
+              "ok": true,
+              "detail": {
+                "reading": 0
+              }
+            },
+            {
+              "name": "fix: the parent's busy flag is false after the show and the release",
+              "ok": true,
+              "detail": "false"
+            },
+            {
+              "name": "fix: Import materials CSV is enabled again",
+              "ok": true
+            },
+            {
+              "name": "fix: a CSV picked after the show is read and previewed",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/archive",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "archive",
+          "checks": [
+            {
+              "name": "ctl: Export Portable Archive downloads a .xray file and leaves the parent not busy",
+              "ok": true,
+              "detail": {
+                "first": {
+                  "name": "New project.xray",
+                  "bytes": 2476
+                },
+                "busy": "false"
+              }
+            },
+            {
+              "name": "ctl: an export held under way raises the parent's busy flag and says what it is doing",
+              "ok": true,
+              "detail": {
+                "busy": "true",
+                "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). ProjectPortableArchive (export and import) Hide archive panel Show archive panel mode: visible The parent's busy fl"
+              }
+            },
+            {
+              "name": "ctl: the export the hide cancelled delivers nothing",
+              "ok": true,
+              "detail": {
+                "downloads": 1,
+                "before": 1
+              }
+            },
+            {
+              "name": "fix: the parent's busy flag is false after the show and the release",
+              "ok": true,
+              "detail": "false"
+            },
+            {
+              "name": "fix: Export and Import are enabled again",
+              "ok": true,
+              "detail": {
+                "exportEnabled": true,
+                "importEnabled": true
+              }
+            },
+            {
+              "name": "fix: a new export after the show downloads a .xray file",
+              "ok": true,
+              "detail": {
+                "name": "New project.xray",
+                "bytes": 2476
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/ncc",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "ncc",
+          "checks": [
+            {
+              "name": "ctl: View original page shows a link to a live object URL of the uploaded PDF",
+              "ok": true,
+              "detail": {
+                "href": "blob:http://127.0.0.1:8127/e9218159-c13a",
+                "first": {
+                  "ok": true,
+                  "size": 975
+                }
+              }
+            },
+            {
+              "name": "fix: no link on screen points at a released object URL after the show",
+              "ok": true,
+              "detail": {
+                "linkOnScreen": false,
+                "topicBoxAfterShow": ""
+              }
+            },
+            {
+              "name": "ctl: viewing the page again after the show gives a live link",
+              "ok": true,
+              "detail": {
+                "again": "blob:http://127.0.0.1:8127/84da8a52-4bb9",
+                "live2": {
+                  "ok": true,
+                  "size": 975
+                }
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/strict",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "strict",
+          "checks": [
+            {
+              "name": "ctl: under StrictMode a design question is answered yes with Confirm design change",
+              "ok": true,
+              "detail": "Harness: the real components under StrictMode (development: setup, cleanup, setup at mount), nothing hidden. useDesignCo"
+            },
+            {
+              "name": "ctl: under StrictMode a CSV is read and previewed, and Cancel import lowers the parent's flag",
+              "ok": true
+            },
+            {
+              "name": "ctl: under StrictMode Export Portable Archive downloads a .xray file",
+              "ok": true,
+              "detail": {
+                "name": "New project.xray",
+                "bytes": 2476
+              }
+            },
+            {
+              "name": "ctl: under StrictMode an NCC page link points at a live object URL",
+              "ok": true,
+              "detail": {
+                "href": "blob:http://127.0.0.1:8127/4af989d9-7846",
+                "ok": true
+              }
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/confirm",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "confirm",
+          "checks": [
+            {
+              "name": "ctl: the question opens as a dialog with Confirm design change and Cancel change",
+              "ok": true
+            },
+            {
+              "name": "ctl: pressing Confirm design change answers yes and closes the dialog",
+              "ok": true,
+              "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered yes Ask a design question"
+            },
+            {
+              "name": "ctl: hiding the tree answered the open question no (the caller sees a cancelled change)",
+              "ok": true,
+              "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered no Ask a design question"
+            },
+            {
+              "name": "fix: no dialog is left open after the show",
+              "ok": true,
+              "detail": {
+                "dialogs": 0
+              }
+            },
+            {
+              "name": "fix: a question asked after the show is answered yes with Confirm design change",
+              "ok": true,
+              "detail": {
+                "asked": true,
+                "confirmed": true,
+                "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show "
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/takeoff",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "takeoff",
+          "checks": [
+            {
+              "name": "ctl: a CSV picked shows Reading file... and raises the parent's busy flag",
+              "ok": true,
+              "detail": {
+                "reading": 1,
+                "busy": "true"
+              }
+            },
+            {
+              "name": "ctl: once read, the preview shows and the parent is still busy until the person applies or cancels",
+              "ok": true
+            },
+            {
+              "name": "ctl: Cancel import closes the preview and lowers the flag",
+              "ok": true
+            },
+            {
+              "name": "fix: nothing says Reading file... after the show and the release",
+              "ok": true,
+              "detail": {
+                "reading": 0
+              }
+            },
+            {
+              "name": "fix: the parent's busy flag is false after the show and the release",
+              "ok": true,
+              "detail": "false"
+            },
+            {
+              "name": "fix: Import materials CSV is enabled again",
+              "ok": true
+            },
+            {
+              "name": "fix: a CSV picked after the show is read and previewed",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/archive",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "archive",
+          "checks": [
+            {
+              "name": "ctl: Export Portable Archive downloads a .xray file and leaves the parent not busy",
+              "ok": true,
+              "detail": {
+                "first": {
+                  "name": "New project.xray",
+                  "bytes": 2476
+                },
+                "busy": "false"
+              }
+            },
+            {
+              "name": "ctl: an export held under way raises the parent's busy flag and says what it is doing",
+              "ok": true,
+              "detail": {
+                "busy": "true",
+                "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). ProjectPortableArchive (export and import) Hide archive panel Show archive panel mode: visible The parent's busy fl"
+              }
+            },
+            {
+              "name": "ctl: the export the hide cancelled delivers nothing",
+              "ok": true,
+              "detail": {
+                "downloads": 1,
+                "before": 1
+              }
+            },
+            {
+              "name": "fix: the parent's busy flag is false after the show and the release",
+              "ok": true,
+              "detail": "false"
+            },
+            {
+              "name": "fix: Export and Import are enabled again",
+              "ok": true,
+              "detail": {
+                "exportEnabled": true,
+                "importEnabled": true
+              }
+            },
+            {
+              "name": "fix: a new export after the show downloads a .xray file",
+              "ok": true,
+              "detail": {
+                "name": "New project.xray",
+                "bytes": 2476
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/ncc",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "ncc",
+          "checks": [
+            {
+              "name": "ctl: View original page shows a link to a live object URL of the uploaded PDF",
+              "ok": true,
+              "detail": {
+                "href": "blob:http://127.0.0.1:8127/c8e4b5b2-f8fa",
+                "first": {
+                  "ok": true,
+                  "size": 976
+                }
+              }
+            },
+            {
+              "name": "fix: no link on screen points at a released object URL after the show",
+              "ok": true,
+              "detail": {
+                "linkOnScreen": false,
+                "topicBoxAfterShow": ""
+              }
+            },
+            {
+              "name": "ctl: viewing the page again after the show gives a live link",
+              "ok": true,
+              "detail": {
+                "again": "blob:http://127.0.0.1:8127/19040da6-ad28",
+                "live2": {
+                  "ok": true,
+                  "size": 976
+                }
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/strict",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "strict",
+          "checks": [
+            {
+              "name": "ctl: under StrictMode a design question is answered yes with Confirm design change",
+              "ok": true,
+              "detail": "Harness: the real components under StrictMode (development: setup, cleanup, setup at mount), nothing hidden. useDesignCo"
+            },
+            {
+              "name": "ctl: under StrictMode a CSV is read and previewed, and Cancel import lowers the parent's flag",
+              "ok": true
+            },
+            {
+              "name": "ctl: under StrictMode Export Portable Archive downloads a .xray file",
+              "ok": true,
+              "detail": {
+                "name": "New project.xray",
+                "bytes": 2476
+              }
+            },
+            {
+              "name": "ctl: under StrictMode an NCC page link points at a live object URL",
+              "ok": true,
+              "detail": {
+                "href": "blob:http://127.0.0.1:8127/ae5c9c71-c5bf",
+                "ok": true
+              }
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the real design-change question open (synthetic text), before the tree is hidden",
+      "file": "runs/desktop-1280x800/01-confirm-question-open-before-hide.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 42599,
+      "sha256": "b54e262401ff7e6541fd2dd5c6e939259a8b0748d55f89fbed5d9729393dc13c"
+    },
+    {
+      "kind": "the same panel after the tree was hidden and shown again",
+      "file": "runs/desktop-1280x800/02-confirm-after-hide-and-show.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 17109,
+      "sha256": "597b58c484d972ddfaaf8615afce46ec5cec344820c2875803211b43fbd146b8"
+    },
+    {
+      "kind": "the real transfer panel reading a CSV (held), before the tree is hidden",
+      "file": "runs/desktop-1280x800/03-takeoff-reading-before-hide.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 35460,
+      "sha256": "6d8763e4e52f3b9e3703cbe2d005b66a8e9b45d337f2232e56716a1afba08729"
+    },
+    {
+      "kind": "the transfer panel after hide, show and the held read finishing",
+      "file": "runs/desktop-1280x800/04-takeoff-after-hide-show-release.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 33270,
+      "sha256": "0d0b3cf8bd71f79dcf76c3bf6c784a4277b85e1a67cbada0b4165b3946e5caa6"
+    },
+    {
+      "kind": "the real archive panel with an export held under way, before the tree is hidden",
+      "file": "runs/desktop-1280x800/05-archive-export-under-way-before-hide.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 33540,
+      "sha256": "e1a25351677926fc9d8d142cc121c7f367f48a7789fc957197e8b5cd23cb5be1"
+    },
+    {
+      "kind": "the archive panel after hide, show and the held export finishing (cancelled)",
+      "file": "runs/desktop-1280x800/06-archive-after-hide-show-release.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 26973,
+      "sha256": "97a28ee176ecef708c7c30187770e5526d3426cdb6c847b136fa0094e95e08eb"
+    },
+    {
+      "kind": "the real NCC library with a synthetic page link open, before the tree is hidden",
+      "file": "runs/desktop-1280x800/07-ncc-page-link-before-hide.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 51554,
+      "sha256": "66736b21a777794a3c304960eb6ce17925ca94d968784f0aa26c3c1bbd61fbdf"
+    },
+    {
+      "kind": "the NCC library after the tree was hidden and shown again",
+      "file": "runs/desktop-1280x800/08-ncc-after-hide-and-show.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 35339,
+      "sha256": "e88a60bbd4b5e8148ba0a70369dc938c9ef3d0fcfe48dacd50d6589cec55074d"
+    },
+    {
+      "kind": "the four real components under StrictMode, after their actions (nothing hidden)",
+      "file": "runs/desktop-1280x800/09-strictmode-four-components-working.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 50306,
+      "sha256": "dbe9dca94c3744054c819e789c2ee4703b74868a9bd3df9c769b44bf83aeb5e7"
+    },
+    {
+      "kind": "the real design-change question open (synthetic text), before the tree is hidden",
+      "file": "runs/tablet-834x1112/01-confirm-question-open-before-hide.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 40855,
+      "sha256": "20d00f592a87453cc5ccbb00f4f5e1fdcb36de42264d7b0e4acc154d7c63c279"
+    },
+    {
+      "kind": "the same panel after the tree was hidden and shown again",
+      "file": "runs/tablet-834x1112/02-confirm-after-hide-and-show.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 17640,
+      "sha256": "41547487eb2e818d49d3bdc95df0a6777e050456834659bcae3166029fcb9305"
+    },
+    {
+      "kind": "the real transfer panel reading a CSV (held), before the tree is hidden",
+      "file": "runs/tablet-834x1112/03-takeoff-reading-before-hide.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 35958,
+      "sha256": "e76d64e4cc428cb4b7560b14757d3a578def69a2117c6c7a48a3df9f4bd722fd"
+    },
+    {
+      "kind": "the transfer panel after hide, show and the held read finishing",
+      "file": "runs/tablet-834x1112/04-takeoff-after-hide-show-release.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 33634,
+      "sha256": "8759c66581f20210e417df40fa07a84e13298ca62f4913e60f759fa1b8566e35"
+    },
+    {
+      "kind": "the real archive panel with an export held under way, before the tree is hidden",
+      "file": "runs/tablet-834x1112/05-archive-export-under-way-before-hide.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 34045,
+      "sha256": "fca6896cc92a5000f73d4537afdd5cc4bdf2c15610485423c610b9846c8cd731"
+    },
+    {
+      "kind": "the archive panel after hide, show and the held export finishing (cancelled)",
+      "file": "runs/tablet-834x1112/06-archive-after-hide-show-release.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27576,
+      "sha256": "5e9a704b7952418236d9818a7073eafbbfabab1767c5e1eae47fd107437aed1f"
+    },
+    {
+      "kind": "the real NCC library with a synthetic page link open, before the tree is hidden",
+      "file": "runs/tablet-834x1112/07-ncc-page-link-before-hide.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 52067,
+      "sha256": "d63183a351de12998293ab51b302c178f000c73ac97a2861ede2ca6be14bb9b0"
+    },
+    {
+      "kind": "the NCC library after the tree was hidden and shown again",
+      "file": "runs/tablet-834x1112/08-ncc-after-hide-and-show.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 35969,
+      "sha256": "e3c0f9c8f80a93440d760161ddc9b764b1bfec3557ba47d8928509ca6b177e63"
+    },
+    {
+      "kind": "the four real components under StrictMode, after their actions (nothing hidden)",
+      "file": "runs/tablet-834x1112/09-strictmode-four-components-working.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 78698,
+      "sha256": "ba4adf71153fcce5e8db5dd87b990c96463d1e8451f89c67ec99c40cb52ab5e5"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/confirm",
+      "name": "ctl: the question opens as a dialog with Confirm design change and Cancel change",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/confirm",
+      "name": "ctl: pressing Confirm design change answers yes and closes the dialog",
+      "ok": true,
+      "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered yes Ask a design question"
+    },
+    {
+      "run": "desktop-1280x800/confirm",
+      "name": "ctl: hiding the tree answered the open question no (the caller sees a cancelled change)",
+      "ok": true,
+      "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered no Ask a design question"
+    },
+    {
+      "run": "desktop-1280x800/confirm",
+      "name": "fix: no dialog is left open after the show",
+      "ok": true,
+      "detail": {
+        "dialogs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/confirm",
+      "name": "fix: a question asked after the show is answered yes with Confirm design change",
+      "ok": true,
+      "detail": {
+        "asked": true,
+        "confirmed": true,
+        "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show "
+      }
+    },
+    {
+      "run": "desktop-1280x800/takeoff",
+      "name": "ctl: a CSV picked shows Reading file... and raises the parent's busy flag",
+      "ok": true,
+      "detail": {
+        "reading": 1,
+        "busy": "true"
+      }
+    },
+    {
+      "run": "desktop-1280x800/takeoff",
+      "name": "ctl: once read, the preview shows and the parent is still busy until the person applies or cancels",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/takeoff",
+      "name": "ctl: Cancel import closes the preview and lowers the flag",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/takeoff",
+      "name": "fix: nothing says Reading file... after the show and the release",
+      "ok": true,
+      "detail": {
+        "reading": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/takeoff",
+      "name": "fix: the parent's busy flag is false after the show and the release",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "run": "desktop-1280x800/takeoff",
+      "name": "fix: Import materials CSV is enabled again",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/takeoff",
+      "name": "fix: a CSV picked after the show is read and previewed",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/archive",
+      "name": "ctl: Export Portable Archive downloads a .xray file and leaves the parent not busy",
+      "ok": true,
+      "detail": {
+        "first": {
+          "name": "New project.xray",
+          "bytes": 2476
+        },
+        "busy": "false"
+      }
+    },
+    {
+      "run": "desktop-1280x800/archive",
+      "name": "ctl: an export held under way raises the parent's busy flag and says what it is doing",
+      "ok": true,
+      "detail": {
+        "busy": "true",
+        "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). ProjectPortableArchive (export and import) Hide archive panel Show archive panel mode: visible The parent's busy fl"
+      }
+    },
+    {
+      "run": "desktop-1280x800/archive",
+      "name": "ctl: the export the hide cancelled delivers nothing",
+      "ok": true,
+      "detail": {
+        "downloads": 1,
+        "before": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/archive",
+      "name": "fix: the parent's busy flag is false after the show and the release",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "run": "desktop-1280x800/archive",
+      "name": "fix: Export and Import are enabled again",
+      "ok": true,
+      "detail": {
+        "exportEnabled": true,
+        "importEnabled": true
+      }
+    },
+    {
+      "run": "desktop-1280x800/archive",
+      "name": "fix: a new export after the show downloads a .xray file",
+      "ok": true,
+      "detail": {
+        "name": "New project.xray",
+        "bytes": 2476
+      }
+    },
+    {
+      "run": "desktop-1280x800/ncc",
+      "name": "ctl: View original page shows a link to a live object URL of the uploaded PDF",
+      "ok": true,
+      "detail": {
+        "href": "blob:http://127.0.0.1:8127/e9218159-c13a",
+        "first": {
+          "ok": true,
+          "size": 975
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/ncc",
+      "name": "fix: no link on screen points at a released object URL after the show",
+      "ok": true,
+      "detail": {
+        "linkOnScreen": false,
+        "topicBoxAfterShow": ""
+      }
+    },
+    {
+      "run": "desktop-1280x800/ncc",
+      "name": "ctl: viewing the page again after the show gives a live link",
+      "ok": true,
+      "detail": {
+        "again": "blob:http://127.0.0.1:8127/84da8a52-4bb9",
+        "live2": {
+          "ok": true,
+          "size": 975
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/strict",
+      "name": "ctl: under StrictMode a design question is answered yes with Confirm design change",
+      "ok": true,
+      "detail": "Harness: the real components under StrictMode (development: setup, cleanup, setup at mount), nothing hidden. useDesignCo"
+    },
+    {
+      "run": "desktop-1280x800/strict",
+      "name": "ctl: under StrictMode a CSV is read and previewed, and Cancel import lowers the parent's flag",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/strict",
+      "name": "ctl: under StrictMode Export Portable Archive downloads a .xray file",
+      "ok": true,
+      "detail": {
+        "name": "New project.xray",
+        "bytes": 2476
+      }
+    },
+    {
+      "run": "desktop-1280x800/strict",
+      "name": "ctl: under StrictMode an NCC page link points at a live object URL",
+      "ok": true,
+      "detail": {
+        "href": "blob:http://127.0.0.1:8127/4af989d9-7846",
+        "ok": true
+      }
+    },
+    {
+      "run": "tablet-834x1112/confirm",
+      "name": "ctl: the question opens as a dialog with Confirm design change and Cancel change",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/confirm",
+      "name": "ctl: pressing Confirm design change answers yes and closes the dialog",
+      "ok": true,
+      "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered yes Ask a design question"
+    },
+    {
+      "run": "tablet-834x1112/confirm",
+      "name": "ctl: hiding the tree answered the open question no (the caller sees a cancelled change)",
+      "ok": true,
+      "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered no Ask a design question"
+    },
+    {
+      "run": "tablet-834x1112/confirm",
+      "name": "fix: no dialog is left open after the show",
+      "ok": true,
+      "detail": {
+        "dialogs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/confirm",
+      "name": "fix: a question asked after the show is answered yes with Confirm design change",
+      "ok": true,
+      "detail": {
+        "asked": true,
+        "confirmed": true,
+        "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show "
+      }
+    },
+    {
+      "run": "tablet-834x1112/takeoff",
+      "name": "ctl: a CSV picked shows Reading file... and raises the parent's busy flag",
+      "ok": true,
+      "detail": {
+        "reading": 1,
+        "busy": "true"
+      }
+    },
+    {
+      "run": "tablet-834x1112/takeoff",
+      "name": "ctl: once read, the preview shows and the parent is still busy until the person applies or cancels",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/takeoff",
+      "name": "ctl: Cancel import closes the preview and lowers the flag",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/takeoff",
+      "name": "fix: nothing says Reading file... after the show and the release",
+      "ok": true,
+      "detail": {
+        "reading": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/takeoff",
+      "name": "fix: the parent's busy flag is false after the show and the release",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "run": "tablet-834x1112/takeoff",
+      "name": "fix: Import materials CSV is enabled again",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/takeoff",
+      "name": "fix: a CSV picked after the show is read and previewed",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/archive",
+      "name": "ctl: Export Portable Archive downloads a .xray file and leaves the parent not busy",
+      "ok": true,
+      "detail": {
+        "first": {
+          "name": "New project.xray",
+          "bytes": 2476
+        },
+        "busy": "false"
+      }
+    },
+    {
+      "run": "tablet-834x1112/archive",
+      "name": "ctl: an export held under way raises the parent's busy flag and says what it is doing",
+      "ok": true,
+      "detail": {
+        "busy": "true",
+        "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). ProjectPortableArchive (export and import) Hide archive panel Show archive panel mode: visible The parent's busy fl"
+      }
+    },
+    {
+      "run": "tablet-834x1112/archive",
+      "name": "ctl: the export the hide cancelled delivers nothing",
+      "ok": true,
+      "detail": {
+        "downloads": 1,
+        "before": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/archive",
+      "name": "fix: the parent's busy flag is false after the show and the release",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "run": "tablet-834x1112/archive",
+      "name": "fix: Export and Import are enabled again",
+      "ok": true,
+      "detail": {
+        "exportEnabled": true,
+        "importEnabled": true
+      }
+    },
+    {
+      "run": "tablet-834x1112/archive",
+      "name": "fix: a new export after the show downloads a .xray file",
+      "ok": true,
+      "detail": {
+        "name": "New project.xray",
+        "bytes": 2476
+      }
+    },
+    {
+      "run": "tablet-834x1112/ncc",
+      "name": "ctl: View original page shows a link to a live object URL of the uploaded PDF",
+      "ok": true,
+      "detail": {
+        "href": "blob:http://127.0.0.1:8127/c8e4b5b2-f8fa",
+        "first": {
+          "ok": true,
+          "size": 976
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/ncc",
+      "name": "fix: no link on screen points at a released object URL after the show",
+      "ok": true,
+      "detail": {
+        "linkOnScreen": false,
+        "topicBoxAfterShow": ""
+      }
+    },
+    {
+      "run": "tablet-834x1112/ncc",
+      "name": "ctl: viewing the page again after the show gives a live link",
+      "ok": true,
+      "detail": {
+        "again": "blob:http://127.0.0.1:8127/19040da6-ad28",
+        "live2": {
+          "ok": true,
+          "size": 976
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/strict",
+      "name": "ctl: under StrictMode a design question is answered yes with Confirm design change",
+      "ok": true,
+      "detail": "Harness: the real components under StrictMode (development: setup, cleanup, setup at mount), nothing hidden. useDesignCo"
+    },
+    {
+      "run": "tablet-834x1112/strict",
+      "name": "ctl: under StrictMode a CSV is read and previewed, and Cancel import lowers the parent's flag",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/strict",
+      "name": "ctl: under StrictMode Export Portable Archive downloads a .xray file",
+      "ok": true,
+      "detail": {
+        "name": "New project.xray",
+        "bytes": 2476
+      }
+    },
+    {
+      "run": "tablet-834x1112/strict",
+      "name": "ctl: under StrictMode an NCC page link points at a live object URL",
+      "ok": true,
+      "detail": {
+        "href": "blob:http://127.0.0.1:8127/ae5c9c71-c5bf",
+        "ok": true
+      }
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/confirm",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "confirm",
+      "checks": [
+        {
+          "name": "ctl: the question opens as a dialog with Confirm design change and Cancel change",
+          "ok": true
+        },
+        {
+          "name": "ctl: pressing Confirm design change answers yes and closes the dialog",
+          "ok": true,
+          "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered yes Ask a design question"
+        },
+        {
+          "name": "ctl: hiding the tree answered the open question no (the caller sees a cancelled change)",
+          "ok": true,
+          "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered no Ask a design question"
+        },
+        {
+          "name": "fix: no dialog is left open after the show",
+          "ok": true,
+          "detail": {
+            "dialogs": 0
+          }
+        },
+        {
+          "name": "fix: a question asked after the show is answered yes with Confirm design change",
+          "ok": true,
+          "detail": {
+            "asked": true,
+            "confirmed": true,
+            "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show "
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/takeoff",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "takeoff",
+      "checks": [
+        {
+          "name": "ctl: a CSV picked shows Reading file... and raises the parent's busy flag",
+          "ok": true,
+          "detail": {
+            "reading": 1,
+            "busy": "true"
+          }
+        },
+        {
+          "name": "ctl: once read, the preview shows and the parent is still busy until the person applies or cancels",
+          "ok": true
+        },
+        {
+          "name": "ctl: Cancel import closes the preview and lowers the flag",
+          "ok": true
+        },
+        {
+          "name": "fix: nothing says Reading file... after the show and the release",
+          "ok": true,
+          "detail": {
+            "reading": 0
+          }
+        },
+        {
+          "name": "fix: the parent's busy flag is false after the show and the release",
+          "ok": true,
+          "detail": "false"
+        },
+        {
+          "name": "fix: Import materials CSV is enabled again",
+          "ok": true
+        },
+        {
+          "name": "fix: a CSV picked after the show is read and previewed",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/archive",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "archive",
+      "checks": [
+        {
+          "name": "ctl: Export Portable Archive downloads a .xray file and leaves the parent not busy",
+          "ok": true,
+          "detail": {
+            "first": {
+              "name": "New project.xray",
+              "bytes": 2476
+            },
+            "busy": "false"
+          }
+        },
+        {
+          "name": "ctl: an export held under way raises the parent's busy flag and says what it is doing",
+          "ok": true,
+          "detail": {
+            "busy": "true",
+            "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). ProjectPortableArchive (export and import) Hide archive panel Show archive panel mode: visible The parent's busy fl"
+          }
+        },
+        {
+          "name": "ctl: the export the hide cancelled delivers nothing",
+          "ok": true,
+          "detail": {
+            "downloads": 1,
+            "before": 1
+          }
+        },
+        {
+          "name": "fix: the parent's busy flag is false after the show and the release",
+          "ok": true,
+          "detail": "false"
+        },
+        {
+          "name": "fix: Export and Import are enabled again",
+          "ok": true,
+          "detail": {
+            "exportEnabled": true,
+            "importEnabled": true
+          }
+        },
+        {
+          "name": "fix: a new export after the show downloads a .xray file",
+          "ok": true,
+          "detail": {
+            "name": "New project.xray",
+            "bytes": 2476
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/ncc",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "ncc",
+      "checks": [
+        {
+          "name": "ctl: View original page shows a link to a live object URL of the uploaded PDF",
+          "ok": true,
+          "detail": {
+            "href": "blob:http://127.0.0.1:8127/e9218159-c13a",
+            "first": {
+              "ok": true,
+              "size": 975
+            }
+          }
+        },
+        {
+          "name": "fix: no link on screen points at a released object URL after the show",
+          "ok": true,
+          "detail": {
+            "linkOnScreen": false,
+            "topicBoxAfterShow": ""
+          }
+        },
+        {
+          "name": "ctl: viewing the page again after the show gives a live link",
+          "ok": true,
+          "detail": {
+            "again": "blob:http://127.0.0.1:8127/84da8a52-4bb9",
+            "live2": {
+              "ok": true,
+              "size": 975
+            }
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/strict",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "strict",
+      "checks": [
+        {
+          "name": "ctl: under StrictMode a design question is answered yes with Confirm design change",
+          "ok": true,
+          "detail": "Harness: the real components under StrictMode (development: setup, cleanup, setup at mount), nothing hidden. useDesignCo"
+        },
+        {
+          "name": "ctl: under StrictMode a CSV is read and previewed, and Cancel import lowers the parent's flag",
+          "ok": true
+        },
+        {
+          "name": "ctl: under StrictMode Export Portable Archive downloads a .xray file",
+          "ok": true,
+          "detail": {
+            "name": "New project.xray",
+            "bytes": 2476
+          }
+        },
+        {
+          "name": "ctl: under StrictMode an NCC page link points at a live object URL",
+          "ok": true,
+          "detail": {
+            "href": "blob:http://127.0.0.1:8127/4af989d9-7846",
+            "ok": true
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/confirm",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "confirm",
+      "checks": [
+        {
+          "name": "ctl: the question opens as a dialog with Confirm design change and Cancel change",
+          "ok": true
+        },
+        {
+          "name": "ctl: pressing Confirm design change answers yes and closes the dialog",
+          "ok": true,
+          "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered yes Ask a design question"
+        },
+        {
+          "name": "ctl: hiding the tree answered the open question no (the caller sees a cancelled change)",
+          "ok": true,
+          "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered no Ask a design question"
+        },
+        {
+          "name": "fix: no dialog is left open after the show",
+          "ok": true,
+          "detail": {
+            "dialogs": 0
+          }
+        },
+        {
+          "name": "fix: a question asked after the show is answered yes with Confirm design change",
+          "ok": true,
+          "detail": {
+            "asked": true,
+            "confirmed": true,
+            "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show "
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/takeoff",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "takeoff",
+      "checks": [
+        {
+          "name": "ctl: a CSV picked shows Reading file... and raises the parent's busy flag",
+          "ok": true,
+          "detail": {
+            "reading": 1,
+            "busy": "true"
+          }
+        },
+        {
+          "name": "ctl: once read, the preview shows and the parent is still busy until the person applies or cancels",
+          "ok": true
+        },
+        {
+          "name": "ctl: Cancel import closes the preview and lowers the flag",
+          "ok": true
+        },
+        {
+          "name": "fix: nothing says Reading file... after the show and the release",
+          "ok": true,
+          "detail": {
+            "reading": 0
+          }
+        },
+        {
+          "name": "fix: the parent's busy flag is false after the show and the release",
+          "ok": true,
+          "detail": "false"
+        },
+        {
+          "name": "fix: Import materials CSV is enabled again",
+          "ok": true
+        },
+        {
+          "name": "fix: a CSV picked after the show is read and previewed",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/archive",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "archive",
+      "checks": [
+        {
+          "name": "ctl: Export Portable Archive downloads a .xray file and leaves the parent not busy",
+          "ok": true,
+          "detail": {
+            "first": {
+              "name": "New project.xray",
+              "bytes": 2476
+            },
+            "busy": "false"
+          }
+        },
+        {
+          "name": "ctl: an export held under way raises the parent's busy flag and says what it is doing",
+          "ok": true,
+          "detail": {
+            "busy": "true",
+            "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). ProjectPortableArchive (export and import) Hide archive panel Show archive panel mode: visible The parent's busy fl"
+          }
+        },
+        {
+          "name": "ctl: the export the hide cancelled delivers nothing",
+          "ok": true,
+          "detail": {
+            "downloads": 1,
+            "before": 1
+          }
+        },
+        {
+          "name": "fix: the parent's busy flag is false after the show and the release",
+          "ok": true,
+          "detail": "false"
+        },
+        {
+          "name": "fix: Export and Import are enabled again",
+          "ok": true,
+          "detail": {
+            "exportEnabled": true,
+            "importEnabled": true
+          }
+        },
+        {
+          "name": "fix: a new export after the show downloads a .xray file",
+          "ok": true,
+          "detail": {
+            "name": "New project.xray",
+            "bytes": 2476
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/ncc",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "ncc",
+      "checks": [
+        {
+          "name": "ctl: View original page shows a link to a live object URL of the uploaded PDF",
+          "ok": true,
+          "detail": {
+            "href": "blob:http://127.0.0.1:8127/c8e4b5b2-f8fa",
+            "first": {
+              "ok": true,
+              "size": 976
+            }
+          }
+        },
+        {
+          "name": "fix: no link on screen points at a released object URL after the show",
+          "ok": true,
+          "detail": {
+            "linkOnScreen": false,
+            "topicBoxAfterShow": ""
+          }
+        },
+        {
+          "name": "ctl: viewing the page again after the show gives a live link",
+          "ok": true,
+          "detail": {
+            "again": "blob:http://127.0.0.1:8127/19040da6-ad28",
+            "live2": {
+              "ok": true,
+              "size": 976
+            }
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/strict",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "strict",
+      "checks": [
+        {
+          "name": "ctl: under StrictMode a design question is answered yes with Confirm design change",
+          "ok": true,
+          "detail": "Harness: the real components under StrictMode (development: setup, cleanup, setup at mount), nothing hidden. useDesignCo"
+        },
+        {
+          "name": "ctl: under StrictMode a CSV is read and previewed, and Cancel import lowers the parent's flag",
+          "ok": true
+        },
+        {
+          "name": "ctl: under StrictMode Export Portable Archive downloads a .xray file",
+          "ok": true,
+          "detail": {
+            "name": "New project.xray",
+            "bytes": 2476
+          }
+        },
+        {
+          "name": "ctl: under StrictMode an NCC page link points at a live object URL",
+          "ok": true,
+          "detail": {
+            "href": "blob:http://127.0.0.1:8127/ae5c9c71-c5bf",
+            "ok": true
+          }
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-07T22:21:33.323Z"
+}
