@@ -2,7 +2,7 @@
   "schema": "xray.u09.typed-journey/v1",
   "baseUrl": "http://127.0.0.1:8128/",
   "mode": "green",
-  "startedAt": "2026-11-07T12:31:13.835Z",
+  "startedAt": "2026-11-07T12:35:58.330Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {
@@ -21,8 +21,8 @@
     }
   },
   "source": {
-    "commit": "2bf822b1d4cb40eb081e540b9b77bf87624019e9",
-    "subject": "proof(Q-12): final green journey (119 checks per size, 4 gaps), red predictions finalised before any Q-12 red run",
+    "commit": "43fd9ac5af68e5e974cd6f9b17ae5cb09e2a4992",
+    "subject": "proof(Q-12, U-09): stale-bin red as predicted (six checks, both sizes); AI-layout red's first attempt kept (the break did not compile); U-09 Design empty-state check counts visible text only",
     "changes": ""
   },
   "runs": [
@@ -253,6 +253,23 @@
         }
       ],
       "gaps": [
+        {
+          "id": "empty-design-has-no-first-step-sentence",
+          "status": "GAP",
+          "expected": "with nothing drawn the Design screen says what to do first",
+          "observed": {
+            "sentencesRead": [
+              "Saved on this device",
+              "Design: Untitled architectural design",
+              "0 walls \u00b7 0 openings \u00b7 1 levels Saved design workspace",
+              "Active tool: Select",
+              "Lifecycle filters select before/proposed membership; they do not rebuild a separate before/proposed geometry model.",
+              "Filters are saved on this device for project revision 1."
+            ],
+            "header": "Design: Untitled architectural design 0 walls | 0 openings | 1 levels",
+            "note": "it opens an empty editor with its tools and no instruction sentence; the Drawings screen points to it (No plan file? Draw it yourself in Design.)"
+          }
+        },
         {
           "id": "backup-empty-name-gives-no-reason",
           "status": "GAP",
@@ -550,6 +567,23 @@
       ],
       "gaps": [
         {
+          "id": "empty-design-has-no-first-step-sentence",
+          "status": "GAP",
+          "expected": "with nothing drawn the Design screen says what to do first",
+          "observed": {
+            "sentencesRead": [
+              "Saved on this device",
+              "Design: Untitled architectural design",
+              "0 walls \u00b7 0 openings \u00b7 1 levels Saved design workspace",
+              "Active tool: Select",
+              "Lifecycle filters select before/proposed membership; they do not rebuild a separate before/proposed geometry model.",
+              "Filters are saved on this device for project revision 1."
+            ],
+            "header": "Design: Untitled architectural design 0 walls | 0 openings | 1 levels",
+            "note": "it opens an empty editor with its tools and no instruction sentence; the Drawings screen points to it (No plan file? Draw it yourself in Design.)"
+          }
+        },
+        {
           "id": "backup-empty-name-gives-no-reason",
           "status": "GAP",
           "expected": "a disabled Save says why (needs a name)",
@@ -657,8 +691,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 137960,
-      "sha256": "c5a12104adfb2e4a019ee85a8397107a0aaaf8552a7e5c1c7d401daad08235db"
+      "bytes": 137974,
+      "sha256": "51c70431288be3c838f1e5b1523e61c8abcac0c30b8662c17e1d9ba1c39fb3c0"
     },
     {
       "kind": "typed-rate line refused (quantity abc): the sentence and everything typed kept",
@@ -687,8 +721,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 143291,
-      "sha256": "b474dbf5c404a31ba0ae90da11a992eb1ee10e39e0a488c6c1e115b94d6d5a92"
+      "bytes": 143362,
+      "sha256": "a6b61a698e2eb6dd59cac83d0572a96afcaa4bb2ac56dc662e71611131db6680"
     },
     {
       "kind": "Scenarios: the quantity abc",
@@ -768,7 +802,7 @@
         "height": 1112
       },
       "bytes": 116347,
-      "sha256": "5446501171dddc764596d5f28a5392ac83c3d314934f8b4853152802a40c63c2"
+      "sha256": "11375293e7ce486aabc469e0121c088f5d4cb4a0c217dbad1377029c8a8ec14c"
     },
     {
       "kind": "Scenarios: the quantity abc",
@@ -797,13 +831,13 @@
       "viewport": "desktop-1280x800",
       "checks": 35,
       "passed": 35,
-      "gaps": 5
+      "gaps": 6
     },
     {
       "viewport": "tablet-834x1112",
       "checks": 35,
       "passed": 35,
-      "gaps": 5
+      "gaps": 6
     }
   ],
   "failedChecks": [],
@@ -811,5 +845,5 @@
     "desktop-1280x800": [],
     "tablet-834x1112": []
   },
-  "finishedAt": "2026-11-07T12:33:34.353Z"
+  "finishedAt": "2026-11-07T12:38:27.073Z"
 }
