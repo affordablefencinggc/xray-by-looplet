@@ -2,7 +2,7 @@
   "schema": "xray.b08.typed-bin/v1",
   "baseUrl": "http://127.0.0.1:8128/",
   "mode": "red",
-  "startedAt": "2026-11-07T09:27:37.068Z",
+  "startedAt": "2026-11-07T10:07:00.744Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {
@@ -12,8 +12,8 @@
     }
   },
   "source": {
-    "commit": "d972c6135d1c23c0aa5851e79a462a81dd1be999",
-    "subject": "proof(B-14, B-08): unchanged harnesses re-run on the wave tip (b14-older-backups, b14-upgrade-audit, b08-bin-retention: PASS at both sizes), two new typed-content journeys green at both sizes (11 of 11 checks per size each), expected-red breaks and their predictions written before any red run; no source change",
+    "commit": "06145375106fdb42f9f6600f92f89beef2c6c67c",
+    "subject": "proof(B-03 derived copy clean PASS: 136 of 136 checks, 0 red; B-08 journey: the bin-history break text follows the fixed function; the two earlier reds kept as the old-harness-version runs",
     "changes": "M src/studio/projectRecycleBin.ts"
   },
   "runs": [
@@ -26,14 +26,15 @@
       "found": {
         "tabs": {
           "beforeBin": [
-            "job-d2a544bb-2c80-451d-8665-3c09d2c7f5df",
-            "job-c4879520-98cd-44f6-8f81-208971dbb660"
+            "job-152b50de-0599-4a6a-b493-be712c2d75e1",
+            "job-55094a42-66bf-4c6a-8925-f86cf733ede8"
           ],
           "whileBinned": [
-            "job-d2a544bb-2c80-451d-8665-3c09d2c7f5df"
+            "job-152b50de-0599-4a6a-b493-be712c2d75e1"
           ],
           "afterRestore": [
-            "job-d2a544bb-2c80-451d-8665-3c09d2c7f5df"
+            "job-152b50de-0599-4a6a-b493-be712c2d75e1",
+            "job-55094a42-66bf-4c6a-8925-f86cf733ede8"
           ]
         },
         "openedFrom": "Active"
@@ -49,14 +50,15 @@
       "found": {
         "tabs": {
           "beforeBin": [
-            "job-c6ebf20b-07e8-459f-b39c-398341a04f28",
-            "job-751a13b0-50b1-43e4-abdb-78bfc7b2ff7c"
+            "job-4dbe84f5-d305-4142-acb2-6bf457e702d3",
+            "job-53e5dcbc-adfe-4f56-97cc-636dadd08a23"
           ],
           "whileBinned": [
-            "job-c6ebf20b-07e8-459f-b39c-398341a04f28"
+            "job-4dbe84f5-d305-4142-acb2-6bf457e702d3"
           ],
           "afterRestore": [
-            "job-c6ebf20b-07e8-459f-b39c-398341a04f28"
+            "job-4dbe84f5-d305-4142-acb2-6bf457e702d3",
+            "job-53e5dcbc-adfe-4f56-97cc-636dadd08a23"
           ]
         },
         "openedFrom": "Active"
@@ -114,7 +116,9 @@
       "detail": {
         "ok": true,
         "diff": {
-          "added": [],
+          "added": [
+            "ls:xray:assistant-project-tabs:binned:v1"
+          ],
           "removed": [],
           "changed": [
             "ls:xray:assistant-project-tabs:v1",
@@ -161,18 +165,28 @@
     {
       "viewport": "desktop",
       "id": "everyRecordBack",
-      "name": "after the restore every stored record is what it was before the bin, apart from the assistant's project tabs",
+      "name": "after the restore every stored record is what it was before the bin, apart from the assistant's project tabs and the place remembered for them",
       "ok": true,
       "detail": {
         "ok": true,
         "diff": {
           "added": [],
           "removed": [],
-          "changed": [
-            "ls:xray:assistant-project-tabs:v1"
-          ],
-          "same": false
+          "changed": [],
+          "same": true
         }
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "assistantTabBack",
+      "name": "after Restore the assistant's project tabs are exactly what they were before the bin: the project's tab is back where it was",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "beforeBin": "[\"<project 2>\",\"<project 1>\"]",
+        "whileBinned": "[\"<project 2>\"]",
+        "afterRestore": "[\"<project 2>\",\"<project 1>\"]"
       }
     },
     {
@@ -320,7 +334,9 @@
       "detail": {
         "ok": true,
         "diff": {
-          "added": [],
+          "added": [
+            "ls:xray:assistant-project-tabs:binned:v1"
+          ],
           "removed": [],
           "changed": [
             "ls:xray:assistant-project-tabs:v1",
@@ -367,18 +383,28 @@
     {
       "viewport": "tablet",
       "id": "everyRecordBack",
-      "name": "after the restore every stored record is what it was before the bin, apart from the assistant's project tabs",
+      "name": "after the restore every stored record is what it was before the bin, apart from the assistant's project tabs and the place remembered for them",
       "ok": true,
       "detail": {
         "ok": true,
         "diff": {
           "added": [],
           "removed": [],
-          "changed": [
-            "ls:xray:assistant-project-tabs:v1"
-          ],
-          "same": false
+          "changed": [],
+          "same": true
         }
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "assistantTabBack",
+      "name": "after Restore the assistant's project tabs are exactly what they were before the bin: the project's tab is back where it was",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "beforeBin": "[\"<project 2>\",\"<project 1>\"]",
+        "whileBinned": "[\"<project 2>\"]",
+        "afterRestore": "[\"<project 2>\",\"<project 1>\"]"
       }
     },
     {
@@ -497,28 +523,7 @@
       "design": "Plan O"
     }
   },
-  "gaps": [
-    {
-      "viewport": "desktop",
-      "id": "g1-assistant-tab-comes-back",
-      "status": "GAP",
-      "expected": "after Restore the assistant's project tabs are what they were before the bin (the project is listed as it was)",
-      "observed": {
-        "beforeBin": "[\"<project 2>\",\"<project 1>\"]",
-        "afterRestore": "[\"<project 2>\"]"
-      }
-    },
-    {
-      "viewport": "tablet",
-      "id": "g1-assistant-tab-comes-back",
-      "status": "GAP",
-      "expected": "after Restore the assistant's project tabs are what they were before the bin (the project is listed as it was)",
-      "observed": {
-        "beforeBin": "[\"<project 2>\",\"<project 1>\"]",
-        "afterRestore": "[\"<project 2>\"]"
-      }
-    }
-  ],
+  "gaps": [],
   "observations": [],
   "browser": {
     "channel": "chromium",
@@ -539,7 +544,7 @@
       "binnedGoneFromActive"
     ]
   },
-  "finishedAt": "2026-11-07T09:29:43.018Z",
+  "finishedAt": "2026-11-07T10:09:05.288Z",
   "restored": {
     "src/studio/projectRecycleBin.ts": true
   }

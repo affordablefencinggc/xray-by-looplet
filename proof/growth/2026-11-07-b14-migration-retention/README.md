@@ -1,6 +1,6 @@
 # B-14 Migration and retention: analysis, unchanged re-runs on the wave tip, and a typed-content journey (wk-b12, 2026-11-07)
 
-Worker `wk-b12`, own clone `C:\repos\xray-engine-w-reprove`, branch `feature/proof-b14-b08-1107` cut from the integration wave tip `b281600165736e2e8656dc4bad900f0afbc1391e` (`merge/wave-1107c`, wave 97). Own `vite dev` on 127.0.0.1:8128 and headless Chromium only (a fresh profile per size, desktop 1280x800 and tablet 834x1112, real pointer events, real typing and the real file chooser). Synthetic content only. No production, native or hardware claim. Jev review is pending; nothing here is an approval. Nothing was installed. No application source, register row, manifest or `package.json` was edited: `git diff b28160016 HEAD --stat -- src scripts package.json` prints nothing (the expected-red breaks are temporary and restored byte for byte, hashes in each red JSON). This package and `proof/growth/2026-11-07-b08-recycle-bin/` share one branch and one dev server run.
+Worker `wk-b12`, own clone `C:\repos\xray-engine-w-reprove`, branch `feature/proof-b14-b08-1107` cut from the integration wave tip `b281600165736e2e8656dc4bad900f0afbc1391e` (`merge/wave-1107c`, wave 97). Own `vite dev` on 127.0.0.1:8128 and headless Chromium only (a fresh profile per size, desktop 1280x800 and tablet 834x1112, real pointer events, real typing and the real file chooser). Synthetic content only. No production, native or hardware claim. Jev review is pending; nothing here is an approval. Nothing was installed. No register row, manifest or `package.json` was edited and nothing of this row's Code list changed (the expected-red breaks are temporary and restored byte for byte, hashes in each red JSON). The branch DOES carry two source fixes made on the chief's GO for other rows (B-08's assistant tab, the Project library's 390 px CSS); they are described in `proof/growth/2026-11-07-b08-recycle-bin/README.md` and `proof/growth/2026-11-07-library-layout/README.md`. This package and the B-08 one share one branch and one dev server run.
 
 Row: **B-14 Migration and retention** - "Older supported backups upgrade with a reversible audit record." (`PROFESSIONAL-A-Z-CHECKLIST.md:120`). State today: partial, not ticked.
 
@@ -59,7 +59,7 @@ The missed prediction, said plainly: I read `null` as "not carried, leave what i
 
 ## Source edits and expiry (NOTHING edited)
 
-`node scripts/proof-expiry.mjs --register` on my committed tip (the tip's source equals the wave tip's): @@EXPIRY@@
+`node scripts/proof-expiry.mjs --register` on my committed tip (source equals the wave tip's plus the B-08 and layout fixes of this branch, none in B-14's Code list): `25 verified rows: 25 current, 0 expired, 0 unpinned. 33 partial rows with a pinned proof: 2 fresh, 31 stale` and `75 ticked rows outside the pricing-rows package: 75 current, 0 expired ...` (full output `../2026-11-07-b08-recycle-bin/tests/expiry-after-fix.txt`, taken at `9f28a304d`, which adds only the B-08 assistant-tab module, three hook-ins in `projectRecycleBin.ts` and a CSS media query: no file of this row's Code list). B-14 is among the 31 stale partial rows, as before.
 
 Rows each candidate change would expire (register method: ticked rows whose last `Code:` list names the file; none of the candidates is edited):
 
@@ -69,11 +69,11 @@ Rows each candidate change would expire (register method: ticked rows whose last
 | A "restore" entry in the upgrade history with Reverse (new module, hooks below) | new module; `src/studio/persistence/MigrationAuditPanel.tsx`, `src/studio/persistence/migrationAudit.ts` (rows listing them: none ticked); the hook where a restore finishes, `src/studio/workspaceRestoreStorage.ts` | B-10 (the hook only) | B-14, Z-10 |
 | The 3D view record's audit | `src/studio/modelViewSnapshot.ts` (the exact change is in `2026-11-06-b14-migration-retention/README.md`) | R-07, R-08 | B-12, B-14, R-04 |
 | A stated period for recovery copies and journal operations | `src/studio/persistence/retention.ts` (+ a hook in `workspaceRestoreStorage.ts`) | none for retention.ts; B-10 for the hook | B-14 |
-| A phone layout fix in the Project library (look-only finding below) | `src/studio/projectLibrary.css` | none (no row lists it) | none |
+| (DONE on the chief's GO, not a B-14 change) the phone layout of the Project library | `src/studio/projectLibrary.css` | none (no row lists it) | none |
 
 ## Look-only phone and small-tablet pass (not evidence)
 
-The multi-view device frame cannot host this app headless (a blank framed page and a bootstrap error; see the Z-01 package), so these are plain headless viewports at 390x844 and 820x1180 (`browser/phone-look.mjs`, `browser/phone-look.json`, 0 browser errors, no horizontal overflow, nothing restored or written beyond the backup it makes). Opened: `runs-look/phone-390x844/01-v3-reviewed.png` (the v3 review at phone width: "Restore this snapshot and reload" enabled above Cancel import and Add to backup library), `02-library-upgrade-line.png` (the library: the upgrade-history line reads fully; the "Find a project" box is cut to "Name or pro" and Refresh drops below, as wk-b14 saw), and the same two at `small-tablet-820x1180/` (both fine). Phone result for this row: the screens it measures work at 390; the library header row is cramped (CSS only, `projectLibrary.css`, no ticked row lists it).
+The multi-view device frame cannot host this app headless (a blank framed page and a bootstrap error; see the Z-01 package), so these are plain headless viewports at 390x844 and 820x1180 (`browser/phone-look.mjs`, `browser/phone-look.json`, 0 browser errors, no horizontal overflow, nothing restored or written beyond the backup it makes). Opened: `runs-look/phone-390x844/01-v3-reviewed.png` (the v3 review at phone width: "Restore this snapshot and reload" enabled above Cancel import and Add to backup library), `02-library-upgrade-line.png` (the library: the upgrade-history line reads fully; the "Find a project" box is cut to "Name or pro" and Refresh drops below, as wk-b14 saw), and the same two at `small-tablet-820x1180/` (both fine). Phone result for this row: the screens it measures work at 390; the library rows and search box were cramped at 390; that CSS-only defect is now FIXED test first (`proof/growth/2026-11-07-library-layout/README.md`, ROAD 75). The captures named above are from BEFORE the fix.
 
 ## What I opened, what I relied on, what I could not verify
 
@@ -85,9 +85,8 @@ The multi-view device frame cannot host this app headless (a blank framed page a
 
 1. Does restoring an older (v2 or v3) package count as the "upgrade" the acceptance means? If yes, the smallest build is an entry in the upgrade history per restore with "Reverse this restore" (staging the recovery copy through the reviewed flow). Safe default applied: no.
 2. After a restore the design's Undo is disabled and the recovery copy is the only way back; is that the intended history for a restore?
-3. Should a v1 package stay inspect-only, and may one sentence beside its disabled button say so (BackupRestoreReview.tsx expires B-10)?
+3. (Chief: owner decision, NO-GO for now) Should a v1 package stay inspect-only, and may one sentence beside its disabled button say so (BackupRestoreReview.tsx expires B-10)?
 4. Should recovery copies and journal operations have a stated period (kept originals 90 days, binned projects 30), and may a person delete a backup at all?
 5. May the 3D view record's audit be built (modelViewSnapshot.ts, in one batch with the other changes that expire R-07 and R-08)?
-6. Does a phone layout fix in the Project library matter (390x844 is look-only; `projectLibrary.css` expires no ticked row)?
 
 Pin: Code commit `b281600165736e2e8656dc4bad900f0afbc1391e`. Code: `src/studio/projectBackup.ts`; `src/studio/projectBackupStorage.ts`; `src/studio/ProjectBackups.tsx`; `src/studio/BackupRestoreReview.tsx`; `src/studio/workspaceRestorePlan.ts`; `src/studio/workspaceRestoreStorage.ts`; `src/studio/workspaceRestore.ts`; `src/studio/persistence/migrationAudit.ts`; `src/studio/persistence/MigrationAuditPanel.tsx`; `src/studio/persistence/retention.ts`; `src/studio/persistence.ts`; `src/studio/ProjectLibrary.tsx`; `src/studio/modelViewSnapshot.ts`. Re-proof: proof/growth/2026-11-07-b14-migration-retention/README.md.
