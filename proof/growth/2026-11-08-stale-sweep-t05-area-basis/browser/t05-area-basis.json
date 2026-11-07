@@ -1,0 +1,324 @@
+{
+  "schema": "xray.t05.area-basis/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-07T23:14:42.419Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "sheet": {
+      "path": "proof/growth/2026-10-22-t08-area-duplicates/fixture/Synthetic-T08-Room.pdf",
+      "sha256": "5754c1ec73db6ce0b820183192717c1c5e5aeefa38e8ddc774427c52026b11e8"
+    }
+  },
+  "source": {
+    "commit": "41eee06fb0acf5428c2efc3fc56cdd0d9e9e11ff",
+    "subject": "docs(register): wave 108: C-13 extras (real buttons at three scales, DXF download carries no style, correction: preview and PDF differ for default weights); stays partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Room: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "Roof 22.5: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "Roof no pitch: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "three areas are stored: a room area and two roof planes",
+              "ok": true,
+              "detail": "[\"Room:room-area\",\"Roof 22.5:roof-plane\",\"Roof no pitch:roof-plane\"]"
+            },
+            {
+              "name": "only one roof plane carries pitch evidence: the pitch, the rise direction and its reference",
+              "ok": true,
+              "detail": "[null,{\"pitch\":22.5,\"azimuth\":90,\"reference\":\"Roof plan note 3\"},null]"
+            },
+            {
+              "name": "the editor shows the room's plan area as its quantity",
+              "ok": true,
+              "detail": "{\"Projected net area\":\"25.07 m?\",\"Measured room area\":\"25.07 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"}"
+            },
+            {
+              "name": "the editor shows the roof's plan area and a larger true surface, in the ratio of one over the cosine of the pitch",
+              "ok": true,
+              "detail": "{\"Projected net area\":\"19.50 m?\",\"True roof surface\":\"21.10 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"}"
+            },
+            {
+              "name": "the editor shows the plan area of the roof without a pitch, no true surface, and what to record",
+              "ok": true,
+              "detail": "{\"rows\":{\"Projected net area\":\"55.70 m?\",\"True roof surface\":\"Unverified\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"},\"status\":\"Record an explicit source-linked roof pitch and azimuth before using true surface area.\"}"
+            },
+            {
+              "name": "the evidence CSV has four area basis columns after the existing ones",
+              "ok": true,
+              "detail": "[\"Purchased quantity (m or m2 or ea per Unit)\",\"Surplus quantity (m or m2 or ea per Unit)\",\"Area basis\",\"Plan (projected) area m2\",\"Roof pitch degrees\",\"Area formula\"]"
+            },
+            {
+              "name": "every row has every cell",
+              "ok": true,
+              "detail": "0 rows with another number of cells"
+            },
+            {
+              "name": "the room is a plan area, and its plan area is its quantity",
+              "ok": false,
+              "detail": "{\"Record type\":\"measurement\",\"Drawing\":\"Active drawing\",\"Item\":\"Roofing\",\"Measurement\":\"Room\",\"Entity type\":\"area\",\"Entity ID\":\"ry6cdw4\",\"Unit\":\"m^2\",\"Sheet\":\"1\",\"Measurement count\":\"1\",\"Quantity (m or m2 or ea per Unit)\":\"25.066229315147368\",\"Waste percent\":\"\",\"Order quantity (m or m2 or ea per Unit)\":\"\",\"Uncounted\":\"0\",\"Evidence status\":\"source region verified for current revision\",\"Source page\":\"1\",\"Source region\":\"{\\\"x\\\":21.117021276595743,\\\"y\\\":42.1442536507407,\\\"width\\\":316.75531914893617,\\\"height\\\":126.61497528121458}\",\"Related part ID\":\"\",\"Related part status\":\"no verified model-part association\",\"Review reason\":\"\",\"Rounding rule\":\"Full calculated precision; summary rows round to 0.001 after aggregation.\",\"Quantity origin\":\"manual\",\"Overlap review\":\"No detected overlap\",\"Overlap partners\":\"\",\"Included in total\":\"yes\",\"Overlap held measurement count\":\"0\",\"Overlap held quantity (m or m2 or ea per Unit)\":\"\",\"Overlap excluded measurement count\":\"0\",\"Overlap excluded quantity (m or m2 or ea per Unit)\":\"\",\"Pack size (m or m2 or ea per Unit)\":\"\",\"Packs to buy\":\"\",\"Purchased quantity (m or m2 or ea per Unit)\":\"\",\"Surplus quantity (m or m2 or ea per Unit)\":\"\",\"Area basis\":\"plan area (this is the quantity)\",\"Plan (projected) area m2\":\"25.066229315147368\",\"Roof pitch degrees\":\"\",\"Area formula\":\"(outer 40105.96690423579 - holes 0) x 0.025^2\"}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the room is a plan area, and its plan area is its quantity",
+          "failure": "the room is a plan area, and its plan area is its quantity: {\"Record type\":\"measurement\",\"Drawing\":\"Active drawing\",\"Item\":\"Roofing\",\"Measurement\":\"Room\",\"Entity type\":\"area\",\"Entity ID\":\"ry6cdw4\",\"Unit\":\"m^2\",\"Sheet\":\"1\",\"Measurement count\":\"1\",\"Quantity (m or m2 or ea per Unit)\":\"25.066229315147368\",\"Waste percent\":\"\",\"Order quantity (m or m2 or ea per Unit)\":\"\",\"Uncounted\":\"0\",\"Evidence status\":\"source region verified for current revision\",\"Source page\":\"1\",\"Source region\":\"{\\\"x\\\":21.117021276595743,\\\"y\\\":42.1442536507407,\\\"width\\\":316.75531914893617,\\\"height\\\":126.61497528121458}\",\"Related part ID\":\"\",\"Related part status\":\"no verified model-part association\",\"Review reason\":\"\",\"Rounding rule\":\"Full calculated precision; summary rows round to 0.001 after aggregation.\",\"Quantity origin\":\"manual\",\"Overlap review\":\"No detected overlap\",\"Overlap partners\":\"\",\"Included in total\":\"yes\",\"Overlap held measurement count\":\"0\",\"Overlap held quantity (m or m2 or ea per Unit)\":\"\",\"Overlap excluded measurement count\":\"0\",\"Overlap excluded quantity (m or m2 or ea per Unit)\":\"\",\"Pack size (m or m2 or ea per Unit)\":\"\",\"Packs to buy\":\"\",\"Purchased quantity (m or m2 or ea per Unit)\":\"\",\"Surplus quantity (m or m2 or ea per Unit)\":\"\",\"Area basis\":\"plan area (this is the quantity)\",\"Plan (projected) area m2\":\"25.066229315147368\",\"Roof pitch degrees\":\"\",\"Area formula\":\"(outer 40105.96690423579 - holes 0) x 0.025^2\"}"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the area editor for the roof plane with pitch evidence: plan area and the larger true roof surface",
+      "file": "runs/desktop-1280x800/01-roof-with-pitch-editor.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119744,
+      "sha256": "1f9b46514ee85703a289776deaca08078ed95a77dc91b176c6cfacfff7ec4b9e"
+    },
+    {
+      "kind": "the area editor for the roof plane without pitch: plan area, true surface unverified, and what to record",
+      "file": "runs/desktop-1280x800/02-roof-without-pitch-editor.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 122050,
+      "sha256": "2fa1ff0fe1d8036c8fdd5097aaa4cda1a5225a5dc58a07aee6213e01680487a0"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs/desktop-1280x800/failure.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 145740,
+      "sha256": "496aaa8178c990f22fdcca7351b08ea1b3c180bb758ec5e49b841786bb2420f0"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "stored": {
+    "desktop-1280x800": {
+      "planM2": {
+        "Room": 25.066229315147364,
+        "Roof 22.5": 19.495956134003503,
+        "Roof no pitch": 55.70273181143861
+      },
+      "slopeFactor": 1.082392200292394,
+      "areas": [
+        {
+          "label": "Room",
+          "family": "room-area",
+          "points": [
+            [
+              21.117021276595743,
+              42.1442536507407
+            ],
+            [
+              337.8723404255319,
+              42.1442536507407
+            ],
+            [
+              337.8723404255319,
+              168.75922893195528
+            ],
+            [
+              21.117021276595743,
+              168.75922893195528
+            ]
+          ],
+          "slope": null
+        },
+        {
+          "label": "Roof 22.5",
+          "family": "roof-plane",
+          "points": [
+            [
+              21.117021276595743,
+              284.8229562730687
+            ],
+            [
+              316.75531914893617,
+              284.8229562730687
+            ],
+            [
+              316.75531914893617,
+              390.3354356740808
+            ],
+            [
+              21.117021276595743,
+              390.3354356740808
+            ]
+          ],
+          "slope": {
+            "pitch": 22.5,
+            "azimuth": 90,
+            "reference": "Roof plan note 3"
+          }
+        },
+        {
+          "label": "Roof no pitch",
+          "family": "roof-plane",
+          "points": [
+            [
+              549.0425531914893,
+              94.9004933512468
+            ],
+            [
+              971.3829787234042,
+              94.9004933512468
+            ],
+            [
+              971.3829787234042,
+              305.9254521532711
+            ],
+            [
+              549.0425531914893,
+              305.9254521532711
+            ]
+          ],
+          "slope": null
+        }
+      ],
+      "screen": {
+        "Room": {
+          "rows": {
+            "Projected net area": "25.07 m?",
+            "Measured room area": "25.07 m?",
+            "Source": "Synthetic-T08-Room.pdf | sheet 1",
+            "Geometry revision": "1 | 0 deductions"
+          },
+          "measured": "25.066229315147368",
+          "family": "room-area",
+          "status": "Quantity is derived from the current polygon. QS bindings still require explicit review."
+        },
+        "Roof 22.5": {
+          "rows": {
+            "Projected net area": "19.50 m?",
+            "True roof surface": "21.10 m?",
+            "Source": "Synthetic-T08-Room.pdf | sheet 1",
+            "Geometry revision": "1 | 0 deductions"
+          },
+          "measured": "21.10227085668805",
+          "family": "roof-plane",
+          "status": "Quantity is derived from the current polygon. QS bindings still require explicit review."
+        },
+        "Roof no pitch": {
+          "rows": {
+            "Projected net area": "55.70 m?",
+            "True roof surface": "Unverified",
+            "Source": "Synthetic-T08-Room.pdf | sheet 1",
+            "Geometry revision": "1 | 0 deductions"
+          },
+          "measured": "",
+          "family": "roof-plane",
+          "status": "Record an explicit source-linked roof pitch and azimuth before using true surface area."
+        }
+      }
+    }
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Room: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "Roof 22.5: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "Roof no pitch: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "three areas are stored: a room area and two roof planes",
+          "ok": true,
+          "detail": "[\"Room:room-area\",\"Roof 22.5:roof-plane\",\"Roof no pitch:roof-plane\"]"
+        },
+        {
+          "name": "only one roof plane carries pitch evidence: the pitch, the rise direction and its reference",
+          "ok": true,
+          "detail": "[null,{\"pitch\":22.5,\"azimuth\":90,\"reference\":\"Roof plan note 3\"},null]"
+        },
+        {
+          "name": "the editor shows the room's plan area as its quantity",
+          "ok": true,
+          "detail": "{\"Projected net area\":\"25.07 m?\",\"Measured room area\":\"25.07 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"}"
+        },
+        {
+          "name": "the editor shows the roof's plan area and a larger true surface, in the ratio of one over the cosine of the pitch",
+          "ok": true,
+          "detail": "{\"Projected net area\":\"19.50 m?\",\"True roof surface\":\"21.10 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"}"
+        },
+        {
+          "name": "the editor shows the plan area of the roof without a pitch, no true surface, and what to record",
+          "ok": true,
+          "detail": "{\"rows\":{\"Projected net area\":\"55.70 m?\",\"True roof surface\":\"Unverified\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"},\"status\":\"Record an explicit source-linked roof pitch and azimuth before using true surface area.\"}"
+        },
+        {
+          "name": "the evidence CSV has four area basis columns after the existing ones",
+          "ok": true,
+          "detail": "[\"Purchased quantity (m or m2 or ea per Unit)\",\"Surplus quantity (m or m2 or ea per Unit)\",\"Area basis\",\"Plan (projected) area m2\",\"Roof pitch degrees\",\"Area formula\"]"
+        },
+        {
+          "name": "every row has every cell",
+          "ok": true,
+          "detail": "0 rows with another number of cells"
+        },
+        {
+          "name": "the room is a plan area, and its plan area is its quantity",
+          "ok": false,
+          "detail": "{\"Record type\":\"measurement\",\"Drawing\":\"Active drawing\",\"Item\":\"Roofing\",\"Measurement\":\"Room\",\"Entity type\":\"area\",\"Entity ID\":\"ry6cdw4\",\"Unit\":\"m^2\",\"Sheet\":\"1\",\"Measurement count\":\"1\",\"Quantity (m or m2 or ea per Unit)\":\"25.066229315147368\",\"Waste percent\":\"\",\"Order quantity (m or m2 or ea per Unit)\":\"\",\"Uncounted\":\"0\",\"Evidence status\":\"source region verified for current revision\",\"Source page\":\"1\",\"Source region\":\"{\\\"x\\\":21.117021276595743,\\\"y\\\":42.1442536507407,\\\"width\\\":316.75531914893617,\\\"height\\\":126.61497528121458}\",\"Related part ID\":\"\",\"Related part status\":\"no verified model-part association\",\"Review reason\":\"\",\"Rounding rule\":\"Full calculated precision; summary rows round to 0.001 after aggregation.\",\"Quantity origin\":\"manual\",\"Overlap review\":\"No detected overlap\",\"Overlap partners\":\"\",\"Included in total\":\"yes\",\"Overlap held measurement count\":\"0\",\"Overlap held quantity (m or m2 or ea per Unit)\":\"\",\"Overlap excluded measurement count\":\"0\",\"Overlap excluded quantity (m or m2 or ea per Unit)\":\"\",\"Pack size (m or m2 or ea per Unit)\":\"\",\"Packs to buy\":\"\",\"Purchased quantity (m or m2 or ea per Unit)\":\"\",\"Surplus quantity (m or m2 or ea per Unit)\":\"\",\"Area basis\":\"plan area (this is the quantity)\",\"Plan (projected) area m2\":\"25.066229315147368\",\"Roof pitch degrees\":\"\",\"Area formula\":\"(outer 40105.96690423579 - holes 0) x 0.025^2\"}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the room is a plan area, and its plan area is its quantity",
+      "failure": "the room is a plan area, and its plan area is its quantity: {\"Record type\":\"measurement\",\"Drawing\":\"Active drawing\",\"Item\":\"Roofing\",\"Measurement\":\"Room\",\"Entity type\":\"area\",\"Entity ID\":\"ry6cdw4\",\"Unit\":\"m^2\",\"Sheet\":\"1\",\"Measurement count\":\"1\",\"Quantity (m or m2 or ea per Unit)\":\"25.066229315147368\",\"Waste percent\":\"\",\"Order quantity (m or m2 or ea per Unit)\":\"\",\"Uncounted\":\"0\",\"Evidence status\":\"source region verified for current revision\",\"Source page\":\"1\",\"Source region\":\"{\\\"x\\\":21.117021276595743,\\\"y\\\":42.1442536507407,\\\"width\\\":316.75531914893617,\\\"height\\\":126.61497528121458}\",\"Related part ID\":\"\",\"Related part status\":\"no verified model-part association\",\"Review reason\":\"\",\"Rounding rule\":\"Full calculated precision; summary rows round to 0.001 after aggregation.\",\"Quantity origin\":\"manual\",\"Overlap review\":\"No detected overlap\",\"Overlap partners\":\"\",\"Included in total\":\"yes\",\"Overlap held measurement count\":\"0\",\"Overlap held quantity (m or m2 or ea per Unit)\":\"\",\"Overlap excluded measurement count\":\"0\",\"Overlap excluded quantity (m or m2 or ea per Unit)\":\"\",\"Pack size (m or m2 or ea per Unit)\":\"\",\"Packs to buy\":\"\",\"Purchased quantity (m or m2 or ea per Unit)\":\"\",\"Surplus quantity (m or m2 or ea per Unit)\":\"\",\"Area basis\":\"plan area (this is the quantity)\",\"Plan (projected) area m2\":\"25.066229315147368\",\"Roof pitch degrees\":\"\",\"Area formula\":\"(outer 40105.96690423579 - holes 0) x 0.025^2\"}"
+    }
+  ],
+  "failure": "the room is a plan area, and its plan area is its quantity: {\"Record type\":\"measurement\",\"Drawing\":\"Active drawing\",\"Item\":\"Roofing\",\"Measurement\":\"Room\",\"Entity type\":\"area\",\"Entity ID\":\"ry6cdw4\",\"Unit\":\"m^2\",\"Sheet\":\"1\",\"Measurement count\":\"1\",\"Quantity (m or m2 or ea per Unit)\":\"25.066229315147368\",\"Waste percent\":\"\",\"Order quantity (m or m2 or ea per Unit)\":\"\",\"Uncounted\":\"0\",\"Evidence status\":\"source region verified for current revision\",\"Source page\":\"1\",\"Source region\":\"{\\\"x\\\":21.117021276595743,\\\"y\\\":42.1442536507407,\\\"width\\\":316.75531914893617,\\\"height\\\":126.61497528121458}\",\"Related part ID\":\"\",\"Related part status\":\"no verified model-part association\",\"Review reason\":\"\",\"Rounding rule\":\"Full calculated precision; summary rows round to 0.001 after aggregation.\",\"Quantity origin\":\"manual\",\"Overlap review\":\"No detected overlap\",\"Overlap partners\":\"\",\"Included in total\":\"yes\",\"Overlap held measurement count\":\"0\",\"Overlap held quantity (m or m2 or ea per Unit)\":\"\",\"Overlap excluded measurement count\":\"0\",\"Overlap excluded quantity (m or m2 or ea per Unit)\":\"\",\"Pack size (m or m2 or ea per Unit)\":\"\",\"Packs to buy\":\"\",\"Purchased quantity (m or m2 or ea per Unit)\":\"\",\"Surplus quantity (m or m2 or ea per Unit)\":\"\",\"Area basis\":\"plan area (this is the quantity)\",\"Plan (projected) area m2\":\"25.066229315147368\",\"Roof pitch degrees\":\"\",\"Area formula\":\"(outer 40105.96690423579 - holes 0) x 0.025^2\"}",
+  "finishedAt": "2026-11-07T23:15:03.275Z"
+}
