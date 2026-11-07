@@ -102,12 +102,14 @@ function replica(items, heads, lines, measured, t = {}) {
     const q = latest?.qtys.get(it.code);
     if (q === undefined) continue;
     const measuredMilli = BigInt(Math.round((t.measuredFromCounts ? m.runs : m.qty) * 1000));
-    table.push([it.code, m.name, it.unit, `${asNumber(q)} (claim ${latest.n})`, asNumber(measuredMilli), String(m.runs), "0"]);
+    table.push([it.code, m.name, it.unit, `${asNumber(q)} (claim ${latest.n})`, asNumber(t.measuredShowsClaimed ? q : measuredMilli), String(m.runs), "0"]);
     if (q > measuredMilli + (t.tolerance ? 1n : 0n)) issues.push(`Claim ${latest.n} claims ${asNumber(q)} ${it.unit} of item ${it.code} to date, more than the ${asNumber(measuredMilli)} ${it.unit} measured for takeoff item ${m.name} in the project's takeoff.`);
   }
   return { claims: out.map((c) => ({ caption: c.caption, rows: c.rows })), measured: table, lines: issues.sort() };
 }
-const observe = (state, t) => JSON.stringify(replica(state.items, state.heads, state.lines, state.measured, t));
+// The worksheet reads its saved draft again each time the Estimate tab is opened, so a saved-draft break shows from the first return to it (state D) on; states A to C are typed in one visit.
+const REOPENED = new Set(["stateD-more-evidence-raises-the-measured-quantity", "stateE-a-run-un-assigned-leaves-the-claim-over-the-measurement", "stateF-a-removed-takeoff-item-is-said-in-words", "undo-and-the-run-assigned-again-bring-the-figures-back", "after-the-refusals-the-same-result", "reload-keeps-the-links-and-the-result", "five-hundred-items-add-exactly-and-round-half-up", "removing-four-items-changes-the-result", "restore-brings-back-the-items-and-the-result"]);
+const observe = (state, t, id) => JSON.stringify(replica(t?.linksLost && REOPENED.has(id) ? state.items.map((i) => ({ ...i, takeoff: "" })) : state.items, state.heads, state.lines, state.measured, t));
 const ST = (items, heads, lines, measured) => ({ items, heads, lines, measured });
 const A = ST(ITEMS, CLAIM_HEADS, LINES_A, MEASURED), B = ST(ITEMS, CLAIM_HEADS, LINES_B, MEASURED), C = ST(ITEMS, HEADS_C, LINES_C, MEASURED);
 const D = ST(ITEMS, HEADS_C, LINES_C, MEASURED_BOTTOM_TO_PIPE), E = ST(ITEMS, HEADS_C, LINES_C, MEASURED_CABLE_LOST), F = ST(ITEMS, HEADS_C, LINES_C, MEASURED_CABLE_GONE);
@@ -128,6 +130,8 @@ const STATE_CHECKS = {
   "restore-brings-back-the-items-and-the-result": BULK_STATE,
 };
 const RULE_VARIANTS = {
+  "measured-column-shows-claimed": { measuredShowsClaimed: true },
+  "draft-save-drops-links": { linksLost: true },
   "half-up-becomes-truncation": { trunc: true },
   "this-claim-is-the-cumulative-amount": { thisIsCumulative: true },
   "over-contract-not-reported": { noOverContract: true },
@@ -137,11 +141,9 @@ const RULE_VARIANTS = {
   "first-claim-is-the-one-compared": { firstClaim: true },
   "measured-quantity-read-as-run-count": { measuredFromCounts: true },
 };
-const predictRule = (variant) => Object.entries(STATE_CHECKS).filter(([, st]) => observe(st, RULE_VARIANTS[variant]) !== observe(st)).map(([id]) => id).sort();
+const predictRule = (variant) => Object.entries(STATE_CHECKS).filter(([id, st]) => observe(st, RULE_VARIANTS[variant], id) !== observe(st, undefined, id)).map(([id]) => id).sort();
 const LAYER_PREDICTED = {
-  "measured-column-shows-claimed": Object.keys(STATE_CHECKS).filter((id) => replica(STATE_CHECKS[id].items, STATE_CHECKS[id].heads, STATE_CHECKS[id].lines, STATE_CHECKS[id].measured).measured.length > 0),
   "backup-drops-drafts": ["restore-brings-back-the-items-and-the-result"],
-  "draft-save-drops-quantities": ["reload-keeps-the-links-and-the-result"],
 };
 const predicted = (variant) => (RULE_VARIANTS[variant] ? predictRule(variant) : LAYER_PREDICTED[variant]).slice().sort();
 
@@ -162,8 +164,8 @@ const BREAKS = {
   "measured-column-shows-claimed": { layer: "the measured table (ConstructionDraftResult.tsx)", why: "the Measured now column shows the claimed quantity",
     edits: [{ file: CR, liveFind: "_jsxDEV(\"td\", { children: row.measuredQty }", find: "<td>{row.measuredQty}</td>", replace: "<td>{row.claimedQty}</td>" }] },
   "backup-drops-drafts": { layer: "the backup (projectBackupStorage.ts)", why: "a project backup no longer captures the industry drafts", edits: [{ file: PB, find: "industryDrafts: localStorage.getItem(industryDraftKey(jobId)),", replace: "industryDrafts: null," }] },
-  "draft-save-drops-quantities": { layer: "the saved draft (draftStorage.ts)", why: "the saved worksheet draft stores every cumulative claim quantity blank",
-    edits: [{ file: DS, find: "localStorage.setItem(key, JSON.stringify(next));", replace: 'localStorage.setItem(key, JSON.stringify(next, (k, v) => k === "cumulativeQty" ? "" : v));' }] },
+  "draft-save-drops-links": { layer: "the saved draft (draftStorage.ts)", why: "the saved worksheet draft stores every contract item's takeoff link blank, so a later visit to the worksheet finds unlinked items",
+    edits: [{ file: DS, find: "localStorage.setItem(key, JSON.stringify(next));", replace: 'localStorage.setItem(key, JSON.stringify(next, (k, v) => k === "takeoffItemId" ? "" : v));' }] },
 };
 if (process.argv.includes("--predict")) { for (const v of Object.keys(BREAKS)) console.log(v.padEnd(36), predicted(v).join(", ")); process.exit(0); }
 if (redVariant && !BREAKS[redVariant]) { console.error(`unknown --expect-red variant ${redVariant}; known: ${Object.keys(BREAKS).join(", ")}`); process.exit(2); }
