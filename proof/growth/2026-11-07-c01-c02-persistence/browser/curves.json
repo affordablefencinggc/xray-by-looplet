@@ -1,0 +1,1186 @@
+{
+  "schema": "xray.c01-c02-polyline-spline.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-07T08:43:28.992Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "43c5ee614cafb876e5bceca7e46d6404b7a9cb8d",
+    "subject": "proof(B-03): pin-verify 11 of 11 pinned to H0 28a55fbc and R4",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/persistence",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "persistence",
+          "checks": [
+            {
+              "name": "units, millimetres (factor 1): a changed drawing in millimetres comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "circles": 1,
+                "arcs": 1,
+                "polylines": 1,
+                "splines": 1
+              }
+            },
+            {
+              "name": "units, millimetres: every number is the file's number times 1 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+              "ok": true,
+              "detail": {
+                "worst": 0,
+                "where": ""
+              }
+            },
+            {
+              "name": "units, centimetres (factor 10): a changed drawing in centimetres comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "circles": 1,
+                "arcs": 1,
+                "polylines": 1,
+                "splines": 1
+              }
+            },
+            {
+              "name": "units, centimetres: every number is the file's number times 10 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+              "ok": true,
+              "detail": {
+                "worst": 1.8189894035458565e-12,
+                "where": "line b"
+              }
+            },
+            {
+              "name": "units, metres (factor 1000): a changed drawing in metres comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "circles": 1,
+                "arcs": 1,
+                "polylines": 1,
+                "splines": 1
+              }
+            },
+            {
+              "name": "units, metres: every number is the file's number times 1000 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+              "ok": true,
+              "detail": {
+                "worst": 1.1368683772161603e-13,
+                "where": "circle centre"
+              }
+            },
+            {
+              "name": "units, inches (factor 25.4): a changed drawing in inches comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "circles": 1,
+                "arcs": 1,
+                "polylines": 1,
+                "splines": 1
+              }
+            },
+            {
+              "name": "units, inches: every number is the file's number times 25.4 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+              "ok": true,
+              "detail": {
+                "worst": 4.547473508864641e-13,
+                "where": "polyline x"
+              }
+            },
+            {
+              "name": "units, feet (factor 304.8): a changed drawing in feet comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "circles": 1,
+                "arcs": 1,
+                "polylines": 1,
+                "splines": 1
+              }
+            },
+            {
+              "name": "units, feet: every number is the file's number times 304.8 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+              "ok": true,
+              "detail": {
+                "worst": 9.094947017729282e-13,
+                "where": "spline y"
+              }
+            },
+            {
+              "name": "reload: the app's own tools made one polyline of four exact typed points, one spline of six exact typed control points with tolerance 0.25, a line and a circle (their numbers are the pixels of the clicks)",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "circles": 1,
+                "polylines": 1,
+                "splines": 1
+              }
+            },
+            {
+              "name": "reload: after a page reload the app loads the saved design and draws every one of the five objects (a line, a circle, an arc, a polyline, a spline)",
+              "ok": true,
+              "detail": {
+                "ids": 5,
+                "marks": [
+                  1,
+                  1,
+                  1,
+                  4,
+                  154
+                ]
+              }
+            },
+            {
+              "name": "reload: the saved record is exactly what it was before the reload (loading changed nothing)",
+              "ok": true
+            },
+            {
+              "name": "reload: when the app saves again (one more line drawn) every one of the five objects is in the saved record exactly as it was, the numbers to the digit",
+              "ok": true,
+              "detail": {
+                "lines": 2
+              }
+            },
+            {
+              "name": "backup: the design (a line twice, a circle, an arc, a polyline and a spline) is saved as a project backup and the app says it was saved and verified",
+              "ok": true
+            },
+            {
+              "name": "backup: with the five kinds taken out and the page reloaded the saved record holds none of them",
+              "ok": true
+            },
+            {
+              "name": "backup: after the restore there is a saved design record",
+              "ok": true,
+              "detail": "present"
+            },
+            {
+              "name": "backup: after the restore the saved record holds the five kinds again, exactly as they were when the backup was made (a line twice, a circle, an arc, a polyline, a spline)",
+              "ok": true,
+              "detail": {
+                "lines": 2,
+                "circles": 1,
+                "arcs": 1,
+                "polylines": 1,
+                "splines": 1
+              }
+            },
+            {
+              "name": "backup: and the app draws all six of them again",
+              "ok": true,
+              "detail": [
+                1,
+                1,
+                1,
+                1,
+                4,
+                154
+              ]
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/persistence",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "persistence",
+          "checks": [
+            {
+              "name": "units, millimetres (factor 1): a changed drawing in millimetres comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "circles": 1,
+                "arcs": 1,
+                "polylines": 1,
+                "splines": 1
+              }
+            },
+            {
+              "name": "units, millimetres: every number is the file's number times 1 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+              "ok": true,
+              "detail": {
+                "worst": 0,
+                "where": ""
+              }
+            },
+            {
+              "name": "units, centimetres (factor 10): a changed drawing in centimetres comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "circles": 1,
+                "arcs": 1,
+                "polylines": 1,
+                "splines": 1
+              }
+            },
+            {
+              "name": "units, centimetres: every number is the file's number times 10 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+              "ok": true,
+              "detail": {
+                "worst": 1.8189894035458565e-12,
+                "where": "line b"
+              }
+            },
+            {
+              "name": "units, metres (factor 1000): a changed drawing in metres comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "circles": 1,
+                "arcs": 1,
+                "polylines": 1,
+                "splines": 1
+              }
+            },
+            {
+              "name": "units, metres: every number is the file's number times 1000 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+              "ok": true,
+              "detail": {
+                "worst": 1.1368683772161603e-13,
+                "where": "circle centre"
+              }
+            },
+            {
+              "name": "units, inches (factor 25.4): a changed drawing in inches comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "circles": 1,
+                "arcs": 1,
+                "polylines": 1,
+                "splines": 1
+              }
+            },
+            {
+              "name": "units, inches: every number is the file's number times 25.4 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+              "ok": true,
+              "detail": {
+                "worst": 4.547473508864641e-13,
+                "where": "polyline x"
+              }
+            },
+            {
+              "name": "units, feet (factor 304.8): a changed drawing in feet comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "circles": 1,
+                "arcs": 1,
+                "polylines": 1,
+                "splines": 1
+              }
+            },
+            {
+              "name": "units, feet: every number is the file's number times 304.8 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+              "ok": true,
+              "detail": {
+                "worst": 9.094947017729282e-13,
+                "where": "spline y"
+              }
+            },
+            {
+              "name": "reload: the app's own tools made one polyline of four exact typed points, one spline of six exact typed control points with tolerance 0.25, a line and a circle (their numbers are the pixels of the clicks)",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "circles": 1,
+                "polylines": 1,
+                "splines": 1
+              }
+            },
+            {
+              "name": "reload: after a page reload the app loads the saved design and draws every one of the five objects (a line, a circle, an arc, a polyline, a spline)",
+              "ok": true,
+              "detail": {
+                "ids": 5,
+                "marks": [
+                  1,
+                  1,
+                  1,
+                  4,
+                  154
+                ]
+              }
+            },
+            {
+              "name": "reload: the saved record is exactly what it was before the reload (loading changed nothing)",
+              "ok": true
+            },
+            {
+              "name": "reload: when the app saves again (one more line drawn) every one of the five objects is in the saved record exactly as it was, the numbers to the digit",
+              "ok": true,
+              "detail": {
+                "lines": 2
+              }
+            },
+            {
+              "name": "backup: the design (a line twice, a circle, an arc, a polyline and a spline) is saved as a project backup and the app says it was saved and verified",
+              "ok": true
+            },
+            {
+              "name": "backup: with the five kinds taken out and the page reloaded the saved record holds none of them",
+              "ok": true
+            },
+            {
+              "name": "backup: after the restore there is a saved design record",
+              "ok": true,
+              "detail": "present"
+            },
+            {
+              "name": "backup: after the restore the saved record holds the five kinds again, exactly as they were when the backup was made (a line twice, a circle, an arc, a polyline, a spline)",
+              "ok": true,
+              "detail": {
+                "lines": 2,
+                "circles": 1,
+                "arcs": 1,
+                "polylines": 1,
+                "splines": 1
+              }
+            },
+            {
+              "name": "backup: and the app draws all six of them again",
+              "ok": true,
+              "detail": [
+                1,
+                1,
+                1,
+                1,
+                4,
+                154
+              ]
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the design after a page reload: the polyline, the spline, the line, the circle and the arc are drawn",
+      "file": "runs/desktop-1280x800/05-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129997,
+      "sha256": "e9dff1ceb110b7e99d548b6fb3e95dca3d338e070e2f807f3be5a9c4fca76a97"
+    },
+    {
+      "kind": "the restore impact review of the backup, before the restore",
+      "file": "runs/desktop-1280x800/06-restore-impact.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 116119,
+      "sha256": "d528fc8ce496d3bcefd22c9a3d408e24f9a1799e10b9505ef631429dc8f6d6ae"
+    },
+    {
+      "kind": "the design after the restore: the objects are drawn again",
+      "file": "runs/desktop-1280x800/07-after-restore.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129549,
+      "sha256": "1c7eac068b9c84c909166fc0a1739b9bb7b5c9e57be59be2e842df5ee7467f64"
+    },
+    {
+      "kind": "the design after a page reload: the polyline, the spline, the line, the circle and the arc are drawn",
+      "file": "runs/tablet-834x1112/05-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 129035,
+      "sha256": "ce64a5f114d78b67d9c2df880161f25cbcf0f79bb4284531d1e600162af2a933"
+    },
+    {
+      "kind": "the restore impact review of the backup, before the restore",
+      "file": "runs/tablet-834x1112/06-restore-impact.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96097,
+      "sha256": "499e3537624f26be3713b26939398a9a683841f5b279605795ca335f3b6c7407"
+    },
+    {
+      "kind": "the design after the restore: the objects are drawn again",
+      "file": "runs/tablet-834x1112/07-after-restore.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 128753,
+      "sha256": "02fd25e63467f3ec961c2b6a0664fb478acf07fcee7b2635a9880153c2126c23"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/persistence",
+      "name": "units, millimetres (factor 1): a changed drawing in millimetres comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "circles": 1,
+        "arcs": 1,
+        "polylines": 1,
+        "splines": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/persistence",
+      "name": "units, millimetres: every number is the file's number times 1 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+      "ok": true,
+      "detail": {
+        "worst": 0,
+        "where": ""
+      }
+    },
+    {
+      "run": "desktop-1280x800/persistence",
+      "name": "units, centimetres (factor 10): a changed drawing in centimetres comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "circles": 1,
+        "arcs": 1,
+        "polylines": 1,
+        "splines": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/persistence",
+      "name": "units, centimetres: every number is the file's number times 10 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+      "ok": true,
+      "detail": {
+        "worst": 1.8189894035458565e-12,
+        "where": "line b"
+      }
+    },
+    {
+      "run": "desktop-1280x800/persistence",
+      "name": "units, metres (factor 1000): a changed drawing in metres comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "circles": 1,
+        "arcs": 1,
+        "polylines": 1,
+        "splines": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/persistence",
+      "name": "units, metres: every number is the file's number times 1000 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+      "ok": true,
+      "detail": {
+        "worst": 1.1368683772161603e-13,
+        "where": "circle centre"
+      }
+    },
+    {
+      "run": "desktop-1280x800/persistence",
+      "name": "units, inches (factor 25.4): a changed drawing in inches comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "circles": 1,
+        "arcs": 1,
+        "polylines": 1,
+        "splines": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/persistence",
+      "name": "units, inches: every number is the file's number times 25.4 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+      "ok": true,
+      "detail": {
+        "worst": 4.547473508864641e-13,
+        "where": "polyline x"
+      }
+    },
+    {
+      "run": "desktop-1280x800/persistence",
+      "name": "units, feet (factor 304.8): a changed drawing in feet comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "circles": 1,
+        "arcs": 1,
+        "polylines": 1,
+        "splines": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/persistence",
+      "name": "units, feet: every number is the file's number times 304.8 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+      "ok": true,
+      "detail": {
+        "worst": 9.094947017729282e-13,
+        "where": "spline y"
+      }
+    },
+    {
+      "run": "desktop-1280x800/persistence",
+      "name": "reload: the app's own tools made one polyline of four exact typed points, one spline of six exact typed control points with tolerance 0.25, a line and a circle (their numbers are the pixels of the clicks)",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "circles": 1,
+        "polylines": 1,
+        "splines": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/persistence",
+      "name": "reload: after a page reload the app loads the saved design and draws every one of the five objects (a line, a circle, an arc, a polyline, a spline)",
+      "ok": true,
+      "detail": {
+        "ids": 5,
+        "marks": [
+          1,
+          1,
+          1,
+          4,
+          154
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/persistence",
+      "name": "reload: the saved record is exactly what it was before the reload (loading changed nothing)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/persistence",
+      "name": "reload: when the app saves again (one more line drawn) every one of the five objects is in the saved record exactly as it was, the numbers to the digit",
+      "ok": true,
+      "detail": {
+        "lines": 2
+      }
+    },
+    {
+      "run": "desktop-1280x800/persistence",
+      "name": "backup: the design (a line twice, a circle, an arc, a polyline and a spline) is saved as a project backup and the app says it was saved and verified",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/persistence",
+      "name": "backup: with the five kinds taken out and the page reloaded the saved record holds none of them",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/persistence",
+      "name": "backup: after the restore there is a saved design record",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "run": "desktop-1280x800/persistence",
+      "name": "backup: after the restore the saved record holds the five kinds again, exactly as they were when the backup was made (a line twice, a circle, an arc, a polyline, a spline)",
+      "ok": true,
+      "detail": {
+        "lines": 2,
+        "circles": 1,
+        "arcs": 1,
+        "polylines": 1,
+        "splines": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/persistence",
+      "name": "backup: and the app draws all six of them again",
+      "ok": true,
+      "detail": [
+        1,
+        1,
+        1,
+        1,
+        4,
+        154
+      ]
+    },
+    {
+      "run": "tablet-834x1112/persistence",
+      "name": "units, millimetres (factor 1): a changed drawing in millimetres comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "circles": 1,
+        "arcs": 1,
+        "polylines": 1,
+        "splines": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/persistence",
+      "name": "units, millimetres: every number is the file's number times 1 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+      "ok": true,
+      "detail": {
+        "worst": 0,
+        "where": ""
+      }
+    },
+    {
+      "run": "tablet-834x1112/persistence",
+      "name": "units, centimetres (factor 10): a changed drawing in centimetres comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "circles": 1,
+        "arcs": 1,
+        "polylines": 1,
+        "splines": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/persistence",
+      "name": "units, centimetres: every number is the file's number times 10 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+      "ok": true,
+      "detail": {
+        "worst": 1.8189894035458565e-12,
+        "where": "line b"
+      }
+    },
+    {
+      "run": "tablet-834x1112/persistence",
+      "name": "units, metres (factor 1000): a changed drawing in metres comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "circles": 1,
+        "arcs": 1,
+        "polylines": 1,
+        "splines": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/persistence",
+      "name": "units, metres: every number is the file's number times 1000 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+      "ok": true,
+      "detail": {
+        "worst": 1.1368683772161603e-13,
+        "where": "circle centre"
+      }
+    },
+    {
+      "run": "tablet-834x1112/persistence",
+      "name": "units, inches (factor 25.4): a changed drawing in inches comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "circles": 1,
+        "arcs": 1,
+        "polylines": 1,
+        "splines": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/persistence",
+      "name": "units, inches: every number is the file's number times 25.4 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+      "ok": true,
+      "detail": {
+        "worst": 4.547473508864641e-13,
+        "where": "polyline x"
+      }
+    },
+    {
+      "run": "tablet-834x1112/persistence",
+      "name": "units, feet (factor 304.8): a changed drawing in feet comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "circles": 1,
+        "arcs": 1,
+        "polylines": 1,
+        "splines": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/persistence",
+      "name": "units, feet: every number is the file's number times 304.8 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+      "ok": true,
+      "detail": {
+        "worst": 9.094947017729282e-13,
+        "where": "spline y"
+      }
+    },
+    {
+      "run": "tablet-834x1112/persistence",
+      "name": "reload: the app's own tools made one polyline of four exact typed points, one spline of six exact typed control points with tolerance 0.25, a line and a circle (their numbers are the pixels of the clicks)",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "circles": 1,
+        "polylines": 1,
+        "splines": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/persistence",
+      "name": "reload: after a page reload the app loads the saved design and draws every one of the five objects (a line, a circle, an arc, a polyline, a spline)",
+      "ok": true,
+      "detail": {
+        "ids": 5,
+        "marks": [
+          1,
+          1,
+          1,
+          4,
+          154
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/persistence",
+      "name": "reload: the saved record is exactly what it was before the reload (loading changed nothing)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/persistence",
+      "name": "reload: when the app saves again (one more line drawn) every one of the five objects is in the saved record exactly as it was, the numbers to the digit",
+      "ok": true,
+      "detail": {
+        "lines": 2
+      }
+    },
+    {
+      "run": "tablet-834x1112/persistence",
+      "name": "backup: the design (a line twice, a circle, an arc, a polyline and a spline) is saved as a project backup and the app says it was saved and verified",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/persistence",
+      "name": "backup: with the five kinds taken out and the page reloaded the saved record holds none of them",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/persistence",
+      "name": "backup: after the restore there is a saved design record",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "run": "tablet-834x1112/persistence",
+      "name": "backup: after the restore the saved record holds the five kinds again, exactly as they were when the backup was made (a line twice, a circle, an arc, a polyline, a spline)",
+      "ok": true,
+      "detail": {
+        "lines": 2,
+        "circles": 1,
+        "arcs": 1,
+        "polylines": 1,
+        "splines": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/persistence",
+      "name": "backup: and the app draws all six of them again",
+      "ok": true,
+      "detail": [
+        1,
+        1,
+        1,
+        1,
+        4,
+        154
+      ]
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/persistence",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "persistence",
+      "checks": [
+        {
+          "name": "units, millimetres (factor 1): a changed drawing in millimetres comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "circles": 1,
+            "arcs": 1,
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "units, millimetres: every number is the file's number times 1 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+          "ok": true,
+          "detail": {
+            "worst": 0,
+            "where": ""
+          }
+        },
+        {
+          "name": "units, centimetres (factor 10): a changed drawing in centimetres comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "circles": 1,
+            "arcs": 1,
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "units, centimetres: every number is the file's number times 10 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+          "ok": true,
+          "detail": {
+            "worst": 1.8189894035458565e-12,
+            "where": "line b"
+          }
+        },
+        {
+          "name": "units, metres (factor 1000): a changed drawing in metres comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "circles": 1,
+            "arcs": 1,
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "units, metres: every number is the file's number times 1000 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+          "ok": true,
+          "detail": {
+            "worst": 1.1368683772161603e-13,
+            "where": "circle centre"
+          }
+        },
+        {
+          "name": "units, inches (factor 25.4): a changed drawing in inches comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "circles": 1,
+            "arcs": 1,
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "units, inches: every number is the file's number times 25.4 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+          "ok": true,
+          "detail": {
+            "worst": 4.547473508864641e-13,
+            "where": "polyline x"
+          }
+        },
+        {
+          "name": "units, feet (factor 304.8): a changed drawing in feet comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "circles": 1,
+            "arcs": 1,
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "units, feet: every number is the file's number times 304.8 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+          "ok": true,
+          "detail": {
+            "worst": 9.094947017729282e-13,
+            "where": "spline y"
+          }
+        },
+        {
+          "name": "reload: the app's own tools made one polyline of four exact typed points, one spline of six exact typed control points with tolerance 0.25, a line and a circle (their numbers are the pixels of the clicks)",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "circles": 1,
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "reload: after a page reload the app loads the saved design and draws every one of the five objects (a line, a circle, an arc, a polyline, a spline)",
+          "ok": true,
+          "detail": {
+            "ids": 5,
+            "marks": [
+              1,
+              1,
+              1,
+              4,
+              154
+            ]
+          }
+        },
+        {
+          "name": "reload: the saved record is exactly what it was before the reload (loading changed nothing)",
+          "ok": true
+        },
+        {
+          "name": "reload: when the app saves again (one more line drawn) every one of the five objects is in the saved record exactly as it was, the numbers to the digit",
+          "ok": true,
+          "detail": {
+            "lines": 2
+          }
+        },
+        {
+          "name": "backup: the design (a line twice, a circle, an arc, a polyline and a spline) is saved as a project backup and the app says it was saved and verified",
+          "ok": true
+        },
+        {
+          "name": "backup: with the five kinds taken out and the page reloaded the saved record holds none of them",
+          "ok": true
+        },
+        {
+          "name": "backup: after the restore there is a saved design record",
+          "ok": true,
+          "detail": "present"
+        },
+        {
+          "name": "backup: after the restore the saved record holds the five kinds again, exactly as they were when the backup was made (a line twice, a circle, an arc, a polyline, a spline)",
+          "ok": true,
+          "detail": {
+            "lines": 2,
+            "circles": 1,
+            "arcs": 1,
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "backup: and the app draws all six of them again",
+          "ok": true,
+          "detail": [
+            1,
+            1,
+            1,
+            1,
+            4,
+            154
+          ]
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/persistence",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "persistence",
+      "checks": [
+        {
+          "name": "units, millimetres (factor 1): a changed drawing in millimetres comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "circles": 1,
+            "arcs": 1,
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "units, millimetres: every number is the file's number times 1 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+          "ok": true,
+          "detail": {
+            "worst": 0,
+            "where": ""
+          }
+        },
+        {
+          "name": "units, centimetres (factor 10): a changed drawing in centimetres comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "circles": 1,
+            "arcs": 1,
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "units, centimetres: every number is the file's number times 10 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+          "ok": true,
+          "detail": {
+            "worst": 1.8189894035458565e-12,
+            "where": "line b"
+          }
+        },
+        {
+          "name": "units, metres (factor 1000): a changed drawing in metres comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "circles": 1,
+            "arcs": 1,
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "units, metres: every number is the file's number times 1000 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+          "ok": true,
+          "detail": {
+            "worst": 1.1368683772161603e-13,
+            "where": "circle centre"
+          }
+        },
+        {
+          "name": "units, inches (factor 25.4): a changed drawing in inches comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "circles": 1,
+            "arcs": 1,
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "units, inches: every number is the file's number times 25.4 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+          "ok": true,
+          "detail": {
+            "worst": 4.547473508864641e-13,
+            "where": "polyline x"
+          }
+        },
+        {
+          "name": "units, feet (factor 304.8): a changed drawing in feet comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "circles": 1,
+            "arcs": 1,
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "units, feet: every number is the file's number times 304.8 to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)",
+          "ok": true,
+          "detail": {
+            "worst": 9.094947017729282e-13,
+            "where": "spline y"
+          }
+        },
+        {
+          "name": "reload: the app's own tools made one polyline of four exact typed points, one spline of six exact typed control points with tolerance 0.25, a line and a circle (their numbers are the pixels of the clicks)",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "circles": 1,
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "reload: after a page reload the app loads the saved design and draws every one of the five objects (a line, a circle, an arc, a polyline, a spline)",
+          "ok": true,
+          "detail": {
+            "ids": 5,
+            "marks": [
+              1,
+              1,
+              1,
+              4,
+              154
+            ]
+          }
+        },
+        {
+          "name": "reload: the saved record is exactly what it was before the reload (loading changed nothing)",
+          "ok": true
+        },
+        {
+          "name": "reload: when the app saves again (one more line drawn) every one of the five objects is in the saved record exactly as it was, the numbers to the digit",
+          "ok": true,
+          "detail": {
+            "lines": 2
+          }
+        },
+        {
+          "name": "backup: the design (a line twice, a circle, an arc, a polyline and a spline) is saved as a project backup and the app says it was saved and verified",
+          "ok": true
+        },
+        {
+          "name": "backup: with the five kinds taken out and the page reloaded the saved record holds none of them",
+          "ok": true
+        },
+        {
+          "name": "backup: after the restore there is a saved design record",
+          "ok": true,
+          "detail": "present"
+        },
+        {
+          "name": "backup: after the restore the saved record holds the five kinds again, exactly as they were when the backup was made (a line twice, a circle, an arc, a polyline, a spline)",
+          "ok": true,
+          "detail": {
+            "lines": 2,
+            "circles": 1,
+            "arcs": 1,
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "backup: and the app draws all six of them again",
+          "ok": true,
+          "detail": [
+            1,
+            1,
+            1,
+            1,
+            4,
+            154
+          ]
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-07T08:46:04.747Z"
+}
