@@ -13,6 +13,7 @@ import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank.ts";
 import { clearViewRestore, pendingViewRestore, publishModelView, recordedViewForExport } from "./modelViewSnapshot.ts";
 import { withRecordedViewNote } from "./recordedViewPng.ts";
 import { TRACE_RESTORE_STALE, traceRestoreAction, traceSceneDigest, traceSceneId, traceViewInput, type TraceBinding, type TraceMode } from "./traceRecord.ts";
+import { digestHeldFor, traceDigestKey, type HeldDigest } from "./traceDigestState.ts";
 import { componentsModelRevision, componentsRecordBinding } from "./componentsRecord.ts";
 import { viewerSectionBounds } from "./viewerSectionBounds.ts";
 import { useStudio } from "./store.ts";
@@ -98,7 +99,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   // R-08: the plan trace publishes its camera. The scene effect reads these, so a draw always publishes the options on screen.
   const visibilityRef = useRef<ModelVisibility>(visibility);
   visibilityRef.current = visibility;
-  const [sceneDigest, setSceneDigest] = useState<string | null>(null);
+  const [digestHeld, setDigestHeld] = useState<HeldDigest | null>(null);
   // R-07/R-08: the source-linked components (no recordBinding prop) record under the open CAD drawing, when the model on screen is that drawing's (componentsRecord.ts).
   const projectId = useStudio((s) => s.job.id), activeDocumentId = useStudio((s) => s.job.activeDocumentId), documents = useStudio((s) => s.job.documents);
   const activePlanProjectId = useStudio((s) => s.activePlanProjectId), activePlanBinary = useStudio((s) => s.activePlanBinary);
@@ -310,15 +311,18 @@ export function SourceModelViewer({ model, planName, message, mode = "components
 
   // R-08: the same digest means the same trace; the camera is published (and a saved view restored) only against it.
   const traceMode: TraceMode = isFraming ? "framing" : isPlanTrace ? "plan-trace" : "components";
+  // The digest is handed on only while it is the digest of what is shown now: in the commit where the mode or revision changes (the framing outcome arrives), the one held is still the previous view's.
+  const sceneDigest = digestHeldFor(digestHeld, traceDigestKey(binding?.sourceSha256, recordRevision, traceMode));
   useEffect(() => {
     recordRef.current = { binding, digest: null, mode: traceMode };
-    setSceneDigest(null);
+    setDigestHeld(null);
     if (!binding || !model) return;
     let live = true;
+    const forKey = traceDigestKey(binding.sourceSha256, recordRevision, traceMode);
     void traceSceneDigest(binding.sourceSha256, recordRevision, traceMode).then((digest) => {
       if (!live) return;
       recordRef.current = { binding, digest, mode: traceMode };
-      setSceneDigest(digest);
+      setDigestHeld({ digest, key: forKey });
       controlsRef.current?.render();
     });
     return () => { live = false; };

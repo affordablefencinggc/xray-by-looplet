@@ -1,0 +1,37 @@
+not ok the key names what a digest was computed for: the drawing, the revision and the mode, and nothing is confusable with anything else (1.5877ms)
+ok a held digest is handed on only for the key it was computed for (9.1491ms)
+ok the reported case: a framed record, the viewer reopens in plan-trace and then flips to framing; the record is waited for, then applied (1.5831ms)
+ok a record of another trace is still refused: another revision, another drawing, another mode's record (0.9637ms)
+ok the plain plan trace, which never flips, restores as before (0.866ms)
+ok the viewer holds the digest with its key and hands the restore effect and the review controls only the digest of the view they are showing (1.4552ms)
+info tests 6
+info suites 0
+info pass 5
+info fail 1
+info cancelled 0
+info skipped 0
+info todo 0
+info duration_ms 143.7616
+
+not ok failing tests:
+
+test at src\studio\traceDigestState.test.ts:17:1
+not ok the key names what a digest was computed for: the drawing, the revision and the mode, and nothing is confusable with anything else (1.5877ms)
+  AssertionError [ERR_ASSERTION]: traceSceneDigest writes the revision into a string, so 1 and '1' are the same trace
+  + actual - expected
+  
+  + '["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",1,"plan-trace"]'
+  - '["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","1","plan-trace"]'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/traceDigestState.test.ts:23:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",1,"plan-trace"]',
+    expected: '["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","1","plan-trace"]',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

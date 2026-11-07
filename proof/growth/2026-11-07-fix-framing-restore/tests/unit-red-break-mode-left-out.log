@@ -1,0 +1,51 @@
+not ok the key names what a digest was computed for: the drawing, the revision and the mode, and nothing is confusable with anything else (1.5842ms)
+not ok a held digest is handed on only for the key it was computed for (9.6681ms)
+ok the reported case: a framed record, the viewer reopens in plan-trace and then flips to framing; the record is waited for, then applied (1.6306ms)
+ok a record of another trace is still refused: another revision, another drawing, another mode's record (1.1873ms)
+ok the plain plan trace, which never flips, restores as before (0.6173ms)
+ok the viewer holds the digest with its key and hands the restore effect and the review controls only the digest of the view they are showing (0.9566ms)
+info tests 6
+info suites 0
+info pass 4
+info fail 2
+info cancelled 0
+info skipped 0
+info todo 0
+info duration_ms 153.0701
+
+not ok failing tests:
+
+test at src\studio\traceDigestState.test.ts:17:1
+not ok the key names what a digest was computed for: the drawing, the revision and the mode, and nothing is confusable with anything else (1.5842ms)
+  AssertionError [ERR_ASSERTION]: another mode
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/traceDigestState.test.ts:22:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","1:705:framed"]',
+    expected: '["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","1:705:framed"]',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\traceDigestState.test.ts:28:1
+not ok a held digest is handed on only for the key it was computed for (9.6681ms)
+  AssertionError [ERR_ASSERTION]: held for framing, asked for plan-trace
+  + actual - expected
+  
+  + '345025c9a3bab1c584f29ccc6ead953a103f1e47de9a46230eda97f5ade29b9c'
+  - null
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/traceDigestState.test.ts:32:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '345025c9a3bab1c584f29ccc6ead953a103f1e47de9a46230eda97f5ade29b9c',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

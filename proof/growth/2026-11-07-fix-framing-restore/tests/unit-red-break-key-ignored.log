@@ -1,0 +1,52 @@
+ok the key names what a digest was computed for: the drawing, the revision and the mode, and nothing is confusable with anything else (0.9961ms)
+not ok a held digest is handed on only for the key it was computed for (8.9726ms)
+not ok the reported case: a framed record, the viewer reopens in plan-trace and then flips to framing; the record is waited for, then applied (2.0287ms)
+ok a record of another trace is still refused: another revision, another drawing, another mode's record (1.2168ms)
+ok the plain plan trace, which never flips, restores as before (0.5671ms)
+ok the viewer holds the digest with its key and hands the restore effect and the review controls only the digest of the view they are showing (0.8982ms)
+info tests 6
+info suites 0
+info pass 4
+info fail 2
+info cancelled 0
+info skipped 0
+info todo 0
+info duration_ms 134.5474
+
+not ok failing tests:
+
+test at src\studio\traceDigestState.test.ts:28:1
+not ok a held digest is handed on only for the key it was computed for (8.9726ms)
+  AssertionError [ERR_ASSERTION]: held for framing, asked for plan-trace
+  + actual - expected
+  
+  + '345025c9a3bab1c584f29ccc6ead953a103f1e47de9a46230eda97f5ade29b9c'
+  - null
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/traceDigestState.test.ts:32:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '345025c9a3bab1c584f29ccc6ead953a103f1e47de9a46230eda97f5ade29b9c',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\traceDigestState.test.ts:37:1
+not ok the reported case: a framed record, the viewer reopens in plan-trace and then flips to framing; the record is waited for, then applied (2.0287ms)
+  AssertionError [ERR_ASSERTION]: tied to its key it is not handed on, so the record waits
+  
+  'stale' !== 'wait'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/traceDigestState.test.ts:46:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'stale',
+    expected: 'wait',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
