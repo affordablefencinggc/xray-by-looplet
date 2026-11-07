@@ -1,25 +1,25 @@
-▶ T-14: the bulk-assign preview says what the takeoff will count
-  ✖ two overlapping runs and a separate one: 150 m chosen, 50 m counted, 100 m held for overlap review, said in words (19.8858ms)
-  ✔ runs that do not overlap keep exactly the old line: 'Fence 0 m -> 90 m' with no words added (5.2297ms)
-  ✖ taking one of two held runs away lifts the hold: the other is counted, said in words (5.366ms)
-  ✖ moving a run between two items reports both items as the takeoff will count them (7.5015ms)
-  ✔ a refused batch is still reported as a problem, and the preview changes nothing (2.4403ms)
-  ✖ whatever is chosen, the preview's 'after' for each item equals the quantity the takeoff shows after Apply (random runs, items, overlaps) (9.6629ms)
-  ✔ the words: more held, fewer held, excluded as duplicates, not counted yet; nothing to say when nothing but the quantity moves (1.6971ms)
-✖ T-14: the bulk-assign preview says what the takeoff will count (53.1085ms)
-ℹ tests 7
-ℹ suites 1
-ℹ pass 3
-ℹ fail 4
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 565.5324
+> T-14: the bulk-assign preview says what the takeoff will count
+  FAIL two overlapping runs and a separate one: 150 m chosen, 50 m counted, 100 m held for overlap review, said in words (19.8858ms)
+  ok runs that do not overlap keep exactly the old line: 'Fence 0 m -> 90 m' with no words added (5.2297ms)
+  FAIL taking one of two held runs away lifts the hold: the other is counted, said in words (5.366ms)
+  FAIL moving a run between two items reports both items as the takeoff will count them (7.5015ms)
+  ok a refused batch is still reported as a problem, and the preview changes nothing (2.4403ms)
+  FAIL whatever is chosen, the preview's 'after' for each item equals the quantity the takeoff shows after Apply (random runs, items, overlaps) (9.6629ms)
+  ok the words: more held, fewer held, excluded as duplicates, not counted yet; nothing to say when nothing but the quantity moves (1.6971ms)
+FAIL T-14: the bulk-assign preview says what the takeoff will count (53.1085ms)
+i tests 7
+i suites 1
+i pass 3
+i fail 4
+i cancelled 0
+i skipped 0
+i todo 0
+i duration_ms 565.5324
 
-✖ failing tests:
+FAIL failing tests:
 
 test at src\studio\takeoffBulkCounted.test.ts:44:3
-✖ two overlapping runs and a separate one: 150 m chosen, 50 m counted, 100 m held for overlap review, said in words (19.8858ms)
+FAIL two overlapping runs and a separate one: 150 m chosen, 50 m counted, 100 m held for overlap review, said in words (19.8858ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   
@@ -47,7 +47,7 @@ test at src\studio\takeoffBulkCounted.test.ts:44:3
   }
 
 test at src\studio\takeoffBulkCounted.test.ts:67:3
-✖ taking one of two held runs away lifts the hold: the other is counted, said in words (5.366ms)
+FAIL taking one of two held runs away lifts the hold: the other is counted, said in words (5.366ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   
@@ -72,7 +72,7 @@ test at src\studio\takeoffBulkCounted.test.ts:67:3
   }
 
 test at src\studio\takeoffBulkCounted.test.ts:79:3
-✖ moving a run between two items reports both items as the takeoff will count them (7.5015ms)
+FAIL moving a run between two items reports both items as the takeoff will count them (7.5015ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   ... Skipped lines
@@ -102,7 +102,7 @@ test at src\studio\takeoffBulkCounted.test.ts:79:3
   }
 
 test at src\studio\takeoffBulkCounted.test.ts:100:3
-✖ whatever is chosen, the preview's 'after' for each item equals the quantity the takeoff shows after Apply (random runs, items, overlaps) (9.6629ms)
+FAIL whatever is chosen, the preview's 'after' for each item equals the quantity the takeoff shows after Apply (random runs, items, overlaps) (9.6629ms)
   AssertionError [ERR_ASSERTION]: round 0: Rail
   
   145000000 !== 0

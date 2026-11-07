@@ -1,0 +1,50 @@
+{
+  "name": "B4",
+  "layer": "store: undo and redo apply the takeoff part of a history step",
+  "file": "src/studio/store.ts",
+  "from": "  if (entry.takeoff) {\n    let merged: TakeoffSnapshot;",
+  "to": "  if (false && entry.takeoff) {\n    let merged: TakeoffSnapshot;",
+  "predicted": {
+    "S1": "PASS",
+    "S2": "one-undo-restores-all-four-and-the-quantities",
+    "S3": "one-ctrl-z-unclassifies-both-and-leaves-the-assignments",
+    "S4": "window-twos-undo-gives-the-saved-state-back-exactly",
+    "S5": "PASS",
+    "S6": "PASS"
+  },
+  "observed": {
+    "S1": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    },
+    "S2": {
+      "desktop": "one-undo-restores-all-four-and-the-quantities",
+      "tablet-": "one-undo-restores-all-four-and-the-quantities"
+    },
+    "S3": {
+      "desktop": "one-ctrl-z-unclassifies-both-and-leaves-the-assignments",
+      "tablet-": "one-ctrl-z-unclassifies-both-and-leaves-the-assignments"
+    },
+    "S4": {
+      "desktop": "window-twos-undo-gives-the-saved-state-back-exactly",
+      "tablet-": "window-twos-undo-gives-the-saved-state-back-exactly"
+    },
+    "S5": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    },
+    "S6": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    }
+  },
+  "matchesPrediction": true,
+  "restored": {
+    "file": "src/studio/store.ts",
+    "blobAfter": "5f04c106a809cf4aea887d59cfdb1bf595e2a608",
+    "blobHead": "5f04c106a809cf4aea887d59cfdb1bf595e2a608",
+    "srcStatus": "M src/studio/takeoffBulkCounted.ts",
+    "restoredByteForByte": true,
+    "srcClean": false
+  }
+}

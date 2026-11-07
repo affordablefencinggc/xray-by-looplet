@@ -92,8 +92,12 @@ describe("T-14: the bulk-assign preview says what the takeoff will count", () =>
     run([0, 0], [100, 0]);
     S().addTakeoffItem({ name: "Slab", kind: "area" }); S().addTakeoffItem({ name: "Fence", kind: "length" });
     const before = JSON.stringify(S().job);
-    assert.match(previewBulkAssignCounted(context(), refs(), item("Slab")).problems[0], /measures area, so it cannot take/);
-    assert.match(previewBulkAssignCounted(context(), [ref(0), ref(0)], item("Fence")).problems[0], /chosen twice/);
+    const slab = previewBulkAssignCounted(context(), refs(), item("Slab"));
+    assert.match(slab.problems[0], /measures area, so it cannot take/);
+    assert.deepEqual(previewBulkAssign(S().job.takeoffItems!, list(), refs(), item("Slab")).itemTotals, [{ name: "Slab", unit: "m", before: 0, after: 50 }], "the plain sum claims 50 m going into an area item");
+    assert.deepEqual(slab.itemTotals, [], "a refused batch shows no total that will never happen");
+    const twice = previewBulkAssignCounted(context(), [ref(0), ref(0)], item("Fence"));
+    assert.match(twice.problems[0], /chosen twice/); assert.deepEqual(twice.itemTotals, []);
     assert.match(previewBulkAssignCounted(context(), [], item("Fence")).problems[0], /at least one measurement/);
     assert.equal(JSON.stringify(S().job), before);
   });

@@ -1,0 +1,50 @@
+{
+  "name": "B5",
+  "layer": "store: bulk trade move reaches every chosen item",
+  "file": "src/studio/store.ts",
+  "from": "const items = reclassifyItems(before, itemIds, change);",
+  "to": "const items = reclassifyItems(before, itemIds.slice(0, 1), change);",
+  "predicted": {
+    "S1": "PASS",
+    "S2": "PASS",
+    "S3": "both-items-are-in-Carpentry",
+    "S4": "PASS",
+    "S5": "sender-state-Fence-A-B-Rail-D-classified-B.2-in-Carpentry",
+    "S6": "PASS"
+  },
+  "observed": {
+    "S1": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    },
+    "S2": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    },
+    "S3": {
+      "desktop": "both-items-are-in-Carpentry",
+      "tablet-": "both-items-are-in-Carpentry"
+    },
+    "S4": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    },
+    "S5": {
+      "desktop": "sender-state-Fence-A-B-Rail-D-classified-B.2-in-Carpentry",
+      "tablet-": "sender-state-Fence-A-B-Rail-D-classified-B.2-in-Carpentry"
+    },
+    "S6": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    }
+  },
+  "matchesPrediction": true,
+  "restored": {
+    "file": "src/studio/store.ts",
+    "blobAfter": "5f04c106a809cf4aea887d59cfdb1bf595e2a608",
+    "blobHead": "5f04c106a809cf4aea887d59cfdb1bf595e2a608",
+    "srcStatus": "M src/studio/takeoffBulkCounted.ts",
+    "restoredByteForByte": true,
+    "srcClean": false
+  }
+}

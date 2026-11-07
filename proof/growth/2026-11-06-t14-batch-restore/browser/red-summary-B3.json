@@ -1,0 +1,50 @@
+{
+  "name": "B3",
+  "layer": "store: bulk assign applies every chosen measurement",
+  "file": "src/studio/store.ts",
+  "from": "const assignments = assignMeasurements(job.takeoffItems ?? [], job.takeoffAssignments ?? [], targets, itemId);",
+  "to": "const assignments = assignMeasurements(job.takeoffItems ?? [], job.takeoffAssignments ?? [], targets.slice(0, 1), itemId);",
+  "predicted": {
+    "S1": "PASS",
+    "S2": "apply-assigns-all-four-and-the-takeoff-counts-6.00-m",
+    "S3": "PASS",
+    "S4": "window-one-saved-the-batch",
+    "S5": "PASS",
+    "S6": "PASS"
+  },
+  "observed": {
+    "S1": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    },
+    "S2": {
+      "desktop": "apply-assigns-all-four-and-the-takeoff-counts-6.00-m",
+      "tablet-": "apply-assigns-all-four-and-the-takeoff-counts-6.00-m"
+    },
+    "S3": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    },
+    "S4": {
+      "desktop": "window-one-saved-the-batch",
+      "tablet-": "window-one-saved-the-batch"
+    },
+    "S5": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    },
+    "S6": {
+      "desktop": "PASS",
+      "tablet-": "PASS"
+    }
+  },
+  "matchesPrediction": true,
+  "restored": {
+    "file": "src/studio/store.ts",
+    "blobAfter": "5f04c106a809cf4aea887d59cfdb1bf595e2a608",
+    "blobHead": "5f04c106a809cf4aea887d59cfdb1bf595e2a608",
+    "srcStatus": "M src/studio/takeoffBulkCounted.ts",
+    "restoredByteForByte": true,
+    "srcClean": false
+  }
+}

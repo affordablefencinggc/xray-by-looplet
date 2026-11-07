@@ -1,0 +1,907 @@
+{
+  "schema": "xray.t14.batch-restore/v1",
+  "baseUrl": "http://127.0.0.1:8123/",
+  "mode": "green",
+  "startedAt": "2026-11-07T00:34:43.144Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "seed": {
+      "path": "proof/growth/2026-10-22-e08-e09-build-up/browser/seed-source.mjs",
+      "sha256": "37f374261b8300f4f0d1ec42fe4871afee09b7abca4cd22c3f5516244434c150"
+    }
+  },
+  "source": {
+    "commit": "e4120e105ed4d21ca1ab3abe92c828ffeb29ee4d",
+    "subject": "Merge integration f5872a283 into feature/proof-t14-1106 (wave 91 holds af9cdd77c, 1f86e8061, 0dbb55e9f)",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "S1",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "A-start",
+              "pass": true,
+              "text": "External wall 5.00"
+            },
+            {
+              "id": "gate-placed-run-A-reads-4.00-m",
+              "pass": true,
+              "text": "4.00 m | item 4.00 | stored [4,5,1,4] gates 1"
+            },
+            {
+              "id": "delete-gate-run-A-still-counted-5.00-m",
+              "pass": true,
+              "text": "{\"row\":\"5.00 m\",\"item\":\"5.00\",\"gates\":0,\"stored\":[5,5,0,5],\"notCounted\":0}"
+            },
+            {
+              "id": "undo-gives-the-gate-and-4.00-m-back",
+              "pass": true,
+              "text": "4.00 m | 4.00 | [4,5,1,4] gates 1"
+            },
+            {
+              "id": "redo-takes-the-gate-away-again-5.00-m",
+              "pass": true,
+              "text": "5.00 m | 5.00 | [5,5,0,5] gates 0"
+            },
+            {
+              "id": "after-reload-5.00-m-and-the-assignment-kept",
+              "pass": true,
+              "text": "5.00 m | 5.00 | [5,5,0,5] Measured wall A>External wall"
+            }
+          ]
+        },
+        {
+          "name": "S2",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "nothing-chosen-offers-no-batch-and-one-chosen-says-so",
+              "pass": true,
+              "text": "0 bars with nothing chosen; with one: \"1 measurement chosen\"; after unchoosing: 0"
+            },
+            {
+              "id": "the-preview-lists-every-run-and-says-what-the-takeoff-will-count",
+              "pass": true,
+              "text": "[[\"Measured wall A (5.00 m): not assigned -> Fence\",\"Measured wall B (4.00 m): not assigned -> Fence\",\"Run 03 (3.00 m): not assigned -> Fence\",\"Run 04 (2.00 m): not assigned -> Fence\"],[\"Fence (2 more measurements would be held for overlap review and left out of this total until reviewed; it would count 2 measurements, now 0): 0.00 m -> 6.00 m\"]]"
+            },
+            {
+              "id": "previewing-changes-nothing",
+              "pass": true,
+              "text": "b5cd53c82088 -> b5cd53c82088"
+            },
+            {
+              "id": "cancel-changes-nothing",
+              "pass": true,
+              "text": "b5cd53c82088"
+            },
+            {
+              "id": "apply-assigns-all-four-and-the-takeoff-counts-6.00-m",
+              "pass": true,
+              "text": "[\"Measured wall A>Fence\",\"Measured wall B>Fence\",\"Run 03>Fence\",\"Run 04>Fence\"] | Fence 6.00 | held notes 1"
+            },
+            {
+              "id": "one-undo-restores-all-four-and-the-quantities",
+              "pass": true,
+              "text": "[] | [\"Not assigned\",\"Not assigned\",\"Not assigned\",\"Not assigned\"] | Fence 0.00"
+            },
+            {
+              "id": "ctrl-y-applies-the-batch-again",
+              "pass": true,
+              "text": "[\"Measured wall A>Fence\",\"Measured wall B>Fence\",\"Run 03>Fence\",\"Run 04>Fence\"] | Fence 6.00"
+            },
+            {
+              "id": "run-04-assigned-to-Rail-first",
+              "pass": true,
+              "text": "[\"Run 04>Rail\"] | Rail 2.00"
+            },
+            {
+              "id": "the-preview-shows-the-move-out-of-Rail",
+              "pass": true,
+              "text": "[[\"Measured wall A (5.00 m): not assigned -> Fence\",\"Measured wall B (4.00 m): not assigned -> Fence\",\"Run 03 (3.00 m): not assigned -> Fence\",\"Run 04 (2.00 m): Rail -> Fence\"],[\"Fence (2 more measurements would be held for overlap review and left out of this total until reviewed; it would count 2 measurements, now 0): 0.00 m -> 6.00 m\",\"Rail: 2.00 m -> 0.00 m\"]]"
+            },
+            {
+              "id": "applied-Rail-is-emptied-Fence-holds-all-four",
+              "pass": true,
+              "text": "[\"Measured wall A>Fence\",\"Measured wall B>Fence\",\"Run 03>Fence\",\"Run 04>Fence\"] | Rail 0.00 | Fence 6.00"
+            },
+            {
+              "id": "undo-gives-Run-04-back-to-Rail-and-leaves-the-rest-unassigned",
+              "pass": true,
+              "text": "[\"Run 04>Rail\"] | Rail 2.00 | Fence 0.00"
+            },
+            {
+              "id": "a-wrong-kind-batch-is-refused-with-the-reason-no-total-and-Apply-is-off",
+              "pass": true,
+              "text": "[[\"\\\"Slab\\\" measures area, so it cannot take Measured wall A.\"],[]]"
+            },
+            {
+              "id": "rename-after-the-batch-is-its-own-step",
+              "pass": true,
+              "text": "[\"Fence long\",\"Rail\",\"Slab\"] [\"Measured wall A>Fence long\",\"Measured wall B>Fence long\",\"Run 04>Rail\"]"
+            },
+            {
+              "id": "first-undo-takes-back-only-the-rename",
+              "pass": true,
+              "text": "[\"Fence\",\"Rail\",\"Slab\"] [\"Measured wall A>Fence\",\"Measured wall B>Fence\",\"Run 04>Rail\"]"
+            },
+            {
+              "id": "second-undo-takes-back-the-batch-and-keeps-the-Rail-assignment",
+              "pass": true,
+              "text": "[\"Run 04>Rail\"] | Fence 0.00"
+            },
+            {
+              "id": "after-a-reload-the-batch-is-kept-exactly-and-there-is-nothing-to-undo",
+              "pass": true,
+              "text": "true | undo offered 0 | Fence 9.00"
+            },
+            {
+              "id": "ctrl-z-after-a-reload-changes-nothing",
+              "pass": true,
+              "text": "true"
+            }
+          ]
+        },
+        {
+          "name": "S3",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-Fence-9.00-m-Rail-2.00-m",
+              "pass": true,
+              "text": "9.00 2.00"
+            },
+            {
+              "id": "the-classify-preview-lists-each-item",
+              "pass": true,
+              "text": "[\"Fence: Not classified -> B Superstructure > B.2 External walls\",\"Rail: Not classified -> B Superstructure > B.2 External walls\"]"
+            },
+            {
+              "id": "classified-both-in-one-step",
+              "pass": true,
+              "text": "[[\"Fence\",\"length\",\"k-b2\",null,null],[\"Rail\",\"length\",\"k-b2\",null,null]]"
+            },
+            {
+              "id": "one-ctrl-z-unclassifies-both-and-leaves-the-assignments",
+              "pass": true,
+              "text": "[null,null]"
+            },
+            {
+              "id": "the-trade-preview-moves-11.00-m-and-no-measurement",
+              "pass": true,
+              "text": "[[\"Fence (9.00 m): No trade -> Carpentry\",\"Rail (2.00 m): No trade -> Carpentry\"],[\"All trades together: 11.00 m -> 11.00 m\",\"Measurements counted: 3 -> 3. Moving items adds no measurement and removes none.\"]]"
+            },
+            {
+              "id": "both-items-are-in-Carpentry",
+              "pass": true,
+              "text": "[[\"Fence\",\"length\",null,\"Carpentry\",null],[\"Rail\",\"length\",null,\"Carpentry\",null]]"
+            },
+            {
+              "id": "the-trade-table-shows-11.00-m-from-3-measurements",
+              "pass": true,
+              "text": " Fence, Rail 3 11.00 m"
+            },
+            {
+              "id": "renaming-the-trade-moves-both-items-in-one-step",
+              "pass": true,
+              "text": "[\"Joinery\",\"Joinery\"]"
+            },
+            {
+              "id": "ctrl-z-puts-the-trade-name-back-on-both",
+              "pass": true,
+              "text": "[\"Carpentry\",\"Carpentry\"]"
+            },
+            {
+              "id": "the-next-ctrl-z-removes-the-trade-from-both",
+              "pass": true,
+              "text": "[null,null]"
+            },
+            {
+              "id": "removing-Fence-drops-the-item-and-its-two-assignments",
+              "pass": true,
+              "text": "[\"Rail\"] [\"Run 04>Rail\"]"
+            },
+            {
+              "id": "undo-brings-back-the-item-in-its-place-with-classification-trade-and-both-assignments",
+              "pass": true,
+              "text": "[[\"Fence\",\"length\",\"k-b2\",\"Carpentry\",null],[\"Rail\",\"length\",\"k-b2\",\"Carpentry\",null]] [\"Measured wall A>Fence\",\"Measured wall B>Fence\",\"Run 04>Rail\"] | Fence 9.00"
+            },
+            {
+              "id": "after-a-reload-everything-is-as-it-was",
+              "pass": true,
+              "text": "true"
+            }
+          ]
+        },
+        {
+          "name": "S4",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "window-one-saved-the-batch",
+              "pass": true,
+              "text": "[\"Measured wall A>Fence\",\"Measured wall B>Fence\"]"
+            },
+            {
+              "id": "the-second-window-opens-read-only-with-no-takeoff-tools",
+              "pass": true,
+              "text": "read-only true; takeoff sections 0; stored unchanged true"
+            },
+            {
+              "id": "taking-over-shows-window-ones-batch-and-writes-nothing",
+              "pass": true,
+              "text": "true | Fence 9.00"
+            },
+            {
+              "id": "window-two-assigned-Run-04-to-Rail",
+              "pass": true,
+              "text": "[\"Measured wall A>Fence\",\"Measured wall B>Fence\",\"Run 04>Rail\"]"
+            },
+            {
+              "id": "window-twos-undo-gives-the-saved-state-back-exactly",
+              "pass": true,
+              "text": "items and assignments equal the saved ones: true"
+            },
+            {
+              "id": "window-one-is-shut-out-and-its-undo-keys-change-nothing",
+              "pass": true,
+              "text": "state read-only; takeoff tools 0; stored unchanged true"
+            },
+            {
+              "id": "coming-back-shows-window-twos-state-exactly",
+              "pass": true,
+              "text": "true | Fence 9.00 Rail 2.00"
+            }
+          ]
+        },
+        {
+          "name": "S5",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "sender-state-Fence-A-B-Rail-D-classified-B.2-in-Carpentry",
+              "pass": true,
+              "text": "[[[\"Fence\",\"length\",\"k-b2\",\"Carpentry\",null],[\"Rail\",\"length\",\"k-b2\",\"Carpentry\",null]],[\"Measured wall A>Fence\",\"Measured wall B>Fence\",\"Run 04>Rail\"]]"
+            },
+            {
+              "id": "the-backup-package-was-downloaded",
+              "pass": true,
+              "text": "11532 bytes, sha256 6bc9420f686bc7c7 (latin1 text hash, for identity only)"
+            },
+            {
+              "id": "restored-items-classification-trade-and-assignments-are-exactly-the-sender's",
+              "pass": true,
+              "text": "[[[\"Fence\",\"length\",\"k-b2\",\"Carpentry\",null],[\"Rail\",\"length\",\"k-b2\",\"Carpentry\",null]],[\"Measured wall A>Fence\",\"Measured wall B>Fence\",\"Run 04>Rail\"]]"
+            },
+            {
+              "id": "restored-totals-Fence-9.00-m-Rail-2.00-m-and-the-trade-row-11.00-m",
+              "pass": true,
+              "text": "9.00 2.00"
+            },
+            {
+              "id": "the-session-history-is-not-in-the-package",
+              "pass": true,
+              "text": "undo offered 0"
+            }
+          ]
+        },
+        {
+          "name": "S6",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "start-External-wall-8.00-m-two-assigned-runs-and-a-gate",
+              "pass": true,
+              "text": "8.00 | [\"Measured wall A>External wall\",\"Measured wall B>External wall\"] gates 1"
+            },
+            {
+              "id": "ctrl-click-chose-both-runs",
+              "pass": true,
+              "text": "2 chosen"
+            },
+            {
+              "id": "one-Delete-removed-both-runs-and-the-gate-as-one-step",
+              "pass": true,
+              "text": "runs 0 gates 0 | steps 1 | External wall 0.00"
+            },
+            {
+              "id": "undo-brings-back-both-runs-the-gate-the-quantities-and-both-assignments",
+              "pass": true,
+              "text": "{\"Measured wall A\":[4,5,1,4],\"Measured wall B\":[4,4,0,4]} gates 1 | [\"Measured wall A>External wall\",\"Measured wall B>External wall\"] | External wall 8.00"
+            },
+            {
+              "id": "redo-deletes-them-again",
+              "pass": true,
+              "text": "runs 0 gates 0 | External wall 0.00"
+            },
+            {
+              "id": "after-a-reload-the-restored-state-is-kept",
+              "pass": true,
+              "text": "{\"Measured wall A\":[4,5,1,4],\"Measured wall B\":[4,4,0,4]} gates 1 | External wall 8.00"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "measurement row of run A with its 1 m gate: 4.00 m, assigned to External wall",
+      "file": "runs/tablet-834x1112/01-gate-placed-measurements.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 129147,
+      "sha256": "e8941216ec20f1372d4a898d1d9a3be07d7c4164543b51b33aef7504eee661a0"
+    },
+    {
+      "kind": "after Delete with the gate selected: run A still counts, 5.00 m, still assigned to External wall",
+      "file": "runs/tablet-834x1112/02-gate-deleted-measurements.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120239,
+      "sha256": "7780370afe9a3e329ffc4102b004295559ebacfd86b5c8e53f9e104f9efd690d"
+    },
+    {
+      "kind": "after Delete with the gate selected: External wall reads 5.00 m (it was 4.00 m with the gate)",
+      "file": "runs/tablet-834x1112/03-gate-deleted-item-total.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102903,
+      "sha256": "5600e8edb375cdbdc7483e30b0f8d9eca79f594c3eb47c9f1ce02cfd20aaf069"
+    },
+    {
+      "kind": "after Ctrl+Z: the gate is back and run A reads 4.00 m again",
+      "file": "runs/tablet-834x1112/04-undone-measurements.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 129212,
+      "sha256": "35684b5b5c38c320cc516aee2efed84ff6d9b066aa96ba3cdaeaf8852d8af883"
+    },
+    {
+      "kind": "four runs chosen for Fence: the preview says 0.00 m -> 6.00 m and that two measurements would be held for overlap review (the plain sum would be 14.00 m)",
+      "file": "runs/tablet-834x1112/10-bulk-preview-overlap-words.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 111584,
+      "sha256": "1aaae58423c864db977c2c0db5bab2fd54f6ac9374e863a9cf9e6da79327f63d"
+    },
+    {
+      "kind": "applied: Fence reads 6.00 m with 2 held pending overlap review, as the preview said",
+      "file": "runs/tablet-834x1112/11-bulk-applied-item-total.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 101333,
+      "sha256": "32de04645bf1df80d17d92e48b289e5b7aad3f89a7a86de65fc722d89318424a"
+    },
+    {
+      "kind": "the takeoff offers one Undo for the whole batch",
+      "file": "runs/tablet-834x1112/12-bulk-applied-undo-offered.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 82086,
+      "sha256": "ef676b951095c92bbecab51695ad4fae70bb49e60e233b62610aedd791946d0b"
+    },
+    {
+      "kind": "after one Undo the measurements read Not assigned again",
+      "file": "runs/tablet-834x1112/13-after-undo-measurements.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 131304,
+      "sha256": "70b9b108f1f261bebc0b9b64eaea9ac900147d35addc0c6048cb5b43edd98e28"
+    },
+    {
+      "kind": "a length chosen for an area item: the reason is shown, no total is claimed and Apply is off",
+      "file": "runs/tablet-834x1112/14-wrong-kind-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103063,
+      "sha256": "90bede30721a00cc0ad112897cf193e8cac1f22eecaeed7416d363cd1c4450af"
+    },
+    {
+      "kind": "two items chosen: the classification preview lists each item before and after",
+      "file": "runs/tablet-834x1112/20-classify-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 76543,
+      "sha256": "59177240c1e8b492afb28938bd928876912f1cf4f70e8771392910a1578f7407"
+    },
+    {
+      "kind": "By trade: Carpentry holds both items, 3 counted measurements, 11.00 m",
+      "file": "runs/tablet-834x1112/21-trade-table.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96295,
+      "sha256": "d02db96f0a19c7f460e7d13371294c4fcc6e16b44ab4d0990a9a406f7984fff2"
+    },
+    {
+      "kind": "after removing Fence and one Undo: Fence is back first in the list, 9.00 m, with its classification and trade",
+      "file": "runs/tablet-834x1112/22-removal-undone.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93774,
+      "sha256": "dc42fea7c7a1f0b32c979e067fb79d891fb70b439183c043582de58a26695638"
+    },
+    {
+      "kind": "the second window: read-only, editing tools closed, with Take Over Session",
+      "file": "runs/tablet-834x1112/30-second-window-read-only.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 24176,
+      "sha256": "c404aab1047b2b6179fa4dc2b34a46ae7de076ead81c136f6c845a383188ba07"
+    },
+    {
+      "kind": "the first window after the second one saved: it is shut out (read-only or newer revision exists) and its Ctrl+Z changed nothing",
+      "file": "runs/tablet-834x1112/31-first-window-after-takeover.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27141,
+      "sha256": "1b6008c34fa0d5b56106954e38ef6d6aa914a9d32cf77f6360f739ee941c7027"
+    },
+    {
+      "kind": "a fresh profile after Restore: Fence 9.00 m, Rail 2.00 m, with the batch's classification and trade",
+      "file": "runs/tablet-834x1112/40-restored-in-a-fresh-profile.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96233,
+      "sha256": "2b4e881011a31795d21971f82adcbb50ecb3f818463e23eb3e602c92dffc5352"
+    },
+    {
+      "kind": "both runs chosen on the plan with Ctrl+click, before Delete",
+      "file": "runs/tablet-834x1112/50-two-runs-chosen-on-the-plan.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 68160,
+      "sha256": "ce091e6234958fec06e24b37d49fa99a20a8a1292307a0ae18b4499cd1d65dce"
+    },
+    {
+      "kind": "after one Undo: both runs are back, run A reads 4.00 m again, both still assigned to External wall",
+      "file": "runs/tablet-834x1112/51-group-delete-undone-measurements.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 128002,
+      "sha256": "1e3c8634fc212288cfed80fd5120a0390bfe0f680e71d972b2f44c556f55bd60"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "scenarioResults": [
+    {
+      "scenario": "S1",
+      "viewport": "tablet-834x1112",
+      "result": "PASS",
+      "checks": 6
+    },
+    {
+      "scenario": "S2",
+      "viewport": "tablet-834x1112",
+      "result": "PASS",
+      "checks": 17
+    },
+    {
+      "scenario": "S3",
+      "viewport": "tablet-834x1112",
+      "result": "PASS",
+      "checks": 13
+    },
+    {
+      "scenario": "S4",
+      "viewport": "tablet-834x1112",
+      "result": "PASS",
+      "checks": 7
+    },
+    {
+      "scenario": "S5",
+      "viewport": "tablet-834x1112",
+      "result": "PASS",
+      "checks": 5
+    },
+    {
+      "scenario": "S6",
+      "viewport": "tablet-834x1112",
+      "result": "PASS",
+      "checks": 6
+    }
+  ],
+  "walks": [
+    {
+      "name": "S1",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "A-start",
+          "pass": true,
+          "text": "External wall 5.00"
+        },
+        {
+          "id": "gate-placed-run-A-reads-4.00-m",
+          "pass": true,
+          "text": "4.00 m | item 4.00 | stored [4,5,1,4] gates 1"
+        },
+        {
+          "id": "delete-gate-run-A-still-counted-5.00-m",
+          "pass": true,
+          "text": "{\"row\":\"5.00 m\",\"item\":\"5.00\",\"gates\":0,\"stored\":[5,5,0,5],\"notCounted\":0}"
+        },
+        {
+          "id": "undo-gives-the-gate-and-4.00-m-back",
+          "pass": true,
+          "text": "4.00 m | 4.00 | [4,5,1,4] gates 1"
+        },
+        {
+          "id": "redo-takes-the-gate-away-again-5.00-m",
+          "pass": true,
+          "text": "5.00 m | 5.00 | [5,5,0,5] gates 0"
+        },
+        {
+          "id": "after-reload-5.00-m-and-the-assignment-kept",
+          "pass": true,
+          "text": "5.00 m | 5.00 | [5,5,0,5] Measured wall A>External wall"
+        }
+      ]
+    },
+    {
+      "name": "S2",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "nothing-chosen-offers-no-batch-and-one-chosen-says-so",
+          "pass": true,
+          "text": "0 bars with nothing chosen; with one: \"1 measurement chosen\"; after unchoosing: 0"
+        },
+        {
+          "id": "the-preview-lists-every-run-and-says-what-the-takeoff-will-count",
+          "pass": true,
+          "text": "[[\"Measured wall A (5.00 m): not assigned -> Fence\",\"Measured wall B (4.00 m): not assigned -> Fence\",\"Run 03 (3.00 m): not assigned -> Fence\",\"Run 04 (2.00 m): not assigned -> Fence\"],[\"Fence (2 more measurements would be held for overlap review and left out of this total until reviewed; it would count 2 measurements, now 0): 0.00 m -> 6.00 m\"]]"
+        },
+        {
+          "id": "previewing-changes-nothing",
+          "pass": true,
+          "text": "b5cd53c82088 -> b5cd53c82088"
+        },
+        {
+          "id": "cancel-changes-nothing",
+          "pass": true,
+          "text": "b5cd53c82088"
+        },
+        {
+          "id": "apply-assigns-all-four-and-the-takeoff-counts-6.00-m",
+          "pass": true,
+          "text": "[\"Measured wall A>Fence\",\"Measured wall B>Fence\",\"Run 03>Fence\",\"Run 04>Fence\"] | Fence 6.00 | held notes 1"
+        },
+        {
+          "id": "one-undo-restores-all-four-and-the-quantities",
+          "pass": true,
+          "text": "[] | [\"Not assigned\",\"Not assigned\",\"Not assigned\",\"Not assigned\"] | Fence 0.00"
+        },
+        {
+          "id": "ctrl-y-applies-the-batch-again",
+          "pass": true,
+          "text": "[\"Measured wall A>Fence\",\"Measured wall B>Fence\",\"Run 03>Fence\",\"Run 04>Fence\"] | Fence 6.00"
+        },
+        {
+          "id": "run-04-assigned-to-Rail-first",
+          "pass": true,
+          "text": "[\"Run 04>Rail\"] | Rail 2.00"
+        },
+        {
+          "id": "the-preview-shows-the-move-out-of-Rail",
+          "pass": true,
+          "text": "[[\"Measured wall A (5.00 m): not assigned -> Fence\",\"Measured wall B (4.00 m): not assigned -> Fence\",\"Run 03 (3.00 m): not assigned -> Fence\",\"Run 04 (2.00 m): Rail -> Fence\"],[\"Fence (2 more measurements would be held for overlap review and left out of this total until reviewed; it would count 2 measurements, now 0): 0.00 m -> 6.00 m\",\"Rail: 2.00 m -> 0.00 m\"]]"
+        },
+        {
+          "id": "applied-Rail-is-emptied-Fence-holds-all-four",
+          "pass": true,
+          "text": "[\"Measured wall A>Fence\",\"Measured wall B>Fence\",\"Run 03>Fence\",\"Run 04>Fence\"] | Rail 0.00 | Fence 6.00"
+        },
+        {
+          "id": "undo-gives-Run-04-back-to-Rail-and-leaves-the-rest-unassigned",
+          "pass": true,
+          "text": "[\"Run 04>Rail\"] | Rail 2.00 | Fence 0.00"
+        },
+        {
+          "id": "a-wrong-kind-batch-is-refused-with-the-reason-no-total-and-Apply-is-off",
+          "pass": true,
+          "text": "[[\"\\\"Slab\\\" measures area, so it cannot take Measured wall A.\"],[]]"
+        },
+        {
+          "id": "rename-after-the-batch-is-its-own-step",
+          "pass": true,
+          "text": "[\"Fence long\",\"Rail\",\"Slab\"] [\"Measured wall A>Fence long\",\"Measured wall B>Fence long\",\"Run 04>Rail\"]"
+        },
+        {
+          "id": "first-undo-takes-back-only-the-rename",
+          "pass": true,
+          "text": "[\"Fence\",\"Rail\",\"Slab\"] [\"Measured wall A>Fence\",\"Measured wall B>Fence\",\"Run 04>Rail\"]"
+        },
+        {
+          "id": "second-undo-takes-back-the-batch-and-keeps-the-Rail-assignment",
+          "pass": true,
+          "text": "[\"Run 04>Rail\"] | Fence 0.00"
+        },
+        {
+          "id": "after-a-reload-the-batch-is-kept-exactly-and-there-is-nothing-to-undo",
+          "pass": true,
+          "text": "true | undo offered 0 | Fence 9.00"
+        },
+        {
+          "id": "ctrl-z-after-a-reload-changes-nothing",
+          "pass": true,
+          "text": "true"
+        }
+      ]
+    },
+    {
+      "name": "S3",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-Fence-9.00-m-Rail-2.00-m",
+          "pass": true,
+          "text": "9.00 2.00"
+        },
+        {
+          "id": "the-classify-preview-lists-each-item",
+          "pass": true,
+          "text": "[\"Fence: Not classified -> B Superstructure > B.2 External walls\",\"Rail: Not classified -> B Superstructure > B.2 External walls\"]"
+        },
+        {
+          "id": "classified-both-in-one-step",
+          "pass": true,
+          "text": "[[\"Fence\",\"length\",\"k-b2\",null,null],[\"Rail\",\"length\",\"k-b2\",null,null]]"
+        },
+        {
+          "id": "one-ctrl-z-unclassifies-both-and-leaves-the-assignments",
+          "pass": true,
+          "text": "[null,null]"
+        },
+        {
+          "id": "the-trade-preview-moves-11.00-m-and-no-measurement",
+          "pass": true,
+          "text": "[[\"Fence (9.00 m): No trade -> Carpentry\",\"Rail (2.00 m): No trade -> Carpentry\"],[\"All trades together: 11.00 m -> 11.00 m\",\"Measurements counted: 3 -> 3. Moving items adds no measurement and removes none.\"]]"
+        },
+        {
+          "id": "both-items-are-in-Carpentry",
+          "pass": true,
+          "text": "[[\"Fence\",\"length\",null,\"Carpentry\",null],[\"Rail\",\"length\",null,\"Carpentry\",null]]"
+        },
+        {
+          "id": "the-trade-table-shows-11.00-m-from-3-measurements",
+          "pass": true,
+          "text": " Fence, Rail 3 11.00 m"
+        },
+        {
+          "id": "renaming-the-trade-moves-both-items-in-one-step",
+          "pass": true,
+          "text": "[\"Joinery\",\"Joinery\"]"
+        },
+        {
+          "id": "ctrl-z-puts-the-trade-name-back-on-both",
+          "pass": true,
+          "text": "[\"Carpentry\",\"Carpentry\"]"
+        },
+        {
+          "id": "the-next-ctrl-z-removes-the-trade-from-both",
+          "pass": true,
+          "text": "[null,null]"
+        },
+        {
+          "id": "removing-Fence-drops-the-item-and-its-two-assignments",
+          "pass": true,
+          "text": "[\"Rail\"] [\"Run 04>Rail\"]"
+        },
+        {
+          "id": "undo-brings-back-the-item-in-its-place-with-classification-trade-and-both-assignments",
+          "pass": true,
+          "text": "[[\"Fence\",\"length\",\"k-b2\",\"Carpentry\",null],[\"Rail\",\"length\",\"k-b2\",\"Carpentry\",null]] [\"Measured wall A>Fence\",\"Measured wall B>Fence\",\"Run 04>Rail\"] | Fence 9.00"
+        },
+        {
+          "id": "after-a-reload-everything-is-as-it-was",
+          "pass": true,
+          "text": "true"
+        }
+      ]
+    },
+    {
+      "name": "S4",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "window-one-saved-the-batch",
+          "pass": true,
+          "text": "[\"Measured wall A>Fence\",\"Measured wall B>Fence\"]"
+        },
+        {
+          "id": "the-second-window-opens-read-only-with-no-takeoff-tools",
+          "pass": true,
+          "text": "read-only true; takeoff sections 0; stored unchanged true"
+        },
+        {
+          "id": "taking-over-shows-window-ones-batch-and-writes-nothing",
+          "pass": true,
+          "text": "true | Fence 9.00"
+        },
+        {
+          "id": "window-two-assigned-Run-04-to-Rail",
+          "pass": true,
+          "text": "[\"Measured wall A>Fence\",\"Measured wall B>Fence\",\"Run 04>Rail\"]"
+        },
+        {
+          "id": "window-twos-undo-gives-the-saved-state-back-exactly",
+          "pass": true,
+          "text": "items and assignments equal the saved ones: true"
+        },
+        {
+          "id": "window-one-is-shut-out-and-its-undo-keys-change-nothing",
+          "pass": true,
+          "text": "state read-only; takeoff tools 0; stored unchanged true"
+        },
+        {
+          "id": "coming-back-shows-window-twos-state-exactly",
+          "pass": true,
+          "text": "true | Fence 9.00 Rail 2.00"
+        }
+      ]
+    },
+    {
+      "name": "S5",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "sender-state-Fence-A-B-Rail-D-classified-B.2-in-Carpentry",
+          "pass": true,
+          "text": "[[[\"Fence\",\"length\",\"k-b2\",\"Carpentry\",null],[\"Rail\",\"length\",\"k-b2\",\"Carpentry\",null]],[\"Measured wall A>Fence\",\"Measured wall B>Fence\",\"Run 04>Rail\"]]"
+        },
+        {
+          "id": "the-backup-package-was-downloaded",
+          "pass": true,
+          "text": "11532 bytes, sha256 6bc9420f686bc7c7 (latin1 text hash, for identity only)"
+        },
+        {
+          "id": "restored-items-classification-trade-and-assignments-are-exactly-the-sender's",
+          "pass": true,
+          "text": "[[[\"Fence\",\"length\",\"k-b2\",\"Carpentry\",null],[\"Rail\",\"length\",\"k-b2\",\"Carpentry\",null]],[\"Measured wall A>Fence\",\"Measured wall B>Fence\",\"Run 04>Rail\"]]"
+        },
+        {
+          "id": "restored-totals-Fence-9.00-m-Rail-2.00-m-and-the-trade-row-11.00-m",
+          "pass": true,
+          "text": "9.00 2.00"
+        },
+        {
+          "id": "the-session-history-is-not-in-the-package",
+          "pass": true,
+          "text": "undo offered 0"
+        }
+      ]
+    },
+    {
+      "name": "S6",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "start-External-wall-8.00-m-two-assigned-runs-and-a-gate",
+          "pass": true,
+          "text": "8.00 | [\"Measured wall A>External wall\",\"Measured wall B>External wall\"] gates 1"
+        },
+        {
+          "id": "ctrl-click-chose-both-runs",
+          "pass": true,
+          "text": "2 chosen"
+        },
+        {
+          "id": "one-Delete-removed-both-runs-and-the-gate-as-one-step",
+          "pass": true,
+          "text": "runs 0 gates 0 | steps 1 | External wall 0.00"
+        },
+        {
+          "id": "undo-brings-back-both-runs-the-gate-the-quantities-and-both-assignments",
+          "pass": true,
+          "text": "{\"Measured wall A\":[4,5,1,4],\"Measured wall B\":[4,4,0,4]} gates 1 | [\"Measured wall A>External wall\",\"Measured wall B>External wall\"] | External wall 8.00"
+        },
+        {
+          "id": "redo-deletes-them-again",
+          "pass": true,
+          "text": "runs 0 gates 0 | External wall 0.00"
+        },
+        {
+          "id": "after-a-reload-the-restored-state-is-kept",
+          "pass": true,
+          "text": "{\"Measured wall A\":[4,5,1,4],\"Measured wall B\":[4,4,0,4]} gates 1 | External wall 8.00"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-11-07T00:37:41.459Z"
+}
