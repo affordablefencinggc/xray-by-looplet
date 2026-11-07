@@ -174,7 +174,7 @@ try {
       check("b-start-with-sample-labels-it-in-every-place", /^SAMPLE/.test(first.reference) && first.evidence === "sample" && /Sample - not project data/.test(first.selected) && /^Sample network/.test(first.result), { first });
       check("b-start-with-sample-writes-only-this-projects-records", d2.names.length >= 1 && d2.names.every((n) => /<project>|industry|draft/i.test(n)), { diff: d2.names });
       observe("b-start-with-sample-records", d2.names);
-      await sum.scrollIntoViewIfNeeded(); await shot(page, vp.name, "03-hvac-sample-network.png", "the labelled sample network: the reference says SAMPLE, the evidence says Sample, the result says Sample network", 'select[aria-label="Industry worksheet"]');
+      await reference.scrollIntoViewIfNeeded(); await shot(page, vp.name, "03-hvac-sample-network.png", "the labelled sample network: the reference says SAMPLE and the evidence says Sample - not project data");
       // typing over it
       await reference.click(); await page.keyboard.press("Control+A"); await page.keyboard.type("Job 42 duct run", { delay: 6 }); await page.keyboard.press("Tab"); await page.waitForTimeout(900);
       const typed = { reference: await reference.inputValue(), evidence: await evidenceSel.inputValue(), result: await resultLine() };
@@ -227,7 +227,7 @@ try {
       check("c-manual-cuts-start-with-12-sample-cuts-and-say-so", /starts with 12 editable sample cuts/.test(manualText), { words: (manualText.match(/Manual cuts[^.]{0,80}/) ?? [""])[0] });
       observe("c-manual-cuts-source-note", { note: squash(await page.locator(".takeoff-source-note").first().innerText().catch(() => "")), cutRows: await page.locator("fieldset", { hasText: "Manual cuts" }).locator("tr").count().catch(() => null) });
       check("c-switching-between-sample-and-manual-writes-nothing", diff(c0, c2).same, { diff: diff(c0, c2).names });
-      await shot(page, vp.name, "04-roofing-manual-cuts.png", "roofing: Manual cuts, which start with 12 sample cuts", 'select[aria-label="Industry worksheet"]');
+      await page.locator("fieldset", { hasText: "Manual cuts" }).first().scrollIntoViewIfNeeded().catch(() => {}); await shot(page, vp.name, "04-roofing-manual-cuts.png", "roofing: Manual cuts, which start with 12 sample cuts");
       await context.close();
     });
 
