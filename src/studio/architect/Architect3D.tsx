@@ -494,7 +494,7 @@ export function Architect3D({
         const materials = object instanceof T.Mesh || object instanceof T.LineSegments
           ? Array.isArray(object.material) ? object.material : [object.material]
           : [];
-        for (const material of materials) { material.clippingPlanes = clipping; material.needsUpdate = true; }
+        for (const material of materials) { material.clippingPlanes = clipping; material.clipShadows = true; material.needsUpdate = true; }
       }
       if (sectionData.length) for (const object of sourceMeshes) {
         if (!object.visible) continue;
