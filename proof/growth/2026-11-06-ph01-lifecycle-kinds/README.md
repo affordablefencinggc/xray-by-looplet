@@ -37,7 +37,7 @@ Order of events, so the evidence is read in the right order:
 
 My own clone `C:/repos/xray-engine-w-quality`, branch `feature/proof-ph01-1106`. First run: from `0ad9b5455`; dev server on 127.0.0.1:8122 (chain
 63680 > 80668 > 58120, created 07:22 on 2026-11-07, stopped by me after a PID, creation time and command line check). Second run: after the merge and the two
-fixes, on a restarted dev server (chain 72660 > 53372 > 63640, created 13:32 on 2026-11-07, to be stopped by me after an identity check). Installed Chromium
+fixes, on a restarted dev server (chain 72660 > 53372 > 63640, created 13:32 on 2026-11-07, stopped by me at the end after a PID, creation time and command line check). Installed Chromium
 driven headless by Playwright, a fresh profile per run, desktop 1280x800 and tablet 834x1112, `requestPointerLock` refused in the page. Buttons, rows, the plan
 and checkboxes are clicked with Playwright pointer clicks; native selects are chosen with `selectOption` and text fields filled with `fill` (as the
 2026-11-04 journey did). Nothing installed. Synthetic fixture only: the built-in Courtyard studio demonstration.
