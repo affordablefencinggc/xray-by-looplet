@@ -34,7 +34,13 @@ const BREAKS = {
   "refused-add-clears-the-form": { file: "src/studio/TakeoffItemsView.tsx", from: "    if (accepted === false) return;\n", to: "",
     why: "the Add item form clears even when the store refused the item (the defect the 2026-10-22 U-09 fix closed)", red: ["takeoff-duplicate-name-refused-keeps-name"] },
   "typed-rate-refusal-clears-quantity": { file: "src/studio/pricing/TypedRateForm.tsx", from: "if (found) { setProblem(found); return; }", to: "if (found) { setProblem(found); change({ quantity: \"\" }); return; }",
-    why: "a refused typed-rate line wipes the quantity that was typed", red: ["typed-rate-bad-quantity-keeps-everything"] },
+    // SECOND MISS (kept as u09-typed-journey-red-typed-rate-refusal-clears-quantity-SECOND-ATTEMPT-prediction-missed.json): the corrected prediction above named one check; the run failed five per size.
+    // The form clears its own sentence whenever the draft changes (useEffect on [description, quantity, ...] calls setProblem("")), so a break that wipes the quantity also removes the sentence,
+    // and the wiped quantity then carries into every later step (reload, negative rate, corrected entry). The list below was written AFTER that run, from reading that effect; it is therefore a
+    // description of what the run showed, not a blind prediction. The blind one for this form is the next entry, "typed-rate-refusal-silent".
+    why: "a refused typed-rate line wipes the quantity that was typed", red: ["typed-rate-bad-quantity-says-what-to-do", "typed-rate-bad-quantity-keeps-everything", "typed-rate-half-typed-line-survives-a-reload", "typed-rate-negative-rate-names-the-rate", "typed-rate-corrected-entry-adds-the-line-with-the-computed-amount"] },
+  "typed-rate-refusal-silent": { file: "src/studio/pricing/TypedRateForm.tsx", from: "if (found) { setProblem(found); return; }", to: "if (found) { return; }",
+    why: "a typed-rate line refused by typedRateProblem is refused without a word (the all-empty form, the quantity abc and the rate -5 all take this path)", red: ["typed-rate-all-empty-says-what-is-missing", "typed-rate-bad-quantity-says-what-to-do", "typed-rate-negative-rate-names-the-rate"] },
   "price-import-refusal-silent": { file: "src/studio/pricing/PriceBookPanel.tsx", from: '{!!rows?.errors.length && <div className="price-notice" role="alert"><strong>Import blocked', to: '{false && !!rows?.errors.length && <div className="price-notice" role="alert"><strong>Import blocked',
     why: "a price sheet whose rows are refused is refused without a word", red: ["price-import-columns-says-why", "price-import-text-says-why"] },
 };

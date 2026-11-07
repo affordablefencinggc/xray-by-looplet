@@ -31,18 +31,27 @@ const wants = (g) => !groupArg.length || groupArg.includes(g);
 
 // ---- PREDICTIONS for the expected-red runs: written before any red run (committed first, see README)
 const BREAKS = {
-  "stale-bin-twice": { file: "src/studio/projectRecycleBin.ts", from: '  if (entry.deletedAt) throw Error("This project is already in the recycle bin.");\n', to: "",
-    why: "Move to bin on a project the other window already binned goes through and writes a new bin date", red: ["stale-bin-already-binned-is-refused", "stale-bin-keeps-the-first-bin-date"], groups: ["stale"] },
-  "ai-layout-cancel-inert": { file: "src/studio/architect/ArchitectAi.tsx", from: "              abort.current?.abort();\n          }}>Cancel</button>}", to: "              /* abort removed */\n          }}>Cancel</button>}",
+  // Every guard against a stale Move to bin, removed together: the registry compare in guardedEntry, the already-binned check, and the compare inside writeRegistry.
+  // (A first draft removed only the already-binned line; the code shows it is never reached on a stale list, because the first guard refuses on ANY change since the list was read.)
+  "stale-bin-guards-removed": { file: "src/studio/projectRecycleBin.ts", edits: [
+      { from: '  if (storage.getItem(PROJECT_REGISTRY_KEY) !== expectedRegistryRaw) throw Error("The project library changed. Refresh it before trying again.");\n', to: "" },
+      { from: '  if (entry.deletedAt) throw Error("This project is already in the recycle bin.");\n', to: "" },
+      { from: '  if (storage.getItem(PROJECT_REGISTRY_KEY) !== expectedRaw) throw Error("Saved projects changed during review. Refresh the library.");\n', to: "" } ],
+    why: "Move to bin on a project the other window already binned goes through and writes a new bin date over the other window's", red: ["stale-bin-twice-refused-in-words", "stale-bin-twice-wrote-nothing", "stale-bin-keeps-the-first-bin-date"], groups: ["stale"] },
+  "ai-layout-cancel-inert": { file: "src/studio/architect/ArchitectAi.tsx", edits: [
+      { from: "              abort.current?.abort();\n          }}>Cancel</button>}", to: "              /* abort removed */\n          }}>Cancel</button>}" } ],
     why: "the Cancel button of the AI layout no longer aborts the request", red: ["ai-layout-cancel-says-so", "ai-layout-cancel-late-reply-is-discarded"], groups: ["cancel"] },
 };
 const brk = red ? BREAKS[redArg] : null;
 if (red && !brk) { console.error("unknown break; one of " + Object.keys(BREAKS).join(", ")); process.exit(2); }
 const original = brk ? { path: join(repoRoot, brk.file), bytes: readFileSync(join(repoRoot, brk.file)), blob: execFileSync("git", ["hash-object", brk.file], { cwd: repoRoot, encoding: "utf8" }).trim() } : null;
 if (brk) {
-  const text = original.bytes.toString("utf8");
-  if (text.split(brk.from).length !== 2) { console.error("the line to break must occur exactly once in " + brk.file); process.exit(2); }
-  writeFileSync(original.path, text.replace(brk.from, () => brk.to));
+  let text = original.bytes.toString("utf8");
+  for (const e of brk.edits) {
+    if (text.split(e.from).length !== 2) { console.error("each line to break must occur exactly once in " + brk.file); process.exit(2); }
+    text = text.replace(e.from, () => e.to);
+  }
+  writeFileSync(original.path, text);
 }
 
 const GOOD_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120"><title>Synthetic Q-12 good drawing</title><rect x="8" y="8" width="224" height="104" fill="none" stroke="#173b38" stroke-width="2"/></svg>';
@@ -220,10 +229,15 @@ try {
     });
 
     // ============================================================ C. stale project list
+    // What the code does on a stale list (read before the harness was written): every write takes the registry text the list was read from and refuses, in words, if the stored text differs at all
+    // ("The project library changed. Refresh it before trying again."), then checks the entry (still listed, not already binned) and compares again at write time. So each scenario below is refused
+    // by the first guard; the break in BREAKS removes all the guards together to show the checks can see a lost update.
+    const REFUSAL = /changed|no longer|Refresh|already|not listed|not found/i, SUCCESS = /moved to the recycle bin|Opened |archived\. Its saved work/i;
     if (wants("stale")) for (const scenario of [
       { id: "stale-open-deleted", press: "Open", other: "the other window deleted the project for good" },
       { id: "stale-bin-twice", press: "Move to bin", other: "the other window already moved the project to the recycle bin" },
-      { id: "stale-archive-twice", press: "Archive", other: "the other window already archived the project" },
+      { id: "stale-archive-confirm", press: "Archive", confirm: "Confirm archive", other: "the other window archived the project after this window opened the archive review" },
+      { id: "stale-unrelated-change", press: "Move to bin", other: "the other window renamed a different project (nothing about this row changed)" },
     ]) await attempt(scenario.id, async () => {
       const { context, page, errors } = await fresh();
       // project 1 named, then a new project is made so project 1 is a row that can be opened, binned, archived
@@ -242,30 +256,43 @@ try {
       await page.getByRole("dialog").getByRole("button", { name: "Project library", exact: true }).first().click(); await page.waitForSelector(".project-library"); await page.waitForTimeout(900);
       const row = page.locator(`li[data-project-id="${job1}"]`);
       check(scenario.id + "-the-row-is-listed-before-the-other-window-acts", (await row.count()) === 1, {});
+      // an archive is a two-step flow: the review is opened on the list as it is NOW, the other window then acts, and Confirm archive is pressed afterwards
+      if (scenario.confirm) { await row.getByRole("button", { name: scenario.press, exact: true }).click(); await page.getByRole("button", { name: scenario.confirm, exact: true }).waitFor(); }
       // the other window's change, written through the app's own registry module
       await page.evaluate(async ({ id, how }) => {
         const m = await import("/src/studio/projectRegistry.ts"), key = m.PROJECT_REGISTRY_KEY, reg = m.readRegistryStrict(localStorage);
         let next = reg;
         if (how === "stale-open-deleted") { next = { ...reg, entries: reg.entries.filter((e) => e.id !== id) }; localStorage.removeItem(m.shelfKey(id)); }
         if (how === "stale-bin-twice") next = { ...reg, entries: reg.entries.map((e) => e.id === id ? { ...e, deletedAt: "2026-01-01T00:00:00.000Z" } : e) };
-        if (how === "stale-archive-twice") next = { ...reg, entries: reg.entries.map((e) => e.id === id ? { ...e, archived: true } : e) };
+        if (how === "stale-archive-confirm") next = { ...reg, entries: reg.entries.map((e) => e.id === id ? { ...e, archived: true } : e) };
+        if (how === "stale-unrelated-change") next = { ...reg, entries: reg.entries.map((e) => e.id !== id ? { ...e, name: "Renamed in the other window" } : e) };
         localStorage.setItem(key, m.serializeRegistry(next));
       }, { id: job1, how: scenario.id });
       const registryOther = await page.evaluate(() => localStorage.getItem("xray:projects:v1"));
       const before = await snap(page);
-      await row.getByRole("button", { name: scenario.press, exact: true }).click(); await page.waitForTimeout(1200);
+      if (scenario.confirm) await page.getByRole("button", { name: scenario.confirm, exact: true }).click(); else await row.getByRole("button", { name: scenario.press, exact: true }).click();
+      await page.waitForTimeout(1200);
       const said = squash((await page.locator(".project-library [role=alert], .project-library [role=status]").allInnerTexts()).join(" | "));
       const after = await snap(page), d = storageDiff(before, after);
       const registryNow = await page.evaluate(() => localStorage.getItem("xray:projects:v1"));
       const openId = (await jobRecord(page))?.id;
-      check(scenario.id + "-refused-in-words", said.length > 0 && !RAW.test(said), { pressed: scenario.press, said: said.slice(0, 260) });
+      check(scenario.id + "-refused-in-words", REFUSAL.test(said) && !SUCCESS.test(said) && !RAW.test(said), { pressed: scenario.confirm ?? scenario.press, said: said.slice(0, 260) });
       check(scenario.id + "-wrote-nothing", d.same && registryNow === registryOther, { diff: names(d), registryChanged: registryNow !== registryOther });
       check(scenario.id + "-the-open-project-is-unchanged", openId === job2, {});
       if (scenario.id === "stale-bin-twice") {
         const entry = JSON.parse(registryNow).entries.find((e) => e.id === job1);
-        check("stale-bin-already-binned-is-refused", /already in the recycle bin/i.test(said), { said: said.slice(0, 200) });
+        observe("stale-bin-twice-the-sentence", said.slice(0, 200));
         check("stale-bin-keeps-the-first-bin-date", entry?.deletedAt === "2026-01-01T00:00:00.000Z", { deletedAt: entry?.deletedAt });
         await shot(page, vp.name, "05-stale-bin-refused.png", "a stale Move to bin: the project is already in the recycle bin", ".project-library");
+      }
+      if (scenario.id === "stale-unrelated-change") {
+        // recovery: the sentence says to refresh; after Refresh the same button works and the other window's rename is still there
+        await shot(page, vp.name, "07-stale-unrelated-refused.png", "a stale Move to bin after an unrelated change in the other window: refused, says to refresh", ".project-library");
+        await page.getByRole("button", { name: "Refresh", exact: true }).click(); await page.waitForTimeout(700);
+        await row.getByRole("button", { name: "Move to bin", exact: true }).click(); await page.waitForTimeout(1200);
+        const said2 = squash((await page.locator(".project-library [role=alert], .project-library [role=status]").allInnerTexts()).join(" | "));
+        const regAfter = JSON.parse(await page.evaluate(() => localStorage.getItem("xray:projects:v1")));
+        check("stale-unrelated-change-recovers-after-refresh", /moved to the recycle bin/i.test(said2) && Boolean(regAfter.entries.find((e) => e.id === job1)?.deletedAt) && regAfter.entries.some((e) => e.id === job2 && e.name === "Renamed in the other window"), { said: said2.slice(0, 220), names: regAfter.entries.map((e) => e.name) });
       }
       if (scenario.id === "stale-open-deleted") await shot(page, vp.name, "06-stale-open-refused.png", "a stale Open of a project the other window deleted", ".project-library");
       check(scenario.id + "-no-uncaught-error", !errors.some((e) => /^pageerror/.test(e)), { errors: errors.slice(0, 3) });
