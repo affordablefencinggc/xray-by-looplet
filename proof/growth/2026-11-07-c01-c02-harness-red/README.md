@@ -1,0 +1,7 @@
+# C-01 and C-02 derived harnesses: red proof of the updated assertions
+
+Worker: w-editor (chat xray-engine-64). Date: 2026-11-07. Branch feature/editor-c01-c02-harness-1107 on the integration tip `508132819`. Headless Chromium, desktop 1280x800 only.
+What: `browser/curves.mjs` and `browser/review.mjs` are the derived copies of `proof/growth/2026-11-07-c01-c02-harness/browser/` with ONLY their deliberate-break tables replaced (`diff -u` against the derived copies: curves.mjs 2 lines changed, review.mjs 1 line added), so that the updated assertions can be shown to fail when the behaviour they assert goes. `curves.mjs` takes `RED_BREAK=poly|spline` for its exchange scenario.
+Breaks (each put in once, restored byte for byte, `git status -- src` empty afterwards): `readPolylineObject` in `dxfCurves.ts` reads nothing; `readSplineObject` in `dxfCurves.ts` reads nothing; and, in review.mjs, that second one again plus the harness's own break of finding 16 (a piece accepted on three sample points).
+Result: **all four runs went red**: curves.mjs exchange 8 of 11 held for each of the first two (checks 3, 4, 6 and 3, 5, 6 of the README table fail); review.mjs spline 5 of 7 held for each of the other two (the two own-form checks fail; "read as straight lines, more than two" and "within 1 mm of the true curve" fail). Output `browser/curves.red.poly.out.txt`, `curves.red.spline.out.txt`, `review.red.out.txt`; evidence `browser/curves.red.poly.json`, `curves.red.spline.json`, `review.red.json`.
+Nothing here ticks a row. Jev review is pending.

@@ -1,0 +1,64 @@
+--- 2026-10-30-review-findings-15-17/browser/review.mjs	2026-10-31 00:03:49.322846200 +1000
++++ 2026-11-07-c01-c02-harness/browser/review.mjs	2026-11-07 13:35:12.546542700 +1000
+@@ -3,7 +3,8 @@
+ //   layers      (15) the finding's DXF: three layers whose names agree in their first 60 characters (A shown, B frozen, C locked), one line on each, imported through Import DXF: three layers in the
+ //               Layers panel, each line on its own, B's hidden and not drawn, C's locked, A's drawn; names at most 60 characters and kept apart (A keeps its first 60, B and C end _2 and _3)
+ //   spline      (16) the finding's cubic at a thousandth of its size (1000 mm long, 1.016 mm from its chord at most) in a DXF SPLINE, imported: the lines the design draws for it stay within the import
+-//               tolerance of 1 mm of the true curve, computed here, and run from its start to its end
++//               tolerance of 1 mm of the true curve, computed here, and run from its start to its end. DERIVED COPY 2026-11-07: the file now writes the same curve as a DEGREE-4 SPLINE (not X-Ray's own form), because
++//               since 2026-10-31 (C-02) a clamped uniform cubic is read as ONE spline object and only any other SPLINE as straight pieces; the same cubic in X-Ray's own form is imported as well and read as a spline
+ //   consistency (17) Wall 2 on a layer Existing that is hidden when the drawing set is issued, shown since: Checks > Evidence & exports counts the layer shown differently; with the layer table
+ //               taken out of the saved issue (as a wave-28 issue has it) the check says the drawing layers were not measured, in a note, and never that the sheets still show the model
+ // Headless Chromium at desktop 1280x800 and tablet 834x1112.
+@@ -62,8 +63,11 @@
+ const NAME_B = "X".repeat(58) + "_2", NAME_C = "X".repeat(58) + "_3";
+ /** The finding's cubic, x = 1,000,000 t and y = 2112 t (1 - t) (t - 1/2), at a thousandth of its size: 1000 mm long, at most 1.016 mm from its chord, against the import tolerance of 1 mm. */
+ const SPLINE_FILE = [[0, 0], [1000 / 3, -3.52], [2000 / 3, 3.52], [1000, 0]];
+-const splineDxf = () => asDxf([{ name: "0" }], [["0", "SPLINE", "8", "0", "100", "AcDbSpline", "70", "8", "71", "3", "72", "8", "73", "4", ...[0, 0, 0, 0, 1, 1, 1, 1].flatMap((k) => ["40", String(k)]),
+-  ...SPLINE_FILE.flatMap(([x, y]) => ["10", String(x), "20", String(y), "30", "0"])].join("\n")]);
++/** The same curve as a degree-4 B-spline: the cubic's Bezier points raised one degree (Q0 = P0, Qi = i/4 P(i-1) + (1 - i/4) Pi, Q4 = P3), knots 0 0 0 0 0 1 1 1 1 1. Not X-Ray's own form, so the import reads it as straight pieces. */
++const ELEVATED = [0, 1, 2, 3, 4].map((i) => [0, 1].map((k) => (i === 0 ? SPLINE_FILE[0][k] : i === 4 ? SPLINE_FILE[3][k] : (i / 4) * SPLINE_FILE[i - 1][k] + (1 - i / 4) * SPLINE_FILE[i][k])));
++const splineDxf = (form = "elevated") => asDxf([{ name: "0" }], [["0", "SPLINE", "8", "0", "100", "AcDbSpline", "70", "8", ...(form === "own" ? ["71", "3", "72", "8", "73", "4"] : ["71", "4", "72", "10", "73", "5"]),
++  ...(form === "own" ? [0, 0, 0, 0, 1, 1, 1, 1] : [0, 0, 0, 0, 0, 1, 1, 1, 1, 1]).flatMap((k) => ["40", String(k)]),
++  ...(form === "own" ? SPLINE_FILE : ELEVATED).flatMap(([x, y]) => ["10", String(x), "20", String(y), "30", "0"])].join("\n")]);
+ /** The true curve in the design's coordinates (the design's y runs south, the file's north), as a cubic Bezier: the four control points of a clamped cubic with one span. */
+ const curveAt = (t) => { const p = SPLINE_FILE.map(([x, y]) => [x, -y]), u = 1 - t, w = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t]; return [0, 1].map((k) => w.reduce((s, wi, i) => s + wi * p[i][k], 0)); };
+ const toSegment = (q, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], len2 = dx * dx + dy * dy, t = len2 ? Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / len2)) : 0; return Math.hypot(q[0] - (a[0] + t * dx), q[1] - (a[1] + t * dy)); };
+@@ -161,9 +165,9 @@
+     const t = tools(page);
+     await t.start();
+     const file = splineDxf();
+-    keepFile("finding-16-spline.dxf", Buffer.from(file), "the finding's cubic at a thousandth of its size as one SPLINE: 1000 mm long, 1.016 mm from its chord at most");
++    keepFile("finding-16-spline.dxf", Buffer.from(file), "the finding's cubic at a thousandth of its size as one degree-4 SPLINE (the same curve; not X-Ray's own form): 1000 mm long, 1.016 mm from its chord at most");
+     await importDxf(page, { name: "finding-16-spline.dxf", mimeType: "application/dxf", buffer: Buffer.from(file) });
+-    const q = await t.stored(), segments = q.lines.map((l) => [l.a, l.b]);
++    const q = await t.stored(), segments = q.lines.map((l) => [l.a, l.b]), saidFirst = await page.locator(".arch-saved").innerText();
+     check("the spline is read as straight lines, more than two", segments.length > 2, segments.length);
+     const ordered = segments.every((s, i) => i === 0 || sameXY(s[0], segments[i - 1][1]));
+     check("the lines run end to end from the curve's start (0, 0) to its end (1000, 0)", ordered && sameXY(segments[0][0], [0, 0]) && sameXY(segments.at(-1)[1], [1000, 0]), { first: segments[0]?.[0], last: segments.at(-1)?.[1], ordered });
+@@ -172,9 +176,17 @@
+     check("everywhere along the true curve (20,001 points, computed here) the drawn lines are within the import tolerance of 1 mm", worst <= 1, { worstMm: Math.round(worst * 1e6) / 1e6, atT: where, lines: segments.length });
+     const drawn = (await Promise.all(q.lines.map((l) => marksOf(page, l.id)))).filter((n) => n > 0).length;
+     check("the plan draws every one of those lines", drawn === q.lines.length, { drawn, lines: q.lines.length });
++    check("the import says the spline was read as straight segments within 1 mm of the curve, and does not say it was read as a spline of X-Ray's own form (DERIVED COPY check)", /Splines were read as straight segments within 1 mm of the curve/.test(saidFirst) && !/Splines in X-Ray's own form/.test(saidFirst), saidFirst.slice(0, 300));
+     await t.fit();
+     await plan(page).evaluate((el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(300);
+     await shot(page, vp.name, "02-spline-imported.png", "the imported spline drawn as its lines: at this scale a straight metre, the 1 mm bend is far below a pixel; the check above measures it");
++    // DERIVED COPY: the same cubic in X-Ray's own form (degree 3, clamped uniform knots) is read as ONE spline object, with the sentence that says so and without the 'straight segments' sentence (which is only for other splines).
++    const own = splineDxf("own");
++    keepFile("finding-16-spline-own-form.dxf", Buffer.from(own), "the same cubic in X-Ray's own form: degree 3, clamped uniform knots, four control points");
++    await importDxf(page, { name: "finding-16-spline-own-form.dxf", mimeType: "application/dxf", buffer: Buffer.from(own) });
++    const r = await t.stored(), saidOwn = await page.locator(".arch-saved").innerText();
++    check("the same cubic in X-Ray's own form is read as ONE spline object with its four control points (y turned) and no lines (DERIVED COPY check)", (r.splines ?? []).length === 1 && r.lines.length === 0 && r.splines[0].controlPoints.length === 4 && r.splines[0].controlPoints.every(([x, y], i) => Math.abs(x - SPLINE_FILE[i][0]) < 1e-9 && Math.abs(y + SPLINE_FILE[i][1]) < 1e-9), r.splines?.[0]);
++    check("and the import says so, without the 'straight segments' sentence (DERIVED COPY check)", /Splines in X-Ray's own form \(a cubic with clamped uniform knots\) were read as splines with their control points/.test(saidOwn) && !/Splines were read as straight segments/.test(saidOwn), saidOwn.slice(0, 300));
+   },
+ 
+   async consistency({ page, vp, check }) {
+@@ -186,6 +198,7 @@
+     await press(page, t.layers.getByRole("button", { name: "Add layer", exact: true }));
+     await t.pick(wall2.id);
+     await press(page, t.layers.getByRole("button", { name: "Move selection", exact: true }));
++    await press(page, page.getByTestId("affected-items-preview").getByRole("button", { name: "Move", exact: true }));
+     await press(page, t.layers.getByRole("button", { name: "Hide layer Existing", exact: true }));
+     let p = await t.stored();
+     const existing = p.drawingLayers?.find((l) => l.name === "Existing");
