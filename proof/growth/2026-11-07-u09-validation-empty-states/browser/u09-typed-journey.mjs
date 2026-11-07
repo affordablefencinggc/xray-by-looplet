@@ -140,7 +140,9 @@ try {
       const design = await bodyText(page);
       // The first version of this check searched the whole page text for "Draw ... wall" and matched the tool buttons ("Drawing studio ... Wall"), so it never fired (a false pass found on the
       // second look at capture 02). It now reads only sentences: paragraph, status and note text inside the Design screen that START with an instruction verb and end in a full stop.
-      const sentences = await page.evaluate(() => [...document.querySelectorAll("p, [role=status], .arch-note, .arch-hint, .empty-state")].map((e) => (e.textContent || "").trim().replace(/\s+/g, " ")).filter((t) => t.length > 12));
+      // (Second correction: the first sentence-only version still matched "Add a wall, opening, slab or roof to begin the alteration schedule." inside a COLLAPSED alteration schedule panel, which no one
+      // sees; only visible text counts. See browser/probe/design-sentences.mjs.)
+      const sentences = await page.evaluate(() => [...document.querySelectorAll("p, [role=status], .arch-note, .arch-hint, .empty-state")].filter((e) => (e.checkVisibility ? e.checkVisibility() : e.offsetParent !== null)).map((e) => (e.textContent || "").trim().replace(/\s+/g, " ")).filter((t) => t.length > 12));
       const firstStep = sentences.filter((t) => /^(Draw|Add|Import|Start|Click|Choose|Pick|Press|Begin|Trace)\b[^.]{3,}\./.test(t));
       if (!firstStep.length) gap("empty-design-has-no-first-step-sentence", "with nothing drawn the Design screen says what to do first", { sentencesRead: sentences.slice(0, 6), header: design.match(/Design: [^]{0,80}?levels/)?.[0] ?? null, note: "it opens an empty editor with its tools and no instruction sentence; the Drawings screen points to it (No plan file? Draw it yourself in Design.)" });
       await shot(page, vp.name, "02-empty-design.png", "Design with nothing drawn: an empty editor, no first-step sentence");

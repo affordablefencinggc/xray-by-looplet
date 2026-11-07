@@ -44,7 +44,9 @@ const BREAKS = {
     // stale-open-deleted and stale-archive-confirm do not go through projectRecycleBin.ts and stay green.
     why: "Move to bin on a stale list goes through: the project is binned again with a new date over the other window's, and an unrelated change by the other window no longer makes the list refuse", red: ["stale-bin-twice-refused-in-words", "stale-bin-twice-wrote-nothing", "stale-bin-keeps-the-first-bin-date", "stale-unrelated-change-refused-in-words", "stale-unrelated-change-wrote-nothing", "stale-unrelated-change-step-error"], groups: ["stale"] },
   "ai-layout-cancel-inert": { file: "src/studio/architect/ArchitectAi.tsx", edits: [
-      { from: "              abort.current?.abort();\n          }}>Cancel</button>}", to: "              /* abort removed */\n          }}>Cancel</button>}" } ],
+      { from: "              abort.current?.abort();\n          }}>Cancel</button>}", to: "              void 0;\n          }}>Cancel</button>}" } ],
+    // FIRST ATTEMPT MISSED (kept as ...-FIRST-ATTEMPT-the-break-was-a-syntax-error.json): the first edit replaced the statement with a comment, which left `if (...)` with no body, so the file did
+    // not compile, the app never hydrated and both sizes ended in cancel-step-error. The edit above keeps a statement (`void 0;`), so the file compiles and only the abort is gone.
     // PREDICTION (before any red run): the request is not aborted, so 700 ms after Cancel the alert is empty (ai-layout-cancel-says-so fails) and 4 s later the proposal preview is drawn
     // (ai-layout-cancel-late-reply-is-discarded fails). The proposal is component state only, so ai-layout-cancel-wrote-nothing and the byte-for-byte design check are predicted to stay green.
     why: "the Cancel button of the AI layout no longer aborts the request", red: ["ai-layout-cancel-says-so", "ai-layout-cancel-late-reply-is-discarded"], groups: ["cancel"] },

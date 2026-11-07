@@ -1,0 +1,461 @@
+{
+  "schema": "xray.q12.journey/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "red:stale-bin-guards-removed",
+  "startedAt": "2026-11-07T12:23:18.679Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "2bf822b1d4cb40eb081e540b9b77bf87624019e9",
+    "subject": "proof(Q-12): final green journey (119 checks per size, 4 gaps), red predictions finalised before any Q-12 red run",
+    "changes": "M src/studio/projectRecycleBin.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "stale-open-deleted-the-row-is-listed-before-the-other-window-acts",
+          "pass": true
+        },
+        {
+          "id": "stale-open-deleted-refused-in-words",
+          "pass": true,
+          "pressed": "Open",
+          "said": "Project job-854e11ad-b463-4883-a1f6-20f0faf7e832 has no shelved record to open."
+        },
+        {
+          "id": "stale-open-deleted-wrote-nothing",
+          "pass": true,
+          "diff": [],
+          "registryChanged": false
+        },
+        {
+          "id": "stale-open-deleted-the-open-project-is-unchanged",
+          "pass": true
+        },
+        {
+          "id": "stale-open-deleted-no-uncaught-error",
+          "pass": true,
+          "errors": []
+        },
+        {
+          "id": "stale-bin-twice-the-row-is-listed-before-the-other-window-acts",
+          "pass": true
+        },
+        {
+          "id": "stale-bin-twice-refused-in-words",
+          "pass": false,
+          "pressed": "Move to bin",
+          "said": "Stale subject moved to the recycle bin. Its records and files are kept until you delete it permanently."
+        },
+        {
+          "id": "stale-bin-twice-wrote-nothing",
+          "pass": false,
+          "diff": [
+            "ls:xray:projects:v1"
+          ],
+          "registryChanged": true
+        },
+        {
+          "id": "stale-bin-twice-the-open-project-is-unchanged",
+          "pass": true
+        },
+        {
+          "id": "stale-bin-keeps-the-first-bin-date",
+          "pass": false,
+          "deletedAt": "2026-11-07T12:23:48.113Z"
+        },
+        {
+          "id": "stale-bin-twice-no-uncaught-error",
+          "pass": true,
+          "errors": []
+        },
+        {
+          "id": "stale-archive-confirm-the-row-is-listed-before-the-other-window-acts",
+          "pass": true
+        },
+        {
+          "id": "stale-archive-confirm-refused-in-words",
+          "pass": true,
+          "pressed": "Confirm archive",
+          "said": "The project library changed. Refresh it before trying again."
+        },
+        {
+          "id": "stale-archive-confirm-wrote-nothing",
+          "pass": true,
+          "diff": [],
+          "registryChanged": false
+        },
+        {
+          "id": "stale-archive-confirm-the-open-project-is-unchanged",
+          "pass": true
+        },
+        {
+          "id": "stale-archive-confirm-no-uncaught-error",
+          "pass": true,
+          "errors": []
+        },
+        {
+          "id": "stale-unrelated-change-the-row-is-listed-before-the-other-window-acts",
+          "pass": true
+        },
+        {
+          "id": "stale-unrelated-change-refused-in-words",
+          "pass": false,
+          "pressed": "Move to bin",
+          "said": "Stale subject moved to the recycle bin. Its records and files are kept until you delete it permanently."
+        },
+        {
+          "id": "stale-unrelated-change-wrote-nothing",
+          "pass": false,
+          "diff": [
+            "ls:xray:projects:v1"
+          ],
+          "registryChanged": true
+        },
+        {
+          "id": "stale-unrelated-change-the-open-project-is-unchanged",
+          "pass": true
+        },
+        {
+          "id": "stale-unrelated-change-step-error",
+          "pass": false,
+          "error": "locator.click: Timeout 20000ms exceeded. Call log: ?[2m - waiting for locator('li[data-project-id=\"job-30a16ee6-82a8-4070-8896-088d2ee34354\"]').getByRole('button', { name: 'Move to bin', exact: true })?[22m"
+        }
+      ],
+      "gaps": [
+        {
+          "id": "stale-open-deleted-does-not-say-what-to-do",
+          "status": "GAP",
+          "expected": "the refusal says what to do next (for example Refresh the library)",
+          "observed": {
+            "said": "Project job-854e11ad-b463-4883-a1f6-20f0faf7e832 has no shelved record to open."
+          }
+        },
+        {
+          "id": "stale-bin-twice-does-not-say-what-to-do",
+          "status": "GAP",
+          "expected": "the refusal says what to do next (for example Refresh the library)",
+          "observed": {
+            "said": "Stale subject moved to the recycle bin. Its records and files are kept until you delete it permanently."
+          }
+        },
+        {
+          "id": "stale-unrelated-change-does-not-say-what-to-do",
+          "status": "GAP",
+          "expected": "the refusal says what to do next (for example Refresh the library)",
+          "observed": {
+            "said": "Stale subject moved to the recycle bin. Its records and files are kept until you delete it permanently."
+          }
+        }
+      ],
+      "observed": [
+        {
+          "id": "stale-open-deleted-journal-line-added",
+          "value": {
+            "note": "only the app's recovery journal changed",
+            "keys": [
+              "ls:xray.recovery-journal/v1"
+            ]
+          }
+        },
+        {
+          "id": "stale-bin-twice-the-sentence",
+          "value": "Stale subject moved to the recycle bin. Its records and files are kept until you delete it permanently."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "stale-open-deleted-the-row-is-listed-before-the-other-window-acts",
+          "pass": true
+        },
+        {
+          "id": "stale-open-deleted-refused-in-words",
+          "pass": true,
+          "pressed": "Open",
+          "said": "Project job-70ebc4dc-467d-4cb9-9d57-c9469b3989eb has no shelved record to open."
+        },
+        {
+          "id": "stale-open-deleted-wrote-nothing",
+          "pass": true,
+          "diff": [],
+          "registryChanged": false
+        },
+        {
+          "id": "stale-open-deleted-the-open-project-is-unchanged",
+          "pass": true
+        },
+        {
+          "id": "stale-open-deleted-no-uncaught-error",
+          "pass": true,
+          "errors": []
+        },
+        {
+          "id": "stale-bin-twice-the-row-is-listed-before-the-other-window-acts",
+          "pass": true
+        },
+        {
+          "id": "stale-bin-twice-refused-in-words",
+          "pass": false,
+          "pressed": "Move to bin",
+          "said": "Stale subject moved to the recycle bin. Its records and files are kept until you delete it permanently."
+        },
+        {
+          "id": "stale-bin-twice-wrote-nothing",
+          "pass": false,
+          "diff": [
+            "ls:xray:projects:v1"
+          ],
+          "registryChanged": true
+        },
+        {
+          "id": "stale-bin-twice-the-open-project-is-unchanged",
+          "pass": true
+        },
+        {
+          "id": "stale-bin-keeps-the-first-bin-date",
+          "pass": false,
+          "deletedAt": "2026-11-07T12:25:04.607Z"
+        },
+        {
+          "id": "stale-bin-twice-no-uncaught-error",
+          "pass": true,
+          "errors": []
+        },
+        {
+          "id": "stale-archive-confirm-the-row-is-listed-before-the-other-window-acts",
+          "pass": true
+        },
+        {
+          "id": "stale-archive-confirm-refused-in-words",
+          "pass": true,
+          "pressed": "Confirm archive",
+          "said": "The project library changed. Refresh it before trying again."
+        },
+        {
+          "id": "stale-archive-confirm-wrote-nothing",
+          "pass": true,
+          "diff": [],
+          "registryChanged": false
+        },
+        {
+          "id": "stale-archive-confirm-the-open-project-is-unchanged",
+          "pass": true
+        },
+        {
+          "id": "stale-archive-confirm-no-uncaught-error",
+          "pass": true,
+          "errors": []
+        },
+        {
+          "id": "stale-unrelated-change-the-row-is-listed-before-the-other-window-acts",
+          "pass": true
+        },
+        {
+          "id": "stale-unrelated-change-refused-in-words",
+          "pass": false,
+          "pressed": "Move to bin",
+          "said": "Stale subject moved to the recycle bin. Its records and files are kept until you delete it permanently."
+        },
+        {
+          "id": "stale-unrelated-change-wrote-nothing",
+          "pass": false,
+          "diff": [
+            "ls:xray:projects:v1"
+          ],
+          "registryChanged": true
+        },
+        {
+          "id": "stale-unrelated-change-the-open-project-is-unchanged",
+          "pass": true
+        },
+        {
+          "id": "stale-unrelated-change-step-error",
+          "pass": false,
+          "error": "locator.click: Timeout 20000ms exceeded. Call log: ?[2m - waiting for locator('li[data-project-id=\"job-fe9868ca-8de1-479a-a902-f8e3d73958ca\"]').getByRole('button', { name: 'Move to bin', exact: true })?[22m"
+        }
+      ],
+      "gaps": [
+        {
+          "id": "stale-open-deleted-does-not-say-what-to-do",
+          "status": "GAP",
+          "expected": "the refusal says what to do next (for example Refresh the library)",
+          "observed": {
+            "said": "Project job-70ebc4dc-467d-4cb9-9d57-c9469b3989eb has no shelved record to open."
+          }
+        },
+        {
+          "id": "stale-bin-twice-does-not-say-what-to-do",
+          "status": "GAP",
+          "expected": "the refusal says what to do next (for example Refresh the library)",
+          "observed": {
+            "said": "Stale subject moved to the recycle bin. Its records and files are kept until you delete it permanently."
+          }
+        },
+        {
+          "id": "stale-unrelated-change-does-not-say-what-to-do",
+          "status": "GAP",
+          "expected": "the refusal says what to do next (for example Refresh the library)",
+          "observed": {
+            "said": "Stale subject moved to the recycle bin. Its records and files are kept until you delete it permanently."
+          }
+        }
+      ],
+      "observed": [
+        {
+          "id": "stale-open-deleted-journal-line-added",
+          "value": {
+            "note": "only the app's recovery journal changed",
+            "keys": [
+              "ls:xray.recovery-journal/v1"
+            ]
+          }
+        },
+        {
+          "id": "stale-bin-twice-the-sentence",
+          "value": "Stale subject moved to the recycle bin. Its records and files are kept until you delete it permanently."
+        }
+      ]
+    }
+  ],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "RED AS EXPECTED",
+  "break": "stale-bin-guards-removed",
+  "breakWhy": "Move to bin on a stale list goes through: the project is binned again with a new date over the other window's, and an unrelated change by the other window no longer makes the list refuse",
+  "predictedRed": [
+    "stale-bin-twice-refused-in-words",
+    "stale-bin-twice-wrote-nothing",
+    "stale-bin-keeps-the-first-bin-date",
+    "stale-unrelated-change-refused-in-words",
+    "stale-unrelated-change-wrote-nothing",
+    "stale-unrelated-change-step-error"
+  ],
+  "hostileFiles": {
+    "svg-script": {
+      "name": "script.svg",
+      "bytes": 470,
+      "sha256": "0ff91b69e058ae4e5566430b2b9f7dd4f27dfcf23df1ac5bc88f4ec1a081d3cd",
+      "why": "an SVG that carries a script element, an onload handler, an embedded page with an onerror image and an external image"
+    },
+    "svg-entity": {
+      "name": "entity.svg",
+      "bytes": 246,
+      "sha256": "6012d241adda3cc0343831362b45050906d6491983f78df4739b110c74c0a749",
+      "why": "an SVG with a document type declaration and an internal entity"
+    },
+    "svg-nonfinite": {
+      "name": "huge.svg",
+      "bytes": 131,
+      "sha256": "6e8b41ed0343dd70d263911054b5dbeb865a3b0ab132f9dae6ee1d410b7e6d60",
+      "why": "an SVG whose size is 1e308 and whose view box is not finite"
+    },
+    "dxf-absurd-numbers": {
+      "name": "absurd.dxf",
+      "bytes": 130,
+      "sha256": "f1c297534edb0f44e2b4a84936c094a0f27b6b4be7b5f01dea8ef04af35490c8",
+      "why": "a DXF whose line coordinates are 1e308, -1e308 and not a number"
+    },
+    "dxf-truncated": {
+      "name": "truncated.dxf",
+      "bytes": 51,
+      "sha256": "6ce94e74ea472d53d2e96ba17272cece81067766d06d2b8d54bf97280b6a0a48",
+      "why": "a DXF cut off in the middle of an entity"
+    },
+    "pdf-no-pages": {
+      "name": "no-pages.pdf",
+      "bytes": 77,
+      "sha256": "68d3dbe223d4659eb030429ecc280a437eb6e9b042a59797cbbd9e16f56c1d56",
+      "why": "a PDF with a catalogue and a trailer and no pages"
+    },
+    "control-dxf-end-marker-only": {
+      "name": "end-marker.dxf",
+      "bytes": 6,
+      "sha256": "816d06718ab83c208f949de4fbef316624b2db32b5d496df9bd44f83d53aa453",
+      "why": "a control: six bytes that end a DXF but carry no section (my first fixture for owner question 2; documents.ts detectKind does not recognise it)"
+    },
+    "signature-only-dwg": {
+      "name": "six-bytes.dwg",
+      "bytes": 6,
+      "sha256": "82a851544745f0f2200d4af460ba564df4cec02327d7f30d361717fde235b5e0",
+      "why": "six bytes that are only a DWG version signature"
+    },
+    "signature-only-dxf": {
+      "name": "ten-bytes.dxf",
+      "bytes": 10,
+      "sha256": "851b457ca99357cef2e27f8da979e8880f69767c85a36a568a3988e7445d7b60",
+      "why": "ten bytes that are only the start of a DXF section"
+    },
+    "signature-only-svg": {
+      "name": "six-bytes.svg",
+      "bytes": 6,
+      "sha256": "d4dc56669143034f31aa309635d4113d9ad76a02b1739da22c965ed2049be9e6",
+      "why": "six bytes that are only an SVG start tag"
+    }
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "counts": [
+    {
+      "viewport": "desktop-1280x800",
+      "checks": 21,
+      "passed": 15,
+      "gaps": 3,
+      "observed": 2
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "checks": 21,
+      "passed": 15,
+      "gaps": 3,
+      "observed": 2
+    }
+  ],
+  "failedChecks": [
+    "stale-bin-keeps-the-first-bin-date",
+    "stale-bin-twice-refused-in-words",
+    "stale-bin-twice-wrote-nothing",
+    "stale-unrelated-change-refused-in-words",
+    "stale-unrelated-change-step-error",
+    "stale-unrelated-change-wrote-nothing"
+  ],
+  "failedPerSize": {
+    "desktop-1280x800": [
+      "stale-bin-keeps-the-first-bin-date",
+      "stale-bin-twice-refused-in-words",
+      "stale-bin-twice-wrote-nothing",
+      "stale-unrelated-change-refused-in-words",
+      "stale-unrelated-change-step-error",
+      "stale-unrelated-change-wrote-nothing"
+    ],
+    "tablet-834x1112": [
+      "stale-bin-keeps-the-first-bin-date",
+      "stale-bin-twice-refused-in-words",
+      "stale-bin-twice-wrote-nothing",
+      "stale-unrelated-change-refused-in-words",
+      "stale-unrelated-change-step-error",
+      "stale-unrelated-change-wrote-nothing"
+    ]
+  },
+  "finishedAt": "2026-11-07T12:25:55.481Z",
+  "restored": {
+    "src/studio/projectRecycleBin.ts": true
+  }
+}
