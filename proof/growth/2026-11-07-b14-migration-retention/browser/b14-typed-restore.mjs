@@ -42,7 +42,11 @@ const BREAKS = {
   "recovery-copy-without-design": { file: "src/studio/workspaceRestoreStorage.ts", from: "{ ...ports, records: readBackupRecords }", to: "{ ...ports, records: async (a, b) => ({ ...(await readBackupRecords(a, b)), architecture: null }) }",
     why: "the recovery copy a restore saves first no longer carries the design", red: ["recoveryOneHoldsEdits", "reversalRestoresS2", "recoveryTwoHoldsEditAfterRestore", "recoveryThreeHoldsWhatWasThere"] },
   "restore-skips-design": { file: "src/studio/workspaceRestorePlan.ts", from: '[architectKey(target.id), "Architectural design", backup.records.architecture],', to: '[architectKey(target.id), "Architectural design", null],',
-    why: "a restore never writes the design record", red: ["v3RestoreWritesPackageDesign", "reversalRestoresS2", "v2RestoreWritesPackageDesign"] },
+    why: "a restore never writes the design record",
+    // FIRST PREDICTION (committed in d972c6135, MISSED): ["v3RestoreWritesPackageDesign", "reversalRestoresS2", "v2RestoreWritesPackageDesign"]. I read the null as "not carried, leave what is there"; the planner treats a null
+    // record as "remove it", so each restore also DELETES the design: editAfterRestore (it needs the restored S1 values under the typed edit) and recoveryThreeHoldsWhatWasThere (it needs a non-null design to compare with) fail as well.
+    // The set below is the corrected prediction, written after the first run showed the miss; the first run is kept as ...-FIRST-ATTEMPT-prediction-missed.json.
+    red: ["editAfterRestore", "recoveryThreeHoldsWhatWasThere", "reversalRestoresS2", "v2RestoreWritesPackageDesign", "v3RestoreWritesPackageDesign"] },
   "journal-retention": { file: "src/studio/workspaceRestoreStorage.ts", from: 'store.delete("active"); done();', to: 'store.delete("active"); store.delete(previous.id); done();',
     why: "finishing a restore deletes its journal record instead of retaining it", red: ["journalKeepsThreeOperations"] },
 };

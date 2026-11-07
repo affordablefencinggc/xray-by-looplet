@@ -25,9 +25,11 @@ import { snapshotStorage } from "./storage-lib.mjs";
 const baseUrl = process.argv[2] ?? "http://127.0.0.1:8128/";
 const redArg = (process.argv.find((a) => a.startsWith("--expect-red=")) ?? "").slice(13);
 const red = Boolean(redArg);
+// --before-tab-fix: the run on the code BEFORE the assistant-tab fix; its prediction (written first) is that exactly assistantTabBack fails at both sizes.
+const beforeTabFix = process.argv.includes("--before-tab-fix");
 const packageDir = join(import.meta.dirname, ".."), repoRoot = join(packageDir, "..", "..", "..");
 const vpSuffix = viewportFilter() ? "-" + viewportFilter() : "";
-const resultPath = join(import.meta.dirname, `b08-typed-bin${red ? "-red-" + redArg : ""}${vpSuffix}.json`);
+const resultPath = join(import.meta.dirname, `b08-typed-bin${red ? "-red-" + redArg : ""}${beforeTabFix ? "-before-tab-fix" : ""}${vpSuffix}.json`);
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120"><title>Synthetic B-08 source</title><rect x="8" y="8" width="224" height="104" fill="none" stroke="#173b38" stroke-width="2"/></svg>';
 const DRAWING = "b08-source-drawing.svg";
@@ -67,7 +69,8 @@ const NAMES = {
   backupsKeptWhileBinned: "the saved backup K1 is still in the backup library while the project is in the bin",
   restoredToActive: "Restore puts the project back under Active",
   registryBytesBack: "the registry is back to its exact bytes from before the bin",
-  everyRecordBack: "after the restore every stored record is what it was before the bin, apart from the assistant's project tabs",
+  everyRecordBack: "after the restore every stored record is what it was before the bin, apart from the assistant's project tabs and the place remembered for them",
+  assistantTabBack: "after Restore the assistant's project tabs are exactly what they were before the bin: the project's tab is back where it was",
   openedAfterRestore: "opened from the library the project is project 1: its name, the typed design, the typed wall length and the drawing's SHA-256 are what was typed and opened",
   undoHistoryIntact: "the design's undo history survived: three Undo steps give revision A, then no address, then the default design name, and three Redo steps give back C, 7 Sample Lane and Plan K",
   wallRemovalUndoable: "a wall removed by accident comes back with Undo, with its typed length of 4200 mm",
@@ -89,7 +92,7 @@ const jobIdOf = (page) => page.evaluate(() => { try { return JSON.parse(localSto
 const lsRaw = (page, key) => page.evaluate((k) => localStorage.getItem(k), key);
 const snap = async (page) => { await page.waitForTimeout(1300); return snapshotStorage(page); };
 const UI_MEMORY = /^(xray:(last-pane|top-row):v\d+:|xray\.(model-section|model-visibility)\/v\d+:|xray\.rail-layout\.v\d+$|xray:assistant-(panel|rail):v\d+$|loglevel$)/;
-const TABS_KEY = "xray:assistant-project-tabs:v1", REGISTRY_KEY = "xray:projects:v1";
+const TABS_KEY = "xray:assistant-project-tabs:v1", REGISTRY_KEY = "xray:projects:v1", MEMORY_KEY = "xray:assistant-project-tabs:binned:v1";
 const ownedBy = (key, id) => key.includes(id) || key.includes(encodeURIComponent(id));
 function diffStorage(a, b) {
   const d = { added: [], removed: [], changed: [] };
@@ -230,7 +233,7 @@ try {
     await check(size, "binnedGoneFromActive", async () => ({ ok: !activeText.includes(job1) && !archivedText.includes(job1) && binText.includes(job1) && /Kept until .*30 days left/.test(binText), inActive: activeText.includes(job1), inArchived: archivedText.includes(job1), inBin: binText.includes(job1), retention: (binText.match(/Kept until[^.]*\./) ?? [null])[0] }));
     const sBin = await snap(page), dBin = diffStorage(sPre, sBin), tabsBin = await lsRaw(page, TABS_KEY);
     const touchedProjectRecords = allDiff(dBin).filter((k) => ownedBy(k, job1) || ownedBy(k, job2));
-    await check(size, "binLeavesEveryRecord", async () => ({ ok: touchedProjectRecords.length === 0 && allDiff(dBin).every((k) => k === "ls:" + REGISTRY_KEY || k === "ls:" + TABS_KEY) && dBin.changed.includes("ls:" + REGISTRY_KEY), diff: dBin, touchedProjectRecords }));
+    await check(size, "binLeavesEveryRecord", async () => ({ ok: touchedProjectRecords.length === 0 && allDiff(dBin).every((k) => k === "ls:" + REGISTRY_KEY || k === "ls:" + TABS_KEY || k === "ls:" + MEMORY_KEY) && dBin.changed.includes("ls:" + REGISTRY_KEY), diff: dBin, touchedProjectRecords }));
     const lib1 = await backupLibrary(page);
     await check(size, "backupsKeptWhileBinned", async () => ({ ok: lib1.some((b) => b.name === "K1" && b.jobName === T.p1.project), library: lib1.map((b) => b.name) }));
     // ---- Restore from the bin
@@ -242,18 +245,23 @@ try {
     await check(size, "restoredToActive", async () => ({ ok: activeAfter.includes(job1) && !archivedAfter.includes(job1), inActive: activeAfter.includes(job1), inArchived: archivedAfter.includes(job1) }));
     const sRest = await snap(page), dRest = diffStorage(sPre, sRest), registryRest = await lsRaw(page, REGISTRY_KEY), tabsRest = await lsRaw(page, TABS_KEY);
     await check(size, "registryBytesBack", async () => ({ ok: registryRest === registryPre, equal: registryRest === registryPre }));
-    await check(size, "everyRecordBack", async () => ({ ok: allDiff(dRest).every((k) => k === "ls:" + TABS_KEY), diff: dRest }));
+    await check(size, "everyRecordBack", async () => ({ ok: allDiff(dRest).every((k) => k === "ls:" + TABS_KEY || k === "ls:" + MEMORY_KEY), diff: dRest }));
     // the link: the assistant's tab list (recorded, not a pass): the person's own project tabs
     const tabsOf = (raw) => { try { const v = JSON.parse(raw); return Array.isArray(v) ? v : (v?.tabs ?? v); } catch { return raw; } };
     found.tabs = { beforeBin: tabsOf(tabsPre), whileBinned: tabsOf(tabsBin), afterRestore: tabsOf(tabsRest) };
-    const tabsBackAsBefore = tabsRest === tabsPre;
-    evidence.gaps.push({ viewport: size, id: "g1-assistant-tab-comes-back", status: tabsBackAsBefore ? "met" : "GAP", expected: "after Restore the assistant's project tabs are what they were before the bin (the project is listed as it was)",
-      observed: { beforeBin: JSON.stringify(tabsOf(tabsPre)).replace(new RegExp(job1, "g"), "<project 1>").replace(new RegExp(job2, "g"), "<project 2>"), afterRestore: JSON.stringify(tabsOf(tabsRest)).replace(new RegExp(job1, "g"), "<project 1>").replace(new RegExp(job2, "g"), "<project 2>") } });
+    // The first version of this journey recorded this as a gap (g1); the chief's GO turned it into a check, red on the code before the fix (--before-tab-fix) and green after.
+    const named = (raw) => JSON.stringify(tabsOf(raw)).replace(new RegExp(job1, "g"), "<project 1>").replace(new RegExp(job2, "g"), "<project 2>");
+    await check(size, "assistantTabBack", async () => ({ ok: tabsRest === tabsPre, beforeBin: named(tabsPre), whileBinned: named(tabsBin), afterRestore: named(tabsRest) }));
     await shot(page, vp.name, "03-restored-to-active.png", "after Restore: Kept project is listed under Active again");
     // ---- open it again
     let entryTab = "Active";
     await page.getByRole("button", { name: "Active", exact: true }).last().click(); await page.waitForTimeout(800);
-    if (!(await libraryEntry(page, job1).count())) { await page.getByRole("button", { name: "Archived", exact: true }).last().click(); await page.waitForTimeout(800); entryTab = "Archived"; }
+    if (!(await libraryEntry(page, job1).count())) {
+      // a project that is not under Active (a break sends it to Archived): a person would press Restore there to unarchive it, then Open it
+      await page.getByRole("button", { name: "Archived", exact: true }).last().click(); await page.waitForTimeout(800); entryTab = "Archived";
+      await libraryEntry(page, job1).getByRole("button", { name: "Restore", exact: true }).click(); await page.waitForTimeout(1200);
+      await page.getByRole("button", { name: "Active", exact: true }).last().click(); await page.waitForTimeout(800);
+    }
     await libraryEntry(page, job1).getByRole("button", { name: "Open", exact: true }).click(); await waitJob(page, job1); await closeDialogs(page);
     found.openedFrom = entryTab;
     await openDesign(page);
@@ -295,7 +303,7 @@ try {
   const exact = failed.length === expectedRed.length && expectedRed.every((id, i) => failed[i] === id);
   const perSize = Object.fromEntries(["desktop", "tablet"].filter((s) => results.some((r) => r.viewport === s)).map((s) => [s, results.filter((r) => r.viewport === s && !r.ok).map((r) => r.id).sort()]));
   evidence.failedChecks = failed; evidence.expectedRed = expectedRed; evidence.failedPerSize = perSize;
-  if (!brk) assert.deepEqual(failed, [], "every check holds: " + failed.join(", "));
+  if (!brk) assert.deepEqual(failed, beforeTabFix ? ["assistantTabBack"] : [], (beforeTabFix ? "only assistantTabBack fails before the fix: " : "every check holds: ") + failed.join(", "));
   else assert.ok(exact && Object.values(perSize).every((ids) => JSON.stringify(ids) === JSON.stringify(expectedRed)), `the break failed exactly its checks; failed ${JSON.stringify(perSize)} expected ${JSON.stringify(expectedRed)}`);
   assert.deepEqual(evidence.browserErrors.filter((e) => !/quota/i.test(e)), [], "no browser errors");
   finish(evidence, resultPath, null);
