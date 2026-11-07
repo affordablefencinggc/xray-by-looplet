@@ -214,7 +214,7 @@ test("C-08: a dimension that follows an element is moved only with it, and a cop
   free.bRef = { id: p.walls[0].id, end: "b" };
   const alone = transformSelection(p, [free.id], { kind: "move", dx: 100, dy: 0 });
   assert.match(alone.refusal ?? "", /^Nothing selected can be changed on its own\./);
-  assert.match(alone.notes[0], /^Free dimension follows Wall 1, which is not selected, so it stays where it is\./);
+  assert.equal(alone.notes[0], "Free dimension from 0, 0 to 9000, 0 follows Wall 1, which is not selected, so it stays where it is. Select that too, or stop the dimension following it.", "the sentence names the dimension by where it is, as the rows of the same card do");
   const together = transformSelection(p, [free.id, p.walls[0].id], { kind: "move", dx: 100, dy: 0 });
   assert.equal(together.refusal, null);
   assert.deepEqual([together.draft.freeDimensions![0].a, together.draft.freeDimensions![0].b], [[100, 0], [9100, 0]], "moved with its wall, so it stays on the wall's ends");
@@ -228,7 +228,31 @@ test("C-08: a dimension that follows an element is moved only with it, and a cop
   const kept = only.draft.freeDimensions![1] as unknown as Followed;
   assert.ok(!("aRef" in kept) && !("bRef" in kept), "copied without its wall, it has no references");
   assert.deepEqual([kept.a, kept.b], [[0, 7000], [9000, 7000]]);
-  assert.match(only.notes.join(" "), /copied as fixed points, because the element it follows was not copied/);
+  assert.deepEqual(only.notes.filter((n) => /fixed points/.test(n)), ["Free dimension from 0, 0 to 9000, 0 was copied as fixed points, because the element it follows was not copied."], "the sentence names the dimension that was copied as fixed points by where it is");
+});
+
+test("C-08: a note about a free dimension names it by where it is, so two free dimensions that follow different walls are told apart both in the refusal to move one alone and in the copy that leaves its wall behind", () => {
+  const p = c08Design();
+  type Followed = { id: string; a: [number, number]; b: [number, number]; aRef?: unknown; bRef?: unknown };
+  const [wall1, wall2] = p.walls;
+  const first = p.freeDimensions![0] as unknown as Followed;
+  first.aRef = { id: wall1.id, end: "a" };
+  first.bRef = { id: wall1.id, end: "b" };
+  const second = { id: "c08-free-2", revision: 1, levelId: p.levels[0].id, a: [...wall2.a], b: [...wall2.b], offset: 400, aRef: { id: wall2.id, end: "a" }, bRef: { id: wall2.id, end: "b" } };
+  p.freeDimensions!.push(second as unknown as NonNullable<ArchitectProject["freeDimensions"]>[number]);
+  const refused = transformSelection(p, [first.id, second.id], { kind: "move", dx: 100, dy: 0 });
+  assert.match(refused.refusal ?? "", /^Nothing selected can be changed on its own\./);
+  assert.deepEqual(refused.notes, [
+    "Free dimension from 0, 0 to 9000, 0 follows Wall 1, which is not selected, so it stays where it is. Select that too, or stop the dimension following it.",
+    "Free dimension from 9000, 0 to 9000, 6000 follows Wall 2, which is not selected, so it stays where it is. Select that too, or stop the dimension following it.",
+  ], "each of the two is named, and they are not the same words");
+  const copied = copySelection(p, [first.id, second.id], { kind: "line", dx: 0, dy: 7000, copies: 1 });
+  assert.equal(copied.refusal, null);
+  assert.deepEqual(copied.notes.filter((n) => /fixed points/.test(n)), [
+    "Free dimension from 0, 0 to 9000, 0 was copied as fixed points, because the element it follows was not copied.",
+    "Free dimension from 9000, 0 to 9000, 6000 was copied as fixed points, because the element it follows was not copied.",
+  ], "the card says it once for each dimension that lost the wall it followed, not once for both");
+  assert.equal(copied.draft.freeDimensions!.length, 4, "both were copied");
 });
 
 test("C-08: the centre of a selection is the centre of the box round it, the words of a preview say what is done, and moving and moving back (or turning and turning back) returns the design to what it was", () => {
@@ -338,7 +362,7 @@ test("C-08 with C-12: a dimension that follows a wall is not moved on its own, m
   const p = withFollowing(), wall = p.walls[0];
   const alone = transformSelection(p, ["c12-follow"], { kind: "move", dx: 0, dy: 500 });
   assert.match(alone.refusal ?? "", /^Nothing selected can be changed on its own\./);
-  assert.match(alone.notes.join(" "), /Free dimension follows Wall 1, which is not selected/);
+  assert.match(alone.notes.join(" "), /Free dimension from 0, 0 to 9000, 0 follows Wall 1, which is not selected/);
   const both = transformSelection(p, ["c12-follow", wall.id], { kind: "move", dx: 0, dy: 500 });
   assert.equal(both.refusal, null);
   assert.deepEqual(validateProject(both.draft).freeDimensions![0].a, [0, 500]);

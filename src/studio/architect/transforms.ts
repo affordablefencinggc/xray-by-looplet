@@ -4,6 +4,7 @@ import { rooms } from "./geometry.ts";
 import { SECTION_ID, entityLabel, kindIndex } from "./selection.ts";
 import { flattenSpline } from "./draftingCurves.ts";
 import { carriedRoofs } from "./transformCarriedRoofs.ts";
+import { placedLabel } from "./affectedNames.ts";
 
 /**
  * C-08: move, rotate, scale and copy. Each is built as a draft of the whole design (the design given is never changed), so the same preview, refusal and single undo as every other batch edit apply
@@ -137,7 +138,7 @@ function sort(p: ArchitectProject, ids: readonly string[], forCopy: boolean): So
       const stuck = [refsOf(d).aRef, refsOf(d).bRef].find((ref) => ref && !moving.has(ref.id));
       if (stuck) {
         moving.delete(d.id);
-        notes.push(`${entityLabel(p, d.id)} follows ${entityLabel(p, stuck.id)}, which is not selected, so it stays where it is. Select that too, or stop the dimension following it.`);
+        notes.push(`${placedLabel(p, d.id)} follows ${entityLabel(p, stuck.id)}, which is not selected, so it stays where it is. Select that too, or stop the dimension following it.`);
       }
     }
   return { chosen, wallIds, notes, moving };
@@ -328,7 +329,7 @@ function copyOnce(q: ArchitectProject, p: ArchitectProject, sorted: Sorted, at: 
       if (!ref) continue;
       const mapped = made.get(ref.id);
       if (mapped) ref.id = mapped;
-      else { delete refsOf(copy)[key]; notes.add(`${entityLabel(p, d.id)} was copied as fixed points, because the element it follows was not copied.`); }
+      else { delete refsOf(copy)[key]; notes.add(`${placedLabel(p, d.id)} was copied as fixed points, because the element it follows was not copied.`); }
     }
     q.freeDimensions = [...(q.freeDimensions ?? []), copy];
     created.push(copy.id);
