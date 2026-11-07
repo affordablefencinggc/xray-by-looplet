@@ -1,0 +1,23 @@
+--- 2026-10-31-c08-copy-to-level/browser/copy-to-level.mjs	2026-10-31 15:25:46.493923700 +1000
++++ 2026-11-07-c08-analysis-1031-derived/browser/copy-to-level.mjs	2026-11-07 19:43:36.126894200 +1000
+@@ -108,7 +108,8 @@
+   const picked = await t.selectedIds();
+   check("a window over the plan selects every wall, opening, room tag and the slab of Ground", picked.length === carriers && [...start.walls, ...start.openings, ...start.roomTags, ...start.slabs].every((e) => picked.includes(e.id)), { picked: picked.length, wanted: carriers });
+   check("the panel is in the inspector", await t.openPanel());
+-  check("'Copy as' offers 'One copy on another level'", (await page.getByLabel("Copy as", { exact: true }).locator("option", { hasText: "One copy on another level" }).count()) === 1);
++  // DERIVED 2026-11-07: the option reads "To another level" since wave 72 (the longer text was cut off in the select at 834 px; transformPanelLabels.test.ts asserts the new words)
++  check("'Copy as' offers 'To another level'", (await page.getByLabel("Copy as", { exact: true }).locator("option", { hasText: "To another level" }).count()) === 1);
+   await t.copyToLevelAsk();
+   check("with one level the panel says to add a level first", /This design has one level\. Add a level/.test(await page.locator("details.arch-transform").innerText()));
+   const refused = flat(await t.preview.innerText());
+@@ -143,7 +144,9 @@
+   await t.apply();
+   const one = await storedProject(page);
+   const copiedWalls = one.walls.slice(grid0.walls), copiedOpenings = one.openings.slice(grid0.openings);
+-  check("Copy added one copy of every wall, opening, room tag and the slab, with the wall dimensions, and the preview counted them all", one.walls.length === 2 * grid0.walls && one.openings.length === 2 * grid0.openings && one.roomTags.length === 2 * grid0.tags && one.slabs.length === 2 * grid0.slabs && one.dimensions.length === 2 * grid0.dims && listed === carriers + grid0.dims, { listed, walls: one.walls.length, openings: one.openings.length, tags: one.roomTags.length, slabs: one.slabs.length, dims: one.dimensions.length });
++  // DERIVED 2026-11-07: since wave 75 a roof goes with the walls it stands over (transformCarriedRoofs.ts), so a copy of the whole of Ground adds a copy of its roof too and the preview counts it: one more object than the 2026-10-31 sum
++  const roofsAdded = (one.roofs ?? []).length - (start.roofs ?? []).length;
++  check("Copy added one copy of every wall, opening, room tag and the slab, with the wall dimensions, AND one copy of the roof that stands over the walls, and the preview counted them all", one.walls.length === 2 * grid0.walls && one.openings.length === 2 * grid0.openings && one.roomTags.length === 2 * grid0.tags && one.slabs.length === 2 * grid0.slabs && one.dimensions.length === 2 * grid0.dims && roofsAdded === 1 && listed === carriers + grid0.dims + roofsAdded, { listed, walls: one.walls.length, openings: one.openings.length, tags: one.roomTags.length, slabs: one.slabs.length, dims: one.dimensions.length, roofsAdded });
+   check("every copy is on Level 1 and every original is still on Ground", copiedWalls.every((w) => w.levelId === upper.id) && one.roomTags.slice(grid0.tags).every((r) => r.levelId === upper.id) && one.slabs.slice(grid0.slabs).every((s) => s.levelId === upper.id) && one.walls.slice(0, grid0.walls).every((w) => w.levelId === ground.id));
+   check("the copies stand where the originals do (no shift)", copiedWalls.every((w, i) => nearPoint(w.a, start.walls[i].a) && nearPoint(w.b, start.walls[i].b)));
+   const names = one.walls.map((w) => w.name), tags = one.openings.map((o) => o.tag);

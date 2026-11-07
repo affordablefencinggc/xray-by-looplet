@@ -1,0 +1,595 @@
+{
+  "schema": "xray.c08.transforms/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-07T09:05:30.210Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "b281600165736e2e8656dc4bad900f0afbc1391e",
+    "subject": "docs(register): wave 97: PH-01 updated (repair level and copy preview fixes, second journey) and F-10 updated (second timesheet journey); both stay partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "move",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "a window dragged over the right half took wall 2, wall 5, the door D02 in wall 5 and the WORKSHOP tag",
+              "ok": true,
+              "detail": "[\"4a7dea10-a3c7-4e2d-8396-5b1f7556368c\",\"1200f404-3e0a-48ce-8c96-25c2223b49ad\",\"d6b59f0b-f958-434b-a640-4cc31f8879a1\",\"59e4ed5f-d95f-4835-9995-3f78e44f8131\"]"
+            },
+            {
+              "name": "the inspector has the Move, rotate, scale or copy panel",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the preview lists exactly walls 2 and 5 and the WORKSHOP tag by id (the door and the dimension a wall hosts are stored against it, so they are not changed)",
+              "ok": true,
+              "detail": "[\"WORKSHOP\",\"Wall 2\",\"Wall 5\"]"
+            },
+            {
+              "name": "it counts them and says nothing has changed yet",
+              "ok": true,
+              "detail": "Move 2 walls, 1 opening, 1 room tag by 500, 250 mm\n\n3 items will change. Nothing has changed yet.\n\n4a7dea10 Wall 2 a 9000, 0 -> 9500, 250, b 9000, 6000 -> 9500, 6250\n1200f404 Wall 5 a 6000, 0 -> 6500, 250, b 6000, 6000 -> 6500, 6250\n59e4ed5f WORKSHOP point 7500, 3000 -> 8000, 3250\n\nThe closed rooms on Ground change: 2 before, 0 after.\n\nMove\nCancel"
+            },
+            {
+              "name": "its title says what is done to what",
+              "ok": true,
+              "detail": "Move 2 walls, 1 opening, 1 room tag by 500, 250 mm\n\n3 items will change. Nothing has changed yet.\n\n4a7dea10 Wall 2 a 9000, 0 -> 9500, 250, b 9000, 6000 -> 9500, 6250\n1200f404 Wall 5 a 6000, 0 -> 6500, 250, b 6000, 6000 -> 6500, 6250\n59e4ed5f WORKSHOP point 7500, 3000 -> 8000, 3250\n\nThe closed rooms on Ground change: 2 before, 0 after.\n\nMove\nCancel"
+            },
+            {
+              "name": "each wall shows where its ends were and where they will be, and the WORKSHOP tag its point",
+              "ok": true,
+              "detail": "Move 2 walls, 1 opening, 1 room tag by 500, 250 mm\n\n3 items will change. Nothing has changed yet.\n\n4a7dea10 Wall 2 a 9000, 0 -> 9500, 250, b 9000, 6000 -> 9500, 6250\n1200f404 Wall 5 a 6000, 0 -> 6500, 250, b 6000, 6000 -> 6500, 6250\n59e4ed5f WORKSHOP point 7500, 3000 -> 8000, 3250\n\nThe closed rooms on Ground change: 2 before, 0 after.\n\nMove\nCancel"
+            },
+            {
+              "name": "it warns that the closed rooms will change, because only part of the building moves",
+              "ok": true,
+              "detail": "Move 2 walls, 1 opening, 1 room tag by 500, 250 mm\n\n3 items will change. Nothing has changed yet.\n\n4a7dea10 Wall 2 a 9000, 0 -> 9500, 250, b 9000, 6000 -> 9500, 6250\n1200f404 Wall 5 a 6000, 0 -> 6500, 250, b 6000, 6000 -> 6500, 6250\n59e4ed5f WORKSHOP point 7500, 3000 -> 8000, 3250\n\nThe closed rooms on Ground change: 2 before, 0 after.\n\nMove\nCancel"
+            },
+            {
+              "name": "while the preview is shown the saved design has not changed",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Cancel removes the preview and leaves the design exactly as it was",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Apply moved wall 2 by exactly 500 across and 250 down",
+              "ok": true,
+              "detail": "[[9500,250],[9500,6250]]"
+            },
+            {
+              "name": "and wall 5, and the WORKSHOP tag",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "every id is still there and the walls that were not selected are as they were",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the door in wall 5 and the dimensions came with their walls: they are stored against the wall and were not touched",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it was one saved change",
+              "ok": true,
+              "detail": "2 to 3"
+            },
+            {
+              "name": "the plan draws wall 5 500 mm to the right and 250 mm lower",
+              "ok": true,
+              "detail": "{\"dx\":21.384765625,\"wantedDx\":21.384765625,\"dy\":10.6923828125,\"wantedDy\":10.6923828125}"
+            },
+            {
+              "name": "the same four objects are still selected",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Undo names the change",
+              "ok": true,
+              "detail": "Undo: edit 2 walls and room tag"
+            },
+            {
+              "name": "one Undo gives back the design as it was",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "1200<90 moved wall 5 by 1200 mm along +Y and no sideways (a quarter turn lands on exact values, not 6.1e-17 of drift)",
+              "ok": true,
+              "detail": "[6000,1200]"
+            },
+            {
+              "name": "and Undo gives it back",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a move of 0,0 is refused in words and cannot be applied",
+              "ok": true,
+              "detail": "Move 2 walls, 1 opening, 1 room tag by 0, 0 mm\n\nNothing would change.\n\nA move of 0, 0 changes nothing.\n\nMove\nCancel"
+            },
+            {
+              "name": "an entry that is not a step says how to type one and shows no preview",
+              "ok": true,
+              "detail": "Type a length (4500), a length and angle (4500<30), coordinates (1200,3400) or an offset from the last point (@4000,0)."
+            },
+            {
+              "name": "nothing was saved by either",
+              "ok": true,
+              "detail": "6 then 6"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "turn",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the Move, rotate, scale or copy panel is in the inspector",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the point to turn about says where it is when left empty: the centre of the selection",
+              "ok": true,
+              "detail": "centre of the selection (7500,3000)"
+            },
+            {
+              "name": "the preview lists walls 2 and 5 and the WORKSHOP tag, and its title says the angle and the point",
+              "ok": true,
+              "detail": "Rotate 2 walls, 1 opening, 1 room tag by 90 degrees about 4500, 3000\n\n3 items will change. Nothing has changed yet.\n\n3e0b9523 Wall 2 a 9000, 0 -> 7500, 7500, b 9000, 6000 -> 1500, 7500\n727cc653 Wall 5 a 6000, 0 -> 7500, 4500, b 6000, 6000 -> 1500, 4500\n528c1ce5 WORKSHOP point 7500, 3000 -> 4500, 6000\n\n1 door or window hosted by the walls turns with them.\n\nThe closed rooms on Ground change: 2 before, 0 after.\n\nRotate\nCancel"
+            },
+            {
+              "name": "it says where wall 2's ends will be, and that the door in wall 5 turns with its wall",
+              "ok": true,
+              "detail": "Rotate 2 walls, 1 opening, 1 room tag by 90 degrees about 4500, 3000\n\n3 items will change. Nothing has changed yet.\n\n3e0b9523 Wall 2 a 9000, 0 -> 7500, 7500, b 9000, 6000 -> 1500, 7500\n727cc653 Wall 5 a 6000, 0 -> 7500, 4500, b 6000, 6000 -> 1500, 4500\n528c1ce5 WORKSHOP point 7500, 3000 -> 4500, 6000\n\n1 door or window hosted by the walls turns with them.\n\nThe closed rooms on Ground change: 2 before, 0 after.\n\nRotate\nCancel"
+            },
+            {
+              "name": "a quarter turn about 4500,3000 put wall 2 at 7500,7500 to 1500,7500 exactly",
+              "ok": true,
+              "detail": "[[7500,7500],[1500,7500]]"
+            },
+            {
+              "name": "and wall 5 at 7500,4500 to 1500,4500, and the WORKSHOP tag at 4500,6000",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the walls are as long as they were",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the door D02 stays on wall 5 with the same offset and size: nothing about a door is a position",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "one Undo gives back the design as it was",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a scale by 1.5 about 0,0 put wall 5 at 9000,0 to 9000,9000 and the WORKSHOP tag at 11250,4500",
+              "ok": true,
+              "detail": "[[9000,0],[9000,9000]]"
+            },
+            {
+              "name": "the door keeps its size and its place along the wall in proportion: offset 3000 of 6000 became 4500 of 9000, width still 870",
+              "ok": true,
+              "detail": "{\"id\":\"043dab19-7f00-4807-8e8a-e30ca73fd793\",\"revision\":2,\"wallId\":\"727cc653-d3cd-4ce8-ac64-f13a69dcea6b\",\"tag\":\"D02\",\"kind\":\"door\",\"offset\":4500,\"width\":870,\"height\":2100,\"sill\":0,\"hinge\":\"right\",\"swing\":\"out\"}"
+            },
+            {
+              "name": "the wall's build-up is as it was: thickness is not scaled",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Undo gives it back",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a scale by 0.1 would leave the door outside its 600 mm wall, so the design's own words refuse it and Apply is disabled",
+              "ok": true,
+              "detail": "Scale 2 walls, 1 opening, 1 room tag by 0.1 about 0, 0\n\n4 items will change. Nothing has changed yet.\n\n3e0b9523 Wall 2 a 9000, 0 -> 900, 0, b 9000, 6000 -> 900, 600\n727cc653 Wall 5 a 6000, 0 -> 600, 0, b 6000, 6000 -> 600, 600\n043dab19 D02 offset 3000 -> 300\n528c1ce5 WORKSHOP point 7500, 3000 -> 750, 300\n\n1 door or window hosted by the walls keeps its size and its place along the wall in proportion.\n\nThe closed rooms on Ground change: 2 before, 0 after.\n\nOpening must fit within its host wall.\n\nScale\nCancel"
+            },
+            {
+              "name": "nothing was saved by the refused scale",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "copy",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "a click on wall 1 selects wall 1 alone",
+              "ok": true,
+              "detail": "[\"3c5e2622-0faf-4eaa-8a95-af9928e92c29\"]"
+            },
+            {
+              "name": "the Move, rotate, scale or copy panel is in the inspector",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the preview lists nine new objects: three walls, the three windows they carry and the three dimensions",
+              "ok": false,
+              "detail": "[\"Dimension of Wall 6, offset -650\",\"Dimension of Wall 7, offset -650\",\"Dimension of Wall 8, offset -650\",\"W02\",\"W03\",\"W04\",\"Wall 6\",\"Wall 7\",\"Wall 8\"]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the preview lists nine new objects: three walls, the three windows they carry and the three dimensions",
+          "failure": "the preview lists nine new objects: three walls, the three windows they carry and the three dimensions: [\"Dimension of Wall 6, offset -650\",\"Dimension of Wall 7, offset -650\",\"Dimension of Wall 8, offset -650\",\"W02\",\"W03\",\"W04\",\"Wall 6\",\"Wall 7\",\"Wall 8\"]"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the inspector with the Move panel open: Move by 500,250 typed, and the preview under it listing walls 2 and 5 and the WORKSHOP tag with their ids, the count of 3 and the words that nothing has changed yet, with Move and Cancel",
+      "file": "runs/desktop-1280x800/01-move-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 164748,
+      "sha256": "9cb03e9acfa9d3e26b367915f3f8373f71b7e7e0212f3f893197c3166b520c30"
+    },
+    {
+      "kind": "the plan after the move: walls 2 and 5 and the WORKSHOP tag are 500 mm to the right of and 250 mm below where they were, still in the selection colour, with the door D02 in wall 5 and the dimensions where their walls are",
+      "file": "runs/desktop-1280x800/02-move-applied.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 153272,
+      "sha256": "4779d0aa75cb9e52cac0328fc0886b19e6b0f1e4f92c451fcc880020163f3b96"
+    },
+    {
+      "kind": "the inspector with the Rotate by 90 degrees about 4500,3000 typed and the preview waiting: the two walls and the WORKSHOP tag with their ids, the count and Rotate and Cancel",
+      "file": "runs/desktop-1280x800/03-turn-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 167346,
+      "sha256": "689ab19e628400c19d7df46fdfdc5f1fc1a5bbaceac5e29f1bc259777596968b"
+    },
+    {
+      "kind": "the plan after the quarter turn about 4500,3000: wall 2 and wall 5 now run across the plan below the building, the WORKSHOP tag is below them, and the rest of the design is where it was",
+      "file": "runs/desktop-1280x800/04-turn-applied.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 154336,
+      "sha256": "e71def5df3249d67044cb1538367f20cc84dec822de92d90bebc7d990753825c"
+    },
+    {
+      "kind": "the inspector with Scale by 0.1 typed: the preview shows the design's refusal, Opening must fit within its host wall, and its Scale button is greyed out",
+      "file": "runs/desktop-1280x800/05-scale-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 167407,
+      "sha256": "e4d8c1af1fbd9473eb4668bee1e7a82467fbfbd8127c2d41363bbac6ccfe6bd1"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs/desktop-1280x800/failure-copy.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 153885,
+      "sha256": "f5952563ed2fd669f2482df74f3d71407754b15daf39a83dd2cea4ef69a1f2c8"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "move",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "a window dragged over the right half took wall 2, wall 5, the door D02 in wall 5 and the WORKSHOP tag",
+          "ok": true,
+          "detail": "[\"4a7dea10-a3c7-4e2d-8396-5b1f7556368c\",\"1200f404-3e0a-48ce-8c96-25c2223b49ad\",\"d6b59f0b-f958-434b-a640-4cc31f8879a1\",\"59e4ed5f-d95f-4835-9995-3f78e44f8131\"]"
+        },
+        {
+          "name": "the inspector has the Move, rotate, scale or copy panel",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the preview lists exactly walls 2 and 5 and the WORKSHOP tag by id (the door and the dimension a wall hosts are stored against it, so they are not changed)",
+          "ok": true,
+          "detail": "[\"WORKSHOP\",\"Wall 2\",\"Wall 5\"]"
+        },
+        {
+          "name": "it counts them and says nothing has changed yet",
+          "ok": true,
+          "detail": "Move 2 walls, 1 opening, 1 room tag by 500, 250 mm\n\n3 items will change. Nothing has changed yet.\n\n4a7dea10 Wall 2 a 9000, 0 -> 9500, 250, b 9000, 6000 -> 9500, 6250\n1200f404 Wall 5 a 6000, 0 -> 6500, 250, b 6000, 6000 -> 6500, 6250\n59e4ed5f WORKSHOP point 7500, 3000 -> 8000, 3250\n\nThe closed rooms on Ground change: 2 before, 0 after.\n\nMove\nCancel"
+        },
+        {
+          "name": "its title says what is done to what",
+          "ok": true,
+          "detail": "Move 2 walls, 1 opening, 1 room tag by 500, 250 mm\n\n3 items will change. Nothing has changed yet.\n\n4a7dea10 Wall 2 a 9000, 0 -> 9500, 250, b 9000, 6000 -> 9500, 6250\n1200f404 Wall 5 a 6000, 0 -> 6500, 250, b 6000, 6000 -> 6500, 6250\n59e4ed5f WORKSHOP point 7500, 3000 -> 8000, 3250\n\nThe closed rooms on Ground change: 2 before, 0 after.\n\nMove\nCancel"
+        },
+        {
+          "name": "each wall shows where its ends were and where they will be, and the WORKSHOP tag its point",
+          "ok": true,
+          "detail": "Move 2 walls, 1 opening, 1 room tag by 500, 250 mm\n\n3 items will change. Nothing has changed yet.\n\n4a7dea10 Wall 2 a 9000, 0 -> 9500, 250, b 9000, 6000 -> 9500, 6250\n1200f404 Wall 5 a 6000, 0 -> 6500, 250, b 6000, 6000 -> 6500, 6250\n59e4ed5f WORKSHOP point 7500, 3000 -> 8000, 3250\n\nThe closed rooms on Ground change: 2 before, 0 after.\n\nMove\nCancel"
+        },
+        {
+          "name": "it warns that the closed rooms will change, because only part of the building moves",
+          "ok": true,
+          "detail": "Move 2 walls, 1 opening, 1 room tag by 500, 250 mm\n\n3 items will change. Nothing has changed yet.\n\n4a7dea10 Wall 2 a 9000, 0 -> 9500, 250, b 9000, 6000 -> 9500, 6250\n1200f404 Wall 5 a 6000, 0 -> 6500, 250, b 6000, 6000 -> 6500, 6250\n59e4ed5f WORKSHOP point 7500, 3000 -> 8000, 3250\n\nThe closed rooms on Ground change: 2 before, 0 after.\n\nMove\nCancel"
+        },
+        {
+          "name": "while the preview is shown the saved design has not changed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Cancel removes the preview and leaves the design exactly as it was",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Apply moved wall 2 by exactly 500 across and 250 down",
+          "ok": true,
+          "detail": "[[9500,250],[9500,6250]]"
+        },
+        {
+          "name": "and wall 5, and the WORKSHOP tag",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every id is still there and the walls that were not selected are as they were",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the door in wall 5 and the dimensions came with their walls: they are stored against the wall and were not touched",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it was one saved change",
+          "ok": true,
+          "detail": "2 to 3"
+        },
+        {
+          "name": "the plan draws wall 5 500 mm to the right and 250 mm lower",
+          "ok": true,
+          "detail": "{\"dx\":21.384765625,\"wantedDx\":21.384765625,\"dy\":10.6923828125,\"wantedDy\":10.6923828125}"
+        },
+        {
+          "name": "the same four objects are still selected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Undo names the change",
+          "ok": true,
+          "detail": "Undo: edit 2 walls and room tag"
+        },
+        {
+          "name": "one Undo gives back the design as it was",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "1200<90 moved wall 5 by 1200 mm along +Y and no sideways (a quarter turn lands on exact values, not 6.1e-17 of drift)",
+          "ok": true,
+          "detail": "[6000,1200]"
+        },
+        {
+          "name": "and Undo gives it back",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a move of 0,0 is refused in words and cannot be applied",
+          "ok": true,
+          "detail": "Move 2 walls, 1 opening, 1 room tag by 0, 0 mm\n\nNothing would change.\n\nA move of 0, 0 changes nothing.\n\nMove\nCancel"
+        },
+        {
+          "name": "an entry that is not a step says how to type one and shows no preview",
+          "ok": true,
+          "detail": "Type a length (4500), a length and angle (4500<30), coordinates (1200,3400) or an offset from the last point (@4000,0)."
+        },
+        {
+          "name": "nothing was saved by either",
+          "ok": true,
+          "detail": "6 then 6"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "turn",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the Move, rotate, scale or copy panel is in the inspector",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the point to turn about says where it is when left empty: the centre of the selection",
+          "ok": true,
+          "detail": "centre of the selection (7500,3000)"
+        },
+        {
+          "name": "the preview lists walls 2 and 5 and the WORKSHOP tag, and its title says the angle and the point",
+          "ok": true,
+          "detail": "Rotate 2 walls, 1 opening, 1 room tag by 90 degrees about 4500, 3000\n\n3 items will change. Nothing has changed yet.\n\n3e0b9523 Wall 2 a 9000, 0 -> 7500, 7500, b 9000, 6000 -> 1500, 7500\n727cc653 Wall 5 a 6000, 0 -> 7500, 4500, b 6000, 6000 -> 1500, 4500\n528c1ce5 WORKSHOP point 7500, 3000 -> 4500, 6000\n\n1 door or window hosted by the walls turns with them.\n\nThe closed rooms on Ground change: 2 before, 0 after.\n\nRotate\nCancel"
+        },
+        {
+          "name": "it says where wall 2's ends will be, and that the door in wall 5 turns with its wall",
+          "ok": true,
+          "detail": "Rotate 2 walls, 1 opening, 1 room tag by 90 degrees about 4500, 3000\n\n3 items will change. Nothing has changed yet.\n\n3e0b9523 Wall 2 a 9000, 0 -> 7500, 7500, b 9000, 6000 -> 1500, 7500\n727cc653 Wall 5 a 6000, 0 -> 7500, 4500, b 6000, 6000 -> 1500, 4500\n528c1ce5 WORKSHOP point 7500, 3000 -> 4500, 6000\n\n1 door or window hosted by the walls turns with them.\n\nThe closed rooms on Ground change: 2 before, 0 after.\n\nRotate\nCancel"
+        },
+        {
+          "name": "a quarter turn about 4500,3000 put wall 2 at 7500,7500 to 1500,7500 exactly",
+          "ok": true,
+          "detail": "[[7500,7500],[1500,7500]]"
+        },
+        {
+          "name": "and wall 5 at 7500,4500 to 1500,4500, and the WORKSHOP tag at 4500,6000",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the walls are as long as they were",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the door D02 stays on wall 5 with the same offset and size: nothing about a door is a position",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one Undo gives back the design as it was",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a scale by 1.5 about 0,0 put wall 5 at 9000,0 to 9000,9000 and the WORKSHOP tag at 11250,4500",
+          "ok": true,
+          "detail": "[[9000,0],[9000,9000]]"
+        },
+        {
+          "name": "the door keeps its size and its place along the wall in proportion: offset 3000 of 6000 became 4500 of 9000, width still 870",
+          "ok": true,
+          "detail": "{\"id\":\"043dab19-7f00-4807-8e8a-e30ca73fd793\",\"revision\":2,\"wallId\":\"727cc653-d3cd-4ce8-ac64-f13a69dcea6b\",\"tag\":\"D02\",\"kind\":\"door\",\"offset\":4500,\"width\":870,\"height\":2100,\"sill\":0,\"hinge\":\"right\",\"swing\":\"out\"}"
+        },
+        {
+          "name": "the wall's build-up is as it was: thickness is not scaled",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Undo gives it back",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a scale by 0.1 would leave the door outside its 600 mm wall, so the design's own words refuse it and Apply is disabled",
+          "ok": true,
+          "detail": "Scale 2 walls, 1 opening, 1 room tag by 0.1 about 0, 0\n\n4 items will change. Nothing has changed yet.\n\n3e0b9523 Wall 2 a 9000, 0 -> 900, 0, b 9000, 6000 -> 900, 600\n727cc653 Wall 5 a 6000, 0 -> 600, 0, b 6000, 6000 -> 600, 600\n043dab19 D02 offset 3000 -> 300\n528c1ce5 WORKSHOP point 7500, 3000 -> 750, 300\n\n1 door or window hosted by the walls keeps its size and its place along the wall in proportion.\n\nThe closed rooms on Ground change: 2 before, 0 after.\n\nOpening must fit within its host wall.\n\nScale\nCancel"
+        },
+        {
+          "name": "nothing was saved by the refused scale",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "copy",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "a click on wall 1 selects wall 1 alone",
+          "ok": true,
+          "detail": "[\"3c5e2622-0faf-4eaa-8a95-af9928e92c29\"]"
+        },
+        {
+          "name": "the Move, rotate, scale or copy panel is in the inspector",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the preview lists nine new objects: three walls, the three windows they carry and the three dimensions",
+          "ok": false,
+          "detail": "[\"Dimension of Wall 6, offset -650\",\"Dimension of Wall 7, offset -650\",\"Dimension of Wall 8, offset -650\",\"W02\",\"W03\",\"W04\",\"Wall 6\",\"Wall 7\",\"Wall 8\"]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the preview lists nine new objects: three walls, the three windows they carry and the three dimensions",
+      "failure": "the preview lists nine new objects: three walls, the three windows they carry and the three dimensions: [\"Dimension of Wall 6, offset -650\",\"Dimension of Wall 7, offset -650\",\"Dimension of Wall 8, offset -650\",\"W02\",\"W03\",\"W04\",\"Wall 6\",\"Wall 7\",\"Wall 8\"]"
+    }
+  ],
+  "failure": "the preview lists nine new objects: three walls, the three windows they carry and the three dimensions: [\"Dimension of Wall 6, offset -650\",\"Dimension of Wall 7, offset -650\",\"Dimension of Wall 8, offset -650\",\"W02\",\"W03\",\"W04\",\"Wall 6\",\"Wall 7\",\"Wall 8\"]",
+  "finishedAt": "2026-11-07T09:06:37.568Z"
+}

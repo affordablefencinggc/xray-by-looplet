@@ -1,0 +1,1428 @@
+{
+  "schema": "xray.c08-copy-to-level.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-07T09:42:16.681Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "b281600165736e2e8656dc4bad900f0afbc1391e",
+    "subject": "docs(register): wave 97: PH-01 updated (repair level and copy preview fixes, second journey) and F-10 updated (second timesheet journey); both stay partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/copyToLevel",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "copyToLevel",
+          "checks": [
+            {
+              "name": "a window over the plan selects every wall, opening, room tag and the slab of Ground",
+              "ok": true,
+              "detail": {
+                "picked": 11,
+                "wanted": 11
+              }
+            },
+            {
+              "name": "the panel is in the inspector",
+              "ok": true
+            },
+            {
+              "name": "'Copy as' offers 'One copy on another level'",
+              "ok": false
+            },
+            {
+              "name": "with one level the panel says to add a level first",
+              "ok": true
+            },
+            {
+              "name": "the copy to the only level is refused in words: they are already on it and a copy with no shift would sit on top",
+              "ok": true,
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Ground Nothing would change. The section line was not copied: a design has one. Main roof stands over the selected walls, so it is copied with them. These objects are already on Ground: a copy wi"
+            },
+            {
+              "name": "the Copy button is disabled, and the design is unchanged",
+              "ok": true
+            },
+            {
+              "name": "the + Level button added a second level above Ground",
+              "ok": true,
+              "detail": [
+                [
+                  "Ground",
+                  0
+                ],
+                [
+                  "Level 1",
+                  3000
+                ]
+              ]
+            },
+            {
+              "name": "with Ground chosen again, the window over the plan selects its objects",
+              "ok": true
+            },
+            {
+              "name": "the panel offers the new level by default, because the selection is not on it",
+              "ok": true,
+              "detail": "90fb7526-6061-4617-b9c1-7d8face9c8a2"
+            },
+            {
+              "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
+              "ok": true
+            },
+            {
+              "name": "the preview's title names the copy and the level",
+              "ok": true,
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 16 items will change. Nothing has changed yet. 3275a693 Wall 6 added e1d83371 Wall 7 added b04cd6ef Wall 8 added 43702a4c Wall "
+            },
+            {
+              "name": "every listed object is added, and nothing has changed yet",
+              "ok": true
+            },
+            {
+              "name": "Copy added one copy of every wall, opening, room tag and the slab, with the wall dimensions, and the preview counted them all",
+              "ok": false,
+              "detail": {
+                "listed": 16,
+                "walls": 10,
+                "openings": 6,
+                "tags": 4,
+                "slabs": 2,
+                "dims": 8
+              }
+            },
+            {
+              "name": "every copy is on Level 1 and every original is still on Ground",
+              "ok": true
+            },
+            {
+              "name": "the copies stand where the originals do (no shift)",
+              "ok": true
+            },
+            {
+              "name": "ids are all new and none is shared by two objects",
+              "ok": true
+            },
+            {
+              "name": "wall names and opening tags continue the numbering and are unique",
+              "ok": true,
+              "detail": {
+                "names": [
+                  "Wall 1",
+                  "Wall 2",
+                  "Wall 3",
+                  "Wall 4",
+                  "Wall 5",
+                  "Wall 6",
+                  "Wall 7",
+                  "Wall 8",
+                  "Wall 9",
+                  "Wall 10"
+                ],
+                "tags": [
+                  "D01",
+                  "W01",
+                  "D02",
+                  "D03",
+                  "W02",
+                  "D04"
+                ]
+              }
+            },
+            {
+              "name": "the copies have their own layers (new layer ids)",
+              "ok": true
+            },
+            {
+              "name": "each copied door and window stands in the copy of its wall",
+              "ok": true
+            },
+            {
+              "name": "the originals are untouched",
+              "ok": true
+            },
+            {
+              "name": "Undo names the change",
+              "ok": true,
+              "detail": "Undo: edit multiple objects"
+            },
+            {
+              "name": "one Undo removes every copy: the design equals the one before the copy",
+              "ok": true
+            },
+            {
+              "name": "copying again after the Undo gives the same result",
+              "ok": true
+            },
+            {
+              "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
+              "ok": true,
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 16 items will change. Nothing has changed yet. 6e3e265f Wall 11 added 091b5e2d Wall 12 added 9d4e55b5 Wall 13 added 8e923b29 Wall 14 added 0eedfe93 Wall 15 added c332dcca D05 added f2e6ab2d W03 added 7fccb86a D06 added a1cb99d5 Ground slab 3 added 3c1934ff Main roof 3 added 8dee397f STUDIO added b19febd4 WORKSHOP added 02e2277f Dimension of Wall 11, offset -650 added 7e05e0ca Dimension of Wall 12, offset -650 added fd4a3d61 Dimension of Wall 1"
+            },
+            {
+              "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
+              "ok": true,
+              "detail": {
+                "total": 15,
+                "onUpper": 10
+              }
+            },
+            {
+              "name": "two walls now stand on the same line with different ids and names",
+              "ok": true
+            },
+            {
+              "name": "ids, wall names and opening tags are still all unique, and the first copy is untouched",
+              "ok": true
+            },
+            {
+              "name": "the preview's title says the shift",
+              "ok": true,
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 16 items will change. Nothing has changed yet. 9e1f467e Wall 16 a"
+            },
+            {
+              "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
+              "ok": true
+            },
+            {
+              "name": "the earlier copies did not move",
+              "ok": true
+            },
+            {
+              "name": "Level 1's plan draws all fifteen copied walls, and none of Ground's",
+              "ok": true,
+              "detail": {
+                "drawn": 51
+              }
+            },
+            {
+              "name": "Ground's plan draws its own walls and none of the copies",
+              "ok": true
+            },
+            {
+              "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
+              "ok": true,
+              "detail": {
+                "492228b6-a12f-4c21-8d98-7749eca37e75": 5,
+                "90fb7526-6061-4617-b9c1-7d8face9c8a2": 15
+              }
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/copyToLevel",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "copyToLevel",
+          "checks": [
+            {
+              "name": "a window over the plan selects every wall, opening, room tag and the slab of Ground",
+              "ok": true,
+              "detail": {
+                "picked": 11,
+                "wanted": 11
+              }
+            },
+            {
+              "name": "the panel is in the inspector",
+              "ok": true
+            },
+            {
+              "name": "'Copy as' offers 'One copy on another level'",
+              "ok": false
+            },
+            {
+              "name": "with one level the panel says to add a level first",
+              "ok": true
+            },
+            {
+              "name": "the copy to the only level is refused in words: they are already on it and a copy with no shift would sit on top",
+              "ok": true,
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Ground Nothing would change. The section line was not copied: a design has one. Main roof stands over the selected walls, so it is copied with them. These objects are already on Ground: a copy wi"
+            },
+            {
+              "name": "the Copy button is disabled, and the design is unchanged",
+              "ok": true
+            },
+            {
+              "name": "the + Level button added a second level above Ground",
+              "ok": true,
+              "detail": [
+                [
+                  "Ground",
+                  0
+                ],
+                [
+                  "Level 1",
+                  3000
+                ]
+              ]
+            },
+            {
+              "name": "with Ground chosen again, the window over the plan selects its objects",
+              "ok": true
+            },
+            {
+              "name": "the panel offers the new level by default, because the selection is not on it",
+              "ok": true,
+              "detail": "0cdbb26c-493b-4bd3-8324-0d2e71ea4cb5"
+            },
+            {
+              "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
+              "ok": true
+            },
+            {
+              "name": "the preview's title names the copy and the level",
+              "ok": true,
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 16 items will change. Nothing has changed yet. ff0a5c36 Wall 6 added a83e7682 Wall 7 added 006dacf2 Wall 8 added 746a2637 Wall "
+            },
+            {
+              "name": "every listed object is added, and nothing has changed yet",
+              "ok": true
+            },
+            {
+              "name": "Copy added one copy of every wall, opening, room tag and the slab, with the wall dimensions, and the preview counted them all",
+              "ok": false,
+              "detail": {
+                "listed": 16,
+                "walls": 10,
+                "openings": 6,
+                "tags": 4,
+                "slabs": 2,
+                "dims": 8
+              }
+            },
+            {
+              "name": "every copy is on Level 1 and every original is still on Ground",
+              "ok": true
+            },
+            {
+              "name": "the copies stand where the originals do (no shift)",
+              "ok": true
+            },
+            {
+              "name": "ids are all new and none is shared by two objects",
+              "ok": true
+            },
+            {
+              "name": "wall names and opening tags continue the numbering and are unique",
+              "ok": true,
+              "detail": {
+                "names": [
+                  "Wall 1",
+                  "Wall 2",
+                  "Wall 3",
+                  "Wall 4",
+                  "Wall 5",
+                  "Wall 6",
+                  "Wall 7",
+                  "Wall 8",
+                  "Wall 9",
+                  "Wall 10"
+                ],
+                "tags": [
+                  "D01",
+                  "W01",
+                  "D02",
+                  "D03",
+                  "W02",
+                  "D04"
+                ]
+              }
+            },
+            {
+              "name": "the copies have their own layers (new layer ids)",
+              "ok": true
+            },
+            {
+              "name": "each copied door and window stands in the copy of its wall",
+              "ok": true
+            },
+            {
+              "name": "the originals are untouched",
+              "ok": true
+            },
+            {
+              "name": "Undo names the change",
+              "ok": true,
+              "detail": "Undo: edit multiple objects"
+            },
+            {
+              "name": "one Undo removes every copy: the design equals the one before the copy",
+              "ok": true
+            },
+            {
+              "name": "copying again after the Undo gives the same result",
+              "ok": true
+            },
+            {
+              "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
+              "ok": true,
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 16 items will change. Nothing has changed yet. c07b26d3 Wall 11 added b12db8bb Wall 12 added d74cf902 Wall 13 added b72f3c2f Wall 14 added eb42f86f Wall 15 added 56f64acf D05 added a97ecd3f W03 added 0980e440 D06 added e7386440 Ground slab 3 added 7dde8392 Main roof 3 added 97f5650e STUDIO added 82ef34eb WORKSHOP added c3385400 Dimension of Wall 11, offset -650 added af830dd3 Dimension of Wall 12, offset -650 added 9af115d4 Dimension of Wall 1"
+            },
+            {
+              "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
+              "ok": true,
+              "detail": {
+                "total": 15,
+                "onUpper": 10
+              }
+            },
+            {
+              "name": "two walls now stand on the same line with different ids and names",
+              "ok": true
+            },
+            {
+              "name": "ids, wall names and opening tags are still all unique, and the first copy is untouched",
+              "ok": true
+            },
+            {
+              "name": "the preview's title says the shift",
+              "ok": true,
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 16 items will change. Nothing has changed yet. aefb55b5 Wall 16 a"
+            },
+            {
+              "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
+              "ok": true
+            },
+            {
+              "name": "the earlier copies did not move",
+              "ok": true
+            },
+            {
+              "name": "Level 1's plan draws all fifteen copied walls, and none of Ground's",
+              "ok": true,
+              "detail": {
+                "drawn": 51
+              }
+            },
+            {
+              "name": "Ground's plan draws its own walls and none of the copies",
+              "ok": true
+            },
+            {
+              "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
+              "ok": true,
+              "detail": {
+                "d252066c-a09c-4c82-a4ce-3cfd7dbce088": 5,
+                "0cdbb26c-493b-4bd3-8324-0d2e71ea4cb5": 15
+              }
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "file": "runs/desktop-1280x800/architect-design-backup.json",
+      "bytes": 33677,
+      "what": "the design backup after the three copies to Level 1"
+    },
+    {
+      "file": "runs/tablet-834x1112/architect-design-backup.json",
+      "bytes": 33677,
+      "what": "the design backup after the three copies to Level 1"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the Move, rotate, scale or copy panel with 'One copy on another level' chosen on a design with one level: the note to add a level, and the preview refusing in words because the objects are already on Ground",
+      "file": "runs/desktop-1280x800/01-one-level-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 164687,
+      "sha256": "6c82f3a788e7666966d3e75553bd8f746fe5a5cad52a0fd1eba852110faf42cd"
+    },
+    {
+      "kind": "the panel with 'One copy on another level' to Level 1 and the preview listing the added objects, each marked added, with Copy and Cancel; nothing has changed yet",
+      "file": "runs/desktop-1280x800/02-copy-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 180586,
+      "sha256": "c1974421c584ff237ca00673ab9dfacf509a2bde342d328226165b188b1934a0"
+    },
+    {
+      "kind": "the preview of a second copy to Level 1: it says the copied walls and the rest lie exactly on objects already on Level 1 and that they are separate objects, not merged",
+      "file": "runs/desktop-1280x800/03-no-merge-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 176244,
+      "sha256": "47d1bc024a28fa1b336f206720bf436dc7075ecada3de4065906d7ea920089aa"
+    },
+    {
+      "kind": "Level 1's plan after three copies of Ground: the walls, doors and windows, the room tags and the dimensions are drawn on it",
+      "file": "runs/desktop-1280x800/04-level-1-plan.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 175933,
+      "sha256": "b7bb884ec17109797bcb0982c66c06170032fb998b8980dd85a7008d9e046f31"
+    },
+    {
+      "kind": "Ground's plan after the copies: unchanged, with none of the Level 1 copies on it",
+      "file": "runs/desktop-1280x800/05-ground-plan.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 152700,
+      "sha256": "87c3098ee21b7da71a6cc133a7c7e3cb11690bd8ad8a8e2614b8c855cf947da4"
+    },
+    {
+      "kind": "the Move, rotate, scale or copy panel with 'One copy on another level' chosen on a design with one level: the note to add a level, and the preview refusing in words because the objects are already on Ground",
+      "file": "runs/tablet-834x1112/01-one-level-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 162614,
+      "sha256": "cb59dd7b18d79fa1f21da4bfa954ca154f5b5e39dd84cbe33a07a9e4a47c80a0"
+    },
+    {
+      "kind": "the panel with 'One copy on another level' to Level 1 and the preview listing the added objects, each marked added, with Copy and Cancel; nothing has changed yet",
+      "file": "runs/tablet-834x1112/02-copy-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 177495,
+      "sha256": "7376f040689bf3135ec7fbece3626fb48c9260a1fc5751681f52c9a9549189c1"
+    },
+    {
+      "kind": "the preview of a second copy to Level 1: it says the copied walls and the rest lie exactly on objects already on Level 1 and that they are separate objects, not merged",
+      "file": "runs/tablet-834x1112/03-no-merge-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 165860,
+      "sha256": "9e5e8b160548d57ca3e2e87abc7ce19d1e25a72ed751a565ad84a4584efe366e"
+    },
+    {
+      "kind": "Level 1's plan after three copies of Ground: the walls, doors and windows, the room tags and the dimensions are drawn on it",
+      "file": "runs/tablet-834x1112/04-level-1-plan.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 177745,
+      "sha256": "98af1f9bdab214f2ae59b9a8bbf7d421a2c4585d4091d1f55afd761e968e900b"
+    },
+    {
+      "kind": "Ground's plan after the copies: unchanged, with none of the Level 1 copies on it",
+      "file": "runs/tablet-834x1112/05-ground-plan.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 154086,
+      "sha256": "3c2df16a05feb362068ebee265d58fa381695799996c29945dd710e9782e553d"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "a window over the plan selects every wall, opening, room tag and the slab of Ground",
+      "ok": true,
+      "detail": {
+        "picked": 11,
+        "wanted": 11
+      }
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "the panel is in the inspector",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "'Copy as' offers 'One copy on another level'",
+      "ok": false
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "with one level the panel says to add a level first",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "the copy to the only level is refused in words: they are already on it and a copy with no shift would sit on top",
+      "ok": true,
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Ground Nothing would change. The section line was not copied: a design has one. Main roof stands over the selected walls, so it is copied with them. These objects are already on Ground: a copy wi"
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "the Copy button is disabled, and the design is unchanged",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "the + Level button added a second level above Ground",
+      "ok": true,
+      "detail": [
+        [
+          "Ground",
+          0
+        ],
+        [
+          "Level 1",
+          3000
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "with Ground chosen again, the window over the plan selects its objects",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "the panel offers the new level by default, because the selection is not on it",
+      "ok": true,
+      "detail": "90fb7526-6061-4617-b9c1-7d8face9c8a2"
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "the preview's title names the copy and the level",
+      "ok": true,
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 16 items will change. Nothing has changed yet. 3275a693 Wall 6 added e1d83371 Wall 7 added b04cd6ef Wall 8 added 43702a4c Wall "
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "every listed object is added, and nothing has changed yet",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "Copy added one copy of every wall, opening, room tag and the slab, with the wall dimensions, and the preview counted them all",
+      "ok": false,
+      "detail": {
+        "listed": 16,
+        "walls": 10,
+        "openings": 6,
+        "tags": 4,
+        "slabs": 2,
+        "dims": 8
+      }
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "every copy is on Level 1 and every original is still on Ground",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "the copies stand where the originals do (no shift)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "ids are all new and none is shared by two objects",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "wall names and opening tags continue the numbering and are unique",
+      "ok": true,
+      "detail": {
+        "names": [
+          "Wall 1",
+          "Wall 2",
+          "Wall 3",
+          "Wall 4",
+          "Wall 5",
+          "Wall 6",
+          "Wall 7",
+          "Wall 8",
+          "Wall 9",
+          "Wall 10"
+        ],
+        "tags": [
+          "D01",
+          "W01",
+          "D02",
+          "D03",
+          "W02",
+          "D04"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "the copies have their own layers (new layer ids)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "each copied door and window stands in the copy of its wall",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "the originals are untouched",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "Undo names the change",
+      "ok": true,
+      "detail": "Undo: edit multiple objects"
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "one Undo removes every copy: the design equals the one before the copy",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "copying again after the Undo gives the same result",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
+      "ok": true,
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 16 items will change. Nothing has changed yet. 6e3e265f Wall 11 added 091b5e2d Wall 12 added 9d4e55b5 Wall 13 added 8e923b29 Wall 14 added 0eedfe93 Wall 15 added c332dcca D05 added f2e6ab2d W03 added 7fccb86a D06 added a1cb99d5 Ground slab 3 added 3c1934ff Main roof 3 added 8dee397f STUDIO added b19febd4 WORKSHOP added 02e2277f Dimension of Wall 11, offset -650 added 7e05e0ca Dimension of Wall 12, offset -650 added fd4a3d61 Dimension of Wall 1"
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
+      "ok": true,
+      "detail": {
+        "total": 15,
+        "onUpper": 10
+      }
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "two walls now stand on the same line with different ids and names",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "ids, wall names and opening tags are still all unique, and the first copy is untouched",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "the preview's title says the shift",
+      "ok": true,
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 16 items will change. Nothing has changed yet. 9e1f467e Wall 16 a"
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "the earlier copies did not move",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "Level 1's plan draws all fifteen copied walls, and none of Ground's",
+      "ok": true,
+      "detail": {
+        "drawn": 51
+      }
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "Ground's plan draws its own walls and none of the copies",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copyToLevel",
+      "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
+      "ok": true,
+      "detail": {
+        "492228b6-a12f-4c21-8d98-7749eca37e75": 5,
+        "90fb7526-6061-4617-b9c1-7d8face9c8a2": 15
+      }
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "a window over the plan selects every wall, opening, room tag and the slab of Ground",
+      "ok": true,
+      "detail": {
+        "picked": 11,
+        "wanted": 11
+      }
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "the panel is in the inspector",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "'Copy as' offers 'One copy on another level'",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "with one level the panel says to add a level first",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "the copy to the only level is refused in words: they are already on it and a copy with no shift would sit on top",
+      "ok": true,
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Ground Nothing would change. The section line was not copied: a design has one. Main roof stands over the selected walls, so it is copied with them. These objects are already on Ground: a copy wi"
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "the Copy button is disabled, and the design is unchanged",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "the + Level button added a second level above Ground",
+      "ok": true,
+      "detail": [
+        [
+          "Ground",
+          0
+        ],
+        [
+          "Level 1",
+          3000
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "with Ground chosen again, the window over the plan selects its objects",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "the panel offers the new level by default, because the selection is not on it",
+      "ok": true,
+      "detail": "0cdbb26c-493b-4bd3-8324-0d2e71ea4cb5"
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "the preview's title names the copy and the level",
+      "ok": true,
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 16 items will change. Nothing has changed yet. ff0a5c36 Wall 6 added a83e7682 Wall 7 added 006dacf2 Wall 8 added 746a2637 Wall "
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "every listed object is added, and nothing has changed yet",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "Copy added one copy of every wall, opening, room tag and the slab, with the wall dimensions, and the preview counted them all",
+      "ok": false,
+      "detail": {
+        "listed": 16,
+        "walls": 10,
+        "openings": 6,
+        "tags": 4,
+        "slabs": 2,
+        "dims": 8
+      }
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "every copy is on Level 1 and every original is still on Ground",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "the copies stand where the originals do (no shift)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "ids are all new and none is shared by two objects",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "wall names and opening tags continue the numbering and are unique",
+      "ok": true,
+      "detail": {
+        "names": [
+          "Wall 1",
+          "Wall 2",
+          "Wall 3",
+          "Wall 4",
+          "Wall 5",
+          "Wall 6",
+          "Wall 7",
+          "Wall 8",
+          "Wall 9",
+          "Wall 10"
+        ],
+        "tags": [
+          "D01",
+          "W01",
+          "D02",
+          "D03",
+          "W02",
+          "D04"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "the copies have their own layers (new layer ids)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "each copied door and window stands in the copy of its wall",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "the originals are untouched",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "Undo names the change",
+      "ok": true,
+      "detail": "Undo: edit multiple objects"
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "one Undo removes every copy: the design equals the one before the copy",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "copying again after the Undo gives the same result",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
+      "ok": true,
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 16 items will change. Nothing has changed yet. c07b26d3 Wall 11 added b12db8bb Wall 12 added d74cf902 Wall 13 added b72f3c2f Wall 14 added eb42f86f Wall 15 added 56f64acf D05 added a97ecd3f W03 added 0980e440 D06 added e7386440 Ground slab 3 added 7dde8392 Main roof 3 added 97f5650e STUDIO added 82ef34eb WORKSHOP added c3385400 Dimension of Wall 11, offset -650 added af830dd3 Dimension of Wall 12, offset -650 added 9af115d4 Dimension of Wall 1"
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
+      "ok": true,
+      "detail": {
+        "total": 15,
+        "onUpper": 10
+      }
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "two walls now stand on the same line with different ids and names",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "ids, wall names and opening tags are still all unique, and the first copy is untouched",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "the preview's title says the shift",
+      "ok": true,
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 16 items will change. Nothing has changed yet. aefb55b5 Wall 16 a"
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "the earlier copies did not move",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "Level 1's plan draws all fifteen copied walls, and none of Ground's",
+      "ok": true,
+      "detail": {
+        "drawn": 51
+      }
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "Ground's plan draws its own walls and none of the copies",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copyToLevel",
+      "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
+      "ok": true,
+      "detail": {
+        "d252066c-a09c-4c82-a4ce-3cfd7dbce088": 5,
+        "0cdbb26c-493b-4bd3-8324-0d2e71ea4cb5": 15
+      }
+    }
+  ],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800/copyToLevel",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "copyToLevel",
+      "checks": [
+        {
+          "name": "a window over the plan selects every wall, opening, room tag and the slab of Ground",
+          "ok": true,
+          "detail": {
+            "picked": 11,
+            "wanted": 11
+          }
+        },
+        {
+          "name": "the panel is in the inspector",
+          "ok": true
+        },
+        {
+          "name": "'Copy as' offers 'One copy on another level'",
+          "ok": false
+        },
+        {
+          "name": "with one level the panel says to add a level first",
+          "ok": true
+        },
+        {
+          "name": "the copy to the only level is refused in words: they are already on it and a copy with no shift would sit on top",
+          "ok": true,
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Ground Nothing would change. The section line was not copied: a design has one. Main roof stands over the selected walls, so it is copied with them. These objects are already on Ground: a copy wi"
+        },
+        {
+          "name": "the Copy button is disabled, and the design is unchanged",
+          "ok": true
+        },
+        {
+          "name": "the + Level button added a second level above Ground",
+          "ok": true,
+          "detail": [
+            [
+              "Ground",
+              0
+            ],
+            [
+              "Level 1",
+              3000
+            ]
+          ]
+        },
+        {
+          "name": "with Ground chosen again, the window over the plan selects its objects",
+          "ok": true
+        },
+        {
+          "name": "the panel offers the new level by default, because the selection is not on it",
+          "ok": true,
+          "detail": "90fb7526-6061-4617-b9c1-7d8face9c8a2"
+        },
+        {
+          "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
+          "ok": true
+        },
+        {
+          "name": "the preview's title names the copy and the level",
+          "ok": true,
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 16 items will change. Nothing has changed yet. 3275a693 Wall 6 added e1d83371 Wall 7 added b04cd6ef Wall 8 added 43702a4c Wall "
+        },
+        {
+          "name": "every listed object is added, and nothing has changed yet",
+          "ok": true
+        },
+        {
+          "name": "Copy added one copy of every wall, opening, room tag and the slab, with the wall dimensions, and the preview counted them all",
+          "ok": false,
+          "detail": {
+            "listed": 16,
+            "walls": 10,
+            "openings": 6,
+            "tags": 4,
+            "slabs": 2,
+            "dims": 8
+          }
+        },
+        {
+          "name": "every copy is on Level 1 and every original is still on Ground",
+          "ok": true
+        },
+        {
+          "name": "the copies stand where the originals do (no shift)",
+          "ok": true
+        },
+        {
+          "name": "ids are all new and none is shared by two objects",
+          "ok": true
+        },
+        {
+          "name": "wall names and opening tags continue the numbering and are unique",
+          "ok": true,
+          "detail": {
+            "names": [
+              "Wall 1",
+              "Wall 2",
+              "Wall 3",
+              "Wall 4",
+              "Wall 5",
+              "Wall 6",
+              "Wall 7",
+              "Wall 8",
+              "Wall 9",
+              "Wall 10"
+            ],
+            "tags": [
+              "D01",
+              "W01",
+              "D02",
+              "D03",
+              "W02",
+              "D04"
+            ]
+          }
+        },
+        {
+          "name": "the copies have their own layers (new layer ids)",
+          "ok": true
+        },
+        {
+          "name": "each copied door and window stands in the copy of its wall",
+          "ok": true
+        },
+        {
+          "name": "the originals are untouched",
+          "ok": true
+        },
+        {
+          "name": "Undo names the change",
+          "ok": true,
+          "detail": "Undo: edit multiple objects"
+        },
+        {
+          "name": "one Undo removes every copy: the design equals the one before the copy",
+          "ok": true
+        },
+        {
+          "name": "copying again after the Undo gives the same result",
+          "ok": true
+        },
+        {
+          "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
+          "ok": true,
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 16 items will change. Nothing has changed yet. 6e3e265f Wall 11 added 091b5e2d Wall 12 added 9d4e55b5 Wall 13 added 8e923b29 Wall 14 added 0eedfe93 Wall 15 added c332dcca D05 added f2e6ab2d W03 added 7fccb86a D06 added a1cb99d5 Ground slab 3 added 3c1934ff Main roof 3 added 8dee397f STUDIO added b19febd4 WORKSHOP added 02e2277f Dimension of Wall 11, offset -650 added 7e05e0ca Dimension of Wall 12, offset -650 added fd4a3d61 Dimension of Wall 1"
+        },
+        {
+          "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
+          "ok": true,
+          "detail": {
+            "total": 15,
+            "onUpper": 10
+          }
+        },
+        {
+          "name": "two walls now stand on the same line with different ids and names",
+          "ok": true
+        },
+        {
+          "name": "ids, wall names and opening tags are still all unique, and the first copy is untouched",
+          "ok": true
+        },
+        {
+          "name": "the preview's title says the shift",
+          "ok": true,
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 16 items will change. Nothing has changed yet. 9e1f467e Wall 16 a"
+        },
+        {
+          "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
+          "ok": true
+        },
+        {
+          "name": "the earlier copies did not move",
+          "ok": true
+        },
+        {
+          "name": "Level 1's plan draws all fifteen copied walls, and none of Ground's",
+          "ok": true,
+          "detail": {
+            "drawn": 51
+          }
+        },
+        {
+          "name": "Ground's plan draws its own walls and none of the copies",
+          "ok": true
+        },
+        {
+          "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
+          "ok": true,
+          "detail": {
+            "492228b6-a12f-4c21-8d98-7749eca37e75": 5,
+            "90fb7526-6061-4617-b9c1-7d8face9c8a2": 15
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/copyToLevel",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "copyToLevel",
+      "checks": [
+        {
+          "name": "a window over the plan selects every wall, opening, room tag and the slab of Ground",
+          "ok": true,
+          "detail": {
+            "picked": 11,
+            "wanted": 11
+          }
+        },
+        {
+          "name": "the panel is in the inspector",
+          "ok": true
+        },
+        {
+          "name": "'Copy as' offers 'One copy on another level'",
+          "ok": false
+        },
+        {
+          "name": "with one level the panel says to add a level first",
+          "ok": true
+        },
+        {
+          "name": "the copy to the only level is refused in words: they are already on it and a copy with no shift would sit on top",
+          "ok": true,
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Ground Nothing would change. The section line was not copied: a design has one. Main roof stands over the selected walls, so it is copied with them. These objects are already on Ground: a copy wi"
+        },
+        {
+          "name": "the Copy button is disabled, and the design is unchanged",
+          "ok": true
+        },
+        {
+          "name": "the + Level button added a second level above Ground",
+          "ok": true,
+          "detail": [
+            [
+              "Ground",
+              0
+            ],
+            [
+              "Level 1",
+              3000
+            ]
+          ]
+        },
+        {
+          "name": "with Ground chosen again, the window over the plan selects its objects",
+          "ok": true
+        },
+        {
+          "name": "the panel offers the new level by default, because the selection is not on it",
+          "ok": true,
+          "detail": "0cdbb26c-493b-4bd3-8324-0d2e71ea4cb5"
+        },
+        {
+          "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
+          "ok": true
+        },
+        {
+          "name": "the preview's title names the copy and the level",
+          "ok": true,
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 16 items will change. Nothing has changed yet. ff0a5c36 Wall 6 added a83e7682 Wall 7 added 006dacf2 Wall 8 added 746a2637 Wall "
+        },
+        {
+          "name": "every listed object is added, and nothing has changed yet",
+          "ok": true
+        },
+        {
+          "name": "Copy added one copy of every wall, opening, room tag and the slab, with the wall dimensions, and the preview counted them all",
+          "ok": false,
+          "detail": {
+            "listed": 16,
+            "walls": 10,
+            "openings": 6,
+            "tags": 4,
+            "slabs": 2,
+            "dims": 8
+          }
+        },
+        {
+          "name": "every copy is on Level 1 and every original is still on Ground",
+          "ok": true
+        },
+        {
+          "name": "the copies stand where the originals do (no shift)",
+          "ok": true
+        },
+        {
+          "name": "ids are all new and none is shared by two objects",
+          "ok": true
+        },
+        {
+          "name": "wall names and opening tags continue the numbering and are unique",
+          "ok": true,
+          "detail": {
+            "names": [
+              "Wall 1",
+              "Wall 2",
+              "Wall 3",
+              "Wall 4",
+              "Wall 5",
+              "Wall 6",
+              "Wall 7",
+              "Wall 8",
+              "Wall 9",
+              "Wall 10"
+            ],
+            "tags": [
+              "D01",
+              "W01",
+              "D02",
+              "D03",
+              "W02",
+              "D04"
+            ]
+          }
+        },
+        {
+          "name": "the copies have their own layers (new layer ids)",
+          "ok": true
+        },
+        {
+          "name": "each copied door and window stands in the copy of its wall",
+          "ok": true
+        },
+        {
+          "name": "the originals are untouched",
+          "ok": true
+        },
+        {
+          "name": "Undo names the change",
+          "ok": true,
+          "detail": "Undo: edit multiple objects"
+        },
+        {
+          "name": "one Undo removes every copy: the design equals the one before the copy",
+          "ok": true
+        },
+        {
+          "name": "copying again after the Undo gives the same result",
+          "ok": true
+        },
+        {
+          "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
+          "ok": true,
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 16 items will change. Nothing has changed yet. c07b26d3 Wall 11 added b12db8bb Wall 12 added d74cf902 Wall 13 added b72f3c2f Wall 14 added eb42f86f Wall 15 added 56f64acf D05 added a97ecd3f W03 added 0980e440 D06 added e7386440 Ground slab 3 added 7dde8392 Main roof 3 added 97f5650e STUDIO added 82ef34eb WORKSHOP added c3385400 Dimension of Wall 11, offset -650 added af830dd3 Dimension of Wall 12, offset -650 added 9af115d4 Dimension of Wall 1"
+        },
+        {
+          "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
+          "ok": true,
+          "detail": {
+            "total": 15,
+            "onUpper": 10
+          }
+        },
+        {
+          "name": "two walls now stand on the same line with different ids and names",
+          "ok": true
+        },
+        {
+          "name": "ids, wall names and opening tags are still all unique, and the first copy is untouched",
+          "ok": true
+        },
+        {
+          "name": "the preview's title says the shift",
+          "ok": true,
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 16 items will change. Nothing has changed yet. aefb55b5 Wall 16 a"
+        },
+        {
+          "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
+          "ok": true
+        },
+        {
+          "name": "the earlier copies did not move",
+          "ok": true
+        },
+        {
+          "name": "Level 1's plan draws all fifteen copied walls, and none of Ground's",
+          "ok": true,
+          "detail": {
+            "drawn": 51
+          }
+        },
+        {
+          "name": "Ground's plan draws its own walls and none of the copies",
+          "ok": true
+        },
+        {
+          "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
+          "ok": true,
+          "detail": {
+            "d252066c-a09c-4c82-a4ce-3cfd7dbce088": 5,
+            "0cdbb26c-493b-4bd3-8324-0d2e71ea4cb5": 15
+          }
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "failure": "4 checks failed, 0 browser errors",
+  "finishedAt": "2026-11-07T09:43:43.404Z"
+}
