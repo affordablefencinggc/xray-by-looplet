@@ -144,7 +144,8 @@ async function walkOne(browser, vp, mode, evidence) {
     await openParts(page);
     const chips0 = await chipState(page), kinds = chips0.chips.filter((c) => c.group === "kind").map((c) => c.key);
     record("S0", "kind-chips-offered-and-all-shown", kinds.length >= 3 && hiddenKeys(chips0).length === 0, `kind chips ${kinds.join(", ")}; hidden at start: ${hiddenKeys(chips0).length}`);
-    const A = [kinds[0], kinds[kinds.length - 1]], B = [kinds[1]];
+    // Set B is a kind with a large share of the picture where there is one (the framing's studs: 286 parts), so that it is told apart from set A and from everything shown by pixels.
+    const A = [kinds[0], kinds[kinds.length - 1]], B = [kinds.includes("kind:frame-stud") ? "kind:frame-stud" : kinds[1]];
 
     // ---------------------------------------------------------------- S1 three sets, read from the pixels at one fixed camera
     await setHidden(page, []); const pAll = await snap(page); const idsAll = await appIds(page); const cam0 = await camera(page);
@@ -215,6 +216,7 @@ async function walkOne(browser, vp, mode, evidence) {
       record("S5", "restore-presses-the-chips-of-set-B", sameSet(hiddenKeys(stateR3), B) && sameSet(idsR3, idsB), `hidden chips ${JSON.stringify(hiddenKeys(stateR3))}; drawn ids ${idsR3.length} against ${idsB.length}`);
       await shot(page, evidence, walk, "S5-set-B-restored-after-reload");
     }
+    if (!offered) record("S5", "later-stages-were-run", false, "the restore after the reload, its PNG and the second set were not run: nothing was offered to restore after the reload");
     record("end", "no-browser-errors", errors.length === 0, errors.length ? errors.join(" | ").slice(0, 300) : "no page errors or console errors");
   } catch (error) {
     record("run", "journey-completed", false, String(error.message ?? error).split("\n")[0].slice(0, 300));
