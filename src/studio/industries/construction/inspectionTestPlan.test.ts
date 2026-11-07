@@ -69,7 +69,7 @@ test("a step completed before the previous hold was released is reported", () =>
     step("S1", "hold", { ...done(T1), ...release(T3) }),
     step("S2", "witness", done(T2)),
   ]));
-  assert.deepEqual(result.issues, [{ kind: "step-completed-before-previous-hold-release", stepId: "S2", holdStepId: "" }]);
+  assert.deepEqual(result.issues, [{ kind: "step-completed-before-previous-hold-release", stepId: "S2", holdStepId: "S1" }]);
 });
 
 test("witness and surveillance steps never block", () => {
