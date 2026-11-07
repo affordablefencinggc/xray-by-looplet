@@ -113,6 +113,9 @@ try {
     await openLibrary(page);
     const activeM = await measure(page);
     const activeShot = await shot("active");
+    // rows capture (taken after the pixel-compared one): the list scrolled into view, so the rows themselves are on the picture
+    await page.locator(".project-library-list").first().scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+    const activeRowsShot = await shot("active-rows");
     evidence.checks.push(...judge("active", activeM).map((c) => ({ viewport: size.name, ...c })));
     // bin the first project (the open one is the second), then look at the bin
     const entry = page.locator(`li[data-project-id="${job1}"]`); // by attribute: the capture masks the visible ids
@@ -120,8 +123,10 @@ try {
     await page.getByRole("button", { name: "Recycle bin", exact: true }).last().click(); await page.waitForTimeout(900);
     const binM = await measure(page);
     const binShot = await shot("bin");
+    await page.locator(".project-library-list").first().scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+    const binRowsShot = await shot("bin-rows");
     evidence.checks.push(...judge("bin", binM).map((c) => ({ viewport: size.name, ...c })));
-    evidence.metrics.push({ viewport: size.name, gated: size.gated, active: activeM, bin: binM, captures: [activeShot, binShot] });
+    evidence.metrics.push({ viewport: size.name, gated: size.gated, active: activeM, bin: binM, captures: [activeShot, binShot, activeRowsShot, binRowsShot] });
     for (const c of evidence.checks.filter((x) => x.viewport === size.name)) console.log(`[${size.name}] ${c.ok ? "ok  " : "RED "} ${c.id}${c.ok ? "" : " " + JSON.stringify(c.detail).slice(0, 200)}`);
     evidence.browserErrors = [...(evidence.browserErrors ?? []), ...errors.map((e) => size.name + ": " + clean(e))];
     await context.close();

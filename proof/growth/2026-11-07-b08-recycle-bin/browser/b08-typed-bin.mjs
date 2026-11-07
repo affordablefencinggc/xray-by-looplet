@@ -43,6 +43,9 @@ const BREAKS = {
     why: "moving a project to the bin also deletes its design's undo history", red: ["binLeavesEveryRecord", "everyRecordBack", "undoHistoryIntact"] },
   "restore-changes-registry": { file: "src/studio/projectRecycleBin.ts", from: "const { deletedAt: _gone, ...rest } = item; return rest;", to: "const { deletedAt: _gone, ...rest } = item; return { ...rest, archived: true };",
     why: "a restore from the bin sends the project to Archived and so does not put the registry back", red: ["restoredToActive", "registryBytesBack", "everyRecordBack"] },
+  // Added after the assistant-tab fix (commit 9f28a304d); PREDICTION written before its run: exactly assistantTabBack fails, at both sizes.
+  "tab-restore-off": { file: "src/studio/projectRecycleBin.ts", from: "  restoreBinnedTab(storage, id);", to: "  /* restoreBinnedTab(storage, id); */",
+    why: "Restore no longer puts the project's assistant tab back", red: ["assistantTabBack"] },
   "active-list-shows-binned": { file: "src/studio/projectRecycleBin.ts", from: ': !entry.deletedAt && Boolean(entry.archived) === (view === "archived"));', to: ': Boolean(entry.archived) === (view === "archived"));',
     why: "a binned project is still listed under Active", red: ["binnedGoneFromActive"] },
 };
