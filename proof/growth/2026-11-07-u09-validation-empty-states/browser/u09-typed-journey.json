@@ -2,7 +2,7 @@
   "schema": "xray.u09.typed-journey/v1",
   "baseUrl": "http://127.0.0.1:8128/",
   "mode": "green",
-  "startedAt": "2026-11-07T11:30:45.800Z",
+  "startedAt": "2026-11-07T11:41:21.487Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {
@@ -21,8 +21,8 @@
     }
   },
   "source": {
-    "commit": "e44a114b697a298a1af701c48a3e2aaae7a2e85f",
-    "subject": "docs(register): wave 100: B-14 and B-08 updated (older packages restore typed content byte for byte; the bin keeps records and history; Restore brings the assistant tab back; Project library stacks at 520 px); both stay partial; 100 of 375 verified",
+    "commit": "f7574511f2c9d1970b287f01d5def3c39954d9e5",
+    "subject": "proof(U-09): unchanged harnesses re-run on the wave 100 tip (old u09 harness fails at the Design empty sentence; the 2026-10-27 validation walk passes in four of five areas, the fifth moved with the blank Preliminaries tax basis, derived copy with two added lines passes 86 of 86), new typed journey green at both sizes (30 checks per size, 6 gaps recorded), expected-red predictions committed before the red runs",
     "changes": ""
   },
   "runs": [
@@ -118,6 +118,29 @@
           "nameAfter": ""
         },
         {
+          "id": "takeoff-duplicate-name-refusal-names-the-item",
+          "pass": true,
+          "said": [
+            "Not changedThere is already an item called \"Keep this item name\".Dismiss"
+          ]
+        },
+        {
+          "id": "takeoff-duplicate-name-refused-keeps-name",
+          "pass": true,
+          "name": "Keep this item name",
+          "pack": "6"
+        },
+        {
+          "id": "takeoff-duplicate-name-refusal-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "takeoff-corrected-duplicate-is-added",
+          "pass": true,
+          "nameAfter": ""
+        },
+        {
           "id": "takeoff-waste-150-is-stopped-and-everything-typed-is-kept",
           "pass": true,
           "itemAdded": false,
@@ -175,9 +198,7 @@
           "pass": true,
           "file": "a text file named .csv",
           "said": [
-            "Saved to this device | library revision 1 | 11:31:31 UTC",
-            "Import blocked until these lines are correctedLine 2: Column count does not match the header.No rates have been saved.",
-            "Firecrawl: Supplier research provider not configured. Set FIRECRAWL_API_KEY and XRAY_PRICING_RESEARCH_WEB_ENABLED=true on the server to enable bounded searches."
+            "Import blocked until these lines are correctedLine 2: Column count does not match the header.No rates have been saved."
           ]
         },
         {
@@ -190,9 +211,7 @@
           "pass": true,
           "file": "a CSV with other columns",
           "said": [
-            "Saved to this device | library revision 1 | 11:31:31 UTC",
-            "Import blocked until these lines are correctedLine 2: Rate needs a non-negative decimal (up to 6 decimal places), with no currency symbol or thousands separators.No rates have been saved.",
-            "Firecrawl: Supplier research provider not configured. Set FIRECRAWL_API_KEY and XRAY_PRICING_RESEARCH_WEB_ENABLED=true on the server to enable bounded searches."
+            "Import blocked until these lines are correctedLine 2: Rate needs a non-negative decimal (up to 6 decimal places), with no currency symbol or thousands separators.No rates have been saved."
           ]
         },
         {
@@ -256,6 +275,17 @@
           "expected": "a disabled Add item says why (needs an item name)",
           "observed": {
             "formText": "Item name Measures Length (m) Area (m?) Count (ea) Waste % Stock length / pack (optional) Add item"
+          }
+        },
+        {
+          "id": "price-import-text-refusal-is-below-the-fold",
+          "status": "GAP",
+          "expected": "the refusal sentence is on screen when the file is chosen (the person does not have to scroll to find out why nothing happened)",
+          "observed": {
+            "file": "a text file named .csv",
+            "alertTop": 1519,
+            "alertBottom": 1622,
+            "viewportHeight": 800
           }
         },
         {
@@ -384,6 +414,29 @@
           "nameAfter": ""
         },
         {
+          "id": "takeoff-duplicate-name-refusal-names-the-item",
+          "pass": true,
+          "said": [
+            "Not changedThere is already an item called \"Keep this item name\".Dismiss"
+          ]
+        },
+        {
+          "id": "takeoff-duplicate-name-refused-keeps-name",
+          "pass": true,
+          "name": "Keep this item name",
+          "pack": "6"
+        },
+        {
+          "id": "takeoff-duplicate-name-refusal-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "takeoff-corrected-duplicate-is-added",
+          "pass": true,
+          "nameAfter": ""
+        },
+        {
           "id": "takeoff-waste-150-is-stopped-and-everything-typed-is-kept",
           "pass": true,
           "itemAdded": false,
@@ -441,9 +494,7 @@
           "pass": true,
           "file": "a text file named .csv",
           "said": [
-            "Saved to this device | library revision 1 | 11:32:33 UTC",
-            "Import blocked until these lines are correctedLine 2: Column count does not match the header.No rates have been saved.",
-            "Firecrawl: Supplier research provider not configured. Set FIRECRAWL_API_KEY and XRAY_PRICING_RESEARCH_WEB_ENABLED=true on the server to enable bounded searches."
+            "Import blocked until these lines are correctedLine 2: Column count does not match the header.No rates have been saved."
           ]
         },
         {
@@ -456,9 +507,7 @@
           "pass": true,
           "file": "a CSV with other columns",
           "said": [
-            "Saved to this device | library revision 1 | 11:32:33 UTC",
-            "Import blocked until these lines are correctedLine 2: Rate needs a non-negative decimal (up to 6 decimal places), with no currency symbol or thousands separators.No rates have been saved.",
-            "Firecrawl: Supplier research provider not configured. Set FIRECRAWL_API_KEY and XRAY_PRICING_RESEARCH_WEB_ENABLED=true on the server to enable bounded searches."
+            "Import blocked until these lines are correctedLine 2: Rate needs a non-negative decimal (up to 6 decimal places), with no currency symbol or thousands separators.No rates have been saved."
           ]
         },
         {
@@ -522,6 +571,17 @@
           "expected": "a disabled Add item says why (needs an item name)",
           "observed": {
             "formText": "Item name Measures Length (m) Area (m?) Count (ea) Waste % Stock length / pack (optional) Add item"
+          }
+        },
+        {
+          "id": "price-import-text-refusal-is-below-the-fold",
+          "status": "GAP",
+          "expected": "the refusal sentence is on screen when the file is chosen (the person does not have to scroll to find out why nothing happened)",
+          "observed": {
+            "file": "a text file named .csv",
+            "alertTop": 1574,
+            "alertBottom": 1677,
+            "viewportHeight": 1112
           }
         },
         {
@@ -617,8 +677,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 137480,
-      "sha256": "8f22279ad5effea9a7021b718daa4bb8d23187691f294fbed9a1733831005d45"
+      "bytes": 123636,
+      "sha256": "babaab22c40b50495af31351fad80f6002f4e4bd453a4b480d5d81b469ee3120"
     },
     {
       "kind": "the corrected import reaches its review step with the typed values and the computed rate count",
@@ -627,8 +687,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 142929,
-      "sha256": "c232d915855784b8ea4e5eeeb9132459e2b101dff557d7c8304cac1173403eee"
+      "bytes": 143165,
+      "sha256": "56664a5511dc57d858737dc32bbc2fa31d1bcdfe33d7975d6e1ea051ca46fa4e"
     },
     {
       "kind": "Scenarios: the quantity abc",
@@ -697,8 +757,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 91139,
-      "sha256": "e6292302a0b4a3d4c0c012afa22cb69f42e259bfe959ba9ed46526003a4ace62"
+      "bytes": 84067,
+      "sha256": "8cf54a6eebb2d566a408be99247709a97127bc3aaa9663a8cbb2d368a84166e5"
     },
     {
       "kind": "the corrected import reaches its review step with the typed values and the computed rate count",
@@ -707,8 +767,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 116201,
-      "sha256": "e2ced7e947681629cfd62d232c2bc60ab8de481d3e9c7c4bbe7a5e6fa4a90ac1"
+      "bytes": 116299,
+      "sha256": "13220df6371d9a72a1647afa6cc634203d5fb10088782180ee524b9827b9fb02"
     },
     {
       "kind": "Scenarios: the quantity abc",
@@ -735,15 +795,15 @@
   "counts": [
     {
       "viewport": "desktop-1280x800",
-      "checks": 31,
-      "passed": 31,
-      "gaps": 4
+      "checks": 35,
+      "passed": 35,
+      "gaps": 5
     },
     {
       "viewport": "tablet-834x1112",
-      "checks": 31,
-      "passed": 31,
-      "gaps": 4
+      "checks": 35,
+      "passed": 35,
+      "gaps": 5
     }
   ],
   "failedChecks": [],
@@ -751,5 +811,5 @@
     "desktop-1280x800": [],
     "tablet-834x1112": []
   },
-  "finishedAt": "2026-11-07T11:32:49.745Z"
+  "finishedAt": "2026-11-07T11:43:42.358Z"
 }

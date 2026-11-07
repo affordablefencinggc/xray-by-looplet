@@ -27,12 +27,16 @@ const work = join(repoRoot, "node_modules", ".cache", "w-tmp", "u09-typed"); mkd
 
 // ---- PREDICTIONS for the expected-red runs: written before any red run (committed first, see README)
 const BREAKS = {
+  // The first three predictions (committed in f7574511f) were ALL MISSED: each break was on a line the typed entry does not take, and one named a check that does not exist. The three first
+  // attempts are kept in the package as ...-FIRST-ATTEMPT-prediction-missed.json. What they taught: a pack size of 0 is refused inside the Add item form (the store is never asked, so
+  // `accepted === false` is only reached for a store refusal such as a duplicate name); "abc" as a quantity is refused by typedRateProblem, not by the first parse; a text file named .csv
+  // is refused by the row check (`rows.errors`), not by `parseError`. The breaks below are on the paths the entries actually take; their predictions were written after that and before the re-run.
   "refused-add-clears-the-form": { file: "src/studio/TakeoffItemsView.tsx", from: "    if (accepted === false) return;\n", to: "",
-    why: "the Add item form clears even when the store refused the item (the defect the 2026-10-22 U-09 fix closed)", red: ["takeoff-refused-add-keeps-name"] },
-  "typed-rate-refusal-clears-quantity": { file: "src/studio/pricing/TypedRateForm.tsx", from: "if (!ready.ok) { setProblem(ready.reason); return; }", to: "if (!ready.ok) { setProblem(ready.reason); change({ quantity: \"\" }); return; }",
+    why: "the Add item form clears even when the store refused the item (the defect the 2026-10-22 U-09 fix closed)", red: ["takeoff-duplicate-name-refused-keeps-name"] },
+  "typed-rate-refusal-clears-quantity": { file: "src/studio/pricing/TypedRateForm.tsx", from: "if (found) { setProblem(found); return; }", to: "if (found) { setProblem(found); change({ quantity: \"\" }); return; }",
     why: "a refused typed-rate line wipes the quantity that was typed", red: ["typed-rate-bad-quantity-keeps-everything"] },
-  "price-import-refusal-silent": { file: "src/studio/pricing/PriceBookPanel.tsx", from: "{parseError && <p role=\"alert\">{parseError}</p>}", to: "{false && parseError && <p role=\"alert\">{parseError}</p>}",
-    why: "a price sheet that cannot be read is refused without a word", red: ["price-import-bad-file-says-why"] },
+  "price-import-refusal-silent": { file: "src/studio/pricing/PriceBookPanel.tsx", from: '{!!rows?.errors.length && <div className="price-notice" role="alert"><strong>Import blocked', to: '{false && !!rows?.errors.length && <div className="price-notice" role="alert"><strong>Import blocked',
+    why: "a price sheet whose rows are refused is refused without a word", red: ["price-import-columns-says-why", "price-import-text-says-why"] },
 };
 const brk = red ? BREAKS[redArg] : null;
 if (red && !brk) { console.error("unknown break; one of " + Object.keys(BREAKS).join(", ")); process.exit(2); }
@@ -208,6 +212,16 @@ try {
       await typeInto(page, pack, "6"); await add.click(); await page.waitForTimeout(700);
       const listed = (await bodyText(page)).includes("Keep this item name");
       check("takeoff-corrected-entry-is-added-and-form-clears", listed && (await val(name)) === "", { listed, nameAfter: await val(name) });
+      // the STORE refuses a second item with the same name: the form must keep what was typed (this is the path `accepted === false` guards)
+      await typeInto(page, name, "Keep this item name"); await typeInto(page, pack, "6");
+      const beforeDup = await snap(page);
+      await add.click(); await page.waitForTimeout(600);
+      const dupSaid = await wordsIn(page.locator("body")), afterDup = await snap(page);
+      check("takeoff-duplicate-name-refusal-names-the-item", dupSaid.some((t) => /already an item called "Keep this item name"/.test(t)) && !RAW.test(dupSaid.join(" ")), { said: dupSaid.filter((t) => /item/i.test(t)).slice(0, 3) });
+      check("takeoff-duplicate-name-refused-keeps-name", (await val(name)) === "Keep this item name" && (await val(pack)) === "6", { name: await val(name), pack: await val(pack) });
+      check("takeoff-duplicate-name-refusal-wrote-nothing", storageDiff(beforeDup, afterDup).same, { diff: lsKeysDiff(storageDiff(beforeDup, afterDup)) });
+      await typeInto(page, name, "Second distinct item"); await add.click(); await page.waitForTimeout(600);
+      check("takeoff-corrected-duplicate-is-added", (await bodyText(page)).includes("Second distinct item") && (await val(name)) === "", { nameAfter: await val(name) });
       // waste percent: the number box has min 0 / max 100
       const waste = page.getByLabel("Waste %", { exact: true });
       await typeInto(page, name, "Waste probe"); await typeInto(page, waste, "150");
@@ -263,12 +277,14 @@ try {
       for (const [id, path, label] of [["text", TEXT_CSV, "a text file named .csv"], ["columns", WRONG_COLS, "a CSV with other columns"]]) {
         const before = await snap(page);
         await fileInput.setInputFiles(path); await page.waitForTimeout(900);
-        const said = (await wordsIn(section)).filter((t) => t.length > 8);
-        const body = squash(await section.innerText());
+        // the refusal sentence itself (not the status lines that are always on this screen, such as "Saved to this device" or the search provider's note)
+        const said = (await wordsIn(section)).filter((t) => /Import blocked|could not be read|cannot be read|Line \d+/i.test(t));
         const after = await snap(page), d = storageDiff(before, after);
-        check("price-import-" + id + "-says-why", said.length > 0 && !RAW.test(said.join(" ")), { file: label, said: said.slice(0, 3) });
+        check("price-import-" + id + "-says-why", said.length > 0 && !RAW.test(said.join(" ")) && /No rates have been saved/.test(said.join(" ")), { file: label, said: said.slice(0, 3) });
+        const box = await section.locator('[role="alert"]', { hasText: "Import blocked" }).first().boundingBox().catch(() => null), vh = page.viewportSize().height;
+        if (box && (box.y + box.height > vh || box.y < 0)) gap("price-import-" + id + "-refusal-is-below-the-fold", "the refusal sentence is on screen when the file is chosen (the person does not have to scroll to find out why nothing happened)", { file: label, alertTop: Math.round(box.y), alertBottom: Math.round(box.y + box.height), viewportHeight: vh });
         check("price-import-" + id + "-wrote-nothing", d.same, { diff: lsKeysDiff(d) });
-        if (id === "text") await shot(page, vp.name, "06-price-import-refused-file.png", "a text file named .csv refused in words; nothing stored", '[aria-label="Project price books"]');
+        if (id === "text") await shot(page, vp.name, "06-price-import-refused-file.png", "a text file named .csv refused in words; nothing stored", '[aria-label="Project price books"] .price-notice[role="alert"]');
       }
       // a good file: fields, then a refused tax percent that keeps every typed value, then the corrected import reaches its review
       await fileInput.setInputFiles(GOOD_CSV); await page.waitForTimeout(900);
