@@ -1,0 +1,28 @@
+FAIL PH-01: the preview of a copy of a classified element says the copy starts Unassigned (9.7287ms)
+ok PH-01: the copy itself carries no status, whatever the source had (2.5ms)
+info tests 2
+info suites 0
+info pass 1
+info fail 1
+info cancelled 0
+info skipped 0
+info todo 0
+info duration_ms 378.8573
+
+FAIL failing tests:
+
+test at src\studio\architect\copyLifecycleNote.test.ts:18:1
+FAIL PH-01: the preview of a copy of a classified element says the copy starts Unassigned (9.7287ms)
+  AssertionError [ERR_ASSERTION]: existing
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/architect/copyLifecycleNote.test.ts:22:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Copies start as new work: an existing, demolished or repaired status is not copied.',
+    expected: /Copies start unassigned: an existing, demolished, new or repaired status is not copied\./,
+    operator: 'match',
+    diff: 'simple'
+  }

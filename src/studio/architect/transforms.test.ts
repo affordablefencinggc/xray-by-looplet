@@ -156,7 +156,7 @@ test("C-08: a copy is new objects: new ids, the next free name and tag, the door
   assert.deepEqual([copy.a, copy.b], [[0, 7000], [9000, 7000]]);
   assert.equal(copy.revision, 1);
   assert.equal(copy.lifecycle, undefined, "a copy is new work, not another existing wall");
-  assert.match(result.notes.join(" "), /Copies start as new work/);
+  assert.match(result.notes.join(" "), /Copies start unassigned/);
   assert.deepEqual(copy.layers.map((l) => [l.name, l.thickness]), p.walls[0].layers.map((l) => [l.name, l.thickness]), "the same build-up");
   assert.ok(copy.layers.every((l, i) => l.id !== p.walls[0].layers[i].id), "with new layer ids");
   const window = q.openings.find((o) => o.wallId === copy.id)!;
