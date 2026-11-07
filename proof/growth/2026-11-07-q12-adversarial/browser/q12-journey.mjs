@@ -37,9 +37,16 @@ const BREAKS = {
       { from: '  if (storage.getItem(PROJECT_REGISTRY_KEY) !== expectedRegistryRaw) throw Error("The project library changed. Refresh it before trying again.");\n', to: "" },
       { from: '  if (entry.deletedAt) throw Error("This project is already in the recycle bin.");\n', to: "" },
       { from: '  if (storage.getItem(PROJECT_REGISTRY_KEY) !== expectedRaw) throw Error("Saved projects changed during review. Refresh the library.");\n', to: "" } ],
-    why: "Move to bin on a project the other window already binned goes through and writes a new bin date over the other window's", red: ["stale-bin-twice-refused-in-words", "stale-bin-twice-wrote-nothing", "stale-bin-keeps-the-first-bin-date"], groups: ["stale"] },
+    // PREDICTION (written after the green run and BEFORE any red run; the first draft of this list named only the three stale-bin-twice checks and forgot that the unrelated-change scenario also presses
+    // Move to bin): stale-bin-twice, with every guard gone, moves the project to the bin again and writes a new date over the other window's: refused-in-words (the sentence is now the success notice),
+    // wrote-nothing (the registry changed) and keeps-the-first-bin-date. stale-unrelated-change does the same (refused-in-words, wrote-nothing fail) and its recovery step then presses Move to bin on a row
+    // that is already gone from the Active list, which times out and is recorded by `attempt` as stale-unrelated-change-step-error (so its recovers-after-refresh check is never recorded).
+    // stale-open-deleted and stale-archive-confirm do not go through projectRecycleBin.ts and stay green.
+    why: "Move to bin on a stale list goes through: the project is binned again with a new date over the other window's, and an unrelated change by the other window no longer makes the list refuse", red: ["stale-bin-twice-refused-in-words", "stale-bin-twice-wrote-nothing", "stale-bin-keeps-the-first-bin-date", "stale-unrelated-change-refused-in-words", "stale-unrelated-change-wrote-nothing", "stale-unrelated-change-step-error"], groups: ["stale"] },
   "ai-layout-cancel-inert": { file: "src/studio/architect/ArchitectAi.tsx", edits: [
       { from: "              abort.current?.abort();\n          }}>Cancel</button>}", to: "              /* abort removed */\n          }}>Cancel</button>}" } ],
+    // PREDICTION (before any red run): the request is not aborted, so 700 ms after Cancel the alert is empty (ai-layout-cancel-says-so fails) and 4 s later the proposal preview is drawn
+    // (ai-layout-cancel-late-reply-is-discarded fails). The proposal is component state only, so ai-layout-cancel-wrote-nothing and the byte-for-byte design check are predicted to stay green.
     why: "the Cancel button of the AI layout no longer aborts the request", red: ["ai-layout-cancel-says-so", "ai-layout-cancel-late-reply-is-discarded"], groups: ["cancel"] },
 };
 const brk = red ? BREAKS[redArg] : null;
