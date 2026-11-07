@@ -1,5 +1,5 @@
 import {SiteImport} from "./SiteImport";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Bot, Camera, Download, Image as ImageIcon, Shield, Sliders } from "lucide-react";
 import { renderMaterialsForProject, useStudio } from "./store";
 import { latestModelView, loadRecordedModelView, recordedModelView, recordedViewIsSaved, matchingModelView, recordModelView, requestViewRestore, subscribeModelViews, ANNOTATION_MAX, annotationLength, annotationProblem, pruneStoredModelViews, recordBlockedReason, storedViewIsUnreadable, type ModelViewSnapshot } from "./modelViewSnapshot";
@@ -17,6 +17,8 @@ export function RenderStudio() {
   const [mcpOpen, setMcpOpen] = useState(false);
   const [snapshotNote, setSnapshotNote] = useState("");
   const [unreadable, setUnreadable] = useState(false);
+  const [discarded, setDiscarded] = useState(false);
+  const renderRegionRef = useRef<HTMLElement>(null);
   const materials = renderMaterialsForProject(s);
   const latest = useSyncExternalStore(subscribeModelViews, latestModelView, emptyView);
   const saved = useSyncExternalStore(subscribeModelViews, recordedModelView, emptyView);
@@ -43,6 +45,10 @@ export function RenderStudio() {
   const latestRender = useLatestRender((state) => state.latest);
   const renderScope = currentRenderDisplayScope(s, storedArchitectDesignRevision(s.job.id));
   const renderMatches = renderScope !== null && latestRenderMatchesScope(latestRender, renderScope);
+  // Discard: the focused button leaves with the render, so focus moves to the named region and the empty panel says what happened (a new render clears the sentence).
+  useEffect(() => { if (latestRender) setDiscarded(false); }, [latestRender]);
+  useEffect(() => { if (discarded) renderRegionRef.current?.focus(); }, [discarded]);
+  const handleDiscard = () => { clearLatestRender(); setStatusMsg("AI render discarded from session memory."); setDiscarded(true); };
 
   const handleCaptureCamera = () => {
     if (!target || !available) return;
@@ -159,7 +165,7 @@ export function RenderStudio() {
           </div>
         </section>
 
-        <section className="flex min-h-[260px] flex-col rounded-2xl border border-line bg-card p-3.5" aria-label="Latest AI render">
+        <section ref={renderRegionRef} tabIndex={-1} className="flex min-h-[260px] flex-col rounded-2xl border border-line bg-card p-3.5" aria-label="Latest AI render">
           <div className="flex items-center justify-between border-b border-line pb-2 font-mono text-[11px]">
             <span className="uppercase tracking-wider text-muted">Latest AI render</span>
             <span className={renderMatches ? "text-blue" : "text-muted"}>{renderMatches ? "AI VISUALISATION" : latestRender ? "STALE SCOPE" : "NONE"}</span>
@@ -182,7 +188,7 @@ export function RenderStudio() {
                 <button type="button" className="pill inline-flex items-center gap-1.5" onClick={handleDownloadRender} title="Download the AI render image; it is an illustration, not evidence">
                   <Download className="size-3.5 text-blue" /> Download image
                 </button>
-                <button type="button" className="pill" onClick={() => { clearLatestRender(); setStatusMsg("AI render discarded from session memory."); }}>Discard</button>
+                <button type="button" className="pill" onClick={handleDiscard}>Discard</button>
               </div>
             </div>
           ) : (
@@ -190,7 +196,8 @@ export function RenderStudio() {
               <Shield className="mb-2 size-9 text-muted" />
               <div className="text-sm font-medium text-ink">{latestRender ? "Last render is from another project, drawing, sheet or design revision" : "No AI render in this session"}</div>
               <p className="mt-1 max-w-sm text-xs text-muted">{latestRender ? "It is kept in session memory only. Discard it or restore the exact project, drawing, sheet and design revision that produced it." : "This page exports a camera and appearance brief and does not create an image. With a Model or Sketch 3D view open, the assistant can generate an AI visualisation here when the operator has enabled the Gemini image model."}</p>
-              {latestRender && <button type="button" className="pill mt-3" onClick={() => { clearLatestRender(); setStatusMsg("AI render discarded from session memory."); }}>Discard</button>}
+              {discarded && !latestRender && <p role="status" className="mt-2 text-xs font-medium text-ink">AI render discarded from session memory.</p>}
+              {latestRender && <button type="button" className="pill mt-3" onClick={handleDiscard}>Discard</button>}
             </div>
           )}
         </section>

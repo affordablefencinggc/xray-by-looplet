@@ -1,0 +1,252 @@
+{
+  "schema": "xray.fix3d.discard/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "fix-broken-focus",
+  "startedAt": "2026-11-06T23:02:43.263Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "3e39e3487b9da60db52cf27210ddb977f0121b79",
+    "subject": "fix(R-03): a section plane position past 1e12 says what is wrong and leaves the cut as it was",
+    "changes": "M src/studio/RenderStudio.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": 12,
+      "passed": 8
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": 12,
+      "passed": 8
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "file": "runs/fix-broken-focus/D1-discard-focused-desktop-1280x800.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 70409,
+      "sha256": "ae40b0136a712f6103c4a08e3cd6084d3948e9d9bcdc2720a5cbc70237d8ba01"
+    },
+    {
+      "file": "runs/fix-broken-focus/D1-after-discard-desktop-1280x800.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 78873,
+      "sha256": "e1bc552d3a5f9f72db424029d2cfea27f6d60518952b8f5fd4831ec9f045a132"
+    },
+    {
+      "file": "runs/fix-broken-focus/D1-discard-focused-tablet-834x1112.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 86754,
+      "sha256": "efba092e4f549a9834e2a68497ac6c69cd0665e103197c0889770cd8136d32c0"
+    },
+    {
+      "file": "runs/fix-broken-focus/D1-after-discard-tablet-834x1112.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 119097,
+      "sha256": "3afebf9b10e85c30b1a7ecf40c018ee9b796ab8976a13bd40743654f0ec70ae1"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "R0",
+      "id": "render-is-present",
+      "pass": true,
+      "detail": "the assistant made a render (1 service request); the Renders page shows it"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "D1",
+      "id": "discard-is-reached-by-tab",
+      "pass": true,
+      "detail": "29 Tab presses from the top of the page"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "D1",
+      "id": "render-is-removed",
+      "pass": true,
+      "detail": "the page reads NONE / No AI render in this session and Download image is gone"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "D1",
+      "id": "focus-stays-on-the-page",
+      "pass": false,
+      "detail": "focus is on BODY \"\" (on screen undefined); BODY would send the keyboard user back to the top of the page"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "D1",
+      "id": "focus-is-on-a-named-element",
+      "pass": false,
+      "detail": "the focused element is named \"\""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "D1",
+      "id": "accessibility-tree-names-the-focused-region",
+      "pass": true,
+      "detail": "role region; name \"Latest AI render\"; focusable true; element tabindex null"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "D1",
+      "id": "focus-has-a-visible-indicator",
+      "pass": false,
+      "detail": "outline or shadow drawn on the focused element: false"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "D1",
+      "id": "status-says-what-happened",
+      "pass": true,
+      "detail": "visible role=status texts: Saved on this device | No view can be recorded yet: the model on screen in Model is still loa | AI render discarded from session memory."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "D2",
+      "id": "tab-continues-from-the-region",
+      "pass": false,
+      "detail": "Tab from the region lands on INPUT \"\" at 488px, the region starts at 129px: it must come after the region, not at the top of the page"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "D3",
+      "id": "new-render-clears-the-sentence",
+      "pass": true,
+      "detail": "with a new render present the visible status texts are: Saved on this device | No view can be recorded yet: the model on screen in Model is"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "D4",
+      "id": "reload-leaves-no-sentence-and-no-render",
+      "pass": true,
+      "detail": "after a reload the page reads NONE and shows no discard sentence"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "R0",
+      "id": "render-is-present",
+      "pass": true,
+      "detail": "the assistant made a render (1 service request); the Renders page shows it"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D1",
+      "id": "discard-is-reached-by-tab",
+      "pass": true,
+      "detail": "29 Tab presses from the top of the page"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D1",
+      "id": "render-is-removed",
+      "pass": true,
+      "detail": "the page reads NONE / No AI render in this session and Download image is gone"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D1",
+      "id": "focus-stays-on-the-page",
+      "pass": false,
+      "detail": "focus is on BODY \"\" (on screen undefined); BODY would send the keyboard user back to the top of the page"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D1",
+      "id": "focus-is-on-a-named-element",
+      "pass": false,
+      "detail": "the focused element is named \"\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D1",
+      "id": "accessibility-tree-names-the-focused-region",
+      "pass": true,
+      "detail": "role region; name \"Latest AI render\"; focusable true; element tabindex null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D1",
+      "id": "focus-has-a-visible-indicator",
+      "pass": false,
+      "detail": "outline or shadow drawn on the focused element: false"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D1",
+      "id": "status-says-what-happened",
+      "pass": true,
+      "detail": "visible role=status texts: Saved on this device | No view can be recorded yet: the model on screen in Model is still loa | AI render discarded from session memory."
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D2",
+      "id": "tab-continues-from-the-region",
+      "pass": false,
+      "detail": "Tab from the region lands on INPUT \"\" at 800px, the region starts at 441px: it must come after the region, not at the top of the page"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D3",
+      "id": "new-render-clears-the-sentence",
+      "pass": true,
+      "detail": "with a new render present the visible status texts are: Saved on this device | No view can be recorded yet: the model on screen in Model is"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D4",
+      "id": "reload-leaves-no-sentence-and-no-render",
+      "pass": true,
+      "detail": "after a reload the page reads NONE and shows no discard sentence"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    }
+  ],
+  "result": "CHECKS-FAILED",
+  "failedIds": {
+    "desktop-1280x800": [
+      "D1:focus-stays-on-the-page",
+      "D1:focus-is-on-a-named-element",
+      "D1:focus-has-a-visible-indicator",
+      "D2:tab-continues-from-the-region"
+    ],
+    "tablet-834x1112": [
+      "D1:focus-stays-on-the-page",
+      "D1:focus-is-on-a-named-element",
+      "D1:focus-has-a-visible-indicator",
+      "D2:tab-continues-from-the-region"
+    ]
+  },
+  "summary": {
+    "total": 24,
+    "failed": 8
+  },
+  "finishedAt": "2026-11-06T23:04:05.538Z"
+}

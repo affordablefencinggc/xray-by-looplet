@@ -1,0 +1,14 @@
+break:         await assertAssistantBatchStorable(Array.from(files));  ->          // hook removed
+suite: src/studio/assistant/assistantBatchHook.scope.test.ts
+exit status with the break: 1 (non-zero means the suite caught it)
+✖ attachImages awaits the whole-selection check before the loop that stores each file (0.3849ms)
+✖ the check runs after the count check, so a selection of more than 20 files keeps its own sentence (0.1012ms)
+ℹ tests 3
+ℹ pass 1
+ℹ fail 2
+✖ failing tests:
+✖ attachImages awaits the whole-selection check before the loop that stores each file (0.3849ms)
+✖ the check runs after the count check, so a selection of more than 20 files keeps its own sentence (0.1012ms)
+blob before 3e2d179d7c31110e0604a9b53d8943359b94678b
+blob after  3e2d179d7c31110e0604a9b53d8943359b94678b
+restored byte for byte: true

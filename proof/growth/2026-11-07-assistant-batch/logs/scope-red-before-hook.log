@@ -1,0 +1,273 @@
+✖ LiveAssistant.tsx imports the whole-selection check from the cleanup module (2.1067ms)
+✖ attachImages awaits the whole-selection check before the loop that stores each file (0.1635ms)
+✖ the check runs after the count check, so a selection of more than 20 files keeps its own sentence (0.0982ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84.2951
+
+✖ failing tests:
+
+test at src\studio\assistant\assistantBatchHook.scope.test.ts:19:1
+✖ LiveAssistant.tsx imports the whole-selection check from the cleanup module (2.1067ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /import \{ assertAssistantBatchStorable \} from ['"]\.\/assistant\/assistantImportCleanup['"];/. Input:
+  
+  'import { safeErrorText } from "../lib/credentialShapes";\n' +
+    "import { useDiagramPreferences } from './assistant/diagramPreferences';\n" +
+    "import { setDeveloperMode, useDeveloperMode } from './assistant/developerPreferences';\n" +
+    "import { MonkeyPanel } from './assistant/MonkeyPanel';\n" +
+    "import { useMonkeyRecorder, startMonkey, finishMonkey, updateMonkey } from './assistant/monkeyRecorder';\n" +
+    "import { monkeyReviewPrompt } from './assistant/monkeyWorkflow';\n" +
+    "import { suggestSlashCommands } from './assistant/slashCommands';\n" +
+    "import { ChatHistoryPanel } from './assistant/ChatHistoryPanel';\n" +
+    "import { nccReferencePrompt, type NccMatch } from './assistant/nccReferences';\n" +
+    "import { nccDocumentLabel } from './assistant/nccResultReferences';\n" +
+    'import { NccLibrary } from "./assistant/NccLibraryPanel";\n' +
+    "import { ExecutionSettings } from './assistant/ExecutionSettings';\n" +
+    'import { ASSISTANT_SETTINGS_SECTIONS, SectionJump } from "./SectionJump";\n' +
+    "import { AssistantFiles } from './assistant/AssistantFiles';\n" +
+    "import { ASSISTANT_FILE_ACCEPT, MAX_ASSISTANT_FILES, attachmentImagePreview, storeAssistantFile, validateAssistantFile, type AssistantFile } from './assistant/attachmentFiles';\n" +
+    'import { useEffect, useMemo, useRef, useState } from "react";\n' +
+    'import { latestRejectableChange } from "./assistant/rejectChange";\n' +
+    'import { loadArchitect } from "./architect/persistence";\n' +
+    'import { createPortal } from "react-dom";\n' +
+    'import {\n' +
+    '  ArrowUp,\n' +
+    '  ArrowLeft,\n' +
+    '  ArrowUpRight,\n' +
+    '  Bot,\n' +
+    '  ChevronUp,\n' +
+    '  FileSearch,\n' +
+    '  Minus,\n' +
+    '  PlayCircle,\n' +
+    '  RefreshCw,\n' +
+    '  X,\n' +
+    '  Plus,\n' +
+    '  ImagePlus,\n' +
+    '  Sparkles,\n' +
+    '  CircleHelp,\n' +
+    '  MessageSquarePlus,\n' +
+    '  Settings2,\n' +
+    '  Grip,\n' +
+    '  Maximize2,\n' +
+    '  Images,\n' +
+    '  Mic,\n' +
+    '  FolderOpen,\n' +
+    '  BookOpen,\n' +
+    '  PanelRight,\n' +
+    '  PanelRightClose,\n' +
+    '} from "lucide-react";\n' +
+    'import { useStudio } from "./store";\n' +
+    'import { CANVAS_FOCUS_EVENT } from "./canvasFocus";\n' +
+    'import { assistantProjectScopeMatches, assistantUiForProject, assistantUiForStoredProject, useLiveAssistant } from "./liveAssistantState";\n' +
+    'import { PROJECT_ACTIVITY_BUSY_MESSAGE, useProjectActivity, withProjectActivity } from "./projectActivity.ts";\n' +
+    'import { type MaterialAiStatus } from "./materialAiTransport";\n' +
+    'import { inspectPlanBytes } from "./documents";\n' +
+    'import "./assistantPanel.css";\n' +
+    'import { LiveAssistantVoice } from "./LiveAssistantVoice";\n' +
+    'import { assistantStatus } from "./assistant/transport";\n' +
+    'import { providerLabel, useAssistantProvider, type AssistantProvider } from "./assistant/provider";\n' +
+    'import { callAssistantTool, getAssistantMcp, useAssistantConnection } from "./assistant/session";\n' +
+    'import { useAssistantChat } from "./assistant/useAssistantChat";\n' +
+    'import { WorkPacketPanel } from "./assistant/WorkPacketPanel";\n' +
+    'import { ConversationView } from "./assistant/ConversationView";\n' +
+    'import { useAssistantPanel } from "./assistant/useAssistantPanel";\n' +
+    'import { ASSISTANT_SKILLS } from "./assistant/skills";\n' +
+    '// [SC-18 projects/corners/rail] begin: imports\n' +
+    'import { ASSISTANT_RAIL_TOGGLE_EVENT } from "./assistantRailMode";\n' +
+    'import { saveFencingJob } from "./persistence";\n' +
+    'import { closeTab, openTab, readRegistry, readTabs, writeTabs, emptyRegistry } from "./projectRegistry";\n' +
+    'import { PROJECT_LIBRARY_CHANGED } from "./projectArchive";\n' +
+    'import { listProjects, resolveTabs, switchProject } from "./assistant/projectSwitch";\n' +
+    'import { ProjectStrip, ProjectsDrawer } from "./assistant/AssistantProjects";\n' +
+    'import { useAssistantRailDocked } from "./assistant/useAssistantPanel";\n' +
+    'import { cornerCursor, cornerHitBoxes, type Corner } from "./assistant/panelCorners";\n' +
+    '// [SC-18 projects/corners/rail] end: imports\n' +
+    '// Context budget + rich replies (pills, inline answers, handover to a new chat).\n' +
+    'import { PermissionControls } from "./assistant/PermissionControls";\n' +
+    'import { usePermissions } from "./assistant/permissions";\n' +
+    'import { latestReplyImage, suggestionsFor } from "./assistant/richReply";\n' +
+    'import { hasArchitectController } from "./assistant/architectBridge";\n' +
+    'import { isNativeShell } from "./assistant/renderTool";\n' +
+    'import type { ChatImage } from "./assistant/conversation";\n' +
+    'import {\n' +
+    '  BUILDING_STYLES,\n' +
+    '  REFERENCE_KINDS,\n' +
+    '  referenceMessage,\n' +
+    '  type ReferenceImage,\n' +
+    '  type ReferenceKind,\n' +
+    '} from "./assistant/referenceImages";\n' +
+    '\n' +
+    '// [SC-18 projects/corners] begin: module helpers\n' +
+    '/** The registry, shelf and tab keys live in localStorage; null when the browser blocks it. */\n' +
+    'function projectStorage(): Storage | null {\n' +
+    '  try {\n' +
+    '    return window.localStorage;\n' +
+    '  } catch {\n' +
+    '    return null;\n' +
+    '  }\n' +
+    '}\n' +
+    'const CORNER_LABEL: Record<Corner, string> = {\n' +
+    '  nw: "top-left",\n' +
+    '  ne: "top-right",\n' +
+    '  sw: "bottom-left",\n' +
+    '  se: "bottom-right",\n' +
+    '};\n' +
+    '\n' +
+    '/**\n' +
+    ' * Files and image references are deliberately memory-only, but their owner still matters.\n' +
+    ' * A project switch re-renders before effects run, so callers must use the scoped view below\n' +
+    " * instead of reading an outgoing project's selection during that first render.\n" +
+    ' */\n' +
+    'export type AssistantAttachmentSession = {\n' +
+    '  projectId: string;\n' +
+    '  pendingFiles: AssistantFile[];\n' +
+    '  attachments: ReferenceImage[];\n' +
+    '  references: ReferenceImage[];\n' +
+    '};\n' +
+    '\n' +
+    'export function emptyAssistantAttachmentSession(projectId: string): AssistantAttachmentSession {\n' +
+    '  return { projectId, pendingFiles: [], attachments: [], references: [] };\n' +
+    '}\n' +
+    '\n' +
+    '/** Returns an empty, fresh session until the in-memory selection belongs to this project. */\n' +
+    'export function assistantAttachmentSessionForProject(\n' +
+    '  session: AssistantAttachmentSession,\n' +
+    '  projectId: string,\n' +
+    '): AssistantAttachmentSession {\n' +
+    '  return session.projectId === projectId ? session : emptyAssistantAttachmentSession(projectId);\n' +
+    '}\n' +
+    '// [SC-18 projects/corners] end: module helpers\n' +
+    '\n' +
+    'export function LiveAssistant() {\n' +
+    '  const selectedProvider = useAssistantProvider(state => state.provider);\n' +
+    '  const monkey=useMonkeyRecorder();\n' +
+    '  const [dismissedCommands,setDismissedCommands]=useState<string|null>(null);\n' +
+    '  const binary = useStudio((s) => s.activePlanBinary);\n' +
+    '  const sheet = useStudio((s) => s.sheet);\n' +
+    '  const hydrated = useStudio((s) => s.persistenceHydrated);\n' +
+    '  const jobId = useStudio((s) => s.job.id);\n' +
+    '  const assistantUi = useLiveAssistant();\n' +
+    '  const { open, guide } = assistantUi;\n' +
+    '  const { draft, nccReferences: selectedNcc } = assistantUiForProject(assistantUi, jobId);\n' +
+    '  // [SC-18 projects/rail] begin: project identity for the pill/drawer and the dock state\n' +
+    '  const jobName = useStudio((s) => s.job.name);\n' +
+    '  const jobUpdatedAt = useStudio((s) => s.job.updatedAt);\n' +
+    '  const docked = useAssistantRailDocked();\n' +
+    '  const [tabs, setTabs] = useState<string[]>([]);\n' +
+    '  const [registry, setRegistry] = useState(emptyRegistry);\n' +
+    '  const [switching, setSwitching] = useState(false);\n' +
+    '  const projectActivityBusy = useProjectActivity((state) => state.activeActivities > 0 || state.switching);\n' +
+    '  const switchLock = useRef(false);\n' +
+    '  // [SC-18 projects/rail] end\n' +
+    '  const pane = useStudio((s) => s.pane);\n' +
+    '  const chat = useAssistantChat(jobId);\n' +
+    '  // X-12: the newest applied design change the person may still reject, given the design revision on disk now.\n' +
+    '  const rejectableChangeId = useMemo(() => { try { return latestRejectableChange(chat.entries, loadArchitect(jobId, localStorage).value.revision); } catch { return null; } }, [chat.entries, chat.busy, jobId]);\n' +
+    '  // The Architectural workspace registers its controller after mount; re-render so the\n' +
+    '  // "Select a shape to reference" pill appears as soon as the plan canvas is on screen.\n' +
+    '  const [, setArchitectReady] = useState(0);\n' +
+    '  useEffect(() => {\n' +
+    '    const bump = () => setArchitectReady((value) => value + 1);\n' +
+    '    window.addEventListener("xray:architect-controller-ready", bump);\n' +
+    '    return () => window.removeEventListener("xray:architect-controller-ready", bump);\n' +
+    '  }, []);\n' +
+    '  // [SC-20 permissions] the mode lives in permissions.ts; "auto" is what the old per-message checkbox meant.\n' +
+    '  const permissionMode = usePermissions((state) => state.mode);\n' +
+    '  const allowProjectEdits = permissionMode === "auto";\n' +
+    '  const sendLock = useRef(false);\n' +
+    '  const connection = useAssistantConnection();\n' +
+    '  const [attachmentSession, setAttachmentSession] = useState<AssistantAttachmentSession>(() =>\n' +
+    '    emptyAssistantAttachmentSession(jobId),\n' +
+    '  );\n' +
+    "  // This is intentionally evaluated during render. Project B therefore never paints A's\n" +
+    '  // pending files, images, or references while the project-switch effect is still pending.\n' +
+    '  const { pendingFiles, attachments, references } = assistantAttachmentSessionForProject(\n' +
+    '    attachmentSession,\n' +
+    '    jobId,\n' +
+    '  );\n' +
+    '  const [fileRefresh, setFileRefresh] = useState(0);\n' +
+    '  const [menu, setMenu] = useState(false);\n' +
+    '  const selectNcc = (match: NccMatch) => {\n' +
+    '    const refs = assistantUiForProject(useLiveAssistant.getState(), jobId).nccReferences;\n' +
+    '    if (refs.some(r => r.id === match.id) || refs.length >= 6) return;\n' +
+    '    useLiveAssistant.setState({ nccReferences: [...refs, match], draftProjectId: jobId });\n' +
+    '    setNccScope(false);\n' +
+    '  };\n' +
+    '  const diagrams=useDiagramPreferences();\n' +
+    '  const developerMode=useDeveloperMode();\n' +
+    '  const [nccScope, setNccScope] = useState(false);\n' +
+    '  const [nccTopic, setNccTopic] = useState("");\n' +
+    '  const [drawer, setDrawer] = useState<\n' +
+    '    "skills" | "references" | "help" | "settings" | "projects" | "history" | "ncc" | null\n' +
+    '  >(null);\n' +
+    '  const [dragOver, setDragOver] = useState(false);\n' +
+    '  const [readingImages, setReadingImages] = useState(false);\n' +
+    '  const panel = useAssistantPanel();\n' +
+    '  const [statusResult, setStatusResult] = useState<{ provider: AssistantProvider; value: MaterialAiStatus } | null>(null);\n' +
+    '  const status = statusResult?.provider === selectedProvider ? statusResult.value : null;\n' +
+    '  const [message, setMessage] = useState("");\n' +
+    '  const [continued, setContinued] = useState(0);\n' +
+    '  // Focus the composer after "Continue this in a new chat" once React has re-enabled it.\n' +
+    '  useEffect(() => {\n' +
+    '    if (continued) input.current?.focus();\n' +
+    '  }, [continued]);\n' +
+    '  const [loading, setLoading] = useState(false);\n' +
+    '  const [refresh, setRefresh] = useState(0);\n' +
+    '  const input = useRef<HTMLTextAreaElement>(null);\n' +
+    '  const launcher = useRef<HTMLButtonElement>(null);\n' +
+    '  const fileInput = useRef<HTMLInputElement>(null),\n' +
+    '    uploadKind = useRef<ReferenceKind'... 67939 more characters
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-assistant/src/studio/assistant/assistantBatchHook.scope.test.ts:20:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `import { safeErrorText } from "../lib/credentialShapes";\nimport { useDiagramPreferences } from './assistant/diagramPreferences';\nimport { setDeveloperMode, useDeveloperMode } from './assistant/developerPreferences';\nimport { MonkeyPanel } from './assistant/MonkeyPanel';\nimport { useMonkeyRecorder, startMonkey, finishMonkey, updateMonkey } from './assistant/monkeyRecorder';\nimport { monkeyReviewPrompt } from './assistant/monkeyWorkflow';\nimport { suggestSlashCommands } from './assistant/slashCommands';\nimport { ChatHistoryPanel } from './assistant/ChatHistoryPanel';\nimport { nccReferencePrompt, type NccMatch } from './assistant/nccReferences';\nimport { nccDocumentLabel } from './assistant/nccResultReferences';\nimport { NccLibrary } from "./assistant/NccLibraryPanel";\nimport { ExecutionSettings } from './assistant/ExecutionSettings';\nimport { ASSISTANT_SETTINGS_SECTIONS, SectionJump } from "./SectionJump";\nimport { AssistantFiles } from './assistant/AssistantFiles';\nimport { ASSISTANT_FILE_ACCEPT, MAX_ASSISTANT_FILES, attachmentImagePreview, storeAssistantFile, validateAssistantFile, type AssistantFile } from './assistant/attachmentFiles';\nimport { useEffect, useMemo, useRef, useState } from "react";\nimport { latestRejectableChange } from "./assistant/rejectChange";\nimport { loadArchitect } from "./architect/persistence";\nimport { createPortal } from "react-dom";\nimport {\n  ArrowUp,\n  ArrowLeft,\n  ArrowUpRight,\n  Bot,\n  ChevronUp,\n  FileSearch,\n  Minus,\n  PlayCircle,\n  RefreshCw,\n  X,\n  Plus,\n  ImagePlus,\n  Sparkles,\n  CircleHelp,\n  MessageSquarePlus,\n  Settings2,\n  Grip,\n  Maximize2,\n  Images,\n  Mic,\n  FolderOpen,\n  BookOpen,\n  PanelRight,\n  PanelRightClose,\n} from "lucide-react";\nimport { useStudio } from "./store";\nimport { CANVAS_FOCUS_EVENT } from "./canvasFocus";\nimport { assistantProjectScopeMatches, assistantUiForProject, assistantUiForStoredProject, useLiveAssistant } from "./liveAssistantState";\nimport { PROJECT_ACTIVITY_BUSY_MESSAGE, useProjectActivity, withProjectActivity } from "./projectActivity.ts";\nimport { type MaterialAiStatus } from "./materialAiTransport";\nimport { inspectPlanBytes } from "./documents";\nimport "./assistantPanel.css";\nimport { LiveAssistantVoice } from "./LiveAssistantVoice";\nimport { assistantStatus } from "./assistant/transport";\nimport { providerLabel, useAssistantProvider, type AssistantProvider } from "./assistant/provider";\nimport { callAssistantTool, getAssistantMcp, useAssistantConnection } from "./assistant/session";\nimport { useAssistantChat } from "./assistant/useAssistantChat";\nimport { WorkPacketPanel } from "./assistant/WorkPacketPanel";\nimport { ConversationView } from "./assistant/ConversationView";\nimport { useAssistantPanel } from "./assistant/useAssistantPanel";\nimport { ASSISTANT_SKILLS } from "./assistant/skills";\n// [SC-18 projects/corners/rail] begin: imports\nimport { ASSISTANT_RAIL_TOGGLE_EVENT } from "./assistantRailMode";\nimport { saveFencingJob } from "./persistence";\nimport { closeTab, openTab, readRegistry, readTabs, writeTabs, emptyRegistry } from "./projectRegistry";\nimport { PROJECT_LIBRARY_CHANGED } from "./projectArchive";\nimport { listProjects, resolveTabs, switchProject } from "./assistant/projectSwitch";\nimport { ProjectStrip, ProjectsDrawer } from "./assistant/AssistantProjects";\nimport { useAssistantRailDocked } from "./assistant/useAssistantPanel";\nimport { cornerCursor, cornerHitBoxes, type Corner } from "./assistant/panelCorners";\n// [SC-18 projects/corners/rail] end: imports\n// Context budget + rich replies (pills, inline answers, handover to a new chat).\nimport { PermissionControls } from "./assistant/PermissionControls";\nimport { usePermissions } from "./assistant/permissions";\nimport { latestReplyImage, suggestionsFor } from "./assistant/richReply";\nimport { hasArchitectController } from "./assistant/architectBridge";\nimport { isNativeShell } from "./assistant/renderTool";\nimport type { ChatImage } from "./assistant/conversation";\nimport {\n  BUILDING_STYLES,\n  REFERENCE_KINDS,\n  referenceMessage,\n  type ReferenceImage,\n  type ReferenceKind,\n} from "./assistant/referenceImages";\n\n// [SC-18 projects/corners] begin: module helpers\n/** The registry, shelf and tab keys live in localStorage; null when the browser blocks it. */\nfunction projectStorage(): Storage | null {\n  try {\n    return window.localStorage;\n  } catch {\n    return null;\n  }\n}\nconst CORNER_LABEL: Record<Corner, string> = {\n  nw: "top-left",\n  ne: "top-right",\n  sw: "bottom-left",\n  se: "bottom-right",\n};\n\n/**\n * Files and image references are deliberately memory-only, but their owner still matters.\n * A project switch re-renders before effects run, so callers must use the scoped view below\n * instead of reading an outgoing project's selection during that first render.\n */\nexport type AssistantAttachmentSession = {\n  projectId: string;\n  pendingFiles: AssistantFile[];\n  attachments: ReferenceImage[];\n  references: ReferenceImage[];\n};\n\nexport function emptyAssistantAttachmentSession(projectId: string): AssistantAttachmentSession {\n  return { projectId, pendingFiles: [], attachments: [], references: [] };\n}\n\n/** Returns an empty, fresh session until the in-memory selection belongs to this project. */\nexport function assistantAttachmentSessionForProject(\n  session: AssistantAttachmentSession,\n  projectId: string,\n): AssistantAttachmentSession {\n  return session.projectId === projectId ? session : emptyAssistantAttachmentSession(projectId);\n}\n// [SC-18 projects/corners] end: module helpers\n\nexport function LiveAssistant() {\n  const selectedProvider = useAssistantProvider(state => state.provider);\n  const monkey=useMonkeyRecorder();\n  const [dismissedCommands,setDismissedCommands]=useState<string|null>(null);\n  const binary = useStudio((s) => s.activePlanBinary);\n  const sheet = useStudio((s) => s.sheet);\n  const hydrated = useStudio((s) => s.persistenceHydrated);\n  const jobId = useStudio((s) => s.job.id);\n  const assistantUi = useLiveAssistant();\n  const { open, guide } = assistantUi;\n  const { draft, nccReferences: selectedNcc } = assistantUiForProject(assistantUi, jobId);\n  // [SC-18 projects/rail] begin: project identity for the pill/drawer and the dock state\n  const jobName = useStudio((s) => s.job.name);\n  const jobUpdatedAt = useStudio((s) => s.job.updatedAt);\n  const docked = useAssistantRailDocked();\n  const [tabs, setTabs] = useState<string[]>([]);\n  const [registry, setRegistry] = useState(emptyRegistry);\n  const [switching, setSwitching] = useState(false);\n  const projectActivityBusy = useProjectActivity((state) => state.activeActivities > 0 || state.switching);\n  const switchLock = useRef(false);\n  // [SC-18 projects/rail] end\n  const pane = useStudio((s) => s.pane);\n  const chat = useAssistantChat(jobId);\n  // X-12: the newest applied design change the person may still reject, given the design revision on disk now.\n  const rejectableChangeId = useMemo(() => { try { return latestRejectableChange(chat.entries, loadArchitect(jobId, localStorage).value.revision); } catch { return null; } }, [chat.entries, chat.busy, jobId]);\n  // The Architectural workspace registers its controller after mount; re-render so the\n  // "Select a shape to reference" pill appears as soon as the plan canvas is on screen.\n  const [, setArchitectReady] = useState(0);\n  useEffect(() => {\n    const bump = () => setArchitectReady((value) => value + 1);\n    window.addEventListener("xray:architect-controller-ready", bump);\n    return () => window.removeEventListener("xray:architect-controller-ready", bump);\n  }, []);\n  // [SC-20 permissions] the mode lives in permissions.ts; "auto" is what the old per-message checkbox meant.\n  const permissionMode = usePermissions((state) => state.mode);\n  const allowProjectEdits = permissionMode === "auto";\n  const sendLock = useRef(false);\n  const connection = useAssistantConnection();\n  const [attachmentSession, setAttachmentSession] = useState<AssistantAttachmentSession>(() =>\n    emptyAssistantAttachmentSession(jobId),\n  );\n  // This is intentionally evaluated during render. Project B therefore never paints A's\n  // pending files, images, or references while the project-switch effect is still pending.\n  const { pendingFiles, attachments, references } = assistantAttachmentSessionForProject(\n    attachmentSession,\n    jobId,\n  );\n  const [fileRefresh, setFileRefresh] = useState(0);\n  const [menu, setMenu] = useState(false);\n  const selectNcc = (match: NccMatch) => {\n    const refs = assistantUiForProject(useLiveAssistant.getState(), jobId).nccReferences;\n    if (refs.some(r => r.id === match.id) || refs.length >= 6) return;\n    useLiveAssistant.setState({ nccReferences: [...refs, match], draftProjectId: jobId });\n    setNccScope(false);\n  };\n  const diagrams=useDiagramPreferences();\n  const developerMode=useDeveloperMode();\n  const [nccScope, setNccScope] = useState(false);\n  const [nccTopic, setNccTopic] = useState("");\n  const [drawer, setDrawer] = useState<\n    "skills" | "references" | "help" | "settings" | "projects" | "history" | "ncc" | null\n  >(null);\n  const [dragOver, setDragOver] = useState(false);\n  const [readingImages, setReadingImages] = useState(false);\n  const panel = useAssistantPanel();\n  const [statusResult, setStatusResult] = useState<{ provider: AssistantProvider; value: MaterialAiStatus } | null>(null);\n  const status = statusResult?.provider === selectedProvider ? statusResult.value : null;\n  const [message, setMessage] = useState("");\n  const [continued, setContinued] = useState(0);\n  // Focus the composer after "Continue this in a new chat" once React has re-enabled it.\n  useEffect(() => {\n    if (continued) input.current?.focus();\n  }, [continued]);\n  const [loading, setLoading] = useState(false);\n  const [refresh, setRefresh] = useState(0);\n  const input = useRef<HTMLTextAreaElement>(null);\n  const launcher = useRef<HTMLButtonElement>(null);\n  const fileInput = useRef<HTMLInputElement>(null),\n    uploadKind = useRef<ReferenceKind`... 67939 more characters,
+    expected: /import \{ assertAssistantBatchStorable \} from ['"]\.\/assistant\/assistantImportCleanup['"];/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\assistant\assistantBatchHook.scope.test.ts:23:1
+✖ attachImages awaits the whole-selection check before the loop that stores each file (0.1635ms)
+  AssertionError [ERR_ASSERTION]: the check is awaited inside attachImages
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-assistant/src/studio/assistant/assistantBatchHook.scope.test.ts:27:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\assistant\assistantBatchHook.scope.test.ts:32:1
+✖ the check runs after the count check, so a selection of more than 20 files keeps its own sentence (0.0982ms)
+  AssertionError [ERR_ASSERTION]: the 20-file sentence is thrown first
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-assistant/src/studio/assistant/assistantBatchHook.scope.test.ts:35:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

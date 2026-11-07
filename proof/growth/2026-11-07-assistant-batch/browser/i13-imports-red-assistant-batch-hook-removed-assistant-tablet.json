@@ -1,0 +1,198 @@
+{
+  "schema": "xray.i13.imports-unchanged/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red:assistant-batch-hook-removed",
+  "startedAt": "2026-11-06T23:25:17.515Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "155e447bb1119b03848857d3e38f14bef6234036",
+    "subject": "fix(i13): a selection of several files in the assistant is checked as a whole before the first file is stored, so one refused file saves none; hook-in of assertAssistantBatchStorable in attachImages, wiring test first (assistantBatchHook.scope.test.ts) # checkpoint: assistant-batch-h0",
+    "changes": "M src/studio/LiveAssistant.tsx"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "a selection with a bad second file: what the assistant says and what was stored",
+      "file": "runs-red/assistant-batch-hook-removed/tablet-834x1112/77-assistant-mixed-batch.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 171865,
+      "sha256": "bca2c6ba64f79ffa68f534eda85fde939261fb6a0578adff7e058f151ec96f1f"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "tablet-834x1112",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-mixed-batch-refused-in-words",
+      "pass": false,
+      "detail": {
+        "said": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-mixed-batch-no-file-stored",
+      "pass": false,
+      "detail": {
+        "stored": [
+          "idb:xray-assistant-files-v1/content/\"<id>\"",
+          "idb:xray-assistant-files-v1/metadata/\"<id>\""
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-mixed-batch-storage-unchanged",
+      "pass": false,
+      "detail": {
+        "diff": {
+          "added": [
+            "idb:xray-assistant-files-v1/content/\"c7f0d8d8-99a0-40a9-b7ef-7d7c74c1fca5\"",
+            "idb:xray-assistant-files-v1/metadata/\"c7f0d8d8-99a0-40a9-b7ef-7d7c74c1fca5\""
+          ],
+          "removed": [],
+          "changed": [],
+          "same": false
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-mixed-batch-storage-unchanged-late",
+      "pass": false,
+      "detail": {
+        "diff": {
+          "added": [
+            "idb:xray-assistant-files-v1/content/\"c7f0d8d8-99a0-40a9-b7ef-7d7c74c1fca5\"",
+            "idb:xray-assistant-files-v1/metadata/\"c7f0d8d8-99a0-40a9-b7ef-7d7c74c1fca5\""
+          ],
+          "removed": [],
+          "changed": [],
+          "same": false
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-mixed-batch-page-still-answers",
+      "pass": true,
+      "detail": {
+        "tabMs": 199
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "zero-browser-errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "result": "PASS",
+  "cases": [],
+  "observations": [
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-mixed-batch",
+      "text": "{\"id\":\"assistant-mixed-batch\",\"input\":\"synthetic-note.txt (allowed) then synthetic-setup.exe (not an allowed type)\",\"said\":\"Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files.\",\"filesStoredBeforeTheBadOne\":1,\"addedRecords\":[\"idb:xray-assistant-files-v1/content/\\\"<id>\\\"\",\"idb:xray-assistant-files-v1/metadata/\\\"<id>\\\"\"],\"status\":\"DEFECT PRESENT: the allowed file is stored although the selection is refused\"}"
+    }
+  ],
+  "defects": [
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-mixed-batch",
+      "input": "synthetic-note.txt (allowed) then synthetic-setup.exe (not an allowed type)",
+      "said": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files.",
+      "filesStoredBeforeTheBadOne": 1,
+      "addedRecords": [
+        "idb:xray-assistant-files-v1/content/\"<id>\"",
+        "idb:xray-assistant-files-v1/metadata/\"<id>\""
+      ],
+      "status": "DEFECT PRESENT: the allowed file is stored although the selection is refused"
+    }
+  ],
+  "wording": [],
+  "harness": {
+    "sha256": "77b3692a75eddd7bb4305a3343b6de1025b75c39ecdb6c49939d3f8f4e53b72b",
+    "groups": "792acb96edf83d6b29626186679a7db83038e4dc78baa4a4dd5a0d9e38f500ac",
+    "engine": "29c3bab068cc735a06a7ffd5b10291a046aa38bd76134d1b05661da84e5c11f9"
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "summary": {
+    "checks": 7,
+    "passed": 3,
+    "failed": [
+      "tablet-834x1112:assistant-mixed-batch-refused-in-words",
+      "tablet-834x1112:assistant-mixed-batch-no-file-stored",
+      "tablet-834x1112:assistant-mixed-batch-storage-unchanged",
+      "tablet-834x1112:assistant-mixed-batch-storage-unchanged-late"
+    ]
+  },
+  "break": {
+    "name": "assistant-batch-hook-removed",
+    "file": "src/studio/LiveAssistant.tsx",
+    "from": "        await assertAssistantBatchStorable(Array.from(files));",
+    "to": "        // hook removed",
+    "groups": [
+      "assistant"
+    ],
+    "only": [
+      "assistant-mixed-batch"
+    ],
+    "expectFail": [
+      "assistant-mixed-batch-refused-in-words",
+      "assistant-mixed-batch-no-file-stored",
+      "assistant-mixed-batch-storage-unchanged",
+      "assistant-mixed-batch-storage-unchanged-late"
+    ]
+  },
+  "restore": {
+    "file": "src/studio/LiveAssistant.tsx",
+    "blobBefore": "3e2d179d7c31110e0604a9b53d8943359b94678b",
+    "blobAfter": "3e2d179d7c31110e0604a9b53d8943359b94678b",
+    "identical": true,
+    "srcClean": true,
+    "srcChanges": ""
+  },
+  "redVerdict": {
+    "failedPerRun": {
+      "tablet-834x1112": [
+        "assistant-mixed-batch-no-file-stored",
+        "assistant-mixed-batch-refused-in-words",
+        "assistant-mixed-batch-storage-unchanged",
+        "assistant-mixed-batch-storage-unchanged-late"
+      ]
+    },
+    "expected": [
+      "assistant-mixed-batch-no-file-stored",
+      "assistant-mixed-batch-refused-in-words",
+      "assistant-mixed-batch-storage-unchanged",
+      "assistant-mixed-batch-storage-unchanged-late"
+    ],
+    "exactlyTheExpectedChecksFailedAtEverySize": true,
+    "restoredByteForByte": true
+  },
+  "finishedAt": "2026-11-06T23:25:37.001Z"
+}

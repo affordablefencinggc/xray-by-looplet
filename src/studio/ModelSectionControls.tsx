@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { normaliseModelSection, type ModelBounds, type ModelSection } from "./modelSection.ts";
+import { checkPlaneOffset } from "./sectionPlaneInput.ts";
 
 const axes = ["x", "y", "z"] as const;
 const axisLabels = ["X", "Y", "Z"] as const;
@@ -11,6 +13,7 @@ export function ModelSectionControls({ value, bounds, units = "model units", dis
   disabled?: boolean;
   onChange: (next: ModelSection) => void;
 }) {
+  const [planeProblem, setPlaneProblem] = useState<string | null>(null);
   const stepFor = (axis: number) => Math.max((bounds.max[axis]! - bounds.min[axis]!) / 1000, 1e-6);
   const updateFace = (axis: number, face: "min" | "max", next: number) => {
     if (!Number.isFinite(next)) return;
@@ -64,9 +67,10 @@ export function ModelSectionControls({ value, bounds, units = "model units", dis
           </select>
         </label>
         <label className="grid gap-1">Plane position ({units})
-          <input type="number" aria-label={`Section plane position in ${units}`} value={value.plane.offset} step={stepFor(axisIndex(value.plane.axis))} disabled={disabled || !value.plane.enabled} onChange={(event) => updatePlane({ offset: Number(event.target.value) })} />
+          <input type="number" aria-label={`Section plane position in ${units}`} value={value.plane.offset} step={stepFor(axisIndex(value.plane.axis))} disabled={disabled || !value.plane.enabled} onChange={(event) => { const checked = checkPlaneOffset(Number(event.target.value), units); setPlaneProblem(checked.ok ? null : checked.message); if (checked.ok) updatePlane({ offset: checked.offset }); }} />
         </label>
       </div>
+      {planeProblem && <p role="alert" className="text-red-700" data-testid="model-section-plane-problem">{planeProblem}</p>}
       <p className="text-muted" data-testid="model-section-cap-note">Closed mesh cuts are capped; open or non-manifold cuts are left uncapped instead of being filled by guess.</p>
     </div>
   </details>;
