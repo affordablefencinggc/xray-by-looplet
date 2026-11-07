@@ -1,0 +1,42 @@
+--- proof/growth/2026-11-07-c08-dimensions/browser/c08-dimensions.mjs	2026-11-07 21:33:30.987514800 +1000
++++ proof/growth/2026-11-08-c08-dimension-names/browser/c08-dimensions.mjs	2026-11-08 07:09:52.674354100 +1000
+@@ -9,6 +9,9 @@
+ //   select                  the Copy as select shows all its option texts at the size of the window (none is cut off)
+ // Headless Chromium at desktop 1280x800 and tablet 834x1112.
+ //
++// ---- DERIVED AGAIN 2026-11-08 (w-editor, the chief's go on the naming of a free dimension): this file is proof/growth/2026-11-07-c08-dimensions/browser/c08-dimensions.mjs with TWO checks changed and TWO breaks added (the six breaks and everything else are as they were): the two sentences of the Transform card
++// that name a free dimension (S2 "follows Wall 1, which is not selected ..." and S3 "was copied as fixed points ...") now name it by where it is ("Free dimension from 0, 0 to 9000, 0"), as src/studio/architect/transforms.ts says since that go. The expected place is
++// read from the dimension the scenario stored, not from the app. `diff -u` against the original is in browser/diffs/; the ORIGINAL (a byte-identical copy), run once against the changed code, is in proof/growth/2026-11-08-c08-dimension-names-original/browser/.
+ // ---- DERIVED 2026-11-07 (w-editor, the chief's go after the C-08 analysis): this file is proof/growth/2026-11-06-c07-roof-carried/browser/c08-roof-carried.mjs with the scenario `richer` above and below kept BYTE FOR BYTE, plus ONE new scenario,
+ // `dimensions` (S1 to S4 of proof/growth/2026-11-07-c08-analysis/README.md), run in its own browser context after it, and the runner changed to take a list of scenarios. `diff -u` against the original is in browser/diffs/. The new scenario:
+ //   S1 the READING a dimension draws: the text the plan prints for each hosted dimension and both free dimensions (read from the page, `text[data-entity-id]`) is what arithmetic from the stored lengths gives, before, after a move, a turn and a scale (the
+@@ -49,6 +52,9 @@
+   { scenarios: ["dimensions"], file: A + "transforms.ts", from: "else { delete refsOf(copy)[key]; notes.add(", to: "else { notes.add(", what: "a copy whose wall was not copied keeps its anchors to the original wall instead of becoming fixed points" },
+   { scenarios: ["dimensions"], file: A + "transforms.ts", from: "if (stuck) {", to: "if (false && stuck) {", what: "a free dimension selected without the wall it follows is no longer refused" },
+   { scenarios: ["dimensions"], file: A + "dimensionAnchors.ts", from: "export function followAnchors(p: AnchorGeometry & { freeDimensions?: Followable[] }): void {", to: "export function followAnchors(p: AnchorGeometry & { freeDimensions?: Followable[] }): void {\n  if (p) return;", what: "a free dimension no longer follows the wall it is anchored to" },
++  // 2026-11-08: the two breaks that go with the two changed checks: the naming goes back to the kind only.
++  { scenarios: ["dimensions"], file: A + "transforms.ts", from: "notes.push(`${placedLabel(p, d.id)} follows", to: "notes.push(`${entityLabel(p, d.id)} follows", what: "the refusal names a free dimension by its kind only again (Free dimension follows Wall 1 ...)" },
++  { scenarios: ["dimensions"], file: A + "transforms.ts", from: "notes.add(`${placedLabel(p, d.id)} was copied", to: "notes.add(`${entityLabel(p, d.id)} was copied", what: "the copy note names a free dimension by its kind only again (Free dimension was copied as fixed points ...)" },
+ ];
+ const evidence = makeEvidence({ schema: "xray.c08-dimensions.v1", baseUrl, mode: red ? "expect-red" : "green", repoRoot, sourcePaths: SOURCE_PATHS });
+ const shot = shotWriter({ packageDir, evidence, red });
+@@ -311,8 +317,8 @@
+   check("S2 the attached free dimension is picked alone from the Design objects list", (await selectionText(page)) === "Selected: 1 free dimension", await selectionText(page));
+   await openPanel(); await fill("Move by", "0,500"); await ask("Move" + ELLIPSIS);
+   const bCard = flat(await preview.innerText());
+-  check("S2 the attached free dimension alone cannot be moved: the card says it follows Wall 1, which is not selected, so it stays where it is, and that nothing selected can be changed on its own; it lists nothing, the Move button is off and nothing was saved",
+-    /Free dimension follows Wall 1, which is not selected, so it stays where it is\. Select that too, or stop the dimension following it\./.test(bCard) && /Nothing selected can be changed on its own\. Select the wall that carries it as well\./.test(bCard) && (await preview.getAttribute("data-count")) === "0" && (await preview.getByRole("button", { name: "Move", exact: true }).isDisabled()) && (await savedText()) === bText, { card: bCard.slice(0, 420) });
++  check("S2 the attached free dimension alone cannot be moved: the card names it by where it is and says it follows Wall 1, which is not selected, so it stays where it is, and that nothing selected can be changed on its own; it lists nothing, the Move button is off and nothing was saved",
++    bCard.includes("Free dimension from " + attached.a.join(", ") + " to " + attached.b.join(", ") + " follows Wall 1, which is not selected, so it stays where it is. Select that too, or stop the dimension following it.") && /Nothing selected can be changed on its own\. Select the wall that carries it as well\./.test(bCard) && (await preview.getAttribute("data-count")) === "0" && (await preview.getByRole("button", { name: "Move", exact: true }).isDisabled()) && (await savedText()) === bText, { card: bCard.slice(0, 420) });
+   await showCard(); await shot(page, vp.name, "07-free-dimension-alone-refused.png", "the attached free dimension picked alone, Move by 0,500 typed: the card says it follows Wall 1 which is not selected and that nothing selected can be changed on its own; Move is off", null);
+   await cancel();
+ 
+@@ -362,7 +368,7 @@
+   await fill("Number of copies", "1"); await fill("Step between copies", "0,12000");
+   await ask("Copy" + ELLIPSIS);
+   const eCard = flat(await preview.innerText());
+-  check("S3 the card lists the two copies as added and says the attached one is copied as fixed points because the element it follows was not copied; nothing has changed yet", (await preview.getAttribute("data-count")) === "2" && /was copied as fixed points, because the element it follows was not copied/.test(eCard) && /Nothing has changed yet/.test(eCard) && (await savedText()) === eText, { card: eCard.slice(0, 360) });
++  check("S3 the card lists the two copies as added and says the attached one, named by where it is, is copied as fixed points because the element it follows was not copied; nothing has changed yet", (await preview.getAttribute("data-count")) === "2" && eCard.includes("Free dimension from " + attached.a.join(", ") + " to " + attached.b.join(", ") + " was copied as fixed points, because the element it follows was not copied.") && /Nothing has changed yet/.test(eCard) && (await savedText()) === eText, { card: eCard.slice(0, 360) });
+   await showCard(); await shot(page, vp.name, "09-free-dimensions-only-copy.png", "only the two free dimensions selected, a row of one copy 12000 mm on: the card lists the two copies and says the one that followed Wall 1 is copied as fixed points because Wall 1 was not copied", null);
+   await apply("Copy");
+   const eNext = await stored(), eNew = isNew(eNext.freeDimensions, eWas.freeDimensions);

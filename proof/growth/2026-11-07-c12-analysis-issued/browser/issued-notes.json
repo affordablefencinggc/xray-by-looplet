@@ -1,0 +1,1787 @@
+{
+  "schema": "xray.c12b-issued-notes.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-07T20:57:07.527Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "009f9a50c7852792a74f1931b1ce65bc96a7b59d",
+    "subject": "proof(C-08): S1 to S4 as one derived scenario: the drawn reading of dimensions, free dimensions selected alone, the copy of free dimensions, what a transform leaves alone (proof only)",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/issued-notes",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "issued-notes",
+          "checks": [
+            {
+              "name": "the seeded design has its four live notes and its issue recorded two",
+              "ok": true,
+              "detail": [
+                "Fire-rated wall\n90 min",
+                "Verify on site",
+                "Tiny"
+              ]
+            },
+            {
+              "name": "Rev A recorded both notes it was issued with",
+              "ok": true,
+              "detail": [
+                "Fire-rated wall\n60 min",
+                "Bin store"
+              ]
+            },
+            {
+              "name": "at 1:50 the sheet draws the 5 mm note at 250 design mm, which is 5 mm on paper, and the 3.5 mm note at 3.5 mm",
+              "ok": true,
+              "detail": {
+                "c": {
+                  "lines": [
+                    "Verify on site"
+                  ],
+                  "size": 250,
+                  "scale": 50,
+                  "pxPerMm": 2.316666666666667,
+                  "box": 11
+                },
+                "a": {
+                  "lines": [
+                    "Fire-rated wall",
+                    "90 min"
+                  ],
+                  "size": 175,
+                  "scale": 50,
+                  "pxPerMm": 2.316666666666667,
+                  "box": 7
+                },
+                "d": {
+                  "lines": [
+                    "Tiny"
+                  ],
+                  "size": 75,
+                  "scale": 50,
+                  "pxPerMm": 2.316666666666667,
+                  "box": 4
+                }
+              }
+            },
+            {
+              "name": "at 1:100 the sheet draws the 5 mm note at 500 design mm, which is 5 mm on paper, and the 3.5 mm note at 3.5 mm",
+              "ok": true,
+              "detail": {
+                "c": {
+                  "lines": [
+                    "Verify on site"
+                  ],
+                  "size": 500,
+                  "scale": 100,
+                  "pxPerMm": 2.316666666666667,
+                  "box": 11
+                },
+                "a": {
+                  "lines": [
+                    "Fire-rated wall",
+                    "90 min"
+                  ],
+                  "size": 350,
+                  "scale": 100,
+                  "pxPerMm": 2.316666666666667,
+                  "box": 7
+                },
+                "d": {
+                  "lines": [
+                    "Tiny"
+                  ],
+                  "size": 150,
+                  "scale": 100,
+                  "pxPerMm": 2.316666666666667,
+                  "box": 4
+                }
+              }
+            },
+            {
+              "name": "at 1:200 the sheet draws the 5 mm note at 1000 design mm, which is 5 mm on paper, and the 3.5 mm note at 3.5 mm",
+              "ok": true,
+              "detail": {
+                "c": {
+                  "lines": [
+                    "Verify on site"
+                  ],
+                  "size": 1000,
+                  "scale": 200,
+                  "pxPerMm": 2.316666666666667,
+                  "box": 11
+                },
+                "a": {
+                  "lines": [
+                    "Fire-rated wall",
+                    "90 min"
+                  ],
+                  "size": 700,
+                  "scale": 200,
+                  "pxPerMm": 2.316666666666667,
+                  "box": 6.99993896484375
+                },
+                "d": {
+                  "lines": [
+                    "Tiny"
+                  ],
+                  "size": 300,
+                  "scale": 200,
+                  "pxPerMm": 2.316666666666667,
+                  "box": 4
+                }
+              }
+            },
+            {
+              "name": "each note takes the same height on the screen at 1:50, 1:100 and 1:200 (within 3 per cent), and the 5 mm note is taller than the 3.5 mm one",
+              "ok": true,
+              "detail": {
+                "c": [
+                  4.748201438848921,
+                  4.748201438848921,
+                  4.748201438848921
+                ],
+                "a": [
+                  3.0215827338129495,
+                  3.0215827338129495,
+                  3.0215563877023377
+                ]
+              }
+            },
+            {
+              "name": "inspecting Rev A draws the notes as issued: Fire-rated wall with 60 min and Bin store, and none of the live changes",
+              "ok": true,
+              "detail": {
+                "issuedA": {
+                  "lines": [
+                    "Fire-rated wall",
+                    "60 min"
+                  ],
+                  "size": 175,
+                  "scale": 50,
+                  "pxPerMm": 2.316666666666667,
+                  "box": 7
+                },
+                "issuedB": {
+                  "lines": [
+                    "Bin store"
+                  ],
+                  "size": 125,
+                  "scale": 50,
+                  "pxPerMm": 2.316666666666667,
+                  "box": 6
+                },
+                "liveC": null
+              }
+            },
+            {
+              "name": "the issued notes are at their paper heights: 3.5 mm and 2.5 mm",
+              "ok": true,
+              "detail": {
+                "a": 175,
+                "b": 125
+              }
+            },
+            {
+              "name": "the issued PDF carries the issued words at their paper heights and none of the live words",
+              "ok": true,
+              "detail": [
+                {
+                  "text": "Fire-rated wall",
+                  "size": 9.921259842519683
+                },
+                {
+                  "text": "60 min",
+                  "size": 9.921259842519683
+                },
+                {
+                  "text": "Bin store",
+                  "size": 7.086614173228347
+                }
+              ]
+            },
+            {
+              "name": "Return to live design shows the live notes again: 90 min, and Verify on site",
+              "ok": true,
+              "detail": {
+                "lines": [
+                  "Fire-rated wall",
+                  "90 min"
+                ],
+                "size": 175,
+                "scale": 50,
+                "pxPerMm": 2.316666666666667,
+                "box": 7
+              }
+            },
+            {
+              "name": "the comparison of Rev A with the live design names the notes: Verify on site and Tiny added, Bin store removed, Fire-rated wall changed",
+              "ok": true,
+              "detail": "Drafting annotations (+2 / -1 / 1 changes)Note | changedtext: \"Fire-rated wall / 60 min\" -> \"Fire-rated wall / 90 min\"Note | removed\"Bin store\", at 1000, 7000, 2.5 mm letters, with a leaderNote | added\"Verify on site\", at 2000, -1800, 5 mm lettersNote | added\"Tiny\", at 8000, -2600, 1.5 mm letters"
+            },
+            {
+              "name": "the live PDF at 1:100 prints each note at its paper height: 5 mm, 3.5 mm and the 1.5 mm note not lifted to the 5.5 pt floor",
+              "ok": true,
+              "detail": [
+                {
+                  "text": "Fire-rated wall",
+                  "size": 9.921259842519683
+                },
+                {
+                  "text": "Verify on site",
+                  "size": 14.173228346456694
+                },
+                {
+                  "text": "Tiny",
+                  "size": 4.251968503937008
+                }
+              ]
+            },
+            {
+              "name": "the DXF at 1:100 writes the 5 mm note 500 high and the 3.5 mm note 350 high",
+              "ok": true,
+              "detail": [
+                {
+                  "height": 350,
+                  "text": "Fire-rated wall"
+                },
+                {
+                  "height": 500,
+                  "text": "Verify on site"
+                },
+                {
+                  "height": 150,
+                  "text": "Tiny"
+                }
+              ]
+            },
+            {
+              "name": "and at 1:200 the same notes are 1000 and 700 high",
+              "ok": true,
+              "detail": [
+                {
+                  "height": 700,
+                  "text": "Fire-rated wall"
+                },
+                {
+                  "height": 1000,
+                  "text": "Verify on site"
+                }
+              ]
+            },
+            {
+              "name": "the saved design still holds the Rev A issue untouched by the live changes",
+              "ok": true,
+              "detail": [
+                "Fire-rated wall\n60 min",
+                "Bin store"
+              ]
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/issued-notes",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "issued-notes",
+          "checks": [
+            {
+              "name": "the seeded design has its four live notes and its issue recorded two",
+              "ok": true,
+              "detail": [
+                "Fire-rated wall\n90 min",
+                "Verify on site",
+                "Tiny"
+              ]
+            },
+            {
+              "name": "Rev A recorded both notes it was issued with",
+              "ok": true,
+              "detail": [
+                "Fire-rated wall\n60 min",
+                "Bin store"
+              ]
+            },
+            {
+              "name": "at 1:50 the sheet draws the 5 mm note at 250 design mm, which is 5 mm on paper, and the 3.5 mm note at 3.5 mm",
+              "ok": true,
+              "detail": {
+                "c": {
+                  "lines": [
+                    "Verify on site"
+                  ],
+                  "size": 250,
+                  "scale": 50,
+                  "pxPerMm": 1.2547619047619047,
+                  "box": 8
+                },
+                "a": {
+                  "lines": [
+                    "Fire-rated wall",
+                    "90 min"
+                  ],
+                  "size": 175,
+                  "scale": 50,
+                  "pxPerMm": 1.2547619047619047,
+                  "box": 5
+                },
+                "d": {
+                  "lines": [
+                    "Tiny"
+                  ],
+                  "size": 75,
+                  "scale": 50,
+                  "pxPerMm": 1.2547619047619047,
+                  "box": 3
+                }
+              }
+            },
+            {
+              "name": "at 1:100 the sheet draws the 5 mm note at 500 design mm, which is 5 mm on paper, and the 3.5 mm note at 3.5 mm",
+              "ok": true,
+              "detail": {
+                "c": {
+                  "lines": [
+                    "Verify on site"
+                  ],
+                  "size": 500,
+                  "scale": 100,
+                  "pxPerMm": 1.2547619047619047,
+                  "box": 8
+                },
+                "a": {
+                  "lines": [
+                    "Fire-rated wall",
+                    "90 min"
+                  ],
+                  "size": 350,
+                  "scale": 100,
+                  "pxPerMm": 1.2547619047619047,
+                  "box": 5
+                },
+                "d": {
+                  "lines": [
+                    "Tiny"
+                  ],
+                  "size": 150,
+                  "scale": 100,
+                  "pxPerMm": 1.2547619047619047,
+                  "box": 3
+                }
+              }
+            },
+            {
+              "name": "at 1:200 the sheet draws the 5 mm note at 1000 design mm, which is 5 mm on paper, and the 3.5 mm note at 3.5 mm",
+              "ok": true,
+              "detail": {
+                "c": {
+                  "lines": [
+                    "Verify on site"
+                  ],
+                  "size": 1000,
+                  "scale": 200,
+                  "pxPerMm": 1.2547619047619047,
+                  "box": 8
+                },
+                "a": {
+                  "lines": [
+                    "Fire-rated wall",
+                    "90 min"
+                  ],
+                  "size": 700,
+                  "scale": 200,
+                  "pxPerMm": 1.2547619047619047,
+                  "box": 5
+                },
+                "d": {
+                  "lines": [
+                    "Tiny"
+                  ],
+                  "size": 300,
+                  "scale": 200,
+                  "pxPerMm": 1.2547619047619047,
+                  "box": 3
+                }
+              }
+            },
+            {
+              "name": "each note takes the same height on the screen at 1:50, 1:100 and 1:200 (within 3 per cent), and the 5 mm note is taller than the 3.5 mm one",
+              "ok": true,
+              "detail": {
+                "c": [
+                  6.375711574952562,
+                  6.375711574952562,
+                  6.375711574952562
+                ],
+                "a": [
+                  3.984819734345351,
+                  3.984819734345351,
+                  3.984819734345351
+                ]
+              }
+            },
+            {
+              "name": "inspecting Rev A draws the notes as issued: Fire-rated wall with 60 min and Bin store, and none of the live changes",
+              "ok": true,
+              "detail": {
+                "issuedA": {
+                  "lines": [
+                    "Fire-rated wall",
+                    "60 min"
+                  ],
+                  "size": 175,
+                  "scale": 50,
+                  "pxPerMm": 1.2547619047619047,
+                  "box": 5
+                },
+                "issuedB": {
+                  "lines": [
+                    "Bin store"
+                  ],
+                  "size": 125,
+                  "scale": 50,
+                  "pxPerMm": 1.2547619047619047,
+                  "box": 4
+                },
+                "liveC": null
+              }
+            },
+            {
+              "name": "the issued notes are at their paper heights: 3.5 mm and 2.5 mm",
+              "ok": true,
+              "detail": {
+                "a": 175,
+                "b": 125
+              }
+            },
+            {
+              "name": "the issued PDF carries the issued words at their paper heights and none of the live words",
+              "ok": true,
+              "detail": [
+                {
+                  "text": "Fire-rated wall",
+                  "size": 9.921259842519683
+                },
+                {
+                  "text": "60 min",
+                  "size": 9.921259842519683
+                },
+                {
+                  "text": "Bin store",
+                  "size": 7.086614173228347
+                }
+              ]
+            },
+            {
+              "name": "Return to live design shows the live notes again: 90 min, and Verify on site",
+              "ok": true,
+              "detail": {
+                "lines": [
+                  "Fire-rated wall",
+                  "90 min"
+                ],
+                "size": 175,
+                "scale": 50,
+                "pxPerMm": 1.2547619047619047,
+                "box": 5
+              }
+            },
+            {
+              "name": "the comparison of Rev A with the live design names the notes: Verify on site and Tiny added, Bin store removed, Fire-rated wall changed",
+              "ok": true,
+              "detail": "Drafting annotations (+2 / -1 / 1 changes)Note | changedtext: \"Fire-rated wall / 60 min\" -> \"Fire-rated wall / 90 min\"Note | removed\"Bin store\", at 1000, 7000, 2.5 mm letters, with a leaderNote | added\"Verify on site\", at 2000, -1800, 5 mm lettersNote | added\"Tiny\", at 8000, -2600, 1.5 mm letters"
+            },
+            {
+              "name": "the live PDF at 1:100 prints each note at its paper height: 5 mm, 3.5 mm and the 1.5 mm note not lifted to the 5.5 pt floor",
+              "ok": true,
+              "detail": [
+                {
+                  "text": "Fire-rated wall",
+                  "size": 9.921259842519683
+                },
+                {
+                  "text": "Verify on site",
+                  "size": 14.173228346456694
+                },
+                {
+                  "text": "Tiny",
+                  "size": 4.251968503937008
+                }
+              ]
+            },
+            {
+              "name": "the DXF at 1:100 writes the 5 mm note 500 high and the 3.5 mm note 350 high",
+              "ok": true,
+              "detail": [
+                {
+                  "height": 350,
+                  "text": "Fire-rated wall"
+                },
+                {
+                  "height": 500,
+                  "text": "Verify on site"
+                },
+                {
+                  "height": 150,
+                  "text": "Tiny"
+                }
+              ]
+            },
+            {
+              "name": "and at 1:200 the same notes are 1000 and 700 high",
+              "ok": true,
+              "detail": [
+                {
+                  "height": 700,
+                  "text": "Fire-rated wall"
+                },
+                {
+                  "height": 1000,
+                  "text": "Verify on site"
+                }
+              ]
+            },
+            {
+              "name": "the saved design still holds the Rev A issue untouched by the live changes",
+              "ok": true,
+              "detail": [
+                "Fire-rated wall\n60 min",
+                "Bin store"
+              ]
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "file": "runs/desktop-1280x800/issued-rev-a.pdf",
+      "bytes": 32816,
+      "what": "the issued PDF recreated from Rev A"
+    },
+    {
+      "file": "runs/desktop-1280x800/live-1to100.pdf",
+      "bytes": 22878,
+      "what": "the live sheet as a vector PDF at 1:100"
+    },
+    {
+      "file": "runs/tablet-834x1112/issued-rev-a.pdf",
+      "bytes": 32816,
+      "what": "the issued PDF recreated from Rev A"
+    },
+    {
+      "file": "runs/tablet-834x1112/live-1to100.pdf",
+      "bytes": 22881,
+      "what": "the live sheet as a vector PDF at 1:100"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the live sheet at 1:100 with the notes Verify on site (5 mm), Fire-rated wall 90 min (3.5 mm) and Tiny (1.5 mm)",
+      "file": "runs/desktop-1280x800/01-live-sheet-1to100.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 23027,
+      "sha256": "337805a51059200f2845e798e7eb0181646cdd166605211884d56b1a9b9907d3"
+    },
+    {
+      "kind": "Rev A inspected: the notes it was issued with (60 min, Bin store with its leader), not the live ones",
+      "file": "runs/desktop-1280x800/02-issued-rev-a-inspected.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 30812,
+      "sha256": "72d8a8f493798f13730882ff497efe95640ee83fa3760beb3c0418bec24eff8b"
+    },
+    {
+      "kind": "the revision comparison of Rev A with the live design: the notes added, removed and changed, each in a sentence",
+      "file": "runs/desktop-1280x800/03-comparison-notes.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92324,
+      "sha256": "ca7ea2238eb46f8be4cbbab7da22bf84b022c447e7657cb1f9f574f9fa46542d"
+    },
+    {
+      "kind": "the live sheet at 1:100 with the notes Verify on site (5 mm), Fire-rated wall 90 min (3.5 mm) and Tiny (1.5 mm)",
+      "file": "runs/tablet-834x1112/01-live-sheet-1to100.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 10534,
+      "sha256": "bcab234cdd85b87ede8f58f4085bf6c19aa61d82e4e9b155fea805c6c508ef4b"
+    },
+    {
+      "kind": "Rev A inspected: the notes it was issued with (60 min, Bin store with its leader), not the live ones",
+      "file": "runs/tablet-834x1112/02-issued-rev-a-inspected.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 15598,
+      "sha256": "e61a5f9d3009d34a9d88bd104906edb0f2f35e525bcf39e57bcdfa9112793792"
+    },
+    {
+      "kind": "the revision comparison of Rev A with the live design: the notes added, removed and changed, each in a sentence",
+      "file": "runs/tablet-834x1112/03-comparison-notes.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 114287,
+      "sha256": "7030b3d55baca8d0dd7481ebba286a8accbf81850e983627cb7806fdbce5af1a"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/issued-notes",
+      "name": "the seeded design has its four live notes and its issue recorded two",
+      "ok": true,
+      "detail": [
+        "Fire-rated wall\n90 min",
+        "Verify on site",
+        "Tiny"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/issued-notes",
+      "name": "Rev A recorded both notes it was issued with",
+      "ok": true,
+      "detail": [
+        "Fire-rated wall\n60 min",
+        "Bin store"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/issued-notes",
+      "name": "at 1:50 the sheet draws the 5 mm note at 250 design mm, which is 5 mm on paper, and the 3.5 mm note at 3.5 mm",
+      "ok": true,
+      "detail": {
+        "c": {
+          "lines": [
+            "Verify on site"
+          ],
+          "size": 250,
+          "scale": 50,
+          "pxPerMm": 2.316666666666667,
+          "box": 11
+        },
+        "a": {
+          "lines": [
+            "Fire-rated wall",
+            "90 min"
+          ],
+          "size": 175,
+          "scale": 50,
+          "pxPerMm": 2.316666666666667,
+          "box": 7
+        },
+        "d": {
+          "lines": [
+            "Tiny"
+          ],
+          "size": 75,
+          "scale": 50,
+          "pxPerMm": 2.316666666666667,
+          "box": 4
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/issued-notes",
+      "name": "at 1:100 the sheet draws the 5 mm note at 500 design mm, which is 5 mm on paper, and the 3.5 mm note at 3.5 mm",
+      "ok": true,
+      "detail": {
+        "c": {
+          "lines": [
+            "Verify on site"
+          ],
+          "size": 500,
+          "scale": 100,
+          "pxPerMm": 2.316666666666667,
+          "box": 11
+        },
+        "a": {
+          "lines": [
+            "Fire-rated wall",
+            "90 min"
+          ],
+          "size": 350,
+          "scale": 100,
+          "pxPerMm": 2.316666666666667,
+          "box": 7
+        },
+        "d": {
+          "lines": [
+            "Tiny"
+          ],
+          "size": 150,
+          "scale": 100,
+          "pxPerMm": 2.316666666666667,
+          "box": 4
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/issued-notes",
+      "name": "at 1:200 the sheet draws the 5 mm note at 1000 design mm, which is 5 mm on paper, and the 3.5 mm note at 3.5 mm",
+      "ok": true,
+      "detail": {
+        "c": {
+          "lines": [
+            "Verify on site"
+          ],
+          "size": 1000,
+          "scale": 200,
+          "pxPerMm": 2.316666666666667,
+          "box": 11
+        },
+        "a": {
+          "lines": [
+            "Fire-rated wall",
+            "90 min"
+          ],
+          "size": 700,
+          "scale": 200,
+          "pxPerMm": 2.316666666666667,
+          "box": 6.99993896484375
+        },
+        "d": {
+          "lines": [
+            "Tiny"
+          ],
+          "size": 300,
+          "scale": 200,
+          "pxPerMm": 2.316666666666667,
+          "box": 4
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/issued-notes",
+      "name": "each note takes the same height on the screen at 1:50, 1:100 and 1:200 (within 3 per cent), and the 5 mm note is taller than the 3.5 mm one",
+      "ok": true,
+      "detail": {
+        "c": [
+          4.748201438848921,
+          4.748201438848921,
+          4.748201438848921
+        ],
+        "a": [
+          3.0215827338129495,
+          3.0215827338129495,
+          3.0215563877023377
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/issued-notes",
+      "name": "inspecting Rev A draws the notes as issued: Fire-rated wall with 60 min and Bin store, and none of the live changes",
+      "ok": true,
+      "detail": {
+        "issuedA": {
+          "lines": [
+            "Fire-rated wall",
+            "60 min"
+          ],
+          "size": 175,
+          "scale": 50,
+          "pxPerMm": 2.316666666666667,
+          "box": 7
+        },
+        "issuedB": {
+          "lines": [
+            "Bin store"
+          ],
+          "size": 125,
+          "scale": 50,
+          "pxPerMm": 2.316666666666667,
+          "box": 6
+        },
+        "liveC": null
+      }
+    },
+    {
+      "run": "desktop-1280x800/issued-notes",
+      "name": "the issued notes are at their paper heights: 3.5 mm and 2.5 mm",
+      "ok": true,
+      "detail": {
+        "a": 175,
+        "b": 125
+      }
+    },
+    {
+      "run": "desktop-1280x800/issued-notes",
+      "name": "the issued PDF carries the issued words at their paper heights and none of the live words",
+      "ok": true,
+      "detail": [
+        {
+          "text": "Fire-rated wall",
+          "size": 9.921259842519683
+        },
+        {
+          "text": "60 min",
+          "size": 9.921259842519683
+        },
+        {
+          "text": "Bin store",
+          "size": 7.086614173228347
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/issued-notes",
+      "name": "Return to live design shows the live notes again: 90 min, and Verify on site",
+      "ok": true,
+      "detail": {
+        "lines": [
+          "Fire-rated wall",
+          "90 min"
+        ],
+        "size": 175,
+        "scale": 50,
+        "pxPerMm": 2.316666666666667,
+        "box": 7
+      }
+    },
+    {
+      "run": "desktop-1280x800/issued-notes",
+      "name": "the comparison of Rev A with the live design names the notes: Verify on site and Tiny added, Bin store removed, Fire-rated wall changed",
+      "ok": true,
+      "detail": "Drafting annotations (+2 / -1 / 1 changes)Note | changedtext: \"Fire-rated wall / 60 min\" -> \"Fire-rated wall / 90 min\"Note | removed\"Bin store\", at 1000, 7000, 2.5 mm letters, with a leaderNote | added\"Verify on site\", at 2000, -1800, 5 mm lettersNote | added\"Tiny\", at 8000, -2600, 1.5 mm letters"
+    },
+    {
+      "run": "desktop-1280x800/issued-notes",
+      "name": "the live PDF at 1:100 prints each note at its paper height: 5 mm, 3.5 mm and the 1.5 mm note not lifted to the 5.5 pt floor",
+      "ok": true,
+      "detail": [
+        {
+          "text": "Fire-rated wall",
+          "size": 9.921259842519683
+        },
+        {
+          "text": "Verify on site",
+          "size": 14.173228346456694
+        },
+        {
+          "text": "Tiny",
+          "size": 4.251968503937008
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/issued-notes",
+      "name": "the DXF at 1:100 writes the 5 mm note 500 high and the 3.5 mm note 350 high",
+      "ok": true,
+      "detail": [
+        {
+          "height": 350,
+          "text": "Fire-rated wall"
+        },
+        {
+          "height": 500,
+          "text": "Verify on site"
+        },
+        {
+          "height": 150,
+          "text": "Tiny"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/issued-notes",
+      "name": "and at 1:200 the same notes are 1000 and 700 high",
+      "ok": true,
+      "detail": [
+        {
+          "height": 700,
+          "text": "Fire-rated wall"
+        },
+        {
+          "height": 1000,
+          "text": "Verify on site"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/issued-notes",
+      "name": "the saved design still holds the Rev A issue untouched by the live changes",
+      "ok": true,
+      "detail": [
+        "Fire-rated wall\n60 min",
+        "Bin store"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/issued-notes",
+      "name": "the seeded design has its four live notes and its issue recorded two",
+      "ok": true,
+      "detail": [
+        "Fire-rated wall\n90 min",
+        "Verify on site",
+        "Tiny"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/issued-notes",
+      "name": "Rev A recorded both notes it was issued with",
+      "ok": true,
+      "detail": [
+        "Fire-rated wall\n60 min",
+        "Bin store"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/issued-notes",
+      "name": "at 1:50 the sheet draws the 5 mm note at 250 design mm, which is 5 mm on paper, and the 3.5 mm note at 3.5 mm",
+      "ok": true,
+      "detail": {
+        "c": {
+          "lines": [
+            "Verify on site"
+          ],
+          "size": 250,
+          "scale": 50,
+          "pxPerMm": 1.2547619047619047,
+          "box": 8
+        },
+        "a": {
+          "lines": [
+            "Fire-rated wall",
+            "90 min"
+          ],
+          "size": 175,
+          "scale": 50,
+          "pxPerMm": 1.2547619047619047,
+          "box": 5
+        },
+        "d": {
+          "lines": [
+            "Tiny"
+          ],
+          "size": 75,
+          "scale": 50,
+          "pxPerMm": 1.2547619047619047,
+          "box": 3
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/issued-notes",
+      "name": "at 1:100 the sheet draws the 5 mm note at 500 design mm, which is 5 mm on paper, and the 3.5 mm note at 3.5 mm",
+      "ok": true,
+      "detail": {
+        "c": {
+          "lines": [
+            "Verify on site"
+          ],
+          "size": 500,
+          "scale": 100,
+          "pxPerMm": 1.2547619047619047,
+          "box": 8
+        },
+        "a": {
+          "lines": [
+            "Fire-rated wall",
+            "90 min"
+          ],
+          "size": 350,
+          "scale": 100,
+          "pxPerMm": 1.2547619047619047,
+          "box": 5
+        },
+        "d": {
+          "lines": [
+            "Tiny"
+          ],
+          "size": 150,
+          "scale": 100,
+          "pxPerMm": 1.2547619047619047,
+          "box": 3
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/issued-notes",
+      "name": "at 1:200 the sheet draws the 5 mm note at 1000 design mm, which is 5 mm on paper, and the 3.5 mm note at 3.5 mm",
+      "ok": true,
+      "detail": {
+        "c": {
+          "lines": [
+            "Verify on site"
+          ],
+          "size": 1000,
+          "scale": 200,
+          "pxPerMm": 1.2547619047619047,
+          "box": 8
+        },
+        "a": {
+          "lines": [
+            "Fire-rated wall",
+            "90 min"
+          ],
+          "size": 700,
+          "scale": 200,
+          "pxPerMm": 1.2547619047619047,
+          "box": 5
+        },
+        "d": {
+          "lines": [
+            "Tiny"
+          ],
+          "size": 300,
+          "scale": 200,
+          "pxPerMm": 1.2547619047619047,
+          "box": 3
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/issued-notes",
+      "name": "each note takes the same height on the screen at 1:50, 1:100 and 1:200 (within 3 per cent), and the 5 mm note is taller than the 3.5 mm one",
+      "ok": true,
+      "detail": {
+        "c": [
+          6.375711574952562,
+          6.375711574952562,
+          6.375711574952562
+        ],
+        "a": [
+          3.984819734345351,
+          3.984819734345351,
+          3.984819734345351
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/issued-notes",
+      "name": "inspecting Rev A draws the notes as issued: Fire-rated wall with 60 min and Bin store, and none of the live changes",
+      "ok": true,
+      "detail": {
+        "issuedA": {
+          "lines": [
+            "Fire-rated wall",
+            "60 min"
+          ],
+          "size": 175,
+          "scale": 50,
+          "pxPerMm": 1.2547619047619047,
+          "box": 5
+        },
+        "issuedB": {
+          "lines": [
+            "Bin store"
+          ],
+          "size": 125,
+          "scale": 50,
+          "pxPerMm": 1.2547619047619047,
+          "box": 4
+        },
+        "liveC": null
+      }
+    },
+    {
+      "run": "tablet-834x1112/issued-notes",
+      "name": "the issued notes are at their paper heights: 3.5 mm and 2.5 mm",
+      "ok": true,
+      "detail": {
+        "a": 175,
+        "b": 125
+      }
+    },
+    {
+      "run": "tablet-834x1112/issued-notes",
+      "name": "the issued PDF carries the issued words at their paper heights and none of the live words",
+      "ok": true,
+      "detail": [
+        {
+          "text": "Fire-rated wall",
+          "size": 9.921259842519683
+        },
+        {
+          "text": "60 min",
+          "size": 9.921259842519683
+        },
+        {
+          "text": "Bin store",
+          "size": 7.086614173228347
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/issued-notes",
+      "name": "Return to live design shows the live notes again: 90 min, and Verify on site",
+      "ok": true,
+      "detail": {
+        "lines": [
+          "Fire-rated wall",
+          "90 min"
+        ],
+        "size": 175,
+        "scale": 50,
+        "pxPerMm": 1.2547619047619047,
+        "box": 5
+      }
+    },
+    {
+      "run": "tablet-834x1112/issued-notes",
+      "name": "the comparison of Rev A with the live design names the notes: Verify on site and Tiny added, Bin store removed, Fire-rated wall changed",
+      "ok": true,
+      "detail": "Drafting annotations (+2 / -1 / 1 changes)Note | changedtext: \"Fire-rated wall / 60 min\" -> \"Fire-rated wall / 90 min\"Note | removed\"Bin store\", at 1000, 7000, 2.5 mm letters, with a leaderNote | added\"Verify on site\", at 2000, -1800, 5 mm lettersNote | added\"Tiny\", at 8000, -2600, 1.5 mm letters"
+    },
+    {
+      "run": "tablet-834x1112/issued-notes",
+      "name": "the live PDF at 1:100 prints each note at its paper height: 5 mm, 3.5 mm and the 1.5 mm note not lifted to the 5.5 pt floor",
+      "ok": true,
+      "detail": [
+        {
+          "text": "Fire-rated wall",
+          "size": 9.921259842519683
+        },
+        {
+          "text": "Verify on site",
+          "size": 14.173228346456694
+        },
+        {
+          "text": "Tiny",
+          "size": 4.251968503937008
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/issued-notes",
+      "name": "the DXF at 1:100 writes the 5 mm note 500 high and the 3.5 mm note 350 high",
+      "ok": true,
+      "detail": [
+        {
+          "height": 350,
+          "text": "Fire-rated wall"
+        },
+        {
+          "height": 500,
+          "text": "Verify on site"
+        },
+        {
+          "height": 150,
+          "text": "Tiny"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/issued-notes",
+      "name": "and at 1:200 the same notes are 1000 and 700 high",
+      "ok": true,
+      "detail": [
+        {
+          "height": 700,
+          "text": "Fire-rated wall"
+        },
+        {
+          "height": 1000,
+          "text": "Verify on site"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/issued-notes",
+      "name": "the saved design still holds the Rev A issue untouched by the live changes",
+      "ok": true,
+      "detail": [
+        "Fire-rated wall\n60 min",
+        "Bin store"
+      ]
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/issued-notes",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "issued-notes",
+      "checks": [
+        {
+          "name": "the seeded design has its four live notes and its issue recorded two",
+          "ok": true,
+          "detail": [
+            "Fire-rated wall\n90 min",
+            "Verify on site",
+            "Tiny"
+          ]
+        },
+        {
+          "name": "Rev A recorded both notes it was issued with",
+          "ok": true,
+          "detail": [
+            "Fire-rated wall\n60 min",
+            "Bin store"
+          ]
+        },
+        {
+          "name": "at 1:50 the sheet draws the 5 mm note at 250 design mm, which is 5 mm on paper, and the 3.5 mm note at 3.5 mm",
+          "ok": true,
+          "detail": {
+            "c": {
+              "lines": [
+                "Verify on site"
+              ],
+              "size": 250,
+              "scale": 50,
+              "pxPerMm": 2.316666666666667,
+              "box": 11
+            },
+            "a": {
+              "lines": [
+                "Fire-rated wall",
+                "90 min"
+              ],
+              "size": 175,
+              "scale": 50,
+              "pxPerMm": 2.316666666666667,
+              "box": 7
+            },
+            "d": {
+              "lines": [
+                "Tiny"
+              ],
+              "size": 75,
+              "scale": 50,
+              "pxPerMm": 2.316666666666667,
+              "box": 4
+            }
+          }
+        },
+        {
+          "name": "at 1:100 the sheet draws the 5 mm note at 500 design mm, which is 5 mm on paper, and the 3.5 mm note at 3.5 mm",
+          "ok": true,
+          "detail": {
+            "c": {
+              "lines": [
+                "Verify on site"
+              ],
+              "size": 500,
+              "scale": 100,
+              "pxPerMm": 2.316666666666667,
+              "box": 11
+            },
+            "a": {
+              "lines": [
+                "Fire-rated wall",
+                "90 min"
+              ],
+              "size": 350,
+              "scale": 100,
+              "pxPerMm": 2.316666666666667,
+              "box": 7
+            },
+            "d": {
+              "lines": [
+                "Tiny"
+              ],
+              "size": 150,
+              "scale": 100,
+              "pxPerMm": 2.316666666666667,
+              "box": 4
+            }
+          }
+        },
+        {
+          "name": "at 1:200 the sheet draws the 5 mm note at 1000 design mm, which is 5 mm on paper, and the 3.5 mm note at 3.5 mm",
+          "ok": true,
+          "detail": {
+            "c": {
+              "lines": [
+                "Verify on site"
+              ],
+              "size": 1000,
+              "scale": 200,
+              "pxPerMm": 2.316666666666667,
+              "box": 11
+            },
+            "a": {
+              "lines": [
+                "Fire-rated wall",
+                "90 min"
+              ],
+              "size": 700,
+              "scale": 200,
+              "pxPerMm": 2.316666666666667,
+              "box": 6.99993896484375
+            },
+            "d": {
+              "lines": [
+                "Tiny"
+              ],
+              "size": 300,
+              "scale": 200,
+              "pxPerMm": 2.316666666666667,
+              "box": 4
+            }
+          }
+        },
+        {
+          "name": "each note takes the same height on the screen at 1:50, 1:100 and 1:200 (within 3 per cent), and the 5 mm note is taller than the 3.5 mm one",
+          "ok": true,
+          "detail": {
+            "c": [
+              4.748201438848921,
+              4.748201438848921,
+              4.748201438848921
+            ],
+            "a": [
+              3.0215827338129495,
+              3.0215827338129495,
+              3.0215563877023377
+            ]
+          }
+        },
+        {
+          "name": "inspecting Rev A draws the notes as issued: Fire-rated wall with 60 min and Bin store, and none of the live changes",
+          "ok": true,
+          "detail": {
+            "issuedA": {
+              "lines": [
+                "Fire-rated wall",
+                "60 min"
+              ],
+              "size": 175,
+              "scale": 50,
+              "pxPerMm": 2.316666666666667,
+              "box": 7
+            },
+            "issuedB": {
+              "lines": [
+                "Bin store"
+              ],
+              "size": 125,
+              "scale": 50,
+              "pxPerMm": 2.316666666666667,
+              "box": 6
+            },
+            "liveC": null
+          }
+        },
+        {
+          "name": "the issued notes are at their paper heights: 3.5 mm and 2.5 mm",
+          "ok": true,
+          "detail": {
+            "a": 175,
+            "b": 125
+          }
+        },
+        {
+          "name": "the issued PDF carries the issued words at their paper heights and none of the live words",
+          "ok": true,
+          "detail": [
+            {
+              "text": "Fire-rated wall",
+              "size": 9.921259842519683
+            },
+            {
+              "text": "60 min",
+              "size": 9.921259842519683
+            },
+            {
+              "text": "Bin store",
+              "size": 7.086614173228347
+            }
+          ]
+        },
+        {
+          "name": "Return to live design shows the live notes again: 90 min, and Verify on site",
+          "ok": true,
+          "detail": {
+            "lines": [
+              "Fire-rated wall",
+              "90 min"
+            ],
+            "size": 175,
+            "scale": 50,
+            "pxPerMm": 2.316666666666667,
+            "box": 7
+          }
+        },
+        {
+          "name": "the comparison of Rev A with the live design names the notes: Verify on site and Tiny added, Bin store removed, Fire-rated wall changed",
+          "ok": true,
+          "detail": "Drafting annotations (+2 / -1 / 1 changes)Note | changedtext: \"Fire-rated wall / 60 min\" -> \"Fire-rated wall / 90 min\"Note | removed\"Bin store\", at 1000, 7000, 2.5 mm letters, with a leaderNote | added\"Verify on site\", at 2000, -1800, 5 mm lettersNote | added\"Tiny\", at 8000, -2600, 1.5 mm letters"
+        },
+        {
+          "name": "the live PDF at 1:100 prints each note at its paper height: 5 mm, 3.5 mm and the 1.5 mm note not lifted to the 5.5 pt floor",
+          "ok": true,
+          "detail": [
+            {
+              "text": "Fire-rated wall",
+              "size": 9.921259842519683
+            },
+            {
+              "text": "Verify on site",
+              "size": 14.173228346456694
+            },
+            {
+              "text": "Tiny",
+              "size": 4.251968503937008
+            }
+          ]
+        },
+        {
+          "name": "the DXF at 1:100 writes the 5 mm note 500 high and the 3.5 mm note 350 high",
+          "ok": true,
+          "detail": [
+            {
+              "height": 350,
+              "text": "Fire-rated wall"
+            },
+            {
+              "height": 500,
+              "text": "Verify on site"
+            },
+            {
+              "height": 150,
+              "text": "Tiny"
+            }
+          ]
+        },
+        {
+          "name": "and at 1:200 the same notes are 1000 and 700 high",
+          "ok": true,
+          "detail": [
+            {
+              "height": 700,
+              "text": "Fire-rated wall"
+            },
+            {
+              "height": 1000,
+              "text": "Verify on site"
+            }
+          ]
+        },
+        {
+          "name": "the saved design still holds the Rev A issue untouched by the live changes",
+          "ok": true,
+          "detail": [
+            "Fire-rated wall\n60 min",
+            "Bin store"
+          ]
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/issued-notes",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "issued-notes",
+      "checks": [
+        {
+          "name": "the seeded design has its four live notes and its issue recorded two",
+          "ok": true,
+          "detail": [
+            "Fire-rated wall\n90 min",
+            "Verify on site",
+            "Tiny"
+          ]
+        },
+        {
+          "name": "Rev A recorded both notes it was issued with",
+          "ok": true,
+          "detail": [
+            "Fire-rated wall\n60 min",
+            "Bin store"
+          ]
+        },
+        {
+          "name": "at 1:50 the sheet draws the 5 mm note at 250 design mm, which is 5 mm on paper, and the 3.5 mm note at 3.5 mm",
+          "ok": true,
+          "detail": {
+            "c": {
+              "lines": [
+                "Verify on site"
+              ],
+              "size": 250,
+              "scale": 50,
+              "pxPerMm": 1.2547619047619047,
+              "box": 8
+            },
+            "a": {
+              "lines": [
+                "Fire-rated wall",
+                "90 min"
+              ],
+              "size": 175,
+              "scale": 50,
+              "pxPerMm": 1.2547619047619047,
+              "box": 5
+            },
+            "d": {
+              "lines": [
+                "Tiny"
+              ],
+              "size": 75,
+              "scale": 50,
+              "pxPerMm": 1.2547619047619047,
+              "box": 3
+            }
+          }
+        },
+        {
+          "name": "at 1:100 the sheet draws the 5 mm note at 500 design mm, which is 5 mm on paper, and the 3.5 mm note at 3.5 mm",
+          "ok": true,
+          "detail": {
+            "c": {
+              "lines": [
+                "Verify on site"
+              ],
+              "size": 500,
+              "scale": 100,
+              "pxPerMm": 1.2547619047619047,
+              "box": 8
+            },
+            "a": {
+              "lines": [
+                "Fire-rated wall",
+                "90 min"
+              ],
+              "size": 350,
+              "scale": 100,
+              "pxPerMm": 1.2547619047619047,
+              "box": 5
+            },
+            "d": {
+              "lines": [
+                "Tiny"
+              ],
+              "size": 150,
+              "scale": 100,
+              "pxPerMm": 1.2547619047619047,
+              "box": 3
+            }
+          }
+        },
+        {
+          "name": "at 1:200 the sheet draws the 5 mm note at 1000 design mm, which is 5 mm on paper, and the 3.5 mm note at 3.5 mm",
+          "ok": true,
+          "detail": {
+            "c": {
+              "lines": [
+                "Verify on site"
+              ],
+              "size": 1000,
+              "scale": 200,
+              "pxPerMm": 1.2547619047619047,
+              "box": 8
+            },
+            "a": {
+              "lines": [
+                "Fire-rated wall",
+                "90 min"
+              ],
+              "size": 700,
+              "scale": 200,
+              "pxPerMm": 1.2547619047619047,
+              "box": 5
+            },
+            "d": {
+              "lines": [
+                "Tiny"
+              ],
+              "size": 300,
+              "scale": 200,
+              "pxPerMm": 1.2547619047619047,
+              "box": 3
+            }
+          }
+        },
+        {
+          "name": "each note takes the same height on the screen at 1:50, 1:100 and 1:200 (within 3 per cent), and the 5 mm note is taller than the 3.5 mm one",
+          "ok": true,
+          "detail": {
+            "c": [
+              6.375711574952562,
+              6.375711574952562,
+              6.375711574952562
+            ],
+            "a": [
+              3.984819734345351,
+              3.984819734345351,
+              3.984819734345351
+            ]
+          }
+        },
+        {
+          "name": "inspecting Rev A draws the notes as issued: Fire-rated wall with 60 min and Bin store, and none of the live changes",
+          "ok": true,
+          "detail": {
+            "issuedA": {
+              "lines": [
+                "Fire-rated wall",
+                "60 min"
+              ],
+              "size": 175,
+              "scale": 50,
+              "pxPerMm": 1.2547619047619047,
+              "box": 5
+            },
+            "issuedB": {
+              "lines": [
+                "Bin store"
+              ],
+              "size": 125,
+              "scale": 50,
+              "pxPerMm": 1.2547619047619047,
+              "box": 4
+            },
+            "liveC": null
+          }
+        },
+        {
+          "name": "the issued notes are at their paper heights: 3.5 mm and 2.5 mm",
+          "ok": true,
+          "detail": {
+            "a": 175,
+            "b": 125
+          }
+        },
+        {
+          "name": "the issued PDF carries the issued words at their paper heights and none of the live words",
+          "ok": true,
+          "detail": [
+            {
+              "text": "Fire-rated wall",
+              "size": 9.921259842519683
+            },
+            {
+              "text": "60 min",
+              "size": 9.921259842519683
+            },
+            {
+              "text": "Bin store",
+              "size": 7.086614173228347
+            }
+          ]
+        },
+        {
+          "name": "Return to live design shows the live notes again: 90 min, and Verify on site",
+          "ok": true,
+          "detail": {
+            "lines": [
+              "Fire-rated wall",
+              "90 min"
+            ],
+            "size": 175,
+            "scale": 50,
+            "pxPerMm": 1.2547619047619047,
+            "box": 5
+          }
+        },
+        {
+          "name": "the comparison of Rev A with the live design names the notes: Verify on site and Tiny added, Bin store removed, Fire-rated wall changed",
+          "ok": true,
+          "detail": "Drafting annotations (+2 / -1 / 1 changes)Note | changedtext: \"Fire-rated wall / 60 min\" -> \"Fire-rated wall / 90 min\"Note | removed\"Bin store\", at 1000, 7000, 2.5 mm letters, with a leaderNote | added\"Verify on site\", at 2000, -1800, 5 mm lettersNote | added\"Tiny\", at 8000, -2600, 1.5 mm letters"
+        },
+        {
+          "name": "the live PDF at 1:100 prints each note at its paper height: 5 mm, 3.5 mm and the 1.5 mm note not lifted to the 5.5 pt floor",
+          "ok": true,
+          "detail": [
+            {
+              "text": "Fire-rated wall",
+              "size": 9.921259842519683
+            },
+            {
+              "text": "Verify on site",
+              "size": 14.173228346456694
+            },
+            {
+              "text": "Tiny",
+              "size": 4.251968503937008
+            }
+          ]
+        },
+        {
+          "name": "the DXF at 1:100 writes the 5 mm note 500 high and the 3.5 mm note 350 high",
+          "ok": true,
+          "detail": [
+            {
+              "height": 350,
+              "text": "Fire-rated wall"
+            },
+            {
+              "height": 500,
+              "text": "Verify on site"
+            },
+            {
+              "height": 150,
+              "text": "Tiny"
+            }
+          ]
+        },
+        {
+          "name": "and at 1:200 the same notes are 1000 and 700 high",
+          "ok": true,
+          "detail": [
+            {
+              "height": 700,
+              "text": "Fire-rated wall"
+            },
+            {
+              "height": 1000,
+              "text": "Verify on site"
+            }
+          ]
+        },
+        {
+          "name": "the saved design still holds the Rev A issue untouched by the live changes",
+          "ok": true,
+          "detail": [
+            "Fire-rated wall\n60 min",
+            "Bin store"
+          ]
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-07T20:58:09.574Z"
+}

@@ -1,0 +1,880 @@
+{
+  "schema": "xray.q07-heading.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-07T20:53:11.234Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "009f9a50c7852792a74f1931b1ce65bc96a7b59d",
+    "subject": "proof(C-08): S1 to S4 as one derived scenario: the drawn reading of dimensions, free dimensions selected alone, the copy of free dimensions, what a transform leaves alone (proof only)",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/heading",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "heading",
+          "checks": [
+            {
+              "name": "a free dimension is drawn and selected",
+              "ok": true,
+              "detail": "Selected: 1 free dimension"
+            },
+            {
+              "name": "the inspector is headed Free dimension, not Design settings",
+              "ok": true,
+              "detail": "Free dimension"
+            },
+            {
+              "name": "under the heading it gives the revision and the first eight characters of its stable ID",
+              "ok": true,
+              "detail": "Revision 1 | stable ID 019f9832"
+            },
+            {
+              "name": "a wall dimension picked from the Design objects list heads the inspector Dimension",
+              "ok": true,
+              "detail": {
+                "heading": "Dimension",
+                "selection": "Selected: 1 dimension"
+              }
+            },
+            {
+              "name": "two reference lines are drawn and meet at a corner",
+              "ok": true,
+              "detail": [
+                [
+                  [
+                    500,
+                    -1500
+                  ],
+                  [
+                    3000,
+                    -1500
+                  ]
+                ],
+                [
+                  [
+                    3000,
+                    -1500
+                  ],
+                  [
+                    3000,
+                    -400
+                  ]
+                ]
+              ]
+            },
+            {
+              "name": "the fillet makes one arc",
+              "ok": true,
+              "detail": 1
+            },
+            {
+              "name": "the arc picked from the Design objects list heads the inspector Arc",
+              "ok": true,
+              "detail": {
+                "heading": "Arc",
+                "selection": "Selected: 1 curve"
+              }
+            },
+            {
+              "name": "a wall is still headed with its own name",
+              "ok": true,
+              "detail": "Wall 2"
+            },
+            {
+              "name": "with nothing selected the heading is Design settings",
+              "ok": true,
+              "detail": "Design settings"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/consistency",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "consistency",
+          "checks": [
+            {
+              "name": "Rev A is issued and its frozen design holds the free-dimension list, empty",
+              "ok": true
+            },
+            {
+              "name": "an issue that recorded its (empty) list is measured: a free dimension drawn since is added, and nothing is called not measured",
+              "ok": true,
+              "detail": "Issued drawings and the model The latest issued drawing set no longer matches the model. Issue \"For tender\" (design revision A, model revision 2, issued 2026-11-07) does not match the model any more (now revision 4). The sheets show 230.79 m2 of quantity lines; the model now has 230.79 m2: 0 elements changed, 1 added, 0 removed. Issue a new drawing set before sending these sheets."
+            },
+            {
+              "name": "set up: the list is taken out of Rev A in the saved design and the page is loaded again",
+              "ok": true,
+              "detail": 1
+            },
+            {
+              "name": "for an issue that did not record the list the check says free dimensions were not measured, in a note",
+              "ok": true,
+              "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded. Free dimensions were not measured: this issue did not record its free-dimension list. Issue \"For tender\" (design revision A, issued 2026-11-07) was made at model revision 2; the model is now revision 4 but its geometry is unchanged for what could be measured."
+            },
+            {
+              "name": "and the free dimension drawn since is not called added: no difference is claimed",
+              "ok": true,
+              "detail": {
+                "text": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded. Free dimensions were not measured: this issue did not record its free-dimension list. Issue \"For tender\" (design revision A, issued 2026-11-07) was made at model revision 2; the model is now revision 4 but its geometry is unchanged for what could be measured.",
+                "behind": 0
+              }
+            },
+            {
+              "name": "with a reference line drawn since, the check differs on the line alone (the free dimension is not counted) and still says free dimensions were not measured",
+              "ok": true,
+              "detail": "Issued drawings and the model The latest issued drawing set no longer matches the model. Issue \"For tender\" (design revision A, model revision 2, issued 2026-11-07) does not match the model any more (now revision 5). The sheets show 230.79 m2 of quantity lines; the model now has 230.79 m2: 0 elements changed, 1 added, 0 removed. Issue a new drawing set before sending these sheets. Free dimensions were not measured: this issue did not record its free-dimension list."
+            },
+            {
+              "name": "looking changed nothing in the design",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/heading",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "heading",
+          "checks": [
+            {
+              "name": "a free dimension is drawn and selected",
+              "ok": true,
+              "detail": "Selected: 1 free dimension"
+            },
+            {
+              "name": "the inspector is headed Free dimension, not Design settings",
+              "ok": true,
+              "detail": "Free dimension"
+            },
+            {
+              "name": "under the heading it gives the revision and the first eight characters of its stable ID",
+              "ok": true,
+              "detail": "Revision 1 | stable ID 0f2e074f"
+            },
+            {
+              "name": "a wall dimension picked from the Design objects list heads the inspector Dimension",
+              "ok": true,
+              "detail": {
+                "heading": "Dimension",
+                "selection": "Selected: 1 dimension"
+              }
+            },
+            {
+              "name": "two reference lines are drawn and meet at a corner",
+              "ok": true,
+              "detail": [
+                [
+                  [
+                    500,
+                    -1500
+                  ],
+                  [
+                    3000,
+                    -1500
+                  ]
+                ],
+                [
+                  [
+                    3000,
+                    -1500
+                  ],
+                  [
+                    3000,
+                    -400
+                  ]
+                ]
+              ]
+            },
+            {
+              "name": "the fillet makes one arc",
+              "ok": true,
+              "detail": 1
+            },
+            {
+              "name": "the arc picked from the Design objects list heads the inspector Arc",
+              "ok": true,
+              "detail": {
+                "heading": "Arc",
+                "selection": "Selected: 1 curve"
+              }
+            },
+            {
+              "name": "a wall is still headed with its own name",
+              "ok": true,
+              "detail": "Wall 2"
+            },
+            {
+              "name": "with nothing selected the heading is Design settings",
+              "ok": true,
+              "detail": "Design settings"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/consistency",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "consistency",
+          "checks": [
+            {
+              "name": "Rev A is issued and its frozen design holds the free-dimension list, empty",
+              "ok": true
+            },
+            {
+              "name": "an issue that recorded its (empty) list is measured: a free dimension drawn since is added, and nothing is called not measured",
+              "ok": true,
+              "detail": "Issued drawings and the model The latest issued drawing set no longer matches the model. Issue \"For tender\" (design revision A, model revision 2, issued 2026-11-07) does not match the model any more (now revision 4). The sheets show 230.79 m2 of quantity lines; the model now has 230.79 m2: 0 elements changed, 1 added, 0 removed. Issue a new drawing set before sending these sheets."
+            },
+            {
+              "name": "set up: the list is taken out of Rev A in the saved design and the page is loaded again",
+              "ok": true,
+              "detail": 1
+            },
+            {
+              "name": "for an issue that did not record the list the check says free dimensions were not measured, in a note",
+              "ok": true,
+              "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded. Free dimensions were not measured: this issue did not record its free-dimension list. Issue \"For tender\" (design revision A, issued 2026-11-07) was made at model revision 2; the model is now revision 4 but its geometry is unchanged for what could be measured."
+            },
+            {
+              "name": "and the free dimension drawn since is not called added: no difference is claimed",
+              "ok": true,
+              "detail": {
+                "text": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded. Free dimensions were not measured: this issue did not record its free-dimension list. Issue \"For tender\" (design revision A, issued 2026-11-07) was made at model revision 2; the model is now revision 4 but its geometry is unchanged for what could be measured.",
+                "behind": 0
+              }
+            },
+            {
+              "name": "with a reference line drawn since, the check differs on the line alone (the free dimension is not counted) and still says free dimensions were not measured",
+              "ok": true,
+              "detail": "Issued drawings and the model The latest issued drawing set no longer matches the model. Issue \"For tender\" (design revision A, model revision 2, issued 2026-11-07) does not match the model any more (now revision 5). The sheets show 230.79 m2 of quantity lines; the model now has 230.79 m2: 0 elements changed, 1 added, 0 removed. Issue a new drawing set before sending these sheets. Free dimensions were not measured: this issue did not record its free-dimension list."
+            },
+            {
+              "name": "looking changed nothing in the design",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "a selected free dimension: the inspector is headed Free dimension with its offset field under it",
+      "file": "runs/desktop-1280x800/01-free-dimension-heading.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 162892,
+      "sha256": "4ef5fe01825b5fac07723ed2dae162debb2ea16d44917221545c6d71ebdf121d"
+    },
+    {
+      "kind": "a selected arc: the inspector is headed Arc with its radius and angles under it",
+      "file": "runs/desktop-1280x800/02-arc-heading.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 154559,
+      "sha256": "c1e47d62eb0ab5932b9b24ef93f756727889713831dbcdb5bfecb9ba21c0dd29"
+    },
+    {
+      "kind": "a selected free dimension: the inspector is headed Free dimension with its offset field under it",
+      "file": "runs/tablet-834x1112/01-free-dimension-heading.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 149613,
+      "sha256": "2d244605cf5eec463fa00b546ebeecbb59bea296dc95f25ab7d45248baedbc3a"
+    },
+    {
+      "kind": "a selected arc: the inspector is headed Arc with its radius and angles under it",
+      "file": "runs/tablet-834x1112/02-arc-heading.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 149060,
+      "sha256": "4ad09ff64b3b069d99779fb595f0a465e774b869cd01c68a50bc2e2f35901fda"
+    },
+    {
+      "kind": "Checks, Evidence and exports, drawings section: for an issue without the free-dimension list the note says free dimensions were not measured and no difference is claimed",
+      "file": "runs/desktop-1280x800/03-checks-not-measured.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120785,
+      "sha256": "7143610d3028ff109fe9ea60e6379b71a3096aacb0a998c2ef82c1c54161b374"
+    },
+    {
+      "kind": "Checks, Evidence and exports, drawings section: for an issue without the free-dimension list the note says free dimensions were not measured and no difference is claimed",
+      "file": "runs/tablet-834x1112/03-checks-not-measured.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102264,
+      "sha256": "6c1d365b5e66c3f9135bc865904d826559cfc37ba9acdc04449be5ca69c9641a"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/heading",
+      "name": "a free dimension is drawn and selected",
+      "ok": true,
+      "detail": "Selected: 1 free dimension"
+    },
+    {
+      "run": "desktop-1280x800/heading",
+      "name": "the inspector is headed Free dimension, not Design settings",
+      "ok": true,
+      "detail": "Free dimension"
+    },
+    {
+      "run": "desktop-1280x800/heading",
+      "name": "under the heading it gives the revision and the first eight characters of its stable ID",
+      "ok": true,
+      "detail": "Revision 1 | stable ID 019f9832"
+    },
+    {
+      "run": "desktop-1280x800/heading",
+      "name": "a wall dimension picked from the Design objects list heads the inspector Dimension",
+      "ok": true,
+      "detail": {
+        "heading": "Dimension",
+        "selection": "Selected: 1 dimension"
+      }
+    },
+    {
+      "run": "desktop-1280x800/heading",
+      "name": "two reference lines are drawn and meet at a corner",
+      "ok": true,
+      "detail": [
+        [
+          [
+            500,
+            -1500
+          ],
+          [
+            3000,
+            -1500
+          ]
+        ],
+        [
+          [
+            3000,
+            -1500
+          ],
+          [
+            3000,
+            -400
+          ]
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/heading",
+      "name": "the fillet makes one arc",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "run": "desktop-1280x800/heading",
+      "name": "the arc picked from the Design objects list heads the inspector Arc",
+      "ok": true,
+      "detail": {
+        "heading": "Arc",
+        "selection": "Selected: 1 curve"
+      }
+    },
+    {
+      "run": "desktop-1280x800/heading",
+      "name": "a wall is still headed with its own name",
+      "ok": true,
+      "detail": "Wall 2"
+    },
+    {
+      "run": "desktop-1280x800/heading",
+      "name": "with nothing selected the heading is Design settings",
+      "ok": true,
+      "detail": "Design settings"
+    },
+    {
+      "run": "tablet-834x1112/heading",
+      "name": "a free dimension is drawn and selected",
+      "ok": true,
+      "detail": "Selected: 1 free dimension"
+    },
+    {
+      "run": "tablet-834x1112/heading",
+      "name": "the inspector is headed Free dimension, not Design settings",
+      "ok": true,
+      "detail": "Free dimension"
+    },
+    {
+      "run": "tablet-834x1112/heading",
+      "name": "under the heading it gives the revision and the first eight characters of its stable ID",
+      "ok": true,
+      "detail": "Revision 1 | stable ID 0f2e074f"
+    },
+    {
+      "run": "tablet-834x1112/heading",
+      "name": "a wall dimension picked from the Design objects list heads the inspector Dimension",
+      "ok": true,
+      "detail": {
+        "heading": "Dimension",
+        "selection": "Selected: 1 dimension"
+      }
+    },
+    {
+      "run": "tablet-834x1112/heading",
+      "name": "two reference lines are drawn and meet at a corner",
+      "ok": true,
+      "detail": [
+        [
+          [
+            500,
+            -1500
+          ],
+          [
+            3000,
+            -1500
+          ]
+        ],
+        [
+          [
+            3000,
+            -1500
+          ],
+          [
+            3000,
+            -400
+          ]
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/heading",
+      "name": "the fillet makes one arc",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "run": "tablet-834x1112/heading",
+      "name": "the arc picked from the Design objects list heads the inspector Arc",
+      "ok": true,
+      "detail": {
+        "heading": "Arc",
+        "selection": "Selected: 1 curve"
+      }
+    },
+    {
+      "run": "tablet-834x1112/heading",
+      "name": "a wall is still headed with its own name",
+      "ok": true,
+      "detail": "Wall 2"
+    },
+    {
+      "run": "tablet-834x1112/heading",
+      "name": "with nothing selected the heading is Design settings",
+      "ok": true,
+      "detail": "Design settings"
+    },
+    {
+      "run": "desktop-1280x800/consistency",
+      "name": "Rev A is issued and its frozen design holds the free-dimension list, empty",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/consistency",
+      "name": "an issue that recorded its (empty) list is measured: a free dimension drawn since is added, and nothing is called not measured",
+      "ok": true,
+      "detail": "Issued drawings and the model The latest issued drawing set no longer matches the model. Issue \"For tender\" (design revision A, model revision 2, issued 2026-11-07) does not match the model any more (now revision 4). The sheets show 230.79 m2 of quantity lines; the model now has 230.79 m2: 0 elements changed, 1 added, 0 removed. Issue a new drawing set before sending these sheets."
+    },
+    {
+      "run": "desktop-1280x800/consistency",
+      "name": "set up: the list is taken out of Rev A in the saved design and the page is loaded again",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "run": "desktop-1280x800/consistency",
+      "name": "for an issue that did not record the list the check says free dimensions were not measured, in a note",
+      "ok": true,
+      "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded. Free dimensions were not measured: this issue did not record its free-dimension list. Issue \"For tender\" (design revision A, issued 2026-11-07) was made at model revision 2; the model is now revision 4 but its geometry is unchanged for what could be measured."
+    },
+    {
+      "run": "desktop-1280x800/consistency",
+      "name": "and the free dimension drawn since is not called added: no difference is claimed",
+      "ok": true,
+      "detail": {
+        "text": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded. Free dimensions were not measured: this issue did not record its free-dimension list. Issue \"For tender\" (design revision A, issued 2026-11-07) was made at model revision 2; the model is now revision 4 but its geometry is unchanged for what could be measured.",
+        "behind": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/consistency",
+      "name": "with a reference line drawn since, the check differs on the line alone (the free dimension is not counted) and still says free dimensions were not measured",
+      "ok": true,
+      "detail": "Issued drawings and the model The latest issued drawing set no longer matches the model. Issue \"For tender\" (design revision A, model revision 2, issued 2026-11-07) does not match the model any more (now revision 5). The sheets show 230.79 m2 of quantity lines; the model now has 230.79 m2: 0 elements changed, 1 added, 0 removed. Issue a new drawing set before sending these sheets. Free dimensions were not measured: this issue did not record its free-dimension list."
+    },
+    {
+      "run": "desktop-1280x800/consistency",
+      "name": "looking changed nothing in the design",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/consistency",
+      "name": "Rev A is issued and its frozen design holds the free-dimension list, empty",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/consistency",
+      "name": "an issue that recorded its (empty) list is measured: a free dimension drawn since is added, and nothing is called not measured",
+      "ok": true,
+      "detail": "Issued drawings and the model The latest issued drawing set no longer matches the model. Issue \"For tender\" (design revision A, model revision 2, issued 2026-11-07) does not match the model any more (now revision 4). The sheets show 230.79 m2 of quantity lines; the model now has 230.79 m2: 0 elements changed, 1 added, 0 removed. Issue a new drawing set before sending these sheets."
+    },
+    {
+      "run": "tablet-834x1112/consistency",
+      "name": "set up: the list is taken out of Rev A in the saved design and the page is loaded again",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "run": "tablet-834x1112/consistency",
+      "name": "for an issue that did not record the list the check says free dimensions were not measured, in a note",
+      "ok": true,
+      "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded. Free dimensions were not measured: this issue did not record its free-dimension list. Issue \"For tender\" (design revision A, issued 2026-11-07) was made at model revision 2; the model is now revision 4 but its geometry is unchanged for what could be measured."
+    },
+    {
+      "run": "tablet-834x1112/consistency",
+      "name": "and the free dimension drawn since is not called added: no difference is claimed",
+      "ok": true,
+      "detail": {
+        "text": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded. Free dimensions were not measured: this issue did not record its free-dimension list. Issue \"For tender\" (design revision A, issued 2026-11-07) was made at model revision 2; the model is now revision 4 but its geometry is unchanged for what could be measured.",
+        "behind": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/consistency",
+      "name": "with a reference line drawn since, the check differs on the line alone (the free dimension is not counted) and still says free dimensions were not measured",
+      "ok": true,
+      "detail": "Issued drawings and the model The latest issued drawing set no longer matches the model. Issue \"For tender\" (design revision A, model revision 2, issued 2026-11-07) does not match the model any more (now revision 5). The sheets show 230.79 m2 of quantity lines; the model now has 230.79 m2: 0 elements changed, 1 added, 0 removed. Issue a new drawing set before sending these sheets. Free dimensions were not measured: this issue did not record its free-dimension list."
+    },
+    {
+      "run": "tablet-834x1112/consistency",
+      "name": "looking changed nothing in the design",
+      "ok": true
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/heading",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "heading",
+      "checks": [
+        {
+          "name": "a free dimension is drawn and selected",
+          "ok": true,
+          "detail": "Selected: 1 free dimension"
+        },
+        {
+          "name": "the inspector is headed Free dimension, not Design settings",
+          "ok": true,
+          "detail": "Free dimension"
+        },
+        {
+          "name": "under the heading it gives the revision and the first eight characters of its stable ID",
+          "ok": true,
+          "detail": "Revision 1 | stable ID 019f9832"
+        },
+        {
+          "name": "a wall dimension picked from the Design objects list heads the inspector Dimension",
+          "ok": true,
+          "detail": {
+            "heading": "Dimension",
+            "selection": "Selected: 1 dimension"
+          }
+        },
+        {
+          "name": "two reference lines are drawn and meet at a corner",
+          "ok": true,
+          "detail": [
+            [
+              [
+                500,
+                -1500
+              ],
+              [
+                3000,
+                -1500
+              ]
+            ],
+            [
+              [
+                3000,
+                -1500
+              ],
+              [
+                3000,
+                -400
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "the fillet makes one arc",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "the arc picked from the Design objects list heads the inspector Arc",
+          "ok": true,
+          "detail": {
+            "heading": "Arc",
+            "selection": "Selected: 1 curve"
+          }
+        },
+        {
+          "name": "a wall is still headed with its own name",
+          "ok": true,
+          "detail": "Wall 2"
+        },
+        {
+          "name": "with nothing selected the heading is Design settings",
+          "ok": true,
+          "detail": "Design settings"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/heading",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "heading",
+      "checks": [
+        {
+          "name": "a free dimension is drawn and selected",
+          "ok": true,
+          "detail": "Selected: 1 free dimension"
+        },
+        {
+          "name": "the inspector is headed Free dimension, not Design settings",
+          "ok": true,
+          "detail": "Free dimension"
+        },
+        {
+          "name": "under the heading it gives the revision and the first eight characters of its stable ID",
+          "ok": true,
+          "detail": "Revision 1 | stable ID 0f2e074f"
+        },
+        {
+          "name": "a wall dimension picked from the Design objects list heads the inspector Dimension",
+          "ok": true,
+          "detail": {
+            "heading": "Dimension",
+            "selection": "Selected: 1 dimension"
+          }
+        },
+        {
+          "name": "two reference lines are drawn and meet at a corner",
+          "ok": true,
+          "detail": [
+            [
+              [
+                500,
+                -1500
+              ],
+              [
+                3000,
+                -1500
+              ]
+            ],
+            [
+              [
+                3000,
+                -1500
+              ],
+              [
+                3000,
+                -400
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "the fillet makes one arc",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "the arc picked from the Design objects list heads the inspector Arc",
+          "ok": true,
+          "detail": {
+            "heading": "Arc",
+            "selection": "Selected: 1 curve"
+          }
+        },
+        {
+          "name": "a wall is still headed with its own name",
+          "ok": true,
+          "detail": "Wall 2"
+        },
+        {
+          "name": "with nothing selected the heading is Design settings",
+          "ok": true,
+          "detail": "Design settings"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/consistency",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "consistency",
+      "checks": [
+        {
+          "name": "Rev A is issued and its frozen design holds the free-dimension list, empty",
+          "ok": true
+        },
+        {
+          "name": "an issue that recorded its (empty) list is measured: a free dimension drawn since is added, and nothing is called not measured",
+          "ok": true,
+          "detail": "Issued drawings and the model The latest issued drawing set no longer matches the model. Issue \"For tender\" (design revision A, model revision 2, issued 2026-11-07) does not match the model any more (now revision 4). The sheets show 230.79 m2 of quantity lines; the model now has 230.79 m2: 0 elements changed, 1 added, 0 removed. Issue a new drawing set before sending these sheets."
+        },
+        {
+          "name": "set up: the list is taken out of Rev A in the saved design and the page is loaded again",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "for an issue that did not record the list the check says free dimensions were not measured, in a note",
+          "ok": true,
+          "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded. Free dimensions were not measured: this issue did not record its free-dimension list. Issue \"For tender\" (design revision A, issued 2026-11-07) was made at model revision 2; the model is now revision 4 but its geometry is unchanged for what could be measured."
+        },
+        {
+          "name": "and the free dimension drawn since is not called added: no difference is claimed",
+          "ok": true,
+          "detail": {
+            "text": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded. Free dimensions were not measured: this issue did not record its free-dimension list. Issue \"For tender\" (design revision A, issued 2026-11-07) was made at model revision 2; the model is now revision 4 but its geometry is unchanged for what could be measured.",
+            "behind": 0
+          }
+        },
+        {
+          "name": "with a reference line drawn since, the check differs on the line alone (the free dimension is not counted) and still says free dimensions were not measured",
+          "ok": true,
+          "detail": "Issued drawings and the model The latest issued drawing set no longer matches the model. Issue \"For tender\" (design revision A, model revision 2, issued 2026-11-07) does not match the model any more (now revision 5). The sheets show 230.79 m2 of quantity lines; the model now has 230.79 m2: 0 elements changed, 1 added, 0 removed. Issue a new drawing set before sending these sheets. Free dimensions were not measured: this issue did not record its free-dimension list."
+        },
+        {
+          "name": "looking changed nothing in the design",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/consistency",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "consistency",
+      "checks": [
+        {
+          "name": "Rev A is issued and its frozen design holds the free-dimension list, empty",
+          "ok": true
+        },
+        {
+          "name": "an issue that recorded its (empty) list is measured: a free dimension drawn since is added, and nothing is called not measured",
+          "ok": true,
+          "detail": "Issued drawings and the model The latest issued drawing set no longer matches the model. Issue \"For tender\" (design revision A, model revision 2, issued 2026-11-07) does not match the model any more (now revision 4). The sheets show 230.79 m2 of quantity lines; the model now has 230.79 m2: 0 elements changed, 1 added, 0 removed. Issue a new drawing set before sending these sheets."
+        },
+        {
+          "name": "set up: the list is taken out of Rev A in the saved design and the page is loaded again",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "for an issue that did not record the list the check says free dimensions were not measured, in a note",
+          "ok": true,
+          "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded. Free dimensions were not measured: this issue did not record its free-dimension list. Issue \"For tender\" (design revision A, issued 2026-11-07) was made at model revision 2; the model is now revision 4 but its geometry is unchanged for what could be measured."
+        },
+        {
+          "name": "and the free dimension drawn since is not called added: no difference is claimed",
+          "ok": true,
+          "detail": {
+            "text": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded. Free dimensions were not measured: this issue did not record its free-dimension list. Issue \"For tender\" (design revision A, issued 2026-11-07) was made at model revision 2; the model is now revision 4 but its geometry is unchanged for what could be measured.",
+            "behind": 0
+          }
+        },
+        {
+          "name": "with a reference line drawn since, the check differs on the line alone (the free dimension is not counted) and still says free dimensions were not measured",
+          "ok": true,
+          "detail": "Issued drawings and the model The latest issued drawing set no longer matches the model. Issue \"For tender\" (design revision A, model revision 2, issued 2026-11-07) does not match the model any more (now revision 5). The sheets show 230.79 m2 of quantity lines; the model now has 230.79 m2: 0 elements changed, 1 added, 0 removed. Issue a new drawing set before sending these sheets. Free dimensions were not measured: this issue did not record its free-dimension list."
+        },
+        {
+          "name": "looking changed nothing in the design",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-07T20:55:22.847Z"
+}
