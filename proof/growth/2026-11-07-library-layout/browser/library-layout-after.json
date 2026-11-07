@@ -2,14 +2,14 @@
   "schema": "xray.library-layout/v1",
   "baseUrl": "http://127.0.0.1:8128/",
   "mode": "after",
-  "startedAt": "2026-11-07T09:38:27.270Z",
+  "startedAt": "2026-11-07T09:45:23.213Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "2d23fb7530195815abcb67ffb681e4102f78d31d",
-    "subject": "test(B-08, layout): the assistant tab after Restore from the bin and the Project library layout at 390 px, tests first. New module projectBinTabs.ts (not yet hooked in) with its unit suite (10 pass); projectRecycleBinTabs.test.ts is RED on this commit (4 of 7 fail: the tab does not come back, log in proof); the typed bin journey fails exactly assistantTabBack at both sizes before the fix; the library-layout journey fails exactly the four predicted checks at 390x844 only, before any CSS change",
-    "changes": "M src/studio/projectLibrary.css"
+    "commit": "c7c2c3217c73ddf3233b63cefaee13e9541701fa",
+    "subject": "test(B-08, layout): predictions for the break-on-purpose runs of the fix, committed before those runs: three one-line breaks of the bin hooks (unit suite), tab-restore-off for the typed bin journey, css-media-disabled for the library layout journey; row captures added to the layout journey",
+    "changes": ""
   },
   "runs": [],
   "screenshots": [],
@@ -582,7 +582,9 @@
       },
       "captures": [
         "captures/after/desktop-1280x800/active.png",
-        "captures/after/desktop-1280x800/bin.png"
+        "captures/after/desktop-1280x800/bin.png",
+        "captures/after/desktop-1280x800/active-rows.png",
+        "captures/after/desktop-1280x800/bin-rows.png"
       ]
     },
     {
@@ -643,7 +645,9 @@
       },
       "captures": [
         "captures/after/tablet-834x1112/active.png",
-        "captures/after/tablet-834x1112/bin.png"
+        "captures/after/tablet-834x1112/bin.png",
+        "captures/after/tablet-834x1112/active-rows.png",
+        "captures/after/tablet-834x1112/bin-rows.png"
       ]
     },
     {
@@ -704,7 +708,9 @@
       },
       "captures": [
         "captures/after/phone-390x844/active.png",
-        "captures/after/phone-390x844/bin.png"
+        "captures/after/phone-390x844/bin.png",
+        "captures/after/phone-390x844/active-rows.png",
+        "captures/after/phone-390x844/bin-rows.png"
       ]
     },
     {
@@ -765,7 +771,9 @@
       },
       "captures": [
         "captures/after/small-tablet-820x1180/active.png",
-        "captures/after/small-tablet-820x1180/bin.png"
+        "captures/after/small-tablet-820x1180/bin.png",
+        "captures/after/small-tablet-820x1180/active-rows.png",
+        "captures/after/small-tablet-820x1180/bin-rows.png"
       ]
     }
   ],
@@ -786,5 +794,5 @@
     "phone-390x844": [],
     "small-tablet-820x1180": []
   },
-  "finishedAt": "2026-11-07T09:39:20.218Z"
+  "finishedAt": "2026-11-07T09:46:20.801Z"
 }

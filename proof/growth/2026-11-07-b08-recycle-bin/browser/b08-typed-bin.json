@@ -2,7 +2,7 @@
   "schema": "xray.b08.typed-bin/v1",
   "baseUrl": "http://127.0.0.1:8128/",
   "mode": "green",
-  "startedAt": "2026-11-07T09:16:15.736Z",
+  "startedAt": "2026-11-07T09:41:02.467Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {
@@ -12,8 +12,8 @@
     }
   },
   "source": {
-    "commit": "b281600165736e2e8656dc4bad900f0afbc1391e",
-    "subject": "docs(register): wave 97: PH-01 updated (repair level and copy preview fixes, second journey) and F-10 updated (second timesheet journey); both stay partial; 100 of 375 verified",
+    "commit": "c7c2c3217c73ddf3233b63cefaee13e9541701fa",
+    "subject": "test(B-08, layout): predictions for the break-on-purpose runs of the fix, committed before those runs: three one-line breaks of the bin hooks (unit suite), tab-restore-off for the typed bin journey, css-media-disabled for the library layout journey; row captures added to the layout journey",
     "changes": ""
   },
   "runs": [
@@ -26,14 +26,15 @@
       "found": {
         "tabs": {
           "beforeBin": [
-            "job-40fda29d-097a-45f3-b034-0671f537f7e7",
-            "job-bfc21224-7c4f-40a9-8474-8241d52236b4"
+            "job-b530883e-1030-4088-9d9f-b3471f55f2e7",
+            "job-471cd633-cca2-4ca1-9c52-10c4648fc186"
           ],
           "whileBinned": [
-            "job-40fda29d-097a-45f3-b034-0671f537f7e7"
+            "job-b530883e-1030-4088-9d9f-b3471f55f2e7"
           ],
           "afterRestore": [
-            "job-40fda29d-097a-45f3-b034-0671f537f7e7"
+            "job-b530883e-1030-4088-9d9f-b3471f55f2e7",
+            "job-471cd633-cca2-4ca1-9c52-10c4648fc186"
           ]
         },
         "openedFrom": "Active"
@@ -49,14 +50,15 @@
       "found": {
         "tabs": {
           "beforeBin": [
-            "job-6caa8691-318f-4b95-9261-d567919ea876",
-            "job-869942f8-95b1-4a47-9e0d-21c1a7e6c7fd"
+            "job-eb8ed2b2-ca22-4b6e-8b73-712c6059b20c",
+            "job-942acd21-84ed-40c5-a44b-7cbaef1d0355"
           ],
           "whileBinned": [
-            "job-6caa8691-318f-4b95-9261-d567919ea876"
+            "job-eb8ed2b2-ca22-4b6e-8b73-712c6059b20c"
           ],
           "afterRestore": [
-            "job-6caa8691-318f-4b95-9261-d567919ea876"
+            "job-eb8ed2b2-ca22-4b6e-8b73-712c6059b20c",
+            "job-942acd21-84ed-40c5-a44b-7cbaef1d0355"
           ]
         },
         "openedFrom": "Active"
@@ -132,8 +134,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 114171,
-      "sha256": "f8697274ee3a4d1a2f070c6d4c5ad63d10eb9a027f3425a4474e49d3c62b7cf6"
+      "bytes": 114300,
+      "sha256": "a80aa9e13bcb52f126ef90a08fde2d0a7ac8515a404169c795c0d5052507ddaa"
     },
     {
       "kind": "after Restore: Kept project is listed under Active again",
@@ -162,8 +164,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 121790,
-      "sha256": "6c1f393b6d21bf9a5497c6c7c7927f9351dd9999cb20a306e7da98349b5e45c2"
+      "bytes": 121797,
+      "sha256": "0bd553b3349a81cc44156bb1e54ec85666b467b843e973aee6745e62d0783d02"
     }
   ],
   "browserErrors": [],
@@ -215,7 +217,9 @@
       "detail": {
         "ok": true,
         "diff": {
-          "added": [],
+          "added": [
+            "ls:xray:assistant-project-tabs:binned:v1"
+          ],
           "removed": [],
           "changed": [
             "ls:xray:assistant-project-tabs:v1",
@@ -262,18 +266,28 @@
     {
       "viewport": "desktop",
       "id": "everyRecordBack",
-      "name": "after the restore every stored record is what it was before the bin, apart from the assistant's project tabs",
+      "name": "after the restore every stored record is what it was before the bin, apart from the assistant's project tabs and the place remembered for them",
       "ok": true,
       "detail": {
         "ok": true,
         "diff": {
           "added": [],
           "removed": [],
-          "changed": [
-            "ls:xray:assistant-project-tabs:v1"
-          ],
-          "same": false
+          "changed": [],
+          "same": true
         }
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "assistantTabBack",
+      "name": "after Restore the assistant's project tabs are exactly what they were before the bin: the project's tab is back where it was",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "beforeBin": "[\"<project 2>\",\"<project 1>\"]",
+        "whileBinned": "[\"<project 2>\"]",
+        "afterRestore": "[\"<project 2>\",\"<project 1>\"]"
       }
     },
     {
@@ -421,7 +435,9 @@
       "detail": {
         "ok": true,
         "diff": {
-          "added": [],
+          "added": [
+            "ls:xray:assistant-project-tabs:binned:v1"
+          ],
           "removed": [],
           "changed": [
             "ls:xray:assistant-project-tabs:v1",
@@ -468,18 +484,28 @@
     {
       "viewport": "tablet",
       "id": "everyRecordBack",
-      "name": "after the restore every stored record is what it was before the bin, apart from the assistant's project tabs",
+      "name": "after the restore every stored record is what it was before the bin, apart from the assistant's project tabs and the place remembered for them",
       "ok": true,
       "detail": {
         "ok": true,
         "diff": {
           "added": [],
           "removed": [],
-          "changed": [
-            "ls:xray:assistant-project-tabs:v1"
-          ],
-          "same": false
+          "changed": [],
+          "same": true
         }
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "assistantTabBack",
+      "name": "after Restore the assistant's project tabs are exactly what they were before the bin: the project's tab is back where it was",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "beforeBin": "[\"<project 2>\",\"<project 1>\"]",
+        "whileBinned": "[\"<project 2>\"]",
+        "afterRestore": "[\"<project 2>\",\"<project 1>\"]"
       }
     },
     {
@@ -598,28 +624,7 @@
       "design": "Plan O"
     }
   },
-  "gaps": [
-    {
-      "viewport": "desktop",
-      "id": "g1-assistant-tab-comes-back",
-      "status": "GAP",
-      "expected": "after Restore the assistant's project tabs are what they were before the bin (the project is listed as it was)",
-      "observed": {
-        "beforeBin": "[\"<project 2>\",\"<project 1>\"]",
-        "afterRestore": "[\"<project 2>\"]"
-      }
-    },
-    {
-      "viewport": "tablet",
-      "id": "g1-assistant-tab-comes-back",
-      "status": "GAP",
-      "expected": "after Restore the assistant's project tabs are what they were before the bin (the project is listed as it was)",
-      "observed": {
-        "beforeBin": "[\"<project 2>\",\"<project 1>\"]",
-        "afterRestore": "[\"<project 2>\"]"
-      }
-    }
-  ],
+  "gaps": [],
   "observations": [],
   "browser": {
     "channel": "chromium",
@@ -632,5 +637,5 @@
     "desktop": [],
     "tablet": []
   },
-  "finishedAt": "2026-11-07T09:18:22.013Z"
+  "finishedAt": "2026-11-07T09:43:15.303Z"
 }
