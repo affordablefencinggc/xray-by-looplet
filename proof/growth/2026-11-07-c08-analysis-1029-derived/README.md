@@ -1,0 +1,9 @@
+# C-08, the 2026-10-29 journey as a DERIVED copy (two lines changed), run on the tip: PASS
+
+Worker: w-editor (chat xray-engine-64). Date: 2026-11-07. Branch feature/proof-c08-analysis-1107; evidence commit `b28160016` (`git diff b28160016 HEAD -- src` is empty on the delivered tip). Headless Chromium on this clone's dev server (port 8127), desktop 1280x800 and tablet 834x1112.
+**This is a DERIVED copy of `proof/growth/2026-10-29-c08-transforms/browser/transforms.mjs`, not the original.** Two lines are changed; `browser/diffs/transforms.mjs.diff` is the exact `diff -u`:
+1. line 248: the expected labels of the copy preview's three dimension rows are `"Dimension of Wall 6, offset -650"`, `"... Wall 7 ..."`, `"... Wall 8 ..."` instead of `"Dimension"` three times (the U-10 naming fix, wave 94: the previews name every object by where it is);
+2. line 325: the wall length field is found by `getByRole("spinbutton", { name: "Wall length mm", exact: true })` instead of `getByLabel("Wall length mm", { exact: true })`, because the C-11 wall-length slice (merged 2026-11-04) put a second input with that label in the Parameters panel (`ParametersSection.tsx:176`) and Playwright's strict mode refuses an ambiguous locator.
+Nothing else differs. The unchanged original fails on the tip (`proof/growth/2026-11-07-c08-analysis-1029/`).
+Result: **PASS at both sizes: move 24, turn 16, copy 15, hosted 7, length 5 = 67 of 67 per size, 134 in all**, 0 browser errors (`browser/transforms.out.txt`, `browser/transforms.json`). The first run, with only line 248 fixed, stopped at line 325 (`browser/transforms.first-run.out.txt`, capture `runs/desktop-1280x800/failure-length.png`), which is how the second stale spot was found.
+The harness's own expected-red mode was not re-run. Nothing here ticks a row. Jev review is pending.

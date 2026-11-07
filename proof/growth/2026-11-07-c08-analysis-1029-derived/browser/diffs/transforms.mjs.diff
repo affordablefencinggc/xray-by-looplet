@@ -1,0 +1,20 @@
+--- proof/growth/2026-10-29-c08-transforms/browser/transforms.mjs	2026-10-29 22:44:09.499630400 +1000
++++ proof/growth/2026-11-07-c08-analysis-1029-derived/browser/transforms.mjs	2026-11-07 19:09:06.556887800 +1000
+@@ -245,7 +245,7 @@
+     await t.fill("Step between copies", "0,7000");
+     await t.press("Copy" + ELL);
+     const labels = await t.previewLabels();
+-    ok("the preview lists nine new objects: three walls, the three windows they carry and the three dimensions", (await t.preview.getAttribute("data-count")) === "9" && JSON.stringify(labels) === JSON.stringify(["Dimension", "Dimension", "Dimension", "W02", "W03", "W04", "Wall 6", "Wall 7", "Wall 8"]), JSON.stringify(labels));
++    ok("the preview lists nine new objects: three walls, the three windows they carry and the three dimensions", (await t.preview.getAttribute("data-count")) === "9" && JSON.stringify(labels) === JSON.stringify(["Dimension of Wall 6, offset -650", "Dimension of Wall 7, offset -650", "Dimension of Wall 8, offset -650", "W02", "W03", "W04", "Wall 6", "Wall 7", "Wall 8"]), JSON.stringify(labels));
+     ok("each is listed as added, and nothing has changed yet", (await t.preview.locator("li").allInnerTexts()).every((text) => /added/.test(text)) && withoutRevisions(await storedProject(page)) === withoutRevisions(before));
+     await t.showPreview();
+     await shot(page, vp.name, "06-copy-preview.png", "the inspector with a row of 3 copies stepping 0,7000 typed and the preview listing nine added objects: Wall 6, 7 and 8, the windows W02, W03 and W04, and three dimensions, with Copy and Cancel");
+@@ -322,7 +322,7 @@
+     const wall = (await storedProject(page)).walls.find((w) => w.id === id["Wall 5"]);
+     const length = Math.hypot(wall.b[0] - wall.a[0], wall.b[1] - wall.a[1]);
+     ok("wall 5 is now turned 30 degrees about 1000,1000: its ends are not on a whole number and its length is still 6000 to a millionth", !Number.isInteger(wall.a[0]) && near(length, 6000, 1e-5), JSON.stringify([wall.a, wall.b, length]));
+-    const field = page.getByLabel("Wall length mm", { exact: true });
++    const field = page.getByRole("spinbutton", { name: "Wall length mm", exact: true }); // DERIVED 2026-11-07: the Parameters panel (C-11) has a second input with this label (a text box), so the inspector's number field is picked by its role
+     await field.scrollIntoViewIfNeeded();
+     ok("the Wall length field reads 6000, not 6000 followed by a string of digits", (await field.inputValue()) === "6000", await field.inputValue());
+     await shot(page, vp.name, "09-wall-length-after-turn.png", "the inspector with wall 5 selected after a 30 degree turn: Start X and Start Y hold the turned end, and Wall length mm reads 6000");
