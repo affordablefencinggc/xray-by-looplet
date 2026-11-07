@@ -150,6 +150,7 @@ try {
         await page.getByRole("button", { name: "Adjust Model camera", exact: true }).click();
         await page.getByRole("button", { name: /Prepared reconstruction/ }).click().catch(() => {});
         await page.locator(canvasSelector).first().waitFor({ timeout: 90000 });
+        await openParts(page);
         await page.locator(`[data-visibility-facet="${facetKey}"]`).click();
         await goRenders(page);
         await restoreRecordedView(page, hiddenSet);

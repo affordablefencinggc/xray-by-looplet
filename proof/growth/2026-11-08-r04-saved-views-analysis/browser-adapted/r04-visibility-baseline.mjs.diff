@@ -1,5 +1,5 @@
 --- browser/r04-visibility-baseline.mjs	2026-11-08 06:52:39.376735200 +1000
-+++ browser-adapted/r04-visibility-baseline.mjs	2026-11-08 07:02:52.370783800 +1000
++++ browser-adapted/r04-visibility-baseline.mjs	2026-11-08 07:08:05.171562500 +1000
 @@ -44,6 +44,12 @@
    await waitForIds(page, expectedIds);
  }
@@ -43,7 +43,15 @@
          await facet.click();
          await page.waitForFunction(({ selector, before }) => JSON.parse(document.querySelector(selector).dataset.visibleObjectIds).length < before.length, { selector: canvasSelector, before: initial });
          const hiddenSet = await visibleIds(page);
-@@ -186,6 +196,7 @@
+@@ -140,6 +150,7 @@
+         await page.getByRole("button", { name: "Adjust Model camera", exact: true }).click();
+         await page.getByRole("button", { name: /Prepared reconstruction/ }).click().catch(() => {});
+         await page.locator(canvasSelector).first().waitFor({ timeout: 90000 });
++        await openParts(page);
+         await page.locator(`[data-visibility-facet="${facetKey}"]`).click();
+         await goRenders(page);
+         await restoreRecordedView(page, hiddenSet);
+@@ -186,6 +197,7 @@
          const proposed = phase.locator('[data-visibility-facet="phase:proposed"]');
          assert.equal(await proposed.count(), 1, "the authored model exposes a proposed phase filter");
          const initial = await visibleIds(page);
