@@ -352,7 +352,7 @@ async function runOne(spec) {
     await verify("after-the-refusals-the-same-result", async () => same(seen, STATE6));
 
     // ---- 9. Reload: the plan, the releasers and the result are the same.
-    await waitStored((f) => f.steps.length === STATE6.length && f.steps[4].releasedBy === "Surveyor", "all steps saved");
+    await waitStored((f) => f.steps.length === STATE6.length && f.steps[0].completedAt === STATE1[0].done, "all steps saved");
     await page.reload();
     await settle();
     await openWorksheet();
