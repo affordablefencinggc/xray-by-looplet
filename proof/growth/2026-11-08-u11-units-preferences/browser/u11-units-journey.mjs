@@ -167,6 +167,15 @@ try {
       await p.waitForTimeout(700);
       return panel;
     };
+    // which system the app is using: the radio the app itself shows checked in Settings > Measurement > Units (a second dynamic import of the units module is a second instance after a hot update of that file)
+    const unitInUse = async (p) => {
+      await p.getByRole("button", { name: "Settings", exact: true }).first().click();
+      const aside = p.locator("aside.workspace-settings");
+      await aside.getByRole("button", { name: "Measurement", exact: true }).click(); await p.waitForTimeout(300);
+      const imperial = await aside.locator("fieldset.unit-choice").getByRole("radio", { name: /^Imperial/ }).isChecked();
+      await aside.getByRole("button", { name: /Close/ }).first().click().catch(async () => { await p.keyboard.press("Escape"); }); await p.waitForTimeout(500);
+      return imperial ? "imperial" : "metric";
+    };
     // what the saved project says (the persisted record and the price-book record, not the screen)
     const stored = () => page.evaluate(async () => {
       const job = JSON.parse(localStorage.getItem("xray:fencing-job:v2"));
@@ -320,7 +329,7 @@ try {
       await page.reload({ waitUntil: "domcontentloaded" }); await page.waitForSelector('[data-hydration-status="ready"]', { timeout: 120000 }); await page.waitForTimeout(2200);
       await tab("Takeoff"); await page.locator('.measure-document-preview[data-source-ready="true"]').first().waitFor({ timeout: 30000 }); await page.waitForTimeout(800);
       const d = diff(before, await snap());
-      const unit = await page.evaluate(async () => (await import("/src/studio/units.ts")).currentUnitSystem());
+      const unit = await unitInUse(page);
       check("reload-in-imperial-keeps-the-choice-and-every-record", unit === "imperial" && d.same && JSON.stringify(await stored()) === JSON.stringify(S.i2), { unit, diff: d.names });
     });
 
@@ -332,10 +341,15 @@ try {
       try {
         await page2.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 120000 }); await page2.waitForTimeout(5000);
         observe("second-window-first-words", squash(await page2.evaluate(() => document.body.innerText)).slice(0, 220));
-        const seen = await page2.evaluate(async () => (await import("/src/studio/units.ts")).currentUnitSystem());
+        // page2 opens its own Settings > Measurement and keeps it open: the radio it shows is React state fed by the storage listener, so it only moves if the listener works
+        await page2.getByRole("button", { name: "Settings", exact: true }).first().click();
+        const aside2 = page2.locator("aside.workspace-settings");
+        await aside2.getByRole("button", { name: "Measurement", exact: true }).click(); await page2.waitForTimeout(400);
+        const radio2 = aside2.locator("fieldset.unit-choice").getByRole("radio", { name: /^Imperial/ });
+        const seen = (await radio2.isChecked()) ? "imperial" : "metric";
         await setUnits("Metric");                // in the first window
         await page2.waitForTimeout(1200);
-        const followed = await page2.evaluate(async () => (await import("/src/studio/units.ts")).currentUnitSystem());
+        const followed = (await radio2.isChecked()) ? "imperial" : "metric";
         const after = await snap();
         const d = diff(before, after);
         const projectKeys = d.names.filter((n) => /fencing-job|price-book|projects:v1|shelf|projectDocuments/.test(n));
@@ -351,7 +365,7 @@ try {
       await page.evaluate((key) => localStorage.setItem(key, "IMPERIAL "), PREF);
       const before = await snap();
       await page.reload({ waitUntil: "domcontentloaded" }); await page.waitForSelector('[data-hydration-status="ready"]', { timeout: 120000 }); await page.waitForTimeout(2200);
-      const unit = await page.evaluate(async () => (await import("/src/studio/units.ts")).currentUnitSystem());
+      const unit = await unitInUse(page);
       const d = diff(before, await snap()), kept = await page.evaluate((key) => localStorage.getItem(key), PREF);
       check("damaged-preference-reads-as-metric", unit === "metric", { unit });
       check("damaged-preference-is-left-as-found-and-nothing-else-changes", kept === "IMPERIAL " && d.same, { kept, diff: d.names });
@@ -368,7 +382,7 @@ try {
       await shot(bp, vp.name, "06-blocked-write-note.png", "a browser that cannot keep the choice says, right after the click, that it holds for this visit only");
       await aside0.getByRole("button", { name: /Close/ }).first().click().catch(async () => { await bp.keyboard.press("Escape"); }); await bp.waitForTimeout(600);
       const b1 = await snap(bp), db = diff(b0, b1);
-      const unitNow = await bp.evaluate(async () => (await import("/src/studio/units.ts")).currentUnitSystem());
+      const unitNow = await unitInUse(bp);
       check("blocked-write-says-this-visit-only", /this visit only/i.test(panel) && unitNow === "imperial", { panel: panel.slice(-160), unitNow });
       check("blocked-write-writes-nothing", db.same && (await bp.evaluate((key) => localStorage.getItem(key), PREF)) === null, { diff: db.names });
       // the note was read right after the click; open Settings again and read what the panel says now that the choice still has not been kept
