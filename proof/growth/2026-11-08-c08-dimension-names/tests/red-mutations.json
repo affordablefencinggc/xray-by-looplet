@@ -1,0 +1,91 @@
+{
+  "suites": [
+    "src/studio/architect/transforms.test.ts",
+    "src/studio/architect/transformsToLevel.test.ts",
+    "src/studio/architect/transformsRich.test.ts"
+  ],
+  "mutations": [
+    {
+      "what": "the refusal (sort) names a free dimension by its kind only again",
+      "exit": 1,
+      "tests": 35,
+      "failures": 3,
+      "failed": [
+        "C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise keeps fixed points",
+        "C-08: a note about a free dimension names it by where it is, so two free dimensions that follow different walls are told apart both in the refusal to move one alone and in the copy that leaves its wall behind",
+        "C-08 with C-12: a dimension that follows a wall is not moved on its own, moves with the wall when both are selected, and a copy of both follows the copy of the wall"
+      ]
+    },
+    {
+      "what": "the copy note names a free dimension by its kind only again",
+      "exit": 1,
+      "tests": 35,
+      "failures": 2,
+      "failed": [
+        "C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise keeps fixed points",
+        "C-08: a note about a free dimension names it by where it is, so two free dimensions that follow different walls are told apart both in the refusal to move one alone and in the copy that leaves its wall behind"
+      ]
+    },
+    {
+      "what": "the refusal names the wall it follows instead of the dimension",
+      "exit": 1,
+      "tests": 35,
+      "failures": 3,
+      "failed": [
+        "C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise keeps fixed points",
+        "C-08: a note about a free dimension names it by where it is, so two free dimensions that follow different walls are told apart both in the refusal to move one alone and in the copy that leaves its wall behind",
+        "C-08 with C-12: a dimension that follows a wall is not moved on its own, moves with the wall when both are selected, and a copy of both follows the copy of the wall"
+      ]
+    },
+    {
+      "what": "the copy note names the element it followed instead of the dimension",
+      "exit": 1,
+      "tests": 35,
+      "failures": 2,
+      "failed": [
+        "C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise keeps fixed points",
+        "C-08: a note about a free dimension names it by where it is, so two free dimensions that follow different walls are told apart both in the refusal to move one alone and in the copy that leaves its wall behind"
+      ]
+    },
+    {
+      "what": "the refusal names the first free dimension of the design whichever one it is about",
+      "exit": 1,
+      "tests": 35,
+      "failures": 1,
+      "failed": [
+        "C-08: a note about a free dimension names it by where it is, so two free dimensions that follow different walls are told apart both in the refusal to move one alone and in the copy that leaves its wall behind"
+      ]
+    },
+    {
+      "what": "the copy note names the first free dimension of the design whichever one it is about",
+      "exit": 1,
+      "tests": 35,
+      "failures": 1,
+      "failed": [
+        "C-08: a note about a free dimension names it by where it is, so two free dimensions that follow different walls are told apart both in the refusal to move one alone and in the copy that leaves its wall behind"
+      ]
+    },
+    {
+      "what": "the refusal loses its advice (select the wall too, or stop the following)",
+      "exit": 1,
+      "tests": 35,
+      "failures": 2,
+      "failed": [
+        "C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise keeps fixed points",
+        "C-08: a note about a free dimension names it by where it is, so two free dimensions that follow different walls are told apart both in the refusal to move one alone and in the copy that leaves its wall behind"
+      ]
+    },
+    {
+      "what": "the copy note loses its reason",
+      "exit": 1,
+      "tests": 35,
+      "failures": 3,
+      "failed": [
+        "C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise keeps fixed points",
+        "C-08: a note about a free dimension names it by where it is, so two free dimensions that follow different walls are told apart both in the refusal to move one alone and in the copy that leaves its wall behind",
+        "a free dimension that follows a copied wall follows the copy; one that follows a wall that was not copied becomes fixed points and says so"
+      ]
+    }
+  ],
+  "uncaught": 0
+}
