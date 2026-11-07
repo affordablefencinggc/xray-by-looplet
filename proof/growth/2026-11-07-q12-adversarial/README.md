@@ -113,4 +113,8 @@ Opened and read in this session: desktop and tablet `01-svg-script`, `02-signatu
 3. After "The project library changed. Refresh it before trying again." the stale list stays on screen until Refresh is pressed. Should the library refresh itself after that refusal (so the next press acts on the current list)? `src/studio/ProjectLibrary.tsx` (B-01, B-03, B-04, B-07).
 4. Drawings with absurd extents (an SVG of size 1e308, a DXF with 1e308 coordinates) are accepted without a word. Should a drawing whose size is not a finite, plausible length be refused in words at import?
 
+## Expiry
+
+`node scripts/proof-expiry.mjs --register` on the committed tip `23255c663` (proof folders only differ from integration `e44a114b6`; `git diff --name-only e44a114b6 HEAD` lists nothing outside `proof/growth/2026-11-07-u09-*`, `-q12-*` and the derived folder): "25 verified rows: 25 current, 0 expired, 0 unpinned. 33 partial rows with a pinned proof: 2 fresh, 31 stale" and "75 ticked rows outside the pricing-rows package: 75 current, 0 expired". Full output: `proof/growth/2026-11-07-u09-validation-empty-states/logs/proof-expiry-register-at-23255c663.log`. Expiring rows: NONE.
+
 Pin: Code commit `e44a114b697a298a1af701c48a3e2aaae7a2e85f`. Code: `src/studio/documents.ts`; `src/studio/DocumentPreview.tsx`; `src/studio/projectRecycleBin.ts`; `src/studio/ProjectLibrary.tsx`; `src/studio/projectRegistry.ts`; `src/studio/projectArchive.ts`; `src/studio/architect/ArchitectAi.tsx`. Re-proof: proof/growth/2026-11-07-q12-adversarial/README.md.

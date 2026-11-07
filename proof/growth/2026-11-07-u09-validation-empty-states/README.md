@@ -114,4 +114,8 @@ Opened and read in this session (every one cited; the final green run re-wrote d
 3. Scenarios quantity abc shows a schema pattern (carried over from 2026-10-27). May `ScenariosSection.tsx` change (it expires E-11)? The test I would write first: abc, -3 and 1e9 refused at Add line to scenario with a sentence naming the Quantity box, the draft untouched.
 4. Design with nothing drawn opens an empty editor with no sentence about what to do first (the Drawings screen points to Design). Do you want one first-step sentence on Design when it is empty?
 
+## Expiry
+
+`node scripts/proof-expiry.mjs --register` on the committed tip `23255c663` (proof folders only differ from integration `e44a114b6`; `git diff --name-only e44a114b6 HEAD` lists nothing outside `proof/growth/2026-11-07-u09-*`, `-q12-*` and the derived folder): "25 verified rows: 25 current, 0 expired, 0 unpinned. 33 partial rows with a pinned proof: 2 fresh, 31 stale" and "75 ticked rows outside the pricing-rows package: 75 current, 0 expired". Full output: `proof/growth/2026-11-07-u09-validation-empty-states/logs/proof-expiry-register-at-23255c663.log`. Expiring rows: NONE.
+
 Pin: Code commit `e44a114b697a298a1af701c48a3e2aaae7a2e85f`. Code: `src/studio/TakeoffItemsView.tsx`; `src/studio/TakeoffItemsPanel.tsx`; `src/studio/pricing/TypedRateForm.tsx`; `src/studio/pricing/PriceBookPanel.tsx`; `src/studio/pricing/ScenariosSection.tsx`; `src/studio/ProjectDetails.tsx`; `src/studio/ProjectBackups.tsx`; `src/studio/CalibrationPanel.tsx`. Re-proof: proof/growth/2026-11-07-u09-validation-empty-states/README.md.
