@@ -1,0 +1,2446 @@
+{
+  "schema": "xray.c13.plot-scales/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "red:dxf",
+  "startedAt": "2026-11-07T23:02:04.906Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "08ef2b434d0c878ee6854d426558ca984e9b1f05",
+    "subject": "docs(register): wave 107: T-08 analysed (both cited journeys fail on a renamed CSV header, derived copies pass; overlap measured by kind); stays partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "no plot styles are stored for a fresh design",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the sheet holds a plan, a section and an east viewport",
+              "ok": true,
+              "detail": "[\"plan\",\"section\",\"east\"]"
+            },
+            {
+              "name": "1:50: all three viewports are at 1:50",
+              "ok": true,
+              "detail": "[\"plan@1:50\",\"section@1:50\",\"east@1:50\"]"
+            },
+            {
+              "name": "1:50: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it",
+              "ok": true,
+              "detail": "481 strokes, 485 read back"
+            },
+            {
+              "name": "1:50: the paper preview paints every stroke at its true-to-scale width (it does not apply the band)",
+              "ok": true,
+              "detail": "481 strokes on screen, 481 marks"
+            },
+            {
+              "name": "1:50: the band moves few of the strokes (under 10 %) and hatching keeps a weight no cut outline has",
+              "ok": true,
+              "detail": "23 of 481 (5 %), hatch [0.23] outlines [0.28,0.45,0.57,0.9]"
+            },
+            {
+              "name": "1:50: a 40 x 25 mm window of paper lies inside each viewport's clip rectangle, centred on a wall corner in the plan",
+              "ok": true,
+              "detail": "[\"plan: wall corner true, inside true\",\"section: wall corner true, inside true\",\"east: wall corner true, inside true\"]"
+            },
+            {
+              "name": "the top of the paper preview is clear of the header for the capture 01-sheet-1to50-default.png",
+              "ok": true,
+              "detail": "{\"top\":186.75,\"bottom\":786.75,\"visibleTop\":179,\"visibleBottom\":755,\"seen\":[true,true,false]}"
+            },
+            {
+              "name": "1:100: all three viewports are at 1:100",
+              "ok": true,
+              "detail": "[\"plan@1:100\",\"section@1:100\",\"east@1:100\"]"
+            },
+            {
+              "name": "1:100: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it",
+              "ok": true,
+              "detail": "481 strokes, 485 read back"
+            },
+            {
+              "name": "1:100: the paper preview paints every stroke at its true-to-scale width (it does not apply the band)",
+              "ok": true,
+              "detail": "481 strokes on screen, 481 marks"
+            },
+            {
+              "name": "1:100: the band moves most of the strokes (over 80 %) and hatching shares a weight with a cut outline",
+              "ok": true,
+              "detail": "424 of 481 (88 %), hatch [0.18] outlines [0.18,0.23,0.28,0.45,0.68]"
+            },
+            {
+              "name": "1:100: a 40 x 25 mm window of paper lies inside each viewport's clip rectangle, centred on a wall corner in the plan",
+              "ok": true,
+              "detail": "[\"plan: wall corner true, inside true\",\"section: wall corner true, inside true\",\"east: wall corner true, inside true\"]"
+            },
+            {
+              "name": "1:200: all three viewports are at 1:200",
+              "ok": true,
+              "detail": "[\"plan@1:200\",\"section@1:200\",\"east@1:200\"]"
+            },
+            {
+              "name": "1:200: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it",
+              "ok": true,
+              "detail": "481 strokes, 485 read back"
+            },
+            {
+              "name": "1:200: the paper preview paints every stroke at its true-to-scale width (it does not apply the band)",
+              "ok": true,
+              "detail": "481 strokes on screen, 481 marks"
+            },
+            {
+              "name": "1:200: the band moves most of the strokes (over 90 %) and hatching shares a weight with a cut outline",
+              "ok": true,
+              "detail": "450 of 481 (94 %), hatch [0.18] outlines [0.18,0.23,0.34]"
+            },
+            {
+              "name": "1:200: a 40 x 25 mm window of paper lies inside each viewport's clip rectangle, centred on a wall corner in the plan",
+              "ok": true,
+              "detail": "[\"plan: wall corner true, inside true\",\"section: wall corner true, inside true\",\"east: wall corner true, inside true\"]"
+            },
+            {
+              "name": "the top of the paper preview is clear of the header for the capture 02-sheet-1to200-default.png",
+              "ok": true,
+              "detail": "{\"top\":186.75,\"bottom\":786.75,\"visibleTop\":179,\"visibleBottom\":755,\"seen\":[true,true,false]}"
+            },
+            {
+              "name": "the three declared styles are saved in the design",
+              "ok": true,
+              "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"hatch\":{\"colour\":\"#445566\",\"weightMm\":0.09},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18}}"
+            },
+            {
+              "name": "1:200 declared: every cut outline, hatch line and dimension stroke of the three viewports is in the PDF at its declared paper weight and ink",
+              "ok": true,
+              "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+            },
+            {
+              "name": "1:200 declared: the paper preview paints the same strokes at the declared weight and ink",
+              "ok": true,
+              "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+            },
+            {
+              "name": "1:200 declared: hatching (0.09 mm), dimensions (0.18 mm) and cut outlines (0.5 mm) keep three different weights",
+              "ok": true,
+              "detail": "[1.42,0.26,0.51]"
+            },
+            {
+              "name": "the top of the paper preview is clear of the header for the capture 03-sheet-1to200-declared.png",
+              "ok": true,
+              "detail": "{\"top\":187.65625,\"bottom\":787.65625,\"visibleTop\":179,\"visibleBottom\":755,\"seen\":[true,true,false]}"
+            },
+            {
+              "name": "1:100 declared: every cut outline, hatch line and dimension stroke of the three viewports is in the PDF at its declared paper weight and ink",
+              "ok": true,
+              "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+            },
+            {
+              "name": "1:100 declared: the paper preview paints the same strokes at the declared weight and ink",
+              "ok": true,
+              "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+            },
+            {
+              "name": "1:100 declared: hatching (0.09 mm), dimensions (0.18 mm) and cut outlines (0.5 mm) keep three different weights",
+              "ok": true,
+              "detail": "[1.42,0.26,0.51]"
+            },
+            {
+              "name": "1:50 declared: every cut outline, hatch line and dimension stroke of the three viewports is in the PDF at its declared paper weight and ink",
+              "ok": true,
+              "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+            },
+            {
+              "name": "1:50 declared: the paper preview paints the same strokes at the declared weight and ink",
+              "ok": true,
+              "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+            },
+            {
+              "name": "1:50 declared: hatching (0.09 mm), dimensions (0.18 mm) and cut outlines (0.5 mm) keep three different weights",
+              "ok": true,
+              "detail": "[1.42,0.26,0.51]"
+            },
+            {
+              "name": "the file the Export DXF button downloads is architect-design.dxf, an ASCII DXF of version AC1027 with a drawing in it",
+              "ok": true,
+              "detail": "{\"file\":\"architect-design.dxf\",\"acadver\":\"AC1027\",\"entities\":227}"
+            },
+            {
+              "name": "no entity of the DXF carries a colour, a true colour, a lineweight, a thickness or a linetype of its own",
+              "ok": true,
+              "detail": "{\"byType\":{\"LWPOLYLINE\":15,\"TEXT\":20,\"LINE\":186,\"ARC\":2,\"CIRCLE\":4},\"c62\":0,\"c420\":0,\"c370\":0,\"c39\":0,\"c6\":0}"
+            },
+            {
+              "name": "every layer of the DXF is colour 7, CONTINUOUS and has no lineweight",
+              "ok": false,
+              "detail": "[{\"name\":\"LEVEL_Ground\",\"colour\":\"1\",\"linetype\":\"CONTINUOUS\",\"lineweight\":null}]"
+            }
+          ],
+          "facts": {
+            "scales": {
+              "default-1to50": {
+                "strokes": 481,
+                "moved": 23,
+                "sharePercent": 5,
+                "byView": {
+                  "plan": {
+                    "strokes": 207,
+                    "moved": 9
+                  },
+                  "section": {
+                    "strokes": 169,
+                    "moved": 14
+                  },
+                  "east": {
+                    "strokes": 105,
+                    "moved": 0
+                  }
+                },
+                "hatchPt": [
+                  0.23
+                ],
+                "cutOutlinePt": [
+                  0.28,
+                  0.45,
+                  0.57,
+                  0.9
+                ],
+                "hatchDistinctFromEveryOutline": true,
+                "pdfStrokesRead": 485,
+                "previewStrokesOnScreen": 481,
+                "previewHatchPaperMm": 0.08,
+                "pdfHatchMm": 0.081,
+                "pdfNotice": "Exported A-101.pdf. PDF export does not carry: the editable X-Ray design, 17 drawn elements.",
+                "pdfNoticeMentionsWeight": false
+              },
+              "default-1to100": {
+                "strokes": 481,
+                "moved": 424,
+                "sharePercent": 88,
+                "byView": {
+                  "plan": {
+                    "strokes": 207,
+                    "moved": 172
+                  },
+                  "section": {
+                    "strokes": 169,
+                    "moved": 155
+                  },
+                  "east": {
+                    "strokes": 105,
+                    "moved": 97
+                  }
+                },
+                "hatchPt": [
+                  0.18
+                ],
+                "cutOutlinePt": [
+                  0.18,
+                  0.23,
+                  0.28,
+                  0.45,
+                  0.68
+                ],
+                "hatchDistinctFromEveryOutline": false,
+                "pdfStrokesRead": 485,
+                "previewStrokesOnScreen": 481,
+                "previewHatchPaperMm": 0.04,
+                "pdfHatchMm": 0.063,
+                "pdfNotice": "Exported A-101.pdf. PDF export does not carry: the editable X-Ray design.",
+                "pdfNoticeMentionsWeight": false
+              },
+              "default-1to200": {
+                "strokes": 481,
+                "moved": 450,
+                "sharePercent": 94,
+                "byView": {
+                  "plan": {
+                    "strokes": 207,
+                    "moved": 190
+                  },
+                  "section": {
+                    "strokes": 169,
+                    "moved": 155
+                  },
+                  "east": {
+                    "strokes": 105,
+                    "moved": 105
+                  }
+                },
+                "hatchPt": [
+                  0.18
+                ],
+                "cutOutlinePt": [
+                  0.18,
+                  0.23,
+                  0.34
+                ],
+                "hatchDistinctFromEveryOutline": false,
+                "pdfStrokesRead": 485,
+                "previewStrokesOnScreen": 481,
+                "previewHatchPaperMm": 0.02,
+                "pdfHatchMm": 0.063,
+                "pdfNotice": "Exported A-101.pdf. PDF export does not carry: the editable X-Ray design.",
+                "pdfNoticeMentionsWeight": false
+              },
+              "declared-1to200": {
+                "wall": {
+                  "wanted": 140,
+                  "inPdfAtDeclaredWidth": 140,
+                  "inPreviewAtDeclaredWidth": 140,
+                  "declaredPt": 1.42
+                },
+                "hatch": {
+                  "wanted": 295,
+                  "inPdfAtDeclaredWidth": 295,
+                  "inPreviewAtDeclaredWidth": 295,
+                  "declaredPt": 0.26
+                },
+                "dimension": {
+                  "wanted": 20,
+                  "inPdfAtDeclaredWidth": 20,
+                  "inPreviewAtDeclaredWidth": 20,
+                  "declaredPt": 0.51
+                }
+              },
+              "declared-1to100": {
+                "wall": {
+                  "wanted": 140,
+                  "inPdfAtDeclaredWidth": 140,
+                  "inPreviewAtDeclaredWidth": 140,
+                  "declaredPt": 1.42
+                },
+                "hatch": {
+                  "wanted": 295,
+                  "inPdfAtDeclaredWidth": 295,
+                  "inPreviewAtDeclaredWidth": 295,
+                  "declaredPt": 0.26
+                },
+                "dimension": {
+                  "wanted": 20,
+                  "inPdfAtDeclaredWidth": 20,
+                  "inPreviewAtDeclaredWidth": 20,
+                  "declaredPt": 0.51
+                }
+              },
+              "declared-1to50": {
+                "wall": {
+                  "wanted": 140,
+                  "inPdfAtDeclaredWidth": 140,
+                  "inPreviewAtDeclaredWidth": 140,
+                  "declaredPt": 1.42
+                },
+                "hatch": {
+                  "wanted": 295,
+                  "inPdfAtDeclaredWidth": 295,
+                  "inPreviewAtDeclaredWidth": 295,
+                  "declaredPt": 0.26
+                },
+                "dimension": {
+                  "wanted": 20,
+                  "inPdfAtDeclaredWidth": 20,
+                  "inPreviewAtDeclaredWidth": 20,
+                  "declaredPt": 0.51
+                }
+              }
+            },
+            "crops": {
+              "50": [
+                {
+                  "view": "plan",
+                  "anchorModelMm": [
+                    5955,
+                    3435
+                  ],
+                  "anchorIsWallCorner": true,
+                  "windowPt": {
+                    "left": 336.4724409448819,
+                    "right": 449.85826771653547,
+                    "bottom": 616.3937007874015,
+                    "top": 687.259842519685
+                  },
+                  "windowInsideViewport": true,
+                  "rectMm": {
+                    "x": 12,
+                    "y": 12,
+                    "width": 192,
+                    "height": 113.5
+                  }
+                },
+                {
+                  "view": "section",
+                  "anchorModelMm": [
+                    5955,
+                    -1000
+                  ],
+                  "anchorIsWallCorner": true,
+                  "windowPt": {
+                    "left": 896.0314960629922,
+                    "right": 1009.4173228346457,
+                    "bottom": 604.6133552426955,
+                    "top": 675.479496974979
+                  },
+                  "windowInsideViewport": true,
+                  "rectMm": {
+                    "x": 210,
+                    "y": 12,
+                    "width": 194,
+                    "height": 113.5
+                  }
+                },
+                {
+                  "view": "east",
+                  "anchorModelMm": [
+                    0,
+                    -2700
+                  ],
+                  "anchorIsWallCorner": true,
+                  "windowPt": {
+                    "left": 412.0157480314961,
+                    "right": 525.4015748031496,
+                    "bottom": 342.49207501079195,
+                    "top": 413.35821674307545
+                  },
+                  "windowInsideViewport": true,
+                  "rectMm": {
+                    "x": 12,
+                    "y": 133.5,
+                    "width": 194,
+                    "height": 113.5
+                  }
+                }
+              ],
+              "100": [
+                {
+                  "view": "plan",
+                  "anchorModelMm": [
+                    5955,
+                    3435
+                  ],
+                  "anchorIsWallCorner": true,
+                  "windowPt": {
+                    "left": 292.96062992125985,
+                    "right": 406.3464566929134,
+                    "bottom": 619.6535433070866,
+                    "top": 690.5196850393701
+                  },
+                  "windowInsideViewport": true,
+                  "rectMm": {
+                    "x": 12,
+                    "y": 12,
+                    "width": 192,
+                    "height": 113.5
+                  }
+                },
+                {
+                  "view": "section",
+                  "anchorModelMm": [
+                    5955,
+                    -1000
+                  ],
+                  "anchorIsWallCorner": true,
+                  "windowPt": {
+                    "left": 854.7874015748033,
+                    "right": 968.1732283464568,
+                    "bottom": 613.7633705347337,
+                    "top": 684.6295122670172
+                  },
+                  "windowInsideViewport": true,
+                  "rectMm": {
+                    "x": 210,
+                    "y": 12,
+                    "width": 194,
+                    "height": 113.5
+                  }
+                },
+                {
+                  "view": "east",
+                  "anchorModelMm": [
+                    0,
+                    -2700
+                  ],
+                  "anchorIsWallCorner": true,
+                  "windowPt": {
+                    "left": 332.1496062992126,
+                    "right": 445.5354330708662,
+                    "bottom": 310.498006009333,
+                    "top": 381.3641477416165
+                  },
+                  "windowInsideViewport": true,
+                  "rectMm": {
+                    "x": 12,
+                    "y": 133.5,
+                    "width": 194,
+                    "height": 113.5
+                  }
+                }
+              ],
+              "200": [
+                {
+                  "view": "plan",
+                  "anchorModelMm": [
+                    5955,
+                    3435
+                  ],
+                  "anchorIsWallCorner": true,
+                  "windowPt": {
+                    "left": 271.20472440944883,
+                    "right": 384.5905511811024,
+                    "bottom": 621.2834645669292,
+                    "top": 692.1496062992127
+                  },
+                  "windowInsideViewport": true,
+                  "rectMm": {
+                    "x": 12,
+                    "y": 12,
+                    "width": 192,
+                    "height": 113.5
+                  }
+                },
+                {
+                  "view": "section",
+                  "anchorModelMm": [
+                    5955,
+                    -1000
+                  ],
+                  "anchorIsWallCorner": true,
+                  "windowPt": {
+                    "left": 834.1653543307089,
+                    "right": 947.5511811023623,
+                    "bottom": 618.3383781807526,
+                    "top": 689.204519913036
+                  },
+                  "windowInsideViewport": true,
+                  "rectMm": {
+                    "x": 210,
+                    "y": 12,
+                    "width": 194,
+                    "height": 113.5
+                  }
+                },
+                {
+                  "view": "east",
+                  "anchorModelMm": [
+                    0,
+                    -2700
+                  ],
+                  "anchorIsWallCorner": true,
+                  "windowPt": {
+                    "left": 292.2165354330709,
+                    "right": 405.60236220472444,
+                    "bottom": 294.5009715086035,
+                    "top": 365.367113240887
+                  },
+                  "windowInsideViewport": true,
+                  "rectMm": {
+                    "x": 12,
+                    "y": 133.5,
+                    "width": 194,
+                    "height": 113.5
+                  }
+                }
+              ]
+            },
+            "dxf": {
+              "file": "architect-design.dxf",
+              "bytes": 32750,
+              "acadver": "AC1027",
+              "entities": 227,
+              "byType": {
+                "LWPOLYLINE": 15,
+                "TEXT": 20,
+                "LINE": 186,
+                "ARC": 2,
+                "CIRCLE": 4
+              },
+              "entitiesCarryingColour62": 0,
+              "trueColour420": 0,
+              "lineweight370": 0,
+              "thickness39": 0,
+              "linetype6": 0,
+              "layers": [
+                {
+                  "name": "LEVEL_Ground",
+                  "colour": "1",
+                  "linetype": "CONTINUOUS",
+                  "lineweight": null
+                }
+              ],
+              "linetypeTable": [
+                "CONTINUOUS"
+              ],
+              "modelCommentLines": 54,
+              "notice": "Exported architect-design.dxf. DXF export does not carry: heights of 5 walls, 1 roof, 5 dashed lines, 4 dimensions, fill colours of 6 walls and slabs, the declared pen colours and line weights, 1 drawing sheet. The full list is under What each export keeps and does not carry."
+            }
+          },
+          "browserErrors": [],
+          "failure": "every layer of the DXF is colour 7, CONTINUOUS and has no lineweight: [{\"name\":\"LEVEL_Ground\",\"colour\":\"1\",\"linetype\":\"CONTINUOUS\",\"lineweight\":null}]"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "no plot styles are stored for a fresh design",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the sheet holds a plan, a section and an east viewport",
+              "ok": true,
+              "detail": "[\"plan\",\"section\",\"east\"]"
+            },
+            {
+              "name": "1:50: all three viewports are at 1:50",
+              "ok": true,
+              "detail": "[\"plan@1:50\",\"section@1:50\",\"east@1:50\"]"
+            },
+            {
+              "name": "1:50: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it",
+              "ok": true,
+              "detail": "481 strokes, 485 read back"
+            },
+            {
+              "name": "1:50: the paper preview paints every stroke at its true-to-scale width (it does not apply the band)",
+              "ok": true,
+              "detail": "481 strokes on screen, 481 marks"
+            },
+            {
+              "name": "1:50: the band moves few of the strokes (under 10 %) and hatching keeps a weight no cut outline has",
+              "ok": true,
+              "detail": "23 of 481 (5 %), hatch [0.23] outlines [0.28,0.45,0.57,0.9]"
+            },
+            {
+              "name": "1:50: a 40 x 25 mm window of paper lies inside each viewport's clip rectangle, centred on a wall corner in the plan",
+              "ok": true,
+              "detail": "[\"plan: wall corner true, inside true\",\"section: wall corner true, inside true\",\"east: wall corner true, inside true\"]"
+            },
+            {
+              "name": "the top of the paper preview is clear of the header for the capture 01-sheet-1to50-default.png",
+              "ok": true,
+              "detail": "{\"top\":186.53125,\"bottom\":559.1875,\"visibleTop\":179,\"visibleBottom\":1067,\"seen\":[true,true,true]}"
+            },
+            {
+              "name": "1:100: all three viewports are at 1:100",
+              "ok": true,
+              "detail": "[\"plan@1:100\",\"section@1:100\",\"east@1:100\"]"
+            },
+            {
+              "name": "1:100: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it",
+              "ok": true,
+              "detail": "481 strokes, 485 read back"
+            },
+            {
+              "name": "1:100: the paper preview paints every stroke at its true-to-scale width (it does not apply the band)",
+              "ok": true,
+              "detail": "481 strokes on screen, 481 marks"
+            },
+            {
+              "name": "1:100: the band moves most of the strokes (over 80 %) and hatching shares a weight with a cut outline",
+              "ok": true,
+              "detail": "424 of 481 (88 %), hatch [0.18] outlines [0.18,0.23,0.28,0.45,0.68]"
+            },
+            {
+              "name": "1:100: a 40 x 25 mm window of paper lies inside each viewport's clip rectangle, centred on a wall corner in the plan",
+              "ok": true,
+              "detail": "[\"plan: wall corner true, inside true\",\"section: wall corner true, inside true\",\"east: wall corner true, inside true\"]"
+            },
+            {
+              "name": "1:200: all three viewports are at 1:200",
+              "ok": true,
+              "detail": "[\"plan@1:200\",\"section@1:200\",\"east@1:200\"]"
+            },
+            {
+              "name": "1:200: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it",
+              "ok": true,
+              "detail": "481 strokes, 485 read back"
+            },
+            {
+              "name": "1:200: the paper preview paints every stroke at its true-to-scale width (it does not apply the band)",
+              "ok": true,
+              "detail": "481 strokes on screen, 481 marks"
+            },
+            {
+              "name": "1:200: the band moves most of the strokes (over 90 %) and hatching shares a weight with a cut outline",
+              "ok": true,
+              "detail": "450 of 481 (94 %), hatch [0.18] outlines [0.18,0.23,0.34]"
+            },
+            {
+              "name": "1:200: a 40 x 25 mm window of paper lies inside each viewport's clip rectangle, centred on a wall corner in the plan",
+              "ok": true,
+              "detail": "[\"plan: wall corner true, inside true\",\"section: wall corner true, inside true\",\"east: wall corner true, inside true\"]"
+            },
+            {
+              "name": "the top of the paper preview is clear of the header for the capture 02-sheet-1to200-default.png",
+              "ok": true,
+              "detail": "{\"top\":187.53125,\"bottom\":560.1875,\"visibleTop\":179,\"visibleBottom\":1067,\"seen\":[true,true,true]}"
+            },
+            {
+              "name": "the three declared styles are saved in the design",
+              "ok": true,
+              "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"hatch\":{\"colour\":\"#445566\",\"weightMm\":0.09},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18}}"
+            },
+            {
+              "name": "1:200 declared: every cut outline, hatch line and dimension stroke of the three viewports is in the PDF at its declared paper weight and ink",
+              "ok": true,
+              "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+            },
+            {
+              "name": "1:200 declared: the paper preview paints the same strokes at the declared weight and ink",
+              "ok": true,
+              "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+            },
+            {
+              "name": "1:200 declared: hatching (0.09 mm), dimensions (0.18 mm) and cut outlines (0.5 mm) keep three different weights",
+              "ok": true,
+              "detail": "[1.42,0.26,0.51]"
+            },
+            {
+              "name": "the top of the paper preview is clear of the header for the capture 03-sheet-1to200-declared.png",
+              "ok": true,
+              "detail": "{\"top\":186.78125,\"bottom\":559.4375,\"visibleTop\":179,\"visibleBottom\":1067,\"seen\":[true,true,true]}"
+            },
+            {
+              "name": "1:100 declared: every cut outline, hatch line and dimension stroke of the three viewports is in the PDF at its declared paper weight and ink",
+              "ok": true,
+              "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+            },
+            {
+              "name": "1:100 declared: the paper preview paints the same strokes at the declared weight and ink",
+              "ok": true,
+              "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+            },
+            {
+              "name": "1:100 declared: hatching (0.09 mm), dimensions (0.18 mm) and cut outlines (0.5 mm) keep three different weights",
+              "ok": true,
+              "detail": "[1.42,0.26,0.51]"
+            },
+            {
+              "name": "1:50 declared: every cut outline, hatch line and dimension stroke of the three viewports is in the PDF at its declared paper weight and ink",
+              "ok": true,
+              "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+            },
+            {
+              "name": "1:50 declared: the paper preview paints the same strokes at the declared weight and ink",
+              "ok": true,
+              "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+            },
+            {
+              "name": "1:50 declared: hatching (0.09 mm), dimensions (0.18 mm) and cut outlines (0.5 mm) keep three different weights",
+              "ok": true,
+              "detail": "[1.42,0.26,0.51]"
+            },
+            {
+              "name": "the file the Export DXF button downloads is architect-design.dxf, an ASCII DXF of version AC1027 with a drawing in it",
+              "ok": true,
+              "detail": "{\"file\":\"architect-design.dxf\",\"acadver\":\"AC1027\",\"entities\":227}"
+            },
+            {
+              "name": "no entity of the DXF carries a colour, a true colour, a lineweight, a thickness or a linetype of its own",
+              "ok": true,
+              "detail": "{\"byType\":{\"LWPOLYLINE\":15,\"TEXT\":20,\"LINE\":186,\"ARC\":2,\"CIRCLE\":4},\"c62\":0,\"c420\":0,\"c370\":0,\"c39\":0,\"c6\":0}"
+            },
+            {
+              "name": "every layer of the DXF is colour 7, CONTINUOUS and has no lineweight",
+              "ok": false,
+              "detail": "[{\"name\":\"LEVEL_Ground\",\"colour\":\"1\",\"linetype\":\"CONTINUOUS\",\"lineweight\":null}]"
+            }
+          ],
+          "facts": {
+            "scales": {
+              "default-1to50": {
+                "strokes": 481,
+                "moved": 23,
+                "sharePercent": 5,
+                "byView": {
+                  "plan": {
+                    "strokes": 207,
+                    "moved": 9
+                  },
+                  "section": {
+                    "strokes": 169,
+                    "moved": 14
+                  },
+                  "east": {
+                    "strokes": 105,
+                    "moved": 0
+                  }
+                },
+                "hatchPt": [
+                  0.23
+                ],
+                "cutOutlinePt": [
+                  0.28,
+                  0.45,
+                  0.57,
+                  0.9
+                ],
+                "hatchDistinctFromEveryOutline": true,
+                "pdfStrokesRead": 485,
+                "previewStrokesOnScreen": 481,
+                "previewHatchPaperMm": 0.08,
+                "pdfHatchMm": 0.081,
+                "pdfNotice": "Exported A-101.pdf. PDF export does not carry: the editable X-Ray design, 17 drawn elements.",
+                "pdfNoticeMentionsWeight": false
+              },
+              "default-1to100": {
+                "strokes": 481,
+                "moved": 424,
+                "sharePercent": 88,
+                "byView": {
+                  "plan": {
+                    "strokes": 207,
+                    "moved": 172
+                  },
+                  "section": {
+                    "strokes": 169,
+                    "moved": 155
+                  },
+                  "east": {
+                    "strokes": 105,
+                    "moved": 97
+                  }
+                },
+                "hatchPt": [
+                  0.18
+                ],
+                "cutOutlinePt": [
+                  0.18,
+                  0.23,
+                  0.28,
+                  0.45,
+                  0.68
+                ],
+                "hatchDistinctFromEveryOutline": false,
+                "pdfStrokesRead": 485,
+                "previewStrokesOnScreen": 481,
+                "previewHatchPaperMm": 0.04,
+                "pdfHatchMm": 0.063,
+                "pdfNotice": "Exported A-101.pdf. PDF export does not carry: the editable X-Ray design.",
+                "pdfNoticeMentionsWeight": false
+              },
+              "default-1to200": {
+                "strokes": 481,
+                "moved": 450,
+                "sharePercent": 94,
+                "byView": {
+                  "plan": {
+                    "strokes": 207,
+                    "moved": 190
+                  },
+                  "section": {
+                    "strokes": 169,
+                    "moved": 155
+                  },
+                  "east": {
+                    "strokes": 105,
+                    "moved": 105
+                  }
+                },
+                "hatchPt": [
+                  0.18
+                ],
+                "cutOutlinePt": [
+                  0.18,
+                  0.23,
+                  0.34
+                ],
+                "hatchDistinctFromEveryOutline": false,
+                "pdfStrokesRead": 485,
+                "previewStrokesOnScreen": 481,
+                "previewHatchPaperMm": 0.02,
+                "pdfHatchMm": 0.063,
+                "pdfNotice": "Exported A-101.pdf. PDF export does not carry: the editable X-Ray design.",
+                "pdfNoticeMentionsWeight": false
+              },
+              "declared-1to200": {
+                "wall": {
+                  "wanted": 140,
+                  "inPdfAtDeclaredWidth": 140,
+                  "inPreviewAtDeclaredWidth": 140,
+                  "declaredPt": 1.42
+                },
+                "hatch": {
+                  "wanted": 295,
+                  "inPdfAtDeclaredWidth": 295,
+                  "inPreviewAtDeclaredWidth": 295,
+                  "declaredPt": 0.26
+                },
+                "dimension": {
+                  "wanted": 20,
+                  "inPdfAtDeclaredWidth": 20,
+                  "inPreviewAtDeclaredWidth": 20,
+                  "declaredPt": 0.51
+                }
+              },
+              "declared-1to100": {
+                "wall": {
+                  "wanted": 140,
+                  "inPdfAtDeclaredWidth": 140,
+                  "inPreviewAtDeclaredWidth": 140,
+                  "declaredPt": 1.42
+                },
+                "hatch": {
+                  "wanted": 295,
+                  "inPdfAtDeclaredWidth": 295,
+                  "inPreviewAtDeclaredWidth": 295,
+                  "declaredPt": 0.26
+                },
+                "dimension": {
+                  "wanted": 20,
+                  "inPdfAtDeclaredWidth": 20,
+                  "inPreviewAtDeclaredWidth": 20,
+                  "declaredPt": 0.51
+                }
+              },
+              "declared-1to50": {
+                "wall": {
+                  "wanted": 140,
+                  "inPdfAtDeclaredWidth": 140,
+                  "inPreviewAtDeclaredWidth": 140,
+                  "declaredPt": 1.42
+                },
+                "hatch": {
+                  "wanted": 295,
+                  "inPdfAtDeclaredWidth": 295,
+                  "inPreviewAtDeclaredWidth": 295,
+                  "declaredPt": 0.26
+                },
+                "dimension": {
+                  "wanted": 20,
+                  "inPdfAtDeclaredWidth": 20,
+                  "inPreviewAtDeclaredWidth": 20,
+                  "declaredPt": 0.51
+                }
+              }
+            },
+            "crops": {
+              "50": [
+                {
+                  "view": "plan",
+                  "anchorModelMm": [
+                    5955,
+                    3435
+                  ],
+                  "anchorIsWallCorner": true,
+                  "windowPt": {
+                    "left": 336.4724409448819,
+                    "right": 449.85826771653547,
+                    "bottom": 616.3937007874015,
+                    "top": 687.259842519685
+                  },
+                  "windowInsideViewport": true,
+                  "rectMm": {
+                    "x": 12,
+                    "y": 12,
+                    "width": 192,
+                    "height": 113.5
+                  }
+                },
+                {
+                  "view": "section",
+                  "anchorModelMm": [
+                    5955,
+                    -1000
+                  ],
+                  "anchorIsWallCorner": true,
+                  "windowPt": {
+                    "left": 896.0314960629922,
+                    "right": 1009.4173228346457,
+                    "bottom": 604.6133552426955,
+                    "top": 675.479496974979
+                  },
+                  "windowInsideViewport": true,
+                  "rectMm": {
+                    "x": 210,
+                    "y": 12,
+                    "width": 194,
+                    "height": 113.5
+                  }
+                },
+                {
+                  "view": "east",
+                  "anchorModelMm": [
+                    0,
+                    -2700
+                  ],
+                  "anchorIsWallCorner": true,
+                  "windowPt": {
+                    "left": 412.0157480314961,
+                    "right": 525.4015748031496,
+                    "bottom": 342.49207501079195,
+                    "top": 413.35821674307545
+                  },
+                  "windowInsideViewport": true,
+                  "rectMm": {
+                    "x": 12,
+                    "y": 133.5,
+                    "width": 194,
+                    "height": 113.5
+                  }
+                }
+              ],
+              "100": [
+                {
+                  "view": "plan",
+                  "anchorModelMm": [
+                    5955,
+                    3435
+                  ],
+                  "anchorIsWallCorner": true,
+                  "windowPt": {
+                    "left": 292.96062992125985,
+                    "right": 406.3464566929134,
+                    "bottom": 619.6535433070866,
+                    "top": 690.5196850393701
+                  },
+                  "windowInsideViewport": true,
+                  "rectMm": {
+                    "x": 12,
+                    "y": 12,
+                    "width": 192,
+                    "height": 113.5
+                  }
+                },
+                {
+                  "view": "section",
+                  "anchorModelMm": [
+                    5955,
+                    -1000
+                  ],
+                  "anchorIsWallCorner": true,
+                  "windowPt": {
+                    "left": 854.7874015748033,
+                    "right": 968.1732283464568,
+                    "bottom": 613.7633705347337,
+                    "top": 684.6295122670172
+                  },
+                  "windowInsideViewport": true,
+                  "rectMm": {
+                    "x": 210,
+                    "y": 12,
+                    "width": 194,
+                    "height": 113.5
+                  }
+                },
+                {
+                  "view": "east",
+                  "anchorModelMm": [
+                    0,
+                    -2700
+                  ],
+                  "anchorIsWallCorner": true,
+                  "windowPt": {
+                    "left": 332.1496062992126,
+                    "right": 445.5354330708662,
+                    "bottom": 310.498006009333,
+                    "top": 381.3641477416165
+                  },
+                  "windowInsideViewport": true,
+                  "rectMm": {
+                    "x": 12,
+                    "y": 133.5,
+                    "width": 194,
+                    "height": 113.5
+                  }
+                }
+              ],
+              "200": [
+                {
+                  "view": "plan",
+                  "anchorModelMm": [
+                    5955,
+                    3435
+                  ],
+                  "anchorIsWallCorner": true,
+                  "windowPt": {
+                    "left": 271.20472440944883,
+                    "right": 384.5905511811024,
+                    "bottom": 621.2834645669292,
+                    "top": 692.1496062992127
+                  },
+                  "windowInsideViewport": true,
+                  "rectMm": {
+                    "x": 12,
+                    "y": 12,
+                    "width": 192,
+                    "height": 113.5
+                  }
+                },
+                {
+                  "view": "section",
+                  "anchorModelMm": [
+                    5955,
+                    -1000
+                  ],
+                  "anchorIsWallCorner": true,
+                  "windowPt": {
+                    "left": 834.1653543307089,
+                    "right": 947.5511811023623,
+                    "bottom": 618.3383781807526,
+                    "top": 689.204519913036
+                  },
+                  "windowInsideViewport": true,
+                  "rectMm": {
+                    "x": 210,
+                    "y": 12,
+                    "width": 194,
+                    "height": 113.5
+                  }
+                },
+                {
+                  "view": "east",
+                  "anchorModelMm": [
+                    0,
+                    -2700
+                  ],
+                  "anchorIsWallCorner": true,
+                  "windowPt": {
+                    "left": 292.2165354330709,
+                    "right": 405.60236220472444,
+                    "bottom": 294.5009715086035,
+                    "top": 365.367113240887
+                  },
+                  "windowInsideViewport": true,
+                  "rectMm": {
+                    "x": 12,
+                    "y": 133.5,
+                    "width": 194,
+                    "height": 113.5
+                  }
+                }
+              ]
+            },
+            "dxf": {
+              "file": "architect-design.dxf",
+              "bytes": 32750,
+              "acadver": "AC1027",
+              "entities": 227,
+              "byType": {
+                "LWPOLYLINE": 15,
+                "TEXT": 20,
+                "LINE": 186,
+                "ARC": 2,
+                "CIRCLE": 4
+              },
+              "entitiesCarryingColour62": 0,
+              "trueColour420": 0,
+              "lineweight370": 0,
+              "thickness39": 0,
+              "linetype6": 0,
+              "layers": [
+                {
+                  "name": "LEVEL_Ground",
+                  "colour": "1",
+                  "linetype": "CONTINUOUS",
+                  "lineweight": null
+                }
+              ],
+              "linetypeTable": [
+                "CONTINUOUS"
+              ],
+              "modelCommentLines": 54,
+              "notice": "Exported architect-design.dxf. DXF export does not carry: heights of 5 walls, 1 roof, 5 dashed lines, 4 dimensions, fill colours of 6 walls and slabs, the declared pen colours and line weights, 1 drawing sheet. The full list is under What each export keeps and does not carry."
+            }
+          },
+          "browserErrors": [],
+          "failure": "every layer of the DXF is colour 7, CONTINUOUS and has no lineweight: [{\"name\":\"LEVEL_Ground\",\"colour\":\"1\",\"linetype\":\"CONTINUOUS\",\"lineweight\":null}]"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the paper preview with a plan, a section and an east viewport at 1:50, no plot style declared",
+      "file": "runs-red/dxf/desktop-1280x800/01-sheet-1to50-default.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 71930,
+      "sha256": "966561134a97c9c3392ef2a11b47dfbbe9debc20b0d18af4d77aa728bfbfceea"
+    },
+    {
+      "kind": "the paper preview with a plan, a section and an east viewport at 1:200, no plot style declared",
+      "file": "runs-red/dxf/desktop-1280x800/02-sheet-1to200-default.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 56455,
+      "sha256": "e6395767dd8c4a1c87b69d05216bbee9703b391393c0f006fc0a79d82e161284"
+    },
+    {
+      "kind": "the paper preview at 1:200 with cut outlines 0.5 mm, hatching 0.09 mm and dimensions 0.18 mm declared",
+      "file": "runs-red/dxf/desktop-1280x800/03-sheet-1to200-declared.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 47340,
+      "sha256": "6e0dd44dc828f1e5706946d71300b1a2a69257f9437482c8353a1a0c0cbd7c53"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/dxf/desktop-1280x800/failure.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 82710,
+      "sha256": "f03756a7a2656930aa43a78941470eb343c6127c8ebfdd944a16d8c1ad5470f7"
+    },
+    {
+      "kind": "the paper preview with a plan, a section and an east viewport at 1:50, no plot style declared",
+      "file": "runs-red/dxf/tablet-834x1112/01-sheet-1to50-default.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98971,
+      "sha256": "41263538ac9657f13adc9335a6c173d5fa2aae610d2a1a200399ef962a96b605"
+    },
+    {
+      "kind": "the paper preview with a plan, a section and an east viewport at 1:200, no plot style declared",
+      "file": "runs-red/dxf/tablet-834x1112/02-sheet-1to200-default.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 88875,
+      "sha256": "6e8c30fd6e838524bf11a4f4fe82afeff215c535845fdebea6288ce674ee773a"
+    },
+    {
+      "kind": "the paper preview at 1:200 with cut outlines 0.5 mm, hatching 0.09 mm and dimensions 0.18 mm declared",
+      "file": "runs-red/dxf/tablet-834x1112/03-sheet-1to200-declared.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 80641,
+      "sha256": "5b8a051df4ce853808e55b0fda11ecd09fdadc04a1c296b9e155a0e507783af7"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/dxf/tablet-834x1112/failure.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98144,
+      "sha256": "bdec88851a9cf89b8bb0e72da845710ea50ac20fc6fbee0308bdfc2c9572c05b"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "break": {
+    "name": "dxf",
+    "file": "src/studio/architect/dxfLayers.ts",
+    "what": "the DXF layer table is written with colour 1 instead of colour 7",
+    "find": "/colour: 7/g",
+    "put": "colour: 1",
+    "requests": {
+      "desktop-1280x800": 1,
+      "tablet-834x1112": 1
+    },
+    "appliedBy": {
+      "desktop-1280x800": 1,
+      "tablet-834x1112": 1
+    }
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "no plot styles are stored for a fresh design",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the sheet holds a plan, a section and an east viewport",
+          "ok": true,
+          "detail": "[\"plan\",\"section\",\"east\"]"
+        },
+        {
+          "name": "1:50: all three viewports are at 1:50",
+          "ok": true,
+          "detail": "[\"plan@1:50\",\"section@1:50\",\"east@1:50\"]"
+        },
+        {
+          "name": "1:50: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it",
+          "ok": true,
+          "detail": "481 strokes, 485 read back"
+        },
+        {
+          "name": "1:50: the paper preview paints every stroke at its true-to-scale width (it does not apply the band)",
+          "ok": true,
+          "detail": "481 strokes on screen, 481 marks"
+        },
+        {
+          "name": "1:50: the band moves few of the strokes (under 10 %) and hatching keeps a weight no cut outline has",
+          "ok": true,
+          "detail": "23 of 481 (5 %), hatch [0.23] outlines [0.28,0.45,0.57,0.9]"
+        },
+        {
+          "name": "1:50: a 40 x 25 mm window of paper lies inside each viewport's clip rectangle, centred on a wall corner in the plan",
+          "ok": true,
+          "detail": "[\"plan: wall corner true, inside true\",\"section: wall corner true, inside true\",\"east: wall corner true, inside true\"]"
+        },
+        {
+          "name": "the top of the paper preview is clear of the header for the capture 01-sheet-1to50-default.png",
+          "ok": true,
+          "detail": "{\"top\":186.75,\"bottom\":786.75,\"visibleTop\":179,\"visibleBottom\":755,\"seen\":[true,true,false]}"
+        },
+        {
+          "name": "1:100: all three viewports are at 1:100",
+          "ok": true,
+          "detail": "[\"plan@1:100\",\"section@1:100\",\"east@1:100\"]"
+        },
+        {
+          "name": "1:100: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it",
+          "ok": true,
+          "detail": "481 strokes, 485 read back"
+        },
+        {
+          "name": "1:100: the paper preview paints every stroke at its true-to-scale width (it does not apply the band)",
+          "ok": true,
+          "detail": "481 strokes on screen, 481 marks"
+        },
+        {
+          "name": "1:100: the band moves most of the strokes (over 80 %) and hatching shares a weight with a cut outline",
+          "ok": true,
+          "detail": "424 of 481 (88 %), hatch [0.18] outlines [0.18,0.23,0.28,0.45,0.68]"
+        },
+        {
+          "name": "1:100: a 40 x 25 mm window of paper lies inside each viewport's clip rectangle, centred on a wall corner in the plan",
+          "ok": true,
+          "detail": "[\"plan: wall corner true, inside true\",\"section: wall corner true, inside true\",\"east: wall corner true, inside true\"]"
+        },
+        {
+          "name": "1:200: all three viewports are at 1:200",
+          "ok": true,
+          "detail": "[\"plan@1:200\",\"section@1:200\",\"east@1:200\"]"
+        },
+        {
+          "name": "1:200: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it",
+          "ok": true,
+          "detail": "481 strokes, 485 read back"
+        },
+        {
+          "name": "1:200: the paper preview paints every stroke at its true-to-scale width (it does not apply the band)",
+          "ok": true,
+          "detail": "481 strokes on screen, 481 marks"
+        },
+        {
+          "name": "1:200: the band moves most of the strokes (over 90 %) and hatching shares a weight with a cut outline",
+          "ok": true,
+          "detail": "450 of 481 (94 %), hatch [0.18] outlines [0.18,0.23,0.34]"
+        },
+        {
+          "name": "1:200: a 40 x 25 mm window of paper lies inside each viewport's clip rectangle, centred on a wall corner in the plan",
+          "ok": true,
+          "detail": "[\"plan: wall corner true, inside true\",\"section: wall corner true, inside true\",\"east: wall corner true, inside true\"]"
+        },
+        {
+          "name": "the top of the paper preview is clear of the header for the capture 02-sheet-1to200-default.png",
+          "ok": true,
+          "detail": "{\"top\":186.75,\"bottom\":786.75,\"visibleTop\":179,\"visibleBottom\":755,\"seen\":[true,true,false]}"
+        },
+        {
+          "name": "the three declared styles are saved in the design",
+          "ok": true,
+          "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"hatch\":{\"colour\":\"#445566\",\"weightMm\":0.09},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18}}"
+        },
+        {
+          "name": "1:200 declared: every cut outline, hatch line and dimension stroke of the three viewports is in the PDF at its declared paper weight and ink",
+          "ok": true,
+          "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+        },
+        {
+          "name": "1:200 declared: the paper preview paints the same strokes at the declared weight and ink",
+          "ok": true,
+          "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+        },
+        {
+          "name": "1:200 declared: hatching (0.09 mm), dimensions (0.18 mm) and cut outlines (0.5 mm) keep three different weights",
+          "ok": true,
+          "detail": "[1.42,0.26,0.51]"
+        },
+        {
+          "name": "the top of the paper preview is clear of the header for the capture 03-sheet-1to200-declared.png",
+          "ok": true,
+          "detail": "{\"top\":187.65625,\"bottom\":787.65625,\"visibleTop\":179,\"visibleBottom\":755,\"seen\":[true,true,false]}"
+        },
+        {
+          "name": "1:100 declared: every cut outline, hatch line and dimension stroke of the three viewports is in the PDF at its declared paper weight and ink",
+          "ok": true,
+          "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+        },
+        {
+          "name": "1:100 declared: the paper preview paints the same strokes at the declared weight and ink",
+          "ok": true,
+          "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+        },
+        {
+          "name": "1:100 declared: hatching (0.09 mm), dimensions (0.18 mm) and cut outlines (0.5 mm) keep three different weights",
+          "ok": true,
+          "detail": "[1.42,0.26,0.51]"
+        },
+        {
+          "name": "1:50 declared: every cut outline, hatch line and dimension stroke of the three viewports is in the PDF at its declared paper weight and ink",
+          "ok": true,
+          "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+        },
+        {
+          "name": "1:50 declared: the paper preview paints the same strokes at the declared weight and ink",
+          "ok": true,
+          "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+        },
+        {
+          "name": "1:50 declared: hatching (0.09 mm), dimensions (0.18 mm) and cut outlines (0.5 mm) keep three different weights",
+          "ok": true,
+          "detail": "[1.42,0.26,0.51]"
+        },
+        {
+          "name": "the file the Export DXF button downloads is architect-design.dxf, an ASCII DXF of version AC1027 with a drawing in it",
+          "ok": true,
+          "detail": "{\"file\":\"architect-design.dxf\",\"acadver\":\"AC1027\",\"entities\":227}"
+        },
+        {
+          "name": "no entity of the DXF carries a colour, a true colour, a lineweight, a thickness or a linetype of its own",
+          "ok": true,
+          "detail": "{\"byType\":{\"LWPOLYLINE\":15,\"TEXT\":20,\"LINE\":186,\"ARC\":2,\"CIRCLE\":4},\"c62\":0,\"c420\":0,\"c370\":0,\"c39\":0,\"c6\":0}"
+        },
+        {
+          "name": "every layer of the DXF is colour 7, CONTINUOUS and has no lineweight",
+          "ok": false,
+          "detail": "[{\"name\":\"LEVEL_Ground\",\"colour\":\"1\",\"linetype\":\"CONTINUOUS\",\"lineweight\":null}]"
+        }
+      ],
+      "facts": {
+        "scales": {
+          "default-1to50": {
+            "strokes": 481,
+            "moved": 23,
+            "sharePercent": 5,
+            "byView": {
+              "plan": {
+                "strokes": 207,
+                "moved": 9
+              },
+              "section": {
+                "strokes": 169,
+                "moved": 14
+              },
+              "east": {
+                "strokes": 105,
+                "moved": 0
+              }
+            },
+            "hatchPt": [
+              0.23
+            ],
+            "cutOutlinePt": [
+              0.28,
+              0.45,
+              0.57,
+              0.9
+            ],
+            "hatchDistinctFromEveryOutline": true,
+            "pdfStrokesRead": 485,
+            "previewStrokesOnScreen": 481,
+            "previewHatchPaperMm": 0.08,
+            "pdfHatchMm": 0.081,
+            "pdfNotice": "Exported A-101.pdf. PDF export does not carry: the editable X-Ray design, 17 drawn elements.",
+            "pdfNoticeMentionsWeight": false
+          },
+          "default-1to100": {
+            "strokes": 481,
+            "moved": 424,
+            "sharePercent": 88,
+            "byView": {
+              "plan": {
+                "strokes": 207,
+                "moved": 172
+              },
+              "section": {
+                "strokes": 169,
+                "moved": 155
+              },
+              "east": {
+                "strokes": 105,
+                "moved": 97
+              }
+            },
+            "hatchPt": [
+              0.18
+            ],
+            "cutOutlinePt": [
+              0.18,
+              0.23,
+              0.28,
+              0.45,
+              0.68
+            ],
+            "hatchDistinctFromEveryOutline": false,
+            "pdfStrokesRead": 485,
+            "previewStrokesOnScreen": 481,
+            "previewHatchPaperMm": 0.04,
+            "pdfHatchMm": 0.063,
+            "pdfNotice": "Exported A-101.pdf. PDF export does not carry: the editable X-Ray design.",
+            "pdfNoticeMentionsWeight": false
+          },
+          "default-1to200": {
+            "strokes": 481,
+            "moved": 450,
+            "sharePercent": 94,
+            "byView": {
+              "plan": {
+                "strokes": 207,
+                "moved": 190
+              },
+              "section": {
+                "strokes": 169,
+                "moved": 155
+              },
+              "east": {
+                "strokes": 105,
+                "moved": 105
+              }
+            },
+            "hatchPt": [
+              0.18
+            ],
+            "cutOutlinePt": [
+              0.18,
+              0.23,
+              0.34
+            ],
+            "hatchDistinctFromEveryOutline": false,
+            "pdfStrokesRead": 485,
+            "previewStrokesOnScreen": 481,
+            "previewHatchPaperMm": 0.02,
+            "pdfHatchMm": 0.063,
+            "pdfNotice": "Exported A-101.pdf. PDF export does not carry: the editable X-Ray design.",
+            "pdfNoticeMentionsWeight": false
+          },
+          "declared-1to200": {
+            "wall": {
+              "wanted": 140,
+              "inPdfAtDeclaredWidth": 140,
+              "inPreviewAtDeclaredWidth": 140,
+              "declaredPt": 1.42
+            },
+            "hatch": {
+              "wanted": 295,
+              "inPdfAtDeclaredWidth": 295,
+              "inPreviewAtDeclaredWidth": 295,
+              "declaredPt": 0.26
+            },
+            "dimension": {
+              "wanted": 20,
+              "inPdfAtDeclaredWidth": 20,
+              "inPreviewAtDeclaredWidth": 20,
+              "declaredPt": 0.51
+            }
+          },
+          "declared-1to100": {
+            "wall": {
+              "wanted": 140,
+              "inPdfAtDeclaredWidth": 140,
+              "inPreviewAtDeclaredWidth": 140,
+              "declaredPt": 1.42
+            },
+            "hatch": {
+              "wanted": 295,
+              "inPdfAtDeclaredWidth": 295,
+              "inPreviewAtDeclaredWidth": 295,
+              "declaredPt": 0.26
+            },
+            "dimension": {
+              "wanted": 20,
+              "inPdfAtDeclaredWidth": 20,
+              "inPreviewAtDeclaredWidth": 20,
+              "declaredPt": 0.51
+            }
+          },
+          "declared-1to50": {
+            "wall": {
+              "wanted": 140,
+              "inPdfAtDeclaredWidth": 140,
+              "inPreviewAtDeclaredWidth": 140,
+              "declaredPt": 1.42
+            },
+            "hatch": {
+              "wanted": 295,
+              "inPdfAtDeclaredWidth": 295,
+              "inPreviewAtDeclaredWidth": 295,
+              "declaredPt": 0.26
+            },
+            "dimension": {
+              "wanted": 20,
+              "inPdfAtDeclaredWidth": 20,
+              "inPreviewAtDeclaredWidth": 20,
+              "declaredPt": 0.51
+            }
+          }
+        },
+        "crops": {
+          "50": [
+            {
+              "view": "plan",
+              "anchorModelMm": [
+                5955,
+                3435
+              ],
+              "anchorIsWallCorner": true,
+              "windowPt": {
+                "left": 336.4724409448819,
+                "right": 449.85826771653547,
+                "bottom": 616.3937007874015,
+                "top": 687.259842519685
+              },
+              "windowInsideViewport": true,
+              "rectMm": {
+                "x": 12,
+                "y": 12,
+                "width": 192,
+                "height": 113.5
+              }
+            },
+            {
+              "view": "section",
+              "anchorModelMm": [
+                5955,
+                -1000
+              ],
+              "anchorIsWallCorner": true,
+              "windowPt": {
+                "left": 896.0314960629922,
+                "right": 1009.4173228346457,
+                "bottom": 604.6133552426955,
+                "top": 675.479496974979
+              },
+              "windowInsideViewport": true,
+              "rectMm": {
+                "x": 210,
+                "y": 12,
+                "width": 194,
+                "height": 113.5
+              }
+            },
+            {
+              "view": "east",
+              "anchorModelMm": [
+                0,
+                -2700
+              ],
+              "anchorIsWallCorner": true,
+              "windowPt": {
+                "left": 412.0157480314961,
+                "right": 525.4015748031496,
+                "bottom": 342.49207501079195,
+                "top": 413.35821674307545
+              },
+              "windowInsideViewport": true,
+              "rectMm": {
+                "x": 12,
+                "y": 133.5,
+                "width": 194,
+                "height": 113.5
+              }
+            }
+          ],
+          "100": [
+            {
+              "view": "plan",
+              "anchorModelMm": [
+                5955,
+                3435
+              ],
+              "anchorIsWallCorner": true,
+              "windowPt": {
+                "left": 292.96062992125985,
+                "right": 406.3464566929134,
+                "bottom": 619.6535433070866,
+                "top": 690.5196850393701
+              },
+              "windowInsideViewport": true,
+              "rectMm": {
+                "x": 12,
+                "y": 12,
+                "width": 192,
+                "height": 113.5
+              }
+            },
+            {
+              "view": "section",
+              "anchorModelMm": [
+                5955,
+                -1000
+              ],
+              "anchorIsWallCorner": true,
+              "windowPt": {
+                "left": 854.7874015748033,
+                "right": 968.1732283464568,
+                "bottom": 613.7633705347337,
+                "top": 684.6295122670172
+              },
+              "windowInsideViewport": true,
+              "rectMm": {
+                "x": 210,
+                "y": 12,
+                "width": 194,
+                "height": 113.5
+              }
+            },
+            {
+              "view": "east",
+              "anchorModelMm": [
+                0,
+                -2700
+              ],
+              "anchorIsWallCorner": true,
+              "windowPt": {
+                "left": 332.1496062992126,
+                "right": 445.5354330708662,
+                "bottom": 310.498006009333,
+                "top": 381.3641477416165
+              },
+              "windowInsideViewport": true,
+              "rectMm": {
+                "x": 12,
+                "y": 133.5,
+                "width": 194,
+                "height": 113.5
+              }
+            }
+          ],
+          "200": [
+            {
+              "view": "plan",
+              "anchorModelMm": [
+                5955,
+                3435
+              ],
+              "anchorIsWallCorner": true,
+              "windowPt": {
+                "left": 271.20472440944883,
+                "right": 384.5905511811024,
+                "bottom": 621.2834645669292,
+                "top": 692.1496062992127
+              },
+              "windowInsideViewport": true,
+              "rectMm": {
+                "x": 12,
+                "y": 12,
+                "width": 192,
+                "height": 113.5
+              }
+            },
+            {
+              "view": "section",
+              "anchorModelMm": [
+                5955,
+                -1000
+              ],
+              "anchorIsWallCorner": true,
+              "windowPt": {
+                "left": 834.1653543307089,
+                "right": 947.5511811023623,
+                "bottom": 618.3383781807526,
+                "top": 689.204519913036
+              },
+              "windowInsideViewport": true,
+              "rectMm": {
+                "x": 210,
+                "y": 12,
+                "width": 194,
+                "height": 113.5
+              }
+            },
+            {
+              "view": "east",
+              "anchorModelMm": [
+                0,
+                -2700
+              ],
+              "anchorIsWallCorner": true,
+              "windowPt": {
+                "left": 292.2165354330709,
+                "right": 405.60236220472444,
+                "bottom": 294.5009715086035,
+                "top": 365.367113240887
+              },
+              "windowInsideViewport": true,
+              "rectMm": {
+                "x": 12,
+                "y": 133.5,
+                "width": 194,
+                "height": 113.5
+              }
+            }
+          ]
+        },
+        "dxf": {
+          "file": "architect-design.dxf",
+          "bytes": 32750,
+          "acadver": "AC1027",
+          "entities": 227,
+          "byType": {
+            "LWPOLYLINE": 15,
+            "TEXT": 20,
+            "LINE": 186,
+            "ARC": 2,
+            "CIRCLE": 4
+          },
+          "entitiesCarryingColour62": 0,
+          "trueColour420": 0,
+          "lineweight370": 0,
+          "thickness39": 0,
+          "linetype6": 0,
+          "layers": [
+            {
+              "name": "LEVEL_Ground",
+              "colour": "1",
+              "linetype": "CONTINUOUS",
+              "lineweight": null
+            }
+          ],
+          "linetypeTable": [
+            "CONTINUOUS"
+          ],
+          "modelCommentLines": 54,
+          "notice": "Exported architect-design.dxf. DXF export does not carry: heights of 5 walls, 1 roof, 5 dashed lines, 4 dimensions, fill colours of 6 walls and slabs, the declared pen colours and line weights, 1 drawing sheet. The full list is under What each export keeps and does not carry."
+        }
+      },
+      "browserErrors": [],
+      "failure": "every layer of the DXF is colour 7, CONTINUOUS and has no lineweight: [{\"name\":\"LEVEL_Ground\",\"colour\":\"1\",\"linetype\":\"CONTINUOUS\",\"lineweight\":null}]"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "no plot styles are stored for a fresh design",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the sheet holds a plan, a section and an east viewport",
+          "ok": true,
+          "detail": "[\"plan\",\"section\",\"east\"]"
+        },
+        {
+          "name": "1:50: all three viewports are at 1:50",
+          "ok": true,
+          "detail": "[\"plan@1:50\",\"section@1:50\",\"east@1:50\"]"
+        },
+        {
+          "name": "1:50: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it",
+          "ok": true,
+          "detail": "481 strokes, 485 read back"
+        },
+        {
+          "name": "1:50: the paper preview paints every stroke at its true-to-scale width (it does not apply the band)",
+          "ok": true,
+          "detail": "481 strokes on screen, 481 marks"
+        },
+        {
+          "name": "1:50: the band moves few of the strokes (under 10 %) and hatching keeps a weight no cut outline has",
+          "ok": true,
+          "detail": "23 of 481 (5 %), hatch [0.23] outlines [0.28,0.45,0.57,0.9]"
+        },
+        {
+          "name": "1:50: a 40 x 25 mm window of paper lies inside each viewport's clip rectangle, centred on a wall corner in the plan",
+          "ok": true,
+          "detail": "[\"plan: wall corner true, inside true\",\"section: wall corner true, inside true\",\"east: wall corner true, inside true\"]"
+        },
+        {
+          "name": "the top of the paper preview is clear of the header for the capture 01-sheet-1to50-default.png",
+          "ok": true,
+          "detail": "{\"top\":186.53125,\"bottom\":559.1875,\"visibleTop\":179,\"visibleBottom\":1067,\"seen\":[true,true,true]}"
+        },
+        {
+          "name": "1:100: all three viewports are at 1:100",
+          "ok": true,
+          "detail": "[\"plan@1:100\",\"section@1:100\",\"east@1:100\"]"
+        },
+        {
+          "name": "1:100: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it",
+          "ok": true,
+          "detail": "481 strokes, 485 read back"
+        },
+        {
+          "name": "1:100: the paper preview paints every stroke at its true-to-scale width (it does not apply the band)",
+          "ok": true,
+          "detail": "481 strokes on screen, 481 marks"
+        },
+        {
+          "name": "1:100: the band moves most of the strokes (over 80 %) and hatching shares a weight with a cut outline",
+          "ok": true,
+          "detail": "424 of 481 (88 %), hatch [0.18] outlines [0.18,0.23,0.28,0.45,0.68]"
+        },
+        {
+          "name": "1:100: a 40 x 25 mm window of paper lies inside each viewport's clip rectangle, centred on a wall corner in the plan",
+          "ok": true,
+          "detail": "[\"plan: wall corner true, inside true\",\"section: wall corner true, inside true\",\"east: wall corner true, inside true\"]"
+        },
+        {
+          "name": "1:200: all three viewports are at 1:200",
+          "ok": true,
+          "detail": "[\"plan@1:200\",\"section@1:200\",\"east@1:200\"]"
+        },
+        {
+          "name": "1:200: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it",
+          "ok": true,
+          "detail": "481 strokes, 485 read back"
+        },
+        {
+          "name": "1:200: the paper preview paints every stroke at its true-to-scale width (it does not apply the band)",
+          "ok": true,
+          "detail": "481 strokes on screen, 481 marks"
+        },
+        {
+          "name": "1:200: the band moves most of the strokes (over 90 %) and hatching shares a weight with a cut outline",
+          "ok": true,
+          "detail": "450 of 481 (94 %), hatch [0.18] outlines [0.18,0.23,0.34]"
+        },
+        {
+          "name": "1:200: a 40 x 25 mm window of paper lies inside each viewport's clip rectangle, centred on a wall corner in the plan",
+          "ok": true,
+          "detail": "[\"plan: wall corner true, inside true\",\"section: wall corner true, inside true\",\"east: wall corner true, inside true\"]"
+        },
+        {
+          "name": "the top of the paper preview is clear of the header for the capture 02-sheet-1to200-default.png",
+          "ok": true,
+          "detail": "{\"top\":187.53125,\"bottom\":560.1875,\"visibleTop\":179,\"visibleBottom\":1067,\"seen\":[true,true,true]}"
+        },
+        {
+          "name": "the three declared styles are saved in the design",
+          "ok": true,
+          "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"hatch\":{\"colour\":\"#445566\",\"weightMm\":0.09},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18}}"
+        },
+        {
+          "name": "1:200 declared: every cut outline, hatch line and dimension stroke of the three viewports is in the PDF at its declared paper weight and ink",
+          "ok": true,
+          "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+        },
+        {
+          "name": "1:200 declared: the paper preview paints the same strokes at the declared weight and ink",
+          "ok": true,
+          "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+        },
+        {
+          "name": "1:200 declared: hatching (0.09 mm), dimensions (0.18 mm) and cut outlines (0.5 mm) keep three different weights",
+          "ok": true,
+          "detail": "[1.42,0.26,0.51]"
+        },
+        {
+          "name": "the top of the paper preview is clear of the header for the capture 03-sheet-1to200-declared.png",
+          "ok": true,
+          "detail": "{\"top\":186.78125,\"bottom\":559.4375,\"visibleTop\":179,\"visibleBottom\":1067,\"seen\":[true,true,true]}"
+        },
+        {
+          "name": "1:100 declared: every cut outline, hatch line and dimension stroke of the three viewports is in the PDF at its declared paper weight and ink",
+          "ok": true,
+          "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+        },
+        {
+          "name": "1:100 declared: the paper preview paints the same strokes at the declared weight and ink",
+          "ok": true,
+          "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+        },
+        {
+          "name": "1:100 declared: hatching (0.09 mm), dimensions (0.18 mm) and cut outlines (0.5 mm) keep three different weights",
+          "ok": true,
+          "detail": "[1.42,0.26,0.51]"
+        },
+        {
+          "name": "1:50 declared: every cut outline, hatch line and dimension stroke of the three viewports is in the PDF at its declared paper weight and ink",
+          "ok": true,
+          "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+        },
+        {
+          "name": "1:50 declared: the paper preview paints the same strokes at the declared weight and ink",
+          "ok": true,
+          "detail": "{\"wall\":{\"wanted\":140,\"inPdfAtDeclaredWidth\":140,\"inPreviewAtDeclaredWidth\":140,\"declaredPt\":1.42},\"hatch\":{\"wanted\":295,\"inPdfAtDeclaredWidth\":295,\"inPreviewAtDeclaredWidth\":295,\"declaredPt\":0.26},\"dimension\":{\"wanted\":20,\"inPdfAtDeclaredWidth\":20,\"inPreviewAtDeclaredWidth\":20,\"declaredPt\":0.51}}"
+        },
+        {
+          "name": "1:50 declared: hatching (0.09 mm), dimensions (0.18 mm) and cut outlines (0.5 mm) keep three different weights",
+          "ok": true,
+          "detail": "[1.42,0.26,0.51]"
+        },
+        {
+          "name": "the file the Export DXF button downloads is architect-design.dxf, an ASCII DXF of version AC1027 with a drawing in it",
+          "ok": true,
+          "detail": "{\"file\":\"architect-design.dxf\",\"acadver\":\"AC1027\",\"entities\":227}"
+        },
+        {
+          "name": "no entity of the DXF carries a colour, a true colour, a lineweight, a thickness or a linetype of its own",
+          "ok": true,
+          "detail": "{\"byType\":{\"LWPOLYLINE\":15,\"TEXT\":20,\"LINE\":186,\"ARC\":2,\"CIRCLE\":4},\"c62\":0,\"c420\":0,\"c370\":0,\"c39\":0,\"c6\":0}"
+        },
+        {
+          "name": "every layer of the DXF is colour 7, CONTINUOUS and has no lineweight",
+          "ok": false,
+          "detail": "[{\"name\":\"LEVEL_Ground\",\"colour\":\"1\",\"linetype\":\"CONTINUOUS\",\"lineweight\":null}]"
+        }
+      ],
+      "facts": {
+        "scales": {
+          "default-1to50": {
+            "strokes": 481,
+            "moved": 23,
+            "sharePercent": 5,
+            "byView": {
+              "plan": {
+                "strokes": 207,
+                "moved": 9
+              },
+              "section": {
+                "strokes": 169,
+                "moved": 14
+              },
+              "east": {
+                "strokes": 105,
+                "moved": 0
+              }
+            },
+            "hatchPt": [
+              0.23
+            ],
+            "cutOutlinePt": [
+              0.28,
+              0.45,
+              0.57,
+              0.9
+            ],
+            "hatchDistinctFromEveryOutline": true,
+            "pdfStrokesRead": 485,
+            "previewStrokesOnScreen": 481,
+            "previewHatchPaperMm": 0.08,
+            "pdfHatchMm": 0.081,
+            "pdfNotice": "Exported A-101.pdf. PDF export does not carry: the editable X-Ray design, 17 drawn elements.",
+            "pdfNoticeMentionsWeight": false
+          },
+          "default-1to100": {
+            "strokes": 481,
+            "moved": 424,
+            "sharePercent": 88,
+            "byView": {
+              "plan": {
+                "strokes": 207,
+                "moved": 172
+              },
+              "section": {
+                "strokes": 169,
+                "moved": 155
+              },
+              "east": {
+                "strokes": 105,
+                "moved": 97
+              }
+            },
+            "hatchPt": [
+              0.18
+            ],
+            "cutOutlinePt": [
+              0.18,
+              0.23,
+              0.28,
+              0.45,
+              0.68
+            ],
+            "hatchDistinctFromEveryOutline": false,
+            "pdfStrokesRead": 485,
+            "previewStrokesOnScreen": 481,
+            "previewHatchPaperMm": 0.04,
+            "pdfHatchMm": 0.063,
+            "pdfNotice": "Exported A-101.pdf. PDF export does not carry: the editable X-Ray design.",
+            "pdfNoticeMentionsWeight": false
+          },
+          "default-1to200": {
+            "strokes": 481,
+            "moved": 450,
+            "sharePercent": 94,
+            "byView": {
+              "plan": {
+                "strokes": 207,
+                "moved": 190
+              },
+              "section": {
+                "strokes": 169,
+                "moved": 155
+              },
+              "east": {
+                "strokes": 105,
+                "moved": 105
+              }
+            },
+            "hatchPt": [
+              0.18
+            ],
+            "cutOutlinePt": [
+              0.18,
+              0.23,
+              0.34
+            ],
+            "hatchDistinctFromEveryOutline": false,
+            "pdfStrokesRead": 485,
+            "previewStrokesOnScreen": 481,
+            "previewHatchPaperMm": 0.02,
+            "pdfHatchMm": 0.063,
+            "pdfNotice": "Exported A-101.pdf. PDF export does not carry: the editable X-Ray design.",
+            "pdfNoticeMentionsWeight": false
+          },
+          "declared-1to200": {
+            "wall": {
+              "wanted": 140,
+              "inPdfAtDeclaredWidth": 140,
+              "inPreviewAtDeclaredWidth": 140,
+              "declaredPt": 1.42
+            },
+            "hatch": {
+              "wanted": 295,
+              "inPdfAtDeclaredWidth": 295,
+              "inPreviewAtDeclaredWidth": 295,
+              "declaredPt": 0.26
+            },
+            "dimension": {
+              "wanted": 20,
+              "inPdfAtDeclaredWidth": 20,
+              "inPreviewAtDeclaredWidth": 20,
+              "declaredPt": 0.51
+            }
+          },
+          "declared-1to100": {
+            "wall": {
+              "wanted": 140,
+              "inPdfAtDeclaredWidth": 140,
+              "inPreviewAtDeclaredWidth": 140,
+              "declaredPt": 1.42
+            },
+            "hatch": {
+              "wanted": 295,
+              "inPdfAtDeclaredWidth": 295,
+              "inPreviewAtDeclaredWidth": 295,
+              "declaredPt": 0.26
+            },
+            "dimension": {
+              "wanted": 20,
+              "inPdfAtDeclaredWidth": 20,
+              "inPreviewAtDeclaredWidth": 20,
+              "declaredPt": 0.51
+            }
+          },
+          "declared-1to50": {
+            "wall": {
+              "wanted": 140,
+              "inPdfAtDeclaredWidth": 140,
+              "inPreviewAtDeclaredWidth": 140,
+              "declaredPt": 1.42
+            },
+            "hatch": {
+              "wanted": 295,
+              "inPdfAtDeclaredWidth": 295,
+              "inPreviewAtDeclaredWidth": 295,
+              "declaredPt": 0.26
+            },
+            "dimension": {
+              "wanted": 20,
+              "inPdfAtDeclaredWidth": 20,
+              "inPreviewAtDeclaredWidth": 20,
+              "declaredPt": 0.51
+            }
+          }
+        },
+        "crops": {
+          "50": [
+            {
+              "view": "plan",
+              "anchorModelMm": [
+                5955,
+                3435
+              ],
+              "anchorIsWallCorner": true,
+              "windowPt": {
+                "left": 336.4724409448819,
+                "right": 449.85826771653547,
+                "bottom": 616.3937007874015,
+                "top": 687.259842519685
+              },
+              "windowInsideViewport": true,
+              "rectMm": {
+                "x": 12,
+                "y": 12,
+                "width": 192,
+                "height": 113.5
+              }
+            },
+            {
+              "view": "section",
+              "anchorModelMm": [
+                5955,
+                -1000
+              ],
+              "anchorIsWallCorner": true,
+              "windowPt": {
+                "left": 896.0314960629922,
+                "right": 1009.4173228346457,
+                "bottom": 604.6133552426955,
+                "top": 675.479496974979
+              },
+              "windowInsideViewport": true,
+              "rectMm": {
+                "x": 210,
+                "y": 12,
+                "width": 194,
+                "height": 113.5
+              }
+            },
+            {
+              "view": "east",
+              "anchorModelMm": [
+                0,
+                -2700
+              ],
+              "anchorIsWallCorner": true,
+              "windowPt": {
+                "left": 412.0157480314961,
+                "right": 525.4015748031496,
+                "bottom": 342.49207501079195,
+                "top": 413.35821674307545
+              },
+              "windowInsideViewport": true,
+              "rectMm": {
+                "x": 12,
+                "y": 133.5,
+                "width": 194,
+                "height": 113.5
+              }
+            }
+          ],
+          "100": [
+            {
+              "view": "plan",
+              "anchorModelMm": [
+                5955,
+                3435
+              ],
+              "anchorIsWallCorner": true,
+              "windowPt": {
+                "left": 292.96062992125985,
+                "right": 406.3464566929134,
+                "bottom": 619.6535433070866,
+                "top": 690.5196850393701
+              },
+              "windowInsideViewport": true,
+              "rectMm": {
+                "x": 12,
+                "y": 12,
+                "width": 192,
+                "height": 113.5
+              }
+            },
+            {
+              "view": "section",
+              "anchorModelMm": [
+                5955,
+                -1000
+              ],
+              "anchorIsWallCorner": true,
+              "windowPt": {
+                "left": 854.7874015748033,
+                "right": 968.1732283464568,
+                "bottom": 613.7633705347337,
+                "top": 684.6295122670172
+              },
+              "windowInsideViewport": true,
+              "rectMm": {
+                "x": 210,
+                "y": 12,
+                "width": 194,
+                "height": 113.5
+              }
+            },
+            {
+              "view": "east",
+              "anchorModelMm": [
+                0,
+                -2700
+              ],
+              "anchorIsWallCorner": true,
+              "windowPt": {
+                "left": 332.1496062992126,
+                "right": 445.5354330708662,
+                "bottom": 310.498006009333,
+                "top": 381.3641477416165
+              },
+              "windowInsideViewport": true,
+              "rectMm": {
+                "x": 12,
+                "y": 133.5,
+                "width": 194,
+                "height": 113.5
+              }
+            }
+          ],
+          "200": [
+            {
+              "view": "plan",
+              "anchorModelMm": [
+                5955,
+                3435
+              ],
+              "anchorIsWallCorner": true,
+              "windowPt": {
+                "left": 271.20472440944883,
+                "right": 384.5905511811024,
+                "bottom": 621.2834645669292,
+                "top": 692.1496062992127
+              },
+              "windowInsideViewport": true,
+              "rectMm": {
+                "x": 12,
+                "y": 12,
+                "width": 192,
+                "height": 113.5
+              }
+            },
+            {
+              "view": "section",
+              "anchorModelMm": [
+                5955,
+                -1000
+              ],
+              "anchorIsWallCorner": true,
+              "windowPt": {
+                "left": 834.1653543307089,
+                "right": 947.5511811023623,
+                "bottom": 618.3383781807526,
+                "top": 689.204519913036
+              },
+              "windowInsideViewport": true,
+              "rectMm": {
+                "x": 210,
+                "y": 12,
+                "width": 194,
+                "height": 113.5
+              }
+            },
+            {
+              "view": "east",
+              "anchorModelMm": [
+                0,
+                -2700
+              ],
+              "anchorIsWallCorner": true,
+              "windowPt": {
+                "left": 292.2165354330709,
+                "right": 405.60236220472444,
+                "bottom": 294.5009715086035,
+                "top": 365.367113240887
+              },
+              "windowInsideViewport": true,
+              "rectMm": {
+                "x": 12,
+                "y": 133.5,
+                "width": 194,
+                "height": 113.5
+              }
+            }
+          ]
+        },
+        "dxf": {
+          "file": "architect-design.dxf",
+          "bytes": 32750,
+          "acadver": "AC1027",
+          "entities": 227,
+          "byType": {
+            "LWPOLYLINE": 15,
+            "TEXT": 20,
+            "LINE": 186,
+            "ARC": 2,
+            "CIRCLE": 4
+          },
+          "entitiesCarryingColour62": 0,
+          "trueColour420": 0,
+          "lineweight370": 0,
+          "thickness39": 0,
+          "linetype6": 0,
+          "layers": [
+            {
+              "name": "LEVEL_Ground",
+              "colour": "1",
+              "linetype": "CONTINUOUS",
+              "lineweight": null
+            }
+          ],
+          "linetypeTable": [
+            "CONTINUOUS"
+          ],
+          "modelCommentLines": 54,
+          "notice": "Exported architect-design.dxf. DXF export does not carry: heights of 5 walls, 1 roof, 5 dashed lines, 4 dimensions, fill colours of 6 walls and slabs, the declared pen colours and line weights, 1 drawing sheet. The full list is under What each export keeps and does not carry."
+        }
+      },
+      "browserErrors": [],
+      "failure": "every layer of the DXF is colour 7, CONTINUOUS and has no lineweight: [{\"name\":\"LEVEL_Ground\",\"colour\":\"1\",\"linetype\":\"CONTINUOUS\",\"lineweight\":null}]"
+    }
+  ],
+  "failure": "every layer of the DXF is colour 7, CONTINUOUS and has no lineweight: [{\"name\":\"LEVEL_Ground\",\"colour\":\"1\",\"linetype\":\"CONTINUOUS\",\"lineweight\":null}]",
+  "finishedAt": "2026-11-07T23:03:12.559Z",
+  "expectedRed": {
+    "break": "dxf",
+    "appliedEverywhere": true,
+    "failedAtExpectedCheck": true,
+    "failures": [
+      {
+        "viewport": "desktop-1280x800",
+        "message": "every layer of the DXF is colour 7, CONTINUOUS and has no lineweight: [{\"name\":\"LEVEL_Ground\",\"colour\":\"1\",\"linetype\":\"CONTINUOUS\",\"lineweight\":null}]"
+      },
+      {
+        "viewport": "tablet-834x1112",
+        "message": "every layer of the DXF is colour 7, CONTINUOUS and has no lineweight: [{\"name\":\"LEVEL_Ground\",\"colour\":\"1\",\"linetype\":\"CONTINUOUS\",\"lineweight\":null}]"
+      }
+    ]
+  }
+}
