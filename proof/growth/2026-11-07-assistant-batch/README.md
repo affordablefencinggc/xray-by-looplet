@@ -26,6 +26,8 @@ Green, on the fix commit, `source.changes` empty (`browser/i13-imports-assistant
 
 Expected red, the hook removed (`browser/i13-imports-red-assistant-batch-hook-removed-assistant-desktop.json` and `-tablet.json`): at both sizes the case returns to the defect and exactly the four declared checks fail (`-refused-in-words`, `-no-file-stored`, `-storage-unchanged`, `-storage-unchanged-late`): the sentence has no "No file ... saved" ending and two records are added (a `metadata` and a `content` record in `xray-assistant-files-v1`, the note). `redVerdict`: exactly the expected checks failed at every size, restored byte for byte (blob `3e2d179d...` before and after, `git status -- src` empty).
 
+Fixture note: `fixtures/synthetic-setup.exe` is ignored by the repository `.gitignore` (`*.exe`) and so is not in the commit; `node fixtures/make-synthetic-setup.mjs` recreates it (the same ignored file was used by the earlier package `2026-11-06-i13-i14`, which has no generator for it).
+
 ## What I opened
 
 `runs/desktop-1280x800/77-assistant-mixed-batch.png` and `runs/tablet-834x1112/77-assistant-mixed-batch.png` (final green runs): the assistant panel after the mixed selection. There is no "Project files . 1" row any more (the pre-hook capture in `2026-11-06-i13-i14` showed it). The refusal sentence itself is below the visible part of the chat in these captures; it is read from the page and written in the JSON (`observations`). The capture also still shows "Invalid PDF structure." from the NCC case that ran just before in the same context. The red captures (`runs-red/`) were not opened and are not claimed; the red verdict rests on the JSON checks.
