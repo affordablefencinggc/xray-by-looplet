@@ -60,7 +60,7 @@ for (const b of BREAKS) {
     writeFileSync(path, text);
     const run = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--test", ...SUITES], { cwd: repoRoot, encoding: "utf8", timeout: 240000 });
     // node prints the check mark and the cross as non-ASCII symbols: they are turned into words here so that the output of this runner stays ASCII.
-    const output = ((run.stdout ?? "") + (run.stderr ?? "")).split("✖").join("not ok").split("✔").join("ok").split("ℹ").join("info");
+    const output = ((run.stdout ?? "") + (run.stderr ?? "")).split(String.fromCharCode(0x2716)).join("not ok").split(String.fromCharCode(0x2714)).join("ok").split(String.fromCharCode(0x2139)).join("info");
     const failed = [...output.matchAll(failedRe)].map((m) => m[1]).filter((name, i, all) => all.indexOf(name) === i);
     const tests = Number(new RegExp("^" + info + " tests (\\d+)", "m").exec(output)?.[1] ?? NaN), failures = Number(new RegExp("^" + info + " fail (\\d+)", "m").exec(output)?.[1] ?? NaN);
     results.push({ what: b.what, exit: run.status, tests, failures, failed });
