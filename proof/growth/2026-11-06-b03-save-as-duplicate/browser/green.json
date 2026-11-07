@@ -4,16 +4,16 @@
   "variant": null,
   "tag": "green",
   "baseUrl": "http://127.0.0.1:8124/",
-  "startedAt": "2026-11-06T23:26:57.725Z",
+  "startedAt": "2026-11-07T00:25:35.184Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "harness": {
     "file": "browser/b03-copy-isolation.mjs",
-    "sha256": "d6f874f1e8fefab8c6c7008c45e142760d5f2c95f67b0983da1afccb577b7ba7"
+    "sha256": "80df64ab8cd4b249522e5495b6a00534dac10361e46ad2832a92b91dbee29d74"
   },
   "source": {
-    "commit": "72f78f6549b6e515f1988cffc26686a3dcb05e44",
-    "subject": "proof(B-01 B-04 B-07): re-proved on the final duplicate fix commit dc9b014c4 with the unchanged harnesses, both sizes, 0 browser errors",
+    "commit": "b25f6f6d9bae3baf01ed1be4306d6deb89939a90",
+    "subject": "proof(B-03): count only the project list's own items (the first wait also matched the archive limits list)",
     "changes": "",
     "codeChanges": "",
     "changesAfterRun": ""
@@ -37,12 +37,12 @@
             {
               "id": "setup-source-has-real-work",
               "pass": true,
-              "text": "source job-77fa47c8 named \"Isolation source\": {\"id\":\"job-77fa47c8-db3a-4f7d-8f99-7bff71ce3eab\",\"name\":\"Isolation source\",\"imported\":1,\"photos\":1,\"items\":[\"Source item\"]}"
+              "text": "source job-2d3c4405 named \"Isolation source\": {\"id\":\"job-2d3c4405-763e-491f-a5c6-47c0ee4b2923\",\"name\":\"Isolation source\",\"imported\":1,\"photos\":1,\"items\":[\"Source item\"]}"
             },
             {
               "id": "setup-source-families",
               "pass": true,
-              "text": "11 stored record families for the source: x.model-section/v1:<ID>:1 x.model-section/v1:<ID>:2 x.model-visibility/v1:<ID>:1 x.model-visibility/v1:<ID>:2 x.sheet-lifecycle.v1:[\"<ID>\",\"document-cfa40b7f-fba3-45b1-89f8-5cd6d8c9d5e9\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"2026-11-06T23:27:04.189Z\",1] x:architect:history:v1:<ID> x:architect:v1:<ID"
+              "text": "11 stored record families for the source: x.model-section/v1:<ID>:1 x.model-section/v1:<ID>:2 x.model-visibility/v1:<ID>:1 x.model-visibility/v1:<ID>:2 x.sheet-lifecycle.v1:[\"<ID>\",\"document-49bc11a0-acf4-4509-9797-4b33ae2968c7\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"2026-11-07T00:25:41.796Z\",1] x:architect:history:v1:<ID> x:architect:v1:<ID"
             },
             {
               "id": "setup-source-idb",
@@ -82,7 +82,7 @@
             {
               "id": "full-refused-with-a-reason",
               "pass": true,
-              "text": "alert: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:price-books:v1:job-343adfe5-e235-48f1-9841-30a78b3b102d' exceeded the quota."
+              "text": "alert: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:price-books:v1:job-9c28425d-ed8a-42f0-8dc4-39d1243ff9ca' exceeded the quota."
             },
             {
               "id": "observe-full-raw-exception",
@@ -102,7 +102,7 @@
             {
               "id": "copy-new-identity",
               "pass": true,
-              "text": "copy job-94589706 named \"Isolation copy\"; new id true; exactly one new registry entry after a double click (the open project is listed once it has been switched away from): true"
+              "text": "copy job-15c529b4 named \"Isolation copy\"; new id true; exactly one new registry entry after a double click (the open project is listed once it has been switched away from): true"
             },
             {
               "id": "src-untouched-after-duplicate",
@@ -182,7 +182,7 @@
             {
               "id": "copy-edit-sheet-name-landed",
               "pass": true,
-              "text": "the copy's sheet renamed: changed records of the copy changed local|xray.sheet-lifecycle.v1:[\"job-94589706-4e12-41fd-abcd-f77b39100a13\",\"document-cfa40b7f-fba3-45b1-89f8-5cd6d8c9d5e9\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"20; its sheet record changed"
+              "text": "the copy's sheet renamed: changed records of the copy changed local|xray.sheet-lifecycle.v1:[\"job-15c529b4-66f5-4f26-8970-bafff66c38d2\",\"document-49bc11a0-acf4-4509-9797-4b33ae2968c7\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"20; its sheet record changed"
             },
             {
               "id": "copy-edit-price-line-source-untouched",
@@ -192,7 +192,7 @@
             {
               "id": "copy-edit-price-line-landed",
               "pass": true,
-              "text": "a second priced line in the copy's price book: changed records of the copy changed local|xray:price-books:v1:job-94589706-4e12-41fd-abcd-f77b39100a13; its price book changed"
+              "text": "a second priced line in the copy's price book: changed records of the copy changed local|xray:price-books:v1:job-15c529b4-66f5-4f26-8970-bafff66c38d2; its price book changed"
             },
             {
               "id": "copy-edit-photo-source-untouched",
@@ -202,7 +202,7 @@
             {
               "id": "copy-edit-photo-landed",
               "pass": true,
-              "text": "a second evidence photo added to the copy: changed records of the copy added idb:xray-photo-content-v2/project-photo-content|[\"job-94589706-4e12-41fd-abcd-f77b39100a13\",\"photo-766cf9bd-f5a8-4ce7-a2ae-bc6c4cfc102f\"]; its photo originals 1 -> 2"
+              "text": "a second evidence photo added to the copy: changed records of the copy added idb:xray-photo-content-v2/project-photo-content|[\"job-15c529b4-66f5-4f26-8970-bafff66c38d2\",\"photo-f4f3ca3e-875d-419b-aa39-93837cbdba76\"]; its photo originals 1 -> 2"
             },
             {
               "id": "copy-edit-colour-source-untouched",
@@ -212,7 +212,7 @@
             {
               "id": "copy-edit-colour-landed",
               "pass": true,
-              "text": "the copy's workspace colour set to Cream: changed records of the copy changed local|xray:project-workspace-settings:v1:job-94589706-4e12-41fd-abcd-f77b39100a13; its workspace settings changed"
+              "text": "the copy's workspace colour set to Cream: changed records of the copy changed local|xray:project-workspace-settings:v1:job-15c529b4-66f5-4f26-8970-bafff66c38d2; its workspace settings changed"
             },
             {
               "id": "source-reopened-as-before",
@@ -247,7 +247,7 @@
             {
               "id": "source-edit-sheet-name-landed",
               "pass": true,
-              "text": "the source's sheet renamed: changed records of the source changed local|xray.sheet-lifecycle.v1:[\"job-77fa47c8-db3a-4f7d-8f99-7bff71ce3eab\",\"document-cfa40b7f-fba3-45b1-89f8-5cd6d8c9d5e9\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"20; its sheet record changed"
+              "text": "the source's sheet renamed: changed records of the source changed local|xray.sheet-lifecycle.v1:[\"job-2d3c4405-763e-491f-a5c6-47c0ee4b2923\",\"document-49bc11a0-acf4-4509-9797-4b33ae2968c7\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"20; its sheet record changed"
             },
             {
               "id": "source-edit-price-line-copy-untouched",
@@ -257,7 +257,7 @@
             {
               "id": "source-edit-price-line-landed",
               "pass": true,
-              "text": "a second priced line in the source's price book: changed records of the source changed local|xray:price-books:v1:job-77fa47c8-db3a-4f7d-8f99-7bff71ce3eab; its price book changed"
+              "text": "a second priced line in the source's price book: changed records of the source changed local|xray:price-books:v1:job-2d3c4405-763e-491f-a5c6-47c0ee4b2923; its price book changed"
             },
             {
               "id": "source-edit-photo-copy-untouched",
@@ -267,7 +267,7 @@
             {
               "id": "source-edit-photo-landed",
               "pass": true,
-              "text": "a second evidence photo added to the source: changed records of the source added idb:xray-photo-content-v2/project-photo-content|[\"job-77fa47c8-db3a-4f7d-8f99-7bff71ce3eab\",\"photo-1fcd8cc6-487a-4c06-8ab9-49106b456dd9\"]; its photo originals 1 -> 2"
+              "text": "a second evidence photo added to the source: changed records of the source added idb:xray-photo-content-v2/project-photo-content|[\"job-2d3c4405-763e-491f-a5c6-47c0ee4b2923\",\"photo-dd8670ff-eb75-4a65-8e81-33d3f9e6a8ad\"]; its photo originals 1 -> 2"
             },
             {
               "id": "source-edit-colour-copy-untouched",
@@ -277,12 +277,12 @@
             {
               "id": "source-edit-colour-landed",
               "pass": true,
-              "text": "the source's workspace colour set to Cream: changed records of the source changed local|xray:project-workspace-settings:v1:job-77fa47c8-db3a-4f7d-8f99-7bff71ce3eab; its workspace settings changed"
+              "text": "the source's workspace colour set to Cream: changed records of the source changed local|xray:project-workspace-settings:v1:job-2d3c4405-763e-491f-a5c6-47c0ee4b2923; its workspace settings changed"
             },
             {
               "id": "second-copy-new-identity",
               "pass": true,
-              "text": "second copy job-1e72f84a; ids distinct true; names [\"Source renamed\",\"Copy renamed\",\"Source renamed\"]"
+              "text": "second copy job-deb0bdf3; ids distinct true; names [\"Source renamed\",\"Copy renamed\",\"Source renamed\"]"
             },
             {
               "id": "second-copy-others-untouched",
@@ -302,7 +302,7 @@
             {
               "id": "long-name-copy-of-a-copy",
               "pass": true,
-              "text": "copy of a copy job-f913cf75: typed 250 characters, stored name 200 characters equal to the first 200 typed: true; the marker travelled: true"
+              "text": "copy of a copy job-171a7e0b: typed 250 characters, stored name 200 characters equal to the first 200 typed: true; the marker travelled: true"
             },
             {
               "id": "copy-of-a-copy-others-untouched",
@@ -354,7 +354,7 @@
             "06-same-name-library.png",
             "07-second-copy-after-source-deleted.png"
           ],
-          "seconds": 105
+          "seconds": 100
         },
         {
           "id": "refusal",
@@ -363,7 +363,7 @@
             {
               "id": "refusal-fixture-served",
               "pass": true,
-              "text": "the page was served the registry module without the history line 1 time(s)"
+              "text": "the page was served the registry module without the history line: removed by the fixture 1 time(s), already absent from the source 0 time(s)"
             },
             {
               "id": "refusal-alert-shown",
@@ -413,12 +413,12 @@
             {
               "id": "setup-source-has-real-work",
               "pass": true,
-              "text": "source job-b3b79fd9 named \"Isolation source\": {\"id\":\"job-b3b79fd9-768c-4e2c-b628-03b68cb078bf\",\"name\":\"Isolation source\",\"imported\":1,\"photos\":1,\"items\":[\"Source item\"]}"
+              "text": "source job-d99ec6df named \"Isolation source\": {\"id\":\"job-d99ec6df-5280-4218-b0c3-17eed4484fb5\",\"name\":\"Isolation source\",\"imported\":1,\"photos\":1,\"items\":[\"Source item\"]}"
             },
             {
               "id": "setup-source-families",
               "pass": true,
-              "text": "11 stored record families for the source: x.model-section/v1:<ID>:1 x.model-section/v1:<ID>:2 x.model-visibility/v1:<ID>:1 x.model-visibility/v1:<ID>:2 x.sheet-lifecycle.v1:[\"<ID>\",\"document-f47f89f1-6b47-4f6b-9458-4e2e22584dec\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"2026-11-06T23:27:04.256Z\",1] x:architect:history:v1:<ID> x:architect:v1:<ID"
+              "text": "11 stored record families for the source: x.model-section/v1:<ID>:1 x.model-section/v1:<ID>:2 x.model-visibility/v1:<ID>:1 x.model-visibility/v1:<ID>:2 x.sheet-lifecycle.v1:[\"<ID>\",\"document-0586ed7f-0b36-4a5d-a5b5-ddcb4686dd84\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"2026-11-07T00:25:41.880Z\",1] x:architect:history:v1:<ID> x:architect:v1:<ID"
             },
             {
               "id": "setup-source-idb",
@@ -458,7 +458,7 @@
             {
               "id": "full-refused-with-a-reason",
               "pass": true,
-              "text": "alert: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:price-books:v1:job-10af7f07-676a-49c7-9459-ec1316520ddc' exceeded the quota."
+              "text": "alert: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:price-books:v1:job-7e97d135-e2d6-4544-925e-bc03afc55756' exceeded the quota."
             },
             {
               "id": "observe-full-raw-exception",
@@ -478,7 +478,7 @@
             {
               "id": "copy-new-identity",
               "pass": true,
-              "text": "copy job-8bb163a0 named \"Isolation copy\"; new id true; exactly one new registry entry after a double click (the open project is listed once it has been switched away from): true"
+              "text": "copy job-f245916e named \"Isolation copy\"; new id true; exactly one new registry entry after a double click (the open project is listed once it has been switched away from): true"
             },
             {
               "id": "src-untouched-after-duplicate",
@@ -558,7 +558,7 @@
             {
               "id": "copy-edit-sheet-name-landed",
               "pass": true,
-              "text": "the copy's sheet renamed: changed records of the copy changed local|xray.sheet-lifecycle.v1:[\"job-8bb163a0-e760-40cd-bf00-7547118c1d2b\",\"document-f47f89f1-6b47-4f6b-9458-4e2e22584dec\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"20; its sheet record changed"
+              "text": "the copy's sheet renamed: changed records of the copy changed local|xray.sheet-lifecycle.v1:[\"job-f245916e-8856-4713-a749-c8936a6cf612\",\"document-0586ed7f-0b36-4a5d-a5b5-ddcb4686dd84\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"20; its sheet record changed"
             },
             {
               "id": "copy-edit-price-line-source-untouched",
@@ -568,7 +568,7 @@
             {
               "id": "copy-edit-price-line-landed",
               "pass": true,
-              "text": "a second priced line in the copy's price book: changed records of the copy changed local|xray:price-books:v1:job-8bb163a0-e760-40cd-bf00-7547118c1d2b; its price book changed"
+              "text": "a second priced line in the copy's price book: changed records of the copy changed local|xray:price-books:v1:job-f245916e-8856-4713-a749-c8936a6cf612; its price book changed"
             },
             {
               "id": "copy-edit-photo-source-untouched",
@@ -578,7 +578,7 @@
             {
               "id": "copy-edit-photo-landed",
               "pass": true,
-              "text": "a second evidence photo added to the copy: changed records of the copy added idb:xray-photo-content-v2/project-photo-content|[\"job-8bb163a0-e760-40cd-bf00-7547118c1d2b\",\"photo-d6fb55f4-d2a4-4d6f-9169-007e9e33322e\"]; its photo originals 1 -> 2"
+              "text": "a second evidence photo added to the copy: changed records of the copy added idb:xray-photo-content-v2/project-photo-content|[\"job-f245916e-8856-4713-a749-c8936a6cf612\",\"photo-acf726c3-a512-4f02-9002-5648801397e7\"]; its photo originals 1 -> 2"
             },
             {
               "id": "copy-edit-colour-source-untouched",
@@ -588,7 +588,7 @@
             {
               "id": "copy-edit-colour-landed",
               "pass": true,
-              "text": "the copy's workspace colour set to Cream: changed records of the copy changed local|xray:project-workspace-settings:v1:job-8bb163a0-e760-40cd-bf00-7547118c1d2b; its workspace settings changed"
+              "text": "the copy's workspace colour set to Cream: changed records of the copy changed local|xray:project-workspace-settings:v1:job-f245916e-8856-4713-a749-c8936a6cf612; its workspace settings changed"
             },
             {
               "id": "source-reopened-as-before",
@@ -623,7 +623,7 @@
             {
               "id": "source-edit-sheet-name-landed",
               "pass": true,
-              "text": "the source's sheet renamed: changed records of the source changed local|xray.sheet-lifecycle.v1:[\"job-b3b79fd9-768c-4e2c-b628-03b68cb078bf\",\"document-f47f89f1-6b47-4f6b-9458-4e2e22584dec\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"20; its sheet record changed"
+              "text": "the source's sheet renamed: changed records of the source changed local|xray.sheet-lifecycle.v1:[\"job-d99ec6df-5280-4218-b0c3-17eed4484fb5\",\"document-0586ed7f-0b36-4a5d-a5b5-ddcb4686dd84\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"20; its sheet record changed"
             },
             {
               "id": "source-edit-price-line-copy-untouched",
@@ -633,7 +633,7 @@
             {
               "id": "source-edit-price-line-landed",
               "pass": true,
-              "text": "a second priced line in the source's price book: changed records of the source changed local|xray:price-books:v1:job-b3b79fd9-768c-4e2c-b628-03b68cb078bf; its price book changed"
+              "text": "a second priced line in the source's price book: changed records of the source changed local|xray:price-books:v1:job-d99ec6df-5280-4218-b0c3-17eed4484fb5; its price book changed"
             },
             {
               "id": "source-edit-photo-copy-untouched",
@@ -643,7 +643,7 @@
             {
               "id": "source-edit-photo-landed",
               "pass": true,
-              "text": "a second evidence photo added to the source: changed records of the source added idb:xray-photo-content-v2/project-photo-content|[\"job-b3b79fd9-768c-4e2c-b628-03b68cb078bf\",\"photo-8c10161b-da27-4f7c-93df-7d68e851a034\"]; its photo originals 1 -> 2"
+              "text": "a second evidence photo added to the source: changed records of the source added idb:xray-photo-content-v2/project-photo-content|[\"job-d99ec6df-5280-4218-b0c3-17eed4484fb5\",\"photo-06198950-fd4e-4218-bea7-4330b8f5b7de\"]; its photo originals 1 -> 2"
             },
             {
               "id": "source-edit-colour-copy-untouched",
@@ -653,12 +653,12 @@
             {
               "id": "source-edit-colour-landed",
               "pass": true,
-              "text": "the source's workspace colour set to Cream: changed records of the source changed local|xray:project-workspace-settings:v1:job-b3b79fd9-768c-4e2c-b628-03b68cb078bf; its workspace settings changed"
+              "text": "the source's workspace colour set to Cream: changed records of the source changed local|xray:project-workspace-settings:v1:job-d99ec6df-5280-4218-b0c3-17eed4484fb5; its workspace settings changed"
             },
             {
               "id": "second-copy-new-identity",
               "pass": true,
-              "text": "second copy job-fca43cb9; ids distinct true; names [\"Source renamed\",\"Copy renamed\",\"Source renamed\"]"
+              "text": "second copy job-18a07b56; ids distinct true; names [\"Source renamed\",\"Copy renamed\",\"Source renamed\"]"
             },
             {
               "id": "second-copy-others-untouched",
@@ -678,7 +678,7 @@
             {
               "id": "long-name-copy-of-a-copy",
               "pass": true,
-              "text": "copy of a copy job-52a2a78c: typed 250 characters, stored name 200 characters equal to the first 200 typed: true; the marker travelled: true"
+              "text": "copy of a copy job-ca798101: typed 250 characters, stored name 200 characters equal to the first 200 typed: true; the marker travelled: true"
             },
             {
               "id": "copy-of-a-copy-others-untouched",
@@ -730,7 +730,7 @@
             "06-same-name-library.png",
             "07-second-copy-after-source-deleted.png"
           ],
-          "seconds": 102
+          "seconds": 98
         },
         {
           "id": "refusal",
@@ -739,7 +739,7 @@
             {
               "id": "refusal-fixture-served",
               "pass": true,
-              "text": "the page was served the registry module without the history line 1 time(s)"
+              "text": "the page was served the registry module without the history line: removed by the fixture 1 time(s), already absent from the source 0 time(s)"
             },
             {
               "id": "refusal-alert-shown",
@@ -798,16 +798,16 @@
       "file": "runs-green/tablet-834x1112/02-full-refused.png",
       "case": "isolation",
       "viewport": "tablet-834x1112",
-      "bytes": 93048,
-      "sha256": "fb5bf31b2b9b0c52c318d57f322d93ecbe73a3e00cc33a222a94d56ce9b3926b"
+      "bytes": 92740,
+      "sha256": "56e56b31aa36cf363d12cd5271cd61ba083526031a482f95bfa1582e2f1f2562"
     },
     {
       "caption": "storage full: the copy is refused in words, the source stays open",
       "file": "runs-green/desktop-1280x800/02-full-refused.png",
       "case": "isolation",
       "viewport": "desktop-1280x800",
-      "bytes": 76583,
-      "sha256": "af1627ca39abc9c8a34b6fe5acfb5a3e1e4dc1645dbefaced026d612dc01fa0d"
+      "bytes": 77129,
+      "sha256": "04f8bba2fef3bf17a37b35b2aa2211a5471c09adf9df098af8e0ae44b5421ccd"
     },
     {
       "caption": "the copy is open (a note says what was copied)",
@@ -862,16 +862,16 @@
       "file": "runs-green/tablet-834x1112/06-same-name-library.png",
       "case": "isolation",
       "viewport": "tablet-834x1112",
-      "bytes": 107661,
-      "sha256": "0e4c4272a60d349da7667e473de89fc4ac8e66c0add670bb99016dd2d00d3c8e"
+      "bytes": 107583,
+      "sha256": "78eb94cbe630916bbe9d05867617a6d469a1c4d17039491d37c05db276775afd"
     },
     {
       "caption": "two projects with the same name in the library, told apart by id",
       "file": "runs-green/desktop-1280x800/06-same-name-library.png",
       "case": "isolation",
       "viewport": "desktop-1280x800",
-      "bytes": 79852,
-      "sha256": "b1992b43b9c8a8f6208f2ce36a45fd1d5c9de8f5c3f4ec277a562a720dc6725e"
+      "bytes": 79437,
+      "sha256": "757d979f05089f52a5f7f281743dffc53921b32b7f424fc3c250ce8f51a3c804"
     },
     {
       "caption": "the second copy opens with its drawing, photos and items after the source was deleted permanently",
@@ -894,21 +894,21 @@
       "file": "runs-green/tablet-834x1112/08-refused-copy-plain-sentence.png",
       "case": "refusal",
       "viewport": "tablet-834x1112",
-      "bytes": 105345,
-      "sha256": "aa6b92285534b074d405efe856f15387a4fc8a64c479595f014488caca7e4590"
+      "bytes": 105248,
+      "sha256": "e3ed4689b4056136f5f16905dd7736130bcd657e1c7e3a2207fc0dd79defd501"
     },
     {
       "caption": "a copy refused because a record fails its checks: one plain sentence, no raw JSON",
       "file": "runs-green/desktop-1280x800/08-refused-copy-plain-sentence.png",
       "case": "refusal",
       "viewport": "desktop-1280x800",
-      "bytes": 84030,
-      "sha256": "7a1449d149c262809b6dd51c39ffd6e5c02531a6265e8cf939f86ee0b4b6244b"
+      "bytes": 83850,
+      "sha256": "7d5bca2c245c3a53654b6669554c4d521ba752402fce6268b895a4b744721246"
     }
   ],
   "browserErrors": [],
   "result": "PASS",
-  "finishedAt": "2026-11-06T23:28:59.116Z",
+  "finishedAt": "2026-11-07T00:27:31.993Z",
   "summary": [
     {
       "run": "desktop-1280x800",
