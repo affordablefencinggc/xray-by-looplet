@@ -1,0 +1,9 @@
+  FAIL a changed drawing brings X-Ray's own polyline and spline back as ONE polyline object and ONE spline object, and the rest (the design's outlines, the added line) as lines: {"polylines":1,"splines":0,"lines":324}
+  FAIL the spline came back as ONE spline of its six exact control points with tolerance 0.25, and no straight pieces of it are among the lines: {"pieces":77,"worst":0.7050149869530183}
+  FAIL and the import says so: the polylines X-Ray marked and the splines in X-Ray's own form were read as objects, and it does not say 'straight segments' (that sentence is only for other splines): "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Polylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines. Splines were read as straight segments within 1 mm of the c"
+RED  desktop-1280x800/exchange: 8/11 checks held
+       - a changed drawing brings X-Ray's own polyline and spline back as ONE polyline object and ONE spline object, and the rest (the design's outlines, the added line) as lines
+       - the spline came back as ONE spline of its six exact control points with tolerance 0.25, and no straight pieces of it are among the lines
+       - and the import says so: the polylines X-Ray marked and the splines in X-Ray's own form were read as objects, and it does not say 'straight segments' (that sentence is only for other splines)
+every break was caught
+exit 0

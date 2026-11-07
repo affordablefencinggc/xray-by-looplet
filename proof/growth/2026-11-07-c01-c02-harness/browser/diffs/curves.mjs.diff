@@ -1,0 +1,58 @@
+--- 2026-10-30-c01-c02-polyline-spline/browser/curves.mjs	2026-10-30 08:26:49.318162900 +1000
++++ 2026-11-07-c01-c02-harness/browser/curves.mjs	2026-11-07 13:34:28.510647200 +1000
+@@ -4,7 +4,8 @@
+ //   spline    the Spline tool: control points picked and finished with Enter; the inspector takes exact millimetres and a tolerance; the curve drawn is within that tolerance of the true B-spline (checked here
+ //             with an independent evaluation of the curve against the marks on the page); the least is kept; the spline's two ends snap and its inner control points do not
+ //   exchange  the DXF holds the polyline as one LWPOLYLINE with its vertices exact and the spline as one SPLINE with its control points, knots and tolerance, the unchanged file restores both, a changed file
+-//             reads the polyline as separate exact lines and the spline as pieces within a millimetre, and the IFC export says it does not carry them
++//             brings X-Ray's own marked polyline back as one polyline and X-Ray's own cubic spline as one spline (DERIVED COPY 2026-11-07: the 2026-10-30 file expected separate lines and pieces; that changed on purpose
++//             in C-01 and C-02 on 2026-10-31), and the IFC export says it does not carry them
+ // Headless Chromium at desktop 1280x800 and tablet 834x1112. Clicks are real pointer events; typing is real keyboard input.
+ //
+ //   node curves.mjs [http://127.0.0.1:8127/]               green run: every check of every scenario must hold
+@@ -111,7 +112,7 @@
+     let { poly, p } = await t.only();
+     check("four clicks and Close polyline make one polyline of four points, closed, selected", p.polylines.length === 1 && poly.points.length === 4 && poly.closed === true && (await selectionText(page)) === "Selected: 1 polyline", { points: poly?.points.length, selection: await selectionText(page) });
+     check("its points are where the clicks were, to the pixel the plan is drawn at (within 20 mm)", [[500, -1100], [3500, -1100], [3500, -400], [500, -400]].every((c, i) => distance(c, poly.points[i]) < 20), poly.points);
+-    check("the inspector names it and its length", /^Polyline 4 points . [\d,.]+ mm long . closed/.test(await t.text()), (await t.text()).slice(0, 80));
++    check("the inspector names it and its length", /^4 points . [\d,.]+ mm long . closed/.test(await t.text()) && (await page.getByRole("heading", { level: 2, name: "Polyline", exact: true }).count()) === 1, { text: (await t.text()).slice(0, 80), headings: await page.getByRole("heading", { level: 2, name: "Polyline", exact: true }).count() });
+     for (const [i, [x, y]] of POLY.entries()) await t.setPoint(`Point ${i + 1}`, x, y);
+     ({ poly, p } = await t.only());
+     check("typed into the inspector, every point is stored to the digit: 500.5, -1100.25 / 3500, -1100.25 / 3500, -400.5 / 500.5, -400.5", JSON.stringify(poly.points) === JSON.stringify(POLY), poly.points);
+@@ -172,6 +173,7 @@
+     await typeInto(page, layers.getByLabel("New layer name"), "Drafting"); await press(page, layers.getByRole("button", { name: "Add layer", exact: true }));
+     await chooseTool(page, "Select"); await dragPlan(page, [-300, -1500], [4000, -300]);
+     await press(page, layers.getByRole("button", { name: "Move selection", exact: true }));
++    await press(page, page.getByTestId("affected-items-preview").getByRole("button", { name: "Move", exact: true }));
+     p = await storedProject(page);
+     const drafting = p.drawingLayers.find((l) => l.name === "Drafting");
+     check("the polyline is on the layer Drafting, like any object", p.polylines[0].layerId === drafting.id);
+@@ -203,7 +205,7 @@
+     await t.draw("Spline", CLICKED, "Enter");
+     let { spline, p } = await t.only();
+     check("six clicks and Enter make one spline of six control points, selected", p.splines.length === 1 && spline.controlPoints.length === 6 && (await selectionText(page)) === "Selected: 1 spline", { n: spline?.controlPoints.length, selection: await selectionText(page) });
+-    check("the inspector says cubic, within 1 mm", /^Spline 6 control points . [\d,.]+ mm long . cubic, within 1 mm/.test(await t.text()), (await t.text()).slice(0, 90));
++    check("the inspector says cubic, within 1 mm", /^6 control points . [\d,.]+ mm long . cubic, within 1 mm/.test(await t.text()) && (await page.getByRole("heading", { level: 2, name: "Spline", exact: true }).count()) === 1, { text: (await t.text()).slice(0, 90), headings: await page.getByRole("heading", { level: 2, name: "Spline", exact: true }).count() });
+     for (const [i, [x, y]] of CPS.entries()) await t.setPoint(`Control point ${i + 1}`, x, y);
+     ({ spline, p } = await t.only());
+     check("typed into the inspector, every control point is stored to the digit", JSON.stringify(spline.controlPoints) === JSON.stringify(CPS), spline.controlPoints);
+@@ -272,14 +274,15 @@
+     const edited = file.text.replace("2\nENTITIES\n", "2\nENTITIES\n0\nLINE\n8\nNEW\n10\n100\n20\n100\n11\n200\n21\n100\n");
+     await importDxf(page, { name: "architect-design-curves-edited.dxf", mimeType: "application/dxf", buffer: Buffer.from(edited) });
+     const q = await storedProject(page), key = (a, b) => `${a[0] + 0},${a[1] + 0}>${b[0] + 0},${b[1] + 0}`, have = new Set(q.lines.map((l) => key(l.a, l.b)));
+-    check("a changed drawing is read as geometry: no polyline and no spline object, only lines", (q.polylines ?? []).length === 0 && (q.splines ?? []).length === 0 && q.lines.length > 20, q.lines.length);
+-    check("the polyline came back as its four separate lines, exact", POLY.every((a, i) => { const b = POLY[(i + 1) % 4]; return have.has(key(a, b)) || have.has(key(b, a)); }), POLY.map((a, i) => key(a, POLY[(i + 1) % 4])));
++    check("a changed drawing brings X-Ray's own polyline and spline back as ONE polyline object and ONE spline object, and the rest (the design's outlines, the added line) as lines", (q.polylines ?? []).length === 1 && (q.splines ?? []).length === 1 && q.lines.length > 20, { polylines: (q.polylines ?? []).length, splines: (q.splines ?? []).length, lines: q.lines.length });
++    check("the polyline came back as ONE closed polyline of its four exact points, and its four edges are not among the lines", JSON.stringify(q.polylines?.[0]?.points) === JSON.stringify(POLY) && q.polylines?.[0]?.closed === true && POLY.every((a, i) => { const b = POLY[(i + 1) % 4]; return !have.has(key(a, b)) && !have.has(key(b, a)); }), q.polylines?.[0]);
+     const known = new Set([...POLY.map((a, i) => key(a, POLY[(i + 1) % 4])), ...POLY.map((a, i) => key(POLY[(i + 1) % 4], a)), key(design.section.a, design.section.b), key([100, -100], [200, -100])]);
+     const pieces = q.lines.filter((l) => !known.has(key(l.a, l.b)) && l.a[0] >= 11000 && l.b[0] >= 11000);
+     const samples = curveSamples(CPS);
+     const worst = pieces.reduce((m, l) => Math.max(m, nearestOnCurve(samples, [(l.a[0] + l.b[0]) / 2, (l.a[1] + l.b[1]) / 2]), nearestOnCurve(samples, l.a), nearestOnCurve(samples, l.b)), 0);
+-    check("the spline came back as straight pieces, every end and every middle within 1 mm of the true curve", pieces.length > 8 && worst <= 1.05, { pieces: pieces.length, worst });
+-    check("and the import says so", /Splines were read as straight segments within 1 mm of the curve/.test(await page.locator(".arch-saved").innerText()), (await page.locator(".arch-saved").innerText()).slice(0, 120));
++    check("the spline came back as ONE spline of its six exact control points with tolerance 0.25, and no straight pieces of it are among the lines", JSON.stringify(q.splines?.[0]?.controlPoints) === JSON.stringify(CPS) && q.splines?.[0]?.tolerance === 0.25 && pieces.length === 0, { spline: q.splines?.[0], pieces: pieces.length, worst });
++    const said = await page.locator(".arch-saved").innerText();
++    check("and the import says so: the polylines X-Ray marked and the splines in X-Ray's own form were read as objects, and it does not say 'straight segments' (that sentence is only for other splines)", /Polylines X-Ray marked as its own were read as polylines/.test(said) && /Splines in X-Ray's own form \(a cubic with clamped uniform knots\) were read as splines with their control points/.test(said) && !/Splines were read as straight segments/.test(said), said.slice(0, 320));
+     // IFC: named as not carried.
+     await press(page, page.getByRole("button", { name: "Load demonstration", exact: true }));
+     await page.getByRole("button", { name: "Confirm design change" }).click().catch(() => {}); await page.waitForTimeout(1500);

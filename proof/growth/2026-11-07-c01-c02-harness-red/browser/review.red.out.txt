@@ -1,0 +1,12 @@
+  FAIL the same cubic in X-Ray's own form is read as ONE spline object with its four control points (y turned) and no lines (DERIVED COPY check)
+  FAIL and the import says so, without the 'straight segments' sentence (DERIVED COPY check): "Splines were read as straight segments within 1 mm of the curve; only a cubic with clamped uniform knots, as X-Ray writes it, is read as a spline with its control points. External CAD vectors are references, not inferred wall assemblies."
+RED  desktop-1280x800/spline (X-Ray's own spline form is no longer read as a spline object (readSplineObject reads nothing)): 5/7 checks held
+       - the same cubic in X-Ray's own form is read as ONE spline object with its four control points (y turned) and no lines (DERIVED COPY check)
+       - and the import says so, without the 'straight segments' sentence (DERIVED COPY check)
+  FAIL the spline is read as straight lines, more than two: 2
+  FAIL everywhere along the true curve (20,001 points, computed here) the drawn lines are within the import tolerance of 1 mm: {"worstMm":1.016136,"atT":0.7887,"lines":2}
+RED  desktop-1280x800/spline (a piece is accepted on three sample points (the finding)): 5/7 checks held
+       - the spline is read as straight lines, more than two
+       - everywhere along the true curve (20,001 points, computed here) the drawn lines are within the import tolerance of 1 mm
+every break was caught
+exit 0

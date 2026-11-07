@@ -1,0 +1,472 @@
+{
+  "schema": "xray.c01-c02-polyline-spline.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-11-07T03:50:51.696Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "5081328199573f90e787e1bb42ecb4e37df55f42",
+    "subject": "docs(register): wave 94: U-10 ticked (every bulk action in the drawing editor previews before applying and names each object by where it is); C-07 re-proved on unchanged harness copies; ripple failures of the curves and review-findings journeys triaged as harness drift (C-01, C-02 stay partial); 99 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/exchange",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "exchange",
+          "break": "a changed drawing no longer brings X-Ray's own polyline back as a polyline object (readPolylineObject reads nothing)",
+          "checks": [
+            {
+              "name": "the design holds one polyline of four exact points and one spline of six exact control points with tolerance 0.25",
+              "ok": true
+            },
+            {
+              "name": "the polyline is one LWPOLYLINE of four vertices, closed, and the spline one SPLINE: no LINE was written for either",
+              "ok": true,
+              "detail": {
+                "LWPOLYLINE": 16,
+                "TEXT": 20,
+                "LINE": 186,
+                "ARC": 2,
+                "CIRCLE": 4,
+                "SPLINE": 1
+              }
+            },
+            {
+              "name": "the polyline's vertices are exact, x then y (north up): x 500.5, 3500, 3500, 500.5 and y 1100.25, 1100.25, 400.5, 400.5 (the design's y of -1100.25 is 1100.25 north)",
+              "ok": true,
+              "detail": [
+                "500.5",
+                "3500",
+                "3500",
+                "500.5"
+              ]
+            },
+            {
+              "name": "the spline is degree 3 with 10 knots and 6 control points and its tolerance 0.25 as the fit tolerance",
+              "ok": true,
+              "detail": [
+                [
+                  "3"
+                ],
+                [
+                  "10"
+                ],
+                [
+                  "6"
+                ],
+                [
+                  "0.25"
+                ]
+              ]
+            },
+            {
+              "name": "its knots are the clamped uniform vector 0 0 0 0 1 2 3 3 3 3 and its control points are exact",
+              "ok": true,
+              "detail": [
+                "0",
+                "0",
+                "0",
+                "0",
+                "1",
+                "2",
+                "3",
+                "3",
+                "3",
+                "3"
+              ]
+            },
+            {
+              "name": "the unchanged file restores the polyline and the spline as they were, bit for bit",
+              "ok": true,
+              "detail": 0.25
+            },
+            {
+              "name": "a changed drawing brings X-Ray's own polyline and spline back as ONE polyline object and ONE spline object, and the rest (the design's outlines, the added line) as lines",
+              "ok": false,
+              "detail": {
+                "polylines": 0,
+                "splines": 1,
+                "lines": 251
+              }
+            },
+            {
+              "name": "the polyline came back as ONE closed polyline of its four exact points, and its four edges are not among the lines",
+              "ok": false
+            },
+            {
+              "name": "the spline came back as ONE spline of its six exact control points with tolerance 0.25, and no straight pieces of it are among the lines",
+              "ok": true,
+              "detail": {
+                "spline": {
+                  "id": "a1fd36fb-38ce-4f63-aa69-b3a64f36bea5",
+                  "revision": 1,
+                  "levelId": "4d5faae9-c6f3-428b-93d5-d7e4b5ae2b4a",
+                  "controlPoints": [
+                    [
+                      12000,
+                      2500
+                    ],
+                    [
+                      13000,
+                      1700
+                    ],
+                    [
+                      14300,
+                      2900
+                    ],
+                    [
+                      15700,
+                      1800
+                    ],
+                    [
+                      17100,
+                      2800
+                    ],
+                    [
+                      18500,
+                      2000
+                    ]
+                  ],
+                  "tolerance": 0.25
+                },
+                "pieces": 0,
+                "worst": 0
+              }
+            },
+            {
+              "name": "and the import says so: the polylines X-Ray marked and the splines in X-Ray's own form were read as objects, and it does not say 'straight segments' (that sentence is only for other splines)",
+              "ok": false,
+              "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Splines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points. External CAD vectors are references, not inferred w"
+            },
+            {
+              "name": "the IFC export says it does not carry them: 2 drafted lines, circles, arcs, polylines and splines",
+              "ok": true,
+              "detail": "Exported architect-design.ifc. IFC export does not carry: 2 room tags, 4 dimensions, 4 grid lines, 2 drafted lines, circles, arcs, polylines and splines, hinge side and swing of 2 doors, 1 drawing she"
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "file": "runs-red/desktop-1280x800/architect-design-curves.dxf",
+      "bytes": 32085,
+      "what": "the DXF of the demonstration design with one closed polyline and one spline"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the notice after an IFC export: what the file does not carry, counting the polyline and the spline",
+      "file": "runs-red/desktop-1280x800/04-ifc-notice.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 93620,
+      "sha256": "fa96f404d3def890a0f369298f57240754a72766e7e2b9d1e4ce54de909d6399"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "the design holds one polyline of four exact points and one spline of six exact control points with tolerance 0.25",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "the polyline is one LWPOLYLINE of four vertices, closed, and the spline one SPLINE: no LINE was written for either",
+      "ok": true,
+      "detail": {
+        "LWPOLYLINE": 16,
+        "TEXT": 20,
+        "LINE": 186,
+        "ARC": 2,
+        "CIRCLE": 4,
+        "SPLINE": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "the polyline's vertices are exact, x then y (north up): x 500.5, 3500, 3500, 500.5 and y 1100.25, 1100.25, 400.5, 400.5 (the design's y of -1100.25 is 1100.25 north)",
+      "ok": true,
+      "detail": [
+        "500.5",
+        "3500",
+        "3500",
+        "500.5"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "the spline is degree 3 with 10 knots and 6 control points and its tolerance 0.25 as the fit tolerance",
+      "ok": true,
+      "detail": [
+        [
+          "3"
+        ],
+        [
+          "10"
+        ],
+        [
+          "6"
+        ],
+        [
+          "0.25"
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "its knots are the clamped uniform vector 0 0 0 0 1 2 3 3 3 3 and its control points are exact",
+      "ok": true,
+      "detail": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "2",
+        "3",
+        "3",
+        "3",
+        "3"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "the unchanged file restores the polyline and the spline as they were, bit for bit",
+      "ok": true,
+      "detail": 0.25
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "a changed drawing brings X-Ray's own polyline and spline back as ONE polyline object and ONE spline object, and the rest (the design's outlines, the added line) as lines",
+      "ok": false,
+      "detail": {
+        "polylines": 0,
+        "splines": 1,
+        "lines": 251
+      }
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "the polyline came back as ONE closed polyline of its four exact points, and its four edges are not among the lines",
+      "ok": false
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "the spline came back as ONE spline of its six exact control points with tolerance 0.25, and no straight pieces of it are among the lines",
+      "ok": true,
+      "detail": {
+        "spline": {
+          "id": "a1fd36fb-38ce-4f63-aa69-b3a64f36bea5",
+          "revision": 1,
+          "levelId": "4d5faae9-c6f3-428b-93d5-d7e4b5ae2b4a",
+          "controlPoints": [
+            [
+              12000,
+              2500
+            ],
+            [
+              13000,
+              1700
+            ],
+            [
+              14300,
+              2900
+            ],
+            [
+              15700,
+              1800
+            ],
+            [
+              17100,
+              2800
+            ],
+            [
+              18500,
+              2000
+            ]
+          ],
+          "tolerance": 0.25
+        },
+        "pieces": 0,
+        "worst": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "and the import says so: the polylines X-Ray marked and the splines in X-Ray's own form were read as objects, and it does not say 'straight segments' (that sentence is only for other splines)",
+      "ok": false,
+      "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Splines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points. External CAD vectors are references, not inferred w"
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "the IFC export says it does not carry them: 2 drafted lines, circles, arcs, polylines and splines",
+      "ok": true,
+      "detail": "Exported architect-design.ifc. IFC export does not carry: 2 room tags, 4 dimensions, 4 grid lines, 2 drafted lines, circles, arcs, polylines and splines, hinge side and swing of 2 doors, 1 drawing she"
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/exchange",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "exchange",
+      "break": "a changed drawing no longer brings X-Ray's own polyline back as a polyline object (readPolylineObject reads nothing)",
+      "checks": [
+        {
+          "name": "the design holds one polyline of four exact points and one spline of six exact control points with tolerance 0.25",
+          "ok": true
+        },
+        {
+          "name": "the polyline is one LWPOLYLINE of four vertices, closed, and the spline one SPLINE: no LINE was written for either",
+          "ok": true,
+          "detail": {
+            "LWPOLYLINE": 16,
+            "TEXT": 20,
+            "LINE": 186,
+            "ARC": 2,
+            "CIRCLE": 4,
+            "SPLINE": 1
+          }
+        },
+        {
+          "name": "the polyline's vertices are exact, x then y (north up): x 500.5, 3500, 3500, 500.5 and y 1100.25, 1100.25, 400.5, 400.5 (the design's y of -1100.25 is 1100.25 north)",
+          "ok": true,
+          "detail": [
+            "500.5",
+            "3500",
+            "3500",
+            "500.5"
+          ]
+        },
+        {
+          "name": "the spline is degree 3 with 10 knots and 6 control points and its tolerance 0.25 as the fit tolerance",
+          "ok": true,
+          "detail": [
+            [
+              "3"
+            ],
+            [
+              "10"
+            ],
+            [
+              "6"
+            ],
+            [
+              "0.25"
+            ]
+          ]
+        },
+        {
+          "name": "its knots are the clamped uniform vector 0 0 0 0 1 2 3 3 3 3 and its control points are exact",
+          "ok": true,
+          "detail": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "1",
+            "2",
+            "3",
+            "3",
+            "3",
+            "3"
+          ]
+        },
+        {
+          "name": "the unchanged file restores the polyline and the spline as they were, bit for bit",
+          "ok": true,
+          "detail": 0.25
+        },
+        {
+          "name": "a changed drawing brings X-Ray's own polyline and spline back as ONE polyline object and ONE spline object, and the rest (the design's outlines, the added line) as lines",
+          "ok": false,
+          "detail": {
+            "polylines": 0,
+            "splines": 1,
+            "lines": 251
+          }
+        },
+        {
+          "name": "the polyline came back as ONE closed polyline of its four exact points, and its four edges are not among the lines",
+          "ok": false
+        },
+        {
+          "name": "the spline came back as ONE spline of its six exact control points with tolerance 0.25, and no straight pieces of it are among the lines",
+          "ok": true,
+          "detail": {
+            "spline": {
+              "id": "a1fd36fb-38ce-4f63-aa69-b3a64f36bea5",
+              "revision": 1,
+              "levelId": "4d5faae9-c6f3-428b-93d5-d7e4b5ae2b4a",
+              "controlPoints": [
+                [
+                  12000,
+                  2500
+                ],
+                [
+                  13000,
+                  1700
+                ],
+                [
+                  14300,
+                  2900
+                ],
+                [
+                  15700,
+                  1800
+                ],
+                [
+                  17100,
+                  2800
+                ],
+                [
+                  18500,
+                  2000
+                ]
+              ],
+              "tolerance": 0.25
+            },
+            "pieces": 0,
+            "worst": 0
+          }
+        },
+        {
+          "name": "and the import says so: the polylines X-Ray marked and the splines in X-Ray's own form were read as objects, and it does not say 'straight segments' (that sentence is only for other splines)",
+          "ok": false,
+          "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Splines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points. External CAD vectors are references, not inferred w"
+        },
+        {
+          "name": "the IFC export says it does not carry them: 2 drafted lines, circles, arcs, polylines and splines",
+          "ok": true,
+          "detail": "Exported architect-design.ifc. IFC export does not carry: 2 room tags, 4 dimensions, 4 grid lines, 2 drafted lines, circles, arcs, polylines and splines, hinge side and swing of 2 doors, 1 drawing she"
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-07T03:51:57.070Z"
+}

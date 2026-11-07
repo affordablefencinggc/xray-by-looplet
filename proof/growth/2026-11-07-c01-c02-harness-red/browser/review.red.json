@@ -1,0 +1,520 @@
+{
+  "schema": "xray.review-findings-15-17.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-11-07T03:53:01.151Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "5081328199573f90e787e1bb42ecb4e37df55f42",
+    "subject": "docs(register): wave 94: U-10 ticked (every bulk action in the drawing editor previews before applying and names each object by where it is); C-07 re-proved on unchanged harness copies; ripple failures of the curves and review-findings journeys triaged as harness drift (C-01, C-02 stay partial); 99 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/spline (X-Ray's own spline form is no longer read as a spline object (readSplineObject reads nothing))",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "spline",
+          "break": "X-Ray's own spline form is no longer read as a spline object (readSplineObject reads nothing)",
+          "checks": [
+            {
+              "name": "the spline is read as straight lines, more than two",
+              "ok": true,
+              "detail": 4
+            },
+            {
+              "name": "the lines run end to end from the curve's start (0, 0) to its end (1000, 0)",
+              "ok": true,
+              "detail": {
+                "first": [
+                  0,
+                  0
+                ],
+                "last": [
+                  1000,
+                  0
+                ],
+                "ordered": true
+              }
+            },
+            {
+              "name": "everywhere along the true curve (20,001 points, computed here) the drawn lines are within the import tolerance of 1 mm",
+              "ok": true,
+              "detail": {
+                "worstMm": 0.372386,
+                "atT": 0.1181,
+                "lines": 4
+              }
+            },
+            {
+              "name": "the plan draws every one of those lines",
+              "ok": true,
+              "detail": {
+                "drawn": 4,
+                "lines": 4
+              }
+            },
+            {
+              "name": "the import says the spline was read as straight segments within 1 mm of the curve, and does not say it was read as a spline of X-Ray's own form (DERIVED COPY check)",
+              "ok": true,
+              "detail": "Splines were read as straight segments within 1 mm of the curve; only a cubic with clamped uniform knots, as X-Ray writes it, is read as a spline with its control points. External CAD vectors are references, not inferred wall assemblies."
+            },
+            {
+              "name": "the same cubic in X-Ray's own form is read as ONE spline object with its four control points (y turned) and no lines (DERIVED COPY check)",
+              "ok": false
+            },
+            {
+              "name": "and the import says so, without the 'straight segments' sentence (DERIVED COPY check)",
+              "ok": false,
+              "detail": "Splines were read as straight segments within 1 mm of the curve; only a cubic with clamped uniform knots, as X-Ray writes it, is read as a spline with its control points. External CAD vectors are references, not inferred wall assemblies."
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/spline (a piece is accepted on three sample points (the finding))",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "spline",
+          "break": "a piece is accepted on three sample points (the finding)",
+          "checks": [
+            {
+              "name": "the spline is read as straight lines, more than two",
+              "ok": false,
+              "detail": 2
+            },
+            {
+              "name": "the lines run end to end from the curve's start (0, 0) to its end (1000, 0)",
+              "ok": true,
+              "detail": {
+                "first": [
+                  0,
+                  0
+                ],
+                "last": [
+                  1000,
+                  0
+                ],
+                "ordered": true
+              }
+            },
+            {
+              "name": "everywhere along the true curve (20,001 points, computed here) the drawn lines are within the import tolerance of 1 mm",
+              "ok": false,
+              "detail": {
+                "worstMm": 1.016136,
+                "atT": 0.7887,
+                "lines": 2
+              }
+            },
+            {
+              "name": "the plan draws every one of those lines",
+              "ok": true,
+              "detail": {
+                "drawn": 2,
+                "lines": 2
+              }
+            },
+            {
+              "name": "the import says the spline was read as straight segments within 1 mm of the curve, and does not say it was read as a spline of X-Ray's own form (DERIVED COPY check)",
+              "ok": true,
+              "detail": "Splines were read as straight segments within 1 mm of the curve; only a cubic with clamped uniform knots, as X-Ray writes it, is read as a spline with its control points. External CAD vectors are references, not inferred wall assemblies."
+            },
+            {
+              "name": "the same cubic in X-Ray's own form is read as ONE spline object with its four control points (y turned) and no lines (DERIVED COPY check)",
+              "ok": true,
+              "detail": {
+                "id": "ba4eebb3-ea10-4a26-bff7-f36a45f5fa33",
+                "revision": 1,
+                "levelId": "b5b45936-3678-4cd1-9cbe-90e549a009ca",
+                "controlPoints": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    333.3333333333333,
+                    3.52
+                  ],
+                  [
+                    666.6666666666666,
+                    -3.52
+                  ],
+                  [
+                    1000,
+                    0
+                  ]
+                ],
+                "tolerance": 1
+              }
+            },
+            {
+              "name": "and the import says so, without the 'straight segments' sentence (DERIVED COPY check)",
+              "ok": true,
+              "detail": "Splines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points. External CAD vectors are references, not inferred wall assemblies."
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "file": "runs-red/desktop-1280x800/finding-16-spline.dxf",
+      "bytes": 364,
+      "what": "the finding's cubic at a thousandth of its size as one degree-4 SPLINE (the same curve; not X-Ray's own form): 1000 mm long, 1.016 mm from its chord at most"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/finding-16-spline-own-form.dxf",
+      "bytes": 364,
+      "what": "the same cubic in X-Ray's own form: degree 3, clamped uniform knots, four control points"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/finding-16-spline.dxf",
+      "bytes": 364,
+      "what": "the finding's cubic at a thousandth of its size as one degree-4 SPLINE (the same curve; not X-Ray's own form): 1000 mm long, 1.016 mm from its chord at most"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/finding-16-spline-own-form.dxf",
+      "bytes": 364,
+      "what": "the same cubic in X-Ray's own form: degree 3, clamped uniform knots, four control points"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the imported spline drawn as its lines: at this scale a straight metre, the 1 mm bend is far below a pixel; the check above measures it",
+      "file": "runs-red/desktop-1280x800/02-spline-imported.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 87420,
+      "sha256": "40e4c8bdd306066282bbf9194003a9d8301e82b833e52c932708c052a16aae08"
+    },
+    {
+      "kind": "the imported spline drawn as its lines: at this scale a straight metre, the 1 mm bend is far below a pixel; the check above measures it",
+      "file": "runs-red/desktop-1280x800/02-spline-imported.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 87322,
+      "sha256": "10f33a71c3da78ac0514d559a63bb06267fd79a9ff8681f499f91316ef26134c"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/spline (X-Ray's own spline form is no longer read as a spline object (readSplineObject reads nothing))",
+      "name": "the spline is read as straight lines, more than two",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "run": "desktop-1280x800/spline (X-Ray's own spline form is no longer read as a spline object (readSplineObject reads nothing))",
+      "name": "the lines run end to end from the curve's start (0, 0) to its end (1000, 0)",
+      "ok": true,
+      "detail": {
+        "first": [
+          0,
+          0
+        ],
+        "last": [
+          1000,
+          0
+        ],
+        "ordered": true
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline (X-Ray's own spline form is no longer read as a spline object (readSplineObject reads nothing))",
+      "name": "everywhere along the true curve (20,001 points, computed here) the drawn lines are within the import tolerance of 1 mm",
+      "ok": true,
+      "detail": {
+        "worstMm": 0.372386,
+        "atT": 0.1181,
+        "lines": 4
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline (X-Ray's own spline form is no longer read as a spline object (readSplineObject reads nothing))",
+      "name": "the plan draws every one of those lines",
+      "ok": true,
+      "detail": {
+        "drawn": 4,
+        "lines": 4
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline (X-Ray's own spline form is no longer read as a spline object (readSplineObject reads nothing))",
+      "name": "the import says the spline was read as straight segments within 1 mm of the curve, and does not say it was read as a spline of X-Ray's own form (DERIVED COPY check)",
+      "ok": true,
+      "detail": "Splines were read as straight segments within 1 mm of the curve; only a cubic with clamped uniform knots, as X-Ray writes it, is read as a spline with its control points. External CAD vectors are references, not inferred wall assemblies."
+    },
+    {
+      "run": "desktop-1280x800/spline (X-Ray's own spline form is no longer read as a spline object (readSplineObject reads nothing))",
+      "name": "the same cubic in X-Ray's own form is read as ONE spline object with its four control points (y turned) and no lines (DERIVED COPY check)",
+      "ok": false
+    },
+    {
+      "run": "desktop-1280x800/spline (X-Ray's own spline form is no longer read as a spline object (readSplineObject reads nothing))",
+      "name": "and the import says so, without the 'straight segments' sentence (DERIVED COPY check)",
+      "ok": false,
+      "detail": "Splines were read as straight segments within 1 mm of the curve; only a cubic with clamped uniform knots, as X-Ray writes it, is read as a spline with its control points. External CAD vectors are references, not inferred wall assemblies."
+    },
+    {
+      "run": "desktop-1280x800/spline (a piece is accepted on three sample points (the finding))",
+      "name": "the spline is read as straight lines, more than two",
+      "ok": false,
+      "detail": 2
+    },
+    {
+      "run": "desktop-1280x800/spline (a piece is accepted on three sample points (the finding))",
+      "name": "the lines run end to end from the curve's start (0, 0) to its end (1000, 0)",
+      "ok": true,
+      "detail": {
+        "first": [
+          0,
+          0
+        ],
+        "last": [
+          1000,
+          0
+        ],
+        "ordered": true
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline (a piece is accepted on three sample points (the finding))",
+      "name": "everywhere along the true curve (20,001 points, computed here) the drawn lines are within the import tolerance of 1 mm",
+      "ok": false,
+      "detail": {
+        "worstMm": 1.016136,
+        "atT": 0.7887,
+        "lines": 2
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline (a piece is accepted on three sample points (the finding))",
+      "name": "the plan draws every one of those lines",
+      "ok": true,
+      "detail": {
+        "drawn": 2,
+        "lines": 2
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline (a piece is accepted on three sample points (the finding))",
+      "name": "the import says the spline was read as straight segments within 1 mm of the curve, and does not say it was read as a spline of X-Ray's own form (DERIVED COPY check)",
+      "ok": true,
+      "detail": "Splines were read as straight segments within 1 mm of the curve; only a cubic with clamped uniform knots, as X-Ray writes it, is read as a spline with its control points. External CAD vectors are references, not inferred wall assemblies."
+    },
+    {
+      "run": "desktop-1280x800/spline (a piece is accepted on three sample points (the finding))",
+      "name": "the same cubic in X-Ray's own form is read as ONE spline object with its four control points (y turned) and no lines (DERIVED COPY check)",
+      "ok": true,
+      "detail": {
+        "id": "ba4eebb3-ea10-4a26-bff7-f36a45f5fa33",
+        "revision": 1,
+        "levelId": "b5b45936-3678-4cd1-9cbe-90e549a009ca",
+        "controlPoints": [
+          [
+            0,
+            0
+          ],
+          [
+            333.3333333333333,
+            3.52
+          ],
+          [
+            666.6666666666666,
+            -3.52
+          ],
+          [
+            1000,
+            0
+          ]
+        ],
+        "tolerance": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline (a piece is accepted on three sample points (the finding))",
+      "name": "and the import says so, without the 'straight segments' sentence (DERIVED COPY check)",
+      "ok": true,
+      "detail": "Splines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points. External CAD vectors are references, not inferred wall assemblies."
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/spline (X-Ray's own spline form is no longer read as a spline object (readSplineObject reads nothing))",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "spline",
+      "break": "X-Ray's own spline form is no longer read as a spline object (readSplineObject reads nothing)",
+      "checks": [
+        {
+          "name": "the spline is read as straight lines, more than two",
+          "ok": true,
+          "detail": 4
+        },
+        {
+          "name": "the lines run end to end from the curve's start (0, 0) to its end (1000, 0)",
+          "ok": true,
+          "detail": {
+            "first": [
+              0,
+              0
+            ],
+            "last": [
+              1000,
+              0
+            ],
+            "ordered": true
+          }
+        },
+        {
+          "name": "everywhere along the true curve (20,001 points, computed here) the drawn lines are within the import tolerance of 1 mm",
+          "ok": true,
+          "detail": {
+            "worstMm": 0.372386,
+            "atT": 0.1181,
+            "lines": 4
+          }
+        },
+        {
+          "name": "the plan draws every one of those lines",
+          "ok": true,
+          "detail": {
+            "drawn": 4,
+            "lines": 4
+          }
+        },
+        {
+          "name": "the import says the spline was read as straight segments within 1 mm of the curve, and does not say it was read as a spline of X-Ray's own form (DERIVED COPY check)",
+          "ok": true,
+          "detail": "Splines were read as straight segments within 1 mm of the curve; only a cubic with clamped uniform knots, as X-Ray writes it, is read as a spline with its control points. External CAD vectors are references, not inferred wall assemblies."
+        },
+        {
+          "name": "the same cubic in X-Ray's own form is read as ONE spline object with its four control points (y turned) and no lines (DERIVED COPY check)",
+          "ok": false
+        },
+        {
+          "name": "and the import says so, without the 'straight segments' sentence (DERIVED COPY check)",
+          "ok": false,
+          "detail": "Splines were read as straight segments within 1 mm of the curve; only a cubic with clamped uniform knots, as X-Ray writes it, is read as a spline with its control points. External CAD vectors are references, not inferred wall assemblies."
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/spline (a piece is accepted on three sample points (the finding))",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "spline",
+      "break": "a piece is accepted on three sample points (the finding)",
+      "checks": [
+        {
+          "name": "the spline is read as straight lines, more than two",
+          "ok": false,
+          "detail": 2
+        },
+        {
+          "name": "the lines run end to end from the curve's start (0, 0) to its end (1000, 0)",
+          "ok": true,
+          "detail": {
+            "first": [
+              0,
+              0
+            ],
+            "last": [
+              1000,
+              0
+            ],
+            "ordered": true
+          }
+        },
+        {
+          "name": "everywhere along the true curve (20,001 points, computed here) the drawn lines are within the import tolerance of 1 mm",
+          "ok": false,
+          "detail": {
+            "worstMm": 1.016136,
+            "atT": 0.7887,
+            "lines": 2
+          }
+        },
+        {
+          "name": "the plan draws every one of those lines",
+          "ok": true,
+          "detail": {
+            "drawn": 2,
+            "lines": 2
+          }
+        },
+        {
+          "name": "the import says the spline was read as straight segments within 1 mm of the curve, and does not say it was read as a spline of X-Ray's own form (DERIVED COPY check)",
+          "ok": true,
+          "detail": "Splines were read as straight segments within 1 mm of the curve; only a cubic with clamped uniform knots, as X-Ray writes it, is read as a spline with its control points. External CAD vectors are references, not inferred wall assemblies."
+        },
+        {
+          "name": "the same cubic in X-Ray's own form is read as ONE spline object with its four control points (y turned) and no lines (DERIVED COPY check)",
+          "ok": true,
+          "detail": {
+            "id": "ba4eebb3-ea10-4a26-bff7-f36a45f5fa33",
+            "revision": 1,
+            "levelId": "b5b45936-3678-4cd1-9cbe-90e549a009ca",
+            "controlPoints": [
+              [
+                0,
+                0
+              ],
+              [
+                333.3333333333333,
+                3.52
+              ],
+              [
+                666.6666666666666,
+                -3.52
+              ],
+              [
+                1000,
+                0
+              ]
+            ],
+            "tolerance": 1
+          }
+        },
+        {
+          "name": "and the import says so, without the 'straight segments' sentence (DERIVED COPY check)",
+          "ok": true,
+          "detail": "Splines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points. External CAD vectors are references, not inferred wall assemblies."
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-07T03:53:52.256Z"
+}
