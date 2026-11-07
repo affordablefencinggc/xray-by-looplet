@@ -3,16 +3,16 @@
   "mode": "green",
   "variant": "green",
   "baseUrl": "http://127.0.0.1:8122/",
-  "startedAt": "2026-11-06T23:15:15.701Z",
+  "startedAt": "2026-11-07T03:33:15.498Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "harness": {
     "file": "browser/ph01-kinds.mjs",
-    "sha256": "e215d753e5905f9d3cc83c6929af24c600ba58d8ddc23cccc4f763581609820a"
+    "sha256": "bbcfced3cf5cc0d1dca2bbbf38211f30aa2aa7621477da6ef3fc52d2038343e3"
   },
   "source": {
-    "commit": "0ad9b54558d63dc4fb366903633fe0611c7fb18c",
-    "subject": "docs(register): wave 88: B-13 updated, stays partial and not met (fourteen modules refuse a full-storage write in words, 119 checks per size; the BCF panel and the location dialog no longer print the raw exception; the nearly full project record is measured and waits for the journal fix); 98 of 375 verified",
+    "commit": "f5652fa44c256209b5869b6de2e83a9f994c02eb",
+    "subject": "fix(PH-01): the copy preview says copies start unassigned (a copy carries no status, and the note said new work); the existing C-08 test follows the wording (test first: 1 of 2 red on the previous code, 2 of 2 green, red again with the note broken on purpose)",
     "changes": "",
     "changesAfterRun": "",
     "srcDiffAfterRun": ""
@@ -173,12 +173,12 @@
         {
           "id": "a-repair-window",
           "ok": true,
-          "detail": "{\"label\":\"Repair (1)\",\"text\":\"Repair schedule | 1 elements Download repair CSV Total repair volume 0.000 m3 ELEMENT KIND LEVEL BEFORE DIMENSIONS PROPOSED DIMENSIONS REPAIR DELTA BASIS REFERENCE W01 opening General Existing dimensions Remediated in-situ In-situ Synthetic survey S-PH01K W01 window repaired\"}"
+          "detail": "{\"label\":\"Repair (1)\",\"text\":\"Repair schedule | 1 elements Download repair CSV Total repair volume 0.000 m3 ELEMENT KIND LEVEL BEFORE DIMENSIONS PROPOSED DIMENSIONS REPAIR DELTA BASIS REFERENCE W01 opening Ground Existing dimensions Remediated in-situ In-situ Synthetic survey S-PH01K W01 window repaired\"}"
         },
         {
-          "id": "a-repair-level-reads-general",
+          "id": "a-repair-level-is-the-hosts",
           "ok": true,
-          "detail": "{\"observed\":\"W01 opening General\",\"window\":\"on Ground, host Wall 1\"}"
+          "detail": "{\"row\":\"W01 opening Ground\",\"window\":\"on Ground, host Wall 1\"}"
         },
         {
           "id": "a-materials-none",
@@ -198,7 +198,7 @@
         {
           "id": "a-clear-assignment-refuses-review",
           "ok": true,
-          "detail": "{\"counts\":{\"unassigned\":1,\"existing\":6,\"new\":0,\"demolished\":2,\"repaired\":1},\"blockers\":[\"afdfb033-1cab-400c-bcca-879fd99f7a69: Unassigned lifecycle prevents a complete before/proposed model.\"]}"
+          "detail": "{\"counts\":{\"unassigned\":1,\"existing\":6,\"new\":0,\"demolished\":2,\"repaired\":1},\"blockers\":[\"6a23f459-791a-4ec3-9caa-52cc324537d7: Unassigned lifecycle prevents a complete before/proposed model.\"]}"
         },
         {
           "id": "b-stored-statuses",
@@ -286,9 +286,9 @@
           "detail": "{\"copy\":{\"level\":\"Level 1\",\"lifecycle\":null},\"original\":\"new\"}"
         },
         {
-          "id": "c-copy-note-says-new-work-yet-copy-is-unassigned",
+          "id": "c-copy-note-says-start-unassigned-and-copy-is-unassigned",
           "ok": true,
-          "detail": "{\"note\":\"Copies start as new work\",\"copyStatus\":\"none\"}"
+          "detail": "{\"note\":\"Copies start unassigned\",\"copyStatus\":\"none\"}"
         },
         {
           "id": "c-copy-panel-row-unassigned",
@@ -478,7 +478,7 @@
           "green": 393,
           "blue": 15174
         },
-        "copyPreview": "w of copies\nA rectangular array\nRound the point above\nTo another level\nPut the copy on level\nGround\nLevel 1\nThe selection is on Ground.\nShift on the new level (x,y in mm; empty is straight above)\nCopy...\nCopy 1 slab to Level 1\n\n1 item will change. Nothing has changed yet.\n\nb3ee1fcb Ground slab 2 added\n\nCopies start as new work: an existing, demolished or repaired status is not copied.\n\nCopy\nCancel",
+        "copyPreview": " copies\nA rectangular array\nRound the point above\nTo another level\nPut the copy on level\nGround\nLevel 1\nThe selection is on Ground.\nShift on the new level (x,y in mm; empty is straight above)\nCopy...\nCopy 1 slab to Level 1\n\n1 item will change. Nothing has changed yet.\n\n8f6416fd Ground slab 2 added\n\nCopies start unassigned: an existing, demolished, new or repaired status is not copied.\n\nCopy\nCancel",
         "cHueLevel1": {
           "red": 19632,
           "amber": 0,
@@ -590,12 +590,12 @@
         {
           "id": "a-repair-window",
           "ok": true,
-          "detail": "{\"label\":\"Repair (1)\",\"text\":\"Repair schedule | 1 elements Download repair CSV Total repair volume 0.000 m3 ELEMENT KIND LEVEL BEFORE DIMENSIONS PROPOSED DIMENSIONS REPAIR DELTA BASIS REFERENCE W01 opening General Existing dimensions Remediated in-situ In-situ Synthetic survey S-PH01K W01 window repaired\"}"
+          "detail": "{\"label\":\"Repair (1)\",\"text\":\"Repair schedule | 1 elements Download repair CSV Total repair volume 0.000 m3 ELEMENT KIND LEVEL BEFORE DIMENSIONS PROPOSED DIMENSIONS REPAIR DELTA BASIS REFERENCE W01 opening Ground Existing dimensions Remediated in-situ In-situ Synthetic survey S-PH01K W01 window repaired\"}"
         },
         {
-          "id": "a-repair-level-reads-general",
+          "id": "a-repair-level-is-the-hosts",
           "ok": true,
-          "detail": "{\"observed\":\"W01 opening General\",\"window\":\"on Ground, host Wall 1\"}"
+          "detail": "{\"row\":\"W01 opening Ground\",\"window\":\"on Ground, host Wall 1\"}"
         },
         {
           "id": "a-materials-none",
@@ -615,7 +615,7 @@
         {
           "id": "a-clear-assignment-refuses-review",
           "ok": true,
-          "detail": "{\"counts\":{\"unassigned\":1,\"existing\":6,\"new\":0,\"demolished\":2,\"repaired\":1},\"blockers\":[\"844c92f7-6588-4480-a799-f7844719f3e7: Unassigned lifecycle prevents a complete before/proposed model.\"]}"
+          "detail": "{\"counts\":{\"unassigned\":1,\"existing\":6,\"new\":0,\"demolished\":2,\"repaired\":1},\"blockers\":[\"3c3bf20b-aabb-475d-95f7-7fe1b288ddc4: Unassigned lifecycle prevents a complete before/proposed model.\"]}"
         },
         {
           "id": "b-stored-statuses",
@@ -703,9 +703,9 @@
           "detail": "{\"copy\":{\"level\":\"Level 1\",\"lifecycle\":null},\"original\":\"new\"}"
         },
         {
-          "id": "c-copy-note-says-new-work-yet-copy-is-unassigned",
+          "id": "c-copy-note-says-start-unassigned-and-copy-is-unassigned",
           "ok": true,
-          "detail": "{\"note\":\"Copies start as new work\",\"copyStatus\":\"none\"}"
+          "detail": "{\"note\":\"Copies start unassigned\",\"copyStatus\":\"none\"}"
         },
         {
           "id": "c-copy-panel-row-unassigned",
@@ -895,7 +895,7 @@
           "green": 359,
           "blue": 14766
         },
-        "copyPreview": "w of copies\nA rectangular array\nRound the point above\nTo another level\nPut the copy on level\nGround\nLevel 1\nThe selection is on Ground.\nShift on the new level (x,y in mm; empty is straight above)\nCopy...\nCopy 1 slab to Level 1\n\n1 item will change. Nothing has changed yet.\n\n95bdd024 Ground slab 2 added\n\nCopies start as new work: an existing, demolished or repaired status is not copied.\n\nCopy\nCancel",
+        "copyPreview": " copies\nA rectangular array\nRound the point above\nTo another level\nPut the copy on level\nGround\nLevel 1\nThe selection is on Ground.\nShift on the new level (x,y in mm; empty is straight above)\nCopy...\nCopy 1 slab to Level 1\n\n1 item will change. Nothing has changed yet.\n\n0c2dfff2 Ground slab 2 added\n\nCopies start unassigned: an existing, demolished, new or repaired status is not copied.\n\nCopy\nCancel",
         "cHueLevel1": {
           "red": 18240,
           "amber": 0,
@@ -915,8 +915,8 @@
       "element": true,
       "width": 474,
       "height": 401,
-      "bytes": 50654,
-      "sha256": "5836332d56e8ec2e0de6a2ae1f4efb81422ef50aa81f59cc5ffc4b074e79089d"
+      "bytes": 50602,
+      "sha256": "d5eba63a56178b8f9f9cb8c42bac686119cc6f10e8e841c6e54f781d5491875f"
     },
     {
       "file": "runs-green/desktop-1280x800/02-a-3d-roof-shown-roof-red.png",
@@ -924,8 +924,8 @@
       "element": true,
       "width": 474,
       "height": 401,
-      "bytes": 56454,
-      "sha256": "88a7641fd1b0db406cc4268b28f53d8c9662ab59f4ce842061f498018f39e514"
+      "bytes": 56410,
+      "sha256": "0bb82737dbefc12795dd2c80a3d885ab96a5c29c0a3836c0bd7a035f15652107"
     },
     {
       "file": "runs-green/desktop-1280x800/03-a-3d-before-hidden.png",
@@ -933,8 +933,8 @@
       "element": true,
       "width": 474,
       "height": 401,
-      "bytes": 50643,
-      "sha256": "77a16da4befb6ed20dcf31b5491b6925ad9942d779f1bef21ddb4f7b474a1648"
+      "bytes": 50592,
+      "sha256": "97781e91eda074fa6d772d23e75cd7b53fc47490d3841b6d4aabe4de6c81f8f2"
     },
     {
       "file": "runs-green/desktop-1280x800/04-a-3d-before-hidden-filter.png",
@@ -942,8 +942,8 @@
       "element": true,
       "width": 473,
       "height": 252,
-      "bytes": 21973,
-      "sha256": "a8b51c8526d7f55bb0db944695df26ab57f2c87d23062887f91ebd433a4027b5"
+      "bytes": 21952,
+      "sha256": "6ca8a7375406d7b7dd9debee1956ce441c91e788615e8b97c74c144dd295ea44"
     },
     {
       "file": "runs-green/desktop-1280x800/05-a-stage-wall-breakdown.png",
@@ -951,8 +951,8 @@
       "element": false,
       "width": 1280,
       "height": 800,
-      "bytes": 85377,
-      "sha256": "45e9bf1f5c1dcf56ea887f3f01b0ee190ad206b495f298060214fe1409d8e67d"
+      "bytes": 85304,
+      "sha256": "d6c091afae573eeb4e5f1eb3c45469dd7adcbea2d268431f676babf22aeb0b80"
     },
     {
       "file": "runs-green/desktop-1280x800/06-a-demolition-schedule.png",
@@ -960,8 +960,8 @@
       "element": false,
       "width": 1280,
       "height": 800,
-      "bytes": 100387,
-      "sha256": "4eddbad762ab3d2a4406d915c6ac4cb5e829447c18d97e11facee559fe867dbc"
+      "bytes": 100239,
+      "sha256": "f432122e6c1aaa6314efad29514e0a78589a1f76d7a95e018e371aa3b9a08a5a"
     },
     {
       "file": "runs-green/desktop-1280x800/07-a-repair-schedule.png",
@@ -969,8 +969,8 @@
       "element": false,
       "width": 1280,
       "height": 800,
-      "bytes": 104261,
-      "sha256": "96ec2b409a657efa11e5b286aff35385c38fc51ebc98885c42c37272e1cb92cf"
+      "bytes": 104070,
+      "sha256": "82736fd1db868ed471a89da9fcbb7381e0dc1478da861da8909305704fa73807"
     },
     {
       "file": "runs-green/desktop-1280x800/08-b-3d-roof-hidden-floor-green.png",
@@ -978,8 +978,8 @@
       "element": true,
       "width": 474,
       "height": 401,
-      "bytes": 57856,
-      "sha256": "a68837c75e0765b19fd0d32c45856155949a8a3c7ffdc8836612dd160e99e55f"
+      "bytes": 57805,
+      "sha256": "cca4906271bd95d021c6342c7f746e0b00b766902055717229a242363c2cb6ec"
     },
     {
       "file": "runs-green/desktop-1280x800/09-b-3d-roof-shown-roof-amber.png",
@@ -987,8 +987,8 @@
       "element": true,
       "width": 474,
       "height": 401,
-      "bytes": 64106,
-      "sha256": "23ca402010758a72ba4052e6b7c5476b7718d3df0d191110ab774787297f759b"
+      "bytes": 64053,
+      "sha256": "e0458b225f665898c882d32f38e094d65b779e6ad62fba0c33f452d6c314c610"
     },
     {
       "file": "runs-green/desktop-1280x800/10-b-materials-schedule.png",
@@ -996,8 +996,8 @@
       "element": false,
       "width": 1280,
       "height": 800,
-      "bytes": 108604,
-      "sha256": "b31fbb8c5c03ac0b326b21de8a9cefdf43d8d064cd03cae16f2fdd0419198354"
+      "bytes": 108459,
+      "sha256": "d9bf54795adbeb2714288382a54d1eec0e9ce887f085d00f157f9414bb87d59a"
     },
     {
       "file": "runs-green/desktop-1280x800/11-b-repair-schedule.png",
@@ -1005,8 +1005,8 @@
       "element": false,
       "width": 1280,
       "height": 800,
-      "bytes": 103489,
-      "sha256": "54221ea1d82dd90d3db3687e2b453db2e56e4c4572f8928dd66f659f27727cd8"
+      "bytes": 103347,
+      "sha256": "123669e6991bee31d0a7ed146cc7be97cbf6a35670ed83df37dcb4784ad74a14"
     },
     {
       "file": "runs-green/desktop-1280x800/12-c-copy-preview.png",
@@ -1014,8 +1014,8 @@
       "element": false,
       "width": 1280,
       "height": 800,
-      "bytes": 159973,
-      "sha256": "bb1975832610355375bca50601c41a6eb214336bf82ccad8d8ea37d67a5a9ec1"
+      "bytes": 159937,
+      "sha256": "3fceeadb075b10149d3e549e75e186db6952b23317367d146b135612ea864b35"
     },
     {
       "file": "runs-green/desktop-1280x800/13-c-level1-3d-demolished-floor.png",
@@ -1023,8 +1023,8 @@
       "element": true,
       "width": 474,
       "height": 401,
-      "bytes": 33894,
-      "sha256": "79f6d46772d4eb26081f921c23024bcc4a0135990967ea9e2ed2c39082cd859a"
+      "bytes": 33837,
+      "sha256": "4c09e6e2021fd650d06080cbe5d2b67e29e360006ad003d55e187a549c72e559"
     },
     {
       "file": "runs-green/desktop-1280x800/14-c-all-levels-3d.png",
@@ -1032,8 +1032,8 @@
       "element": true,
       "width": 474,
       "height": 401,
-      "bytes": 58962,
-      "sha256": "19f2ae875d4169a0a25e2a6b8e761f220f5d57303e78eb5ba9c53424bfdeddaf"
+      "bytes": 58907,
+      "sha256": "b495a4faaa1e0eabe144ef59631006e027cfea9abfb2933600394f795a782b19"
     },
     {
       "file": "runs-green/desktop-1280x800/15-c-demolition-level1-slab.png",
@@ -1041,8 +1041,8 @@
       "element": false,
       "width": 1280,
       "height": 800,
-      "bytes": 98389,
-      "sha256": "82bbceac4ed41ac5ae21525171a8484276692ee47715a4bcc03250880ab36f38"
+      "bytes": 98242,
+      "sha256": "c799cd7fb9c1997ab11ce838d12284d1b97703cdf45542303334543eb1ac1bdb"
     },
     {
       "file": "runs-green/desktop-1280x800/16-d-restore-preview.png",
@@ -1050,8 +1050,8 @@
       "element": false,
       "width": 1280,
       "height": 800,
-      "bytes": 136777,
-      "sha256": "ee630a429b544f2740b2c2d83a9fb4b1fb0692c33286b1bbd7018b03ab3fb43b"
+      "bytes": 136757,
+      "sha256": "019035c8c0fa27710efa2f631dc288df89bf51f5228b9bdbeab976344baa0f03"
     },
     {
       "file": "runs-green/desktop-1280x800/17-d-restored-3d.png",
@@ -1059,8 +1059,8 @@
       "element": true,
       "width": 474,
       "height": 401,
-      "bytes": 56165,
-      "sha256": "b08a924ab8d8039a0e3bf883fe704a5714a9bcebcf3696fbb2c9247a60216406"
+      "bytes": 56118,
+      "sha256": "37aa76f1d7d21e39bdd68d79f0c6d1fe6680c1bb10dc00f8a57544211a072e85"
     },
     {
       "file": "runs-green/desktop-1280x800/18-final-reload-legend.png",
@@ -1140,8 +1140,8 @@
       "element": false,
       "width": 834,
       "height": 1112,
-      "bytes": 122018,
-      "sha256": "59184d13b456a3745a9a4016e237d4b5723d562006793f891d6daf37bd0bd655"
+      "bytes": 122203,
+      "sha256": "ca6a43594a58a54eb0ac82d1c5be26bcad6e30527989c86e0057690f425aaab3"
     },
     {
       "file": "runs-green/tablet-834x1112/08-b-3d-roof-hidden-floor-green.png",
@@ -1254,5 +1254,5 @@
   ],
   "browserErrors": [],
   "result": "PASS",
-  "finishedAt": "2026-11-06T23:18:31.940Z"
+  "finishedAt": "2026-11-07T03:36:46.287Z"
 }

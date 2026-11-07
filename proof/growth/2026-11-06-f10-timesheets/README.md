@@ -27,7 +27,7 @@ run and after it (recorded in each evidence JSON).
 
 My own clone `C:/repos/xray-engine-w-quality`, branch `feature/proof-ph01-1106`, code identical to the integration tip
 `0ad9b54558d63dc4fb366903633fe0611c7fb18c` (the branch head `f02b8faec` adds only the PH-01 proof folder). Dev server `vite dev` on 127.0.0.1:8122 started
-by me (process chain 63680 > 80668 > 58120, created 07:22 on 2026-11-07), stopped by me at the end after an identity check. Installed Chrome (channel
+by me (process chain 63680 > 80668 > 58120, created 07:22 on 2026-11-07; stopped by me after a PID, creation time and command line check when I restarted it after merging the integration tip; every run below ran on that first server). Installed Chrome (channel
 `chrome`) driven headless by Playwright with a fresh on-disk profile per run, desktop 1280x800 and tablet 834x1112, `requestPointerLock` refused in the page.
 The scale and the three runs are traced on the drawing with `page.mouse` (trusted pointer events); forms use locator clicks, typing and native select
 choice. Nothing installed. Synthetic fixture only: `proof/growth/2026-10-22-t11-stock-lengths-packs/fixture/Synthetic-T11-Room.pdf` (400 pt scale bar =

@@ -153,6 +153,8 @@ const EDITS = {
   "repair-other": { file: SC, from: 'for (const el of elements.filter((e) => e.lifecycle?.status === "repaired")) {', to: 'for (const el of elements.filter((e) => e.lifecycle?.status === "new")) {' },
   "stage-slab": { file: AS, from: "p.slabs = p.slabs.filter(present);", to: "p.slabs = p.slabs;" },
   "copy-keeps-status": { file: TR, from: "    delete item.lifecycle;", to: "    void item.lifecycle;" },
+  "repair-level-general": { file: SC, from: 'const levelId = "levelId" in el ? el.levelId : (p.walls.find((w) => w.id === el.wallId)?.levelId ?? "");', to: 'const levelId = "levelId" in el ? el.levelId : "";' },
+  "copy-note-wording": { file: TR, from: 'notes.add("Copies start unassigned: an existing, demolished, new or repaired status is not copied.");', to: 'notes.add("Copies start as new work: an existing, demolished or repaired status is not copied.");' },
   "backup-drops-lifecycle": { file: WS, from: 'onClick={() => download(JSON.stringify(p, null, 2), "architect-design-backup.json")}', to: 'onClick={() => download(JSON.stringify(p, (k, v) => (k === "lifecycle" ? undefined : v), 2), "architect-design-backup.json")}' },
   "restore-reference": { file: MD, from: "  reference: z.string().trim().min(1).max(500),\n}).strict().optional();", to: "  reference: z.string().trim().max(500),\n}).strict().optional();" },
 };
@@ -169,9 +171,9 @@ const TAGS = {
   "b-demolition-none": ["demolition-slab", "demolition-roof"], "b-salvage-none": ["demolition-slab", "demolition-roof"],
   "c-demolition-copy": ["demolition-slab", "demolition-roof"], "c-salvage-copy": ["demolition-slab", "demolition-roof"],
   "b-materials-new-slab": ["materials-slab"], "c-materials-new-slab": ["materials-slab"],
-  "a-repair-window": ["repair-other"], "a-repair-level-reads-general": ["repair-other"], "b-repair-roof": ["repair-other"], "c-repair-roof": ["repair-other"],
+  "a-repair-window": ["repair-other"], "a-repair-level-is-the-hosts": ["repair-other", "repair-level-general"], "b-repair-roof": ["repair-other"], "c-repair-roof": ["repair-other"],
   "a-stage-excluded": ["stage-slab"], "b-stage-excluded": ["stage-slab"], "c-stage-excluded": ["stage-slab"],
-  "c-copy-stored-unassigned": ["copy-keeps-status"], "c-copy-panel-row-unassigned": ["copy-keeps-status"], "c-copy-note-says-new-work-yet-copy-is-unassigned": ["copy-keeps-status"],
+  "c-copy-stored-unassigned": ["copy-keeps-status"], "c-copy-panel-row-unassigned": ["copy-keeps-status"], "c-copy-note-says-start-unassigned-and-copy-is-unassigned": ["copy-keeps-status", "copy-note-wording"],
   "d-backup-file-holds-lifecycle": ["backup-drops-lifecycle"], "d-restore-statuses": ["backup-drops-lifecycle"], "d-restore-panel-counts": ["backup-drops-lifecycle"],
   "d-restore-again-same": ["backup-drops-lifecycle"], "final-reload-statuses": ["backup-drops-lifecycle"], "final-reload-panel-counts": ["backup-drops-lifecycle"],
   "d-tampered-reference-refused": ["restore-reference"], "d-tampered-design-unchanged": ["backup-drops-lifecycle"],
@@ -476,8 +478,8 @@ async function journey(browser, vp) {
         { label: salvLabel, net: num(salv, "Net demolished volume"), expected: DEMO_A.volume, bulk });
       const rep = await tab("Repair"), repLabel = await tabLabel("Repair");
       check("a-repair-window", /^Repair \(1\)$/.test(repLabel) && /W01 opening \S+ Existing dimensions Remediated in-situ In-situ /.test(rep) && near(num(rep, "Total repair volume"), 0, 5e-4) && !/ wall /.test(rep), { label: repLabel, text: rep.slice(0, 300) });
-      // OBSERVATION (not a defect of the row's sentence): the window is on Ground but the Repair schedule gives its level as "General" (an opening has no level of its own and the schedule does not look at its host).
-      check("a-repair-level-reads-general", /W01 opening General /.test(rep), { observed: "W01 opening General", window: "on Ground, host Wall 1" });
+      // An opening has no level of its own: the Repair schedule lists the window on the level of its host wall (it read "General" before commit 7ca7a08bb).
+      check("a-repair-level-is-the-hosts", /W01 opening Ground /.test(rep) && !/ General /.test(rep), { row: "W01 opening Ground", window: "on Ground, host Wall 1" });
       await shot("a-repair-schedule", ".alteration-stage-quantities", { inRed: false });
       const mat = await tab("Materials"), matLabel = await tabLabel("Materials");
       check("a-materials-none", /^Materials & sync \(0\)$/.test(matLabel) && /No new or repaired material layers in this project\./.test(mat) && near(num(mat, "Total net volume"), 0, 5e-4), { label: matLabel });
@@ -597,8 +599,8 @@ async function journey(browser, vp) {
       const copy = project.slabs.find((s) => s.name === COPY_NAME), level1 = project.levels[1];
       const orig = project.slabs.find((s) => s.name === SLAB.name);
       check("c-copy-stored-unassigned", !!copy && copy.levelId === level1.id && copy.lifecycle === undefined && copy.thickness === SLAB.thickness && JSON.stringify(copy.points) === JSON.stringify(SLAB.points) && orig.lifecycle?.status === "new" && orig.levelId === project.levels[0].id, { copy: copy && { level: copy.levelId === level1.id ? "Level 1" : "other", lifecycle: copy.lifecycle ?? null }, original: orig.lifecycle?.status });
-      // OBSERVATION: the preview says copies "start as new work", yet the copy is Unassigned (not New)
-      check("c-copy-note-says-new-work-yet-copy-is-unassigned", /Copies start as new work: an existing, demolished or repaired status is not copied\./.test(previewText) && copy?.lifecycle === undefined, { note: "Copies start as new work", copyStatus: copy?.lifecycle?.status ?? "none" });
+      // The preview says what happens: a copy starts Unassigned (it said "start as new work" before commit f5652fa44, while the copy was Unassigned, not New).
+      check("c-copy-note-says-start-unassigned-and-copy-is-unassigned", /Copies start unassigned: an existing, demolished, new or repaired status is not copied\./.test(previewText) && !/new work/.test(previewText) && copy?.lifecycle === undefined, { note: "Copies start unassigned", copyStatus: copy?.lifecycle?.status ?? "none" });
       await openPanel();
       const rows = await panelRows(page);
       const r = rows.find((x) => x.name === COPY_NAME);

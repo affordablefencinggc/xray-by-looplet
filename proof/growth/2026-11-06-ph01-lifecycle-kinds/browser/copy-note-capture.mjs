@@ -33,7 +33,7 @@ for (const vp of viewports) {
   await page.getByLabel("Copy as").selectOption("level");
   await page.getByLabel("Put the copy on level").selectOption({ label: "Level 1" });
   await page.getByRole("button", { name: "Copy…", exact: true }).click();
-  const note = page.getByText("Copies start as new work", { exact: false }).first();
+  const note = page.getByText("Copies start unassigned", { exact: false }).first();
   await note.waitFor();
   await note.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
   await page.waitForTimeout(400);

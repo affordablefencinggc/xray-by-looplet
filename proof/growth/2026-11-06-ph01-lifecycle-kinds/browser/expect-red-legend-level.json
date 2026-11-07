@@ -3,16 +3,16 @@
   "mode": "expect-red",
   "variant": "legend-level",
   "baseUrl": "http://127.0.0.1:8122/",
-  "startedAt": "2026-11-06T23:27:38.218Z",
+  "startedAt": "2026-11-07T03:46:01.361Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "harness": {
     "file": "browser/ph01-kinds.mjs",
-    "sha256": "e215d753e5905f9d3cc83c6929af24c600ba58d8ddc23cccc4f763581609820a"
+    "sha256": "bbcfced3cf5cc0d1dca2bbbf38211f30aa2aa7621477da6ef3fc52d2038343e3"
   },
   "source": {
-    "commit": "0ad9b54558d63dc4fb366903633fe0611c7fb18c",
-    "subject": "docs(register): wave 88: B-13 updated, stays partial and not met (fourteen modules refuse a full-storage write in words, 119 checks per size; the BCF panel and the location dialog no longer print the raw exception; the nearly full project record is measured and waits for the journal fix); 98 of 375 verified",
+    "commit": "f5652fa44c256209b5869b6de2e83a9f994c02eb",
+    "subject": "fix(PH-01): the copy preview says copies start unassigned (a copy carries no status, and the note said new work); the existing C-08 test follows the wording (test first: 1 of 2 red on the previous code, 2 of 2 green, red again with the note broken on purpose)",
     "changes": "",
     "changesAfterRun": "",
     "srcDiffAfterRun": ""
@@ -98,7 +98,7 @@
         {
           "id": "break-modules-fetched-fresh",
           "ok": true,
-          "detail": "{\"attempts\":1,\"breakStartedAtMs\":1794007680379,\"loads\":[{\"file\":\"src/studio/architect/lifecycleAppearance.ts\",\"stamp\":1794007680427,\"transferSize\":5661}]}"
+          "detail": "{\"attempts\":1,\"breakStartedAtMs\":1794023180687,\"loads\":[{\"file\":\"src/studio/architect/lifecycleAppearance.ts\",\"stamp\":1794023180714,\"transferSize\":5661}]}"
         },
         {
           "id": "a-stored-design-loaded-again",
@@ -178,12 +178,12 @@
         {
           "id": "a-repair-window",
           "ok": true,
-          "detail": "{\"label\":\"Repair (1)\",\"text\":\"Repair schedule | 1 elements Download repair CSV Total repair volume 0.000 m3 ELEMENT KIND LEVEL BEFORE DIMENSIONS PROPOSED DIMENSIONS REPAIR DELTA BASIS REFERENCE W01 opening General Existing dimensions Remediated in-situ In-situ Synthetic survey S-PH01K W01 window repaired\"}"
+          "detail": "{\"label\":\"Repair (1)\",\"text\":\"Repair schedule | 1 elements Download repair CSV Total repair volume 0.000 m3 ELEMENT KIND LEVEL BEFORE DIMENSIONS PROPOSED DIMENSIONS REPAIR DELTA BASIS REFERENCE W01 opening Ground Existing dimensions Remediated in-situ In-situ Synthetic survey S-PH01K W01 window repaired\"}"
         },
         {
-          "id": "a-repair-level-reads-general",
+          "id": "a-repair-level-is-the-hosts",
           "ok": true,
-          "detail": "{\"observed\":\"W01 opening General\",\"window\":\"on Ground, host Wall 1\"}"
+          "detail": "{\"row\":\"W01 opening Ground\",\"window\":\"on Ground, host Wall 1\"}"
         },
         {
           "id": "a-materials-none",
@@ -203,7 +203,7 @@
         {
           "id": "a-clear-assignment-refuses-review",
           "ok": true,
-          "detail": "{\"counts\":{\"unassigned\":1,\"existing\":6,\"new\":0,\"demolished\":2,\"repaired\":1},\"blockers\":[\"814d115a-b776-4514-8fa8-02113259a87a: Unassigned lifecycle prevents a complete before/proposed model.\"]}"
+          "detail": "{\"counts\":{\"unassigned\":1,\"existing\":6,\"new\":0,\"demolished\":2,\"repaired\":1},\"blockers\":[\"6125a9d2-792b-4c83-8a92-516464ab0e8a: Unassigned lifecycle prevents a complete before/proposed model.\"]}"
         },
         {
           "id": "b-stored-statuses",
@@ -291,9 +291,9 @@
           "detail": "{\"copy\":{\"level\":\"Level 1\",\"lifecycle\":null},\"original\":\"new\"}"
         },
         {
-          "id": "c-copy-note-says-new-work-yet-copy-is-unassigned",
+          "id": "c-copy-note-says-start-unassigned-and-copy-is-unassigned",
           "ok": true,
-          "detail": "{\"note\":\"Copies start as new work\",\"copyStatus\":\"none\"}"
+          "detail": "{\"note\":\"Copies start unassigned\",\"copyStatus\":\"none\"}"
         },
         {
           "id": "c-copy-panel-row-unassigned",
@@ -468,7 +468,7 @@
           "loads": [
             {
               "file": "src/studio/architect/lifecycleAppearance.ts",
-              "stamp": 1794007680427,
+              "stamp": 1794023180714,
               "transferSize": 5661
             }
           ]
@@ -497,7 +497,7 @@
           "green": 393,
           "blue": 15174
         },
-        "copyPreview": "w of copies\nA rectangular array\nRound the point above\nTo another level\nPut the copy on level\nGround\nLevel 1\nThe selection is on Ground.\nShift on the new level (x,y in mm; empty is straight above)\nCopy...\nCopy 1 slab to Level 1\n\n1 item will change. Nothing has changed yet.\n\n814ef94a Ground slab 2 added\n\nCopies start as new work: an existing, demolished or repaired status is not copied.\n\nCopy\nCancel",
+        "copyPreview": " copies\nA rectangular array\nRound the point above\nTo another level\nPut the copy on level\nGround\nLevel 1\nThe selection is on Ground.\nShift on the new level (x,y in mm; empty is straight above)\nCopy...\nCopy 1 slab to Level 1\n\n1 item will change. Nothing has changed yet.\n\nebd37f14 Ground slab 2 added\n\nCopies start unassigned: an existing, demolished, new or repaired status is not copied.\n\nCopy\nCancel",
         "cHueLevel1": {
           "red": 19632,
           "amber": 0,
@@ -509,7 +509,7 @@
       "browserErrors": [],
       "break": {
         "variant": "legend-level",
-        "startedAtMs": 1794007680379,
+        "startedAtMs": 1794023180687,
         "edits": [
           {
             "key": "legend-level",
@@ -564,7 +564,7 @@
         {
           "id": "break-modules-fetched-fresh",
           "ok": true,
-          "detail": "{\"attempts\":1,\"breakStartedAtMs\":1794007777237,\"loads\":[{\"file\":\"src/studio/architect/lifecycleAppearance.ts\",\"stamp\":1794007777257,\"transferSize\":5661}]}"
+          "detail": "{\"attempts\":1,\"breakStartedAtMs\":1794023269553,\"loads\":[{\"file\":\"src/studio/architect/lifecycleAppearance.ts\",\"stamp\":1794023269570,\"transferSize\":5661}]}"
         },
         {
           "id": "a-stored-design-loaded-again",
@@ -644,12 +644,12 @@
         {
           "id": "a-repair-window",
           "ok": true,
-          "detail": "{\"label\":\"Repair (1)\",\"text\":\"Repair schedule | 1 elements Download repair CSV Total repair volume 0.000 m3 ELEMENT KIND LEVEL BEFORE DIMENSIONS PROPOSED DIMENSIONS REPAIR DELTA BASIS REFERENCE W01 opening General Existing dimensions Remediated in-situ In-situ Synthetic survey S-PH01K W01 window repaired\"}"
+          "detail": "{\"label\":\"Repair (1)\",\"text\":\"Repair schedule | 1 elements Download repair CSV Total repair volume 0.000 m3 ELEMENT KIND LEVEL BEFORE DIMENSIONS PROPOSED DIMENSIONS REPAIR DELTA BASIS REFERENCE W01 opening Ground Existing dimensions Remediated in-situ In-situ Synthetic survey S-PH01K W01 window repaired\"}"
         },
         {
-          "id": "a-repair-level-reads-general",
+          "id": "a-repair-level-is-the-hosts",
           "ok": true,
-          "detail": "{\"observed\":\"W01 opening General\",\"window\":\"on Ground, host Wall 1\"}"
+          "detail": "{\"row\":\"W01 opening Ground\",\"window\":\"on Ground, host Wall 1\"}"
         },
         {
           "id": "a-materials-none",
@@ -669,7 +669,7 @@
         {
           "id": "a-clear-assignment-refuses-review",
           "ok": true,
-          "detail": "{\"counts\":{\"unassigned\":1,\"existing\":6,\"new\":0,\"demolished\":2,\"repaired\":1},\"blockers\":[\"b0ee2ed1-c13d-43cb-a1fa-cb0690e1041a: Unassigned lifecycle prevents a complete before/proposed model.\"]}"
+          "detail": "{\"counts\":{\"unassigned\":1,\"existing\":6,\"new\":0,\"demolished\":2,\"repaired\":1},\"blockers\":[\"05e2d8ed-6a64-4489-b6c4-db102d941227: Unassigned lifecycle prevents a complete before/proposed model.\"]}"
         },
         {
           "id": "b-stored-statuses",
@@ -757,9 +757,9 @@
           "detail": "{\"copy\":{\"level\":\"Level 1\",\"lifecycle\":null},\"original\":\"new\"}"
         },
         {
-          "id": "c-copy-note-says-new-work-yet-copy-is-unassigned",
+          "id": "c-copy-note-says-start-unassigned-and-copy-is-unassigned",
           "ok": true,
-          "detail": "{\"note\":\"Copies start as new work\",\"copyStatus\":\"none\"}"
+          "detail": "{\"note\":\"Copies start unassigned\",\"copyStatus\":\"none\"}"
         },
         {
           "id": "c-copy-panel-row-unassigned",
@@ -934,7 +934,7 @@
           "loads": [
             {
               "file": "src/studio/architect/lifecycleAppearance.ts",
-              "stamp": 1794007777257,
+              "stamp": 1794023269570,
               "transferSize": 5661
             }
           ]
@@ -963,7 +963,7 @@
           "green": 359,
           "blue": 14766
         },
-        "copyPreview": "w of copies\nA rectangular array\nRound the point above\nTo another level\nPut the copy on level\nGround\nLevel 1\nThe selection is on Ground.\nShift on the new level (x,y in mm; empty is straight above)\nCopy...\nCopy 1 slab to Level 1\n\n1 item will change. Nothing has changed yet.\n\nec946a8b Ground slab 2 added\n\nCopies start as new work: an existing, demolished or repaired status is not copied.\n\nCopy\nCancel",
+        "copyPreview": " copies\nA rectangular array\nRound the point above\nTo another level\nPut the copy on level\nGround\nLevel 1\nThe selection is on Ground.\nShift on the new level (x,y in mm; empty is straight above)\nCopy...\nCopy 1 slab to Level 1\n\n1 item will change. Nothing has changed yet.\n\n93fd9dbb Ground slab 2 added\n\nCopies start unassigned: an existing, demolished, new or repaired status is not copied.\n\nCopy\nCancel",
         "cHueLevel1": {
           "red": 18240,
           "amber": 0,
@@ -975,7 +975,7 @@
       "browserErrors": [],
       "break": {
         "variant": "legend-level",
-        "startedAtMs": 1794007777237,
+        "startedAtMs": 1794023269553,
         "edits": [
           {
             "key": "legend-level",
@@ -1013,8 +1013,8 @@
       "element": true,
       "width": 474,
       "height": 401,
-      "bytes": 50602,
-      "sha256": "d5eba63a56178b8f9f9cb8c42bac686119cc6f10e8e841c6e54f781d5491875f"
+      "bytes": 50654,
+      "sha256": "5836332d56e8ec2e0de6a2ae1f4efb81422ef50aa81f59cc5ffc4b074e79089d"
     },
     {
       "file": "runs-expect-red-legend-level/desktop-1280x800/02-a-demolition-schedule.png",
@@ -1022,8 +1022,8 @@
       "element": false,
       "width": 1280,
       "height": 800,
-      "bytes": 100239,
-      "sha256": "f432122e6c1aaa6314efad29514e0a78589a1f76d7a95e018e371aa3b9a08a5a"
+      "bytes": 100387,
+      "sha256": "4eddbad762ab3d2a4406d915c6ac4cb5e829447c18d97e11facee559fe867dbc"
     },
     {
       "file": "runs-expect-red-legend-level/desktop-1280x800/03-b-3d-roof-hidden-floor-green.png",
@@ -1031,8 +1031,8 @@
       "element": true,
       "width": 474,
       "height": 401,
-      "bytes": 57805,
-      "sha256": "cca4906271bd95d021c6342c7f746e0b00b766902055717229a242363c2cb6ec"
+      "bytes": 57856,
+      "sha256": "a68837c75e0765b19fd0d32c45856155949a8a3c7ffdc8836612dd160e99e55f"
     },
     {
       "file": "runs-expect-red-legend-level/desktop-1280x800/04-b-materials-schedule.png",
@@ -1040,8 +1040,8 @@
       "element": false,
       "width": 1280,
       "height": 800,
-      "bytes": 108459,
-      "sha256": "d9bf54795adbeb2714288382a54d1eec0e9ce887f085d00f157f9414bb87d59a"
+      "bytes": 108604,
+      "sha256": "b31fbb8c5c03ac0b326b21de8a9cefdf43d8d064cd03cae16f2fdd0419198354"
     },
     {
       "file": "runs-expect-red-legend-level/desktop-1280x800/05-c-level1-3d-demolished-floor.png",
@@ -1049,8 +1049,8 @@
       "element": true,
       "width": 474,
       "height": 401,
-      "bytes": 33679,
-      "sha256": "f677cb17cf6f1a9c661f70b15be2ff348ccc405dce7820676274ca778c19cbaf"
+      "bytes": 33736,
+      "sha256": "a02e8cf9ba5cbf262bfac6372e3269942cc2bdce9cf6296f92809eb6a5cffe67"
     },
     {
       "file": "runs-expect-red-legend-level/tablet-834x1112/01-a-3d-roof-hidden-floor-red.png",
@@ -1139,5 +1139,5 @@
       "missingFailures": []
     }
   ],
-  "finishedAt": "2026-11-06T23:30:49.061Z"
+  "finishedAt": "2026-11-07T03:48:58.776Z"
 }
