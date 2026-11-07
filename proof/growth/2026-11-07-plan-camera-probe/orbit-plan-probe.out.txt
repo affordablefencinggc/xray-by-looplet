@@ -1,0 +1,31 @@
+three 0.185.1 OrbitControls, camera.up changed after the controls were built, as SourceModelViewer.tsx does for the Plan view
+spin = how far the camera was swung about the vertical axis (a horizontal drag); tilt = degrees from straight above (a vertical drag)
+roll = how far the horizon is turned (0 = level); upright = the world's vertical on the screen (positive = the right way up; a level camera at tilt t gives sin t)
+
+== iso (the viewer's default)
+   tilt 40  spin   0   roll   0 deg   upright  0.64   level
+   tilt 40  spin  90   roll   0 deg   upright  0.64   level
+   tilt 40  spin 180   roll   0 deg   upright  0.64   level
+   tilt 40  spin 270   roll   0 deg   upright  0.64   level
+   tilt 75  spin   0   roll   0 deg   upright  0.97   level
+   tilt 75  spin  90   roll   0 deg   upright  0.97   level
+   tilt 75  spin 180   roll   0 deg   upright  0.97   level
+   tilt 75  spin 270   roll   0 deg   upright  0.97   level
+== plan AS BUILT (up = 0,0,-1)
+   tilt 40  spin   0   roll   0 deg   upright  0.64   level
+   tilt 40  spin  90   roll  40 deg   upright     0   ON ITS SIDE
+   tilt 40  spin 180   roll   0 deg   upright -0.64   UPSIDE DOWN
+   tilt 40  spin 270   roll -40 deg   upright     0   ON ITS SIDE
+   tilt 75  spin   0   roll   0 deg   upright  0.97   level
+   tilt 75  spin  90   roll  75 deg   upright     0   ON ITS SIDE
+   tilt 75  spin 180   roll   0 deg   upright -0.97   UPSIDE DOWN
+   tilt 75  spin 270   roll -75 deg   upright     0   ON ITS SIDE
+== plan PROPOSED (up stays +Y, camera 1% of the extent south of straight above)
+   tilt 40  spin   0   roll   0 deg   upright  0.64   level
+   tilt 40  spin  90   roll   0 deg   upright  0.64   level
+   tilt 40  spin 180   roll   0 deg   upright  0.64   level
+   tilt 40  spin 270   roll   0 deg   upright  0.64   level
+   tilt 75  spin   0   roll   0 deg   upright  0.97   level
+   tilt 75  spin  90   roll   0 deg   upright  0.97   level
+   tilt 75  spin 180   roll   0 deg   upright  0.97   level
+   tilt 75  spin 270   roll   0 deg   upright  0.97   level

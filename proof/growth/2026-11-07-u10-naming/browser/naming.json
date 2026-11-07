@@ -1,0 +1,2402 @@
+{
+  "schema": "xray.u10-naming.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-07T00:34:13.376Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "26c7ed55ff9e90d2089056981e209b698aabb269",
+    "subject": "fix(U-10): batch edit, batch delete and Move/Copy previews name every object by where it is",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/dimensions",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "dimensions",
+          "checks": [
+            {
+              "name": "the design has six dimensions (four at -650, one on each of four different walls, and two on the fifth wall) and two free dimensions",
+              "ok": true,
+              "detail": {
+                "dims": [
+                  [
+                    "2f62",
+                    -650
+                  ],
+                  [
+                    "dac0",
+                    -650
+                  ],
+                  [
+                    "1249",
+                    -650
+                  ],
+                  [
+                    "63d0",
+                    -650
+                  ],
+                  [
+                    "8290",
+                    -900
+                  ],
+                  [
+                    "8290",
+                    500
+                  ]
+                ],
+                "free": 2
+              }
+            },
+            {
+              "name": "batch edit: the dimension offset set to -700 shows the preview titled for six dimensions, counts 6 and says nothing has changed yet, and the saved design is byte for byte as it was",
+              "ok": true
+            },
+            {
+              "name": "it lists the six dimensions, once each",
+              "ok": true,
+              "detail": [
+                "aba7a3af",
+                "534c8952",
+                "ff1b84e8",
+                "493c9f99",
+                "00000000",
+                "00000000"
+              ]
+            },
+            {
+              "name": "each row says which wall its dimension is on and what offset it has: no two rows read the same",
+              "ok": true,
+              "detail": {
+                "ok": true,
+                "wrong": [],
+                "labels": [
+                  "Dimension of Wall 1, offset -650",
+                  "Dimension of Wall 2, offset -650",
+                  "Dimension of Wall 3, offset -650",
+                  "Dimension of Wall 4, offset -650",
+                  "Dimension of Wall 5, offset -900",
+                  "Dimension of Wall 5, offset 500"
+                ]
+              }
+            },
+            {
+              "name": "the four dimensions at -650 read as four different dimensions of four different walls (they read 'Dimension' four times before)",
+              "ok": true,
+              "detail": [
+                "Dimension of Wall 1, offset -650",
+                "Dimension of Wall 2, offset -650",
+                "Dimension of Wall 3, offset -650",
+                "Dimension of Wall 4, offset -650"
+              ]
+            },
+            {
+              "name": "each row still says what happens to its dimension: its offset before -> -700",
+              "ok": true,
+              "detail": [
+                "offset -650 -> -700",
+                "offset -650 -> -700",
+                "offset -650 -> -700",
+                "offset -650 -> -700",
+                "offset -900 -> -700",
+                "offset 500 -> -700"
+              ]
+            },
+            {
+              "name": "Cancel removes the preview and leaves the saved design and the Undo step as they were",
+              "ok": true
+            },
+            {
+              "name": "Apply sets the offset of the six dimensions to -700 and changes nothing else, as one saved change that Undo names",
+              "ok": true,
+              "detail": {
+                "revision": [
+                  2,
+                  3
+                ],
+                "label": "Undo: edit 6 dimensions"
+              }
+            },
+            {
+              "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "batch delete: the preview is titled for the six dimensions and the two free dimensions, counts 8 and says nothing has changed yet, and the saved design is as it was",
+              "ok": true
+            },
+            {
+              "name": "it lists the eight objects, once each, every row removed",
+              "ok": true,
+              "detail": [
+                [
+                  "aba7a3af",
+                  "removed"
+                ],
+                [
+                  "534c8952",
+                  "removed"
+                ],
+                [
+                  "ff1b84e8",
+                  "removed"
+                ],
+                [
+                  "493c9f99",
+                  "removed"
+                ],
+                [
+                  "00000000",
+                  "removed"
+                ],
+                [
+                  "00000000",
+                  "removed"
+                ],
+                [
+                  "00000000",
+                  "removed"
+                ],
+                [
+                  "00000000",
+                  "removed"
+                ]
+              ]
+            },
+            {
+              "name": "each row says which dimension it is, by wall and offset, or which free dimension, by its two ends: no two rows read the same",
+              "ok": true,
+              "detail": {
+                "ok": true,
+                "wrong": [],
+                "labels": [
+                  "Dimension of Wall 1, offset -650",
+                  "Dimension of Wall 2, offset -650",
+                  "Dimension of Wall 3, offset -650",
+                  "Dimension of Wall 4, offset -650",
+                  "Dimension of Wall 5, offset -900",
+                  "Dimension of Wall 5, offset 500",
+                  "Free dimension from 0, 0 to 9000, 0",
+                  "Free dimension from 12000, -1500 to 16000, -1500"
+                ]
+              }
+            },
+            {
+              "name": "Cancel leaves the saved design as it was",
+              "ok": true
+            },
+            {
+              "name": "Apply deletes the six dimensions and the two free dimensions and nothing else",
+              "ok": true,
+              "detail": {
+                "dimensions": 0,
+                "free": 0
+              }
+            },
+            {
+              "name": "one Undo brings them back",
+              "ok": true,
+              "detail": null
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/shapes",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "shapes",
+          "checks": [
+            {
+              "name": "the crowded design holds one reference line, two circles, two curves, a polyline, a spline, two instances of one block, two notes with the same words, six dimensions and two free dimensions",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "circles": 2,
+                "arcs": 2,
+                "polylines": 1,
+                "splines": 1,
+                "instances": 2,
+                "notes": 2,
+                "dimensions": 6,
+                "free": 2
+              }
+            },
+            {
+              "name": "batch delete of all nineteen: the preview counts 19, says nothing has changed yet, and the saved design is as it was",
+              "ok": true,
+              "detail": {
+                "count": "19"
+              }
+            },
+            {
+              "name": "it lists the nineteen objects, once each",
+              "ok": true,
+              "detail": {
+                "rows": 19
+              }
+            },
+            {
+              "name": "each row says where its object is, as the stored records give it, and no two rows read the same",
+              "ok": true,
+              "detail": {
+                "ok": true,
+                "wrong": [],
+                "labels": [
+                  "Reference line from 6000, -1800 to 6800, -1800",
+                  "Reference circle at 20000, 1000, radius 300",
+                  "Reference circle at 21500, 1000, radius 450",
+                  "Curve at 20000, 4000, radius 1000",
+                  "Curve at 23000, 4000, radius 1500",
+                  "Polyline of 3 points from 500, -1500",
+                  "Spline of 4 control points from 5000, 6500",
+                  "Block Marker at 21500, 4000",
+                  "Block Marker at 26000, 0",
+                  "Dimension of Wall 1, offset -650",
+                  "Dimension of Wall 2, offset -650",
+                  "Dimension of Wall 3, offset -650",
+                  "Dimension of Wall 4, offset -650",
+                  "Dimension of Wall 5, offset -900",
+                  "Dimension of Wall 5, offset 500",
+                  "Free dimension from 0, 0 to 9000, 0",
+                  "Free dimension from 12000, -1500 to 16000, -1500",
+                  "Note Check the sill at 4000, 2000",
+                  "Note Check the sill at 8000, 2000"
+                ]
+              }
+            },
+            {
+              "name": "the two instances of the block Marker read differently (by where each is inserted), and so do the two notes with the same words (by where each is placed)",
+              "ok": true,
+              "detail": {
+                "twoBlocks": [
+                  "Block Marker at 21500, 4000",
+                  "Block Marker at 26000, 0"
+                ],
+                "twoNotes": [
+                  "Note Check the sill at 4000, 2000",
+                  "Note Check the sill at 8000, 2000"
+                ]
+              }
+            },
+            {
+              "name": "Cancel leaves the saved design as it was",
+              "ok": true
+            },
+            {
+              "name": "batch edit: a circle radius of 600 for two circles and two curves lists the two circles, each by where it is",
+              "ok": true,
+              "detail": [
+                "Reference circle at 20000, 1000, radius 300",
+                "Reference circle at 21500, 1000, radius 450"
+              ]
+            },
+            {
+              "name": "each row says what happens to its circle: its radius before -> 600",
+              "ok": true,
+              "detail": [
+                "radius 300 -> 600",
+                "radius 450 -> 600"
+              ]
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/copy",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "copy",
+          "checks": [
+            {
+              "name": "copy: two circles copied twice shows the preview, counts 4 and says nothing has changed yet, and the saved design is byte for byte as it was",
+              "ok": true,
+              "detail": {
+                "count": "4"
+              }
+            },
+            {
+              "name": "it lists four added circles, each saying where its copy will be (they read 'Reference circle' four times before), and no two rows read the same",
+              "ok": true,
+              "detail": {
+                "labels": [
+                  "Reference circle at 20000, 4000, radius 300",
+                  "Reference circle at 21500, 4000, radius 450",
+                  "Reference circle at 20000, 7000, radius 300",
+                  "Reference circle at 21500, 7000, radius 450"
+                ],
+                "expected": [
+                  "Reference circle at 20000, 4000, radius 300",
+                  "Reference circle at 20000, 7000, radius 300",
+                  "Reference circle at 21500, 4000, radius 450",
+                  "Reference circle at 21500, 7000, radius 450"
+                ]
+              }
+            },
+            {
+              "name": "Cancel leaves the saved design and the Undo step as they were",
+              "ok": true
+            },
+            {
+              "name": "Apply makes the four circles the preview listed (same ids, same places) and changes nothing else, as one saved change",
+              "ok": true,
+              "detail": {
+                "added": 4,
+                "revision": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "name": "one Undo takes the four copies away",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "move: two circles moved by 1000,0 lists the two circles, each by where it is now, with its centre before and after",
+              "ok": true,
+              "detail": [
+                [
+                  "Reference circle at 20000, 1000, radius 300",
+                  "center 20000, 1000 -> 21000, 1000"
+                ],
+                [
+                  "Reference circle at 21500, 1000, radius 450",
+                  "center 21500, 1000 -> 22500, 1000"
+                ]
+              ]
+            },
+            {
+              "name": "Cancel leaves the saved design as it was",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/dimensions",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "dimensions",
+          "checks": [
+            {
+              "name": "the design has six dimensions (four at -650, one on each of four different walls, and two on the fifth wall) and two free dimensions",
+              "ok": true,
+              "detail": {
+                "dims": [
+                  [
+                    "4854",
+                    -650
+                  ],
+                  [
+                    "b1b5",
+                    -650
+                  ],
+                  [
+                    "8198",
+                    -650
+                  ],
+                  [
+                    "2dd9",
+                    -650
+                  ],
+                  [
+                    "9c34",
+                    -900
+                  ],
+                  [
+                    "9c34",
+                    500
+                  ]
+                ],
+                "free": 2
+              }
+            },
+            {
+              "name": "batch edit: the dimension offset set to -700 shows the preview titled for six dimensions, counts 6 and says nothing has changed yet, and the saved design is byte for byte as it was",
+              "ok": true
+            },
+            {
+              "name": "it lists the six dimensions, once each",
+              "ok": true,
+              "detail": [
+                "7d64a916",
+                "98aa35f4",
+                "232ec292",
+                "e6a3cec6",
+                "00000000",
+                "00000000"
+              ]
+            },
+            {
+              "name": "each row says which wall its dimension is on and what offset it has: no two rows read the same",
+              "ok": true,
+              "detail": {
+                "ok": true,
+                "wrong": [],
+                "labels": [
+                  "Dimension of Wall 1, offset -650",
+                  "Dimension of Wall 2, offset -650",
+                  "Dimension of Wall 3, offset -650",
+                  "Dimension of Wall 4, offset -650",
+                  "Dimension of Wall 5, offset -900",
+                  "Dimension of Wall 5, offset 500"
+                ]
+              }
+            },
+            {
+              "name": "the four dimensions at -650 read as four different dimensions of four different walls (they read 'Dimension' four times before)",
+              "ok": true,
+              "detail": [
+                "Dimension of Wall 1, offset -650",
+                "Dimension of Wall 2, offset -650",
+                "Dimension of Wall 3, offset -650",
+                "Dimension of Wall 4, offset -650"
+              ]
+            },
+            {
+              "name": "each row still says what happens to its dimension: its offset before -> -700",
+              "ok": true,
+              "detail": [
+                "offset -650 -> -700",
+                "offset -650 -> -700",
+                "offset -650 -> -700",
+                "offset -650 -> -700",
+                "offset -900 -> -700",
+                "offset 500 -> -700"
+              ]
+            },
+            {
+              "name": "Cancel removes the preview and leaves the saved design and the Undo step as they were",
+              "ok": true
+            },
+            {
+              "name": "Apply sets the offset of the six dimensions to -700 and changes nothing else, as one saved change that Undo names",
+              "ok": true,
+              "detail": {
+                "revision": [
+                  2,
+                  3
+                ],
+                "label": "Undo: edit 6 dimensions"
+              }
+            },
+            {
+              "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "batch delete: the preview is titled for the six dimensions and the two free dimensions, counts 8 and says nothing has changed yet, and the saved design is as it was",
+              "ok": true
+            },
+            {
+              "name": "it lists the eight objects, once each, every row removed",
+              "ok": true,
+              "detail": [
+                [
+                  "7d64a916",
+                  "removed"
+                ],
+                [
+                  "98aa35f4",
+                  "removed"
+                ],
+                [
+                  "232ec292",
+                  "removed"
+                ],
+                [
+                  "e6a3cec6",
+                  "removed"
+                ],
+                [
+                  "00000000",
+                  "removed"
+                ],
+                [
+                  "00000000",
+                  "removed"
+                ],
+                [
+                  "00000000",
+                  "removed"
+                ],
+                [
+                  "00000000",
+                  "removed"
+                ]
+              ]
+            },
+            {
+              "name": "each row says which dimension it is, by wall and offset, or which free dimension, by its two ends: no two rows read the same",
+              "ok": true,
+              "detail": {
+                "ok": true,
+                "wrong": [],
+                "labels": [
+                  "Dimension of Wall 1, offset -650",
+                  "Dimension of Wall 2, offset -650",
+                  "Dimension of Wall 3, offset -650",
+                  "Dimension of Wall 4, offset -650",
+                  "Dimension of Wall 5, offset -900",
+                  "Dimension of Wall 5, offset 500",
+                  "Free dimension from 0, 0 to 9000, 0",
+                  "Free dimension from 12000, -1500 to 16000, -1500"
+                ]
+              }
+            },
+            {
+              "name": "Cancel leaves the saved design as it was",
+              "ok": true
+            },
+            {
+              "name": "Apply deletes the six dimensions and the two free dimensions and nothing else",
+              "ok": true,
+              "detail": {
+                "dimensions": 0,
+                "free": 0
+              }
+            },
+            {
+              "name": "one Undo brings them back",
+              "ok": true,
+              "detail": null
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/shapes",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "shapes",
+          "checks": [
+            {
+              "name": "the crowded design holds one reference line, two circles, two curves, a polyline, a spline, two instances of one block, two notes with the same words, six dimensions and two free dimensions",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "circles": 2,
+                "arcs": 2,
+                "polylines": 1,
+                "splines": 1,
+                "instances": 2,
+                "notes": 2,
+                "dimensions": 6,
+                "free": 2
+              }
+            },
+            {
+              "name": "batch delete of all nineteen: the preview counts 19, says nothing has changed yet, and the saved design is as it was",
+              "ok": true,
+              "detail": {
+                "count": "19"
+              }
+            },
+            {
+              "name": "it lists the nineteen objects, once each",
+              "ok": true,
+              "detail": {
+                "rows": 19
+              }
+            },
+            {
+              "name": "each row says where its object is, as the stored records give it, and no two rows read the same",
+              "ok": true,
+              "detail": {
+                "ok": true,
+                "wrong": [],
+                "labels": [
+                  "Reference line from 6000, -1800 to 6800, -1800",
+                  "Reference circle at 20000, 1000, radius 300",
+                  "Reference circle at 21500, 1000, radius 450",
+                  "Curve at 20000, 4000, radius 1000",
+                  "Curve at 23000, 4000, radius 1500",
+                  "Polyline of 3 points from 500, -1500",
+                  "Spline of 4 control points from 5000, 6500",
+                  "Block Marker at 21500, 4000",
+                  "Block Marker at 26000, 0",
+                  "Dimension of Wall 1, offset -650",
+                  "Dimension of Wall 2, offset -650",
+                  "Dimension of Wall 3, offset -650",
+                  "Dimension of Wall 4, offset -650",
+                  "Dimension of Wall 5, offset -900",
+                  "Dimension of Wall 5, offset 500",
+                  "Free dimension from 0, 0 to 9000, 0",
+                  "Free dimension from 12000, -1500 to 16000, -1500",
+                  "Note Check the sill at 4000, 2000",
+                  "Note Check the sill at 8000, 2000"
+                ]
+              }
+            },
+            {
+              "name": "the two instances of the block Marker read differently (by where each is inserted), and so do the two notes with the same words (by where each is placed)",
+              "ok": true,
+              "detail": {
+                "twoBlocks": [
+                  "Block Marker at 21500, 4000",
+                  "Block Marker at 26000, 0"
+                ],
+                "twoNotes": [
+                  "Note Check the sill at 4000, 2000",
+                  "Note Check the sill at 8000, 2000"
+                ]
+              }
+            },
+            {
+              "name": "Cancel leaves the saved design as it was",
+              "ok": true
+            },
+            {
+              "name": "batch edit: a circle radius of 600 for two circles and two curves lists the two circles, each by where it is",
+              "ok": true,
+              "detail": [
+                "Reference circle at 20000, 1000, radius 300",
+                "Reference circle at 21500, 1000, radius 450"
+              ]
+            },
+            {
+              "name": "each row says what happens to its circle: its radius before -> 600",
+              "ok": true,
+              "detail": [
+                "radius 300 -> 600",
+                "radius 450 -> 600"
+              ]
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/copy",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "copy",
+          "checks": [
+            {
+              "name": "copy: two circles copied twice shows the preview, counts 4 and says nothing has changed yet, and the saved design is byte for byte as it was",
+              "ok": true,
+              "detail": {
+                "count": "4"
+              }
+            },
+            {
+              "name": "it lists four added circles, each saying where its copy will be (they read 'Reference circle' four times before), and no two rows read the same",
+              "ok": true,
+              "detail": {
+                "labels": [
+                  "Reference circle at 20000, 4000, radius 300",
+                  "Reference circle at 21500, 4000, radius 450",
+                  "Reference circle at 20000, 7000, radius 300",
+                  "Reference circle at 21500, 7000, radius 450"
+                ],
+                "expected": [
+                  "Reference circle at 20000, 4000, radius 300",
+                  "Reference circle at 20000, 7000, radius 300",
+                  "Reference circle at 21500, 4000, radius 450",
+                  "Reference circle at 21500, 7000, radius 450"
+                ]
+              }
+            },
+            {
+              "name": "Cancel leaves the saved design and the Undo step as they were",
+              "ok": true
+            },
+            {
+              "name": "Apply makes the four circles the preview listed (same ids, same places) and changes nothing else, as one saved change",
+              "ok": true,
+              "detail": {
+                "added": 4,
+                "revision": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "name": "one Undo takes the four copies away",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "move: two circles moved by 1000,0 lists the two circles, each by where it is now, with its centre before and after",
+              "ok": true,
+              "detail": [
+                [
+                  "Reference circle at 20000, 1000, radius 300",
+                  "center 20000, 1000 -> 21000, 1000"
+                ],
+                [
+                  "Reference circle at 21500, 1000, radius 450",
+                  "center 21500, 1000 -> 22500, 1000"
+                ]
+              ]
+            },
+            {
+              "name": "Cancel leaves the saved design as it was",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "six dimensions and two free dimensions selected and the dimension offset set to -700: the preview lists six rows, each naming its wall and its offset",
+      "file": "runs/desktop-1280x800/n1-dimensions-edit.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134856,
+      "sha256": "a5a8f0b94821915837541003923c1442dcbc9c32c4acce99d8940e04da6146b2"
+    },
+    {
+      "kind": "the same eight objects selected and Delete pressed: the preview lists the six dimensions by wall and offset and the two free dimensions by their ends",
+      "file": "runs/desktop-1280x800/n2-dimensions-delete.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130978,
+      "sha256": "3d6a41a010596430d7620da72efcd36d9dc3b3e048e959851155346291e1ac08"
+    },
+    {
+      "kind": "every shape, block, note and dimension of the crowded design selected and Delete pressed: nineteen rows, each naming where its object is",
+      "file": "runs/desktop-1280x800/n3-shapes-delete.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134890,
+      "sha256": "2f26046b133f8131b2b5b0b5370de05085bedf1c37d4cf2a11a9f9912ea405d7"
+    },
+    {
+      "kind": "the same preview scrolled to its last rows: the two blocks, the six dimensions, the two free dimensions and the two notes, each by where it is",
+      "file": "runs/desktop-1280x800/n3b-shapes-delete-end.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134507,
+      "sha256": "24025249b0a0d251818e829bf1239ff234f796b0a0e8e92afa58f3558e31f1f2"
+    },
+    {
+      "kind": "two circles copied twice: the preview lists the four copies by where each will be",
+      "file": "runs/desktop-1280x800/n4-copy-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126696,
+      "sha256": "e990da457d0fff8750b194bfec17a2d915300ce0feb5fcedf6ba3cacb8f65706"
+    },
+    {
+      "kind": "two circles moved by 1000,0: the preview lists each by where it is now and its centre before and after",
+      "file": "runs/desktop-1280x800/n5-move-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120656,
+      "sha256": "91fdb790ac0215d32992e017ffc9b7ea36142f8c798e4ade5f29d293aa644bef"
+    },
+    {
+      "kind": "six dimensions and two free dimensions selected and the dimension offset set to -700: the preview lists six rows, each naming its wall and its offset",
+      "file": "runs/tablet-834x1112/n1-dimensions-edit.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 153496,
+      "sha256": "f354b8773ea8a5bb6dd185f77ffdc415ac589a6336e2a3ec57221623e46d8b1b"
+    },
+    {
+      "kind": "the same eight objects selected and Delete pressed: the preview lists the six dimensions by wall and offset and the two free dimensions by their ends",
+      "file": "runs/tablet-834x1112/n2-dimensions-delete.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 153361,
+      "sha256": "9f1e6f6857656fb8f16e79acf96bf0aff85005c9fb115fa8a1e2983ffa9ec625"
+    },
+    {
+      "kind": "every shape, block, note and dimension of the crowded design selected and Delete pressed: nineteen rows, each naming where its object is",
+      "file": "runs/tablet-834x1112/n3-shapes-delete.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 149157,
+      "sha256": "9176138f8d4fbeaecfcb307b0d172f68c1f454db1072648e83192175d4e99e18"
+    },
+    {
+      "kind": "the same preview scrolled to its last rows: the two blocks, the six dimensions, the two free dimensions and the two notes, each by where it is",
+      "file": "runs/tablet-834x1112/n3b-shapes-delete-end.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 152788,
+      "sha256": "57f49b636faf84a0c3dee9e76ba74d0920541eada6f5112413691baea608d39c"
+    },
+    {
+      "kind": "two circles copied twice: the preview lists the four copies by where each will be",
+      "file": "runs/tablet-834x1112/n4-copy-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 150603,
+      "sha256": "daa323c92ba17c68b7d98b71a5c5af1ad323acada55edf95ffdc7dd419e102e4"
+    },
+    {
+      "kind": "two circles moved by 1000,0: the preview lists each by where it is now and its centre before and after",
+      "file": "runs/tablet-834x1112/n5-move-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 147357,
+      "sha256": "cea7d017f5470215239611e0a5a751b46bce054c355704b4690772f90bf596fc"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/dimensions",
+      "name": "the design has six dimensions (four at -650, one on each of four different walls, and two on the fifth wall) and two free dimensions",
+      "ok": true,
+      "detail": {
+        "dims": [
+          [
+            "2f62",
+            -650
+          ],
+          [
+            "dac0",
+            -650
+          ],
+          [
+            "1249",
+            -650
+          ],
+          [
+            "63d0",
+            -650
+          ],
+          [
+            "8290",
+            -900
+          ],
+          [
+            "8290",
+            500
+          ]
+        ],
+        "free": 2
+      }
+    },
+    {
+      "run": "desktop-1280x800/dimensions",
+      "name": "batch edit: the dimension offset set to -700 shows the preview titled for six dimensions, counts 6 and says nothing has changed yet, and the saved design is byte for byte as it was",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/dimensions",
+      "name": "it lists the six dimensions, once each",
+      "ok": true,
+      "detail": [
+        "aba7a3af",
+        "534c8952",
+        "ff1b84e8",
+        "493c9f99",
+        "00000000",
+        "00000000"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/dimensions",
+      "name": "each row says which wall its dimension is on and what offset it has: no two rows read the same",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "wrong": [],
+        "labels": [
+          "Dimension of Wall 1, offset -650",
+          "Dimension of Wall 2, offset -650",
+          "Dimension of Wall 3, offset -650",
+          "Dimension of Wall 4, offset -650",
+          "Dimension of Wall 5, offset -900",
+          "Dimension of Wall 5, offset 500"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/dimensions",
+      "name": "the four dimensions at -650 read as four different dimensions of four different walls (they read 'Dimension' four times before)",
+      "ok": true,
+      "detail": [
+        "Dimension of Wall 1, offset -650",
+        "Dimension of Wall 2, offset -650",
+        "Dimension of Wall 3, offset -650",
+        "Dimension of Wall 4, offset -650"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/dimensions",
+      "name": "each row still says what happens to its dimension: its offset before -> -700",
+      "ok": true,
+      "detail": [
+        "offset -650 -> -700",
+        "offset -650 -> -700",
+        "offset -650 -> -700",
+        "offset -650 -> -700",
+        "offset -900 -> -700",
+        "offset 500 -> -700"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/dimensions",
+      "name": "Cancel removes the preview and leaves the saved design and the Undo step as they were",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/dimensions",
+      "name": "Apply sets the offset of the six dimensions to -700 and changes nothing else, as one saved change that Undo names",
+      "ok": true,
+      "detail": {
+        "revision": [
+          2,
+          3
+        ],
+        "label": "Undo: edit 6 dimensions"
+      }
+    },
+    {
+      "run": "desktop-1280x800/dimensions",
+      "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "desktop-1280x800/dimensions",
+      "name": "batch delete: the preview is titled for the six dimensions and the two free dimensions, counts 8 and says nothing has changed yet, and the saved design is as it was",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/dimensions",
+      "name": "it lists the eight objects, once each, every row removed",
+      "ok": true,
+      "detail": [
+        [
+          "aba7a3af",
+          "removed"
+        ],
+        [
+          "534c8952",
+          "removed"
+        ],
+        [
+          "ff1b84e8",
+          "removed"
+        ],
+        [
+          "493c9f99",
+          "removed"
+        ],
+        [
+          "00000000",
+          "removed"
+        ],
+        [
+          "00000000",
+          "removed"
+        ],
+        [
+          "00000000",
+          "removed"
+        ],
+        [
+          "00000000",
+          "removed"
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/dimensions",
+      "name": "each row says which dimension it is, by wall and offset, or which free dimension, by its two ends: no two rows read the same",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "wrong": [],
+        "labels": [
+          "Dimension of Wall 1, offset -650",
+          "Dimension of Wall 2, offset -650",
+          "Dimension of Wall 3, offset -650",
+          "Dimension of Wall 4, offset -650",
+          "Dimension of Wall 5, offset -900",
+          "Dimension of Wall 5, offset 500",
+          "Free dimension from 0, 0 to 9000, 0",
+          "Free dimension from 12000, -1500 to 16000, -1500"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/dimensions",
+      "name": "Cancel leaves the saved design as it was",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/dimensions",
+      "name": "Apply deletes the six dimensions and the two free dimensions and nothing else",
+      "ok": true,
+      "detail": {
+        "dimensions": 0,
+        "free": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/dimensions",
+      "name": "one Undo brings them back",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "desktop-1280x800/shapes",
+      "name": "the crowded design holds one reference line, two circles, two curves, a polyline, a spline, two instances of one block, two notes with the same words, six dimensions and two free dimensions",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "circles": 2,
+        "arcs": 2,
+        "polylines": 1,
+        "splines": 1,
+        "instances": 2,
+        "notes": 2,
+        "dimensions": 6,
+        "free": 2
+      }
+    },
+    {
+      "run": "desktop-1280x800/shapes",
+      "name": "batch delete of all nineteen: the preview counts 19, says nothing has changed yet, and the saved design is as it was",
+      "ok": true,
+      "detail": {
+        "count": "19"
+      }
+    },
+    {
+      "run": "desktop-1280x800/shapes",
+      "name": "it lists the nineteen objects, once each",
+      "ok": true,
+      "detail": {
+        "rows": 19
+      }
+    },
+    {
+      "run": "desktop-1280x800/shapes",
+      "name": "each row says where its object is, as the stored records give it, and no two rows read the same",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "wrong": [],
+        "labels": [
+          "Reference line from 6000, -1800 to 6800, -1800",
+          "Reference circle at 20000, 1000, radius 300",
+          "Reference circle at 21500, 1000, radius 450",
+          "Curve at 20000, 4000, radius 1000",
+          "Curve at 23000, 4000, radius 1500",
+          "Polyline of 3 points from 500, -1500",
+          "Spline of 4 control points from 5000, 6500",
+          "Block Marker at 21500, 4000",
+          "Block Marker at 26000, 0",
+          "Dimension of Wall 1, offset -650",
+          "Dimension of Wall 2, offset -650",
+          "Dimension of Wall 3, offset -650",
+          "Dimension of Wall 4, offset -650",
+          "Dimension of Wall 5, offset -900",
+          "Dimension of Wall 5, offset 500",
+          "Free dimension from 0, 0 to 9000, 0",
+          "Free dimension from 12000, -1500 to 16000, -1500",
+          "Note Check the sill at 4000, 2000",
+          "Note Check the sill at 8000, 2000"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/shapes",
+      "name": "the two instances of the block Marker read differently (by where each is inserted), and so do the two notes with the same words (by where each is placed)",
+      "ok": true,
+      "detail": {
+        "twoBlocks": [
+          "Block Marker at 21500, 4000",
+          "Block Marker at 26000, 0"
+        ],
+        "twoNotes": [
+          "Note Check the sill at 4000, 2000",
+          "Note Check the sill at 8000, 2000"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/shapes",
+      "name": "Cancel leaves the saved design as it was",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/shapes",
+      "name": "batch edit: a circle radius of 600 for two circles and two curves lists the two circles, each by where it is",
+      "ok": true,
+      "detail": [
+        "Reference circle at 20000, 1000, radius 300",
+        "Reference circle at 21500, 1000, radius 450"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/shapes",
+      "name": "each row says what happens to its circle: its radius before -> 600",
+      "ok": true,
+      "detail": [
+        "radius 300 -> 600",
+        "radius 450 -> 600"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/copy",
+      "name": "copy: two circles copied twice shows the preview, counts 4 and says nothing has changed yet, and the saved design is byte for byte as it was",
+      "ok": true,
+      "detail": {
+        "count": "4"
+      }
+    },
+    {
+      "run": "desktop-1280x800/copy",
+      "name": "it lists four added circles, each saying where its copy will be (they read 'Reference circle' four times before), and no two rows read the same",
+      "ok": true,
+      "detail": {
+        "labels": [
+          "Reference circle at 20000, 4000, radius 300",
+          "Reference circle at 21500, 4000, radius 450",
+          "Reference circle at 20000, 7000, radius 300",
+          "Reference circle at 21500, 7000, radius 450"
+        ],
+        "expected": [
+          "Reference circle at 20000, 4000, radius 300",
+          "Reference circle at 20000, 7000, radius 300",
+          "Reference circle at 21500, 4000, radius 450",
+          "Reference circle at 21500, 7000, radius 450"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/copy",
+      "name": "Cancel leaves the saved design and the Undo step as they were",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/copy",
+      "name": "Apply makes the four circles the preview listed (same ids, same places) and changes nothing else, as one saved change",
+      "ok": true,
+      "detail": {
+        "added": 4,
+        "revision": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/copy",
+      "name": "one Undo takes the four copies away",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "desktop-1280x800/copy",
+      "name": "move: two circles moved by 1000,0 lists the two circles, each by where it is now, with its centre before and after",
+      "ok": true,
+      "detail": [
+        [
+          "Reference circle at 20000, 1000, radius 300",
+          "center 20000, 1000 -> 21000, 1000"
+        ],
+        [
+          "Reference circle at 21500, 1000, radius 450",
+          "center 21500, 1000 -> 22500, 1000"
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/copy",
+      "name": "Cancel leaves the saved design as it was",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/dimensions",
+      "name": "the design has six dimensions (four at -650, one on each of four different walls, and two on the fifth wall) and two free dimensions",
+      "ok": true,
+      "detail": {
+        "dims": [
+          [
+            "4854",
+            -650
+          ],
+          [
+            "b1b5",
+            -650
+          ],
+          [
+            "8198",
+            -650
+          ],
+          [
+            "2dd9",
+            -650
+          ],
+          [
+            "9c34",
+            -900
+          ],
+          [
+            "9c34",
+            500
+          ]
+        ],
+        "free": 2
+      }
+    },
+    {
+      "run": "tablet-834x1112/dimensions",
+      "name": "batch edit: the dimension offset set to -700 shows the preview titled for six dimensions, counts 6 and says nothing has changed yet, and the saved design is byte for byte as it was",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/dimensions",
+      "name": "it lists the six dimensions, once each",
+      "ok": true,
+      "detail": [
+        "7d64a916",
+        "98aa35f4",
+        "232ec292",
+        "e6a3cec6",
+        "00000000",
+        "00000000"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/dimensions",
+      "name": "each row says which wall its dimension is on and what offset it has: no two rows read the same",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "wrong": [],
+        "labels": [
+          "Dimension of Wall 1, offset -650",
+          "Dimension of Wall 2, offset -650",
+          "Dimension of Wall 3, offset -650",
+          "Dimension of Wall 4, offset -650",
+          "Dimension of Wall 5, offset -900",
+          "Dimension of Wall 5, offset 500"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/dimensions",
+      "name": "the four dimensions at -650 read as four different dimensions of four different walls (they read 'Dimension' four times before)",
+      "ok": true,
+      "detail": [
+        "Dimension of Wall 1, offset -650",
+        "Dimension of Wall 2, offset -650",
+        "Dimension of Wall 3, offset -650",
+        "Dimension of Wall 4, offset -650"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/dimensions",
+      "name": "each row still says what happens to its dimension: its offset before -> -700",
+      "ok": true,
+      "detail": [
+        "offset -650 -> -700",
+        "offset -650 -> -700",
+        "offset -650 -> -700",
+        "offset -650 -> -700",
+        "offset -900 -> -700",
+        "offset 500 -> -700"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/dimensions",
+      "name": "Cancel removes the preview and leaves the saved design and the Undo step as they were",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/dimensions",
+      "name": "Apply sets the offset of the six dimensions to -700 and changes nothing else, as one saved change that Undo names",
+      "ok": true,
+      "detail": {
+        "revision": [
+          2,
+          3
+        ],
+        "label": "Undo: edit 6 dimensions"
+      }
+    },
+    {
+      "run": "tablet-834x1112/dimensions",
+      "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/dimensions",
+      "name": "batch delete: the preview is titled for the six dimensions and the two free dimensions, counts 8 and says nothing has changed yet, and the saved design is as it was",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/dimensions",
+      "name": "it lists the eight objects, once each, every row removed",
+      "ok": true,
+      "detail": [
+        [
+          "7d64a916",
+          "removed"
+        ],
+        [
+          "98aa35f4",
+          "removed"
+        ],
+        [
+          "232ec292",
+          "removed"
+        ],
+        [
+          "e6a3cec6",
+          "removed"
+        ],
+        [
+          "00000000",
+          "removed"
+        ],
+        [
+          "00000000",
+          "removed"
+        ],
+        [
+          "00000000",
+          "removed"
+        ],
+        [
+          "00000000",
+          "removed"
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/dimensions",
+      "name": "each row says which dimension it is, by wall and offset, or which free dimension, by its two ends: no two rows read the same",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "wrong": [],
+        "labels": [
+          "Dimension of Wall 1, offset -650",
+          "Dimension of Wall 2, offset -650",
+          "Dimension of Wall 3, offset -650",
+          "Dimension of Wall 4, offset -650",
+          "Dimension of Wall 5, offset -900",
+          "Dimension of Wall 5, offset 500",
+          "Free dimension from 0, 0 to 9000, 0",
+          "Free dimension from 12000, -1500 to 16000, -1500"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/dimensions",
+      "name": "Cancel leaves the saved design as it was",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/dimensions",
+      "name": "Apply deletes the six dimensions and the two free dimensions and nothing else",
+      "ok": true,
+      "detail": {
+        "dimensions": 0,
+        "free": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/dimensions",
+      "name": "one Undo brings them back",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/shapes",
+      "name": "the crowded design holds one reference line, two circles, two curves, a polyline, a spline, two instances of one block, two notes with the same words, six dimensions and two free dimensions",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "circles": 2,
+        "arcs": 2,
+        "polylines": 1,
+        "splines": 1,
+        "instances": 2,
+        "notes": 2,
+        "dimensions": 6,
+        "free": 2
+      }
+    },
+    {
+      "run": "tablet-834x1112/shapes",
+      "name": "batch delete of all nineteen: the preview counts 19, says nothing has changed yet, and the saved design is as it was",
+      "ok": true,
+      "detail": {
+        "count": "19"
+      }
+    },
+    {
+      "run": "tablet-834x1112/shapes",
+      "name": "it lists the nineteen objects, once each",
+      "ok": true,
+      "detail": {
+        "rows": 19
+      }
+    },
+    {
+      "run": "tablet-834x1112/shapes",
+      "name": "each row says where its object is, as the stored records give it, and no two rows read the same",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "wrong": [],
+        "labels": [
+          "Reference line from 6000, -1800 to 6800, -1800",
+          "Reference circle at 20000, 1000, radius 300",
+          "Reference circle at 21500, 1000, radius 450",
+          "Curve at 20000, 4000, radius 1000",
+          "Curve at 23000, 4000, radius 1500",
+          "Polyline of 3 points from 500, -1500",
+          "Spline of 4 control points from 5000, 6500",
+          "Block Marker at 21500, 4000",
+          "Block Marker at 26000, 0",
+          "Dimension of Wall 1, offset -650",
+          "Dimension of Wall 2, offset -650",
+          "Dimension of Wall 3, offset -650",
+          "Dimension of Wall 4, offset -650",
+          "Dimension of Wall 5, offset -900",
+          "Dimension of Wall 5, offset 500",
+          "Free dimension from 0, 0 to 9000, 0",
+          "Free dimension from 12000, -1500 to 16000, -1500",
+          "Note Check the sill at 4000, 2000",
+          "Note Check the sill at 8000, 2000"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/shapes",
+      "name": "the two instances of the block Marker read differently (by where each is inserted), and so do the two notes with the same words (by where each is placed)",
+      "ok": true,
+      "detail": {
+        "twoBlocks": [
+          "Block Marker at 21500, 4000",
+          "Block Marker at 26000, 0"
+        ],
+        "twoNotes": [
+          "Note Check the sill at 4000, 2000",
+          "Note Check the sill at 8000, 2000"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/shapes",
+      "name": "Cancel leaves the saved design as it was",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/shapes",
+      "name": "batch edit: a circle radius of 600 for two circles and two curves lists the two circles, each by where it is",
+      "ok": true,
+      "detail": [
+        "Reference circle at 20000, 1000, radius 300",
+        "Reference circle at 21500, 1000, radius 450"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/shapes",
+      "name": "each row says what happens to its circle: its radius before -> 600",
+      "ok": true,
+      "detail": [
+        "radius 300 -> 600",
+        "radius 450 -> 600"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/copy",
+      "name": "copy: two circles copied twice shows the preview, counts 4 and says nothing has changed yet, and the saved design is byte for byte as it was",
+      "ok": true,
+      "detail": {
+        "count": "4"
+      }
+    },
+    {
+      "run": "tablet-834x1112/copy",
+      "name": "it lists four added circles, each saying where its copy will be (they read 'Reference circle' four times before), and no two rows read the same",
+      "ok": true,
+      "detail": {
+        "labels": [
+          "Reference circle at 20000, 4000, radius 300",
+          "Reference circle at 21500, 4000, radius 450",
+          "Reference circle at 20000, 7000, radius 300",
+          "Reference circle at 21500, 7000, radius 450"
+        ],
+        "expected": [
+          "Reference circle at 20000, 4000, radius 300",
+          "Reference circle at 20000, 7000, radius 300",
+          "Reference circle at 21500, 4000, radius 450",
+          "Reference circle at 21500, 7000, radius 450"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/copy",
+      "name": "Cancel leaves the saved design and the Undo step as they were",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/copy",
+      "name": "Apply makes the four circles the preview listed (same ids, same places) and changes nothing else, as one saved change",
+      "ok": true,
+      "detail": {
+        "added": 4,
+        "revision": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/copy",
+      "name": "one Undo takes the four copies away",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/copy",
+      "name": "move: two circles moved by 1000,0 lists the two circles, each by where it is now, with its centre before and after",
+      "ok": true,
+      "detail": [
+        [
+          "Reference circle at 20000, 1000, radius 300",
+          "center 20000, 1000 -> 21000, 1000"
+        ],
+        [
+          "Reference circle at 21500, 1000, radius 450",
+          "center 21500, 1000 -> 22500, 1000"
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/copy",
+      "name": "Cancel leaves the saved design as it was",
+      "ok": true
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/dimensions",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "dimensions",
+      "checks": [
+        {
+          "name": "the design has six dimensions (four at -650, one on each of four different walls, and two on the fifth wall) and two free dimensions",
+          "ok": true,
+          "detail": {
+            "dims": [
+              [
+                "2f62",
+                -650
+              ],
+              [
+                "dac0",
+                -650
+              ],
+              [
+                "1249",
+                -650
+              ],
+              [
+                "63d0",
+                -650
+              ],
+              [
+                "8290",
+                -900
+              ],
+              [
+                "8290",
+                500
+              ]
+            ],
+            "free": 2
+          }
+        },
+        {
+          "name": "batch edit: the dimension offset set to -700 shows the preview titled for six dimensions, counts 6 and says nothing has changed yet, and the saved design is byte for byte as it was",
+          "ok": true
+        },
+        {
+          "name": "it lists the six dimensions, once each",
+          "ok": true,
+          "detail": [
+            "aba7a3af",
+            "534c8952",
+            "ff1b84e8",
+            "493c9f99",
+            "00000000",
+            "00000000"
+          ]
+        },
+        {
+          "name": "each row says which wall its dimension is on and what offset it has: no two rows read the same",
+          "ok": true,
+          "detail": {
+            "ok": true,
+            "wrong": [],
+            "labels": [
+              "Dimension of Wall 1, offset -650",
+              "Dimension of Wall 2, offset -650",
+              "Dimension of Wall 3, offset -650",
+              "Dimension of Wall 4, offset -650",
+              "Dimension of Wall 5, offset -900",
+              "Dimension of Wall 5, offset 500"
+            ]
+          }
+        },
+        {
+          "name": "the four dimensions at -650 read as four different dimensions of four different walls (they read 'Dimension' four times before)",
+          "ok": true,
+          "detail": [
+            "Dimension of Wall 1, offset -650",
+            "Dimension of Wall 2, offset -650",
+            "Dimension of Wall 3, offset -650",
+            "Dimension of Wall 4, offset -650"
+          ]
+        },
+        {
+          "name": "each row still says what happens to its dimension: its offset before -> -700",
+          "ok": true,
+          "detail": [
+            "offset -650 -> -700",
+            "offset -650 -> -700",
+            "offset -650 -> -700",
+            "offset -650 -> -700",
+            "offset -900 -> -700",
+            "offset 500 -> -700"
+          ]
+        },
+        {
+          "name": "Cancel removes the preview and leaves the saved design and the Undo step as they were",
+          "ok": true
+        },
+        {
+          "name": "Apply sets the offset of the six dimensions to -700 and changes nothing else, as one saved change that Undo names",
+          "ok": true,
+          "detail": {
+            "revision": [
+              2,
+              3
+            ],
+            "label": "Undo: edit 6 dimensions"
+          }
+        },
+        {
+          "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "batch delete: the preview is titled for the six dimensions and the two free dimensions, counts 8 and says nothing has changed yet, and the saved design is as it was",
+          "ok": true
+        },
+        {
+          "name": "it lists the eight objects, once each, every row removed",
+          "ok": true,
+          "detail": [
+            [
+              "aba7a3af",
+              "removed"
+            ],
+            [
+              "534c8952",
+              "removed"
+            ],
+            [
+              "ff1b84e8",
+              "removed"
+            ],
+            [
+              "493c9f99",
+              "removed"
+            ],
+            [
+              "00000000",
+              "removed"
+            ],
+            [
+              "00000000",
+              "removed"
+            ],
+            [
+              "00000000",
+              "removed"
+            ],
+            [
+              "00000000",
+              "removed"
+            ]
+          ]
+        },
+        {
+          "name": "each row says which dimension it is, by wall and offset, or which free dimension, by its two ends: no two rows read the same",
+          "ok": true,
+          "detail": {
+            "ok": true,
+            "wrong": [],
+            "labels": [
+              "Dimension of Wall 1, offset -650",
+              "Dimension of Wall 2, offset -650",
+              "Dimension of Wall 3, offset -650",
+              "Dimension of Wall 4, offset -650",
+              "Dimension of Wall 5, offset -900",
+              "Dimension of Wall 5, offset 500",
+              "Free dimension from 0, 0 to 9000, 0",
+              "Free dimension from 12000, -1500 to 16000, -1500"
+            ]
+          }
+        },
+        {
+          "name": "Cancel leaves the saved design as it was",
+          "ok": true
+        },
+        {
+          "name": "Apply deletes the six dimensions and the two free dimensions and nothing else",
+          "ok": true,
+          "detail": {
+            "dimensions": 0,
+            "free": 0
+          }
+        },
+        {
+          "name": "one Undo brings them back",
+          "ok": true,
+          "detail": null
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/shapes",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "shapes",
+      "checks": [
+        {
+          "name": "the crowded design holds one reference line, two circles, two curves, a polyline, a spline, two instances of one block, two notes with the same words, six dimensions and two free dimensions",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "circles": 2,
+            "arcs": 2,
+            "polylines": 1,
+            "splines": 1,
+            "instances": 2,
+            "notes": 2,
+            "dimensions": 6,
+            "free": 2
+          }
+        },
+        {
+          "name": "batch delete of all nineteen: the preview counts 19, says nothing has changed yet, and the saved design is as it was",
+          "ok": true,
+          "detail": {
+            "count": "19"
+          }
+        },
+        {
+          "name": "it lists the nineteen objects, once each",
+          "ok": true,
+          "detail": {
+            "rows": 19
+          }
+        },
+        {
+          "name": "each row says where its object is, as the stored records give it, and no two rows read the same",
+          "ok": true,
+          "detail": {
+            "ok": true,
+            "wrong": [],
+            "labels": [
+              "Reference line from 6000, -1800 to 6800, -1800",
+              "Reference circle at 20000, 1000, radius 300",
+              "Reference circle at 21500, 1000, radius 450",
+              "Curve at 20000, 4000, radius 1000",
+              "Curve at 23000, 4000, radius 1500",
+              "Polyline of 3 points from 500, -1500",
+              "Spline of 4 control points from 5000, 6500",
+              "Block Marker at 21500, 4000",
+              "Block Marker at 26000, 0",
+              "Dimension of Wall 1, offset -650",
+              "Dimension of Wall 2, offset -650",
+              "Dimension of Wall 3, offset -650",
+              "Dimension of Wall 4, offset -650",
+              "Dimension of Wall 5, offset -900",
+              "Dimension of Wall 5, offset 500",
+              "Free dimension from 0, 0 to 9000, 0",
+              "Free dimension from 12000, -1500 to 16000, -1500",
+              "Note Check the sill at 4000, 2000",
+              "Note Check the sill at 8000, 2000"
+            ]
+          }
+        },
+        {
+          "name": "the two instances of the block Marker read differently (by where each is inserted), and so do the two notes with the same words (by where each is placed)",
+          "ok": true,
+          "detail": {
+            "twoBlocks": [
+              "Block Marker at 21500, 4000",
+              "Block Marker at 26000, 0"
+            ],
+            "twoNotes": [
+              "Note Check the sill at 4000, 2000",
+              "Note Check the sill at 8000, 2000"
+            ]
+          }
+        },
+        {
+          "name": "Cancel leaves the saved design as it was",
+          "ok": true
+        },
+        {
+          "name": "batch edit: a circle radius of 600 for two circles and two curves lists the two circles, each by where it is",
+          "ok": true,
+          "detail": [
+            "Reference circle at 20000, 1000, radius 300",
+            "Reference circle at 21500, 1000, radius 450"
+          ]
+        },
+        {
+          "name": "each row says what happens to its circle: its radius before -> 600",
+          "ok": true,
+          "detail": [
+            "radius 300 -> 600",
+            "radius 450 -> 600"
+          ]
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/copy",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "copy",
+      "checks": [
+        {
+          "name": "copy: two circles copied twice shows the preview, counts 4 and says nothing has changed yet, and the saved design is byte for byte as it was",
+          "ok": true,
+          "detail": {
+            "count": "4"
+          }
+        },
+        {
+          "name": "it lists four added circles, each saying where its copy will be (they read 'Reference circle' four times before), and no two rows read the same",
+          "ok": true,
+          "detail": {
+            "labels": [
+              "Reference circle at 20000, 4000, radius 300",
+              "Reference circle at 21500, 4000, radius 450",
+              "Reference circle at 20000, 7000, radius 300",
+              "Reference circle at 21500, 7000, radius 450"
+            ],
+            "expected": [
+              "Reference circle at 20000, 4000, radius 300",
+              "Reference circle at 20000, 7000, radius 300",
+              "Reference circle at 21500, 4000, radius 450",
+              "Reference circle at 21500, 7000, radius 450"
+            ]
+          }
+        },
+        {
+          "name": "Cancel leaves the saved design and the Undo step as they were",
+          "ok": true
+        },
+        {
+          "name": "Apply makes the four circles the preview listed (same ids, same places) and changes nothing else, as one saved change",
+          "ok": true,
+          "detail": {
+            "added": 4,
+            "revision": [
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "name": "one Undo takes the four copies away",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "move: two circles moved by 1000,0 lists the two circles, each by where it is now, with its centre before and after",
+          "ok": true,
+          "detail": [
+            [
+              "Reference circle at 20000, 1000, radius 300",
+              "center 20000, 1000 -> 21000, 1000"
+            ],
+            [
+              "Reference circle at 21500, 1000, radius 450",
+              "center 21500, 1000 -> 22500, 1000"
+            ]
+          ]
+        },
+        {
+          "name": "Cancel leaves the saved design as it was",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/dimensions",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "dimensions",
+      "checks": [
+        {
+          "name": "the design has six dimensions (four at -650, one on each of four different walls, and two on the fifth wall) and two free dimensions",
+          "ok": true,
+          "detail": {
+            "dims": [
+              [
+                "4854",
+                -650
+              ],
+              [
+                "b1b5",
+                -650
+              ],
+              [
+                "8198",
+                -650
+              ],
+              [
+                "2dd9",
+                -650
+              ],
+              [
+                "9c34",
+                -900
+              ],
+              [
+                "9c34",
+                500
+              ]
+            ],
+            "free": 2
+          }
+        },
+        {
+          "name": "batch edit: the dimension offset set to -700 shows the preview titled for six dimensions, counts 6 and says nothing has changed yet, and the saved design is byte for byte as it was",
+          "ok": true
+        },
+        {
+          "name": "it lists the six dimensions, once each",
+          "ok": true,
+          "detail": [
+            "7d64a916",
+            "98aa35f4",
+            "232ec292",
+            "e6a3cec6",
+            "00000000",
+            "00000000"
+          ]
+        },
+        {
+          "name": "each row says which wall its dimension is on and what offset it has: no two rows read the same",
+          "ok": true,
+          "detail": {
+            "ok": true,
+            "wrong": [],
+            "labels": [
+              "Dimension of Wall 1, offset -650",
+              "Dimension of Wall 2, offset -650",
+              "Dimension of Wall 3, offset -650",
+              "Dimension of Wall 4, offset -650",
+              "Dimension of Wall 5, offset -900",
+              "Dimension of Wall 5, offset 500"
+            ]
+          }
+        },
+        {
+          "name": "the four dimensions at -650 read as four different dimensions of four different walls (they read 'Dimension' four times before)",
+          "ok": true,
+          "detail": [
+            "Dimension of Wall 1, offset -650",
+            "Dimension of Wall 2, offset -650",
+            "Dimension of Wall 3, offset -650",
+            "Dimension of Wall 4, offset -650"
+          ]
+        },
+        {
+          "name": "each row still says what happens to its dimension: its offset before -> -700",
+          "ok": true,
+          "detail": [
+            "offset -650 -> -700",
+            "offset -650 -> -700",
+            "offset -650 -> -700",
+            "offset -650 -> -700",
+            "offset -900 -> -700",
+            "offset 500 -> -700"
+          ]
+        },
+        {
+          "name": "Cancel removes the preview and leaves the saved design and the Undo step as they were",
+          "ok": true
+        },
+        {
+          "name": "Apply sets the offset of the six dimensions to -700 and changes nothing else, as one saved change that Undo names",
+          "ok": true,
+          "detail": {
+            "revision": [
+              2,
+              3
+            ],
+            "label": "Undo: edit 6 dimensions"
+          }
+        },
+        {
+          "name": "one Undo gives the design back as it was (apart from the revision counters Undo advances)",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "batch delete: the preview is titled for the six dimensions and the two free dimensions, counts 8 and says nothing has changed yet, and the saved design is as it was",
+          "ok": true
+        },
+        {
+          "name": "it lists the eight objects, once each, every row removed",
+          "ok": true,
+          "detail": [
+            [
+              "7d64a916",
+              "removed"
+            ],
+            [
+              "98aa35f4",
+              "removed"
+            ],
+            [
+              "232ec292",
+              "removed"
+            ],
+            [
+              "e6a3cec6",
+              "removed"
+            ],
+            [
+              "00000000",
+              "removed"
+            ],
+            [
+              "00000000",
+              "removed"
+            ],
+            [
+              "00000000",
+              "removed"
+            ],
+            [
+              "00000000",
+              "removed"
+            ]
+          ]
+        },
+        {
+          "name": "each row says which dimension it is, by wall and offset, or which free dimension, by its two ends: no two rows read the same",
+          "ok": true,
+          "detail": {
+            "ok": true,
+            "wrong": [],
+            "labels": [
+              "Dimension of Wall 1, offset -650",
+              "Dimension of Wall 2, offset -650",
+              "Dimension of Wall 3, offset -650",
+              "Dimension of Wall 4, offset -650",
+              "Dimension of Wall 5, offset -900",
+              "Dimension of Wall 5, offset 500",
+              "Free dimension from 0, 0 to 9000, 0",
+              "Free dimension from 12000, -1500 to 16000, -1500"
+            ]
+          }
+        },
+        {
+          "name": "Cancel leaves the saved design as it was",
+          "ok": true
+        },
+        {
+          "name": "Apply deletes the six dimensions and the two free dimensions and nothing else",
+          "ok": true,
+          "detail": {
+            "dimensions": 0,
+            "free": 0
+          }
+        },
+        {
+          "name": "one Undo brings them back",
+          "ok": true,
+          "detail": null
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/shapes",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "shapes",
+      "checks": [
+        {
+          "name": "the crowded design holds one reference line, two circles, two curves, a polyline, a spline, two instances of one block, two notes with the same words, six dimensions and two free dimensions",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "circles": 2,
+            "arcs": 2,
+            "polylines": 1,
+            "splines": 1,
+            "instances": 2,
+            "notes": 2,
+            "dimensions": 6,
+            "free": 2
+          }
+        },
+        {
+          "name": "batch delete of all nineteen: the preview counts 19, says nothing has changed yet, and the saved design is as it was",
+          "ok": true,
+          "detail": {
+            "count": "19"
+          }
+        },
+        {
+          "name": "it lists the nineteen objects, once each",
+          "ok": true,
+          "detail": {
+            "rows": 19
+          }
+        },
+        {
+          "name": "each row says where its object is, as the stored records give it, and no two rows read the same",
+          "ok": true,
+          "detail": {
+            "ok": true,
+            "wrong": [],
+            "labels": [
+              "Reference line from 6000, -1800 to 6800, -1800",
+              "Reference circle at 20000, 1000, radius 300",
+              "Reference circle at 21500, 1000, radius 450",
+              "Curve at 20000, 4000, radius 1000",
+              "Curve at 23000, 4000, radius 1500",
+              "Polyline of 3 points from 500, -1500",
+              "Spline of 4 control points from 5000, 6500",
+              "Block Marker at 21500, 4000",
+              "Block Marker at 26000, 0",
+              "Dimension of Wall 1, offset -650",
+              "Dimension of Wall 2, offset -650",
+              "Dimension of Wall 3, offset -650",
+              "Dimension of Wall 4, offset -650",
+              "Dimension of Wall 5, offset -900",
+              "Dimension of Wall 5, offset 500",
+              "Free dimension from 0, 0 to 9000, 0",
+              "Free dimension from 12000, -1500 to 16000, -1500",
+              "Note Check the sill at 4000, 2000",
+              "Note Check the sill at 8000, 2000"
+            ]
+          }
+        },
+        {
+          "name": "the two instances of the block Marker read differently (by where each is inserted), and so do the two notes with the same words (by where each is placed)",
+          "ok": true,
+          "detail": {
+            "twoBlocks": [
+              "Block Marker at 21500, 4000",
+              "Block Marker at 26000, 0"
+            ],
+            "twoNotes": [
+              "Note Check the sill at 4000, 2000",
+              "Note Check the sill at 8000, 2000"
+            ]
+          }
+        },
+        {
+          "name": "Cancel leaves the saved design as it was",
+          "ok": true
+        },
+        {
+          "name": "batch edit: a circle radius of 600 for two circles and two curves lists the two circles, each by where it is",
+          "ok": true,
+          "detail": [
+            "Reference circle at 20000, 1000, radius 300",
+            "Reference circle at 21500, 1000, radius 450"
+          ]
+        },
+        {
+          "name": "each row says what happens to its circle: its radius before -> 600",
+          "ok": true,
+          "detail": [
+            "radius 300 -> 600",
+            "radius 450 -> 600"
+          ]
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/copy",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "copy",
+      "checks": [
+        {
+          "name": "copy: two circles copied twice shows the preview, counts 4 and says nothing has changed yet, and the saved design is byte for byte as it was",
+          "ok": true,
+          "detail": {
+            "count": "4"
+          }
+        },
+        {
+          "name": "it lists four added circles, each saying where its copy will be (they read 'Reference circle' four times before), and no two rows read the same",
+          "ok": true,
+          "detail": {
+            "labels": [
+              "Reference circle at 20000, 4000, radius 300",
+              "Reference circle at 21500, 4000, radius 450",
+              "Reference circle at 20000, 7000, radius 300",
+              "Reference circle at 21500, 7000, radius 450"
+            ],
+            "expected": [
+              "Reference circle at 20000, 4000, radius 300",
+              "Reference circle at 20000, 7000, radius 300",
+              "Reference circle at 21500, 4000, radius 450",
+              "Reference circle at 21500, 7000, radius 450"
+            ]
+          }
+        },
+        {
+          "name": "Cancel leaves the saved design and the Undo step as they were",
+          "ok": true
+        },
+        {
+          "name": "Apply makes the four circles the preview listed (same ids, same places) and changes nothing else, as one saved change",
+          "ok": true,
+          "detail": {
+            "added": 4,
+            "revision": [
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "name": "one Undo takes the four copies away",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "move: two circles moved by 1000,0 lists the two circles, each by where it is now, with its centre before and after",
+          "ok": true,
+          "detail": [
+            [
+              "Reference circle at 20000, 1000, radius 300",
+              "center 20000, 1000 -> 21000, 1000"
+            ],
+            [
+              "Reference circle at 21500, 1000, radius 450",
+              "center 21500, 1000 -> 22500, 1000"
+            ]
+          ]
+        },
+        {
+          "name": "Cancel leaves the saved design as it was",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-07T00:36:02.062Z"
+}

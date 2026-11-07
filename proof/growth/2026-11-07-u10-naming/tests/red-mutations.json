@@ -1,0 +1,336 @@
+{
+  "suites": [
+    "src/studio/architect/affectedNames.test.ts",
+    "src/studio/architect/bulkActionPreviews.test.ts",
+    "src/studio/architect/bulkPreviewMounts.test.ts"
+  ],
+  "mutations": [
+    {
+      "what": "a reference circle is named by its kind only",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 6,
+      "failed": [
+        "an object that carries only its kind as a label is named by where it is",
+        "a batch delete lists every object by where it is, however many of a kind there are",
+        "a copy lists the objects it adds by where the copies are, not four rows of 'Reference circle added'",
+        "naming changes the labels and nothing else: ids, effects, details, the notes, the refusal and the draft are as they were",
+        "Move selection to a layer: the preview lists exactly the objects that would move, each with its layer before and after, and the design is not changed",
+        "objects that only carry their kind as a label are told apart by where they are"
+      ]
+    },
+    {
+      "what": "a curve is named by its kind only",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 2,
+      "failed": [
+        "an object that carries only its kind as a label is named by where it is",
+        "objects that only carry their kind as a label are told apart by where they are"
+      ]
+    },
+    {
+      "what": "a reference line is named by its kind only",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 2,
+      "failed": [
+        "an object that carries only its kind as a label is named by where it is",
+        "objects that only carry their kind as a label are told apart by where they are"
+      ]
+    },
+    {
+      "what": "a polyline is named by its kind only",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 2,
+      "failed": [
+        "an object that carries only its kind as a label is named by where it is",
+        "objects that only carry their kind as a label are told apart by where they are"
+      ]
+    },
+    {
+      "what": "a spline is named by its kind only",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 2,
+      "failed": [
+        "an object that carries only its kind as a label is named by where it is",
+        "objects that only carry their kind as a label are told apart by where they are"
+      ]
+    },
+    {
+      "what": "a dimension is named by its kind only",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 4,
+      "failed": [
+        "an object that carries only its kind as a label is named by where it is",
+        "a batch edit lists the four dimensions that read the same under four different names",
+        "a batch delete lists every object by where it is, however many of a kind there are",
+        "objects that only carry their kind as a label are told apart by where they are"
+      ]
+    },
+    {
+      "what": "a free dimension is named by its kind only",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 3,
+      "failed": [
+        "an object that carries only its kind as a label is named by where it is",
+        "a batch delete lists every object by where it is, however many of a kind there are",
+        "objects that only carry their kind as a label are told apart by where they are"
+      ]
+    },
+    {
+      "what": "a block instance is named by its block only (two instances read the same)",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 2,
+      "failed": [
+        "an object that carries only its kind as a label is named by where it is",
+        "a batch delete lists every object by where it is, however many of a kind there are"
+      ]
+    },
+    {
+      "what": "a note is named by its words only (two notes with the same words read the same)",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 2,
+      "failed": [
+        "an object that carries only its kind as a label is named by where it is",
+        "a batch delete lists every object by where it is, however many of a kind there are"
+      ]
+    },
+    {
+      "what": "a dimension does not name its wall",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 4,
+      "failed": [
+        "an object that carries only its kind as a label is named by where it is",
+        "a batch edit lists the four dimensions that read the same under four different names",
+        "a batch delete lists every object by where it is, however many of a kind there are",
+        "objects that only carry their kind as a label are told apart by where they are"
+      ]
+    },
+    {
+      "what": "a dimension does not say its offset (two on one wall read the same)",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 4,
+      "failed": [
+        "an object that carries only its kind as a label is named by where it is",
+        "a batch edit lists the four dimensions that read the same under four different names",
+        "a batch delete lists every object by where it is, however many of a kind there are",
+        "objects that only carry their kind as a label are told apart by where they are"
+      ]
+    },
+    {
+      "what": "a circle does not say its radius",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 5,
+      "failed": [
+        "an object that carries only its kind as a label is named by where it is",
+        "a batch delete lists every object by where it is, however many of a kind there are",
+        "a copy lists the objects it adds by where the copies are, not four rows of 'Reference circle added'",
+        "Move selection to a layer: the preview lists exactly the objects that would move, each with its layer before and after, and the design is not changed",
+        "objects that only carry their kind as a label are told apart by where they are"
+      ]
+    },
+    {
+      "what": "a polyline's point count is worded the wrong way round",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 2,
+      "failed": [
+        "an object that carries only its kind as a label is named by where it is",
+        "objects that only carry their kind as a label are told apart by where they are"
+      ]
+    },
+    {
+      "what": "a note is named at a place a millimetre off",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 2,
+      "failed": [
+        "an object that carries only its kind as a label is named by where it is",
+        "a batch delete lists every object by where it is, however many of a kind there are"
+      ]
+    },
+    {
+      "what": "naming: an object the change adds is named in the design that does not have it yet",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 1,
+      "failed": [
+        "a copy lists the objects it adds by where the copies are, not four rows of 'Reference circle added'"
+      ]
+    },
+    {
+      "what": "naming: an object the change removes is named in the draft that no longer has it",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 2,
+      "failed": [
+        "a batch edit lists the four dimensions that read the same under four different names",
+        "a batch delete lists every object by where it is, however many of a kind there are"
+      ]
+    },
+    {
+      "what": "naming: the items keep the label they came with",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 4,
+      "failed": [
+        "a batch edit lists the four dimensions that read the same under four different names",
+        "a batch delete lists every object by where it is, however many of a kind there are",
+        "a copy lists the objects it adds by where the copies are, not four rows of 'Reference circle added'",
+        "naming changes the labels and nothing else: ids, effects, details, the notes, the refusal and the draft are as they were"
+      ]
+    },
+    {
+      "what": "naming: only the first item is named",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 4,
+      "failed": [
+        "a batch edit lists the four dimensions that read the same under four different names",
+        "a batch delete lists every object by where it is, however many of a kind there are",
+        "a copy lists the objects it adds by where the copies are, not four rows of 'Reference circle added'",
+        "naming changes the labels and nothing else: ids, effects, details, the notes, the refusal and the draft are as they were"
+      ]
+    },
+    {
+      "what": "naming: the detail of each item is lost",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 3,
+      "failed": [
+        "a batch edit lists the four dimensions that read the same under four different names",
+        "a copy lists the objects it adds by where the copies are, not four rows of 'Reference circle added'",
+        "naming changes the labels and nothing else: ids, effects, details, the notes, the refusal and the draft are as they were"
+      ]
+    },
+    {
+      "what": "naming: the refusal, the notes and the draft are dropped",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 1,
+      "failed": [
+        "naming changes the labels and nothing else: ids, effects, details, the notes, the refusal and the draft are as they were"
+      ]
+    },
+    {
+      "what": "naming: the draft Apply commits is a copy, not the preview's own",
+      "files": [
+        "src/studio/architect/affectedNames.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 1,
+      "failed": [
+        "naming changes the labels and nothing else: ids, effects, details, the notes, the refusal and the draft are as they were"
+      ]
+    },
+    {
+      "what": "batch edit and batch delete: the panel lists the objects under their kind again",
+      "files": [
+        "src/studio/architect/MultiSelectionPanel.tsx"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 1,
+      "failed": [
+        "batch edit, batch delete (MultiSelectionPanel) and Move, Rotate, Scale and Copy (TransformPanel) name the objects they list by where they are, through the one naming module"
+      ]
+    },
+    {
+      "what": "Move, Rotate, Scale and Copy: the panel lists the objects under their kind again",
+      "files": [
+        "src/studio/architect/TransformPanel.tsx"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 1,
+      "failed": [
+        "batch edit, batch delete (MultiSelectionPanel) and Move, Rotate, Scale and Copy (TransformPanel) name the objects they list by where they are, through the one naming module"
+      ]
+    },
+    {
+      "what": "Layers and Blocks previews: the objects they change are listed under their kind again",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 24,
+      "failures": 2,
+      "failed": [
+        "Move selection to a layer: the preview lists exactly the objects that would move, each with its layer before and after, and the design is not changed",
+        "objects that only carry their kind as a label are told apart by where they are"
+      ]
+    }
+  ],
+  "uncaught": 0
+}
