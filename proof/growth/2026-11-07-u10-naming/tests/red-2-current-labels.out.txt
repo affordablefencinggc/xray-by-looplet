@@ -1,0 +1,111 @@
+✖ an object that carries only its kind as a label is named by where it is (22.9201ms)
+✔ an object that has a name of its own keeps the name the selection module gives it (4.8306ms)
+✖ a batch edit lists the four dimensions that read the same under four different names (6.1991ms)
+✖ a batch delete lists every object by where it is, however many of a kind there are (4.8526ms)
+✖ a copy lists the objects it adds by where the copies are, not four rows of 'Reference circle added' (4.6515ms)
+✖ naming changes the labels and nothing else: ids, effects, details, the notes, the refusal and the draft are as they were (7.1873ms)
+✔ the preview that was given is not changed, and a preview of nothing stays nothing (5.9866ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 2
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 473.2367
+
+✖ failing tests:
+
+test at src\studio\architect\affectedNames.test.ts:37:1
+✖ an object that carries only its kind as a label is named by where it is (22.9201ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Reference circle'
+  - 'Reference circle at 21500, 1000, radius 450'
+                     ^
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/affectedNames.test.ts:39:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Reference circle',
+    expected: 'Reference circle at 21500, 1000, radius 450',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\affectedNames.test.ts:61:1
+✖ a batch edit lists the four dimensions that read the same under four different names (6.1991ms)
+  AssertionError [ERR_ASSERTION]: Dimension | Dimension | Dimension | Dimension | Dimension | Dimension
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/affectedNames.test.ts:67:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\affectedNames.test.ts:73:1
+✖ a batch delete lists every object by where it is, however many of a kind there are (4.8526ms)
+  AssertionError [ERR_ASSERTION]: circle: Reference circle | Reference circle
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/affectedNames.test.ts:80:47)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\affectedNames.test.ts:85:1
+✖ a copy lists the objects it adds by where the copies are, not four rows of 'Reference circle added' (4.6515ms)
+  AssertionError [ERR_ASSERTION]: Reference circle | Reference circle | Reference circle | Reference circle
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/affectedNames.test.ts:93:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\affectedNames.test.ts:99:1
+✖ naming changes the labels and nothing else: ids, effects, details, the notes, the refusal and the draft are as they were (7.1873ms)
+  AssertionError [ERR_ASSERTION]: a refused change still lists what it would have changed, by where it is
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/affectedNames.test.ts:108:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

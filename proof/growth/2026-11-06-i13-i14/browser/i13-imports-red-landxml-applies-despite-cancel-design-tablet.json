@@ -1,0 +1,290 @@
+{
+  "schema": "xray.i13.imports-unchanged/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red:landxml-applies-despite-cancel",
+  "startedAt": "2026-11-06T07:42:03.026Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "732b1ada809f0bb031d5f330714faaae2ddea5df",
+    "subject": "feat(i14): the GeoJSON reference-line export and the BCF 2.1 export list their supported scope and the losses detected for the design on screen, each held against the file the exporter writes; new module exchangeReports.ts, report fold-outs in the GeoJSON controls and the BCF panel, BCF export notice names the losses # checkpoint: i14-reports-h0",
+    "changes": "M src/studio/architect/ArchitectCadExchange.tsx"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "landxml-valid-cancel review",
+      "file": "runs-red/landxml-applies-despite-cancel/tablet-834x1112/11-landxml-review-before-cancel.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 141414,
+      "sha256": "b55d5d49c1d6a73effb3f803a17e0a5f21118576075fc51e05d9c059e35d3868"
+    },
+    {
+      "kind": "landxml-valid-cancel after",
+      "file": "runs-red/landxml-applies-despite-cancel/tablet-834x1112/12-landxml-after-cancel.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 148769,
+      "sha256": "d7eac4852b6376efea0465bb46012494e85bfa5fb46301b2d9361c808afd37eb"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "tablet-834x1112",
+      "id": "control-design-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-demonstration-loaded",
+      "pass": true,
+      "detail": {
+        "bytes": 5845
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "landxml-valid-cancel-review-shown",
+      "pass": true,
+      "detail": {
+        "review": "X-RAY WORKSPACE Review design change Close Add 1 straight alignment(s) and 1 TIN surface(s) to this project? Existing LandXML civil data will be kept. Coordinates are converted from the declared linear unit to project millimetres. Imported coordinates keep their numeric values; a coordinate-system transformation is not applied. Vertical profiles are not imported. Curves, vertical profiles, grid surfaces and non-civil project sections are outside this supported subset. Cancel change Confirm desig",
+        "expected": [
+          "straight alignment"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "landxml-valid-cancel-storage-unchanged",
+      "pass": false,
+      "detail": {
+        "diff": {
+          "added": [
+            "ls:xray.model-section/v1:job-722361c9-4c40-4a85-9ba9-09225e2a24e2:3",
+            "ls:xray.model-visibility/v1:job-722361c9-4c40-4a85-9ba9-09225e2a24e2:3"
+          ],
+          "removed": [],
+          "changed": [
+            "ls:xray:architect:history:v1:job-722361c9-4c40-4a85-9ba9-09225e2a24e2",
+            "ls:xray:architect:v1:job-722361c9-4c40-4a85-9ba9-09225e2a24e2"
+          ],
+          "same": false
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "landxml-valid-cancel-storage-unchanged-late",
+      "pass": false,
+      "detail": {
+        "diff": {
+          "added": [
+            "ls:xray.model-section/v1:job-722361c9-4c40-4a85-9ba9-09225e2a24e2:3",
+            "ls:xray.model-visibility/v1:job-722361c9-4c40-4a85-9ba9-09225e2a24e2:3"
+          ],
+          "removed": [],
+          "changed": [
+            "ls:xray:architect:history:v1:job-722361c9-4c40-4a85-9ba9-09225e2a24e2",
+            "ls:xray:architect:v1:job-722361c9-4c40-4a85-9ba9-09225e2a24e2"
+          ],
+          "same": false
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "landxml-valid-cancel-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          1,
+          1
+        ],
+        "documents": [
+          0,
+          0
+        ],
+        "photos": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "landxml-valid-cancel-page-still-answers",
+      "pass": true,
+      "detail": {
+        "tabMs": 87,
+        "tabError": null
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "landxml-valid-cancel-design-record-bytes-unchanged",
+      "pass": false,
+      "detail": {}
+    }
+  ],
+  "result": "PASS",
+  "cases": [
+    {
+      "run": "tablet-834x1112",
+      "id": "landxml-valid-cancel",
+      "label": "Import LandXML: a valid alignment and surface, Cancel change",
+      "expect": "review",
+      "settled": true,
+      "ms": 152,
+      "said": "X-RAY WORKSPACE Review design change Close Add 1 straight alignment(s) and 1 TIN surface(s) to this project? Existing LandXML civil data will be kept. Coordinates are converted from the declared linear unit to project millimetres. Imported coordinates keep their numeric values; a coordinate-system transformation is not applied. Vertical profiles are not imported. Curves, vertical profiles, grid su",
+      "review": "X-RAY WORKSPACE Review design change Close Add 1 straight alignment(s) and 1 TIN surface(s) to this project? Existing LandXML civil data will be kept. Coordinates are converted from the declared linear unit to project millimetres. Imported coordinates keep their numeric values; a coordinate-system transformation is not applied. Vertical profiles are not imported. Curves, vertical profiles, grid surfaces and non-civil project sections are outside this supported subset. Cancel change Confirm design change",
+      "tabMs": 87,
+      "storage": {
+        "before": {
+          "idb": 0,
+          "ls": 21,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterOutcome": {
+          "idb": 0,
+          "ls": 23,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 0,
+          "ls": 24,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffOutcome": {
+          "added": [
+            "ls:xray.model-section/v1:job-722361c9-4c40-4a85-9ba9-09225e2a24e2:3",
+            "ls:xray.model-visibility/v1:job-722361c9-4c40-4a85-9ba9-09225e2a24e2:3"
+          ],
+          "removed": [],
+          "changed": [
+            "ls:xray:architect:history:v1:job-722361c9-4c40-4a85-9ba9-09225e2a24e2",
+            "ls:xray:architect:v1:job-722361c9-4c40-4a85-9ba9-09225e2a24e2"
+          ],
+          "same": false
+        },
+        "diffLate": {
+          "added": [
+            "ls:xray.model-section/v1:job-722361c9-4c40-4a85-9ba9-09225e2a24e2:3",
+            "ls:xray.model-visibility/v1:job-722361c9-4c40-4a85-9ba9-09225e2a24e2:3"
+          ],
+          "removed": [],
+          "changed": [
+            "ls:xray:architect:history:v1:job-722361c9-4c40-4a85-9ba9-09225e2a24e2",
+            "ls:xray:architect:v1:job-722361c9-4c40-4a85-9ba9-09225e2a24e2"
+          ],
+          "same": false
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 1,
+          "documents": 0,
+          "photos": 0
+        },
+        "after": {
+          "revision": 1,
+          "documents": 0,
+          "photos": 0
+        }
+      }
+    }
+  ],
+  "observations": [],
+  "defects": [],
+  "wording": [],
+  "harness": {
+    "sha256": "2c6ee1f3d38f554ebfcdbfb519bb22a858c81efdc13728061ceba5ead8b531a1",
+    "groups": "71686a4cc3b704ae63323776a88524377b179c6dc5a2a391cf04dc9924c0429e",
+    "engine": "29c3bab068cc735a06a7ffd5b10291a046aa38bd76134d1b05661da84e5c11f9"
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "summary": {
+    "checks": 8,
+    "passed": 5,
+    "failed": [
+      "tablet-834x1112:landxml-valid-cancel-storage-unchanged",
+      "tablet-834x1112:landxml-valid-cancel-storage-unchanged-late",
+      "tablet-834x1112:landxml-valid-cancel-design-record-bytes-unchanged"
+    ]
+  },
+  "break": {
+    "name": "landxml-applies-despite-cancel",
+    "file": "src/studio/architect/ArchitectCadExchange.tsx",
+    "from": "      if (!(await confirm(summary, detail))) return;",
+    "to": "      await confirm(summary, detail);",
+    "groups": [
+      "design"
+    ],
+    "only": [
+      "landxml-valid-cancel"
+    ],
+    "expectFail": [
+      "landxml-valid-cancel-storage-unchanged",
+      "landxml-valid-cancel-storage-unchanged-late",
+      "landxml-valid-cancel-design-record-bytes-unchanged"
+    ]
+  },
+  "restore": {
+    "file": "src/studio/architect/ArchitectCadExchange.tsx",
+    "blobBefore": "907568f1a7b638a07a12bb7a29b4145977ba4fb8",
+    "blobAfter": "907568f1a7b638a07a12bb7a29b4145977ba4fb8",
+    "identical": true,
+    "srcClean": true,
+    "srcChanges": ""
+  },
+  "redVerdict": {
+    "failedPerRun": {
+      "tablet-834x1112": [
+        "landxml-valid-cancel-design-record-bytes-unchanged",
+        "landxml-valid-cancel-storage-unchanged",
+        "landxml-valid-cancel-storage-unchanged-late"
+      ]
+    },
+    "expected": [
+      "landxml-valid-cancel-design-record-bytes-unchanged",
+      "landxml-valid-cancel-storage-unchanged",
+      "landxml-valid-cancel-storage-unchanged-late"
+    ],
+    "exactlyTheExpectedChecksFailedAtEverySize": true,
+    "restoredByteForByte": true
+  },
+  "finishedAt": "2026-11-06T07:42:25.916Z"
+}

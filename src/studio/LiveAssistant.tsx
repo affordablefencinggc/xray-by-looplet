@@ -13,6 +13,7 @@ import { ExecutionSettings } from './assistant/ExecutionSettings';
 import { ASSISTANT_SETTINGS_SECTIONS, SectionJump } from "./SectionJump";
 import { AssistantFiles } from './assistant/AssistantFiles';
 import { ASSISTANT_FILE_ACCEPT, MAX_ASSISTANT_FILES, attachmentImagePreview, storeAssistantFile, validateAssistantFile, type AssistantFile } from './assistant/attachmentFiles';
+import { assertAssistantBatchStorable } from './assistant/assistantImportCleanup';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { latestRejectableChange } from "./assistant/rejectChange";
 import { loadArchitect } from "./architect/persistence";
@@ -607,6 +608,8 @@ export function LiveAssistant() {
         const scopedAssets = assistantAttachmentSessionForProject(attachmentSession, uploadProjectId);
         if (files.length > MAX_ASSISTANT_FILES || (!libraryOnly && files.length + scopedAssets.attachments.length + scopedAssets.pendingFiles.length > MAX_ASSISTANT_FILES))
           throw Error("Choose up to 20 files per selection or message.");
+        // I-13: the whole selection is checked before the first file is stored, so one file the store would refuse saves none of them.
+        await assertAssistantBatchStorable(Array.from(files));
         const added: ReferenceImage[] = [];
         const documents: AssistantFile[] = [];
         for (const file of Array.from(files)) {

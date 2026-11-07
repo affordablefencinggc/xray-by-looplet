@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import type { ArchitectProject, Point } from "./model";
 import { kindOf } from "./selection.ts";
 import { selectionCentre } from "./transforms.ts";
-import { attributeValue, blockableKinds, defineBlock, deleteBlockDefinition, explodeBlock, insertBlock, redefineBlock, setBlockAttribute } from "./blocks.ts";
+import { attributeValue, blockableKinds, deleteBlockDefinition, explodeBlock, insertBlock, setBlockAttribute } from "./blocks.ts";
+import { BulkActionPreview, usePending } from "./BulkActionPreview";
+import { previewMakeBlock, previewRedefineBlock } from "./bulkActionPreviews.ts";
 import "./blocksSection.css";
 
 const typed = (text: string) => (text.trim() === "" ? Number.NaN : Number(text));
@@ -45,6 +47,15 @@ export function BlocksSection({ project, selection, levelId, onChange, onSelecti
   const [atX, setAtX] = useState("0"), [atY, setAtY] = useState("0"), [turn, setTurn] = useState("0"), [scale, setScale] = useState("1");
   const [message, setMessage] = useState<{ text: string; revision: number } | null>(null), [notice, setNotice] = useState<{ text: string; revision: number } | null>(null);
   const key = shapes.join("|");
+  // U-10: Make block and Redefine from selection show what they would change before they change anything; Apply commits the draft they showed.
+  const [pending, setPending] = usePending<{ kind: "make" } | { kind: "redefine"; definitionId: string }>(`${project.revision}|${selection.join("|")}`);
+  const blockPreview = useMemo(() => {
+    if (!pending) return null;
+    const at: Point = [typed(baseX), typed(baseY)];
+    if (pending.kind === "make") return previewMakeBlock(project, () => ({ name, ids: shapes, base: at, attributes: parseAttributes(attributes), keepOriginals: keep }));
+    const existing = (project.blockDefinitions ?? []).find((d) => d.id === pending.definitionId);
+    return previewRedefineBlock(project, () => ({ definitionId: pending.definitionId, ids: shapes, base: at, attributes: attributes.trim() ? parseAttributes(attributes) : existing?.attributes ?? [], keepOriginals: keep }));
+  }, [pending, project, shapes, name, baseX, baseY, attributes, keep]);
   // The base point starts at the centre of the shapes selected, rounded to a millimetre; typing in the fields overrides it until the selection changes.
   useEffect(() => { setBaseX(centre ? shown(Math.round(centre[0])) : ""); setBaseY(centre ? shown(Math.round(centre[1])) : ""); setMessage(null); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => setMessage(null), [selection.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -58,9 +69,11 @@ export function BlocksSection({ project, selection, levelId, onChange, onSelecti
     try { next = make(); } catch (failure) { setMessage({ text: failure instanceof Error ? failure.message : String(failure), revision: project.revision }); return; }
     if (onChange(next)) { setMessage(null); setNotice(told ? { text: told(), revision: project.revision } : null); then?.(); } else setMessage({ text: "The change was not made. The reason is shown with the drawing.", revision: project.revision });
   }
-  const make = () => {
-    let made: ReturnType<typeof defineBlock> | undefined;
-    run(() => { made = defineBlock(project, { name, ids: shapes, base: base(), attributes: parseAttributes(attributes), keepOriginals: keep }); return made.project; }, () => { if (made?.instanceId && onSelection) onSelection([made.instanceId]); });
+  const make = () => setPending({ kind: "make" });
+  const applyBlock = () => {
+    if (!blockPreview?.draft) return;
+    const draft = blockPreview.draft, select = blockPreview.selectAfter;
+    run(() => draft, () => { if (select && onSelection) onSelection(select); });
   };
   const insertAt = (definitionId: string) => {
     let made: ReturnType<typeof insertBlock> | undefined;
@@ -93,6 +106,7 @@ export function BlocksSection({ project, selection, levelId, onChange, onSelecti
           <button type="submit" disabled={disabled}>Make block</button>
         </form>
       )}
+      {part === "library" && pending?.kind === "make" && blockPreview && <BulkActionPreview preview={blockPreview} onApply={applyBlock} onCancel={() => setPending(null)} />}
       {part === "library" && definitions.length > 0 && (
         <div className="arch-blocks-list">
           <h3>Blocks in this design</h3>
@@ -110,7 +124,7 @@ export function BlocksSection({ project, selection, levelId, onChange, onSelecti
                   <strong>{d.name}</strong>
                   <span>{d.members.length} {d.members.length === 1 ? "shape" : "shapes"} · {d.attributes.length ? attributesText(d.attributes) : "no attributes"} · {used} {used === 1 ? "instance" : "instances"}</span>
                   <button type="button" disabled={disabled} aria-label={`Insert block ${d.name}`} onClick={() => insertAt(d.id)}>Insert</button>
-                  <button type="button" disabled={disabled || !shapes.length} aria-label={`Redefine ${d.name} from the selection`} onClick={() => run(() => redefineBlock(project, { definitionId: d.id, ids: shapes, base: base(), attributes: attributes.trim() ? parseAttributes(attributes) : d.attributes, keepOriginals: keep }), () => onSelection?.(instances.filter((i) => i.definitionId === d.id).map((i) => i.id)))}>Redefine from selection</button>
+                  <button type="button" disabled={disabled || !shapes.length} aria-label={`Redefine ${d.name} from the selection`} onClick={() => setPending({ kind: "redefine", definitionId: d.id })}>Redefine from selection</button>
                   <button type="button" disabled={disabled} aria-label={`Delete block ${d.name}`} onClick={() => run(() => deleteBlockDefinition(project, d.id))}>Delete</button>
                 </li>
               );
@@ -118,6 +132,7 @@ export function BlocksSection({ project, selection, levelId, onChange, onSelecti
           </ul>
         </div>
       )}
+      {part === "library" && pending?.kind === "redefine" && blockPreview && <BulkActionPreview preview={blockPreview} onApply={applyBlock} onCancel={() => setPending(null)} />}
     </section>
   );
 }

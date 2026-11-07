@@ -1,0 +1,288 @@
+{
+  "schema": "xray.t04.area-deductions/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "startedAt": "2026-11-06T21:45:50.816Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "b05a3a5d3d0f3b880c7d049e4604845f35f1b866",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "name": "Synthetic-T04-Room.pdf",
+    "bytes": 1715,
+    "sha256": "e334090a3274d14f1bff01d4fe74b1992a545619ce408bf313d3ad911c786171",
+    "mPerPt": 0.025,
+    "expected": {
+      "grossM2": 75,
+      "openingAM2": 1,
+      "openingBM2": 1.5,
+      "netAfterAM2": 74,
+      "netM2": 72.5,
+      "perimeterM": 35
+    }
+  },
+  "input": "Playwright page.mouse (CDP Input.dispatchMouseEvent, pointerType mouse) for every outline and opening corner; locator clicks for controls",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "self-crossing-outline-refused",
+          "pass": true,
+          "areas": 0,
+          "message": "Trace needs attention The area outline crosses itself. Cancel and redraw it so it does not cross itself."
+        },
+        {
+          "id": "room-traced",
+          "pass": true,
+          "grossM2": 75,
+          "expected": 75
+        },
+        {
+          "id": "openings-subtract-once",
+          "pass": true,
+          "afterA": 74,
+          "net": 72.5,
+          "expected": {
+            "afterA": 74,
+            "net": 72.5
+          },
+          "holes": 2
+        },
+        {
+          "id": "invalid-openings-refused",
+          "pass": true,
+          "refusals": {
+            "overlapsA": "Trace needs attention Holes must not overlap, touch, or contain one another; deduct each opening once.",
+            "crossesOutline": "Trace needs attention Every hole must be strictly inside the outer boundary without touching or crossing it.",
+            "outsideOutline": "Trace needs attention Every hole must be strictly inside the outer boundary without touching or crossing it."
+          }
+        },
+        {
+          "id": "item-total-and-csv",
+          "pass": true,
+          "itemTotal": "72.50",
+          "csvQuantity": 72.5,
+          "expected": 72.5
+        },
+        {
+          "id": "remove-and-reload",
+          "pass": true,
+          "restoredAfterRemovingA": 73.5,
+          "netBeforeReload": 72.5,
+          "holesAfterReload": 2
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-self-crossing-refused.png",
+          "label": "A bow-tie outline is refused with a reason and no area is created",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 113353,
+          "sha256": "bc06d0bf54cd82e0b8486206c8b35d0c6e93d851089578b51de79f7702375e10",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-opening-a.png",
+          "label": "Opening A drawn inside the room: 75 m2 less 1 m2 once",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 112507,
+          "sha256": "bd8a25223af0dcdd1a89749585256fab7195f0fa1794c756684a38284fb69cf0",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-both-openings.png",
+          "label": "Both openings drawn: net area 72.5 m2",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 112369,
+          "sha256": "8e15c8f5b36669871bc07dfaca6691763574923b08eb94763fe1b361b58f1663",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-refused-opening.png",
+          "label": "The last refused opening shows its reason; the net area stays 72.5 m2",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 110926,
+          "sha256": "f55b1e9174ad42cbabb40003a7a646b0dc788b0015aabb7571f3d79e15a84e4e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-item-total.png",
+          "label": "The Floor item total is the net area, 72.5 m2",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 108635,
+          "sha256": "693e2070ec7a17bdffa16ed74d1ec78731b450bee51205f08a0503bddc69d785",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/06-after-reload.png",
+          "label": "After reload the room still has two openings and net 72.5 m2",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 88247,
+          "sha256": "451945f2c8eebcd5b5cc47668e4271952e6385baf46f892c29fae4705f8296ca",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "self-crossing-outline-refused",
+          "pass": true,
+          "areas": 0,
+          "message": "Trace needs attention The area outline crosses itself. Cancel and redraw it so it does not cross itself."
+        },
+        {
+          "id": "room-traced",
+          "pass": true,
+          "grossM2": 75,
+          "expected": 75
+        },
+        {
+          "id": "openings-subtract-once",
+          "pass": true,
+          "afterA": 74,
+          "net": 72.5,
+          "expected": {
+            "afterA": 74,
+            "net": 72.5
+          },
+          "holes": 2
+        },
+        {
+          "id": "invalid-openings-refused",
+          "pass": true,
+          "refusals": {
+            "overlapsA": "Trace needs attention Holes must not overlap, touch, or contain one another; deduct each opening once.",
+            "crossesOutline": "Trace needs attention Every hole must be strictly inside the outer boundary without touching or crossing it.",
+            "outsideOutline": "Trace needs attention Every hole must be strictly inside the outer boundary without touching or crossing it."
+          }
+        },
+        {
+          "id": "item-total-and-csv",
+          "pass": true,
+          "itemTotal": "72.50",
+          "csvQuantity": 72.5,
+          "expected": 72.5
+        },
+        {
+          "id": "remove-and-reload",
+          "pass": true,
+          "restoredAfterRemovingA": 73.5,
+          "netBeforeReload": 72.5,
+          "holesAfterReload": 2
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-self-crossing-refused.png",
+          "label": "A bow-tie outline is refused with a reason and no area is created",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 86542,
+          "sha256": "c46e1325331ab9349552a9688dca810ad41d67bf046b8b2962a78cf094a4d76e",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-opening-a.png",
+          "label": "Opening A drawn inside the room: 75 m2 less 1 m2 once",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 72575,
+          "sha256": "722092e033c34e74538b02bc06b4caa040223c038e3a8268a65d140a790b602c",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-both-openings.png",
+          "label": "Both openings drawn: net area 72.5 m2",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 72512,
+          "sha256": "578abc2c0e7f6b96f438bee9ed0cf08d757becea89376c2379c3fc27ba7df6fa",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-refused-opening.png",
+          "label": "The last refused opening shows its reason; the net area stays 72.5 m2",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 79525,
+          "sha256": "889b29eeaa049c1239af3d3775b8f3c66cd7a18ecb76916b100e01221b93def5",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-item-total.png",
+          "label": "The Floor item total is the net area, 72.5 m2",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 99493,
+          "sha256": "2cbfb580c8379d591679b36dd3e5a61484845d96d449ad3e0a32851b6e1c56c9",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/06-after-reload.png",
+          "label": "After reload the room still has two openings and net 72.5 m2",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 54452,
+          "sha256": "b9afc715bfa13a17f177745ae69ab3f1de546915ce9ad426c163311cd2ce47e9",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-11-06T21:46:46.487Z"
+}

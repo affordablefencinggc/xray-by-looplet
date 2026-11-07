@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AffectedItemsPreview } from "../AffectedItemsPreview";
 import type { ArchitectProject } from "./model.ts";
 import { BATCH_FIELDS, describeEdit, fieldSummary, previewDelete, previewEdit, type BatchField } from "./batchEdit.ts";
+import { namePreview } from "./affectedNames.ts";
 import { ENTITY_KINDS, KIND_NAMES, combineSelection, describeSelection, groupByKind, idsOfKind, type EntityKind } from "./selection.ts";
 
 const capitalised = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -79,7 +80,7 @@ export function MultiSelectionPanel({
   // A preview describes one design and one selection: when either changes it is stale, so it goes.
   useEffect(() => setPending(null), [project, ids]);
   const preview = useMemo(
-    () => (!pending ? null : pending.type === "delete" ? previewDelete(project, ids) : previewEdit(project, ids, pending.kind, pending.field.key, pending.value)),
+    () => (!pending ? null : namePreview(project, pending.type === "delete" ? previewDelete(project, ids) : previewEdit(project, ids, pending.kind, pending.field.key, pending.value))),
     [pending, project, ids],
   );
   const apply = () => {

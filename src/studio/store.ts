@@ -3498,7 +3498,8 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const removedTrace = before.runs.length - runs.length + (before.gates.length - gates.length);
       const removedAnnotations = (state.job.annotations ?? []).length - annotations.length;
       if (removedTrace + removedAnnotations === 0) return;
-      const after: TraceState = { runs, gates };
+      // T-14: the runs are recalculated against the gates that remain, so a run that lost a gate is measured again (a stale deduction left the whole run uncounted).
+      const after: TraceState = traceStateFromJob({ ...state.job, runs, gates });
       let job = state.job;
       if (removedTrace > 0) {
         assertTraceChangeAuthority(state, after);

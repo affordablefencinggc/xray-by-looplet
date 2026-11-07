@@ -1,0 +1,15 @@
+break:   projectId: z.string().optional(), // a photo  ->    // projectId: z.string().optional(), // a photo
+suite: src/studio/persistence/projectArchivePhoto.test.ts
+exit status with the break: 1 (non-zero means the suite caught it)
+  ✖ is accepted by the reader and restores the photo's bytes (SHA-256 equal) (19.0572ms)
+  ✖ still refuses a projectId that is not text, or that names another project (2.8795ms)
+✖ portable archive of a project that holds a photo (27.6712ms)
+ℹ tests 4
+ℹ pass 2
+ℹ fail 2
+✖ failing tests:
+✖ is accepted by the reader and restores the photo's bytes (SHA-256 equal) (19.0572ms)
+✖ still refuses a projectId that is not text, or that names another project (2.8795ms)
+blob before 4661d525bda418db5b91b03aa106d511d04f3de7
+blob after  4661d525bda418db5b91b03aa106d511d04f3de7
+restored byte for byte: true

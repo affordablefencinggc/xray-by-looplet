@@ -1,0 +1,183 @@
+▶ T-14: deleting a gate through the selection keeps its run measured
+  ✖ Delete with a gate selected: the 50 m run stays counted at 50 m, and its item total follows (20.5668ms)
+  ✖ a group that holds only the gate does the same, in one history step (4.7371ms)
+  ✖ one of two gates on a run: the run keeps the other gate's 1 m deduction (48 m before, 49 m after) (4.8363ms)
+  ✖ a group that removes one run and another run's gate: the other run is recalculated (hand sums 49 m before, 50 m after; the 40 m run is gone) (3.3136ms)
+  ✔ undo puts the gate and its 1 m deduction back (49 m), redo takes them away again (50 m) (4.6955ms)
+  ✖ an approved run whose gate is removed through the selection needs review again, exactly as when the gate is removed on its own (7.6183ms)
+✖ T-14: deleting a gate through the selection keeps its run measured (46.5988ms)
+▶ T-14: no way of removing a gate, a vertex or a piece of a run leaves a run uncounted
+  ✔ removeGate and removeMarkup on a gate (3.7646ms)
+  ✔ removeRun beside another run that keeps its gate (4.6897ms)
+  ✔ removing a vertex or splitting a run that carries a gate (6.0785ms)
+  ✔ merging two runs that each carry a gate (2.7563ms)
+  ✖ the group Delete, every combination of one gate, a marker and a second run (3.5276ms)
+✖ T-14: no way of removing a gate, a vertex or a piece of a run leaves a run uncounted (21.1906ms)
+ℹ tests 11
+ℹ suites 2
+ℹ pass 5
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 849.9089
+
+✖ failing tests:
+
+test at src\studio\removeSelectionGate.test.ts:58:3
+✖ Delete with a gate selected: the 50 m run stays counted at 50 m, and its item total follows (20.5668ms)
+  AssertionError [ERR_ASSERTION]: gross 50 m, no deduction, net 50 m
+  + actual - expected
+  
+    [
+  +   49,
+      50,
+  +   1,
+  +   49
+  -   50,
+  -   0,
+  -   50
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-lifecycle/src/studio/removeSelectionGate.test.ts:69:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1869:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 49, 50, 1, 49 ],
+    expected: [ 50, 50, 0, 50 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\removeSelectionGate.test.ts:74:3
+✖ a group that holds only the gate does the same, in one history step (4.7371ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   49,
+      50,
+  +   1,
+  +   49
+  -   50,
+  -   0,
+  -   50
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-lifecycle/src/studio/removeSelectionGate.test.ts:82:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 49, 50, 1, 49 ],
+    expected: [ 50, 50, 0, 50 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\removeSelectionGate.test.ts:86:3
+✖ one of two gates on a run: the run keeps the other gate's 1 m deduction (48 m before, 49 m after) (4.8363ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   48,
+  -   49,
+      50,
+  +   2,
+  +   48
+  -   1,
+  -   49
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-lifecycle/src/studio/removeSelectionGate.test.ts:95:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 48, 50, 2, 48 ],
+    expected: [ 49, 50, 1, 49 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\removeSelectionGate.test.ts:99:3
+✖ a group that removes one run and another run's gate: the other run is recalculated (hand sums 49 m before, 50 m after; the 40 m run is gone) (3.3136ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   49,
+      50,
+  +   1,
+  +   49
+  -   50,
+  -   0,
+  -   50
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-lifecycle/src/studio/removeSelectionGate.test.ts:107:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 49, 50, 1, 49 ],
+    expected: [ 50, 50, 0, 50 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\removeSelectionGate.test.ts:132:3
+✖ an approved run whose gate is removed through the selection needs review again, exactly as when the gate is removed on its own (7.6183ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'approved'
+  - 'needs-review'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-lifecycle/src/studio/removeSelectionGate.test.ts:144:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'approved',
+    expected: 'needs-review',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\removeSelectionGate.test.ts:177:3
+✖ the group Delete, every combination of one gate, a marker and a second run (3.5276ms)
+  AssertionError [ERR_ASSERTION]: group (marker false, second run false): Run 01 stored lengths
+  + actual - expected
+  
+    [
+  +   79,
+      80,
+  +   1,
+  +   79
+  -   80,
+  -   0,
+  -   80
+    ]
+  
+      at assertEveryRunMeasured (file:///C:/repos/xray-engine-w-lifecycle/src/studio/removeSelectionGate.test.ts:49:12)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-lifecycle/src/studio/removeSelectionGate.test.ts:186:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 79, 80, 1, 79 ],
+    expected: [ 80, 80, 0, 80 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

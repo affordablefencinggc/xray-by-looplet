@@ -1,0 +1,595 @@
+{
+  "schema": "xray.c10-blocks.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-06T22:24:20.409Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "545925f1b811370154e75594ef0f896a51d501b9",
+    "subject": "feat(U-10): Layers \"Move selection\" and Blocks \"Make block\" and \"Redefine from the selection\" show what they will change before they apply",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/make",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "make",
+          "checks": [
+            {
+              "name": "before anything is drawn the inspector holds no Blocks section and the design has no blocks",
+              "ok": true,
+              "detail": {
+                "sections": 0
+              }
+            },
+            {
+              "name": "two lines and a circle are drawn and a window drag selects the three",
+              "ok": true,
+              "detail": {
+                "lines": 2,
+                "circles": 1,
+                "selection": "Selected: 2 reference lines, 1 reference circle"
+              }
+            },
+            {
+              "name": "the inspector offers to make a block of 3 shapes, with the base point at their centre rounded to a millimetre",
+              "ok": true,
+              "detail": "Make a block of 3 shapes Block name Base point X mm Base point Y mm Attributes ("
+            },
+            {
+              "name": "Make block stores one definition Tick of three shapes with the attribute NO (default 1), measured from the base point",
+              "ok": false
+            },
+            {
+              "name": "the three shapes are replaced by one instance at the base point, turned 0 and scaled 1, with no values of its own",
+              "ok": false
+            },
+            {
+              "name": "the new instance is selected, the inspector is headed Block Tick and the selection line says one block",
+              "ok": false,
+              "detail": {
+                "heading": "3 objects selected",
+                "selection": "Selected: 2 reference lines, 1 reference circle"
+              }
+            },
+            {
+              "name": "the scenario ran to its end (Cannot read properties of undefined (reading 'id'))",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/redefine",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "redefine",
+          "checks": [
+            {
+              "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/explode",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "explode",
+          "checks": [
+            {
+              "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/dxf",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "dxf",
+          "checks": [
+            {
+              "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/make",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "make",
+          "checks": [
+            {
+              "name": "before anything is drawn the inspector holds no Blocks section and the design has no blocks",
+              "ok": true,
+              "detail": {
+                "sections": 0
+              }
+            },
+            {
+              "name": "two lines and a circle are drawn and a window drag selects the three",
+              "ok": true,
+              "detail": {
+                "lines": 2,
+                "circles": 1,
+                "selection": "Selected: 2 reference lines, 1 reference circle"
+              }
+            },
+            {
+              "name": "the inspector offers to make a block of 3 shapes, with the base point at their centre rounded to a millimetre",
+              "ok": true,
+              "detail": "Make a block of 3 shapes Block name Base point X mm Base point Y mm Attributes ("
+            },
+            {
+              "name": "Make block stores one definition Tick of three shapes with the attribute NO (default 1), measured from the base point",
+              "ok": false
+            },
+            {
+              "name": "the three shapes are replaced by one instance at the base point, turned 0 and scaled 1, with no values of its own",
+              "ok": false
+            },
+            {
+              "name": "the new instance is selected, the inspector is headed Block Tick and the selection line says one block",
+              "ok": false,
+              "detail": {
+                "heading": "3 objects selected",
+                "selection": "Selected: 2 reference lines, 1 reference circle"
+              }
+            },
+            {
+              "name": "the scenario ran to its end (Cannot read properties of undefined (reading 'id'))",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/redefine",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "redefine",
+          "checks": [
+            {
+              "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/explode",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "explode",
+          "checks": [
+            {
+              "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/dxf",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "dxf",
+          "checks": [
+            {
+              "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "three drawn shapes selected: below the selected shapes' own fields the inspector offers Make a block of 3 shapes (name, base point, attributes, keep the originals)",
+      "file": "runs/desktop-1280x800/00-make-block-form.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 156156,
+      "sha256": "73152242b3ebdb5c38f1c1ce7cff91e4fb17fcb0b72f6f580d77def40376dc21"
+    },
+    {
+      "kind": "three drawn shapes selected: below the selected shapes' own fields the inspector offers Make a block of 3 shapes (name, base point, attributes, keep the originals)",
+      "file": "runs/tablet-834x1112/00-make-block-form.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 148338,
+      "sha256": "82980ddbabcb335ac11c69df70ac6646667dc84b3a976a099bc21bb020ed4c70"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/make",
+      "name": "before anything is drawn the inspector holds no Blocks section and the design has no blocks",
+      "ok": true,
+      "detail": {
+        "sections": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "two lines and a circle are drawn and a window drag selects the three",
+      "ok": true,
+      "detail": {
+        "lines": 2,
+        "circles": 1,
+        "selection": "Selected: 2 reference lines, 1 reference circle"
+      }
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "the inspector offers to make a block of 3 shapes, with the base point at their centre rounded to a millimetre",
+      "ok": true,
+      "detail": "Make a block of 3 shapes Block name Base point X mm Base point Y mm Attributes ("
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "Make block stores one definition Tick of three shapes with the attribute NO (default 1), measured from the base point",
+      "ok": false
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "the three shapes are replaced by one instance at the base point, turned 0 and scaled 1, with no values of its own",
+      "ok": false
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "the new instance is selected, the inspector is headed Block Tick and the selection line says one block",
+      "ok": false,
+      "detail": {
+        "heading": "3 objects selected",
+        "selection": "Selected: 2 reference lines, 1 reference circle"
+      }
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "the scenario ran to its end (Cannot read properties of undefined (reading 'id'))",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "before anything is drawn the inspector holds no Blocks section and the design has no blocks",
+      "ok": true,
+      "detail": {
+        "sections": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "two lines and a circle are drawn and a window drag selects the three",
+      "ok": true,
+      "detail": {
+        "lines": 2,
+        "circles": 1,
+        "selection": "Selected: 2 reference lines, 1 reference circle"
+      }
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "the inspector offers to make a block of 3 shapes, with the base point at their centre rounded to a millimetre",
+      "ok": true,
+      "detail": "Make a block of 3 shapes Block name Base point X mm Base point Y mm Attributes ("
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "Make block stores one definition Tick of three shapes with the attribute NO (default 1), measured from the base point",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "the three shapes are replaced by one instance at the base point, turned 0 and scaled 1, with no values of its own",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "the new instance is selected, the inspector is headed Block Tick and the selection line says one block",
+      "ok": false,
+      "detail": {
+        "heading": "3 objects selected",
+        "selection": "Selected: 2 reference lines, 1 reference circle"
+      }
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "the scenario ran to its end (Cannot read properties of undefined (reading 'id'))",
+      "ok": false
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+      "ok": false
+    },
+    {
+      "run": "desktop-1280x800/explode",
+      "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/explode",
+      "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+      "ok": false
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+      "ok": false
+    }
+  ],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800/make",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "make",
+      "checks": [
+        {
+          "name": "before anything is drawn the inspector holds no Blocks section and the design has no blocks",
+          "ok": true,
+          "detail": {
+            "sections": 0
+          }
+        },
+        {
+          "name": "two lines and a circle are drawn and a window drag selects the three",
+          "ok": true,
+          "detail": {
+            "lines": 2,
+            "circles": 1,
+            "selection": "Selected: 2 reference lines, 1 reference circle"
+          }
+        },
+        {
+          "name": "the inspector offers to make a block of 3 shapes, with the base point at their centre rounded to a millimetre",
+          "ok": true,
+          "detail": "Make a block of 3 shapes Block name Base point X mm Base point Y mm Attributes ("
+        },
+        {
+          "name": "Make block stores one definition Tick of three shapes with the attribute NO (default 1), measured from the base point",
+          "ok": false
+        },
+        {
+          "name": "the three shapes are replaced by one instance at the base point, turned 0 and scaled 1, with no values of its own",
+          "ok": false
+        },
+        {
+          "name": "the new instance is selected, the inspector is headed Block Tick and the selection line says one block",
+          "ok": false,
+          "detail": {
+            "heading": "3 objects selected",
+            "selection": "Selected: 2 reference lines, 1 reference circle"
+          }
+        },
+        {
+          "name": "the scenario ran to its end (Cannot read properties of undefined (reading 'id'))",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/make",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "make",
+      "checks": [
+        {
+          "name": "before anything is drawn the inspector holds no Blocks section and the design has no blocks",
+          "ok": true,
+          "detail": {
+            "sections": 0
+          }
+        },
+        {
+          "name": "two lines and a circle are drawn and a window drag selects the three",
+          "ok": true,
+          "detail": {
+            "lines": 2,
+            "circles": 1,
+            "selection": "Selected: 2 reference lines, 1 reference circle"
+          }
+        },
+        {
+          "name": "the inspector offers to make a block of 3 shapes, with the base point at their centre rounded to a millimetre",
+          "ok": true,
+          "detail": "Make a block of 3 shapes Block name Base point X mm Base point Y mm Attributes ("
+        },
+        {
+          "name": "Make block stores one definition Tick of three shapes with the attribute NO (default 1), measured from the base point",
+          "ok": false
+        },
+        {
+          "name": "the three shapes are replaced by one instance at the base point, turned 0 and scaled 1, with no values of its own",
+          "ok": false
+        },
+        {
+          "name": "the new instance is selected, the inspector is headed Block Tick and the selection line says one block",
+          "ok": false,
+          "detail": {
+            "heading": "3 objects selected",
+            "selection": "Selected: 2 reference lines, 1 reference circle"
+          }
+        },
+        {
+          "name": "the scenario ran to its end (Cannot read properties of undefined (reading 'id'))",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/redefine",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "redefine",
+      "checks": [
+        {
+          "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/redefine",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "redefine",
+      "checks": [
+        {
+          "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/explode",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "explode",
+      "checks": [
+        {
+          "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/explode",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "explode",
+      "checks": [
+        {
+          "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/dxf",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "dxf",
+      "checks": [
+        {
+          "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/dxf",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "dxf",
+      "checks": [
+        {
+          "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "failure": "14 checks failed, 0 browser errors",
+  "finishedAt": "2026-11-06T22:33:03.978Z"
+}

@@ -1,0 +1,10 @@
+--- a/proof/growth/2026-10-30-c01-c02-polyline-spline/browser/curves.mjs
++++ b/proof/growth/2026-11-07-u10-ripple-curves/browser/curves.mjs
+@@ -172,6 +172,7 @@
+     await typeInto(page, layers.getByLabel("New layer name"), "Drafting"); await press(page, layers.getByRole("button", { name: "Add layer", exact: true }));
+     await chooseTool(page, "Select"); await dragPlan(page, [-300, -1500], [4000, -300]);
+     await press(page, layers.getByRole("button", { name: "Move selection", exact: true }));
++    await press(page, page.getByTestId("affected-items-preview").getByRole("button", { name: "Move", exact: true }));
+     p = await storedProject(page);
+     const drafting = p.drawingLayers.find((l) => l.name === "Drafting");
+     check("the polyline is on the layer Drafting, like any object", p.polylines[0].layerId === drafting.id);

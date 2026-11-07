@@ -1,0 +1,629 @@
+{
+  "schema": "xray.u13.onboarding-sample-journey/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "expected-red:notice-dropped",
+  "startedAt": "2026-11-06T22:44:06.189Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "synthetic drawing (inline SVG)": {
+      "sha256": "1ffa7fd29a16df70e6884de5f69796f948b17eaf026b093e7725dcaf73c7feef"
+    }
+  },
+  "source": {
+    "commit": "c68348a8d75639bb0378a470cbaa624bb9bf8375",
+    "subject": "proof(U-13): green journey re-run after two capture fixes (header scrolled into view, second library entry scrolled into view): 40 of 40 per size, 0 browser errors; look-only pass at 390, 941, 1000, 1179 plus the two gated sizes (not evidence)",
+    "changes": "M src/studio/architect/ArchitectWorkspace.tsx"
+  },
+  "runs": [
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "a1-first-run-card",
+          "pass": true,
+          "text": "How a job goes in X-Ray This project starts empty. Nothing you see is an example: every quantity and price comes from your drawing and your supplier sheets. Ope",
+          "steps": 6
+        },
+        {
+          "id": "a2-first-run-stored",
+          "pass": true,
+          "documents": [
+            "doc-sample:sample"
+          ],
+          "architectKeys": [],
+          "sampleTextHits": []
+        },
+        {
+          "id": "a3-placeholder-says-sample",
+          "pass": true,
+          "hasSample": true,
+          "hasName": true
+        },
+        {
+          "id": "a4-six-screens-name-no-catalogue-building",
+          "pass": true,
+          "named": []
+        },
+        {
+          "id": "a5-reload-changes-no-project-record",
+          "pass": true,
+          "diff": {
+            "added": [],
+            "removed": [],
+            "changed": [],
+            "same": true
+          },
+          "job": [
+            "job-60b8e379-1bfc-4f05-a175-7855a2d896df",
+            "job-60b8e379-1bfc-4f05-a175-7855a2d896df"
+          ]
+        },
+        {
+          "id": "b1a-demo-loaded-with-notice",
+          "pass": false,
+          "header": "ARCHITECTURAL SKETCH | MILLIMETRES Untitled project Design: Courtyard studio / demonstration 5 walls | 3 openings | 1 levels Design loaded"
+        },
+        {
+          "id": "b1b-demo-marker-in-name-and-record",
+          "pass": true,
+          "header": "ARCHITECTURAL SKETCH | MILLIMETRES Untitled project Design: Courtyard studio / demonstration 5 walls | 3 openings | 1 levels Design loaded",
+          "storedName": "Courtyard studio / demonstration"
+        },
+        {
+          "id": "b2-demo-writes-only-this-project",
+          "pass": true,
+          "added": [
+            "ls:xray:architect:history:v1:job-60b8e379-1bfc-4f05-a175-7855a2d896df",
+            "ls:xray:architect:v1:job-60b8e379-1bfc-4f05-a175-7855a2d896df"
+          ],
+          "changed": [],
+          "removed": [],
+          "notThisProject": []
+        },
+        {
+          "id": "b3-demo-adds-nothing-to-takeoff-estimate-or-the-drawing-checks",
+          "pass": true,
+          "takeoffSame": true,
+          "estimateSame": true,
+          "checksAboveDesignSectionSame": true
+        },
+        {
+          "id": "b4-sample-edited-one-wall-fewer",
+          "pass": true,
+          "header": "ARCHITECTURAL SKETCH | MILLIMETRES Untitled project Design: Courtyard studio / demonstration 4 walls | 2 openings | 1 levels Deleted Wall 5. Undo remains available."
+        },
+        {
+          "id": "b5-sample-renamed-in-inspector",
+          "pass": true,
+          "header": "ARCHITECTURAL SKETCH | MILLIMETRES Untitled project Design: Studio plan A 4 walls | 2 openings | 1 levels Saved | revision 4",
+          "storedName": "Studio plan A"
+        },
+        {
+          "id": "c0-second-project-has-its-own-id",
+          "pass": true,
+          "job1": "job-60b8e379-1bfc-4f05-a175-7855a2d896df",
+          "job2": "job-6642f5ba-a959-42bb-911d-438b70318741"
+        },
+        {
+          "id": "c1-new-project-looks-like-a-first-run",
+          "pass": true,
+          "card": "How a job goes in X-Ray This project starts empty. Nothing you see is an example",
+          "header": "ARCHITECTURAL SKETCH | MILLIMETRES Untitled project Design: Untitled architectural design 0 walls | 0 openings | 1 levels Saved design workspace",
+          "sameAsFirstRun": {
+            "Takeoff": true,
+            "Estimate": true,
+            "Checks": true
+          }
+        },
+        {
+          "id": "c2-new-project-holds-nothing-of-the-sample",
+          "pass": true,
+          "sampleTextOutsideProject1": [],
+          "architectKeysOfProject2": []
+        },
+        {
+          "id": "c3-sample-project-records-unchanged-by-creating-another",
+          "pass": true,
+          "changedRecordsOfProject1": [
+            "ls:xray:project-shelf:v1:job-60b8e379-1bfc-4f05-a175-7855a2d896df"
+          ],
+          "shelfPresent": true,
+          "shelfId": "job-60b8e379-1bfc-4f05-a175-7855a2d896df"
+        },
+        {
+          "id": "c4-library-lists-both-projects",
+          "pass": true,
+          "listed": [
+            true,
+            true
+          ],
+          "library": "t name Create project Active Archived Recycle bin Find a project Refresh New project Open now | Revision 1 | 07/11/2026 job-6642f5ba-a959-42bb-911d-438b70318741 Open Duplicate Archive Move to bin New project Revision 1 | 07/11/2026 job-60b8e379-1bfc-4f05-a175-7855a2d896df Open Archive Move to bin Duplicate asks for a name, then copies the open project's saved record, exact original drawings, evide"
+        },
+        {
+          "id": "d1-real-drawing-opened-in-project-2",
+          "pass": true,
+          "cardGone": true,
+          "documents": [
+            "No source plan:sample",
+            "u13-real-drawing.svg:web"
+          ]
+        },
+        {
+          "id": "d2-real-wall-drawn-and-named",
+          "pass": true,
+          "header": "ARCHITECTURAL SKETCH | MILLIMETRES Untitled project Design: My real house plan 1 walls | 0 openings | 1 levels Saved | revision 3",
+          "storedWalls": 1
+        },
+        {
+          "id": "d3a-replace-asks-first",
+          "pass": true,
+          "review": "X-RAY WORKSPACE Review design change Close Replace this design with the labelled demonstration? Undo will remain available. Cancel change Confirm design change"
+        },
+        {
+          "id": "d3b-nothing-written-while-the-review-is-open",
+          "pass": true,
+          "diff": {
+            "added": [],
+            "removed": [],
+            "changed": [],
+            "same": true
+          }
+        },
+        {
+          "id": "d3c-cancel-changes-nothing",
+          "pass": true,
+          "diff": {
+            "added": [],
+            "removed": [],
+            "changed": [],
+            "same": true
+          },
+          "header": "ARCHITECTURAL SKETCH | MILLIMETRES Untitled project Design: My real house plan 1 walls | 0 openings | 1 levels Saved | revision 3"
+        },
+        {
+          "id": "d4a-confirm-replaces-with-the-labelled-demonstration",
+          "pass": true,
+          "header": "ARCHITECTURAL SKETCH | MILLIMETRES Untitled project Design: Courtyard studio / demonstration 5 walls | 3 openings | 1 levels Design loaded",
+          "storedName": "Courtyard studio / demonstration"
+        },
+        {
+          "id": "d4b-undo-restores-the-real-design",
+          "pass": true,
+          "header": "ARCHITECTURAL SKETCH | MILLIMETRES Untitled project Design: My real house plan 1 walls | 0 openings | 1 levels Undid: replace design",
+          "walls": [
+            1,
+            1
+          ],
+          "sameWalls": true
+        },
+        {
+          "id": "e1-reload-changes-no-record-of-either-project",
+          "pass": true,
+          "diff": {
+            "added": [],
+            "removed": [],
+            "changed": [],
+            "same": true
+          }
+        },
+        {
+          "id": "e2-sample-project-reopened-byte-for-byte",
+          "pass": true,
+          "architectSha": [
+            "c730ca67401edc3d",
+            "c730ca67401edc3d"
+          ],
+          "changedRecords": [
+            "ls:xray:project-shelf:v1:job-60b8e379-1bfc-4f05-a175-7855a2d896df"
+          ],
+          "header": "ARCHITECTURAL SKETCH | MILLIMETRES Untitled project Design: Studio plan A 4 walls | 2 openings | 1 levels Saved design workspace"
+        },
+        {
+          "id": "f0-backup-file-is-the-edited-sample",
+          "pass": true,
+          "name": "Studio plan A",
+          "walls": 4
+        },
+        {
+          "id": "f1a-restore-shows-both-designs-before-replacing",
+          "pass": true,
+          "review": "X-RAY WORKSPACE Review design change Close Review the design backup before replacing the current design. Backup to restore Studio plan A | revision 4 1 level 4 walls 2 openings 1 slab 1 roof 0 lines 0 circles 0 arcs 0 polylines 0 splines 0 block instances 0 parameters 0 constraints 4 grid lines 2 ro",
+          "currentDesign": "My real house plan"
+        },
+        {
+          "id": "f1b-nothing-written-while-the-restore-review-is-open",
+          "pass": true,
+          "diff": {
+            "added": [],
+            "removed": [],
+            "changed": [],
+            "same": true
+          }
+        },
+        {
+          "id": "f1c-cancel-changes-nothing",
+          "pass": true,
+          "diff": {
+            "added": [],
+            "removed": [],
+            "changed": [],
+            "same": true
+          }
+        },
+        {
+          "id": "f2-confirm-puts-the-backup-in-this-project-only",
+          "pass": true,
+          "header": "ARCHITECTURAL SKETCH | MILLIMETRES Untitled project Design: Studio plan A 4 walls | 2 openings | 1 levels Saved | revision 6",
+          "recordId": "job-6642f5ba-a959-42bb-911d-438b70318741",
+          "recordsOfOtherProjectsOrGlobal": []
+        },
+        {
+          "id": "f3-undo-restores-the-real-design",
+          "pass": true,
+          "name": "My real house plan",
+          "expectedName": "My real house plan",
+          "sameWalls": true
+        },
+        {
+          "id": "f4-nothing-done-in-the-real-project-touched-the-sample-project",
+          "pass": true,
+          "changedRecordsOfProject1": []
+        },
+        {
+          "id": "g1a-move-to-bin-touches-only-the-registry-and-the-assistant-tabs",
+          "pass": true,
+          "diff": {
+            "added": [],
+            "removed": [],
+            "changed": [
+              "ls:xray:assistant-project-tabs:v1",
+              "ls:xray:projects:v1"
+            ],
+            "same": false
+          }
+        },
+        {
+          "id": "g1b-restore-from-bin-brings-every-project-record-back-identical",
+          "pass": true,
+          "diff": {
+            "added": [],
+            "removed": [],
+            "changed": [
+              "ls:xray:assistant-project-tabs:v1"
+            ],
+            "same": false
+          }
+        },
+        {
+          "id": "g2a-delete-review-open-writes-nothing",
+          "pass": true,
+          "review": "This will remove 20 saved records, 0 source drawings, 0 evidence photos. Project ID: job-60b8e379-1bfc-4f05-a175-7855a2d896df Type the project name to confirm Delete permanently Cancel New project Revision 1 | 07/11/2026 | In bin since 07/11/2026 Kept until",
+          "diff": {
+            "added": [],
+            "removed": [],
+            "changed": [],
+            "same": true
+          }
+        },
+        {
+          "id": "g2b-delete-removes-every-record-of-the-sample-project",
+          "pass": true,
+          "recordsOfProject1Before": 20,
+          "recordsLeft": []
+        },
+        {
+          "id": "g2c-delete-leaves-the-real-project-byte-for-byte",
+          "pass": true,
+          "changedRecordsOfProject2": [],
+          "project2Records": 28
+        },
+        {
+          "id": "g2d-bin-no-longer-lists-the-sample-project",
+          "pass": true,
+          "bin": "rchived Recycle bin Find a project Refresh New project was deleted permanently: 20 saved records, 0 source drawings and 0 evidence photos removed. Saved backups of the project were kept. The recycle bin is empty. A project in the bin is hidden from Active and "
+        },
+        {
+          "id": "g3-library-lists-only-the-real-project",
+          "pass": true,
+          "library": "t name Create project Active Archived Recycle bin Find a project Refresh New project was deleted permanently: 20 saved records, 0 source drawings and 0 evidence photos removed. Saved backups of the project were kept. New project Open now | Revision 2 | 07/11/2026 job-6642f5ba-a959-42bb-911d-438b7031"
+        },
+        {
+          "id": "z-no-browser-errors",
+          "pass": true,
+          "errors": []
+        }
+      ],
+      "gaps": [
+        {
+          "id": "g1b-checks-says-the-design-result-is-the-demonstrations",
+          "status": "GAP",
+          "expected": "the design check the Checks screen shows for a project holding the demonstration says it is the demonstration",
+          "observed": {
+            "designSection": "Design model check No problems found in 5 walls and 2 rooms. Also checked: 1 slab and 1 roof. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code comp"
+          }
+        },
+        {
+          "id": "g1-drawings-card-matches-a-project-holding-the-demonstration",
+          "status": "GAP",
+          "expected": "a project that holds the demonstration design does not tell the person nothing on screen is an example",
+          "observed": {
+            "cardStillSaysNothingIsAnExample": true
+          }
+        },
+        {
+          "id": "g2-demonstration-marker-survives-a-rename",
+          "status": "GAP",
+          "expected": "after the design is renamed the saved design or the screen still says it began as the demonstration",
+          "observed": {
+            "currentDesignRecord": false,
+            "designHeader": false,
+            "otherStoredRecordsNamingIt": [
+              "ls:xray:architect:history:v1:job-60b8e379-1bfc-4f05-a175-7855a2d896df"
+            ]
+          }
+        },
+        {
+          "id": "g3-library-tells-the-sample-project-from-the-empty-one",
+          "status": "GAP",
+          "expected": "the library entry of the project that holds the demonstration says so, or its name differs",
+          "observed": {
+            "entries": "t name Create project Active Archived Recycle bin Find a project Refresh New project Open now | Revision 1 | 07/11/2026 job-6642f5ba-a959-42bb-911d-438b70318741 Open Duplicate Archive Move to bin New project Revision 1 | 07/11/2026 job-60b8e379-1bfc-4f05-a175-7855a2d896df Open Archive Move to bin Du"
+          }
+        },
+        {
+          "id": "g4-nothing-of-the-deleted-sample-is-left-anywhere",
+          "status": "met",
+          "expected": "after Delete permanently no stored record outside the real project names the sample project, its design or the demonstration",
+          "observed": {
+            "residueElsewhere": []
+          }
+        }
+      ],
+      "observations": [
+        {
+          "id": "visualise-empty-sentence",
+          "value": true
+        },
+        {
+          "id": "checks-design-section-after-demo",
+          "value": "Design model check No problems found in 5 walls and 2 rooms. Also checked: 1 slab and 1 roof. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code comp"
+        },
+        {
+          "id": "drawings-card-after-demo-still-says-nothing-is-an-example",
+          "value": true
+        },
+        {
+          "id": "library-entries-share-the-name-new-project",
+          "value": true
+        },
+        {
+          "id": "restore-the-same-file-again-after-cancel-shows-the-review",
+          "value": false
+        },
+        {
+          "id": "restore-from-bin-leaves-the-assistant-project-tabs-record-different",
+          "value": true
+        },
+        {
+          "id": "delete-review-says-records",
+          "value": {
+            "said": 20,
+            "ownedLocalStorageKeys": 20,
+            "ownedIdbRecords": 0
+          }
+        },
+        {
+          "id": "records-of-the-real-project-that-still-hold-the-sample-designs-in-their-undo-history",
+          "value": [
+            "ls:xray:architect:history:v1:<project 2>"
+          ]
+        },
+        {
+          "id": "delete-diff-summary",
+          "value": {
+            "removed": 5,
+            "changed": [
+              "ls:xray:projects:v1"
+            ],
+            "added": []
+          }
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "first run, empty storage: the Getting started card says the project starts empty and nothing is an example",
+      "file": "runs-red/tablet-834x1112/01-first-run-card.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113708,
+      "sha256": "677bdb1f044a4a6bdcdb0e55fa3d4132d74fcfb7c56871981ec52c51671737ac"
+    },
+    {
+      "kind": "Takeoff on a first run: the placeholder is labelled SAMPLE and named No source plan",
+      "file": "runs-red/tablet-834x1112/02-takeoff-placeholder-sample.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 67823,
+      "sha256": "27a747769fe1ee408099da2b82d269b3b5aaa5c28c013ae7dd95b5f177820021"
+    },
+    {
+      "kind": "Design after Load demonstration: the design is named Courtyard studio / demonstration and the notice says not your PDF",
+      "file": "runs-red/tablet-834x1112/03-demo-loaded.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 126758,
+      "sha256": "759a6e813df2e10ae8b25a9797b98d85f907fb9c76adbd540fba9eea1b3f2332"
+    },
+    {
+      "kind": "Checks after Load demonstration: the design section reports on the saved design without naming the demonstration",
+      "file": "runs-red/tablet-834x1112/03b-checks-after-demo.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 75237,
+      "sha256": "47e511f78904c9c2be821768c56e96ac8f79c3f46f8a1f86c9ac09b2568f3415"
+    },
+    {
+      "kind": "the sample after a wall was deleted and the design renamed in the Inspector: the header carries no mention of a demonstration",
+      "file": "runs-red/tablet-834x1112/04-demo-renamed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 124272,
+      "sha256": "86fa71693cf37814c7a28db9d8637d6e73b0e45ed3b0c8f6c2ac1f2cbf0751df"
+    },
+    {
+      "kind": "the real project beside it: its Design screen is empty (0 walls, Untitled architectural design)",
+      "file": "runs-red/tablet-834x1112/05-new-project-design.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113550,
+      "sha256": "c3b8fa8090117f07cd072b46864574f679319c0757fbf69e83698a2ed8194f1b"
+    },
+    {
+      "kind": "Project library with the two projects: both are named New project; only the id differs",
+      "file": "runs-red/tablet-834x1112/06-library-two-projects.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106337,
+      "sha256": "b42f0233710923a953bedd99d98632d4652a0f4417f188df6f4029af007ea455"
+    },
+    {
+      "kind": "Load demonstration over a real design: the review dialog asks before replacing, nothing stored yet",
+      "file": "runs-red/tablet-834x1112/07-replace-asks-first.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 104347,
+      "sha256": "a78d0727892f9dd8607d16bd81c7abea77f5a8a16424357f6b03e7dbeb92d09e"
+    },
+    {
+      "kind": "after Confirm then Undo: the real project's own design is back",
+      "file": "runs-red/tablet-834x1112/08-after-undo-real-design.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 111443,
+      "sha256": "91d77b12764e438ce42ea901823d708df0a8ba9882fd9ed136a5a2f3acceb17c"
+    },
+    {
+      "kind": "Restore of the sample's design backup into the real project: the review names the backup and the design it would replace",
+      "file": "runs-red/tablet-834x1112/09-restore-review.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 126947,
+      "sha256": "06673265a71502c9e06a70f32ed4cca219ca7e0f97dbf99665f5471c838c110f"
+    },
+    {
+      "kind": "Delete permanently of the sample project: the review counts the records and asks for the project name",
+      "file": "runs-red/tablet-834x1112/10-delete-review.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92334,
+      "sha256": "6a21bdbe4cb939eee809a1ccb341268ad1470fa0ba5da9cc11ae71a71c1642e7"
+    },
+    {
+      "kind": "Project library after the permanent delete: only the real project is left",
+      "file": "runs-red/tablet-834x1112/11-after-delete.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106074,
+      "sha256": "4da52b8b9f2201964741d5da4b13985466c755f4a8af279fdf1b475422d6d841"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "gaps": [
+    {
+      "viewport": "tablet-834x1112",
+      "gaps": [
+        {
+          "id": "g1b-checks-says-the-design-result-is-the-demonstrations",
+          "status": "GAP",
+          "expected": "the design check the Checks screen shows for a project holding the demonstration says it is the demonstration",
+          "observed": {
+            "designSection": "Design model check No problems found in 5 walls and 2 rooms. Also checked: 1 slab and 1 roof. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code comp"
+          }
+        },
+        {
+          "id": "g1-drawings-card-matches-a-project-holding-the-demonstration",
+          "status": "GAP",
+          "expected": "a project that holds the demonstration design does not tell the person nothing on screen is an example",
+          "observed": {
+            "cardStillSaysNothingIsAnExample": true
+          }
+        },
+        {
+          "id": "g2-demonstration-marker-survives-a-rename",
+          "status": "GAP",
+          "expected": "after the design is renamed the saved design or the screen still says it began as the demonstration",
+          "observed": {
+            "currentDesignRecord": false,
+            "designHeader": false,
+            "otherStoredRecordsNamingIt": [
+              "ls:xray:architect:history:v1:job-60b8e379-1bfc-4f05-a175-7855a2d896df"
+            ]
+          }
+        },
+        {
+          "id": "g3-library-tells-the-sample-project-from-the-empty-one",
+          "status": "GAP",
+          "expected": "the library entry of the project that holds the demonstration says so, or its name differs",
+          "observed": {
+            "entries": "t name Create project Active Archived Recycle bin Find a project Refresh New project Open now | Revision 1 | 07/11/2026 job-6642f5ba-a959-42bb-911d-438b70318741 Open Duplicate Archive Move to bin New project Revision 1 | 07/11/2026 job-60b8e379-1bfc-4f05-a175-7855a2d896df Open Archive Move to bin Du"
+          }
+        },
+        {
+          "id": "g4-nothing-of-the-deleted-sample-is-left-anywhere",
+          "status": "met",
+          "expected": "after Delete permanently no stored record outside the real project names the sample project, its design or the demonstration",
+          "observed": {
+            "residueElsewhere": []
+          }
+        }
+      ]
+    }
+  ],
+  "observations": [],
+  "failedChecks": [
+    "tablet-834x1112:b1a-demo-loaded-with-notice"
+  ],
+  "counts": [
+    {
+      "viewport": "tablet-834x1112",
+      "checks": 40,
+      "passed": 39,
+      "gaps": 4
+    }
+  ],
+  "failure": "failed checks: tablet-834x1112:b1a-demo-loaded-with-notice",
+  "finishedAt": "2026-11-06T22:46:19.896Z"
+}

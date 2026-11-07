@@ -3,6 +3,7 @@ import "./transformPanel.css";
 import { AffectedItemsPreview } from "../AffectedItemsPreview";
 import type { ArchitectProject, Point } from "./model.ts";
 import { previewDraft } from "./batchEdit.ts";
+import { namePreview } from "./affectedNames.ts";
 import { parseTypedEntry } from "./precision.ts";
 import { describeSelection } from "./selection.ts";
 import { MAX_COPIES, copySelection, describeCopy, describeTransform, levelsOfSelection, selectionCentre, transformSelection, type CopyPlan, type Transform } from "./transforms.ts";
@@ -69,7 +70,7 @@ export function TransformPanel({
     }
   };
   const result = useMemo(() => (!pending ? null : pending.type === "transform" ? transformSelection(project, ids, pending.transform) : copySelection(project, ids, pending.plan)), [pending, project, ids]);
-  const preview = useMemo(() => (!result ? null : result.refusal ? { items: [], notes: result.notes, refusal: result.refusal, draft: result.draft } : previewDraft(project, result.draft, result.notes)), [result, project]);
+  const preview = useMemo(() => (!result ? null : result.refusal ? { items: [], notes: result.notes, refusal: result.refusal, draft: result.draft } : namePreview(project, previewDraft(project, result.draft, result.notes))), [result, project]);
   const apply = () => {
     if (!preview || preview.refusal || !result) return;
     const made = pending?.type === "copy" ? result.created : [];

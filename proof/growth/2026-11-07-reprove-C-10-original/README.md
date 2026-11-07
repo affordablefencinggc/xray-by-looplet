@@ -1,0 +1,6 @@
+# C-10: the ORIGINAL harness on the new code (the red result of the U-10 change)
+
+Run date: 2026-11-07 (local). Code under test: `feature/editor-u10-preview` (clone C:/repos/xray-engine-w-editor) at `545925f1b811370154e75594ef0f896a51d501b9`; `git status -- src` was empty while the harness ran. Headless Chromium on this clone's own dev server (port 8127), desktop 1280x800 and tablet 834x1112, TEMP in the session's scratch folder. Nothing here ticks a row or claims approval; Jev review is pending.
+
+What: `browser/c10.mjs` is the unchanged original from `proof/growth/2026-11-01-wave53-reprove-C-10/browser/` (cmp equal; SHA-256 `f7ced8fa44554f477d8b2d6b1a9b3e9e683b8a7ab4c8cab3a2f41d60cf548c14`), with that folder's `tests/read_dxf_blocks.py`, placed at the same depth so its relative imports work.
+Result, run once: **FAIL, 14 of 20 checks failed** (`browser/c10.out.txt`, `browser/c10.json`). It stops at the click that is missing (Make block and Redefine from selection open a preview; the change is made by its button); the account of where each scenario first fails is in `proof/growth/2026-11-07-reprove-C-10/README.md`. The passing re-proof is on a copy with the added lines: `proof/growth/2026-11-07-reprove-C-10/`.
