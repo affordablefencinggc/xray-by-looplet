@@ -1,0 +1,21 @@
+=== green desktop
+[6s] desktop-1280x800: group assistant
+[19s] desktop-1280x800 ncc-text-named-pdf: refused, 150 ms, storage same true: This file does not contain a PDF header.
+[22s] desktop-1280x800 ncc-pdf-header-broken: refused, 591 ms, storage same true: Invalid PDF structure.
+17/17 checks passed; result PASS; C:\repos\xray-engine-w-assistant\proof\growth\2026-11-07-assistant-batch\browser\i13-imports-assistant-desktop.json
+=== green tablet
+[2s] tablet-834x1112: group assistant
+[15s] tablet-834x1112 ncc-text-named-pdf: refused, 175 ms, storage same true: This file does not contain a PDF header.
+[17s] tablet-834x1112 ncc-pdf-header-broken: refused, 496 ms, storage same true: Invalid PDF structure.
+17/17 checks passed; result PASS; C:\repos\xray-engine-w-assistant\proof\growth\2026-11-07-assistant-batch\browser\i13-imports-assistant-tablet.json
+=== red hook-removed desktop
+  CHECK FAILED [desktop-1280x800] assistant-mixed-batch-storage-unchanged: {"diff":{"added":["idb:xray-assistant-files-v1/content/\"d75ebfe0-27a8-4ad9-989e-927f86d68dd5\"","idb:xray-assistant-files-v1/metadata/\"d75ebfe0-27a8-4ad9-989e-927f86d68dd5\""],"removed":[],"changed":[],"same":false}}
+  CHECK FAILED [desktop-1280x800] assistant-mixed-batch-storage-unchanged-late: {"diff":{"added":["idb:xray-assistant-files-v1/content/\"d75ebfe0-27a8-4ad9-989e-927f86d68dd5\"","idb:xray-assistant-files-v1/metadata/\"d75ebfe0-27a8-4ad9-989e-927f86d68dd5\""],"removed":[],"changed":[],"same":false}}
+3/7 checks passed; result PASS; C:\repos\xray-engine-w-assistant\proof\growth\2026-11-07-assistant-batch\browser\i13-imports-red-assistant-batch-hook-removed-assistant-desktop.json
+{"failedPerRun":{"desktop-1280x800":["assistant-mixed-batch-no-file-stored","assistant-mixed-batch-refused-in-words","assistant-mixed-batch-storage-unchanged","assistant-mixed-batch-storage-unchanged-late"]},"expected":["assistant-mixed-batch-no-file-stored","assistant-mixed-batch-refused-in-words","assistant-mixed-batch-storage-unchanged","assistant-mixed-batch-storage-unchanged-late"],"exactlyTheExpectedChecksFailedAtEverySize":true,"restoredByteForByte":true}
+=== red hook-removed tablet
+  CHECK FAILED [tablet-834x1112] assistant-mixed-batch-storage-unchanged: {"diff":{"added":["idb:xray-assistant-files-v1/content/\"c7f0d8d8-99a0-40a9-b7ef-7d7c74c1fca5\"","idb:xray-assistant-files-v1/metadata/\"c7f0d8d8-99a0-40a9-b7ef-7d7c74c1fca5\""],"removed":[],"changed":[],"same":false}}
+  CHECK FAILED [tablet-834x1112] assistant-mixed-batch-storage-unchanged-late: {"diff":{"added":["idb:xray-assistant-files-v1/content/\"c7f0d8d8-99a0-40a9-b7ef-7d7c74c1fca5\"","idb:xray-assistant-files-v1/metadata/\"c7f0d8d8-99a0-40a9-b7ef-7d7c74c1fca5\""],"removed":[],"changed":[],"same":false}}
+3/7 checks passed; result PASS; C:\repos\xray-engine-w-assistant\proof\growth\2026-11-07-assistant-batch\browser\i13-imports-red-assistant-batch-hook-removed-assistant-tablet.json
+{"failedPerRun":{"tablet-834x1112":["assistant-mixed-batch-no-file-stored","assistant-mixed-batch-refused-in-words","assistant-mixed-batch-storage-unchanged","assistant-mixed-batch-storage-unchanged-late"]},"expected":["assistant-mixed-batch-no-file-stored","assistant-mixed-batch-refused-in-words","assistant-mixed-batch-storage-unchanged","assistant-mixed-batch-storage-unchanged-late"],"exactlyTheExpectedChecksFailedAtEverySize":true,"restoredByteForByte":true}
+ALL DONE
