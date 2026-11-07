@@ -16,3 +16,11 @@
 .project-archive-review { display: grid; gap: 12px; padding: 16px; background: var(--color-card); border: 1px solid var(--color-heading-line); border-radius: 8px; }
 .project-library-note { font-size: 12px; color: var(--color-muted); }
 .project-library [role=alert] { color: var(--color-danger, #9b2525); }
+/* B-08 / B-03 (wk-b12, 2026-11-07; ROAD 75): at phone width the four buttons of a project's row took the whole row and squeezed its name and id into a column one character wide, and the
+   "Find a project" box shrank until its placeholder was cut. Each row stacks (text above, buttons wrapping below) and the search box takes its own line. Wider screens are unchanged. */
+@media (max-width: 520px) {
+  .project-library-list li { flex-direction: column; align-items: stretch; gap: 12px; }
+  .project-library-actions { flex-wrap: wrap; }
+  .project-library-toolbar [role=group] { flex-wrap: wrap; }
+  .project-library-toolbar > label { flex: 1 1 100%; }
+}

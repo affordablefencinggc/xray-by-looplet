@@ -1,0 +1,61 @@
+{
+  "file": "src/studio/projectRecycleBin.ts",
+  "sha256": "1164486dc1b859e78fd1b714aefe410ea744be767ad84585b44b5ce4911801e3",
+  "runs": [
+    {
+      "name": "restore-hook-off",
+      "from": "restoreBinnedTab(storage, id);",
+      "to": "/* restoreBinnedTab(storage, id); */",
+      "exit": 1,
+      "failed": [
+        "Restore puts the project's assistant tab back where it was",
+        "the tab comes back at its place even when the other tabs changed in the meantime",
+        "two binned projects each come back to their own place, in either order",
+        "the remembered place is not one of the project's own records and is gone after a restore",
+        "a permanent delete forgets the remembered place and leaves other projects' memory alone"
+      ],
+      "predicted": [
+        "Restore puts the project's assistant tab back where it was",
+        "the tab comes back at its place even when the other tabs changed in the meantime",
+        "two binned projects each come back to their own place, in either order",
+        "a permanent delete forgets the remembered place and leaves other projects' memory alone"
+      ],
+      "matchesPrediction": false,
+      "restoredByteForByte": true
+    },
+    {
+      "name": "remember-hook-off",
+      "from": "rememberBinnedTab(storage, id); // B-08: the assistant prunes the tab of a binned project; Restore puts it back where it was",
+      "to": "// rememberBinnedTab off",
+      "exit": 1,
+      "failed": [
+        "Restore puts the project's assistant tab back where it was",
+        "the tab comes back at its place even when the other tabs changed in the meantime",
+        "two binned projects each come back to their own place, in either order",
+        "a permanent delete forgets the remembered place and leaves other projects' memory alone"
+      ],
+      "predicted": [
+        "Restore puts the project's assistant tab back where it was",
+        "the tab comes back at its place even when the other tabs changed in the meantime",
+        "two binned projects each come back to their own place, in either order",
+        "a permanent delete forgets the remembered place and leaves other projects' memory alone"
+      ],
+      "matchesPrediction": true,
+      "restoredByteForByte": true
+    },
+    {
+      "name": "forget-hook-off",
+      "from": "forgetBinnedTab(storage, id);",
+      "to": "/* forgetBinnedTab(storage, id); */",
+      "exit": 1,
+      "failed": [
+        "a permanent delete forgets the remembered place and leaves other projects' memory alone"
+      ],
+      "predicted": [
+        "a permanent delete forgets the remembered place and leaves other projects' memory alone"
+      ],
+      "matchesPrediction": true,
+      "restoredByteForByte": true
+    }
+  ]
+}

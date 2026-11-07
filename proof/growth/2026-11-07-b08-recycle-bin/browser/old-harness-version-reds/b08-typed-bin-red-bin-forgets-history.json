@@ -1,0 +1,566 @@
+{
+  "schema": "xray.b08.typed-bin/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "red",
+  "startedAt": "2026-11-07T09:24:17.278Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "synthetic drawing (inline SVG)": {
+      "name": "b08-source-drawing.svg",
+      "sha256": "33d72106e6e74a93127009c92a6f9bcb417770139e5bc0e0ae6e10ba49d39342"
+    }
+  },
+  "source": {
+    "commit": "d972c6135d1c23c0aa5851e79a462a81dd1be999",
+    "subject": "proof(B-14, B-08): unchanged harnesses re-run on the wave tip (b14-older-backups, b14-upgrade-audit, b08-bin-retention: PASS at both sizes), two new typed-content journeys green at both sizes (11 of 11 checks per size each), expected-red breaks and their predictions written before any red run; no source change",
+    "changes": "M src/studio/projectRecycleBin.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "found": {
+        "tabs": {
+          "beforeBin": [
+            "job-7f9e739f-1d83-4599-8eed-af264c28872c",
+            "job-b8d2491e-bd14-4fc4-9e9a-e32c0e66c7b7"
+          ],
+          "whileBinned": [
+            "job-7f9e739f-1d83-4599-8eed-af264c28872c"
+          ],
+          "afterRestore": [
+            "job-7f9e739f-1d83-4599-8eed-af264c28872c"
+          ]
+        },
+        "openedFrom": "Active"
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "found": {
+        "tabs": {
+          "beforeBin": [
+            "job-c71ee963-ddd9-45bf-a55d-277b2431849a",
+            "job-65a84a6b-2e7a-4519-87f6-1cbcae10452f"
+          ],
+          "whileBinned": [
+            "job-c71ee963-ddd9-45bf-a55d-277b2431849a"
+          ],
+          "afterRestore": [
+            "job-c71ee963-ddd9-45bf-a55d-277b2431849a"
+          ]
+        },
+        "openedFrom": "Active"
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop",
+      "id": "typedProject",
+      "name": "project 1 holds what was typed: drawing opened, design name, address, revision, and a wall whose two end points are 4200 mm apart",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "name": "Plan K",
+        "lengthMm": 4200,
+        "project": "Kept project",
+        "drawingSha": "33d72106e6e7",
+        "expectedSha": "33d72106e6e7"
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "backupSaved",
+      "name": "the saved backup K1 is in the backup library with project 1's name",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "library": [
+          "K1"
+        ]
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "binnedGoneFromActive",
+      "name": "after Move to bin the project is not listed under Active or Archived and is listed in the Recycle bin with a 30 day period",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "inActive": false,
+        "inArchived": false,
+        "inBin": true,
+        "retention": "Kept until 7 Dec 2026: 30 days left."
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "binLeavesEveryRecord",
+      "name": "binning changes only the registry and the assistant's project tabs: every record of project 1 (design, design history, drawing rows) and of project 2 is byte for byte unchanged",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "diff": {
+          "added": [],
+          "removed": [
+            "ls:xray:architect:history:v1:job-b8d2491e-bd14-4fc4-9e9a-e32c0e66c7b7"
+          ],
+          "changed": [
+            "ls:xray:assistant-project-tabs:v1",
+            "ls:xray:projects:v1"
+          ],
+          "same": false
+        },
+        "touchedProjectRecords": [
+          "ls:xray:architect:history:v1:job-b8d2491e-bd14-4fc4-9e9a-e32c0e66c7b7"
+        ]
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "backupsKeptWhileBinned",
+      "name": "the saved backup K1 is still in the backup library while the project is in the bin",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "library": [
+          "K1"
+        ]
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "restoredToActive",
+      "name": "Restore puts the project back under Active",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "inActive": true,
+        "inArchived": false
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "registryBytesBack",
+      "name": "the registry is back to its exact bytes from before the bin",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "equal": true
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "everyRecordBack",
+      "name": "after the restore every stored record is what it was before the bin, apart from the assistant's project tabs",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "diff": {
+          "added": [],
+          "removed": [
+            "ls:xray:architect:history:v1:job-b8d2491e-bd14-4fc4-9e9a-e32c0e66c7b7"
+          ],
+          "changed": [
+            "ls:xray:assistant-project-tabs:v1"
+          ],
+          "same": false
+        }
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "openedAfterRestore",
+      "name": "opened from the library the project is project 1: its name, the typed design, the typed wall length and the drawing's SHA-256 are what was typed and opened",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "header": "ARCHITECTURAL SKETCH | MILLIMETRES Kept project Design: Plan K 1 walls | 0 openings | 1 levels Saved design workspace",
+        "lengthMm": 4200,
+        "drawingShaEqual": true,
+        "designRecordByteEqual": true
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "undoHistoryIntact",
+      "name": "the design's undo history survived: three Undo steps give revision A, then no address, then the default design name, and three Redo steps give back C, 7 Sample Lane and Plan K",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "steps": [
+          {
+            "step": "undo 1",
+            "did": false,
+            "name": "Plan K",
+            "address": "7 Sample Lane",
+            "revision": "C",
+            "lengthMm": 4200,
+            "expected": {
+              "revision": "A",
+              "address": "7 Sample Lane",
+              "name": "Plan K"
+            },
+            "ok": false
+          },
+          {
+            "step": "undo 2",
+            "did": false,
+            "name": "Plan K",
+            "address": "7 Sample Lane",
+            "revision": "C",
+            "lengthMm": 4200,
+            "expected": {
+              "revision": "A",
+              "address": "",
+              "name": "Plan K"
+            },
+            "ok": false
+          },
+          {
+            "step": "undo 3",
+            "did": false,
+            "name": "Plan K",
+            "address": "7 Sample Lane",
+            "revision": "C",
+            "lengthMm": 4200,
+            "expected": {
+              "revision": "A",
+              "address": "",
+              "name": "Untitled architectural design"
+            },
+            "ok": false
+          },
+          {
+            "step": "redo 1",
+            "did": false
+          },
+          {
+            "step": "redo 2",
+            "did": false
+          },
+          {
+            "step": "redo 3",
+            "did": false
+          }
+        ],
+        "afterRedo": {
+          "name": "Plan K",
+          "address": "7 Sample Lane",
+          "revision": "C",
+          "lengthMm": 4200
+        }
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "wallRemovalUndoable",
+      "name": "a wall removed by accident comes back with Undo, with its typed length of 4200 mm",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "wallsAfterDelete": 0,
+        "back": {
+          "walls": 1,
+          "lengthMm": 4200
+        }
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "typedProject",
+      "name": "project 1 holds what was typed: drawing opened, design name, address, revision, and a wall whose two end points are 4200 mm apart",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "name": "Plan K",
+        "lengthMm": 4200,
+        "project": "Kept project",
+        "drawingSha": "33d72106e6e7",
+        "expectedSha": "33d72106e6e7"
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "backupSaved",
+      "name": "the saved backup K1 is in the backup library with project 1's name",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "library": [
+          "K1"
+        ]
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "binnedGoneFromActive",
+      "name": "after Move to bin the project is not listed under Active or Archived and is listed in the Recycle bin with a 30 day period",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "inActive": false,
+        "inArchived": false,
+        "inBin": true,
+        "retention": "Kept until 7 Dec 2026: 30 days left."
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "binLeavesEveryRecord",
+      "name": "binning changes only the registry and the assistant's project tabs: every record of project 1 (design, design history, drawing rows) and of project 2 is byte for byte unchanged",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "diff": {
+          "added": [],
+          "removed": [
+            "ls:xray:architect:history:v1:job-65a84a6b-2e7a-4519-87f6-1cbcae10452f"
+          ],
+          "changed": [
+            "ls:xray:assistant-project-tabs:v1",
+            "ls:xray:projects:v1"
+          ],
+          "same": false
+        },
+        "touchedProjectRecords": [
+          "ls:xray:architect:history:v1:job-65a84a6b-2e7a-4519-87f6-1cbcae10452f"
+        ]
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "backupsKeptWhileBinned",
+      "name": "the saved backup K1 is still in the backup library while the project is in the bin",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "library": [
+          "K1"
+        ]
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "restoredToActive",
+      "name": "Restore puts the project back under Active",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "inActive": true,
+        "inArchived": false
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "registryBytesBack",
+      "name": "the registry is back to its exact bytes from before the bin",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "equal": true
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "everyRecordBack",
+      "name": "after the restore every stored record is what it was before the bin, apart from the assistant's project tabs",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "diff": {
+          "added": [],
+          "removed": [
+            "ls:xray:architect:history:v1:job-65a84a6b-2e7a-4519-87f6-1cbcae10452f"
+          ],
+          "changed": [
+            "ls:xray:assistant-project-tabs:v1"
+          ],
+          "same": false
+        }
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "openedAfterRestore",
+      "name": "opened from the library the project is project 1: its name, the typed design, the typed wall length and the drawing's SHA-256 are what was typed and opened",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "header": "ARCHITECTURAL SKETCH | MILLIMETRES Kept project Design: Plan K 1 walls | 0 openings | 1 levels Saved design workspace",
+        "lengthMm": 4200,
+        "drawingShaEqual": true,
+        "designRecordByteEqual": true
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "undoHistoryIntact",
+      "name": "the design's undo history survived: three Undo steps give revision A, then no address, then the default design name, and three Redo steps give back C, 7 Sample Lane and Plan K",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "steps": [
+          {
+            "step": "undo 1",
+            "did": false,
+            "name": "Plan K",
+            "address": "7 Sample Lane",
+            "revision": "C",
+            "lengthMm": 4200,
+            "expected": {
+              "revision": "A",
+              "address": "7 Sample Lane",
+              "name": "Plan K"
+            },
+            "ok": false
+          },
+          {
+            "step": "undo 2",
+            "did": false,
+            "name": "Plan K",
+            "address": "7 Sample Lane",
+            "revision": "C",
+            "lengthMm": 4200,
+            "expected": {
+              "revision": "A",
+              "address": "",
+              "name": "Plan K"
+            },
+            "ok": false
+          },
+          {
+            "step": "undo 3",
+            "did": false,
+            "name": "Plan K",
+            "address": "7 Sample Lane",
+            "revision": "C",
+            "lengthMm": 4200,
+            "expected": {
+              "revision": "A",
+              "address": "",
+              "name": "Untitled architectural design"
+            },
+            "ok": false
+          },
+          {
+            "step": "redo 1",
+            "did": false
+          },
+          {
+            "step": "redo 2",
+            "did": false
+          },
+          {
+            "step": "redo 3",
+            "did": false
+          }
+        ],
+        "afterRedo": {
+          "name": "Plan K",
+          "address": "7 Sample Lane",
+          "revision": "C",
+          "lengthMm": 4200
+        }
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "wallRemovalUndoable",
+      "name": "a wall removed by accident comes back with Undo, with its typed length of 4200 mm",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "wallsAfterDelete": 0,
+        "back": {
+          "walls": 1,
+          "lengthMm": 4200
+        }
+      }
+    }
+  ],
+  "result": "RED AS EXPECTED",
+  "break": "bin-forgets-history",
+  "breakWhy": "moving a project to the bin also deletes its design's undo history",
+  "typed": {
+    "p1": {
+      "project": "Kept project",
+      "wallMm": 4200,
+      "design": "Plan K",
+      "address": "7 Sample Lane",
+      "revision": "C"
+    },
+    "p2": {
+      "project": "Other project",
+      "wallMm": 3000,
+      "design": "Plan O"
+    }
+  },
+  "gaps": [
+    {
+      "viewport": "desktop",
+      "id": "g1-assistant-tab-comes-back",
+      "status": "GAP",
+      "expected": "after Restore the assistant's project tabs are what they were before the bin (the project is listed as it was)",
+      "observed": {
+        "beforeBin": "[\"<project 2>\",\"<project 1>\"]",
+        "afterRestore": "[\"<project 2>\"]"
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "g1-assistant-tab-comes-back",
+      "status": "GAP",
+      "expected": "after Restore the assistant's project tabs are what they were before the bin (the project is listed as it was)",
+      "observed": {
+        "beforeBin": "[\"<project 2>\",\"<project 1>\"]",
+        "afterRestore": "[\"<project 2>\"]"
+      }
+    }
+  ],
+  "observations": [],
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "failedChecks": [
+    "binLeavesEveryRecord",
+    "everyRecordBack",
+    "undoHistoryIntact"
+  ],
+  "expectedRed": [
+    "binLeavesEveryRecord",
+    "everyRecordBack",
+    "undoHistoryIntact"
+  ],
+  "failedPerSize": {
+    "desktop": [
+      "binLeavesEveryRecord",
+      "everyRecordBack",
+      "undoHistoryIntact"
+    ],
+    "tablet": [
+      "binLeavesEveryRecord",
+      "everyRecordBack",
+      "undoHistoryIntact"
+    ]
+  },
+  "finishedAt": "2026-11-07T09:26:13.108Z",
+  "restored": {
+    "src/studio/projectRecycleBin.ts": true
+  }
+}

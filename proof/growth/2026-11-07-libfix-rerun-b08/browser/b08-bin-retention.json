@@ -1,0 +1,179 @@
+{
+  "schema": "xray.b08.bin-retention/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "green",
+  "startedAt": "2026-11-07T09:47:18.363Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "plan": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "c7c2c3217c73ddf3233b63cefaee13e9541701fa",
+    "subject": "test(B-08, layout): predictions for the break-on-purpose runs of the fix, committed before those runs: three one-line breaks of the bin hooks (unit suite), tab-restore-off for the typed bin journey, css-media-disabled for the library layout journey; row captures added to the layout journey",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "found": {
+        "before": "16 local keys; IndexedDB {\"materials\":2,\"chat\":1,\"context-log\":2,\"assistant-files\":1,\"work-packets\":1,\"sites\":1,\"photos\":1,\"plans\":1}",
+        "retention": "binned today: 'Kept until <date>: 30 days left'",
+        "delete": "typed-name delete removed all 16 local keys and every IndexedDB row (drawing, photo, materials and its recovery row, conversation, context-log turn and profile, file, task, site), the kept original in the legacy slot, and no key mentioning the id is left apart from the two planted neighbours; other projects untouched",
+        "purge": "purge removed only the project past 30 days after the typed phrase; the young project and the open project kept every record"
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "found": {
+        "before": "16 local keys; IndexedDB {\"materials\":2,\"chat\":1,\"context-log\":2,\"assistant-files\":1,\"work-packets\":1,\"sites\":1,\"photos\":1,\"plans\":1}",
+        "retention": "binned today: 'Kept until <date>: 30 days left'",
+        "delete": "typed-name delete removed all 16 local keys and every IndexedDB row (drawing, photo, materials and its recovery row, conversation, context-log turn and profile, file, task, site), the kept original in the legacy slot, and no key mentioning the id is left apart from the two planted neighbours; other projects untouched",
+        "purge": "purge removed only the project past 30 days after the typed phrase; the young project and the open project kept every record"
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the recycle bin: each project shows how long it is kept",
+      "file": "runs/desktop-1280x800/01-bin-with-retention.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 102435,
+      "sha256": "ea5f0bd2e2248bd3a3b47a7ac920bc14f519c999f9a55d7144117eaff5dc8ab0"
+    },
+    {
+      "kind": "the delete review counts exactly what will be removed",
+      "file": "runs/desktop-1280x800/02-delete-review-counts.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 98001,
+      "sha256": "f3951a267b085aab42612789221ae3cb663bf0f43d546c31f5cfedfa626cee04"
+    },
+    {
+      "kind": "after the delete: the notice names what was removed and the bin keeps the others",
+      "file": "runs/desktop-1280x800/03-deleted-records-gone.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 85752,
+      "sha256": "1c6efc124782dab63bb514b9d88ff8afc0e1e4183885d4225c08a287bb314d6c"
+    },
+    {
+      "kind": "the expired list: one project, a typed phrase, nothing automatic",
+      "file": "runs/desktop-1280x800/04-expired-purge-review.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 104105,
+      "sha256": "763fcf47ccacad95cb2ec26008c7dae623dca96f8fa0d29d7d5dc94a5347ad2c"
+    },
+    {
+      "kind": "after the purge: the expired project is gone and the young one stays with its full period",
+      "file": "runs/desktop-1280x800/05-after-purge-young-kept.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 85099,
+      "sha256": "aeff9f41356d7ab6de3975aa900d166bf99fc4c661489d30aa997afae7626290"
+    },
+    {
+      "kind": "the recycle bin: each project shows how long it is kept",
+      "file": "runs/tablet-834x1112/01-bin-with-retention.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 112820,
+      "sha256": "5e1bbe9b0064b5856d5b2d2ea548940ac1e848ad0cf931e6727b18bc3586ad55"
+    },
+    {
+      "kind": "the delete review counts exactly what will be removed",
+      "file": "runs/tablet-834x1112/02-delete-review-counts.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 127171,
+      "sha256": "400a5666545ad1ff48bc91c46e6bc3013e6a8fbe519ac314b08fa67b401b43b3"
+    },
+    {
+      "kind": "after the delete: the notice names what was removed and the bin keeps the others",
+      "file": "runs/tablet-834x1112/03-deleted-records-gone.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113535,
+      "sha256": "4aec1e45c7ec1073d1c5431fe72c9b052b3fe3ff43b21abf88206270e35aea88"
+    },
+    {
+      "kind": "the expired list: one project, a typed phrase, nothing automatic",
+      "file": "runs/tablet-834x1112/04-expired-purge-review.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 122721,
+      "sha256": "098f61ef9f364c8b8bbe9f472ffbfbdd616f06fc0e8c4644e7f30f2079d2296b"
+    },
+    {
+      "kind": "after the purge: the expired project is gone and the young one stays with its full period",
+      "file": "runs/tablet-834x1112/05-after-purge-young-kept.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 115946,
+      "sha256": "44b45c36adcf79726577dc6c6194598f99cf7e267dfe5a999e92d13907d8aa6d"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "before": "16 local keys; IndexedDB {\"materials\":2,\"chat\":1,\"context-log\":2,\"assistant-files\":1,\"work-packets\":1,\"sites\":1,\"photos\":1,\"plans\":1}",
+        "retention": "binned today: 'Kept until <date>: 30 days left'",
+        "delete": "typed-name delete removed all 16 local keys and every IndexedDB row (drawing, photo, materials and its recovery row, conversation, context-log turn and profile, file, task, site), the kept original in the legacy slot, and no key mentioning the id is left apart from the two planted neighbours; other projects untouched",
+        "purge": "purge removed only the project past 30 days after the typed phrase; the young project and the open project kept every record"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "before": "16 local keys; IndexedDB {\"materials\":2,\"chat\":1,\"context-log\":2,\"assistant-files\":1,\"work-packets\":1,\"sites\":1,\"photos\":1,\"plans\":1}",
+        "retention": "binned today: 'Kept until <date>: 30 days left'",
+        "delete": "typed-name delete removed all 16 local keys and every IndexedDB row (drawing, photo, materials and its recovery row, conversation, context-log turn and profile, file, task, site), the kept original in the legacy slot, and no key mentioning the id is left apart from the two planted neighbours; other projects untouched",
+        "purge": "purge removed only the project past 30 days after the typed phrase; the young project and the open project kept every record"
+      }
+    }
+  ],
+  "result": "PASS",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-11-07T09:48:10.638Z"
+}
