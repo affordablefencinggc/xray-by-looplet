@@ -1,0 +1,1292 @@
+{
+  "schema": "xray.u09.validation-walk/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "green",
+  "startedAt": "2026-11-07T11:20:43.351Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e14-cost-control/fixtures/e14-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    }
+  },
+  "source": {
+    "commit": "e44a114b697a298a1af701c48a3e2aaae7a2e85f",
+    "subject": "docs(register): wave 100: B-14 and B-08 updated (older packages restore typed content byte for byte; the bin keeps records and history; Restore brings the assistant tab back; Project library stacks at 520 px); both stay partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "known-distance",
+          "steps": [
+            {
+              "id": "known-distance-abc-is-named",
+              "pass": true,
+              "text": "typed \"abc\"; the screen says: \"abc\" is not a number. Type the length as digits, for example 5.4."
+            },
+            {
+              "id": "known-distance-abc-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"abc\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-_3-is-named",
+              "pass": true,
+              "text": "typed \"-3\"; the screen says: \"-3\" is below zero. Type the length as a positive number, for example 5.4."
+            },
+            {
+              "id": "known-distance-_3-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"-3\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-0-is-named",
+              "pass": true,
+              "text": "typed \"0\"; the screen says: \"0\" is not a distance. Type a length greater than zero, for example 5.4."
+            },
+            {
+              "id": "known-distance-0-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"0\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-5_4-is-named",
+              "pass": true,
+              "text": "typed \"5,4\"; the screen says: \"5,4\" has a comma. Use a point for decimals, for example 5.4, and no commas for thousands."
+            },
+            {
+              "id": "known-distance-5_4-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"5,4\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-5_m-is-named",
+              "pass": true,
+              "text": "typed \"5 m\"; the screen says: \"5 m\" includes a unit. Type only the number and choose the unit in the Unit box."
+            },
+            {
+              "id": "known-distance-5_m-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"5 m\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-99999999999-is-named",
+              "pass": true,
+              "text": "typed \"99999999999\"; the screen says: 99999999999 m is more than the 1,000,000 m limit. Check the number and the unit."
+            },
+            {
+              "id": "known-distance-99999999999-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"99999999999\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-a-valid-number-clears-it",
+              "pass": true,
+              "text": "after typing 5.4: messages=0, Pick two points disabled=false"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "preliminaries",
+          "steps": [
+            {
+              "id": "preliminaries-names-both-bad-fields",
+              "pass": true,
+              "text": "the screen says: Not added. What you typed is still here. Tax % \"abc\" is not a number. Type digits only, for example 10. Amount \"12x\" includes letters or a symbol. Type only the number, for example 450.00."
+            },
+            {
+              "id": "preliminaries-shows-no-schema-text",
+              "pass": true,
+              "text": "no 'expected number, received NaN', pattern or Invalid input text on the screen"
+            },
+            {
+              "id": "preliminaries-keeps-what-was-typed",
+              "pass": true,
+              "text": "amount=12x tax=abc item=Site shed; aria-invalid on both boxes"
+            },
+            {
+              "id": "preliminaries-message-is-on-screen-under-the-button",
+              "pass": true,
+              "text": "the message box is inside the viewport"
+            },
+            {
+              "id": "preliminaries-typing-again-clears-the-message",
+              "pass": true,
+              "text": "messages after typing: 0"
+            },
+            {
+              "id": "preliminaries-names-a-currency-sign-and-comma",
+              "pass": true,
+              "text": "Not added. What you typed is still here. Amount \"$1,200.50\" has a currency sign or a comma. Type digits and a point only, for example 450.00."
+            },
+            {
+              "id": "preliminaries-a-corrected-entry-is-added",
+              "pass": true,
+              "text": "card reads: Site shed: AUD 1200.50"
+            },
+            {
+              "id": "preliminaries-names-weekly-rate-and-weeks",
+              "pass": true,
+              "text": "Not added. What you typed is still here. Weekly rate \"450 pw\" includes letters or a symbol. Type only the number, for example 450.00. Weeks \"6.555\" has more than two decimal places. Type weeks to two places at most, for example 2.25."
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "cost-control",
+          "steps": [
+            {
+              "id": "variation-amount-is-named",
+              "pass": true,
+              "text": "Not added. What you typed is still here. Variation amount \"two hundred\" is not a number. Type digits only, for example 450.00."
+            },
+            {
+              "id": "variation-message-is-under-the-button-and-on-screen",
+              "pass": true,
+              "text": "button y=486, message y=546 to 603, viewport height 800"
+            },
+            {
+              "id": "variation-keeps-what-was-typed",
+              "pass": true,
+              "text": "amount=two hundred, label=Extra gate"
+            },
+            {
+              "id": "variation-zero-says-why",
+              "pass": true,
+              "text": "Not added. What you typed is still here. Variation amount \"0.00\" is zero. A variation changes the price, so type an amount above or below zero (negative for a credit)."
+            },
+            {
+              "id": "variation-corrected-is-proposed",
+              "pass": true,
+              "text": "section reads: Extra gate: 200.00 (proposed)"
+            },
+            {
+              "id": "cost-amount-is-named-under-record-cost",
+              "pass": true,
+              "text": "Not added. What you typed is still here. Cost amount \"$450\" has a currency sign or a comma. Type digits and a point only, for example 450.00."
+            },
+            {
+              "id": "cost-corrected-is-recorded",
+              "pass": true,
+              "text": "Posts delivered: 450.00"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "architect",
+          "steps": [
+            {
+              "id": "ceiling-height-is-named-under-the-field",
+              "pass": true,
+              "text": "Level Ground default ceiling height must be greater than 0 mm. The design was not changed. What you typed is still in the box."
+            },
+            {
+              "id": "no-schema-dump-anywhere-on-the-screen",
+              "pass": true,
+              "text": "no JSON issue text, 'too_small', 'origin' or 'expected number' in the page"
+            },
+            {
+              "id": "the-box-keeps-what-was-typed-and-is-marked",
+              "pass": true,
+              "text": "box reads \"-5\", aria-invalid=true"
+            },
+            {
+              "id": "the-message-is-on-screen-beside-the-field",
+              "pass": true,
+              "text": "the message is inside the viewport"
+            },
+            {
+              "id": "a-corrected-height-is-saved-and-the-message-goes",
+              "pass": true,
+              "text": "messages=0, box=2800"
+            },
+            {
+              "id": "wall-height-zero-is-named",
+              "pass": true,
+              "text": "Wall 1: Wall 1 height must be greater than 0 mm. The design was not changed. What you typed is still in the box."
+            },
+            {
+              "id": "wall-height-over-the-limit-is-named",
+              "pass": true,
+              "text": "Wall 1 height must be 1,000,000 mm or less. The design was not changed. What you typed is still in the box."
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "settings",
+          "steps": [
+            {
+              "id": "price-sheet-names-each-bad-line",
+              "pass": true,
+              "text": "Not saved. What you typed is still here. Line 2 (Rail): the rate \"-5\" is below zero. Type 0 or more. Line 3 (Gate): the rate is empty. Type the price for one unit, for example 12.50."
+            },
+            {
+              "id": "price-sheet-marks-the-bad-boxes-and-keeps-everything",
+              "pass": true,
+              "text": "rate 2 invalid=true, rate 3 invalid=true, rate 1 invalid=null, rate 2 reads -5"
+            },
+            {
+              "id": "price-sheet-message-is-on-screen",
+              "pass": true,
+              "text": "the message box is inside the viewport"
+            },
+            {
+              "id": "price-sheet-typing-clears-the-message",
+              "pass": true,
+              "text": "messages=0"
+            },
+            {
+              "id": "price-sheet-corrected-saves",
+              "pass": true,
+              "text": "status: Project reference rates saved on this device."
+            },
+            {
+              "id": "control-framing-wall-height-says-its-range",
+              "pass": true,
+              "text": "aria-invalid=true; the page says 'Use a number from 1.8 to 6 m.'"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "typed-rate-control",
+          "steps": [
+            {
+              "id": "control-typed-rate-names-the-quantity",
+              "pass": true,
+              "text": "The quantity must be a plain number such as 22.13 (up to 6 decimal places)."
+            },
+            {
+              "id": "control-typed-rate-keeps-what-was-typed",
+              "pass": true,
+              "text": "quantity=abc, what=Walls"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "known-distance",
+          "steps": [
+            {
+              "id": "known-distance-abc-is-named",
+              "pass": true,
+              "text": "typed \"abc\"; the screen says: \"abc\" is not a number. Type the length as digits, for example 5.4."
+            },
+            {
+              "id": "known-distance-abc-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"abc\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-_3-is-named",
+              "pass": true,
+              "text": "typed \"-3\"; the screen says: \"-3\" is below zero. Type the length as a positive number, for example 5.4."
+            },
+            {
+              "id": "known-distance-_3-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"-3\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-0-is-named",
+              "pass": true,
+              "text": "typed \"0\"; the screen says: \"0\" is not a distance. Type a length greater than zero, for example 5.4."
+            },
+            {
+              "id": "known-distance-0-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"0\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-5_4-is-named",
+              "pass": true,
+              "text": "typed \"5,4\"; the screen says: \"5,4\" has a comma. Use a point for decimals, for example 5.4, and no commas for thousands."
+            },
+            {
+              "id": "known-distance-5_4-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"5,4\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-5_m-is-named",
+              "pass": true,
+              "text": "typed \"5 m\"; the screen says: \"5 m\" includes a unit. Type only the number and choose the unit in the Unit box."
+            },
+            {
+              "id": "known-distance-5_m-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"5 m\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-99999999999-is-named",
+              "pass": true,
+              "text": "typed \"99999999999\"; the screen says: 99999999999 m is more than the 1,000,000 m limit. Check the number and the unit."
+            },
+            {
+              "id": "known-distance-99999999999-is-announced-and-kept",
+              "pass": true,
+              "text": "role=alert, aria-invalid=true, box still reads \"99999999999\", Pick two points disabled=true"
+            },
+            {
+              "id": "known-distance-a-valid-number-clears-it",
+              "pass": true,
+              "text": "after typing 5.4: messages=0, Pick two points disabled=false"
+            }
+          ]
+        },
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "preliminaries",
+          "steps": [
+            {
+              "id": "preliminaries-names-both-bad-fields",
+              "pass": true,
+              "text": "the screen says: Not added. What you typed is still here. Tax % \"abc\" is not a number. Type digits only, for example 10. Amount \"12x\" includes letters or a symbol. Type only the number, for example 450.00."
+            },
+            {
+              "id": "preliminaries-shows-no-schema-text",
+              "pass": true,
+              "text": "no 'expected number, received NaN', pattern or Invalid input text on the screen"
+            },
+            {
+              "id": "preliminaries-keeps-what-was-typed",
+              "pass": true,
+              "text": "amount=12x tax=abc item=Site shed; aria-invalid on both boxes"
+            },
+            {
+              "id": "preliminaries-message-is-on-screen-under-the-button",
+              "pass": true,
+              "text": "the message box is inside the viewport"
+            },
+            {
+              "id": "preliminaries-typing-again-clears-the-message",
+              "pass": true,
+              "text": "messages after typing: 0"
+            },
+            {
+              "id": "preliminaries-names-a-currency-sign-and-comma",
+              "pass": true,
+              "text": "Not added. What you typed is still here. Amount \"$1,200.50\" has a currency sign or a comma. Type digits and a point only, for example 450.00."
+            },
+            {
+              "id": "preliminaries-a-corrected-entry-is-added",
+              "pass": true,
+              "text": "card reads: Site shed: AUD 1200.50"
+            },
+            {
+              "id": "preliminaries-names-weekly-rate-and-weeks",
+              "pass": true,
+              "text": "Not added. What you typed is still here. Weekly rate \"450 pw\" includes letters or a symbol. Type only the number, for example 450.00. Weeks \"6.555\" has more than two decimal places. Type weeks to two places at most, for example 2.25."
+            }
+          ]
+        },
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "cost-control",
+          "steps": [
+            {
+              "id": "variation-amount-is-named",
+              "pass": true,
+              "text": "Not added. What you typed is still here. Variation amount \"two hundred\" is not a number. Type digits only, for example 450.00."
+            },
+            {
+              "id": "variation-message-is-under-the-button-and-on-screen",
+              "pass": true,
+              "text": "button y=648, message y=708 to 765, viewport height 1112"
+            },
+            {
+              "id": "variation-keeps-what-was-typed",
+              "pass": true,
+              "text": "amount=two hundred, label=Extra gate"
+            },
+            {
+              "id": "variation-zero-says-why",
+              "pass": true,
+              "text": "Not added. What you typed is still here. Variation amount \"0.00\" is zero. A variation changes the price, so type an amount above or below zero (negative for a credit)."
+            },
+            {
+              "id": "variation-corrected-is-proposed",
+              "pass": true,
+              "text": "section reads: Extra gate: 200.00 (proposed)"
+            },
+            {
+              "id": "cost-amount-is-named-under-record-cost",
+              "pass": true,
+              "text": "Not added. What you typed is still here. Cost amount \"$450\" has a currency sign or a comma. Type digits and a point only, for example 450.00."
+            },
+            {
+              "id": "cost-corrected-is-recorded",
+              "pass": true,
+              "text": "Posts delivered: 450.00"
+            }
+          ]
+        },
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "architect",
+          "steps": [
+            {
+              "id": "ceiling-height-is-named-under-the-field",
+              "pass": true,
+              "text": "Level Ground default ceiling height must be greater than 0 mm. The design was not changed. What you typed is still in the box."
+            },
+            {
+              "id": "no-schema-dump-anywhere-on-the-screen",
+              "pass": true,
+              "text": "no JSON issue text, 'too_small', 'origin' or 'expected number' in the page"
+            },
+            {
+              "id": "the-box-keeps-what-was-typed-and-is-marked",
+              "pass": true,
+              "text": "box reads \"-5\", aria-invalid=true"
+            },
+            {
+              "id": "the-message-is-on-screen-beside-the-field",
+              "pass": true,
+              "text": "the message is inside the viewport"
+            },
+            {
+              "id": "a-corrected-height-is-saved-and-the-message-goes",
+              "pass": true,
+              "text": "messages=0, box=2800"
+            },
+            {
+              "id": "wall-height-zero-is-named",
+              "pass": true,
+              "text": "Wall 1: Wall 1 height must be greater than 0 mm. The design was not changed. What you typed is still in the box."
+            },
+            {
+              "id": "wall-height-over-the-limit-is-named",
+              "pass": true,
+              "text": "Wall 1 height must be 1,000,000 mm or less. The design was not changed. What you typed is still in the box."
+            }
+          ]
+        },
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "settings",
+          "steps": [
+            {
+              "id": "price-sheet-names-each-bad-line",
+              "pass": true,
+              "text": "Not saved. What you typed is still here. Line 2 (Rail): the rate \"-5\" is below zero. Type 0 or more. Line 3 (Gate): the rate is empty. Type the price for one unit, for example 12.50."
+            },
+            {
+              "id": "price-sheet-marks-the-bad-boxes-and-keeps-everything",
+              "pass": true,
+              "text": "rate 2 invalid=true, rate 3 invalid=true, rate 1 invalid=null, rate 2 reads -5"
+            },
+            {
+              "id": "price-sheet-message-is-on-screen",
+              "pass": true,
+              "text": "the message box is inside the viewport"
+            },
+            {
+              "id": "price-sheet-typing-clears-the-message",
+              "pass": true,
+              "text": "messages=0"
+            },
+            {
+              "id": "price-sheet-corrected-saves",
+              "pass": true,
+              "text": "status: Project reference rates saved on this device."
+            },
+            {
+              "id": "control-framing-wall-height-says-its-range",
+              "pass": true,
+              "text": "aria-invalid=true; the page says 'Use a number from 1.8 to 6 m.'"
+            }
+          ]
+        },
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "typed-rate-control",
+          "steps": [
+            {
+              "id": "control-typed-rate-names-the-quantity",
+              "pass": true,
+              "text": "The quantity must be a plain number such as 22.13 (up to 6 decimal places)."
+            },
+            {
+              "id": "control-typed-rate-keeps-what-was-typed",
+              "pass": true,
+              "text": "quantity=abc, what=Walls"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Known distance \"abc\": named under the box, the button disabled",
+      "file": "runs/desktop-1280x800/01-known-distance-abc.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119963,
+      "sha256": "096ed387afacbf69dd8923ea42c527727e051875581ab78dfe9e53fa39ff86e3"
+    },
+    {
+      "kind": "Preliminaries: two bad entries named, everything typed kept",
+      "file": "runs/desktop-1280x800/02-preliminaries-two-problems.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126560,
+      "sha256": "5d866ebcc9f8dbdd3127e0c96ce7cae11277ecc7ffc528fbbf156ca2a31886b3"
+    },
+    {
+      "kind": "Variation amount \"two hundred\": named under Propose variation, on screen",
+      "file": "runs/desktop-1280x800/03-variation-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124753,
+      "sha256": "3f211801028fbfb665c17ba23bc813b1751fa084d3c14b0581200fe45ae7038a"
+    },
+    {
+      "kind": "Design settings: ceiling height -5 refused, named under the box",
+      "file": "runs/desktop-1280x800/04-architect-ceiling-height.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124946,
+      "sha256": "6bc5915e47f727c3feed1af46283ea33590c31d3436b59b5d627240add59a973"
+    },
+    {
+      "kind": "Wall inspector: height 99999999 refused, named under the box",
+      "file": "runs/desktop-1280x800/05-architect-wall-height.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 162235,
+      "sha256": "5997ca8a65cfff2ce7a052b77dcd28efe86f6e394be0b845cf83cf1c19801806"
+    },
+    {
+      "kind": "Settings > Price sheets: line 2 and line 3 named, everything typed kept",
+      "file": "runs/desktop-1280x800/06-settings-price-sheet.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 115797,
+      "sha256": "f2e4d9e84191a23efcf45406e7d1fc48b1db5baf1f041147c67b5c80663a4ad6"
+    },
+    {
+      "kind": "Known distance \"abc\": named under the box, the button disabled",
+      "file": "runs/tablet-834x1112/01-known-distance-abc.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103690,
+      "sha256": "dc2fde7cb3c842a221ef8537800105533b7a981e033b7ab5b306df7312668bb3"
+    },
+    {
+      "kind": "Preliminaries: two bad entries named, everything typed kept",
+      "file": "runs/tablet-834x1112/02-preliminaries-two-problems.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 110198,
+      "sha256": "17ed2fce78affc5d32fcf2c0ca16b5bec570a943a9a83513ef1299d663bbd386"
+    },
+    {
+      "kind": "Variation amount \"two hundred\": named under Propose variation, on screen",
+      "file": "runs/tablet-834x1112/03-variation-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103672,
+      "sha256": "fca86e2d17fe22bade8b3a00826cb0f3bcb529f86dc327b5adfccc84aeacd126"
+    },
+    {
+      "kind": "Design settings: ceiling height -5 refused, named under the box",
+      "file": "runs/tablet-834x1112/04-architect-ceiling-height.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 150313,
+      "sha256": "28d6fce3aea340f1556a3d1535c653c419209e55cc5e014e79190d195132dd60"
+    },
+    {
+      "kind": "Wall inspector: height 99999999 refused, named under the box",
+      "file": "runs/tablet-834x1112/05-architect-wall-height.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 152883,
+      "sha256": "3b851ddc34ac1c1744c3f5e6e457abec9725ae25d55f3186b2d4e31c0f1dd631"
+    },
+    {
+      "kind": "Settings > Price sheets: line 2 and line 3 named, everything typed kept",
+      "file": "runs/tablet-834x1112/06-settings-price-sheet.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 143070,
+      "sha256": "2e16f2ad295c09ffcfe14a55d6989d479d225e4ed2d4d37a43317eb54c9b309c"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "known-distance",
+      "steps": [
+        {
+          "id": "known-distance-abc-is-named",
+          "pass": true,
+          "text": "typed \"abc\"; the screen says: \"abc\" is not a number. Type the length as digits, for example 5.4."
+        },
+        {
+          "id": "known-distance-abc-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"abc\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-_3-is-named",
+          "pass": true,
+          "text": "typed \"-3\"; the screen says: \"-3\" is below zero. Type the length as a positive number, for example 5.4."
+        },
+        {
+          "id": "known-distance-_3-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"-3\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-0-is-named",
+          "pass": true,
+          "text": "typed \"0\"; the screen says: \"0\" is not a distance. Type a length greater than zero, for example 5.4."
+        },
+        {
+          "id": "known-distance-0-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"0\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-5_4-is-named",
+          "pass": true,
+          "text": "typed \"5,4\"; the screen says: \"5,4\" has a comma. Use a point for decimals, for example 5.4, and no commas for thousands."
+        },
+        {
+          "id": "known-distance-5_4-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"5,4\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-5_m-is-named",
+          "pass": true,
+          "text": "typed \"5 m\"; the screen says: \"5 m\" includes a unit. Type only the number and choose the unit in the Unit box."
+        },
+        {
+          "id": "known-distance-5_m-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"5 m\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-99999999999-is-named",
+          "pass": true,
+          "text": "typed \"99999999999\"; the screen says: 99999999999 m is more than the 1,000,000 m limit. Check the number and the unit."
+        },
+        {
+          "id": "known-distance-99999999999-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"99999999999\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-a-valid-number-clears-it",
+          "pass": true,
+          "text": "after typing 5.4: messages=0, Pick two points disabled=false"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "preliminaries",
+      "steps": [
+        {
+          "id": "preliminaries-names-both-bad-fields",
+          "pass": true,
+          "text": "the screen says: Not added. What you typed is still here. Tax % \"abc\" is not a number. Type digits only, for example 10. Amount \"12x\" includes letters or a symbol. Type only the number, for example 450.00."
+        },
+        {
+          "id": "preliminaries-shows-no-schema-text",
+          "pass": true,
+          "text": "no 'expected number, received NaN', pattern or Invalid input text on the screen"
+        },
+        {
+          "id": "preliminaries-keeps-what-was-typed",
+          "pass": true,
+          "text": "amount=12x tax=abc item=Site shed; aria-invalid on both boxes"
+        },
+        {
+          "id": "preliminaries-message-is-on-screen-under-the-button",
+          "pass": true,
+          "text": "the message box is inside the viewport"
+        },
+        {
+          "id": "preliminaries-typing-again-clears-the-message",
+          "pass": true,
+          "text": "messages after typing: 0"
+        },
+        {
+          "id": "preliminaries-names-a-currency-sign-and-comma",
+          "pass": true,
+          "text": "Not added. What you typed is still here. Amount \"$1,200.50\" has a currency sign or a comma. Type digits and a point only, for example 450.00."
+        },
+        {
+          "id": "preliminaries-a-corrected-entry-is-added",
+          "pass": true,
+          "text": "card reads: Site shed: AUD 1200.50"
+        },
+        {
+          "id": "preliminaries-names-weekly-rate-and-weeks",
+          "pass": true,
+          "text": "Not added. What you typed is still here. Weekly rate \"450 pw\" includes letters or a symbol. Type only the number, for example 450.00. Weeks \"6.555\" has more than two decimal places. Type weeks to two places at most, for example 2.25."
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "cost-control",
+      "steps": [
+        {
+          "id": "variation-amount-is-named",
+          "pass": true,
+          "text": "Not added. What you typed is still here. Variation amount \"two hundred\" is not a number. Type digits only, for example 450.00."
+        },
+        {
+          "id": "variation-message-is-under-the-button-and-on-screen",
+          "pass": true,
+          "text": "button y=486, message y=546 to 603, viewport height 800"
+        },
+        {
+          "id": "variation-keeps-what-was-typed",
+          "pass": true,
+          "text": "amount=two hundred, label=Extra gate"
+        },
+        {
+          "id": "variation-zero-says-why",
+          "pass": true,
+          "text": "Not added. What you typed is still here. Variation amount \"0.00\" is zero. A variation changes the price, so type an amount above or below zero (negative for a credit)."
+        },
+        {
+          "id": "variation-corrected-is-proposed",
+          "pass": true,
+          "text": "section reads: Extra gate: 200.00 (proposed)"
+        },
+        {
+          "id": "cost-amount-is-named-under-record-cost",
+          "pass": true,
+          "text": "Not added. What you typed is still here. Cost amount \"$450\" has a currency sign or a comma. Type digits and a point only, for example 450.00."
+        },
+        {
+          "id": "cost-corrected-is-recorded",
+          "pass": true,
+          "text": "Posts delivered: 450.00"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "architect",
+      "steps": [
+        {
+          "id": "ceiling-height-is-named-under-the-field",
+          "pass": true,
+          "text": "Level Ground default ceiling height must be greater than 0 mm. The design was not changed. What you typed is still in the box."
+        },
+        {
+          "id": "no-schema-dump-anywhere-on-the-screen",
+          "pass": true,
+          "text": "no JSON issue text, 'too_small', 'origin' or 'expected number' in the page"
+        },
+        {
+          "id": "the-box-keeps-what-was-typed-and-is-marked",
+          "pass": true,
+          "text": "box reads \"-5\", aria-invalid=true"
+        },
+        {
+          "id": "the-message-is-on-screen-beside-the-field",
+          "pass": true,
+          "text": "the message is inside the viewport"
+        },
+        {
+          "id": "a-corrected-height-is-saved-and-the-message-goes",
+          "pass": true,
+          "text": "messages=0, box=2800"
+        },
+        {
+          "id": "wall-height-zero-is-named",
+          "pass": true,
+          "text": "Wall 1: Wall 1 height must be greater than 0 mm. The design was not changed. What you typed is still in the box."
+        },
+        {
+          "id": "wall-height-over-the-limit-is-named",
+          "pass": true,
+          "text": "Wall 1 height must be 1,000,000 mm or less. The design was not changed. What you typed is still in the box."
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "settings",
+      "steps": [
+        {
+          "id": "price-sheet-names-each-bad-line",
+          "pass": true,
+          "text": "Not saved. What you typed is still here. Line 2 (Rail): the rate \"-5\" is below zero. Type 0 or more. Line 3 (Gate): the rate is empty. Type the price for one unit, for example 12.50."
+        },
+        {
+          "id": "price-sheet-marks-the-bad-boxes-and-keeps-everything",
+          "pass": true,
+          "text": "rate 2 invalid=true, rate 3 invalid=true, rate 1 invalid=null, rate 2 reads -5"
+        },
+        {
+          "id": "price-sheet-message-is-on-screen",
+          "pass": true,
+          "text": "the message box is inside the viewport"
+        },
+        {
+          "id": "price-sheet-typing-clears-the-message",
+          "pass": true,
+          "text": "messages=0"
+        },
+        {
+          "id": "price-sheet-corrected-saves",
+          "pass": true,
+          "text": "status: Project reference rates saved on this device."
+        },
+        {
+          "id": "control-framing-wall-height-says-its-range",
+          "pass": true,
+          "text": "aria-invalid=true; the page says 'Use a number from 1.8 to 6 m.'"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "typed-rate-control",
+      "steps": [
+        {
+          "id": "control-typed-rate-names-the-quantity",
+          "pass": true,
+          "text": "The quantity must be a plain number such as 22.13 (up to 6 decimal places)."
+        },
+        {
+          "id": "control-typed-rate-keeps-what-was-typed",
+          "pass": true,
+          "text": "quantity=abc, what=Walls"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "known-distance",
+      "steps": [
+        {
+          "id": "known-distance-abc-is-named",
+          "pass": true,
+          "text": "typed \"abc\"; the screen says: \"abc\" is not a number. Type the length as digits, for example 5.4."
+        },
+        {
+          "id": "known-distance-abc-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"abc\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-_3-is-named",
+          "pass": true,
+          "text": "typed \"-3\"; the screen says: \"-3\" is below zero. Type the length as a positive number, for example 5.4."
+        },
+        {
+          "id": "known-distance-_3-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"-3\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-0-is-named",
+          "pass": true,
+          "text": "typed \"0\"; the screen says: \"0\" is not a distance. Type a length greater than zero, for example 5.4."
+        },
+        {
+          "id": "known-distance-0-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"0\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-5_4-is-named",
+          "pass": true,
+          "text": "typed \"5,4\"; the screen says: \"5,4\" has a comma. Use a point for decimals, for example 5.4, and no commas for thousands."
+        },
+        {
+          "id": "known-distance-5_4-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"5,4\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-5_m-is-named",
+          "pass": true,
+          "text": "typed \"5 m\"; the screen says: \"5 m\" includes a unit. Type only the number and choose the unit in the Unit box."
+        },
+        {
+          "id": "known-distance-5_m-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"5 m\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-99999999999-is-named",
+          "pass": true,
+          "text": "typed \"99999999999\"; the screen says: 99999999999 m is more than the 1,000,000 m limit. Check the number and the unit."
+        },
+        {
+          "id": "known-distance-99999999999-is-announced-and-kept",
+          "pass": true,
+          "text": "role=alert, aria-invalid=true, box still reads \"99999999999\", Pick two points disabled=true"
+        },
+        {
+          "id": "known-distance-a-valid-number-clears-it",
+          "pass": true,
+          "text": "after typing 5.4: messages=0, Pick two points disabled=false"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "preliminaries",
+      "steps": [
+        {
+          "id": "preliminaries-names-both-bad-fields",
+          "pass": true,
+          "text": "the screen says: Not added. What you typed is still here. Tax % \"abc\" is not a number. Type digits only, for example 10. Amount \"12x\" includes letters or a symbol. Type only the number, for example 450.00."
+        },
+        {
+          "id": "preliminaries-shows-no-schema-text",
+          "pass": true,
+          "text": "no 'expected number, received NaN', pattern or Invalid input text on the screen"
+        },
+        {
+          "id": "preliminaries-keeps-what-was-typed",
+          "pass": true,
+          "text": "amount=12x tax=abc item=Site shed; aria-invalid on both boxes"
+        },
+        {
+          "id": "preliminaries-message-is-on-screen-under-the-button",
+          "pass": true,
+          "text": "the message box is inside the viewport"
+        },
+        {
+          "id": "preliminaries-typing-again-clears-the-message",
+          "pass": true,
+          "text": "messages after typing: 0"
+        },
+        {
+          "id": "preliminaries-names-a-currency-sign-and-comma",
+          "pass": true,
+          "text": "Not added. What you typed is still here. Amount \"$1,200.50\" has a currency sign or a comma. Type digits and a point only, for example 450.00."
+        },
+        {
+          "id": "preliminaries-a-corrected-entry-is-added",
+          "pass": true,
+          "text": "card reads: Site shed: AUD 1200.50"
+        },
+        {
+          "id": "preliminaries-names-weekly-rate-and-weeks",
+          "pass": true,
+          "text": "Not added. What you typed is still here. Weekly rate \"450 pw\" includes letters or a symbol. Type only the number, for example 450.00. Weeks \"6.555\" has more than two decimal places. Type weeks to two places at most, for example 2.25."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "cost-control",
+      "steps": [
+        {
+          "id": "variation-amount-is-named",
+          "pass": true,
+          "text": "Not added. What you typed is still here. Variation amount \"two hundred\" is not a number. Type digits only, for example 450.00."
+        },
+        {
+          "id": "variation-message-is-under-the-button-and-on-screen",
+          "pass": true,
+          "text": "button y=648, message y=708 to 765, viewport height 1112"
+        },
+        {
+          "id": "variation-keeps-what-was-typed",
+          "pass": true,
+          "text": "amount=two hundred, label=Extra gate"
+        },
+        {
+          "id": "variation-zero-says-why",
+          "pass": true,
+          "text": "Not added. What you typed is still here. Variation amount \"0.00\" is zero. A variation changes the price, so type an amount above or below zero (negative for a credit)."
+        },
+        {
+          "id": "variation-corrected-is-proposed",
+          "pass": true,
+          "text": "section reads: Extra gate: 200.00 (proposed)"
+        },
+        {
+          "id": "cost-amount-is-named-under-record-cost",
+          "pass": true,
+          "text": "Not added. What you typed is still here. Cost amount \"$450\" has a currency sign or a comma. Type digits and a point only, for example 450.00."
+        },
+        {
+          "id": "cost-corrected-is-recorded",
+          "pass": true,
+          "text": "Posts delivered: 450.00"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "architect",
+      "steps": [
+        {
+          "id": "ceiling-height-is-named-under-the-field",
+          "pass": true,
+          "text": "Level Ground default ceiling height must be greater than 0 mm. The design was not changed. What you typed is still in the box."
+        },
+        {
+          "id": "no-schema-dump-anywhere-on-the-screen",
+          "pass": true,
+          "text": "no JSON issue text, 'too_small', 'origin' or 'expected number' in the page"
+        },
+        {
+          "id": "the-box-keeps-what-was-typed-and-is-marked",
+          "pass": true,
+          "text": "box reads \"-5\", aria-invalid=true"
+        },
+        {
+          "id": "the-message-is-on-screen-beside-the-field",
+          "pass": true,
+          "text": "the message is inside the viewport"
+        },
+        {
+          "id": "a-corrected-height-is-saved-and-the-message-goes",
+          "pass": true,
+          "text": "messages=0, box=2800"
+        },
+        {
+          "id": "wall-height-zero-is-named",
+          "pass": true,
+          "text": "Wall 1: Wall 1 height must be greater than 0 mm. The design was not changed. What you typed is still in the box."
+        },
+        {
+          "id": "wall-height-over-the-limit-is-named",
+          "pass": true,
+          "text": "Wall 1 height must be 1,000,000 mm or less. The design was not changed. What you typed is still in the box."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "settings",
+      "steps": [
+        {
+          "id": "price-sheet-names-each-bad-line",
+          "pass": true,
+          "text": "Not saved. What you typed is still here. Line 2 (Rail): the rate \"-5\" is below zero. Type 0 or more. Line 3 (Gate): the rate is empty. Type the price for one unit, for example 12.50."
+        },
+        {
+          "id": "price-sheet-marks-the-bad-boxes-and-keeps-everything",
+          "pass": true,
+          "text": "rate 2 invalid=true, rate 3 invalid=true, rate 1 invalid=null, rate 2 reads -5"
+        },
+        {
+          "id": "price-sheet-message-is-on-screen",
+          "pass": true,
+          "text": "the message box is inside the viewport"
+        },
+        {
+          "id": "price-sheet-typing-clears-the-message",
+          "pass": true,
+          "text": "messages=0"
+        },
+        {
+          "id": "price-sheet-corrected-saves",
+          "pass": true,
+          "text": "status: Project reference rates saved on this device."
+        },
+        {
+          "id": "control-framing-wall-height-says-its-range",
+          "pass": true,
+          "text": "aria-invalid=true; the page says 'Use a number from 1.8 to 6 m.'"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "typed-rate-control",
+      "steps": [
+        {
+          "id": "control-typed-rate-names-the-quantity",
+          "pass": true,
+          "text": "The quantity must be a plain number such as 22.13 (up to 6 decimal places)."
+        },
+        {
+          "id": "control-typed-rate-keeps-what-was-typed",
+          "pass": true,
+          "text": "quantity=abc, what=Walls"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-11-07T11:23:03.989Z"
+}

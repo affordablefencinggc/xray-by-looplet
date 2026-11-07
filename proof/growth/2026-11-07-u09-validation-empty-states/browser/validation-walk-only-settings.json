@@ -1,0 +1,232 @@
+{
+  "schema": "xray.u09.validation-walk/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "green",
+  "startedAt": "2026-11-07T11:14:23.345Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e14-cost-control/fixtures/e14-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    }
+  },
+  "source": {
+    "commit": "e44a114b697a298a1af701c48a3e2aaae7a2e85f",
+    "subject": "docs(register): wave 100: B-14 and B-08 updated (older packages restore typed content byte for byte; the bin keeps records and history; Restore brings the assistant tab back; Project library stacks at 520 px); both stay partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "settings",
+          "steps": [
+            {
+              "id": "price-sheet-names-each-bad-line",
+              "pass": true,
+              "text": "Not saved. What you typed is still here. Line 2 (Rail): the rate \"-5\" is below zero. Type 0 or more. Line 3 (Gate): the rate is empty. Type the price for one unit, for example 12.50."
+            },
+            {
+              "id": "price-sheet-marks-the-bad-boxes-and-keeps-everything",
+              "pass": true,
+              "text": "rate 2 invalid=true, rate 3 invalid=true, rate 1 invalid=null, rate 2 reads -5"
+            },
+            {
+              "id": "price-sheet-message-is-on-screen",
+              "pass": true,
+              "text": "the message box is inside the viewport"
+            },
+            {
+              "id": "price-sheet-typing-clears-the-message",
+              "pass": true,
+              "text": "messages=0"
+            },
+            {
+              "id": "price-sheet-corrected-saves",
+              "pass": true,
+              "text": "status: Project reference rates saved on this device."
+            },
+            {
+              "id": "control-framing-wall-height-says-its-range",
+              "pass": true,
+              "text": "aria-invalid=true; the page says 'Use a number from 1.8 to 6 m.'"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "settings",
+          "steps": [
+            {
+              "id": "price-sheet-names-each-bad-line",
+              "pass": true,
+              "text": "Not saved. What you typed is still here. Line 2 (Rail): the rate \"-5\" is below zero. Type 0 or more. Line 3 (Gate): the rate is empty. Type the price for one unit, for example 12.50."
+            },
+            {
+              "id": "price-sheet-marks-the-bad-boxes-and-keeps-everything",
+              "pass": true,
+              "text": "rate 2 invalid=true, rate 3 invalid=true, rate 1 invalid=null, rate 2 reads -5"
+            },
+            {
+              "id": "price-sheet-message-is-on-screen",
+              "pass": true,
+              "text": "the message box is inside the viewport"
+            },
+            {
+              "id": "price-sheet-typing-clears-the-message",
+              "pass": true,
+              "text": "messages=0"
+            },
+            {
+              "id": "price-sheet-corrected-saves",
+              "pass": true,
+              "text": "status: Project reference rates saved on this device."
+            },
+            {
+              "id": "control-framing-wall-height-says-its-range",
+              "pass": true,
+              "text": "aria-invalid=true; the page says 'Use a number from 1.8 to 6 m.'"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Settings > Price sheets: line 2 and line 3 named, everything typed kept",
+      "file": "runs/desktop-1280x800/06-settings-price-sheet.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 115797,
+      "sha256": "f2e4d9e84191a23efcf45406e7d1fc48b1db5baf1f041147c67b5c80663a4ad6"
+    },
+    {
+      "kind": "Settings > Price sheets: line 2 and line 3 named, everything typed kept",
+      "file": "runs/tablet-834x1112/06-settings-price-sheet.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 143085,
+      "sha256": "9f46f1f97b0a8917fd4a0528d7cf46813f5900042cbd7f153c9a4b8376ffc123"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "settings",
+      "steps": [
+        {
+          "id": "price-sheet-names-each-bad-line",
+          "pass": true,
+          "text": "Not saved. What you typed is still here. Line 2 (Rail): the rate \"-5\" is below zero. Type 0 or more. Line 3 (Gate): the rate is empty. Type the price for one unit, for example 12.50."
+        },
+        {
+          "id": "price-sheet-marks-the-bad-boxes-and-keeps-everything",
+          "pass": true,
+          "text": "rate 2 invalid=true, rate 3 invalid=true, rate 1 invalid=null, rate 2 reads -5"
+        },
+        {
+          "id": "price-sheet-message-is-on-screen",
+          "pass": true,
+          "text": "the message box is inside the viewport"
+        },
+        {
+          "id": "price-sheet-typing-clears-the-message",
+          "pass": true,
+          "text": "messages=0"
+        },
+        {
+          "id": "price-sheet-corrected-saves",
+          "pass": true,
+          "text": "status: Project reference rates saved on this device."
+        },
+        {
+          "id": "control-framing-wall-height-says-its-range",
+          "pass": true,
+          "text": "aria-invalid=true; the page says 'Use a number from 1.8 to 6 m.'"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "settings",
+      "steps": [
+        {
+          "id": "price-sheet-names-each-bad-line",
+          "pass": true,
+          "text": "Not saved. What you typed is still here. Line 2 (Rail): the rate \"-5\" is below zero. Type 0 or more. Line 3 (Gate): the rate is empty. Type the price for one unit, for example 12.50."
+        },
+        {
+          "id": "price-sheet-marks-the-bad-boxes-and-keeps-everything",
+          "pass": true,
+          "text": "rate 2 invalid=true, rate 3 invalid=true, rate 1 invalid=null, rate 2 reads -5"
+        },
+        {
+          "id": "price-sheet-message-is-on-screen",
+          "pass": true,
+          "text": "the message box is inside the viewport"
+        },
+        {
+          "id": "price-sheet-typing-clears-the-message",
+          "pass": true,
+          "text": "messages=0"
+        },
+        {
+          "id": "price-sheet-corrected-saves",
+          "pass": true,
+          "text": "status: Project reference rates saved on this device."
+        },
+        {
+          "id": "control-framing-wall-height-says-its-range",
+          "pass": true,
+          "text": "aria-invalid=true; the page says 'Use a number from 1.8 to 6 m.'"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-11-07T11:14:40.750Z"
+}

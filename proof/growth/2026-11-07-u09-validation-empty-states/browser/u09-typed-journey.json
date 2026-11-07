@@ -1,0 +1,755 @@
+{
+  "schema": "xray.u09.typed-journey/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "green",
+  "startedAt": "2026-11-07T11:30:45.800Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "goodCsv": {
+      "rates": 5,
+      "sha256": "1ba3db98242ec88ccf1e27445585f7c3e56d3e772a7ff194753f3e5d2ae2d907"
+    },
+    "textCsv": {
+      "sha256": "9ef6707a9eda057001a4f4579549c08b90f34ba1e8e9bea96ef928882fd3bde7"
+    },
+    "wrongColumns": {
+      "sha256": "076b1317ebd7aeaff775d2f45ad8f9ae28b6ec6f9e46564364b89e9d065dd984"
+    },
+    "svg": {
+      "sha256": "d57ded9e6e8cfff62bfc6c8f2543de01238cc89d33cf1805e27d8abbe7f731f1"
+    }
+  },
+  "source": {
+    "commit": "e44a114b697a298a1af701c48a3e2aaae7a2e85f",
+    "subject": "docs(register): wave 100: B-14 and B-08 updated (older packages restore typed content byte for byte; the bin keeps records and history; Restore brings the assistant tab back; Project library stacks at 520 px); both stay partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "empty-screens-say-what-to-do-next",
+          "pass": true,
+          "said": {
+            "Drawings": true,
+            "Takeoff": true,
+            "Visualise": true,
+            "Estimate": true,
+            "Checks": true
+          },
+          "expected": {
+            "Drawings": "Choose a plan to view its sheets, set the scale and start measuring.",
+            "Takeoff": "Import a PDF, DXF or SVG plan to view its source here.",
+            "Visualise": "Select a saved plan or import your drawing into this project.",
+            "Estimate": "Type a quantity and your own rate above",
+            "Checks": "No drawing yet, so the drawing checks do not apply."
+          }
+        },
+        {
+          "id": "empty-checks-button-goes-to-drawings",
+          "pass": true
+        },
+        {
+          "id": "empty-library-lists-say-so",
+          "pass": true,
+          "archived": true,
+          "bin": true
+        },
+        {
+          "id": "empty-backup-list-says-so-and-what-to-do",
+          "pass": true,
+          "sentence": "No active backups yet. Save the current project or import a package."
+        },
+        {
+          "id": "backup-empty-name-cannot-be-saved",
+          "pass": true
+        },
+        {
+          "id": "backup-typed-name-enables-save-and-is-kept",
+          "pass": true
+        },
+        {
+          "id": "project-name-empty-cannot-be-saved",
+          "pass": true
+        },
+        {
+          "id": "project-name-long-entry-is-limited-not-lost",
+          "pass": true,
+          "typed": 250,
+          "kept": 200
+        },
+        {
+          "id": "project-name-corrected-entry-is-saved",
+          "pass": true,
+          "header": "Typed project U-09"
+        },
+        {
+          "id": "takeoff-empty-name-cannot-be-added",
+          "pass": true
+        },
+        {
+          "id": "takeoff-refused-add-says-what-to-do",
+          "pass": true,
+          "said": [
+            "A length must be more than zero."
+          ]
+        },
+        {
+          "id": "takeoff-refused-add-keeps-name",
+          "pass": true,
+          "name": "Keep this item name",
+          "pack": "0"
+        },
+        {
+          "id": "takeoff-refused-add-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "takeoff-corrected-entry-is-added-and-form-clears",
+          "pass": true,
+          "listed": true,
+          "nameAfter": ""
+        },
+        {
+          "id": "takeoff-waste-150-is-stopped-and-everything-typed-is-kept",
+          "pass": true,
+          "itemAdded": false,
+          "browserOwnMessage": "Value must be less than or equal to 100."
+        },
+        {
+          "id": "typed-rate-all-empty-says-what-is-missing",
+          "pass": true,
+          "said": [
+            "Type what the line is, for example Walls."
+          ]
+        },
+        {
+          "id": "typed-rate-bad-quantity-says-what-to-do",
+          "pass": true,
+          "said": [
+            "The quantity must be a plain number such as 22.13 (up to 6 decimal places)."
+          ]
+        },
+        {
+          "id": "typed-rate-bad-quantity-keeps-everything",
+          "pass": true,
+          "what": "Posts",
+          "qty": "abc",
+          "unit": "m",
+          "rate": "85"
+        },
+        {
+          "id": "typed-rate-bad-quantity-wrote-nothing-to-the-worksheet",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "typed-rate-half-typed-line-survives-a-reload",
+          "pass": true,
+          "what": "Posts",
+          "qty": "abc",
+          "rate": "85"
+        },
+        {
+          "id": "typed-rate-negative-rate-names-the-rate",
+          "pass": true,
+          "said": [
+            "The rate must be a plain number such as 85.50, with no thousands separator or letters."
+          ]
+        },
+        {
+          "id": "typed-rate-corrected-entry-adds-the-line-with-the-computed-amount",
+          "pass": true,
+          "expected": "1,020.00",
+          "worksheetCount": "1"
+        },
+        {
+          "id": "price-import-text-says-why",
+          "pass": true,
+          "file": "a text file named .csv",
+          "said": [
+            "Saved to this device | library revision 1 | 11:31:31 UTC",
+            "Import blocked until these lines are correctedLine 2: Column count does not match the header.No rates have been saved.",
+            "Firecrawl: Supplier research provider not configured. Set FIRECRAWL_API_KEY and XRAY_PRICING_RESEARCH_WEB_ENABLED=true on the server to enable bounded searches."
+          ]
+        },
+        {
+          "id": "price-import-text-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "price-import-columns-says-why",
+          "pass": true,
+          "file": "a CSV with other columns",
+          "said": [
+            "Saved to this device | library revision 1 | 11:31:31 UTC",
+            "Import blocked until these lines are correctedLine 2: Rate needs a non-negative decimal (up to 6 decimal places), with no currency symbol or thousands separators.No rates have been saved.",
+            "Firecrawl: Supplier research provider not configured. Set FIRECRAWL_API_KEY and XRAY_PRICING_RESEARCH_WEB_ENABLED=true on the server to enable bounded searches."
+          ]
+        },
+        {
+          "id": "price-import-columns-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "price-import-bad-tax-says-what-to-do",
+          "pass": true,
+          "said": "Tax percent must be a decimal from 0 to 100."
+        },
+        {
+          "id": "price-import-bad-tax-keeps-every-typed-value",
+          "pass": true,
+          "name": "Typed price book",
+          "supplier": "Typed Supplier Pty",
+          "currency": "AUD",
+          "source": "Quote U-09-1",
+          "tax": "-5"
+        },
+        {
+          "id": "price-import-corrected-entry-reaches-review-with-the-computed-rate-count",
+          "pass": true,
+          "review": [
+            "Typed price book",
+            "5"
+          ],
+          "expectedRates": 5
+        },
+        {
+          "id": "scenarios-bad-quantity-keeps-what-was-typed",
+          "pass": true
+        },
+        {
+          "id": "no-browser-errors",
+          "pass": true,
+          "errors": []
+        }
+      ],
+      "gaps": [
+        {
+          "id": "backup-empty-name-gives-no-reason",
+          "status": "GAP",
+          "expected": "a disabled Save says why (needs a name)",
+          "observed": {
+            "reasonNearButton": "Backup name Save project backup Import backup"
+          }
+        },
+        {
+          "id": "project-name-empty-gives-no-reason",
+          "status": "GAP",
+          "expected": "a disabled Save project name says why",
+          "observed": {
+            "dialogText": "X-RAY WORKSPACE Project Close Open project overview CURRENT PROJECT New project Job revision 1 | local workspace Project record saved on this device | revision 1 Rename project Project name Save project name Cancel name "
+          }
+        },
+        {
+          "id": "takeoff-empty-name-gives-no-reason",
+          "status": "GAP",
+          "expected": "a disabled Add item says why (needs an item name)",
+          "observed": {
+            "formText": "Item name Measures Length (m) Area (m?) Count (ea) Waste % Stock length / pack (optional) Add item"
+          }
+        },
+        {
+          "id": "scenarios-bad-quantity-shows-schema-text-or-nothing",
+          "status": "GAP",
+          "expected": "the quantity abc is named in words and refused at Add line to scenario",
+          "observed": {
+            "said": [
+              "Invalid string: must match pattern /^\\d{1,10}(?:\\.\\d{1,6})?$/ Invalid input"
+            ]
+          }
+        }
+      ],
+      "observed": [
+        {
+          "id": "takeoff-waste-150",
+          "value": {
+            "browserOwnMessage": "Value must be less than or equal to 100.",
+            "appWords": [],
+            "itemAdded": false,
+            "wasteKept": "150",
+            "nameKept": "Waste probe",
+            "note": "the box is a number field with max 100 inside a form, so the browser itself blocks the submit and draws its own bubble with this message; a headless capture draws no bubble, so what the person sees is read from the field's validationMessage, not from a capture"
+          }
+        },
+        {
+          "id": "scenarios-quantity-abc",
+          "value": {
+            "said": [
+              "Invalid string: must match pattern /^\\d{1,10}(?:\\.\\d{1,6})?$/ Invalid input"
+            ],
+            "nameKept": "Option A"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "empty-screens-say-what-to-do-next",
+          "pass": true,
+          "said": {
+            "Drawings": true,
+            "Takeoff": true,
+            "Visualise": true,
+            "Estimate": true,
+            "Checks": true
+          },
+          "expected": {
+            "Drawings": "Choose a plan to view its sheets, set the scale and start measuring.",
+            "Takeoff": "Import a PDF, DXF or SVG plan to view its source here.",
+            "Visualise": "Select a saved plan or import your drawing into this project.",
+            "Estimate": "Type a quantity and your own rate above",
+            "Checks": "No drawing yet, so the drawing checks do not apply."
+          }
+        },
+        {
+          "id": "empty-checks-button-goes-to-drawings",
+          "pass": true
+        },
+        {
+          "id": "empty-library-lists-say-so",
+          "pass": true,
+          "archived": true,
+          "bin": true
+        },
+        {
+          "id": "empty-backup-list-says-so-and-what-to-do",
+          "pass": true,
+          "sentence": "No active backups yet. Save the current project or import a package."
+        },
+        {
+          "id": "backup-empty-name-cannot-be-saved",
+          "pass": true
+        },
+        {
+          "id": "backup-typed-name-enables-save-and-is-kept",
+          "pass": true
+        },
+        {
+          "id": "project-name-empty-cannot-be-saved",
+          "pass": true
+        },
+        {
+          "id": "project-name-long-entry-is-limited-not-lost",
+          "pass": true,
+          "typed": 250,
+          "kept": 200
+        },
+        {
+          "id": "project-name-corrected-entry-is-saved",
+          "pass": true,
+          "header": "Typed project U-09"
+        },
+        {
+          "id": "takeoff-empty-name-cannot-be-added",
+          "pass": true
+        },
+        {
+          "id": "takeoff-refused-add-says-what-to-do",
+          "pass": true,
+          "said": [
+            "A length must be more than zero."
+          ]
+        },
+        {
+          "id": "takeoff-refused-add-keeps-name",
+          "pass": true,
+          "name": "Keep this item name",
+          "pack": "0"
+        },
+        {
+          "id": "takeoff-refused-add-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "takeoff-corrected-entry-is-added-and-form-clears",
+          "pass": true,
+          "listed": true,
+          "nameAfter": ""
+        },
+        {
+          "id": "takeoff-waste-150-is-stopped-and-everything-typed-is-kept",
+          "pass": true,
+          "itemAdded": false,
+          "browserOwnMessage": "Value must be less than or equal to 100."
+        },
+        {
+          "id": "typed-rate-all-empty-says-what-is-missing",
+          "pass": true,
+          "said": [
+            "Type what the line is, for example Walls."
+          ]
+        },
+        {
+          "id": "typed-rate-bad-quantity-says-what-to-do",
+          "pass": true,
+          "said": [
+            "The quantity must be a plain number such as 22.13 (up to 6 decimal places)."
+          ]
+        },
+        {
+          "id": "typed-rate-bad-quantity-keeps-everything",
+          "pass": true,
+          "what": "Posts",
+          "qty": "abc",
+          "unit": "m",
+          "rate": "85"
+        },
+        {
+          "id": "typed-rate-bad-quantity-wrote-nothing-to-the-worksheet",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "typed-rate-half-typed-line-survives-a-reload",
+          "pass": true,
+          "what": "Posts",
+          "qty": "abc",
+          "rate": "85"
+        },
+        {
+          "id": "typed-rate-negative-rate-names-the-rate",
+          "pass": true,
+          "said": [
+            "The rate must be a plain number such as 85.50, with no thousands separator or letters."
+          ]
+        },
+        {
+          "id": "typed-rate-corrected-entry-adds-the-line-with-the-computed-amount",
+          "pass": true,
+          "expected": "1,020.00",
+          "worksheetCount": "1"
+        },
+        {
+          "id": "price-import-text-says-why",
+          "pass": true,
+          "file": "a text file named .csv",
+          "said": [
+            "Saved to this device | library revision 1 | 11:32:33 UTC",
+            "Import blocked until these lines are correctedLine 2: Column count does not match the header.No rates have been saved.",
+            "Firecrawl: Supplier research provider not configured. Set FIRECRAWL_API_KEY and XRAY_PRICING_RESEARCH_WEB_ENABLED=true on the server to enable bounded searches."
+          ]
+        },
+        {
+          "id": "price-import-text-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "price-import-columns-says-why",
+          "pass": true,
+          "file": "a CSV with other columns",
+          "said": [
+            "Saved to this device | library revision 1 | 11:32:33 UTC",
+            "Import blocked until these lines are correctedLine 2: Rate needs a non-negative decimal (up to 6 decimal places), with no currency symbol or thousands separators.No rates have been saved.",
+            "Firecrawl: Supplier research provider not configured. Set FIRECRAWL_API_KEY and XRAY_PRICING_RESEARCH_WEB_ENABLED=true on the server to enable bounded searches."
+          ]
+        },
+        {
+          "id": "price-import-columns-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "price-import-bad-tax-says-what-to-do",
+          "pass": true,
+          "said": "Tax percent must be a decimal from 0 to 100."
+        },
+        {
+          "id": "price-import-bad-tax-keeps-every-typed-value",
+          "pass": true,
+          "name": "Typed price book",
+          "supplier": "Typed Supplier Pty",
+          "currency": "AUD",
+          "source": "Quote U-09-1",
+          "tax": "-5"
+        },
+        {
+          "id": "price-import-corrected-entry-reaches-review-with-the-computed-rate-count",
+          "pass": true,
+          "review": [
+            "Typed price book",
+            "5"
+          ],
+          "expectedRates": 5
+        },
+        {
+          "id": "scenarios-bad-quantity-keeps-what-was-typed",
+          "pass": true
+        },
+        {
+          "id": "no-browser-errors",
+          "pass": true,
+          "errors": []
+        }
+      ],
+      "gaps": [
+        {
+          "id": "backup-empty-name-gives-no-reason",
+          "status": "GAP",
+          "expected": "a disabled Save says why (needs a name)",
+          "observed": {
+            "reasonNearButton": "Backup name Save project backup Import backup"
+          }
+        },
+        {
+          "id": "project-name-empty-gives-no-reason",
+          "status": "GAP",
+          "expected": "a disabled Save project name says why",
+          "observed": {
+            "dialogText": "X-RAY WORKSPACE Project Close Open project overview CURRENT PROJECT New project Job revision 1 | local workspace Project record saved on this device | revision 1 Rename project Project name Save project name Cancel name "
+          }
+        },
+        {
+          "id": "takeoff-empty-name-gives-no-reason",
+          "status": "GAP",
+          "expected": "a disabled Add item says why (needs an item name)",
+          "observed": {
+            "formText": "Item name Measures Length (m) Area (m?) Count (ea) Waste % Stock length / pack (optional) Add item"
+          }
+        },
+        {
+          "id": "scenarios-bad-quantity-shows-schema-text-or-nothing",
+          "status": "GAP",
+          "expected": "the quantity abc is named in words and refused at Add line to scenario",
+          "observed": {
+            "said": [
+              "Invalid string: must match pattern /^\\d{1,10}(?:\\.\\d{1,6})?$/ Invalid input"
+            ]
+          }
+        }
+      ],
+      "observed": [
+        {
+          "id": "takeoff-waste-150",
+          "value": {
+            "browserOwnMessage": "Value must be less than or equal to 100.",
+            "appWords": [],
+            "itemAdded": false,
+            "wasteKept": "150",
+            "nameKept": "Waste probe",
+            "note": "the box is a number field with max 100 inside a form, so the browser itself blocks the submit and draws its own bubble with this message; a headless capture draws no bubble, so what the person sees is read from the field's validationMessage, not from a capture"
+          }
+        },
+        {
+          "id": "scenarios-quantity-abc",
+          "value": {
+            "said": [
+              "Invalid string: must match pattern /^\\d{1,10}(?:\\.\\d{1,6})?$/ Invalid input"
+            ],
+            "nameKept": "Option A"
+          }
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Takeoff with nothing loaded",
+      "file": "runs/desktop-1280x800/01-empty-takeoff.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 108710,
+      "sha256": "3d2a3fdb96e2285edaf9cf19fc598863cf879626b8dc2e1ff9412f3df460ef42"
+    },
+    {
+      "kind": "Design with nothing drawn: an empty editor, no first-step sentence",
+      "file": "runs/desktop-1280x800/02-empty-design.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 114874,
+      "sha256": "06de2784c0652ed093c506a5bf5d2ed96437fb70db216c605520adcc2f22dd13"
+    },
+    {
+      "kind": "the empty Recycle bin says so",
+      "file": "runs/desktop-1280x800/03-empty-recycle-bin.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 72522,
+      "sha256": "08fdd8e6948f07b70db546f60c07a813441acb1e151c5ae7dab43f46fb446455"
+    },
+    {
+      "kind": "Add item refused (pack size 0): the sentence, name and pack kept",
+      "file": "runs/desktop-1280x800/04-takeoff-refused-add.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 137974,
+      "sha256": "51c70431288be3c838f1e5b1523e61c8abcac0c30b8662c17e1d9ba1c39fb3c0"
+    },
+    {
+      "kind": "typed-rate line refused (quantity abc): the sentence and everything typed kept",
+      "file": "runs/desktop-1280x800/05-typed-rate-bad-quantity.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 117234,
+      "sha256": "e2f8046bd4adc91542775ca096155e2993d89fa18c44788053da6ac5be689f96"
+    },
+    {
+      "kind": "a text file named .csv refused in words; nothing stored",
+      "file": "runs/desktop-1280x800/06-price-import-refused-file.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 137480,
+      "sha256": "8f22279ad5effea9a7021b718daa4bb8d23187691f294fbed9a1733831005d45"
+    },
+    {
+      "kind": "the corrected import reaches its review step with the typed values and the computed rate count",
+      "file": "runs/desktop-1280x800/07-price-import-review.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 142929,
+      "sha256": "c232d915855784b8ea4e5eeeb9132459e2b101dff557d7c8304cac1173403eee"
+    },
+    {
+      "kind": "Scenarios: the quantity abc",
+      "file": "runs/desktop-1280x800/08-scenarios-bad-quantity.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124068,
+      "sha256": "87f0d0a60f1404082354326a50b446ef2ad7c8bb118e81563f0556d607d79a14"
+    },
+    {
+      "kind": "Takeoff with nothing loaded",
+      "file": "runs/tablet-834x1112/01-empty-takeoff.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 67823,
+      "sha256": "27a747769fe1ee408099da2b82d269b3b5aaa5c28c013ae7dd95b5f177820021"
+    },
+    {
+      "kind": "Design with nothing drawn: an empty editor, no first-step sentence",
+      "file": "runs/tablet-834x1112/02-empty-design.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113550,
+      "sha256": "c3b8fa8090117f07cd072b46864574f679319c0757fbf69e83698a2ed8194f1b"
+    },
+    {
+      "kind": "the empty Recycle bin says so",
+      "file": "runs/tablet-834x1112/03-empty-recycle-bin.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102919,
+      "sha256": "9dae83602d2feb88397ba516ef98b4d3ff7882906697c1dea7bcd478d2effd9d"
+    },
+    {
+      "kind": "Add item refused (pack size 0): the sentence, name and pack kept",
+      "file": "runs/tablet-834x1112/04-takeoff-refused-add.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108514,
+      "sha256": "557ee7ac27d1b75d0bb634cd9cac2171fc103c1305b2ece701dc1827f1bbb8ef"
+    },
+    {
+      "kind": "typed-rate line refused (quantity abc): the sentence and everything typed kept",
+      "file": "runs/tablet-834x1112/05-typed-rate-bad-quantity.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95118,
+      "sha256": "5db5a8c2f084f403940793f09742fc52b379b2ce2f06237867efdf6f40d7eb60"
+    },
+    {
+      "kind": "a text file named .csv refused in words; nothing stored",
+      "file": "runs/tablet-834x1112/06-price-import-refused-file.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 91139,
+      "sha256": "e6292302a0b4a3d4c0c012afa22cb69f42e259bfe959ba9ed46526003a4ace62"
+    },
+    {
+      "kind": "the corrected import reaches its review step with the typed values and the computed rate count",
+      "file": "runs/tablet-834x1112/07-price-import-review.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 116201,
+      "sha256": "e2ced7e947681629cfd62d232c2bc60ab8de481d3e9c7c4bbe7a5e6fa4a90ac1"
+    },
+    {
+      "kind": "Scenarios: the quantity abc",
+      "file": "runs/tablet-834x1112/08-scenarios-bad-quantity.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95608,
+      "sha256": "6a2e65085389395c9ebc579bd9baf3d2d040b65a45fee9261e996b1d0b4b7c62"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "break": null,
+  "breakWhy": null,
+  "predictedRed": [],
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "counts": [
+    {
+      "viewport": "desktop-1280x800",
+      "checks": 31,
+      "passed": 31,
+      "gaps": 4
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "checks": 31,
+      "passed": 31,
+      "gaps": 4
+    }
+  ],
+  "failedChecks": [],
+  "failedPerSize": {
+    "desktop-1280x800": [],
+    "tablet-834x1112": []
+  },
+  "finishedAt": "2026-11-07T11:32:49.745Z"
+}

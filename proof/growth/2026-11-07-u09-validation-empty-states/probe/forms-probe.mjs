@@ -1,0 +1,22 @@
+// Exploration probe 3 (wk-b12, 2026-11-07): which typed inputs does each main screen offer (label, type, placeholder, required). Reads only.
+import { chromium } from "playwright";
+import { bootPage, clean } from "../../2026-10-27-lifecycle-lib/lib.mjs";
+import { openSyntheticDrawing } from "../../2026-10-22-x-assistant-fixture/fixture.mjs";
+const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120"><title>Synthetic</title><rect x="8" y="8" width="224" height="104" fill="none" stroke="#173b38" stroke-width="2"/></svg>';
+const browser = await chromium.launch({ headless: true });
+const { page } = await bootPage(browser, { name: "desktop", width: 1280, height: 800 }, process.argv[2] ?? "http://127.0.0.1:8128/", []);
+const inputs = () => page.evaluate(() => [...document.querySelectorAll("input,textarea,select")].filter((e) => e.offsetParent !== null || e.getClientRects().length).filter((e) => !["file", "hidden", "checkbox", "radio"].includes(e.type)).map((e) => ({ t: e.tagName.toLowerCase() + (e.type && e.tagName === "INPUT" ? ":" + e.type : ""), label: (e.getAttribute("aria-label") || e.closest("label")?.textContent || e.placeholder || e.name || "").trim().replace(/\s+/g, " ").slice(0, 46), ph: (e.placeholder || "").slice(0, 28), req: e.required, min: e.min || "", max: e.max || "" })).slice(0, 40));
+const show = async (name) => console.log("== " + name + " " + JSON.stringify(await inputs()));
+await page.getByRole("button", { name: "Drawings", exact: true }).first().click(); await page.waitForTimeout(800);
+await openSyntheticDrawing(page, "u09-probe.svg", SVG); await page.waitForTimeout(1200);
+await page.getByRole("button", { name: "Takeoff", exact: true }).first().click(); await page.waitForTimeout(1500);
+await show("Takeoff>Measure");
+await page.getByRole("button", { name: "Estimate", exact: true }).first().click(); await page.waitForTimeout(1500);
+await show("Estimate");
+await page.getByRole("button", { name: "Settings", exact: true }).first().click(); await page.waitForTimeout(900);
+await show("Settings"); await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+await page.getByRole("button", { name: "Checks", exact: true }).first().click(); await page.waitForTimeout(1200);
+await show("Checks");
+await page.getByRole("button", { name: "Design", exact: true }).first().click(); await page.waitForTimeout(1500);
+await show("Design");
+await browser.close();
