@@ -1,45 +1,63 @@
-✔ stock planning preserves actual full-bay rail cuts, posts, saw kerf and offcuts without combining profiles (32.8166ms)
-✔ reviewed cuts fail closed on changed recipes, missing post length, sloping schedules, overrides and overlength (8.1036ms)
-✔ stock purchases update mapped quantities after rebuild and suppress the underlying rail charge (10.7419ms)
-✔ the duplicate gets its own library under the new project id with the same rates and priced lines (11.479ms)
-✔ the copy shares no mutable records with the source (1.3062ms)
-✔ issued quotes and the undo record stay with the source project (1.1794ms)
-✔ no source library means nothing is written; an existing target is never overwritten (0.7077ms)
-✔ an unreadable source library blocks the copy and leaves everything unchanged (0.5184ms)
-✔ cleanup removes only the duplicate's library (0.7171ms)
-✔ the target must differ from the source (0.435ms)
+✔ stock planning preserves actual full-bay rail cuts, posts, saw kerf and offcuts without combining profiles (36.6048ms)
+✔ reviewed cuts fail closed on changed recipes, missing post length, sloping schedules, overrides and overlength (7.7148ms)
+✔ stock purchases update mapped quantities after rebuild and suppress the underlying rail charge (13.7264ms)
+✔ the duplicate gets its own library under the new project id with the same rates and priced lines (15.6638ms)
+✔ the copy shares no mutable records with the source (1.3654ms)
+✔ issued quotes and the undo record stay with the source project (1.1281ms)
+✔ no source library means nothing is written; an existing target is never overwritten (0.6651ms)
+✔ an unreadable source library blocks the copy and leaves everything unchanged (0.5362ms)
+✔ cleanup removes only the duplicate's library (1.1257ms)
+✔ the target must differ from the source (0.6452ms)
+✔ each module's record is copied under the new project identity, validated by that module, with nothing of the source left inside (35.4421ms)
+✔ derived and source-bound records are left behind on purpose and said so: the BOM, issued quotes and conversations (3.9112ms)
+✔ a record the source does not have is reported absent and nothing is written for it (0.6685ms)
+✔ an unreadable source record is not copied and not changed; the other records still copy, and the notice names it (3.2727ms)
+✔ a record that claims to belong to a different project is never copied (3.8105ms)
+✔ it refuses to overwrite a record the new project already has, and removes anything it wrote first (7.5203ms)
+✔ a failed write part way undoes every record already written, in storage and in the materials database (3.3122ms)
+✔ undo removes exactly what the copy wrote, and the materials copy goes through the port (3.296ms)
+✔ the copy and the source are independent: editing one leaves the other's bytes alone (3.0314ms)
+✔ the sentence for the person names what was copied, what could not be, and what is left behind on purpose (4.6638ms)
+✔ a duplicate onto its own identity is refused (1.6365ms)
 ▶ project registry parsing
-  ✔ returns an empty registry for junk, foreign schemas and non-array entries (0.8445ms)
-  ✔ keeps valid entries, drops malformed ones and de-duplicates ids (first wins) (0.194ms)
-  ✔ round-trips through injected storage and survives a throwing getItem (0.1717ms)
-✔ project registry parsing (1.7683ms)
+  ✔ returns an empty registry for junk, foreign schemas and non-array entries (1.2606ms)
+  ✔ keeps valid entries, drops malformed ones and de-duplicates ids (first wins) (0.2079ms)
+  ✔ round-trips through injected storage and survives a throwing getItem (0.1907ms)
+✔ project registry parsing (2.6167ms)
 ▶ project registry entries
-  ✔ upserts in place, appends new ids, and returns the same object when nothing changes (0.3572ms)
-  ✔ orders newest first with deterministic tie-breaks and removes by id (0.1787ms)
-✔ project registry entries (0.6376ms)
+  ✔ upserts in place, appends new ids, and returns the same object when nothing changes (0.4035ms)
+  ✔ orders newest first with deterministic tie-breaks and removes by id (0.1666ms)
+✔ project registry entries (0.6861ms)
 ▶ project shelf
-  ✔ parks exact bytes under the prefixed key and hands them back once (2.8115ms)
-✔ project shelf (2.9055ms)
+  ✔ parks exact bytes under the prefixed key and hands them back once (3.1074ms)
+✔ project shelf (3.2152ms)
 ▶ project switch planner
-  ✔ switches to a shelved project: shelves the open bytes, indexes both, frees the target shelf (0.5121ms)
-  ✔ creates a new project: no shelf to free, fresh id indexed alongside the shelved current one (0.2368ms)
-  ✔ refuses to switch to itself, to an unknown target, or with mismatched or missing bytes (0.4603ms)
-  ✔ applies against the real compare-and-swap main key and restores byte-identical projects on the way back (7.0227ms)
-  ✔ leaves the main key alone when the compare-and-swap is stale and the rollback undoes its writes (0.8132ms)
-✔ project switch planner (9.2631ms)
+  ✔ switches to a shelved project: shelves the open bytes, indexes both, frees the target shelf (0.5321ms)
+  ✔ creates a new project: no shelf to free, fresh id indexed alongside the shelved current one (0.2344ms)
+  ✔ refuses to switch to itself, to an unknown target, or with mismatched or missing bytes (0.4677ms)
+  ✔ applies against the real compare-and-swap main key and restores byte-identical projects on the way back (6.3964ms)
+  ✔ leaves the main key alone when the compare-and-swap is stale and the rollback undoes its writes (1.2583ms)
+✔ project switch planner (9.1713ms)
+▶ project duplication of a project that has been worked on
+  ✔ copies a project with revision history: the copy starts its own history at revision 1 and records where it came from (1.9826ms)
+  ✔ copies a project whose kept document workspaces carry revision events: the copy restarts every history, not only the top one (1.7673ms)
+  ✔ the same for a second and a third document: every kept workspace restarts, the active document's own history is the copy's (0.7006ms)
+  ✔ the only check of the copy against its revision is the revision history (the class this fix covers) (0.3962ms)
+  ✔ a project with no history still copies, and its copy also records where it came from (0.2282ms)
+✔ project duplication of a project that has been worked on (5.2555ms)
 ▶ project duplication and source isolation
-  ✔ duplicates a same-document project under a fresh identity and keeps edits, saved records and source bytes independent (14.2009ms)
-✔ project duplication and source isolation (14.3933ms)
+  ✔ duplicates a same-document project under a fresh identity and keeps edits, saved records and source bytes independent (17.9457ms)
+✔ project duplication and source isolation (18.1398ms)
 ▶ assistant project tabs
-  ✔ reads junk as no tabs and normalizes stored lists (0.2097ms)
-  ✔ opens without moving existing tabs, closes, and picks the neighbour to focus (0.1703ms)
-  ✔ caps at 12 tabs by evicting the oldest (0.0764ms)
-✔ assistant project tabs (0.5312ms)
-ℹ tests 25
-ℹ suites 6
-ℹ pass 25
+  ✔ reads junk as no tabs and normalizes stored lists (0.2459ms)
+  ✔ opens without moving existing tabs, closes, and picks the neighbour to focus (0.2683ms)
+  ✔ caps at 12 tabs by evicting the oldest (0.1538ms)
+✔ assistant project tabs (0.7703ms)
+ℹ tests 41
+ℹ suites 7
+ℹ pass 41
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 389.3887
+ℹ duration_ms 615.1379

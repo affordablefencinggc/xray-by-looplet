@@ -125,6 +125,8 @@ try {
     // Duplicate the open project from the project library.
     await openLibrary(page);
     await page.locator(".project-library li", { hasText: original.id }).getByRole("button", { name: "Duplicate", exact: true }).click();
+    // DERIVED 2026-11-07 (chief): since 883352f59 (2026-10-27) Duplicate opens a "Save a copy" review whose name is prefilled "<name> copy"; this one added click confirms it. Nothing else in this file changed (see browser/DERIVED-2026-11-07.md).
+    await page.locator('section[aria-label="Save a copy"]').getByRole("button", { name: "Create copy", exact: true }).click();
     await page.waitForFunction(async (id) => { const { useStudio } = await import("/src/studio/store.ts"); return useStudio.getState().job.id !== id; }, original.id, { timeout: 60_000 });
     await page.waitForTimeout(1200);
     const copy = await currentJob(page);
