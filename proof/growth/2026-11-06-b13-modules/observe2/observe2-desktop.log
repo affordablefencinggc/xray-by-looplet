@@ -1,0 +1,70 @@
+[desktop-1280x800]
+ drafts
+   ok   drafts-first-edit-stored-with-room :: key xray.industry-drafts.v1:job-2e0a5c77-82bd-43d4-9cce-5a65326b90fd
+   ok   drafts-storage-really-full :: probe write: QuotaExceededError; chunks 14
+   FAIL drafts-says-it-was-not-saved :: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray.industry-drafts.v1:job-2e0a5c77-82bd-43d4-9cce-5a65326b90fd' exceeded the quota. | Download unsaved inputs | Draft inputs are not saved.
+   FAIL drafts-no-raw-exception-text :: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray.industry-drafts.v1:job-2e0a5c77-82bd-43d4-9cce-5a65
+   FAIL drafts-every-record-byte-for-byte-unchanged :: {"changed":["xray.industry-drafts.v1:job-2e0a5c77-82bd-43d4-9cce-5a65326b90fd"],"added":[],"removed":[]}
+   ok   drafts-retry-stores-it-once-space-is-free :: edit 2 is stored
+   ok   drafts-survives-reload
+ reference-price-sheet
+   ok   reference-price-sheet-first-edit-stored-with-room :: key xray:reference-price-sheet:v2:job-2929ce62-ffac-44bb-a453-0e9e931c9aec
+   ok   reference-price-sheet-storage-really-full :: probe write: QuotaExceededError; chunks 16
+   (no refusal to walk: edit 2 does not grow the record; stored while full: true)
+ workspace-settings
+   ok   workspace-settings-first-edit-stored-with-room :: key xray:project-workspace-settings:v1:job-2df0296b-cb42-4144-8d27-85f1b10
+   ok   workspace-settings-storage-really-full :: probe write: QuotaExceededError; chunks 16
+   (no refusal to walk: edit 2 does not grow the record; stored while full: true)
+ sheets
+   ok   sheets-first-edit-stored-with-room :: key xray.sheet-lifecycle.v1:["job-e19a1017-ed4e-4065-944e-fc6b9effd79b","d
+   ok   sheets-storage-really-full :: probe write: QuotaExceededError; chunks 15
+   FAIL sheets-says-it-was-not-saved :: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray.sheet-lifecycle.v1:["job-e19a1017-ed4e-4065-944e-fc6b9effd79b","document-94ee3932-ba09-48d9-bf36-80385f79184f","7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33","2026-11-06T1
+   FAIL sheets-no-raw-exception-text :: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray.sheet-lifecycle.v1:["job-e19a1017-ed4e-4065-944e-fc
+   ok   sheets-every-record-byte-for-byte-unchanged :: {"changed":[],"added":[],"removed":[]}
+   ok   sheets-retry-stores-it-once-space-is-free :: edit 2 is stored
+   ok   sheets-survives-reload
+ issues
+   ok   issues-first-edit-stored-with-room :: key xray:model-issues:v1:job-c88c29e0-8880-4999-bb08-ba8746797340
+   ok   issues-storage-really-full :: probe write: QuotaExceededError; chunks 14
+   ok   issues-says-it-was-not-saved :: Waiting for the current model view to publish its camera and revision. | This browser could not save the issue. Existing issue data is unchanged.
+   ok   issues-no-raw-exception-text
+   ok   issues-every-record-byte-for-byte-unchanged :: {"changed":[],"added":[],"removed":[]}
+   ok   issues-typed-work-kept
+   FAIL issues-retry-stores-it-once-space-is-free :: stored bytes do not hold edit 2
+   FAIL issues-survives-reload
+ appearance
+   ok   appearance-first-edit-stored-with-room :: key xray:building-appearance:v2:job-5b5afd05-07f1-4857-823b-77c7492fa454
+   ok   appearance-storage-really-full :: probe write: QuotaExceededError; chunks 13
+   (no refusal to walk: edit 2 does not grow the record; stored while full: true)
+ nearly-full 300
+   GAP (held) nearly-full-300-previous-record-unchanged
+   GAP (seen) nearly-full-300-says-it-was-not-saved :: Not saved: needs attention | Project changes are not confirmed saved | Could not save the project: This browser's storage is full, so nothing was saved. Free some space (for example delete old project
+   GAP (held) nearly-full-300-retry-stores-it-once-space-is-free
+   GAP (held) nearly-full-300-app-opens-after-reload
+   GAP (held) nearly-full-300-edit-survives-reload
+ nearly-full 600
+   GAP (held) nearly-full-600-previous-record-unchanged
+   GAP (seen) nearly-full-600-says-it-was-not-saved :: Not saved: needs attention | Project changes are not confirmed saved | Could not save the project: This browser's storage is full, so nothing was saved. Free some space (for example delete old project
+   GAP (seen) nearly-full-600-retry-stores-it-once-space-is-free :: Retry answers: a journalled save is already in flight
+   GAP (seen) nearly-full-600-app-opens-after-reload :: X-Ray workspace Editing paused Recovery journal is missing the before-image for its in-flight save. Editing is paused and stored data was not changed. Retry
+   GAP (seen) nearly-full-600-edit-survives-reload
+ nearly-full 1500
+   GAP (held) nearly-full-1500-previous-record-unchanged
+   GAP (seen) nearly-full-1500-says-it-was-not-saved :: Not saved: needs attention | Project changes are not confirmed saved | Could not save the project: This browser's storage is full, so nothing was saved. Free some space (for example delete old project
+   GAP (seen) nearly-full-1500-retry-stores-it-once-space-is-free :: Retry answers: a journalled save is already in flight
+   GAP (seen) nearly-full-1500-app-opens-after-reload :: X-Ray workspace Editing paused Recovery journal is missing the before-image for its in-flight save. Editing is paused and stored data was not changed. Retry
+   GAP (seen) nearly-full-1500-edit-survives-reload
+ nearly-full 3000
+   GAP (held) nearly-full-3000-previous-record-unchanged
+   GAP (seen) nearly-full-3000-says-it-was-not-saved :: Not saved: needs attention | Project changes are not confirmed saved | Could not save the project: This browser's storage is full, so nothing was saved. Free some space (for example delete old project
+   GAP (seen) nearly-full-3000-retry-stores-it-once-space-is-free :: Retry answers: a journalled save is already in flight
+   GAP (seen) nearly-full-3000-app-opens-after-reload :: X-Ray workspace Editing paused Recovery journal is missing the before-image for its in-flight save. Editing is paused and stored data was not changed. Retry
+   GAP (seen) nearly-full-3000-edit-survives-reload
+ nearly-full 6000
+   GAP (seen) nearly-full-6000-previous-record-unchanged
+   GAP (seen) nearly-full-6000-says-it-was-not-saved :: Last change: Added takeoff item "Item from window B". | Waste percent for Item from window B | Stock length or pack size for Item from window B | No trade Item from window A, Item from window B 0 0.00
+   GAP (held) nearly-full-6000-retry-stores-it-once-space-is-free
+   GAP (held) nearly-full-6000-app-opens-after-reload
+   GAP (held) nearly-full-6000-edit-survives-reload
+OBSERVED: 7 check(s) not satisfied (observe mode, none counted) (observe2-desktop.json)
+exit 0

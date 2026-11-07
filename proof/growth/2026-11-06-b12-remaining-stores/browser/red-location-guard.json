@@ -1,0 +1,274 @@
+{
+  "schema": "xray.b12.remaining-stores/v1",
+  "mode": "expect-red:location-guard",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "startedAt": "2026-11-06T09:42:58.729Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b12-remaining-stores.mjs",
+    "sha256": "df783f4f9166e3828358d0c8977e9a4cc15a4f686faf666ca753948073c2e7d1"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had only read) after Save location details: the sentence, the newer details and the typed note",
+      "file": "runs-red-location-guard/desktop-1280x800/07-location-phase1-refusal.png",
+      "bytes": 261333,
+      "sha256": "67941bdcf9cb6f459fbd8d10a0b77e96c51a6c3ce432063e54b657f3e164c4e0"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A (had saved) after a second stale save: the sentence and the newer details",
+      "file": "runs-red-location-guard/desktop-1280x800/08-location-phase2-refusal.png",
+      "bytes": 261258,
+      "sha256": "e62fb874320a54813b29f22a4eee946b2af3835d6321bb6c9851971ca7336dee"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A (had only read) after Save location details: the sentence, the newer details and the typed note",
+      "file": "runs-red-location-guard/tablet-834x1112/07-location-phase1-refusal.png",
+      "bytes": 151735,
+      "sha256": "15225c6db04b3069d86c09718b49b7516f86664476edb93faf4ec8c3da055ab4"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A (had saved) after a second stale save: the sentence and the newer details",
+      "file": "runs-red-location-guard/tablet-834x1112/08-location-phase2-refusal.png",
+      "bytes": 151846,
+      "sha256": "01566130ba609c5e07e88752294913f682811c2f8b6237842390a4cf54afba17"
+    }
+  ],
+  "browserErrors": [],
+  "observations": [],
+  "result": "EXPECTED-RED-CONFIRMED",
+  "source": {
+    "commit": "6e3f40bcdb87ea26120afd67cf494ea1949d74a2",
+    "subject": "fix(B-12): the capabilities checklist's kept-ticks note is padded like its error line # checkpoint: b12-remaining-h0e",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "break": {
+    "layer": "location-guard",
+    "file": "src/studio/ComponentLocationMaps.tsx",
+    "find": "      const result = writeUnlessChangedElsewhere(localStorage, key, () => {",
+    "replace": "      const result = ((write: () => boolean) => ({ saved: write(), newer: false }) as { saved: boolean; newer: boolean })(() => { /* B12-RED: the details are saved without the stale-record check */",
+    "originalSha256": "45b2cdcf9f3834068539e5415f63d8a3cb100c6c409c5b8d790ad4b2e02e6e5a",
+    "diffWhileBroken": "src/studio/ComponentLocationMaps.tsx | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "servedWithBreak": true
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc1-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "part room-media; box holds \"\""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc1-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc1-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored note Details from window A, first"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc1-screen-shows-newer",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc1-typed-note-kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc1-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Details from window A, first; sentence gone true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc2-setup-newer-stored-over-this-windows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc2-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc2-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored note Details from window A, second"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc2-screen-shows-newer",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "location",
+      "name": "loc2-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Details from window A, second"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc1-setup-newer-stored-and-not-shown",
+      "ok": true,
+      "detail": "part room-media; box holds \"\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc1-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc1-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored note Details from window A, first"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc1-screen-shows-newer",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc1-typed-note-kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc1-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Details from window A, first; sentence gone true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc2-setup-newer-stored-over-this-windows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc2-refusal-shown",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc2-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored note Details from window A, second"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc2-screen-shows-newer",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "location",
+      "name": "loc2-way-forward-saves",
+      "ok": true,
+      "detail": "stored note Details from window A, second"
+    }
+  ],
+  "redSummary": {
+    "expected": [
+      "loc1-refusal-shown",
+      "loc1-newer-bytes-preserved",
+      "loc1-screen-shows-newer",
+      "loc2-refusal-shown",
+      "loc2-newer-bytes-preserved",
+      "loc2-screen-shows-newer"
+    ],
+    "desktop-1280x800": [
+      "loc1-newer-bytes-preserved",
+      "loc1-refusal-shown",
+      "loc1-screen-shows-newer",
+      "loc2-newer-bytes-preserved",
+      "loc2-refusal-shown",
+      "loc2-screen-shows-newer"
+    ],
+    "tablet-834x1112": [
+      "loc1-newer-bytes-preserved",
+      "loc1-refusal-shown",
+      "loc1-screen-shows-newer",
+      "loc2-newer-bytes-preserved",
+      "loc2-refusal-shown",
+      "loc2-screen-shows-newer"
+    ]
+  },
+  "restore": {
+    "file": "src/studio/ComponentLocationMaps.tsx",
+    "sha256Equal": true,
+    "hashObject": "bb02c25821f9baab94d122e74aaaa6352c508300",
+    "headBlob": "bb02c25821f9baab94d122e74aaaa6352c508300",
+    "blobEqual": true,
+    "diffStatAfter": "",
+    "servedRestored": true
+  },
+  "sourceAfter": {
+    "commit": "6e3f40bcdb87ea26120afd67cf494ea1949d74a2",
+    "subject": "fix(B-12): the capabilities checklist's kept-ticks note is padded like its error line # checkpoint: b12-remaining-h0e",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "checkTotals": {
+    "desktop-1280x800": {
+      "total": 11,
+      "passed": 5
+    },
+    "tablet-834x1112": {
+      "total": 11,
+      "passed": 5
+    }
+  },
+  "finishedAt": "2026-11-06T09:43:52.445Z"
+}

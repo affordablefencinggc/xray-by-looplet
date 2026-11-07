@@ -1,0 +1,10 @@
+--- a/proof/growth/2026-10-30-issue-snapshots/browser/snapshots.mjs
++++ b/proof/growth/2026-11-07-u10-ripple-snapshots/browser/snapshots.mjs
+@@ -95,6 +95,7 @@
+   await chooseTool(page, "Select");
+   await clickPlan(page, WALL_2);
+   await press(page, t.layers.getByRole("button", { name: "Move selection", exact: true }));
++  await press(page, page.getByTestId("affected-items-preview").getByRole("button", { name: "Move", exact: true }));
+   await t.drawOn("General");
+   await chooseTool(page, "Polyline");
+   for (const pt of POLYLINE_CLICKS) await clickPlan(page, pt);

@@ -1,0 +1,235 @@
+{
+  "schema": "xray.b12.remaining.unit-expect-red/v1",
+  "head": "6e3f40bcdb87ea26120afd67cf494ea1949d74a2",
+  "startedAt": "2026-11-06T10:17:42.563Z",
+  "suites": [
+    "src/studio/staleRecordGuards.test.ts",
+    "src/studio/staleRecordGuardsScreens.test.ts",
+    "src/studio/staleRecordGuardsCamera.test.ts"
+  ],
+  "runs": [
+    {
+      "name": "bcf-merge-not-reread",
+      "file": "src/studio/staleRecordGuards.ts",
+      "predictedRed": [
+        "BCF: a stale comment goes on the topic as it is stored now, with the other window's comment kept",
+        "BCF: a stale import is merged into the stored store, the other window's topics kept",
+        "BCF: a stale window's new topic is added to the store another window saved, not put in its place"
+      ],
+      "red": [
+        "BCF: a stale comment goes on the topic as it is stored now, with the other window's comment kept",
+        "BCF: a stale import is merged into the stored store, the other window's topics kept",
+        "BCF: a stale window's new topic is added to the store another window saved, not put in its place",
+        "BCF: unreadable stored bytes are never replaced; a storage that refuses the write leaves the bytes as they were"
+      ],
+      "totalTests": 24,
+      "failCount": 4,
+      "restored": {
+        "sha256Equal": true,
+        "blobEqual": true,
+        "srcClean": true
+      },
+      "ok": false
+    },
+    {
+      "name": "capabilities-merge-not-reread",
+      "file": "src/studio/staleRecordGuards.ts",
+      "predictedRed": [
+        "capabilities: a stale tick is set on the ticks another window saved, not put in their place"
+      ],
+      "red": [
+        "capabilities: a stale tick is set on the ticks another window saved, not put in their place"
+      ],
+      "totalTests": 24,
+      "failCount": 1,
+      "restored": {
+        "sha256Equal": true,
+        "blobEqual": true,
+        "srcClean": true
+      },
+      "ok": true
+    },
+    {
+      "name": "single-record-compare-removed (singleRecordGuard.ts)",
+      "file": "src/studio/singleRecordGuard.ts",
+      "predictedRed": [
+        "alignment: a stale save is refused, the newer bytes stay exactly as they were, and the window can save after it reads again",
+        "camera: a stale window's recording is refused, the newer bytes stay exactly as they were, and the newer record is shown",
+        "camera: a window that loaded the stored record is refused too when another window recorded after that",
+        "location details: a stale save is refused and the other window's details stay",
+        "the remembered bytes are per storage object and per key"
+      ],
+      "red": [
+        "alignment: a stale save is refused, the newer bytes stay exactly as they were, and the window can save after it reads again",
+        "camera: a stale window's recording is refused, the newer bytes stay exactly as they were, and the newer record is shown",
+        "camera: a window that loaded the stored record is refused too when another window recorded after that",
+        "location details: a stale save is refused and the other window's details stay",
+        "the remembered bytes are per storage object and per key"
+      ],
+      "totalTests": 24,
+      "failCount": 5,
+      "restored": {
+        "sha256Equal": true,
+        "blobEqual": true,
+        "srcClean": true
+      },
+      "ok": true
+    },
+    {
+      "name": "shared-compare-removed (lastSeenStoredBytes.ts)",
+      "file": "src/studio/lastSeenStoredBytes.ts",
+      "predictedRed": [
+        "alignment: a stale save is refused, the newer bytes stay exactly as they were, and the window can save after it reads again",
+        "camera: a stale window's recording is refused, the newer bytes stay exactly as they were, and the newer record is shown",
+        "camera: a window that loaded the stored record is refused too when another window recorded after that",
+        "location details: a stale save is refused and the other window's details stay",
+        "the remembered bytes are per storage object and per key"
+      ],
+      "red": [
+        "alignment: a stale save is refused, the newer bytes stay exactly as they were, and the window can save after it reads again",
+        "camera: a stale window's recording is refused, the newer bytes stay exactly as they were, and the newer record is shown",
+        "camera: a window that loaded the stored record is refused too when another window recorded after that",
+        "location details: a stale save is refused and the other window's details stay",
+        "the remembered bytes are per storage object and per key"
+      ],
+      "totalTests": 24,
+      "failCount": 5,
+      "restored": {
+        "sha256Equal": true,
+        "blobEqual": true,
+        "srcClean": true
+      },
+      "ok": true
+    },
+    {
+      "name": "camera-guard-bypassed (modelViewSnapshot.ts)",
+      "file": "src/studio/modelViewSnapshot.ts",
+      "predictedRed": [
+        "camera: a stale window's recording is refused, the newer bytes stay exactly as they were, and the newer record is shown",
+        "camera: a window that loaded the stored record is refused too when another window recorded after that"
+      ],
+      "red": [
+        "camera: a stale window's recording is refused, the newer bytes stay exactly as they were, and the newer record is shown",
+        "camera: a window that loaded the stored record is refused too when another window recorded after that"
+      ],
+      "totalTests": 24,
+      "failCount": 2,
+      "restored": {
+        "sha256Equal": true,
+        "blobEqual": true,
+        "srcClean": true
+      },
+      "ok": true
+    },
+    {
+      "name": "camera-read-not-remembered (modelViewSnapshot.ts)",
+      "file": "src/studio/modelViewSnapshot.ts",
+      "predictedRed": [
+        "camera: a window that loaded the stored record is refused too when another window recorded after that"
+      ],
+      "red": [
+        "camera: a stale window's recording is refused, the newer bytes stay exactly as they were, and the newer record is shown"
+      ],
+      "totalTests": 24,
+      "failCount": 1,
+      "restored": {
+        "sha256Equal": true,
+        "blobEqual": true,
+        "srcClean": true
+      },
+      "ok": false
+    },
+    {
+      "name": "camera-prune-not-forgotten (modelViewSnapshot.ts)",
+      "file": "src/studio/modelViewSnapshot.ts",
+      "predictedRed": [
+        "camera: a record that was pruned from storage can be recorded again without being mistaken for another window's"
+      ],
+      "red": [
+        "camera: a record that was pruned from storage can be recorded again without being mistaken for another window's"
+      ],
+      "totalTests": 24,
+      "failCount": 1,
+      "restored": {
+        "sha256Equal": true,
+        "blobEqual": true,
+        "srcClean": true
+      },
+      "ok": true
+    },
+    {
+      "name": "bcf-screen-writes-whole-store (BcfIssuesPanel.tsx)",
+      "file": "src/studio/architect/BcfIssuesPanel.tsx",
+      "predictedRed": [
+        "the BCF issues panel saves through applyBcfChange and never writes the whole store itself"
+      ],
+      "red": [
+        "the BCF issues panel saves through applyBcfChange and never writes the whole store itself"
+      ],
+      "totalTests": 24,
+      "failCount": 1,
+      "restored": {
+        "sha256Equal": true,
+        "blobEqual": true,
+        "srcClean": true
+      },
+      "ok": true
+    },
+    {
+      "name": "capabilities-screen-writes-whole-checklist (CapabilitiesChecklist.tsx)",
+      "file": "src/studio/CapabilitiesChecklist.tsx",
+      "predictedRed": [
+        "the capabilities checklist sets a tick through applyCapabilityTick and never writes the whole checklist itself"
+      ],
+      "red": [
+        "the capabilities checklist sets a tick through applyCapabilityTick and never writes the whole checklist itself"
+      ],
+      "totalTests": 24,
+      "failCount": 1,
+      "restored": {
+        "sha256Equal": true,
+        "blobEqual": true,
+        "srcClean": true
+      },
+      "ok": true
+    },
+    {
+      "name": "location-screen-guard-removed (ComponentLocationMaps.tsx)",
+      "file": "src/studio/ComponentLocationMaps.tsx",
+      "predictedRed": [
+        "the location details dialog remembers what it read and saves only through writeUnlessChangedElsewhere"
+      ],
+      "red": [
+        "the location details dialog remembers what it read and saves only through writeUnlessChangedElsewhere"
+      ],
+      "totalTests": 24,
+      "failCount": 1,
+      "restored": {
+        "sha256Equal": true,
+        "blobEqual": true,
+        "srcClean": true
+      },
+      "ok": true
+    },
+    {
+      "name": "federation-screen-guard-removed (ModelFederationControls.tsx)",
+      "file": "src/studio/ModelFederationControls.tsx",
+      "predictedRed": [
+        "the federation panel remembers the alignment it read and saves only through writeUnlessChangedElsewhere"
+      ],
+      "red": [
+        "the federation panel remembers the alignment it read and saves only through writeUnlessChangedElsewhere"
+      ],
+      "totalTests": 24,
+      "failCount": 1,
+      "restored": {
+        "sha256Equal": true,
+        "blobEqual": true,
+        "srcClean": true
+      },
+      "ok": true
+    }
+  ],
+  "finishedAt": "2026-11-06T10:17:49.059Z",
+  "result": "NOT-ALL-AS-PREDICTED"
+}

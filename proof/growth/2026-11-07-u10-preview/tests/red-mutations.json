@@ -1,0 +1,342 @@
+{
+  "suites": [
+    "src/studio/architect/bulkActionPreviews.test.ts",
+    "src/studio/architect/bulkPreviewMounts.test.ts"
+  ],
+  "mutations": [
+    {
+      "what": "move: every selected object is counted as listed, so nothing is said to stay and what follows a wall is listed twice",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 2,
+      "failed": [
+        "Move selection to a layer: the preview lists exactly the objects that would move, each with its layer before and after, and the design is not changed",
+        "what is on the layer already is not listed and the preview says how many stay; a wall brings what it hosts"
+      ]
+    },
+    {
+      "what": "move: what hangs on a wall and follows it to the layer is not listed",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 1,
+      "failed": [
+        "what is on the layer already is not listed and the preview says how many stay; a wall brings what it hosts"
+      ]
+    },
+    {
+      "what": "move: the title does not say how many objects",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 2,
+      "failed": [
+        "Move selection to a layer: the preview lists exactly the objects that would move, each with its layer before and after, and the design is not changed",
+        "what is on the layer already is not listed and the preview says how many stay; a wall brings what it hosts"
+      ]
+    },
+    {
+      "what": "move: the sentence said afterwards loses its count",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 1,
+      "failed": [
+        "Move selection to a layer: the preview lists exactly the objects that would move, each with its layer before and after, and the design is not changed"
+      ]
+    },
+    {
+      "what": "move: a draft the design refuses is handed to Apply",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 1,
+      "failed": [
+        "moving what is on a locked layer is refused in the design's own words naming the layer, the draft is withheld and the objects are still listed"
+      ]
+    },
+    {
+      "what": "move: the objects that stay are not mentioned",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 1,
+      "failed": [
+        "what is on the layer already is not listed and the preview says how many stay; a wall brings what it hosts"
+      ]
+    },
+    {
+      "what": "move: the followers are left out of the list",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 1,
+      "failed": [
+        "what is on the layer already is not listed and the preview says how many stay; a wall brings what it hosts"
+      ]
+    },
+    {
+      "what": "a circle is named by its kind only",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 2,
+      "failed": [
+        "Move selection to a layer: the preview lists exactly the objects that would move, each with its layer before and after, and the design is not changed",
+        "objects that only carry their kind as a label are told apart by where they are"
+      ]
+    },
+    {
+      "what": "a dimension is named by its kind only",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 1,
+      "failed": [
+        "objects that only carry their kind as a label are told apart by where they are"
+      ]
+    },
+    {
+      "what": "a free dimension is named by its kind only",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 1,
+      "failed": [
+        "objects that only carry their kind as a label are told apart by where they are"
+      ]
+    },
+    {
+      "what": "a refusal is not the design's own sentence",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 2,
+      "failed": [
+        "Make block refusals are the design's own sentences, the preview lists nothing and withholds the draft",
+        "Redefine refusals: an unknown block, a shape a block cannot hold and a block with no instance"
+      ]
+    },
+    {
+      "what": "make block: the block item does not say it is added to the design's blocks",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 2,
+      "failed": [
+        "Make block: the preview lists the shapes that would be replaced, the block that would be added and its instance, and says what the plan will look like",
+        "Make block keeping the original shapes: only the block is added, and the preview says the shapes stay"
+      ]
+    },
+    {
+      "what": "make block: the instance is not said to be added at the base point",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 1,
+      "failed": [
+        "Make block: the preview lists the shapes that would be replaced, the block that would be added and its instance, and says what the plan will look like"
+      ]
+    },
+    {
+      "what": "make block: the note about the original shapes is the wrong way round",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 2,
+      "failed": [
+        "Make block: the preview lists the shapes that would be replaced, the block that would be added and its instance, and says what the plan will look like",
+        "Make block keeping the original shapes: only the block is added, and the preview says the shapes stay"
+      ]
+    },
+    {
+      "what": "make block: the instance is not selected afterwards",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 1,
+      "failed": [
+        "Make block: the preview lists the shapes that would be replaced, the block that would be added and its instance, and says what the plan will look like"
+      ]
+    },
+    {
+      "what": "make block: the block itself is not listed",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 2,
+      "failed": [
+        "Make block: the preview lists the shapes that would be replaced, the block that would be added and its instance, and says what the plan will look like",
+        "Make block keeping the original shapes: only the block is added, and the preview says the shapes stay"
+      ]
+    },
+    {
+      "what": "make block: there is no draft to apply",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 2,
+      "failed": [
+        "Make block: the preview lists the shapes that would be replaced, the block that would be added and its instance, and says what the plan will look like",
+        "Make block keeping the original shapes: only the block is added, and the preview says the shapes stay"
+      ]
+    },
+    {
+      "what": "one attribute is worded as several",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 1,
+      "failed": [
+        "Make block: the preview lists the shapes that would be replaced, the block that would be added and its instance, and says what the plan will look like"
+      ]
+    },
+    {
+      "what": "redefine: the instances that will change are not listed",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 1,
+      "failed": [
+        "Redefine from the selection: the preview lists the block, every instance that will draw the new shapes and the shapes taken, and says how many instances change"
+      ]
+    },
+    {
+      "what": "redefine: a value an instance loses is not said",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 1,
+      "failed": [
+        "Redefine from the selection: the preview lists the block, every instance that will draw the new shapes and the shapes taken, and says how many instances change"
+      ]
+    },
+    {
+      "what": "redefine: a block with no instance is not said to have none",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 1,
+      "failed": [
+        "Redefine refusals: an unknown block, a shape a block cannot hold and a block with no instance"
+      ]
+    },
+    {
+      "what": "redefine: the instances are not selected afterwards",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 2,
+      "failed": [
+        "Redefine from the selection: the preview lists the block, every instance that will draw the new shapes and the shapes taken, and says how many instances change",
+        "Redefine refusals: an unknown block, a shape a block cannot hold and a block with no instance"
+      ]
+    },
+    {
+      "what": "redefine: the attributes the block had are not said",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 1,
+      "failed": [
+        "Redefine from the selection: the preview lists the block, every instance that will draw the new shapes and the shapes taken, and says how many instances change"
+      ]
+    },
+    {
+      "what": "redefine: the shapes taken out of the drawing are not listed",
+      "files": [
+        "src/studio/architect/bulkActionPreviews.ts"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 1,
+      "failed": [
+        "Redefine from the selection: the preview lists the block, every instance that will draw the new shapes and the shapes taken, and says how many instances change"
+      ]
+    },
+    {
+      "what": "a pending action stays when the design or the selection changes",
+      "files": [
+        "src/studio/architect/BulkActionPreview.tsx"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 1,
+      "failed": [
+        "the preview component is the shared AffectedItemsPreview with a pending state that goes when the design or the selection changes"
+      ]
+    },
+    {
+      "what": "the preview does not show the design's refusal",
+      "files": [
+        "src/studio/architect/BulkActionPreview.tsx"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 1,
+      "failed": [
+        "the component hands the shared preview everything the preview module built: the title, the items, the notes, the design's refusal and the label of the button"
+      ]
+    },
+    {
+      "what": "Layers panel: Move selection applies at once again",
+      "files": [
+        "src/studio/architect/LayerPanel.tsx"
+      ],
+      "exit": 1,
+      "tests": 15,
+      "failures": 1,
+      "failed": [
+        "Layers > Move selection opens the shared preview; the draft is committed from its Apply, not from the button"
+      ]
+    }
+  ],
+  "uncaught": 0
+}

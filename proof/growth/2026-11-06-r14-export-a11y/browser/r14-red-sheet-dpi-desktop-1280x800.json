@@ -1,0 +1,101 @@
+{
+  "schema": "xray.r14.export-a11y/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "red-sheet-dpi",
+  "startedAt": "2026-11-06T09:39:02.273Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "9cb3cd86c254056acdb4eeac13e5f9cc706c3312",
+    "subject": "feat(R-14): Looplet site preview takes the shared orbit keyboard; site visualisation file name follows the image type",
+    "changes": "M src/studio/architect/sheetImageExport.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "sheet:ax-export-button-is-a-named-focusable-button",
+          "pass": true,
+          "text": "role button; name \"Export sheet PNG\"; description \"A sheet-sized PNG at up to 144 dpi, capped at 16 megapixels.\""
+        },
+        {
+          "id": "sheet:ax-sheet-has-a-name",
+          "pass": true,
+          "text": "image \"Scaled architectural drawing sheet\""
+        },
+        {
+          "id": "sheet:export-is-reached-by-tab",
+          "pass": true,
+          "text": "55 Tab presses from the top of the page"
+        },
+        {
+          "id": "sheet:export-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "sheet:file-is-named-for-the-sheet",
+          "pass": true,
+          "text": "downloaded as xray-A-101.png"
+        },
+        {
+          "id": "sheet:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "every chunk CRC valid, 1191x842, 20 chunks"
+        },
+        {
+          "id": "sheet:sheet-size-is-A3-at-about-144-dpi",
+          "pass": false,
+          "text": "1191x842 (A3 landscape 420 x 297 mm at 144 dpi is 2381 x 1684)"
+        },
+        {
+          "id": "sheet:pillow-agrees-on-size-and-dpi",
+          "pass": false,
+          "text": "Pillow 12.3.0: PNG 1191x842, dpi 72.01x72.01"
+        },
+        {
+          "id": "sheet:sheet-has-drawn-ink-across-the-paper",
+          "pass": true,
+          "text": "1678 dark pixels (0.17 percent), ink spans 1116x705"
+        },
+        {
+          "id": "sheet:paper-is-opaque-not-transparent",
+          "pass": true,
+          "text": "100.0 percent of pixels have alpha above 0"
+        },
+        {
+          "id": "sheet:no-browser-console-or-page-errors",
+          "pass": true,
+          "text": "0 errors"
+        }
+      ],
+      "observations": []
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "CHECKS-FAILED",
+  "summary": {
+    "total": 11,
+    "failed": 2,
+    "byViewport": {
+      "desktop-1280x800": {
+        "total": 11,
+        "failed": [
+          "sheet:sheet-size-is-A3-at-about-144-dpi",
+          "sheet:pillow-agrees-on-size-and-dpi"
+        ]
+      }
+    }
+  },
+  "finishedAt": "2026-11-06T09:39:15.132Z"
+}

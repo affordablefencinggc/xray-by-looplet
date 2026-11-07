@@ -1,0 +1,262 @@
+\u2714 BCF: a save the browser refuses throws the raw exception, and the panel's display guard turns it into the plain sentence (11.737ms)
+\u2714 location details: a save the browser refuses throws the raw exception and leaves the stored details as they were (0.3069ms)
+\u2716 the BCF panel and the location dialog put every failure message through the display guard (1.6118ms)
+\u2139 tests 3
+\u2139 suites 0
+\u2139 pass 2
+\u2139 fail 1
+\u2139 cancelled 0
+\u2139 skipped 0
+\u2139 todo 0
+\u2139 duration_ms 387.5451
+
+\u2716 failing tests:
+
+test at src\studio\staleRecordGuardsStorageFull.test.ts:65:1
+\u2716 the BCF panel and the location dialog put every failure message through the display guard (1.6118ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /import \{ plainStorageMessage \} from "\.\.\/\.\.\/lib\/storageFailure\.ts";/. Input:
+  
+  'import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";\n' +
+    'import type { ArchitectProject } from "./model.ts";\n' +
+    'import {\n' +
+    '  createBcfIssue,\n' +
+    '  exportBcf21,\n' +
+    '  ifcComponentsForProject,\n' +
+    '  importBcf21,\n' +
+    '  loadBcfIssueStore,\n' +
+    '  type BcfIssue,\n' +
+    '  type BcfIssueStore,\n' +
+    '} from "./bcfExchange.ts";\n' +
+    "// B-12: each change is applied to the store as it is stored now, so a topic another window saved is never replaced by this window's older copy.\n" +
+    'import { applyBcfChange, BCF_KEPT_OTHERS, type BcfChange, type BcfSave } from "../staleRecordGuards.ts";\n' +
+    'import "./bcfIssuesPanel.css";\n' +
+    '\n' +
+    'type Props = {\n' +
+    '  project: ArchitectProject;\n' +
+    '  selectedElementIds: string[];\n' +
+    '};\n' +
+    '\n' +
+    'function safeMessage(error: unknown) {\n' +
+    '  return error instanceof Error ? error.message : "The BCF operation failed.";\n' +
+    '}\n' +
+    '\n' +
+    'function downloadBcf(bytes: Uint8Array, name: string) {\n' +
+    '  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/octet-stream" })),\n' +
+    '    anchor = document.createElement("a");\n' +
+    '  anchor.href = url;\n' +
+    '  anchor.download = name;\n' +
+    '  anchor.click();\n' +
+    '  setTimeout(() => URL.revokeObjectURL(url), 1000);\n' +
+    '}\n' +
+    '\n' +
+    '\n' +
+    'export function BcfIssuesPanel({ project, selectedElementIds }: Props) {\n' +
+    '  const [store, setStore] = useState<BcfIssueStore | null>(null),\n' +
+    '    [loadFailed, setLoadFailed] = useState(false),\n' +
+    '    [activeGuid, setActiveGuid] = useState(""),\n' +
+    '    [title, setTitle] = useState(""),\n' +
+    '    [description, setDescription] = useState(""),\n' +
+    '    [comment, setComment] = useState(""),\n' +
+    '    [selectedParts, setSelectedParts] = useState<string[]>(selectedElementIds),\n' +
+    '    [error, setError] = useState(""),\n' +
+    '    [notice, setNotice] = useState(""),\n' +
+    '    [saving, setSaving] = useState(false),\n' +
+    '    [keptOthers, setKeptOthers] = useState(false),\n' +
+    '    upload = useRef<HTMLInputElement>(null);\n' +
+    '\n' +
+    '  useEffect(() => {\n' +
+    '    try {\n' +
+    '      setStore(loadBcfIssueStore(project.id, window.localStorage));\n' +
+    '      setLoadFailed(false);\n' +
+    '      setError("");\n' +
+    '    } catch (caught) {\n' +
+    '      setStore({ issues: [], rootFiles: [] });\n' +
+    '      setLoadFailed(true);\n' +
+    '      setError(`${safeMessage(caught)} Nothing was replaced.`);\n' +
+    '    }\n' +
+    '    setSelectedParts(selectedElementIds);\n' +
+    '    setActiveGuid("");\n' +
+    '    setNotice("");\n' +
+    '    setKeptOthers(false);\n' +
+    '  }, [project.id, selectedElementIds]);\n' +
+    '\n' +
+    '  const components = useMemo(\n' +
+    '    () => ifcComponentsForProject(project).filter((item): item is typeof item & { elementId: string } => item.elementId !== null),\n' +
+    '    [project],\n' +
+    '  );\n' +
+    '  const componentById = useMemo(() => new Map(components.map((item) => [item.elementId, item])), [components]);\n' +
+    '  const activeIssue = store?.issues.find((issue) => issue.guid === activeGuid) ?? store?.issues[0] ?? null;\n' +
+    '  const selectedReferences = selectedParts.map((id) => componentById.get(id)).filter((item) => item !== undefined);\n' +
+    '  const canWrite = !!store && !loadFailed && !saving;\n' +
+    '\n' +
+    '  function persist(change: BcfChange, success: string): BcfSave | null {\n' +
+    '    if (!store) return null;\n' +
+    '    setSaving(true);\n' +
+    '    try {\n' +
+    '      const saved = applyBcfChange(window.localStorage, project.id, store, change);\n' +
+    '      setStore(saved.store);\n' +
+    '      setKeptOthers(saved.keptOthers);\n' +
+    '      setError("");\n' +
+    '      setNotice(success);\n' +
+    '      return saved;\n' +
+    '    } catch (caught) {\n' +
+    '      setError(`${safeMessage(caught)} Existing saved issues were left unchanged.`);\n' +
+    '      return null;\n' +
+    '    } finally {\n' +
+    '      setSaving(false);\n' +
+    '    }\n' +
+    '  }\n' +
+    '\n' +
+    '  function createIssue(event: FormEvent<HTMLFormElement>) {\n' +
+    '    event.preventDefault();\n' +
+    '    if (!store || !canWrite || !title.trim() || !selectedReferences.length) return;\n' +
+    '    try {\n' +
+    '      const issue = createBcfIssue(project, {\n' +
+    '        title: title.trim(),\n' +
+    '        description: description.trim(),\n' +
+    '        createdBy: "X-Ray user",\n' +
+    '        componentRefs: selectedReferences,\n' +
+    '      });\n' +
+    '      if (persist({ kind: "create", issue }, `Created BCF topic ${issue.guid}.`)) {\n' +
+    '        setActiveGuid(issue.guid);\n' +
+    '        setTitle("");\n' +
+    '        setDescription("");\n' +
+    '      }\n' +
+    '    } catch (caught) {\n' +
+    '      setError(safeMessage(caught));\n' +
+    '    }\n' +
+    '  }\n' +
+    '\n' +
+    '  function addComment(event: FormEvent<HTMLFormElement>) {\n' +
+    '    event.preventDefault();\n' +
+    '    if (!store || !activeIssue || !canWrite || !comment.trim()) return;\n' +
+    '    try {\n' +
+    '      if (persist({ kind: "comment", guid: activeIssue.guid, comment: { author: "X-Ray user", text: comment.trim() } }, "Comment added to the BCF topic.")) setComment("");\n' +
+    '    } catch (caught) {\n' +
+    '      setError(safeMessage(caught));\n' +
+    '    }\n' +
+    '  }\n' +
+    '\n' +
+    '  function exportPackage() {\n' +
+    '    if (!store || !store.issues.length) return;\n' +
+    '    try {\n' +
+    '      downloadBcf(exportBcf21(project, store.issues, store.rootFiles), `${project.name.replace(/[^A-Za-z0-9._-]+/g, "-") || "design"}-issues.bcf`);\n' +
+    '      setError("");\n' +
+    `      setNotice("Exported a BCF 2.1 package. IFC part references use the design's exported GlobalIds.");\n` +
+    '    } catch (caught) {\n' +
+    '      setError(safeMessage(caught));\n' +
+    '    }\n' +
+    '  }\n' +
+    '\n' +
+    '  async function importFile(event: ChangeEvent<HTMLInputElement>) {\n' +
+    '    const file = event.target.files?.[0];\n' +
+    '    event.target.value = "";\n' +
+    '    if (!file || !store || !canWrite) return;\n' +
+    '    setSaving(true);\n' +
+    '    try {\n' +
+    '      const incoming = importBcf21(new Uint8Array(await file.arrayBuffer()), project),\n' +
+    '        saved = applyBcfChange(window.localStorage, project.id, store, { kind: "import", incoming }),\n' +
+    '        added = saved.store.issues.length - saved.issuesBefore,\n' +
+    '        merged = incoming.issues.length - added;\n' +
+    '      setStore(saved.store);\n' +
+    '      setKeptOthers(saved.keptOthers);\n' +
+    '      setLoadFailed(false);\n' +
+    '      setError("");\n' +
+    '      setActiveGuid(incoming.issues[0]?.guid ?? activeGuid);\n' +
+    '      setNotice(`Imported ${incoming.issues.length} BCF topic${incoming.issues.length === 1 ? "" : "s"}: ${added} new, ${merged} matched by GUID. Existing topic text and status were kept; missing comments, viewpoints, IFC references and files were merged.`);\n' +
+    '    } catch (caught) {\n' +
+    '      setError(`${safeMessage(caught)} No imported topic replaced the project store.`);\n' +
+    '    } finally {\n' +
+    '      setSaving(false);\n' +
+    '    }\n' +
+    '  }\n' +
+    '\n' +
+    '  return (\n' +
+    '    <section className="bcf-panel" aria-label="BCF issue exchange">\n' +
+    '      <header className="bcf-panel-header">\n' +
+    '        <div>\n' +
+    '          <p className="bcf-kicker">BIM COLLABORATION FORMAT 2.1</p>\n' +
+    '          <h2>Issue exchange</h2>\n' +
+    '          <p>Topics, discussion and selected IFC parts are stored with this project.</p>\n' +
+    '        </div>\n' +
+    '        <div className="bcf-actions">\n' +
+    '          <button type="button" onClick={() => upload.current?.click()} disabled={!canWrite}>Import BCF 2.1</button>\n' +
+    '          <button type="button" onClick={exportPackage} disabled={!store?.issues.length}>Export BCF 2.1</button>\n' +
+    '          <input ref={upload} className="bcf-file-input" type="file" accept=".bcf,application/octet-stream,application/zip" aria-label="Choose BCF 2.1 package" onChange={(event) => void importFile(event)} />\n' +
+    '        </div>\n' +
+    '      </header>\n' +
+    '\n' +
+    '      {error && <p role="alert" className="bcf-message bcf-error">{error}</p>}\n' +
+    '      {notice && <p role="status" className="bcf-message bcf-notice">{notice}</p>}\n' +
+    '      {keptOthers && <p role="status" className="bcf-message bcf-notice" data-testid="bcf-kept-others">{BCF_KEPT_OTHERS}</p>}\n' +
+    '\n' +
+    '      <div className="bcf-layout">\n' +
+    '        <form className="bcf-card bcf-create" onSubmit={createIssue}>\n' +
+    '          <h3>New coordination topic</h3>\n' +
+    '          <label>\n' +
+    '            <span>Title</span>\n' +
+    '            <input aria-label="BCF topic title" maxLength={255} value={title} onChange={(event) => setTitle(event.target.value)} />\n' +
+    '          </label>\n' +
+    '          <label>\n' +
+    '            <span>Description</span>\n' +
+    '            <textarea aria-label="BCF topic description" rows={3} maxLength={20000} value={description} onChange={(event) => setDescription(event.target.value)} />\n' +
+    '          </label>\n' +
+    '          <fieldset className="bcf-part-list">\n' +
+    '            <legend>IFC parts to reference</legend>\n' +
+    '            <p>Select design parts. Their IFC GlobalIds are written to the viewpoint.</p>\n' +
+    '            {components.length ? components.map((component) => (\n' +
+    '              <label key={component.elementId} className="bcf-part-option">\n' +
+    '                <input\n' +
+    '                  type="checkbox"\n' +
+    '                  aria-label={`Include ${component.label}`}\n' +
+    '                  checked={selectedParts.includes(component.elementId)}\n' +
+    '                  disabled={!canWrite}\n' +
+    '                  onChange={(event) => setSelectedParts((current) => event.target.checked\n' +
+    '                    ? [...current, component.elementId]\n' +
+    '                    : current.filter((id) => id !== component.elementId))}\n' +
+    '                />\n' +
+    '                <span>{component.label}</span>\n' +
+    '              </label>\n' +
+    '            )) : <p>No IFC-addressable parts are present in this design.</p>}\n' +
+    '          </fieldset>\n' +
+    '          <button type="submit" disabled={!canWrite || !title.trim() || !selectedReferences.length}>Create issue</button>\n' +
+    '        </form>\n' +
+    '\n' +
+    '        <section className="bcf-card bcf-topics" aria-label="Saved BCF topics">\n' +
+    '          <div className="bcf-topics-heading">\n' +
+    '            <h3>Project topics</h3>\n' +
+    '            <span>{store?.issues.length ?? 0}</span>\n' +
+    '          </div>\n' +
+    '          {!store?.issues.length ? <p className="bcf-empty">No issues saved for this project yet.</p> : (\n' +
+    '            <div className="bcf-topic-list">\n' +
+    '              {store.issues.map((issue) => (\n' +
+    '                <button key={issue.guid} type="button" className="bcf-topic-row" aria-pressed={activeIssue?.guid === issue.guid} onClick={() => setActiveGuid(issue.guid)}>\n' +
+    '                  <span className="bcf-topic-title">{issue.title}</span>\n' +
+    '                  <span className="bcf-topic-meta">{issue.topicStatus} \u00b7 {issue.componentRefs.length} IFC part{issue.componentRefs.length === 1 ? "" : "s"} \u00b7 {issue.comments.length} comment{issue.comments.length === 1 ? "" : "s"}</span>\n' +
+    '                </button>\n' +
+    '              ))}\n' +
+    '            </div>\n' +
+    '          )}\n' +
+    '          {activeIssue && <IssueDetail issue={activeIssue} onAddComment={addComment} comment={comment} setComment={setComment} disabled={!canWrite} />}\n' +
+    '        </section>\n' +
+    '      </div>\n' +
+    '    </section>\n' +
+    '  );\n' +
+    '}\n' +
+    '\n' +
+    'function IssueDetail({ iss'... 1750 more characters
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/staleRecordGuardsStorageFull.test.ts:67:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";\nimport type { ArchitectProject } from "./model.ts";\nimport {\n  createBcfIssue,\n  exportBcf21,\n  ifcComponentsForProject,\n  importBcf21,\n  loadBcfIssueStore,\n  type BcfIssue,\n  type BcfIssueStore,\n} from "./bcfExchange.ts";\n// B-12: each change is applied to the store as it is stored now, so a topic another window saved is never replaced by this window\'s older copy.\nimport { applyBcfChange, BCF_KEPT_OTHERS, type BcfChange, type BcfSave } from "../staleRecordGuards.ts";\nimport "./bcfIssuesPanel.css";\n\ntype Props = {\n  project: ArchitectProject;\n  selectedElementIds: string[];\n};\n\nfunction safeMessage(error: unknown) {\n  return error instanceof Error ? error.message : "The BCF operation failed.";\n}\n\nfunction downloadBcf(bytes: Uint8Array, name: string) {\n  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/octet-stream" })),\n    anchor = document.createElement("a");\n  anchor.href = url;\n  anchor.download = name;\n  anchor.click();\n  setTimeout(() => URL.revokeObjectURL(url), 1000);\n}\n\n\nexport function BcfIssuesPanel({ project, selectedElementIds }: Props) {\n  const [store, setStore] = useState<BcfIssueStore | null>(null),\n    [loadFailed, setLoadFailed] = useState(false),\n    [activeGuid, setActiveGuid] = useState(""),\n    [title, setTitle] = useState(""),\n    [description, setDescription] = useState(""),\n    [comment, setComment] = useState(""),\n    [selectedParts, setSelectedParts] = useState<string[]>(selectedElementIds),\n    [error, setError] = useState(""),\n    [notice, setNotice] = useState(""),\n    [saving, setSaving] = useState(false),\n    [keptOthers, setKeptOthers] = useState(false),\n    upload = useRef<HTMLInputElement>(null);\n\n  useEffect(() => {\n    try {\n      setStore(loadBcfIssueStore(project.id, window.localStorage));\n      setLoadFailed(false);\n      setError("");\n    } catch (caught) {\n      setStore({ issues: [], rootFiles: [] });\n      setLoadFailed(true);\n      setError(`${safeMessage(caught)} Nothing was replaced.`);\n    }\n    setSelectedParts(selectedElementIds);\n    setActiveGuid("");\n    setNotice("");\n    setKeptOthers(false);\n  }, [project.id, selectedElementIds]);\n\n  const components = useMemo(\n    () => ifcComponentsForProject(project).filter((item): item is typeof item & { elementId: string } => item.elementId !== null),\n    [project],\n  );\n  const componentById = useMemo(() => new Map(components.map((item) => [item.elementId, item])), [components]);\n  const activeIssue = store?.issues.find((issue) => issue.guid === activeGuid) ?? store?.issues[0] ?? null;\n  const selectedReferences = selectedParts.map((id) => componentById.get(id)).filter((item) => item !== undefined);\n  const canWrite = !!store && !loadFailed && !saving;\n\n  function persist(change: BcfChange, success: string): BcfSave | null {\n    if (!store) return null;\n    setSaving(true);\n    try {\n      const saved = applyBcfChange(window.localStorage, project.id, store, change);\n      setStore(saved.store);\n      setKeptOthers(saved.keptOthers);\n      setError("");\n      setNotice(success);\n      return saved;\n    } catch (caught) {\n      setError(`${safeMessage(caught)} Existing saved issues were left unchanged.`);\n      return null;\n    } finally {\n      setSaving(false);\n    }\n  }\n\n  function createIssue(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault();\n    if (!store || !canWrite || !title.trim() || !selectedReferences.length) return;\n    try {\n      const issue = createBcfIssue(project, {\n        title: title.trim(),\n        description: description.trim(),\n        createdBy: "X-Ray user",\n        componentRefs: selectedReferences,\n      });\n      if (persist({ kind: "create", issue }, `Created BCF topic ${issue.guid}.`)) {\n        setActiveGuid(issue.guid);\n        setTitle("");\n        setDescription("");\n      }\n    } catch (caught) {\n      setError(safeMessage(caught));\n    }\n  }\n\n  function addComment(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault();\n    if (!store || !activeIssue || !canWrite || !comment.trim()) return;\n    try {\n      if (persist({ kind: "comment", guid: activeIssue.guid, comment: { author: "X-Ray user", text: comment.trim() } }, "Comment added to the BCF topic.")) setComment("");\n    } catch (caught) {\n      setError(safeMessage(caught));\n    }\n  }\n\n  function exportPackage() {\n    if (!store || !store.issues.length) return;\n    try {\n      downloadBcf(exportBcf21(project, store.issues, store.rootFiles), `${project.name.replace(/[^A-Za-z0-9._-]+/g, "-") || "design"}-issues.bcf`);\n      setError("");\n      setNotice("Exported a BCF 2.1 package. IFC part references use the design\'s exported GlobalIds.");\n    } catch (caught) {\n      setError(safeMessage(caught));\n    }\n  }\n\n  async function importFile(event: ChangeEvent<HTMLInputElement>) {\n    const file = event.target.files?.[0];\n    event.target.value = "";\n    if (!file || !store || !canWrite) return;\n    setSaving(true);\n    try {\n      const incoming = importBcf21(new Uint8Array(await file.arrayBuffer()), project),\n        saved = applyBcfChange(window.localStorage, project.id, store, { kind: "import", incoming }),\n        added = saved.store.issues.length - saved.issuesBefore,\n        merged = incoming.issues.length - added;\n      setStore(saved.store);\n      setKeptOthers(saved.keptOthers);\n      setLoadFailed(false);\n      setError("");\n      setActiveGuid(incoming.issues[0]?.guid ?? activeGuid);\n      setNotice(`Imported ${incoming.issues.length} BCF topic${incoming.issues.length === 1 ? "" : "s"}: ${added} new, ${merged} matched by GUID. Existing topic text and status were kept; missing comments, viewpoints, IFC references and files were merged.`);\n    } catch (caught) {\n      setError(`${safeMessage(caught)} No imported topic replaced the project store.`);\n    } finally {\n      setSaving(false);\n    }\n  }\n\n  return (\n    <section className="bcf-panel" aria-label="BCF issue exchange">\n      <header className="bcf-panel-header">\n        <div>\n          <p className="bcf-kicker">BIM COLLABORATION FORMAT 2.1</p>\n          <h2>Issue exchange</h2>\n          <p>Topics, discussion and selected IFC parts are stored with this project.</p>\n        </div>\n        <div className="bcf-actions">\n          <button type="button" onClick={() => upload.current?.click()} disabled={!canWrite}>Import BCF 2.1</button>\n          <button type="button" onClick={exportPackage} disabled={!store?.issues.length}>Export BCF 2.1</button>\n          <input ref={upload} className="bcf-file-input" type="file" accept=".bcf,application/octet-stream,application/zip" aria-label="Choose BCF 2.1 package" onChange={(event) => void importFile(event)} />\n        </div>\n      </header>\n\n      {error && <p role="alert" className="bcf-message bcf-error">{error}</p>}\n      {notice && <p role="status" className="bcf-message bcf-notice">{notice}</p>}\n      {keptOthers && <p role="status" className="bcf-message bcf-notice" data-testid="bcf-kept-others">{BCF_KEPT_OTHERS}</p>}\n\n      <div className="bcf-layout">\n        <form className="bcf-card bcf-create" onSubmit={createIssue}>\n          <h3>New coordination topic</h3>\n          <label>\n            <span>Title</span>\n            <input aria-label="BCF topic title" maxLength={255} value={title} onChange={(event) => setTitle(event.target.value)} />\n          </label>\n          <label>\n            <span>Description</span>\n            <textarea aria-label="BCF topic description" rows={3} maxLength={20000} value={description} onChange={(event) => setDescription(event.target.value)} />\n          </label>\n          <fieldset className="bcf-part-list">\n            <legend>IFC parts to reference</legend>\n            <p>Select design parts. Their IFC GlobalIds are written to the viewpoint.</p>\n            {components.length ? components.map((component) => (\n              <label key={component.elementId} className="bcf-part-option">\n                <input\n                  type="checkbox"\n                  aria-label={`Include ${component.label}`}\n                  checked={selectedParts.includes(component.elementId)}\n                  disabled={!canWrite}\n                  onChange={(event) => setSelectedParts((current) => event.target.checked\n                    ? [...current, component.elementId]\n                    : current.filter((id) => id !== component.elementId))}\n                />\n                <span>{component.label}</span>\n              </label>\n            )) : <p>No IFC-addressable parts are present in this design.</p>}\n          </fieldset>\n          <button type="submit" disabled={!canWrite || !title.trim() || !selectedReferences.length}>Create issue</button>\n        </form>\n\n        <section className="bcf-card bcf-topics" aria-label="Saved BCF topics">\n          <div className="bcf-topics-heading">\n            <h3>Project topics</h3>\n            <span>{store?.issues.length ?? 0}</span>\n          </div>\n          {!store?.issues.length ? <p className="bcf-empty">No issues saved for this project yet.</p> : (\n            <div className="bcf-topic-list">\n              {store.issues.map((issue) => (\n                <button key={issue.guid} type="button" className="bcf-topic-row" aria-pressed={activeIssue?.guid === issue.guid} onClick={() => setActiveGuid(issue.guid)}>\n                  <span className="bcf-topic-title">{issue.title}</span>\n                  <span className="bcf-topic-meta">{issue.topicStatus} \u00b7 {issue.componentRefs.length} IFC part{issue.componentRefs.length === 1 ? "" : "s"} \u00b7 {issue.comments.length} comment{issue.comments.length === 1 ? "" : "s"}</span>\n                </button>\n              ))}\n            </div>\n          )}\n          {activeIssue && <IssueDetail issue={activeIssue} onAddComment={addComment} comment={comment} setComment={setComment} disabled={!canWrite} />}\n        </section>\n      </div>\n    </section>\n  );\n}\n\nfunction IssueDetail({ iss'... 1750 more characters,
+    expected: /import \{ plainStorageMessage \} from "\.\.\/\.\.\/lib\/storageFailure\.ts";/,
+    operator: 'match',
+    diff: 'simple'
+  }

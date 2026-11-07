@@ -6,9 +6,10 @@ import { WorkspaceDialog } from "./WorkspaceDialog";
 import {
   capabilitiesChecklistForProject,
   readCapabilitiesChecklist,
-  saveCapabilitiesChecklist,
   type CapabilityChecklistSnapshot,
 } from "./capabilitiesChecklistStorage";
+// B-12: a tick is set on the checks as they are stored now, so ticks another window saved are never replaced by this window's older copy.
+import { applyCapabilityTick, CAPABILITIES_KEPT_OTHERS } from "./staleRecordGuards";
 type Status = "Available" | "Needs source" | "Limited" | "Planned";
 type Capability = {
   id: string;
@@ -25,11 +26,13 @@ export function CapabilitiesChecklist({ onClose }: { onClose: () => void }) {
     altitude = s.activePlanBinary?.sha256 === ALTITUDE_SHA;
   const [search, setSearch] = useState(""),
     [filter, setFilter] = useState("all"),
-    [loadedChecklist, setLoadedChecklist] = useState<CapabilityChecklistSnapshot | null>(null);
+    [loadedChecklist, setLoadedChecklist] = useState<CapabilityChecklistSnapshot | null>(null),
+    [keptOthers, setKeptOthers] = useState(false);
   const projectId = s.job.id;
   const { ready, checks, error } = capabilitiesChecklistForProject(projectId, loadedChecklist);
   useEffect(() => {
     setLoadedChecklist(readCapabilitiesChecklist(projectId, typeof localStorage === "undefined" ? null : localStorage));
+    setKeptOthers(false);
   }, [projectId]);
   const rows = useMemo(() => {
     const result: Capability[] = [];
@@ -431,11 +434,11 @@ export function CapabilitiesChecklist({ onClose }: { onClose: () => void }) {
   );
   function toggle(id: string, checked: boolean) {
     if (!ready || loadedChecklist?.projectId !== projectId) return;
-    const next = { ...checks, [id]: checked };
     try {
-      if (typeof localStorage === "undefined" ||
-          !saveCapabilitiesChecklist(projectId, loadedChecklist.projectId, next, localStorage)) return;
-      setLoadedChecklist({ projectId, checks: next, error: "" });
+      if (typeof localStorage === "undefined") return;
+      const saved = applyCapabilityTick(localStorage, projectId, checks, id, checked);
+      setLoadedChecklist({ projectId, checks: saved.checks, error: "" });
+      setKeptOthers(saved.keptOthers);
     } catch {
       setLoadedChecklist((previous) => previous?.projectId === projectId
         ? { ...previous, error: "Checklist could not be saved. The previous saved checks are preserved." }
@@ -486,6 +489,11 @@ export function CapabilitiesChecklist({ onClose }: { onClose: () => void }) {
       {error && (
         <p className="capability-error" role="alert">
           {error}
+        </p>
+      )}
+      {keptOthers && (
+        <p className="capability-note" style={{ padding: "0 28px" }} role="status" data-testid="capabilities-kept-others">
+          {CAPABILITIES_KEPT_OTHERS}
         </p>
       )}
       <div className="capability-groups">

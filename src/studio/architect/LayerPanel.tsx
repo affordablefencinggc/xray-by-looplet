@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { ArchitectProject } from "./model";
+import { BulkActionPreview, usePending } from "./BulkActionPreview";
+import { previewMoveToLayer } from "./bulkActionPreviews";
 import {
   DEFAULT_LAYER_ID, MAX_DRAWING_LAYERS, MAX_LAYER_NAME, addLayer, currentLayerOf, currentLayerWarning, isolateLayer, layerRows, moveSelectionToLayer, removeLayer, renameLayer, setLayerLocked,
   setLayerVisible, showAllLayers,
@@ -33,6 +35,9 @@ export function LayerPanel({
   const rows = layerRows(project, selection, currentLayerId), current = currentLayerOf(project, currentLayerId), to = rows.some((r) => r.layer.id === target) ? target! : current;
   const warning = currentLayerWarning(project, currentLayerId), allShown = rows.every((r) => r.layer.visible), full = rows.length >= MAX_DRAWING_LAYERS;
   const word = (n: number) => `${n} ${n === 1 ? "object" : "objects"}`;
+  // U-10: Move selection shows what it would change before it changes anything; Apply commits the draft it showed.
+  const [pendingMove, setPendingMove] = usePending<string>(`${project.revision}|${selection.join("|")}`);
+  const movePreview = useMemo(() => (pendingMove ? previewMoveToLayer(project, selection, pendingMove) : null), [pendingMove, project, selection]);
 
   /** Make the draft and commit it. A refusal by the layer rules (a name taken, a layer that still holds objects) is shown here; one by the workspace is shown where its errors are. */
   function run(done: string, make: () => ArchitectProject, after?: () => void): boolean {
@@ -146,15 +151,16 @@ export function LayerPanel({
           type="button"
           disabled={disabled || selection.length === 0}
           onClick={() => {
-            const { draft, moved } = moveSelectionToLayer(project, selection, to);
+            const { moved } = moveSelectionToLayer(project, selection, to);
             const layerName = rows.find((r) => r.layer.id === to)!.layer.name;
             if (moved === 0) setMessage({ kind: "error", text: `The selected objects are on layer "${layerName}" already.`, revision: project.revision });
-            else run(`${word(moved)} moved to layer "${layerName}".`, () => draft);
+            else setPendingMove(to);
           }}
         >
           Move selection
         </button>
       </div>
+      {movePreview && <BulkActionPreview preview={movePreview} onApply={() => { if (movePreview.draft && run(movePreview.done, () => movePreview.draft!)) setPendingMove(null); }} onCancel={() => setPendingMove(null)} />}
       <form className="arch-layer-add" onSubmit={(event) => { event.preventDefault(); add(); }}>
         <label className="arch-field">
           New layer name

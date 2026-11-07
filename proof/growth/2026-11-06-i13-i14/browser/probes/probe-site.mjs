@@ -1,0 +1,12 @@
+import { chromium } from "playwright";
+import { bootPage } from "../../../2026-10-27-lifecycle-lib/lib.mjs";
+import { squash } from "../lib.mjs";
+const browser = await chromium.launch({ headless: true });
+const { page } = await bootPage(browser, { width: 1280, height: 800 }, "http://127.0.0.1:8126/", []);
+await page.getByRole("button", { name: "Visualise", exact: true }).first().click(); await page.waitForTimeout(800);
+await page.getByRole("button", { name: "Renders", exact: true }).first().click(); await page.waitForTimeout(800);
+const [ch] = await Promise.all([page.waitForEvent("filechooser"), page.getByText("Import 3D site").first().click()]);
+await ch.setFiles("C:/repos/xray-engine-w-assistant/proof/growth/2026-11-06-i13-i14/fixtures/not-a-glb.glb");
+await page.waitForTimeout(2500);
+console.log(await page.evaluate(() => [...document.querySelectorAll("section")].filter((n) => /Import 3D site/.test(n.innerText)).map((s) => ({ cls: s.className.slice(0, 60), roles: [...s.querySelectorAll('[role]')].map((n) => n.getAttribute('role') + ':' + n.innerText.slice(0, 80)) }))));
+await browser.close();

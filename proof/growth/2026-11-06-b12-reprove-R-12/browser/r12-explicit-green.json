@@ -1,0 +1,896 @@
+{
+  "schema": "xray.r12.explicit-alignment/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "green",
+  "expectedFailingChecks": null,
+  "startedAt": "2026-11-06T09:52:10.780Z",
+  "source": {
+    "commit": "6e3f40bcdb87ea26120afd67cf494ea1949d74a2",
+    "srcChanges": "",
+    "srcDiff": ""
+  },
+  "fixtures": {
+    "modelB": {
+      "path": "public/models/caroline/source-building.json",
+      "sha256": "951b39bc244038df66d6dc1ecb19b8790b400f79326e75944ea3674e6180bd5b",
+      "bounds": {
+        "min": [
+          -2.0062,
+          -0.64,
+          -3.242333
+        ],
+        "max": [
+          9.3214,
+          7.0254,
+          7.2136
+        ]
+      },
+      "knownPointLocal": [
+        7.3152,
+        -0.254,
+        0
+      ]
+    }
+  },
+  "statedAlignment": {
+    "A": {
+      "version": "Design rev A",
+      "discipline": "Architecture",
+      "origin": [
+        -6,
+        0,
+        4
+      ],
+      "rotation": [
+        12,
+        35,
+        -8
+      ]
+    },
+    "B": {
+      "version": "Caroline issue 1",
+      "discipline": "Structure",
+      "origin": [
+        30,
+        0.5,
+        -8
+      ],
+      "rotation": [
+        -20,
+        90,
+        15
+      ]
+    },
+    "A_REV_B_VERSION": "Design rev B",
+    "rule": "shared = Rz.Ry.Rx . (local metres) + origin, written in the harness as a matrix product"
+  },
+  "input": "Playwright bundled Chromium headless, fresh context per viewport; real clicks and typing into every field, select choices, a download and a file chooser; the design is shown with the Show my design button",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "identities-b-is-the-file-hash",
+          "pass": true,
+          "detail": {
+            "A": "3800d938a385",
+            "B": "951b39bc2440"
+          }
+        },
+        {
+          "id": "every-stated-value-is-shown",
+          "pass": true,
+          "detail": {
+            "stated": 6
+          }
+        },
+        {
+          "id": "extents-equal-the-hand-calculation",
+          "pass": true,
+          "detail": {
+            "handA": {
+              "min": [
+                -7.616788000006324,
+                -3.780479830835496,
+                -2.7645786901993707
+              ],
+              "max": [
+                7.041460964248104,
+                4.661297166344225,
+                11.055822989010995
+              ]
+            },
+            "handB": {
+              "min": [
+                23.3144323988437,
+                -1.883983115948351,
+                -17.3214
+              ],
+              "max": [
+                36.276124105947744,
+                10.392421753209788,
+                -5.993799999999999
+              ]
+            }
+          }
+        },
+        {
+          "id": "overlap-or-gap-equals-the-hand-calculation",
+          "pass": true,
+          "detail": {
+            "overlaps": false,
+            "shared": [
+              -16.272971434595597,
+              6.545280282292576,
+              -3.2292213098006286
+            ]
+          }
+        },
+        {
+          "id": "point-a-stated",
+          "pass": true,
+          "detail": {
+            "shared": [
+              4.460501060739281,
+              -2.729857298701986,
+              3.6453217133854023
+            ]
+          }
+        },
+        {
+          "id": "point-a-drawn",
+          "pass": true,
+          "detail": {
+            "distance": 1.9360035182620448e-7,
+            "nearestVertex": [
+              4.460501194000244,
+              -2.7298572063446045,
+              3.6453216075897217
+            ]
+          }
+        },
+        {
+          "id": "point-b-stated",
+          "pass": true,
+          "detail": {
+            "shared": [
+              30.145688414833167,
+              0.2919353807505962,
+              -15.3152
+            ]
+          }
+        },
+        {
+          "id": "point-b-drawn",
+          "pass": true,
+          "detail": {
+            "distance": 6.139067819091184e-7,
+            "nearestVertex": [
+              30.145689010620117,
+              0.29193538427352905,
+              -15.315199851989746
+            ]
+          }
+        },
+        {
+          "id": "drawn-meshes-match-the-hand-calculation",
+          "pass": true,
+          "detail": {
+            "designed": "{\"min\":[-6.166,-2.873,-1.554],\"max\":[5.882,2.626,10.04]}",
+            "caroline": "{\"min\":[25.433,-1.838,-17.321],\"max\":[36.276,7.843,-5.994]}",
+            "vertices": [
+              726,
+              10079
+            ]
+          }
+        },
+        {
+          "id": "saved-record-holds-the-typed-values",
+          "pass": true,
+          "detail": {
+            "key": "xray:model-federation:v1:job-b944c63e-a5cd-4c14-a120-bc47e86501fa",
+            "bytes": 807
+          }
+        },
+        {
+          "id": "reload-saved-list-states-everything",
+          "pass": true,
+          "detail": {
+            "text": "Saved alignment | 2026-11-06T09:52:35.372Z A | Courtyard studio / demonstration | version Design rev A | Architecture | origin -6.000 m, 0.000 m, 4.000 m | rotation 12deg, 35deg, -8deg | revision 3800d938a385 | matches the model loaded now B | Caroline's Farmhouse | version Caroline issue 1 | Structure | origin 30.000 m, 0.500 m, -8.000 m | rotation -20deg, 90deg, 15deg | revision 951b39bc2440 | matches the model loaded now This saved alignment still describes both loaded models. Use saved alignment"
+          }
+        },
+        {
+          "id": "reload-fields-are-back-exactly",
+          "pass": true,
+          "detail": {
+            "A": {
+              "version": "Design rev A",
+              "discipline": "Architecture",
+              "origin": [
+                -6,
+                0,
+                4
+              ],
+              "rotation": [
+                12,
+                35,
+                -8
+              ]
+            },
+            "B": {
+              "version": "Caroline issue 1",
+              "discipline": "Structure",
+              "origin": [
+                30,
+                0.5,
+                -8
+              ],
+              "rotation": [
+                -20,
+                90,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "id": "reload-points-stated",
+          "pass": true,
+          "detail": {
+            "a": {
+              "shared": [
+                4.460501060739281,
+                -2.729857298701986,
+                3.6453217133854023
+              ]
+            },
+            "b": {
+              "shared": [
+                30.145688414833167,
+                0.2919353807505962,
+                -15.3152
+              ]
+            }
+          }
+        },
+        {
+          "id": "reload-points-drawn",
+          "pass": true,
+          "detail": {
+            "a": {
+              "distance": 1.9360035182620448e-7,
+              "nearestVertex": [
+                4.460501194000244,
+                -2.7298572063446045,
+                3.6453216075897217
+              ]
+            },
+            "b": {
+              "distance": 6.139067819091184e-7,
+              "nearestVertex": [
+                30.145689010620117,
+                0.29193538427352905,
+                -15.315199851989746
+              ]
+            }
+          }
+        },
+        {
+          "id": "edit-marks-the-saved-alignment-out-of-date",
+          "pass": true,
+          "detail": {
+            "stateA": "model-changed",
+            "stateB": "matches",
+            "designRevision": [
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "id": "new-version-replaces-the-old-in-the-stored-record",
+          "pass": true,
+          "detail": {
+            "from": [
+              "Design rev A",
+              "3800d938a385"
+            ],
+            "to": [
+              "Design rev B",
+              "094344b46c0b"
+            ]
+          }
+        },
+        {
+          "id": "new-version-is-listed-as-matching",
+          "pass": true,
+          "detail": {
+            "text": "Saved alignment | 2026-11-06T09:52:57.770Z A | Courtyard studio / demonstration | version Design rev B | Architecture | origin -6.000 m, 0.000 m, 4.000 m | rotation 12deg, 35deg, -8deg | revision 094344b46c0b | matches the model loaded now B | Caroline's Farmhouse | version Caroline issue 1 | Structure | origin 30.000 m, 0.500 m, -8.000 m | rotation -20deg, 90deg, 15deg | revision 951b39bc2440 | matches the model loaded now This saved alignment still describes both loaded models. Use saved alignment"
+          }
+        },
+        {
+          "id": "backup-package-holds-the-alignment",
+          "pass": true,
+          "detail": {
+            "bytes": 807
+          }
+        },
+        {
+          "id": "restored-record-equals-the-sent-bytes",
+          "pass": true,
+          "detail": {
+            "bytes": 807
+          }
+        },
+        {
+          "id": "restored-list-states-everything",
+          "pass": true,
+          "detail": {
+            "text": "Saved alignment | 2026-11-06T09:52:57.770Z A | Courtyard studio / demonstration | version Design rev B | Architecture | origin -6.000 m, 0.000 m, 4.000 m | rotation 12deg, 35deg, -8deg | revision 094344b46c0b | matches the model loaded now B | Caroline's Farmhouse | version Caroline issue 1 | Structure | origin 30.000 m, 0.500 m, -8.000 m | rotation -20deg, 90deg, 15deg | revision 951b39bc2440 | matches the model loaded now This saved alignment still describes both loaded models. Use saved alignment"
+          }
+        },
+        {
+          "id": "restored-points-stated",
+          "pass": true,
+          "detail": {
+            "a": {
+              "shared": [
+                4.460501060739281,
+                -2.729857298701986,
+                3.6453217133854023
+              ]
+            },
+            "b": {
+              "shared": [
+                30.145688414833167,
+                0.2919353807505962,
+                -15.3152
+              ]
+            }
+          }
+        },
+        {
+          "id": "restored-points-drawn",
+          "pass": true,
+          "detail": {
+            "a": {
+              "distance": 1.9360035182620448e-7,
+              "nearestVertex": [
+                4.460501194000244,
+                -2.7298572063446045,
+                3.6453216075897217
+              ]
+            },
+            "b": {
+              "distance": 6.139067819091184e-7,
+              "nearestVertex": [
+                30.145689010620117,
+                0.29193538427352905,
+                -15.315199851989746
+              ]
+            }
+          }
+        }
+      ],
+      "notes": {
+        "sceneA": {
+          "revision": 2,
+          "bounds": {
+            "min": [
+              -1.085,
+              -0.65,
+              -1.085
+            ],
+            "max": [
+              10.085,
+              4.4426,
+              7.085
+            ]
+          },
+          "slabCorner": [
+            9,
+            0,
+            6
+          ]
+        },
+        "summary1": "A | Courtyard studio / demonstration | version Design rev A | Architecture | revision 3800d938a385 Origin -6.000 m, 0.000 m, 4.000 m | rotation 12.00deg, 35.00deg, -8.00deg B | Caroline's Farmhouse | version Caroline issue 1 | Structure | revision 951b39bc2440 Origin 30.000 m, 0.500 m, -8.000 m | rotation -20.00deg, 90.00deg, 15.00deg B?A origin delta 36.000 m, 0.500 m, -12.000 m | XYZ angle component delta -32.00deg, 55.00deg, 23.00deg A extents -7.617 m, -3.780 m, -2.765 m to 7.041 m, 4.661 m, 11.056 m; B extents 23.314 m, -1.884 m, -17.321 m to 36.276 m, 10.392 m, -5.994 m. The extents do not overlap: the gap is 16.273 m, 0.000 m, 3.229 m along X, Y, Z. A B A | Courtyard studio / demonstr",
+        "extentsText1": "A extents -7.617 m, -3.780 m, -2.765 m to 7.041 m, 4.661 m, 11.056 m; B extents 23.314 m, -1.884 m, -17.321 m to 36.276 m, 10.392 m, -5.994 m. The extents do not overlap: the gap is 16.273 m, 0.000 m, 3.229 m along X, Y, Z."
+      },
+      "failedChecks": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "identities-b-is-the-file-hash",
+          "pass": true,
+          "detail": {
+            "A": "fcc4f7acbbea",
+            "B": "951b39bc2440"
+          }
+        },
+        {
+          "id": "every-stated-value-is-shown",
+          "pass": true,
+          "detail": {
+            "stated": 6
+          }
+        },
+        {
+          "id": "extents-equal-the-hand-calculation",
+          "pass": true,
+          "detail": {
+            "handA": {
+              "min": [
+                -7.616788000006324,
+                -3.780479830835496,
+                -2.7645786901993707
+              ],
+              "max": [
+                7.041460964248104,
+                4.661297166344225,
+                11.055822989010995
+              ]
+            },
+            "handB": {
+              "min": [
+                23.3144323988437,
+                -1.883983115948351,
+                -17.3214
+              ],
+              "max": [
+                36.276124105947744,
+                10.392421753209788,
+                -5.993799999999999
+              ]
+            }
+          }
+        },
+        {
+          "id": "overlap-or-gap-equals-the-hand-calculation",
+          "pass": true,
+          "detail": {
+            "overlaps": false,
+            "shared": [
+              -16.272971434595597,
+              6.545280282292576,
+              -3.2292213098006286
+            ]
+          }
+        },
+        {
+          "id": "point-a-stated",
+          "pass": true,
+          "detail": {
+            "shared": [
+              4.460501060739281,
+              -2.729857298701986,
+              3.6453217133854023
+            ]
+          }
+        },
+        {
+          "id": "point-a-drawn",
+          "pass": true,
+          "detail": {
+            "distance": 1.9360035182620448e-7,
+            "nearestVertex": [
+              4.460501194000244,
+              -2.7298572063446045,
+              3.6453216075897217
+            ]
+          }
+        },
+        {
+          "id": "point-b-stated",
+          "pass": true,
+          "detail": {
+            "shared": [
+              30.145688414833167,
+              0.2919353807505962,
+              -15.3152
+            ]
+          }
+        },
+        {
+          "id": "point-b-drawn",
+          "pass": true,
+          "detail": {
+            "distance": 6.139067819091184e-7,
+            "nearestVertex": [
+              30.145689010620117,
+              0.29193538427352905,
+              -15.315199851989746
+            ]
+          }
+        },
+        {
+          "id": "drawn-meshes-match-the-hand-calculation",
+          "pass": true,
+          "detail": {
+            "designed": "{\"min\":[-6.166,-2.873,-1.554],\"max\":[5.882,2.626,10.04]}",
+            "caroline": "{\"min\":[25.433,-1.838,-17.321],\"max\":[36.276,7.843,-5.994]}",
+            "vertices": [
+              726,
+              10079
+            ]
+          }
+        },
+        {
+          "id": "saved-record-holds-the-typed-values",
+          "pass": true,
+          "detail": {
+            "key": "xray:model-federation:v1:job-95629cb1-a7ef-43c9-8f0f-86cb0477a95b",
+            "bytes": 807
+          }
+        },
+        {
+          "id": "reload-saved-list-states-everything",
+          "pass": true,
+          "detail": {
+            "text": "Saved alignment | 2026-11-06T09:53:40.820Z A | Courtyard studio / demonstration | version Design rev A | Architecture | origin -6.000 m, 0.000 m, 4.000 m | rotation 12deg, 35deg, -8deg | revision fcc4f7acbbea | matches the model loaded now B | Caroline's Farmhouse | version Caroline issue 1 | Structure | origin 30.000 m, 0.500 m, -8.000 m | rotation -20deg, 90deg, 15deg | revision 951b39bc2440 | matches the model loaded now This saved alignment still describes both loaded models. Use saved alignment"
+          }
+        },
+        {
+          "id": "reload-fields-are-back-exactly",
+          "pass": true,
+          "detail": {
+            "A": {
+              "version": "Design rev A",
+              "discipline": "Architecture",
+              "origin": [
+                -6,
+                0,
+                4
+              ],
+              "rotation": [
+                12,
+                35,
+                -8
+              ]
+            },
+            "B": {
+              "version": "Caroline issue 1",
+              "discipline": "Structure",
+              "origin": [
+                30,
+                0.5,
+                -8
+              ],
+              "rotation": [
+                -20,
+                90,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "id": "reload-points-stated",
+          "pass": true,
+          "detail": {
+            "a": {
+              "shared": [
+                4.460501060739281,
+                -2.729857298701986,
+                3.6453217133854023
+              ]
+            },
+            "b": {
+              "shared": [
+                30.145688414833167,
+                0.2919353807505962,
+                -15.3152
+              ]
+            }
+          }
+        },
+        {
+          "id": "reload-points-drawn",
+          "pass": true,
+          "detail": {
+            "a": {
+              "distance": 1.9360035182620448e-7,
+              "nearestVertex": [
+                4.460501194000244,
+                -2.7298572063446045,
+                3.6453216075897217
+              ]
+            },
+            "b": {
+              "distance": 6.139067819091184e-7,
+              "nearestVertex": [
+                30.145689010620117,
+                0.29193538427352905,
+                -15.315199851989746
+              ]
+            }
+          }
+        },
+        {
+          "id": "edit-marks-the-saved-alignment-out-of-date",
+          "pass": true,
+          "detail": {
+            "stateA": "model-changed",
+            "stateB": "matches",
+            "designRevision": [
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "id": "new-version-replaces-the-old-in-the-stored-record",
+          "pass": true,
+          "detail": {
+            "from": [
+              "Design rev A",
+              "fcc4f7acbbea"
+            ],
+            "to": [
+              "Design rev B",
+              "19c03491a8f9"
+            ]
+          }
+        },
+        {
+          "id": "new-version-is-listed-as-matching",
+          "pass": true,
+          "detail": {
+            "text": "Saved alignment | 2026-11-06T09:54:03.170Z A | Courtyard studio / demonstration | version Design rev B | Architecture | origin -6.000 m, 0.000 m, 4.000 m | rotation 12deg, 35deg, -8deg | revision 19c03491a8f9 | matches the model loaded now B | Caroline's Farmhouse | version Caroline issue 1 | Structure | origin 30.000 m, 0.500 m, -8.000 m | rotation -20deg, 90deg, 15deg | revision 951b39bc2440 | matches the model loaded now This saved alignment still describes both loaded models. Use saved alignment"
+          }
+        },
+        {
+          "id": "backup-package-holds-the-alignment",
+          "pass": true,
+          "detail": {
+            "bytes": 807
+          }
+        },
+        {
+          "id": "restored-record-equals-the-sent-bytes",
+          "pass": true,
+          "detail": {
+            "bytes": 807
+          }
+        },
+        {
+          "id": "restored-list-states-everything",
+          "pass": true,
+          "detail": {
+            "text": "Saved alignment | 2026-11-06T09:54:03.170Z A | Courtyard studio / demonstration | version Design rev B | Architecture | origin -6.000 m, 0.000 m, 4.000 m | rotation 12deg, 35deg, -8deg | revision 19c03491a8f9 | matches the model loaded now B | Caroline's Farmhouse | version Caroline issue 1 | Structure | origin 30.000 m, 0.500 m, -8.000 m | rotation -20deg, 90deg, 15deg | revision 951b39bc2440 | matches the model loaded now This saved alignment still describes both loaded models. Use saved alignment"
+          }
+        },
+        {
+          "id": "restored-points-stated",
+          "pass": true,
+          "detail": {
+            "a": {
+              "shared": [
+                4.460501060739281,
+                -2.729857298701986,
+                3.6453217133854023
+              ]
+            },
+            "b": {
+              "shared": [
+                30.145688414833167,
+                0.2919353807505962,
+                -15.3152
+              ]
+            }
+          }
+        },
+        {
+          "id": "restored-points-drawn",
+          "pass": true,
+          "detail": {
+            "a": {
+              "distance": 1.9360035182620448e-7,
+              "nearestVertex": [
+                4.460501194000244,
+                -2.7298572063446045,
+                3.6453216075897217
+              ]
+            },
+            "b": {
+              "distance": 6.139067819091184e-7,
+              "nearestVertex": [
+                30.145689010620117,
+                0.29193538427352905,
+                -15.315199851989746
+              ]
+            }
+          }
+        }
+      ],
+      "notes": {
+        "sceneA": {
+          "revision": 2,
+          "bounds": {
+            "min": [
+              -1.085,
+              -0.65,
+              -1.085
+            ],
+            "max": [
+              10.085,
+              4.4426,
+              7.085
+            ]
+          },
+          "slabCorner": [
+            9,
+            0,
+            6
+          ]
+        },
+        "summary1": "A | Courtyard studio / demonstration | version Design rev A | Architecture | revision fcc4f7acbbea Origin -6.000 m, 0.000 m, 4.000 m | rotation 12.00deg, 35.00deg, -8.00deg B | Caroline's Farmhouse | version Caroline issue 1 | Structure | revision 951b39bc2440 Origin 30.000 m, 0.500 m, -8.000 m | rotation -20.00deg, 90.00deg, 15.00deg B?A origin delta 36.000 m, 0.500 m, -12.000 m | XYZ angle component delta -32.00deg, 55.00deg, 23.00deg A extents -7.617 m, -3.780 m, -2.765 m to 7.041 m, 4.661 m, 11.056 m; B extents 23.314 m, -1.884 m, -17.321 m to 36.276 m, 10.392 m, -5.994 m. The extents do not overlap: the gap is 16.273 m, 0.000 m, 3.229 m along X, Y, Z. A B A | Courtyard studio / demonstr",
+        "extentsText1": "A extents -7.617 m, -3.780 m, -2.765 m to 7.041 m, 4.661 m, 11.056 m; B extents 23.314 m, -1.884 m, -17.321 m to 36.276 m, 10.392 m, -5.994 m. The extents do not overlap: the gap is 16.273 m, 0.000 m, 3.229 m along X, Y, Z."
+      },
+      "failedChecks": []
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-r12/desktop-1280x800/01-a-point-checked.png",
+      "label": "Model A's ground-slab corner placed with A's origin and X, Y, Z rotation",
+      "bytes": 142158,
+      "sha256": "f12cb14b3edef7d77f1384de983c6d64487558df63295f6bf60287fbbeb34e0d"
+    },
+    {
+      "file": "runs-r12/desktop-1280x800/01v-a-point-in-the-3d-view.png",
+      "label": "The 3D view with both models placed and model A's slab corner marked",
+      "bytes": 129655,
+      "sha256": "6371d41167053adcb505f0d1eab6925e8e089f894e9d572286f87cb97a84d036"
+    },
+    {
+      "file": "runs-r12/desktop-1280x800/02-b-point-checked.png",
+      "label": "Model B's ground-slab corner placed with B's origin and X, Y, Z rotation",
+      "bytes": 142045,
+      "sha256": "add441fa10b3a3ae0255a49a00faf371d265934e1dce1374f90f37a6e6e4f946"
+    },
+    {
+      "file": "runs-r12/desktop-1280x800/02v-b-point-in-the-3d-view.png",
+      "label": "The 3D view with both models placed and model B's slab corner marked",
+      "bytes": 129264,
+      "sha256": "c4c6777ae54b293007cef39a866337bacc0c3ba44c4dcfc4c24f00f0c661ee15"
+    },
+    {
+      "file": "runs-r12/desktop-1280x800/03-stated-values.png",
+      "label": "The stated versions, disciplines, revisions, origins, X, Y, Z rotations, extents and gap",
+      "bytes": 150770,
+      "sha256": "5a66b093903ca795b7258e74afc75e0ce289242adfb427896ace5ee2a32227c2"
+    },
+    {
+      "file": "runs-r12/desktop-1280x800/04-after-reload-saved-alignment.png",
+      "label": "After a reload: the saved alignment lists both models with versions, disciplines, origins and rotations, and matches both",
+      "bytes": 140132,
+      "sha256": "18277c77967efdbc647e5a7d38090df997d58487643b0ec8abd7be3b4b2d9402"
+    },
+    {
+      "file": "runs-r12/desktop-1280x800/05-after-reload-point-b.png",
+      "label": "After a reload: the same known point of B lands in the same place",
+      "bytes": 141890,
+      "sha256": "99fe92bf2ad1012bb2cae5bd510e8dfad4a565e49315c81dc9a962bbd3ff6b85"
+    },
+    {
+      "file": "runs-r12/desktop-1280x800/05v-after-reload-b-point-in-the-3d-view.png",
+      "label": "After a reload: the 3D view with the marker on model B again",
+      "bytes": 129290,
+      "sha256": "e0ad6980ef9c6836936d2c212a7a7e4fb09b28a16db5db857466391268ac977b"
+    },
+    {
+      "file": "runs-r12/desktop-1280x800/06-design-edited-alignment-out-of-date.png",
+      "label": "Wall 2 raised in Design: the saved alignment says model A changed since it was aligned",
+      "bytes": 136980,
+      "sha256": "9c4ff1865af4aca2060e835c6f544aa642e8c0707202f27d1a0c2304bf05d976"
+    },
+    {
+      "file": "runs-r12/desktop-1280x800/07-new-version-saved.png",
+      "label": "A moved on to Design rev B and the alignment saved again; both models match",
+      "bytes": 135593,
+      "sha256": "4dc8225056060275b30fca0bb4b225ef5ea97919c7706fb43384f620912157db"
+    },
+    {
+      "file": "runs-r12/desktop-1280x800/08-restored-profile-saved-alignment.png",
+      "label": "A fresh profile after restoring the backup: the saved alignment with versions, disciplines, origins, rotations",
+      "bytes": 140128,
+      "sha256": "b263feda0f2506f20b7c102aeec18db829d5201065bc22a68aadde8a86e0a8af"
+    },
+    {
+      "file": "runs-r12/desktop-1280x800/09-restored-profile-point-b.png",
+      "label": "Restored profile: the known point of B lands where the hand calculation puts it",
+      "bytes": 141890,
+      "sha256": "99fe92bf2ad1012bb2cae5bd510e8dfad4a565e49315c81dc9a962bbd3ff6b85"
+    },
+    {
+      "file": "runs-r12/desktop-1280x800/09v-restored-b-point-in-the-3d-view.png",
+      "label": "Restored profile: the 3D view with the marker on model B",
+      "bytes": 129311,
+      "sha256": "b5db54335f80ca0fd2f353ff91ba46c32edd6f2df60700fdbeb11cce41756429"
+    },
+    {
+      "file": "runs-r12/tablet-834x1112/01-a-point-checked.png",
+      "label": "Model A's ground-slab corner placed with A's origin and X, Y, Z rotation",
+      "bytes": 115780,
+      "sha256": "803cc44ba852078c8d65d9d610a8c079b6c78ba9ba1f7d633ee1d5830b49fb05"
+    },
+    {
+      "file": "runs-r12/tablet-834x1112/01v-a-point-in-the-3d-view.png",
+      "label": "The 3D view with both models placed and model A's slab corner marked",
+      "bytes": 100696,
+      "sha256": "9991dcb88bc8d4e73667e9fb1febbf4e8031c64a9a7550e6b675617dcb940ee1"
+    },
+    {
+      "file": "runs-r12/tablet-834x1112/02-b-point-checked.png",
+      "label": "Model B's ground-slab corner placed with B's origin and X, Y, Z rotation",
+      "bytes": 114922,
+      "sha256": "21c175b818a80bdcbaa1f2fbf12e91fb39afd0b6304c95956f3cc85a5cd7d127"
+    },
+    {
+      "file": "runs-r12/tablet-834x1112/02v-b-point-in-the-3d-view.png",
+      "label": "The 3D view with both models placed and model B's slab corner marked",
+      "bytes": 100088,
+      "sha256": "770eba8d43cdb17b6f98718228c8348b32787c5d86e6ee714492f665192181e6"
+    },
+    {
+      "file": "runs-r12/tablet-834x1112/03-stated-values.png",
+      "label": "The stated versions, disciplines, revisions, origins, X, Y, Z rotations, extents and gap",
+      "bytes": 105454,
+      "sha256": "122b78edf4ddc6de78d997b14f7d878a1725a408c8de5faf183b15df9e5cffa5"
+    },
+    {
+      "file": "runs-r12/tablet-834x1112/04-after-reload-saved-alignment.png",
+      "label": "After a reload: the saved alignment lists both models with versions, disciplines, origins and rotations, and matches both",
+      "bytes": 131868,
+      "sha256": "720e33f3ebc9a2809df173b95486205319a76883a22d4bf6f3b47db52590b64a"
+    },
+    {
+      "file": "runs-r12/tablet-834x1112/05-after-reload-point-b.png",
+      "label": "After a reload: the same known point of B lands in the same place",
+      "bytes": 115598,
+      "sha256": "8d94c00b092861b3a002c6d2f64d7fb5745d2aac548a24f7ff6f43102afa94ed"
+    },
+    {
+      "file": "runs-r12/tablet-834x1112/05v-after-reload-b-point-in-the-3d-view.png",
+      "label": "After a reload: the 3D view with the marker on model B again",
+      "bytes": 100077,
+      "sha256": "c837a84aa9c1810584ee5a9a1572aec9de754cddf36ae94359b0d00181be390a"
+    },
+    {
+      "file": "runs-r12/tablet-834x1112/06-design-edited-alignment-out-of-date.png",
+      "label": "Wall 2 raised in Design: the saved alignment says model A changed since it was aligned",
+      "bytes": 136736,
+      "sha256": "bfeed564618e6395b675a7f8c70ab51729e85ac3b2845e290a48301b98cc43e8"
+    },
+    {
+      "file": "runs-r12/tablet-834x1112/07-new-version-saved.png",
+      "label": "A moved on to Design rev B and the alignment saved again; both models match",
+      "bytes": 128424,
+      "sha256": "d666e27d1cf69c8023b2e3cf6b0a975452112615cb8594fe8e809a045fccdb12"
+    },
+    {
+      "file": "runs-r12/tablet-834x1112/08-restored-profile-saved-alignment.png",
+      "label": "A fresh profile after restoring the backup: the saved alignment with versions, disciplines, origins, rotations",
+      "bytes": 132756,
+      "sha256": "87ee376ad5d0595fd11f6b10f777cfe25f7da53d132f6582c56c19059a993eaa"
+    },
+    {
+      "file": "runs-r12/tablet-834x1112/09-restored-profile-point-b.png",
+      "label": "Restored profile: the known point of B lands where the hand calculation puts it",
+      "bytes": 115615,
+      "sha256": "b6aa8c428edaa77c133ae61cc3a8e11390450e12fa2f63c6dee849f9c5b94c90"
+    },
+    {
+      "file": "runs-r12/tablet-834x1112/09v-restored-b-point-in-the-3d-view.png",
+      "label": "Restored profile: the 3D view with the marker on model B",
+      "bytes": 100113,
+      "sha256": "48bbaaaeb5803703bae3cb868d6fbe054389a5bc7779f58818e98af157390111"
+    }
+  ],
+  "failures": [],
+  "browserErrors": [],
+  "finishedAt": "2026-11-06T09:54:21.118Z",
+  "result": "PASS"
+}

@@ -1,0 +1,11 @@
+--- a/proof/growth/2026-11-04-c12c-reprove-C-06/browser/isolate.mjs
++++ b/proof/growth/2026-11-07-reprove-C-06/browser/isolate.mjs
+@@ -61,7 +61,7 @@
+     async open() { t.layers = await openPanel(page, "layer-panel"); return t.layers; },
+     async add(name) { await typeInto(page, t.layers.getByLabel("New layer name"), name); await press(page, t.layers.getByRole("button", { name: "Add layer", exact: true })); },
+     async toggle(verb, name) { await press(page, t.layers.getByRole("button", { name: `${verb} layer ${name}`, exact: true })); },
+-    async moveSelection() { await press(page, t.layers.getByRole("button", { name: "Move selection", exact: true })); },
++    async moveSelection() { await press(page, t.layers.getByRole("button", { name: "Move selection", exact: true })); await press(page, page.getByTestId("affected-items-preview").getByRole("button", { name: "Move", exact: true })); },
+     async drawOn(name) { await t.row(name).getByLabel(`Draw on layer ${name}`).check(); await page.waitForTimeout(300); },
+     pressed: (verb, name) => t.layers.getByRole("button", { name: `${verb} layer ${name}`, exact: true }).getAttribute("aria-pressed"),
+     state: async (name) => { const r = t.row(name); return { hidden: await r.getAttribute("data-hidden"), locked: await r.getAttribute("data-locked"), text: (await r.innerText()).replace(/\s+/g, " ").trim() }; },

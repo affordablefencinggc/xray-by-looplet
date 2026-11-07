@@ -1,0 +1,11 @@
+--- a/proof/growth/2026-11-04-c12c-reprove-C-06/browser/layers.mjs
++++ b/proof/growth/2026-11-07-reprove-C-06/browser/layers.mjs
+@@ -75,7 +75,7 @@
+     async start() { await openDesignWorkspace(page); await t.open(); },
+     async add(name) { await typeInto(page, t.layers.getByLabel("New layer name"), name); await press(page, t.layers.getByRole("button", { name: "Add layer", exact: true })); },
+     async toggle(verb, name) { await press(page, t.layers.getByRole("button", { name: `${verb} layer ${name}`, exact: true })); },
+-    async moveSelection() { await press(page, t.layers.getByRole("button", { name: "Move selection", exact: true })); },
++    async moveSelection() { await press(page, t.layers.getByRole("button", { name: "Move selection", exact: true })); await press(page, page.getByTestId("affected-items-preview").getByRole("button", { name: "Move", exact: true })); },
+     async drawOn(name) { await t.row(name).getByLabel(`Draw on layer ${name}`).check(); await page.waitForTimeout(300); },
+     state: async (name) => { const r = t.row(name); return { hidden: await r.getAttribute("data-hidden"), locked: await r.getAttribute("data-locked"), current: await r.getAttribute("data-current"), text: (await r.innerText()).replace(/\s+/g, " ").trim() }; },
+     /** The two walls on the layer: Wall 1 and Wall 2 picked with real clicks, moved with the panel. */

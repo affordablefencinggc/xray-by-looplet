@@ -1,0 +1,64 @@
+RED  move: every selected object is counted as listed, so nothing is said to stay and what follows a wall is listed twice: 2/15 tests failed
+       - Move selection to a layer: the preview lists exactly the objects that would move, each with its layer before and after, and the design is not changed
+       - what is on the layer already is not listed and the preview says how many stay; a wall brings what it hosts
+RED  move: what hangs on a wall and follows it to the layer is not listed: 1/15 tests failed
+       - what is on the layer already is not listed and the preview says how many stay; a wall brings what it hosts
+RED  move: the title does not say how many objects: 2/15 tests failed
+       - Move selection to a layer: the preview lists exactly the objects that would move, each with its layer before and after, and the design is not changed
+       - what is on the layer already is not listed and the preview says how many stay; a wall brings what it hosts
+RED  move: the sentence said afterwards loses its count: 1/15 tests failed
+       - Move selection to a layer: the preview lists exactly the objects that would move, each with its layer before and after, and the design is not changed
+RED  move: a draft the design refuses is handed to Apply: 1/15 tests failed
+       - moving what is on a locked layer is refused in the design's own words naming the layer, the draft is withheld and the objects are still listed
+RED  move: the objects that stay are not mentioned: 1/15 tests failed
+       - what is on the layer already is not listed and the preview says how many stay; a wall brings what it hosts
+RED  move: the followers are left out of the list: 1/15 tests failed
+       - what is on the layer already is not listed and the preview says how many stay; a wall brings what it hosts
+RED  a circle is named by its kind only: 2/15 tests failed
+       - Move selection to a layer: the preview lists exactly the objects that would move, each with its layer before and after, and the design is not changed
+       - objects that only carry their kind as a label are told apart by where they are
+RED  a dimension is named by its kind only: 1/15 tests failed
+       - objects that only carry their kind as a label are told apart by where they are
+RED  a free dimension is named by its kind only: 1/15 tests failed
+       - objects that only carry their kind as a label are told apart by where they are
+RED  a refusal is not the design's own sentence: 2/15 tests failed
+       - Make block refusals are the design's own sentences, the preview lists nothing and withholds the draft
+       - Redefine refusals: an unknown block, a shape a block cannot hold and a block with no instance
+RED  make block: the block item does not say it is added to the design's blocks: 2/15 tests failed
+       - Make block: the preview lists the shapes that would be replaced, the block that would be added and its instance, and says what the plan will look like
+       - Make block keeping the original shapes: only the block is added, and the preview says the shapes stay
+RED  make block: the instance is not said to be added at the base point: 1/15 tests failed
+       - Make block: the preview lists the shapes that would be replaced, the block that would be added and its instance, and says what the plan will look like
+RED  make block: the note about the original shapes is the wrong way round: 2/15 tests failed
+       - Make block: the preview lists the shapes that would be replaced, the block that would be added and its instance, and says what the plan will look like
+       - Make block keeping the original shapes: only the block is added, and the preview says the shapes stay
+RED  make block: the instance is not selected afterwards: 1/15 tests failed
+       - Make block: the preview lists the shapes that would be replaced, the block that would be added and its instance, and says what the plan will look like
+RED  make block: the block itself is not listed: 2/15 tests failed
+       - Make block: the preview lists the shapes that would be replaced, the block that would be added and its instance, and says what the plan will look like
+       - Make block keeping the original shapes: only the block is added, and the preview says the shapes stay
+RED  make block: there is no draft to apply: 2/15 tests failed
+       - Make block: the preview lists the shapes that would be replaced, the block that would be added and its instance, and says what the plan will look like
+       - Make block keeping the original shapes: only the block is added, and the preview says the shapes stay
+RED  one attribute is worded as several: 1/15 tests failed
+       - Make block: the preview lists the shapes that would be replaced, the block that would be added and its instance, and says what the plan will look like
+RED  redefine: the instances that will change are not listed: 1/15 tests failed
+       - Redefine from the selection: the preview lists the block, every instance that will draw the new shapes and the shapes taken, and says how many instanc
+RED  redefine: a value an instance loses is not said: 1/15 tests failed
+       - Redefine from the selection: the preview lists the block, every instance that will draw the new shapes and the shapes taken, and says how many instanc
+RED  redefine: a block with no instance is not said to have none: 1/15 tests failed
+       - Redefine refusals: an unknown block, a shape a block cannot hold and a block with no instance
+RED  redefine: the instances are not selected afterwards: 2/15 tests failed
+       - Redefine from the selection: the preview lists the block, every instance that will draw the new shapes and the shapes taken, and says how many instanc
+       - Redefine refusals: an unknown block, a shape a block cannot hold and a block with no instance
+RED  redefine: the attributes the block had are not said: 1/15 tests failed
+       - Redefine from the selection: the preview lists the block, every instance that will draw the new shapes and the shapes taken, and says how many instanc
+RED  redefine: the shapes taken out of the drawing are not listed: 1/15 tests failed
+       - Redefine from the selection: the preview lists the block, every instance that will draw the new shapes and the shapes taken, and says how many instanc
+RED  a pending action stays when the design or the selection changes: 1/15 tests failed
+       - the preview component is the shared AffectedItemsPreview with a pending state that goes when the design or the selection changes
+RED  the preview does not show the design's refusal: 1/15 tests failed
+       - the component hands the shared preview everything the preview module built: the title, the items, the notes, the design's refusal and the label of the
+RED  Layers panel: Move selection applies at once again: 1/15 tests failed
+       - Layers > Move selection opens the shared preview; the draft is committed from its Apply, not from the button
+all 27 breaks were caught; every file restored byte for byte

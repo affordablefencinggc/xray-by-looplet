@@ -1,0 +1,6 @@
+# Ripple baseline (U-10): the ORIGINAL curves journey on the panels as they were before the change
+
+Run date: 2026-11-07 (local). Code under test: `feature/editor-u10-preview` (clone C:/repos/xray-engine-w-editor) at `545925f1b811370154e75594ef0f896a51d501b9`; `git status -- src` was empty while the harness ran. Headless Chromium on this clone's own dev server (port 8127), desktop 1280x800 and tablet 834x1112, TEMP in the session's scratch folder. Nothing here ticks a row or claims approval; Jev review is pending.
+
+What: `browser/curves.mjs` is the original, unchanged (compared with cmp against `proof/growth/2026-10-30-c01-c02-polyline-spline/browser/curves.mjs`). It was run with `LayerPanel.tsx` and `BlocksSection.tsx` temporarily put back as they were at `0184cef2b` (before the U-10 hook-ins; every other file as at `545925f1b`), then the two panels were restored from copies and checked byte for byte (SHA-256) before anything else ran.
+Result: **FAIL, 12 of 100 checks failed**, the same 12 as the copy with the click on the new code (`proof/growth/2026-11-07-u10-ripple-curves/`; identical sets of failing checks, compared by script). So these 12 do not come from the U-10 change. Output `browser/curves.out.txt`, evidence `browser/curves.json`.
