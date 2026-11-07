@@ -151,7 +151,7 @@ const BREAKS = {
   "witness-blocks-like-a-hold": { layer: "which steps hold (inspectionTestPlan.ts)", why: "a witness step blocks later work like a hold point",
     edits: [{ file: IT, find: 'if (step.kind === "hold") {', replace: 'if (step.kind !== "surveillance") {' }] },
   "later-release-clears-the-block": { layer: "which hold blocks (inspectionTestPlan.ts)", why: "a later released hold clears the block of an earlier unreleased one (the old behaviour)",
-    edits: [{ file: IT, find: "releasedHold = step.stepId;", replace: "releasedHold = step.stepId; openHold = null;" }] },
+    edits: [{ file: IT, find: "if (effective) {", replace: "if (effective && ((openHold = null), true)) {" }] },
   "later-unreleased-hold-takes-over": { layer: "which hold blocks (inspectionTestPlan.ts)", why: "a later unreleased hold takes over from the first one (the old behaviour)",
     edits: [{ file: IT, find: "} else if (openHold === null) {", replace: "} else {" }] },
   "early-work-issue-loses-the-hold": { layer: "the early-work issue (inspectionTestPlan.ts)", why: "the work-before-release issue carries an empty hold id (the old behaviour)",
