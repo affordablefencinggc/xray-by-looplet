@@ -1,0 +1,11 @@
+--- proof/growth/2026-11-06-b03-save-as-duplicate/browser/b03-copy-isolation.mjs	2026-11-07 19:01:51.966991700 +1000
++++ proof/growth/2026-11-07-libfix-rerun-b03-derived/browser/b03-copy-isolation.mjs	2026-11-07 19:58:04.441597500 +1000
+@@ -84,7 +84,7 @@
+ if (variantName && !VARIANTS[variantName]) throw new Error(`unknown variant ${variantName}; known: ${Object.keys(VARIANTS).join(", ")}`);
+ 
+ const git = (args) => { try { return execFileSync("git", args, { cwd: repoRoot, encoding: "utf8", timeout: 30000 }).trim(); } catch { return null; } };
+-const MINE = ["proof/growth/2026-11-06-b02-save-feedback", "proof/growth/2026-11-06-b03-save-as-duplicate", "proof/growth/2026-11-06-b02-journal-ripple"];
++const MINE = ["proof/growth/2026-11-06-b02-save-feedback", "proof/growth/2026-11-06-b03-save-as-duplicate", "proof/growth/2026-11-06-b02-journal-ripple", "proof/growth/2026-11-07-libfix-rerun-b03", "proof/growth/2026-11-07-libfix-rerun-b03-derived"];
+ const outsideChanges = () => git(["status", "--porcelain", "--", ".", ...MINE.map((m) => `:(exclude)${m}`)]) ?? "";
+ const SOURCE_PATHS = ["src/studio/ProjectLibrary.tsx", "src/studio/projectDuplicateModules.ts", "src/studio/projectRegistry.ts", "src/studio/pricing/projectDuplicatePriceBooks.ts", "src/studio/projectRecycleBin.ts", "src/studio/projectData.ts"];
+ const evidence = {

@@ -42,7 +42,10 @@ const BREAKS = {
     to: 'storage.removeItem("xray:architect:history:v1:" + encodeURIComponent(id)); return writeRegistry(storage, next, expectedRegistryRaw, "The move was not confirmed saved. Refresh the library to check its state.");',
     why: "moving a project to the bin also deletes its design's undo history", red: ["binLeavesEveryRecord", "everyRecordBack", "undoHistoryIntact"] },
   "restore-changes-registry": { file: "src/studio/projectRecycleBin.ts", from: "const { deletedAt: _gone, ...rest } = item; return rest;", to: "const { deletedAt: _gone, ...rest } = item; return { ...rest, archived: true };",
-    why: "a restore from the bin sends the project to Archived and so does not put the registry back", red: ["restoredToActive", "registryBytesBack", "everyRecordBack"] },
+    why: "a restore from the bin sends the project to Archived and so does not put the registry back",
+    // FIRST PREDICTION (committed in d972c6135, MISSED by the second attempt): ["restoredToActive", "registryBytesBack", "everyRecordBack"]. After the assistant-tab check was added, assistantTabBack fails too: the assistant keeps no tab for an
+    // ARCHIVED project, so the tab the fix writes back is pruned again at once. Corrected prediction below, written after that run; the second attempt is kept as ...-SECOND-ATTEMPT-prediction-missed.json.
+    red: ["assistantTabBack", "everyRecordBack", "registryBytesBack", "restoredToActive"] },
   // Added after the assistant-tab fix (commit 9f28a304d); PREDICTION written before its run: exactly assistantTabBack fails, at both sizes.
   "tab-restore-off": { file: "src/studio/projectRecycleBin.ts", from: "  restoreBinnedTab(storage, id);", to: "  /* restoreBinnedTab(storage, id); */",
     why: "Restore no longer puts the project's assistant tab back", red: ["assistantTabBack"] },
