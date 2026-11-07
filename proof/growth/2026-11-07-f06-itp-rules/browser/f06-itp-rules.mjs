@@ -121,7 +121,7 @@ const predictRule = (variant) => Object.entries(STATE_CHECKS).filter(([, steps])
 const LAYER_PREDICTED = {
   "result-hides-issues": Object.keys(STATE_CHECKS).filter((id) => replica(STATE_CHECKS[id]).lines.length > 0 || id === "state1-clean-plan-release-times-compared-as-moments"),
   "backup-drops-drafts": ["restore-brings-back-the-plan-and-the-result"],
-  "draft-save-drops-releasers": ["reload-keeps-the-plan-and-the-result"],
+  "draft-save-drops-releasers": ["reload-keeps-the-plan-and-the-result", "restore-brings-back-the-plan-and-the-result"],
 };
 const predicted = (variant) => (RULE_VARIANTS[variant] ? predictRule(variant) : LAYER_PREDICTED[variant]).slice().sort();
 
