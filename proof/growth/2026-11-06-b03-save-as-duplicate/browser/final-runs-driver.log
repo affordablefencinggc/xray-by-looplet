@@ -1,0 +1,26 @@
+=== green 09:39:43
+xray.b03.copy-isolation/v1 PASS: 2 size(s), 136 checks, 0 red, 16 captures
+=== copy-writes-source 09:41:41
+[desktop-1280x800] refusal: PASS (6 checks, 15s)
+xray.b03.copy-isolation/v1 EXPECTED-RED-CONFIRMED: 2 size(s), 42 checks, 2 red, 8 captures
+77ffb8acc95f0f2b b909d274ec7217d6 38e8247550d133be c9b5c174a21c0a70 
+=== module-identity-kept 09:42:43
+[desktop-1280x800] refusal: PASS (6 checks, 15s)
+xray.b03.copy-isolation/v1 EXPECTED-RED-CONFIRMED: 2 size(s), 42 checks, 2 red, 8 captures
+77ffb8acc95f0f2b b909d274ec7217d6 38e8247550d133be c9b5c174a21c0a70 
+=== identity-fixed 09:43:42
+[desktop-1280x800] refusal: PASS (6 checks, 14s)
+xray.b03.copy-isolation/v1 EXPECTED-RED-CONFIRMED: 2 size(s), 112 checks, 2 red, 12 captures
+77ffb8acc95f0f2b b909d274ec7217d6 38e8247550d133be c9b5c174a21c0a70 
+=== undo-off 09:45:19
+[desktop-1280x800] refusal: PASS (6 checks, 14s)
+xray.b03.copy-isolation/v1 EXPECTED-RED-NOT-AS-DECLARED: 2 size(s), 136 checks, 4 red, 16 captures | {"declared":1,"verdicts":[{"run":"desktop-1280x800","failed":["isolation:full-nothing-left-behind","isolation:library-lists-same-names-apart"],"missed":[],"unexpected":["isolation:library-lists-same-names-apart"]},{"run":"tablet-834x1112","failed":["isolation:full-nothing-left-behind","isolation:library-lists-same-names-apart"],"missed":[],"unexpected":["isolation:library-lists-same-names-apart"]}],"restoredOk":true}
+77ffb8acc95f0f2b b909d274ec7217d6 38e8247550d133be c9b5c174a21c0a70 
+=== display-raw 09:47:14
+[desktop-1280x800] refusal: FAIL refusal-plain-sentence, refusal-no-raw-json (6 checks, 14s)
+xray.b03.copy-isolation/v1 EXPECTED-RED-NOT-AS-DECLARED: 2 size(s), 136 checks, 5 red, 16 captures | {"declared":2,"verdicts":[{"run":"desktop-1280x800","failed":["refusal:refusal-no-raw-json","refusal:refusal-plain-sentence"],"missed":[],"unexpected":[]},{"run":"tablet-834x1112","failed":["isolation:library-lists-same-names-apart","refusal:refusal-no-raw-json","refusal:refusal-plain-sentence"],"missed":[],"unexpected":["isolation:library-lists-same-names-apart"]}],"restoredOk":true}
+77ffb8acc95f0f2b b909d274ec7217d6 38e8247550d133be c9b5c174a21c0a70 
+=== registry-history-fix-removed 09:49:11
+[desktop-1280x800] refusal: PASS (6 checks, 15s)
+xray.b03.copy-isolation/v1 EXPECTED-RED-CONFIRMED: 2 size(s), 40 checks, 4 red, 6 captures
+77ffb8acc95f0f2b b909d274ec7217d6 38e8247550d133be c9b5c174a21c0a70 

@@ -1,0 +1,313 @@
+▶ SC-16 recovery journal
+  ✔ B3 rejects a journal whose sequences go backwards (4.462ms)
+  ✔ B4 rejects two uncommitted entries (0.3784ms)
+  ✔ B8 rolls back the in-flight save and leaves the committed entry (1.1873ms)
+  ✔ Z-10 a rolled-back result names the interrupted save and the bytes it put back, so the person can be told (0.318ms)
+  ✔ Z-10 a save that was interrupted before the target was written still reports it, with the bytes that were never replaced (0.2805ms)
+  ✔ Z-10 an interrupted first write of a record reports that nothing was there before, and removes it (0.253ms)
+  ✔ B9 quarantines two in-flight entries and does not change stored bytes (0.8801ms)
+  ✔ refuses a second staged write while one save is in flight (0.1947ms)
+  ✔ moves a fully committed journal to the next project saved, but refuses while another project's save is in flight (0.5543ms)
+✔ SC-16 recovery journal (9.6437ms)
+▶ Z-10 interrupted save notice
+  ✔ says which confirmed save was put back when the project record had an earlier revision (4.1356ms)
+  ✔ explains the first upgrade of an older record: the older record is back and the upgrade runs again at the next save (0.1636ms)
+  ✔ explains a first write with nothing earlier to put back (0.0903ms)
+  ✔ does not claim a project name for a record it cannot read, and still reports the interrupted save (0.1224ms)
+  ✔ reports a save of anything else in general words, without inventing a project name (0.0944ms)
+  ✔ keeps the note for a reload of the same tab until it is dismissed (0.2591ms)
+  ✔ ignores a stored note that is damaged instead of showing it or throwing (0.055ms)
+✔ Z-10 interrupted save notice (5.1313ms)
+▶ B-03 project note
+  ✔ announces a note as an event any page host can listen for (0.168ms)
+  ✔ ignores an event whose detail is not a title and a body, so a stray event never renders as a note (0.0562ms)
+  ✔ keeps a very long body within a readable size (0.0774ms)
+✔ B-03 project note (0.3609ms)
+▶ B-02 a save that could not be stored leaves the journal exactly as it was
+  ✔ a refused write of the journal entry rethrows, restores the previous journal text and leaves no before-image; the same save then works (0.6303ms)
+  ✖ a refused write of the before-image rethrows, restores the previous journal text and leaves no before-image; the same save then works (1.0669ms)
+  ✖ a refused write of the record itself rethrows, restores the previous journal text and leaves no before-image; the same save then works (0.3692ms)
+  ✖ a refused first-ever save removes the journal it wrote instead of leaving an empty one behind (0.268ms)
+  ✖ a record write the browser silently drops is reported as not stored, with the journal put back and the old bytes untouched (0.3414ms)
+  ✖ when another writer interfered with the record, the entry stays in flight for startup playback (nothing is guessed) (0.2148ms)
+  ✖ when the record cannot be read back, the entry stays in flight (the write may have landed) (0.2229ms)
+  ✔ when the record changed although a write threw, the entry stays in flight (the undo is only for a record that is verifiably as it was) (0.2216ms)
+  ✖ the undo puts the journal back before it removes the before-image, so a crash between the two never leaves an in-flight entry without its before-image (0.196ms)
+  ✖ a crash during the undo (the before-image cannot be removed) leaves a clean journal with an orphan before-image, which startup removes (0.2252ms)
+  ✔ a journal that another window changed in the meantime is not overwritten by the undo (0.1598ms)
+  ✖ a commit that is refused for room (the entry grows by its commit time) puts the record back, leaves no entry in flight, and the save works again (0.2495ms)
+  ✔ a successful stage still leaves the entry in flight, and a crash after it still rolls back or completes exactly as before (0.2701ms)
+  ✖ the project save with room for the journal entry but not the rest is refused, leaves the journal as it was, and the same save works once there is room (17.0042ms)
+  ✖ a project record write the browser silently drops is refused, leaves the journal as it was, and the same save works afterwards (0.5248ms)
+✖ B-02 a save that could not be stored leaves the journal exactly as it was (22.3345ms)
+ℹ tests 34
+ℹ suites 4
+ℹ pass 23
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 528.7168
+
+✖ failing tests:
+
+test at src\studio\persistence\recoveryJournal.test.ts:321:5
+✖ a refused write of the before-image rethrows, restores the previous journal text and leaves no before-image; the same save then works (1.0669ms)
+  AssertionError [ERR_ASSERTION]: journal text, before-image and record are as before the attempt
+  + actual - expected
+  
+    {
+      before: null,
+  +   journal: '{"format":"xray.recovery-journal/v1","projectId":"project-1","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"main","beforeSha256":null,"afterSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","startedAt":"2026-09-22T00:00:00.000Z","committedAt":"2026-09-22T00:00:00.000Z"},{"format":"xray.recovery-journal/v1","sequence":2,"operation":"save-project","targetKey":"main","beforeSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","afterSha256":"fb04dcb6970e4c3d1873de51fd5a50d7bb46b3383113602665c350ec40b5f990","startedAt":"2026-09-22T00:00:01.000Z","committedAt":null}]}',
+  -   journal: '{"format":"xray.recovery-journal/v1","projectId":"project-1","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"main","beforeSha256":null,"afterSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","startedAt":"2026-09-22T00:00:00.000Z","committedAt":"2026-09-22T00:00:00.000Z"}]}',
+      main: 'v1'
+    }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/persistence/recoveryJournal.test.ts:326:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1869:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { journal: '{"format":"xray.recovery-journal/v1","projectId":"project-1","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"main","beforeSha256":null,"afterSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","startedAt":"2026-09-22T00:00:00.000Z","committedAt":"2026-09-22T00:00:00.000Z"},{"format":"xray.recovery-journal/v1","sequence":2,"operation":"save-project","targetKey":"main","beforeSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","afterSha256":"fb04dcb6970e4c3d1873de51fd5a50d7bb46b3383113602665c350ec40b5f990","startedAt":"2026-09-22T00:00:01.000Z","committedAt":null}]}', before: null, main: 'v1' },
+    expected: { journal: '{"format":"xray.recovery-journal/v1","projectId":"project-1","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"main","beforeSha256":null,"afterSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","startedAt":"2026-09-22T00:00:00.000Z","committedAt":"2026-09-22T00:00:00.000Z"}]}', before: null, main: 'v1' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\persistence\recoveryJournal.test.ts:321:5
+✖ a refused write of the record itself rethrows, restores the previous journal text and leaves no before-image; the same save then works (0.3692ms)
+  AssertionError [ERR_ASSERTION]: journal text, before-image and record are as before the attempt
+  + actual - expected
+  
+    {
+  +   before: '{"format":"xray.recovery-journal-before/v1","sequence":2,"targetKey":"main","text":"v1"}',
+  +   journal: '{"format":"xray.recovery-journal/v1","projectId":"project-1","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"main","beforeSha256":null,"afterSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","startedAt":"2026-09-22T00:00:00.000Z","committedAt":"2026-09-22T00:00:00.000Z"},{"format":"xray.recovery-journal/v1","sequence":2,"operation":"save-project","targetKey":"main","beforeSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","afterSha256":"fb04dcb6970e4c3d1873de51fd5a50d7bb46b3383113602665c350ec40b5f990","startedAt":"2026-09-22T00:00:01.000Z","committedAt":null}]}',
+  -   before: null,
+  -   journal: '{"format":"xray.recovery-journal/v1","projectId":"project-1","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"main","beforeSha256":null,"afterSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","startedAt":"2026-09-22T00:00:00.000Z","committedAt":"2026-09-22T00:00:00.000Z"}]}',
+      main: 'v1'
+    }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/persistence/recoveryJournal.test.ts:326:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { journal: '{"format":"xray.recovery-journal/v1","projectId":"project-1","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"main","beforeSha256":null,"afterSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","startedAt":"2026-09-22T00:00:00.000Z","committedAt":"2026-09-22T00:00:00.000Z"},{"format":"xray.recovery-journal/v1","sequence":2,"operation":"save-project","targetKey":"main","beforeSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","afterSha256":"fb04dcb6970e4c3d1873de51fd5a50d7bb46b3383113602665c350ec40b5f990","startedAt":"2026-09-22T00:00:01.000Z","committedAt":null}]}', before: '{"format":"xray.recovery-journal-before/v1","sequence":2,"targetKey":"main","text":"v1"}', main: 'v1' },
+    expected: { journal: '{"format":"xray.recovery-journal/v1","projectId":"project-1","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"main","beforeSha256":null,"afterSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","startedAt":"2026-09-22T00:00:00.000Z","committedAt":"2026-09-22T00:00:00.000Z"}]}', before: null, main: 'v1' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\persistence\recoveryJournal.test.ts:336:3
+✖ a refused first-ever save removes the journal it wrote instead of leaving an empty one behind (0.268ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   before: '{"format":"xray.recovery-journal-before/v1","sequence":1,"targetKey":"main","text":null}',
+  +   journal: '{"format":"xray.recovery-journal/v1","projectId":"project-1","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"main","beforeSha256":null,"afterSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","startedAt":"2026-09-22T00:00:01.000Z","committedAt":null}]}',
+  -   before: null,
+  -   journal: null,
+      main: null
+    }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/persistence/recoveryJournal.test.ts:340:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { journal: '{"format":"xray.recovery-journal/v1","projectId":"project-1","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"main","beforeSha256":null,"afterSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","startedAt":"2026-09-22T00:00:01.000Z","committedAt":null}]}', before: '{"format":"xray.recovery-journal-before/v1","sequence":1,"targetKey":"main","text":null}', main: null },
+    expected: { journal: null, before: null, main: null },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\persistence\recoveryJournal.test.ts:344:3
+✖ a record write the browser silently drops is reported as not stored, with the journal put back and the old bytes untouched (0.3414ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'staged'
+  - 'not-stored'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/persistence/recoveryJournal.test.ts:349:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'staged',
+    expected: 'not-stored',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\persistence\recoveryJournal.test.ts:356:3
+✖ when another writer interfered with the record, the entry stays in flight for startup playback (nothing is guessed) (0.2148ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'staged'
+  - 'not-stored'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/persistence/recoveryJournal.test.ts:360:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'staged',
+    expected: 'not-stored',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\persistence\recoveryJournal.test.ts:365:3
+✖ when the record cannot be read back, the entry stays in flight (the write may have landed) (0.2229ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/persistence/recoveryJournal.test.ts:368:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /Storage read denied/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at src\studio\persistence\recoveryJournal.test.ts:386:3
+✖ the undo puts the journal back before it removes the before-image, so a crash between the two never leaves an in-flight entry without its before-image (0.196ms)
+  AssertionError [ERR_ASSERTION]: operations: set xray.recovery-journal/v1, set xray.recovery-journal-before/v1
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/persistence/recoveryJournal.test.ts:393:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\persistence\recoveryJournal.test.ts:396:3
+✖ a crash during the undo (the before-image cannot be removed) leaves a clean journal with an orphan before-image, which startup removes (0.2252ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '{"format":"xray.recovery-journal/v1","projectId":"project-1","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"main","beforeSha256":null,"afterSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","startedAt":"2026-09-22T00:00:00.000Z","committedAt":"2026-09-22T00:00:00.000Z"},{"format":"xray.recovery-journal/v1","sequence":2,"operation":"save-project","targetKey":"main","beforeSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","afterSha256":"fb04dcb6970e4c3d1873de51fd5a50d7bb46b3383113602665c350ec40b5f990","startedAt":"2026-09-22T00:00:01.000Z","committedAt":null}]}'
+  - '{"format":"xray.recovery-journal/v1","projectId":"project-1","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"main","beforeSha256":null,"afterSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","startedAt":"2026-09-22T00:00:00.000Z","committedAt":"2026-09-22T00:00:00.000Z"}]}'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/persistence/recoveryJournal.test.ts:402:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '{"format":"xray.recovery-journal/v1","projectId":"project-1","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"main","beforeSha256":null,"afterSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","startedAt":"2026-09-22T00:00:00.000Z","committedAt":"2026-09-22T00:00:00.000Z"},{"format":"xray.recovery-journal/v1","sequence":2,"operation":"save-project","targetKey":"main","beforeSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","afterSha256":"fb04dcb6970e4c3d1873de51fd5a50d7bb46b3383113602665c350ec40b5f990","startedAt":"2026-09-22T00:00:01.000Z","committedAt":null}]}',
+    expected: '{"format":"xray.recovery-journal/v1","projectId":"project-1","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"main","beforeSha256":null,"afterSha256":"3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe","startedAt":"2026-09-22T00:00:00.000Z","committedAt":"2026-09-22T00:00:00.000Z"}]}',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\persistence\recoveryJournal.test.ts:417:3
+✖ a commit that is refused for room (the entry grows by its commit time) puts the record back, leaves no entry in flight, and the save works again (0.2495ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/persistence/recoveryJournal.test.ts:424:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\persistence\recoveryJournal.test.ts:450:3
+✖ the project save with room for the journal entry but not the rest is refused, leaves the journal as it was, and the same save works once there is room (17.0042ms)
+  AssertionError [ERR_ASSERTION]: extra 336: the journal is as before the attempt
+  + actual - expected
+  
+  + '{"format":"xray.recovery-journal/v1","projectId":"job-bff40a13-ec97-4866-8495-c135c816df0e","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"xray:fencing-job:v2","beforeSha256":null,"afterSha256":"68fceb2aed574a94ac010d604bb96440935bf085a031ce58659c9bee5b23aae9","startedAt":"2026-11-06T09:04:21.221Z","committedAt":"2026-11-06T09:04:21.221Z"},{"format":"xray.recovery-journal/v1","sequence":2,"operation":"save-project","targetKey":"xray:fencing-job:v2","beforeSha256":"68fceb2aed574a94ac010d604bb96440935bf085a031ce58659c9bee5b23aae9","afterSha256":"a7783a017c8d5e9239577b4bc0f669bd28ccf8e5265a2af233145780372ed5ea","startedAt":"2026-11-06T09:04:21.221Z","committedAt":null}]}'
+  - '{"format":"xray.recovery-journal/v1","projectId":"job-bff40a13-ec97-4866-8495-c135c816df0e","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"xray:fencing-job:v2","beforeSha256":null,"afterSha256":"68fceb2aed574a94ac010d604bb96440935bf085a031ce58659c9bee5b23aae9","startedAt":"2026-11-06T09:04:21.221Z","committedAt":"2026-11-06T09:04:21.221Z"}]}'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/persistence/recoveryJournal.test.ts:465:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '{"format":"xray.recovery-journal/v1","projectId":"job-bff40a13-ec97-4866-8495-c135c816df0e","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"xray:fencing-job:v2","beforeSha256":null,"afterSha256":"68fceb2aed574a94ac010d604bb96440935bf085a031ce58659c9bee5b23aae9","startedAt":"2026-11-06T09:04:21.221Z","committedAt":"2026-11-06T09:04:21.221Z"},{"format":"xray.recovery-journal/v1","sequence":2,"operation":"save-project","targetKey":"xray:fencing-job:v2","beforeSha256":"68fceb2aed574a94ac010d604bb96440935bf085a031ce58659c9bee5b23aae9","afterSha256":"a7783a017c8d5e9239577b4bc0f669bd28ccf8e5265a2af233145780372ed5ea","startedAt":"2026-11-06T09:04:21.221Z","committedAt":null}]}',
+    expected: '{"format":"xray.recovery-journal/v1","projectId":"job-bff40a13-ec97-4866-8495-c135c816df0e","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"xray:fencing-job:v2","beforeSha256":null,"afterSha256":"68fceb2aed574a94ac010d604bb96440935bf085a031ce58659c9bee5b23aae9","startedAt":"2026-11-06T09:04:21.221Z","committedAt":"2026-11-06T09:04:21.221Z"}]}',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\persistence\recoveryJournal.test.ts:476:3
+✖ a project record write the browser silently drops is refused, leaves the journal as it was, and the same save works afterwards (0.5248ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   before: '{"format":"xray.recovery-journal-before/v1","sequence":2,"targetKey":"xray:fencing-job:v2","text":"{\\"schemaVersion\\":2,\\"id\\":\\"job-6d888f1e-036a-4383-b61c-099e761ce5fd\\",\\"revision\\":1,\\"name\\":\\"New project\\",\\"trade\\":\\"general\\",\\"status\\":\\"draft\\",\\"createdAt\\":\\"2026-09-22T00:00:00.000Z\\",\\"updatedAt\\":\\"2026-09-22T00:00:00.000Z\\",\\"disciplineId\\":\\"auto\\",\\"site\\":{\\"address\\":\\"\\",\\"estimator\\":\\"\\",\\"inspectionDate\\":\\"\\",\\"notes\\":\\"\\"},\\"documents\\":[{\\"id\\":\\"doc-sample\\",\\"name\\":\\"No source plan\\",\\"kind\\":\\"pdf\\",\\"importedAt\\":\\"2026-09-22T00:00:00.000Z\\",\\"pageCount\\":1,\\"sha256\\":null,\\"source\\":\\"sample\\"}],\\"activeDocumentId\\":\\"doc-sample\\",\\"calibrations\\":[{\\"sheet\\":0,\\"pageRotationDeg\\":0,\\"metresPerUnit\\":1,\\"source\\":\\"unverified\\",\\"confidence\\":0,\\"locked\\":false,\\"knownDistanceM\\":null,\\"points\\":null,\\"transform\\":{\\"a\\":1,\\"b\\":0,\\"c\\":0,\\"d\\":1,\\"e\\":0,\\"f\\":0},\\"inputDistance\\":null,\\"candidates\\":[],\\"selectedCandidateId\\":null,\\"conflict\\":null}],\\"runs\\":[],\\"gates\\":[],\\"photos\\":[],\\"bom\\":[],\\"quoteDraft\\":null,\\"revisionHistory\\":[]}"}',
+  +   journal: '{"format":"xray.recovery-journal/v1","projectId":"job-6d888f1e-036a-4383-b61c-099e761ce5fd","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"xray:fencing-job:v2","beforeSha256":null,"afterSha256":"e2f4adf762b842ef427f086f78e44bab9a631b2202a888b7a79a2ba564e50773","startedAt":"2026-11-06T09:04:21.221Z","committedAt":"2026-11-06T09:04:21.221Z"},{"format":"xray.recovery-journal/v1","sequence":2,"operation":"save-project","targetKey":"xray:fencing-job:v2","beforeSha256":"e2f4adf762b842ef427f086f78e44bab9a631b2202a888b7a79a2ba564e50773","afterSha256":"15d166787a692c21304c160039b85ec197e6b59064944b0225332df722281a57","startedAt":"2026-11-06T09:04:21.221Z","committedAt":null}]}'
+  -   before: null,
+  -   journal: '{"format":"xray.recovery-journal/v1","projectId":"job-6d888f1e-036a-4383-b61c-099e761ce5fd","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"xray:fencing-job:v2","beforeSha256":null,"afterSha256":"e2f4adf762b842ef427f086f78e44bab9a631b2202a888b7a79a2ba564e50773","startedAt":"2026-11-06T09:04:21.221Z","committedAt":"2026-11-06T09:04:21.221Z"}]}'
+    }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/persistence/recoveryJournal.test.ts:487:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { journal: '{"format":"xray.recovery-journal/v1","projectId":"job-6d888f1e-036a-4383-b61c-099e761ce5fd","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"xray:fencing-job:v2","beforeSha256":null,"afterSha256":"e2f4adf762b842ef427f086f78e44bab9a631b2202a888b7a79a2ba564e50773","startedAt":"2026-11-06T09:04:21.221Z","committedAt":"2026-11-06T09:04:21.221Z"},{"format":"xray.recovery-journal/v1","sequence":2,"operation":"save-project","targetKey":"xray:fencing-job:v2","beforeSha256":"e2f4adf762b842ef427f086f78e44bab9a631b2202a888b7a79a2ba564e50773","afterSha256":"15d166787a692c21304c160039b85ec197e6b59064944b0225332df722281a57","startedAt":"2026-11-06T09:04:21.221Z","committedAt":null}]}', before: '{"format":"xray.recovery-journal-before/v1","sequence":2,"targetKey":"xray:fencing-job:v2","text":"{\\"schemaVersion\\":2,\\"id\\":\\"job-6d888f1e-036a-4383-b61c-099e761ce5fd\\",\\"revision\\":1,\\"name\\":\\"New project\\",\\"trade\\":\\"general\\",\\"status\\":\\"draft\\",\\"createdAt\\":\\"2026-09-22T00:00:00.000Z\\",\\"updatedAt\\":\\"2026-09-22T00:00:00.000Z\\",\\"disciplineId\\":\\"auto\\",\\"site\\":{\\"address\\":\\"\\",\\"estimator\\":\\"\\",\\"inspectionDate\\":\\"\\",\\"notes\\":\\"\\"},\\"documents\\":[{\\"id\\":\\"doc-sample\\",\\"name\\":\\"No source plan\\",\\"kind\\":\\"pdf\\",\\"importedAt\\":\\"2026-09-22T00:00:00.000Z\\",\\"pageCount\\":1,\\"sha256\\":null,\\"source\\":\\"sample\\"}],\\"activeDocumentId\\":\\"doc-sample\\",\\"calibrations\\":[{\\"sheet\\":0,\\"pageRotationDeg\\":0,\\"metresPerUnit\\":1,\\"source\\":\\"unverified\\",\\"confidence\\":0,\\"locked\\":false,\\"knownDistanceM\\":null,\\"points\\":null,\\"transform\\":{\\"a\\":1,\\"b\\":0,\\"c\\":0,\\"d\\":1,\\"e\\":0,\\"f\\":0},\\"inputDistance\\":null,\\"candidates\\":[],\\"selectedCandidateId\\":null,\\"conflict\\":null}],\\"runs\\":[],\\"gates\\":[],\\"photos\\":[],\\"bom\\":[],\\"quoteDraft\\":null,\\"revisionHistory\\":[]}"}' },
+    expected: { journal: '{"format":"xray.recovery-journal/v1","projectId":"job-6d888f1e-036a-4383-b61c-099e761ce5fd","entries":[{"format":"xray.recovery-journal/v1","sequence":1,"operation":"save-project","targetKey":"xray:fencing-job:v2","beforeSha256":null,"afterSha256":"e2f4adf762b842ef427f086f78e44bab9a631b2202a888b7a79a2ba564e50773","startedAt":"2026-11-06T09:04:21.221Z","committedAt":"2026-11-06T09:04:21.221Z"}]}', before: null },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

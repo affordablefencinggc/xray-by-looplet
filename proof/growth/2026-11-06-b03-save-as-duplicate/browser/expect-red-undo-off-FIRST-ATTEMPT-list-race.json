@@ -1,0 +1,983 @@
+{
+  "schema": "xray.b03.copy-isolation/v1",
+  "mode": "expect-red",
+  "variant": "undo-off",
+  "tag": "green",
+  "baseUrl": "http://127.0.0.1:8124/",
+  "startedAt": "2026-11-06T23:45:19.590Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b03-copy-isolation.mjs",
+    "sha256": "9ae46a3c7ddede4793dd20063b8a098570e99d5160298bd9c866f41f7cd017b7"
+  },
+  "source": {
+    "commit": "e0eba0c78f0855d700ec9c517791cb1fa511f280",
+    "subject": "proof(B-03): amend the identity-kept declaration after its first run, make the refusal fixture and the break restore crash-safe",
+    "changes": "",
+    "codeChanges": "",
+    "changesAfterRun": ""
+  },
+  "fixtures": {
+    "plan": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198",
+    "rates": "ec7e6a50031093d7a69efed645ad8007f375b28732fd11eb4b0adb578631d807"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "cases": [
+        {
+          "id": "isolation",
+          "title": "a copy has its own identity and shares no record: duplicate, edit each side, copy of a copy, delete in both directions, odd names and a full browser",
+          "steps": [
+            {
+              "id": "setup-source-has-real-work",
+              "pass": true,
+              "text": "source job-aab2450d named \"Isolation source\": {\"id\":\"job-aab2450d-2866-4f82-a86a-25fc3876ea19\",\"name\":\"Isolation source\",\"imported\":1,\"photos\":1,\"items\":[\"Source item\"]}"
+            },
+            {
+              "id": "setup-source-families",
+              "pass": true,
+              "text": "11 stored record families for the source: x.model-section/v1:<ID>:1 x.model-section/v1:<ID>:2 x.model-visibility/v1:<ID>:1 x.model-visibility/v1:<ID>:2 x.sheet-lifecycle.v1:[\"<ID>\",\"document-e0f783bf-5f75-4f15-8f65-b4f5ca35b26b\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"2026-11-06T23:45:26.989Z\",1] x:architect:history:v1:<ID> x:architect:v1:<ID"
+            },
+            {
+              "id": "setup-source-idb",
+              "pass": true,
+              "text": "IndexedDB records of the source: plan content 1, photo content 1"
+            },
+            {
+              "id": "review-starts-as-name-copy",
+              "pass": true,
+              "text": "the name starts as \"Isolation source copy\""
+            },
+            {
+              "id": "review-empty-name-blocked",
+              "pass": true,
+              "text": "Create copy disabled for an empty name: true"
+            },
+            {
+              "id": "review-blank-name-blocked",
+              "pass": true,
+              "text": "Create copy disabled for a blank name: true"
+            },
+            {
+              "id": "review-cancel-creates-nothing",
+              "pass": true,
+              "text": "registry ids unchanged true; every record of the source untouched: yes"
+            },
+            {
+              "id": "review-reload-creates-nothing",
+              "pass": true,
+              "text": "after a reload with the review open: registry ids unchanged true; source untouched: yes; open project true"
+            },
+            {
+              "id": "full-precondition",
+              "pass": true,
+              "text": "storage filled: slack left false"
+            },
+            {
+              "id": "full-refused-with-a-reason",
+              "pass": true,
+              "text": "alert: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:price-books:v1:job-88a982fa-20ba-462f-92e9-1c6500eb1028' exceeded the quota."
+            },
+            {
+              "id": "observe-full-raw-exception",
+              "pass": true,
+              "text": "OBSERVATION: the refusal shows the browser's own exception text instead of a sentence (the same family as B-13 defect D2): true"
+            },
+            {
+              "id": "full-source-still-open",
+              "pass": true,
+              "text": "the source is still the open project: true; registry ids unchanged true"
+            },
+            {
+              "id": "full-nothing-left-behind",
+              "pass": false,
+              "text": "records added, removed or changed anywhere (localStorage and IndexedDB, filler and screen preferences left out): added idb:xray-photo-content-v2/project-photo-content|[\"job-88a982fa-20ba-462f-92e9-1c6500eb1028\",\"photo-c8b11a37-0030-40c5-b8ff-f9d6d836aeef\"], added idb:xray-plan-content-v1/projectDocuments|[\"job-88a982fa-20ba-462f-92e9-1c6500eb1028\",\"document-e0f783bf-5f75-4f15-8f65-b4f5ca35b26b\"]"
+            },
+            {
+              "id": "copy-new-identity",
+              "pass": true,
+              "text": "copy job-afb9affc named \"Isolation copy\"; new id true; exactly one new registry entry after a double click (the open project is listed once it has been switched away from): true"
+            },
+            {
+              "id": "src-untouched-after-duplicate",
+              "pass": true,
+              "text": "every record of the source (localStorage, IndexedDB; registry, active slot, journal and screen preferences left out) as before: yes"
+            },
+            {
+              "id": "src-record-moved-to-shelf-unchanged",
+              "pass": true,
+              "text": "the source's project record on the shelf equals the record it had as the open project: true"
+            },
+            {
+              "id": "copy-records-never-mention-source",
+              "pass": true,
+              "text": "records that mention both ids (registry, active slot, journal and the source's shelf left out): none"
+            },
+            {
+              "id": "no-record-held-by-both",
+              "pass": true,
+              "text": "keys held by both projects: none"
+            },
+            {
+              "id": "copy-records-are-keyed-by-the-copy",
+              "pass": true,
+              "text": "records that mention the copy only in their text, not in their key: none"
+            },
+            {
+              "id": "copy-has-each-carried-family",
+              "pass": true,
+              "text": "families the source has and the copy lacks that the review says are carried: none; not carried (named on screen): xray.model-section/v1:<ID>:1, xray.model-section/v1:<ID>:2, xray.model-visibility/v1:<ID>:1, xray.model-visibility/v1:<ID>:2, xray:architect:history:v1:<ID>; the copy only: none"
+            },
+            {
+              "id": "copy-idb-records",
+              "pass": true,
+              "text": "IndexedDB records of the copy: plan content 1 (source 1), photo content 1 (source 1)"
+            },
+            {
+              "id": "copy-assets-ready",
+              "pass": true,
+              "text": "the copy's drawing ready, photos ready"
+            },
+            {
+              "id": "observe-global-records-changed-by-duplicate",
+              "pass": true,
+              "text": "OBSERVATION: records that mention neither project and changed (or appeared) with the duplicate: added idb:xray-photo-content-v2/project-photo-content|[\"job-88a982fa-20ba-462f-92e9-1c6500eb1028\",\"photo-c8b11a37-0030-40c5-b8ff-f9d6d836aeef\"], added idb:xray-plan-content-v1/projectDocuments|[\"job-88a982fa-20ba-462f-92e9-1c6500eb1028\",\"document-e0f783bf-5f75-4f15-8f65-b4f5ca35b26b\"]"
+            },
+            {
+              "id": "copy-project-record",
+              "pass": true,
+              "text": "the copy's record: id true, name \"Isolation copy\", revision 1, history mentions the source by name: true"
+            },
+            {
+              "id": "copy-edit-rename-source-untouched",
+              "pass": true,
+              "text": "the copy renamed through the Project dialog: every record of the source untouched: yes"
+            },
+            {
+              "id": "copy-edit-rename-landed",
+              "pass": true,
+              "text": "the copy renamed through the Project dialog: changed records of the copy none; its record holds the new name"
+            },
+            {
+              "id": "copy-edit-takeoff-item-source-untouched",
+              "pass": true,
+              "text": "a takeoff item typed in the copy: every record of the source untouched: yes"
+            },
+            {
+              "id": "copy-edit-takeoff-item-landed",
+              "pass": true,
+              "text": "a takeoff item typed in the copy: changed records of the copy none; its record holds the item"
+            },
+            {
+              "id": "copy-edit-sheet-name-source-untouched",
+              "pass": true,
+              "text": "the copy's sheet renamed: every record of the source untouched: yes"
+            },
+            {
+              "id": "copy-edit-sheet-name-landed",
+              "pass": true,
+              "text": "the copy's sheet renamed: changed records of the copy changed local|xray.sheet-lifecycle.v1:[\"job-afb9affc-f710-4776-8234-f91197cf6254\",\"document-e0f783bf-5f75-4f15-8f65-b4f5ca35b26b\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"20; its sheet record changed"
+            },
+            {
+              "id": "copy-edit-price-line-source-untouched",
+              "pass": true,
+              "text": "a second priced line in the copy's price book: every record of the source untouched: yes"
+            },
+            {
+              "id": "copy-edit-price-line-landed",
+              "pass": true,
+              "text": "a second priced line in the copy's price book: changed records of the copy changed local|xray:price-books:v1:job-afb9affc-f710-4776-8234-f91197cf6254; its price book changed"
+            },
+            {
+              "id": "copy-edit-photo-source-untouched",
+              "pass": true,
+              "text": "a second evidence photo added to the copy: every record of the source untouched: yes"
+            },
+            {
+              "id": "copy-edit-photo-landed",
+              "pass": true,
+              "text": "a second evidence photo added to the copy: changed records of the copy added idb:xray-photo-content-v2/project-photo-content|[\"job-afb9affc-f710-4776-8234-f91197cf6254\",\"photo-008330df-8499-49ea-ac12-f87cca2af4ef\"]; its photo originals 1 -> 2"
+            },
+            {
+              "id": "copy-edit-colour-source-untouched",
+              "pass": true,
+              "text": "the copy's workspace colour set to Cream: every record of the source untouched: yes"
+            },
+            {
+              "id": "copy-edit-colour-landed",
+              "pass": true,
+              "text": "the copy's workspace colour set to Cream: changed records of the copy changed local|xray:project-workspace-settings:v1:job-afb9affc-f710-4776-8234-f91197cf6254; its workspace settings changed"
+            },
+            {
+              "id": "source-reopened-as-before",
+              "pass": true,
+              "text": "the source's records after reopening: all as before the duplicate; its project record equals the one before the duplicate: true"
+            },
+            {
+              "id": "source-edit-rename-copy-untouched",
+              "pass": true,
+              "text": "the source renamed: every record of the copy untouched: yes"
+            },
+            {
+              "id": "source-edit-rename-landed",
+              "pass": true,
+              "text": "the source renamed: changed records of the source none; its record holds the new name"
+            },
+            {
+              "id": "source-edit-takeoff-item-copy-untouched",
+              "pass": true,
+              "text": "a takeoff item typed in the source: every record of the copy untouched: yes"
+            },
+            {
+              "id": "source-edit-takeoff-item-landed",
+              "pass": true,
+              "text": "a takeoff item typed in the source: changed records of the source none; its record holds the item"
+            },
+            {
+              "id": "source-edit-sheet-name-copy-untouched",
+              "pass": true,
+              "text": "the source's sheet renamed: every record of the copy untouched: yes"
+            },
+            {
+              "id": "source-edit-sheet-name-landed",
+              "pass": true,
+              "text": "the source's sheet renamed: changed records of the source changed local|xray.sheet-lifecycle.v1:[\"job-aab2450d-2866-4f82-a86a-25fc3876ea19\",\"document-e0f783bf-5f75-4f15-8f65-b4f5ca35b26b\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"20; its sheet record changed"
+            },
+            {
+              "id": "source-edit-price-line-copy-untouched",
+              "pass": true,
+              "text": "a second priced line in the source's price book: every record of the copy untouched: yes"
+            },
+            {
+              "id": "source-edit-price-line-landed",
+              "pass": true,
+              "text": "a second priced line in the source's price book: changed records of the source changed local|xray:price-books:v1:job-aab2450d-2866-4f82-a86a-25fc3876ea19; its price book changed"
+            },
+            {
+              "id": "source-edit-photo-copy-untouched",
+              "pass": true,
+              "text": "a second evidence photo added to the source: every record of the copy untouched: yes"
+            },
+            {
+              "id": "source-edit-photo-landed",
+              "pass": true,
+              "text": "a second evidence photo added to the source: changed records of the source added idb:xray-photo-content-v2/project-photo-content|[\"job-aab2450d-2866-4f82-a86a-25fc3876ea19\",\"photo-4e4d3541-ce10-4232-a453-761b14e4bc0f\"]; its photo originals 1 -> 2"
+            },
+            {
+              "id": "source-edit-colour-copy-untouched",
+              "pass": true,
+              "text": "the source's workspace colour set to Cream: every record of the copy untouched: yes"
+            },
+            {
+              "id": "source-edit-colour-landed",
+              "pass": true,
+              "text": "the source's workspace colour set to Cream: changed records of the source changed local|xray:project-workspace-settings:v1:job-aab2450d-2866-4f82-a86a-25fc3876ea19; its workspace settings changed"
+            },
+            {
+              "id": "second-copy-new-identity",
+              "pass": true,
+              "text": "second copy job-97aac2ce; ids distinct true; names [\"Source renamed\",\"Copy renamed\",\"Source renamed\"]"
+            },
+            {
+              "id": "second-copy-others-untouched",
+              "pass": true,
+              "text": "source untouched: yes; first copy untouched: yes"
+            },
+            {
+              "id": "library-lists-same-names-apart",
+              "pass": false,
+              "text": "library rows [\"Source renamed\"]; ids shown"
+            },
+            {
+              "id": "same-name-marker-stays-in-its-project",
+              "pass": true,
+              "text": "the marker is in the second copy's record only: copy2 true, source false, first copy false"
+            },
+            {
+              "id": "long-name-copy-of-a-copy",
+              "pass": true,
+              "text": "copy of a copy job-b2d50d01: typed 250 characters, stored name 200 characters equal to the first 200 typed: true; the marker travelled: true"
+            },
+            {
+              "id": "copy-of-a-copy-others-untouched",
+              "pass": true,
+              "text": "source untouched; first copy untouched; second copy untouched"
+            },
+            {
+              "id": "delete-first-copy-others-untouched",
+              "pass": true,
+              "text": "source untouched; second copy untouched; copy of a copy untouched"
+            },
+            {
+              "id": "delete-first-copy-leaves-nothing",
+              "pass": true,
+              "text": "records that still mention the deleted copy: none; registry lists it: false"
+            },
+            {
+              "id": "delete-first-copy-open-project-ready",
+              "pass": true,
+              "text": "the open project (copy of a copy): drawing ready, photos ready,ready"
+            },
+            {
+              "id": "delete-source-copies-untouched",
+              "pass": true,
+              "text": "second copy untouched; copy of a copy untouched"
+            },
+            {
+              "id": "delete-source-leaves-nothing",
+              "pass": true,
+              "text": "records that still mention the deleted source: none"
+            },
+            {
+              "id": "delete-source-copies-keep-their-bytes",
+              "pass": true,
+              "text": "IndexedDB records after both deletes: second copy plan 1 photos 2; copy of a copy plan 1 photos 2"
+            },
+            {
+              "id": "second-copy-opens-with-its-own-work",
+              "pass": true,
+              "text": "after the source is gone: second copy opens with 1 drawing, 2 photos, items [\"Source item\",\"Source only item\",\"Second copy marker\"]; drawing ready, photos ready,ready"
+            }
+          ],
+          "shots": [
+            "01-save-a-copy-review-blank.png",
+            "02-full-refused.png",
+            "03-copy-open.png",
+            "04-copy-edited.png",
+            "05-source-edited.png",
+            "06-same-name-library.png",
+            "07-second-copy-after-source-deleted.png"
+          ],
+          "seconds": 100
+        },
+        {
+          "id": "refusal",
+          "title": "a copy refused because a record fails its checks says so in one plain sentence, never the raw JSON, and writes nothing",
+          "steps": [
+            {
+              "id": "refusal-fixture-served",
+              "pass": true,
+              "text": "the page was served the registry module without the history line: removed by the fixture 1 time(s), already absent from the source 0 time(s)"
+            },
+            {
+              "id": "refusal-alert-shown",
+              "pass": true,
+              "text": "alert: The copy was not made. This project's saved record did not pass its checks, so nothing was written and the original is unchanged."
+            },
+            {
+              "id": "refusal-plain-sentence",
+              "pass": true,
+              "text": "the alert is exactly the plain sentence for a refused copy: true"
+            },
+            {
+              "id": "refusal-no-raw-json",
+              "pass": true,
+              "text": "no JSON characters or issue words on the screen: brackets/braces/quotes false, issue words false"
+            },
+            {
+              "id": "refusal-nothing-written",
+              "pass": true,
+              "text": "records added, removed or changed anywhere (registry, active slot, journal and screen preferences left out): none"
+            },
+            {
+              "id": "refusal-source-still-open",
+              "pass": true,
+              "text": "the source is still the open project: true; registry ids true"
+            }
+          ],
+          "shots": [
+            "08-refused-copy-plain-sentence.png"
+          ],
+          "seconds": 14
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "cases": [
+        {
+          "id": "isolation",
+          "title": "a copy has its own identity and shares no record: duplicate, edit each side, copy of a copy, delete in both directions, odd names and a full browser",
+          "steps": [
+            {
+              "id": "setup-source-has-real-work",
+              "pass": true,
+              "text": "source job-a05cdb97 named \"Isolation source\": {\"id\":\"job-a05cdb97-7fa9-492b-b370-70b38d93d504\",\"name\":\"Isolation source\",\"imported\":1,\"photos\":1,\"items\":[\"Source item\"]}"
+            },
+            {
+              "id": "setup-source-families",
+              "pass": true,
+              "text": "11 stored record families for the source: x.model-section/v1:<ID>:1 x.model-section/v1:<ID>:2 x.model-visibility/v1:<ID>:1 x.model-visibility/v1:<ID>:2 x.sheet-lifecycle.v1:[\"<ID>\",\"document-bdcd26a5-175e-4f63-8124-a386a537cd96\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"2026-11-06T23:45:27.022Z\",1] x:architect:history:v1:<ID> x:architect:v1:<ID"
+            },
+            {
+              "id": "setup-source-idb",
+              "pass": true,
+              "text": "IndexedDB records of the source: plan content 1, photo content 1"
+            },
+            {
+              "id": "review-starts-as-name-copy",
+              "pass": true,
+              "text": "the name starts as \"Isolation source copy\""
+            },
+            {
+              "id": "review-empty-name-blocked",
+              "pass": true,
+              "text": "Create copy disabled for an empty name: true"
+            },
+            {
+              "id": "review-blank-name-blocked",
+              "pass": true,
+              "text": "Create copy disabled for a blank name: true"
+            },
+            {
+              "id": "review-cancel-creates-nothing",
+              "pass": true,
+              "text": "registry ids unchanged true; every record of the source untouched: yes"
+            },
+            {
+              "id": "review-reload-creates-nothing",
+              "pass": true,
+              "text": "after a reload with the review open: registry ids unchanged true; source untouched: yes; open project true"
+            },
+            {
+              "id": "full-precondition",
+              "pass": true,
+              "text": "storage filled: slack left false"
+            },
+            {
+              "id": "full-refused-with-a-reason",
+              "pass": true,
+              "text": "alert: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:price-books:v1:job-daa42d58-09d8-4680-9937-1857355ea065' exceeded the quota."
+            },
+            {
+              "id": "observe-full-raw-exception",
+              "pass": true,
+              "text": "OBSERVATION: the refusal shows the browser's own exception text instead of a sentence (the same family as B-13 defect D2): true"
+            },
+            {
+              "id": "full-source-still-open",
+              "pass": true,
+              "text": "the source is still the open project: true; registry ids unchanged true"
+            },
+            {
+              "id": "full-nothing-left-behind",
+              "pass": false,
+              "text": "records added, removed or changed anywhere (localStorage and IndexedDB, filler and screen preferences left out): added idb:xray-photo-content-v2/project-photo-content|[\"job-daa42d58-09d8-4680-9937-1857355ea065\",\"photo-bbd48219-6909-497d-a83f-66cc1cf405be\"], added idb:xray-plan-content-v1/projectDocuments|[\"job-daa42d58-09d8-4680-9937-1857355ea065\",\"document-bdcd26a5-175e-4f63-8124-a386a537cd96\"]"
+            },
+            {
+              "id": "copy-new-identity",
+              "pass": true,
+              "text": "copy job-df62b0fc named \"Isolation copy\"; new id true; exactly one new registry entry after a double click (the open project is listed once it has been switched away from): true"
+            },
+            {
+              "id": "src-untouched-after-duplicate",
+              "pass": true,
+              "text": "every record of the source (localStorage, IndexedDB; registry, active slot, journal and screen preferences left out) as before: yes"
+            },
+            {
+              "id": "src-record-moved-to-shelf-unchanged",
+              "pass": true,
+              "text": "the source's project record on the shelf equals the record it had as the open project: true"
+            },
+            {
+              "id": "copy-records-never-mention-source",
+              "pass": true,
+              "text": "records that mention both ids (registry, active slot, journal and the source's shelf left out): none"
+            },
+            {
+              "id": "no-record-held-by-both",
+              "pass": true,
+              "text": "keys held by both projects: none"
+            },
+            {
+              "id": "copy-records-are-keyed-by-the-copy",
+              "pass": true,
+              "text": "records that mention the copy only in their text, not in their key: none"
+            },
+            {
+              "id": "copy-has-each-carried-family",
+              "pass": true,
+              "text": "families the source has and the copy lacks that the review says are carried: none; not carried (named on screen): xray.model-section/v1:<ID>:1, xray.model-section/v1:<ID>:2, xray.model-visibility/v1:<ID>:1, xray.model-visibility/v1:<ID>:2, xray:architect:history:v1:<ID>; the copy only: none"
+            },
+            {
+              "id": "copy-idb-records",
+              "pass": true,
+              "text": "IndexedDB records of the copy: plan content 1 (source 1), photo content 1 (source 1)"
+            },
+            {
+              "id": "copy-assets-ready",
+              "pass": true,
+              "text": "the copy's drawing ready, photos ready"
+            },
+            {
+              "id": "observe-global-records-changed-by-duplicate",
+              "pass": true,
+              "text": "OBSERVATION: records that mention neither project and changed (or appeared) with the duplicate: added idb:xray-photo-content-v2/project-photo-content|[\"job-daa42d58-09d8-4680-9937-1857355ea065\",\"photo-bbd48219-6909-497d-a83f-66cc1cf405be\"], added idb:xray-plan-content-v1/projectDocuments|[\"job-daa42d58-09d8-4680-9937-1857355ea065\",\"document-bdcd26a5-175e-4f63-8124-a386a537cd96\"]"
+            },
+            {
+              "id": "copy-project-record",
+              "pass": true,
+              "text": "the copy's record: id true, name \"Isolation copy\", revision 1, history mentions the source by name: true"
+            },
+            {
+              "id": "copy-edit-rename-source-untouched",
+              "pass": true,
+              "text": "the copy renamed through the Project dialog: every record of the source untouched: yes"
+            },
+            {
+              "id": "copy-edit-rename-landed",
+              "pass": true,
+              "text": "the copy renamed through the Project dialog: changed records of the copy none; its record holds the new name"
+            },
+            {
+              "id": "copy-edit-takeoff-item-source-untouched",
+              "pass": true,
+              "text": "a takeoff item typed in the copy: every record of the source untouched: yes"
+            },
+            {
+              "id": "copy-edit-takeoff-item-landed",
+              "pass": true,
+              "text": "a takeoff item typed in the copy: changed records of the copy none; its record holds the item"
+            },
+            {
+              "id": "copy-edit-sheet-name-source-untouched",
+              "pass": true,
+              "text": "the copy's sheet renamed: every record of the source untouched: yes"
+            },
+            {
+              "id": "copy-edit-sheet-name-landed",
+              "pass": true,
+              "text": "the copy's sheet renamed: changed records of the copy changed local|xray.sheet-lifecycle.v1:[\"job-df62b0fc-53b6-4fc3-ac28-2a4248f3b4fb\",\"document-bdcd26a5-175e-4f63-8124-a386a537cd96\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"20; its sheet record changed"
+            },
+            {
+              "id": "copy-edit-price-line-source-untouched",
+              "pass": true,
+              "text": "a second priced line in the copy's price book: every record of the source untouched: yes"
+            },
+            {
+              "id": "copy-edit-price-line-landed",
+              "pass": true,
+              "text": "a second priced line in the copy's price book: changed records of the copy changed local|xray:price-books:v1:job-df62b0fc-53b6-4fc3-ac28-2a4248f3b4fb; its price book changed"
+            },
+            {
+              "id": "copy-edit-photo-source-untouched",
+              "pass": true,
+              "text": "a second evidence photo added to the copy: every record of the source untouched: yes"
+            },
+            {
+              "id": "copy-edit-photo-landed",
+              "pass": true,
+              "text": "a second evidence photo added to the copy: changed records of the copy added idb:xray-photo-content-v2/project-photo-content|[\"job-df62b0fc-53b6-4fc3-ac28-2a4248f3b4fb\",\"photo-26aaf662-dd77-4124-a9e2-04751731187d\"]; its photo originals 1 -> 2"
+            },
+            {
+              "id": "copy-edit-colour-source-untouched",
+              "pass": true,
+              "text": "the copy's workspace colour set to Cream: every record of the source untouched: yes"
+            },
+            {
+              "id": "copy-edit-colour-landed",
+              "pass": true,
+              "text": "the copy's workspace colour set to Cream: changed records of the copy changed local|xray:project-workspace-settings:v1:job-df62b0fc-53b6-4fc3-ac28-2a4248f3b4fb; its workspace settings changed"
+            },
+            {
+              "id": "source-reopened-as-before",
+              "pass": true,
+              "text": "the source's records after reopening: all as before the duplicate; its project record equals the one before the duplicate: true"
+            },
+            {
+              "id": "source-edit-rename-copy-untouched",
+              "pass": true,
+              "text": "the source renamed: every record of the copy untouched: yes"
+            },
+            {
+              "id": "source-edit-rename-landed",
+              "pass": true,
+              "text": "the source renamed: changed records of the source none; its record holds the new name"
+            },
+            {
+              "id": "source-edit-takeoff-item-copy-untouched",
+              "pass": true,
+              "text": "a takeoff item typed in the source: every record of the copy untouched: yes"
+            },
+            {
+              "id": "source-edit-takeoff-item-landed",
+              "pass": true,
+              "text": "a takeoff item typed in the source: changed records of the source none; its record holds the item"
+            },
+            {
+              "id": "source-edit-sheet-name-copy-untouched",
+              "pass": true,
+              "text": "the source's sheet renamed: every record of the copy untouched: yes"
+            },
+            {
+              "id": "source-edit-sheet-name-landed",
+              "pass": true,
+              "text": "the source's sheet renamed: changed records of the source changed local|xray.sheet-lifecycle.v1:[\"job-a05cdb97-7fa9-492b-b370-70b38d93d504\",\"document-bdcd26a5-175e-4f63-8124-a386a537cd96\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"20; its sheet record changed"
+            },
+            {
+              "id": "source-edit-price-line-copy-untouched",
+              "pass": true,
+              "text": "a second priced line in the source's price book: every record of the copy untouched: yes"
+            },
+            {
+              "id": "source-edit-price-line-landed",
+              "pass": true,
+              "text": "a second priced line in the source's price book: changed records of the source changed local|xray:price-books:v1:job-a05cdb97-7fa9-492b-b370-70b38d93d504; its price book changed"
+            },
+            {
+              "id": "source-edit-photo-copy-untouched",
+              "pass": true,
+              "text": "a second evidence photo added to the source: every record of the copy untouched: yes"
+            },
+            {
+              "id": "source-edit-photo-landed",
+              "pass": true,
+              "text": "a second evidence photo added to the source: changed records of the source added idb:xray-photo-content-v2/project-photo-content|[\"job-a05cdb97-7fa9-492b-b370-70b38d93d504\",\"photo-ce26abd7-d41c-414e-9151-8e7b0a91f350\"]; its photo originals 1 -> 2"
+            },
+            {
+              "id": "source-edit-colour-copy-untouched",
+              "pass": true,
+              "text": "the source's workspace colour set to Cream: every record of the copy untouched: yes"
+            },
+            {
+              "id": "source-edit-colour-landed",
+              "pass": true,
+              "text": "the source's workspace colour set to Cream: changed records of the source changed local|xray:project-workspace-settings:v1:job-a05cdb97-7fa9-492b-b370-70b38d93d504; its workspace settings changed"
+            },
+            {
+              "id": "second-copy-new-identity",
+              "pass": true,
+              "text": "second copy job-b69b0478; ids distinct true; names [\"Source renamed\",\"Copy renamed\",\"Source renamed\"]"
+            },
+            {
+              "id": "second-copy-others-untouched",
+              "pass": true,
+              "text": "source untouched: yes; first copy untouched: yes"
+            },
+            {
+              "id": "library-lists-same-names-apart",
+              "pass": false,
+              "text": "library rows [\"Source renamed\"]; ids shown"
+            },
+            {
+              "id": "same-name-marker-stays-in-its-project",
+              "pass": true,
+              "text": "the marker is in the second copy's record only: copy2 true, source false, first copy false"
+            },
+            {
+              "id": "long-name-copy-of-a-copy",
+              "pass": true,
+              "text": "copy of a copy job-82792e39: typed 250 characters, stored name 200 characters equal to the first 200 typed: true; the marker travelled: true"
+            },
+            {
+              "id": "copy-of-a-copy-others-untouched",
+              "pass": true,
+              "text": "source untouched; first copy untouched; second copy untouched"
+            },
+            {
+              "id": "delete-first-copy-others-untouched",
+              "pass": true,
+              "text": "source untouched; second copy untouched; copy of a copy untouched"
+            },
+            {
+              "id": "delete-first-copy-leaves-nothing",
+              "pass": true,
+              "text": "records that still mention the deleted copy: none; registry lists it: false"
+            },
+            {
+              "id": "delete-first-copy-open-project-ready",
+              "pass": true,
+              "text": "the open project (copy of a copy): drawing ready, photos ready,ready"
+            },
+            {
+              "id": "delete-source-copies-untouched",
+              "pass": true,
+              "text": "second copy untouched; copy of a copy untouched"
+            },
+            {
+              "id": "delete-source-leaves-nothing",
+              "pass": true,
+              "text": "records that still mention the deleted source: none"
+            },
+            {
+              "id": "delete-source-copies-keep-their-bytes",
+              "pass": true,
+              "text": "IndexedDB records after both deletes: second copy plan 1 photos 2; copy of a copy plan 1 photos 2"
+            },
+            {
+              "id": "second-copy-opens-with-its-own-work",
+              "pass": true,
+              "text": "after the source is gone: second copy opens with 1 drawing, 2 photos, items [\"Source item\",\"Source only item\",\"Second copy marker\"]; drawing ready, photos ready,ready"
+            }
+          ],
+          "shots": [
+            "01-save-a-copy-review-blank.png",
+            "02-full-refused.png",
+            "03-copy-open.png",
+            "04-copy-edited.png",
+            "05-source-edited.png",
+            "06-same-name-library.png",
+            "07-second-copy-after-source-deleted.png"
+          ],
+          "seconds": 98
+        },
+        {
+          "id": "refusal",
+          "title": "a copy refused because a record fails its checks says so in one plain sentence, never the raw JSON, and writes nothing",
+          "steps": [
+            {
+              "id": "refusal-fixture-served",
+              "pass": true,
+              "text": "the page was served the registry module without the history line: removed by the fixture 1 time(s), already absent from the source 0 time(s)"
+            },
+            {
+              "id": "refusal-alert-shown",
+              "pass": true,
+              "text": "alert: The copy was not made. This project's saved record did not pass its checks, so nothing was written and the original is unchanged."
+            },
+            {
+              "id": "refusal-plain-sentence",
+              "pass": true,
+              "text": "the alert is exactly the plain sentence for a refused copy: true"
+            },
+            {
+              "id": "refusal-no-raw-json",
+              "pass": true,
+              "text": "no JSON characters or issue words on the screen: brackets/braces/quotes false, issue words false"
+            },
+            {
+              "id": "refusal-nothing-written",
+              "pass": true,
+              "text": "records added, removed or changed anywhere (registry, active slot, journal and screen preferences left out): none"
+            },
+            {
+              "id": "refusal-source-still-open",
+              "pass": true,
+              "text": "the source is still the open project: true; registry ids true"
+            }
+          ],
+          "shots": [
+            "08-refused-copy-plain-sentence.png"
+          ],
+          "seconds": 14
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "caption": "Save a copy review with a blank name: Create copy is disabled",
+      "file": "runs-expect-red-undo-off/tablet-834x1112/01-save-a-copy-review-blank.png",
+      "case": "isolation",
+      "viewport": "tablet-834x1112",
+      "bytes": 90554,
+      "sha256": "1803bcd90bef9a17e880e6b525a397174d4b46f69fe08a50a3ccdb5085d0ffd2"
+    },
+    {
+      "caption": "Save a copy review with a blank name: Create copy is disabled",
+      "file": "runs-expect-red-undo-off/desktop-1280x800/01-save-a-copy-review-blank.png",
+      "case": "isolation",
+      "viewport": "desktop-1280x800",
+      "bytes": 59232,
+      "sha256": "f9daa7e00cb902777d77f860bda9c821a8ffa71dfc7508bff20b4954b0e59dd5"
+    },
+    {
+      "caption": "storage full: the copy is refused in words, the source stays open",
+      "file": "runs-expect-red-undo-off/tablet-834x1112/02-full-refused.png",
+      "case": "isolation",
+      "viewport": "tablet-834x1112",
+      "bytes": 93519,
+      "sha256": "6e91757fc1b44234d019e00856d3625976f36cd0ea0060b0b770cd195b53eafc"
+    },
+    {
+      "caption": "storage full: the copy is refused in words, the source stays open",
+      "file": "runs-expect-red-undo-off/desktop-1280x800/02-full-refused.png",
+      "case": "isolation",
+      "viewport": "desktop-1280x800",
+      "bytes": 76577,
+      "sha256": "4ab93f0f47b70525d8142fc8865ce5c9b8f1c5fd42455a00070ffcd79d041813"
+    },
+    {
+      "caption": "the copy is open (a note says what was copied)",
+      "file": "runs-expect-red-undo-off/tablet-834x1112/03-copy-open.png",
+      "case": "isolation",
+      "viewport": "tablet-834x1112",
+      "bytes": 69822,
+      "sha256": "6b5c4f87da16aed989f3732f406a958cf30e14c5a150fbf997fcbb16ee09ed38"
+    },
+    {
+      "caption": "the copy is open (a note says what was copied)",
+      "file": "runs-expect-red-undo-off/desktop-1280x800/03-copy-open.png",
+      "case": "isolation",
+      "viewport": "desktop-1280x800",
+      "bytes": 114881,
+      "sha256": "16bac1f753bb58512cfee432b6d262c3082f186677110e28bedec5cdea4279a0"
+    },
+    {
+      "caption": "the copy after six edits",
+      "file": "runs-expect-red-undo-off/tablet-834x1112/04-copy-edited.png",
+      "case": "isolation",
+      "viewport": "tablet-834x1112",
+      "bytes": 108640,
+      "sha256": "6b3367441cd5df27c47e345287bcb5c549c9ea7fc5cd8d88fc38f825efc2a5fb"
+    },
+    {
+      "caption": "the copy after six edits",
+      "file": "runs-expect-red-undo-off/desktop-1280x800/04-copy-edited.png",
+      "case": "isolation",
+      "viewport": "desktop-1280x800",
+      "bytes": 102490,
+      "sha256": "b18c7f2b2650c56e8506e97084f910c652f919661eed25201aeb6f562d6bb909"
+    },
+    {
+      "caption": "the source after six edits of its own: the copy's records did not move",
+      "file": "runs-expect-red-undo-off/tablet-834x1112/05-source-edited.png",
+      "case": "isolation",
+      "viewport": "tablet-834x1112",
+      "bytes": 108583,
+      "sha256": "7a9beff7a9dfa613108bcfd424eedd7e302931fd09db9116aef3d82150f75ff6"
+    },
+    {
+      "caption": "the source after six edits of its own: the copy's records did not move",
+      "file": "runs-expect-red-undo-off/desktop-1280x800/05-source-edited.png",
+      "case": "isolation",
+      "viewport": "desktop-1280x800",
+      "bytes": 102580,
+      "sha256": "e9d3498ba8e783913a04cb68a4819b9ba9836d8c13c24a4124cdb78031967565"
+    },
+    {
+      "caption": "two projects with the same name in the library, told apart by id",
+      "file": "runs-expect-red-undo-off/tablet-834x1112/06-same-name-library.png",
+      "case": "isolation",
+      "viewport": "tablet-834x1112",
+      "bytes": 108010,
+      "sha256": "9861eff811f4103ea1d92c468570b9d79f195b106cbb94271922be6edfc33c80"
+    },
+    {
+      "caption": "two projects with the same name in the library, told apart by id",
+      "file": "runs-expect-red-undo-off/desktop-1280x800/06-same-name-library.png",
+      "case": "isolation",
+      "viewport": "desktop-1280x800",
+      "bytes": 79663,
+      "sha256": "63d62c4625ca8c675a3c7b369b8b6798e05b41b4a8c6e7085dfcd3c615452a75"
+    },
+    {
+      "caption": "the second copy opens with its drawing, photos and items after the source was deleted permanently",
+      "file": "runs-expect-red-undo-off/tablet-834x1112/07-second-copy-after-source-deleted.png",
+      "case": "isolation",
+      "viewport": "tablet-834x1112",
+      "bytes": 78397,
+      "sha256": "9bef30aecc753cc05f7edb3daab56f41f8ad35580a2a5a35297f863d2e8586bb"
+    },
+    {
+      "caption": "the second copy opens with its drawing, photos and items after the source was deleted permanently",
+      "file": "runs-expect-red-undo-off/desktop-1280x800/07-second-copy-after-source-deleted.png",
+      "case": "isolation",
+      "viewport": "desktop-1280x800",
+      "bytes": 130870,
+      "sha256": "3aaf7edfd3cc0ddca283980770079860fef6a2e9089eb349709c61cf6876e57c"
+    },
+    {
+      "caption": "a copy refused because a record fails its checks: one plain sentence, no raw JSON",
+      "file": "runs-expect-red-undo-off/tablet-834x1112/08-refused-copy-plain-sentence.png",
+      "case": "refusal",
+      "viewport": "tablet-834x1112",
+      "bytes": 105333,
+      "sha256": "e2c0b8a9e442e020638f3904086dd85497c7e50ff91a110da7eaeda44d0c8140"
+    },
+    {
+      "caption": "a copy refused because a record fails its checks: one plain sentence, no raw JSON",
+      "file": "runs-expect-red-undo-off/desktop-1280x800/08-refused-copy-plain-sentence.png",
+      "case": "refusal",
+      "viewport": "desktop-1280x800",
+      "bytes": 83870,
+      "sha256": "d1668a42f85a112feed42f6c8226088c9efc0b0727a635218bf8da018644cde8"
+    }
+  ],
+  "browserErrors": [],
+  "result": "EXPECTED-RED-NOT-AS-DECLARED",
+  "break": {
+    "variant": "undo-off",
+    "what": "src/studio/ProjectLibrary.tsx: a refused copy is not undone",
+    "edits": [
+      {
+        "file": "src/studio/ProjectLibrary.tsx",
+        "replaced": "      if (cleanup) await cleanup().catch(() => undefined);",
+        "with": "      globalThis.B03_BREAK = true; if (false && cleanup) await cleanup().catch(() => undefined);"
+      }
+    ],
+    "diffWhileBroken": "src/studio/ProjectLibrary.tsx | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "servedBroken": true,
+    "restore": [
+      {
+        "file": "src/studio/ProjectLibrary.tsx",
+        "sha256Before": "b909d274ec7217d670e8cd925c273497bef85d2d19bcea60bb2ba67a2e948933",
+        "sha256After": "b909d274ec7217d670e8cd925c273497bef85d2d19bcea60bb2ba67a2e948933",
+        "restored": true
+      }
+    ],
+    "servedRestored": true,
+    "diffAfterRestore": ""
+  },
+  "finishedAt": "2026-11-06T23:47:14.748Z",
+  "summary": [
+    {
+      "run": "desktop-1280x800",
+      "checks": 68,
+      "failed": [
+        "isolation:full-nothing-left-behind",
+        "isolation:library-lists-same-names-apart"
+      ],
+      "stoppedAtGate": []
+    },
+    {
+      "run": "tablet-834x1112",
+      "checks": 68,
+      "failed": [
+        "isolation:full-nothing-left-behind",
+        "isolation:library-lists-same-names-apart"
+      ],
+      "stoppedAtGate": []
+    }
+  ],
+  "expectedRed": [
+    "isolation:full-nothing-left-behind"
+  ],
+  "verdicts": [
+    {
+      "run": "desktop-1280x800",
+      "failed": [
+        "isolation:full-nothing-left-behind",
+        "isolation:library-lists-same-names-apart"
+      ],
+      "missed": [],
+      "unexpected": [
+        "isolation:library-lists-same-names-apart"
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "failed": [
+        "isolation:full-nothing-left-behind",
+        "isolation:library-lists-same-names-apart"
+      ],
+      "missed": [],
+      "unexpected": [
+        "isolation:library-lists-same-names-apart"
+      ]
+    }
+  ],
+  "failure": "{\"declared\":1,\"verdicts\":[{\"run\":\"desktop-1280x800\",\"failed\":[\"isolation:full-nothing-left-behind\",\"isolation:library-lists-same-names-apart\"],\"missed\":[],\"unexpected\":[\"isolation:library-lists-same-names-apart\"]},{\"run\":\"tablet-834x1112\",\"failed\":[\"isolation:full-nothing-left-behind\",\"isolation:library-lists-same-names-apart\"],\"missed\":[],\"unexpected\":[\"isolation:library-lists-same-names-apart\"]}],\"restoredOk\":true}"
+}

@@ -1,0 +1,40 @@
+=== z10-crash-rollback.mjs 19:06:32
+exit 0
+[desktop-1280x800] {"killed":"process tree killed with taskkill /F while the page was stopped inside the save","restart":"shows \"Confirmed save 84TH1\" revision 2; record bytes identical (bf8961bd32aa); journal clean; notice says so","carryOn":"note survives one reload, dismisses, and the next save
+[tablet-834x1112] {"killed":"process tree killed with taskkill /F while the page was stopped inside the save","restart":"shows \"Confirmed save QRZLZ\" revision 2; record bytes identical (245f1e9d41e8); journal clean; notice says so","carryOn":"note survives one reload, dismisses, and the next save 
+Z-10 PASS: 2 viewports, 8 captures
+=== b11-killed-restore.mjs 19:09:43
+exit 0
+[135s] restart checked
+[tablet-834x1112] {"beforeRestore":{"name":"Later state UW50Q","revision":3,"sha256":"b6298bd92539d3823d39539f368ad250c8603a9c7c273c7fc01b053a5a4814ea"},"stoppedAfterWriting":"xray:fencing-job:v2","storedAtStop":{"name":"Backed up state JYJ74","sameBytesAsTheBackedUpSave":true,"sha256":"47cbfd1c636f
+B-11 PASS: 2 viewports, 6 captures
+=== b11-multirecord.mjs --stop-after=2 19:12:00
+exit 1
+Call log:
+?[2m  - navigating to "--stop-after=2", waiting until "domcontentloaded"?[22m
+ @ b11-multirecord.mjs:258:18
+=== b11-multirecord.mjs --stop-after=4 19:12:01
+exit 1
+Call log:
+?[2m  - navigating to "--stop-after=4", waiting until "domcontentloaded"?[22m
+ @ b11-multirecord.mjs:258:18
+=== b13-storage-failure-recovery-baseline.mjs 19:12:03
+exit 0
+[desktop-1280x800] {"price book save":"refused in words; no record written; Retry save offered","price book retry":"Retry stored the book; Library (1)","project record save":"refused in words; stored record byte-identical; the item is kept in the open project","project record retry":"Retry stored th
+[tablet-834x1112] {"price book save":"refused in words; no record written; Retry save offered","price book retry":"Retry stored the book; Library (1)","project record save":"refused in words; stored record byte-identical; the item is kept in the open project","project record retry":"Retry stored the
+B-13 PASS
+=== b11-multirecord stop-after=2 19:12:47
+exit 1
+[tablet-834x1112] {"recordsAtBackupAndAtRestore":{"design":{"key":"xray:architect:v1:<id>","backedUpSha256":"78191ab0157e6fd75ba40049de827bf9a23cb01d6f59a15bf040aacac6e01a36","beforeRestoreSha256":"b6d36497bf95b6da80017d03dacacb92833c6d54aaafc7e86f82790ad9768a
+B-11 multi-record FAIL: 1 of 13 checks failed: the backup is still in the library to try again @ b11-multirecord.mjs:461:30
+=== b11-multirecord stop-after=4 19:15:16
+exit 1
+[tablet-834x1112] {"recordsAtBackupAndAtRestore":{"design":{"key":"xray:architect:v1:<id>","backedUpSha256":"04415f74ff1d1e748008babceeeccbf76f6b4ab2abc5ffccb6efbf0c85886ecc","beforeRestoreSha256":"2f99d421ad2b830c6222a44f8e8ec676e21e89d934d2211891ff68c93a0ea0
+B-11 multi-record FAIL: 1 of 13 checks failed: the backup is still in the library to try again @ b11-multirecord.mjs:461:30
+=== rerun fixed source: b11-multirecord stop-after=2 19:22:06
+exit 0
+41:B-11 multi-record PASS: 2 viewports, 14 captures, 26 checks
+=== rerun fixed source: b11-multirecord stop-after=4 19:24:35
+exit 1
+18:  [FAILED] the backup is still in the library to try again
+21:B-11 multi-record FAIL: 1 of 13 checks failed: the backup is still in the library to try again @ b11-multirecord.mjs:461:30

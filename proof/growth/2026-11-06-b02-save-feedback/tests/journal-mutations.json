@@ -1,0 +1,99 @@
+{
+  "file": "src/studio/persistence/recoveryJournal.ts",
+  "sha256": "89dde917b23a8488258ae9537b344a51e8e7cd4f1fb08fdd3edb2290dc5e8ff3",
+  "restored": true,
+  "results": [
+    {
+      "id": "unbroken",
+      "tests": 34,
+      "pass": 34,
+      "fail": 0,
+      "failed": []
+    },
+    {
+      "id": "undo-on-refused-write-off",
+      "replaced": "if (unchanged) undoStaging(input.storage, wrote, earlier);",
+      "tests": 34,
+      "pass": 28,
+      "fail": 6,
+      "failed": [
+        "a refused write of the before-image rethrows, restores the previous journal text and leaves no before-image; the same save then works",
+        "a refused write of the record itself rethrows, restores the previous journal text and leaves no before-image; the same save then works",
+        "a refused first-ever save removes the journal it wrote instead of leaving an empty one behind",
+        "the undo puts the journal back before it removes the before-image, so a crash between the two never leaves an in-flight entry without its before-image",
+        "a crash during the undo (the before-image cannot be removed) leaves a clean journal with an orphan before-image, which startup removes",
+        "the project save with room for the journal entry but not the rest is refused, leaves the journal as it was, and the same save works once there is room",
+        "B-02 a save that could not be stored leaves the journal exactly as it was"
+      ]
+    },
+    {
+      "id": "undo-on-dropped-write-off",
+      "replaced": "if (landed === previous) undoStaging(input.storage, wrote, earlier);",
+      "tests": 34,
+      "pass": 32,
+      "fail": 2,
+      "failed": [
+        "a record write the browser silently drops is reported as not stored, with the journal put back and the old bytes untouched",
+        "a project record write the browser silently drops is refused, leaves the journal as it was, and the same save works afterwards",
+        "B-02 a save that could not be stored leaves the journal exactly as it was"
+      ]
+    },
+    {
+      "id": "commit-rollback-off",
+      "replaced": "try { recoverStoredJournal(storage); } catch { /* best effort */ }",
+      "tests": 34,
+      "pass": 32,
+      "fail": 2,
+      "failed": [
+        "a commit that is refused for room (the entry grows by its commit time) puts the record back, leaves no entry in flight, and the save works again",
+        "the project save with room for the journal entry but not the rest is refused, leaves the journal as it was, and the same save works once there is room",
+        "B-02 a save that could not be stored leaves the journal exactly as it was"
+      ]
+    },
+    {
+      "id": "undo-ignores-other-writers-journal",
+      "replaced": "if (storage.getItem(RECOVERY_JOURNAL_STORAGE_KEY) === wrote.journal) {",
+      "tests": 34,
+      "pass": 33,
+      "fail": 1,
+      "failed": [
+        "a journal that another window changed in the meantime is not overwritten by the undo",
+        "B-02 a save that could not be stored leaves the journal exactly as it was"
+      ]
+    },
+    {
+      "id": "undo-when-another-writer-interfered",
+      "replaced": "if (landed === previous) undoStaging(input.storage, wrote, earlier);",
+      "tests": 34,
+      "pass": 33,
+      "fail": 1,
+      "failed": [
+        "when another writer interfered with the record, the entry stays in flight for startup playback (nothing is guessed)",
+        "B-02 a save that could not be stored leaves the journal exactly as it was"
+      ]
+    },
+    {
+      "id": "undo-without-checking-the-record",
+      "replaced": "if (unchanged) undoStaging(input.storage, wrote, earlier);",
+      "tests": 34,
+      "pass": 33,
+      "fail": 1,
+      "failed": [
+        "when the record changed although a write threw, the entry stays in flight (the undo is only for a record that is verifiably as it was)",
+        "B-02 a save that could not be stored leaves the journal exactly as it was"
+      ]
+    },
+    {
+      "id": "before-image-first",
+      "replaced": "if (storage.getItem(RECOVERY_JOURNAL_STORAGE_KEY) === wrote.journal) {",
+      "tests": 34,
+      "pass": 32,
+      "fail": 2,
+      "failed": [
+        "the undo puts the journal back before it removes the before-image, so a crash between the two never leaves an in-flight entry without its before-image",
+        "a crash during the undo (the before-image cannot be removed) leaves a clean journal with an orphan before-image, which startup removes",
+        "B-02 a save that could not be stored leaves the journal exactly as it was"
+      ]
+    }
+  ]
+}

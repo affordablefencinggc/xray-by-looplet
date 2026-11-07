@@ -22,6 +22,7 @@ import {
 import { describeRetention } from "./persistence/retention";
 import { browserMaterialsPort, browserProjectRecordStores } from "./projectDataBrowser";
 import { MODULES_NOT_COPIED, copyModuleRecordsToDuplicate, describeDuplicate } from "./projectDuplicateModules";
+import { projectFailureText } from "./projectFailureText";
 import { announceProjectNote } from "./persistence/projectNote";
 import "./projectLibrary.css";
 
@@ -85,7 +86,7 @@ function LibraryContents() {
       if (!result.ok) throw Error(result.error);
       setNotice(`Opened ${result.target.name}.`); setName(""); setArchived(false); setFilter("");
       window.dispatchEvent(new Event(PROJECT_LIBRARY_CHANGED)); refresh();
-    } catch (failure) { setError(failure instanceof Error ? failure.message : "Project could not be opened."); }
+    } catch (failure) { setError(projectFailureText(failure, "open", "Project could not be opened.")); }
     finally { setBusy(false); }
   }
   async function duplicateCurrentProject(chosenName: string) {
@@ -136,7 +137,7 @@ function LibraryContents() {
       window.dispatchEvent(new Event(PROJECT_LIBRARY_CHANGED)); refresh();
     } catch (failure) {
       if (cleanup) await cleanup().catch(() => undefined);
-      setError(failure instanceof Error ? failure.message : "The project could not be duplicated.");
+      setError(projectFailureText(failure, "duplicate", "The project could not be duplicated."));
     } finally { setBusy(false); }
   }
   async function changeBin(entry: ProjectSummary, action: "move" | "restore") {
@@ -147,7 +148,7 @@ function LibraryContents() {
       await withProjectLifecycle(async () => action === "move" ? moveProjectToBin(localStorage, entry.id, raw, new Date().toISOString()) : restoreProjectFromBin(localStorage, entry.id, raw));
       setNotice(action === "move" ? `${entry.name} moved to the recycle bin. Its records and files are kept until you delete it permanently.` : `${entry.name} restored to ${entry.archived ? "Archived" : "Active"} projects.`);
       window.dispatchEvent(new Event(PROJECT_LIBRARY_CHANGED)); refresh();
-    } catch (failure) { setError(failure instanceof Error ? failure.message : "The recycle bin change failed."); }
+    } catch (failure) { setError(projectFailureText(failure, "bin", "The recycle bin change failed.")); }
     finally { setBusy(false); }
   }
   async function deleteForever(entry: ProjectSummary) {
@@ -159,7 +160,7 @@ function LibraryContents() {
       setBinReview(null); setTypedName(""); setDeletePlan(null);
       setNotice(`${entry.name} was deleted permanently: ${result.removedKeys.length} saved records, ${result.removedPlans} source drawing${result.removedPlans === 1 ? "" : "s"} and ${result.removedPhotos} evidence photo${result.removedPhotos === 1 ? "" : "s"} removed${result.removedRecords.some(r => r.count) ? `, and held elsewhere: ${result.removedRecords.filter(r => r.count).map(r => `${r.label.toLowerCase()} (${r.count})`).join(", ")}` : ""}. Saved backups of the project were kept.`);
       window.dispatchEvent(new Event(PROJECT_LIBRARY_CHANGED)); refresh();
-    } catch (failure) { setError(failure instanceof Error ? failure.message : "The project could not be deleted."); }
+    } catch (failure) { setError(projectFailureText(failure, "delete", "The project could not be deleted.")); }
     finally { setBusy(false); }
   }
   async function purgeExpired() {
@@ -172,7 +173,7 @@ function LibraryContents() {
       if (result.failed.length) setError(`${result.failed.map(f => `${f.name} could not be deleted and stays in the bin: ${f.error}`).join(" ")}`);
       setNotice(`${result.deleted.length} expired project${result.deleted.length === 1 ? " was" : "s were"} deleted permanently. Projects that were not past their retention period were kept.`);
       window.dispatchEvent(new Event(PROJECT_LIBRARY_CHANGED)); refresh();
-    } catch (failure) { setError(failure instanceof Error ? failure.message : "The expired projects could not be deleted."); }
+    } catch (failure) { setError(projectFailureText(failure, "purge", "The expired projects could not be deleted.")); }
     finally { setBusy(false); }
   }
   async function changeArchive(entry: ProjectSummary, value: boolean) {
@@ -183,7 +184,7 @@ function LibraryContents() {
       await withProjectLifecycle(async () => setProjectArchived(localStorage, entry.id, value, value ? reviewRaw : raw));
       setReview(null); setNotice(`${entry.name} ${value ? "archived. Its saved work is kept on this device." : "restored to Active projects."}`);
       window.dispatchEvent(new Event(PROJECT_LIBRARY_CHANGED)); refresh();
-    } catch (failure) { setError(failure instanceof Error ? failure.message : "Project archive change failed."); }
+    } catch (failure) { setError(projectFailureText(failure, "archive", "Project archive change failed.")); }
     finally { setBusy(false); }
   }
   return <section className="project-library" aria-busy={busy || projectActivityBusy}>
@@ -211,7 +212,7 @@ function LibraryContents() {
       <div><button className="pill" disabled={busy || projectActivityBusy || !ready || purgeTyped !== PURGE_EXPIRED_CONFIRMATION} onClick={() => void purgeExpired()}>Delete expired projects permanently</button></div></section>}
     <ul className="project-library-list" aria-label={inBin ? "Recycle bin" : archived ? "Archived projects" : "Active projects"}>{rows.map(entry => <li key={entry.id} data-project-id={entry.id}>
       <div><strong>{entry.name}</strong><small>{entry.id === job.id ? "Open now · " : ""}Revision {entry.revision} · {new Date(entry.updatedAt).toLocaleDateString()}{entry.deletedAt ? ` · In bin since ${new Date(entry.deletedAt).toLocaleDateString()}` : ""}</small>{entry.deletedAt && <small data-bin-retention={binRetention(entry, new Date()).expired ? "expired" : "kept"}>{describeRetention(binRetention(entry, new Date()))}</small>}<code>{entry.id}</code></div>
-      <div className="project-library-actions">{inBin ? <><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void changeBin(entry, "restore")}>Restore</button><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => { setError(""); setTypedName(""); setDeletePlan(null); setBinReview(entry); void describeProjectDeletion(localStorage, entry.id, { photos: createBrowserPhotoStore() }, browserProjectRecordStores()).then(plan => setDeletePlan({ ...plan, projectId: entry.id })).catch(failure => setError(failure instanceof Error ? failure.message : "The delete review could not count this project's records.")); }}>Delete permanently</button></> : archived ? <><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void changeArchive(entry, false)}>Restore</button><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void changeBin(entry, "move")}>Move to bin</button></> : <><button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} onClick={() => void openProject(entry.id)}>Open</button>{entry.id === job.id && <button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => { setError(""); setNotice(""); setReview(null); setCopyName(`${job.name} copy`.slice(0, 200)); setCopyOpen(true); }}>Duplicate</button>}<button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} title={entry.id === job.id ? "Open another project before archiving this one" : "Archive project"} onClick={() => { setError(""); setReviewRaw(raw); setReview(entry); }}>Archive</button><button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} title={entry.id === job.id ? "Open another project before removing this one" : "Move project to the recycle bin"} onClick={() => void changeBin(entry, "move")}>Move to bin</button></>}</div>
+      <div className="project-library-actions">{inBin ? <><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void changeBin(entry, "restore")}>Restore</button><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => { setError(""); setTypedName(""); setDeletePlan(null); setBinReview(entry); void describeProjectDeletion(localStorage, entry.id, { photos: createBrowserPhotoStore() }, browserProjectRecordStores()).then(plan => setDeletePlan({ ...plan, projectId: entry.id })).catch(failure => setError(projectFailureText(failure, "delete", "The delete review could not count this project's records."))); }}>Delete permanently</button></> : archived ? <><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void changeArchive(entry, false)}>Restore</button><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void changeBin(entry, "move")}>Move to bin</button></> : <><button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} onClick={() => void openProject(entry.id)}>Open</button>{entry.id === job.id && <button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => { setError(""); setNotice(""); setReview(null); setCopyName(`${job.name} copy`.slice(0, 200)); setCopyOpen(true); }}>Duplicate</button>}<button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} title={entry.id === job.id ? "Open another project before archiving this one" : "Archive project"} onClick={() => { setError(""); setReviewRaw(raw); setReview(entry); }}>Archive</button><button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} title={entry.id === job.id ? "Open another project before removing this one" : "Move project to the recycle bin"} onClick={() => void changeBin(entry, "move")}>Move to bin</button></>}</div>
     </li>)}</ul>
     {!rows.length && <p>{filter ? "No projects match your search." : inBin ? "The recycle bin is empty." : archived ? "No archived projects." : "No active projects."}</p>}
     {inBin && <p className="project-library-note">A project in the bin is hidden from Active and Archived and from the assistant, and is kept for 30 days. Nothing is deleted until you choose Delete permanently, and nothing is ever deleted automatically. Restore brings it back exactly as it was.</p>}

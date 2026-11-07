@@ -1,0 +1,100 @@
+{
+  "schema": "xray.b03.copy-isolation/v1",
+  "mode": "look",
+  "variant": null,
+  "tag": "green",
+  "baseUrl": "http://127.0.0.1:8124/",
+  "startedAt": "2026-11-07T00:36:26.143Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b03-copy-isolation.mjs",
+    "sha256": "80df64ab8cd4b249522e5495b6a00534dac10361e46ad2832a92b91dbee29d74"
+  },
+  "source": {
+    "commit": "b25f6f6d9bae3baf01ed1be4306d6deb89939a90",
+    "subject": "proof(B-03): count only the project list's own items (the first wait also matched the archive limits list)",
+    "changes": "",
+    "codeChanges": "",
+    "changesAfterRun": ""
+  },
+  "fixtures": {
+    "plan": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198",
+    "rates": "ec7e6a50031093d7a69efed645ad8007f375b28732fd11eb4b0adb578631d807"
+  },
+  "runs": [
+    {
+      "name": "look-390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "cases": [
+        {
+          "id": "look",
+          "title": "look only: the Save a copy review",
+          "steps": [],
+          "shots": [
+            "look-save-a-copy.png"
+          ],
+          "seconds": 7
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "look-820x1180",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "cases": [
+        {
+          "id": "look",
+          "title": "look only: the Save a copy review",
+          "steps": [],
+          "shots": [
+            "look-save-a-copy.png"
+          ],
+          "seconds": 7
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "caption": "the Save a copy review at this size",
+      "file": "(outside the repository) look-390x844/look-save-a-copy.png",
+      "case": "look",
+      "viewport": "look-390x844",
+      "bytes": 24143,
+      "sha256": "b59f6378648e7643e6f230442de929c3153d14a0d57dfda896e87dea55df2526"
+    },
+    {
+      "caption": "the Save a copy review at this size",
+      "file": "(outside the repository) look-820x1180/look-save-a-copy.png",
+      "case": "look",
+      "viewport": "look-820x1180",
+      "bytes": 109161,
+      "sha256": "ba6d87b1f14d1eb458627fbbbd3a75748e0e29305a74005bf95b16effe32ed3d"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "finishedAt": "2026-11-07T00:36:33.855Z",
+  "summary": [
+    {
+      "run": "look-390x844",
+      "checks": 0,
+      "failed": [],
+      "stoppedAtGate": []
+    },
+    {
+      "run": "look-820x1180",
+      "checks": 0,
+      "failed": [],
+      "stoppedAtGate": []
+    }
+  ]
+}
