@@ -1,0 +1,185 @@
+--- ../../2026-11-07-c01-c02-harness/browser/curves.mjs	2026-11-07 18:31:36.309503100 +1000
++++ curves.mjs	2026-11-07 18:43:20.231258600 +1000
+@@ -19,7 +19,7 @@
+ const red = process.argv.includes("--expect-red");
+ const only = (process.argv.find((a) => a.startsWith("--only=")) ?? "").slice(7); // development aid; the committed evidence is always a full run
+ const wantedScenario = (process.argv.find((a) => a.startsWith("--scenario=")) ?? "").slice(11); // development aid, as above
+-const ALL = ["polyline", "spline", "exchange"];
++const ALL = ["polyline", "spline", "exchange", "persistence"];
+ const scenarios = ALL.filter((s) => !wantedScenario || s === wantedScenario);
+ const runViewports = viewports.filter((v) => !only || v.name.includes(only));
+ const baseUrl = process.argv.find((a) => /^https?:/.test(a)) ?? "http://127.0.0.1:8127/";
+@@ -27,13 +27,17 @@
+ const packageDir = resolve(import.meta.dirname, "..");
+ const resultPath = join(import.meta.dirname, red ? "curves.red.json" : "curves.json");
+ const A = "src/studio/architect/";
+-const SOURCE_PATHS = [A + "draftingCurves.ts", A + "dxfCurves.ts", A + "DraftingInspector.tsx", A + "drawing.ts", A + "selection.ts", A + "transforms.ts", A + "model.ts", A + "exchange.ts", A + "ArchitectWorkspace.tsx"];
++const SOURCE_PATHS = [A + "draftingCurves.ts", A + "dxfCurves.ts", A + "DraftingInspector.tsx", A + "drawing.ts", A + "selection.ts", A + "transforms.ts", A + "model.ts", A + "exchange.ts", A + "ArchitectWorkspace.tsx", "src/studio/projectBackupStorage.ts"];
+ 
+ /** The one rule each scenario proves, broken on purpose for the red run: the scenario must then fail a check. Each text must match exactly once; the file is put back afterwards. */
+ const BREAKS = {
+   polyline: { file: A + "draftingCurves.ts", from: "if (poly.closed && poly.points.length > 2) out.push([poly.points.at(-1)!, poly.points[0]!]);", to: "", what: "a closed polyline is drawn and measured without its closing segment" },
+   spline: { file: A + "draftingCurves.ts", from: "toSegment(q, a, b) <= tolerance);", to: "toSegment(q, a, b) <= tolerance * 40);", what: "the curve is cut into pieces forty times coarser than the tolerance says" },
+   exchange: { file: A + "dxfCurves.ts", from: "put(0, \"LWPOLYLINE\", 100, \"AcDbEntity\", 8, layerFor(e.id, l), 100, \"AcDbPolyline\", 90, e.points.length, 70, e.closed ? 1 : 0, 38, shift.dz + l.elevation);", to: "put(0, \"LWPOLYLINE\", 100, \"AcDbEntity\", 8, layerFor(e.id, l), 100, \"AcDbPolyline\", 90, e.points.length, 70, 0, 38, shift.dz + l.elevation);", what: "a closed polyline is written to the DXF as an open one" },
++  // DERIVED SCENARIO (2026-11-07): RED_BREAK=backup breaks the backup (it leaves the saved design out); anything else breaks the inch factor of a changed drawing (25.4 becomes 25).
++  persistence: process.env.RED_BREAK === "backup"
++    ? { file: "src/studio/projectBackupStorage.ts", from: "architecture: localStorage.getItem(architectKey(jobId)),", to: "architecture: null,", what: "a project backup leaves the saved design out" }
++    : { file: A + "exchange.ts", from: "factor = ({ 1: 25.4, 2: 304.8, 4: 1, 5: 10, 6: 1000 } as Record<number, number>)[units];", to: "factor = ({ 1: 25, 2: 304.8, 4: 1, 5: 10, 6: 1000 } as Record<number, number>)[units];", what: "a drawing in inches is read with a factor of 25 instead of 25.4" },
+ };
+ 
+ const evidence = makeEvidence({ schema: "xray.c01-c02-polyline-spline.v1", baseUrl, mode: red ? "expect-red" : "green", repoRoot, sourcePaths: SOURCE_PATHS });
+@@ -293,6 +297,154 @@
+     check("the IFC export says it does not carry them: 2 drafted lines, circles, arcs, polylines and splines", /IFC export does not carry:.*2 drafted lines, circles, arcs, polylines and splines/.test(notice), notice.slice(0, 200));
+     await page.getByText(/IFC export does not carry/).first().scrollIntoViewIfNeeded(); await shot(page, vp.name, "04-ifc-notice.png", "the notice after an IFC export: what the file does not carry, counting the polyline and the spline");
+   },
++
++  /**
++   * DERIVED SCENARIO (2026-11-07, proof only, no source touched): the routes the sentences of C-01 and C-02 name that the 2026-10-30 journey did not run.
++   *   units    a changed drawing written in millimetres, centimetres, metres, inches and feet (a line, a circle, an arc, a marked polyline, a spline of X-Ray's own form), imported through Import DXF: every number is the file's
++   *            number times the unit's factor, to 1e-9 mm, the y turned; the spline's fit tolerance comes in millimetres
++   *   reload   a polyline, a spline, a line and a circle drawn with the app's own tools (the numbers typed or the pixels clicked), an arc added to the saved record, then the page reloaded: the app draws every one of them, and when it
++   *            saves again (one more line drawn) every one of them is in the saved record exactly as it was
++   *   backup   the same design saved as a project backup, the five kinds taken out of the saved record, the page reloaded, and the backup inspected and restored through Review restore impact: the saved record holds the five kinds again, exactly
++   * Each part is run on its own: a part that fails does not stop the next.
++   */
++  async persistence({ page, vp, check }) {
++    const t = tools(page);
++    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
++    const part = async (name, body) => { try { await body(); } catch (e) { check(`${name}: ran to its end (${clean(e.message).split("\n")[0].slice(0, 170)})`, false); } };
++    const loadDemonstration = async () => { await press(page, page.getByRole("button", { name: "Load demonstration", exact: true })); await page.getByRole("button", { name: "Confirm design change" }).click().catch(() => {}); await page.waitForTimeout(1800); };
++    const reopenDesign = async () => {
++      await page.getByRole("button", { name: "Design", exact: true }).first().click(); await page.waitForTimeout(1000);
++      await page.getByRole("button", { name: "Architectural workspace", exact: true }).first().click().catch(() => {}); await page.waitForTimeout(1200);
++      await page.getByRole("button", { name: "Drawing studio", exact: true }).first().click(); await page.waitForTimeout(900);
++      await plan(page).waitFor();
++    };
++    const KINDS = ["lines", "circles", "arcs", "polylines", "splines"];
++    const kindsOf = (p) => Object.fromEntries(KINDS.map((k) => [k, p?.[k] ?? []]));
++    await t.start();
++
++    // ---- units ----------------------------------------------------------------------------------------------------------------------------------
++    await part("units", async () => {
++      const UNITS = [["millimetres", 4, 1], ["centimetres", 5, 10], ["metres", 6, 1000], ["inches", 1, 25.4], ["feet", 2, 304.8]];
++      // What the design should hold, in design millimetres (y south): awkward numbers on purpose.
++      const WANT = {
++        line: { a: [12345.678901, -2345.6789], b: [15432.109876, -3456.789012] },
++        circle: { center: [20000.123456, 1000.654321], radius: 321.987654 },
++        arc: { center: [23000.111111, 4000.222222], radius: 1234.567891, fileStart: 18, fileEnd: 126 },
++        polyline: [[1500.5, -1100.25], [3500.125, -1100.25], [3500.125, -400.5], [1500.5, -400.5]],
++        spline: { points: [[5000.123456, -6500.654321], [5800.25, -7200.5], [6800.75, -6600.125], [7600.987654, -7300.333333]], tolerance: 0.25 },
++      };
++      const dxfIn = (insunits, factor) => {
++        const v = (mm) => String(mm / factor), file = ([x, y]) => [v(x), v(-y)]; // the file's y runs north
++        const entities = [
++          ["0", "LINE", "8", "0", "100", "AcDbLine", "10", file(WANT.line.a)[0], "20", file(WANT.line.a)[1], "30", "0", "11", file(WANT.line.b)[0], "21", file(WANT.line.b)[1], "31", "0"],
++          ["0", "CIRCLE", "8", "0", "100", "AcDbCircle", "10", file(WANT.circle.center)[0], "20", file(WANT.circle.center)[1], "30", "0", "40", v(WANT.circle.radius)],
++          ["0", "ARC", "8", "0", "100", "AcDbCircle", "10", file(WANT.arc.center)[0], "20", file(WANT.arc.center)[1], "30", "0", "40", v(WANT.arc.radius), "100", "AcDbArc", "50", String(WANT.arc.fileStart), "51", String(WANT.arc.fileEnd)],
++          ["0", "LWPOLYLINE", "100", "AcDbEntity", "8", "0", "100", "AcDbPolyline", "90", String(WANT.polyline.length), "70", "1", ...WANT.polyline.flatMap((pt) => ["10", file(pt)[0], "20", file(pt)[1]]), "1001", "XRAY", "1000", "polyline"],
++          ["0", "SPLINE", "8", "0", "100", "AcDbSpline", "210", "0", "220", "0", "230", "1", "70", "8", "71", "3", "72", "8", "73", String(WANT.spline.points.length), "74", "0", "42", "0.0000001", "43", "0.0000001", "44", v(WANT.spline.tolerance),
++            ...[0, 0, 0, 0, 1, 1, 1, 1].flatMap((k) => ["40", String(k)]), ...WANT.spline.points.flatMap((pt) => ["10", file(pt)[0], "20", file(pt)[1], "30", "0"])],
++        ];
++        return ["0", "SECTION", "2", "HEADER", "9", "$INSUNITS", "70", String(insunits), "0", "ENDSEC", "0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", "1", "0", "LAYER", "2", "0", "70", "0", "62", "7", "6", "CONTINUOUS", "0", "ENDTAB", "0", "ENDSEC",
++          "0", "SECTION", "2", "ENTITIES", ...entities.flat(), "0", "ENDSEC", "0", "EOF", ""].join("\n");
++      };
++      for (const [name, insunits, factor] of UNITS) {
++        await importDxf(page, { name: `curves-in-${name}.dxf`, mimeType: "application/dxf", buffer: Buffer.from(dxfIn(insunits, factor)) });
++        const q = await storedProject(page), worst = { value: 0, where: "" };
++        const near = (label, a, b) => { const d = Math.abs(a - b); if (!(d <= worst.value)) { worst.value = d; worst.where = label; } };
++        const line = q.lines?.[0], circle = q.circles?.[0], arc = q.arcs?.[0], poly = q.polylines?.[0], spline = q.splines?.[0];
++        const counts = { lines: q.lines?.length, circles: q.circles?.length, arcs: q.arcs?.length, polylines: q.polylines?.length, splines: q.splines?.length };
++        if (line) { WANT.line.a.forEach((n, i) => near("line a", line.a[i], n)); WANT.line.b.forEach((n, i) => near("line b", line.b[i], n)); }
++        if (circle) { WANT.circle.center.forEach((n, i) => near("circle centre", circle.center[i], n)); near("circle radius", circle.radius, WANT.circle.radius); }
++        if (arc) { WANT.arc.center.forEach((n, i) => near("arc centre", arc.center[i], n)); near("arc radius", arc.radius, WANT.arc.radius); near("arc start", arc.startAngle, (-WANT.arc.fileEnd * Math.PI) / 180); near("arc end", arc.endAngle, (-WANT.arc.fileStart * Math.PI) / 180); }
++        if (poly) { poly.points.forEach((pt, i) => { near("polyline x", pt[0], WANT.polyline[i][0]); near("polyline y", pt[1], WANT.polyline[i][1]); }); }
++        if (spline) { spline.controlPoints.forEach((pt, i) => { near("spline x", pt[0], WANT.spline.points[i][0]); near("spline y", pt[1], WANT.spline.points[i][1]); }); near("spline tolerance", spline.tolerance, WANT.spline.tolerance); }
++        check(`units, ${name} (factor ${factor}): a changed drawing in ${name} comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)`, same(counts, { lines: 1, circles: 1, arcs: 1, polylines: 1, splines: 1 }) && poly?.closed === true && spline?.controlPoints.length === 4, counts);
++        check(`units, ${name}: every number is the file's number times ${factor} to within 1e-9 mm (the y turned; the arc's angles turned and swapped; the spline's fit tolerance in millimetres)`, worst.value <= 1e-9, { worst: worst.value, where: worst.where });
++      }
++    });
++
++    // ---- reload -----------------------------------------------------------------------------------------------------------------------------------
++    let saved = null;
++    await part("reload", async () => {
++      await loadDemonstration();
++      await t.draw("Polyline", [[500, -1100], [3500, -1100], [3500, -400], [500, -400]], /^Close polyline/);
++      for (const [i, [x, y]] of POLY.entries()) await t.setPoint(`Point ${i + 1}`, x, y);
++      await t.draw("Spline", CLICKED, "Enter");
++      for (const [i, [x, y]] of CPS.entries()) await t.setPoint(`Control point ${i + 1}`, x, y);
++      await typeInto(page, t.inspector().getByLabel(/^Tolerance mm/), "0.25"); await press(page, t.inspector().getByRole("button", { name: "Set tolerance", exact: true }));
++      await chooseTool(page, "Line"); await clickPlan(page, [4300, -1300]); await clickPlan(page, [6900, -1100]);
++      await chooseTool(page, "Circle"); await clickPlan(page, [8000, -1200]); await clickPlan(page, [8460, -1200]);
++      let p = await storedProject(page);
++      check("reload: the app's own tools made one polyline of four exact typed points, one spline of six exact typed control points with tolerance 0.25, a line and a circle (their numbers are the pixels of the clicks)", p.polylines?.length === 1 && same(p.polylines[0].points, POLY) && p.splines?.length === 1 && same(p.splines[0].controlPoints, CPS) && p.splines[0].tolerance === 0.25 && p.lines?.length === 1 && p.circles?.length === 1, { lines: p.lines?.length, circles: p.circles?.length, polylines: p.polylines?.length, splines: p.splines?.length });
++      // An arc the tools do not offer here is put into the saved record, so that the reload has to carry it too.
++      await page.evaluate(() => {
++        const key = Object.keys(localStorage).find((x) => /^xray:architect:v1:[^:]+$/.test(x)), q = JSON.parse(localStorage.getItem(key));
++        q.arcs = [...(q.arcs ?? []), { id: "arc-persistence-1", revision: 1, levelId: q.levels[0].id, center: [23000.111111, 4000.222222], radius: 1234.567891, startAngle: 0.3141592653589793, endAngle: 2.2, clockwise: false }];
++        localStorage.setItem(key, JSON.stringify(q));
++      });
++      const before = kindsOf(await storedProject(page));
++      await page.reload({ waitUntil: "domcontentloaded" });
++      await page.waitForSelector('[data-hydration-status="ready"]', { timeout: 120000 });
++      await page.waitForTimeout(1500);
++      await reopenDesign();
++      const ids = KINDS.flatMap((k) => before[k].map((e) => e.id));
++      const drawn = await Promise.all(ids.map((id) => marksOf(page, id)));
++      check("reload: after a page reload the app loads the saved design and draws every one of the five objects (a line, a circle, an arc, a polyline, a spline)", ids.length === 5 && drawn.every((n) => n > 0), { ids: ids.length, marks: drawn });
++      check("reload: the saved record is exactly what it was before the reload (loading changed nothing)", same(kindsOf(await storedProject(page)), before));
++      await shot(page, vp.name, "05-after-reload.png", "the design after a page reload: the polyline, the spline, the line, the circle and the arc are drawn");
++      await chooseTool(page, "Line"); await clickPlan(page, [4300, -1400]); await clickPlan(page, [5200, -1400]);
++      p = await storedProject(page);
++      const after = kindsOf(p);
++      check("reload: when the app saves again (one more line drawn) every one of the five objects is in the saved record exactly as it was, the numbers to the digit", KINDS.every((k) => before[k].every((e) => same(after[k].find((x) => x.id === e.id), e))) && after.lines.length === before.lines.length + 1, { lines: after.lines.length });
++      saved = kindsOf(p);
++    });
++
++    // ---- backup -----------------------------------------------------------------------------------------------------------------------------------
++    await part("backup", async () => {
++      if (!saved) throw Error("there is no design from the reload part");
++      const backupName = `curves-${vp.name}`;
++      const openBackups = async () => {
++        await page.getByRole("button", { name: "Project", exact: true }).click();
++        await page.getByRole("button", { name: "Backups", exact: true }).click();
++        await page.getByRole("heading", { name: /Project backups/ }).waitFor();
++      };
++      await openBackups();
++      await page.getByLabel("Backup name").fill(backupName);
++      await page.getByRole("button", { name: "Save project backup" }).click();
++      await page.getByRole("status").filter({ hasText: "saved and verified on this device" }).waitFor({ timeout: 30000 });
++      check("backup: the design (a line twice, a circle, an arc, a polyline and a spline) is saved as a project backup and the app says it was saved and verified", (await page.locator(".backup-item").filter({ hasText: backupName }).count()) === 1);
++      // The five kinds are lost from the saved record (the way a clean profile would not have them), then the page is reloaded.
++      await page.evaluate((kinds) => {
++        const key = Object.keys(localStorage).find((x) => /^xray:architect:v1:[^:]+$/.test(x)), q = JSON.parse(localStorage.getItem(key));
++        for (const k of kinds) q[k] = [];
++        localStorage.setItem(key, JSON.stringify(q));
++      }, KINDS);
++      await page.reload({ waitUntil: "domcontentloaded" });
++      await page.waitForSelector('[data-hydration-status="ready"]', { timeout: 120000 });
++      await page.waitForTimeout(1500);
++      const gone = kindsOf(await storedProject(page));
++      check("backup: with the five kinds taken out and the page reloaded the saved record holds none of them", KINDS.every((k) => gone[k].length === 0));
++      await openBackups();
++      const item = page.locator(".backup-item").filter({ hasText: backupName });
++      await item.getByRole("button", { name: "Inspect", exact: true }).click();
++      const reviewButton = page.getByRole("button", { name: "Review restore impact", exact: true });
++      await reviewButton.scrollIntoViewIfNeeded(); await reviewButton.click();
++      const restore = page.getByRole("button", { name: "Restore this snapshot and reload", exact: true });
++      await restore.waitFor({ timeout: 60000 }); await restore.scrollIntoViewIfNeeded();
++      await shot(page, vp.name, "06-restore-impact.png", "the restore impact review of the backup, before the restore");
++      await restore.click();
++      const openWorkspace = page.getByRole("button", { name: "Open workspace", exact: true });
++      await openWorkspace.waitFor({ timeout: 90000 }); await openWorkspace.click();
++      await page.waitForSelector('[data-hydration-status="ready"]', { timeout: 120000 });
++      await page.waitForTimeout(2000);
++      const restoredRecord = await storedProject(page), restored = kindsOf(restoredRecord);
++      check("backup: after the restore there is a saved design record", restoredRecord !== null, restoredRecord === null ? "no saved design record" : "present");
++      check("backup: after the restore the saved record holds the five kinds again, exactly as they were when the backup was made (a line twice, a circle, an arc, a polyline, a spline)", same(restored, saved), { lines: restored.lines.length, circles: restored.circles.length, arcs: restored.arcs.length, polylines: restored.polylines.length, splines: restored.splines.length });
++      await reopenDesign();
++      const marks = await Promise.all(KINDS.flatMap((k) => saved[k].map((e) => marksOf(page, e.id))));
++      check("backup: and the app draws all six of them again", marks.length === 6 && marks.every((n) => n > 0), marks);
++      await shot(page, vp.name, "07-after-restore.png", "the design after the restore: the objects are drawn again");
++    });
++  },
+ };
+ 
+ // ---- the run -----------------------------------------------------------------------------------------------------------------------------------

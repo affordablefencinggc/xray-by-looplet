@@ -1,0 +1,65 @@
+FAIL PH-01: a repaired window is listed on the level of its host wall, not as General (22.3927ms)
+FAIL PH-01: a repaired slab keeps its own level and no row reads General (2.5759ms)
+info tests 2
+info suites 0
+info pass 0
+info fail 2
+info cancelled 0
+info skipped 0
+info todo 0
+info duration_ms 417.477
+
+FAIL failing tests:
+
+test at src\studio\architect\repairScheduleLevel.test.ts:27:1
+FAIL PH-01: a repaired window is listed on the level of its host wall, not as General (22.3927ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'General',
+  +   ''
+  -   'Ground',
+  -   '99c04931-6d43-42d1-8454-8d92c0d9b01a'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/architect/repairScheduleLevel.test.ts:32:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'General', '' ],
+    expected: [ 'Ground', '99c04931-6d43-42d1-8454-8d92c0d9b01a' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\repairScheduleLevel.test.ts:36:1
+FAIL PH-01: a repaired slab keeps its own level and no row reads General (2.5759ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'General',
+  +   'General',
+  -   'Ground',
+      'Level 1',
+  -   'Level 1'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/architect/repairScheduleLevel.test.ts:40:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'General', 'General', 'Level 1' ],
+    expected: [ 'Ground', 'Level 1', 'Level 1' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,281 @@
+{
+  "schema": "xray.q12.journey/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "red:ai-layout-cancel-inert",
+  "startedAt": "2026-11-07T12:34:50.615Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "43fd9ac5af68e5e974cd6f9b17ae5cb09e2a4992",
+    "subject": "proof(Q-12, U-09): stale-bin red as predicted (six checks, both sizes); AI-layout red's first attempt kept (the break did not compile); U-09 Design empty-state check counts visible text only",
+    "changes": "M src/studio/architect/ArchitectAi.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "cancel-a-design-exists-to-protect",
+          "pass": true
+        },
+        {
+          "id": "ai-layout-cancel-says-so",
+          "pass": false,
+          "said": ""
+        },
+        {
+          "id": "ai-layout-cancel-late-reply-is-discarded",
+          "pass": false
+        },
+        {
+          "id": "ai-layout-cancel-wrote-nothing",
+          "pass": true,
+          "afterCancel": [],
+          "afterLateReply": []
+        },
+        {
+          "id": "ai-layout-cancel-design-is-byte-for-byte-the-same",
+          "pass": true
+        },
+        {
+          "id": "assistant-stop-says-what-remains",
+          "pass": true,
+          "panel": " live assistant Current X-Ray view is included when you send: visible controls and available drawing images. Enter to send Interaction ?1,165 tokens Review AI suggestions against your source drawings."
+        },
+        {
+          "id": "assistant-stop-late-reply-never-appears",
+          "pass": true
+        },
+        {
+          "id": "assistant-stop-touches-only-the-assistants-own-stores",
+          "pass": true,
+          "outsiders": []
+        },
+        {
+          "id": "assistant-stop-design-is-byte-for-byte-the-same",
+          "pass": true
+        },
+        {
+          "id": "assistant-stop-no-change-after-the-late-reply",
+          "pass": true,
+          "late": []
+        },
+        {
+          "id": "cancel-no-browser-errors",
+          "pass": true,
+          "errors": []
+        }
+      ],
+      "gaps": [],
+      "observed": [
+        {
+          "id": "assistant-stop-stores-changed",
+          "value": {
+            "atStop": [
+              "idb:xray-assistant-context-v1/entries/\"682f090b-8d22-4caa-867d-02e445ed4216\"",
+              "idb:xray-chat-history-v1/projects/\"<project>\"",
+              "idb:xray-governed-work-v1/events/\"1a68c4e6-fe4a-4373-998e-2cf473b10948\"",
+              "idb:xray-governed-work-v1/events/\"641e3f53-6261-46bf-b1fb-cde9ce352b72\"",
+              "idb:xray-governed-work-v1/events/\"7ff585a4-36a1-48f5-b2e3-bd0f46394370\"",
+              "idb:xray-governed-work-v1/packets/\"5a16eef8-e92c-43d9-9016-aa9003eff056\""
+            ],
+            "afterLateReply": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "cancel-a-design-exists-to-protect",
+          "pass": true
+        },
+        {
+          "id": "ai-layout-cancel-says-so",
+          "pass": false,
+          "said": ""
+        },
+        {
+          "id": "ai-layout-cancel-late-reply-is-discarded",
+          "pass": false
+        },
+        {
+          "id": "ai-layout-cancel-wrote-nothing",
+          "pass": true,
+          "afterCancel": [],
+          "afterLateReply": []
+        },
+        {
+          "id": "ai-layout-cancel-design-is-byte-for-byte-the-same",
+          "pass": true
+        },
+        {
+          "id": "assistant-stop-says-what-remains",
+          "pass": true,
+          "panel": "nt Current X-Ray view is included when you send: visible controls and available drawing images. Enter to send Interaction ?889 tokens Review AI suggestions against your source drawings. Live assistant"
+        },
+        {
+          "id": "assistant-stop-late-reply-never-appears",
+          "pass": true
+        },
+        {
+          "id": "assistant-stop-touches-only-the-assistants-own-stores",
+          "pass": true,
+          "outsiders": []
+        },
+        {
+          "id": "assistant-stop-design-is-byte-for-byte-the-same",
+          "pass": true
+        },
+        {
+          "id": "assistant-stop-no-change-after-the-late-reply",
+          "pass": true,
+          "late": []
+        },
+        {
+          "id": "cancel-no-browser-errors",
+          "pass": true,
+          "errors": []
+        }
+      ],
+      "gaps": [],
+      "observed": [
+        {
+          "id": "assistant-stop-stores-changed",
+          "value": {
+            "atStop": [
+              "idb:xray-assistant-context-v1/entries/\"0e6ea1b4-f990-4113-864a-77c22dff2f42\"",
+              "idb:xray-chat-history-v1/projects/\"<project>\"",
+              "idb:xray-governed-work-v1/events/\"53bb5557-d194-42ad-a7cd-28f919f62e27\"",
+              "idb:xray-governed-work-v1/events/\"6a2a9c6b-8c08-4f8b-84b6-bd1ead7cf689\"",
+              "idb:xray-governed-work-v1/events/\"a620ae79-f461-4fe0-a42a-ce8e2f94ed38\"",
+              "idb:xray-governed-work-v1/packets/\"e4f30642-34ea-419c-bce0-43c2c4d44ee9\""
+            ],
+            "afterLateReply": []
+          }
+        }
+      ]
+    }
+  ],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "RED AS EXPECTED",
+  "break": "ai-layout-cancel-inert",
+  "breakWhy": "the Cancel button of the AI layout no longer aborts the request",
+  "predictedRed": [
+    "ai-layout-cancel-says-so",
+    "ai-layout-cancel-late-reply-is-discarded"
+  ],
+  "hostileFiles": {
+    "svg-script": {
+      "name": "script.svg",
+      "bytes": 470,
+      "sha256": "0ff91b69e058ae4e5566430b2b9f7dd4f27dfcf23df1ac5bc88f4ec1a081d3cd",
+      "why": "an SVG that carries a script element, an onload handler, an embedded page with an onerror image and an external image"
+    },
+    "svg-entity": {
+      "name": "entity.svg",
+      "bytes": 246,
+      "sha256": "6012d241adda3cc0343831362b45050906d6491983f78df4739b110c74c0a749",
+      "why": "an SVG with a document type declaration and an internal entity"
+    },
+    "svg-nonfinite": {
+      "name": "huge.svg",
+      "bytes": 131,
+      "sha256": "6e8b41ed0343dd70d263911054b5dbeb865a3b0ab132f9dae6ee1d410b7e6d60",
+      "why": "an SVG whose size is 1e308 and whose view box is not finite"
+    },
+    "dxf-absurd-numbers": {
+      "name": "absurd.dxf",
+      "bytes": 130,
+      "sha256": "f1c297534edb0f44e2b4a84936c094a0f27b6b4be7b5f01dea8ef04af35490c8",
+      "why": "a DXF whose line coordinates are 1e308, -1e308 and not a number"
+    },
+    "dxf-truncated": {
+      "name": "truncated.dxf",
+      "bytes": 51,
+      "sha256": "6ce94e74ea472d53d2e96ba17272cece81067766d06d2b8d54bf97280b6a0a48",
+      "why": "a DXF cut off in the middle of an entity"
+    },
+    "pdf-no-pages": {
+      "name": "no-pages.pdf",
+      "bytes": 77,
+      "sha256": "68d3dbe223d4659eb030429ecc280a437eb6e9b042a59797cbbd9e16f56c1d56",
+      "why": "a PDF with a catalogue and a trailer and no pages"
+    },
+    "control-dxf-end-marker-only": {
+      "name": "end-marker.dxf",
+      "bytes": 6,
+      "sha256": "816d06718ab83c208f949de4fbef316624b2db32b5d496df9bd44f83d53aa453",
+      "why": "a control: six bytes that end a DXF but carry no section (my first fixture for owner question 2; documents.ts detectKind does not recognise it)"
+    },
+    "signature-only-dwg": {
+      "name": "six-bytes.dwg",
+      "bytes": 6,
+      "sha256": "82a851544745f0f2200d4af460ba564df4cec02327d7f30d361717fde235b5e0",
+      "why": "six bytes that are only a DWG version signature"
+    },
+    "signature-only-dxf": {
+      "name": "ten-bytes.dxf",
+      "bytes": 10,
+      "sha256": "851b457ca99357cef2e27f8da979e8880f69767c85a36a568a3988e7445d7b60",
+      "why": "ten bytes that are only the start of a DXF section"
+    },
+    "signature-only-svg": {
+      "name": "six-bytes.svg",
+      "bytes": 6,
+      "sha256": "d4dc56669143034f31aa309635d4113d9ad76a02b1739da22c965ed2049be9e6",
+      "why": "six bytes that are only an SVG start tag"
+    }
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "counts": [
+    {
+      "viewport": "desktop-1280x800",
+      "checks": 11,
+      "passed": 9,
+      "gaps": 0,
+      "observed": 1
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "checks": 11,
+      "passed": 9,
+      "gaps": 0,
+      "observed": 1
+    }
+  ],
+  "failedChecks": [
+    "ai-layout-cancel-late-reply-is-discarded",
+    "ai-layout-cancel-says-so"
+  ],
+  "failedPerSize": {
+    "desktop-1280x800": [
+      "ai-layout-cancel-late-reply-is-discarded",
+      "ai-layout-cancel-says-so"
+    ],
+    "tablet-834x1112": [
+      "ai-layout-cancel-late-reply-is-discarded",
+      "ai-layout-cancel-says-so"
+    ]
+  },
+  "finishedAt": "2026-11-07T12:35:56.510Z",
+  "restored": {
+    "src/studio/architect/ArchitectAi.tsx": true
+  }
+}

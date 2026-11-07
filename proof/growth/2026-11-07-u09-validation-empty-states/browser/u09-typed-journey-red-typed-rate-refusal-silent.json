@@ -1,0 +1,683 @@
+{
+  "schema": "xray.u09.typed-journey/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "red:typed-rate-refusal-silent",
+  "startedAt": "2026-11-07T11:54:22.737Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "goodCsv": {
+      "rates": 5,
+      "sha256": "1ba3db98242ec88ccf1e27445585f7c3e56d3e772a7ff194753f3e5d2ae2d907"
+    },
+    "textCsv": {
+      "sha256": "9ef6707a9eda057001a4f4579549c08b90f34ba1e8e9bea96ef928882fd3bde7"
+    },
+    "wrongColumns": {
+      "sha256": "076b1317ebd7aeaff775d2f45ad8f9ae28b6ec6f9e46564364b89e9d065dd984"
+    },
+    "svg": {
+      "sha256": "d57ded9e6e8cfff62bfc6c8f2543de01238cc89d33cf1805e27d8abbe7f731f1"
+    }
+  },
+  "source": {
+    "commit": "7a4091822c801bc659a43390391946a46ac927bc",
+    "subject": "proof(U-09, Q-12): two corrected U-09 reds as expected, one missed again (kept), blind prediction for the typed-rate silent break written before its run; Q-12 stale scenarios rewritten after reading the guards",
+    "changes": "M src/studio/pricing/TypedRateForm.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "empty-screens-say-what-to-do-next",
+          "pass": true,
+          "said": {
+            "Drawings": true,
+            "Takeoff": true,
+            "Visualise": true,
+            "Estimate": true,
+            "Checks": true
+          },
+          "expected": {
+            "Drawings": "Choose a plan to view its sheets, set the scale and start measuring.",
+            "Takeoff": "Import a PDF, DXF or SVG plan to view its source here.",
+            "Visualise": "Select a saved plan or import your drawing into this project.",
+            "Estimate": "Type a quantity and your own rate above",
+            "Checks": "No drawing yet, so the drawing checks do not apply."
+          }
+        },
+        {
+          "id": "empty-checks-button-goes-to-drawings",
+          "pass": true
+        },
+        {
+          "id": "empty-library-lists-say-so",
+          "pass": true,
+          "archived": true,
+          "bin": true
+        },
+        {
+          "id": "empty-backup-list-says-so-and-what-to-do",
+          "pass": true,
+          "sentence": "No active backups yet. Save the current project or import a package."
+        },
+        {
+          "id": "backup-empty-name-cannot-be-saved",
+          "pass": true
+        },
+        {
+          "id": "backup-typed-name-enables-save-and-is-kept",
+          "pass": true
+        },
+        {
+          "id": "project-name-empty-cannot-be-saved",
+          "pass": true
+        },
+        {
+          "id": "project-name-long-entry-is-limited-not-lost",
+          "pass": true,
+          "typed": 250,
+          "kept": 200
+        },
+        {
+          "id": "project-name-corrected-entry-is-saved",
+          "pass": true,
+          "header": "Typed project U-09"
+        },
+        {
+          "id": "takeoff-empty-name-cannot-be-added",
+          "pass": true
+        },
+        {
+          "id": "takeoff-refused-add-says-what-to-do",
+          "pass": true,
+          "said": [
+            "A length must be more than zero."
+          ]
+        },
+        {
+          "id": "takeoff-refused-add-keeps-name",
+          "pass": true,
+          "name": "Keep this item name",
+          "pack": "0"
+        },
+        {
+          "id": "takeoff-refused-add-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "takeoff-corrected-entry-is-added-and-form-clears",
+          "pass": true,
+          "listed": true,
+          "nameAfter": ""
+        },
+        {
+          "id": "takeoff-duplicate-name-refusal-names-the-item",
+          "pass": true,
+          "said": [
+            "Not changedThere is already an item called \"Keep this item name\".Dismiss"
+          ]
+        },
+        {
+          "id": "takeoff-duplicate-name-refused-keeps-name",
+          "pass": true,
+          "name": "Keep this item name",
+          "pack": "6"
+        },
+        {
+          "id": "takeoff-duplicate-name-refusal-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "takeoff-corrected-duplicate-is-added",
+          "pass": true,
+          "nameAfter": ""
+        },
+        {
+          "id": "takeoff-waste-150-is-stopped-and-everything-typed-is-kept",
+          "pass": true,
+          "itemAdded": false,
+          "browserOwnMessage": "Value must be less than or equal to 100."
+        },
+        {
+          "id": "typed-rate-all-empty-says-what-is-missing",
+          "pass": false,
+          "said": []
+        },
+        {
+          "id": "typed-rate-bad-quantity-says-what-to-do",
+          "pass": false,
+          "said": []
+        },
+        {
+          "id": "typed-rate-bad-quantity-keeps-everything",
+          "pass": true,
+          "what": "Posts",
+          "qty": "abc",
+          "unit": "m",
+          "rate": "85"
+        },
+        {
+          "id": "typed-rate-bad-quantity-wrote-nothing-to-the-worksheet",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "typed-rate-half-typed-line-survives-a-reload",
+          "pass": true,
+          "what": "Posts",
+          "qty": "abc",
+          "rate": "85"
+        },
+        {
+          "id": "typed-rate-negative-rate-names-the-rate",
+          "pass": false,
+          "said": []
+        },
+        {
+          "id": "typed-rate-corrected-entry-adds-the-line-with-the-computed-amount",
+          "pass": true,
+          "expected": "1,020.00",
+          "worksheetCount": "1"
+        },
+        {
+          "id": "price-import-text-says-why",
+          "pass": true,
+          "file": "a text file named .csv",
+          "said": [
+            "Import blocked until these lines are correctedLine 2: Column count does not match the header.No rates have been saved."
+          ]
+        },
+        {
+          "id": "price-import-text-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "price-import-columns-says-why",
+          "pass": true,
+          "file": "a CSV with other columns",
+          "said": [
+            "Import blocked until these lines are correctedLine 2: Rate needs a non-negative decimal (up to 6 decimal places), with no currency symbol or thousands separators.No rates have been saved."
+          ]
+        },
+        {
+          "id": "price-import-columns-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "price-import-bad-tax-says-what-to-do",
+          "pass": true,
+          "said": "Tax percent must be a decimal from 0 to 100."
+        },
+        {
+          "id": "price-import-bad-tax-keeps-every-typed-value",
+          "pass": true,
+          "name": "Typed price book",
+          "supplier": "Typed Supplier Pty",
+          "currency": "AUD",
+          "source": "Quote U-09-1",
+          "tax": "-5"
+        },
+        {
+          "id": "price-import-corrected-entry-reaches-review-with-the-computed-rate-count",
+          "pass": true,
+          "review": [
+            "Typed price book",
+            "5"
+          ],
+          "expectedRates": 5
+        },
+        {
+          "id": "scenarios-bad-quantity-keeps-what-was-typed",
+          "pass": true
+        },
+        {
+          "id": "no-browser-errors",
+          "pass": true,
+          "errors": []
+        }
+      ],
+      "gaps": [
+        {
+          "id": "backup-empty-name-gives-no-reason",
+          "status": "GAP",
+          "expected": "a disabled Save says why (needs a name)",
+          "observed": {
+            "reasonNearButton": "Backup name Save project backup Import backup"
+          }
+        },
+        {
+          "id": "project-name-empty-gives-no-reason",
+          "status": "GAP",
+          "expected": "a disabled Save project name says why",
+          "observed": {
+            "dialogText": "X-RAY WORKSPACE Project Close Open project overview CURRENT PROJECT New project Job revision 1 | local workspace Project record saved on this device | revision 1 Rename project Project name Save project name Cancel name "
+          }
+        },
+        {
+          "id": "takeoff-empty-name-gives-no-reason",
+          "status": "GAP",
+          "expected": "a disabled Add item says why (needs an item name)",
+          "observed": {
+            "formText": "Item name Measures Length (m) Area (m?) Count (ea) Waste % Stock length / pack (optional) Add item"
+          }
+        },
+        {
+          "id": "price-import-text-refusal-is-below-the-fold",
+          "status": "GAP",
+          "expected": "the refusal sentence is on screen when the file is chosen (the person does not have to scroll to find out why nothing happened)",
+          "observed": {
+            "file": "a text file named .csv",
+            "alertTop": 1519,
+            "alertBottom": 1622,
+            "viewportHeight": 800
+          }
+        },
+        {
+          "id": "price-import-columns-refusal-is-below-the-fold",
+          "status": "GAP",
+          "expected": "the refusal sentence is on screen when the file is chosen (the person does not have to scroll to find out why nothing happened)",
+          "observed": {
+            "file": "a CSV with other columns",
+            "alertTop": 1519,
+            "alertBottom": 1639,
+            "viewportHeight": 800
+          }
+        },
+        {
+          "id": "scenarios-bad-quantity-shows-schema-text-or-nothing",
+          "status": "GAP",
+          "expected": "the quantity abc is named in words and refused at Add line to scenario",
+          "observed": {
+            "said": [
+              "Invalid string: must match pattern /^\\d{1,10}(?:\\.\\d{1,6})?$/ Invalid input"
+            ]
+          }
+        }
+      ],
+      "observed": [
+        {
+          "id": "takeoff-waste-150",
+          "value": {
+            "browserOwnMessage": "Value must be less than or equal to 100.",
+            "appWords": [],
+            "itemAdded": false,
+            "wasteKept": "150",
+            "nameKept": "Waste probe",
+            "note": "the box is a number field with max 100 inside a form, so the browser itself blocks the submit and draws its own bubble with this message; a headless capture draws no bubble, so what the person sees is read from the field's validationMessage, not from a capture"
+          }
+        },
+        {
+          "id": "scenarios-quantity-abc",
+          "value": {
+            "said": [
+              "Invalid string: must match pattern /^\\d{1,10}(?:\\.\\d{1,6})?$/ Invalid input"
+            ],
+            "nameKept": "Option A"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "empty-screens-say-what-to-do-next",
+          "pass": true,
+          "said": {
+            "Drawings": true,
+            "Takeoff": true,
+            "Visualise": true,
+            "Estimate": true,
+            "Checks": true
+          },
+          "expected": {
+            "Drawings": "Choose a plan to view its sheets, set the scale and start measuring.",
+            "Takeoff": "Import a PDF, DXF or SVG plan to view its source here.",
+            "Visualise": "Select a saved plan or import your drawing into this project.",
+            "Estimate": "Type a quantity and your own rate above",
+            "Checks": "No drawing yet, so the drawing checks do not apply."
+          }
+        },
+        {
+          "id": "empty-checks-button-goes-to-drawings",
+          "pass": true
+        },
+        {
+          "id": "empty-library-lists-say-so",
+          "pass": true,
+          "archived": true,
+          "bin": true
+        },
+        {
+          "id": "empty-backup-list-says-so-and-what-to-do",
+          "pass": true,
+          "sentence": "No active backups yet. Save the current project or import a package."
+        },
+        {
+          "id": "backup-empty-name-cannot-be-saved",
+          "pass": true
+        },
+        {
+          "id": "backup-typed-name-enables-save-and-is-kept",
+          "pass": true
+        },
+        {
+          "id": "project-name-empty-cannot-be-saved",
+          "pass": true
+        },
+        {
+          "id": "project-name-long-entry-is-limited-not-lost",
+          "pass": true,
+          "typed": 250,
+          "kept": 200
+        },
+        {
+          "id": "project-name-corrected-entry-is-saved",
+          "pass": true,
+          "header": "Typed project U-09"
+        },
+        {
+          "id": "takeoff-empty-name-cannot-be-added",
+          "pass": true
+        },
+        {
+          "id": "takeoff-refused-add-says-what-to-do",
+          "pass": true,
+          "said": [
+            "A length must be more than zero."
+          ]
+        },
+        {
+          "id": "takeoff-refused-add-keeps-name",
+          "pass": true,
+          "name": "Keep this item name",
+          "pack": "0"
+        },
+        {
+          "id": "takeoff-refused-add-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "takeoff-corrected-entry-is-added-and-form-clears",
+          "pass": true,
+          "listed": true,
+          "nameAfter": ""
+        },
+        {
+          "id": "takeoff-duplicate-name-refusal-names-the-item",
+          "pass": true,
+          "said": [
+            "Not changedThere is already an item called \"Keep this item name\".Dismiss"
+          ]
+        },
+        {
+          "id": "takeoff-duplicate-name-refused-keeps-name",
+          "pass": true,
+          "name": "Keep this item name",
+          "pack": "6"
+        },
+        {
+          "id": "takeoff-duplicate-name-refusal-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "takeoff-corrected-duplicate-is-added",
+          "pass": true,
+          "nameAfter": ""
+        },
+        {
+          "id": "takeoff-waste-150-is-stopped-and-everything-typed-is-kept",
+          "pass": true,
+          "itemAdded": false,
+          "browserOwnMessage": "Value must be less than or equal to 100."
+        },
+        {
+          "id": "typed-rate-all-empty-says-what-is-missing",
+          "pass": false,
+          "said": []
+        },
+        {
+          "id": "typed-rate-bad-quantity-says-what-to-do",
+          "pass": false,
+          "said": []
+        },
+        {
+          "id": "typed-rate-bad-quantity-keeps-everything",
+          "pass": true,
+          "what": "Posts",
+          "qty": "abc",
+          "unit": "m",
+          "rate": "85"
+        },
+        {
+          "id": "typed-rate-bad-quantity-wrote-nothing-to-the-worksheet",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "typed-rate-half-typed-line-survives-a-reload",
+          "pass": true,
+          "what": "Posts",
+          "qty": "abc",
+          "rate": "85"
+        },
+        {
+          "id": "typed-rate-negative-rate-names-the-rate",
+          "pass": false,
+          "said": []
+        },
+        {
+          "id": "typed-rate-corrected-entry-adds-the-line-with-the-computed-amount",
+          "pass": true,
+          "expected": "1,020.00",
+          "worksheetCount": "1"
+        },
+        {
+          "id": "price-import-text-says-why",
+          "pass": true,
+          "file": "a text file named .csv",
+          "said": [
+            "Import blocked until these lines are correctedLine 2: Column count does not match the header.No rates have been saved."
+          ]
+        },
+        {
+          "id": "price-import-text-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "price-import-columns-says-why",
+          "pass": true,
+          "file": "a CSV with other columns",
+          "said": [
+            "Import blocked until these lines are correctedLine 2: Rate needs a non-negative decimal (up to 6 decimal places), with no currency symbol or thousands separators.No rates have been saved."
+          ]
+        },
+        {
+          "id": "price-import-columns-wrote-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "price-import-bad-tax-says-what-to-do",
+          "pass": true,
+          "said": "Tax percent must be a decimal from 0 to 100."
+        },
+        {
+          "id": "price-import-bad-tax-keeps-every-typed-value",
+          "pass": true,
+          "name": "Typed price book",
+          "supplier": "Typed Supplier Pty",
+          "currency": "AUD",
+          "source": "Quote U-09-1",
+          "tax": "-5"
+        },
+        {
+          "id": "price-import-corrected-entry-reaches-review-with-the-computed-rate-count",
+          "pass": true,
+          "review": [
+            "Typed price book",
+            "5"
+          ],
+          "expectedRates": 5
+        },
+        {
+          "id": "scenarios-bad-quantity-keeps-what-was-typed",
+          "pass": true
+        },
+        {
+          "id": "no-browser-errors",
+          "pass": true,
+          "errors": []
+        }
+      ],
+      "gaps": [
+        {
+          "id": "backup-empty-name-gives-no-reason",
+          "status": "GAP",
+          "expected": "a disabled Save says why (needs a name)",
+          "observed": {
+            "reasonNearButton": "Backup name Save project backup Import backup"
+          }
+        },
+        {
+          "id": "project-name-empty-gives-no-reason",
+          "status": "GAP",
+          "expected": "a disabled Save project name says why",
+          "observed": {
+            "dialogText": "X-RAY WORKSPACE Project Close Open project overview CURRENT PROJECT New project Job revision 1 | local workspace Project record saved on this device | revision 1 Rename project Project name Save project name Cancel name "
+          }
+        },
+        {
+          "id": "takeoff-empty-name-gives-no-reason",
+          "status": "GAP",
+          "expected": "a disabled Add item says why (needs an item name)",
+          "observed": {
+            "formText": "Item name Measures Length (m) Area (m?) Count (ea) Waste % Stock length / pack (optional) Add item"
+          }
+        },
+        {
+          "id": "price-import-text-refusal-is-below-the-fold",
+          "status": "GAP",
+          "expected": "the refusal sentence is on screen when the file is chosen (the person does not have to scroll to find out why nothing happened)",
+          "observed": {
+            "file": "a text file named .csv",
+            "alertTop": 1574,
+            "alertBottom": 1677,
+            "viewportHeight": 1112
+          }
+        },
+        {
+          "id": "price-import-columns-refusal-is-below-the-fold",
+          "status": "GAP",
+          "expected": "the refusal sentence is on screen when the file is chosen (the person does not have to scroll to find out why nothing happened)",
+          "observed": {
+            "file": "a CSV with other columns",
+            "alertTop": 1574,
+            "alertBottom": 1677,
+            "viewportHeight": 1112
+          }
+        },
+        {
+          "id": "scenarios-bad-quantity-shows-schema-text-or-nothing",
+          "status": "GAP",
+          "expected": "the quantity abc is named in words and refused at Add line to scenario",
+          "observed": {
+            "said": [
+              "Invalid string: must match pattern /^\\d{1,10}(?:\\.\\d{1,6})?$/ Invalid input"
+            ]
+          }
+        }
+      ],
+      "observed": [
+        {
+          "id": "takeoff-waste-150",
+          "value": {
+            "browserOwnMessage": "Value must be less than or equal to 100.",
+            "appWords": [],
+            "itemAdded": false,
+            "wasteKept": "150",
+            "nameKept": "Waste probe",
+            "note": "the box is a number field with max 100 inside a form, so the browser itself blocks the submit and draws its own bubble with this message; a headless capture draws no bubble, so what the person sees is read from the field's validationMessage, not from a capture"
+          }
+        },
+        {
+          "id": "scenarios-quantity-abc",
+          "value": {
+            "said": [
+              "Invalid string: must match pattern /^\\d{1,10}(?:\\.\\d{1,6})?$/ Invalid input"
+            ],
+            "nameKept": "Option A"
+          }
+        }
+      ]
+    }
+  ],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "RED AS EXPECTED",
+  "break": "typed-rate-refusal-silent",
+  "breakWhy": "a typed-rate line refused by typedRateProblem is refused without a word (the all-empty form, the quantity abc and the rate -5 all take this path)",
+  "predictedRed": [
+    "typed-rate-all-empty-says-what-is-missing",
+    "typed-rate-bad-quantity-says-what-to-do",
+    "typed-rate-negative-rate-names-the-rate"
+  ],
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "counts": [
+    {
+      "viewport": "desktop-1280x800",
+      "checks": 35,
+      "passed": 32,
+      "gaps": 6
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "checks": 35,
+      "passed": 32,
+      "gaps": 6
+    }
+  ],
+  "failedChecks": [
+    "typed-rate-all-empty-says-what-is-missing",
+    "typed-rate-bad-quantity-says-what-to-do",
+    "typed-rate-negative-rate-names-the-rate"
+  ],
+  "failedPerSize": {
+    "desktop-1280x800": [
+      "typed-rate-all-empty-says-what-is-missing",
+      "typed-rate-bad-quantity-says-what-to-do",
+      "typed-rate-negative-rate-names-the-rate"
+    ],
+    "tablet-834x1112": [
+      "typed-rate-all-empty-says-what-is-missing",
+      "typed-rate-bad-quantity-says-what-to-do",
+      "typed-rate-negative-rate-names-the-rate"
+    ]
+  },
+  "finishedAt": "2026-11-07T11:56:33.051Z",
+  "restored": {
+    "src/studio/pricing/TypedRateForm.tsx": true
+  }
+}

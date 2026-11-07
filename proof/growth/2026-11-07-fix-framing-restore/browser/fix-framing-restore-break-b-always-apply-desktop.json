@@ -1,0 +1,772 @@
+{
+  "schema": "xray.fix-framing-restore/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "break-b-always-apply",
+  "startedAt": "2026-11-07T09:50:27.475Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "framing": {
+      "path": "proof/growth/2026-10-30-framing-junction-studs/fixture/Synthetic-Junction-Inside-90.pdf",
+      "sha256": "ce10cd3192f0c9cc6f95a6bcc92d8707af4a0970db83b70594933375ea97f727"
+    },
+    "plan": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "262f834af78632b202e7da22b7544c6cbf0550ad",
+    "subject": "proof(Q-02, R-08): analysis only: the smoke has no per-change hook (proposal: a gate stamp, not built), one full smoke on 43c5ee614 (634 screens, 0 problems) and a traced-state run on b28160016; the framing saved-view refusal traced to a one-render race with a one-token fix tried by route override, not built",
+    "changes": "M src/studio/SourceModelViewer.tsx\n?? src/studio/traceDigestState.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800 / framing",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "stage": "S0",
+          "id": "the-viewer-is-the-expected-view",
+          "pass": true,
+          "detail": "the viewer says \"GENERATED WALL FRAMING \u00b7 705 PARTS\""
+        },
+        {
+          "stage": "S0",
+          "id": "camera-moved-from-the-default",
+          "pass": true,
+          "detail": "scene trace-framing, Plan true, camera -40.27, 27.01, 13.06"
+        },
+        {
+          "stage": "S1",
+          "id": "the-view-is-recorded-with-its-note",
+          "pass": true,
+          "detail": "recorded {\"scene\":\"trace-framing\",\"sha8\":\"b81d317c\",\"plan\":true,\"note\":\"Framing restore note: north corner\"}"
+        },
+        {
+          "stage": "S1",
+          "id": "restore-is-not-refused-as-an-earlier-trace",
+          "pass": true,
+          "detail": "the page does not say the saved view was taken of an earlier trace"
+        },
+        {
+          "stage": "S1",
+          "id": "restore-puts-the-recorded-camera-back",
+          "pass": true,
+          "detail": "largest camera position gap to the recorded one 0.0000, Plan true"
+        },
+        {
+          "stage": "S1",
+          "id": "png-note-follows-the-record",
+          "pass": true,
+          "detail": "Synthetic-Junction-Inside-90-pdf-recorded-view.png 1278x512 against canvas 1278x480; the footer carries the note"
+        },
+        {
+          "stage": "S2",
+          "id": "after-a-reload-the-record-is-offered",
+          "pass": true,
+          "detail": "Restore camera in Model is shown after the reload"
+        },
+        {
+          "stage": "S2",
+          "id": "restore-is-not-refused-as-an-earlier-trace",
+          "pass": true,
+          "detail": "the page does not say the saved view was taken of an earlier trace"
+        },
+        {
+          "stage": "S2",
+          "id": "restore-puts-the-recorded-camera-back",
+          "pass": true,
+          "detail": "largest camera position gap to the recorded one 0.0000, Plan true"
+        },
+        {
+          "stage": "S2",
+          "id": "png-note-follows-the-record",
+          "pass": true,
+          "detail": "Synthetic-Junction-Inside-90-pdf-recorded-view.png 1278x512 against canvas 1278x480; the footer carries the note"
+        },
+        {
+          "stage": "S3",
+          "id": "the-stored-record-was-changed-to-another-trace",
+          "pass": true,
+          "detail": "stored record's scene digest b81d317c replaced by ffffffff"
+        },
+        {
+          "stage": "S3",
+          "id": "the-other-trace-record-is-offered",
+          "pass": true,
+          "detail": "Restore camera in Model is shown"
+        },
+        {
+          "stage": "S3",
+          "id": "restore-is-refused-with-the-note",
+          "pass": false,
+          "detail": "the page does not say the saved view was taken of an earlier trace"
+        },
+        {
+          "stage": "S3",
+          "id": "the-other-trace-camera-is-not-applied",
+          "pass": false,
+          "detail": "largest camera position gap to the recorded one 0.0000, Plan true: the viewer kept its own default view"
+        },
+        {
+          "stage": "S4",
+          "id": "the-view-is-recorded-again",
+          "pass": true,
+          "detail": "recorded {\"scene\":\"trace-framing\",\"sha8\":\"b81d317c\",\"plan\":true}"
+        },
+        {
+          "stage": "S4",
+          "id": "another-drawing-is-open",
+          "pass": true,
+          "detail": "the active drawing is Synthetic-Printed-Scale-Plan.pdf"
+        },
+        {
+          "stage": "S4",
+          "id": "the-record-is-not-offered-for-the-other-drawing",
+          "pass": true,
+          "detail": "Restore camera in Model is shown but disabled while Synthetic-Printed-Scale-Plan.pdf is open"
+        },
+        {
+          "stage": "S4",
+          "id": "back-on-the-first-drawing",
+          "pass": true,
+          "detail": "the active drawing is Synthetic-Junction-Inside-90.pdf"
+        },
+        {
+          "stage": "S4",
+          "id": "back-on-the-first-drawing-its-record-is-offered",
+          "pass": true,
+          "detail": "Restore camera in Model is shown"
+        },
+        {
+          "stage": "S4",
+          "id": "back-on-the-first-drawing-restore-is-not-refused",
+          "pass": true,
+          "detail": "the page does not say the saved view was taken of an earlier trace"
+        },
+        {
+          "stage": "S4",
+          "id": "back-on-the-first-drawing-the-camera-is-put-back",
+          "pass": true,
+          "detail": "largest camera position gap to the recorded one 0.0000, Plan true"
+        },
+        {
+          "stage": "end",
+          "id": "no-browser-errors",
+          "pass": true,
+          "detail": "no page errors or console errors"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800 / plan-trace",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "stage": "S0",
+          "id": "the-viewer-is-the-expected-view",
+          "pass": true,
+          "detail": "the viewer says \"AUTOMATIC PLAN TRACE \u00b7 12 PARTS\""
+        },
+        {
+          "stage": "S0",
+          "id": "camera-moved-from-the-default",
+          "pass": true,
+          "detail": "scene plan-trace, Plan true, camera -40.14, 26.96, 13.06"
+        },
+        {
+          "stage": "S1",
+          "id": "the-view-is-recorded-with-its-note",
+          "pass": true,
+          "detail": "recorded {\"scene\":\"plan-trace\",\"sha8\":\"687e7f12\",\"plan\":true,\"note\":\"Framing restore note: north corner\"}"
+        },
+        {
+          "stage": "S1",
+          "id": "restore-is-not-refused-as-an-earlier-trace",
+          "pass": true,
+          "detail": "the page does not say the saved view was taken of an earlier trace"
+        },
+        {
+          "stage": "S1",
+          "id": "restore-puts-the-recorded-camera-back",
+          "pass": true,
+          "detail": "largest camera position gap to the recorded one 0.0000, Plan true"
+        },
+        {
+          "stage": "S1",
+          "id": "png-note-follows-the-record",
+          "pass": true,
+          "detail": "Synthetic-Printed-Scale-Plan-pdf-recorded-view.png 1278x512 against canvas 1278x480; the footer carries the note"
+        },
+        {
+          "stage": "S2",
+          "id": "after-a-reload-the-record-is-offered",
+          "pass": true,
+          "detail": "Restore camera in Model is shown after the reload"
+        },
+        {
+          "stage": "S2",
+          "id": "restore-is-not-refused-as-an-earlier-trace",
+          "pass": true,
+          "detail": "the page does not say the saved view was taken of an earlier trace"
+        },
+        {
+          "stage": "S2",
+          "id": "restore-puts-the-recorded-camera-back",
+          "pass": true,
+          "detail": "largest camera position gap to the recorded one 0.0000, Plan true"
+        },
+        {
+          "stage": "S2",
+          "id": "png-note-follows-the-record",
+          "pass": true,
+          "detail": "Synthetic-Printed-Scale-Plan-pdf-recorded-view.png 1278x512 against canvas 1278x480; the footer carries the note"
+        },
+        {
+          "stage": "S3",
+          "id": "the-stored-record-was-changed-to-another-trace",
+          "pass": true,
+          "detail": "stored record's scene digest 687e7f12 replaced by ffffffff"
+        },
+        {
+          "stage": "S3",
+          "id": "the-other-trace-record-is-offered",
+          "pass": true,
+          "detail": "Restore camera in Model is shown"
+        },
+        {
+          "stage": "S3",
+          "id": "restore-is-refused-with-the-note",
+          "pass": false,
+          "detail": "the page does not say the saved view was taken of an earlier trace"
+        },
+        {
+          "stage": "S3",
+          "id": "the-other-trace-camera-is-not-applied",
+          "pass": false,
+          "detail": "largest camera position gap to the recorded one 0.0000, Plan true: the viewer kept its own default view"
+        },
+        {
+          "stage": "S4",
+          "id": "the-view-is-recorded-again",
+          "pass": true,
+          "detail": "recorded {\"scene\":\"plan-trace\",\"sha8\":\"687e7f12\",\"plan\":true}"
+        },
+        {
+          "stage": "S4",
+          "id": "another-drawing-is-open",
+          "pass": true,
+          "detail": "the active drawing is Synthetic-Junction-Inside-90.pdf"
+        },
+        {
+          "stage": "S4",
+          "id": "the-record-is-not-offered-for-the-other-drawing",
+          "pass": true,
+          "detail": "Restore camera in Model is shown but disabled while Synthetic-Junction-Inside-90.pdf is open"
+        },
+        {
+          "stage": "S4",
+          "id": "back-on-the-first-drawing",
+          "pass": true,
+          "detail": "the active drawing is Synthetic-Printed-Scale-Plan.pdf"
+        },
+        {
+          "stage": "S4",
+          "id": "back-on-the-first-drawing-its-record-is-offered",
+          "pass": true,
+          "detail": "Restore camera in Model is shown"
+        },
+        {
+          "stage": "S4",
+          "id": "back-on-the-first-drawing-restore-is-not-refused",
+          "pass": true,
+          "detail": "the page does not say the saved view was taken of an earlier trace"
+        },
+        {
+          "stage": "S4",
+          "id": "back-on-the-first-drawing-the-camera-is-put-back",
+          "pass": true,
+          "detail": "largest camera position gap to the recorded one 0.0000, Plan true"
+        },
+        {
+          "stage": "end",
+          "id": "no-browser-errors",
+          "pass": true,
+          "detail": "no page errors or console errors"
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "file": "exports/break-b-always-apply/desktop-1280x800-framing-S1-Synthetic-Junction-Inside-90-pdf-recorded-view.png",
+      "sha256": "cae667cf8f11a04712b6f0eb7bb7e769e33b70636b073fbc0e8294043b487e30",
+      "dims": {
+        "width": 1278,
+        "height": 512
+      },
+      "canvas": {
+        "width": 1278,
+        "height": 480
+      },
+      "suggested": "Synthetic-Junction-Inside-90-pdf-recorded-view.png",
+      "footerHasNote": true
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "file": "exports/break-b-always-apply/desktop-1280x800-framing-S2-Synthetic-Junction-Inside-90-pdf-recorded-view.png",
+      "sha256": "cae667cf8f11a04712b6f0eb7bb7e769e33b70636b073fbc0e8294043b487e30",
+      "dims": {
+        "width": 1278,
+        "height": 512
+      },
+      "canvas": {
+        "width": 1278,
+        "height": 480
+      },
+      "suggested": "Synthetic-Junction-Inside-90-pdf-recorded-view.png",
+      "footerHasNote": true
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "file": "exports/break-b-always-apply/desktop-1280x800-plan-trace-S1-Synthetic-Printed-Scale-Plan-pdf-recorded-view.png",
+      "sha256": "c73a236b14bf3c5c6f5b2cc93d77e4219c2a3848bb777484b2722570c5e47d46",
+      "dims": {
+        "width": 1278,
+        "height": 512
+      },
+      "canvas": {
+        "width": 1278,
+        "height": 480
+      },
+      "suggested": "Synthetic-Printed-Scale-Plan-pdf-recorded-view.png",
+      "footerHasNote": true
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "file": "exports/break-b-always-apply/desktop-1280x800-plan-trace-S2-Synthetic-Printed-Scale-Plan-pdf-recorded-view.png",
+      "sha256": "c73a236b14bf3c5c6f5b2cc93d77e4219c2a3848bb777484b2722570c5e47d46",
+      "dims": {
+        "width": 1278,
+        "height": 512
+      },
+      "canvas": {
+        "width": 1278,
+        "height": 480
+      },
+      "suggested": "Synthetic-Printed-Scale-Plan-pdf-recorded-view.png",
+      "footerHasNote": true
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs/break-b-always-apply/desktop-1280x800-framing-S0-camera-moved.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 73292,
+      "sha256": "187d13d30e1d26a40759c875ff58bb0d915ddcaf1570c2e95b52a60caec95383"
+    },
+    {
+      "file": "runs/break-b-always-apply/desktop-1280x800-framing-S1-restored.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 71022,
+      "sha256": "0c6206788ee60c4944562eeca2444d095f8b3646da424917d9c044b61ab235b7"
+    },
+    {
+      "file": "runs/break-b-always-apply/desktop-1280x800-framing-S2-restored-after-reload.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 71022,
+      "sha256": "0c6206788ee60c4944562eeca2444d095f8b3646da424917d9c044b61ab235b7"
+    },
+    {
+      "file": "runs/break-b-always-apply/desktop-1280x800-framing-S3-refused-another-trace.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 71022,
+      "sha256": "0c6206788ee60c4944562eeca2444d095f8b3646da424917d9c044b61ab235b7"
+    },
+    {
+      "file": "runs/break-b-always-apply/desktop-1280x800-framing-S4-renders-with-the-other-drawing.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 92032,
+      "sha256": "26764d614d18e011f801bec47b9009bc48d2e841f4c1a62e31e785afdfb46c61"
+    },
+    {
+      "file": "runs/break-b-always-apply/desktop-1280x800-framing-S4-back-restored.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 57740,
+      "sha256": "e95b2d8a46bdb4298c13a94dcef935443bcd3ae7534ec33157bbb0641c1ab5a7"
+    },
+    {
+      "file": "runs/break-b-always-apply/desktop-1280x800-plan-trace-S0-camera-moved.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 68963,
+      "sha256": "906a45170ff1dd1e9320d0cb0aec0e6c8e3af1f386470d2f16c008d4e59d6d5c"
+    },
+    {
+      "file": "runs/break-b-always-apply/desktop-1280x800-plan-trace-S1-restored.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 66655,
+      "sha256": "12b71d63d68670afc2a475c848c968a6b9e445ced4e05ab221b2fc0f2b62ae20"
+    },
+    {
+      "file": "runs/break-b-always-apply/desktop-1280x800-plan-trace-S2-restored-after-reload.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 66655,
+      "sha256": "12b71d63d68670afc2a475c848c968a6b9e445ced4e05ab221b2fc0f2b62ae20"
+    },
+    {
+      "file": "runs/break-b-always-apply/desktop-1280x800-plan-trace-S3-refused-another-trace.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 66655,
+      "sha256": "12b71d63d68670afc2a475c848c968a6b9e445ced4e05ab221b2fc0f2b62ae20"
+    },
+    {
+      "file": "runs/break-b-always-apply/desktop-1280x800-plan-trace-S4-renders-with-the-other-drawing.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 92186,
+      "sha256": "62a6dc5122cdd6b1b0a7469c33a80822fe0893512fc65c2caa866a5887d26f3d"
+    },
+    {
+      "file": "runs/break-b-always-apply/desktop-1280x800-plan-trace-S4-back-restored.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 55782,
+      "sha256": "5c62e3019a4f682bdc5c9cbb9e4a6bec0dba46cca0a9a28fdcf16a230bf3c116"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S0",
+      "id": "the-viewer-is-the-expected-view",
+      "pass": true,
+      "detail": "the viewer says \"GENERATED WALL FRAMING \u00b7 705 PARTS\""
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S0",
+      "id": "camera-moved-from-the-default",
+      "pass": true,
+      "detail": "scene trace-framing, Plan true, camera -40.27, 27.01, 13.06"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S1",
+      "id": "the-view-is-recorded-with-its-note",
+      "pass": true,
+      "detail": "recorded {\"scene\":\"trace-framing\",\"sha8\":\"b81d317c\",\"plan\":true,\"note\":\"Framing restore note: north corner\"}"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S1",
+      "id": "restore-is-not-refused-as-an-earlier-trace",
+      "pass": true,
+      "detail": "the page does not say the saved view was taken of an earlier trace"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S1",
+      "id": "restore-puts-the-recorded-camera-back",
+      "pass": true,
+      "detail": "largest camera position gap to the recorded one 0.0000, Plan true"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S1",
+      "id": "png-note-follows-the-record",
+      "pass": true,
+      "detail": "Synthetic-Junction-Inside-90-pdf-recorded-view.png 1278x512 against canvas 1278x480; the footer carries the note"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S2",
+      "id": "after-a-reload-the-record-is-offered",
+      "pass": true,
+      "detail": "Restore camera in Model is shown after the reload"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S2",
+      "id": "restore-is-not-refused-as-an-earlier-trace",
+      "pass": true,
+      "detail": "the page does not say the saved view was taken of an earlier trace"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S2",
+      "id": "restore-puts-the-recorded-camera-back",
+      "pass": true,
+      "detail": "largest camera position gap to the recorded one 0.0000, Plan true"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S2",
+      "id": "png-note-follows-the-record",
+      "pass": true,
+      "detail": "Synthetic-Junction-Inside-90-pdf-recorded-view.png 1278x512 against canvas 1278x480; the footer carries the note"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S3",
+      "id": "the-stored-record-was-changed-to-another-trace",
+      "pass": true,
+      "detail": "stored record's scene digest b81d317c replaced by ffffffff"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S3",
+      "id": "the-other-trace-record-is-offered",
+      "pass": true,
+      "detail": "Restore camera in Model is shown"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S3",
+      "id": "restore-is-refused-with-the-note",
+      "pass": false,
+      "detail": "the page does not say the saved view was taken of an earlier trace"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S3",
+      "id": "the-other-trace-camera-is-not-applied",
+      "pass": false,
+      "detail": "largest camera position gap to the recorded one 0.0000, Plan true: the viewer kept its own default view"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S4",
+      "id": "the-view-is-recorded-again",
+      "pass": true,
+      "detail": "recorded {\"scene\":\"trace-framing\",\"sha8\":\"b81d317c\",\"plan\":true}"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S4",
+      "id": "another-drawing-is-open",
+      "pass": true,
+      "detail": "the active drawing is Synthetic-Printed-Scale-Plan.pdf"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S4",
+      "id": "the-record-is-not-offered-for-the-other-drawing",
+      "pass": true,
+      "detail": "Restore camera in Model is shown but disabled while Synthetic-Printed-Scale-Plan.pdf is open"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S4",
+      "id": "back-on-the-first-drawing",
+      "pass": true,
+      "detail": "the active drawing is Synthetic-Junction-Inside-90.pdf"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S4",
+      "id": "back-on-the-first-drawing-its-record-is-offered",
+      "pass": true,
+      "detail": "Restore camera in Model is shown"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S4",
+      "id": "back-on-the-first-drawing-restore-is-not-refused",
+      "pass": true,
+      "detail": "the page does not say the saved view was taken of an earlier trace"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S4",
+      "id": "back-on-the-first-drawing-the-camera-is-put-back",
+      "pass": true,
+      "detail": "largest camera position gap to the recorded one 0.0000, Plan true"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S0",
+      "id": "the-viewer-is-the-expected-view",
+      "pass": true,
+      "detail": "the viewer says \"AUTOMATIC PLAN TRACE \u00b7 12 PARTS\""
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S0",
+      "id": "camera-moved-from-the-default",
+      "pass": true,
+      "detail": "scene plan-trace, Plan true, camera -40.14, 26.96, 13.06"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S1",
+      "id": "the-view-is-recorded-with-its-note",
+      "pass": true,
+      "detail": "recorded {\"scene\":\"plan-trace\",\"sha8\":\"687e7f12\",\"plan\":true,\"note\":\"Framing restore note: north corner\"}"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S1",
+      "id": "restore-is-not-refused-as-an-earlier-trace",
+      "pass": true,
+      "detail": "the page does not say the saved view was taken of an earlier trace"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S1",
+      "id": "restore-puts-the-recorded-camera-back",
+      "pass": true,
+      "detail": "largest camera position gap to the recorded one 0.0000, Plan true"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S1",
+      "id": "png-note-follows-the-record",
+      "pass": true,
+      "detail": "Synthetic-Printed-Scale-Plan-pdf-recorded-view.png 1278x512 against canvas 1278x480; the footer carries the note"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S2",
+      "id": "after-a-reload-the-record-is-offered",
+      "pass": true,
+      "detail": "Restore camera in Model is shown after the reload"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S2",
+      "id": "restore-is-not-refused-as-an-earlier-trace",
+      "pass": true,
+      "detail": "the page does not say the saved view was taken of an earlier trace"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S2",
+      "id": "restore-puts-the-recorded-camera-back",
+      "pass": true,
+      "detail": "largest camera position gap to the recorded one 0.0000, Plan true"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S2",
+      "id": "png-note-follows-the-record",
+      "pass": true,
+      "detail": "Synthetic-Printed-Scale-Plan-pdf-recorded-view.png 1278x512 against canvas 1278x480; the footer carries the note"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S3",
+      "id": "the-stored-record-was-changed-to-another-trace",
+      "pass": true,
+      "detail": "stored record's scene digest 687e7f12 replaced by ffffffff"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S3",
+      "id": "the-other-trace-record-is-offered",
+      "pass": true,
+      "detail": "Restore camera in Model is shown"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S3",
+      "id": "restore-is-refused-with-the-note",
+      "pass": false,
+      "detail": "the page does not say the saved view was taken of an earlier trace"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S3",
+      "id": "the-other-trace-camera-is-not-applied",
+      "pass": false,
+      "detail": "largest camera position gap to the recorded one 0.0000, Plan true: the viewer kept its own default view"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S4",
+      "id": "the-view-is-recorded-again",
+      "pass": true,
+      "detail": "recorded {\"scene\":\"plan-trace\",\"sha8\":\"687e7f12\",\"plan\":true}"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S4",
+      "id": "another-drawing-is-open",
+      "pass": true,
+      "detail": "the active drawing is Synthetic-Junction-Inside-90.pdf"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S4",
+      "id": "the-record-is-not-offered-for-the-other-drawing",
+      "pass": true,
+      "detail": "Restore camera in Model is shown but disabled while Synthetic-Junction-Inside-90.pdf is open"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S4",
+      "id": "back-on-the-first-drawing",
+      "pass": true,
+      "detail": "the active drawing is Synthetic-Printed-Scale-Plan.pdf"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S4",
+      "id": "back-on-the-first-drawing-its-record-is-offered",
+      "pass": true,
+      "detail": "Restore camera in Model is shown"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S4",
+      "id": "back-on-the-first-drawing-restore-is-not-refused",
+      "pass": true,
+      "detail": "the page does not say the saved view was taken of an earlier trace"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S4",
+      "id": "back-on-the-first-drawing-the-camera-is-put-back",
+      "pass": true,
+      "detail": "largest camera position gap to the recorded one 0.0000, Plan true"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    }
+  ],
+  "result": "CHECKS-FAILED",
+  "observations": [],
+  "failedIds": {
+    "desktop-1280x800 / framing": [
+      "S3:restore-is-refused-with-the-note",
+      "S3:the-other-trace-camera-is-not-applied"
+    ],
+    "desktop-1280x800 / plan-trace": [
+      "S3:restore-is-refused-with-the-note",
+      "S3:the-other-trace-camera-is-not-applied"
+    ]
+  },
+  "summary": {
+    "total": 44,
+    "failed": 4,
+    "lookOnlyObservations": 0
+  },
+  "finishedAt": "2026-11-07T09:53:25.453Z"
+}

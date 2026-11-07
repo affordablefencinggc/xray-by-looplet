@@ -1,0 +1,53 @@
+# Is there anything that runs the screen smoke per delivered change? Commands run on 2026-11-07 19:13 in C:/repos/xray-engine-w-services at b281600165736e2e8656dc4bad900f0afbc1391e
+
+## 1. git hooks
+$ git config core.hooksPath
+(exit 1: unset)
+$ ls .githooks .husky
+ls: cannot access '.githooks': No such file or directory
+ls: cannot access '.husky': No such file or directory
+$ ls .git/hooks (non-sample)
+(none)
+
+## 2. the harness guardrail hook (Claude Code PreToolUse) and the gate lists
+$ grep -c smoke scripts/guardrails/hook.mjs
+0
+$ grep -n -i smoke CLAUDE.md NEXT-CHAT-HANDOVER.md
+(no match: smoke:screens is in neither gates list)
+$ grep -n "Gates:" CLAUDE.md
+47:- Gates: `node scripts/run-src-tests.mjs`, `npx tsc --noEmit`, `npm run build`, and the planning suites listed in `NEXT-CHAT-HANDOVER.md`.
+
+## 3. npm scripts that name the smoke
+30:    "test": "node scripts/verify-master-plan.mjs && node scripts/verify-bom-goldens.mjs && node --test scripts/brand-check.test.mjs scripts/browser-smoke-verdict.test.mjs scripts/check-auth-invaria
+44:    "smoke:screens": "node scripts/smoke-all-screens.mjs --out smoke-screens-out --sheets",
+
+## 4. CI: the step and its triggers
+on:
+  push:
+    branches: [main, "recovery/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+200:        run: node scripts/smoke-screens-run.mjs --port 8130 --out smoke-screens-out --sheets
+(GitHub side, read-only GETs, wave 90: proof/growth/2026-11-06-q02-smoke-gate/github/actions-readout.txt: all 129 runs startup_failure, 0 jobs, 0 workflows listed)
+
+## 5. history of the smoke scripts
+f3ad23d8b 2026-10-28 fix(q02): an application that is gone after its state was set up is a reported failure, not a crash of the gate
+97fab00ee 2026-10-28 fix(q02): the gate closes a drawer that stays open after Escape, so later dialogs are captured without it
+af83f3ce6 2026-10-28 feat(q02): the screen smoke gate walks data-bearing states and dialogs, and runs as a step of the web audit job
+75db24926 2026-10-22 fix(gate): the smoke gate walks only tab sets, never settings toggles, and matches visible buttons (Q-02)
+9fd2c50a2 2026-10-22 test(gate): a standing smoke gate that walks every screen with real clicks (Q-02)
+(commits to those four files after 2026-10-28: 0)
+
+## 6. app code changed between the smoked tip 43c5ee614 and the merged tip b28160016
+src/studio/SourceModelViewer.tsx
+src/studio/architect/alterationSchedules.ts
+src/studio/architect/transforms.ts
+src/studio/planCameraPose.ts
+
+## 7. ticked and other register rows that list the files a gate step would touch or add
+scripts/guardrails/hook.mjs: ticked rows listing it: 0; other rows: 
+scripts/guardrails/hook.test.mjs: ticked rows listing it: 0; other rows: 
+scripts/smoke-all-screens.mjs: ticked rows listing it: 0; other rows: Q-02 
+scripts/smoke-screens-lib.mjs: ticked rows listing it: 0; other rows: Q-02 
+scripts/smoke-screens-run.mjs: ticked rows listing it: 0; other rows: Q-02 

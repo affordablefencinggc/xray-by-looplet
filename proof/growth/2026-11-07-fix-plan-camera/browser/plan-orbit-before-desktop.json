@@ -1,0 +1,937 @@
+{
+  "schema": "xray.fix-plan-camera/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "before",
+  "startedAt": "2026-11-07T01:03:49.633Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "plan": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    },
+    "framing": {
+      "path": "proof/growth/2026-10-30-framing-junction-studs/fixture/Synthetic-Junction-Inside-90.pdf",
+      "sha256": "ce10cd3192f0c9cc6f95a6bcc92d8707af4a0970db83b70594933375ea97f727"
+    }
+  },
+  "source": {
+    "commit": "e80e4038c6170e0344b30f2da9563f99fd824129",
+    "subject": "proof(R-01, R-02, R-03): re-proof on the batched 3D change tip with the unchanged harnesses, both sizes",
+    "changes": "M src/studio/SourceModelViewer.tsx\n?? src/studio/planCameraPose.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800 / plan-trace",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": 53,
+      "passed": 33
+    },
+    {
+      "name": "desktop-1280x800 / framing",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": 41,
+      "passed": 27
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "file": "runs/before/desktop-1280x800-plan-trace-S1-plan-pressed.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 58468,
+      "sha256": "b19f69681bbcce19cc2b9e6ae746f19b4fdaf460e7f2364c2fad3e1a79b94bf4"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-plan-trace-T40-tilted.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 70090,
+      "sha256": "ceeb925475b912d0fdcb65638b02579bde624e64b6ae1d9f391996d06b490ad4"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-plan-trace-T40-spin0.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 70090,
+      "sha256": "ceeb925475b912d0fdcb65638b02579bde624e64b6ae1d9f391996d06b490ad4"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-plan-trace-T40-spin1.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 71591,
+      "sha256": "ca44130afe518e4994ef0d29a79f0d72871e81afd02853a0318a420de1bf6d0b"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-plan-trace-T40-spin2.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 69104,
+      "sha256": "47b67c5129cd0b5f8742264961175f9088a8ca191cb390488feefa968aac3300"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-plan-trace-T40-spin3.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 71334,
+      "sha256": "fd2362b04322999599ed67daee0a6b62703f3b7f8502d9b0676467e835be44e1"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-plan-trace-T75-spin0.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 70274,
+      "sha256": "6493bcb6c74d6b593bce23c17da6a2b2d013e20d2575f838ce37ff9e8fab7b73"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-plan-trace-T75-spin1.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 67031,
+      "sha256": "92dee136b5a1ab4dc97e644c44c298e1063aea9bcf66a9dd3facc3afcc230d24"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-plan-trace-T75-spin2.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 69844,
+      "sha256": "15f2188dab7e38ac5da7ae24d0369c4a7768869b7ff7286ebcdc3152aa8cc2a5"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-plan-trace-T75-spin3.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 66792,
+      "sha256": "c8e8eb77d8e83ab954a63d846c83b0d7454c2c739830380b0356d05afdfed365"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-plan-trace-K1-keyboard-spin.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 70642,
+      "sha256": "ecd41535d6a720d5232cf156b806280f2355618af6d83edea2b4d59bfffbb00f"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-plan-trace-R1-old-plan-record-restored.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 56005,
+      "sha256": "b3ddb325887b52bbd20272f905838a77d543560cabb4c50da9bcba0eeb20bce0"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-plan-trace-R2-spin0.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 69883,
+      "sha256": "eccfc6a79c5f6d6213ffbd647099be2f23a0a24cde22de2fef5d87699363d39f"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-plan-trace-R2-spin1.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 71370,
+      "sha256": "2daf0886d43b891e71db8bdf9e43ad53414eceb08ead943c7e34288495c65e43"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-plan-trace-R2-spin2.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 68835,
+      "sha256": "f6f81da61966159bec5fb375fed9f32d60208ed3fb5629b5a70d8dc1f16ffd88"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-plan-trace-R2-spin3.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 71295,
+      "sha256": "707e232c098c98c1561c5e5fa12bd2a6fabd51791f564bda02e48e63484b0dea"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-framing-S1-plan-pressed.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 73388,
+      "sha256": "39917ab19a65cdbaf4e9f24f72022a90ec8e76615d68cabe2e06891f9f2c1090"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-framing-T40-tilted.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 75095,
+      "sha256": "7d492da9bc9ec521e9ccda210bede8189fec404c2384175128517b965d272f7d"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-framing-T40-spin0.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 75095,
+      "sha256": "7d492da9bc9ec521e9ccda210bede8189fec404c2384175128517b965d272f7d"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-framing-T40-spin1.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 77103,
+      "sha256": "f8463e992cc8f692f4fce9f44ab843f21f969faed81a71870151c17362e44ebe"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-framing-T40-spin2.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 75913,
+      "sha256": "258f7660eba6348459ef5a1555800d580c9c38d5a6f9ca8578c8e5afe815dd98"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-framing-T40-spin3.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 76525,
+      "sha256": "204951744e65383c0f1c370f4f6faa4b84f3bb8f777f006c0741f1e1360e40d1"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-framing-T75-spin0.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 75171,
+      "sha256": "a342b2b69a967386434dbed8a8fa25cf16d705ec3e95c664c737650076cf5581"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-framing-T75-spin1.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 74179,
+      "sha256": "ef089a1e89b4fc12d1e15d1184162fc77c4afcfcf012a9d6198ed83e3f43d616"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-framing-T75-spin2.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 75950,
+      "sha256": "b1bb70b9caf478230d82434c35da63a756863abfceb23e83ea3603cc1e8a611d"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-framing-T75-spin3.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 74662,
+      "sha256": "c4015449d9d1b08ad60fa0ee537d466117409f386648c1131484810efa5bee70"
+    },
+    {
+      "file": "runs/before/desktop-1280x800-framing-K1-keyboard-spin.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 76309,
+      "sha256": "2941eebbaa6b087800b769bf1d31e2ab110700bafaae19bf96796bfbaf69224b"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S0",
+      "id": "the-viewer-is-the-expected-view",
+      "pass": true,
+      "detail": "the viewer says \"AUTOMATIC PLAN TRACE · 12 PARTS\""
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S0",
+      "id": "isometric-camera-up-is-world-up",
+      "pass": true,
+      "detail": "published scene plan-trace, up [0,1,0]"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S0",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "isometric as opened: the screen's horizontal axis has 0.000 of world vertical in it (spin 42 degrees, 63.4 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S0",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": true,
+      "detail": "isometric as opened: world vertical reads 0.894 up the screen; a level camera 63.4 degrees from the top shows 0.894"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S1",
+      "id": "plan-view-is-on",
+      "pass": true,
+      "detail": "the recorded view says plan true"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S1",
+      "id": "plan-camera-up-is-world-up",
+      "pass": false,
+      "detail": "plan camera up [0,0,-1]; the controls were built with +Y up and keep their axis from it"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S1",
+      "id": "plan-reads-north-up",
+      "pass": true,
+      "detail": "the plan's screen-up points 1.000 of the way to north (-Z)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S1",
+      "id": "plan-camera-is-a-hair-south-of-the-pole",
+      "pass": false,
+      "detail": "the plan camera is 0.000 degrees from straight above"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "T40-spin0",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "Plan, tilted 40 degrees: the screen's horizontal axis has 0.000 of world vertical in it (spin 0 degrees, 40.0 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "T40-spin0",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": true,
+      "detail": "Plan, tilted 40 degrees: world vertical reads 0.643 up the screen; a level camera 40.0 degrees from the top shows 0.643"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "T40-spin1",
+      "id": "horizon-is-level",
+      "pass": false,
+      "detail": "Plan, tilted 40 degrees: the screen's horizontal axis has 0.643 of world vertical in it (spin -90 degrees, 40.0 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "T40-spin1",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": false,
+      "detail": "Plan, tilted 40 degrees: world vertical reads 0.000 up the screen; a level camera 40.0 degrees from the top shows 0.643"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "T40-spin2",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "Plan, tilted 40 degrees: the screen's horizontal axis has 0.000 of world vertical in it (spin -180 degrees, 40.0 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "T40-spin2",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": false,
+      "detail": "Plan, tilted 40 degrees: world vertical reads -0.643 up the screen; a level camera 40.0 degrees from the top shows 0.643"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "T40-spin3",
+      "id": "horizon-is-level",
+      "pass": false,
+      "detail": "Plan, tilted 40 degrees: the screen's horizontal axis has -0.643 of world vertical in it (spin 90 degrees, 40.0 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "T40-spin3",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": false,
+      "detail": "Plan, tilted 40 degrees: world vertical reads -0.000 up the screen; a level camera 40.0 degrees from the top shows 0.643"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "T40",
+      "id": "the-four-reads-go-round-the-model",
+      "pass": true,
+      "detail": "spins 0, -90, -180, 90 degrees at 40, 40, 40, 40 degrees from the top: a left drag spins the model round, as before"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "T75-spin0",
+      "id": "horizon-is-level",
+      "pass": false,
+      "detail": "Plan, tilted 73 degrees: the screen's horizontal axis has -0.959 of world vertical in it (spin 90 degrees, 73.5 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "T75-spin0",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": false,
+      "detail": "Plan, tilted 73 degrees: world vertical reads -0.000 up the screen; a level camera 73.5 degrees from the top shows 0.959"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "T75-spin1",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "Plan, tilted 73 degrees: the screen's horizontal axis has -0.001 of world vertical in it (spin 0 degrees, 73.5 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "T75-spin1",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": true,
+      "detail": "Plan, tilted 73 degrees: world vertical reads 0.959 up the screen; a level camera 73.5 degrees from the top shows 0.959"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "T75-spin2",
+      "id": "horizon-is-level",
+      "pass": false,
+      "detail": "Plan, tilted 73 degrees: the screen's horizontal axis has 0.959 of world vertical in it (spin -90 degrees, 73.5 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "T75-spin2",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": false,
+      "detail": "Plan, tilted 73 degrees: world vertical reads 0.000 up the screen; a level camera 73.5 degrees from the top shows 0.959"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "T75-spin3",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "Plan, tilted 73 degrees: the screen's horizontal axis has 0.001 of world vertical in it (spin -180 degrees, 73.5 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "T75-spin3",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": false,
+      "detail": "Plan, tilted 73 degrees: world vertical reads -0.959 up the screen; a level camera 73.5 degrees from the top shows 0.959"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "T75",
+      "id": "the-four-reads-go-round-the-model",
+      "pass": true,
+      "detail": "spins 90, 0, -90, -180 degrees at 73, 73, 73, 73 degrees from the top: a left drag spins the model round, as before"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "K1",
+      "id": "horizon-is-level",
+      "pass": false,
+      "detail": "after fifteen Shift+ArrowLeft presses in Plan: the screen's horizontal axis has -0.959 of world vertical in it (spin 90 degrees, 73.5 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "K1",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": false,
+      "detail": "after fifteen Shift+ArrowLeft presses in Plan: world vertical reads -0.000 up the screen; a level camera 73.5 degrees from the top shows 0.959"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "I1",
+      "id": "isometric-camera-up-is-world-up",
+      "pass": true,
+      "detail": "plan false, up [0,1,0]"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "I1-spin0",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "Isometric: the screen's horizontal axis has 0.000 of world vertical in it (spin 42 degrees, 63.4 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "I1-spin0",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": true,
+      "detail": "Isometric: world vertical reads 0.894 up the screen; a level camera 63.4 degrees from the top shows 0.894"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "I1-spin1",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "Isometric: the screen's horizontal axis has 0.000 of world vertical in it (spin -48 degrees, 63.4 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "I1-spin1",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": true,
+      "detail": "Isometric: world vertical reads 0.894 up the screen; a level camera 63.4 degrees from the top shows 0.894"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "I1-spin2",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "Isometric: the screen's horizontal axis has 0.000 of world vertical in it (spin -138 degrees, 63.4 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "I1-spin2",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": true,
+      "detail": "Isometric: world vertical reads 0.894 up the screen; a level camera 63.4 degrees from the top shows 0.894"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "I1-spin3",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "Isometric: the screen's horizontal axis has 0.000 of world vertical in it (spin 132 degrees, 63.4 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "I1-spin3",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": true,
+      "detail": "Isometric: world vertical reads 0.894 up the screen; a level camera 63.4 degrees from the top shows 0.894"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "I1",
+      "id": "the-four-reads-go-round-the-model",
+      "pass": true,
+      "detail": "spins 42, -48, -138, 132 degrees at 63, 63, 63, 63 degrees from the top: a left drag spins the model round, as before"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "R0",
+      "id": "the-app-read-an-old-plan-record-back",
+      "pass": true,
+      "detail": "record made in the new Plan view (up [0,0,-1]), rewritten as an old Plan view in storage, session forgot its copy, the app's loader read the stored one: {\"keys\":1,\"distance\":63.217755999999994,\"recordedUp\":[0,0,-1],\"wrote\":{\"position\":[18.344445,66.18465599999999,13.052780000000002],\"up\":[0,0,-1]},\"sessionAfterForget\":\"forgotten\",\"loadedUp\":[0,0,-1],\"loadedScene\":\"plan-trace\"}"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "R1",
+      "id": "app-accepted-the-saved-view",
+      "pass": true,
+      "detail": "the page took the saved view (plan-trace)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "R1",
+      "id": "restored-camera-up-is-world-up",
+      "pass": false,
+      "detail": "restored up [0,0,-1] (the stored record said [0,0,-1])"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "R1",
+      "id": "restored-plan-reads-north-up",
+      "pass": true,
+      "detail": "the restored plan's screen-up points 1.000 of the way to north; plan true"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "R1",
+      "id": "restored-camera-is-still-above-the-model",
+      "pass": true,
+      "detail": "0.000 degrees from straight above, 63.22 units away (recorded 63.22)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "R2-spin0",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "restored old Plan view, tilted 40 degrees: the screen's horizontal axis has 0.000 of world vertical in it (spin 0 degrees, 40.0 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "R2-spin0",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": true,
+      "detail": "restored old Plan view, tilted 40 degrees: world vertical reads 0.643 up the screen; a level camera 40.0 degrees from the top shows 0.643"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "R2-spin1",
+      "id": "horizon-is-level",
+      "pass": false,
+      "detail": "restored old Plan view, tilted 40 degrees: the screen's horizontal axis has 0.643 of world vertical in it (spin -90 degrees, 40.0 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "R2-spin1",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": false,
+      "detail": "restored old Plan view, tilted 40 degrees: world vertical reads 0.000 up the screen; a level camera 40.0 degrees from the top shows 0.643"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "R2-spin2",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "restored old Plan view, tilted 40 degrees: the screen's horizontal axis has 0.000 of world vertical in it (spin -180 degrees, 40.0 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "R2-spin2",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": false,
+      "detail": "restored old Plan view, tilted 40 degrees: world vertical reads -0.643 up the screen; a level camera 40.0 degrees from the top shows 0.643"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "R2-spin3",
+      "id": "horizon-is-level",
+      "pass": false,
+      "detail": "restored old Plan view, tilted 40 degrees: the screen's horizontal axis has -0.643 of world vertical in it (spin 90 degrees, 40.0 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "R2-spin3",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": false,
+      "detail": "restored old Plan view, tilted 40 degrees: world vertical reads -0.000 up the screen; a level camera 40.0 degrees from the top shows 0.643"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "R2",
+      "id": "the-four-reads-go-round-the-model",
+      "pass": true,
+      "detail": "spins 0, -90, -180, 90 degrees at 40, 40, 40, 40 degrees from the top: a left drag spins the model round, as before"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S0",
+      "id": "the-viewer-is-the-expected-view",
+      "pass": true,
+      "detail": "the viewer says \"GENERATED WALL FRAMING · 705 PARTS\""
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S0",
+      "id": "isometric-camera-up-is-world-up",
+      "pass": true,
+      "detail": "published scene trace-framing, up [0,1,0]"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S0",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "isometric as opened: the screen's horizontal axis has 0.000 of world vertical in it (spin 42 degrees, 63.4 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S0",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": true,
+      "detail": "isometric as opened: world vertical reads 0.894 up the screen; a level camera 63.4 degrees from the top shows 0.894"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S1",
+      "id": "plan-view-is-on",
+      "pass": true,
+      "detail": "the recorded view says plan true"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S1",
+      "id": "plan-camera-up-is-world-up",
+      "pass": false,
+      "detail": "plan camera up [0,0,-1]; the controls were built with +Y up and keep their axis from it"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S1",
+      "id": "plan-reads-north-up",
+      "pass": true,
+      "detail": "the plan's screen-up points 1.000 of the way to north (-Z)"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S1",
+      "id": "plan-camera-is-a-hair-south-of-the-pole",
+      "pass": false,
+      "detail": "the plan camera is 0.000 degrees from straight above"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "T40-spin0",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "Plan, tilted 40 degrees: the screen's horizontal axis has 0.000 of world vertical in it (spin 0 degrees, 40.0 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "T40-spin0",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": true,
+      "detail": "Plan, tilted 40 degrees: world vertical reads 0.643 up the screen; a level camera 40.0 degrees from the top shows 0.643"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "T40-spin1",
+      "id": "horizon-is-level",
+      "pass": false,
+      "detail": "Plan, tilted 40 degrees: the screen's horizontal axis has 0.643 of world vertical in it (spin -90 degrees, 40.0 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "T40-spin1",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": false,
+      "detail": "Plan, tilted 40 degrees: world vertical reads 0.000 up the screen; a level camera 40.0 degrees from the top shows 0.643"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "T40-spin2",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "Plan, tilted 40 degrees: the screen's horizontal axis has 0.000 of world vertical in it (spin -180 degrees, 40.0 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "T40-spin2",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": false,
+      "detail": "Plan, tilted 40 degrees: world vertical reads -0.643 up the screen; a level camera 40.0 degrees from the top shows 0.643"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "T40-spin3",
+      "id": "horizon-is-level",
+      "pass": false,
+      "detail": "Plan, tilted 40 degrees: the screen's horizontal axis has -0.643 of world vertical in it (spin 90 degrees, 40.0 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "T40-spin3",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": false,
+      "detail": "Plan, tilted 40 degrees: world vertical reads -0.000 up the screen; a level camera 40.0 degrees from the top shows 0.643"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "T40",
+      "id": "the-four-reads-go-round-the-model",
+      "pass": true,
+      "detail": "spins 0, -90, -180, 90 degrees at 40, 40, 40, 40 degrees from the top: a left drag spins the model round, as before"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "T75-spin0",
+      "id": "horizon-is-level",
+      "pass": false,
+      "detail": "Plan, tilted 73 degrees: the screen's horizontal axis has -0.959 of world vertical in it (spin 90 degrees, 73.5 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "T75-spin0",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": false,
+      "detail": "Plan, tilted 73 degrees: world vertical reads -0.000 up the screen; a level camera 73.5 degrees from the top shows 0.959"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "T75-spin1",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "Plan, tilted 73 degrees: the screen's horizontal axis has -0.001 of world vertical in it (spin 0 degrees, 73.5 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "T75-spin1",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": true,
+      "detail": "Plan, tilted 73 degrees: world vertical reads 0.959 up the screen; a level camera 73.5 degrees from the top shows 0.959"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "T75-spin2",
+      "id": "horizon-is-level",
+      "pass": false,
+      "detail": "Plan, tilted 73 degrees: the screen's horizontal axis has 0.959 of world vertical in it (spin -90 degrees, 73.5 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "T75-spin2",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": false,
+      "detail": "Plan, tilted 73 degrees: world vertical reads 0.000 up the screen; a level camera 73.5 degrees from the top shows 0.959"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "T75-spin3",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "Plan, tilted 73 degrees: the screen's horizontal axis has 0.001 of world vertical in it (spin -180 degrees, 73.5 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "T75-spin3",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": false,
+      "detail": "Plan, tilted 73 degrees: world vertical reads -0.959 up the screen; a level camera 73.5 degrees from the top shows 0.959"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "T75",
+      "id": "the-four-reads-go-round-the-model",
+      "pass": true,
+      "detail": "spins 90, 0, -90, -180 degrees at 73, 73, 73, 73 degrees from the top: a left drag spins the model round, as before"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "K1",
+      "id": "horizon-is-level",
+      "pass": false,
+      "detail": "after fifteen Shift+ArrowLeft presses in Plan: the screen's horizontal axis has -0.959 of world vertical in it (spin 90 degrees, 73.5 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "K1",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": false,
+      "detail": "after fifteen Shift+ArrowLeft presses in Plan: world vertical reads -0.000 up the screen; a level camera 73.5 degrees from the top shows 0.959"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "I1",
+      "id": "isometric-camera-up-is-world-up",
+      "pass": true,
+      "detail": "plan false, up [0,1,0]"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "I1-spin0",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "Isometric: the screen's horizontal axis has 0.000 of world vertical in it (spin 42 degrees, 63.4 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "I1-spin0",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": true,
+      "detail": "Isometric: world vertical reads 0.894 up the screen; a level camera 63.4 degrees from the top shows 0.894"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "I1-spin1",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "Isometric: the screen's horizontal axis has 0.000 of world vertical in it (spin -48 degrees, 63.4 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "I1-spin1",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": true,
+      "detail": "Isometric: world vertical reads 0.894 up the screen; a level camera 63.4 degrees from the top shows 0.894"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "I1-spin2",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "Isometric: the screen's horizontal axis has 0.000 of world vertical in it (spin -138 degrees, 63.4 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "I1-spin2",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": true,
+      "detail": "Isometric: world vertical reads 0.894 up the screen; a level camera 63.4 degrees from the top shows 0.894"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "I1-spin3",
+      "id": "horizon-is-level",
+      "pass": true,
+      "detail": "Isometric: the screen's horizontal axis has 0.000 of world vertical in it (spin 132 degrees, 63.4 degrees from the top)"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "I1-spin3",
+      "id": "world-vertical-points-up-the-screen",
+      "pass": true,
+      "detail": "Isometric: world vertical reads 0.894 up the screen; a level camera 63.4 degrees from the top shows 0.894"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "I1",
+      "id": "the-four-reads-go-round-the-model",
+      "pass": true,
+      "detail": "spins 42, -48, -138, 132 degrees at 63, 63, 63, 63 degrees from the top: a left drag spins the model round, as before"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "R0",
+      "id": "the-app-read-an-old-plan-record-back",
+      "pass": true,
+      "detail": "record made in the new Plan view (up [0,0,-1]), rewritten as an old Plan view in storage, session forgot its copy, the app's loader read the stored one: {\"keys\":1,\"distance\":63.35559999999998,\"recordedUp\":[0,0,-1],\"wrote\":{\"position\":[18.3445,66.32249999999998,13.052999999999999],\"up\":[0,0,-1]},\"sessionAfterForget\":\"forgotten\",\"loadedUp\":[0,0,-1],\"loadedScene\":\"trace-framing\"}"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "R1",
+      "id": "app-accepted-the-saved-view",
+      "pass": true,
+      "detail": "the page says the saved view is of an earlier trace (framing)"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    }
+  ],
+  "result": "CHECKS-FAILED",
+  "observations": [
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "R1",
+      "id": "restore-note",
+      "detail": "the page does not say that the saved view was taken of an earlier trace; scene now plan-trace, plan true"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "R1",
+      "id": "restore-note",
+      "detail": "the page SAYS that the saved view was taken of an earlier trace; scene now trace-framing, plan false"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "R1",
+      "id": "restore-refused-by-the-app",
+      "detail": "scene trace-framing: the page refuses the saved view as an earlier trace and leaves the camera at plan false; restore is proved in plan-trace mode (same restoreCamera)"
+    }
+  ],
+  "failedIds": {
+    "desktop-1280x800 / plan-trace": [
+      "S1:plan-camera-up-is-world-up",
+      "S1:plan-camera-is-a-hair-south-of-the-pole",
+      "T40-spin1:horizon-is-level",
+      "T40-spin1:world-vertical-points-up-the-screen",
+      "T40-spin2:world-vertical-points-up-the-screen",
+      "T40-spin3:horizon-is-level",
+      "T40-spin3:world-vertical-points-up-the-screen",
+      "T75-spin0:horizon-is-level",
+      "T75-spin0:world-vertical-points-up-the-screen",
+      "T75-spin2:horizon-is-level",
+      "T75-spin2:world-vertical-points-up-the-screen",
+      "T75-spin3:world-vertical-points-up-the-screen",
+      "K1:horizon-is-level",
+      "K1:world-vertical-points-up-the-screen",
+      "R1:restored-camera-up-is-world-up",
+      "R2-spin1:horizon-is-level",
+      "R2-spin1:world-vertical-points-up-the-screen",
+      "R2-spin2:world-vertical-points-up-the-screen",
+      "R2-spin3:horizon-is-level",
+      "R2-spin3:world-vertical-points-up-the-screen"
+    ],
+    "desktop-1280x800 / framing": [
+      "S1:plan-camera-up-is-world-up",
+      "S1:plan-camera-is-a-hair-south-of-the-pole",
+      "T40-spin1:horizon-is-level",
+      "T40-spin1:world-vertical-points-up-the-screen",
+      "T40-spin2:world-vertical-points-up-the-screen",
+      "T40-spin3:horizon-is-level",
+      "T40-spin3:world-vertical-points-up-the-screen",
+      "T75-spin0:horizon-is-level",
+      "T75-spin0:world-vertical-points-up-the-screen",
+      "T75-spin2:horizon-is-level",
+      "T75-spin2:world-vertical-points-up-the-screen",
+      "T75-spin3:world-vertical-points-up-the-screen",
+      "K1:horizon-is-level",
+      "K1:world-vertical-points-up-the-screen"
+    ]
+  },
+  "summary": {
+    "total": 94,
+    "failed": 34,
+    "lookOnlyObservations": 3,
+    "lookOnlyNotes": 0
+  },
+  "finishedAt": "2026-11-07T01:06:25.722Z"
+}

@@ -255,7 +255,7 @@ function copyOnce(q: ArchitectProject, p: ArchitectProject, sorted: Sorted, at: 
   // A copy to another level: every copy that belongs to a level is put on it (the doors, windows and hosted dimensions of a copied wall have no level of their own: they stand in the copy of their wall).
   const fresh = <T extends { id: string; revision: number }>(item: T): T => { const copy = structuredClone(item); copy.id = uuid(); copy.revision = 1; made.set(item.id, copy.id); if (toLevel && "levelId" in copy) (copy as { levelId: string }).levelId = toLevel; return copy; };
   const forget = (item: { lifecycle?: unknown; repairBasis?: unknown; demolitionDisposition?: unknown }) => {
-    if (item.lifecycle || item.repairBasis || item.demolitionDisposition) notes.add("Copies start as new work: an existing, demolished or repaired status is not copied.");
+    if (item.lifecycle || item.repairBasis || item.demolitionDisposition) notes.add("Copies start unassigned: an existing, demolished, new or repaired status is not copied.");
     delete item.lifecycle;
     delete item.repairBasis;
     delete item.demolitionDisposition;

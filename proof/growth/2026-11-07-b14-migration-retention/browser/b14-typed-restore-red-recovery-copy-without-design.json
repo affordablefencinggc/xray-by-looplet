@@ -1,0 +1,469 @@
+{
+  "schema": "xray.b14.typed-restore/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "red",
+  "startedAt": "2026-11-07T09:19:47.371Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "d972c6135d1c23c0aa5851e79a462a81dd1be999",
+    "subject": "proof(B-14, B-08): unchanged harnesses re-run on the wave tip (b14-older-backups, b14-upgrade-audit, b08-bin-retention: PASS at both sizes), two new typed-content journeys green at both sizes (11 of 11 checks per size each), expected-red breaks and their predictions written before any red run; no source change",
+    "changes": "M src/studio/workspaceRestoreStorage.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "found": {
+        "packages": {
+          "v4": {
+            "bytes": 3874,
+            "sha256": "36b8ac2a10943b4cffadf67f100a7e7f16934ab2d1b01989102d6fa4754928a5"
+          },
+          "v3": {
+            "bytes": 3832,
+            "sha256": "2061dd58f54a66f2f6cc3b1792922fb22d5f9fe34c08218ad95ffbf41010d4f8"
+          },
+          "v2": {
+            "bytes": 3814,
+            "sha256": "53b3dc40bbd08067bc593c53f490bb531e94301e4b3aa3a8ca562caf8d7d5b59"
+          }
+        },
+        "libraryAfterV3": [
+          "Before restore - Garden wall B",
+          "Package P1"
+        ],
+        "journal": {
+          "ops": [
+            {
+              "id": "f22beed7-f83b-4326-9975-2695f371f423",
+              "phase": "verified",
+              "createdAt": "2026-11-07T09:20:12.882Z",
+              "packageFormat": "xray.workspace-backup/v3",
+              "recoveryBackupId": "0b3566ff-68d0-47d7-86f5-25e05a53f58b",
+              "targetName": "Garden wall A"
+            },
+            {
+              "id": "5c6f458e-5327-42a9-833c-78fb460f300b",
+              "phase": "verified",
+              "createdAt": "2026-11-07T09:20:23.529Z",
+              "packageFormat": "xray.workspace-backup/v4",
+              "recoveryBackupId": "77a35a0b-9d54-45e4-8295-9a04073bb116",
+              "targetName": "Garden wall B"
+            },
+            {
+              "id": "ebe1520c-f58d-414a-93cc-923bbb9c7350",
+              "phase": "verified",
+              "createdAt": "2026-11-07T09:20:29.317Z",
+              "packageFormat": "xray.workspace-backup/v2",
+              "recoveryBackupId": "f2587efe-a532-4248-88d9-188c18d15e2a",
+              "targetName": "Garden wall A"
+            }
+          ]
+        }
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "found": {
+        "packages": {
+          "v4": {
+            "bytes": 3866,
+            "sha256": "ba55af9e5df1a658854748798a1678e3b43d57a1f29157f5699048f9386fa3d3"
+          },
+          "v3": {
+            "bytes": 3824,
+            "sha256": "260d3e90d03e01a48d546862261503aae81c269f4db3606d9ac382cb69721fa8"
+          },
+          "v2": {
+            "bytes": 3806,
+            "sha256": "45c4179cf90b50536ea77517f605b0c70ef3ba209fcc9f0994191260cc520fec"
+          }
+        },
+        "libraryAfterV3": [
+          "Before restore - Garden wall B",
+          "Package P1"
+        ],
+        "journal": {
+          "ops": [
+            {
+              "id": "53b51332-a6d5-4e28-9c45-d885acce0449",
+              "phase": "verified",
+              "createdAt": "2026-11-07T09:20:55.423Z",
+              "packageFormat": "xray.workspace-backup/v3",
+              "recoveryBackupId": "1ef752c6-d466-4fc9-a21d-c1410f50eaed",
+              "targetName": "Garden wall A"
+            },
+            {
+              "id": "eeef34fc-7cb5-45fb-ac39-5e249720135b",
+              "phase": "verified",
+              "createdAt": "2026-11-07T09:21:05.557Z",
+              "packageFormat": "xray.workspace-backup/v4",
+              "recoveryBackupId": "d32f823e-6a28-4a1a-8034-8aeae62f8d45",
+              "targetName": "Garden wall B"
+            },
+            {
+              "id": "47ebeab4-7f0d-45ba-8cde-5cf3f9add635",
+              "phase": "verified",
+              "createdAt": "2026-11-07T09:21:11.785Z",
+              "packageFormat": "xray.workspace-backup/v2",
+              "recoveryBackupId": "82123509-aceb-4363-93ff-559e271b3a0d",
+              "targetName": "Garden wall A"
+            }
+          ]
+        }
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop",
+      "id": "typedOk",
+      "name": "what was typed is what is stored: design name, address, revision, and the wall's length (from its two end points) equal the typed 4500 mm",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "name": "Plan A",
+        "address": "12 Test Street",
+        "revision": "B",
+        "walls": 1,
+        "lengthMm": 4500
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "packageHoldsTyped",
+      "name": "the v4 package the app wrote holds exactly that stored design record, and the v3 and v2 packages made from it hold the same record",
+      "ok": true,
+      "detail": {
+        "ok": true
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "editedAfterBackup",
+      "name": "the typed edits made after the backup (project B, design B, address B, wall 6000 mm) are stored and differ from the package",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "name": "Plan B",
+        "address": "99 Other Road",
+        "lengthMm": 6000
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "v3RestoreWritesPackageDesign",
+      "name": "restoring the v3 package writes the package's design record verbatim (S1: Plan A, 12 Test Street, 4500 mm) and the project's name",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "name": "Garden wall A",
+        "header": "ARCHITECTURAL SKETCH | MILLIMETRES Garden wall A Design: Plan A 1 walls | 0 openings | 1 levels Saved design workspace",
+        "recordEqualsPackage": true
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "recoveryOneHoldsEdits",
+      "name": "the recovery copy saved first holds the design exactly as it was just before the restore (S2)",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "copies": 1,
+        "holdsS2": false
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "editAfterRestore",
+      "name": "a further typed edit after the restore (design name Plan C, project name C) is stored",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "name": "Plan C"
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "reversalRestoresS2",
+      "name": "the way back (restore the recovery copy) puts S2 back: the design record is byte for byte the one before the first restore, and the project name",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "name": "Garden wall B",
+        "designEqualsS2": false,
+        "designName": null
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "recoveryTwoHoldsEditAfterRestore",
+      "name": "the way back saved a recovery copy that holds the edit made between the two restores (Plan C), exactly",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "copies": 1,
+        "holdsS3": false,
+        "designName": null
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "v2RestoreWritesPackageDesign",
+      "name": "restoring the v2 package (never driven before) writes the package's design record verbatim and the project's name",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "name": "Garden wall A",
+        "recordEqualsPackage": true
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "recoveryThreeHoldsWhatWasThere",
+      "name": "the v2 restore saved a recovery copy that holds the design exactly as it was just before it",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "newCopies": 1,
+        "holdsWhatWasThere": true
+      }
+    },
+    {
+      "viewport": "desktop",
+      "id": "journalKeepsThreeOperations",
+      "name": "the restore journal retains three verified operations (formats v3, v4, v2), each naming its recovery copy",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "ops": [
+          "verified xray.workspace-backup/v3",
+          "verified xray.workspace-backup/v4",
+          "verified xray.workspace-backup/v2"
+        ]
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "typedOk",
+      "name": "what was typed is what is stored: design name, address, revision, and the wall's length (from its two end points) equal the typed 4500 mm",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "name": "Plan A",
+        "address": "12 Test Street",
+        "revision": "B",
+        "walls": 1,
+        "lengthMm": 4500
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "packageHoldsTyped",
+      "name": "the v4 package the app wrote holds exactly that stored design record, and the v3 and v2 packages made from it hold the same record",
+      "ok": true,
+      "detail": {
+        "ok": true
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "editedAfterBackup",
+      "name": "the typed edits made after the backup (project B, design B, address B, wall 6000 mm) are stored and differ from the package",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "name": "Plan B",
+        "address": "99 Other Road",
+        "lengthMm": 6000
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "v3RestoreWritesPackageDesign",
+      "name": "restoring the v3 package writes the package's design record verbatim (S1: Plan A, 12 Test Street, 4500 mm) and the project's name",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "name": "Garden wall A",
+        "header": "ARCHITECTURAL SKETCH | MILLIMETRES Garden wall A Design: Plan A 1 walls | 0 openings | 1 levels Saved design workspace",
+        "recordEqualsPackage": true
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "recoveryOneHoldsEdits",
+      "name": "the recovery copy saved first holds the design exactly as it was just before the restore (S2)",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "copies": 1,
+        "holdsS2": false
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "editAfterRestore",
+      "name": "a further typed edit after the restore (design name Plan C, project name C) is stored",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "name": "Plan C"
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "reversalRestoresS2",
+      "name": "the way back (restore the recovery copy) puts S2 back: the design record is byte for byte the one before the first restore, and the project name",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "name": "Garden wall B",
+        "designEqualsS2": false,
+        "designName": null
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "recoveryTwoHoldsEditAfterRestore",
+      "name": "the way back saved a recovery copy that holds the edit made between the two restores (Plan C), exactly",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "copies": 1,
+        "holdsS3": false,
+        "designName": null
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "v2RestoreWritesPackageDesign",
+      "name": "restoring the v2 package (never driven before) writes the package's design record verbatim and the project's name",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "name": "Garden wall A",
+        "recordEqualsPackage": true
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "recoveryThreeHoldsWhatWasThere",
+      "name": "the v2 restore saved a recovery copy that holds the design exactly as it was just before it",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "newCopies": 1,
+        "holdsWhatWasThere": true
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "journalKeepsThreeOperations",
+      "name": "the restore journal retains three verified operations (formats v3, v4, v2), each naming its recovery copy",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "ops": [
+          "verified xray.workspace-backup/v3",
+          "verified xray.workspace-backup/v4",
+          "verified xray.workspace-backup/v2"
+        ]
+      }
+    }
+  ],
+  "result": "RED AS EXPECTED",
+  "break": "recovery-copy-without-design",
+  "breakWhy": "the recovery copy a restore saves first no longer carries the design",
+  "typed": {
+    "s1": {
+      "project": "Garden wall A",
+      "design": "Plan A",
+      "address": "12 Test Street",
+      "revision": "B",
+      "wallMm": 4500
+    },
+    "s2": {
+      "project": "Garden wall B",
+      "design": "Plan B",
+      "address": "99 Other Road",
+      "wallMm": 6000
+    },
+    "s3": {
+      "project": "Garden wall C",
+      "design": "Plan C"
+    }
+  },
+  "gaps": [
+    {
+      "viewport": "desktop",
+      "id": "g1-restore-in-upgrade-history",
+      "status": "GAP",
+      "expected": "each restore of an older package is an entry in the Project record upgrades history with a way to reverse it",
+      "observed": {
+        "entriesListed": 0,
+        "auditRecord": null,
+        "restoresDone": 3
+      }
+    },
+    {
+      "viewport": "tablet",
+      "id": "g1-restore-in-upgrade-history",
+      "status": "GAP",
+      "expected": "each restore of an older package is an entry in the Project record upgrades history with a way to reverse it",
+      "observed": {
+        "entriesListed": 0,
+        "auditRecord": null,
+        "restoresDone": 3
+      }
+    }
+  ],
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "failedChecks": [
+    "recoveryOneHoldsEdits",
+    "recoveryThreeHoldsWhatWasThere",
+    "recoveryTwoHoldsEditAfterRestore",
+    "reversalRestoresS2"
+  ],
+  "expectedRed": [
+    "recoveryOneHoldsEdits",
+    "recoveryThreeHoldsWhatWasThere",
+    "recoveryTwoHoldsEditAfterRestore",
+    "reversalRestoresS2"
+  ],
+  "failedPerSize": {
+    "desktop": [
+      "recoveryOneHoldsEdits",
+      "recoveryThreeHoldsWhatWasThere",
+      "recoveryTwoHoldsEditAfterRestore",
+      "reversalRestoresS2"
+    ],
+    "tablet": [
+      "recoveryOneHoldsEdits",
+      "recoveryThreeHoldsWhatWasThere",
+      "recoveryTwoHoldsEditAfterRestore",
+      "reversalRestoresS2"
+    ]
+  },
+  "finishedAt": "2026-11-07T09:21:16.061Z",
+  "restored": {
+    "src/studio/workspaceRestoreStorage.ts": true
+  }
+}
