@@ -1,4 +1,7 @@
-// F-06 Inspection and test plans: "Hold points prevent progression until authorized release." (wk-ph01, 2026-11-07)
+// F-06 Inspection and test plans: "Hold points prevent progression until authorized release." (wk-ph01, 2026-11-07; re-run on the fixed code 2026-11-08)
+// 2026-11-08: the two defects this journey found (the early-work sentence without a hold id; a later released hold clearing the block of an earlier
+// unreleased one) were fixed in inspectionTestPlan.ts. The two observation checks became ordinary checks that assert the right behaviour, the plan of 500
+// steps has a second never-released hold (HB401), and three breaks put the old behaviour back one line at a time. The pre-fix run is under before-fix/.
 // One journey on the construction worksheet's Inspection test plan section, typed with real clicks and keys at desktop 1280x800 and tablet 834x1112.
 // The 2026-10-29 journeys proved a release resting on an inspection record. This one walks the base rules over a longer plan, with times in three
 // time zones, and the stored-data cases. Every expected sentence and summary is computed in this file by a replica of the rule written from the
@@ -45,12 +48,12 @@ const STATE3 = withStep(STATE1, 4, { relAt: "2026-10-20T12:00:00+13:00" });     
 const STATE4 = withStep(withStep(STATE1, 4, { relAt: "2026-10-20T13:00:00+10:00" }), 5, { done: "2026-10-20T12:30:00+10:00" });   // release 03:00Z, the cure done at 02:30Z
 const STATE5 = [...withStep(withStep(STATE1, 4, { relAt: "2026-10-20T13:00:00+10:00" }), 5, { done: "2026-10-20T14:00:00+10:00" }), S("S4", "Cure again", "surveillance", "2026-10-20T15:00:00+10:00", "Foreman")];
 const STATE6 = [...STATE5, S("H5", "Final hold", "hold"), S("S6", "Handover", "surveillance", "2026-10-21T09:00:00+10:00", "Foreman")];
-// Five hundred steps seeded into the saved draft: odd ones are holds (released by Engineer a minute after), even ones surveillance; hold HB277 is never released.
+// Five hundred steps seeded into the saved draft: odd ones are holds (released by Engineer a minute after), even ones surveillance; holds HB277 and HB401 are never released.
 const BULK_N = 500;
 const bulkTime = (i, plus = 0) => new Date(Date.UTC(2026, 9, 20, 0, 0, 0) + (i * 3 + plus) * 60_000).toISOString().replace(".000Z", "Z");
 const BULK = Array.from({ length: BULK_N }, (_, k) => {
   const i = k + 1, hold = i % 2 === 1;
-  return hold ? S(`HB${i}`, `Bulk hold ${i}`, "hold", bulkTime(i), "Foreman", i === 277 ? "" : "Engineer", i === 277 ? "" : bulkTime(i, 1)) : S(`SB${i}`, `Bulk step ${i}`, "surveillance", bulkTime(i, 2), "Foreman");
+  return hold ? S(`HB${i}`, `Bulk hold ${i}`, "hold", bulkTime(i), "Foreman", i === 277 || i === 401 ? "" : "Engineer", i === 277 || i === 401 ? "" : bulkTime(i, 1)) : S(`SB${i}`, `Bulk step ${i}`, "surveillance", bulkTime(i, 2), "Foreman");
 });
 
 // ---------------------------------------------------------------- the replica of the rule (from the register sentence), with one toggle per break
@@ -66,20 +69,21 @@ function replica(steps, t = {}) {
   const allowed = new Set(t.allowedWhole ? [RELEASERS] : RELEASERS.split(",").map((n) => n.trim()));
   const at = (x) => (t.text ? x : Date.parse(x));
   const issues = [], seen = new Set();
-  let open = null, openReleasedAt = null, count = 0;
+  // open: the first hold that is not effectively released (its release is on the hold itself, so no later step lifts it); rel/relAt: the most recent hold whose release counted.
+  let open = null, rel = null, relAt = null, count = 0;
   for (const s of steps) {
     if (!t.dupCounted && seen.has(s.id)) { issues.push({ kind: "duplicate", stepId: s.id }); continue; }
     seen.add(s.id); count += 1;
     const released = s.relBy !== "" || s.relAt !== "";
     if (!t.noPast && s.done && open !== null) issues.push({ kind: "past", stepId: s.id, hold: open });
-    else if (s.done && openReleasedAt !== null && at(s.done) < at(openReleasedAt)) issues.push({ kind: "beforeRelease", stepId: s.id, hold: "" });
+    else if (s.done && rel !== null && at(s.done) < at(relAt)) issues.push({ kind: "beforeRelease", stepId: s.id, hold: t.noHoldId ? "" : rel });
     const holdLike = t.witnessBlocks ? s.kind !== "surveillance" : s.kind === "hold";
     if (holdLike) {
       const ok = released && !!s.done && (t.noAuth || allowed.has(s.relBy)) && (t.noOrder || at(s.relAt) >= at(s.done));
       if (released && !allowed.has(s.relBy)) issues.push({ kind: "unauthorised", stepId: s.id, by: s.relBy });
       if (released && !s.done) issues.push({ kind: "noCompletion", stepId: s.id });
       if (released && s.done && at(s.relAt) < at(s.done)) issues.push({ kind: "early", stepId: s.id });
-      if (ok) { open = null; openReleasedAt = s.relAt; } else { open = s.id; openReleasedAt = null; }
+      if (ok) { rel = s.id; relAt = s.relAt; if (t.laterReleaseClears) open = null; } else if (open === null || t.laterUnreleasedTakesOver) open = s.id;
     }
   }
   const holds = steps.filter((s) => s.kind === "hold").length;
@@ -96,13 +100,13 @@ const STATE_CHECKS = {
   "state2-release-by-a-name-in-another-case-keeps-the-hold": STATE2,
   "state3-release-before-completion-in-another-zone-keeps-the-hold": STATE3,
   "state4-work-before-the-release-is-reported-and-the-hold-lifts": STATE4,
-  "observation-the-early-work-sentence-has-no-hold-id": STATE4,
+  "state4-the-early-work-sentence-names-the-hold": STATE4,
   "state5-duplicate-step-counted-once": STATE5,
   "state6-an-unreleased-hold-blocks-later-work": STATE6,
   "after-the-refusals-the-same-result": STATE6,
   "reload-keeps-the-plan-and-the-result": STATE6,
   "five-hundred-step-plan-matches-the-rule": BULK,
-  "observation-the-headline-forgets-an-earlier-unreleased-hold": BULK,
+  "five-hundred-step-headline-names-the-first-unreleased-hold": BULK,
   "removing-three-steps-changes-the-result": BULK.slice(3),
   "restore-brings-back-the-plan-and-the-result": BULK,
 };
@@ -115,6 +119,9 @@ const RULE_VARIANTS = {
   "duplicate-step-counted": { dupCounted: true },
   "witness-blocks-like-a-hold": { witnessBlocks: true },
   "releasers-split-on-semicolon": { allowedWhole: true },
+  "later-release-clears-the-block": { laterReleaseClears: true },
+  "later-unreleased-hold-takes-over": { laterUnreleasedTakesOver: true },
+  "early-work-issue-loses-the-hold": { noHoldId: true },
 };
 const predictRule = (variant) => Object.entries(STATE_CHECKS).filter(([, steps]) => observe(steps, RULE_VARIANTS[variant]) !== observe(steps)).map(([id]) => id).sort();
 // Layer breaks: the result panel stops listing issues; the backup drops the drafts; the saved draft drops every releaser.
@@ -143,6 +150,12 @@ const BREAKS = {
     edits: [{ file: IT, find: "if (seen.has(step.stepId)) {", replace: "if (false) {" }] },
   "witness-blocks-like-a-hold": { layer: "which steps hold (inspectionTestPlan.ts)", why: "a witness step blocks later work like a hold point",
     edits: [{ file: IT, find: 'if (step.kind === "hold") {', replace: 'if (step.kind !== "surveillance") {' }] },
+  "later-release-clears-the-block": { layer: "which hold blocks (inspectionTestPlan.ts)", why: "a later released hold clears the block of an earlier unreleased one (the old behaviour)",
+    edits: [{ file: IT, find: "releasedHold = step.stepId;", replace: "releasedHold = step.stepId; openHold = null;" }] },
+  "later-unreleased-hold-takes-over": { layer: "which hold blocks (inspectionTestPlan.ts)", why: "a later unreleased hold takes over from the first one (the old behaviour)",
+    edits: [{ file: IT, find: "} else if (openHold === null) {", replace: "} else {" }] },
+  "early-work-issue-loses-the-hold": { layer: "the early-work issue (inspectionTestPlan.ts)", why: "the work-before-release issue carries an empty hold id (the old behaviour)",
+    edits: [{ file: IT, find: "holdStepId: releasedHold });", replace: 'holdStepId: "" });' }] },
   "releasers-split-on-semicolon": { layer: "the list of releasers (constructionForm.ts)", why: "the people who may release a hold are split on semicolons, so the typed list is one name",
     edits: [{ file: CF, find: 'const releasers = parsed.itpReleasers.split(",")', replace: 'const releasers = parsed.itpReleasers.split(";")' }] },
   "result-hides-issues": { layer: "the result panel (ConstructionDraftResult.tsx)", why: "the plan's issue list is not drawn",
@@ -312,16 +325,14 @@ async function runOne(spec) {
     seen = await calc();
     await verify("state4-work-before-the-release-is-reported-and-the-hold-lifts", async () => {
       assert.equal(seen.error, "", seen.error);
-      assert.equal(seen.summary, replica(STATE4).summary);
+      same(seen, STATE4);
       assert.equal(seen.lines.length, 1, seen.lines.join(" | "));
-      assert.match(seen.lines[0], /^Step S4 was completed before hold point .*was released\.$/, seen.lines[0]);
     });
-    // OBSERVATION (a defect, not fixed here): the sentence does not name the hold: the engine passes the id of the hold that is open, and none is open once the release counts.
-    await verify("observation-the-early-work-sentence-has-no-hold-id", async () => {
-      assert.equal(seen.lines[0], "Step S4 was completed before hold point was released.", seen.lines[0]);
-      evidence.observations.push({ run: spec.name, defect: "the sentence for work completed before a hold's release does not name the hold", sentence: seen.lines[0], expected: "Step S4 was completed before hold point H3 was released." });
+    // Fixed 2026-11-08 (it was an observation before): the sentence names the hold whose release the work preceded. The expected text is a literal here, not the replica.
+    await verify("state4-the-early-work-sentence-names-the-hold", async () => {
+      assert.equal(seen.lines[0], "Step S4 was completed before hold point H3 was released.", seen.lines[0]);
     });
-    await shot("05-state4-work-before-release.png", "H3 released at 13:00+10:00 (03:00Z) after its completion, but S4 was done at 12:30+10:00: the hold no longer blocks, the sentence reads 'before hold point was released' with no hold id", page.locator(SHEET), "start");
+    await shot("05-state4-work-before-release.png", "H3 released at 13:00+10:00 (03:00Z) after its completion, but S4 was done at 12:30+10:00: the hold no longer blocks, and the sentence names the hold: 'before hold point H3 was released'", page.locator(SHEET), "start");
 
     // ---- 6. State 5: the cure is done after the release; a second step with the id S4 is typed.
     await retype(cur, STATE5.slice(0, 6)); cur = STATE5.slice(0, 6);
@@ -383,17 +394,17 @@ async function runOne(spec) {
     const took = Date.now() - t0;
     const overflow = await page.evaluate(() => ({ docWidth: document.documentElement.scrollWidth, innerWidth, sectionRight: Math.round(document.querySelector('[data-construction-section="inspection-test-plan"]')?.getBoundingClientRect().right ?? 0) }));
     await verify("five-hundred-step-plan-matches-the-rule", async () => { same(seen, BULK); return { calculateMs: took, lines: seen.lines.length }; });
-    // OBSERVATION (a defect, not fixed here): hold HB277 is completed and never released, yet after the released hold HB279 the headline reads "No hold point is blocking later work."
-    // The register row says the plan "says work after the first unreleased hold is blocked"; the engine keeps only the latest open hold and a later release clears it.
-    await verify("observation-the-headline-forgets-an-earlier-unreleased-hold", async () => {
-      const hb277 = BULK.find((x) => x.id === "HB277");
-      assert.ok(hb277.done !== "" && hb277.relBy === "" && hb277.relAt === "", "the seeded hold HB277 is completed and has no release");
-      assert.equal(seen.summary, "500 steps, 250 hold points. No hold point is blocking later work.", seen.summary);
-      assert.ok(seen.lines.includes("Step HB279 is recorded as done while hold point HB277 before it has not been released."), seen.lines.join(" | "));
-      evidence.observations.push({ run: spec.name, defect: "a later released hold clears the block of an earlier hold that was never released", headline: seen.summary, expected: "Work after hold point HB277 is blocked until it is completed and released." });
+    // Fixed 2026-11-08 (it was an observation before): the register row says the plan "says work after the first unreleased hold is blocked". HB277 is completed and
+    // never released, HB279 after it is released, and HB401 is a second hold that is never released; the headline must still name HB277 and every step done after it is reported against HB277.
+    // The expected texts are literals here, not the replica.
+    await verify("five-hundred-step-headline-names-the-first-unreleased-hold", async () => {
+      for (const id of ["HB277", "HB401"]) { const h = BULK.find((x) => x.id === id); assert.ok(h.done !== "" && h.relBy === "" && h.relAt === "", `the seeded hold ${id} is completed and has no release`); }
+      assert.equal(seen.summary, "500 steps, 250 hold points. Work after hold point HB277 is blocked until it is completed and released.", seen.summary);
+      for (const line of ["Step HB279 is recorded as done while hold point HB277 before it has not been released.", "Step SB402 is recorded as done while hold point HB277 before it has not been released.", "Step HB401 is recorded as done while hold point HB277 before it has not been released."]) assert.ok(seen.lines.includes(line), line);
+      assert.ok(!seen.lines.some((l) => l.includes("hold point HB401 ")), "no sentence names HB401: the first unreleased hold is HB277");
     });
     await verify("five-hundred-step-plan-fits-the-page", async () => { assert.ok(overflow.docWidth <= overflow.innerWidth + 1 && overflow.sectionRight <= overflow.innerWidth + 1, JSON.stringify(overflow)); return overflow; });
-    await shot("10-five-hundred-steps.png", "Five hundred steps, hold HB277 never released: the two steps done past it are named, yet the headline reads that no hold blocks later work, because the later released hold HB279 clears it (an observation)", page.locator(SHEET), "start");
+    await shot("10-five-hundred-steps.png", "Five hundred steps, holds HB277 and HB401 never released: the headline names the first one, HB277, and every step done after it is reported against it, although later holds were released", page.locator(SHEET), "start");
 
     // ---- 11. Backup, then restore: the first three steps are removed after the backup; the restore puts them back.
     const openBackups = async () => {
