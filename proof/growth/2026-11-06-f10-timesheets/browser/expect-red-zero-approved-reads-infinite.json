@@ -1,0 +1,917 @@
+{
+  "schema": "xray.f10.reconcile/v1",
+  "mode": "expect-red:zero-approved-reads-infinite",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-07T01:49:01.181Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "f02b8faecb27b40ec3f4d13cd979201f80e5554f",
+    "branch": "feature/proof-ph01-1106",
+    "changes": "",
+    "changesAfterRun": ""
+  },
+  "harness": {
+    "file": "browser/f10-reconcile.mjs",
+    "sha256": "0aa75cb6009137d939cfeecdbff49c65676bcffd7ecec3f02f1718e1a5d0f797"
+  },
+  "fixture": {
+    "name": "Synthetic-T11-Room.pdf",
+    "from": "proof/growth/2026-10-22-t11-stock-lengths-packs/fixture/",
+    "bytes": 1716,
+    "sha256": "665319350285a0316ab3b155b79a313267c73c970afacdf677cdfa4cdfa2e06d",
+    "mPerPt": 0.025,
+    "framingM": 17.5,
+    "liningM": 10
+  },
+  "expected": {
+    "base": {
+      "rows": {
+        "FRAME": {
+          "total": 5.13,
+          "approved": 0.21,
+          "notApproved": 4.92,
+          "installed": 17.5,
+          "perHour": 83.333
+        },
+        "LINING": {
+          "total": 19,
+          "approved": 16,
+          "notApproved": 3,
+          "installed": 10,
+          "perHour": 0.625
+        },
+        "PAINT": {
+          "total": 12,
+          "approved": 0,
+          "notApproved": 12,
+          "installed": 40,
+          "perHour": null
+        },
+        "TRIM": {
+          "total": 1,
+          "approved": 1,
+          "notApproved": 0,
+          "installed": null,
+          "perHour": null
+        }
+      },
+      "total": 37.13,
+      "approved": 17.21,
+      "issues": [
+        "Timesheet entry E3 is approved by Jo, the worker it is for. Its hours are not counted as approved.",
+        "Timesheet entry E4 is dated as approved on 2026-10-19, before the work on 2026-10-20. Its hours are not counted as approved.",
+        "Timesheet entry E5 is listed more than once. Only the first entry is counted.",
+        "Timesheet entry E8 has only part of an approval: enter both who approved it and the date. Its hours are not counted as approved.",
+        "Cy has more than one entry for cost code LINING on 2026-10-20. Check it is not entered twice.",
+        "Ann has 26 hours recorded on 2026-10-20, more than the 24 hours in a day. The hours are still counted so the figure stays visible."
+      ]
+    },
+    "baseIssues": [
+      "An installed quantity is given for cost code GHOST, but no timesheet entry uses that cost code.",
+      "Ann has 26 hours recorded on 2026-10-20, more than the 24 hours in a day. The hours are still counted so the figure stays visible.",
+      "Cy has more than one entry for cost code LINING on 2026-10-20. Check it is not entered twice.",
+      "Timesheet entry E3 is approved by Jo, the worker it is for. Its hours are not counted as approved.",
+      "Timesheet entry E4 is dated as approved on 2026-10-19, before the work on 2026-10-20. Its hours are not counted as approved.",
+      "Timesheet entry E5 is listed more than once. Only the first entry is counted.",
+      "Timesheet entry E8 has only part of an approval: enter both who approved it and the date. Its hours are not counted as approved."
+    ],
+    "lessFraming": {
+      "total": 5.13,
+      "approved": 0.21,
+      "notApproved": 4.92,
+      "installed": 10,
+      "perHour": 47.619
+    },
+    "bulk": {
+      "total": 107.13,
+      "approved": 87.21,
+      "bulkRow": {
+        "total": 70,
+        "approved": 70,
+        "notApproved": 0,
+        "installed": 25,
+        "perHour": 0.357
+      }
+    }
+  },
+  "input": "Playwright page.mouse (trusted pointer events) on the drawing for the scale and the runs; locator clicks, typing and native select choice for the forms; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "worksheet-offers-the-two-takeoff-items",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "output-list-offers-items-not-work-packages",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "summary-hours-exact",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "duplicate"
+          ],
+          "pass": true
+        },
+        {
+          "id": "frame-row-approved-0.21-exact",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "exact",
+            "productivity",
+            "takeoff-link",
+            "display"
+          ],
+          "pass": true
+        },
+        {
+          "id": "frame-productivity-on-approved-hours",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "productivity",
+            "takeoff-link"
+          ],
+          "pass": true
+        },
+        {
+          "id": "lining-row-duplicate-not-counted",
+          "tags": [
+            "duplicate",
+            "productivity",
+            "takeoff-link",
+            "display"
+          ],
+          "pass": true
+        },
+        {
+          "id": "paint-no-approved-hours-reads-unknown-not-zero",
+          "tags": [
+            "unknown",
+            "display"
+          ],
+          "pass": false,
+          "message": "[\"PAINT\",\"12\",\"0\",\"12\",\"m2\",\"40\",\"Infinity\"]\n+ actual - expected\n\n  [\n    'PAINT',\n    '12',\n    '0',\n    '12',\n    'm2',\n    '40',\n+   'Infinity'\n-   'Unknown'\n  ]\n"
+        },
+        {
+          "id": "trim-no-output-reads-unknown",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "every-issue-in-words-and-nothing-else",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "duplicate",
+            "over24"
+          ],
+          "pass": true
+        },
+        {
+          "id": "approver-in-another-case-counts-as-someone-else",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "installed-follows-an-unassigned-run",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "exact",
+            "productivity",
+            "duplicate",
+            "takeoff-link",
+            "display",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "installed-back-after-assigning-the-run-again",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "exact",
+            "productivity",
+            "takeoff-link",
+            "display",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "removed-takeoff-item-said-in-words-installed-unknown",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "exact",
+            "productivity",
+            "duplicate",
+            "takeoff-link",
+            "display",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "undo-brings-the-item-and-the-figure-back",
+          "tags": [
+            "takeoff-link"
+          ],
+          "pass": true
+        },
+        {
+          "id": "hours-over-24-refused-in-words",
+          "tags": [],
+          "pass": true,
+          "what": "25 hours in one entry",
+          "error": "Timesheet entry 1 hours: one entry cannot be more than 24 hours."
+        },
+        {
+          "id": "three-decimal-hours-refused-in-words",
+          "tags": [],
+          "pass": true,
+          "what": "7.255 hours",
+          "error": "Timesheet entry 1 hours: enter at most 2 decimal places."
+        },
+        {
+          "id": "impossible-date-refused-in-words",
+          "tags": [],
+          "pass": true,
+          "what": "30 February",
+          "error": "Timesheet entry 1 date: that is not a real calendar date."
+        },
+        {
+          "id": "good-result-back-after-the-refusals",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "duplicate",
+            "over24",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "reload-keeps-approvals-links-and-result",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "exact",
+            "productivity",
+            "duplicate",
+            "over24",
+            "takeoff-link",
+            "display",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "thousand-entries-of-0.07-hour-add-exactly",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "exact",
+            "duplicate",
+            "persist"
+          ],
+          "pass": true,
+          "calculateMs": 3930
+        },
+        {
+          "id": "thousand-entries-fit-the-page",
+          "tags": [],
+          "pass": true,
+          "docWidth": 1280,
+          "innerWidth": 1280,
+          "sectionRight": 818
+        },
+        {
+          "id": "removing-the-frame-entries-changes-the-result",
+          "tags": [
+            "duplicate",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "restore-brings-the-entries-and-the-figures-back",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "exact",
+            "productivity",
+            "duplicate",
+            "over24",
+            "takeoff-link",
+            "display",
+            "restore",
+            "persist"
+          ],
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/desktop-1280x800/01-takeoff-measured.png",
+          "label": "Takeoff: scale locked, three runs traced on the synthetic room with real pointer events (Run 03 selected, 10.00 m); evidence counts Measurements 3",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 102800,
+          "sha256": "851e9294fd8e2409e0015415ac2cb9fc5e218ad2d00384fa5197c2b949b779c1",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/desktop-1280x800/01b-takeoff-items-and-work-package.png",
+          "label": "Takeoff items: Framing installed typed into the work package Framing package (the field this proof reads), beside Lining installed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 120287,
+          "sha256": "b80d0235ce056dd438508fe235570212370395c7d3db72c536545d042c64ac53",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/desktop-1280x800/02-entries-and-outputs.png",
+          "label": "The end of the worksheet entries: Output 3 (PAINT, m2, typed 40) and Output 4 (GHOST, m, typed 5) after ten timesheet entries and two outputs measured by the takeoff items",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 109274,
+          "sha256": "088d6a79b64bfadcb74f40651c90233972389bf319b5364a65c207370cab5aab",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/desktop-1280x800/03-result.png",
+          "label": "36 hours, 17.3 approved; FRAME 4 / 0.3 / 3.7 with 17.5 m measured and 58.333 per approved hour; LINING 19 / 16 with 10 m and 0.625; PAINT Unknown per approved hour; every issue in words",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 157572,
+          "sha256": "5ca44ad0e86b08cd418e55f149317c7b745fb27535caf5da65cd54e543f1d6ee",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/desktop-1280x800/03b-issues.png",
+          "label": "The eight issue sentences: duplicate id, approval by the worker, approval before the work, half an approval, a second entry for the same worker, day and code, 26 hours in a day, an installed quantity for a code nobody worked",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 154281,
+          "sha256": "f80b7726f6f64e042fdd8cb4e45d7cb8446e5a06e8528be8980f98c097f563c3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/desktop-1280x800/04-takeoff-item-removed.png",
+          "label": "Lining installed removed from the takeoff while LINING is linked to it: the sentence names the cost code, its installed quantity and productivity read Unknown",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 156358,
+          "sha256": "eaf6bdf51c8243687ba9edb4437d5384adda6ddabe5328d7cd2ac2aa2246b8be",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/desktop-1280x800/05-refused.png",
+          "label": "7.255 hours refused in a sentence naming the entry and the limit; nothing is drawn",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 111666,
+          "sha256": "8802cb5b01a7b50493d7cacb5b3d7be68a7a1de9fd2c5ee1141d5d8bd05c53ae",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/desktop-1280x800/06-after-reload.png",
+          "label": "After a reload: the same hours, approvals, links and issues",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 157803,
+          "sha256": "58df14d2f44821a8b556dd00e6da26a2b1dbada41a4b003a84adf3c007783c84",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/desktop-1280x800/09-thousand-entries.png",
+          "label": "A thousand 0.07 hour entries: BULK reads 70 hours, 70 approved, 25 m and 0.357 per approved hour; the totals add exactly (107.13 hours, 87.21 approved)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 150436,
+          "sha256": "82f67d4b069a19de70a17d102c738c6b16985658d18c26391f5d83c92770d8f5",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/desktop-1280x800/07-frame-entries-removed.png",
+          "label": "Four entries removed after the backup: FRAME has no hours left and the sentence for its installed quantity appears (the state the restore must undo)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 155523,
+          "sha256": "19bae846d84e64d696399b287a05b5fc50205285ff17628ae029f363bf4495ae",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/desktop-1280x800/08-after-restore.png",
+          "label": "After restoring the backup: the four FRAME entries, the approvals, the thousand BULK entries and the same figures are back",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 150670,
+          "sha256": "ff0be52fd7d1177cbe1b41746017836d425f41ae333459621c9436514d50f40e",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "failure": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "worksheet-offers-the-two-takeoff-items",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "output-list-offers-items-not-work-packages",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "summary-hours-exact",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "duplicate"
+          ],
+          "pass": true
+        },
+        {
+          "id": "frame-row-approved-0.21-exact",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "exact",
+            "productivity",
+            "takeoff-link",
+            "display"
+          ],
+          "pass": true
+        },
+        {
+          "id": "frame-productivity-on-approved-hours",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "productivity",
+            "takeoff-link"
+          ],
+          "pass": true
+        },
+        {
+          "id": "lining-row-duplicate-not-counted",
+          "tags": [
+            "duplicate",
+            "productivity",
+            "takeoff-link",
+            "display"
+          ],
+          "pass": true
+        },
+        {
+          "id": "paint-no-approved-hours-reads-unknown-not-zero",
+          "tags": [
+            "unknown",
+            "display"
+          ],
+          "pass": false,
+          "message": "[\"PAINT\",\"12\",\"0\",\"12\",\"m2\",\"40\",\"Infinity\"]\n+ actual - expected\n\n  [\n    'PAINT',\n    '12',\n    '0',\n    '12',\n    'm2',\n    '40',\n+   'Infinity'\n-   'Unknown'\n  ]\n"
+        },
+        {
+          "id": "trim-no-output-reads-unknown",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "every-issue-in-words-and-nothing-else",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "duplicate",
+            "over24"
+          ],
+          "pass": true
+        },
+        {
+          "id": "approver-in-another-case-counts-as-someone-else",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "installed-follows-an-unassigned-run",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "exact",
+            "productivity",
+            "duplicate",
+            "takeoff-link",
+            "display",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "installed-back-after-assigning-the-run-again",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "exact",
+            "productivity",
+            "takeoff-link",
+            "display",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "removed-takeoff-item-said-in-words-installed-unknown",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "exact",
+            "productivity",
+            "duplicate",
+            "takeoff-link",
+            "display",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "undo-brings-the-item-and-the-figure-back",
+          "tags": [
+            "takeoff-link"
+          ],
+          "pass": true
+        },
+        {
+          "id": "hours-over-24-refused-in-words",
+          "tags": [],
+          "pass": true,
+          "what": "25 hours in one entry",
+          "error": "Timesheet entry 1 hours: one entry cannot be more than 24 hours."
+        },
+        {
+          "id": "three-decimal-hours-refused-in-words",
+          "tags": [],
+          "pass": true,
+          "what": "7.255 hours",
+          "error": "Timesheet entry 1 hours: enter at most 2 decimal places."
+        },
+        {
+          "id": "impossible-date-refused-in-words",
+          "tags": [],
+          "pass": true,
+          "what": "30 February",
+          "error": "Timesheet entry 1 date: that is not a real calendar date."
+        },
+        {
+          "id": "good-result-back-after-the-refusals",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "duplicate",
+            "over24",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "reload-keeps-approvals-links-and-result",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "exact",
+            "productivity",
+            "duplicate",
+            "over24",
+            "takeoff-link",
+            "display",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "thousand-entries-of-0.07-hour-add-exactly",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "exact",
+            "duplicate",
+            "persist"
+          ],
+          "pass": true,
+          "calculateMs": 4246
+        },
+        {
+          "id": "thousand-entries-fit-the-page",
+          "tags": [],
+          "pass": true,
+          "docWidth": 834,
+          "innerWidth": 834,
+          "sectionRight": 780
+        },
+        {
+          "id": "removing-the-frame-entries-changes-the-result",
+          "tags": [
+            "duplicate",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "restore-brings-the-entries-and-the-figures-back",
+          "tags": [
+            "approval-rule",
+            "approval-date",
+            "exact",
+            "productivity",
+            "duplicate",
+            "over24",
+            "takeoff-link",
+            "display",
+            "restore",
+            "persist"
+          ],
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/tablet-834x1112/01-takeoff-measured.png",
+          "label": "Takeoff: scale locked, three runs traced on the synthetic room with real pointer events (Run 03 selected, 10.00 m); evidence counts Measurements 3",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 68215,
+          "sha256": "5e6894694023d0e143cad2b365f7d3f48ad32af53ad6afc2310271e65cf1902e",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/tablet-834x1112/01b-takeoff-items-and-work-package.png",
+          "label": "Takeoff items: Framing installed typed into the work package Framing package (the field this proof reads), beside Lining installed",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 102313,
+          "sha256": "16309c5151326f787ae9fea29533a51dcdc5bf6af14a53beb2bca7b4c9f65259",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/tablet-834x1112/02-entries-and-outputs.png",
+          "label": "The end of the worksheet entries: Output 3 (PAINT, m2, typed 40) and Output 4 (GHOST, m, typed 5) after ten timesheet entries and two outputs measured by the takeoff items",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 57905,
+          "sha256": "fa4b77ef3e60b06d70bb6126bb095643a6a80e392e7f28d0382656faed1e931f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/tablet-834x1112/03-result.png",
+          "label": "36 hours, 17.3 approved; FRAME 4 / 0.3 / 3.7 with 17.5 m measured and 58.333 per approved hour; LINING 19 / 16 with 10 m and 0.625; PAINT Unknown per approved hour; every issue in words",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 124009,
+          "sha256": "c1958fed37b94b2dc6d2c1bce77bea5e9cbe779d3e8f621687a9c03e9e21b069",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/tablet-834x1112/03b-issues.png",
+          "label": "The eight issue sentences: duplicate id, approval by the worker, approval before the work, half an approval, a second entry for the same worker, day and code, 26 hours in a day, an installed quantity for a code nobody worked",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 126654,
+          "sha256": "605270b1d93032ff766d2f1467cc0cd91f92106013869dc790e6c931821b602c",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/tablet-834x1112/04-takeoff-item-removed.png",
+          "label": "Lining installed removed from the takeoff while LINING is linked to it: the sentence names the cost code, its installed quantity and productivity read Unknown",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 126698,
+          "sha256": "2527aaf577605ecfb2fac3d51955500fb84e142cd61a45c3427df87dd4d8f8fb",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/tablet-834x1112/05-refused.png",
+          "label": "7.255 hours refused in a sentence naming the entry and the limit; nothing is drawn",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 85535,
+          "sha256": "6b9c833be29dd7986ca735251165890c6cf9a3c075320fb7f3c95f3907f53c05",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/tablet-834x1112/06-after-reload.png",
+          "label": "After a reload: the same hours, approvals, links and issues",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 124258,
+          "sha256": "29bf3aab08135557cf66d88cea2426e2cee4d03eea2c34ea7b00d4221de0c6b7",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/tablet-834x1112/09-thousand-entries.png",
+          "label": "A thousand 0.07 hour entries: BULK reads 70 hours, 70 approved, 25 m and 0.357 per approved hour; the totals add exactly (107.13 hours, 87.21 approved)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 133740,
+          "sha256": "a61fa7cfec5d4ae0796e898ba5ea9fb24c2602ef56d78302d278fa1a37dec430",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/tablet-834x1112/07-frame-entries-removed.png",
+          "label": "Four entries removed after the backup: FRAME has no hours left and the sentence for its installed quantity appears (the state the restore must undo)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 124032,
+          "sha256": "8ae00bafffe6640e8193c159fc8838dd354a1f0f76413e44ad038023558861a9",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-zero-approved-reads-infinite/tablet-834x1112/08-after-restore.png",
+          "label": "After restoring the backup: the four FRAME entries, the approvals, the thousand BULK entries and the same figures are back",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 133951,
+          "sha256": "3cd4670402a55025d5746742741663e40049973be18338d5bab77d867933e84b",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "failure": null
+    }
+  ],
+  "browserErrors": [],
+  "observations": [
+    {
+      "run": "desktop-1280x800",
+      "note": "the Output measured by list holds takeoff items, not work packages; Framing installed is typed into the work package 'Framing package' and the list does not say so",
+      "options": [
+        "Typed below (not from the project's takeoff)",
+        "Framing installed (m)",
+        "Lining installed (m)"
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "note": "a worker's own name in another case (Lee approved by lee) counts as approval by someone else: names match as exact text and there is no sign-in",
+      "trimApproved": "1"
+    },
+    {
+      "run": "tablet-834x1112",
+      "note": "the Output measured by list holds takeoff items, not work packages; Framing installed is typed into the work package 'Framing package' and the list does not say so",
+      "options": [
+        "Typed below (not from the project's takeoff)",
+        "Framing installed (m)",
+        "Lining installed (m)"
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "note": "a worker's own name in another case (Lee approved by lee) counts as approval by someone else: names match as exact text and there is no sign-in",
+      "trimApproved": "1"
+    }
+  ],
+  "break": {
+    "variant": "zero-approved-reads-infinite",
+    "layer": "Unknown, not zero (crewTimesheets.ts)",
+    "why": "a code with no approved hours divides by zero instead of reading Unknown",
+    "tags": [
+      "unknown"
+    ],
+    "edits": [
+      {
+        "file": "src/studio/industries/construction/crewTimesheets.ts",
+        "find": "productivityPerHour: installedQty === null || approvedCenti === 0 ? null :",
+        "replace": "productivityPerHour: installedQty === null ? null :"
+      }
+    ],
+    "servedModuleChangedBeforeFirstPageLoad": true,
+    "diffWhileBroken": "diff --git a/src/studio/industries/construction/crewTimesheets.ts b/src/studio/industries/construction/crewTimesheets.ts\nindex fd190463e..5056eded1 100644\n--- a/src/studio/industries/construction/crewTimesheets.ts\n+++ b/src/studio/industries/construction/crewTimesheets.ts\n@@ -119,7 +119,7 @@ export function summariseTimesheets(input: unknown) {\n       unit: output?.unit ?? null,\n       installedQty,\n       // Quantity per approved hour, only when a quantity was recorded and some hours are approved; otherwise null.\n-      productivityPerHour: installedQty === null || approvedCenti === 0 ? null : installedQty / (approvedCenti / 100),\n+      productivityPerHour: installedQty === null ? null : installedQty / (approvedCenti / 100),\n     };\n   });",
+    "restored": [
+      {
+        "file": "src/studio/industries/construction/crewTimesheets.ts",
+        "originalSha256": "3cfd349d22eb4e74b0955fd9d232de0fd9c785540db4865b98db6a0bfbff15d7",
+        "restoredSha256": "3cfd349d22eb4e74b0955fd9d232de0fd9c785540db4865b98db6a0bfbff15d7",
+        "identical": true,
+        "blob": "fd190463e9d1c287dab303e58e66af8f277c4125",
+        "headBlob": "fd190463e9d1c287dab303e58e66af8f277c4125"
+      }
+    ],
+    "perRun": [
+      {
+        "name": "desktop-1280x800",
+        "predictedToFail": [
+          "paint-no-approved-hours-reads-unknown-not-zero"
+        ],
+        "failedChecks": [
+          "paint-no-approved-hours-reads-unknown-not-zero"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "passedChecks": 22,
+        "totalChecks": 23,
+        "threw": null
+      },
+      {
+        "name": "tablet-834x1112",
+        "predictedToFail": [
+          "paint-no-approved-hours-reads-unknown-not-zero"
+        ],
+        "failedChecks": [
+          "paint-no-approved-hours-reads-unknown-not-zero"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "passedChecks": 22,
+        "totalChecks": 23,
+        "threw": null
+      }
+    ]
+  },
+  "completedAt": "2026-11-07T01:52:47.645Z",
+  "result": "EXPECTED-RED-CONFIRMED"
+}

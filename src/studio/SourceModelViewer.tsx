@@ -4,6 +4,7 @@ import { firstVisible, movedLikeADrag, pickWithAssist } from "./pickAssist.ts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { levelRecordedCamera, planCameraPose } from "./planCameraPose.ts";
 import type { PresentationModel, PresentationPart } from "./sourceModel.ts";
 import { FRAMING_ROLE_COLORS, FRAMING_ROLE_LEGEND, framingRoleColor } from "./framingPalette.ts";
 import { useSourceModelParts } from "./SourceModelPartsContext.tsx";
@@ -374,8 +375,9 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     );
     const positionCamera = (next: "plan" | "iso") => {
       if (next === "plan") {
-        camera.up.set(0, 0, -1);
-        camera.position.set(center.x, center.y + extent * 2.8, center.z);
+        const pose = planCameraPose(center, extent);
+        camera.up.set(...pose.up);
+        camera.position.set(...pose.position);
       } else {
         camera.up.set(0, 1, 0);
         camera.position.set(center.x + extent * 1.55, center.y + extent * 1.15, center.z + extent * 1.7);
@@ -675,7 +677,8 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     requestDraw = draw;
     orbit.addEventListener("change", draw);
     const restoreCamera: SceneControls["restoreCamera"] = (c) => {
-      camera.position.fromArray([...c.position]); orbit.target.fromArray([...c.target]); camera.up.fromArray([...c.up]);
+      const level = levelRecordedCamera(c);
+      camera.position.fromArray([...level.position]); orbit.target.fromArray([...c.target]); camera.up.fromArray([...level.up]);
       camera.zoom = c.zoom; camera.updateProjectionMatrix(); camera.lookAt(orbit.target); orbit.update(); draw();
     };
     controlsRef.current = { setView, fit, setWireframe: setWireframeMode, setSection, render: draw, restoreCamera };
