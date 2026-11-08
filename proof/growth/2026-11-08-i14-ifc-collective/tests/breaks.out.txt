@@ -1,0 +1,72 @@
+I-14 IFC collective line: deliberate breaks of conversionReport.ts against ifcReportCollective.test.ts and conversionReport.test.ts
+conversionReport.ts SHA-256 before the breaks: 32572e08e9edc661adabffbbed66425efa0b9747cc4b9fbe61ffe23b107bbd52
+Control, nothing broken: 20 pass, 0 fail (exit 0).
+
+BREAK: the collective line is taken out of the IFC report
+   suites: 8 pass, 12 fail (exit 1); file restored byte for byte: yes
+   RED: the IFC report of the demonstration keeps its model elements and names each loss with its count
+   RED: every format is reachable through one function, and the loss summary names each loss with its count
+   RED: the IFC report ends its losses with one collective line, in the words the DXF and PDF reports use, and says what it co
+   RED: drawing layers (their names): changing it leaves the IFC file as it was (the file does not hold it), and the IFC repor
+   RED: parameters and constraints: changing it leaves the IFC file as it was (the file does not hold it), and the IFC report 
+   RED: the project and local origins: changing it leaves the IFC file as it was (the file does not hold it), and the IFC repo
+   RED: the issued drawing set and its history: changing it leaves the IFC file as it was (the file does not hold it), and the
+   RED: a saved alteration draft: changing it leaves the IFC file as it was (the file does not hold it), and the IFC report na
+   RED: the design's free-text notes: changing it leaves the IFC file as it was (the file does not hold it), and the IFC repor
+   RED: the project address and design revision: changing it leaves the IFC file as it was (the file does not hold it), and th
+   RED: the notice after an IFC export names the line
+   RED: what the IFC report listed before is listed still, with the same counts
+
+BREAK: the collective line comes after the counted ones instead of first
+   suites: 17 pass, 3 fail (exit 1); file restored byte for byte: yes
+   RED: every format is reachable through one function, and the loss summary names each loss with its count
+   RED: the IFC report ends its losses with one collective line, in the words the DXF and PDF reports use, and says what it co
+   RED: the notice after an IFC export names the line
+
+BREAK: the line no longer names the drawing layers
+   suites: 18 pass, 2 fail (exit 1); file restored byte for byte: yes
+   RED: the IFC report ends its losses with one collective line, in the words the DXF and PDF reports use, and says what it co
+   RED: drawing layers (their names): changing it leaves the IFC file as it was (the file does not hold it), and the IFC repor
+
+BREAK: the line no longer names parameters and constraints
+   suites: 18 pass, 2 fail (exit 1); file restored byte for byte: yes
+   RED: the IFC report ends its losses with one collective line, in the words the DXF and PDF reports use, and says what it co
+   RED: parameters and constraints: changing it leaves the IFC file as it was (the file does not hold it), and the IFC report 
+
+BREAK: the line no longer names the project and local origins
+   suites: 18 pass, 2 fail (exit 1); file restored byte for byte: yes
+   RED: the IFC report ends its losses with one collective line, in the words the DXF and PDF reports use, and says what it co
+   RED: the project and local origins: changing it leaves the IFC file as it was (the file does not hold it), and the IFC repo
+
+BREAK: the line no longer names the issued drawing set
+   suites: 18 pass, 2 fail (exit 1); file restored byte for byte: yes
+   RED: the IFC report ends its losses with one collective line, in the words the DXF and PDF reports use, and says what it co
+   RED: the issued drawing set and its history: changing it leaves the IFC file as it was (the file does not hold it), and the
+
+BREAK: the line no longer names the saved alteration drafts
+   suites: 18 pass, 2 fail (exit 1); file restored byte for byte: yes
+   RED: the IFC report ends its losses with one collective line, in the words the DXF and PDF reports use, and says what it co
+   RED: a saved alteration draft: changing it leaves the IFC file as it was (the file does not hold it), and the IFC report na
+
+BREAK: the line no longer names the free-text design notes
+   suites: 18 pass, 2 fail (exit 1); file restored byte for byte: yes
+   RED: the IFC report ends its losses with one collective line, in the words the DXF and PDF reports use, and says what it co
+   RED: the design's free-text notes: changing it leaves the IFC file as it was (the file does not hold it), and the IFC repor
+
+BREAK: the line no longer names the project address and design revision
+   suites: 18 pass, 2 fail (exit 1); file restored byte for byte: yes
+   RED: the IFC report ends its losses with one collective line, in the words the DXF and PDF reports use, and says what it co
+   RED: the project address and design revision: changing it leaves the IFC file as it was (the file does not hold it), and th
+
+BREAK: the line no longer says an IFC cannot be reopened as a design
+   suites: 19 pass, 1 fail (exit 1); file restored byte for byte: yes
+   RED: the IFC report ends its losses with one collective line, in the words the DXF and PDF reports use, and says what it co
+
+BREAK: the line is called something else in the notice
+   suites: 17 pass, 3 fail (exit 1); file restored byte for byte: yes
+   RED: every format is reachable through one function, and the loss summary names each loss with its count
+   RED: the IFC report ends its losses with one collective line, in the words the DXF and PDF reports use, and says what it co
+   RED: the notice after an IFC export names the line
+
+After every break, nothing broken: 20 pass, 0 fail (exit 0); conversionReport.ts SHA-256 equals the one before.
+RESULT: every break was caught and the source is exactly as it was.
