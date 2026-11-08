@@ -97,4 +97,8 @@ Opened and read in this session, every one cited: desktop and tablet (834x1112) 
 2. The roofing cuts panel says "Manual input | verify against drawings | Not issued" whether the 12 cuts are the editable sample cuts it starts with or the person's own; its legend says "starts with 12 editable sample cuts". Should the note say "sample" until the person has changed or added a cut?
 3. The HVAC "Add sample run" button puts the whole network back to "Sample - not project data" even after the person declared the evidence (the button says "sample run"). Is that the intended reading?
 
+## Expiry
+
+`node scripts/proof-expiry.mjs --register` and `node scripts/proof-expiry.mjs` on the committed tip `78a8b38c6` (the integration tip `79c416509` merged in; `git diff --name-only 79c416509 HEAD` lists only my three proof folders, never a src file): both report "25 verified rows: 25 current, 0 expired, 0 unpinned. 33 partial rows with a pinned proof: 2 fresh, 31 stale"; `--register` also reports "75 ticked rows outside the pricing-rows package: 75 current, 0 expired". Full output: `proof/growth/2026-11-08-u11-units-preferences/logs/proof-expiry-register-after.log` and `proof-expiry-default-after.log`. Expiring rows: NONE.
+
 Pin: Code commit `fdddc307e44bab8ec019219dc195118fd1c72e81`. Code: `src/studio/onboardingDismiss.ts`; `src/studio/GettingStarted.tsx`; `src/studio/industries/hvac/HvacCoordinationPanel.tsx`; `src/studio/industries/roofing/CuttingListPanel.tsx`; `src/studio/architect/ArchitectWorkspace.tsx`; `src/studio/projectBinTabs.ts`. Re-proof: proof/growth/2026-11-08-u13-onboarding-sample-2/README.md.

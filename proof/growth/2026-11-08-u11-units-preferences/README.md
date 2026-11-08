@@ -103,4 +103,8 @@ Opened and read in this session, every one cited: desktop and tablet (834x1112) 
 1. Design, Visualise, Checks, the priced worksheet exports and the sheet PDFs ignore the unit choice (Design says "MILLIMETRES" in its header and nothing else says a length is not in the chosen units). Should those screens follow the choice, or should a one-line note on each say the screen stays metric?
 2. Packs are kept to the nearest millimetre, so `13' 1 1/2"` (157.5 in) is kept as 4 m, 0.5 mm short. Is a millimetre the right precision for a stock length typed in feet and inches?
 
+## Expiry
+
+`node scripts/proof-expiry.mjs --register` and `node scripts/proof-expiry.mjs` on the committed tip `78a8b38c6` (the integration tip `79c416509` merged in; `git diff --name-only 79c416509 HEAD` lists only my three proof folders, never a src file): both report "25 verified rows: 25 current, 0 expired, 0 unpinned. 33 partial rows with a pinned proof: 2 fresh, 31 stale"; `--register` also reports "75 ticked rows outside the pricing-rows package: 75 current, 0 expired". Full output: `proof/growth/2026-11-08-u11-units-preferences/logs/proof-expiry-register-after.log` and `proof-expiry-default-after.log`. Expiring rows: NONE.
+
 Pin: Code commit `fdddc307e44bab8ec019219dc195118fd1c72e81`. Code: `src/studio/units.ts`; `src/studio/UnitChoice.tsx`; `src/studio/TakeoffItemsView.tsx`; `src/studio/pricing/typedRateUnits.ts`; `src/studio/pricing/TypedRateForm.tsx`; `src/studio/CalibrationPanel.tsx`; `src/studio/SettingsRail.tsx`. Re-proof: proof/growth/2026-11-08-u11-units-preferences/README.md.
