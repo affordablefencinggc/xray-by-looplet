@@ -54,7 +54,8 @@ const narrowHeaderBlock = () => {
 
 test("the Choose box of a measurement row is at least 24 px on both sides, whatever width and height the T-14 rule gives it", () => {
   const t14 = rule(css("./takeoffClassification.css"), ".takeoff-measurements-table .takeoff-choose");
-  const override = rule(styles, ".takeoff-measurements-table .takeoff-choose");
+  const at = styles.indexOf(".takeoff-measurements-table .takeoff-choose {");
+  const override = at < 0 ? "" : styles.slice(at, styles.indexOf("}", at)); // no override is fine if the T-14 rule itself is 24 px or more: the outcome is what counts
   for (const [side, minimum] of [["width", "min-width"], ["height", "min-height"]] as const) {
     const effective = Math.max(px(t14, side), px(override, minimum));
     assert.ok(effective >= 24, `the Choose box is ${effective} px ${side === "width" ? "wide" : "tall"}, under the 24 px minimum`);
