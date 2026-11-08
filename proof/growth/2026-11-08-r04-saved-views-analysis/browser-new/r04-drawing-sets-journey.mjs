@@ -53,8 +53,16 @@ function differing(a, b, rows = Math.min(a.h, b.h)) {
   for (let p = 0; p < total; p++) { const k = p * 4; if (Math.abs(a.rgba[k] - b.rgba[k]) > CHANNEL || Math.abs(a.rgba[k + 1] - b.rgba[k + 1]) > CHANNEL || Math.abs(a.rgba[k + 2] - b.rgba[k + 2]) > CHANNEL) n++; }
   return n;
 }
-const camera = (page) => page.evaluate(async () => { const m = await import("/src/studio/modelViewSnapshot.ts"); const v = m.latestModelView(); return v ? { scene: v.sceneId, plan: v.view.plan, position: [...v.camera.position] } : null; });
-const recordedNow = (page) => page.evaluate(async () => { const m = await import("/src/studio/modelViewSnapshot.ts"); const r = m.recordedModelView(); return r ? { scene: r.sceneId, position: [...r.camera.position], hidden: [...(r.visibility?.hidden ?? [])], note: r.annotation } : null; });
+// The page's own modelViewSnapshot module: after the dev server has hot-updated files the app may hold it under a URL with a ?t= stamp, and a plain import() of the bare URL would be a SECOND
+// instance with no state (first run of the breaks: camera "n/a"). So every URL the page has loaded for it is tried, newest first, and the first instance that has the state asked for answers.
+const fromAppModule = (page, pickSource) => page.evaluate(async (source) => {
+  const urls = [...new Set(performance.getEntriesByType("resource").map((e) => e.name).filter((n) => /\/src\/studio\/modelViewSnapshot\.ts(\?|$)/.test(n)))].reverse();
+  urls.push(location.origin + "/src/studio/modelViewSnapshot.ts");
+  for (const url of urls) { const m = await import(url); const answer = new Function("m", source)(m); if (answer) return answer; }
+  return null;
+}, pickSource);
+const camera = (page) => fromAppModule(page, "const v = m.latestModelView(); return v ? { scene: v.sceneId, plan: v.view.plan, position: [...v.camera.position] } : null;");
+const recordedNow = (page) => fromAppModule(page, "const r = m.recordedModelView(); return r ? { scene: r.sceneId, position: [...r.camera.position], hidden: [...(r.visibility?.hidden ?? [])], note: r.annotation } : null;");
 const storedRecords = (page) => page.evaluate(() => Object.entries(localStorage).filter(([k]) => k.startsWith("xray:model-view-record:v2:")).map(([key, raw]) => ({ key, raw, hidden: JSON.parse(raw).visibility?.hidden ?? null })));
 const appIds = (page) => page.locator(SEL).first().evaluate((c) => JSON.parse(c.dataset.visibleObjectIds ?? "[]"));
 const chipState = (page) => page.evaluate(() => {
