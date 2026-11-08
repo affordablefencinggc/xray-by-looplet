@@ -101,6 +101,21 @@ test("earthing criteria document findings say which link or review detail to fix
   assert.equal(electricalIssueSentence({ kind: "criteria-document-review-details-incomplete", targetKind: "conductor", targetId: "C1", documentId: "EL-2" }), "Design criteria document EL-2 linked to the conductor minimum for circuit C1 is marked reviewed but needs a reviewer reference and review date.");
 });
 
+test("an unrequired test result that looks like a required test says how the two differ", () => {
+  assert.equal(
+    electricalIssueSentence({ kind: "result-for-unrequired-test", resultId: "R1", circuitId: "c1", testType: "insulation", looksLike: { circuitId: "C1", testType: "insulation" } }),
+    "Test result R1 is for the insulation test on circuit c1, which is not on your list of required tests. It differs from the required insulation test on circuit C1 only in letter case or invisible characters.",
+  );
+  assert.equal(
+    electricalIssueSentence({ kind: "result-for-unrequired-test", resultId: "R1", circuitId: "C1", testType: "Insulation", looksLike: { circuitId: "C1", testType: "insulation" } }),
+    "Test result R1 is for the Insulation test on circuit C1, which is not on your list of required tests. It differs from the required insulation test on circuit C1 only in letter case or invisible characters.",
+  );
+  assert.equal(
+    electricalIssueSentence({ kind: "result-for-unrequired-test", resultId: "R9", circuitId: "C2", testType: "loop" }),
+    "Test result R9 is for the loop test on circuit C2, which is not on your list of required tests.",
+  );
+});
+
 test("the test record issues read as plain sentences too", () => {
   assert.equal(electricalIssueSentence({ kind: "duplicate-requirement", circuitId: "C1", testType: "insulation" }), "The insulation test on circuit C1 is listed as required more than once. Only the first entry is used.");
   assert.equal(electricalIssueSentence({ kind: "duplicate-result-id", resultId: "R1" }), "Test result R1 is listed more than once. Only the first entry is used.");
