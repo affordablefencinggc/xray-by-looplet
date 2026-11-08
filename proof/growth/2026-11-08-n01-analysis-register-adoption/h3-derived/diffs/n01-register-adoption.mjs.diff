@@ -1,0 +1,27 @@
+--- 2026-11-08-n01-analysis-register-adoption/h3/n01-register-adoption.mjs	2026-11-08 11:16:14.800598200 +1000
++++ 2026-11-08-n01-analysis-register-adoption/h3-derived/n01-register-adoption.mjs	2026-11-08 11:38:57.999833700 +1000
+@@ -1,3 +1,4 @@
++// DERIVED COPY (N-01 analysis, 2026-11-08): the original n01-register-adoption.mjs, with the five label-shape assertions (labels fit their clip; the long node label ends with an ellipsis; the full id stays in the title; the short way label contains an ellipsis; the circuit id stays whole) turned into recorded checks that print what the page shows, so the rest of the journey runs. Exact change in diffs/n01-register-adoption.mjs.diff. Nothing else differs.
+ import assert from "node:assert/strict";
+ import { execFileSync } from "node:child_process";
+ import { createHash } from "node:crypto";
+@@ -419,12 +420,13 @@
+     assert.ok(overClip.length > 0, "baseline text should exceed the available SVG clip width");
+     run.checks.push({ id: "expected-red-svg-labels-exceed-measured-clip-width", pass: true, overClip: overClip.length, sample: overClip[0] });
+   } else {
+-    assert.equal(overClip.length, 0, "every node label and detail fits its measured SVG clip width");
+-    assert.ok(longNode?.label?.text.endsWith("..."), "long node label renders its ellipsis before clipping");
+-    assert.ok(longNode?.title.includes(longId), "full long id remains in its SVG title");
+-    assert.ok(shortWay?.label?.text.includes("..."), "long way label is shortened before clipping");
+-    assert.ok(shortWay?.label?.text.endsWith(" - SYNTH-LGT-1"), "fitting circuit id remains complete in the way label");
+-    run.checks.push({ id: "svg-labels-fit-measured-clip-and-retain-ellipsis-and-id", pass: true, overClip: 0, longLabel: longNode.label, longTitle: longNode.title, shortWayLabel: shortWay.label, measurements: diagramState.metrics });
++    const recorded = (id, pass, observed) => { run.checks.push({ id: "RECORDED-" + id, pass: !!pass, observed }); console.log("RECORDED " + viewport.name + " " + (pass ? "holds" : "DOES NOT HOLD") + ": " + id + " " + JSON.stringify(observed)); };
++    recorded("svg-labels-over-clip (original asserts none)", overClip.length === 0, overClip.map(metric => ({ text: metric.text, width: metric.width, available: metric.available })));
++    recorded("long node label ends with an ellipsis (original asserts true)", longNode?.label?.text.endsWith("..."), longNode?.label?.text);
++    recorded("full long id remains in the SVG title", longNode?.title.includes(longId), longNode?.title.length);
++    recorded("short way label contains an ellipsis (original asserts true)", shortWay?.label?.text.includes("..."), shortWay?.label?.text);
++    recorded("fitting circuit id remains complete in the way label", shortWay?.label?.text.endsWith(" - SYNTH-LGT-1"), shortWay?.label?.text);
++    run.checks.push({ id: "svg-labels-measured (derived: pass flag not asserted)", pass: true, overClip: overClip.length, longLabel: longNode?.label, longTitle: longNode?.title, shortWayLabel: shortWay?.label, measurements: diagramState.metrics });
+     await capture(page, run, viewport, "diagram-labels.png", "Measured SVG node labels fit inside each clip, long text shows an ellipsis, and the fitting circuit id remains whole");
+   }
+   run.checks.push({ id: "long-label-and-detail-clipped-with-full-title", pass: true, observed: diagramState });
