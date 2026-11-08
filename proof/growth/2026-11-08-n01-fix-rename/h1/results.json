@@ -1,0 +1,400 @@
+{
+  "schema": "xray.electrical.n01-rename-scenario-fixed/v1",
+  "startedAt": "2026-11-08T02:06:18.635Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "headless": true,
+  "source": {
+    "branch": "feature/fix-electrical-n01-1108",
+    "commit": "e13f9ec77a00befd60158f4eab0f2affc6a3353f"
+  },
+  "fixture": "Synthetic board DB-1, circuit C1 (renamed to C9), one containment route R1 and one cable table row; no source plan, no external standard.",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "browser-is-headless",
+          "pass": true
+        },
+        {
+          "id": "seed-written-to-the-saved-draft",
+          "pass": true
+        },
+        {
+          "id": "seeded-form-names-C1-in-four-places",
+          "pass": true,
+          "detail": {
+            "registry": "C1",
+            "load": "C1",
+            "route": "C1",
+            "cable": "C1"
+          }
+        },
+        {
+          "id": "before-the-rename-containment-fill-is-calculated",
+          "pass": true,
+          "detail": "Fill against your supplied cable table and route figures Route Cable area (mm2) Usable area (mm2) Fill (%) Your maximum (%) Within your maximum Table source R1 226.195 1000 22.62 40 Yes SYNTHETIC-CABLES | 1 | SYNTHETIC scenario table"
+        },
+        {
+          "id": "before-the-rename-no-error-sentence",
+          "pass": true
+        },
+        {
+          "id": "rename-reached-the-load-row-and-the-route",
+          "pass": true,
+          "detail": {
+            "registry": "C9",
+            "load": "C9",
+            "route": "C9",
+            "cable": "C9"
+          }
+        },
+        {
+          "id": "rename-reached-the-cable-table-row-too",
+          "pass": true,
+          "detail": {
+            "registry": "C9",
+            "load": "C9",
+            "route": "C9",
+            "cable": "C9"
+          }
+        },
+        {
+          "id": "no-rename-refusal-was-shown",
+          "pass": true
+        },
+        {
+          "id": "calculate-after-the-rename-shows-no-error-line",
+          "pass": true
+        },
+        {
+          "id": "the-fill-after-the-rename-is-the-fill-before-it",
+          "pass": true,
+          "detail": {
+            "fillBefore": "Fill against your supplied cable table and route figures Route Cable area (mm2) Usable area (mm2) Fill (%) Your maximum (%) Within your maximum Table source R1 226.195 1000 22.62 40 Yes SYNTHETIC-CABLES | 1 | SYNTHETIC scenario table",
+            "fillAfter": "Fill against your supplied cable table and route figures Route Cable area (mm2) Usable area (mm2) Fill (%) Your maximum (%) Within your maximum Table source R1 226.195 1000 22.62 40 Yes SYNTHETIC-CABLES | 1 | SYNTHETIC scenario table"
+          }
+        },
+        {
+          "id": "the-containment-tables-name-C9-and-not-C1",
+          "pass": true,
+          "detail": "Containment routes and cable lengths Length of each containment route Route Source Segments (m) Allowance (m) Route length (m) Circuits R1 Manual typed or imported segments 10 1 11 C9 Cable length for each circuit Circuit Routes Cable lengt"
+        },
+        {
+          "id": "after-a-reload-the-cable-table-row-still-says-C9",
+          "pass": true
+        },
+        {
+          "id": "after-a-reload-the-fill-is-still-the-same-and-there-is-no-error-line",
+          "pass": true,
+          "detail": "Fill against your supplied cable table and route figures Route Cable area (mm2) Usable area (mm2) Fill (%) Your maximum (%) Within your maximum Table source R1 226.195 1000 22.62 40 Yes SYNTHETIC-CABLES | 1 | SYNTHETIC scenario table"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-before-rename-fill-calculated.png",
+          "label": "containment fill calculated for C1",
+          "width": 1280,
+          "height": 800,
+          "bytes": 138812,
+          "sha256": "df15697b3b87ff9f33a563eec2dc11734d506d16682ee1c41cc9b18dbfd8407d"
+        },
+        {
+          "file": "runs/desktop-1280x800/02-after-rename-cable-row-now-C9.png",
+          "label": "cable table row names C9 after the rename",
+          "width": 1280,
+          "height": 800,
+          "bytes": 109455,
+          "sha256": "8e9d1e81faf4b931e1eeed9b35488a3d9c0ddc6d27e27e8d1b721f9afa1294bd"
+        },
+        {
+          "file": "runs/desktop-1280x800/03-calculate-after-rename-fill-unchanged.png",
+          "label": "fill calculated for C9, the same as before the rename",
+          "width": 1280,
+          "height": 800,
+          "bytes": 139038,
+          "sha256": "e3f82eabdaba493f305c707e2a950dca18691c5f650b0048fd1ec6575027a753"
+        },
+        {
+          "file": "runs/desktop-1280x800/04-after-reload-fill-unchanged.png",
+          "label": "after a reload: cable row C9 and the same fill",
+          "width": 1280,
+          "height": 800,
+          "bytes": 139038,
+          "sha256": "e6d641c2a06278e0ba9952f9eb948417adc85474e2c264dc6a6131d1684d2386"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "browser-is-headless",
+          "pass": true
+        },
+        {
+          "id": "seed-written-to-the-saved-draft",
+          "pass": true
+        },
+        {
+          "id": "seeded-form-names-C1-in-four-places",
+          "pass": true,
+          "detail": {
+            "registry": "C1",
+            "load": "C1",
+            "route": "C1",
+            "cable": "C1"
+          }
+        },
+        {
+          "id": "before-the-rename-containment-fill-is-calculated",
+          "pass": true,
+          "detail": "Fill against your supplied cable table and route figures Route Cable area (mm2) Usable area (mm2) Fill (%) Your maximum (%) Within your maximum Table source R1 226.195 1000 22.62 40 Yes SYNTHETIC-CABLES | 1 | SYNTHETIC scenario table"
+        },
+        {
+          "id": "before-the-rename-no-error-sentence",
+          "pass": true
+        },
+        {
+          "id": "rename-reached-the-load-row-and-the-route",
+          "pass": true,
+          "detail": {
+            "registry": "C9",
+            "load": "C9",
+            "route": "C9",
+            "cable": "C9"
+          }
+        },
+        {
+          "id": "rename-reached-the-cable-table-row-too",
+          "pass": true,
+          "detail": {
+            "registry": "C9",
+            "load": "C9",
+            "route": "C9",
+            "cable": "C9"
+          }
+        },
+        {
+          "id": "no-rename-refusal-was-shown",
+          "pass": true
+        },
+        {
+          "id": "calculate-after-the-rename-shows-no-error-line",
+          "pass": true
+        },
+        {
+          "id": "the-fill-after-the-rename-is-the-fill-before-it",
+          "pass": true,
+          "detail": {
+            "fillBefore": "Fill against your supplied cable table and route figures Route Cable area (mm2) Usable area (mm2) Fill (%) Your maximum (%) Within your maximum Table source R1 226.195 1000 22.62 40 Yes SYNTHETIC-CABLES | 1 | SYNTHETIC scenario table",
+            "fillAfter": "Fill against your supplied cable table and route figures Route Cable area (mm2) Usable area (mm2) Fill (%) Your maximum (%) Within your maximum Table source R1 226.195 1000 22.62 40 Yes SYNTHETIC-CABLES | 1 | SYNTHETIC scenario table"
+          }
+        },
+        {
+          "id": "the-containment-tables-name-C9-and-not-C1",
+          "pass": true,
+          "detail": "Containment routes and cable lengths Length of each containment route Route Source Segments (m) Allowance (m) Route length (m) Circuits R1 Manual typed or imported segments 10 1 11 C9 Cable length for each circuit Circuit Routes Cable lengt"
+        },
+        {
+          "id": "after-a-reload-the-cable-table-row-still-says-C9",
+          "pass": true
+        },
+        {
+          "id": "after-a-reload-the-fill-is-still-the-same-and-there-is-no-error-line",
+          "pass": true,
+          "detail": "Fill against your supplied cable table and route figures Route Cable area (mm2) Usable area (mm2) Fill (%) Your maximum (%) Within your maximum Table source R1 226.195 1000 22.62 40 Yes SYNTHETIC-CABLES | 1 | SYNTHETIC scenario table"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-before-rename-fill-calculated.png",
+          "label": "containment fill calculated for C1",
+          "width": 834,
+          "height": 1112,
+          "bytes": 114201,
+          "sha256": "600c71c58263cdef8abb6111467cbfac5648b9e20d559412b097b281364a9cd2"
+        },
+        {
+          "file": "runs/tablet-834x1112/02-after-rename-cable-row-now-C9.png",
+          "label": "cable table row names C9 after the rename",
+          "width": 834,
+          "height": 1112,
+          "bytes": 66589,
+          "sha256": "1c4e35c03ca139b68661697cc96730adc3e31316a70362217a474bdd2568053d"
+        },
+        {
+          "file": "runs/tablet-834x1112/03-calculate-after-rename-fill-unchanged.png",
+          "label": "fill calculated for C9, the same as before the rename",
+          "width": 834,
+          "height": 1112,
+          "bytes": 114418,
+          "sha256": "c8508b6ec2b3e9df640a4e2d9e03ac16a5f9fdb431a59deb9e32709144324afd"
+        },
+        {
+          "file": "runs/tablet-834x1112/04-after-reload-fill-unchanged.png",
+          "label": "after a reload: cable row C9 and the same fill",
+          "width": 834,
+          "height": 1112,
+          "bytes": 114418,
+          "sha256": "c8508b6ec2b3e9df640a4e2d9e03ac16a5f9fdb431a59deb9e32709144324afd"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "phone-look-390x844",
+        "width": 390,
+        "height": 844
+      },
+      "checks": [
+        {
+          "id": "browser-is-headless",
+          "pass": true
+        },
+        {
+          "id": "seed-written-to-the-saved-draft",
+          "pass": true
+        },
+        {
+          "id": "seeded-form-names-C1-in-four-places",
+          "pass": true,
+          "detail": {
+            "registry": "C1",
+            "load": "C1",
+            "route": "C1",
+            "cable": "C1"
+          }
+        },
+        {
+          "id": "before-the-rename-containment-fill-is-calculated",
+          "pass": true,
+          "detail": "Fill against your supplied cable table and route figures Route Cable area (mm2) Usable area (mm2) Fill (%) Your maximum (%) Within your maximum Table source R1 226.195 1000 22.62 40 Yes SYNTHETIC-CABLES | 1 | SYNTHETIC scenario table"
+        },
+        {
+          "id": "before-the-rename-no-error-sentence",
+          "pass": true
+        },
+        {
+          "id": "rename-reached-the-load-row-and-the-route",
+          "pass": true,
+          "detail": {
+            "registry": "C9",
+            "load": "C9",
+            "route": "C9",
+            "cable": "C9"
+          }
+        },
+        {
+          "id": "rename-reached-the-cable-table-row-too",
+          "pass": true,
+          "detail": {
+            "registry": "C9",
+            "load": "C9",
+            "route": "C9",
+            "cable": "C9"
+          }
+        },
+        {
+          "id": "no-rename-refusal-was-shown",
+          "pass": true
+        },
+        {
+          "id": "calculate-after-the-rename-shows-no-error-line",
+          "pass": true
+        },
+        {
+          "id": "the-fill-after-the-rename-is-the-fill-before-it",
+          "pass": true,
+          "detail": {
+            "fillBefore": "Fill against your supplied cable table and route figures Route Cable area (mm2) Usable area (mm2) Fill (%) Your maximum (%) Within your maximum Table source R1 226.195 1000 22.62 40 Yes SYNTHETIC-CABLES | 1 | SYNTHETIC scenario table",
+            "fillAfter": "Fill against your supplied cable table and route figures Route Cable area (mm2) Usable area (mm2) Fill (%) Your maximum (%) Within your maximum Table source R1 226.195 1000 22.62 40 Yes SYNTHETIC-CABLES | 1 | SYNTHETIC scenario table"
+          }
+        },
+        {
+          "id": "the-containment-tables-name-C9-and-not-C1",
+          "pass": true,
+          "detail": "Containment routes and cable lengths Length of each containment route Route Source Segments (m) Allowance (m) Route length (m) Circuits R1 Manual typed or imported segments 10 1 11 C9 Cable length for each circuit Circuit Routes Cable lengt"
+        },
+        {
+          "id": "after-a-reload-the-cable-table-row-still-says-C9",
+          "pass": true
+        },
+        {
+          "id": "after-a-reload-the-fill-is-still-the-same-and-there-is-no-error-line",
+          "pass": true,
+          "detail": "Fill against your supplied cable table and route figures Route Cable area (mm2) Usable area (mm2) Fill (%) Your maximum (%) Within your maximum Table source R1 226.195 1000 22.62 40 Yes SYNTHETIC-CABLES | 1 | SYNTHETIC scenario table"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/phone-look-390x844/01-before-rename-fill-calculated.png",
+          "label": "containment fill calculated for C1",
+          "width": 390,
+          "height": 844,
+          "bytes": 56390,
+          "sha256": "6aa1d32f7cec49e36a2efd93eccc1226cf0e360f185d266015f64755ae2df608"
+        },
+        {
+          "file": "runs/phone-look-390x844/02-after-rename-cable-row-now-C9.png",
+          "label": "cable table row names C9 after the rename",
+          "width": 390,
+          "height": 844,
+          "bytes": 41764,
+          "sha256": "8e58f28d88191d64dc04191ca8dcfb731c2a6b3032305b54ecad2d68ccf08d6e"
+        },
+        {
+          "file": "runs/phone-look-390x844/03-calculate-after-rename-fill-unchanged.png",
+          "label": "fill calculated for C9, the same as before the rename",
+          "width": 390,
+          "height": 844,
+          "bytes": 56511,
+          "sha256": "6143f09e619d987895f7a1cd7465de41feb13a192bf714f2c795238b0c7143d5"
+        },
+        {
+          "file": "runs/phone-look-390x844/04-after-reload-fill-unchanged.png",
+          "label": "after a reload: cable row C9 and the same fill",
+          "width": 390,
+          "height": 844,
+          "bytes": 56509,
+          "sha256": "7d7c38f926f821c4a0c075b381041686a843f394665f8aed4b1d6d89812636b7"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "httpFailures": [],
+  "finishedAt": "2026-11-08T02:06:35.354Z",
+  "verdict": "passed",
+  "failure": null,
+  "summary": [
+    {
+      "viewport": "desktop-1280x800",
+      "checks": 13,
+      "passed": 13,
+      "screenshots": 4
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "checks": 13,
+      "passed": 13,
+      "screenshots": 4
+    },
+    {
+      "viewport": "phone-look-390x844",
+      "checks": 13,
+      "passed": 13,
+      "screenshots": 4
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+ok N-01 rename: renaming a circuit list row reaches the voltage-drop runs (6.9327ms)
+ok N-01 rename: renaming a circuit list row reaches the load schedule rows (1.0941ms)
+ok N-01 rename: renaming a circuit list row reaches the way assignments (0.8408ms)
+ok N-01 rename: renaming a circuit list row reaches the protection circuits (0.4226ms)
+ok N-01 rename: renaming a circuit list row reaches the protection devices (0.3264ms)
+ok N-01 rename: renaming a circuit list row reaches the earthing circuits (0.3051ms)
+ok N-01 rename: renaming a circuit list row reaches the required tests (0.2825ms)
+ok N-01 rename: renaming a circuit list row reaches the test results (0.2737ms)
+ok N-01 rename: renaming a circuit list row reaches the circuit list rows (0.3069ms)
+ok N-01 rename: renaming a circuit list row reaches the document aliases (the listed circuit each points at) (0.9359ms)
+ok N-01 rename: renaming a circuit list row reaches the typed drawing and schedule mentions (0.3085ms)
+ok N-01 rename: renaming a circuit list row reaches the containment route circuit lists (0.2978ms)
+not ok N-01 rename: renaming a circuit list row reaches the containment cable table rows (0.6273ms)
+ok N-01 rename: an imported CSV mention keeps the id it was imported with, so a stale external id stays reportable (2.5247ms)
+not ok N-01 rename: after a rename no record but the imported mention holds the old id (a record type added later is caught here) (0.7282ms)
+not ok N-01 rename: the next calculation gives the containment fill it gave before the rename (9.0717ms)
+not ok N-01 rename: every cable table row of the circuit follows, without case, and the row of another circuit stays (0.504ms)
+not ok N-01 rename: a cable table row counts as a reference, so a circuit cannot be renamed onto the id of another circuit's cable row (0.3865ms)
+ok N-01 rename: a new listed row (no id yet) can still take an id that only the cable table carries (0.1822ms)
+ok N-01 rename: a saved duplicate row adopts a same-board schedule id when only the load schedule carries it (0.3522ms)
+not ok N-01 rename: a saved duplicate row does not adopt an id a cable table row also carries (the cable table has no board, like a route) (0.1524ms)
+info tests 21
+info suites 0
+info pass 15
+info fail 6
+info cancelled 0
+info skipped 0
+info todo 0
+info duration_ms 324.2886
+
+not ok failing tests:
+
+test at src\studio\industries\electrical\electricalCircuitRename.test.ts:87:3
+not ok N-01 rename: renaming a circuit list row reaches the containment cable table rows (0.6273ms)
+  AssertionError [ERR_ASSERTION]: the containment cable table rows hold the new id
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/electricalCircuitRename.test.ts:91:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalCircuitRename.test.ts:103:1
+not ok N-01 rename: after a rename no record but the imported mention holds the old id (a record type added later is caught here) (0.7282ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'form.identityReferences[1].circuitId',
+  +   'form.containmentCableTable.cables[0].circuitId'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/electricalCircuitRename.test.ts:105:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'form.identityReferences[1].circuitId', 'form.containmentCableTable.cables[0].circuitId' ],
+    expected: [ 'form.identityReferences[1].circuitId' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalCircuitRename.test.ts:108:1
+not ok N-01 rename: the next calculation gives the containment fill it gave before the rename (9.0717ms)
+  AssertionError [ERR_ASSERTION]: the renamed worksheet still calculates
+  + actual - expected
+  
+  + 'Route 1: the supplied cable table has no diameter row for C9.'
+  - ''
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/electricalCircuitRename.test.ts:114:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Route 1: the supplied cable table has no diameter row for C9.',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalCircuitRename.test.ts:118:1
+not ok N-01 rename: every cable table row of the circuit follows, without case, and the row of another circuit stays (0.504ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'C1',
+  +   'c1',
+  -   'C9',
+  -   'C9',
+      'C2'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/electricalCircuitRename.test.ts:122:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'C1', 'c1', 'C2' ],
+    expected: [ 'C9', 'C9', 'C2' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalCircuitRename.test.ts:126:1
+not ok N-01 rename: a cable table row counts as a reference, so a circuit cannot be renamed onto the id of another circuit's cable row (0.3865ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /appears in another record/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/electricalCircuitRename.test.ts:130:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /appears in another record/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalCircuitRename.test.ts:161:1
+not ok N-01 rename: a saved duplicate row does not adopt an id a cable table row also carries (the cable table has no board, like a route) (0.1524ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /appears in another record/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/electricalCircuitRename.test.ts:163:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /appears in another record/,
+    operator: 'match',
+    diff: 'simple'
+  }

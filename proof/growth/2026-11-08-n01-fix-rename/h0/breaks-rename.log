@@ -1,0 +1,9 @@
+N-01 fix breaks (rename) on src/studio/industries/electrical/electricalCircuitRename.ts, original SHA-256 4bde9d18eed1744b
+baseline (unbroken): exit 0, pass 21, fail 0
+R1-no-cable-table-rename: CAUGHT (exit 1, 4 failing of 21) by "rename: renaming a circuit list row reaches the containment cable table rows"; "rename: after a rename no record but the imported mention holds the old id (a record type "; "rename: the next calculation gives the containment fill it gave before the rename" and 1 more
+R2-cable-rows-renamed-with-exact-case-only: CAUGHT (exit 1, 1 failing of 21) by "rename: every cable table row of the circuit follows, without case, and the row of another"
+R3-every-cable-row-renamed-whatever-its-circuit: CAUGHT (exit 1, 1 failing of 21) by "rename: every cable table row of the circuit follows, without case, and the row of another"
+R4-cable-row-not-a-local-reference-for-the-refusal: CAUGHT (exit 1, 1 failing of 21) by "rename: a cable table row counts as a reference, so a circuit cannot be renamed onto the i"
+R5-cable-row-not-an-unscoped-reference-for-adoption: CAUGHT (exit 1, 1 failing of 21) by "rename: a saved duplicate row does not adopt an id a cable table row also carries (the cab"
+after the breaks (file restored, SHA-256 4bde9d18eed1744b): exit 0, pass 21, fail 0
+5 of 5 breaks caught
