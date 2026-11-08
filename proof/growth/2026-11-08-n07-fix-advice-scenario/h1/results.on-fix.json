@@ -1,0 +1,325 @@
+{
+  "schema": "xray.electrical.n07-three-pole-scenario/v1",
+  "startedAt": "2026-11-08T10:26:17.282Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "headless": true,
+  "source": {
+    "branch": "feature/fix-electrical-n07-1108",
+    "commit": "0d49ce893cc59e944bb8d946adba710c82a65f33"
+  },
+  "fixture": "Synthetic board DB-1 (12 ways), circuits C1, C2, C4 and a three-phase C3 (6 kW); the equipment rating's source is labelled not a standard; no source plan, no external standard.",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "browser-is-headless",
+          "pass": true
+        },
+        {
+          "id": "seed-written-to-the-saved-draft",
+          "pass": true
+        },
+        {
+          "id": "one-way-the-page-says-phase-agreement-could-not-be-checked",
+          "pass": true,
+          "detail": "Circuits against board ways The load schedule and the board schedule name the same circuits on the same boards, but phase agreement could not be checked because one or more circuit or way phases are not stated. Phase comparison for circuit C3 at board DB-1 way"
+        },
+        {
+          "id": "one-way-the-page-advises-three-ways-and-no-longer-a-3-pole-device",
+          "pass": true,
+          "detail": "Circuits against board ways The load schedule and the board schedule name the same circuits on the same boards, but phase agreement could not be checked because one or more circuit or way phases are not stated. Phase comparison for circuit C3 at board DB-1 way 3 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3. The supplied records do not show which arrangement applies, so this tool cannot tell. This compares the circuits you lis"
+        },
+        {
+          "id": "one-way-the-way-card-beside-it-already-shows-the-3-pole-device (this pair goes red the day a recorded device clears the message)",
+          "pass": true,
+          "detail": "DB-1 way 3 - C3 Phase not stated Device 3P-MCB-1 Rating (A) 25 Rating source SYNTHETIC TEST TABLE - not a standard Revision SYNTH-REV-A Row source SYNTHETIC way row"
+        },
+        {
+          "id": "one-way-no-sideways-overflow-of-the-page-or-the-schedule-cards",
+          "pass": true,
+          "detail": {
+            "page": 0,
+            "regions": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "three-ways-the-join-says-the-phases-agree",
+          "pass": true,
+          "detail": "Circuits against board ways The load schedule and the board schedule name the same circuits on the same boards, and the stated circuit and way phases agree. No issues reported by this check. This compares the circuits you listed with the ways you gave them. Way numbers and clashes are checked in the board section."
+        },
+        {
+          "id": "three-ways-the-board-card-counts-six-used-and-six-spare",
+          "pass": true,
+          "detail": "Board ways and spares Board DB-1 Total ways 12 Used 6 Spare 6 Spare way numbers 7, 8, 9, 10, 11, 12 Recorded phase and equipment by way Each card shows its recorded way, phase, equipment details and r"
+        },
+        {
+          "id": "three-ways-the-board-section-lists-C3-on-several-ways-as-a-finding (goes red the day a correct three-way arrangement is accepted)",
+          "pass": true,
+          "detail": "upplied Row source Typed entry DB-1 way 5 - C3 Phase L3 Device Not supplied Rating (A) Not supplied Rating source Not supplied Revision Not supplied Row source Typed entry Circuit C3 is placed on more than one way. A device that takes several ways needs one entry per way, which shows here by design."
+        },
+        {
+          "id": "three-ways-no-sideways-overflow-of-the-page-or-the-schedule-cards",
+          "pass": true,
+          "detail": {
+            "page": 0,
+            "regions": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-one-way-device-recorded-still-cannot-be-checked.png",
+          "label": "C3 on one way with the 3-pole device recorded: the join still says it could not be checked and repeats the advice",
+          "width": 1280,
+          "height": 800,
+          "bytes": 142443,
+          "sha256": "0f0417553ba7a48c4e7368f72574341409726b064a5ea51e59abcd78749c3e0c"
+        },
+        {
+          "file": "runs/desktop-1280x800/02-three-ways-phases-agree-but-board-section-lists-C3-on-several-ways.png",
+          "label": "C3 on three ways L1 L2 L3: the join says the phases agree, the board section lists C3 on several ways",
+          "width": 1280,
+          "height": 800,
+          "bytes": 135372,
+          "sha256": "929398a780f0bc0c350935e678d3a464a456718ccfef8c6508f0fe41b73f54c6"
+        },
+        {
+          "file": "runs/desktop-1280x800/03-three-ways-the-join-section.png",
+          "label": "C3 on three ways: the join section says the phases agree",
+          "width": 1280,
+          "height": 800,
+          "bytes": 137842,
+          "sha256": "4bb1e44e29079a73760f07274741efaa8f30c7534ded387bbacf0d4a7e1c9508"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "browser-is-headless",
+          "pass": true
+        },
+        {
+          "id": "seed-written-to-the-saved-draft",
+          "pass": true
+        },
+        {
+          "id": "one-way-the-page-says-phase-agreement-could-not-be-checked",
+          "pass": true,
+          "detail": "Circuits against board ways The load schedule and the board schedule name the same circuits on the same boards, but phase agreement could not be checked because one or more circuit or way phases are not stated. Phase comparison for circuit C3 at board DB-1 way"
+        },
+        {
+          "id": "one-way-the-page-advises-three-ways-and-no-longer-a-3-pole-device",
+          "pass": true,
+          "detail": "Circuits against board ways The load schedule and the board schedule name the same circuits on the same boards, but phase agreement could not be checked because one or more circuit or way phases are not stated. Phase comparison for circuit C3 at board DB-1 way 3 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3. The supplied records do not show which arrangement applies, so this tool cannot tell. This compares the circuits you lis"
+        },
+        {
+          "id": "one-way-the-way-card-beside-it-already-shows-the-3-pole-device (this pair goes red the day a recorded device clears the message)",
+          "pass": true,
+          "detail": "DB-1 way 3 - C3 Phase not stated Device 3P-MCB-1 Rating (A) 25 Rating source SYNTHETIC TEST TABLE - not a standard Revision SYNTH-REV-A Row source SYNTHETIC way row"
+        },
+        {
+          "id": "one-way-no-sideways-overflow-of-the-page-or-the-schedule-cards",
+          "pass": true,
+          "detail": {
+            "page": 0,
+            "regions": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "three-ways-the-join-says-the-phases-agree",
+          "pass": true,
+          "detail": "Circuits against board ways The load schedule and the board schedule name the same circuits on the same boards, and the stated circuit and way phases agree. No issues reported by this check. This compares the circuits you listed with the ways you gave them. Way numbers and clashes are checked in the board section."
+        },
+        {
+          "id": "three-ways-the-board-card-counts-six-used-and-six-spare",
+          "pass": true,
+          "detail": "Board ways and spares Board DB-1 Total ways 12 Used 6 Spare 6 Spare way numbers 7, 8, 9, 10, 11, 12 Recorded phase and equipment by way Each card shows its recorded way, phase, equipment details and r"
+        },
+        {
+          "id": "three-ways-the-board-section-lists-C3-on-several-ways-as-a-finding (goes red the day a correct three-way arrangement is accepted)",
+          "pass": true,
+          "detail": "upplied Row source Typed entry DB-1 way 5 - C3 Phase L3 Device Not supplied Rating (A) Not supplied Rating source Not supplied Revision Not supplied Row source Typed entry Circuit C3 is placed on more than one way. A device that takes several ways needs one entry per way, which shows here by design."
+        },
+        {
+          "id": "three-ways-no-sideways-overflow-of-the-page-or-the-schedule-cards",
+          "pass": true,
+          "detail": {
+            "page": 0,
+            "regions": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-one-way-device-recorded-still-cannot-be-checked.png",
+          "label": "C3 on one way with the 3-pole device recorded: the join still says it could not be checked and repeats the advice",
+          "width": 834,
+          "height": 1112,
+          "bytes": 110976,
+          "sha256": "201b83cea2532d52dc575a0f449d75dda3ede6498f6b0b711410b7cf5cf4e1d3"
+        },
+        {
+          "file": "runs/tablet-834x1112/02-three-ways-phases-agree-but-board-section-lists-C3-on-several-ways.png",
+          "label": "C3 on three ways L1 L2 L3: the join says the phases agree, the board section lists C3 on several ways",
+          "width": 834,
+          "height": 1112,
+          "bytes": 102195,
+          "sha256": "0713addec4ae85d873cc476f5a89efffb6c65e1f5e85eee08d8b9d435a920f66"
+        },
+        {
+          "file": "runs/tablet-834x1112/03-three-ways-the-join-section.png",
+          "label": "C3 on three ways: the join section says the phases agree",
+          "width": 834,
+          "height": 1112,
+          "bytes": 102195,
+          "sha256": "0713addec4ae85d873cc476f5a89efffb6c65e1f5e85eee08d8b9d435a920f66"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "phone-look-390x844",
+        "width": 390,
+        "height": 844
+      },
+      "checks": [
+        {
+          "id": "browser-is-headless",
+          "pass": true
+        },
+        {
+          "id": "seed-written-to-the-saved-draft",
+          "pass": true
+        },
+        {
+          "id": "one-way-the-page-says-phase-agreement-could-not-be-checked",
+          "pass": true,
+          "detail": "Circuits against board ways The load schedule and the board schedule name the same circuits on the same boards, but phase agreement could not be checked because one or more circuit or way phases are not stated. Phase comparison for circuit C3 at board DB-1 way"
+        },
+        {
+          "id": "one-way-the-page-advises-three-ways-and-no-longer-a-3-pole-device",
+          "pass": true,
+          "detail": "Circuits against board ways The load schedule and the board schedule name the same circuits on the same boards, but phase agreement could not be checked because one or more circuit or way phases are not stated. Phase comparison for circuit C3 at board DB-1 way 3 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3. The supplied records do not show which arrangement applies, so this tool cannot tell. This compares the circuits you lis"
+        },
+        {
+          "id": "one-way-the-way-card-beside-it-already-shows-the-3-pole-device (this pair goes red the day a recorded device clears the message)",
+          "pass": true,
+          "detail": "DB-1 way 3 - C3 Phase not stated Device 3P-MCB-1 Rating (A) 25 Rating source SYNTHETIC TEST TABLE - not a standard Revision SYNTH-REV-A Row source SYNTHETIC way row"
+        },
+        {
+          "id": "one-way-no-sideways-overflow-of-the-page-or-the-schedule-cards",
+          "pass": true,
+          "detail": {
+            "page": 0,
+            "regions": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "three-ways-the-join-says-the-phases-agree",
+          "pass": true,
+          "detail": "Circuits against board ways The load schedule and the board schedule name the same circuits on the same boards, and the stated circuit and way phases agree. No issues reported by this check. This compares the circuits you listed with the ways you gave them. Way numbers and clashes are checked in the board section."
+        },
+        {
+          "id": "three-ways-the-board-card-counts-six-used-and-six-spare",
+          "pass": true,
+          "detail": "Board ways and spares Board DB-1 Total ways 12 Used 6 Spare 6 Spare way numbers 7, 8, 9, 10, 11, 12 Recorded phase and equipment by way Each card shows its recorded way, phase, equipment details and r"
+        },
+        {
+          "id": "three-ways-the-board-section-lists-C3-on-several-ways-as-a-finding (goes red the day a correct three-way arrangement is accepted)",
+          "pass": true,
+          "detail": "upplied Row source Typed entry DB-1 way 5 - C3 Phase L3 Device Not supplied Rating (A) Not supplied Rating source Not supplied Revision Not supplied Row source Typed entry Circuit C3 is placed on more than one way. A device that takes several ways needs one entry per way, which shows here by design."
+        },
+        {
+          "id": "three-ways-no-sideways-overflow-of-the-page-or-the-schedule-cards",
+          "pass": true,
+          "detail": {
+            "page": 0,
+            "regions": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/phone-look-390x844/01-one-way-device-recorded-still-cannot-be-checked.png",
+          "label": "C3 on one way with the 3-pole device recorded: the join still says it could not be checked and repeats the advice",
+          "width": 390,
+          "height": 844,
+          "bytes": 64523,
+          "sha256": "6ea65b6a10841fc90ef2928a00dfc939aec81f05be53debfa4648cd0ebf1a7e0"
+        },
+        {
+          "file": "runs/phone-look-390x844/02-three-ways-phases-agree-but-board-section-lists-C3-on-several-ways.png",
+          "label": "C3 on three ways L1 L2 L3: the join says the phases agree, the board section lists C3 on several ways",
+          "width": 390,
+          "height": 844,
+          "bytes": 58672,
+          "sha256": "7a13feecfd5b4d372310d88e0298a3e0e5d7fc83ac1e5aedf55a32d01adf7c30"
+        },
+        {
+          "file": "runs/phone-look-390x844/03-three-ways-the-join-section.png",
+          "label": "C3 on three ways: the join section says the phases agree",
+          "width": 390,
+          "height": 844,
+          "bytes": 58672,
+          "sha256": "7a13feecfd5b4d372310d88e0298a3e0e5d7fc83ac1e5aedf55a32d01adf7c30"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "httpFailures": [],
+  "finishedAt": "2026-11-08T10:26:31.683Z",
+  "verdict": "passed",
+  "failure": null,
+  "summary": [
+    {
+      "viewport": "desktop-1280x800",
+      "checks": 10,
+      "passed": 10,
+      "screenshots": 3
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "checks": 10,
+      "passed": 10,
+      "screenshots": 3
+    },
+    {
+      "viewport": "phone-look-390x844",
+      "checks": 10,
+      "passed": 10,
+      "screenshots": 3
+    }
+  ]
+}

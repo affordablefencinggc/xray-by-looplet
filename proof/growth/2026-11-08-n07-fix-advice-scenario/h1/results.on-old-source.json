@@ -1,0 +1,56 @@
+{
+  "schema": "xray.electrical.n07-three-pole-scenario/v1",
+  "startedAt": "2026-11-08T10:25:38.124Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "headless": true,
+  "source": {
+    "branch": "feature/fix-electrical-n07-1108",
+    "commit": "0d49ce893cc59e944bb8d946adba710c82a65f33"
+  },
+  "fixture": "Synthetic board DB-1 (12 ways), circuits C1, C2, C4 and a three-phase C3 (6 kW); the equipment rating's source is labelled not a standard; no source plan, no external standard.",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "browser-is-headless",
+          "pass": true
+        },
+        {
+          "id": "seed-written-to-the-saved-draft",
+          "pass": true
+        },
+        {
+          "id": "one-way-the-page-says-phase-agreement-could-not-be-checked",
+          "pass": true,
+          "detail": "Circuits against board ways The load schedule and the board schedule name the same circuits on the same boards, but phase agreement could not be checked because one or more circuit or way phases are not stated. Phase comparison for circuit C3 at board DB-1 way"
+        },
+        {
+          "id": "one-way-the-page-advises-three-ways-and-no-longer-a-3-pole-device",
+          "pass": false,
+          "detail": "Circuits against board ways The load schedule and the board schedule name the same circuits on the same boards, but phase agreement could not be checked because one or more circuit or way phases are not stated. Phase comparison for circuit C3 at board DB-1 way 3 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, s"
+        }
+      ],
+      "screenshots": []
+    }
+  ],
+  "browserErrors": [],
+  "httpFailures": [],
+  "finishedAt": "2026-11-08T10:25:42.255Z",
+  "verdict": "failed",
+  "failure": "desktop-1280x800: one-way-the-page-advises-three-ways-and-no-longer-a-3-pole-device \"Circuits against board ways The load schedule and the board schedule name the same circuits on the same boards, but phase agreement could not be checked because one or more circuit or way phases are not stated. Phase comparison for circuit C3 at board DB-1 way 3 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, s\"",
+  "summary": [
+    {
+      "viewport": "desktop-1280x800",
+      "checks": 4,
+      "passed": 3,
+      "screenshots": 0
+    }
+  ]
+}
