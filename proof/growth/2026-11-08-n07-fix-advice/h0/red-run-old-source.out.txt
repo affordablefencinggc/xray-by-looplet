@@ -1,0 +1,165 @@
+ok registry and board schedule that agree are consistent but stay draft (2.5861ms)
+ok an assigned circuit that the registry does not have is reported (0.641ms)
+ok a circuit on a different board than the registry says is reported (0.147ms)
+ok a registry circuit with no way is reported, and case differences are not merged (0.1671ms)
+ok a multi-pole device entered one way each passes the join, and the board check flags it separately (1.0959ms)
+ok empty registry, malformed ways and extra keys are rejected, input unchanged (0.7213ms)
+ok a circuit phase mismatch names the exact board way and both phases (0.159ms)
+ok a three-phase circuit needs one assigned way on each stated phase (0.1446ms)
+not ok a three-phase circuit with no way at all is one finding, not one for the circuit and one for each phase (0.9819ms)
+not ok the one-finding rule is only for a circuit with no way: a three-phase circuit that has ways still gets one finding per missing phase (0.3752ms)
+ok legacy phase records remain explicitly unknown instead of being guessed (0.1226ms)
+not ok a three-phase way with no stated way phase is explicitly uncheckable (0.2897ms)
+not ok the advice for an unstated three-phase way offers only what the join reads: three ways, never a device (0.1564ms)
+info tests 13
+info suites 0
+info pass 9
+info fail 4
+info cancelled 0
+info skipped 0
+info todo 0
+info duration_ms 316.1178
+
+not ok failing tests:
+
+test at src\studio\industries\electrical\circuitBoardJoin.test.ts:75:1
+not ok a three-phase circuit with no way at all is one finding, not one for the circuit and one for each phase (0.9819ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        boardId: 'DB-1',
+        circuitId: 'C3',
+        kind: 'circuit-has-no-way'
+      },
+  +   {
+  +     boardId: 'DB-1',
+  +     circuitId: 'C3',
+  +     kind: 'three-phase-way-missing',
+  +     missingPhase: 'L1'
+  +   },
+  +   {
+  +     boardId: 'DB-1',
+  +     circuitId: 'C3',
+  +     kind: 'three-phase-way-missing',
+  +     missingPhase: 'L2'
+  +   },
+  +   {
+  +     boardId: 'DB-1',
+  +     circuitId: 'C3',
+  +     kind: 'three-phase-way-missing',
+  +     missingPhase: 'L3'
+  +   }
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/circuitBoardJoin.test.ts:80:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { kind: 'circuit-has-no-way', circuitId: 'C3', boardId: 'DB-1' }, { kind: 'three-phase-way-missing', circuitId: 'C3', boardId: 'DB-1', missingPhase: 'L1' }, { kind: 'three-phase-way-missing', circuitId: 'C3', boardId: 'DB-1', missingPhase: 'L2' }, { kind: 'three-phase-way-missing', circuitId: 'C3', boardId: 'DB-1', missingPhase: 'L3' } ],
+    expected: [ { kind: 'circuit-has-no-way', circuitId: 'C3', boardId: 'DB-1' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\circuitBoardJoin.test.ts:86:1
+not ok the one-finding rule is only for a circuit with no way: a three-phase circuit that has ways still gets one finding per missing phase (0.3752ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      {
+        boardId: 'DB-1',
+        circuitId: 'C3',
+        kind: 'circuit-has-no-way'
+  ...
+        boardId: 'DB-1',
+  +     circuitId: 'C3',
+  +     kind: 'three-phase-way-missing',
+  +     missingPhase: 'L1'
+  +   },
+  +   {
+  +     boardId: 'DB-1',
+  +     circuitId: 'C3',
+  +     kind: 'three-phase-way-missing',
+  +     missingPhase: 'L2'
+  +   },
+  +   {
+  +     boardId: 'DB-1',
+  +     circuitId: 'C3',
+  +     kind: 'three-phase-way-missing',
+  +     missingPhase: 'L3'
+  +   },
+  +   {
+  +     boardId: 'DB-1',
+        circuitId: 'C4',
+        kind: 'three-phase-way-missing',
+        missingPhase: 'L3'
+      }
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/circuitBoardJoin.test.ts:95:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { kind: 'circuit-has-no-way', circuitId: 'C3', boardId: 'DB-1' }, { kind: 'three-phase-way-missing', circuitId: 'C3', boardId: 'DB-1', missingPhase: 'L1' }, { kind: 'three-phase-way-missing', circuitId: 'C3', boardId: 'DB-1', missingPhase: 'L2' }, { kind: 'three-phase-way-missing', circuitId: 'C3', boardId: 'DB-1', missingPhase: 'L3' }, { kind: 'three-phase-way-missing', circuitId: 'C4', boardId: 'DB-1', missingPhase: 'L3' } ],
+    expected: [ { kind: 'circuit-has-no-way', circuitId: 'C3', boardId: 'DB-1' }, { kind: 'three-phase-way-missing', circuitId: 'C4', boardId: 'DB-1', missingPhase: 'L3' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\circuitBoardJoin.test.ts:108:1
+not ok a three-phase way with no stated way phase is explicitly uncheckable (0.2897ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell.'
+  - 'Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3. The supplied records do not show which arrangement applies, so this tool cannot tell.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/circuitBoardJoin.test.ts:117:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell.',
+    expected: 'Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3. The supplied records do not show which arrangement applies, so this tool cannot tell.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\circuitBoardJoin.test.ts:123:1
+not ok the advice for an unstated three-phase way offers only what the join reads: three ways, never a device (0.1564ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /record three ways, one each for L1, L2 and L3\./. Input:
+  
+  'Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/circuitBoardJoin.test.ts:125:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell.',
+    expected: /record three ways, one each for L1, L2 and L3\./,
+    operator: 'match',
+    diff: 'simple'
+  }
