@@ -1,0 +1,62 @@
+{
+  "which": "rename",
+  "source": "src/studio/industries/electrical/electricalCircuitRename.ts",
+  "originalSha256": "4bde9d18eed1744b11fa2c620a5f2be98e68b5ace9364c587e26cd366794b769",
+  "baseline": {
+    "status": 0,
+    "failed": [],
+    "passLine": "21",
+    "failLine": "0"
+  },
+  "results": [
+    {
+      "id": "R1-no-cable-table-rename",
+      "caught": true,
+      "failing": 4,
+      "failedTests": [
+        "N-01 rename: renaming a circuit list row reaches the containment cable table rows",
+        "N-01 rename: after a rename no record but the imported mention holds the old id (a record type added later is caught here)",
+        "N-01 rename: the next calculation gives the containment fill it gave before the rename",
+        "N-01 rename: every cable table row of the circuit follows, without case, and the row of another circuit stays"
+      ]
+    },
+    {
+      "id": "R2-cable-rows-renamed-with-exact-case-only",
+      "caught": true,
+      "failing": 1,
+      "failedTests": [
+        "N-01 rename: every cable table row of the circuit follows, without case, and the row of another circuit stays"
+      ]
+    },
+    {
+      "id": "R3-every-cable-row-renamed-whatever-its-circuit",
+      "caught": true,
+      "failing": 1,
+      "failedTests": [
+        "N-01 rename: every cable table row of the circuit follows, without case, and the row of another circuit stays"
+      ]
+    },
+    {
+      "id": "R4-cable-row-not-a-local-reference-for-the-refusal",
+      "caught": true,
+      "failing": 1,
+      "failedTests": [
+        "N-01 rename: a cable table row counts as a reference, so a circuit cannot be renamed onto the id of another circuit's cable row"
+      ]
+    },
+    {
+      "id": "R5-cable-row-not-an-unscoped-reference-for-adoption",
+      "caught": true,
+      "failing": 1,
+      "failedTests": [
+        "N-01 rename: a saved duplicate row does not adopt an id a cable table row also carries (the cable table has no board, like a route)"
+      ]
+    }
+  ],
+  "after": {
+    "status": 0,
+    "failed": [],
+    "passLine": "21",
+    "failLine": "0"
+  }
+}

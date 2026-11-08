@@ -1,0 +1,16 @@
+N-01 probe 5: the single-line diagram on 300 random forms (seed 20261108), checked against its own promises
+300 forms: 300 drew a diagram, 0 hit the 300 row limit and said so (status limit-exceeded). Id pool: 20 ids (cases, XML characters, accents, CJK, emoji, commas, inner space, 60 character id); boards that differ in case: DB-1 and db-1.
+
+I1  each circuit id has exactly one circuit node, and one load node when it has a load: held in all 300 diagrams
+I2  each board id has exactly one board node: held in all 300 diagrams
+I3  the first note gives the input load total twice and says Totals match: held in all 300 diagrams
+I4  an unlisted circuit is named in a note: held in all 300 diagrams
+I5  the SVG text is well-formed XML (Python xml parser): held in all 300 random diagrams
+
+Control characters in an id (a paste from a PDF or a spreadsheet can carry them; the form accepts them because an id only has to be non-empty after trim):
+  id C\u{b}1      diagram built; XML read: NOT well-formed (not well-formed (invalid token): line 1, column 1262)
+  id C\u{c}1      diagram built; XML read: NOT well-formed (not well-formed (invalid token): line 1, column 1262)
+  id C\u{8}1      diagram built; XML read: NOT well-formed (not well-formed (invalid token): line 1, column 1262)
+  id C\u{1f}1     diagram built; XML read: NOT well-formed (not well-formed (invalid token): line 1, column 1262)
+  The worksheet's own schema ACCEPTS a circuit-list row whose id holds a control character.
+  4 of 4 control-character ids make the SVG that Export diagram SVG would save unreadable as XML. The on-screen diagram (the page's HTML parser is forgiving) still draws.

@@ -1,0 +1,142 @@
+I-14 analysis: where the app hands a file to the person, and which of those files also show a conversion report
+Scanned 892 source files under src/ (tests, specs and fixtures left out). Found 62 download lines in 46 files, and 11 other object URLs with no download beside them (previews, readers, audio).
+
+file : download lines : file types seen near them : does the file mention a conversion-report module
+src/studio/AiMaterialReviewPanel.tsx : 1 : application/json,json : no report module
+src/studio/architect/AlterationIssueHistory.tsx : 1 : (none seen near the line: the name is built elsewhere) : no report module
+src/studio/architect/AlterationPanel.tsx : 1 : csv,text/csv : no report module
+src/studio/architect/AlterationStagePreview.tsx : 3 : application/pdf,pdf,text/csv : no report module
+src/studio/architect/Architect3D.tsx : 1 : image/png : no report module
+src/studio/architect/ArchitectCadExchange.tsx : 1 : (none seen near the line: the name is built elsewhere) : REPORT MODULE MENTIONED
+src/studio/architect/ArchitectSheets.tsx : 3 : application/pdf,image/png : REPORT MODULE MENTIONED
+src/studio/architect/ArchitectWorkspace.tsx : 2 : application/json : no report module
+src/studio/architect/BcfIssuesPanel.tsx : 1 : (none seen near the line: the name is built elsewhere) : REPORT MODULE MENTIONED
+src/studio/architect/sheets.ts : 1 : (none seen near the line: the name is built elsewhere) : no report module
+src/studio/assistant/AssistantFiles.tsx : 1 : (none seen near the line: the name is built elsewhere) : no report module
+src/studio/assistant/exportTools.ts : 1 : (none seen near the line: the name is built elsewhere) : no report module
+src/studio/assistant/WorkPacketPanel.tsx : 1 : (none seen near the line: the name is built elsewhere) : no report module
+src/studio/blueprintBook.ts : 1 : (none seen near the line: the name is built elsewhere) : no report module
+src/studio/blueprintSheet.ts : 1 : png : no report module
+src/studio/ConnectionTrialPanel.tsx : 1 : application/json,json : no report module
+src/studio/FencingStockPanel.tsx : 1 : csv,text/csv : no report module
+src/studio/FloorConstructionStudio.tsx : 1 : image/png,png : no report module
+src/studio/industries/construction/ConstructionDraftPanel.tsx : 1 : application/json : no report module
+src/studio/industries/electrical/ElectricalDraftResult.tsx : 1 : image/svg,svg : no report module
+src/studio/industries/electrical/ElectricalSummaryExport.tsx : 1 : (none seen near the line: the name is built elsewhere) : no report module
+src/studio/industries/hvac/HvacCoordinationPanel.tsx : 1 : (none seen near the line: the name is built elsewhere) : no report module
+src/studio/industries/IndustryDraftHost.tsx : 1 : application/json,json : no report module
+src/studio/industries/quantity-surveying/QSCostPlanPackagePanel.tsx : 1 : application/pdf,csv,pdf,text/csv,zip : no report module
+src/studio/industries/quantity-surveying/QSReportPanel.tsx : 2 : csv,text/csv : no report module
+src/studio/industries/roofing/FlashingFixingsPanel.tsx : 1 : application/json,json : no report module
+src/studio/industries/structural/StructuralCalculationRecord.tsx : 1 : txt : no report module
+src/studio/MaterialRegisterPanel.tsx : 2 : csv,text/csv,xlsx : no report module
+src/studio/ModelReviewControls.tsx : 1 : (none seen near the line: the name is built elsewhere) : no report module
+src/studio/persistence/ProjectPortableArchive.tsx : 1 : (none seen near the line: the name is built elsewhere) : no report module
+src/studio/PhotoEvidencePanel.tsx : 1 : (none seen near the line: the name is built elsewhere) : no report module
+src/studio/pricing/PriceBookPanel.tsx : 3 : text/csv : no report module
+src/studio/ProjectBackups.tsx : 1 : application/json,json : no report module
+src/studio/ProjectMaterialsPanel.tsx : 1 : (none seen near the line: the name is built elsewhere) : no report module
+src/studio/ProjectRecoveryNotice.tsx : 1 : (none seen near the line: the name is built elsewhere) : no report module
+src/studio/RenderStudio.tsx : 2 : application/json,json : no report module
+src/studio/SheetManager.tsx : 1 : application/json,json : no report module
+src/studio/SiteImport.tsx : 2 : glb,image/png : no report module
+src/studio/SourceBuildingViewer.tsx : 2 : pdf,png,svg : no report module
+src/studio/SourceModelViewer.tsx : 1 : image/png,png : no report module
+src/studio/SourceTakeoffPanel.tsx : 1 : application/json,json : no report module
+src/studio/Studio.tsx : 2 : application/json,image/png,json,png : no report module
+src/studio/SupportReportPanel.tsx : 1 : application/json : no report module
+src/studio/TakeoffItemsPanel.tsx : 4 : csv,text/csv,xlsx : no report module
+src/studio/TakeoffTransferPanel.tsx : 1 : application/json : no report module
+src/studio/WorkspaceStartup.tsx : 1 : application/json,json : no report module
+
+By lane (folder): files with a download : download lines : files that mention a report module : download lines in those files
+studio (top-level files)                23   31    0    0
+studio/architect                         9   14    3    5
+studio/assistant                         3    3    0    0
+studio/industries/quantity-surveying     2    3    0    0
+studio/pricing                           1    3    0    0
+studio/industries/electrical             2    2    0    0
+studio/industries/construction           1    1    0    0
+studio/industries/hvac                   1    1    0    0
+studio/industries (top-level file)       1    1    0    0
+studio/industries/roofing                1    1    0    0
+studio/industries/structural             1    1    0    0
+studio/persistence                       1    1    0    0
+ALL                                     46   62    3    5
+
+Every download line (file:line kind : types near it : the line):
+src/studio/AiMaterialReviewPanel.tsx:579 anchor.download : application/json,json : a.download = `ai-benchmark-${run.id}.json`;
+src/studio/architect/AlterationIssueHistory.tsx:143 anchor.download : - : anchor.download = filename;
+src/studio/architect/AlterationPanel.tsx:167 anchor.download : text/csv,csv : link.download = `alteration-schedule-${project.id.replace(/[^a-zA-Z0-9_-]/g, "_")}-r${project.revision}.csv`;
+src/studio/architect/AlterationStagePreview.tsx:76 anchor.download : text/csv : link.download = filename;
+src/studio/architect/AlterationStagePreview.tsx:115 anchor.download : application/pdf,pdf : link.download = `alteration-${stage}-${view}-${project.id.replace(/[^a-zA-Z0-9_-]/g, "_")}-r${project.revision
+src/studio/architect/AlterationStagePreview.tsx:520 anchor.download : application/pdf,pdf : link.href = url; link.download = `saved-alteration-${id.replace(/[^a-zA-Z0-9_-]/g, "_")}-draft.pdf`;
+src/studio/architect/Architect3D.tsx:633 anchor.download : image/png : anchor.download = designImageName(p.name);
+src/studio/architect/ArchitectCadExchange.tsx:88 anchor.download : - : a.download = name;
+src/studio/architect/ArchitectSheets.tsx:396 saveDownload : application/pdf : result => { saveDownload(result.bytes, result.filename, "application/pdf"); logExport("sheet-pdf", projectSnap
+src/studio/architect/ArchitectSheets.tsx:425 saveDownload : image/png : result => saveDownload(result.bytes, result.filename, "image/png"),
+src/studio/architect/ArchitectSheets.tsx:599 saveDownload : application/pdf : (pdf) => saveDownload(pdf, issueFileName(reviewSnapshot, issuedAt), "application/pdf"),
+src/studio/architect/ArchitectWorkspace.tsx:143 anchor.download : application/json : a.download = name;
+src/studio/architect/ArchitectWorkspace.tsx:154 anchor.download : - : a.download = name;
+src/studio/architect/BcfIssuesPanel.tsx:33 anchor.download : - : anchor.download = name;
+src/studio/architect/sheets.ts:384 anchor.download : - : a.download = name;
+src/studio/assistant/AssistantFiles.tsx:108 anchor.download : - : const anchor = document.createElement('a'); anchor.href = url; anchor.download = filename; anchor.click();
+src/studio/assistant/exportTools.ts:53 saveDownload : - : saveDownload(bytes, name, mimeType);
+src/studio/assistant/WorkPacketPanel.tsx:103 anchor.download : - : const anchor = document.createElement('a'); anchor.href = url; anchor.download = filename; anchor.click();
+src/studio/blueprintBook.ts:157 anchor.download : - : const anchor = document.createElement("a"); anchor.href = href; anchor.download = filename;
+src/studio/blueprintSheet.ts:248 anchor.download : png : link.download = filename || defaultName;
+src/studio/ConnectionTrialPanel.tsx:134 anchor.download : application/json,json : const link = document.createElement("a"); link.href = url; link.download = "thornton-roof-connection-count.jso
+src/studio/FencingStockPanel.tsx:20 anchor.download : text/csv,csv : const link = document.createElement("a"); link.href = url; link.download = `fencing-cuts-register-${plan.commi
+src/studio/FloorConstructionStudio.tsx:309 anchor.download : image/png,png : link.download = "one-floor-construction.png";
+src/studio/industries/construction/ConstructionDraftPanel.tsx:57 anchor.download : application/json : anchor.href = url; anchor.download = fileName; anchor.rel = "noopener";
+src/studio/industries/electrical/ElectricalDraftResult.tsx:14 anchor.download : image/svg,svg : link.download = "electrical-single-line.svg";
+src/studio/industries/electrical/ElectricalSummaryExport.tsx:86 anchor.download : - : link.download = filename;
+src/studio/industries/hvac/HvacCoordinationPanel.tsx:68 anchor.download : - : const download = (name: string, content: BlobPart, type: string) => { const url = URL.createObjectURL(new Blob
+src/studio/industries/IndustryDraftHost.tsx:96 anchor.download : application/json,json : link.href = url; link.download = `${industry}-draft-inputs.json`; link.click();
+src/studio/industries/quantity-surveying/QSCostPlanPackagePanel.tsx:177 saveDownload : pdf,csv,zip,application/pdf,text/csv : saveDownload(payload, `${stem}.${kind === "package" ? "xray-qs.zip" : kind}`, kind === "package" ? "applicatio
+src/studio/industries/quantity-surveying/QSReportPanel.tsx:44 anchor.download : text/csv,csv : anchor.download = `qs-hierarchical-report-${report.hierarchyId || "export"}.csv`;
+src/studio/industries/quantity-surveying/QSReportPanel.tsx:64 anchor.download : text/csv,csv : anchor.download = "quantity-draft-items.csv";
+src/studio/industries/roofing/FlashingFixingsPanel.tsx:109 anchor.download : application/json,json : link.download = `${deliverable.packageId}-roofing-takeoff.json`;
+src/studio/industries/structural/StructuralCalculationRecord.tsx:31 anchor.download : txt : const anchor = document.createElement("a"); anchor.href = url; anchor.download = "structural-calculation-recor
+src/studio/MaterialRegisterPanel.tsx:17 anchor.download : text/csv,csv : const link = document.createElement("a"); link.href = url; link.download = "altitude-material-register.csv"; l
+src/studio/MaterialRegisterPanel.tsx:22 anchor.download : xlsx : const link = document.createElement("a"); link.href = url; link.download = "altitude-material-register.xlsx"; 
+src/studio/ModelReviewControls.tsx:40 anchor.download : - : anchor.href = url; anchor.download = name; anchor.click();
+src/studio/persistence/ProjectPortableArchive.tsx:195 anchor.download : - : anchor.download = filename;
+src/studio/PhotoEvidencePanel.tsx:333 download attribute : - : download={activePhoto.name}
+src/studio/pricing/PriceBookPanel.tsx:55 anchor.download : text/csv : const link = document.createElement("a"); link.href = url; link.download = name; link.click(); setTimeout(() =
+src/studio/pricing/PriceBookPanel.tsx:59 anchor.download : - : const link = document.createElement("a"); link.href = url; link.download = name; link.click(); setTimeout(() =
+src/studio/pricing/PriceBookPanel.tsx:419 anchor.download : - : const link = document.createElement("a"); link.href = url; link.download = file.name; link.click(); setTimeout
+src/studio/ProjectBackups.tsx:37 anchor.download : application/json,json : a.href = url; a.download = `${name.replace(/[^a-zA-Z0-9 _-]/g, "_").slice(0, 100) || "X-Ray backup"}.xray-back
+src/studio/ProjectMaterialsPanel.tsx:42 anchor.download : - : a.download = name;
+src/studio/ProjectRecoveryNotice.tsx:10 anchor.download : - : link.href = url; link.download = filename;
+src/studio/RenderStudio.tsx:89 anchor.download : application/json,json : anchor.download = `xray-render-brief-sheet-${s.sheet + 1}.json`;
+src/studio/RenderStudio.tsx:103 anchor.download : - : anchor.download = `xray-ai-render-sheet-${latestRender.view.sheet}.${latestRender.mimeType === "image/jpeg" ? 
+src/studio/SheetManager.tsx:100 anchor.download : application/json,json : const link=document.createElement("a");link.href=url;link.download=`${source.name.replace(/[^a-z0-9_-]/gi,"_")
+src/studio/SiteImport.tsx:50 download attribute : image/png,glb : <div className="mt-3 flex flex-wrap items-center gap-2">{file&&<button className="pill" disabled={libraryBusy|
+src/studio/SiteImport.tsx:53 download attribute : glb : <p role="status" className="mt-2 text-sm">{status}</p>{image&&<><img src={image} alt="AI visualisation of the 
+src/studio/SourceBuildingViewer.tsx:729 anchor.download : pdf,png : anchor.download = model.source.name.replace(/\.pdf$/i, "") + (recordedView ? "-recorded-view.png" : "-reconstr
+src/studio/SourceBuildingViewer.tsx:1513 anchor.download : svg : anchor.download = `caroline-wireframe-${svgProjection}.svg`;
+src/studio/SourceModelViewer.tsx:894 anchor.download : png,image/png : link.download = `${planName.replace(/[^a-z0-9-_]+/gi, "-")}-${recordedView ? "recorded-view" : "source-model"}
+src/studio/SourceTakeoffPanel.tsx:64 anchor.download : application/json,json : const a = document.createElement("a"); a.href = url; a.download = "altitude-source-takeoff.json"; a.click(); U
+src/studio/Studio.tsx:1369 anchor.download : image/png,png : a.download = `xray-sheet-${s.sheet + 1}.png`;
+src/studio/Studio.tsx:2461 anchor.download : application/json,json : a.download = "xray-evidence.json";
+src/studio/SupportReportPanel.tsx:92 anchor.download : application/json : link.download = sealed.fileName;
+src/studio/TakeoffItemsPanel.tsx:221 anchor.download : text/csv,csv : link.download = `takeoff-items-${safeFileName(drawingName)}.csv`;
+src/studio/TakeoffItemsPanel.tsx:232 anchor.download : xlsx : link.download = `takeoff-items-${safeFileName(drawingName)}.xlsx`;
+src/studio/TakeoffItemsPanel.tsx:286 anchor.download : text/csv : link.download = TAKEOFF_EVIDENCE_CSV_FILENAME;
+src/studio/TakeoffItemsPanel.tsx:299 anchor.download : - : link.download = TAKEOFF_EVIDENCE_XLSX_FILENAME;
+src/studio/TakeoffTransferPanel.tsx:7 anchor.download : application/json : const url = URL.createObjectURL(new Blob([text], { type })); const link = document.createElement("a"); link.hr
+src/studio/WorkspaceStartup.tsx:24 anchor.download : application/json,json : const link = document.createElement("a"); link.href = url; link.download = `${name}.xray-backup.json`;
+
+Object URLs with no download line beside them (not counted above):
+src/studio/architect/sheetImageExport.ts:134 : const objectUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+src/studio/assistant/nccLibrary.ts:34 : const url = URL.createObjectURL(file), task = getDocument({ url, disableAutoFetch: true, disableStream: true }
+src/studio/assistant/NccLibraryPanel.tsx:94 : <button type="button" onClick={async () => { try { setPreview({ url: result.id.startsWith('library:') ? standa
+src/studio/assistant/readAttachment.ts:23 : const url = URL.createObjectURL(blob), task = getDocument({ url, disableAutoFetch: true, disableStream: true }
+src/studio/assistant/screenContext.ts:34 : const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xm
+src/studio/blueprintBook.ts:193 : const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }));
+src/studio/DocumentPreview.tsx:284 : url=URL.createObjectURL(new Blob([Uint8Array.from(binary!.bytes)],{type:"image/svg+xml"}));
+src/studio/DocumentPreview.tsx:307 : url=URL.createObjectURL(blob);
+src/studio/evidence.ts:514 : return URL.createObjectURL(new Blob([content.bytes.slice(0)], { type: content.mimeType }));
+src/studio/LiveAssistantVoice.tsx:132 : url = URL.createObjectURL(new Blob([Uint8Array.from(atob(result.audioBase64), c => c.charCodeAt(0))], { type: 
+src/studio/SiteImport.tsx:18 : useEffect(()=>{if(!file){setDownload(null);return;}const url=URL.createObjectURL(new Blob([file.bytes],{type:"

@@ -1,0 +1,124 @@
+{
+  "schema": "xray.c13.screen-pdf-style-parity/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-11-07T22:12:41.073Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the plan as drawn on screen: 186 lines",
+      "file": "runs/desktop-1280x800/01-plan-on-screen.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129073,
+      "sha256": "a280107223f8c46f4edbd8291c4e6a8768ac9d6c3672e7575c341c32519a240c"
+    },
+    {
+      "kind": "the Drawing sheets panel after exporting the sheet PDF",
+      "file": "runs/desktop-1280x800/02-drawing-sheets-after-export.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95663,
+      "sha256": "d0299651b9ca469490e663f6ff43e7adf9abdcb5626f49eaf236e5db96ed48d0"
+    },
+    {
+      "kind": "the plan as drawn on screen: 186 lines",
+      "file": "runs/tablet-834x1112/01-plan-on-screen.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 127804,
+      "sha256": "3274c38d4a7be1df5ca6843ace3d482846cd1c52b6ec5d9d5c5040f1ce2be56a"
+    },
+    {
+      "kind": "the Drawing sheets panel after exporting the sheet PDF",
+      "file": "runs/tablet-834x1112/02-drawing-sheets-after-export.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 112318,
+      "sha256": "cf257a30628b0e45e7de5f6b858b4a59b053d5fbd73d86cf06a7c56a40654905"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "213239c91aef0f30df4271b99c94a455f1ade52b",
+    "subject": "docs(register): wave 105: C-08 naming follow-ups (one convention for every name on a Transform card, test first, twelve breaks caught) and the C-12 analysis (all six cited journeys run unchanged and held); both stay partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "style parity": "186 screen lines, 7 distinct width/colour styles, all present in the PDF at 1:50; 9 held to the 0.18-0.9 pt legible band"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "style parity": "186 screen lines, 7 distinct width/colour styles, all present in the PDF at 1:50; 9 held to the 0.18-0.9 pt legible band"
+      }
+    }
+  ],
+  "styleParity": {
+    "desktop-1280x800": {
+      "screenLines": 186,
+      "pdfStrokes": 192,
+      "scale": 50,
+      "distinctStyles": 7,
+      "linesHeldToTheLegibleBand": 9,
+      "styles": [
+        "0.23|0.50 0.54 0.52 x150",
+        "0.9|0.25 0.29 0.32 x9",
+        "0.45|0.25 0.29 0.32 x3",
+        "0.34|0.25 0.29 0.32 x8",
+        "0.4|0.25 0.29 0.32 x4",
+        "0.79|0.25 0.29 0.32 x8",
+        "0.28|0.25 0.29 0.32 x4"
+      ]
+    },
+    "tablet-834x1112": {
+      "screenLines": 186,
+      "pdfStrokes": 192,
+      "scale": 50,
+      "distinctStyles": 7,
+      "linesHeldToTheLegibleBand": 9,
+      "styles": [
+        "0.23|0.50 0.54 0.52 x150",
+        "0.9|0.25 0.29 0.32 x9",
+        "0.45|0.25 0.29 0.32 x3",
+        "0.34|0.25 0.29 0.32 x8",
+        "0.4|0.25 0.29 0.32 x4",
+        "0.79|0.25 0.29 0.32 x8",
+        "0.28|0.25 0.29 0.32 x4"
+      ]
+    }
+  },
+  "finishedAt": "2026-11-07T22:13:12.852Z"
+}

@@ -1,0 +1,38 @@
+Demonstration design, "Main roof": 4 edges at 22.5 deg, eaves 450 mm.
+designQuantities(): roof covering row "Main roof / covering build-up unspecified" areaM2 = 73.938211 m2 (the SLOPED surface), material volume null m3.
+
+1. Design quantities CSV / XLSX (designQuantitiesTable, fixed in wave 84):
+   header: "Design material","Net area (m2)","Material volume (m3)","Weight (kg)","Order area (m2)","Waste (%)","Cost","Rate reference","Rate revision","Area basis","Plan (projected) area (m2)"
+   roof covering row: "Main roof / covering build-up unspecified",73.93821120197344,,,73.93821120197344,0,,"","","sloped roof surface at 22.5 deg pitch (this is the quantity; the plan area is smaller and is not the quantity)",68.31
+   -> names a basis
+
+2. On-screen Assembly breakdown (assemblyBreakdown.ts):
+   Roof face area measured on the slope from the authored pitch.
+   Area basis: the quantity is the sloped surface, 73.938 m2. The projected plan area is 68.310 m2 and is not the quantity.
+   No waste allowance is declared; the order area equals the net area.
+   -> names a basis
+
+3. On-screen 'Design quantities & cost' table (ArchitectWorkspace.tsx:1672-1730, only runs in a page): columns Material | Net m2 | Material m3 | Weight kg | Order m2 | Cost | Rate source; the note above it reads
+   'Net geometry with openings deducted and wall junction overlaps removed. Authored design quantities require review.'
+   the roof covering row shows 73.938 under 'Net m2'. -> NO basis named (read from the source; the wave 84 journey read the same row on screen)
+
+4. Material snapshot PDF (exportMaterialSnapshotPdf, sheets.ts:389-423, listed by I-08, D-08, D-12):
+   2 pages; the roof covering's lines: "73.938211 m2 net | material unknown m3 | unknown kg"
+   footnote under every row: "Net solid geometry; hosted openings deducted, wall junction overlaps removed."
+   -> NO basis named
+
+5. Material register sync (materialBridge.ts syncDesignMaterials; the register line the estimate and the register screens read):
+   category "Roof covering", quantity 73.93821120197344 m2, quantityBasis "derived"
+   calculation: "Design revision 1; 73.938211 m2 net geometry. Openings deducted and wall junction overlap removed. 0% waste excluded from net register quantity."
+   volumeReference: ""
+   -> NO basis named
+
+6. Revision comparison (revisionDelta.ts computeQuantityVariance): the demonstration at 22.5 deg against the same roof at 35 deg:
+   row: category "Roof covering", name "Main roof / covering build-up unspecified", unit "m2", baseline 73.938, target 83.391, variance 9.453 (12.8 %), status increased
+   the row carries no field that says the change is a slope change or which basis the figures are on. -> NO basis named
+
+7. Consumers that use the roof row without printing it as a basis-bearing figure (read from source, not executed): modelCheck.ts:65 (counts a wall's rows), consistency.ts:38,104,105 (issued against live row areas), assistant/exportTools.ts:85 (counts rows), ArchitectWorkspace.tsx:433 (feeds the table above).
+
+8. The other two roof pipelines in the app, each with its own pitch factor (read from source):
+   industries/roofing/roofGeometry.ts:6 'True pitch area: A_true = A_projected / cos(pitch)'; flashingSchedules.ts:467 prints 'True Slope Area (m2): ..., Projected Plan Area (m2): ...' (both stated);
+   industries/quantity-surveying/qsAreaPreviewGeometry.ts:69 status 'declared-slope-preview' or 'projected-footprint-slope-unknown' (the status names the basis).

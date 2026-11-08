@@ -1,0 +1,16 @@
+--- 2026-11-08-n07-analysis-audit-fixes/h1/browser/phase-audit-wave1.mjs	2026-11-08 12:12:55.385032100 +1000
++++ 2026-11-08-n07-analysis-audit-fixes-derived/h1/browser/phase-audit-wave1.mjs	2026-11-08 12:16:07.601498100 +1000
+@@ -1,3 +1,4 @@
++// DERIVED COPY (N-07 analysis, 2026-11-08): the original phase-audit-wave1.mjs, with the board card word "Circuits C1, C2, C3, C4" changed to its current wording "Circuits on this board C1, C2, C3, C4" (Walk 39 item B added the fed-board rollup lines "Circuits including fed boards" and "Direct connected load"). Exact change in diffs/phase-audit-wave1.mjs.diff. Nothing else differs.
+ import assert from "node:assert/strict";
+ import { createHash } from "node:crypto";
+ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+@@ -203,7 +204,7 @@
+ 
+     const phaseText = normalize(await phaseRegion.innerText());
+     for (const expected of [
+-      "Board DB-1", "Circuits C1, C2, C3, C4", "Connected load 19 kW", "Demand Unknown",
++      "Board DB-1", "Circuits on this board C1, C2, C3, C4", "Connected load 19 kW", "Demand Unknown",
+       "L1 connected 11 kW", "L2 connected 5 kW", "L3 connected 3 kW",
+       "Largest imbalance 72.7% (L1 to L3)", "Your threshold 20%",
+       "Threshold source SYNTHETIC DESIGN NOTE N-02", "Within threshold No", "All boards total",

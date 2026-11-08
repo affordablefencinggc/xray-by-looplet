@@ -61,6 +61,16 @@ const SVG_GLYPH_ADVANCE_1000: Readonly<Record<string, number>> = Object.freeze({
   n: 556, o: 556, p: 556, q: 556, r: 333, s: 500, t: 278, u: 556, v: 500, w: 722, x: 500, y: 500, z: 500,
   "{": 334, "|": 260, "}": 334, "~": 584,
 });
+// The node labels are drawn bold (.node-label is font-weight 700 in the SVG style), so they are sized with the Helvetica-Bold AFM advances (1/1000 em) for the printable ASCII characters from space (code 32)
+// to tilde (code 126), in code order. Arial Bold is metric-compatible and a browser measures the same numbers (proof/growth/2026-11-08-n01-fix-labels/probe/bold-advances.mjs). The regular table above sizes the
+// details, which are not bold. Bold text is 2 to 7 percent wider than regular, more than the safety margin below covers, which is how an unlisted circuit id came to be cut at the end of its source label.
+const SVG_BOLD_ADVANCE_ASCII_1000: readonly number[] = Object.freeze([278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584]);
+
+function svgGlyphAdvance(character: string, bold: boolean): number {
+  if (!bold) return SVG_GLYPH_ADVANCE_1000[character] ?? 1000;
+  const code = character.codePointAt(0) ?? 0;
+  return code >= 32 && code <= 126 ? SVG_BOLD_ADVANCE_ASCII_1000[code - 32]! : 1000;
+}
 const SVG_TEXT_HORIZONTAL_INSET_PX = 10;
 const SVG_TEXT_METRIC_SAFETY_PX = 4;
 
@@ -85,32 +95,46 @@ type SvgLabelPriority = {
   trailing?: string;
 };
 
+/**
+ * XML 1.0 cannot hold most control characters (a vertical tab, a form feed, a backspace) or a lone surrogate, and a circuit id can carry one from a paste out of a PDF or a spreadsheet. An SVG with one in it
+ * opens on screen (the page's HTML parser forgives it) but not in a strict reader, and Export diagram SVG writes this same text. Each such character is drawn as the replacement character instead.
+ */
+function xmlSafe(value: string): string {
+  let safe = "";
+  for (const character of value) {
+    const code = character.codePointAt(0)!;
+    const legal = code === 0x09 || code === 0x0a || code === 0x0d || (code >= 0x20 && code <= 0xd7ff) || (code >= 0xe000 && code <= 0xfffd) || (code >= 0x10000 && code <= 0x10ffff);
+    safe += legal ? character : String.fromCharCode(0xfffd);
+  }
+  return safe;
+}
+
 function escapeXml(value: string): string {
-  return value.replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&apos;" })[character]!);
+  return xmlSafe(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&apos;" })[character]!);
 }
 
 function short(value: string, limit = 28): string {
   return value.length <= limit ? value : value.slice(0, limit - 3) + "...";
 }
 
-function measuredSvgTextWidth(value: string, fontSize: number): number {
-  const advances = Array.from(value).reduce((sum, character) => sum + (SVG_GLYPH_ADVANCE_1000[character] ?? 1000), 0);
+function measuredSvgTextWidth(value: string, fontSize: number, bold = false): number {
+  const advances = Array.from(value).reduce((sum, character) => sum + svgGlyphAdvance(character, bold), 0);
   return advances * fontSize / 1000;
 }
 
-function prefixWithinSvgWidth(value: string, maximumWidth: number, fontSize: number): string {
+function prefixWithinSvgWidth(value: string, maximumWidth: number, fontSize: number, bold = false): string {
   let prefix = "";
   for (const character of Array.from(value)) {
-    if (measuredSvgTextWidth(prefix + character + "...", fontSize) > maximumWidth) break;
+    if (measuredSvgTextWidth(prefix + character + "...", fontSize, bold) > maximumWidth) break;
     prefix += character;
   }
   return prefix.trimEnd();
 }
 
-function shortenSvgIdentity(identity: string, maximumWidth: number, fontSize: number): string {
-  if (measuredSvgTextWidth(identity, fontSize) <= maximumWidth) return identity;
+function shortenSvgIdentity(identity: string, maximumWidth: number, fontSize: number, bold = false): string {
+  if (measuredSvgTextWidth(identity, fontSize, bold) <= maximumWidth) return identity;
   const characters = Array.from(identity);
-  const ellipsisWidth = measuredSvgTextWidth("...", fontSize);
+  const ellipsisWidth = measuredSvgTextWidth("...", fontSize, bold);
   if (maximumWidth <= ellipsisWidth) return "...";
 
   const halfWidth = (maximumWidth - ellipsisWidth) / 2;
@@ -123,7 +147,7 @@ function shortenSvgIdentity(identity: string, maximumWidth: number, fontSize: nu
   while (headIndex <= tailIndex) {
     let progressed = false;
     const nextHead = characters[headIndex];
-    const nextHeadWidth = measuredSvgTextWidth(nextHead, fontSize);
+    const nextHeadWidth = measuredSvgTextWidth(nextHead, fontSize, bold);
     if (headWidth + nextHeadWidth <= halfWidth) {
       head.push(nextHead);
       headWidth += nextHeadWidth;
@@ -131,7 +155,7 @@ function shortenSvgIdentity(identity: string, maximumWidth: number, fontSize: nu
       progressed = true;
     }
     const nextTail = characters[tailIndex];
-    const nextTailWidth = measuredSvgTextWidth(nextTail, fontSize);
+    const nextTailWidth = measuredSvgTextWidth(nextTail, fontSize, bold);
     if (headIndex <= tailIndex && tailWidth + nextTailWidth <= halfWidth) {
       tail.unshift(nextTail);
       tailWidth += nextTailWidth;
@@ -144,38 +168,38 @@ function shortenSvgIdentity(identity: string, maximumWidth: number, fontSize: nu
   return `${head.join("")}...${tail.join("")}`;
 }
 
-function shortPriorityNodeText(maximumWidth: number, fontSize: number, priority: SvgLabelPriority): string {
+function shortPriorityNodeText(maximumWidth: number, fontSize: number, priority: SvgLabelPriority, bold = false): string {
   const separator = priority.identitySeparator ?? " - ";
   const full = `${priority.primary}${priority.context ? ` ${priority.context}` : ""}${separator}${priority.identity}${priority.trailing ?? ""}`;
-  if (measuredSvgTextWidth(full, fontSize) <= maximumWidth) return full;
+  if (measuredSvgTextWidth(full, fontSize, bold) <= maximumWidth) return full;
 
   // Keep load quantity/units or way numbers first, then the circuit identity; the board hint is expendable.
   const withoutContext = `${priority.primary}${separator}${priority.identity}${priority.trailing ?? ""}`;
-  if (measuredSvgTextWidth(withoutContext, fontSize) <= maximumWidth) return withoutContext;
+  if (measuredSvgTextWidth(withoutContext, fontSize, bold) <= maximumWidth) return withoutContext;
 
   const withTrailingPrefix = priority.primary + separator;
-  const trailingWidth = measuredSvgTextWidth(priority.trailing ?? "", fontSize);
-  const identityWidth = maximumWidth - measuredSvgTextWidth(withTrailingPrefix, fontSize) - trailingWidth;
-  const shortenedIdentity = shortenSvgIdentity(priority.identity, identityWidth, fontSize);
+  const trailingWidth = measuredSvgTextWidth(priority.trailing ?? "", fontSize, bold);
+  const identityWidth = maximumWidth - measuredSvgTextWidth(withTrailingPrefix, fontSize, bold) - trailingWidth;
+  const shortenedIdentity = shortenSvgIdentity(priority.identity, identityWidth, fontSize, bold);
   const shortenedWithTrailing = `${withTrailingPrefix}${shortenedIdentity}${priority.trailing ?? ""}`;
-  if (measuredSvgTextWidth(shortenedWithTrailing, fontSize) <= maximumWidth) return shortenedWithTrailing;
+  if (measuredSvgTextWidth(shortenedWithTrailing, fontSize, bold) <= maximumWidth) return shortenedWithTrailing;
 
-  const withoutTrailingWidth = maximumWidth - measuredSvgTextWidth(withTrailingPrefix, fontSize);
-  const shortenedWithoutTrailing = `${withTrailingPrefix}${shortenSvgIdentity(priority.identity, withoutTrailingWidth, fontSize)}`;
-  if (measuredSvgTextWidth(shortenedWithoutTrailing, fontSize) <= maximumWidth) return shortenedWithoutTrailing;
+  const withoutTrailingWidth = maximumWidth - measuredSvgTextWidth(withTrailingPrefix, fontSize, bold);
+  const shortenedWithoutTrailing = `${withTrailingPrefix}${shortenSvgIdentity(priority.identity, withoutTrailingWidth, fontSize, bold)}`;
+  if (measuredSvgTextWidth(shortenedWithoutTrailing, fontSize, bold) <= maximumWidth) return shortenedWithoutTrailing;
 
   // Extremely long high-priority prefixes remain intact; the final SVG textLength clamp is the last safety net.
   return priority.primary;
 }
 
-function shortNodeText(value: string, maximumWidth: number, fontSize: number, priority?: SvgLabelPriority): string {
-  if (measuredSvgTextWidth(value, fontSize) <= maximumWidth) return value;
-  if (priority) return shortPriorityNodeText(maximumWidth, fontSize, priority);
-  return prefixWithinSvgWidth(value, maximumWidth, fontSize) + "...";
+function shortNodeText(value: string, maximumWidth: number, fontSize: number, priority?: SvgLabelPriority, bold = false): string {
+  if (measuredSvgTextWidth(value, fontSize, bold) <= maximumWidth) return value;
+  if (priority) return shortPriorityNodeText(maximumWidth, fontSize, priority, bold);
+  return prefixWithinSvgWidth(value, maximumWidth, fontSize, bold) + "...";
 }
 
-function svgTextFitAttributes(value: string, maximumWidth: number, fontSize: number): string {
-  const measuredWidth = measuredSvgTextWidth(value, fontSize);
+function svgTextFitAttributes(value: string, maximumWidth: number, fontSize: number, bold = false): string {
+  const measuredWidth = measuredSvgTextWidth(value, fontSize, bold);
   if (measuredWidth <= maximumWidth) return "";
   const textLength = Math.min(measuredWidth, maximumWidth);
   return ` textLength="${Number(textLength.toFixed(3))}" lengthAdjust="spacingAndGlyphs"`;
@@ -192,14 +216,14 @@ function node(kind: NodeKind, id: string, y: number, label: string, detail: stri
   const detailMaximumWidth = labelMaximumWidth;
   const labelSizingWidth = Math.max(0, labelMaximumWidth - SVG_TEXT_METRIC_SAFETY_PX);
   const detailSizingWidth = Math.max(0, detailMaximumWidth - SVG_TEXT_METRIC_SAFETY_PX);
-  const visibleLabel = shortNodeText(label, labelSizingWidth, 12, labelPriority);
+  const visibleLabel = shortNodeText(label, labelSizingWidth, 12, labelPriority, true);
   const visibleDetail = shortNodeText(detail, detailSizingWidth, 10);
   const idAttribute = kind === "board"
     ? `data-board-id="${escapeXml(id)}"`
     : `data-circuit-id="${escapeXml(id)}"`;
   const labelClip = `diagram-label-${kind}-${y}`;
   const detailClip = `diagram-detail-${kind}-${y}`;
-  const labelFit = svgTextFitAttributes(visibleLabel, labelMaximumWidth, 12);
+  const labelFit = svgTextFitAttributes(visibleLabel, labelMaximumWidth, 12, true);
   const detailFit = svgTextFitAttributes(visibleDetail, detailMaximumWidth, 10);
   return `<g data-node-kind="${kind}" ${idAttribute} aria-label="${escapeXml(title)}"><title>${escapeXml(title)}</title><defs><clipPath id="${labelClip}"><rect x="${x + 8}" y="${y + 7}" width="${width - 16}" height="20"/></clipPath><clipPath id="${detailClip}"><rect x="${x + 8}" y="${y + 30}" width="${width - 16}" height="18"/></clipPath></defs><rect class="node-shape ${kind}-shape" x="${x}" y="${y}" width="${width}" height="${NODE_HEIGHT}" rx="8"/><text class="node-label" clip-path="url(#${labelClip})" x="${x + SVG_TEXT_HORIZONTAL_INSET_PX}" y="${y + 24}"${labelFit}>${escapeXml(visibleLabel)}</text><text class="node-detail" clip-path="url(#${detailClip})" x="${x + SVG_TEXT_HORIZONTAL_INSET_PX}" y="${y + 44}"${detailFit}>${escapeXml(visibleDetail)}</text></g>`;
 }
@@ -436,8 +460,8 @@ export function buildElectricalSingleLineDiagram(input: unknown): ElectricalSing
       const x = xForBoard(boardId);
       const y = yForBoard(boardId);
       const label = `Board ${boardId}`;
-      const visible = shortNodeText(label, boardNodeWidth - 12, 11, { primary: "Board", identity: boardId, identitySeparator: " " });
-      const fit = svgTextFitAttributes(visible, boardNodeWidth - 10, 11);
+      const visible = shortNodeText(label, boardNodeWidth - 12, 11, { primary: "Board", identity: boardId, identitySeparator: " " }, true);
+      const fit = svgTextFitAttributes(visible, boardNodeWidth - 10, 11, true);
       feedNodes.push(`<g data-feed-node="board" data-board-id="${escapeXml(boardId)}" aria-label="${escapeXml(label)}"><title>${escapeXml(label)}</title><rect x="${x}" y="${y}" width="${boardNodeWidth}" height="${nodeHeight}" rx="7" fill="#fff" stroke="#31577a" stroke-width="1.5"/><text x="${x + boardNodeWidth / 2}" y="${y + 22}" text-anchor="middle" font-size="11" font-weight="700" fill="#18324b"${fit}>${escapeXml(visible)}</text></g>`);
       if (feed.feedType === "board" && supplyPathBoardIds.has(feed.feedFromBoardId)) {
         const parentX = xForBoard(feed.feedFromBoardId);

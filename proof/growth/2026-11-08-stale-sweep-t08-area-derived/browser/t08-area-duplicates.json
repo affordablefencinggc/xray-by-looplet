@@ -1,0 +1,418 @@
+{
+  "schema": "xray.t08.area-duplicates/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-11-07T23:17:30.974Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "41eee06fb0acf5428c2efc3fc56cdd0d9e9e11ff",
+    "srcChanges": "",
+    "changes": ""
+  },
+  "fixture": {
+    "name": "Synthetic-T08-Room.pdf",
+    "bytes": 1715,
+    "sha256": "5754c1ec73db6ce0b820183192717c1c5e5aeefa38e8ddc774427c52026b11e8",
+    "mPerPt": 0.025,
+    "shapes": [
+      {
+        "points": [
+          [
+            650,
+            520
+          ],
+          [
+            850,
+            520
+          ],
+          [
+            850,
+            640
+          ],
+          [
+            650,
+            640
+          ]
+        ]
+      },
+      {
+        "points": [
+          [
+            674,
+            536
+          ],
+          [
+            874,
+            536
+          ],
+          [
+            874,
+            656
+          ],
+          [
+            674,
+            656
+          ]
+        ]
+      },
+      {
+        "points": [
+          [
+            920,
+            520
+          ],
+          [
+            1120,
+            520
+          ],
+          [
+            1120,
+            640
+          ],
+          [
+            920,
+            640
+          ]
+        ]
+      }
+    ]
+  },
+  "input": "Playwright page.mouse (CDP Input.dispatchMouseEvent, pointerType mouse) for the scale bar and every marker; locator clicks for the review buttons",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "held-until-reviewed",
+          "pass": true,
+          "rowText": "Area (m²) · 3 measurements Trade Work package Sheet 1: 14.99 m² Basis: plan area 2 held pending overlap review; sheet quantities below are partial 14.99 m² Partial · overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m² Remove",
+          "summary": {
+            "Quantity": 14.989,
+            "Measurements": 1,
+            "Held": 2,
+            "Excluded": 0,
+            "ExcludedQuantity": 0
+          },
+          "heldInEvidence": 2
+        },
+        {
+          "id": "excluded-once",
+          "pass": true,
+          "excludeLabel": "Slab 1",
+          "summary": {
+            "Quantity": 29.978,
+            "Measurements": 2,
+            "Held": 0,
+            "Excluded": 1,
+            "ExcludedQuantity": 14.989
+          }
+        },
+        {
+          "id": "reopen-and-include-both",
+          "pass": true,
+          "summary": {
+            "Quantity": 44.968,
+            "Measurements": 3,
+            "Held": 0,
+            "Excluded": 0,
+            "ExcludedQuantity": 0
+          },
+          "saved": {
+            "decision": "include-both",
+            "kinds": [
+              "area",
+              "area"
+            ],
+            "fp": 64
+          }
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "reviews": [
+            {
+              "decision": "include-both",
+              "kinds": [
+                "area",
+                "area"
+              ],
+              "fp": 64
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-held-pair.png",
+          "label": "Two areas drawn over the same space are held for review; only the separate area is counted",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 111207,
+          "sha256": "69f80602b7cb185d8e23ffbb0b939b7c3339cf4a7d19634155fa843070e1bc59",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-one-excluded.png",
+          "label": "One duplicate excluded: the other area still counts once",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 112990,
+          "sha256": "82f7b1a725fdd2b3294c64601d09c5d2ba7ee0ad941205f0951e539bba0f93b6",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-both-kept.png",
+          "label": "Both kept as distinct: all three areas count and the decision is recorded",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 109293,
+          "sha256": "032837ee09d5d77e86271ccd06be6ef4f0d3cd7846caa6744a6044b8a84abc0b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-after-reload.png",
+          "label": "After a reload the pair is still reviewed and all three areas count",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 111107,
+          "sha256": "e64e9348d0ebffa92bfeae32601bec38a85756691d9b13774a6ae638f94ded99",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "held-until-reviewed",
+          "pass": true,
+          "rowText": "Area (m²) · 3 measurements Trade Work package Sheet 1: 14.99 m² Basis: plan area 2 held pending overlap review; sheet quantities below are partial 14.99 m² Partial · overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m² Remove",
+          "summary": {
+            "Quantity": 14.988,
+            "Measurements": 1,
+            "Held": 2,
+            "Excluded": 0,
+            "ExcludedQuantity": 0
+          },
+          "heldInEvidence": 2
+        },
+        {
+          "id": "excluded-once",
+          "pass": true,
+          "excludeLabel": "Slab 2",
+          "summary": {
+            "Quantity": 29.977,
+            "Measurements": 2,
+            "Held": 0,
+            "Excluded": 1,
+            "ExcludedQuantity": 14.988
+          }
+        },
+        {
+          "id": "reopen-and-include-both",
+          "pass": true,
+          "summary": {
+            "Quantity": 44.965,
+            "Measurements": 3,
+            "Held": 0,
+            "Excluded": 0,
+            "ExcludedQuantity": 0
+          },
+          "saved": {
+            "decision": "include-both",
+            "kinds": [
+              "area",
+              "area"
+            ],
+            "fp": 64
+          }
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "reviews": [
+            {
+              "decision": "include-both",
+              "kinds": [
+                "area",
+                "area"
+              ],
+              "fp": 64
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-held-pair.png",
+          "label": "Two areas drawn over the same space are held for review; only the separate area is counted",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 100695,
+          "sha256": "7611ca738b03e44151c814e7a5556f1b3087ae323232abd4361d42f98b179c26",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-one-excluded.png",
+          "label": "One duplicate excluded: the other area still counts once",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 103431,
+          "sha256": "f815af430f264af8e4a24d30c5157f0cb5368f97c0aea6ad0687e9b8ea96412f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-both-kept.png",
+          "label": "Both kept as distinct: all three areas count and the decision is recorded",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 102723,
+          "sha256": "a32733fca404304a93cb2ad4425123be55a75f4278f71c8fe108cd38914061dc",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-after-reload.png",
+          "label": "After a reload the pair is still reviewed and all three areas count",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 99660,
+          "sha256": "2b77c322c77f2085f7433fec8a699613bc380f967d6de1365e24af141b5b3865",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-11-07T23:18:14.403Z",
+  "result": "PASS",
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-held-pair.png",
+      "label": "Two areas drawn over the same space are held for review; only the separate area is counted",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 111207,
+      "sha256": "69f80602b7cb185d8e23ffbb0b939b7c3339cf4a7d19634155fa843070e1bc59",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/02-one-excluded.png",
+      "label": "One duplicate excluded: the other area still counts once",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112990,
+      "sha256": "82f7b1a725fdd2b3294c64601d09c5d2ba7ee0ad941205f0951e539bba0f93b6",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/03-both-kept.png",
+      "label": "Both kept as distinct: all three areas count and the decision is recorded",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 109293,
+      "sha256": "032837ee09d5d77e86271ccd06be6ef4f0d3cd7846caa6744a6044b8a84abc0b",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/04-after-reload.png",
+      "label": "After a reload the pair is still reviewed and all three areas count",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 111107,
+      "sha256": "e64e9348d0ebffa92bfeae32601bec38a85756691d9b13774a6ae638f94ded99",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/tablet-834x1112/01-held-pair.png",
+      "label": "Two areas drawn over the same space are held for review; only the separate area is counted",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 100695,
+      "sha256": "7611ca738b03e44151c814e7a5556f1b3087ae323232abd4361d42f98b179c26",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/02-one-excluded.png",
+      "label": "One duplicate excluded: the other area still counts once",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103431,
+      "sha256": "f815af430f264af8e4a24d30c5157f0cb5368f97c0aea6ad0687e9b8ea96412f",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/03-both-kept.png",
+      "label": "Both kept as distinct: all three areas count and the decision is recorded",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102723,
+      "sha256": "a32733fca404304a93cb2ad4425123be55a75f4278f71c8fe108cd38914061dc",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/04-after-reload.png",
+      "label": "After a reload the pair is still reviewed and all three areas count",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 99660,
+      "sha256": "2b77c322c77f2085f7433fec8a699613bc380f967d6de1365e24af141b5b3865",
+      "width": 834,
+      "height": 1112
+    }
+  ]
+}

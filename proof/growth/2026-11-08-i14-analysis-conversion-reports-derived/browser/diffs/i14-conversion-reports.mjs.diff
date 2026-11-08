@@ -1,0 +1,20 @@
+--- i14-conversion-reports.mjs	2026-10-30 15:57:19.878468800 +1000
++++ ../../2026-11-08-i14-analysis-conversion-reports-derived/browser/i14-conversion-reports.mjs	2026-11-08 10:07:46.964675500 +1000
+@@ -1,3 +1,4 @@
++// ---- DERIVED 2026-11-08 (w-editor, the I-14 analysis): this file is proof/growth/2026-10-30-w-editor-d03-i14-unicode/browser/i14-conversion-reports.mjs (the 2026-10-29 I-14 journey as corrected for the Unicode PDF font) with ONLY the two lines that find the CAD report changed. Since wave 89 (2026-11-06) the CAD exchange footer holds a SECOND "What ... keeps and does not carry" disclosure (GeoJSON), so `details.conversion-report > summary` matched two and the journey's own count check (exactly one) failed. The two lines now pick the disclosure that lists the DXF (data-conversion-report contains "dxf"). The app is right; the journey's locator was one disclosure short. `diff -u` against the 2026-10-30 file is in diffs/. ----
+ // I-14: every design conversion lists its supported scope and the losses it detects for THIS design, before and after the export.
+ // Journey, at 1280x800 and 834x1112, with real pointer and keyboard events:
+ //   Design > Architectural workspace > Load demonstration; open "What each export keeps and does not carry" in the CAD exchange footer;
+@@ -70,10 +71,10 @@
+     // 2. Before any export: the report in the CAD exchange footer.
+     const footer = page.locator("footer.arch-exchange");
+     await footer.scrollIntoViewIfNeeded();
+-    const summary = footer.locator("details.conversion-report > summary");
++    const summary = footer.locator('details.conversion-report[data-conversion-report~="dxf"] > summary');
+     step("the-report-is-offered-before-export", `${await summary.count()} report control(s)`, (await summary.count()) === 1);
+     await summary.click();
+-    const before = await shown("footer.arch-exchange details.conversion-report");
++    const before = await shown('footer.arch-exchange details.conversion-report[data-conversion-report~="dxf"]');
+     step("ifc-report-names-each-loss-with-its-count", JSON.stringify(lostCounts(before.ifc)) + " expected " + JSON.stringify(expectIfcLost), same(lostCounts(before.ifc), expectIfcLost));
+     step("dxf-report-names-each-loss-with-its-count", JSON.stringify(lostCounts(before.dxf)) + " expected " + JSON.stringify(expectDrawingLost), same(lostCounts(before.dxf), expectDrawingLost));
+     step("dwg-report-adds-the-editable-design", JSON.stringify(lostCounts(before.dwg)), same(lostCounts(before.dwg), { "editable-design": null, ...expectDrawingLost }) && /desktop app/.test(before.dwg.scope));

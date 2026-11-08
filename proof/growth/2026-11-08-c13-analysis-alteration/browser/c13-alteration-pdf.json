@@ -1,0 +1,1697 @@
+{
+  "schema": "xray.c13-alteration-pdf.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-07T22:18:06.370Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "213239c91aef0f30df4271b99c94a455f1ade52b",
+    "subject": "docs(register): wave 105: C-08 naming follow-ups (one convention for every name on a Transform card, test first, twelve breaks caught) and the C-12 analysis (all six cited journeys run unchanged and held); both stay partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/plotted",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "plotted",
+          "checks": [
+            {
+              "name": "the design is loaded from the saved record: one issued alteration set (Rev A, For plot styles, current) of five sheets all registered 1:100, and the declared plot styles",
+              "ok": true,
+              "detail": "{\"sheets\":[\"1:100\",\"1:100\",\"1:100\",\"1:100\",\"1:100\"],\"plotStyles\":{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"hatch\":{\"weightMm\":0.18},\"opening\":{\"weightMm\":0.35},\"dimension\":{\"colour\":\"#cc0000\",\"weightMm\":0.25},\"text\":{\"colour\":\"#0000aa\"}}}"
+            },
+            {
+              "name": "the issue history row is on screen: CURRENT, Rev A - For plot styles, five registered sheets, and its Download Issued PDF button is enabled",
+              "ok": true,
+              "detail": "CURRENTRev A - For plot styles 06/11/2026, 10:00:00 am Cryptographically Sealed (SHA-256 Verified) 14efcfc4765a1e97... Basis: Survey A basis | Registered Sheets: 5 | Demolition: 0.000 m? | Rooms: 2 (51."
+            },
+            {
+              "name": "the button downloads a PDF named for the revision and the design, no error is shown, and the button reads Download Issued PDF again",
+              "ok": true,
+              "detail": "alteration-issue-rev-A-job-140dfcca-a457-4f82-91c8-499ea7add572.pdf"
+            },
+            {
+              "name": "the PDF has seven pages: the cover, five sheets and the schedule appendix",
+              "ok": true,
+              "detail": 7
+            },
+            {
+              "name": "the PDF's keywords name each declared plot style",
+              "ok": true,
+              "detail": "plotstyle:wall:#112233:0.5mm plotstyle:hatch:default-colour:0.18mm plotstyle:opening:default-colour:0.35mm plotstyle:dimension:#cc0000:0.25mm plotstyle:text:#0000aa"
+            },
+            {
+              "name": "ALT-01 draws all of its drawing: 293 strokes, 26 lines of text and 19 filled marks, besides the title block",
+              "ok": true,
+              "detail": {
+                "strokes": 294,
+                "texts": 29,
+                "filled": 20
+              }
+            },
+            {
+              "name": "ALT-02 draws all of its drawing: 293 strokes, 26 lines of text and 19 filled marks, besides the title block",
+              "ok": true,
+              "detail": {
+                "strokes": 294,
+                "texts": 29,
+                "filled": 20
+              }
+            },
+            {
+              "name": "ALT-03 draws all of its drawing: 105 strokes, 4 lines of text and 104 filled marks, besides the title block",
+              "ok": true,
+              "detail": {
+                "strokes": 106,
+                "texts": 7,
+                "filled": 105
+              }
+            },
+            {
+              "name": "ALT-04 draws all of its drawing: 105 strokes, 4 lines of text and 104 filled marks, besides the title block",
+              "ok": true,
+              "detail": {
+                "strokes": 106,
+                "texts": 7,
+                "filled": 105
+              }
+            },
+            {
+              "name": "ALT-05 draws all of its drawing: 169 strokes, 2 lines of text and 21 filled marks, besides the title block",
+              "ok": true,
+              "detail": {
+                "strokes": 170,
+                "texts": 5,
+                "filled": 22
+              }
+            },
+            {
+              "name": "ALT-02: the cut outlines are 15 strokes at the declared 0.5 mm (1.417 pt) in #112233",
+              "ok": true,
+              "detail": 15
+            },
+            {
+              "name": "ALT-02: the hatching is 150 strokes at the declared 0.18 mm (0.510 pt)",
+              "ok": true,
+              "detail": 151
+            },
+            {
+              "name": "ALT-02: the doors and windows are 11 strokes at the declared 0.35 mm (0.992 pt)",
+              "ok": true,
+              "detail": 12
+            },
+            {
+              "name": "ALT-02: the dimensions are 33 strokes at the declared 0.25 mm (0.709 pt) in #cc0000",
+              "ok": true,
+              "detail": 33
+            },
+            {
+              "name": "ALT-02: all 26 lines of the drawing's text are in the declared #0000aa",
+              "ok": true,
+              "detail": 26
+            },
+            {
+              "name": "ALT-02: every other stroke keeps the scale-derived weight in the 0.18 to 0.9 pt band (nothing is hairline or heavy by accident)",
+              "ok": true,
+              "detail": {
+                "min": 0.18,
+                "max": 1.4173228346456694
+              }
+            },
+            {
+              "name": "ALT-02 draws its labels STUDIO, WORKSHOP and the note Check on site",
+              "ok": true,
+              "detail": [
+                "Ground slab",
+                "D01",
+                "W01",
+                "D02",
+                "STUDIO",
+                "34.31 m? | P 23.43 m",
+                "CL 2.700 m",
+                "WORKSHOP",
+                "16.79 m? | P 17.43 m",
+                "CL 2.700 m",
+                "9000",
+                "6000",
+                "9000",
+                "6000"
+              ]
+            },
+            {
+              "name": "ALT-02 is at the registered 1:100: WORKSHOP stands 127.6 pt (45 mm) east of STUDIO, on its baseline",
+              "ok": true,
+              "detail": {
+                "dx": 127.55905511811022,
+                "dy": 0
+              }
+            },
+            {
+              "name": "ALT-02 is the right way up: the note south of the building stands 130.4 pt (46 mm) lower than STUDIO, in its column",
+              "ok": true,
+              "detail": {
+                "dy": 130.3937007874016,
+                "dx": 0
+              }
+            },
+            {
+              "name": "ALT-02's title block states Scale: 1:100 and says nothing about a scale drawn or registered",
+              "ok": true,
+              "detail": [
+                "A A",
+                "Ground Level - Proposed Alteration Plan",
+                "Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:100",
+                "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration"
+              ]
+            },
+            {
+              "name": "every label of every sheet is inside its frame: clear of the page edge and of the title block",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "the north elevation and the section are not blank: 105 and 169 strokes, 104 and 21 filled outlines",
+              "ok": true,
+              "detail": {
+                "north": 106,
+                "section": 170
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/fit",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "fit",
+          "checks": [
+            {
+              "name": "the design is loaded from the saved record: the same issued set with all five sheets registered 1:20",
+              "ok": true,
+              "detail": "[\"1:20\",\"1:20\",\"1:20\",\"1:20\",\"1:20\"]"
+            },
+            {
+              "name": "the download works and no error is shown",
+              "ok": true
+            },
+            {
+              "name": "ALT-02's title block says: Registered 1:20 does not fit this sheet; drawn at 1:75.",
+              "ok": true,
+              "detail": [
+                "Ground Level - Proposed Alteration Plan",
+                "Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:75",
+                "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration",
+                "Registered 1:20 does not fit this sheet; drawn at 1:75."
+              ]
+            },
+            {
+              "name": "ALT-02's title block states the scale drawn, Scale: 1:75, and not the one that did not fit",
+              "ok": true,
+              "detail": [
+                "Ground Level - Proposed Alteration Plan",
+                "Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:75",
+                "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration",
+                "Registered 1:20 does not fit this sheet; drawn at 1:75."
+              ]
+            },
+            {
+              "name": "ALT-02's geometry is at the scale its title block states: WORKSHOP stands 170.1 pt (60 mm) east of STUDIO",
+              "ok": true,
+              "detail": 170.0787401574804
+            },
+            {
+              "name": "ALT-03's title block says drawn at 1:50 and states Scale: 1:50",
+              "ok": true,
+              "detail": [
+                "Proposed North View",
+                "Sheet: ALT-03 | Stage: PROPOSED | Scale: 1:50",
+                "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration",
+                "Registered 1:20 does not fit this sheet; drawn at 1:50."
+              ]
+            },
+            {
+              "name": "the cover register lists each sheet's registered scale and the scale drawn: 1:20 (drawn 1:75) for the plans, 1:20 (drawn 1:50) for the elevations and the section",
+              "ok": true,
+              "detail": [
+                "ALT-01 Ground Level - Before Alteration Plan BEFORE 1:20 (drawn 1:75)",
+                "ALT-02 Ground Level - Proposed Alteration Plan PROPOSED 1:20 (drawn 1:75)",
+                "ALT-03 Proposed North View PROPOSED 1:20 (drawn 1:50)",
+                "ALT-04 Proposed South View PROPOSED 1:20 (drawn 1:50)",
+                "ALT-05 Proposed Section View PROPOSED 1:20 (drawn 1:50)"
+              ]
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/plotted",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "plotted",
+          "checks": [
+            {
+              "name": "the design is loaded from the saved record: one issued alteration set (Rev A, For plot styles, current) of five sheets all registered 1:100, and the declared plot styles",
+              "ok": true,
+              "detail": "{\"sheets\":[\"1:100\",\"1:100\",\"1:100\",\"1:100\",\"1:100\"],\"plotStyles\":{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"hatch\":{\"weightMm\":0.18},\"opening\":{\"weightMm\":0.35},\"dimension\":{\"colour\":\"#cc0000\",\"weightMm\":0.25},\"text\":{\"colour\":\"#0000aa\"}}}"
+            },
+            {
+              "name": "the issue history row is on screen: CURRENT, Rev A - For plot styles, five registered sheets, and its Download Issued PDF button is enabled",
+              "ok": true,
+              "detail": "CURRENTRev A - For plot styles 06/11/2026, 10:00:00 am Cryptographically Sealed (SHA-256 Verified) 9b5a26a4d5622f7b... Basis: Survey A basis | Registered Sheets: 5 | Demolition: 0.000 m? | Rooms: 2 (51."
+            },
+            {
+              "name": "the button downloads a PDF named for the revision and the design, no error is shown, and the button reads Download Issued PDF again",
+              "ok": true,
+              "detail": "alteration-issue-rev-A-job-2d86ab41-0e81-4120-a205-d49bc58b18be.pdf"
+            },
+            {
+              "name": "the PDF has seven pages: the cover, five sheets and the schedule appendix",
+              "ok": true,
+              "detail": 7
+            },
+            {
+              "name": "the PDF's keywords name each declared plot style",
+              "ok": true,
+              "detail": "plotstyle:wall:#112233:0.5mm plotstyle:hatch:default-colour:0.18mm plotstyle:opening:default-colour:0.35mm plotstyle:dimension:#cc0000:0.25mm plotstyle:text:#0000aa"
+            },
+            {
+              "name": "ALT-01 draws all of its drawing: 293 strokes, 26 lines of text and 19 filled marks, besides the title block",
+              "ok": true,
+              "detail": {
+                "strokes": 294,
+                "texts": 29,
+                "filled": 20
+              }
+            },
+            {
+              "name": "ALT-02 draws all of its drawing: 293 strokes, 26 lines of text and 19 filled marks, besides the title block",
+              "ok": true,
+              "detail": {
+                "strokes": 294,
+                "texts": 29,
+                "filled": 20
+              }
+            },
+            {
+              "name": "ALT-03 draws all of its drawing: 105 strokes, 4 lines of text and 104 filled marks, besides the title block",
+              "ok": true,
+              "detail": {
+                "strokes": 106,
+                "texts": 7,
+                "filled": 105
+              }
+            },
+            {
+              "name": "ALT-04 draws all of its drawing: 105 strokes, 4 lines of text and 104 filled marks, besides the title block",
+              "ok": true,
+              "detail": {
+                "strokes": 106,
+                "texts": 7,
+                "filled": 105
+              }
+            },
+            {
+              "name": "ALT-05 draws all of its drawing: 169 strokes, 2 lines of text and 21 filled marks, besides the title block",
+              "ok": true,
+              "detail": {
+                "strokes": 170,
+                "texts": 5,
+                "filled": 22
+              }
+            },
+            {
+              "name": "ALT-02: the cut outlines are 15 strokes at the declared 0.5 mm (1.417 pt) in #112233",
+              "ok": true,
+              "detail": 15
+            },
+            {
+              "name": "ALT-02: the hatching is 150 strokes at the declared 0.18 mm (0.510 pt)",
+              "ok": true,
+              "detail": 151
+            },
+            {
+              "name": "ALT-02: the doors and windows are 11 strokes at the declared 0.35 mm (0.992 pt)",
+              "ok": true,
+              "detail": 12
+            },
+            {
+              "name": "ALT-02: the dimensions are 33 strokes at the declared 0.25 mm (0.709 pt) in #cc0000",
+              "ok": true,
+              "detail": 33
+            },
+            {
+              "name": "ALT-02: all 26 lines of the drawing's text are in the declared #0000aa",
+              "ok": true,
+              "detail": 26
+            },
+            {
+              "name": "ALT-02: every other stroke keeps the scale-derived weight in the 0.18 to 0.9 pt band (nothing is hairline or heavy by accident)",
+              "ok": true,
+              "detail": {
+                "min": 0.18,
+                "max": 1.4173228346456694
+              }
+            },
+            {
+              "name": "ALT-02 draws its labels STUDIO, WORKSHOP and the note Check on site",
+              "ok": true,
+              "detail": [
+                "Ground slab",
+                "D01",
+                "W01",
+                "D02",
+                "STUDIO",
+                "34.31 m? | P 23.43 m",
+                "CL 2.700 m",
+                "WORKSHOP",
+                "16.79 m? | P 17.43 m",
+                "CL 2.700 m",
+                "9000",
+                "6000",
+                "9000",
+                "6000"
+              ]
+            },
+            {
+              "name": "ALT-02 is at the registered 1:100: WORKSHOP stands 127.6 pt (45 mm) east of STUDIO, on its baseline",
+              "ok": true,
+              "detail": {
+                "dx": 127.55905511811022,
+                "dy": 0
+              }
+            },
+            {
+              "name": "ALT-02 is the right way up: the note south of the building stands 130.4 pt (46 mm) lower than STUDIO, in its column",
+              "ok": true,
+              "detail": {
+                "dy": 130.3937007874016,
+                "dx": 0
+              }
+            },
+            {
+              "name": "ALT-02's title block states Scale: 1:100 and says nothing about a scale drawn or registered",
+              "ok": true,
+              "detail": [
+                "A A",
+                "Ground Level - Proposed Alteration Plan",
+                "Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:100",
+                "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration"
+              ]
+            },
+            {
+              "name": "every label of every sheet is inside its frame: clear of the page edge and of the title block",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "the north elevation and the section are not blank: 105 and 169 strokes, 104 and 21 filled outlines",
+              "ok": true,
+              "detail": {
+                "north": 106,
+                "section": 170
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/fit",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "fit",
+          "checks": [
+            {
+              "name": "the design is loaded from the saved record: the same issued set with all five sheets registered 1:20",
+              "ok": true,
+              "detail": "[\"1:20\",\"1:20\",\"1:20\",\"1:20\",\"1:20\"]"
+            },
+            {
+              "name": "the download works and no error is shown",
+              "ok": true
+            },
+            {
+              "name": "ALT-02's title block says: Registered 1:20 does not fit this sheet; drawn at 1:75.",
+              "ok": true,
+              "detail": [
+                "Ground Level - Proposed Alteration Plan",
+                "Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:75",
+                "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration",
+                "Registered 1:20 does not fit this sheet; drawn at 1:75."
+              ]
+            },
+            {
+              "name": "ALT-02's title block states the scale drawn, Scale: 1:75, and not the one that did not fit",
+              "ok": true,
+              "detail": [
+                "Ground Level - Proposed Alteration Plan",
+                "Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:75",
+                "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration",
+                "Registered 1:20 does not fit this sheet; drawn at 1:75."
+              ]
+            },
+            {
+              "name": "ALT-02's geometry is at the scale its title block states: WORKSHOP stands 170.1 pt (60 mm) east of STUDIO",
+              "ok": true,
+              "detail": 170.0787401574804
+            },
+            {
+              "name": "ALT-03's title block says drawn at 1:50 and states Scale: 1:50",
+              "ok": true,
+              "detail": [
+                "Proposed North View",
+                "Sheet: ALT-03 | Stage: PROPOSED | Scale: 1:50",
+                "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration",
+                "Registered 1:20 does not fit this sheet; drawn at 1:50."
+              ]
+            },
+            {
+              "name": "the cover register lists each sheet's registered scale and the scale drawn: 1:20 (drawn 1:75) for the plans, 1:20 (drawn 1:50) for the elevations and the section",
+              "ok": true,
+              "detail": [
+                "ALT-01 Ground Level - Before Alteration Plan BEFORE 1:20 (drawn 1:75)",
+                "ALT-02 Ground Level - Proposed Alteration Plan PROPOSED 1:20 (drawn 1:75)",
+                "ALT-03 Proposed North View PROPOSED 1:20 (drawn 1:50)",
+                "ALT-04 Proposed South View PROPOSED 1:20 (drawn 1:50)",
+                "ALT-05 Proposed Section View PROPOSED 1:20 (drawn 1:50)"
+              ]
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "run": "desktop-1280x800",
+      "label": "alteration-issue",
+      "name": "alteration-issue-rev-A-job-140dfcca-a457-4f82-91c8-499ea7add572.pdf",
+      "bytes": 26802,
+      "sha256": "c710375399748e265abc7b9c2736bbe1e7b87b0857064e8598b908603fac7ed3",
+      "file": "proof/growth/2026-11-08-c13-analysis-alteration/runs/desktop-1280x800/alteration-issue.pdf"
+    },
+    {
+      "run": "desktop-1280x800",
+      "label": "alteration-issue-1-20",
+      "name": "alteration-issue-rev-A-job-98d17c88-4508-4609-9b6f-169aac50d3e4.pdf",
+      "bytes": 27258,
+      "sha256": "68884b238d5a74fbfca83a944b05d8adf2b92c2772d6673bb273d2fcd14493fc",
+      "file": "proof/growth/2026-11-08-c13-analysis-alteration/runs/desktop-1280x800/alteration-issue-1-20.pdf"
+    },
+    {
+      "run": "tablet-834x1112",
+      "label": "alteration-issue",
+      "name": "alteration-issue-rev-A-job-2d86ab41-0e81-4120-a205-d49bc58b18be.pdf",
+      "bytes": 26802,
+      "sha256": "944ea398213de292edf2d4337f54025d2a3a3d8da49725fbaabb7cf8144717e0",
+      "file": "proof/growth/2026-11-08-c13-analysis-alteration/runs/tablet-834x1112/alteration-issue.pdf"
+    },
+    {
+      "run": "tablet-834x1112",
+      "label": "alteration-issue-1-20",
+      "name": "alteration-issue-rev-A-job-b6ecb744-c112-4d6f-a0e1-f9e0e25d9040.pdf",
+      "bytes": 27260,
+      "sha256": "e3bd242307098b0a5d5c0865c6088fd9a2b4ad48dd968750ea27ecea6e8fd3b5",
+      "file": "proof/growth/2026-11-08-c13-analysis-alteration/runs/tablet-834x1112/alteration-issue-1-20.pdf"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Design > Before / proposed preview > Formal Coordinated Issue History: the issued alteration set (Rev A, For plot styles, five sheets) with its Download Issued PDF button, before the click",
+      "file": "runs/desktop-1280x800/01-issue-history-download-button.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92407,
+      "sha256": "e3e7e5916d0dcb9086aa9e8bf5445d961daeef808941187b943559d47440193d"
+    },
+    {
+      "kind": "page 1 of the downloaded PDF, drawn by pdf.js (not the app)",
+      "file": "runs/desktop-1280x800/plotted-page-01.png",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 40584,
+      "sha256": "803d5f9bef0d55ea31bb7003db550b8a56352373c56b65f7b51aec1e866fff20"
+    },
+    {
+      "kind": "page 3 of the downloaded PDF, drawn by pdf.js (not the app)",
+      "file": "runs/desktop-1280x800/plotted-page-03.png",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 32164,
+      "sha256": "bb1b858d8f784b8587e6ac66615d96de278d303d1b069162bb208e5bfea935bd"
+    },
+    {
+      "kind": "page 4 of the downloaded PDF, drawn by pdf.js (not the app)",
+      "file": "runs/desktop-1280x800/plotted-page-04.png",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 15095,
+      "sha256": "45bf1d4381ab52087f952d35b4f8f6076a98d8602be877fce1cd2f21c92fe7b9"
+    },
+    {
+      "kind": "page 6 of the downloaded PDF, drawn by pdf.js (not the app)",
+      "file": "runs/desktop-1280x800/plotted-page-06.png",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 18032,
+      "sha256": "d69179ec6888b81715e6752b83e94ffed383488a2dd36c63a056b81eadfbc014"
+    },
+    {
+      "kind": "page 1 of the downloaded PDF, drawn by pdf.js (not the app)",
+      "file": "runs/desktop-1280x800/fit-1-20-page-01.png",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 42299,
+      "sha256": "762f89333da8513a012e0a30bb6ebee5080f77ff101269e83123a02c8b0a12b2"
+    },
+    {
+      "kind": "page 3 of the downloaded PDF, drawn by pdf.js (not the app)",
+      "file": "runs/desktop-1280x800/fit-1-20-page-03.png",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 38094,
+      "sha256": "42ca3bbe2fb33d8d9e2f461de09fdb466f47ccd1006ae009eb7d6efef10f8160"
+    },
+    {
+      "kind": "Design > Before / proposed preview > Formal Coordinated Issue History: the issued alteration set (Rev A, For plot styles, five sheets) with its Download Issued PDF button, before the click",
+      "file": "runs/tablet-834x1112/01-issue-history-download-button.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 118197,
+      "sha256": "d59edbb2fa845f050d8828bb994c2ccde63619abddb7155d7d112139b3606064"
+    },
+    {
+      "kind": "page 1 of the downloaded PDF, drawn by pdf.js (not the app)",
+      "file": "runs/tablet-834x1112/plotted-page-01.png",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 40542,
+      "sha256": "992b5bdcdaba7de1ebaf3be08126ef8beba95b4b0cb615725fb94965e64b25d4"
+    },
+    {
+      "kind": "page 3 of the downloaded PDF, drawn by pdf.js (not the app)",
+      "file": "runs/tablet-834x1112/plotted-page-03.png",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 32164,
+      "sha256": "bb1b858d8f784b8587e6ac66615d96de278d303d1b069162bb208e5bfea935bd"
+    },
+    {
+      "kind": "page 4 of the downloaded PDF, drawn by pdf.js (not the app)",
+      "file": "runs/tablet-834x1112/plotted-page-04.png",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 15095,
+      "sha256": "45bf1d4381ab52087f952d35b4f8f6076a98d8602be877fce1cd2f21c92fe7b9"
+    },
+    {
+      "kind": "page 6 of the downloaded PDF, drawn by pdf.js (not the app)",
+      "file": "runs/tablet-834x1112/plotted-page-06.png",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 18032,
+      "sha256": "d69179ec6888b81715e6752b83e94ffed383488a2dd36c63a056b81eadfbc014"
+    },
+    {
+      "kind": "page 1 of the downloaded PDF, drawn by pdf.js (not the app)",
+      "file": "runs/tablet-834x1112/fit-1-20-page-01.png",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 42253,
+      "sha256": "560c3fd34e1d94f7e6d8c2b4c665460f8ef26c4dbfaeb271b979e24f96c69d76"
+    },
+    {
+      "kind": "page 3 of the downloaded PDF, drawn by pdf.js (not the app)",
+      "file": "runs/tablet-834x1112/fit-1-20-page-03.png",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 38094,
+      "sha256": "42ca3bbe2fb33d8d9e2f461de09fdb466f47ccd1006ae009eb7d6efef10f8160"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "the design is loaded from the saved record: one issued alteration set (Rev A, For plot styles, current) of five sheets all registered 1:100, and the declared plot styles",
+      "ok": true,
+      "detail": "{\"sheets\":[\"1:100\",\"1:100\",\"1:100\",\"1:100\",\"1:100\"],\"plotStyles\":{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"hatch\":{\"weightMm\":0.18},\"opening\":{\"weightMm\":0.35},\"dimension\":{\"colour\":\"#cc0000\",\"weightMm\":0.25},\"text\":{\"colour\":\"#0000aa\"}}}"
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "the issue history row is on screen: CURRENT, Rev A - For plot styles, five registered sheets, and its Download Issued PDF button is enabled",
+      "ok": true,
+      "detail": "CURRENTRev A - For plot styles 06/11/2026, 10:00:00 am Cryptographically Sealed (SHA-256 Verified) 14efcfc4765a1e97... Basis: Survey A basis | Registered Sheets: 5 | Demolition: 0.000 m? | Rooms: 2 (51."
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "the button downloads a PDF named for the revision and the design, no error is shown, and the button reads Download Issued PDF again",
+      "ok": true,
+      "detail": "alteration-issue-rev-A-job-140dfcca-a457-4f82-91c8-499ea7add572.pdf"
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "the PDF has seven pages: the cover, five sheets and the schedule appendix",
+      "ok": true,
+      "detail": 7
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "the PDF's keywords name each declared plot style",
+      "ok": true,
+      "detail": "plotstyle:wall:#112233:0.5mm plotstyle:hatch:default-colour:0.18mm plotstyle:opening:default-colour:0.35mm plotstyle:dimension:#cc0000:0.25mm plotstyle:text:#0000aa"
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "ALT-01 draws all of its drawing: 293 strokes, 26 lines of text and 19 filled marks, besides the title block",
+      "ok": true,
+      "detail": {
+        "strokes": 294,
+        "texts": 29,
+        "filled": 20
+      }
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "ALT-02 draws all of its drawing: 293 strokes, 26 lines of text and 19 filled marks, besides the title block",
+      "ok": true,
+      "detail": {
+        "strokes": 294,
+        "texts": 29,
+        "filled": 20
+      }
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "ALT-03 draws all of its drawing: 105 strokes, 4 lines of text and 104 filled marks, besides the title block",
+      "ok": true,
+      "detail": {
+        "strokes": 106,
+        "texts": 7,
+        "filled": 105
+      }
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "ALT-04 draws all of its drawing: 105 strokes, 4 lines of text and 104 filled marks, besides the title block",
+      "ok": true,
+      "detail": {
+        "strokes": 106,
+        "texts": 7,
+        "filled": 105
+      }
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "ALT-05 draws all of its drawing: 169 strokes, 2 lines of text and 21 filled marks, besides the title block",
+      "ok": true,
+      "detail": {
+        "strokes": 170,
+        "texts": 5,
+        "filled": 22
+      }
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "ALT-02: the cut outlines are 15 strokes at the declared 0.5 mm (1.417 pt) in #112233",
+      "ok": true,
+      "detail": 15
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "ALT-02: the hatching is 150 strokes at the declared 0.18 mm (0.510 pt)",
+      "ok": true,
+      "detail": 151
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "ALT-02: the doors and windows are 11 strokes at the declared 0.35 mm (0.992 pt)",
+      "ok": true,
+      "detail": 12
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "ALT-02: the dimensions are 33 strokes at the declared 0.25 mm (0.709 pt) in #cc0000",
+      "ok": true,
+      "detail": 33
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "ALT-02: all 26 lines of the drawing's text are in the declared #0000aa",
+      "ok": true,
+      "detail": 26
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "ALT-02: every other stroke keeps the scale-derived weight in the 0.18 to 0.9 pt band (nothing is hairline or heavy by accident)",
+      "ok": true,
+      "detail": {
+        "min": 0.18,
+        "max": 1.4173228346456694
+      }
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "ALT-02 draws its labels STUDIO, WORKSHOP and the note Check on site",
+      "ok": true,
+      "detail": [
+        "Ground slab",
+        "D01",
+        "W01",
+        "D02",
+        "STUDIO",
+        "34.31 m? | P 23.43 m",
+        "CL 2.700 m",
+        "WORKSHOP",
+        "16.79 m? | P 17.43 m",
+        "CL 2.700 m",
+        "9000",
+        "6000",
+        "9000",
+        "6000"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "ALT-02 is at the registered 1:100: WORKSHOP stands 127.6 pt (45 mm) east of STUDIO, on its baseline",
+      "ok": true,
+      "detail": {
+        "dx": 127.55905511811022,
+        "dy": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "ALT-02 is the right way up: the note south of the building stands 130.4 pt (46 mm) lower than STUDIO, in its column",
+      "ok": true,
+      "detail": {
+        "dy": 130.3937007874016,
+        "dx": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "ALT-02's title block states Scale: 1:100 and says nothing about a scale drawn or registered",
+      "ok": true,
+      "detail": [
+        "A A",
+        "Ground Level - Proposed Alteration Plan",
+        "Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:100",
+        "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "every label of every sheet is inside its frame: clear of the page edge and of the title block",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "desktop-1280x800/plotted",
+      "name": "the north elevation and the section are not blank: 105 and 169 strokes, 104 and 21 filled outlines",
+      "ok": true,
+      "detail": {
+        "north": 106,
+        "section": 170
+      }
+    },
+    {
+      "run": "desktop-1280x800/fit",
+      "name": "the design is loaded from the saved record: the same issued set with all five sheets registered 1:20",
+      "ok": true,
+      "detail": "[\"1:20\",\"1:20\",\"1:20\",\"1:20\",\"1:20\"]"
+    },
+    {
+      "run": "desktop-1280x800/fit",
+      "name": "the download works and no error is shown",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/fit",
+      "name": "ALT-02's title block says: Registered 1:20 does not fit this sheet; drawn at 1:75.",
+      "ok": true,
+      "detail": [
+        "Ground Level - Proposed Alteration Plan",
+        "Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:75",
+        "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration",
+        "Registered 1:20 does not fit this sheet; drawn at 1:75."
+      ]
+    },
+    {
+      "run": "desktop-1280x800/fit",
+      "name": "ALT-02's title block states the scale drawn, Scale: 1:75, and not the one that did not fit",
+      "ok": true,
+      "detail": [
+        "Ground Level - Proposed Alteration Plan",
+        "Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:75",
+        "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration",
+        "Registered 1:20 does not fit this sheet; drawn at 1:75."
+      ]
+    },
+    {
+      "run": "desktop-1280x800/fit",
+      "name": "ALT-02's geometry is at the scale its title block states: WORKSHOP stands 170.1 pt (60 mm) east of STUDIO",
+      "ok": true,
+      "detail": 170.0787401574804
+    },
+    {
+      "run": "desktop-1280x800/fit",
+      "name": "ALT-03's title block says drawn at 1:50 and states Scale: 1:50",
+      "ok": true,
+      "detail": [
+        "Proposed North View",
+        "Sheet: ALT-03 | Stage: PROPOSED | Scale: 1:50",
+        "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration",
+        "Registered 1:20 does not fit this sheet; drawn at 1:50."
+      ]
+    },
+    {
+      "run": "desktop-1280x800/fit",
+      "name": "the cover register lists each sheet's registered scale and the scale drawn: 1:20 (drawn 1:75) for the plans, 1:20 (drawn 1:50) for the elevations and the section",
+      "ok": true,
+      "detail": [
+        "ALT-01 Ground Level - Before Alteration Plan BEFORE 1:20 (drawn 1:75)",
+        "ALT-02 Ground Level - Proposed Alteration Plan PROPOSED 1:20 (drawn 1:75)",
+        "ALT-03 Proposed North View PROPOSED 1:20 (drawn 1:50)",
+        "ALT-04 Proposed South View PROPOSED 1:20 (drawn 1:50)",
+        "ALT-05 Proposed Section View PROPOSED 1:20 (drawn 1:50)"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "the design is loaded from the saved record: one issued alteration set (Rev A, For plot styles, current) of five sheets all registered 1:100, and the declared plot styles",
+      "ok": true,
+      "detail": "{\"sheets\":[\"1:100\",\"1:100\",\"1:100\",\"1:100\",\"1:100\"],\"plotStyles\":{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"hatch\":{\"weightMm\":0.18},\"opening\":{\"weightMm\":0.35},\"dimension\":{\"colour\":\"#cc0000\",\"weightMm\":0.25},\"text\":{\"colour\":\"#0000aa\"}}}"
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "the issue history row is on screen: CURRENT, Rev A - For plot styles, five registered sheets, and its Download Issued PDF button is enabled",
+      "ok": true,
+      "detail": "CURRENTRev A - For plot styles 06/11/2026, 10:00:00 am Cryptographically Sealed (SHA-256 Verified) 9b5a26a4d5622f7b... Basis: Survey A basis | Registered Sheets: 5 | Demolition: 0.000 m? | Rooms: 2 (51."
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "the button downloads a PDF named for the revision and the design, no error is shown, and the button reads Download Issued PDF again",
+      "ok": true,
+      "detail": "alteration-issue-rev-A-job-2d86ab41-0e81-4120-a205-d49bc58b18be.pdf"
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "the PDF has seven pages: the cover, five sheets and the schedule appendix",
+      "ok": true,
+      "detail": 7
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "the PDF's keywords name each declared plot style",
+      "ok": true,
+      "detail": "plotstyle:wall:#112233:0.5mm plotstyle:hatch:default-colour:0.18mm plotstyle:opening:default-colour:0.35mm plotstyle:dimension:#cc0000:0.25mm plotstyle:text:#0000aa"
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "ALT-01 draws all of its drawing: 293 strokes, 26 lines of text and 19 filled marks, besides the title block",
+      "ok": true,
+      "detail": {
+        "strokes": 294,
+        "texts": 29,
+        "filled": 20
+      }
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "ALT-02 draws all of its drawing: 293 strokes, 26 lines of text and 19 filled marks, besides the title block",
+      "ok": true,
+      "detail": {
+        "strokes": 294,
+        "texts": 29,
+        "filled": 20
+      }
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "ALT-03 draws all of its drawing: 105 strokes, 4 lines of text and 104 filled marks, besides the title block",
+      "ok": true,
+      "detail": {
+        "strokes": 106,
+        "texts": 7,
+        "filled": 105
+      }
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "ALT-04 draws all of its drawing: 105 strokes, 4 lines of text and 104 filled marks, besides the title block",
+      "ok": true,
+      "detail": {
+        "strokes": 106,
+        "texts": 7,
+        "filled": 105
+      }
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "ALT-05 draws all of its drawing: 169 strokes, 2 lines of text and 21 filled marks, besides the title block",
+      "ok": true,
+      "detail": {
+        "strokes": 170,
+        "texts": 5,
+        "filled": 22
+      }
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "ALT-02: the cut outlines are 15 strokes at the declared 0.5 mm (1.417 pt) in #112233",
+      "ok": true,
+      "detail": 15
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "ALT-02: the hatching is 150 strokes at the declared 0.18 mm (0.510 pt)",
+      "ok": true,
+      "detail": 151
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "ALT-02: the doors and windows are 11 strokes at the declared 0.35 mm (0.992 pt)",
+      "ok": true,
+      "detail": 12
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "ALT-02: the dimensions are 33 strokes at the declared 0.25 mm (0.709 pt) in #cc0000",
+      "ok": true,
+      "detail": 33
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "ALT-02: all 26 lines of the drawing's text are in the declared #0000aa",
+      "ok": true,
+      "detail": 26
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "ALT-02: every other stroke keeps the scale-derived weight in the 0.18 to 0.9 pt band (nothing is hairline or heavy by accident)",
+      "ok": true,
+      "detail": {
+        "min": 0.18,
+        "max": 1.4173228346456694
+      }
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "ALT-02 draws its labels STUDIO, WORKSHOP and the note Check on site",
+      "ok": true,
+      "detail": [
+        "Ground slab",
+        "D01",
+        "W01",
+        "D02",
+        "STUDIO",
+        "34.31 m? | P 23.43 m",
+        "CL 2.700 m",
+        "WORKSHOP",
+        "16.79 m? | P 17.43 m",
+        "CL 2.700 m",
+        "9000",
+        "6000",
+        "9000",
+        "6000"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "ALT-02 is at the registered 1:100: WORKSHOP stands 127.6 pt (45 mm) east of STUDIO, on its baseline",
+      "ok": true,
+      "detail": {
+        "dx": 127.55905511811022,
+        "dy": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "ALT-02 is the right way up: the note south of the building stands 130.4 pt (46 mm) lower than STUDIO, in its column",
+      "ok": true,
+      "detail": {
+        "dy": 130.3937007874016,
+        "dx": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "ALT-02's title block states Scale: 1:100 and says nothing about a scale drawn or registered",
+      "ok": true,
+      "detail": [
+        "A A",
+        "Ground Level - Proposed Alteration Plan",
+        "Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:100",
+        "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "every label of every sheet is inside its frame: clear of the page edge and of the title block",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112/plotted",
+      "name": "the north elevation and the section are not blank: 105 and 169 strokes, 104 and 21 filled outlines",
+      "ok": true,
+      "detail": {
+        "north": 106,
+        "section": 170
+      }
+    },
+    {
+      "run": "tablet-834x1112/fit",
+      "name": "the design is loaded from the saved record: the same issued set with all five sheets registered 1:20",
+      "ok": true,
+      "detail": "[\"1:20\",\"1:20\",\"1:20\",\"1:20\",\"1:20\"]"
+    },
+    {
+      "run": "tablet-834x1112/fit",
+      "name": "the download works and no error is shown",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/fit",
+      "name": "ALT-02's title block says: Registered 1:20 does not fit this sheet; drawn at 1:75.",
+      "ok": true,
+      "detail": [
+        "Ground Level - Proposed Alteration Plan",
+        "Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:75",
+        "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration",
+        "Registered 1:20 does not fit this sheet; drawn at 1:75."
+      ]
+    },
+    {
+      "run": "tablet-834x1112/fit",
+      "name": "ALT-02's title block states the scale drawn, Scale: 1:75, and not the one that did not fit",
+      "ok": true,
+      "detail": [
+        "Ground Level - Proposed Alteration Plan",
+        "Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:75",
+        "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration",
+        "Registered 1:20 does not fit this sheet; drawn at 1:75."
+      ]
+    },
+    {
+      "run": "tablet-834x1112/fit",
+      "name": "ALT-02's geometry is at the scale its title block states: WORKSHOP stands 170.1 pt (60 mm) east of STUDIO",
+      "ok": true,
+      "detail": 170.0787401574804
+    },
+    {
+      "run": "tablet-834x1112/fit",
+      "name": "ALT-03's title block says drawn at 1:50 and states Scale: 1:50",
+      "ok": true,
+      "detail": [
+        "Proposed North View",
+        "Sheet: ALT-03 | Stage: PROPOSED | Scale: 1:50",
+        "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration",
+        "Registered 1:20 does not fit this sheet; drawn at 1:50."
+      ]
+    },
+    {
+      "run": "tablet-834x1112/fit",
+      "name": "the cover register lists each sheet's registered scale and the scale drawn: 1:20 (drawn 1:75) for the plans, 1:20 (drawn 1:50) for the elevations and the section",
+      "ok": true,
+      "detail": [
+        "ALT-01 Ground Level - Before Alteration Plan BEFORE 1:20 (drawn 1:75)",
+        "ALT-02 Ground Level - Proposed Alteration Plan PROPOSED 1:20 (drawn 1:75)",
+        "ALT-03 Proposed North View PROPOSED 1:20 (drawn 1:50)",
+        "ALT-04 Proposed South View PROPOSED 1:20 (drawn 1:50)",
+        "ALT-05 Proposed Section View PROPOSED 1:20 (drawn 1:50)"
+      ]
+    },
+    {
+      "run": "both sizes/plotted",
+      "name": "the PDF downloaded at desktop and at tablet has the same drawing operators on each of the five sheets (plotted)",
+      "ok": true,
+      "detail": "{\"desktop-1280x800/plotted\":\"2cc33dc27dea98b0eeb625b8d2b07f6090bf695ba250a032f8d2e7cf3e5d667f\",\"desktop-1280x800/fit\":\"7eb96a8158cce62b5bf4b56938918667b73dec7f79baf1a0c8eb1200bed43b4d\",\"tablet-834x1112/plotted\":\"2cc33dc27dea98b0eeb625b8d2b07f6090bf695ba250a032f8d2e7cf3e5d667f\",\"tablet-834x1112/fit\":\"7eb96a8158cce62b5bf4b56938918667b73dec7f79baf1a0c8eb1200bed43b4d\"}"
+    },
+    {
+      "run": "both sizes/fit",
+      "name": "the PDF downloaded at desktop and at tablet has the same drawing operators on each of the five sheets (fit)",
+      "ok": true,
+      "detail": "{\"desktop-1280x800/plotted\":\"2cc33dc27dea98b0eeb625b8d2b07f6090bf695ba250a032f8d2e7cf3e5d667f\",\"desktop-1280x800/fit\":\"7eb96a8158cce62b5bf4b56938918667b73dec7f79baf1a0c8eb1200bed43b4d\",\"tablet-834x1112/plotted\":\"2cc33dc27dea98b0eeb625b8d2b07f6090bf695ba250a032f8d2e7cf3e5d667f\",\"tablet-834x1112/fit\":\"7eb96a8158cce62b5bf4b56938918667b73dec7f79baf1a0c8eb1200bed43b4d\"}"
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/plotted",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "plotted",
+      "checks": [
+        {
+          "name": "the design is loaded from the saved record: one issued alteration set (Rev A, For plot styles, current) of five sheets all registered 1:100, and the declared plot styles",
+          "ok": true,
+          "detail": "{\"sheets\":[\"1:100\",\"1:100\",\"1:100\",\"1:100\",\"1:100\"],\"plotStyles\":{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"hatch\":{\"weightMm\":0.18},\"opening\":{\"weightMm\":0.35},\"dimension\":{\"colour\":\"#cc0000\",\"weightMm\":0.25},\"text\":{\"colour\":\"#0000aa\"}}}"
+        },
+        {
+          "name": "the issue history row is on screen: CURRENT, Rev A - For plot styles, five registered sheets, and its Download Issued PDF button is enabled",
+          "ok": true,
+          "detail": "CURRENTRev A - For plot styles 06/11/2026, 10:00:00 am Cryptographically Sealed (SHA-256 Verified) 14efcfc4765a1e97... Basis: Survey A basis | Registered Sheets: 5 | Demolition: 0.000 m? | Rooms: 2 (51."
+        },
+        {
+          "name": "the button downloads a PDF named for the revision and the design, no error is shown, and the button reads Download Issued PDF again",
+          "ok": true,
+          "detail": "alteration-issue-rev-A-job-140dfcca-a457-4f82-91c8-499ea7add572.pdf"
+        },
+        {
+          "name": "the PDF has seven pages: the cover, five sheets and the schedule appendix",
+          "ok": true,
+          "detail": 7
+        },
+        {
+          "name": "the PDF's keywords name each declared plot style",
+          "ok": true,
+          "detail": "plotstyle:wall:#112233:0.5mm plotstyle:hatch:default-colour:0.18mm plotstyle:opening:default-colour:0.35mm plotstyle:dimension:#cc0000:0.25mm plotstyle:text:#0000aa"
+        },
+        {
+          "name": "ALT-01 draws all of its drawing: 293 strokes, 26 lines of text and 19 filled marks, besides the title block",
+          "ok": true,
+          "detail": {
+            "strokes": 294,
+            "texts": 29,
+            "filled": 20
+          }
+        },
+        {
+          "name": "ALT-02 draws all of its drawing: 293 strokes, 26 lines of text and 19 filled marks, besides the title block",
+          "ok": true,
+          "detail": {
+            "strokes": 294,
+            "texts": 29,
+            "filled": 20
+          }
+        },
+        {
+          "name": "ALT-03 draws all of its drawing: 105 strokes, 4 lines of text and 104 filled marks, besides the title block",
+          "ok": true,
+          "detail": {
+            "strokes": 106,
+            "texts": 7,
+            "filled": 105
+          }
+        },
+        {
+          "name": "ALT-04 draws all of its drawing: 105 strokes, 4 lines of text and 104 filled marks, besides the title block",
+          "ok": true,
+          "detail": {
+            "strokes": 106,
+            "texts": 7,
+            "filled": 105
+          }
+        },
+        {
+          "name": "ALT-05 draws all of its drawing: 169 strokes, 2 lines of text and 21 filled marks, besides the title block",
+          "ok": true,
+          "detail": {
+            "strokes": 170,
+            "texts": 5,
+            "filled": 22
+          }
+        },
+        {
+          "name": "ALT-02: the cut outlines are 15 strokes at the declared 0.5 mm (1.417 pt) in #112233",
+          "ok": true,
+          "detail": 15
+        },
+        {
+          "name": "ALT-02: the hatching is 150 strokes at the declared 0.18 mm (0.510 pt)",
+          "ok": true,
+          "detail": 151
+        },
+        {
+          "name": "ALT-02: the doors and windows are 11 strokes at the declared 0.35 mm (0.992 pt)",
+          "ok": true,
+          "detail": 12
+        },
+        {
+          "name": "ALT-02: the dimensions are 33 strokes at the declared 0.25 mm (0.709 pt) in #cc0000",
+          "ok": true,
+          "detail": 33
+        },
+        {
+          "name": "ALT-02: all 26 lines of the drawing's text are in the declared #0000aa",
+          "ok": true,
+          "detail": 26
+        },
+        {
+          "name": "ALT-02: every other stroke keeps the scale-derived weight in the 0.18 to 0.9 pt band (nothing is hairline or heavy by accident)",
+          "ok": true,
+          "detail": {
+            "min": 0.18,
+            "max": 1.4173228346456694
+          }
+        },
+        {
+          "name": "ALT-02 draws its labels STUDIO, WORKSHOP and the note Check on site",
+          "ok": true,
+          "detail": [
+            "Ground slab",
+            "D01",
+            "W01",
+            "D02",
+            "STUDIO",
+            "34.31 m? | P 23.43 m",
+            "CL 2.700 m",
+            "WORKSHOP",
+            "16.79 m? | P 17.43 m",
+            "CL 2.700 m",
+            "9000",
+            "6000",
+            "9000",
+            "6000"
+          ]
+        },
+        {
+          "name": "ALT-02 is at the registered 1:100: WORKSHOP stands 127.6 pt (45 mm) east of STUDIO, on its baseline",
+          "ok": true,
+          "detail": {
+            "dx": 127.55905511811022,
+            "dy": 0
+          }
+        },
+        {
+          "name": "ALT-02 is the right way up: the note south of the building stands 130.4 pt (46 mm) lower than STUDIO, in its column",
+          "ok": true,
+          "detail": {
+            "dy": 130.3937007874016,
+            "dx": 0
+          }
+        },
+        {
+          "name": "ALT-02's title block states Scale: 1:100 and says nothing about a scale drawn or registered",
+          "ok": true,
+          "detail": [
+            "A A",
+            "Ground Level - Proposed Alteration Plan",
+            "Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:100",
+            "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration"
+          ]
+        },
+        {
+          "name": "every label of every sheet is inside its frame: clear of the page edge and of the title block",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "the north elevation and the section are not blank: 105 and 169 strokes, 104 and 21 filled outlines",
+          "ok": true,
+          "detail": {
+            "north": 106,
+            "section": 170
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/fit",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "fit",
+      "checks": [
+        {
+          "name": "the design is loaded from the saved record: the same issued set with all five sheets registered 1:20",
+          "ok": true,
+          "detail": "[\"1:20\",\"1:20\",\"1:20\",\"1:20\",\"1:20\"]"
+        },
+        {
+          "name": "the download works and no error is shown",
+          "ok": true
+        },
+        {
+          "name": "ALT-02's title block says: Registered 1:20 does not fit this sheet; drawn at 1:75.",
+          "ok": true,
+          "detail": [
+            "Ground Level - Proposed Alteration Plan",
+            "Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:75",
+            "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration",
+            "Registered 1:20 does not fit this sheet; drawn at 1:75."
+          ]
+        },
+        {
+          "name": "ALT-02's title block states the scale drawn, Scale: 1:75, and not the one that did not fit",
+          "ok": true,
+          "detail": [
+            "Ground Level - Proposed Alteration Plan",
+            "Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:75",
+            "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration",
+            "Registered 1:20 does not fit this sheet; drawn at 1:75."
+          ]
+        },
+        {
+          "name": "ALT-02's geometry is at the scale its title block states: WORKSHOP stands 170.1 pt (60 mm) east of STUDIO",
+          "ok": true,
+          "detail": 170.0787401574804
+        },
+        {
+          "name": "ALT-03's title block says drawn at 1:50 and states Scale: 1:50",
+          "ok": true,
+          "detail": [
+            "Proposed North View",
+            "Sheet: ALT-03 | Stage: PROPOSED | Scale: 1:50",
+            "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration",
+            "Registered 1:20 does not fit this sheet; drawn at 1:50."
+          ]
+        },
+        {
+          "name": "the cover register lists each sheet's registered scale and the scale drawn: 1:20 (drawn 1:75) for the plans, 1:20 (drawn 1:50) for the elevations and the section",
+          "ok": true,
+          "detail": [
+            "ALT-01 Ground Level - Before Alteration Plan BEFORE 1:20 (drawn 1:75)",
+            "ALT-02 Ground Level - Proposed Alteration Plan PROPOSED 1:20 (drawn 1:75)",
+            "ALT-03 Proposed North View PROPOSED 1:20 (drawn 1:50)",
+            "ALT-04 Proposed South View PROPOSED 1:20 (drawn 1:50)",
+            "ALT-05 Proposed Section View PROPOSED 1:20 (drawn 1:50)"
+          ]
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/plotted",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "plotted",
+      "checks": [
+        {
+          "name": "the design is loaded from the saved record: one issued alteration set (Rev A, For plot styles, current) of five sheets all registered 1:100, and the declared plot styles",
+          "ok": true,
+          "detail": "{\"sheets\":[\"1:100\",\"1:100\",\"1:100\",\"1:100\",\"1:100\"],\"plotStyles\":{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"hatch\":{\"weightMm\":0.18},\"opening\":{\"weightMm\":0.35},\"dimension\":{\"colour\":\"#cc0000\",\"weightMm\":0.25},\"text\":{\"colour\":\"#0000aa\"}}}"
+        },
+        {
+          "name": "the issue history row is on screen: CURRENT, Rev A - For plot styles, five registered sheets, and its Download Issued PDF button is enabled",
+          "ok": true,
+          "detail": "CURRENTRev A - For plot styles 06/11/2026, 10:00:00 am Cryptographically Sealed (SHA-256 Verified) 9b5a26a4d5622f7b... Basis: Survey A basis | Registered Sheets: 5 | Demolition: 0.000 m? | Rooms: 2 (51."
+        },
+        {
+          "name": "the button downloads a PDF named for the revision and the design, no error is shown, and the button reads Download Issued PDF again",
+          "ok": true,
+          "detail": "alteration-issue-rev-A-job-2d86ab41-0e81-4120-a205-d49bc58b18be.pdf"
+        },
+        {
+          "name": "the PDF has seven pages: the cover, five sheets and the schedule appendix",
+          "ok": true,
+          "detail": 7
+        },
+        {
+          "name": "the PDF's keywords name each declared plot style",
+          "ok": true,
+          "detail": "plotstyle:wall:#112233:0.5mm plotstyle:hatch:default-colour:0.18mm plotstyle:opening:default-colour:0.35mm plotstyle:dimension:#cc0000:0.25mm plotstyle:text:#0000aa"
+        },
+        {
+          "name": "ALT-01 draws all of its drawing: 293 strokes, 26 lines of text and 19 filled marks, besides the title block",
+          "ok": true,
+          "detail": {
+            "strokes": 294,
+            "texts": 29,
+            "filled": 20
+          }
+        },
+        {
+          "name": "ALT-02 draws all of its drawing: 293 strokes, 26 lines of text and 19 filled marks, besides the title block",
+          "ok": true,
+          "detail": {
+            "strokes": 294,
+            "texts": 29,
+            "filled": 20
+          }
+        },
+        {
+          "name": "ALT-03 draws all of its drawing: 105 strokes, 4 lines of text and 104 filled marks, besides the title block",
+          "ok": true,
+          "detail": {
+            "strokes": 106,
+            "texts": 7,
+            "filled": 105
+          }
+        },
+        {
+          "name": "ALT-04 draws all of its drawing: 105 strokes, 4 lines of text and 104 filled marks, besides the title block",
+          "ok": true,
+          "detail": {
+            "strokes": 106,
+            "texts": 7,
+            "filled": 105
+          }
+        },
+        {
+          "name": "ALT-05 draws all of its drawing: 169 strokes, 2 lines of text and 21 filled marks, besides the title block",
+          "ok": true,
+          "detail": {
+            "strokes": 170,
+            "texts": 5,
+            "filled": 22
+          }
+        },
+        {
+          "name": "ALT-02: the cut outlines are 15 strokes at the declared 0.5 mm (1.417 pt) in #112233",
+          "ok": true,
+          "detail": 15
+        },
+        {
+          "name": "ALT-02: the hatching is 150 strokes at the declared 0.18 mm (0.510 pt)",
+          "ok": true,
+          "detail": 151
+        },
+        {
+          "name": "ALT-02: the doors and windows are 11 strokes at the declared 0.35 mm (0.992 pt)",
+          "ok": true,
+          "detail": 12
+        },
+        {
+          "name": "ALT-02: the dimensions are 33 strokes at the declared 0.25 mm (0.709 pt) in #cc0000",
+          "ok": true,
+          "detail": 33
+        },
+        {
+          "name": "ALT-02: all 26 lines of the drawing's text are in the declared #0000aa",
+          "ok": true,
+          "detail": 26
+        },
+        {
+          "name": "ALT-02: every other stroke keeps the scale-derived weight in the 0.18 to 0.9 pt band (nothing is hairline or heavy by accident)",
+          "ok": true,
+          "detail": {
+            "min": 0.18,
+            "max": 1.4173228346456694
+          }
+        },
+        {
+          "name": "ALT-02 draws its labels STUDIO, WORKSHOP and the note Check on site",
+          "ok": true,
+          "detail": [
+            "Ground slab",
+            "D01",
+            "W01",
+            "D02",
+            "STUDIO",
+            "34.31 m? | P 23.43 m",
+            "CL 2.700 m",
+            "WORKSHOP",
+            "16.79 m? | P 17.43 m",
+            "CL 2.700 m",
+            "9000",
+            "6000",
+            "9000",
+            "6000"
+          ]
+        },
+        {
+          "name": "ALT-02 is at the registered 1:100: WORKSHOP stands 127.6 pt (45 mm) east of STUDIO, on its baseline",
+          "ok": true,
+          "detail": {
+            "dx": 127.55905511811022,
+            "dy": 0
+          }
+        },
+        {
+          "name": "ALT-02 is the right way up: the note south of the building stands 130.4 pt (46 mm) lower than STUDIO, in its column",
+          "ok": true,
+          "detail": {
+            "dy": 130.3937007874016,
+            "dx": 0
+          }
+        },
+        {
+          "name": "ALT-02's title block states Scale: 1:100 and says nothing about a scale drawn or registered",
+          "ok": true,
+          "detail": [
+            "A A",
+            "Ground Level - Proposed Alteration Plan",
+            "Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:100",
+            "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration"
+          ]
+        },
+        {
+          "name": "every label of every sheet is inside its frame: clear of the page edge and of the title block",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "the north elevation and the section are not blank: 105 and 169 strokes, 104 and 21 filled outlines",
+          "ok": true,
+          "detail": {
+            "north": 106,
+            "section": 170
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/fit",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "fit",
+      "checks": [
+        {
+          "name": "the design is loaded from the saved record: the same issued set with all five sheets registered 1:20",
+          "ok": true,
+          "detail": "[\"1:20\",\"1:20\",\"1:20\",\"1:20\",\"1:20\"]"
+        },
+        {
+          "name": "the download works and no error is shown",
+          "ok": true
+        },
+        {
+          "name": "ALT-02's title block says: Registered 1:20 does not fit this sheet; drawn at 1:75.",
+          "ok": true,
+          "detail": [
+            "Ground Level - Proposed Alteration Plan",
+            "Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:75",
+            "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration",
+            "Registered 1:20 does not fit this sheet; drawn at 1:75."
+          ]
+        },
+        {
+          "name": "ALT-02's title block states the scale drawn, Scale: 1:75, and not the one that did not fit",
+          "ok": true,
+          "detail": [
+            "Ground Level - Proposed Alteration Plan",
+            "Sheet: ALT-02 | Stage: PROPOSED | Scale: 1:75",
+            "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration",
+            "Registered 1:20 does not fit this sheet; drawn at 1:75."
+          ]
+        },
+        {
+          "name": "ALT-02's geometry is at the scale its title block states: WORKSHOP stands 170.1 pt (60 mm) east of STUDIO",
+          "ok": true,
+          "detail": 170.0787401574804
+        },
+        {
+          "name": "ALT-03's title block says drawn at 1:50 and states Scale: 1:50",
+          "ok": true,
+          "detail": [
+            "Proposed North View",
+            "Sheet: ALT-03 | Stage: PROPOSED | Scale: 1:50",
+            "Rev: A | Purpose: For plot styles | Project: Courtyard studio / demonstration",
+            "Registered 1:20 does not fit this sheet; drawn at 1:50."
+          ]
+        },
+        {
+          "name": "the cover register lists each sheet's registered scale and the scale drawn: 1:20 (drawn 1:75) for the plans, 1:20 (drawn 1:50) for the elevations and the section",
+          "ok": true,
+          "detail": [
+            "ALT-01 Ground Level - Before Alteration Plan BEFORE 1:20 (drawn 1:75)",
+            "ALT-02 Ground Level - Proposed Alteration Plan PROPOSED 1:20 (drawn 1:75)",
+            "ALT-03 Proposed North View PROPOSED 1:20 (drawn 1:50)",
+            "ALT-04 Proposed South View PROPOSED 1:20 (drawn 1:50)",
+            "ALT-05 Proposed Section View PROPOSED 1:20 (drawn 1:50)"
+          ]
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-07T22:19:33.198Z"
+}

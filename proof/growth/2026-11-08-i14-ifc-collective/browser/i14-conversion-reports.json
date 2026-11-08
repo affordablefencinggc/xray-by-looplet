@@ -1,0 +1,610 @@
+{
+  "schema": "xray.i14.conversion-reports/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-08T00:57:38.975Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "de487a04660d6500f01a9a703791d8b48b466ba9",
+    "subject": "Merge branch 'codex/automatic-live-plan-trace-20261017' of C:/repos/xray-engine into feature/fix-ifc-collective-1108",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-demonstration-design-is-saved",
+              "pass": true,
+              "text": "5 walls, 3 openings"
+            },
+            {
+              "id": "the-report-is-offered-before-export",
+              "pass": true,
+              "text": "1 report control(s)"
+            },
+            {
+              "id": "ifc-report-names-each-loss-with-its-count",
+              "pass": true,
+              "text": "{\"editable-design\":null,\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1} expected {\"editable-design\":null,\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1}"
+            },
+            {
+              "id": "ifc-report-ends-its-losses-with-the-editable-design-line-naming-the-seven-kinds",
+              "pass": true,
+              "text": "The editable X-Ray design: an IFC holds the model, not the design around it: drawing layers and their hidden and locked states, parameters and constraints, the project and local origins, the issued drawing set and its history, saved alteration drafts, free-text design notes, and the project address and design revision stay in X-Ray; an IFC cannot be opened as a design, so keep a backup to reopen it"
+            },
+            {
+              "id": "dxf-report-names-each-loss-with-its-count",
+              "pass": true,
+              "text": "{\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1} expected {\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1}"
+            },
+            {
+              "id": "dwg-report-adds-the-editable-design",
+              "pass": true,
+              "text": "{\"editable-design\":null,\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1}"
+            },
+            {
+              "id": "ifc-file-holds-what-the-report-keeps",
+              "pass": true,
+              "text": "{\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"voids\":3,\"slabs\":1,\"roofs\":1,\"materialLayerSets\":5,\"spaces\":0,\"grids\":0,\"annotations\":0,\"propertySets\":0}"
+            },
+            {
+              "id": "ifc-file-lacks-what-the-report-says-it-does-not-carry",
+              "pass": true,
+              "text": "{\"spaces\":0,\"grids\":0,\"annotations\":0,\"doorOperationTypes\":[\"NOTDEFINED\",\"NOTDEFINED\"]}"
+            },
+            {
+              "id": "ifc-notice-names-the-losses-after-export",
+              "pass": true,
+              "text": "Exported architect-design.ifc. IFC export does not carry: the editable X-Ray design, 2 room tags, 4 dimensions, 4 grid lines, hinge side and swing of 2 doors, 1 drawing sheet. The full list is under What each export keeps and does not carry."
+            },
+            {
+              "id": "dxf-file-lacks-what-the-report-says-another-cad-application-will-not-see",
+              "pass": true,
+              "text": "{\"types\":{\"LWPOLYLINE\":15,\"TEXT\":20,\"LINE\":186,\"ARC\":2,\"CIRCLE\":4},\"linetypes\":[\"CONTINUOUS\"],\"colours\":[7,256]}"
+            },
+            {
+              "id": "dxf-notice-names-the-losses-after-export",
+              "pass": true,
+              "text": "Exported architect-design.dxf. DXF export does not carry: heights of 5 walls, 1 roof, 5 dashed lines, 4 dimensions, fill colours of 6 walls and slabs, 1 drawing sheet. The full list is under What each export keeps and does not carry."
+            },
+            {
+              "id": "dwg-is-desktop-only-and-says-so",
+              "pass": true,
+              "text": "Export DWG disabled: true; scope: DWG 2013, translated from the DXF drawing on this computer by the desktop app's local translator. Not available in the web app."
+            },
+            {
+              "id": "the-design-name-is-saved",
+              "pass": true,
+              "text": "K\\u014dwhai studio"
+            },
+            {
+              "id": "the-pdf-report-is-offered-before-export",
+              "pass": true,
+              "text": "1 report control(s)"
+            },
+            {
+              "id": "pdf-report-lists-no-lost-character-for-a-name-the-font-draws",
+              "pass": true,
+              "text": "{\"editable-design\":{\"count\":null,\"text\":\"The editable X-Ray design: a PDF holds drawn lines and text only\"}}"
+            },
+            {
+              "id": "pdf-file-prints-the-name-as-typed-with-its-macron",
+              "pass": true,
+              "text": "{\"pages\":1,\"fonts\":[[\"AAWEDS+LiberationSans\"]],\"original\":true,\"questionMark\":false}"
+            },
+            {
+              "id": "pdf-notice-names-the-losses-after-export",
+              "pass": true,
+              "text": "Exported A-101.pdf. PDF export does not carry: the editable X-Ray design."
+            },
+            {
+              "id": "no-unexpected-browser-errors",
+              "pass": true,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-demonstration-design-is-saved",
+              "pass": true,
+              "text": "5 walls, 3 openings"
+            },
+            {
+              "id": "the-report-is-offered-before-export",
+              "pass": true,
+              "text": "1 report control(s)"
+            },
+            {
+              "id": "ifc-report-names-each-loss-with-its-count",
+              "pass": true,
+              "text": "{\"editable-design\":null,\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1} expected {\"editable-design\":null,\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1}"
+            },
+            {
+              "id": "ifc-report-ends-its-losses-with-the-editable-design-line-naming-the-seven-kinds",
+              "pass": true,
+              "text": "The editable X-Ray design: an IFC holds the model, not the design around it: drawing layers and their hidden and locked states, parameters and constraints, the project and local origins, the issued drawing set and its history, saved alteration drafts, free-text design notes, and the project address and design revision stay in X-Ray; an IFC cannot be opened as a design, so keep a backup to reopen it"
+            },
+            {
+              "id": "dxf-report-names-each-loss-with-its-count",
+              "pass": true,
+              "text": "{\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1} expected {\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1}"
+            },
+            {
+              "id": "dwg-report-adds-the-editable-design",
+              "pass": true,
+              "text": "{\"editable-design\":null,\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1}"
+            },
+            {
+              "id": "ifc-file-holds-what-the-report-keeps",
+              "pass": true,
+              "text": "{\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"voids\":3,\"slabs\":1,\"roofs\":1,\"materialLayerSets\":5,\"spaces\":0,\"grids\":0,\"annotations\":0,\"propertySets\":0}"
+            },
+            {
+              "id": "ifc-file-lacks-what-the-report-says-it-does-not-carry",
+              "pass": true,
+              "text": "{\"spaces\":0,\"grids\":0,\"annotations\":0,\"doorOperationTypes\":[\"NOTDEFINED\",\"NOTDEFINED\"]}"
+            },
+            {
+              "id": "ifc-notice-names-the-losses-after-export",
+              "pass": true,
+              "text": "Exported architect-design.ifc. IFC export does not carry: the editable X-Ray design, 2 room tags, 4 dimensions, 4 grid lines, hinge side and swing of 2 doors, 1 drawing sheet. The full list is under What each export keeps and does not carry."
+            },
+            {
+              "id": "dxf-file-lacks-what-the-report-says-another-cad-application-will-not-see",
+              "pass": true,
+              "text": "{\"types\":{\"LWPOLYLINE\":15,\"TEXT\":20,\"LINE\":186,\"ARC\":2,\"CIRCLE\":4},\"linetypes\":[\"CONTINUOUS\"],\"colours\":[7,256]}"
+            },
+            {
+              "id": "dxf-notice-names-the-losses-after-export",
+              "pass": true,
+              "text": "Exported architect-design.dxf. DXF export does not carry: heights of 5 walls, 1 roof, 5 dashed lines, 4 dimensions, fill colours of 6 walls and slabs, 1 drawing sheet. The full list is under What each export keeps and does not carry."
+            },
+            {
+              "id": "dwg-is-desktop-only-and-says-so",
+              "pass": true,
+              "text": "Export DWG disabled: true; scope: DWG 2013, translated from the DXF drawing on this computer by the desktop app's local translator. Not available in the web app."
+            },
+            {
+              "id": "the-design-name-is-saved",
+              "pass": true,
+              "text": "K\\u014dwhai studio"
+            },
+            {
+              "id": "the-pdf-report-is-offered-before-export",
+              "pass": true,
+              "text": "1 report control(s)"
+            },
+            {
+              "id": "pdf-report-lists-no-lost-character-for-a-name-the-font-draws",
+              "pass": true,
+              "text": "{\"editable-design\":{\"count\":null,\"text\":\"The editable X-Ray design: a PDF holds drawn lines and text only\"}}"
+            },
+            {
+              "id": "pdf-file-prints-the-name-as-typed-with-its-macron",
+              "pass": true,
+              "text": "{\"pages\":1,\"fonts\":[[\"MBPWZN+LiberationSans\"]],\"original\":true,\"questionMark\":false}"
+            },
+            {
+              "id": "pdf-notice-names-the-losses-after-export",
+              "pass": true,
+              "text": "Exported A-101.pdf. PDF export does not carry: the editable X-Ray design."
+            },
+            {
+              "id": "no-unexpected-browser-errors",
+              "pass": true,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "viewport": "desktop-1280x800",
+      "file": "runs/desktop-1280x800/files/architect-design.ifc",
+      "suggested": "architect-design.ifc",
+      "bytes": 42089
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "file": "runs/desktop-1280x800/files/architect-design.dxf",
+      "suggested": "architect-design.dxf",
+      "bytes": 30770
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "file": "runs/desktop-1280x800/files/A-101.pdf",
+      "suggested": "A-101.pdf",
+      "bytes": 22616
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "file": "runs/tablet-834x1112/files/architect-design.ifc",
+      "suggested": "architect-design.ifc",
+      "bytes": 42089
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "file": "runs/tablet-834x1112/files/architect-design.dxf",
+      "suggested": "architect-design.dxf",
+      "bytes": 30770
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "file": "runs/tablet-834x1112/files/A-101.pdf",
+      "suggested": "A-101.pdf",
+      "bytes": 22617
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the footer report, DXF and DWG: what each keeps and does not carry",
+      "file": "runs/desktop-1280x800/01-report-dxf-and-dwg.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 122487,
+      "sha256": "21084d0c8cb2a8efd9972ae423cf53621742a86cc9ab86c00df0dd98bba21966"
+    },
+    {
+      "kind": "the footer report, IFC: what it keeps and does not carry",
+      "file": "runs/desktop-1280x800/02-report-ifc.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 125741,
+      "sha256": "e89a698d1e7c542105c5c7d0f7dfffc16e4d15594f2a599194e053a27b9ffe89"
+    },
+    {
+      "kind": "the notice after Export IFC names each loss with its count",
+      "file": "runs/desktop-1280x800/03-after-ifc-export.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 102827,
+      "sha256": "802ea1b88d613b5601bb9e1bd55ff997af598f99b4407a1a240969a5d961f1b2"
+    },
+    {
+      "kind": "the notice after Export DXF names each loss with its count",
+      "file": "runs/desktop-1280x800/04-after-dxf-export.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 102171,
+      "sha256": "2b6683a82b7b451d313aad4058d9507305b23f386f7fe737b6211b70fe1a38d7"
+    },
+    {
+      "kind": "the PDF report before export: only the editable design is listed as lost; the design name with a macron is not",
+      "file": "runs/desktop-1280x800/05-pdf-report.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 86846,
+      "sha256": "c26e1316c156a94002730dad383581575fd5c9c506d19e516a5efc6682d4c096"
+    },
+    {
+      "kind": "the notice after Export vector PDF names what it does not carry",
+      "file": "runs/desktop-1280x800/06-after-pdf-export.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 79541,
+      "sha256": "6f328523f56c8c69164c945633613f7d616b3b25e1a304fd5b885886a56d52aa"
+    },
+    {
+      "kind": "the footer report, DXF and DWG: what each keeps and does not carry",
+      "file": "runs/tablet-834x1112/01-report-dxf-and-dwg.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 167129,
+      "sha256": "6d2480d30cb28c9afe86c9f13d3c635ba24a74f87392c4f3b54eba535aca1972"
+    },
+    {
+      "kind": "the footer report, IFC: what it keeps and does not carry",
+      "file": "runs/tablet-834x1112/02-report-ifc.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 160224,
+      "sha256": "b5f14318713326b98f00ae476f9bf733b3a95676a12d3a1d7c3b0cd0c537a5d7"
+    },
+    {
+      "kind": "the notice after Export IFC names each loss with its count",
+      "file": "runs/tablet-834x1112/03-after-ifc-export.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 153123,
+      "sha256": "f0e351dcd38e335d2694da14bbb5da064b5a20deaf10c6385856f05874f5a050"
+    },
+    {
+      "kind": "the notice after Export DXF names each loss with its count",
+      "file": "runs/tablet-834x1112/04-after-dxf-export.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 151869,
+      "sha256": "9ad731cedcfc71c1f2c23dcb3c8628633d89a6d15f592668f31039721671f813"
+    },
+    {
+      "kind": "the PDF report before export: only the editable design is listed as lost; the design name with a macron is not",
+      "file": "runs/tablet-834x1112/05-pdf-report.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 111349,
+      "sha256": "73256f0ac03b1b9d36cdcef3417a35ba5427361919f7dccb836eb50c40fa2c9d"
+    },
+    {
+      "kind": "the notice after Export vector PDF names what it does not carry",
+      "file": "runs/tablet-834x1112/06-after-pdf-export.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 115061,
+      "sha256": "576cd52cc0076cd186873dfdf9e169f82174affd374684646593a13c83a91cb3"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "readers": {
+    "ifc": "web-ifc",
+    "dxf": "ezdxf 1.4.4",
+    "pdf": "PyMuPDF 1.28.2"
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-demonstration-design-is-saved",
+          "pass": true,
+          "text": "5 walls, 3 openings"
+        },
+        {
+          "id": "the-report-is-offered-before-export",
+          "pass": true,
+          "text": "1 report control(s)"
+        },
+        {
+          "id": "ifc-report-names-each-loss-with-its-count",
+          "pass": true,
+          "text": "{\"editable-design\":null,\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1} expected {\"editable-design\":null,\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1}"
+        },
+        {
+          "id": "ifc-report-ends-its-losses-with-the-editable-design-line-naming-the-seven-kinds",
+          "pass": true,
+          "text": "The editable X-Ray design: an IFC holds the model, not the design around it: drawing layers and their hidden and locked states, parameters and constraints, the project and local origins, the issued drawing set and its history, saved alteration drafts, free-text design notes, and the project address and design revision stay in X-Ray; an IFC cannot be opened as a design, so keep a backup to reopen it"
+        },
+        {
+          "id": "dxf-report-names-each-loss-with-its-count",
+          "pass": true,
+          "text": "{\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1} expected {\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1}"
+        },
+        {
+          "id": "dwg-report-adds-the-editable-design",
+          "pass": true,
+          "text": "{\"editable-design\":null,\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1}"
+        },
+        {
+          "id": "ifc-file-holds-what-the-report-keeps",
+          "pass": true,
+          "text": "{\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"voids\":3,\"slabs\":1,\"roofs\":1,\"materialLayerSets\":5,\"spaces\":0,\"grids\":0,\"annotations\":0,\"propertySets\":0}"
+        },
+        {
+          "id": "ifc-file-lacks-what-the-report-says-it-does-not-carry",
+          "pass": true,
+          "text": "{\"spaces\":0,\"grids\":0,\"annotations\":0,\"doorOperationTypes\":[\"NOTDEFINED\",\"NOTDEFINED\"]}"
+        },
+        {
+          "id": "ifc-notice-names-the-losses-after-export",
+          "pass": true,
+          "text": "Exported architect-design.ifc. IFC export does not carry: the editable X-Ray design, 2 room tags, 4 dimensions, 4 grid lines, hinge side and swing of 2 doors, 1 drawing sheet. The full list is under What each export keeps and does not carry."
+        },
+        {
+          "id": "dxf-file-lacks-what-the-report-says-another-cad-application-will-not-see",
+          "pass": true,
+          "text": "{\"types\":{\"LWPOLYLINE\":15,\"TEXT\":20,\"LINE\":186,\"ARC\":2,\"CIRCLE\":4},\"linetypes\":[\"CONTINUOUS\"],\"colours\":[7,256]}"
+        },
+        {
+          "id": "dxf-notice-names-the-losses-after-export",
+          "pass": true,
+          "text": "Exported architect-design.dxf. DXF export does not carry: heights of 5 walls, 1 roof, 5 dashed lines, 4 dimensions, fill colours of 6 walls and slabs, 1 drawing sheet. The full list is under What each export keeps and does not carry."
+        },
+        {
+          "id": "dwg-is-desktop-only-and-says-so",
+          "pass": true,
+          "text": "Export DWG disabled: true; scope: DWG 2013, translated from the DXF drawing on this computer by the desktop app's local translator. Not available in the web app."
+        },
+        {
+          "id": "the-design-name-is-saved",
+          "pass": true,
+          "text": "K\\u014dwhai studio"
+        },
+        {
+          "id": "the-pdf-report-is-offered-before-export",
+          "pass": true,
+          "text": "1 report control(s)"
+        },
+        {
+          "id": "pdf-report-lists-no-lost-character-for-a-name-the-font-draws",
+          "pass": true,
+          "text": "{\"editable-design\":{\"count\":null,\"text\":\"The editable X-Ray design: a PDF holds drawn lines and text only\"}}"
+        },
+        {
+          "id": "pdf-file-prints-the-name-as-typed-with-its-macron",
+          "pass": true,
+          "text": "{\"pages\":1,\"fonts\":[[\"AAWEDS+LiberationSans\"]],\"original\":true,\"questionMark\":false}"
+        },
+        {
+          "id": "pdf-notice-names-the-losses-after-export",
+          "pass": true,
+          "text": "Exported A-101.pdf. PDF export does not carry: the editable X-Ray design."
+        },
+        {
+          "id": "no-unexpected-browser-errors",
+          "pass": true,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-demonstration-design-is-saved",
+          "pass": true,
+          "text": "5 walls, 3 openings"
+        },
+        {
+          "id": "the-report-is-offered-before-export",
+          "pass": true,
+          "text": "1 report control(s)"
+        },
+        {
+          "id": "ifc-report-names-each-loss-with-its-count",
+          "pass": true,
+          "text": "{\"editable-design\":null,\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1} expected {\"editable-design\":null,\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1}"
+        },
+        {
+          "id": "ifc-report-ends-its-losses-with-the-editable-design-line-naming-the-seven-kinds",
+          "pass": true,
+          "text": "The editable X-Ray design: an IFC holds the model, not the design around it: drawing layers and their hidden and locked states, parameters and constraints, the project and local origins, the issued drawing set and its history, saved alteration drafts, free-text design notes, and the project address and design revision stay in X-Ray; an IFC cannot be opened as a design, so keep a backup to reopen it"
+        },
+        {
+          "id": "dxf-report-names-each-loss-with-its-count",
+          "pass": true,
+          "text": "{\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1} expected {\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1}"
+        },
+        {
+          "id": "dwg-report-adds-the-editable-design",
+          "pass": true,
+          "text": "{\"editable-design\":null,\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1}"
+        },
+        {
+          "id": "ifc-file-holds-what-the-report-keeps",
+          "pass": true,
+          "text": "{\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"voids\":3,\"slabs\":1,\"roofs\":1,\"materialLayerSets\":5,\"spaces\":0,\"grids\":0,\"annotations\":0,\"propertySets\":0}"
+        },
+        {
+          "id": "ifc-file-lacks-what-the-report-says-it-does-not-carry",
+          "pass": true,
+          "text": "{\"spaces\":0,\"grids\":0,\"annotations\":0,\"doorOperationTypes\":[\"NOTDEFINED\",\"NOTDEFINED\"]}"
+        },
+        {
+          "id": "ifc-notice-names-the-losses-after-export",
+          "pass": true,
+          "text": "Exported architect-design.ifc. IFC export does not carry: the editable X-Ray design, 2 room tags, 4 dimensions, 4 grid lines, hinge side and swing of 2 doors, 1 drawing sheet. The full list is under What each export keeps and does not carry."
+        },
+        {
+          "id": "dxf-file-lacks-what-the-report-says-another-cad-application-will-not-see",
+          "pass": true,
+          "text": "{\"types\":{\"LWPOLYLINE\":15,\"TEXT\":20,\"LINE\":186,\"ARC\":2,\"CIRCLE\":4},\"linetypes\":[\"CONTINUOUS\"],\"colours\":[7,256]}"
+        },
+        {
+          "id": "dxf-notice-names-the-losses-after-export",
+          "pass": true,
+          "text": "Exported architect-design.dxf. DXF export does not carry: heights of 5 walls, 1 roof, 5 dashed lines, 4 dimensions, fill colours of 6 walls and slabs, 1 drawing sheet. The full list is under What each export keeps and does not carry."
+        },
+        {
+          "id": "dwg-is-desktop-only-and-says-so",
+          "pass": true,
+          "text": "Export DWG disabled: true; scope: DWG 2013, translated from the DXF drawing on this computer by the desktop app's local translator. Not available in the web app."
+        },
+        {
+          "id": "the-design-name-is-saved",
+          "pass": true,
+          "text": "K\\u014dwhai studio"
+        },
+        {
+          "id": "the-pdf-report-is-offered-before-export",
+          "pass": true,
+          "text": "1 report control(s)"
+        },
+        {
+          "id": "pdf-report-lists-no-lost-character-for-a-name-the-font-draws",
+          "pass": true,
+          "text": "{\"editable-design\":{\"count\":null,\"text\":\"The editable X-Ray design: a PDF holds drawn lines and text only\"}}"
+        },
+        {
+          "id": "pdf-file-prints-the-name-as-typed-with-its-macron",
+          "pass": true,
+          "text": "{\"pages\":1,\"fonts\":[[\"MBPWZN+LiberationSans\"]],\"original\":true,\"questionMark\":false}"
+        },
+        {
+          "id": "pdf-notice-names-the-losses-after-export",
+          "pass": true,
+          "text": "Exported A-101.pdf. PDF export does not carry: the editable X-Ray design."
+        },
+        {
+          "id": "no-unexpected-browser-errors",
+          "pass": true,
+          "text": ""
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-11-08T00:58:12.826Z"
+}

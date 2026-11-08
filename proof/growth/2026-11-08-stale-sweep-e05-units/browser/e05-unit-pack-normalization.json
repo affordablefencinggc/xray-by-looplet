@@ -1,0 +1,302 @@
+{
+  "schema": "xray.e05.unit-pack-normalization/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-11-07T23:15:03.644Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "supplier": {
+      "path": "proof/growth/2026-10-22-e05-unit-pack-normalization/fixtures/e05-supplier.csv",
+      "sha256": "f0b142f651219e546aea897be667ec0721d605f9e97b23a4b50c09fe6db04b14"
+    },
+    "bomRequest": {
+      "path": "engine/fixtures/bom-contract/colorbond.request.json",
+      "sha256": "0cf6d6eb3d917ad106f36991a88e1bb894d8b445eaa5390ff80a05fde0102c04"
+    },
+    "bomResponse": {
+      "path": "engine/fixtures/bom-contract/colorbond.response.json",
+      "sha256": "4c3cfed76a696f6b6cb93d49184a1ec6344b24d2da5fd6bb9b98e97aea3dddf4"
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "jobId": "job-colorbond",
+      "afterSave": {
+        "blocked": false,
+        "error": null,
+        "mappings": [
+          {
+            "key": "CB-RAIL-LM",
+            "rounding": "exact",
+            "normalization": {
+              "schema": "xray.unit-normalization/v1"
+            },
+            "factor": null
+          },
+          {
+            "key": "CB-SHEET",
+            "rounding": "up",
+            "normalization": {
+              "schema": "xray.unit-normalization/v1",
+              "ratePackContents": {
+                "quantity": "5",
+                "unit": "each"
+              }
+            },
+            "factor": null
+          }
+        ],
+        "worksheet": [
+          {
+            "key": "CB-RAIL-LM",
+            "quantity": "16",
+            "bomQuantity": "16",
+            "unit": "lm"
+          },
+          {
+            "key": "CB-SHEET",
+            "quantity": "3",
+            "bomQuantity": "13",
+            "unit": "ea"
+          }
+        ]
+      },
+      "reloaded": {
+        "blocked": false,
+        "error": null,
+        "mappings": [
+          {
+            "key": "CB-RAIL-LM",
+            "rounding": "exact",
+            "normalization": {
+              "schema": "xray.unit-normalization/v1"
+            },
+            "factor": null
+          },
+          {
+            "key": "CB-SHEET",
+            "rounding": "up",
+            "normalization": {
+              "schema": "xray.unit-normalization/v1",
+              "ratePackContents": {
+                "quantity": "5",
+                "unit": "each"
+              }
+            },
+            "factor": null
+          }
+        ],
+        "worksheet": [
+          {
+            "key": "CB-RAIL-LM",
+            "quantity": "16",
+            "bomQuantity": "16",
+            "unit": "lm"
+          },
+          {
+            "key": "CB-SHEET",
+            "quantity": "3",
+            "bomQuantity": "13",
+            "unit": "ea"
+          }
+        ]
+      },
+      "csv": {
+        "path": "runs/desktop-1280x800/priced-worksheet.csv",
+        "sha256": "78a3e69313eb360f1da5a0b5682d3b7b71e9f26cf257016e78e7fb3ce78ecc23"
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "jobId": "job-colorbond",
+      "afterSave": {
+        "blocked": false,
+        "error": null,
+        "mappings": [
+          {
+            "key": "CB-RAIL-LM",
+            "rounding": "exact",
+            "normalization": {
+              "schema": "xray.unit-normalization/v1"
+            },
+            "factor": null
+          },
+          {
+            "key": "CB-SHEET",
+            "rounding": "up",
+            "normalization": {
+              "schema": "xray.unit-normalization/v1",
+              "ratePackContents": {
+                "quantity": "5",
+                "unit": "each"
+              }
+            },
+            "factor": null
+          }
+        ],
+        "worksheet": [
+          {
+            "key": "CB-RAIL-LM",
+            "quantity": "16",
+            "bomQuantity": "16",
+            "unit": "lm"
+          },
+          {
+            "key": "CB-SHEET",
+            "quantity": "3",
+            "bomQuantity": "13",
+            "unit": "ea"
+          }
+        ]
+      },
+      "reloaded": {
+        "blocked": false,
+        "error": null,
+        "mappings": [
+          {
+            "key": "CB-RAIL-LM",
+            "rounding": "exact",
+            "normalization": {
+              "schema": "xray.unit-normalization/v1"
+            },
+            "factor": null
+          },
+          {
+            "key": "CB-SHEET",
+            "rounding": "up",
+            "normalization": {
+              "schema": "xray.unit-normalization/v1",
+              "ratePackContents": {
+                "quantity": "5",
+                "unit": "each"
+              }
+            },
+            "factor": null
+          }
+        ],
+        "worksheet": [
+          {
+            "key": "CB-RAIL-LM",
+            "quantity": "16",
+            "bomQuantity": "16",
+            "unit": "lm"
+          },
+          {
+            "key": "CB-SHEET",
+            "quantity": "3",
+            "bomQuantity": "13",
+            "unit": "ea"
+          }
+        ]
+      },
+      "csv": {
+        "path": "runs/tablet-834x1112/priced-worksheet.csv",
+        "sha256": "34b00cd7406156c1c606026648e42d6a8cb744690ed6947b633ab0886e616fb8"
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "pack rate with explicit 5-per-pack contents and round-up showing 13 sheets as 3 packs",
+      "file": "runs/desktop-1280x800/01-pack-basis-before-save.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 108426,
+      "sha256": "16961fbfb519251a05c052eebaa5a7aa255243101005d32860d0ece991c785fd"
+    },
+    {
+      "kind": "saved pack mapping and its conversion basis after reload",
+      "file": "runs/desktop-1280x800/02-mapping-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 108413,
+      "sha256": "139163cd37a89b6e9d0ba7e0975df6b5b41c323120b407ae66fe6c1ee44d23a1"
+    },
+    {
+      "kind": "priced worksheet line for 3 packs derived from 13 sheets",
+      "file": "runs/desktop-1280x800/03-priced-line-pack.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129169,
+      "sha256": "f3f47a67673a273cf64421638b1551cde646446535182f2f811698161ee7d55a"
+    },
+    {
+      "kind": "pack rate with explicit 5-per-pack contents and round-up showing 13 sheets as 3 packs",
+      "file": "runs/tablet-834x1112/01-pack-basis-before-save.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 76938,
+      "sha256": "4aefe04053ca9b7170c824fd45280dfe4770a4bacc7772c090cf01c52ff609b8"
+    },
+    {
+      "kind": "saved pack mapping and its conversion basis after reload",
+      "file": "runs/tablet-834x1112/02-mapping-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 76985,
+      "sha256": "9e92e58262e0318957b9a437a4605f99c83ce8456d741489fdf11c75c62cb3ea"
+    },
+    {
+      "kind": "priced worksheet line for 3 packs derived from 13 sheets",
+      "file": "runs/tablet-834x1112/03-priced-line-pack.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102739,
+      "sha256": "eb0ab0e18d502bf1a141b45cb6f38b0416fc93f8c31abbad4eb7b0ed92dd232c"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "41eee06fb0acf5428c2efc3fc56cdd0d9e9e11ff",
+    "subject": "docs(register): wave 108: C-13 extras (real buttons at three scales, DXF download carries no style, correction: preview and PDF differ for default weights); stays partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "saveButtonFit": {
+    "desktop-1280x800": {
+      "scrollWidth": 520,
+      "clientWidth": 520,
+      "wrapRight": 831,
+      "maxButtonRight": 800.875,
+      "buttons": 11,
+      "pageOverflow": false
+    },
+    "tablet-834x1112": {
+      "scrollWidth": 734,
+      "clientWidth": 734,
+      "wrapRight": 785,
+      "maxButtonRight": 754.765625,
+      "buttons": 11,
+      "pageOverflow": false
+    }
+  },
+  "finishedAt": "2026-11-07T23:15:27.261Z"
+}

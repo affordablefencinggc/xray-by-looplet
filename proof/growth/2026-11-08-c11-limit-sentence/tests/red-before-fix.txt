@@ -1,0 +1,516 @@
+C-11 limit sentence: the new suite src/studio/architect/parametersLimit.test.ts run on the UNFIXED parameters.ts (tip bdcfbb130 plus the merged wave 112 proof folders; no src change yet), 2026-11-08.
+Command: node --experimental-strip-types --no-warnings --test src/studio/architect/parametersLimit.test.ts   Exit 1 (nine of eleven tests red; the two that pass are the controls).
+Each red test shows the refusal the person got: the schema's raw error list (code too_big, path walls.N.b.0, maximum 1000000), not a sentence.
+
+ok the limit the sentences name is the limit the design holds: a wall may end exactly 1,000,000 mm from the origin and not a millimetre more (14.6528ms)
+not ok fuzz seed 4: Width = 999999 on a room whose corner is at x = 40000 is refused in a sentence naming Width, the wall, how far it would reach and the limit, not as the schema's error list (4.6043ms)
+not ok fuzz seeds 5 and 7: CLen = 999999 on a wall length that Wall A is kept equal to is refused in a sentence naming CLen and the wall that would pass the limit (Wall A, which follows it) (5.5464ms)
+not ok the boundary is the schema's: the far wall may end exactly at 1,000,000 mm (Width 960000) and Width 960001 is refused by name (2.4625ms)
+not ok no value of a parameter is ever answered with anything but an accepted design or a sentence, and it is accepted exactly when no wall passes the limit (3.785ms)
+not ok a wall length typed for a new length parameter that would end past the limit is refused in a sentence naming the parameter (addWallLength) (1.3666ms)
+not ok a formula that works a parameter out to a value that would drive a wall past the limit is refused in a sentence naming the formula (setParameterFormula) (2.3757ms)
+not ok a new rectangle room whose corner and width reach past the limit is refused in a sentence (addRectangleRoom) (1.1937ms)
+not ok an offset wall whose distance would put it past the limit is refused in a sentence on the side that reaches past, and accepted on the side that does not (addOffsetWall) (4.719ms)
+not ok a relation that would put a wall past the limit is refused in a sentence naming the relation (addWallRelation) (1.8339ms)
+ok what was refused for another reason before is refused for that reason still: a door the new length would leave outside its wall keeps its own sentence (1.1994ms)
+info tests 11
+info suites 0
+info pass 2
+info fail 9
+info cancelled 0
+info skipped 0
+info todo 0
+info duration_ms 461.0727
+
+not ok failing tests:
+
+test at src\studio\architect\parametersLimit.test.ts:54:1
+not ok fuzz seed 4: Width = 999999 on a room whose corner is at x = 40000 is refused in a sentence naming Width, the wall, how far it would reach and the limit, not as the schema's error list (4.6043ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '[\n' +
+  +   '  {\n' +
+  +   '    "origin": "number",\n' +
+  +   '    "code": "too_big",\n' +
+  +   '    "maximum": 1000000,\n' +
+  +   '    "inclusive": true,\n' +
+  +   '    "path": [\n' +
+  +   '      "walls",\n' +
+  +   '      5,\n' +
+  +   '      "b",\n' +
+  +   '      0\n' +
+  +   '    ],\n' +
+  +   '    "message": "Too big: expected number to be <=1000000"\n' +
+  +   '  },\n' +
+  +   '  {\n' +
+  +   '    "origin": "number",\n' +
+  +   '    "code": "too_big",\n' +
+  +   '    "maximum": 1000000,\n' +
+  +   '    "inclusive": true,\n' +
+  +   '    "path": [\n' +
+  +   '      "walls",\n' +
+  +   '      6,\n' +
+  +   '      "a",\n' +
+  +   '      0\n' +
+  +   '    ],\n' +
+  +   '    "message": "Too big: expected number to be <=1000000"\n' +
+  +   '  },\n' +
+  +   '  {\n' +
+  +   '    "origin": "number",\n' +
+  +   '    "code": "too_big",\n' +
+  +   '    "maximum": 1000000,\n' +
+  +   '    "inclusive": true,\n' +
+  +   '    "path": [\n' +
+  +   '      "walls",\n' +
+  +   '      6,\n' +
+  +   '      "b",\n' +
+  +   '      0\n' +
+  +   '    ],\n' +
+  +   '    "message": "Too big: expected number to be <=1000000"\n' +
+  +   '  },\n' +
+  +   '  {\n' +
+  +   '    "origin": "number",\n' +
+  +   '    "code": "too_big",\n' +
+  +   '    "maximum": 1000000,\n' +
+  +   '    "inclusive": true,\n' +
+  +   '    "path": [\n' +
+  +   '      "walls",\n' +
+  +   '      7,\n' +
+  +   '      "a",\n' +
+  +   '      0\n' +
+  +   '    ],\n' +
+  +   '    "message": "Too big: expected number to be <=1000000"\n' +
+  +   '  }\n' +
+  +   ']'
+  - 'Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parametersLimit.test.ts:58:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '[\n  {\n    "origin": "number",\n    "code": "too_big",\n    "maximum": 1000000,\n    "inclusive": true,\n    "path": [\n      "walls",\n      5,\n      "b",\n      0\n    ],\n    "message": "Too big: expected number to be <=1000000"\n  },\n  {\n    "origin": "number",\n    "code": "too_big",\n    "maximum": 1000000,\n    "inclusive": true,\n    "path": [\n      "walls",\n      6,\n      "a",\n      0\n    ],\n    "message": "Too big: expected number to be <=1000000"\n  },\n  {\n    "origin": "number",\n    "code": "too_big",\n    "maximum": 1000000,\n    "inclusive": true,\n    "path": [\n      "walls",\n      6,\n      "b",\n      0\n    ],\n    "message": "Too big: expected number to be <=1000000"\n  },\n  {\n    "origin": "number",\n    "code": "too_big",\n    "maximum": 1000000,\n    "inclusive": true,\n    "path": [\n      "walls",\n      7,\n      "a",\n      0\n    ],\n    "message": "Too big: expected number to be <=1000000"\n  }\n]',
+    expected: 'Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\parametersLimit.test.ts:63:1
+not ok fuzz seeds 5 and 7: CLen = 999999 on a wall length that Wall A is kept equal to is refused in a sentence naming CLen and the wall that would pass the limit (Wall A, which follows it) (5.5464ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '[\n' +
+  +   '  {\n' +
+  +   '    "origin": "number",\n' +
+  +   '    "code": "too_big",\n' +
+  +   '    "maximum": 1000000,\n' +
+  +   '    "inclusive": true,\n' +
+  +   '    "path": [\n' +
+  +   '      "walls",\n' +
+  +   '      5,\n' +
+  +   '      "b",\n' +
+  +   '      0\n' +
+  +   '    ],\n' +
+  +   '    "message": "Too big: expected number to be <=1000000"\n' +
+  +   '  }\n' +
+  +   ']'
+  - 'Making CLen 999999 mm would put the end of Wall A at x = 1,019,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller CLen.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parametersLimit.test.ts:70:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '[\n  {\n    "origin": "number",\n    "code": "too_big",\n    "maximum": 1000000,\n    "inclusive": true,\n    "path": [\n      "walls",\n      5,\n      "b",\n      0\n    ],\n    "message": "Too big: expected number to be <=1000000"\n  }\n]',
+    expected: 'Making CLen 999999 mm would put the end of Wall A at x = 1,019,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller CLen.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\parametersLimit.test.ts:75:1
+not ok the boundary is the schema's: the far wall may end exactly at 1,000,000 mm (Width 960000) and Width 960001 is refused by name (2.4625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '[\n' +
+  +   '  {\n' +
+  +   '    "origin": "number",\n' +
+  +   '    "code": "too_big",\n' +
+  +   '    "maximum": 1000000,\n' +
+  +   '    "inclusive": true,\n' +
+  +   '    "path": [\n' +
+  +   '      "walls",\n' +
+  +   '      5,\n' +
+  +   '      "b",\n' +
+  +   '      0\n' +
+  +   '    ],\n' +
+  +   '    "message": "Too big: expected number to be <=1000000"\n' +
+  +   '  },\n' +
+  +   '  {\n' +
+  +   '    "origin": "number",\n' +
+  +   '    "code": "too_big",\n' +
+  +   '    "maximum": 1000000,\n' +
+  +   '    "inclusive": true,\n' +
+  +   '    "path": [\n' +
+  +   '      "walls",\n' +
+  +   '      6,\n' +
+  +   '      "a",\n' +
+  +   '      0\n' +
+  +   '    ],\n' +
+  +   '    "message": "Too big: expected number to be <=1000000"\n' +
+  +   '  },\n' +
+  +   '  {\n' +
+  +   '    "origin": "number",\n' +
+  +   '    "code": "too_big",\n' +
+  +   '    "maximum": 1000000,\n' +
+  +   '    "inclusive": true,\n' +
+  +   '    "path": [\n' +
+  +   '      "walls",\n' +
+  +   '      6,\n' +
+  +   '      "b",\n' +
+  +   '      0\n' +
+  +   '    ],\n' +
+  +   '    "message": "Too big: expected number to be <=1000000"\n' +
+  +   '  },\n' +
+  +   '  {\n' +
+  +   '    "origin": "number",\n' +
+  +   '    "code": "too_big",\n' +
+  +   '    "maximum": 1000000,\n' +
+  +   '    "inclusive": true,\n' +
+  +   '    "path": [\n' +
+  +   '      "walls",\n' +
+  +   '      7,\n' +
+  +   '      "a",\n' +
+  +   '      0\n' +
+  +   '    ],\n' +
+  +   '    "message": "Too big: expected number to be <=1000000"\n' +
+  +   '  }\n' +
+  +   ']'
+  - 'Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parametersLimit.test.ts:79:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '[\n  {\n    "origin": "number",\n    "code": "too_big",\n    "maximum": 1000000,\n    "inclusive": true,\n    "path": [\n      "walls",\n      5,\n      "b",\n      0\n    ],\n    "message": "Too big: expected number to be <=1000000"\n  },\n  {\n    "origin": "number",\n    "code": "too_big",\n    "maximum": 1000000,\n    "inclusive": true,\n    "path": [\n      "walls",\n      6,\n      "a",\n      0\n    ],\n    "message": "Too big: expected number to be <=1000000"\n  },\n  {\n    "origin": "number",\n    "code": "too_big",\n    "maximum": 1000000,\n    "inclusive": true,\n    "path": [\n      "walls",\n      6,\n      "b",\n      0\n    ],\n    "message": "Too big: expected number to be <=1000000"\n  },\n  {\n    "origin": "number",\n    "code": "too_big",\n    "maximum": 1000000,\n    "inclusive": true,\n    "path": [\n      "walls",\n      7,\n      "a",\n      0\n    ],\n    "message": "Too big: expected number to be <=1000000"\n  }\n]',
+    expected: 'Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\parametersLimit.test.ts:82:1
+not ok no value of a parameter is ever answered with anything but an accepted design or a sentence, and it is accepted exactly when no wall passes the limit (3.785ms)
+  AssertionError [ERR_ASSERTION]: Width = 960001: [
+    {
+      "origin": "number",
+      "code": "too_big",
+      "maximum": 1000000,
+      "inclusive": true,
+      "path": [
+        "walls",
+        5,
+        "b",
+        0
+      ],
+      "message": "Too big: expected number to be <=1000000"
+    },
+    {
+      "origin": "number",
+      "code": "too_big",
+      "maximum": 1000000,
+      "inclusive": true,
+      "path": [
+        "walls",
+        6,
+        "a",
+        0
+      ],
+      "message": "Too big: expected number to be <=1000000"
+    },
+    {
+      "origin": "number",
+      "code": "too_big",
+      "maximum": 1000000,
+      "inclusive": true,
+      "path": [
+        "walls",
+        6,
+        "b",
+        0
+      ],
+      "message": "Too big: expected number to be <=1000000"
+    },
+    {
+      "origin": "number",
+      "code": "too_big",
+      "maximum": 1000000,
+      "inclusive": true,
+      "path": [
+        "walls",
+        7,
+        "a",
+        0
+      ],
+      "message": "Too big: expected number to be <=1000000"
+    }
+  ]
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parametersLimit.test.ts:90:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\parametersLimit.test.ts:95:1
+not ok a wall length typed for a new length parameter that would end past the limit is refused in a sentence naming the parameter (addWallLength) (1.3666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '[\n' +
+  +   '  {\n' +
+  +   '    "origin": "number",\n' +
+  +   '    "code": "too_big",\n' +
+  +   '    "maximum": 1000000,\n' +
+  +   '    "inclusive": true,\n' +
+  +   '    "path": [\n' +
+  +   '      "walls",\n' +
+  +   '      5,\n' +
+  +   '      "b",\n' +
+  +   '      0\n' +
+  +   '    ],\n' +
+  +   '    "message": "Too big: expected number to be <=1000000"\n' +
+  +   '  }\n' +
+  +   ']'
+  - 'Making Run 999999 mm would put the end of Wall 6 at x = 1,399,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Run.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parametersLimit.test.ts:99:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '[\n  {\n    "origin": "number",\n    "code": "too_big",\n    "maximum": 1000000,\n    "inclusive": true,\n    "path": [\n      "walls",\n      5,\n      "b",\n      0\n    ],\n    "message": "Too big: expected number to be <=1000000"\n  }\n]',
+    expected: 'Making Run 999999 mm would put the end of Wall 6 at x = 1,399,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Run.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\parametersLimit.test.ts:105:1
+not ok a formula that works a parameter out to a value that would drive a wall past the limit is refused in a sentence naming the formula (setParameterFormula) (2.3757ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '[\n' +
+  +   '  {\n' +
+  +   '    "origin": "number",\n' +
+  +   '    "code": "too_big",\n' +
+  +   '    "maximum": 1000000,\n' +
+  +   '    "inclusive": true,\n' +
+  +   '    "path": [\n' +
+  +   '      "walls",\n' +
+  +   '      5,\n' +
+  +   '      "b",\n' +
+  +   '      0\n' +
+  +   '    ],\n' +
+  +   '    "message": "Too big: expected number to be <=1000000"\n' +
+  +   '  }\n' +
+  +   ']'
+  - 'Giving Run the formula Big * 1 would put the end of Wall 6 at x = 1,300,000 mm, past the 1,000,000 mm a design can reach from its origin. Change the formula or the parameters it uses.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parametersLimit.test.ts:111:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '[\n  {\n    "origin": "number",\n    "code": "too_big",\n    "maximum": 1000000,\n    "inclusive": true,\n    "path": [\n      "walls",\n      5,\n      "b",\n      0\n    ],\n    "message": "Too big: expected number to be <=1000000"\n  }\n]',
+    expected: 'Giving Run the formula Big * 1 would put the end of Wall 6 at x = 1,300,000 mm, past the 1,000,000 mm a design can reach from its origin. Change the formula or the parameters it uses.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\parametersLimit.test.ts:115:1
+not ok a new rectangle room whose corner and width reach past the limit is refused in a sentence (addRectangleRoom) (1.1937ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^Making the room Wide by Deep would put the end of Wall \d+ at x = 1,003,000 mm, past the 1,000,000 mm a design can reach from its origin\. Choose a smaller width or depth, or a corner nearer the origin\.$/. Input:
+  
+  '[\n' +
+    '  {\n' +
+    '    "origin": "number",\n' +
+    '    "code": "too_big",\n' +
+    '    "maximum": 1000000,\n' +
+    '    "inclusive": true,\n' +
+    '    "path": [\n' +
+    '      "walls",\n' +
+    '      5,\n' +
+    '      "b",\n' +
+    '      0\n' +
+    '    ],\n' +
+    '    "message": "Too big: expected number to be <=1000000"\n' +
+    '  },\n' +
+    '  {\n' +
+    '    "origin": "number",\n' +
+    '    "code": "too_big",\n' +
+    '    "maximum": 1000000,\n' +
+    '    "inclusive": true,\n' +
+    '    "path": [\n' +
+    '      "walls",\n' +
+    '      6,\n' +
+    '      "a",\n' +
+    '      0\n' +
+    '    ],\n' +
+    '    "message": "Too big: expected number to be <=1000000"\n' +
+    '  },\n' +
+    '  {\n' +
+    '    "origin": "number",\n' +
+    '    "code": "too_big",\n' +
+    '    "maximum": 1000000,\n' +
+    '    "inclusive": true,\n' +
+    '    "path": [\n' +
+    '      "walls",\n' +
+    '      6,\n' +
+    '      "b",\n' +
+    '      0\n' +
+    '    ],\n' +
+    '    "message": "Too big: expected number to be <=1000000"\n' +
+    '  },\n' +
+    '  {\n' +
+    '    "origin": "number",\n' +
+    '    "code": "too_big",\n' +
+    '    "maximum": 1000000,\n' +
+    '    "inclusive": true,\n' +
+    '    "path": [\n' +
+    '      "walls",\n' +
+    '      7,\n' +
+    '      "a",\n' +
+    '      0\n' +
+    '    ],\n' +
+    '    "message": "Too big: expected number to be <=1000000"\n' +
+    '  }\n' +
+    ']'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parametersLimit.test.ts:119:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '[\n  {\n    "origin": "number",\n    "code": "too_big",\n    "maximum": 1000000,\n    "inclusive": true,\n    "path": [\n      "walls",\n      5,\n      "b",\n      0\n    ],\n    "message": "Too big: expected number to be <=1000000"\n  },\n  {\n    "origin": "number",\n    "code": "too_big",\n    "maximum": 1000000,\n    "inclusive": true,\n    "path": [\n      "walls",\n      6,\n      "a",\n      0\n    ],\n    "message": "Too big: expected number to be <=1000000"\n  },\n  {\n    "origin": "number",\n    "code": "too_big",\n    "maximum": 1000000,\n    "inclusive": true,\n    "path": [\n      "walls",\n      6,\n      "b",\n      0\n    ],\n    "message": "Too big: expected number to be <=1000000"\n  },\n  {\n    "origin": "number",\n    "code": "too_big",\n    "maximum": 1000000,\n    "inclusive": true,\n    "path": [\n      "walls",\n      7,\n      "a",\n      0\n    ],\n    "message": "Too big: expected number to be <=1000000"\n  }\n]',
+    expected: /^Making the room Wide by Deep would put the end of Wall \d+ at x = 1,003,000 mm, past the 1,000,000 mm a design can reach from its origin\. Choose a smaller width or depth, or a corner nearer the origin\.$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\parametersLimit.test.ts:124:1
+not ok an offset wall whose distance would put it past the limit is refused in a sentence on the side that reaches past, and accepted on the side that does not (addOffsetWall) (4.719ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^Making Gap 999999 mm would put the (start|end) of Wall \d+ at y = 1,004,999 mm, past the 1,000,000 mm a design can reach from its origin\. Choose a smaller distance\.$/. Input:
+  
+  '[\n' +
+    '  {\n' +
+    '    "origin": "number",\n' +
+    '    "code": "too_big",\n' +
+    '    "maximum": 1000000,\n' +
+    '    "inclusive": true,\n' +
+    '    "path": [\n' +
+    '      "walls",\n' +
+    '      6,\n' +
+    '      "a",\n' +
+    '      1\n' +
+    '    ],\n' +
+    '    "message": "Too big: expected number to be <=1000000"\n' +
+    '  },\n' +
+    '  {\n' +
+    '    "origin": "number",\n' +
+    '    "code": "too_big",\n' +
+    '    "maximum": 1000000,\n' +
+    '    "inclusive": true,\n' +
+    '    "path": [\n' +
+    '      "walls",\n' +
+    '      6,\n' +
+    '      "b",\n' +
+    '      1\n' +
+    '    ],\n' +
+    '    "message": "Too big: expected number to be <=1000000"\n' +
+    '  }\n' +
+    ']'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parametersLimit.test.ts:133:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '[\n  {\n    "origin": "number",\n    "code": "too_big",\n    "maximum": 1000000,\n    "inclusive": true,\n    "path": [\n      "walls",\n      6,\n      "a",\n      1\n    ],\n    "message": "Too big: expected number to be <=1000000"\n  },\n  {\n    "origin": "number",\n    "code": "too_big",\n    "maximum": 1000000,\n    "inclusive": true,\n    "path": [\n      "walls",\n      6,\n      "b",\n      1\n    ],\n    "message": "Too big: expected number to be <=1000000"\n  }\n]',
+    expected: /^Making Gap 999999 mm would put the (start|end) of Wall \d+ at y = 1,004,999 mm, past the 1,000,000 mm a design can reach from its origin\. Choose a smaller distance\.$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\parametersLimit.test.ts:136:1
+not ok a relation that would put a wall past the limit is refused in a sentence naming the relation (addWallRelation) (1.8339ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^Keeping Wall A .*Wall C would put the end of Wall A at x = 1,010,000 mm, past the 1,000,000 mm a design can reach from its origin\. Choose another wall or another relation\.$/. Input:
+  
+  '[\n' +
+    '  {\n' +
+    '    "origin": "number",\n' +
+    '    "code": "too_big",\n' +
+    '    "maximum": 1000000,\n' +
+    '    "inclusive": true,\n' +
+    '    "path": [\n' +
+    '      "walls",\n' +
+    '      5,\n' +
+    '      "b",\n' +
+    '      0\n' +
+    '    ],\n' +
+    '    "message": "Too big: expected number to be <=1000000"\n' +
+    '  }\n' +
+    ']'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parametersLimit.test.ts:143:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '[\n  {\n    "origin": "number",\n    "code": "too_big",\n    "maximum": 1000000,\n    "inclusive": true,\n    "path": [\n      "walls",\n      5,\n      "b",\n      0\n    ],\n    "message": "Too big: expected number to be <=1000000"\n  }\n]',
+    expected: /^Keeping Wall A .*Wall C would put the end of Wall A at x = 1,010,000 mm, past the 1,000,000 mm a design can reach from its origin\. Choose another wall or another relation\.$/,
+    operator: 'match',
+    diff: 'simple'
+  }

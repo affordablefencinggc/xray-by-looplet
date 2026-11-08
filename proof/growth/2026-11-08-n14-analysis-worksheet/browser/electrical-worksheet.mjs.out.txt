@@ -1,0 +1,19 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.scrollIntoViewIfNeeded: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('.industry-workbench').locator('form[data-electrical-worksheet]').locator('fieldset:has(> legend:text-is("Run 1"))').getByLabel('Nominal voltage (V)', { exact: true })
+
+    at fill (C:\repos\xray-engine-w-editor\proof\growth\2026-11-08-n14-analysis-worksheet\browser\electrical-worksheet.mjs:55:58)
+    at operand (C:\repos\xray-engine-w-editor\proof\growth\2026-11-08-n14-analysis-worksheet\browser\electrical-worksheet.mjs:90:11)
+    at runOne (C:\repos\xray-engine-w-editor\proof\growth\2026-11-08-n14-analysis-worksheet\browser\electrical-worksheet.mjs:93:9)
+    at async file:///C:/repos/xray-engine-w-editor/proof/growth/2026-11-08-n14-analysis-worksheet/browser/electrical-worksheet.mjs:440:26 {
+  log: [
+    `  - waiting for locator('.industry-workbench').locator('form[data-electrical-worksheet]').locator('fieldset:has(> legend:text-is("Run 1"))').getByLabel('Nominal voltage (V)', { exact: true })`
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.19.0

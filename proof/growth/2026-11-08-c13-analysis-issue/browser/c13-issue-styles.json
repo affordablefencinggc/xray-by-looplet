@@ -1,0 +1,683 @@
+{
+  "schema": "xray.c13.issue-styles/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-07T22:17:03.047Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "213239c91aef0f30df4271b99c94a455f1ade52b",
+    "subject": "docs(register): wave 105: C-08 naming follow-ups (one convention for every name on a Transform card, test first, twelve breaks caught) and the C-12 analysis (all six cited journeys run unchanged and held); both stay partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Cut outlines is declared #112233 at 0.5 mm",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a colour that is not six hex digits is refused with a reason",
+              "ok": true,
+              "detail": "A colour is six hex digits such as #112233. Nothing was saved."
+            },
+            {
+              "name": "only the colour box is marked invalid, not the weight box beside it",
+              "ok": true,
+              "detail": "colour true, weight null"
+            },
+            {
+              "name": "the refused box is drawn with the refusal border and its neighbour is not",
+              "ok": true,
+              "detail": "refused rgb(140, 47, 31), neighbour rgb(174, 164, 147)"
+            },
+            {
+              "name": "the refused word is still in its box, so it can be corrected",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the refused row is clear of the header for the capture",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a weight outside 0.05 to 2 mm is refused with a reason",
+              "ok": true,
+              "detail": "A line weight is between 0.05 and 2 mm on paper. Nothing was saved."
+            },
+            {
+              "name": "now only the weight box is marked, and the earlier refused word has gone from the colour box",
+              "ok": true,
+              "detail": "weight true, colour null, colour box \"#112233\""
+            },
+            {
+              "name": "a valid colour saves and the row says so",
+              "ok": true,
+              "detail": "Saved. The paper preview and the next PDF export use it."
+            },
+            {
+              "name": "the refused weight is not left behind beside the Saved note: the box shows the stored 0.5 and nothing is marked",
+              "ok": true,
+              "detail": "weight box \"0.5\""
+            },
+            {
+              "name": "the stored weight is still 0.5 mm",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "three styles are declared for the issue",
+              "ok": true,
+              "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+            },
+            {
+              "name": "the issued PDF set names the declared styles in its keywords",
+              "ok": true,
+              "detail": "plotstyle:wall:#112233:0.5mm plotstyle:dimension:#aa1100:0.18mm plotstyle:text:#005588"
+            },
+            {
+              "name": "the issued PDF set draws the cut outlines in #112233 at 0.5 mm (1.417 pt), as the live preview did",
+              "ok": true,
+              "detail": "pdf 15, preview 15"
+            },
+            {
+              "name": "the issue is recorded with its styles in the saved design",
+              "ok": true,
+              "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+            },
+            {
+              "name": "the live design no longer declares any style",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the live preview is back to the default inks",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the saved issue opens as a historical sheet",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the historical preview draws the cut outlines in the issued #112233 at 0.5 mm although the live design has none",
+              "ok": true,
+              "detail": "[\"#112233|25\"]"
+            },
+            {
+              "name": "it draws the dimension lines in #aa1100 and the text in #005588",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it draws no cut outline in the default ink",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the top of the historical paper preview is clear of the header for the capture",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the recreated issued PDF draws the cut outlines in #112233 at 0.5 mm, the dimension lines in #aa1100 and the text in #005588",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it names the issued styles in its keywords",
+              "ok": true,
+              "detail": "plotstyle:wall:#112233:0.5mm plotstyle:dimension:#aa1100:0.18mm plotstyle:text:#005588"
+            },
+            {
+              "name": "the recreated PDF has the same number of issued-ink cut outlines as the set that was issued",
+              "ok": true,
+              "detail": "15 vs 15"
+            },
+            {
+              "name": "back on the live design the preview is still the default",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Cut outlines is declared #112233 at 0.5 mm",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a colour that is not six hex digits is refused with a reason",
+              "ok": true,
+              "detail": "A colour is six hex digits such as #112233. Nothing was saved."
+            },
+            {
+              "name": "only the colour box is marked invalid, not the weight box beside it",
+              "ok": true,
+              "detail": "colour true, weight null"
+            },
+            {
+              "name": "the refused box is drawn with the refusal border and its neighbour is not",
+              "ok": true,
+              "detail": "refused rgb(140, 47, 31), neighbour rgb(174, 164, 147)"
+            },
+            {
+              "name": "the refused word is still in its box, so it can be corrected",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the refused row is clear of the header for the capture",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a weight outside 0.05 to 2 mm is refused with a reason",
+              "ok": true,
+              "detail": "A line weight is between 0.05 and 2 mm on paper. Nothing was saved."
+            },
+            {
+              "name": "now only the weight box is marked, and the earlier refused word has gone from the colour box",
+              "ok": true,
+              "detail": "weight true, colour null, colour box \"#112233\""
+            },
+            {
+              "name": "a valid colour saves and the row says so",
+              "ok": true,
+              "detail": "Saved. The paper preview and the next PDF export use it."
+            },
+            {
+              "name": "the refused weight is not left behind beside the Saved note: the box shows the stored 0.5 and nothing is marked",
+              "ok": true,
+              "detail": "weight box \"0.5\""
+            },
+            {
+              "name": "the stored weight is still 0.5 mm",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "three styles are declared for the issue",
+              "ok": true,
+              "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+            },
+            {
+              "name": "the issued PDF set names the declared styles in its keywords",
+              "ok": true,
+              "detail": "plotstyle:wall:#112233:0.5mm plotstyle:dimension:#aa1100:0.18mm plotstyle:text:#005588"
+            },
+            {
+              "name": "the issued PDF set draws the cut outlines in #112233 at 0.5 mm (1.417 pt), as the live preview did",
+              "ok": true,
+              "detail": "pdf 15, preview 15"
+            },
+            {
+              "name": "the issue is recorded with its styles in the saved design",
+              "ok": true,
+              "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+            },
+            {
+              "name": "the live design no longer declares any style",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the live preview is back to the default inks",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the saved issue opens as a historical sheet",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the historical preview draws the cut outlines in the issued #112233 at 0.5 mm although the live design has none",
+              "ok": true,
+              "detail": "[\"#112233|25\"]"
+            },
+            {
+              "name": "it draws the dimension lines in #aa1100 and the text in #005588",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it draws no cut outline in the default ink",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the top of the historical paper preview is clear of the header for the capture",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the recreated issued PDF draws the cut outlines in #112233 at 0.5 mm, the dimension lines in #aa1100 and the text in #005588",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it names the issued styles in its keywords",
+              "ok": true,
+              "detail": "plotstyle:wall:#112233:0.5mm plotstyle:dimension:#aa1100:0.18mm plotstyle:text:#005588"
+            },
+            {
+              "name": "the recreated PDF has the same number of issued-ink cut outlines as the set that was issued",
+              "ok": true,
+              "detail": "15 vs 15"
+            },
+            {
+              "name": "back on the live design the preview is still the default",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the colour box refused as the word red, drawn with the refusal border; the weight box beside it is not marked",
+      "file": "runs/desktop-1280x800/01-refused-colour-marked.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 91875,
+      "sha256": "dda4a14c4bcf8566b813da4a84f543d4fb48304e73daa232354b8a3db165a8c2"
+    },
+    {
+      "kind": "after a valid colour is saved the row says Saved, the weight box shows the stored 0.5 and nothing is marked",
+      "file": "runs/desktop-1280x800/02-saved-after-refusal.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 91815,
+      "sha256": "4003545224ff1ef66be542544583cc0db3261b11ffe2d17fc8ee56f0bc85a296"
+    },
+    {
+      "kind": "the saved issue opened after the live styles were reset: its walls are still drawn in the issued ink",
+      "file": "runs/desktop-1280x800/03-issued-preview-keeps-styles.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 57051,
+      "sha256": "b3c60f446ef7c527595ee4b2be41295e862330067004b1cbe9ceb13f67e36b20"
+    },
+    {
+      "kind": "the colour box refused as the word red, drawn with the refusal border; the weight box beside it is not marked",
+      "file": "runs/tablet-834x1112/01-refused-colour-marked.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 86497,
+      "sha256": "fe615927e7d4eead63df95aba30067eb00a7486348418ddb13e10b99d74aeab1"
+    },
+    {
+      "kind": "after a valid colour is saved the row says Saved, the weight box shows the stored 0.5 and nothing is marked",
+      "file": "runs/tablet-834x1112/02-saved-after-refusal.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 86502,
+      "sha256": "8259f4169bba4c013b088ddea1ca90d5f05718e5d7d482ab0bb57cd628f117eb"
+    },
+    {
+      "kind": "the saved issue opened after the live styles were reset: its walls are still drawn in the issued ink",
+      "file": "runs/tablet-834x1112/03-issued-preview-keeps-styles.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 81035,
+      "sha256": "68344f0e44230c74d52359f5ecfacc3e5e21f16a0c3817fa9d0b82cc081d7845"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Cut outlines is declared #112233 at 0.5 mm",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a colour that is not six hex digits is refused with a reason",
+          "ok": true,
+          "detail": "A colour is six hex digits such as #112233. Nothing was saved."
+        },
+        {
+          "name": "only the colour box is marked invalid, not the weight box beside it",
+          "ok": true,
+          "detail": "colour true, weight null"
+        },
+        {
+          "name": "the refused box is drawn with the refusal border and its neighbour is not",
+          "ok": true,
+          "detail": "refused rgb(140, 47, 31), neighbour rgb(174, 164, 147)"
+        },
+        {
+          "name": "the refused word is still in its box, so it can be corrected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the refused row is clear of the header for the capture",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a weight outside 0.05 to 2 mm is refused with a reason",
+          "ok": true,
+          "detail": "A line weight is between 0.05 and 2 mm on paper. Nothing was saved."
+        },
+        {
+          "name": "now only the weight box is marked, and the earlier refused word has gone from the colour box",
+          "ok": true,
+          "detail": "weight true, colour null, colour box \"#112233\""
+        },
+        {
+          "name": "a valid colour saves and the row says so",
+          "ok": true,
+          "detail": "Saved. The paper preview and the next PDF export use it."
+        },
+        {
+          "name": "the refused weight is not left behind beside the Saved note: the box shows the stored 0.5 and nothing is marked",
+          "ok": true,
+          "detail": "weight box \"0.5\""
+        },
+        {
+          "name": "the stored weight is still 0.5 mm",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "three styles are declared for the issue",
+          "ok": true,
+          "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+        },
+        {
+          "name": "the issued PDF set names the declared styles in its keywords",
+          "ok": true,
+          "detail": "plotstyle:wall:#112233:0.5mm plotstyle:dimension:#aa1100:0.18mm plotstyle:text:#005588"
+        },
+        {
+          "name": "the issued PDF set draws the cut outlines in #112233 at 0.5 mm (1.417 pt), as the live preview did",
+          "ok": true,
+          "detail": "pdf 15, preview 15"
+        },
+        {
+          "name": "the issue is recorded with its styles in the saved design",
+          "ok": true,
+          "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+        },
+        {
+          "name": "the live design no longer declares any style",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the live preview is back to the default inks",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the saved issue opens as a historical sheet",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the historical preview draws the cut outlines in the issued #112233 at 0.5 mm although the live design has none",
+          "ok": true,
+          "detail": "[\"#112233|25\"]"
+        },
+        {
+          "name": "it draws the dimension lines in #aa1100 and the text in #005588",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it draws no cut outline in the default ink",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the top of the historical paper preview is clear of the header for the capture",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the recreated issued PDF draws the cut outlines in #112233 at 0.5 mm, the dimension lines in #aa1100 and the text in #005588",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it names the issued styles in its keywords",
+          "ok": true,
+          "detail": "plotstyle:wall:#112233:0.5mm plotstyle:dimension:#aa1100:0.18mm plotstyle:text:#005588"
+        },
+        {
+          "name": "the recreated PDF has the same number of issued-ink cut outlines as the set that was issued",
+          "ok": true,
+          "detail": "15 vs 15"
+        },
+        {
+          "name": "back on the live design the preview is still the default",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Cut outlines is declared #112233 at 0.5 mm",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a colour that is not six hex digits is refused with a reason",
+          "ok": true,
+          "detail": "A colour is six hex digits such as #112233. Nothing was saved."
+        },
+        {
+          "name": "only the colour box is marked invalid, not the weight box beside it",
+          "ok": true,
+          "detail": "colour true, weight null"
+        },
+        {
+          "name": "the refused box is drawn with the refusal border and its neighbour is not",
+          "ok": true,
+          "detail": "refused rgb(140, 47, 31), neighbour rgb(174, 164, 147)"
+        },
+        {
+          "name": "the refused word is still in its box, so it can be corrected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the refused row is clear of the header for the capture",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a weight outside 0.05 to 2 mm is refused with a reason",
+          "ok": true,
+          "detail": "A line weight is between 0.05 and 2 mm on paper. Nothing was saved."
+        },
+        {
+          "name": "now only the weight box is marked, and the earlier refused word has gone from the colour box",
+          "ok": true,
+          "detail": "weight true, colour null, colour box \"#112233\""
+        },
+        {
+          "name": "a valid colour saves and the row says so",
+          "ok": true,
+          "detail": "Saved. The paper preview and the next PDF export use it."
+        },
+        {
+          "name": "the refused weight is not left behind beside the Saved note: the box shows the stored 0.5 and nothing is marked",
+          "ok": true,
+          "detail": "weight box \"0.5\""
+        },
+        {
+          "name": "the stored weight is still 0.5 mm",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "three styles are declared for the issue",
+          "ok": true,
+          "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+        },
+        {
+          "name": "the issued PDF set names the declared styles in its keywords",
+          "ok": true,
+          "detail": "plotstyle:wall:#112233:0.5mm plotstyle:dimension:#aa1100:0.18mm plotstyle:text:#005588"
+        },
+        {
+          "name": "the issued PDF set draws the cut outlines in #112233 at 0.5 mm (1.417 pt), as the live preview did",
+          "ok": true,
+          "detail": "pdf 15, preview 15"
+        },
+        {
+          "name": "the issue is recorded with its styles in the saved design",
+          "ok": true,
+          "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+        },
+        {
+          "name": "the live design no longer declares any style",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the live preview is back to the default inks",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the saved issue opens as a historical sheet",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the historical preview draws the cut outlines in the issued #112233 at 0.5 mm although the live design has none",
+          "ok": true,
+          "detail": "[\"#112233|25\"]"
+        },
+        {
+          "name": "it draws the dimension lines in #aa1100 and the text in #005588",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it draws no cut outline in the default ink",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the top of the historical paper preview is clear of the header for the capture",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the recreated issued PDF draws the cut outlines in #112233 at 0.5 mm, the dimension lines in #aa1100 and the text in #005588",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it names the issued styles in its keywords",
+          "ok": true,
+          "detail": "plotstyle:wall:#112233:0.5mm plotstyle:dimension:#aa1100:0.18mm plotstyle:text:#005588"
+        },
+        {
+          "name": "the recreated PDF has the same number of issued-ink cut outlines as the set that was issued",
+          "ok": true,
+          "detail": "15 vs 15"
+        },
+        {
+          "name": "back on the live design the preview is still the default",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-07T22:18:05.574Z"
+}

@@ -1,0 +1,25 @@
+--- 2026-11-08-n01-analysis-walk39-a/h1/item-a-proof.mjs	2026-11-08 11:16:15.011386000 +1000
++++ 2026-11-08-n01-analysis-walk39-a-derived/h1/item-a-proof.mjs	2026-11-08 11:38:57.998827700 +1000
+@@ -1,3 +1,4 @@
++// DERIVED COPY (N-01 analysis, 2026-11-08): the original item-a-proof.mjs, with the voltage run field label used to FILL the field changed from "Nominal voltage (V)" to its current word "Supply nominal voltage (V)" (one place; the refusal sentence still says "Nominal voltage (V) source reference", so the later check keeps the old word) and the failure message of the five-references check extended with the refusal text the page shows. Exact change in diffs/item-a-proof.mjs.diff. Nothing else differs.
+ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+ import { join } from "node:path";
+ import { chromium } from "playwright";
+@@ -79,7 +80,7 @@
+ }
+ async function voltageValues(run) {
+   await run.getByLabel("Circuit", exact).fill("R1");
+-  const fields = [["Nominal voltage (V)", "400"], ["Load current (A)", "10.4"], ["Route length (m)", "32"], ["Cable drop (mV per amp per metre)", "5.0"], ["Allowed drop (% of nominal)", "5"]];
++  const fields = [["Supply nominal voltage (V)", "400"], ["Load current (A)", "10.4"], ["Route length (m)", "32"], ["Cable drop (mV per amp per metre)", "5.0"], ["Allowed drop (% of nominal)", "5"]];
+   for (const [label, value] of fields) await run.getByLabel(label, exact).fill(value);
+ }
+ 
+@@ -153,7 +154,7 @@
+       const diagramCount = await form(p).locator("[data-electrical-single-line] svg").count();
+       const previousNotice = await form(p).locator("[data-electrical-previous-sections]").count();
+       const focused = await alert.evaluate((n) => document.activeElement === n);
+-      assert(named.every((x) => x.present) && (alertText.match(/source reference/g) ?? []).length === 5, "Refusal did not name all five missing source references.");
++      assert(named.every((x) => x.present) && (alertText.match(/source reference/g) ?? []).length === 5, "Refusal did not name all five missing source references. Text now: " + alertText);
+       assert(focused, "Refusal alert was not focused.");
+       assert(resultCount === 1 && loadAfter.includes("7.2 kW") && diagramCount === 1, "Refusal hid previous load or diagram results.");
+       assert(previousNotice === 1, "Previous full-result status is missing.");

@@ -1,0 +1,61 @@
+N-14 probe 3: the test result CSV import on the cells a spreadsheet or a tester export produces (all or nothing, one sentence per bad line)
+Header used unless stated: circuit,test,value,unit,date,instrument id,tested by
+
+A. the date cell
+  date "2026-10-01"                              KEPT    value "2.5", unit "MOhm", date "2026-10-01", tester "Synthetic Tester", id "synthetic-tests:line 2"
+  date "2028-02-29"                              KEPT    value "2.5", unit "MOhm", date "2028-02-29", tester "Synthetic Tester", id "synthetic-tests:line 2"
+  date "2026-02-29"                              REFUSED Line 2: the date "2026-02-29" is not a real date written YYYY-MM-DD.
+  date "2026-02-30"                              REFUSED Line 2: the date "2026-02-30" is not a real date written YYYY-MM-DD.
+  date "2026-13-01"                              REFUSED Line 2: the date "2026-13-01" is not a real date written YYYY-MM-DD.
+  date "2026-2-3"                                REFUSED Line 2: the date "2026-2-3" is not a real date written YYYY-MM-DD.
+  date "03/02/2026"                              REFUSED Line 2: the date "03/02/2026" is not a real date written YYYY-MM-DD.
+  date "3 Oct 2026"                              REFUSED Line 2: the date "3 Oct 2026" is not a real date written YYYY-MM-DD.
+  date "20261001"                                REFUSED Line 2: the date "20261001" is not a real date written YYYY-MM-DD.
+  date "2026-10-01 "                             KEPT    value "2.5", unit "MOhm", date "2026-10-01", tester "Synthetic Tester", id "synthetic-tests:line 2"
+  date "2026-10-01T09:30"                        REFUSED Line 2: the date "2026-10-01T09:30" is not a real date written YYYY-MM-DD.
+  date ""                                        REFUSED Line 2: the date is blank. It is not guessed.
+
+B. the value cell
+  value "2.5"                                    KEPT    value "2.5", unit "MOhm", date "2026-10-01", tester "Synthetic Tester", id "synthetic-tests:line 2"
+  value ".5"                                     KEPT    value ".5", unit "MOhm", date "2026-10-01", tester "Synthetic Tester", id "synthetic-tests:line 2"
+  value "5."                                     KEPT    value "5.", unit "MOhm", date "2026-10-01", tester "Synthetic Tester", id "synthetic-tests:line 2"
+  value "0"                                      KEPT    value "0", unit "MOhm", date "2026-10-01", tester "Synthetic Tester", id "synthetic-tests:line 2"
+  value "2,5"                                    REFUSED Line 2: the row has 8 fields but the header has 7.
+  value "1,000"                                  REFUSED Line 2: the row has 8 fields but the header has 7.
+  value "1e3"                                    REFUSED Line 2: the value "1e3" is not a plain number, so the row was not imported. Unknown is never turned into zero.
+  value "-1"                                     REFUSED Line 2: the value "-1" is not a plain number, so the row was not imported. Unknown is never turned into zero.
+  value "+2"                                     REFUSED Line 2: the value "+2" is not a plain number, so the row was not imported. Unknown is never turned into zero.
+  value "Unknown"                                REFUSED Line 2: the value "Unknown" is not a plain number, so the row was not imported. Unknown is never turned into zero.
+  value "N/A"                                    REFUSED Line 2: the value "N/A" is not a plain number, so the row was not imported. Unknown is never turned into zero.
+  value ">200"                                   REFUSED Line 2: the value ">200" is not a plain number, so the row was not imported. Unknown is never turned into zero.
+  value "200+"                                   REFUSED Line 2: the value "200+" is not a plain number, so the row was not imported. Unknown is never turned into zero.
+  value "2.5 MOhm"                               REFUSED Line 2: the value "2.5 MOhm" is not a plain number, so the row was not imported. Unknown is never turned into zero.
+  value "OL"                                     REFUSED Line 2: the value "OL" is not a plain number, so the row was not imported. Unknown is never turned into zero.
+  value ""                                       REFUSED Line 2: the value is blank. A blank is not taken as zero, so the row was not imported.
+
+C. the other cells
+  circuit blank                                  REFUSED Line 2: the circuit is blank. It is not guessed.
+  test blank                                     REFUSED Line 2: the test is blank. It is not guessed.
+  unit blank                                     REFUSED Line 2: the unit is blank. It is not guessed.
+  instrument id blank                            REFUSED Line 2: the instrument id is blank. It is not guessed.
+  unit written with a Greek capital omega: M(omega) KEPT    value "2.5", unit "M\u03a9", date "2026-10-01", tester "Synthetic Tester", id "synthetic-tests:line 2"
+  circuit written c1 (lower case)                KEPT    value "2.5", unit "MOhm", date "2026-10-01", tester "Synthetic Tester", id "synthetic-tests:line 2"
+  circuit with a trailing zero-width space       KEPT    value "2.5", unit "MOhm", date "2026-10-01", tester "Synthetic Tester", id "synthetic-tests:line 2"
+
+D. the tester
+  tested by column present and filled            KEPT    value "2.5", unit "MOhm", date "2026-10-01", tester "Synthetic Tester", id "synthetic-tests:line 2"
+  tested by column present and blank             REFUSED Line 2: the "tested by" is blank. It is not filled from anywhere else.
+  no tested by column, no name typed in the box  REFUSED There is no tester name: add a "tested by" column to the file, or type the tester in the "Tested by for rows without a tester column" box. A name is never guessed.
+  no tested by column, a name typed in the box   KEPT    value "2.5", unit "MOhm", date "2026-10-01", tester "Box Tester", id "synthetic-tests:line 2"
+
+E. the file and the header
+  with a byte-order mark                         KEPT    value "2.5", unit "MOhm", date "2026-10-01", tester "Synthetic Tester", id "synthetic-tests:line 2"
+  CRLF line ends                                 KEPT    value "2.5", unit "MOhm", date "2026-10-01", tester "Synthetic Tester", id "synthetic-tests:line 2"
+  header in capitals                             KEPT    value "2.5", unit "MOhm", date "2026-10-01", tester "Synthetic Tester", id "synthetic-tests:line 2"
+  semicolon separated                            REFUSED Line 1: the header has no "circuit" column. The columns are circuit, test, value, unit, date, instrument id, and optionally tested by.
+  header 'Instrument' instead of 'instrument id' REFUSED Line 1: the header has no "instrument id" column. The columns are circuit, test, value, unit, date, instrument id, and optionally tested by.
+  an extra column 'notes'                        REFUSED Line 1: column 8 is "notes", which this import does not read. It is not skipped silently: remove it or rename it.
+  a title line above the header                  REFUSED Line 1: the header has no "circuit" column. The columns are circuit, test, value, unit, date, instrument id, and optionally tested by.
+  the same file imported twice                   REFUSED Line 2: a test result named "synthetic-tests:line 2" is already in the list, so this file looks already imported. Remove those results first, or rename the file.
+  2001 rows                                      REFUSED This would make 2001 test results, and the list holds at most 2000. Nothing was imported.
+  2000 rows                                      KEPT 2000
