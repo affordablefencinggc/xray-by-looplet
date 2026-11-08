@@ -1,0 +1,8 @@
+N-14 probe 2: the test handover against a plain recount of the same records (400 seeded worksheets, a quarter of them built clean on purpose)
+400 worksheets calculated, 0 refused or without a handover section.
+Findings the recount expected over all worksheets: duplicate-requirement 112, duplicate-result-id 175, duplicate-instrument-id 110, result-for-unrequired-test 523, required-test-has-no-result 536, unit-differs-from-limit 121, result-fails-limit 263, unknown-instrument 416, instrument-calibration-expired-at-test 165.
+Worksheets the recount found complete (no findings): 112 of 400; 112 were built clean on purpose and 112 of those were recounted complete (all should be); the rest are random.
+
+O1  requiredCount equals the distinct (circuit, test) requirements and passedCount equals the recount: held in all 400
+O2  the count of each finding kind equals the recount: held in all 400
+O3  handoverComplete is true exactly when the recount finds nothing: held in all 400
