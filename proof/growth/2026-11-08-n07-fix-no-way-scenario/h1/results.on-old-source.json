@@ -1,0 +1,57 @@
+{
+  "schema": "xray.electrical.n07-no-way-scenario/v1",
+  "startedAt": "2026-11-08T10:25:42.891Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "headless": true,
+  "source": {
+    "branch": "feature/fix-electrical-n07-1108",
+    "commit": "0d49ce893cc59e944bb8d946adba710c82a65f33",
+    "fileStatus": "M src/studio/industries/electrical/circuitBoardJoin.ts"
+  },
+  "fixture": "Synthetic board DB-1 (12 ways), circuits C1, C2, C4 on their ways and a three-phase C3 (6 kW) with no way; no source plan, no external standard.",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "browser-is-headless",
+          "pass": true
+        },
+        {
+          "id": "seed-written-to-the-saved-draft",
+          "pass": true
+        },
+        {
+          "id": "no-way-the-join-names-the-omission-once",
+          "pass": true,
+          "detail": "Circuits against board ways The load schedule and the board schedule do not agree. Circuit C3 is on board DB-1 in the load schedule but has no way in the board schedule. Three-phase circuit C3 has no way recorded for phase L1 on board DB-1. Three-phase circuit C3 has no way recorded for phase L2 on board DB-1. Three-phase circuit C3 has no way recorded for phase L3 on board DB-1. This compares the circuits you listed"
+        },
+        {
+          "id": "no-way-no-finding-for-phase-L1-L2-or-L3",
+          "pass": false,
+          "detail": "Circuits against board ways The load schedule and the board schedule do not agree. Circuit C3 is on board DB-1 in the load schedule but has no way in the board schedule. Three-phase circuit C3 has no way recorded for phase L1 on board DB-1. Three-phase circuit C3 has no way recorded for phase L2 on board DB-1. Three-phase circuit C3 has no way recorded for phase L3 on board DB-1. This compares the circuits you listed"
+        }
+      ],
+      "screenshots": []
+    }
+  ],
+  "browserErrors": [],
+  "httpFailures": [],
+  "finishedAt": "2026-11-08T10:25:46.984Z",
+  "verdict": "failed",
+  "failure": "desktop-1280x800: no-way-no-finding-for-phase-L1-L2-or-L3 \"Circuits against board ways The load schedule and the board schedule do not agree. Circuit C3 is on board DB-1 in the load schedule but has no way in the board schedule. Three-phase circuit C3 has no way recorded for phase L1 on board DB-1. Three-phase circuit C3 has no way recorded for phase L2 on board DB-1. Three-phase circuit C3 has no way recorded for phase L3 on board DB-1. This compares the circuits you listed\"",
+  "summary": [
+    {
+      "viewport": "desktop-1280x800",
+      "checks": 4,
+      "passed": 3,
+      "screenshots": 0
+    }
+  ]
+}
