@@ -1,0 +1,67 @@
+C-11 limit sentence: deliberate breaks of parameters.ts against src/studio/architect/parametersLimit.test.ts
+parameters.ts SHA-256 before the breaks: 0497a2a69d3e58e261ce423e877f10140b71ef723bd4d31695e81c41730afdcd
+Control, nothing broken: 11 pass, 0 fail (exit 0).
+
+BREAK: setParameter no longer checks the limit
+   suite: 7 pass, 4 fail (exit 1); file restored byte for byte: yes
+   RED: fuzz seed 4: Width = 999999 on a room whose corner is at x = 40000 is refused in a sentence naming Width, the wall, how 
+   RED: fuzz seeds 5 and 7: CLen = 999999 on a wall length that Wall A is kept equal to is refused in a sentence naming CLen and
+   RED: the boundary is the schema's: the far wall may end exactly at 1,000,000 mm (Width 960000) and Width 960001 is refused by
+   RED: no value of a parameter is ever answered with anything but an accepted design or a sentence, and it is accepted exactly 
+
+BREAK: setParameterFormula no longer checks the limit
+   suite: 10 pass, 1 fail (exit 1); file restored byte for byte: yes
+   RED: a formula that works a parameter out to a value that would drive a wall past the limit is refused in a sentence naming t
+
+BREAK: addRectangleRoom no longer checks the limit
+   suite: 10 pass, 1 fail (exit 1); file restored byte for byte: yes
+   RED: a new rectangle room whose corner and width reach past the limit is refused in a sentence (addRectangleRoom)
+
+BREAK: addOffsetWall no longer checks the limit
+   suite: 10 pass, 1 fail (exit 1); file restored byte for byte: yes
+   RED: an offset wall whose distance would put it past the limit is refused in a sentence on the side that reaches past, and ac
+
+BREAK: addWallLength no longer checks the limit
+   suite: 10 pass, 1 fail (exit 1); file restored byte for byte: yes
+   RED: a wall length typed for a new length parameter that would end past the limit is refused in a sentence naming the paramet
+
+BREAK: addWallRelation no longer checks the limit
+   suite: 10 pass, 1 fail (exit 1); file restored byte for byte: yes
+   RED: a relation that would put a wall past the limit is refused in a sentence naming the relation (addWallRelation)
+
+BREAK: a wall exactly on the limit is refused (the comparison is >= instead of >)
+   suite: 7 pass, 4 fail (exit 1); file restored byte for byte: yes
+   RED: the boundary is the schema's: the far wall may end exactly at 1,000,000 mm (Width 960000) and Width 960001 is refused by
+   RED: no value of a parameter is ever answered with anything but an accepted design or a sentence, and it is accepted exactly 
+   RED: a wall length typed for a new length parameter that would end past the limit is refused in a sentence naming the paramet
+   RED: a new rectangle room whose corner and width reach past the limit is refused in a sentence (addRectangleRoom)
+
+BREAK: the limit is one millimetre too generous (1,000,001)
+   suite: 2 pass, 9 fail (exit 1); file restored byte for byte: yes
+   RED: fuzz seed 4: Width = 999999 on a room whose corner is at x = 40000 is refused in a sentence naming Width, the wall, how 
+   RED: fuzz seeds 5 and 7: CLen = 999999 on a wall length that Wall A is kept equal to is refused in a sentence naming CLen and
+   RED: the boundary is the schema's: the far wall may end exactly at 1,000,000 mm (Width 960000) and Width 960001 is refused by
+   RED: no value of a parameter is ever answered with anything but an accepted design or a sentence, and it is accepted exactly 
+   RED: a wall length typed for a new length parameter that would end past the limit is refused in a sentence naming the paramet
+   RED: a formula that works a parameter out to a value that would drive a wall past the limit is refused in a sentence naming t
+   RED: a new rectangle room whose corner and width reach past the limit is refused in a sentence (addRectangleRoom)
+   RED: an offset wall whose distance would put it past the limit is refused in a sentence on the side that reaches past, and ac
+   RED: a relation that would put a wall past the limit is refused in a sentence naming the relation (addWallRelation)
+
+BREAK: the sentence no longer names the wall
+   suite: 3 pass, 8 fail (exit 1); file restored byte for byte: yes
+   RED: fuzz seed 4: Width = 999999 on a room whose corner is at x = 40000 is refused in a sentence naming Width, the wall, how 
+   RED: fuzz seeds 5 and 7: CLen = 999999 on a wall length that Wall A is kept equal to is refused in a sentence naming CLen and
+   RED: the boundary is the schema's: the far wall may end exactly at 1,000,000 mm (Width 960000) and Width 960001 is refused by
+   RED: a wall length typed for a new length parameter that would end past the limit is refused in a sentence naming the paramet
+   RED: a formula that works a parameter out to a value that would drive a wall past the limit is refused in a sentence naming t
+   RED: a new rectangle room whose corner and width reach past the limit is refused in a sentence (addRectangleRoom)
+   RED: an offset wall whose distance would put it past the limit is refused in a sentence on the side that reaches past, and ac
+   RED: a relation that would put a wall past the limit is refused in a sentence naming the relation (addWallRelation)
+
+BREAK: only the x coordinate is looked at, not y
+   suite: 10 pass, 1 fail (exit 1); file restored byte for byte: yes
+   RED: an offset wall whose distance would put it past the limit is refused in a sentence on the side that reaches past, and ac
+
+After every break, nothing broken: 11 pass, 0 fail (exit 0); parameters.ts SHA-256 equals the one before.
+RESULT: every break was caught and the source is exactly as it was.
