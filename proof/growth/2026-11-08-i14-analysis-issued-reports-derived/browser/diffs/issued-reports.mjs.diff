@@ -1,0 +1,16 @@
+--- issued-reports.mjs	2026-11-08 10:00:02.062485200 +1000
++++ ../../2026-11-08-i14-analysis-issued-reports-derived/browser/issued-reports.mjs	2026-11-08 10:03:36.387169700 +1000
+@@ -1,3 +1,4 @@
++// ---- DERIVED 2026-11-08 (w-editor, the I-14 analysis): this file is proof/growth/2026-10-30-exchange-i14-issued-reports/browser/issued-reports.mjs with ONE line changed: the look-only multi-view-audit device-frame block (desktop run, after the first five checks) is switched off with `if (false && ...)`. The block injects C:/Users/danie/.agents/skills/multi-view-audit/inject.js, which was rewritten on 2026-11-01, after this journey; with that script the app inside the device frame fails to start (`$_TSR is not defined`, `Expected to find bootstrap data on window.$_TSR`) and the journey waits 30 s for "Read-Only Mode" that never comes. The app itself is fine in a plain iframe (it shows "Read-Only Mode"; see the I-14 analysis README). The 13 report checks of each size are untouched, and the same journey still runs directly at 390x844. `diff -u` against the original is in diffs/. ----
+ // I-14 issued-PDF report proof. All drawings are the app demonstration design; the PDF is read by pdfjs-dist.
+ // Run: node proof/growth/2026-10-30-exchange-i14-issued-reports/browser/issued-reports.mjs [--base=http://127.0.0.1:8136/] [--expect-red] [--tag=name]
+ import assert from "node:assert/strict";
+@@ -227,7 +228,7 @@
+     await shot("01-issue-set-report.png", "Before export: issue-set PDF scope, page counts and loss report");
+ 
+     // Multi-view audit: the project lease makes the injected device frame read-only. We inspect that lock state and do not take over; the same journey also runs directly at 390x844 below.
+-    if (spec.name === "desktop-1280x800" && !red) {
++    if (false && spec.name === "desktop-1280x800" && !red) {
+       await page.evaluate(source => (0, eval)(source), mvaSource);
+       mvaInjected = true;
+       const phone = await captureReadOnlyFrame(page, "phone");

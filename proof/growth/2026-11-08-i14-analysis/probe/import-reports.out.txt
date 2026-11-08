@@ -1,0 +1,56 @@
+I-14 analysis, import side: what DXF import brings in and what it tells the person, entity type by entity type (three of each, one tiny DXF per type, millimetres)
+
+LINE                       in the file: 3   brought in beyond the anchor line: 3 (3 lines)
+      (no warning at all)
+CIRCLE                     in the file: 3   brought in beyond the anchor line: 3 (3 circles)
+      (no warning at all)
+ARC                        in the file: 3   brought in beyond the anchor line: 3 (3 arcs)
+      (no warning at all)
+LWPOLYLINE                 in the file: 3   brought in beyond the anchor line: 6 (6 lines)
+      (no warning at all)
+LWPOLYLINE (with a bulge)  in the file: 3   brought in beyond the anchor line: 0 (nothing)
+      warning: Bulged polylines skipped; explode these curves in CAD before importing.
+POLYLINE                   in the file: 3   brought in beyond the anchor line: 6 (6 lines)
+      (no warning at all)
+SPLINE                     in the file: 3   brought in beyond the anchor line: 3 (3 splines)
+      warning: Splines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points.
+ELLIPSE                    in the file: 3   brought in beyond the anchor line: 0 (nothing)
+      warning: ELLIPSE entities are not editable reference geometry and were skipped.
+TEXT                       in the file: 3   brought in beyond the anchor line: 0 (nothing)
+      warning: TEXT entities are not editable reference geometry and were skipped.
+MTEXT                      in the file: 3   brought in beyond the anchor line: 0 (nothing)
+      warning: MTEXT entities are not editable reference geometry and were skipped.
+POINT                      in the file: 3   brought in beyond the anchor line: 0 (nothing)
+      warning: POINT entities are not editable reference geometry and were skipped.
+SOLID                      in the file: 3   brought in beyond the anchor line: 0 (nothing)
+      warning: SOLID entities are not editable reference geometry and were skipped.
+3DFACE                     in the file: 3   brought in beyond the anchor line: 0 (nothing)
+      warning: 3DFACE entities are not editable reference geometry and were skipped.
+DIMENSION                  in the file: 3   brought in beyond the anchor line: 0 (nothing)
+      warning: DIMENSION entities are not editable reference geometry and were skipped.
+INSERT                     in the file: 3   brought in beyond the anchor line: 3 (3 blocks)
+      warning: Blocks were read: 1 block and 3 instances. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out.
+HATCH                      in the file: 3   brought in beyond the anchor line: 0 (nothing)
+      (no warning at all)
+LEADER                     in the file: 3   brought in beyond the anchor line: 0 (nothing)
+      (no warning at all)
+XLINE                      in the file: 3   brought in beyond the anchor line: 0 (nothing)
+      (no warning at all)
+RAY                        in the file: 3   brought in beyond the anchor line: 0 (nothing)
+      (no warning at all)
+MLINE                      in the file: 3   brought in beyond the anchor line: 0 (nothing)
+      (no warning at all)
+WIPEOUT                    in the file: 3   brought in beyond the anchor line: 0 (nothing)
+      (no warning at all)
+IMAGE                      in the file: 3   brought in beyond the anchor line: 0 (nothing)
+      (no warning at all)
+VIEWPORT                   in the file: 3   brought in beyond the anchor line: 0 (nothing)
+      (no warning at all)
+TOLERANCE                  in the file: 3   brought in beyond the anchor line: 0 (nothing)
+      (no warning at all)
+REGION                     in the file: 3   brought in beyond the anchor line: 0 (nothing)
+      (no warning at all)
+
+Types of which NOTHING came in (beyond the anchor line) and a warning names the type: LWPOLYLINE (with a bulge), ELLIPSE, TEXT, MTEXT, POINT, SOLID, 3DFACE, DIMENSION.
+   of those, the warning gives no count: LWPOLYLINE (with a bulge), ELLIPSE, TEXT, MTEXT, POINT, SOLID, 3DFACE, DIMENSION.
+Types of which NOTHING came in and NO warning names the type (a silent drop): HATCH, LEADER, XLINE, RAY, MLINE, WIPEOUT, IMAGE, VIEWPORT, TOLERANCE, REGION.

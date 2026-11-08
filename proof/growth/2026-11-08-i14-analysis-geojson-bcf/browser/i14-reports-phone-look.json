@@ -1,0 +1,245 @@
+{
+  "schema": "xray.i14.exchange-reports/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-08T00:02:00.497Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "bdcfbb1304008ec69541ca48e711bf73fdcecdc1",
+    "subject": "docs(register): wave 111: C-11 analysed (five cited journeys hold unchanged, solver fuzz 1625 accepted steps with 0 violations, three untouched cases); stays partial; 100 of 375 verified",
+    "changes": "",
+    "finalChanges": ""
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "the GeoJSON report before export",
+      "file": "runs-i14/phone-390x844/01-geojson-report.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 81517,
+      "sha256": "907dc4b74e6592470fa1dfee3a7b68c7a1fa5fb5f41085910a683e569d26a0e9"
+    },
+    {
+      "kind": "the GeoJSON export notice",
+      "file": "runs-i14/phone-390x844/02-geojson-after-export.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 59250,
+      "sha256": "7cee9a4048be5dec9f6d8f614d02eaaab7cf5e6282e1feb61b8c36564ecb3e27"
+    },
+    {
+      "kind": "the BCF report before export",
+      "file": "runs-i14/phone-390x844/03-bcf-report.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 71214,
+      "sha256": "0f08b59c647a95d2492248cf5d3244772fe0ada13dc4bbddde2cd1d0522edcd2"
+    },
+    {
+      "kind": "the BCF export notice",
+      "file": "runs-i14/phone-390x844/04-bcf-after-export.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 73703,
+      "sha256": "2d28c9e5ea84166cc7539e196e54358556841e66580b90651523fb3b58f6af70"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "phone-390x844",
+      "id": "geojson-report-is-offered-before-export",
+      "pass": true,
+      "detail": {
+        "found": 1
+      }
+    },
+    {
+      "run": "phone-390x844",
+      "id": "geojson-report-names-each-loss-with-its-count",
+      "pass": true,
+      "detail": {
+        "onScreen": {
+          "walls": 5,
+          "openings": 3,
+          "slabs": 1,
+          "roofs": 1,
+          "rooms": 2,
+          "dimensions": 4,
+          "grids": 4
+        },
+        "fromSavedDesign": {
+          "walls": 5,
+          "openings": 3,
+          "slabs": 1,
+          "roofs": 1,
+          "rooms": 2,
+          "dimensions": 4,
+          "grids": 4
+        }
+      }
+    },
+    {
+      "run": "phone-390x844",
+      "id": "geojson-report-says-what-it-keeps",
+      "pass": true,
+      "detail": {
+        "kept": 1,
+        "scope": "X-Ray's anchored reference-line profile (xray.reference-lines/v1): straight reference lines as WGS84 line features, placed from the anchor you enter (plan +X ea"
+      }
+    },
+    {
+      "run": "phone-390x844",
+      "id": "geojson-file-keeps-the-lines-and-nothing-else",
+      "pass": true,
+      "detail": {
+        "features": 1,
+        "lines": 1
+      }
+    },
+    {
+      "run": "phone-390x844",
+      "id": "geojson-file-holds-none-of-what-the-report-calls-lost",
+      "pass": true,
+      "detail": {
+        "checked": 10
+      }
+    },
+    {
+      "run": "phone-390x844",
+      "id": "bcf-report-is-offered-before-export",
+      "pass": true,
+      "detail": {
+        "found": 1
+      }
+    },
+    {
+      "run": "phone-390x844",
+      "id": "bcf-report-says-what-it-keeps",
+      "pass": true,
+      "detail": {
+        "onScreen": {
+          "kept:topics": 1,
+          "kept:comments": 1,
+          "kept:viewpoints": 1,
+          "kept:parts": 1,
+          "lost:snapshots": 1
+        },
+        "inPackage": {
+          "topics": 1,
+          "comments": 1,
+          "parts": 1,
+          "viewpoints": 1
+        }
+      }
+    },
+    {
+      "run": "phone-390x844",
+      "id": "bcf-report-names-each-loss-with-its-count",
+      "pass": true,
+      "detail": {
+        "onScreen": {
+          "kept:topics": 1,
+          "kept:comments": 1,
+          "kept:viewpoints": 1,
+          "kept:parts": 1,
+          "lost:snapshots": 1
+        },
+        "picturesInPackage": 0,
+        "viewpoints": 1
+      }
+    },
+    {
+      "run": "phone-390x844",
+      "id": "bcf-notice-names-the-losses",
+      "pass": true,
+      "detail": {
+        "notice": "Exported a BCF 2.1 package. IFC part references use the design's exported GlobalIds. BCF 2.1 export does not carry: 1 viewpoint snapshot picture."
+      }
+    },
+    {
+      "run": "phone-390x844",
+      "id": "zero-browser-errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "result": "PASS",
+  "observations": [
+    {
+      "run": "phone-390x844",
+      "id": "saved-design-counts",
+      "text": "{\"lines\":1,\"walls\":5,\"openings\":3,\"slabs\":1,\"roofs\":1,\"rooms\":2,\"dimensions\":4,\"grids\":4,\"curves\":0,\"circlesArcs\":0}"
+    },
+    {
+      "run": "phone-390x844",
+      "id": "geojson-report-on-screen",
+      "text": "{\"scope\":\"X-Ray's anchored reference-line profile (xray.reference-lines/v1): straight reference lines as WGS84 line features, placed from the anchor you enter (plan +X east, +Y north, no rotation). Nothing else in the design is written.\",\"entries\":{\"kept:lines\":1,\"lost:walls\":5,\"lost:openings\":3,\"lost:slabs\":1,\"lost:roofs\":1,\"lost:rooms\":2,\"lost:dimensions\":4,\"lost:grids\":4}}"
+    },
+    {
+      "run": "phone-390x844",
+      "id": "geojson-export-notice",
+      "text": "Exported 1 reference line(s) as anchored GeoJSON."
+    },
+    {
+      "run": "phone-390x844",
+      "id": "bcf-report-on-screen",
+      "text": "{\"scope\":\"BCF 2.1 issue package: topics with their discussion and viewpoints, each viewpoint naming the IFC GlobalIds of the parts it selects (the same ids this design's IFC export writes). No model geometry, drawings or cost data.\",\"entries\":{\"kept:topics\":1,\"kept:comments\":1,\"kept:viewpoints\":1,\"kept:parts\":1,\"lost:snapshots\":1}}"
+    },
+    {
+      "run": "phone-390x844",
+      "id": "bcf-export-notice",
+      "text": "Exported a BCF 2.1 package. IFC part references use the design's exported GlobalIds. BCF 2.1 export does not carry: 1 viewpoint snapshot picture."
+    }
+  ],
+  "defects": [
+    {
+      "run": "phone-390x844",
+      "id": "geojson-export-notice-lists-no-loss",
+      "text": "the notice after Export GeoJSON is: Exported 1 reference line(s) as anchored GeoJSON. (the hook is in ArchitectCadExchange.tsx, which ticked rows list, so it is recorded, not made)"
+    }
+  ],
+  "files": {
+    "geojson": {
+      "name": "architect-reference-lines.geojson",
+      "bytes": 1006,
+      "sha256": "95f03f18ab48ff9c8aa71942dc4988119e3e966c349d022b34484b8df81a5c7c"
+    },
+    "bcf": {
+      "name": "Courtyard-studio-demonstration-issues.bcf",
+      "bytes": 1410,
+      "sha256": "f247733f0b2244719f9e887af5b99742b62b5d7ded3c5bc8416afaf9aed43e8e",
+      "entries": [
+        "bcf.version",
+        "a7b11d24-7177-4821-87cb-78ae1e81232a/",
+        "a7b11d24-7177-4821-87cb-78ae1e81232a/markup.bcf",
+        "a7b11d24-7177-4821-87cb-78ae1e81232a/viewpoint.bcfv"
+      ]
+    }
+  },
+  "harness": {
+    "sha256": "d2d49c7b389232ddc466f8e3372c61c4a528bd87d9dca77c66af0e0828d68536"
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "summary": {
+    "checks": 10,
+    "passed": 10,
+    "failed": []
+  },
+  "finishedAt": "2026-11-08T00:02:19.877Z"
+}
