@@ -56,7 +56,8 @@ const BREAKS = {
     from: "if (event.key === UNIT_SYSTEM_KEY || event.key === null) { visitChoice = null; notify(); }",
     to: "if (false && (event.key === UNIT_SYSTEM_KEY || event.key === null)) { visitChoice = null; notify(); }",
     why: "a second window no longer follows a unit choice made in the first until it is reloaded",
-    red: ["second-window-follows-the-first"] },
+    // PREDICTION unchanged in substance (second attempt: the check is now about a change made in another window reaching this one, read from the Settings radio the first window keeps open).
+    red: ["a-change-made-in-another-window-reaches-this-one"] },
 };
 const brk = red ? BREAKS[redArg] : null;
 if (red && !brk) { console.error("unknown break; one of " + Object.keys(BREAKS).join(", ")); process.exit(2); }
@@ -336,27 +337,31 @@ try {
     // ============================================================ 6 a second window
     await attempt("second-window", async () => {
       const before = await snap();
-      // The second window of a project that is open elsewhere does not reach the usual ready state (it opens read-only, see B-12), so it is not waited for: it is given time, then asked what unit system it reads.
+      // The first window keeps Settings > Measurement > Units open: the radio it shows is React state fed by the storage listener, so it only moves if the listener works. The second window of the same
+      // project opens read-only (B-12) and has no Settings button at all (the first attempt of this step looked for one and timed out), so it does what another window of this browser can do: it
+      // changes the stored choice (Metric is stored as no value).
+      await button("Settings").click();
+      const aside = page.locator("aside.workspace-settings");
+      await aside.getByRole("button", { name: "Measurement", exact: true }).click(); await page.waitForTimeout(400);
+      const radio = aside.locator("fieldset.unit-choice").getByRole("radio", { name: /^Imperial/ });
+      const seenFirst = (await radio.isChecked()) ? "imperial" : "metric";
       const page2 = await context.newPage(); page2.setDefaultTimeout(30000); watchErrors(page2, errors);
       try {
         await page2.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 120000 }); await page2.waitForTimeout(5000);
         observe("second-window-first-words", squash(await page2.evaluate(() => document.body.innerText)).slice(0, 220));
-        // page2 opens its own Settings > Measurement and keeps it open: the radio it shows is React state fed by the storage listener, so it only moves if the listener works
-        await page2.getByRole("button", { name: "Settings", exact: true }).first().click();
-        const aside2 = page2.locator("aside.workspace-settings");
-        await aside2.getByRole("button", { name: "Measurement", exact: true }).click(); await page2.waitForTimeout(400);
-        const radio2 = aside2.locator("fieldset.unit-choice").getByRole("radio", { name: /^Imperial/ });
-        const seen = (await radio2.isChecked()) ? "imperial" : "metric";
-        await setUnits("Metric");                // in the first window
-        await page2.waitForTimeout(1200);
-        const followed = (await radio2.isChecked()) ? "imperial" : "metric";
+        const seenSecond = await page2.evaluate((key) => localStorage.getItem(key), PREF);
+        await page2.evaluate((key) => localStorage.removeItem(key), PREF);
+        await page.waitForTimeout(1200);
+        const followed = (await radio.isChecked()) ? "imperial" : "metric";
+        await aside.getByRole("button", { name: /Close/ }).first().click().catch(async () => { await page.keyboard.press("Escape"); }); await page.waitForTimeout(500);
         const after = await snap();
         const d = diff(before, after);
         const projectKeys = d.names.filter((n) => /fencing-job|price-book|projects:v1|shelf|projectDocuments/.test(n));
-        check("second-window-starts-in-the-choice-of-the-first", seen === "imperial", { seen });
-        check("second-window-follows-the-first", followed === "metric", { followed });
-        check("second-window-and-the-flip-wrote-no-project-record", projectKeys.length === 0, { projectKeys, all: d.names });
+        check("second-window-reads-the-same-stored-choice", seenFirst === "imperial" && seenSecond === "imperial", { seenFirst, seenSecond });
+        check("a-change-made-in-another-window-reaches-this-one", followed === "metric", { followed });
+        check("second-window-and-its-change-wrote-no-project-record", projectKeys.length === 0 && JSON.stringify(d.removed) === JSON.stringify(["ls:" + PREF]) && !d.added.length && !d.changed.length, { projectKeys, all: d.names });
         observe("second-window-storage-names", d.names);
+      
       } finally { await page2.close().catch(() => {}); await page.waitForTimeout(800); }
     });
 
