@@ -1,0 +1,86 @@
+{
+  "schema": "xray.i14.issued-pdf-reports/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-11-08T00:00:51.075Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "browser": {
+    "engine": "Chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "source": {
+    "commit": "bdcfbb1304008ec69541ca48e711bf73fdcecdc1",
+    "sourcePaths": [
+      "src/studio/architect/ArchitectSheets.tsx",
+      "src/studio/architect/issuedConversionReport.ts",
+      "src/studio/architect/issuedConversionReport.test.ts",
+      "src/studio/architect/conversionReport.ts",
+      "src/studio/architect/issueSet.ts",
+      "src/studio/architect/issuedDrawing.ts",
+      "src/studio/architect/issuedDrawingPdf.ts",
+      "src/studio/architect/sheets.ts"
+    ]
+  },
+  "readers": {
+    "pdf": "pdfjs-dist (independent PDF text/content reader)"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "two-active-sheets-saved",
+          "pass": true,
+          "detail": "A-101, S-002"
+        },
+        {
+          "id": "issue-report-is-offered-before-export",
+          "pass": true,
+          "detail": "1"
+        },
+        {
+          "id": "issue-report-names-the-conversion",
+          "pass": true,
+          "detail": "Issue-set PDF"
+        },
+        {
+          "id": "issue-report-covers-register-and-selected-pages",
+          "pass": true,
+          "detail": "{\"register\":{\"count\":null,\"text\":\"One issue register: project Courtyard studio / demonstration, purpose Tender with \\u56fe, design revision A, issue date and printed sheet order\"},\"pages\":{\"count\":null,\"text\":\"2 vector drawing sheets: A-101, S-002\"},\"viewports\":{\"count\":null,\"text\":\"2 viewports: A-101: plan of Ground at 1:50; S-002: plan of Ground at 1:50\"},\"scope\":\"One issue-register page followed by 2 vector drawing sheets in reviewed print order: A-101, S-002. Each sheet uses its saved layout, viewports, title block, scale bar, north arrow and any placed callouts. This file cannot be imported as an editable design.\"}"
+        },
+        {
+          "id": "issue-report-counts-register-character-loss",
+          "pass": true,
+          "detail": "{\"count\":1,\"text\":\"1 text: A-101: \\\"Purpose: Tender with \\u56fe\\\" prints as \\\"Purpose: Tender with ?\\\"\"}"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-issue-set-report.png",
+          "label": "Before export: issue-set PDF scope, page counts and loss report",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 84991,
+          "sha256": "d035cffcefcf89dcdf782b9bab5420d946377c93fbbfaacf126f254c6274c0a7"
+        }
+      ],
+      "inputEvents": {},
+      "mva": [],
+      "failure": "page.waitForFunction: Timeout 30000ms exceeded."
+    }
+  ],
+  "exports": [],
+  "browserErrors": [
+    "page:desktop-1280x800:$_TSR is not defined",
+    "page:desktop-1280x800:Invariant failed: Expected to find bootstrap data on window.$_TSR, but we did not. Please file an issue!"
+  ],
+  "finishedAt": "2026-11-08T00:01:24.227Z"
+}
