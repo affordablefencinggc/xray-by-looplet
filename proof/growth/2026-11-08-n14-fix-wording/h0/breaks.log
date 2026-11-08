@@ -1,0 +1,20 @@
+N-14 fix breaks on src/studio/industries/electrical/testHandover.ts and src/studio/industries/electrical/electricalIssueText.ts
+  src/studio/industries/electrical/testHandover.ts: original SHA-256 0e87e7d484c13a86
+  src/studio/industries/electrical/electricalIssueText.ts: original SHA-256 8eec00ee306f6c66
+baseline (unbroken): exit 0, pass 36, fail 0
+T1-same-day-tie-keeps-the-first-entry-for-the-verdict: CAUGHT (exit 1, 1 failing of 36) by "two results for one test on the same day: the one lower in the list is judged and the othe"
+T2-a-later-date-does-not-start-a-new-same-day-group: CAUGHT (exit 1, 2 failing of 36) by "two results for one test on the same day: the one lower in the list is judged and the othe"; "same-day results are named only for results that share the latest date; a repeated result "
+T3-an-earlier-dated-result-also-takes-the-verdict: CAUGHT (exit 1, 1 failing of 36) by "a result dated earlier than the one already judged never takes over, wherever it stands in"
+T4-a-single-result-counts-as-a-same-day-case: CAUGHT (exit 1, 3 failing of 36) by "two results for one test on the same day: the one lower in the list is judged and the othe"; "same-day results are named only for results that share the latest date; a repeated result "; "a result dated earlier than the one already judged never takes over, wherever it stands in"
+T5-the-first-in-the-group-is-named-as-judged: CAUGHT (exit 1, 2 failing of 36) by "two results for one test on the same day: the one lower in the list is judged and the othe"; "same-day results are named only for results that share the latest date; a repeated result "
+T6-look-alike-ignores-letter-case-no-longer: CAUGHT (exit 1, 1 failing of 36) by "a result that differs from a required test only in letter case or invisible characters say"
+T7-look-alike-ignores-invisible-characters-no-longer: CAUGHT (exit 1, 1 failing of 36) by "a result that differs from a required test only in letter case or invisible characters say"
+T8-look-alike-compares-the-circuit-only: CAUGHT (exit 1, 1 failing of 36) by "a result that is simply for another circuit or test carries no look-alike, and matching st"
+T9-the-judging-note-loses-the-same-day-rule: CAUGHT (exit 1, 1 failing of 36) by "the judging note says which result is judged when a test has several, including two on the"
+T10-the-same-day-sentence-says-both-for-three-results: CAUGHT (exit 1, 1 failing of 36) by "the same-day sentence names the test, the date, the judged result and every result set asi"
+T11-the-same-day-sentence-says-is-for-two-set-aside: CAUGHT (exit 1, 1 failing of 36) by "the same-day sentence names the test, the date, the judged result and every result set asi"
+T12-the-same-day-list-is-not-returned: CAUGHT (exit 1, 3 failing of 36) by "two results for one test on the same day: the one lower in the list is judged and the othe"; "same-day results are named only for results that share the latest date; a repeated result "; "a result dated earlier than the one already judged never takes over, wherever it stands in"
+S1-the-look-alike-clause-is-never-added-to-the-sentence: CAUGHT (exit 1, 1 failing of 36) by "an unrequired test result that looks like a required test says how the two differ"
+S2-the-clause-names-the-result-not-the-required-circuit: CAUGHT (exit 1, 1 failing of 36) by "an unrequired test result that looks like a required test says how the two differ"
+after the breaks (files restored: 0e87e7d484c13a86, 8eec00ee306f6c66): exit 0, pass 36, fail 0
+14 of 14 breaks caught
