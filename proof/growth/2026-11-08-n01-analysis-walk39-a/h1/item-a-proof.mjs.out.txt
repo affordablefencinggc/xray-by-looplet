@@ -1,0 +1,22 @@
+green desktop FAIL locator.fill: Timeout 45000ms exceeded.
+Call log:
+  - waiting for locator('form[data-electrical-worksheet]').locator('fieldset:has(> legend:text-is("Voltage drop"))').first().locator('fieldset:has(> legend:text-is("Run 1"))').getByLabel('Nominal voltage (V)', { exact: true })
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.fill: Timeout 45000ms exceeded.
+Call log:
+  - waiting for locator('form[data-electrical-worksheet]').locator('fieldset:has(> legend:text-is("Voltage drop"))').first().locator('fieldset:has(> legend:text-is("Run 1"))').getByLabel('Nominal voltage (V)', { exact: true })
+
+    at voltageValues (C:\repos\xray-engine-w-editor\proof\growth\2026-11-08-n01-analysis-walk39-a\h1\item-a-proof.mjs:83:75)
+    at async viewport (C:\repos\xray-engine-w-editor\proof\growth\2026-11-08-n01-analysis-walk39-a\h1\item-a-proof.mjs:142:7)
+    at async file:///C:/repos/xray-engine-w-editor/proof/growth/2026-11-08-n01-analysis-walk39-a/h1/item-a-proof.mjs:209:29 {
+  log: [
+    `  - waiting for locator('form[data-electrical-worksheet]').locator('fieldset:has(> legend:text-is("Voltage drop"))').first().locator('fieldset:has(> legend:text-is("Run 1"))').getByLabel('Nominal voltage (V)', { exact: true })`
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.19.0

@@ -1,0 +1,241 @@
+{
+  "schema": "xray.electrical.n01-document-scoped-alias-browser/v1",
+  "mode": "green",
+  "result": "PASS",
+  "startedAt": "2026-11-08T01:22:39.043Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "browser": "Playwright Chromium headless",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "source": {
+    "branch": "feature/proof-n01-analysis-1108",
+    "h0": "dd2aac77d6136c7315c9a7183ed4e6e6f19b7951",
+    "codeTip": "00bb53ac65667738f2f238d311d05e4722540506",
+    "proofTip": "133d7f58a04ce030e3b4e052a005478566c13d67",
+    "path": "src/studio/industries/electrical/circuitRegistry.ts",
+    "sha256": "495e365a0b67d5bfe3d8b61f8d994392829157bf46433ea7fcc70dafdbe6d8a9",
+    "expectedAliasResolverPresent": true
+  },
+  "fixture": "Synthetic only: two circuits on DB-1, one drawing E-101, one schedule S-01, and E-101 alias OLD-C1 -> C1 with a synthetic source note.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "hasTouch": false,
+      "checks": [
+        {
+          "id": "document-alias-reconciles-supplied-records",
+          "pass": true,
+          "observed": "Circuit identity across drawings and schedules 2 circuits in the list. No disagreement was found in the supplied drawing and schedule records. If a column is cut off, focus this table and press the left or right arrow key, or scroll sideways, to read every mapping and its source. Supplied circuit id aliases Document Alias id Listed circuit id Alias source E-101 OLD-C1 C1 Synthetic drawing key note 4 These document-specific mappings are user supplied. The drawing and schedule mentions stay as entered. No issues reported by this check. Listed circuit ids and aliases are matched exactly as typed; C1 and c1 are different ids unless you enter a document-specific alias. This compares supplied records only and cannot say a circuit is correct."
+        },
+        {
+          "id": "all-alias-columns-fit-the-result-pane",
+          "pass": true,
+          "scrollWidth": 496,
+          "clientWidth": 496,
+          "horizontalOverflow": 0
+        },
+        {
+          "id": "source-id-and-supplied-alias-provenance-remain-visible",
+          "pass": true,
+          "aliasRows": [
+            [
+              "E-101",
+              "OLD-C1",
+              "C1",
+              "Synthetic drawing key note 4"
+            ]
+          ],
+          "sourceMentionId": "OLD-C1"
+        },
+        {
+          "id": "direct-viewport-fits",
+          "pass": true,
+          "layout": {
+            "viewportWidth": 1280,
+            "viewportHeight": 800,
+            "documentWidth": 1280,
+            "bodyWidth": 1280,
+            "horizontalOverflow": 0
+          }
+        },
+        {
+          "id": "keyboard-can-reach-alias-source-column",
+          "pass": true,
+          "initial": {
+            "scrollWidth": 496,
+            "clientWidth": 496,
+            "scrollLeft": 0
+          },
+          "final": {
+            "scrollWidth": 496,
+            "clientWidth": 496,
+            "scrollLeft": 0,
+            "aliasSourceVisible": true
+          }
+        },
+        {
+          "id": "alias-and-source-mention-survive-reload",
+          "pass": true,
+          "aliasDocument": "E-101",
+          "aliasId": "OLD-C1",
+          "listedCircuit": "C1",
+          "sourceMentionId": "OLD-C1"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "h1/browser/green/desktop-1280x800/direct-result.png",
+          "label": "green result and supplied alias at desktop-1280x800",
+          "width": 1280,
+          "height": 800,
+          "bytes": 142700,
+          "sha256": "71cc24137ffd9dede8040833f5cdc647df43303b227fbd1133cbc5319112626c"
+        },
+        {
+          "file": "h1/browser/green/desktop-1280x800/alias-source-column.png",
+          "label": "green alias source column reached by keyboard at desktop-1280x800",
+          "width": 1280,
+          "height": 800,
+          "bytes": 145201,
+          "sha256": "2b2705b4fcb9b66a2b8d117b5d3cce56989b1768e361198640ff39ec68b62f88"
+        }
+      ],
+      "mva": {}
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "hasTouch": true,
+      "checks": [
+        {
+          "id": "document-alias-reconciles-supplied-records",
+          "pass": true,
+          "observed": "Circuit identity across drawings and schedules 2 circuits in the list. No disagreement was found in the supplied drawing and schedule records. If a column is cut off, focus this table and press the left or right arrow key, or scroll sideways, to read every mapping and its source. Supplied circuit id aliases Document Alias id Listed circuit id Alias source E-101 OLD-C1 C1 Synthetic drawing key note 4 These document-specific mappings are user supplied. The drawing and schedule mentions stay as entered. No issues reported by this check. Listed circuit ids and aliases are matched exactly as typed; C1 and c1 are different ids unless you enter a document-specific alias. This compares supplied records only and cannot say a circuit is correct."
+        },
+        {
+          "id": "all-alias-columns-fit-the-result-pane",
+          "pass": true,
+          "scrollWidth": 726,
+          "clientWidth": 726,
+          "horizontalOverflow": 0
+        },
+        {
+          "id": "source-id-and-supplied-alias-provenance-remain-visible",
+          "pass": true,
+          "aliasRows": [
+            [
+              "E-101",
+              "OLD-C1",
+              "C1",
+              "Synthetic drawing key note 4"
+            ]
+          ],
+          "sourceMentionId": "OLD-C1"
+        },
+        {
+          "id": "direct-viewport-fits",
+          "pass": true,
+          "layout": {
+            "viewportWidth": 834,
+            "viewportHeight": 1112,
+            "documentWidth": 834,
+            "bodyWidth": 834,
+            "horizontalOverflow": 0
+          }
+        },
+        {
+          "id": "keyboard-can-reach-alias-source-column",
+          "pass": true,
+          "initial": {
+            "scrollWidth": 726,
+            "clientWidth": 726,
+            "scrollLeft": 0
+          },
+          "final": {
+            "scrollWidth": 726,
+            "clientWidth": 726,
+            "scrollLeft": 0,
+            "aliasSourceVisible": true
+          }
+        },
+        {
+          "id": "alias-and-source-mention-survive-reload",
+          "pass": true,
+          "aliasDocument": "E-101",
+          "aliasId": "OLD-C1",
+          "listedCircuit": "C1",
+          "sourceMentionId": "OLD-C1"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "h1/browser/green/tablet-834x1112/direct-result.png",
+          "label": "green result and supplied alias at tablet-834x1112",
+          "width": 834,
+          "height": 1112,
+          "bytes": 125247,
+          "sha256": "4b7e613d9cb9a95ad63a4ac19144db8ddc793921feeb63a609019c0a3236d694"
+        },
+        {
+          "file": "h1/browser/green/tablet-834x1112/alias-source-column.png",
+          "label": "green alias source column reached by keyboard at tablet-834x1112",
+          "width": 834,
+          "height": 1112,
+          "bytes": 125247,
+          "sha256": "4b7e613d9cb9a95ad63a4ac19144db8ddc793921feeb63a609019c0a3236d694"
+        }
+      ],
+      "mva": {}
+    }
+  ],
+  "browserErrors": [],
+  "httpFailures": [],
+  "limits": [
+    "The alias and source reference are user entered; no drawing file is read or interpreted.",
+    "The check compares supplied worksheet records only. It does not confirm installed wiring, standards, safety, compliance or qualified electrical review."
+  ],
+  "finishedAt": "2026-11-08T01:22:54.369Z",
+  "screenshots": [
+    {
+      "file": "h1/browser/green/desktop-1280x800/direct-result.png",
+      "label": "green result and supplied alias at desktop-1280x800",
+      "width": 1280,
+      "height": 800,
+      "bytes": 142700,
+      "sha256": "71cc24137ffd9dede8040833f5cdc647df43303b227fbd1133cbc5319112626c"
+    },
+    {
+      "file": "h1/browser/green/desktop-1280x800/alias-source-column.png",
+      "label": "green alias source column reached by keyboard at desktop-1280x800",
+      "width": 1280,
+      "height": 800,
+      "bytes": 145201,
+      "sha256": "2b2705b4fcb9b66a2b8d117b5d3cce56989b1768e361198640ff39ec68b62f88"
+    },
+    {
+      "file": "h1/browser/green/tablet-834x1112/direct-result.png",
+      "label": "green result and supplied alias at tablet-834x1112",
+      "width": 834,
+      "height": 1112,
+      "bytes": 125247,
+      "sha256": "4b7e613d9cb9a95ad63a4ac19144db8ddc793921feeb63a609019c0a3236d694"
+    },
+    {
+      "file": "h1/browser/green/tablet-834x1112/alias-source-column.png",
+      "label": "green alias source column reached by keyboard at tablet-834x1112",
+      "width": 834,
+      "height": 1112,
+      "bytes": 125247,
+      "sha256": "4b7e613d9cb9a95ad63a4ac19144db8ddc793921feeb63a609019c0a3236d694"
+    }
+  ],
+  "checkCount": 12,
+  "passCount": 12
+}
