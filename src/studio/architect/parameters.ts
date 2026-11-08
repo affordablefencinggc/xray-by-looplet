@@ -10,6 +10,9 @@ import { unusedBoundaryName } from "./entityNames.ts";
  */
 export { parameterNamed };
 const mm = (n: number) => `${Math.round(n * 100) / 100} mm`;
+/** The farthest a point of a design can lie from its origin along either axis, in millimetres: model.ts holds every point of a design from -1,000,000 to 1,000,000 (parametersLimit.test.ts holds this number to the schema's). */
+const COORDINATE_LIMIT = 1_000_000;
+const grouped = (n: number) => (Math.round(n * 100) / 100).toLocaleString("en-AU");
 
 function checkName(name: string) {
   if (!PARAMETER_NAME.test(name)) throw Error(`The parameter name "${name}" is not allowed: a name starts with a letter and holds letters, digits and underscores (at most 30).`);
@@ -28,6 +31,16 @@ function regenerate(q: ArchitectProject) {
     w.a = d.a;
     w.b = d.b;
   }
+}
+/**
+ * A wall a parameter, a formula or a relation has driven past the coordinate limit would be refused by `revise` with the schema's own error list ("too_big at walls.7.b.0 (maximum 1000000) ... and 8 more"). Say instead
+ * what the step was, which wall would pass the limit, where it would end up and what the limit is. It refuses exactly what the schema would refuse (the same comparison), so nothing is accepted or refused that was not before.
+ */
+function refuseBeyondLimit(q: ArchitectProject, because: string, advice: string) {
+  for (const w of q.walls)
+    for (const [end, point] of [["start", w.a], ["end", w.b]] as const)
+      for (const [axis, value] of [["x", point[0]], ["y", point[1]]] as const)
+        if (Math.abs(value) > COORDINATE_LIMIT) throw Error(`${because} would put the ${end} of ${w.name} at ${axis} = ${grouped(value)} mm, past the ${grouped(COORDINATE_LIMIT)} mm a design can reach from its origin. ${advice}`);
 }
 /** A door or window that would no longer sit within its wall once the walls are regenerated, named. */
 function refuseDisplacedOpenings(q: ArchitectProject, because: string) {
@@ -78,7 +91,9 @@ export function setParameter(p: ArchitectProject, name: string, value: number): 
   const q = structuredClone(p);
   q.parameters!.find((x) => x.id === param.id)!.value = value;
   regenerate(q);
-  refuseDisplacedOpenings(q, `Making ${param.name} ${mm(value)}`);
+  const because = `Making ${param.name} ${mm(value)}`;
+  refuseBeyondLimit(q, because, `Choose a smaller ${param.name}.`);
+  refuseDisplacedOpenings(q, because);
   return revise(p, q);
 }
 export function deleteParameter(p: ArchitectProject, name: string): ArchitectProject {
@@ -121,7 +136,9 @@ export function setParameterFormula(p: ArchitectProject, name: string, text: str
   }
   target.formula = formula;
   regenerate(q);
-  refuseDisplacedOpenings(q, `Giving ${param.name} the formula ${formula}`);
+  const because = `Giving ${param.name} the formula ${formula}`;
+  refuseBeyondLimit(q, because, "Change the formula or the parameters it uses.");
+  refuseDisplacedOpenings(q, because);
   return revise(p, q);
 }
 /** The parameter a constraint is to use: an existing one as it stands (so two rooms can share a width), or a new one with the value given. */
@@ -155,6 +172,7 @@ export function addRectangleRoom(p: ArchitectProject, input: RoomInput, makeId: 
   const constraintId = makeId();
   (q.constraints ??= []).push({ id: constraintId, revision: 1, kind: "rectangle", levelId: input.levelId, origin: [input.origin[0], input.origin[1]], widthParam, depthParam, wallIds: wallIds as [string, string, string, string] });
   regenerate(q);
+  refuseBeyondLimit(q, `Making the room ${widthParam} by ${depthParam}`, "Choose a smaller width or depth, or a corner nearer the origin.");
   return { project: revise(p, q), constraintId, wallIds };
 }
 
@@ -174,6 +192,7 @@ export function addOffsetWall(p: ArchitectProject, input: OffsetInput, makeId: (
   const constraintId = makeId();
   (q.constraints ??= []).push({ id: constraintId, revision: 1, kind: "offsetWall", levelId: base.levelId, baseWallId: base.id, wallId: wall.id, distanceParam, side: input.side });
   regenerate(q);
+  refuseBeyondLimit(q, `Making ${distanceParam} ${mm(parameterNamed(q, distanceParam)!.value)}`, "Choose a smaller distance.");
   return { project: revise(p, q), wallId: wall.id, constraintId };
 }
 export type WallLengthInput = { wallId: string; lengthName: string; length: number };
@@ -189,7 +208,9 @@ export function addWallLength(p: ArchitectProject, input: WallLengthInput, makeI
   const constraintId = makeId();
   (q.constraints ??= []).push({ id: constraintId, revision: 1, kind: "wallLength", levelId: w.levelId, wallId: w.id, lengthParam });
   regenerate(q);
-  refuseDisplacedOpenings(q, `Making ${lengthParam} ${mm(parameterNamed(q, lengthParam)!.value)}`);
+  const because = `Making ${lengthParam} ${mm(parameterNamed(q, lengthParam)!.value)}`;
+  refuseBeyondLimit(q, because, `Choose a smaller ${lengthParam}.`);
+  refuseDisplacedOpenings(q, because);
   return { project: revise(p, q), constraintId };
 }
 export type RoomOutlineKind = "slab" | "roof";
@@ -268,7 +289,9 @@ export function addWallRelation(p: ArchitectProject, input: WallRelationInput, m
     ...(input.relation === "joined" ? { end: input.end, baseEnd: input.baseEnd } : {}),
   });
   regenerate(q);
-  refuseDisplacedOpenings(q, `Keeping ${w.name} ${relationPhrase(q.constraints[q.constraints.length - 1] as Extract<Constraint, { kind: "wallRelation" }>, base.name)}`);
+  const because = `Keeping ${w.name} ${relationPhrase(q.constraints[q.constraints.length - 1] as Extract<Constraint, { kind: "wallRelation" }>, base.name)}`;
+  refuseBeyondLimit(q, because, "Choose another wall or another relation.");
+  refuseDisplacedOpenings(q, because);
   return { project: revise(p, q), constraintId };
 }
 /** Free the walls a constraint drives: they stay where they are, as ordinary walls. */
