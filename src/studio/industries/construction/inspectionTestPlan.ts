@@ -56,8 +56,12 @@ export function checkInspectionTestPlan(input: unknown) {
   const allowed = new Set(parsed.authorisedReleasers);
 
   const seen = new Set<string>();
+  // The first hold that is not effectively released. Its release (if any) is on the hold itself, so once it is set no later step
+  // can lift it; a later released hold does not clear it and a later unreleased hold does not take over from it.
   let openHold: string | null = null;
-  let openHoldReleasedAt: string | null = null;
+  // The most recent hold whose release counted, and when it was released, for work recorded before that release.
+  let releasedHold: string | null = null;
+  let releasedHoldAt: string | null = null;
 
   for (const step of parsed.steps) {
     if (seen.has(step.stepId)) {
@@ -68,8 +72,8 @@ export function checkInspectionTestPlan(input: unknown) {
 
     if (step.completedAt && openHold !== null) {
       issues.push({ kind: "step-done-past-unreleased-hold", stepId: step.stepId, holdStepId: openHold });
-    } else if (step.completedAt && openHoldReleasedAt !== null && moment(step.completedAt) < moment(openHoldReleasedAt)) {
-      issues.push({ kind: "step-completed-before-previous-hold-release", stepId: step.stepId, holdStepId: openHold ?? "" });
+    } else if (step.completedAt && releasedHold !== null && releasedHoldAt !== null && moment(step.completedAt) < moment(releasedHoldAt)) {
+      issues.push({ kind: "step-completed-before-previous-hold-release", stepId: step.stepId, holdStepId: releasedHold });
     }
 
     if (step.kind === "hold") {
@@ -84,11 +88,10 @@ export function checkInspectionTestPlan(input: unknown) {
       // An unauthorised or premature release does not lift the hold.
       const effective = released && !!step.completedAt && allowed.has(step.release!.releasedBy) && moment(step.release!.releasedAt) >= moment(step.completedAt);
       if (effective) {
-        openHold = null;
-        openHoldReleasedAt = step.release!.releasedAt;
-      } else {
+        releasedHold = step.stepId;
+        releasedHoldAt = step.release!.releasedAt;
+      } else if (openHold === null) {
         openHold = step.stepId;
-        openHoldReleasedAt = null;
       }
     }
   }
