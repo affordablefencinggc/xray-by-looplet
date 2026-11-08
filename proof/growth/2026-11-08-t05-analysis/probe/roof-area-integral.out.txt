@@ -1,0 +1,26 @@
+Is the roof's sloped surface the true surface? The app's faces against a grid over the edge planes, on the same eaves-offset outline (10 mm cells; the grid error is well under 0.2 %).
+eaves 450 mm on every roof. Areas in m2.
+
+case                                                                app sloped grid sloped  diff %   app plan  foot plan  grid plan  faces
+demonstration roof: 9 x 6 m, 22.5 deg on every edge                     73.938      73.938   -0.00     68.310     68.310     68.310  4
+rectangle 9 x 6 m, pitches 20 / 35 / 35 / 35                            78.445      78.443    0.00     68.310     68.310     68.310  4
+rectangle 9 x 6 m, two gable ends (edges 1 and 3), 30 deg               78.878      78.878    0.00     68.310     68.310     68.310  2
+rectangle 9 x 6 m, flat (0 deg)                                         68.310      68.310    0.00     68.310     68.310     68.310  1
+rectangle 9 x 6 m, 60 deg on every edge                                136.620     136.620    0.00     68.310     68.310     68.310  4
+trapezoid 10 m base, 6 m top, 6 m high, 22.5 deg                        66.833      66.821    0.02     61.746     61.746     61.735  4
+L-shape 10 x 8 m with a 5 x 4 m notch, 22.5 deg on every edge           83.355      83.355    0.00     77.010     77.010     77.010  4
+L-shape, same outline, pitches 20 / 25 / 30 / 35 / 40 / 45              90.785      90.786   -0.00     77.010     77.010     77.010  4
+L-shape drawn clockwise, 22.5 deg                                       83.355      83.355    0.00     77.010     77.010     77.010  4
+T-shape (two reflex corners), 22.5 deg                                  80.974      80.974    0.00     74.810     74.810     74.810  4
+
+Verdict per case (agrees = the app's sloped figure within 0.3 % of the grid and its projected figure within 0.01 % of the outline's own area):
+  agrees  (sloped -0.00 %, plan +0.000 %)  demonstration roof: 9 x 6 m, 22.5 deg on every edge
+  agrees  (sloped +0.00 %, plan +0.000 %)  rectangle 9 x 6 m, pitches 20 / 35 / 35 / 35
+  agrees  (sloped +0.00 %, plan +0.000 %)  rectangle 9 x 6 m, two gable ends (edges 1 and 3), 30 deg
+  agrees  (sloped +0.00 %, plan +0.000 %)  rectangle 9 x 6 m, flat (0 deg)
+  agrees  (sloped +0.00 %, plan +0.000 %)  rectangle 9 x 6 m, 60 deg on every edge
+  agrees  (sloped +0.02 %, plan -0.000 %)  trapezoid 10 m base, 6 m top, 6 m high, 22.5 deg
+  agrees  (sloped +0.00 %, plan +0.000 %)  L-shape 10 x 8 m with a 5 x 4 m notch, 22.5 deg on every edge
+  agrees  (sloped -0.00 %, plan -0.000 %)  L-shape, same outline, pitches 20 / 25 / 30 / 35 / 40 / 45
+  agrees  (sloped +0.00 %, plan +0.000 %)  L-shape drawn clockwise, 22.5 deg
+  agrees  (sloped +0.00 %, plan +0.000 %)  T-shape (two reflex corners), 22.5 deg

@@ -19,6 +19,7 @@ function locallyReferencedCircuitIds(form: ElectricalForm): string[] {
     ...form.testResults.map(row => row.circuitId),
     ...form.identityReferences.filter(reference => !importedMention(reference)).map(row => row.circuitId),
     ...form.containmentRoutes.flatMap(route => route.circuitIds.split(",")),
+    ...form.containmentCableTable.cables.map(row => row.circuitId),
   ].map(normalizedCircuitId).filter(Boolean);
 }
 
@@ -47,6 +48,7 @@ function locallyReferencedOnlyOnBoard(form: ElectricalForm, circuitKey: string, 
   for (const route of form.containmentRoutes) {
     for (const circuitId of route.circuitIds.split(",")) inspectUnscoped(circuitId);
   }
+  for (const cable of form.containmentCableTable.cables) inspectUnscoped(cable.circuitId);
   return matched && !otherOrUnscoped;
 }
 
@@ -126,5 +128,6 @@ export function renameElectricalCircuit(form: ElectricalForm, registryIndex: num
       ? { ...reference, circuitId: next }
       : reference),
     containmentRoutes: routes,
+    containmentCableTable: { ...form.containmentCableTable, cables: replaceId(form.containmentCableTable.cables) },
   };
 }

@@ -1,0 +1,34 @@
+--- t11-stock-lengths-packs.mjs	2026-11-08 09:13:17.136957700 +1000
++++ ../../2026-11-08-stale-sweep-t11-derived/browser/t11-stock-lengths-packs.mjs	2026-11-08 09:17:14.711625400 +1000
+@@ -1,3 +1,4 @@
++// ---- DERIVED 2026-11-08 (w-editor, the stale-harness sweep): this file is proof/growth/2026-10-22-t11-stock-lengths-packs/browser/t11-stock-lengths-packs.mjs with ONLY five lines replaced by the same five lines of its 2026-11-07 re-proof copy (proof/growth/2026-11-07-reprove-T-11/browser/t11-stock-lengths-packs.mjs), which already carried them: (1) rowIndex finds an item row by the first cell that holds no check box (T-14 put a Choose check box in a new first column of the item table); (2) to (5) the summary and evidence CSV quantity columns are read by their current names, which carry the unit, such as "Quantity (m or m2 or ea per Unit)" (U-11, commit e00609835). Every assertion and expected value is unchanged. `diff -u` against the original is in diffs/. ----
+ // T-11 acceptance: purchased quantities stay distinct from net measured demand. On a synthetic 10 m x 7.5 m room, three takeoff items carry a
+ // waste allowance and a stock length or pack (Floor, an area bought in 10 m2 packs; Skirting, a length bought in 6 m lengths with 10% waste;
+ // Brackets, a count bought in packs of 2). The harness compares the net, the order and the purchased quantity, the packs to buy and the
+@@ -66,7 +67,7 @@
+   };
+   const table = () => page.locator("table").filter({ hasText: "Skirting" }).first();
+   // An item's name is an editable input, so a row is found by the value of its first input.
+-  const rowIndex = async name => (await table().locator("tbody tr").evaluateAll((rows, n) => rows.findIndex(r => (r.querySelector("td input")?.value ?? r.querySelector("td").innerText.split(String.fromCharCode(10))[0]) === n), name));
++  const rowIndex = async name => (await table().locator("tbody tr").evaluateAll((rows, n) => rows.findIndex(r => { const td = [...r.querySelectorAll("td")].find(c => !c.querySelector('input[type="checkbox"]')); return (td.querySelector('input:not([type="checkbox"])')?.value ?? td.innerText.split(String.fromCharCode(10))[0]) === n; }), name));
+   const rows = {};
+   const rowOf = name => table().locator("tbody tr").nth(rows[name]);
+   const buyLine = async name => {
+@@ -134,13 +135,13 @@
+   for (const [key, name] of [["floor", "Floor"], ["skirting", "Skirting"], ["brackets", "Brackets"]]) {
+     const want = BUY[key], row = summary.rows.find(r => r.Item === name && r.Sheet === "all");
+     assert.ok(row, name + " has a total row");
+-    near(Number(row.Quantity), want.net, name + " net"); near(Number(row.OrderQuantity), want.order, name + " order", key === "brackets" ? 0.0001 : 0.01);
+-    assert.equal(Number(row.PackSize), want.pack); assert.equal(Number(row.PacksToBuy), want.packs);
+-    near(Number(row.PurchasedQuantity), want.purchased, name + " purchased"); near(Number(row.SurplusQuantity), want.surplus, name + " surplus", 0.02);
++    near(Number(row["Quantity (m or m2 or ea per Unit)"]), want.net, name + " net"); near(Number(row["OrderQuantity (m or m2 or ea per Unit)"]), want.order, name + " order", key === "brackets" ? 0.0001 : 0.01);
++    assert.equal(Number(row["PackSize (m or m2 or ea per Unit)"]), want.pack); assert.equal(Number(row.PacksToBuy), want.packs);
++    near(Number(row["PurchasedQuantity (m or m2 or ea per Unit)"]), want.purchased, name + " purchased"); near(Number(row["SurplusQuantity (m or m2 or ea per Unit)"]), want.surplus, name + " surplus", 0.02);
+   }
+   const evidenceCsv = await csv("Download evidence CSV", "takeoff-evidence.csv");
+   const totalsRow = n => evidenceCsv.rows.find(r => r["Record type"] === "item-total" && r.Item === n);
+-  assert.equal(Number(totalsRow("Skirting")["Packs to buy"]), BUY.skirting.packs); near(Number(totalsRow("Skirting")["Purchased quantity"]), BUY.skirting.purchased, "evidence purchased");
++  assert.equal(Number(totalsRow("Skirting")["Packs to buy"]), BUY.skirting.packs); near(Number(totalsRow("Skirting")["Purchased quantity (m or m2 or ea per Unit)"]), BUY.skirting.purchased, "evidence purchased");
+   assert.equal(Number(totalsRow("Floor")["Packs to buy"]), BUY.floor.packs);
+   check("csv-exports", { summaryColumns: summary.head.slice(-4), evidenceColumns: evidenceCsv.head.slice(-4) });
+ 

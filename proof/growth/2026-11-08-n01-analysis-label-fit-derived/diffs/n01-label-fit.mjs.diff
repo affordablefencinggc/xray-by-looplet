@@ -1,0 +1,28 @@
+--- 2026-11-08-n01-analysis-label-fit/n01-label-fit.mjs	2026-11-08 11:16:13.825728300 +1000
++++ 2026-11-08-n01-analysis-label-fit-derived/n01-label-fit.mjs	2026-11-08 11:34:33.931874200 +1000
+@@ -1,3 +1,4 @@
++// DERIVED COPY (N-01 analysis, 2026-11-08): the original n01-label-fit.mjs, with the diagram note hook changed from data-electrical-diagram-scroll-note (the note that said to scroll sideways) to data-electrical-diagram-fit-note (the note that says the diagram is fitted to the panel width). Exact change in diffs/n01-label-fit.mjs.diff. Nothing else differs.
+ import assert from "node:assert/strict";
+ import { execFileSync } from "node:child_process";
+ import { createHash } from "node:crypto";
+@@ -130,7 +131,7 @@
+   await page.evaluate(() => document.fonts.ready);
+   const diagram = page.locator("[data-electrical-single-line]");
+   await diagram.waitFor();
+-  await page.locator("[data-electrical-diagram-scroll-note]").scrollIntoViewIfNeeded();
++  await page.locator("[data-electrical-diagram-fit-note]").scrollIntoViewIfNeeded();
+   return { form, diagram };
+ }
+ async function journey(browser, viewport) {
+@@ -197,9 +198,9 @@
+   const overflow = measured.filter(item => item.width > item.available + 0.01);
+   assert.deepEqual(overflow, [], "all visible node labels fit their clips");
+   run.checks.push({ id: "all-svg-labels-fit-measured-clips", pass: true, checked: measured.length });
+-  const scrollNoteVisible = await page.locator("[data-electrical-diagram-scroll-note]").isVisible();
++  const scrollNoteVisible = await page.locator("[data-electrical-diagram-fit-note]").isVisible();
+   assert.equal(scrollNoteVisible, true);
+-  run.checks.push({ id: "diagram-sideways-scroll-note-remains-visible", pass: true });
++  run.checks.push({ id: "diagram-fit-note-remains-visible", pass: true });
+   const pageOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+   assert.equal(pageOverflow, false);
+   run.checks.push({ id: "page-width-does-not-overflow", pass: true });

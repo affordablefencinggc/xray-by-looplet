@@ -1,0 +1,280 @@
+{
+  "schema": "xray.n07.boards-import/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-11-08T02:17:11.620Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "81d74f9e13b8485cc1b2716b022780a4ff4ffccd",
+    "srcChanges": "",
+    "changes": ""
+  },
+  "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "bad-file-refused",
+          "pass": true,
+          "sentences": "Line 2: the number of ways is blank. It is not guessed, so the row was not imported. Line 3: the number of ways \"Unknown\" is not a whole number of 1 or more. Line 4: the board is blank. It is not guessed. Nothing was imported, so a partly read file cannot be mistaken for a whole one."
+        },
+        {
+          "id": "good-file-imported",
+          "pass": true,
+          "boards": 2
+        },
+        {
+          "id": "schedule-judges-imported",
+          "pass": true,
+          "ways": "Board ways and spares Board DB-1 Total ways 2 Used 0 Spare 2 Spare way numbers 1, 2 Board DB-2 Total ways 1 Used 0 Spare 1 Spare way numbers 1 Recorded phase and equipment by way Each card shows its recorded way, phase, equipment details and row source as entered. DB-1 way 3 - C1 Phase not stated De"
+        },
+        {
+          "id": "same-file-refused",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-bad-file-refused.png",
+          "label": "A file with a blank way count, an Unknown one and a blank board is refused in sentences naming lines 2, 3 and 4; nothing is imported",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 127427,
+          "sha256": "c95c075a84fd9650cd142438d75da7634b074b7cc2734652fb841cb31759bf5f",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-good-file-imported.png",
+          "label": "A good file uploaded through a file chooser: two boards, each way count sourced to the file and line",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 113511,
+          "sha256": "6436e966e2aadb990cca4a4c883e2b77f70922d5b5896d62d148e73a903d270d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-schedule-judges-imported-boards.png",
+          "label": "The board schedule reports circuit C1 on way 3 of a two-way imported board",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 116383,
+          "sha256": "b2e7a07b3c7b4f0372697755bcd5ebdbf1abe6779a7696e0c5517186951008d9",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-after-reload.png",
+          "label": "After a reload the imported boards and their sources are still there",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 116556,
+          "sha256": "3163d63624ac08171451d67b2a7d19f2d4cdc876456cbc62f1daec819481666d",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "bad-file-refused",
+          "pass": true,
+          "sentences": "Line 2: the number of ways is blank. It is not guessed, so the row was not imported. Line 3: the number of ways \"Unknown\" is not a whole number of 1 or more. Line 4: the board is blank. It is not guessed. Nothing was imported, so a partly read file cannot be mistaken for a whole one."
+        },
+        {
+          "id": "good-file-imported",
+          "pass": true,
+          "boards": 2
+        },
+        {
+          "id": "schedule-judges-imported",
+          "pass": true,
+          "ways": "Board ways and spares Board DB-1 Total ways 2 Used 0 Spare 2 Spare way numbers 1, 2 Board DB-2 Total ways 1 Used 0 Spare 1 Spare way numbers 1 Recorded phase and equipment by way Each card shows its recorded way, phase, equipment details and row source as entered. DB-1 way 3 - C1 Phase not stated De"
+        },
+        {
+          "id": "same-file-refused",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-bad-file-refused.png",
+          "label": "A file with a blank way count, an Unknown one and a blank board is refused in sentences naming lines 2, 3 and 4; nothing is imported",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 77110,
+          "sha256": "a244102fd7ae172c56e07672717fb5d0cdca25275b08f85b05df65b551eeaf19",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-good-file-imported.png",
+          "label": "A good file uploaded through a file chooser: two boards, each way count sourced to the file and line",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 65216,
+          "sha256": "ad55159a19dbaa53dbddb027d42807acf3c8a6cadc328f35a4c3976fb9f58c2f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-schedule-judges-imported-boards.png",
+          "label": "The board schedule reports circuit C1 on way 3 of a two-way imported board",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 102416,
+          "sha256": "aaa0eeb3d5f7db02e0604a672b486334386cf43c1ea26719a8afad5ebdfbd00f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-after-reload.png",
+          "label": "After a reload the imported boards and their sources are still there",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 74331,
+          "sha256": "7d856c9b4e8ff2df53bcb391fd749912593e63b90738d4fd491ff61e571ac2d3",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-11-08T02:17:31.568Z",
+  "result": "PASS",
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-bad-file-refused.png",
+      "label": "A file with a blank way count, an Unknown one and a blank board is refused in sentences naming lines 2, 3 and 4; nothing is imported",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 127427,
+      "sha256": "c95c075a84fd9650cd142438d75da7634b074b7cc2734652fb841cb31759bf5f",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/02-good-file-imported.png",
+      "label": "A good file uploaded through a file chooser: two boards, each way count sourced to the file and line",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 113511,
+      "sha256": "6436e966e2aadb990cca4a4c883e2b77f70922d5b5896d62d148e73a903d270d",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/03-schedule-judges-imported-boards.png",
+      "label": "The board schedule reports circuit C1 on way 3 of a two-way imported board",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 116383,
+      "sha256": "b2e7a07b3c7b4f0372697755bcd5ebdbf1abe6779a7696e0c5517186951008d9",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/04-after-reload.png",
+      "label": "After a reload the imported boards and their sources are still there",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 116556,
+      "sha256": "3163d63624ac08171451d67b2a7d19f2d4cdc876456cbc62f1daec819481666d",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/tablet-834x1112/01-bad-file-refused.png",
+      "label": "A file with a blank way count, an Unknown one and a blank board is refused in sentences naming lines 2, 3 and 4; nothing is imported",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 77110,
+      "sha256": "a244102fd7ae172c56e07672717fb5d0cdca25275b08f85b05df65b551eeaf19",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/02-good-file-imported.png",
+      "label": "A good file uploaded through a file chooser: two boards, each way count sourced to the file and line",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 65216,
+      "sha256": "ad55159a19dbaa53dbddb027d42807acf3c8a6cadc328f35a4c3976fb9f58c2f",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/03-schedule-judges-imported-boards.png",
+      "label": "The board schedule reports circuit C1 on way 3 of a two-way imported board",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102416,
+      "sha256": "aaa0eeb3d5f7db02e0604a672b486334386cf43c1ea26719a8afad5ebdfbd00f",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/04-after-reload.png",
+      "label": "After a reload the imported boards and their sources are still there",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 74331,
+      "sha256": "7d856c9b4e8ff2df53bcb391fd749912593e63b90738d4fd491ff61e571ac2d3",
+      "width": 834,
+      "height": 1112
+    }
+  ]
+}

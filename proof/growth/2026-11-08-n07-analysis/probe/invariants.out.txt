@@ -1,0 +1,9 @@
+N-07 probe 2: the worksheet's board schedule, join and load schedule against a plain recount of the same records (400 seeded random worksheets)
+400 worksheets calculated, 0 refused by the worksheet's own validation.
+Findings the recount expected over all worksheets: way-used-twice 127, way-out-of-range 271, unknown-board 135, duplicate-board 0, circuit-on-several-ways 498, equipment-details-incomplete 605, assigned-circuit-not-in-registry 61, assigned-to-other-board 277, circuit-has-no-way 397, way-phase-mismatch 166, three-phase-way-missing 375, 3-phase circuit with no way at all 46.
+
+O1  used + spare = total ways on every listed board; the used ways are the distinct in-range way numbers supplied: held in all 400
+O2  board schedule findings equal the recount (way used twice, out of range, unknown board, duplicate board, circuit on several ways, equipment incomplete): held in all 400
+O3  join findings and phaseReconciled equal the recount: held in all 400
+O4  load schedule: connected kW, per-phase kW and imbalance equal the recount: held in all 400
+O5  the handover summary lists every way the worksheet holds, with its phase and equipment, and the same used and spare ways as the board schedule: held in all 400

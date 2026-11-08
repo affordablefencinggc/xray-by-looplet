@@ -1,0 +1,54 @@
+N-14 probe 1: what the test handover ties a result to, on the application's own functions
+Fixture: board DB-1 with circuits C1 to C4 on ways 1 to 4 (device CB-n, 16 A with a not-a-standard source, equipment revision REV-A); a typed requirement is 'insulation resistance at least 1 MOhm' (limit and source synthetic).
+
+--- H1. one required test, for C1, passed: C2, C3 and C4 have no required test
+  handover: complete=true; 1 of 1 required tests passed
+
+--- H2. the requirement AND the result name a circuit that exists nowhere on the worksheet (ZZ-99)
+  handover: complete=true; 1 of 1 required tests passed
+
+--- H3. the result names c1 in lower case; the requirement says C1
+  handover: complete=false; 0 of 1 required tests passed
+    finding: Test result R1 is for the insulation resistance test on circuit c1, which is not on your list of required tests.
+    finding: The insulation resistance test on circuit C1 is required but has no result.
+
+--- H4a. two results for one test on the SAME day: a failing 0.4 first, a passing 2.5 second (the retest)
+  handover: complete=true; 1 of 1 required tests passed
+
+--- H4b. the same two results in the other order: passing 2.5 first, failing 0.4 second
+  handover: complete=false; 0 of 1 required tests passed
+    finding: Test result R1: 0.4 is not at least your limit of 1.
+
+--- H4c. a failing result on 2026-10-05 entered BEFORE a passing result dated 2026-10-01 (the later date is judged)
+  handover: complete=false; 0 of 1 required tests passed
+    finding: Test result R1: 0.4 is not at least your limit of 1.
+
+--- H5a. instrument calibration due on the test day (in date)
+  handover: complete=true; 1 of 1 required tests passed
+
+--- H5b. instrument calibration due the day BEFORE the test
+  handover: complete=false; 0 of 1 required tests passed
+    finding: Test result R1: instrument INS-1 was due for calibration on 2026-09-30, before the test on 2026-10-01.
+
+--- H5c. the result names an instrument that is not listed
+  handover: complete=false; 0 of 1 required tests passed
+    finding: Test result R1 used instrument INS-9, which is not in the list of instruments.
+
+--- H6a. the unit is written Mohm where the limit says MOhm
+  handover: complete=false; 0 of 1 required tests passed
+    finding: Test result R1 is in Mohm but your limit is in MOhm. It is not converted.
+
+--- H6b. the unit is written M(Greek capital omega) where the limit says MOhm (never converted)
+  handover: complete=false; 0 of 1 required tests passed
+    finding: Test result R1 is in M? but your limit is in MOhm. It is not converted.
+
+--- H7. the equipment revision on C1's way is changed from REV-A to REV-B AFTER the result was recorded (the result carries no revision)
+  handover: complete=true; 1 of 1 required tests passed
+
+--- H8. the handover documents (the print page, CSV and JSON the Electrical summary box offers) for the worksheet of H1
+  csv   3808 characters; mentions: insulation x0, R1 x0, Synthetic Tester x0, INS-1 x0, 2.5 x0, MOhm x0, handover x0, calibration x0, REV-A x8
+  json  11309 characters; mentions: insulation x0, R1 x0, Synthetic Tester x0, INS-1 x0, 2.5 x0, MOhm x0, handover x0, calibration x0, REV-A x12
+  html  4494 characters; mentions: insulation x0, R1 x0, Synthetic Tester x0, INS-1 x0, 2.5 x0, MOhm x0, handover x0, calibration x0, REV-A x4
+  (REV-A is the way's equipment revision, which the summary does carry; the test requirement, the result, its tester, the instrument and the word calibration appear in none of the three.)
+
+Reading: see the README of this folder for what each scenario shows. The sentences above are the application's own.

@@ -1,0 +1,75 @@
+--- 2026-11-08-n01-analysis-rename-scenario/h1/n01-rename-scenario.mjs	2026-11-08 11:32:57.486973300 +1000
++++ 2026-11-08-n01-fix-rename/h1/n01-rename-scenario.mjs	2026-11-08 12:03:41.168552000 +1000
+@@ -1,7 +1,7 @@
+-// N-01 analysis (2026-11-08): one scenario on screen. The registry rename promises to update the records that name a circuit. This scenario shows what that means for a person who has a
+-// containment cable table: the circuit list row is renamed C1 -> C9 by typing in the row, the load row and the route follow, the cable table row does not, and the next Calculate stops with a
+-// sentence that names the route and the new id but not the cable table. No source file is changed; the checks hold today's words, so the day the rename reaches the cable table this scenario
+-// goes red at the marked checks and is updated for it.
++// DERIVED COPY (N-01 fix, 2026-11-08): the N-01 analysis scenario (proof/growth/2026-11-08-n01-analysis-rename-scenario/h1/n01-rename-scenario.mjs) UPDATED FOR THE FIX. The analysis showed the registry rename leaving the containment
++// cable table row on the old id so that the next Calculate stopped. The rename now reaches the cable table row, so the two checks the analysis marked ("goes red the day the rename reaches it") are turned round and steps 3 and 4 show the
++// calculation keeping its result: the circuit list row is renamed C1 -> C9 by typing, the load row, the route AND the cable table row follow, Calculate gives the same fill as before, and the rename and the fill survive a reload.
++// Exact change: diffs/n01-rename-scenario.mjs.diff. Nothing outside the marked steps differs.
+ //
+ // Usage: node n01-rename-scenario.mjs <baseUrl>      (headless; desktop 1280x800, tablet 834x1112 and a phone look 390x844; captures in runs/<viewport>/)
+ // The worksheet is seeded through its own saved-draft storage (the form comes from the application's own schema), then every step is a real click or real typing.
+@@ -42,7 +42,7 @@
+ }
+ 
+ const evidence = {
+-  schema: "xray.electrical.n01-rename-scenario/v1",
++  schema: "xray.electrical.n01-rename-scenario-fixed/v1",
+   startedAt: new Date().toISOString(),
+   host: hostname(),
+   node: process.version,
+@@ -136,31 +136,34 @@
+   await waitSaved(page);
+   const after = await values();
+   check("rename-reached-the-load-row-and-the-route", after.registry === NEW && after.load === NEW && after.route === NEW, after);
+-  check("rename-did-NOT-reach-the-cable-table-row (this check goes red the day the rename reaches it)", after.cable === OLD, after);
++  check("rename-reached-the-cable-table-row-too", after.cable === NEW, after);
+   check("no-rename-refusal-was-shown", (await form.locator("[data-circuit-rename-error]").count()) === 0);
+   await cableCircuit.scrollIntoViewIfNeeded();
+-  await capture(page, run, viewport, "02-after-rename-cable-row-still-C1.png", "cable table row still names C1 after the rename");
++  await capture(page, run, viewport, "02-after-rename-cable-row-now-C9.png", "cable table row names C9 after the rename");
+ 
+-  // 3. Calculate again: the calculation stops
++  // 3. Calculate again: the calculation still works and gives the same fill
+   await click(form.getByRole("button", { name: "Calculate electrical draft", exact: true }));
+-  const errorLocator = form.locator('[data-electrical-error="true"]');
+-  await errorLocator.waitFor();
+-  await errorLocator.scrollIntoViewIfNeeded();
+-  const errorText = (await errorLocator.innerText()).replace(/\s+/g, " ");
+-  check("calculate-stops-with-a-sentence-naming-the-route-and-the-new-id (goes red when the rename reaches the cable table)", /Route 1/.test(errorText) && /no diameter row for C9/.test(errorText), errorText);
+-  check("the-sentence-does-not-name-the-cable-table-row-or-the-old-id", !/C1\b/.test(errorText) && !/Cable table row/i.test(errorText), errorText);
+-  check("no-result-section-is-shown-while-the-error-stands", (await form.locator("[data-electrical-result]").count()) === 0);
+-  check("the-error-is-in-the-visible-window", await inView(errorLocator, viewport), await errorLocator.boundingBox());
+-  await capture(page, run, viewport, "03-calculate-stops-no-diameter-row-for-C9.png", "calculation stopped: no diameter row for C9");
++  await form.locator("[data-electrical-result]").waitFor();
++  check("calculate-after-the-rename-shows-no-error-line", (await form.locator('[data-electrical-error="true"]').count()) === 0);
++  const fillAfter = (await form.locator("[data-electrical-containment-fill]").innerText()).replace(/\s+/g, " ");
++  check("the-fill-after-the-rename-is-the-fill-before-it", fillAfter === fillBefore, { fillBefore, fillAfter });
++  const containmentText = (await form.locator('[data-electrical-section="containment"]').innerText()).replace(/\s+/g, " ");
++  check("the-containment-tables-name-C9-and-not-C1", /C9/.test(containmentText) && !/(^|[^A-Za-z0-9-])C1([^A-Za-z0-9-]|$)/.test(containmentText), containmentText.slice(0, 240));
++  await form.locator("[data-electrical-containment-fill]").scrollIntoViewIfNeeded();
++  await capture(page, run, viewport, "03-calculate-after-rename-fill-unchanged.png", "fill calculated for C9, the same as before the rename");
+ 
+-  // 4. the manual way out: type C9 in the cable table row, calculate again
+-  await fill(cableCircuit, NEW);
++  // 4. the rename is saved: after a reload the cable table row still says C9 and the calculation still gives the same fill
++  await waitSaved(page);
++  await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
++  await page.locator('.workbench[data-hydration-status="ready"]').waitFor({ timeout: 60000 });
++  form = await openElectrical(page);
++  check("after-a-reload-the-cable-table-row-still-says-C9", (await cableCircuit.inputValue()) === NEW);
+   await click(form.getByRole("button", { name: "Calculate electrical draft", exact: true }));
+   await form.locator("[data-electrical-result]").waitFor();
+-  const fillAfter = (await form.locator("[data-electrical-containment-fill]").innerText()).replace(/\s+/g, " ");
+-  check("after-typing-C9-in-the-cable-row-the-fill-is-calculated-again", /22\.6/.test(fillAfter) && (await form.locator('[data-electrical-error="true"]').count()) === 0, fillAfter);
++  const fillReloaded = (await form.locator("[data-electrical-containment-fill]").innerText()).replace(/\s+/g, " ");
++  check("after-a-reload-the-fill-is-still-the-same-and-there-is-no-error-line", fillReloaded === fillBefore && (await form.locator('[data-electrical-error="true"]').count()) === 0, fillReloaded);
+   await form.locator("[data-electrical-containment-fill]").scrollIntoViewIfNeeded();
+-  await capture(page, run, viewport, "04-after-typing-C9-in-the-cable-row.png", "fill calculated again after the manual edit");
++  await capture(page, run, viewport, "04-after-reload-fill-unchanged.png", "after a reload: cable row C9 and the same fill");
+   await context.close();
+   return run;
+ }

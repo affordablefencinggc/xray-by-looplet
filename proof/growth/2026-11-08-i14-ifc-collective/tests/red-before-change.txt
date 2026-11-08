@@ -1,0 +1,278 @@
+I-14, the IFC report's collective line: the new suite src/studio/architect/ifcReportCollective.test.ts and the three updated expectations in conversionReport.test.ts, run on the UNCHANGED conversionReport.ts (integration tip d8ffdcc2e, no src change yet), 2026-11-08.
+Command: node --experimental-strip-types --no-warnings --test src/studio/architect/ifcReportCollective.test.ts src/studio/architect/conversionReport.test.ts   Exit 1: 12 of 20 red.
+Each of the seven per-kind tests fails only at 'is named in the IFC report' (the assertions before it, that the change altered the design and that the IFC file does not hold the kind, pass), the control passes, and the updated old expectations and the collective-line tests are red.
+
+not ok the IFC report of the demonstration keeps its model elements and names each loss with its count (22.2096ms)
+ok the IFC report detects losses the demonstration does not have: drafting, voids, free dimensions, status, rates and demolition intent (5.5942ms)
+ok the IFC report agrees with the IFC file: what it keeps is in the file, what it calls lost is not (17.4542ms)
+ok the DXF report keeps the plan and the embedded design, and names what another CAD application will not see (22.3811ms)
+ok the DWG report is the DXF drawing without the embedded design, and says the conversion runs only in the desktop app (5.3158ms)
+ok the PDF report of the demonstration keeps the sheet and loses only the editable design (7.5755ms)
+ok the PDF report detects text the PDF font cannot draw, levels with no plan on the sheet, and drawing cut off by a viewport frame (14.3843ms)
+not ok every format is reachable through one function, and the loss summary names each loss with its count (4.6658ms)
+ok the CAD exchange footer and the drawing sheets show the report before an export and name the losses after it (1.9971ms)
+not ok the IFC report ends its losses with one collective line, in the words the DXF and PDF reports use, and says what it covers (29.8181ms)
+ok control: a design that holds all seven kinds, exported twice, gives the same IFC file (the export time apart) (173.5838ms)
+not ok drawing layers (their names): changing it leaves the IFC file as it was (the file does not hold it), and the IFC report names it (83.3583ms)
+not ok parameters and constraints: changing it leaves the IFC file as it was (the file does not hold it), and the IFC report names it (79.1832ms)
+not ok the project and local origins: changing it leaves the IFC file as it was (the file does not hold it), and the IFC report names it (86.1347ms)
+not ok the issued drawing set and its history: changing it leaves the IFC file as it was (the file does not hold it), and the IFC report names it (79.2276ms)
+not ok a saved alteration draft: changing it leaves the IFC file as it was (the file does not hold it), and the IFC report names it (63.8615ms)
+not ok the design's free-text notes: changing it leaves the IFC file as it was (the file does not hold it), and the IFC report names it (63.5247ms)
+not ok the project address and design revision: changing it leaves the IFC file as it was (the file does not hold it), and the IFC report names it (58.0768ms)
+not ok the notice after an IFC export names the line (1.9941ms)
+not ok what the IFC report listed before is listed still, with the same counts (1.6592ms)
+info tests 20
+info suites 0
+info pass 8
+info fail 12
+info cancelled 0
+info skipped 0
+info todo 0
+info duration_ms 1403.7441
+
+not ok failing tests:
+
+test at src\studio\architect\conversionReport.test.ts:18:1
+not ok the IFC report of the demonstration keeps its model elements and names each loss with its count (22.2096ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      'door-operation': 2,
+  -   'editable-design': null,
+      dimensions: 4,
+      drawings: 1,
+      grids: 4,
+      rooms: 2
+    }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/conversionReport.test.ts:22:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { rooms: 2, dimensions: 4, grids: 4, 'door-operation': 2, drawings: 1 },
+    expected: { 'editable-design': null, rooms: 2, dimensions: 4, grids: 4, 'door-operation': 2, drawings: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\conversionReport.test.ts:115:1
+not ok every format is reachable through one function, and the loss summary names each loss with its count (4.6658ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'IFC export does not carry: 2 room tags, 4 dimensions, 4 grid lines, hinge side and swing of 2 doors, 1 drawing sheet.'
+  - 'IFC export does not carry: the editable X-Ray design, 2 room tags, 4 dimensions, 4 grid lines, hinge side and swing of 2 doors, 1 drawing sheet.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/conversionReport.test.ts:118:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'IFC export does not carry: 2 room tags, 4 dimensions, 4 grid lines, hinge side and swing of 2 doors, 1 drawing sheet.',
+    expected: 'IFC export does not carry: the editable X-Ray design, 2 room tags, 4 dimensions, 4 grid lines, hinge side and swing of 2 doors, 1 drawing sheet.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\ifcReportCollective.test.ts:37:1
+not ok the IFC report ends its losses with one collective line, in the words the DXF and PDF reports use, and says what it covers (29.8181ms)
+  AssertionError [ERR_ASSERTION]: an editable-design entry among the losses
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/ifcReportCollective.test.ts:40:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\ifcReportCollective.test.ts:54:3
+not ok drawing layers (their names): changing it leaves the IFC file as it was (the file does not hold it), and the IFC report names it (83.3583ms)
+  AssertionError [ERR_ASSERTION]: drawing layers (their names) is named in the IFC report
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/ifcReportCollective.test.ts:59:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'IFC4 model: project, site, building and storeys; walls with their layer build-ups, doors, windows, unfilled openings, slabs and roof surfaces, each with its X-Ray id as its tag. No drawings, annotation or cost data. | 1 storey | building storeys at their floor levels | 9 walls | solid walls, each with its layer build-up as a material layer set | 2 doors | nominal opening envelopes filling a void in their wall; hardware unspecified | 1 window | nominal opening envelopes filling a void in their wall | 1 slab | floor slabs at their thickness and level | 1 roof | roof surfaces with their fascia and gutter shells; build-up unspecified | 2 room tags | no IfcSpace is written, so room names and areas stay in X-Ray | 6 dimensions | annotation is not written to the model | 4 grid lines | no IfcGrid is written | 5 drafted lines, circles, arcs, polylines and splines | 2D drafting is not part of the model | 2 block instances | a block is not part of the model, so its definition, its instances and their attribute values stay in X-Ray | hinge side and swing of 2 doors | written as the NOTDEFINED operation type; the plan swing is not in the model | existing, new, demolished or repaired status of 10 elements | no phase or status property is written | 1 drawing sheet | IFC carries the model, not the sheets, views, title block or plot styles',
+    expected: /drawing layers/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\ifcReportCollective.test.ts:54:3
+not ok parameters and constraints: changing it leaves the IFC file as it was (the file does not hold it), and the IFC report names it (79.1832ms)
+  AssertionError [ERR_ASSERTION]: parameters and constraints is named in the IFC report
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/ifcReportCollective.test.ts:59:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'IFC4 model: project, site, building and storeys; walls with their layer build-ups, doors, windows, unfilled openings, slabs and roof surfaces, each with its X-Ray id as its tag. No drawings, annotation or cost data. | 1 storey | building storeys at their floor levels | 9 walls | solid walls, each with its layer build-up as a material layer set | 2 doors | nominal opening envelopes filling a void in their wall; hardware unspecified | 1 window | nominal opening envelopes filling a void in their wall | 1 slab | floor slabs at their thickness and level | 1 roof | roof surfaces with their fascia and gutter shells; build-up unspecified | 2 room tags | no IfcSpace is written, so room names and areas stay in X-Ray | 6 dimensions | annotation is not written to the model | 4 grid lines | no IfcGrid is written | 5 drafted lines, circles, arcs, polylines and splines | 2D drafting is not part of the model | 2 block instances | a block is not part of the model, so its definition, its instances and their attribute values stay in X-Ray | hinge side and swing of 2 doors | written as the NOTDEFINED operation type; the plan swing is not in the model | existing, new, demolished or repaired status of 10 elements | no phase or status property is written | 1 drawing sheet | IFC carries the model, not the sheets, views, title block or plot styles',
+    expected: /parameters and constraints/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\ifcReportCollective.test.ts:54:3
+not ok the project and local origins: changing it leaves the IFC file as it was (the file does not hold it), and the IFC report names it (86.1347ms)
+  AssertionError [ERR_ASSERTION]: the project and local origins is named in the IFC report
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/ifcReportCollective.test.ts:59:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'IFC4 model: project, site, building and storeys; walls with their layer build-ups, doors, windows, unfilled openings, slabs and roof surfaces, each with its X-Ray id as its tag. No drawings, annotation or cost data. | 1 storey | building storeys at their floor levels | 9 walls | solid walls, each with its layer build-up as a material layer set | 2 doors | nominal opening envelopes filling a void in their wall; hardware unspecified | 1 window | nominal opening envelopes filling a void in their wall | 1 slab | floor slabs at their thickness and level | 1 roof | roof surfaces with their fascia and gutter shells; build-up unspecified | 2 room tags | no IfcSpace is written, so room names and areas stay in X-Ray | 6 dimensions | annotation is not written to the model | 4 grid lines | no IfcGrid is written | 5 drafted lines, circles, arcs, polylines and splines | 2D drafting is not part of the model | 2 block instances | a block is not part of the model, so its definition, its instances and their attribute values stay in X-Ray | hinge side and swing of 2 doors | written as the NOTDEFINED operation type; the plan swing is not in the model | existing, new, demolished or repaired status of 10 elements | no phase or status property is written | 1 drawing sheet | IFC carries the model, not the sheets, views, title block or plot styles',
+    expected: /project and local origins/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\ifcReportCollective.test.ts:54:3
+not ok the issued drawing set and its history: changing it leaves the IFC file as it was (the file does not hold it), and the IFC report names it (79.2276ms)
+  AssertionError [ERR_ASSERTION]: the issued drawing set and its history is named in the IFC report
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/ifcReportCollective.test.ts:59:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'IFC4 model: project, site, building and storeys; walls with their layer build-ups, doors, windows, unfilled openings, slabs and roof surfaces, each with its X-Ray id as its tag. No drawings, annotation or cost data. | 1 storey | building storeys at their floor levels | 9 walls | solid walls, each with its layer build-up as a material layer set | 2 doors | nominal opening envelopes filling a void in their wall; hardware unspecified | 1 window | nominal opening envelopes filling a void in their wall | 1 slab | floor slabs at their thickness and level | 1 roof | roof surfaces with their fascia and gutter shells; build-up unspecified | 2 room tags | no IfcSpace is written, so room names and areas stay in X-Ray | 6 dimensions | annotation is not written to the model | 4 grid lines | no IfcGrid is written | 5 drafted lines, circles, arcs, polylines and splines | 2D drafting is not part of the model | 2 block instances | a block is not part of the model, so its definition, its instances and their attribute values stay in X-Ray | hinge side and swing of 2 doors | written as the NOTDEFINED operation type; the plan swing is not in the model | existing, new, demolished or repaired status of 10 elements | no phase or status property is written | 1 drawing sheet | IFC carries the model, not the sheets, views, title block or plot styles',
+    expected: /issued drawing set/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\ifcReportCollective.test.ts:54:3
+not ok a saved alteration draft: changing it leaves the IFC file as it was (the file does not hold it), and the IFC report names it (63.8615ms)
+  AssertionError [ERR_ASSERTION]: a saved alteration draft is named in the IFC report
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/ifcReportCollective.test.ts:59:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'IFC4 model: project, site, building and storeys; walls with their layer build-ups, doors, windows, unfilled openings, slabs and roof surfaces, each with its X-Ray id as its tag. No drawings, annotation or cost data. | 1 storey | building storeys at their floor levels | 9 walls | solid walls, each with its layer build-up as a material layer set | 2 doors | nominal opening envelopes filling a void in their wall; hardware unspecified | 1 window | nominal opening envelopes filling a void in their wall | 1 slab | floor slabs at their thickness and level | 1 roof | roof surfaces with their fascia and gutter shells; build-up unspecified | 2 room tags | no IfcSpace is written, so room names and areas stay in X-Ray | 6 dimensions | annotation is not written to the model | 4 grid lines | no IfcGrid is written | 5 drafted lines, circles, arcs, polylines and splines | 2D drafting is not part of the model | 2 block instances | a block is not part of the model, so its definition, its instances and their attribute values stay in X-Ray | hinge side and swing of 2 doors | written as the NOTDEFINED operation type; the plan swing is not in the model | existing, new, demolished or repaired status of 10 elements | no phase or status property is written | 1 drawing sheet | IFC carries the model, not the sheets, views, title block or plot styles',
+    expected: /alteration drafts/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\ifcReportCollective.test.ts:54:3
+not ok the design's free-text notes: changing it leaves the IFC file as it was (the file does not hold it), and the IFC report names it (63.5247ms)
+  AssertionError [ERR_ASSERTION]: the design's free-text notes is named in the IFC report
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/ifcReportCollective.test.ts:59:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'IFC4 model: project, site, building and storeys; walls with their layer build-ups, doors, windows, unfilled openings, slabs and roof surfaces, each with its X-Ray id as its tag. No drawings, annotation or cost data. | 1 storey | building storeys at their floor levels | 9 walls | solid walls, each with its layer build-up as a material layer set | 2 doors | nominal opening envelopes filling a void in their wall; hardware unspecified | 1 window | nominal opening envelopes filling a void in their wall | 1 slab | floor slabs at their thickness and level | 1 roof | roof surfaces with their fascia and gutter shells; build-up unspecified | 2 room tags | no IfcSpace is written, so room names and areas stay in X-Ray | 6 dimensions | annotation is not written to the model | 4 grid lines | no IfcGrid is written | 5 drafted lines, circles, arcs, polylines and splines | 2D drafting is not part of the model | 2 block instances | a block is not part of the model, so its definition, its instances and their attribute values stay in X-Ray | hinge side and swing of 2 doors | written as the NOTDEFINED operation type; the plan swing is not in the model | existing, new, demolished or repaired status of 10 elements | no phase or status property is written | 1 drawing sheet | IFC carries the model, not the sheets, views, title block or plot styles',
+    expected: /free-text design notes/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\ifcReportCollective.test.ts:54:3
+not ok the project address and design revision: changing it leaves the IFC file as it was (the file does not hold it), and the IFC report names it (58.0768ms)
+  AssertionError [ERR_ASSERTION]: the project address and design revision is named in the IFC report
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/ifcReportCollective.test.ts:59:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'IFC4 model: project, site, building and storeys; walls with their layer build-ups, doors, windows, unfilled openings, slabs and roof surfaces, each with its X-Ray id as its tag. No drawings, annotation or cost data. | 1 storey | building storeys at their floor levels | 9 walls | solid walls, each with its layer build-up as a material layer set | 2 doors | nominal opening envelopes filling a void in their wall; hardware unspecified | 1 window | nominal opening envelopes filling a void in their wall | 1 slab | floor slabs at their thickness and level | 1 roof | roof surfaces with their fascia and gutter shells; build-up unspecified | 2 room tags | no IfcSpace is written, so room names and areas stay in X-Ray | 6 dimensions | annotation is not written to the model | 4 grid lines | no IfcGrid is written | 5 drafted lines, circles, arcs, polylines and splines | 2D drafting is not part of the model | 2 block instances | a block is not part of the model, so its definition, its instances and their attribute values stay in X-Ray | hinge side and swing of 2 doors | written as the NOTDEFINED operation type; the plan swing is not in the model | existing, new, demolished or repaired status of 10 elements | no phase or status property is written | 1 drawing sheet | IFC carries the model, not the sheets, views, title block or plot styles',
+    expected: /project address and design revision/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\ifcReportCollective.test.ts:63:1
+not ok the notice after an IFC export names the line (1.9941ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'IFC export does not carry: 2 room tags, 4 dimensions, 4 grid lines, hinge side and swing of 2 doors, 1 drawing sheet.'
+  - 'IFC export does not carry: the editable X-Ray design, 2 room tags, 4 dimensions, 4 grid lines, hinge side and swing of 2 doors, 1 drawing sheet.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/ifcReportCollective.test.ts:65:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'IFC export does not carry: 2 room tags, 4 dimensions, 4 grid lines, hinge side and swing of 2 doors, 1 drawing sheet.',
+    expected: 'IFC export does not carry: the editable X-Ray design, 2 room tags, 4 dimensions, 4 grid lines, hinge side and swing of 2 doors, 1 drawing sheet.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\ifcReportCollective.test.ts:68:1
+not ok what the IFC report listed before is listed still, with the same counts (1.6592ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      'door-operation': 2,
+  -   'editable-design': null,
+      dimensions: 4,
+      drawings: 1,
+      grids: 4,
+      rooms: 2
+    }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/ifcReportCollective.test.ts:70:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { rooms: 2, dimensions: 4, grids: 4, 'door-operation': 2, drawings: 1 },
+    expected: { 'editable-design': null, rooms: 2, dimensions: 4, grids: 4, 'door-operation': 2, drawings: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,20 @@
+C-11 limit sentence: the C-11 solver fuzz (2026-11-08-c11-analysis/probe/solver-fuzz.ts, a byte-identical copy run here on the FIXED parameters.ts, same seeds) against the analysis run on the unfixed code.
+Command: diff <analysis>/probe/solver-fuzz.out.txt <this folder>/probe/solver-fuzz.out.txt   Everything not shown is identical: the same accepted steps, 0 constraints violated, 0 edits of a driven wall accepted.
+The three raw schema error lists (seed 4 Width, seeds 5 and 7 CLen) became the sentence families on the > lines; 'a refusal that is not a sentence' went from 3 to 0.
+
+3c3
+<    after every accepted step: constraints violated 0, design not valid again or changed by a JSON round trip 0, settle not idempotent 0; previous design changed by a step 0; an edit of a wholly driven wall ACCEPTED 0; a refusal that is not a sentence 3.
+---
+>    after every accepted step: constraints violated 0, design not valid again or changed by a JSON round trip 0, settle not idempotent 0; previous design changed by a step 0; an edit of a wholly driven wall ACCEPTED 0; a refusal that is not a sentence 0.
+26d25
+<        3  [ { "origin": "number"# "code": "too_big"# "maximum": # "inclusive": true# "path": [ "walls"# # "b"# # ]# "mes  [parameter value]
+27a27
+>        2  Making CLen # mm would put the end of <x> at x = # mm# past the # mm a design can reach from its origin# Choos  [parameter value]
+30,34c30
+<    ( # "b"# # ]# "mes  [parameter value]) the person would read a schema error list: too_big at walls.7.b.0 (maximum 1000000); too_big at walls.8.a.0 (maximum 1000000); and 8 more, for set Width = 999999
+<    first problems:
+<    - seed 4 step 30 (set Width = 999999): a refusal that is not a sentence: [ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "walls", 7, "b", 0 
+<    - seed 5 step 19 (set CLen = 999999): a refusal that is not a sentence: [ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "walls", 5, "b", 0 
+<    - seed 7 step 47 (set CLen = 999999): a refusal that is not a sentence: [ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "walls", 5, "b", 0 
+---
+>        1  Making Width # mm would put the end of Wall # at x = # mm# past the # mm a design can reach from its origin# C  [parameter value]

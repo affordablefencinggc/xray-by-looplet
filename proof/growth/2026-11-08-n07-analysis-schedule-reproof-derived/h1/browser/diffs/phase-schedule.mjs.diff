@@ -1,0 +1,16 @@
+--- 2026-11-08-n07-analysis-schedule-reproof/h1/browser/phase-schedule.mjs	2026-11-08 12:12:55.919836100 +1000
++++ 2026-11-08-n07-analysis-schedule-reproof-derived/h1/browser/phase-schedule.mjs	2026-11-08 12:16:16.889543300 +1000
+@@ -1,3 +1,4 @@
++// DERIVED COPY (N-07 analysis, 2026-11-08): the original phase-schedule.mjs with the look-only multi-view-audit device frame step switched off (`if (false && ...)`): that frame cannot host the application headless (it stalls waiting for the framed page), and the journey stalled there AFTER all of its own checks had passed. Everything before the frame step runs as recorded; the two device-frame captures (07 and 08) are not taken. Exact change in diffs/phase-schedule.mjs.diff. Nothing else differs.
+ import assert from "node:assert/strict";
+ import { createHash } from "node:crypto";
+ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+@@ -269,7 +270,7 @@
+     assert.ok(unknownAfterReload.includes("C3 at board DB-1 way 3"), unknownAfterReload);
+     check("distinct-sources-and-unknown-phase-survive-reload", {});
+   }
+-  if (spec.name === "desktop-1280x800") {
++  if (false && spec.name === "desktop-1280x800") {
+     const injectPath = "C:/Users/danie/.codex/skills/multi-view-audit/inject.js";
+     await page.addScriptTag({ path: injectPath });
+     const device = page.frameLocator('iframe[title="Multi-view audit device frame"]');

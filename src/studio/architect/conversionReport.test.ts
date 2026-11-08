@@ -19,7 +19,7 @@ test("the IFC report of the demonstration keeps its model elements and names eac
   const report = ifcReport(demo());
   assert.equal(report.format, "ifc");
   assert.deepEqual(counts(report.kept), { storeys: 1, walls: 5, doors: 2, windows: 1, slabs: 1, roofs: 1 });
-  assert.deepEqual(counts(report.lost), { rooms: 2, dimensions: 4, grids: 4, "door-operation": 2, drawings: 1 });
+  assert.deepEqual(counts(report.lost), { "editable-design": null, rooms: 2, dimensions: 4, grids: 4, "door-operation": 2, drawings: 1 }); // the collective line (ifcReportCollective.test.ts) comes with the counted ones
   assert.equal(report.lost.find(e => e.id === "rooms")!.short, "2 room tags");
   assert.equal(report.lost.find(e => e.id === "door-operation")!.short, "hinge side and swing of 2 doors");
   assert.match(report.lost.find(e => e.id === "rooms")!.detail, /IfcSpace/);
@@ -115,9 +115,9 @@ test("the PDF report detects text the PDF font cannot draw, levels with no plan 
 test("every format is reachable through one function, and the loss summary names each loss with its count", () => {
   const p = demo();
   for (const format of ["dxf", "dwg", "ifc", "pdf"] as const) assert.equal(conversionReport(p, format).format, format);
-  assert.equal(lossSummary(ifcReport(p)), "IFC export does not carry: 2 room tags, 4 dimensions, 4 grid lines, hinge side and swing of 2 doors, 1 drawing sheet.");
+  assert.equal(lossSummary(ifcReport(p)), "IFC export does not carry: the editable X-Ray design, 2 room tags, 4 dimensions, 4 grid lines, hinge side and swing of 2 doors, 1 drawing sheet.");
   const empty = validateProject({ ...demo(), walls: [], openings: [], slabs: [], roofs: [], roomTags: [], dimensions: [], grids: [] });
-  assert.equal(lossSummary(ifcReport(empty)), "IFC export does not carry: 1 drawing sheet.");
+  assert.equal(lossSummary(ifcReport(empty)), "IFC export does not carry: the editable X-Ray design, 1 drawing sheet.");
 });
 
 test("the CAD exchange footer and the drawing sheets show the report before an export and name the losses after it", async () => {

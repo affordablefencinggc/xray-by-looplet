@@ -1,0 +1,32 @@
+--- 2026-10-29-n14-equipment-revisions/browser/n14-summary-revisions.mjs	2026-10-29 20:41:08.441721200 +1000
++++ 2026-11-08-n14-analysis-revisions/browser/n14-summary-revisions.mjs	2026-11-08 12:31:46.651742800 +1000
+@@ -1,3 +1,4 @@
++// DERIVED COPY (N-14 analysis, 2026-11-08): the original n14-summary-revisions.mjs with TWO edits, both about where and when it runs, none about what it asserts: (1) it writes its result file into proof/growth/2026-11-08-n14-analysis-revisions/browser/ instead of the tracked folder of the old package; (2) the look-only multi-view-audit device frame step at desktop is switched off (`if (false) { ... }`), because that frame cannot host the application headless and the journey stalled there after the in-page summary check had passed. Exact change in diffs/n14-summary-revisions.mjs.diff. Nothing else differs.
+ import assert from "node:assert/strict";
+ import { execFileSync } from "node:child_process";
+ import { createHash } from "node:crypto";
+@@ -15,7 +16,7 @@
+ const outputDir = resolve(outputArg);
+ const viewport = { name: viewportName, width: Number(widthArg), height: Number(heightArg) };
+ if (!Number.isInteger(viewport.width) || !Number.isInteger(viewport.height)) throw new Error("Viewport dimensions must be integers");
+-const resultPath = join(repoRoot, "proof/growth/2026-10-29-n14-equipment-revisions/h1/browser", `${viewport.name}-${expectRed ? "expected-red" : "green"}.json`);
++const resultPath = join(repoRoot, "proof/growth/2026-11-08-n14-analysis-revisions/browser", `${viewport.name}-${expectRed ? "expected-red" : "green"}.json`);
+ const scrollPoint = { x: Math.min(580, viewport.width - 34), y: Math.min(940, viewport.height - 42) };
+ await mkdir(outputDir, { recursive: true });
+ 
+@@ -387,6 +388,7 @@
+     const desktopPreview = await preview.innerText();
+     assert.match(desktopPreview, /equipment revision REV-A/i);
+ 
++    if (false) { // the look-only multi-view-audit device frame step is switched off in this derived copy (the frame cannot host the app headless: it never shows the Read-Only Mode text this step waits for)
+     const multiViewScript = await readFile("C:/Users/danie/.agents/skills/multi-view-audit/inject.js", "utf8");
+     record.multiViewAudit = { injectionResult: await page.evaluate((code) => window.eval(code), multiViewScript), lookOnly: true };
+     const frameElement = await page.locator("#__multi_view_audit iframe").elementHandle();
+@@ -417,6 +419,7 @@
+     await mvaCapture("phone");
+     await mvaCapture("tablet");
+     await page.evaluate(() => window.__mva.close());
++    }
+   }
+ 
+   await step("reload-project", async () => {

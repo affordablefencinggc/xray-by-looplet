@@ -1,0 +1,20 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.scrollIntoViewIfNeeded: Timeout 25000ms exceeded.
+Call log:
+  - waiting for locator('form[data-electrical-worksheet]').locator('fieldset:has(> legend:text-is("Containment routes"))').getByRole('button', { name: 'Add route', exact: true })
+
+    at click (C:\repos\xray-engine-w-editor\proof\growth\2026-11-08-n01-analysis-edge-cases\browser\n01-edge-cases.mjs:47:17)
+    at add (C:\repos\xray-engine-w-editor\proof\growth\2026-11-08-n01-analysis-edge-cases\browser\n01-edge-cases.mjs:56:9)
+    at linkedRecords (C:\repos\xray-engine-w-editor\proof\growth\2026-11-08-n01-analysis-edge-cases\browser\n01-edge-cases.mjs:208:23)
+    at async green (C:\repos\xray-engine-w-editor\proof\growth\2026-11-08-n01-analysis-edge-cases\browser\n01-edge-cases.mjs:273:3)
+    at async file:///C:/repos/xray-engine-w-editor/proof/growth/2026-11-08-n01-analysis-edge-cases/browser/n01-edge-cases.mjs:435:10 {
+  log: [
+    `  - waiting for locator('form[data-electrical-worksheet]').locator('fieldset:has(> legend:text-is("Containment routes"))').getByRole('button', { name: 'Add route', exact: true })`
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.19.0

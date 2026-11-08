@@ -1,0 +1,47 @@
+1. AREAS traced twice (each 100 x 100 source units = 100 m2; one unit = 0.1 m): the rule holds a pair when the shared area is at least half of the smaller (AREA_DUPLICATE_SHARE 0.5)
+  the same room traced again, 0.5 units (0.05 m) to the side         share 0.995  held pairs 1   shown total Slabs 0 m2 (held 200 m2 withheld)
+  the same room traced again, 1 units (0.1 m) to the side            share 0.99   held pairs 1   shown total Slabs 0 m2 (held 200 m2 withheld)
+  the same room traced again, 5 units (0.5 m) to the side            share 0.95   held pairs 1   shown total Slabs 0 m2 (held 200 m2 withheld)
+  the same room traced again, 10 units (1 m) to the side             share 0.9    held pairs 1   shown total Slabs 0 m2 (held 200 m2 withheld)
+  the same room traced again, 30 units (3 m) to the side             share 0.7    held pairs 1   shown total Slabs 0 m2 (held 200 m2 withheld)
+  the same room traced again, 49 units (4.9 m) to the side           share 0.51   held pairs 1   shown total Slabs 0 m2 (held 200 m2 withheld)
+  the same room traced again, 50 units (5 m) to the side             share 0.5    held pairs 1   shown total Slabs 0 m2 (held 200 m2 withheld)
+  the same room traced again, 51 units (5.1 m) to the side           share 0.49   held pairs 0   shown total Slabs 200 m2
+  the same room traced again, 60 units (6 m) to the side             share 0.4    held pairs 0   shown total Slabs 200 m2
+  a smaller room (80 x 80) inside the first                          share 1      held pairs 1   shown total Slabs 0 m2 (held 164 m2 withheld)
+  the same outline drawn in the opposite direction                   share 1      held pairs 1   shown total Slabs 0 m2 (held 200 m2 withheld)
+  the same outline with an extra corner in the middle of an edge     share 1      held pairs 1   shown total Slabs 0 m2 (held 200 m2 withheld)
+  the same square turned 45 degrees about its centre                 share 0.828  held pairs 1   shown total Slabs 0 m2 (held 200 m2 withheld)
+  two neighbouring rooms sharing a wall (edge to edge)               share 0      held pairs 0   shown total Slabs 200 m2
+  the same outline in TWO items (a floor and a ceiling)              share 1      held pairs 0   shown total Floor 100 m2, Ceiling 100 m2
+
+2. MARKERS: the Marker tool refuses a second click under 0.5 units from a marker; the review holds a pair under MARKER_DUPLICATE_DISTANCE = 5 source units (page units: the same on paper whatever the plan scale)
+  second marker   0.3 units from the first: placed 1 of 2, held pairs 0, counted 1, held 0
+  second marker   0.5 units from the first: placed 2 of 2, held pairs 1, counted 0, held 2
+  second marker     1 units from the first: placed 2 of 2, held pairs 1, counted 0, held 2
+  second marker   4.9 units from the first: placed 2 of 2, held pairs 1, counted 0, held 2
+  second marker     5 units from the first: placed 2 of 2, held pairs 1, counted 0, held 2
+  second marker   5.1 units from the first: placed 2 of 2, held pairs 0, counted 2, held 0
+  second marker    10 units from the first: placed 2 of 2, held pairs 0, counted 2, held 0
+  second marker   100 units from the first: placed 2 of 2, held pairs 0, counted 2, held 0
+  the held distance in metres at each plan scale (5 units = 5 points = 1.76 mm on paper): 1:50 0.09 m, 1:100 0.18 m, 1:200 0.35 m, 1:500 0.88 m, 1:1000 1.76 m, 1:2000 3.53 m
+  so on a 1:100 plan markers closer than 0.18 m on the ground are held (the tool refuses closer than 0.018 m), and objects 2.4 m apart on the ground (posts) are held as possible duplicates from about 1:1361 up
+
+3. BEFORE TOTALING, through the decisions (two identical 100 m2 slabs, then two markers 1 unit apart; a third distinct one in each case)
+ areas:
+  a pair is held, nothing decided              counted    100 (1 measurement(s)), held 2 (200), excluded 0 (0), order quantity 100, offered for pricing: no
+  exclude-left                                 counted    200 (2 measurement(s)), held 0 (0), excluded 1 (100), order quantity 200, offered for pricing: 200 m2
+  exclude-right                                counted    200 (2 measurement(s)), held 0 (0), excluded 1 (100), order quantity 200, offered for pricing: 200 m2
+  include-both                                 counted    300 (3 measurement(s)), held 0 (0), excluded 0 (0), order quantity 300, offered for pricing: 300 m2
+  reopened (decision removed)                  counted    100 (1 measurement(s)), held 2 (200), excluded 0 (0), order quantity 100, offered for pricing: no
+ markers:
+  a pair is held, nothing decided              counted      1 (1 measurement(s)), held 2 (2), excluded 0 (0), order quantity 1, offered for pricing: no
+  exclude-left                                 counted      2 (2 measurement(s)), held 0 (0), excluded 1 (1), order quantity 2, offered for pricing: 2 each
+  exclude-right                                counted      2 (2 measurement(s)), held 0 (0), excluded 1 (1), order quantity 2, offered for pricing: 2 each
+  include-both                                 counted      3 (3 measurement(s)), held 0 (0), excluded 0 (0), order quantity 3, offered for pricing: 3 each
+  reopened (decision removed)                  counted      1 (1 measurement(s)), held 2 (2), excluded 0 (0), order quantity 1, offered for pricing: no
+
+4. A SAVED DECISION is bound to both outlines: exclude one of two identical slabs, then move one corner of the excluded slab by 1 unit
+  excluded right (the decision applies)        counted    100 (1 measurement(s)), held 0 (0), excluded 1 (100), order quantity 100, offered for pricing: 100 m2
+  after one corner of the excluded slab moved 1 unit counted      0 (0 measurement(s)), held 2 (200.5), excluded 0 (0), order quantity 0, offered for pricing: no
+  pairs now 1, their decision [null], share carried [null]

@@ -1,0 +1,29 @@
+N-01 probe 1: does a circuit rename reach every record that names the circuit?
+The form holds C1 in every record type the schema can hold a circuit id in; the registry row is renamed C1 -> C9 by renameElectricalCircuit (the application's own function).
+The rename is accepted (no refusal).
+
+Paths that held C1 before: 14.  Paths that hold C1 AFTER the rename: 2.  Paths that hold C9 after: 12.
+
+record path                                        before   after   result
+form.voltageRuns[0].circuitId                      yes      no     renamed
+form.loads[0].circuitId                            yes      no     renamed
+form.assignments[0].circuitId                      yes      no     renamed
+form.protectionCircuits[0].circuitId               yes      no     renamed
+form.protectionDevices[0].circuitId                yes      no     renamed
+form.earthingCircuits[0].circuitId                 yes      no     renamed
+form.testRequirements[0].circuitId                 yes      no     renamed
+form.testResults[0].circuitId                      yes      no     renamed
+form.identityCircuits[0].circuitId                 yes      no     renamed
+form.identityAliases[0].circuitId                  yes      no     alias.circuitId follows the rename (alias.aliasId stays)
+form.identityReferences[0].circuitId               yes      no     renamed
+form.identityReferences[1].circuitId               yes      yes    kept as supplied: an imported CSV mention (the row's documented rule)
+form.containmentRoutes[0].circuitIds               yes      no     renamed
+form.containmentCableTable.cables[0].circuitId     yes      yes    LEFT ON THE OLD ID: not renamed
+
+Not renamed, and not a documented exception: form.containmentCableTable.cables[0].circuitId
+
+What the leftover does (evaluateElectricalForm, the application's own calculation, on a small synthetic form):
+  before the rename: error ""; containment calculated, fill "22.62" percent
+  after renaming C1 -> C9 in the registry: the route says "C9", the cable table row says "C1"
+  after the rename: error "Route 1: the supplied cable table has no diameter row for C9."; containment NOT calculated
+  the whole worksheet evaluation gives NO result after a rename that the registry accepted without a word.

@@ -1,0 +1,403 @@
+{
+  "schema": "xray.electrical.n14-handover-scenario/v1",
+  "startedAt": "2026-11-08T02:36:56.808Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "headless": true,
+  "source": {
+    "branch": "feature/proof-n14-analysis-1108",
+    "commit": "205494d315b810b1aed7914d2dda18392c66d39d"
+  },
+  "fixture": "Synthetic board DB-1, circuits C1 to C4, one required test and one result for C1, one instrument; the equipment rating's and the limit's sources are labelled not a standard; no source plan, no external standard.",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "browser-is-headless",
+          "pass": true
+        },
+        {
+          "id": "seed-written-to-the-saved-draft",
+          "pass": true
+        },
+        {
+          "id": "handover-says-complete-1-of-1",
+          "pass": true,
+          "detail": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Where a test has several results the latest test date is the one judged. This hol"
+        },
+        {
+          "id": "the-worksheet-holds-four-circuits-C1-to-C4 (the handover names only C1; it says nothing of C2 to C4)",
+          "pass": true,
+          "detail": {
+            "handover": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Where a test has seve"
+          }
+        },
+        {
+          "id": "handover-no-sideways-overflow-of-the-page",
+          "pass": true,
+          "detail": 0
+        },
+        {
+          "id": "summary-names-the-way-equipment-revision-REV-A",
+          "pass": true,
+          "detail": "ELECTRICAL SUMMARY | DRAFT, NOT VERIFIED Electrical summary New project Export date: 2026-11-08 Worksheet revision: 2 Boards and phase totals All boards: 4 kW connected; Unknown kW demand. All boards "
+        },
+        {
+          "id": "summary-carries-no-test-requirement-result-instrument-or-handover (goes red the day the exports carry the test records)",
+          "pass": true,
+          "detail": 1919
+        },
+        {
+          "id": "REV-A-is-inside-the-captured-view",
+          "pass": true
+        },
+        {
+          "id": "the-typed-equipment-revision-is-REV-B",
+          "pass": true
+        },
+        {
+          "id": "the-typed-field-is-inside-the-captured-view",
+          "pass": true
+        },
+        {
+          "id": "handover-unchanged-after-the-revision-change (goes red the day a result is judged against the equipment revision)",
+          "pass": true,
+          "detail": {
+            "before": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues repor",
+            "after": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues repor"
+          }
+        },
+        {
+          "id": "summary-now-names-REV-B",
+          "pass": true,
+          "detail": "ELECTRICAL SUMMARY | DRAFT, NOT VERIFIED Electrical summary New project Export date: 2026-11-08 Worksheet revision: 4 Boards and phase totals All boards: 4 kW connected; Unknown kW demand. All boards "
+        },
+        {
+          "id": "REV-B-is-inside-the-captured-view",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-handover-complete-with-three-circuits-untested.png",
+          "label": "Handover complete: 1 of 1 required tests, with C2 to C4 on the worksheet and no required test for them",
+          "width": 1280,
+          "height": 800,
+          "bytes": 136258,
+          "sha256": "9fe84811a8ad7a8fc0c17c50f0e668beca3e15c7cd9813ca9f718007cf2492cc"
+        },
+        {
+          "file": "runs/desktop-1280x800/02-summary-names-REV-A-and-no-test.png",
+          "label": "The Electrical summary names the way's equipment revision REV-A and carries no test or handover",
+          "width": 1280,
+          "height": 800,
+          "bytes": 131608,
+          "sha256": "0a070d22a518b1babafc026aac3443fd87d807f2df65a08a292b3b35aec814a0"
+        },
+        {
+          "file": "runs/desktop-1280x800/02b-typed-REV-B-in-the-way-equipment-revision-field.png",
+          "label": "REV-B typed into the Equipment revision field of C1's way (the result recorded REV-A nowhere)",
+          "width": 1280,
+          "height": 800,
+          "bytes": 110595,
+          "sha256": "e7b5b5b70bc9a773856e6786049161274af83b1007ba7e7eaab623867b3e3387"
+        },
+        {
+          "file": "runs/desktop-1280x800/03-handover-unchanged-after-the-equipment-revision-changed.png",
+          "label": "After the equipment revision of C1's way is typed as REV-B the handover still says complete",
+          "width": 1280,
+          "height": 800,
+          "bytes": 136329,
+          "sha256": "80dedad85faad388d4358622d88d66c0d79c73eb3ec38dbec15236382eb877db"
+        },
+        {
+          "file": "runs/desktop-1280x800/04-summary-now-names-REV-B.png",
+          "label": "The Electrical summary now names REV-B; still no test",
+          "width": 1280,
+          "height": 800,
+          "bytes": 131547,
+          "sha256": "35195b7e6f90dd46d5cb65ffce068dc188ba4ea53b9ff7307da9879283f6746c"
+        }
+      ],
+      "texts": {
+        "handoverBefore": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Where a test has several results the latest test date is the one judged. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling.",
+        "summaryBefore": "ELECTRICAL SUMMARY | DRAFT, NOT VERIFIED Electrical summary New project Export date: 2026-11-08 Worksheet revision: 2 Boards and phase totals All boards: 4 kW connected; Unknown kW demand. All boards L1 / L2 / L3: 4 / 0 / 0 kW. DB-1 Feed No supply stated Ways 4 used / 12; 8 spare Direct connected load 4 kW Connected load including feeds 4 kW Demand Unknown kW Direct L1 / L2 / L3 4 / 0 / 0 kW L1 / L2 / L3 including feeds 4 / 0 / 0 kW Circuits, including feeds C1, C2, C3, C4 Circuits and loads C1 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 1; device CB-1; rating 16 A; equipment revision REV-A; source SYNTHETIC way row Source records No circuit source reference C2 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 2; device not stated; rating not stated; equipment revision not stated; source SYNTHETIC way row Source records No circuit source reference C3 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 3; device not stated; rating not stated; equipment revision not stated; source SYNTHETIC way row Source records No circuit source reference C4 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 4; device not stated; rating not stated; equipment revision not stated; source SYNTHETIC way row Source records No circuit source reference Each load row and its source: C1: 1 kW (SYNTHETIC load schedule); C2: 1 kW (SYNTHETIC load schedule); C3: 1 kW (SYNTHETIC load schedule); C4: 1 kW (SYNTHETIC load schedule) Voltage-drop runs and sources No voltage-drop runs calculated. Electrical diagram No electrical diagram was generated. In Circuit identity, add at least one circuit with a circuit id, board, description and source reference, then calculate the draft. a record of the figures typed on this worksheet, not a design or a compliance check",
+        "handoverAfter": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Where a test has several results the latest test date is the one judged. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling.",
+        "summaryAfter": "ELECTRICAL SUMMARY | DRAFT, NOT VERIFIED Electrical summary New project Export date: 2026-11-08 Worksheet revision: 4 Boards and phase totals All boards: 4 kW connected; Unknown kW demand. All boards L1 / L2 / L3: 4 / 0 / 0 kW. DB-1 Feed No supply stated Ways 4 used / 12; 8 spare Direct connected load 4 kW Connected load including feeds 4 kW Demand Unknown kW Direct L1 / L2 / L3 4 / 0 / 0 kW L1 / L2 / L3 including feeds 4 / 0 / 0 kW Circuits, including feeds C1, C2, C3, C4 Circuits and loads C1 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 1; device CB-1; rating 16 A; equipment revision REV-B; source SYNTHETIC way row Source records No circuit source reference C2 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 2; device not stated; rating not stated; equipment revision not stated; source SYNTHETIC way row Source records No circuit source reference C3 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 3; device not stated; rating not stated; equipment revision not stated; source SYNTHETIC way row Source records No circuit source reference C4 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 4; device not stated; rating not stated; equipment revision not stated; source SYNTHETIC way row Source records No circuit source reference Each load row and its source: C1: 1 kW (SYNTHETIC load schedule); C2: 1 kW (SYNTHETIC load schedule); C3: 1 kW (SYNTHETIC load schedule); C4: 1 kW (SYNTHETIC load schedule) Voltage-drop runs and sources No voltage-drop runs calculated. Electrical diagram No electrical diagram was generated. In Circuit identity, add at least one circuit with a circuit id, board, description and source reference, then calculate the draft. a record of the figures typed on this worksheet, not a design or a compliance check"
+      }
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "browser-is-headless",
+          "pass": true
+        },
+        {
+          "id": "seed-written-to-the-saved-draft",
+          "pass": true
+        },
+        {
+          "id": "handover-says-complete-1-of-1",
+          "pass": true,
+          "detail": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Where a test has several results the latest test date is the one judged. This hol"
+        },
+        {
+          "id": "the-worksheet-holds-four-circuits-C1-to-C4 (the handover names only C1; it says nothing of C2 to C4)",
+          "pass": true,
+          "detail": {
+            "handover": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Where a test has seve"
+          }
+        },
+        {
+          "id": "handover-no-sideways-overflow-of-the-page",
+          "pass": true,
+          "detail": 0
+        },
+        {
+          "id": "summary-names-the-way-equipment-revision-REV-A",
+          "pass": true,
+          "detail": "ELECTRICAL SUMMARY | DRAFT, NOT VERIFIED Electrical summary New project Export date: 2026-11-08 Worksheet revision: 2 Boards and phase totals All boards: 4 kW connected; Unknown kW demand. All boards "
+        },
+        {
+          "id": "summary-carries-no-test-requirement-result-instrument-or-handover (goes red the day the exports carry the test records)",
+          "pass": true,
+          "detail": 1919
+        },
+        {
+          "id": "REV-A-is-inside-the-captured-view",
+          "pass": true
+        },
+        {
+          "id": "the-typed-equipment-revision-is-REV-B",
+          "pass": true
+        },
+        {
+          "id": "the-typed-field-is-inside-the-captured-view",
+          "pass": true
+        },
+        {
+          "id": "handover-unchanged-after-the-revision-change (goes red the day a result is judged against the equipment revision)",
+          "pass": true,
+          "detail": {
+            "before": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues repor",
+            "after": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues repor"
+          }
+        },
+        {
+          "id": "summary-now-names-REV-B",
+          "pass": true,
+          "detail": "ELECTRICAL SUMMARY | DRAFT, NOT VERIFIED Electrical summary New project Export date: 2026-11-08 Worksheet revision: 4 Boards and phase totals All boards: 4 kW connected; Unknown kW demand. All boards "
+        },
+        {
+          "id": "REV-B-is-inside-the-captured-view",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-handover-complete-with-three-circuits-untested.png",
+          "label": "Handover complete: 1 of 1 required tests, with C2 to C4 on the worksheet and no required test for them",
+          "width": 834,
+          "height": 1112,
+          "bytes": 109858,
+          "sha256": "5ef262f519bd7d86408544e11c53f8c414871b35493e2870aeb93c2f60f004be"
+        },
+        {
+          "file": "runs/tablet-834x1112/02-summary-names-REV-A-and-no-test.png",
+          "label": "The Electrical summary names the way's equipment revision REV-A and carries no test or handover",
+          "width": 834,
+          "height": 1112,
+          "bytes": 88506,
+          "sha256": "b9a0cee44a02786348ba5f1815439be3d8ba1d09b6f4804f0df5db4ecfbcb8b3"
+        },
+        {
+          "file": "runs/tablet-834x1112/02b-typed-REV-B-in-the-way-equipment-revision-field.png",
+          "label": "REV-B typed into the Equipment revision field of C1's way (the result recorded REV-A nowhere)",
+          "width": 834,
+          "height": 1112,
+          "bytes": 55708,
+          "sha256": "ca289f8210daedfbd507ea342ca182901bd8acc1ab069805da6185fa438d6f4e"
+        },
+        {
+          "file": "runs/tablet-834x1112/03-handover-unchanged-after-the-equipment-revision-changed.png",
+          "label": "After the equipment revision of C1's way is typed as REV-B the handover still says complete",
+          "width": 834,
+          "height": 1112,
+          "bytes": 109885,
+          "sha256": "e1ce5d6622c76240eef6467a377c5f73369d161385aa76ef0cb4271fdb39c6b2"
+        },
+        {
+          "file": "runs/tablet-834x1112/04-summary-now-names-REV-B.png",
+          "label": "The Electrical summary now names REV-B; still no test",
+          "width": 834,
+          "height": 1112,
+          "bytes": 88517,
+          "sha256": "37b2e6b940cdc14766e7fec843f24247e2734155a23619f9302b49e3cdede2ee"
+        }
+      ],
+      "texts": {
+        "handoverBefore": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Where a test has several results the latest test date is the one judged. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling.",
+        "summaryBefore": "ELECTRICAL SUMMARY | DRAFT, NOT VERIFIED Electrical summary New project Export date: 2026-11-08 Worksheet revision: 2 Boards and phase totals All boards: 4 kW connected; Unknown kW demand. All boards L1 / L2 / L3: 4 / 0 / 0 kW. DB-1 Feed No supply stated Ways 4 used / 12; 8 spare Direct connected load 4 kW Connected load including feeds 4 kW Demand Unknown kW Direct L1 / L2 / L3 4 / 0 / 0 kW L1 / L2 / L3 including feeds 4 / 0 / 0 kW Circuits, including feeds C1, C2, C3, C4 Circuits and loads C1 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 1; device CB-1; rating 16 A; equipment revision REV-A; source SYNTHETIC way row Source records No circuit source reference C2 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 2; device not stated; rating not stated; equipment revision not stated; source SYNTHETIC way row Source records No circuit source reference C3 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 3; device not stated; rating not stated; equipment revision not stated; source SYNTHETIC way row Source records No circuit source reference C4 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 4; device not stated; rating not stated; equipment revision not stated; source SYNTHETIC way row Source records No circuit source reference Each load row and its source: C1: 1 kW (SYNTHETIC load schedule); C2: 1 kW (SYNTHETIC load schedule); C3: 1 kW (SYNTHETIC load schedule); C4: 1 kW (SYNTHETIC load schedule) Voltage-drop runs and sources No voltage-drop runs calculated. Electrical diagram No electrical diagram was generated. In Circuit identity, add at least one circuit with a circuit id, board, description and source reference, then calculate the draft. a record of the figures typed on this worksheet, not a design or a compliance check",
+        "handoverAfter": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Where a test has several results the latest test date is the one judged. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling.",
+        "summaryAfter": "ELECTRICAL SUMMARY | DRAFT, NOT VERIFIED Electrical summary New project Export date: 2026-11-08 Worksheet revision: 4 Boards and phase totals All boards: 4 kW connected; Unknown kW demand. All boards L1 / L2 / L3: 4 / 0 / 0 kW. DB-1 Feed No supply stated Ways 4 used / 12; 8 spare Direct connected load 4 kW Connected load including feeds 4 kW Demand Unknown kW Direct L1 / L2 / L3 4 / 0 / 0 kW L1 / L2 / L3 including feeds 4 / 0 / 0 kW Circuits, including feeds C1, C2, C3, C4 Circuits and loads C1 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 1; device CB-1; rating 16 A; equipment revision REV-B; source SYNTHETIC way row Source records No circuit source reference C2 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 2; device not stated; rating not stated; equipment revision not stated; source SYNTHETIC way row Source records No circuit source reference C3 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 3; device not stated; rating not stated; equipment revision not stated; source SYNTHETIC way row Source records No circuit source reference C4 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 4; device not stated; rating not stated; equipment revision not stated; source SYNTHETIC way row Source records No circuit source reference Each load row and its source: C1: 1 kW (SYNTHETIC load schedule); C2: 1 kW (SYNTHETIC load schedule); C3: 1 kW (SYNTHETIC load schedule); C4: 1 kW (SYNTHETIC load schedule) Voltage-drop runs and sources No voltage-drop runs calculated. Electrical diagram No electrical diagram was generated. In Circuit identity, add at least one circuit with a circuit id, board, description and source reference, then calculate the draft. a record of the figures typed on this worksheet, not a design or a compliance check"
+      }
+    },
+    {
+      "viewport": {
+        "name": "phone-look-390x844",
+        "width": 390,
+        "height": 844
+      },
+      "checks": [
+        {
+          "id": "browser-is-headless",
+          "pass": true
+        },
+        {
+          "id": "seed-written-to-the-saved-draft",
+          "pass": true
+        },
+        {
+          "id": "handover-says-complete-1-of-1",
+          "pass": true,
+          "detail": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Where a test has several results the latest test date is the one judged. This hol"
+        },
+        {
+          "id": "the-worksheet-holds-four-circuits-C1-to-C4 (the handover names only C1; it says nothing of C2 to C4)",
+          "pass": true,
+          "detail": {
+            "handover": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Where a test has seve"
+          }
+        },
+        {
+          "id": "handover-no-sideways-overflow-of-the-page",
+          "pass": true,
+          "detail": 0
+        },
+        {
+          "id": "summary-names-the-way-equipment-revision-REV-A",
+          "pass": true,
+          "detail": "ELECTRICAL SUMMARY | DRAFT, NOT VERIFIED Electrical summary New project Export date: 2026-11-08 Worksheet revision: 2 Boards and phase totals All boards: 4 kW connected; Unknown kW demand. All boards "
+        },
+        {
+          "id": "summary-carries-no-test-requirement-result-instrument-or-handover (goes red the day the exports carry the test records)",
+          "pass": true,
+          "detail": 1919
+        },
+        {
+          "id": "REV-A-is-inside-the-captured-view",
+          "pass": true
+        },
+        {
+          "id": "the-typed-equipment-revision-is-REV-B",
+          "pass": true
+        },
+        {
+          "id": "the-typed-field-is-inside-the-captured-view",
+          "pass": true
+        },
+        {
+          "id": "handover-unchanged-after-the-revision-change (goes red the day a result is judged against the equipment revision)",
+          "pass": true,
+          "detail": {
+            "before": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues repor",
+            "after": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues repor"
+          }
+        },
+        {
+          "id": "summary-now-names-REV-B",
+          "pass": true,
+          "detail": "ELECTRICAL SUMMARY | DRAFT, NOT VERIFIED Electrical summary New project Export date: 2026-11-08 Worksheet revision: 4 Boards and phase totals All boards: 4 kW connected; Unknown kW demand. All boards "
+        },
+        {
+          "id": "REV-B-is-inside-the-captured-view",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/phone-look-390x844/01-handover-complete-with-three-circuits-untested.png",
+          "label": "Handover complete: 1 of 1 required tests, with C2 to C4 on the worksheet and no required test for them",
+          "width": 390,
+          "height": 844,
+          "bytes": 60602,
+          "sha256": "7a8635c53aa5597a92b82de4abbdf23c15af81343d22499c3728889abb7bdf7f"
+        },
+        {
+          "file": "runs/phone-look-390x844/02-summary-names-REV-A-and-no-test.png",
+          "label": "The Electrical summary names the way's equipment revision REV-A and carries no test or handover",
+          "width": 390,
+          "height": 844,
+          "bytes": 51586,
+          "sha256": "bc822dfbbebed86eaad421b4405e183b3e7b9bc9970c890b61528d71c490b657"
+        },
+        {
+          "file": "runs/phone-look-390x844/02b-typed-REV-B-in-the-way-equipment-revision-field.png",
+          "label": "REV-B typed into the Equipment revision field of C1's way (the result recorded REV-A nowhere)",
+          "width": 390,
+          "height": 844,
+          "bytes": 44580,
+          "sha256": "f64c01ff8ce0c9a3cda44d628bdb3046472214b3e0f9f3bf850db8ced44a027f"
+        },
+        {
+          "file": "runs/phone-look-390x844/03-handover-unchanged-after-the-equipment-revision-changed.png",
+          "label": "After the equipment revision of C1's way is typed as REV-B the handover still says complete",
+          "width": 390,
+          "height": 844,
+          "bytes": 60599,
+          "sha256": "efaae277403d163c0ef8c273368395e98d616d1c72eb709c811d386377ee20ed"
+        },
+        {
+          "file": "runs/phone-look-390x844/04-summary-now-names-REV-B.png",
+          "label": "The Electrical summary now names REV-B; still no test",
+          "width": 390,
+          "height": 844,
+          "bytes": 51592,
+          "sha256": "650cf6927c08eef8b8fdb70067f27a0a61ce1dad7b22ecea9a29145794a3da1a"
+        }
+      ],
+      "texts": {
+        "handoverBefore": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Where a test has several results the latest test date is the one judged. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling.",
+        "summaryBefore": "ELECTRICAL SUMMARY | DRAFT, NOT VERIFIED Electrical summary New project Export date: 2026-11-08 Worksheet revision: 2 Boards and phase totals All boards: 4 kW connected; Unknown kW demand. All boards L1 / L2 / L3: 4 / 0 / 0 kW. DB-1 Feed No supply stated Ways 4 used / 12; 8 spare Direct connected load 4 kW Connected load including feeds 4 kW Demand Unknown kW Direct L1 / L2 / L3 4 / 0 / 0 kW L1 / L2 / L3 including feeds 4 / 0 / 0 kW Circuits, including feeds C1, C2, C3, C4 Circuits and loads C1 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 1; device CB-1; rating 16 A; equipment revision REV-A; source SYNTHETIC way row Source records No circuit source reference C2 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 2; device not stated; rating not stated; equipment revision not stated; source SYNTHETIC way row Source records No circuit source reference C3 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 3; device not stated; rating not stated; equipment revision not stated; source SYNTHETIC way row Source records No circuit source reference C4 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 4; device not stated; rating not stated; equipment revision not stated; source SYNTHETIC way row Source records No circuit source reference Each load row and its source: C1: 1 kW (SYNTHETIC load schedule); C2: 1 kW (SYNTHETIC load schedule); C3: 1 kW (SYNTHETIC load schedule); C4: 1 kW (SYNTHETIC load schedule) Voltage-drop runs and sources No voltage-drop runs calculated. Electrical diagram No electrical diagram was generated. In Circuit identity, add at least one circuit with a circuit id, board, description and source reference, then calculate the draft. a record of the figures typed on this worksheet, not a design or a compliance check",
+        "handoverAfter": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Where a test has several results the latest test date is the one judged. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling.",
+        "summaryAfter": "ELECTRICAL SUMMARY | DRAFT, NOT VERIFIED Electrical summary New project Export date: 2026-11-08 Worksheet revision: 4 Boards and phase totals All boards: 4 kW connected; Unknown kW demand. All boards L1 / L2 / L3: 4 / 0 / 0 kW. DB-1 Feed No supply stated Ways 4 used / 12; 8 spare Direct connected load 4 kW Connected load including feeds 4 kW Demand Unknown kW Direct L1 / L2 / L3 4 / 0 / 0 kW L1 / L2 / L3 including feeds 4 / 0 / 0 kW Circuits, including feeds C1, C2, C3, C4 Circuits and loads C1 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 1; device CB-1; rating 16 A; equipment revision REV-B; source SYNTHETIC way row Source records No circuit source reference C2 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 2; device not stated; rating not stated; equipment revision not stated; source SYNTHETIC way row Source records No circuit source reference C3 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 3; device not stated; rating not stated; equipment revision not stated; source SYNTHETIC way row Source records No circuit source reference C4 Board DB-1 Phase L1 Load 1 kW on DB-1 (L1) Ways, devices and equipment revisions DB-1 way 4; device not stated; rating not stated; equipment revision not stated; source SYNTHETIC way row Source records No circuit source reference Each load row and its source: C1: 1 kW (SYNTHETIC load schedule); C2: 1 kW (SYNTHETIC load schedule); C3: 1 kW (SYNTHETIC load schedule); C4: 1 kW (SYNTHETIC load schedule) Voltage-drop runs and sources No voltage-drop runs calculated. Electrical diagram No electrical diagram was generated. In Circuit identity, add at least one circuit with a circuit id, board, description and source reference, then calculate the draft. a record of the figures typed on this worksheet, not a design or a compliance check"
+      }
+    }
+  ],
+  "browserErrors": [],
+  "httpFailures": [],
+  "finishedAt": "2026-11-08T02:37:09.696Z",
+  "verdict": "passed",
+  "failure": null,
+  "summary": [
+    {
+      "viewport": "desktop-1280x800",
+      "checks": 13,
+      "passed": 13,
+      "screenshots": 5
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "checks": 13,
+      "passed": 13,
+      "screenshots": 5
+    },
+    {
+      "viewport": "phone-look-390x844",
+      "checks": 13,
+      "passed": 13,
+      "screenshots": 5
+    }
+  ]
+}
