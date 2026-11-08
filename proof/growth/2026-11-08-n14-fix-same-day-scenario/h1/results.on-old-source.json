@@ -1,0 +1,60 @@
+{
+  "schema": "xray.electrical.n14-same-day-scenario/v1",
+  "startedAt": "2026-11-08T10:38:54.654Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "headless": true,
+  "source": {
+    "branch": "feature/fix-electrical-n14-1108",
+    "commit": "1261d1a71d452e07691824e9fb9014f937bcc6a6",
+    "fileStatus": "M src/studio/industries/electrical/ElectricalDraftResult.tsx\n M src/studio/industries/electrical/electricalIssueText.ts\n M src/studio/industries/electrical/testHandover.ts"
+  },
+  "fixture": "Synthetic: one required insulation resistance test on C1 (limit labelled not a standard), two results dated the same day, one in-date instrument; no source plan, no external standard.",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "browser-is-headless",
+          "pass": true
+        },
+        {
+          "id": "seed-written-to-the-saved-draft",
+          "pass": true
+        },
+        {
+          "id": "step1-handover-complete-the-later-entry-is-judged",
+          "pass": true,
+          "detail": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Where a test has several results the late"
+        },
+        {
+          "id": "step1-the-page-names-the-judged-and-the-set-aside-result (goes red on the source before the fix)",
+          "pass": false,
+          "detail": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Where a test has several results the latest test date is the one judged. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling."
+        }
+      ],
+      "screenshots": [],
+      "texts": {
+        "step1": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Where a test has several results the latest test date is the one judged. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling."
+      }
+    }
+  ],
+  "browserErrors": [],
+  "httpFailures": [],
+  "finishedAt": "2026-11-08T10:39:02.263Z",
+  "verdict": "failed",
+  "failure": "desktop-1280x800: step1-the-page-names-the-judged-and-the-set-aside-result (goes red on the source before the fix) \"Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Where a test has several results the latest test date is the one judged. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling.\"",
+  "summary": [
+    {
+      "viewport": "desktop-1280x800",
+      "checks": 4,
+      "passed": 3,
+      "screenshots": 0
+    }
+  ]
+}

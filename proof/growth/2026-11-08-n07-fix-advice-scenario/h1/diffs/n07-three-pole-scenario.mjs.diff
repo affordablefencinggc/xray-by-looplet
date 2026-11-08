@@ -1,0 +1,16 @@
+--- 2026-11-08-n07-analysis-scenario/h1/n07-three-pole-scenario.mjs
++++ 2026-11-08-n07-fix-advice-scenario/h1/n07-three-pole-scenario.mjs
+@@ -1,3 +1,4 @@
++// DERIVED COPY (N-07 fix, 2026-11-08), journey updated for the shorter advice sentence: the join no longer says "or identify the 3-pole device in the way equipment fields", so the one check that asserted that text (step 1) now asserts "record three ways, one each for L1, L2 and L3." and that "3-pole" is absent from the join section. Nothing else differs from the analysis scenario; exact change in diffs/n07-three-pole-scenario.mjs.diff. The comment block below is the analysis's original and describes the sentence as it was before this fix.
+ // N-07 analysis (2026-11-08): one scenario on screen. The join says, for a three-phase circuit whose way phase is not stated, "record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the
+ // way equipment fields". This shows what a person meets when they follow that advice with real typing and clicks. The worksheet is seeded through its own saved-draft storage (the form comes from the
+ // application's own schema): board DB-1, circuits C1, C2 and C4 on their ways, and C3 (6 kW, three-phase) on ONE way, the way phase not stated, with the 3-pole device ALREADY recorded in the way's equipment
+@@ -127,7 +128,7 @@
+   await join.waitFor();
+   const join1 = norm(await join.innerText());
+   check("one-way-the-page-says-phase-agreement-could-not-be-checked", /phase agreement could not be checked because one or more circuit or way phases are not stated/.test(join1), join1.slice(0, 260));
+-  check("one-way-the-page-still-advises-identifying-the-3-pole-device", /or identify the 3-pole device in the way equipment fields/.test(join1) && /C3 at board DB-1 way 3/.test(join1), join1.slice(0, 520));
++  check("one-way-the-page-advises-three-ways-and-no-longer-a-3-pole-device", /record three ways, one each for L1, L2 and L3\./.test(join1) && !/3-pole/.test(join1) && /C3 at board DB-1 way 3/.test(join1), join1.slice(0, 520));
+   const wayCard = norm(await form.locator('[data-electrical-way-equipment] article', { hasText: "DB-1 way 3 - C3" }).innerText());
+   check("one-way-the-way-card-beside-it-already-shows-the-3-pole-device (this pair goes red the day a recorded device clears the message)", /Device 3P-MCB-1/.test(wayCard) && /Rating \(A\) 25/.test(wayCard) && /Revision SYNTH-REV-A/.test(wayCard), wayCard);
+   await join.scrollIntoViewIfNeeded();

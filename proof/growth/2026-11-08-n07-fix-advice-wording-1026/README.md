@@ -1,0 +1,10 @@
+# N-07 fix: the 10-26 three-phase wording journey, updated for the shorter advice sentence (2026-11-08)
+
+Part of `proof/growth/2026-11-08-n07-fix-advice/README.md`. Proof only; the source change is in that README.
+
+- Original: `proof/growth/2026-10-26-3phase-wording/h1/three-phase-wording.mjs` (sha256 prefix 3ce80f1afe6f). It asserts the old advice: "record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields".
+- Derived copy: `h1/three-phase-wording.mjs`: journey updated for the shorter advice sentence. Exact change in `h1/diffs/three-phase-wording.mjs.diff` (a marker comment on line 1 says so): (1) `guidance` is now "record three ways, one each for L1, L2 and L3."; (2) the green branch also asserts that "3-pole" does not appear in the join section. Nothing else differs. Its `--expect-red` mode still means the pre-H0 baseline of 2026-10-26 and is not used here.
+- Run (one browser job at a time, headless Chromium against my dev server): `node three-phase-wording.mjs http://127.0.0.1:8127/` from `h1/`, desktop 1280x800 and tablet 834x1112.
+  - On the pre-fix source of the integration tip 38132d620 (swapped in byte for byte, restored and checked afterwards): **FAIL**, an AssertionError in `checkResult` because the page still says ", or identify the 3-pole device in the way equipment fields" (`h1/three-phase-wording.mjs.on-old-source.out.txt`).
+  - On the committed fix 0d49ce893: **PASS**, 6 checks and 2 captures a size, `source.fileStatus` empty, 0 browser errors (`h1/green-harness.on-fix.json`, console `h1/three-phase-wording.mjs.on-fix.out.txt`). The visible sentence in the result file ends "... record three ways, one each for L1, L2 and L3. The supplied records do not show which arrangement applies, so this tool cannot tell."
+- Captures in `h1/runs/<viewport>/` (`00-phase-unknown`, `01-after-reload` at both sizes): all four are byte-identical (SHA-256 compared) to the 10-30 copy's four captures, of which `00-phase-unknown` at both sizes and `01-after-reload` at desktop were opened (see `2026-11-08-n07-fix-advice-wording-1030/README.md`); this copy's own files were not opened separately.

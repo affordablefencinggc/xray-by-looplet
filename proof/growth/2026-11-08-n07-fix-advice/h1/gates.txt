@@ -1,0 +1,10 @@
+N-07 fixes: the gates on the committed code (commit 0d49ce893 on the integration tip 38132d620), 2026-11-08
+
+npx tsc --noEmit                         exit 0, no diagnostics
+node scripts/run-src-tests.mjs           exit 0: 16 batches, 6372 tests, 6371 pass, 0 fail, 1 skipped
+                                         (no new suite: circuitBoardJoin.test.ts is already registered; scripts/src-test-files.json is untouched;
+                                         the run began and ended with no modified file under src/ or scripts/)
+node --test (the nine planning files)    exit 0: 70 tests, 70 pass, 0 fail
+npm run build                            exit 0 (the database migration was skipped: DATABASE_URL is not set); .vercel deleted afterwards
+focused: circuitBoardJoin.test.ts        13 tests, 13 pass (4 of 13 fail on the unchanged source: h0/red-run-old-source.out.txt; 13 of 13 pass on the fix: h0/green-run-new-source.out.txt)
+deliberate breaks                        6 of 6 caught, the source restored byte for byte after each (h0/breaks.log, h0/breaks.json)

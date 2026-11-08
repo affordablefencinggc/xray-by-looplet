@@ -72,6 +72,33 @@ test("a three-phase circuit needs one assigned way on each stated phase", () => 
   assert.equal(result.phaseReconciled, false);
 });
 
+test("a three-phase circuit with no way at all is one finding, not one for the circuit and one for each phase", () => {
+  const result = joinCircuitsToBoards({
+    circuits: [{ ...circuit("C3"), phase: "3-phase" }],
+    assignments: [],
+  });
+  assert.deepEqual(result.issues, [{ kind: "circuit-has-no-way", circuitId: "C3", boardId: "DB-1" }]);
+  assert.equal(result.consistent, false);
+  // Nothing was compared, so phase agreement is unknown, exactly as for a single-phase circuit with no way; it is not a mismatch.
+  assert.equal(result.phaseReconciled, null);
+});
+
+test("the one-finding rule is only for a circuit with no way: a three-phase circuit that has ways still gets one finding per missing phase", () => {
+  const result = joinCircuitsToBoards({
+    circuits: [{ ...circuit("C3"), phase: "3-phase" }, { ...circuit("C4"), phase: "3-phase" }, { ...circuit("C1"), phase: "L1" }],
+    assignments: [
+      { ...way("C4", 1), phase: "L1" },
+      { ...way("C4", 2), phase: "L2" },
+      { ...way("C1", 3), phase: "L1" },
+    ],
+  });
+  assert.deepEqual(result.issues, [
+    { kind: "circuit-has-no-way", circuitId: "C3", boardId: "DB-1" },
+    { kind: "three-phase-way-missing", circuitId: "C4", boardId: "DB-1", missingPhase: "L3" },
+  ]);
+  assert.equal(result.phaseReconciled, false);
+});
+
 test("legacy phase records remain explicitly unknown instead of being guessed", () => {
   const result = joinCircuitsToBoards({ circuits: [circuit("C1")], assignments: [way("C1", 1)] });
   assert.deepEqual(result.issues, []);
@@ -89,6 +116,14 @@ test("a three-phase way with no stated way phase is explicitly uncheckable", () 
   }]);
   assert.equal(
     phaseUnknownSentence(result.phaseUnknowns[0]),
-    "Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell.",
+    "Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3. The supplied records do not show which arrangement applies, so this tool cannot tell.",
   );
+});
+
+test("the advice for an unstated three-phase way offers only what the join reads: three ways, never a device", () => {
+  const sentence = phaseUnknownSentence({ circuitId: "C3", boardId: "DB-1", wayNumber: 1, circuitPhase: "3-phase", wayPhase: "not stated" });
+  assert.match(sentence, /record three ways, one each for L1, L2 and L3\./);
+  assert.doesNotMatch(sentence, /3-pole|device|equipment/i);
+  // The join reads circuit ids, boards, way numbers and phases only: a way that carries a device is not accepted as extra evidence.
+  assert.throws(() => joinCircuitsToBoards({ circuits: [{ ...circuit("C3"), phase: "3-phase" }], assignments: [{ ...way("C3", 1), phase: "not stated", deviceId: "3P-MCB-1" }] }));
 });
