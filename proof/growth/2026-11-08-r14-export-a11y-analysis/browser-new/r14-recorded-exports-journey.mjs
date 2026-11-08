@@ -41,6 +41,14 @@ async function shot(page, evidence, walk, name) {
 }
 const goRenders = async (page) => { await page.getByRole("button", { name: "Visualise", exact: true }).first().click(); await page.waitForTimeout(900); await page.getByRole("button", { name: "Renders", exact: true }).first().click(); await page.waitForTimeout(1200); await collapseAssistant(page); };
 const hookFillText = (page) => page.evaluate(() => { window.__pngText = []; if (window.__fillTextHooked) return; window.__fillTextHooked = true; const o = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { window.__pngText.push(String(t)); return o.call(this, t, ...a); }; });
+// The page's own modelViewSnapshot module: after the dev server has hot-updated files the app may hold it under a URL with a ?t= stamp, and a plain import() of the bare URL would be a SECOND
+// instance with no state. Every URL the page has loaded for it is tried, newest first, and the first instance that has the state asked for answers.
+const fromAppModule = (page, pickSource) => page.evaluate(async (source) => {
+  const urls = [...new Set(performance.getEntriesByType("resource").map((e) => e.name).filter((n) => /\/src\/studio\/modelViewSnapshot\.ts(\?|$)/.test(n)))].reverse();
+  urls.push(location.origin + "/src/studio/modelViewSnapshot.ts");
+  for (const url of urls) { const m = await import(url); const answer = new Function("m", source)(m); if (answer) return answer; }
+  return null;
+}, pickSource);
 const chips = (page) => page.evaluate(() => { const root = document.querySelector('[data-testid="model-visibility"]'); return { chips: [...root.querySelectorAll("button[data-visibility-facet]")].map((b) => ({ key: b.getAttribute("data-visibility-facet"), pressed: b.getAttribute("aria-pressed") })), status: root.querySelector('[data-testid="model-visibility-hidden"]')?.textContent?.trim() ?? null }; });
 
 /** Press the PNG button by keys from the canvas and read the file with both readers. */
@@ -113,7 +121,7 @@ async function walkOne(browser, vp, evidence) {
       const infoRec = await activeInfo(page);
       record("B", "record-camera-shows-a-focus-indicator", infoRec.outline && infoRec.onScreen, `outline or shadow ${infoRec.outline}, on screen ${infoRec.onScreen}`);
       await page.keyboard.press("Enter"); await page.waitForTimeout(1000);
-      recorded = await page.evaluate(async () => { const m = await import("/src/studio/modelViewSnapshot.ts"); const r = m.recordedModelView(); return r ? { sceneId: r.sceneId, sourceSha256: r.sourceSha256, note: r.annotation, hidden: [...(r.visibility?.hidden ?? [])], position: [...r.camera.position] } : null; });
+      recorded = await fromAppModule(page, "const r = m.recordedModelView(); return r ? { sceneId: r.sceneId, sourceSha256: r.sourceSha256, note: r.annotation, hidden: [...(r.visibility?.hidden ?? [])], position: [...r.camera.position] } : null;");
       record("B", "the-record-holds-the-note-and-the-set", !!recorded && recorded.note === NOTE && recorded.hidden.length === 1 && recorded.hidden[0] === HIDE, `record ${JSON.stringify(recorded && { note: recorded.note, hidden: recorded.hidden })}`);
       const statusTexts = await page.evaluate(() => [...document.querySelectorAll('[role="status"]')].filter((e) => e.getClientRects().length > 0).map((e) => e.textContent.trim()).filter(Boolean));
       record("B", "recording-is-announced-in-a-status-line", statusTexts.some((t) => /Model camera recorded/.test(t)), `status lines ${JSON.stringify(statusTexts.map((t) => t.slice(0, 70)))}`);
