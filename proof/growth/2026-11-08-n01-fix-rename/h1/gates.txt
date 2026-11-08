@@ -1,0 +1,9 @@
+N-01 fix: the gates on the committed code (commit e13f9ec77 on the integration tip ce1311e9f), 2026-11-08
+
+npx tsc --noEmit                         exit 0, no diagnostics
+node scripts/run-src-tests.mjs           exit 0: 16 batches, 6369 tests, 6368 pass, 0 fail, 1 skipped
+                                         (the new suite electricalCircuitRename.test.ts was registered in scripts/src-test-files.json TEMPORARILY for this run, one added line,
+                                         then the manifest was restored from HEAD; the commit does not touch the manifest. The chief's last count was 6319; this branch adds 21 + 29 = 50 tests)
+node --test (the nine planning files)    exit 0: 70 tests, 70 pass, 0 fail
+npm run build                            exit 0 (the database migration was skipped: DATABASE_URL is not set); .vercel deleted afterwards
+focused: every electrical suite          see ../../2026-11-08-n01-fix-labels/h0/green-electrical-suites-final.log

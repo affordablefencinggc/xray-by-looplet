@@ -1,0 +1,25 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: two counted, two held, none excluded: {"Quantity":null,"Measurements":2,"Held":2,"Excluded":0,"ExcludedQuantity":null}
++ actual - expected
+
+  [
++   NaN,
+    2,
+-   2,
+    0
+  ]
+
+    at runOne (file:///C:/repos/xray-engine-w-editor/proof/growth/2026-11-08-stale-sweep-t08-marker/browser/t08-marker-duplicates.mjs:116:10)
+    at async file:///C:/repos/xray-engine-w-editor/proof/growth/2026-11-08-stale-sweep-t08-marker/browser/t08-marker-duplicates.mjs:169:32 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [ NaN, 2, 0 ],
+  expected: [ 2, 2, 0 ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

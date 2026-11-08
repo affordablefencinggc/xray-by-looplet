@@ -1,0 +1,234 @@
+{
+  "schema": "xray.c13.plot-scales/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "red:band",
+  "startedAt": "2026-11-07T23:00:27.419Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "08ef2b434d0c878ee6854d426558ca984e9b1f05",
+    "subject": "docs(register): wave 107: T-08 analysed (both cited journeys fail on a renamed CSV header, derived copies pass; overlap measured by kind); stays partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "no plot styles are stored for a fresh design",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the sheet holds a plan, a section and an east viewport",
+              "ok": true,
+              "detail": "[\"plan\",\"section\",\"east\"]"
+            },
+            {
+              "name": "1:50: all three viewports are at 1:50",
+              "ok": true,
+              "detail": "[\"plan@1:50\",\"section@1:50\",\"east@1:50\"]"
+            },
+            {
+              "name": "1:50: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it",
+              "ok": false,
+              "detail": "23 missing, e.g. 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9 pt"
+            }
+          ],
+          "facts": {
+            "scales": {},
+            "crops": {}
+          },
+          "browserErrors": [],
+          "failure": "1:50: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it: 23 missing, e.g. 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9 pt"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "no plot styles are stored for a fresh design",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the sheet holds a plan, a section and an east viewport",
+              "ok": true,
+              "detail": "[\"plan\",\"section\",\"east\"]"
+            },
+            {
+              "name": "1:50: all three viewports are at 1:50",
+              "ok": true,
+              "detail": "[\"plan@1:50\",\"section@1:50\",\"east@1:50\"]"
+            },
+            {
+              "name": "1:50: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it",
+              "ok": false,
+              "detail": "23 missing, e.g. 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9 pt"
+            }
+          ],
+          "facts": {
+            "scales": {},
+            "crops": {}
+          },
+          "browserErrors": [],
+          "failure": "1:50: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it: 23 missing, e.g. 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9 pt"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/band/desktop-1280x800/failure.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 74292,
+      "sha256": "810340c55736c3e8adcc64c6b222b68e5d77991a0e68f17498e9240ee5126327"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/band/tablet-834x1112/failure.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 111175,
+      "sha256": "42b37a3b7e347bc79917a2153b2d11d22e627dde84add405b487d4d075f42be5"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "break": {
+    "name": "band",
+    "file": "src/studio/architect/sheets.ts",
+    "what": "the PDF writer's legible band for a default weight (0.18 to 0.9 pt) is widened to 0.01 to 9 pt, so a default weight is no longer moved",
+    "find": "/Math\\.max\\(0?\\.18, Math\\.min\\(0?\\.9,/",
+    "put": "Math.max(.01, Math.min(9,",
+    "requests": {
+      "desktop-1280x800": 1,
+      "tablet-834x1112": 1
+    },
+    "appliedBy": {
+      "desktop-1280x800": 1,
+      "tablet-834x1112": 1
+    }
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "no plot styles are stored for a fresh design",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the sheet holds a plan, a section and an east viewport",
+          "ok": true,
+          "detail": "[\"plan\",\"section\",\"east\"]"
+        },
+        {
+          "name": "1:50: all three viewports are at 1:50",
+          "ok": true,
+          "detail": "[\"plan@1:50\",\"section@1:50\",\"east@1:50\"]"
+        },
+        {
+          "name": "1:50: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it",
+          "ok": false,
+          "detail": "23 missing, e.g. 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9 pt"
+        }
+      ],
+      "facts": {
+        "scales": {},
+        "crops": {}
+      },
+      "browserErrors": [],
+      "failure": "1:50: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it: 23 missing, e.g. 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9 pt"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "no plot styles are stored for a fresh design",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the sheet holds a plan, a section and an east viewport",
+          "ok": true,
+          "detail": "[\"plan\",\"section\",\"east\"]"
+        },
+        {
+          "name": "1:50: all three viewports are at 1:50",
+          "ok": true,
+          "detail": "[\"plan@1:50\",\"section@1:50\",\"east@1:50\"]"
+        },
+        {
+          "name": "1:50: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it",
+          "ok": false,
+          "detail": "23 missing, e.g. 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9 pt"
+        }
+      ],
+      "facts": {
+        "scales": {},
+        "crops": {}
+      },
+      "browserErrors": [],
+      "failure": "1:50: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it: 23 missing, e.g. 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9 pt"
+    }
+  ],
+  "failure": "1:50: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it: 23 missing, e.g. 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9 pt",
+  "finishedAt": "2026-11-07T23:01:03.222Z",
+  "expectedRed": {
+    "break": "band",
+    "appliedEverywhere": true,
+    "failedAtExpectedCheck": true,
+    "failures": [
+      {
+        "viewport": "desktop-1280x800",
+        "message": "1:50: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it: 23 missing, e.g. 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9 pt"
+      },
+      {
+        "viewport": "tablet-834x1112",
+        "message": "1:50: every stroke the three viewports are drawn from is in the downloaded PDF at the width the band gives it: 23 missing, e.g. 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9 pt"
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+legible band for a weight that follows the sheet scale: 0.18 to 0.9 pt (0.063 to 0.317 mm)
+
+1. The app's own weights (no plot style declared), the marks the PDF is drawn from, true-to-scale width = model width x 72/25.4/scale
+  plan     1:50    207 stroked marks,   9 moved by the band (4 %); PDF strokes read back 211; every predicted stroke is in the PDF: true, extra strokes beyond the marks {"1":1,"2":1,"0.5":1,"0.7":1}; hatch weights [0.23] pt, cut outline weights [0.45,0.57,0.28] pt, hatch distinct from every outline weight: true
+  plan     1:100   207 stroked marks, 172 moved by the band (83 %); PDF strokes read back 211; every predicted stroke is in the PDF: true, extra strokes beyond the marks {"1":1,"2":1,"0.5":1,"0.7":1}; hatch weights [0.18] pt, cut outline weights [0.23,0.28,0.18] pt, hatch distinct from every outline weight: false
+  plan     1:200   207 stroked marks, 190 moved by the band (92 %); PDF strokes read back 211; every predicted stroke is in the PDF: true, extra strokes beyond the marks {"1":1,"2":1,"0.5":1,"0.7":1}; hatch weights [0.18] pt, cut outline weights [0.18] pt, hatch distinct from every outline weight: false
+  section  1:50    169 stroked marks,  14 moved by the band (8 %); PDF strokes read back 173; every predicted stroke is in the PDF: true, extra strokes beyond the marks {"1":1,"2":1,"0.5":1,"0.7":1}; hatch weights [0.23] pt, cut outline weights [0.9,0.28] pt, hatch distinct from every outline weight: true
+  section  1:100   169 stroked marks, 155 moved by the band (92 %); PDF strokes read back 173; every predicted stroke is in the PDF: true, extra strokes beyond the marks {"1":1,"2":1,"0.5":1,"0.7":1}; hatch weights [0.18] pt, cut outline weights [0.45,0.68,0.18] pt, hatch distinct from every outline weight: false
+  section  1:200   169 stroked marks, 155 moved by the band (92 %); PDF strokes read back 173; every predicted stroke is in the PDF: true, extra strokes beyond the marks {"1":1,"2":1,"0.5":1,"0.7":1}; hatch weights [0.18] pt, cut outline weights [0.23,0.34,0.18] pt, hatch distinct from every outline weight: false
+  east     1:50    105 stroked marks,   0 moved by the band (0 %); PDF strokes read back 109; every predicted stroke is in the PDF: true, extra strokes beyond the marks {"1":1,"2":1,"0.5":1,"0.7":1}; hatch weights [] pt, cut outline weights [0.57,0.28] pt, hatch distinct from every outline weight: null
+  east     1:100   105 stroked marks,  97 moved by the band (92 %); PDF strokes read back 109; every predicted stroke is in the PDF: true, extra strokes beyond the marks {"1":1,"2":1,"0.5":1,"0.7":1}; hatch weights [] pt, cut outline weights [0.28,0.18] pt, hatch distinct from every outline weight: null
+  east     1:200   105 stroked marks, 105 moved by the band (100 %); PDF strokes read back 109; every predicted stroke is in the PDF: true, extra strokes beyond the marks {"1":1,"2":1,"0.5":1,"0.7":1}; hatch weights [] pt, cut outline weights [0.18] pt, hatch distinct from every outline weight: null
+
+   per role, plan view (true-to-scale pt min..max -> weights on paper pt; raised = under 0.18, lowered = over 0.9):
+   1:50
+      wall        15 marks, true  0.283..0.567  -> [0.28,0.45,0.57] pt   raised 0, lowered 0
+      hatch      150 marks, true  0.227..0.227  -> [0.23] pt   raised 0, lowered 0
+      opening     11 marks, true  0.454..1.02   -> [0.45,0.9] pt   raised 0, lowered 8
+      swing        2 marks, true  0.454..0.454  -> [0.45] pt   raised 0, lowered 0
+      dimension   20 marks, true   0.34..0.794  -> [0.34,0.4,0.79] pt   raised 0, lowered 0
+      grid         8 marks, true  0.283..0.34   -> [0.28,0.34] pt   raised 0, lowered 0
+      section      1 marks, true   1.02..1.02   -> [0.9] pt   raised 0, lowered 1
+   1:100
+      wall        15 marks, true  0.142..0.283  -> [0.18,0.23,0.28] pt   raised 6, lowered 0
+      hatch      150 marks, true  0.113..0.113  -> [0.18] pt   raised 150, lowered 0
+      opening     11 marks, true  0.227..0.51   -> [0.23,0.45,0.51] pt   raised 0, lowered 0
+      swing        2 marks, true  0.227..0.227  -> [0.23] pt   raised 0, lowered 0
+      dimension   20 marks, true   0.17..0.397  -> [0.18,0.2,0.4] pt   raised 8, lowered 0
+      grid         8 marks, true  0.142..0.17   -> [0.18] pt   raised 8, lowered 0
+      section      1 marks, true   0.51..0.51   -> [0.51] pt   raised 0, lowered 0
+   1:200
+      wall        15 marks, true  0.071..0.142  -> [0.18] pt   raised 15, lowered 0
+      hatch      150 marks, true  0.057..0.057  -> [0.18] pt   raised 150, lowered 0
+      opening     11 marks, true  0.113..0.255  -> [0.18,0.23,0.26] pt   raised 3, lowered 0
+      swing        2 marks, true  0.113..0.113  -> [0.18] pt   raised 2, lowered 0
+      dimension   20 marks, true  0.085..0.198  -> [0.18,0.2] pt   raised 12, lowered 0
+      grid         8 marks, true  0.071..0.085  -> [0.18] pt   raised 8, lowered 0
+      section      1 marks, true  0.255..0.255  -> [0.26] pt   raised 0, lowered 0
+
+2. A declared weight in paper millimetres is exact (wall 0.5 mm, hatch 0.09 mm, dimension 0.18 mm), whatever the scale: PDF stroke widths read back
+  1:50   declared in pt {"wall":1.42,"hatch":0.26,"dimension":0.51}; present in the PDF: {"1.42":15,"0.26":150,"0.51":20}
+  1:100  declared in pt {"wall":1.42,"hatch":0.26,"dimension":0.51}; present in the PDF: {"1.42":15,"0.26":150,"0.51":27}
+  1:200  declared in pt {"wall":1.42,"hatch":0.26,"dimension":0.51}; present in the PDF: {"1.42":15,"0.26":157,"0.51":20}
+  hatch spacing on paper (the pattern is fixed in model millimetres: 120 mm, or 70 mm for insulation, the horizontal one for brick): 1:50 2.4 mm, 1:100 1.2 mm, 1:200 0.6 mm
+  a declared 0.09 mm hatch weight against that spacing: 1:50 4 % of the paper covered by hatch lines, 1:100 8 % of the paper covered by hatch lines, 1:200 15 % of the paper covered by hatch lines
+
+3. What the WORKING CANVAS draws against what the PAPER draws, with plot styles declared (canvas: primitives(p, level, view), as ArchitectWorkspace.tsx:431; paper: viewportBox, as the sheet preview and the PDF)
+  227 marks on the canvas, 227 on the paper; 185 differ in stroke colour or width, in the roles ["dimension","hatch","wall"]; the canvas keeps its own colours and widths whatever is declared

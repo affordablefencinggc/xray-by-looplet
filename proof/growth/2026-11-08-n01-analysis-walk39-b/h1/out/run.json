@@ -1,0 +1,208 @@
+{
+  "schema": "xray.walk39.electrical-b/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "branch": "feature/proof-n01-analysis-1108",
+  "servedCommit": "133d7f58a04ce030e3b4e052a005478566c13d67",
+  "currentHead": "133d7f58a04ce030e3b4e052a005478566c13d67",
+  "viewports": [
+    {
+      "viewport": "desktop-1280x800",
+      "size": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "connected-demand-and-phase-roll-up",
+          "pass": true,
+          "mainBoard": "Board MB-1 Feed Fed from stated supply Circuits on this board C1 Circuits including fed boards C1, RG1 Direct connected load 3.8 kW Connected load including fed boards 17 kW Demand 8.5 kW Fed-board diversity factor Not supplied Incoming submain drop Not supplied L1 connected 8.2 kW L2 connected 4.4 kW L3 connected 4.4 kW Largest imbalance 46.3% (L1 to L2) Your threshold Not supplied Threshold source Not supplied Within threshold Not judged",
+          "subBoard": "Board SB-2 Feed Fed from MB-1 Circuits on this board RG1 Circuits including fed boards RG1 Direct connected load 13.2 kW Connected load including fed boards 13.2 kW Demand 10.56 kW Fed-board diversity factor 0.5 (SYNTHETIC feeder diversity note, revision A) Incoming submain drop 1.25 V (SYNTHETIC submain calculation, revision A) L1 connected 4.4 kW L2 connected 4.4 kW L3 connected 4.4 kW Largest imbalance 0% (balanced) Your threshold Not supplied Threshold source Not supplied Within threshold Not judged",
+          "allBoards": "All boards total Connected load 17 kW Demand 8.5 kW L1 connected 8.2 kW L2 connected 4.4 kW L3 connected 4.4 kW"
+        },
+        {
+          "id": "typed-sourced-schedule-current-remains-editable",
+          "pass": true,
+          "suggestion": "Calculated starting value: 21.17 A. connected kW x 1000 / (sqrt(3) x nominal voltage x typed power factor). Uses 13.2 kW from SYNTHETIC load schedule, revision A, 3-phase, 400 V from SYNTHETIC voltage-drop inputs, revision A, and power factor 0.9 from SYNTHETIC power-factor assumption, revision A. This is calculated, not measured; the current field remains editable.",
+          "copiedCurrent": "21.17",
+          "overriddenCurrent": "10.4",
+          "overriddenCurrentSource": "SYNTHETIC hand-checked current, revision A"
+        },
+        {
+          "id": "sourced-submain-added-to-circuit-drop",
+          "pass": true,
+          "result": "Voltage drop Scroll sideways to read every voltage-drop column. Circuit-run drop and each stated upstream submain are shown separately; a total and supply-voltage percentage appear only when the supply path and its submain figures are stated. Run and upstream submain drop for each circuit Circuit Circuit-run drop (V) Upstream submain parts (V) Total drop (V) Total (% of stated supply voltage) Your limit (%) Within your limit RG1 1.664 SB-2: 1.25 V (SYNTHETIC submain calculation, revision A) 1.664 V + 1.25 V = 2.914 V 0.7285% 5 Yes Within your limit is not compliance with a wiring standard. Not included: cable selection, current-carrying capacity, temperature correction, grouping, fault loop impedance, start-up current."
+        },
+        {
+          "id": "single-line-supply-to-main-to-sub-board",
+          "pass": true,
+          "edges": [
+            "supply-to-board",
+            "board-to-board"
+          ],
+          "supplyNode": 1,
+          "boardNodes": 2
+        },
+        {
+          "id": "board-feed-load-current-and-run-survive-reload",
+          "pass": true,
+          "persistedCurrent": "10.4",
+          "mainBoardValueVisible": true,
+          "voltageResultVisible": true
+        }
+      ],
+      "browser": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "httpFailures": [],
+        "failedRequests": [
+          {
+            "url": "http://127.0.0.1:8127/api/pricing-research",
+            "error": "net::ERR_ABORTED"
+          },
+          {
+            "url": "http://127.0.0.1:8127/api/pricing-research",
+            "error": "net::ERR_ABORTED"
+          }
+        ]
+      },
+      "layout": {
+        "viewportWidth": 1280,
+        "documentWidth": 1280,
+        "bodyWidth": 1280
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "size": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "connected-demand-and-phase-roll-up",
+          "pass": true,
+          "mainBoard": "Board MB-1 Feed Fed from stated supply Circuits on this board C1 Circuits including fed boards C1, RG1 Direct connected load 3.8 kW Connected load including fed boards 17 kW Demand 8.5 kW Fed-board diversity factor Not supplied Incoming submain drop Not supplied L1 connected 8.2 kW L2 connected 4.4 kW L3 connected 4.4 kW Largest imbalance 46.3% (L1 to L2) Your threshold Not supplied Threshold source Not supplied Within threshold Not judged",
+          "subBoard": "Board SB-2 Feed Fed from MB-1 Circuits on this board RG1 Circuits including fed boards RG1 Direct connected load 13.2 kW Connected load including fed boards 13.2 kW Demand 10.56 kW Fed-board diversity factor 0.5 (SYNTHETIC feeder diversity note, revision A) Incoming submain drop 1.25 V (SYNTHETIC submain calculation, revision A) L1 connected 4.4 kW L2 connected 4.4 kW L3 connected 4.4 kW Largest imbalance 0% (balanced) Your threshold Not supplied Threshold source Not supplied Within threshold Not judged",
+          "allBoards": "All boards total Connected load 17 kW Demand 8.5 kW L1 connected 8.2 kW L2 connected 4.4 kW L3 connected 4.4 kW"
+        },
+        {
+          "id": "typed-sourced-schedule-current-remains-editable",
+          "pass": true,
+          "suggestion": "Calculated starting value: 21.17 A. connected kW x 1000 / (sqrt(3) x nominal voltage x typed power factor). Uses 13.2 kW from SYNTHETIC load schedule, revision A, 3-phase, 400 V from SYNTHETIC voltage-drop inputs, revision A, and power factor 0.9 from SYNTHETIC power-factor assumption, revision A. This is calculated, not measured; the current field remains editable.",
+          "copiedCurrent": "21.17",
+          "overriddenCurrent": "10.4",
+          "overriddenCurrentSource": "SYNTHETIC hand-checked current, revision A"
+        },
+        {
+          "id": "sourced-submain-added-to-circuit-drop",
+          "pass": true,
+          "result": "Voltage drop Scroll sideways to read every voltage-drop column. Circuit-run drop and each stated upstream submain are shown separately; a total and supply-voltage percentage appear only when the supply path and its submain figures are stated. Run and upstream submain drop for each circuit Circuit Circuit-run drop (V) Upstream submain parts (V) Total drop (V) Total (% of stated supply voltage) Your limit (%) Within your limit RG1 1.664 SB-2: 1.25 V (SYNTHETIC submain calculation, revision A) 1.664 V + 1.25 V = 2.914 V 0.7285% 5 Yes Within your limit is not compliance with a wiring standard. Not included: cable selection, current-carrying capacity, temperature correction, grouping, fault loop impedance, start-up current."
+        },
+        {
+          "id": "single-line-supply-to-main-to-sub-board",
+          "pass": true,
+          "edges": [
+            "supply-to-board",
+            "board-to-board"
+          ],
+          "supplyNode": 1,
+          "boardNodes": 2
+        },
+        {
+          "id": "board-feed-load-current-and-run-survive-reload",
+          "pass": true,
+          "persistedCurrent": "10.4",
+          "mainBoardValueVisible": true,
+          "voltageResultVisible": true
+        }
+      ],
+      "browser": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "httpFailures": [],
+        "failedRequests": [
+          {
+            "url": "http://127.0.0.1:8127/api/pricing-research",
+            "error": "net::ERR_ABORTED"
+          },
+          {
+            "url": "http://127.0.0.1:8127/api/pricing-research",
+            "error": "net::ERR_ABORTED"
+          }
+        ]
+      },
+      "layout": {
+        "viewportWidth": 834,
+        "documentWidth": 834,
+        "bodyWidth": 834
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "proof/growth/2026-11-08-n01-analysis-walk39-b/h1/out/desktop-1280x800/01-legacy-default-no-supply.png",
+      "bytes": 134394,
+      "sha256": "7f8f783a9b1e4372465c81321ad278159998b20872709249c754fc78e6af1137",
+      "viewport": "desktop-1280x800"
+    },
+    {
+      "file": "proof/growth/2026-11-08-n01-analysis-walk39-b/h1/out/desktop-1280x800/02-board-rollup.png",
+      "bytes": 135078,
+      "sha256": "8c9594224b63681cf886f7cdf740202ab14a0fd4a811332dbd26ea6014f7117e",
+      "viewport": "desktop-1280x800"
+    },
+    {
+      "file": "proof/growth/2026-11-08-n01-analysis-walk39-b/h1/out/desktop-1280x800/03-voltage-path-total.png",
+      "bytes": 149724,
+      "sha256": "368ef85bce5d415ef950e91422e3aab0e388333517d7f0e2db646b05f3e3bffe",
+      "viewport": "desktop-1280x800"
+    },
+    {
+      "file": "proof/growth/2026-11-08-n01-analysis-walk39-b/h1/out/desktop-1280x800/04-supply-to-board-diagram.png",
+      "bytes": 141772,
+      "sha256": "c5274c8d910aa39355d4c03dbaaa7dd376960c38b2eef87bac0d9f7b1deefe5b",
+      "viewport": "desktop-1280x800"
+    },
+    {
+      "file": "proof/growth/2026-11-08-n01-analysis-walk39-b/h1/out/desktop-1280x800/05-after-reload.png",
+      "bytes": 149724,
+      "sha256": "c1633c222ceff1ea50e1de3986cead3f48f0027147306a1d912974d157e818d6",
+      "viewport": "desktop-1280x800"
+    },
+    {
+      "file": "proof/growth/2026-11-08-n01-analysis-walk39-b/h1/out/tablet-834x1112/01-legacy-default-no-supply.png",
+      "bytes": 96203,
+      "sha256": "dc8b533cbcc9455a0f38388c35909fb20ee6743707ea8c72782123522ae364dc",
+      "viewport": "tablet-834x1112"
+    },
+    {
+      "file": "proof/growth/2026-11-08-n01-analysis-walk39-b/h1/out/tablet-834x1112/02-board-rollup.png",
+      "bytes": 100672,
+      "sha256": "814e859cb4b1b70ae05f7f5afd01e3a89a9c0c47a00368da2a7ef1f685828bf3",
+      "viewport": "tablet-834x1112"
+    },
+    {
+      "file": "proof/growth/2026-11-08-n01-analysis-walk39-b/h1/out/tablet-834x1112/03-voltage-path-total.png",
+      "bytes": 112212,
+      "sha256": "ffc2eb44c2a6244d4761799e0a5b0894588871eb944725c4312fffecb85b8a88",
+      "viewport": "tablet-834x1112"
+    },
+    {
+      "file": "proof/growth/2026-11-08-n01-analysis-walk39-b/h1/out/tablet-834x1112/04-supply-to-board-diagram.png",
+      "bytes": 118300,
+      "sha256": "7fd2cef9d5f6f398720e904e709e203c9e43dbc922b89e34ba23c06651d31fcf",
+      "viewport": "tablet-834x1112"
+    },
+    {
+      "file": "proof/growth/2026-11-08-n01-analysis-walk39-b/h1/out/tablet-834x1112/05-after-reload.png",
+      "bytes": 112212,
+      "sha256": "ffc2eb44c2a6244d4761799e0a5b0894588871eb944725c4312fffecb85b8a88",
+      "viewport": "tablet-834x1112"
+    }
+  ],
+  "finishedAt": "2026-11-08T01:22:38.557Z",
+  "pass": true
+}

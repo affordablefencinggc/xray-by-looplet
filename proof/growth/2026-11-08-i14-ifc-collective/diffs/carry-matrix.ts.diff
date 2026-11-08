@@ -1,0 +1,38 @@
+--- 2026-11-08-i14-analysis/probe/carry-matrix.ts	2026-11-08 10:29:56.727674500 +1000
++++ 2026-11-08-i14-ifc-collective/probe/carry-matrix.ts	2026-11-08 10:53:15.677951100 +1000
+@@ -1,3 +1,7 @@
++// EXTENDED 2026-11-08 (w-editor, the IFC report's collective line): this is proof/growth/2026-11-08-i14-analysis/probe/carry-matrix.ts with two changes (the exact diff -u is in ../diffs/): the IFC report's collective line, the
++// editable-design entry, is recognised the way the PDF's is, and the probe ENDS by asserting that no report leaves a dropped category named nowhere (exit 1 if one does). Run on the code before the line existed it reads
++// 7 named nowhere for the IFC (carry-matrix.before.out.txt, exit 1); after it, 0 (carry-matrix.out.txt, exit 0). The method and everything else are the original's:
++//
+ // I-14 analysis (2026-11-08): "Every conversion lists supported scope and detected losses". The journeys hold each report against its file on the DEMONSTRATION design. This probe asks the other half: for a design
+ // that holds a little of everything, which parts of the design does each export DROP, and does that format's report say so?
+ //
+@@ -11,7 +15,7 @@
+ // pattern per category, and the matched fragment is printed so a reader can judge the match instead of trusting it. Result per format and category: carried; not carried and the report names it (a match to
+ // judge); NOT carried and the report is SILENT.
+ //
+-//   run from the repository root:  node --experimental-strip-types --no-warnings proof/growth/2026-11-08-i14-analysis/probe/carry-matrix.ts      writes carry-matrix.out.txt next to this file
++//   run from the repository root:  node --experimental-strip-types --no-warnings proof/growth/2026-11-08-i14-ifc-collective/probe/carry-matrix.ts [--out=carry-matrix.before.out.txt]      writes carry-matrix.out.txt (or the name given) next to this file
+ import { writeFileSync } from "node:fs";
+ import { dirname, join } from "node:path";
+ import { fileURLToPath } from "node:url";
+@@ -160,6 +164,7 @@
+ const collectiveLine = (format: string, rep: ReturnType<typeof reportOf>): string | null => {
+   if (format === "dxf") return rep.entries.some((e) => e.id === "embedded-design") ? 'embedded-design (kept): "the full X-Ray design ... other CAD applications ignore it"' : null;
+   if (format === "pdf") return rep.entries.some((e) => e.id === "editable-design") ? 'editable-design (lost): "a PDF holds drawn lines and text only"' : null;
++  if (format === "ifc") return rep.entries.some((e) => e.id === "editable-design") ? 'editable-design (lost): "an IFC holds the model, not the design around it ..." (the line this change adds)' : null;
+   if (format === "geo") return /Nothing else in the design is written/.test(rep.scope) ? 'scope: "Nothing else in the design is written."' : null;
+   return null;
+ };
+@@ -186,4 +191,9 @@
+   say(`   -> ${t.carried} carried; ${t.embeddedOnly} drawn nowhere but kept in the embedded model; ${t.named} dropped with an entry that matches by words (judge each); ${t.collective} dropped, covered only by the collective line; ${t.unnamed} dropped and NOT named anywhere.`);
+   say();
+ }
+-writeFileSync(join(here, "carry-matrix.out.txt"), lines.join("\n") + "\n", "ascii");
++const nowhere = Object.fromEntries(FORMATS.map((f) => [f.key, totals[f.key]!.unnamed]));
++const everyoneNamed = Object.values(nowhere).every((n) => n === 0);
++say(`RESULT: dropped categories named nowhere in the report, per format: DXF ${nowhere.dxf}, IFC ${nowhere.ifc}, PDF ${nowhere.pdf}, GeoJSON ${nowhere.geo}. ${everyoneNamed ? "Every report names (individually or by its collective line) every category it drops." : "NOT every report names every category it drops."}`);
++const outName = (process.argv.find((a) => a.startsWith("--out=")) ?? "").slice(6) || "carry-matrix.out.txt";
++writeFileSync(join(here, outName), lines.join("\n") + "\n", "ascii");
++process.exitCode = everyoneNamed ? 0 : 1;

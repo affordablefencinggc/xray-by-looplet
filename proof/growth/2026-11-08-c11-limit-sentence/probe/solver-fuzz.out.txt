@@ -1,0 +1,53 @@
+1. A random walk of application operations over a design with every kind of constraint at once (rectangle room with slab and roof, a formula, two chained offset walls, a length-driven wall, a chain of relations, a door on a driven wall).
+   8 seeds x 250 steps = 2000 steps: 1625 accepted, 375 refused.
+   after every accepted step: constraints violated 0, design not valid again or changed by a JSON round trip 0, settle not idempotent 0; previous design changed by a step 0; an edit of a wholly driven wall ACCEPTED 0; a refusal that is not a sentence 0.
+   the refusals by kind (numbers and names collapsed):
+      43  <x> is driven by the wall length CLen: its length cannot be changed directly# Change the parameter# or remove   [inspector edit of a free wall]
+      33  Hosted openings overlap#  [add a door]
+      30  <x> is kept perpendicular to <x>: its direction cannot be changed directly# Turn <x># or remove the relation t  [inspector edit of a free wall]
+      28  <x> is kept the same length as <x>: its length cannot be changed directly# Change <x># or remove the relation   [inspector edit of a free wall]
+      26  Wall # is driven by the parameters Width and Depth: its ends cannot be changed directly# Change the parameter#  [driven wall edit]
+      24  The formula of Gap# "Width +"# ends too soon: it needs a number# a parameter or a bracket after "+"#  [formula]
+      23  <x> is kept parallel to <x>: its direction cannot be changed directly# Turn <x># or remove the relation to edi  [inspector edit of a free wall]
+      18  Wall # is driven by the parameter Gap: its ends cannot be changed directly# Change the parameter# or remove th  [driven wall edit]
+      17  The formula of Gap# "Foo * #"# uses Foo# which is not a parameter#  [formula]
+      17  Gap uses itself: Gap = Gap * #  [formula]
+      16  Opening must fit within its host wall#  [inspector edit of a free wall]
+      16  The start of <x> is joined to the end of <x>: that end cannot be moved directly# Move the end of <x># or remov  [inspector edit of a free wall]
+      15  Width must be a number of millimetres from # to #  [parameter value]
+      12  Wall # is driven by the parameter Off#: its ends cannot be changed directly# Change the parameter# or remove t  [driven wall edit]
+      12  CLen must be a number of millimetres from # to #  [parameter value]
+       9  The formula of Gap# "Depth / #"# divides by zero#  [formula]
+       7  Depth must be a number of millimetres from # to #  [parameter value]
+       6  Off# must be a number of millimetres from # to #  [parameter value]
+       5  Making CLen # mm would put F# outside <x>: it needs the wall from # mm to # mm and the wall would be # mm long  [parameter value]
+       5  Making Depth # mm would put F# outside Wall #: it needs the wall from # mm to # mm and the wall would be # mm   [parameter value]
+       4  Gap has no formula to take off#  [formula]
+       3  Making CLen # mm would put D# outside <x>: it needs the wall from # mm to # mm and the wall would be # mm long  [parameter value]
+       2  Making CLen # mm would put the end of <x> at x = # mm# past the # mm a design can reach from its origin# Choos  [parameter value]
+       2  The formula of Gap# "min(Width# Depth) / #"# gives # mm: a parameter is from # to # mm#  [formula]
+       1  Making Width # mm would put F# outside Wall #: it needs the wall from # mm to # mm and the wall would be # mm   [parameter value]
+       1  Making Width # mm would put the end of Wall # at x = # mm# past the # mm a design can reach from its origin# C  [parameter value]
+
+2. Order of two parameter changes (300 random pairs from the same design, Width with Depth or Width with CLen, each applied through setParameter in both orders):
+   both orders accepted 277 (same design 277); accepted in one order and refused in the other 0; refused in both 23.
+
+3. What a refusal says when a door would be left outside a driven wall, by the route that shortens it (Wall G is kept the same length as Wall F, 4000 mm; its door D98 spans 3050 to 3950 mm):
+   a) Wall F's end edited in the inspector to make it 3000 long (the base wall edit, revise): "Opening must fit within its host wall." -> names the door NO, names the wall NO
+   b) the same shortening by a parameter (FLen = 3000, setParameter): "Making FLen 3000 mm would put D98 outside Wall G: it needs the wall from 3050 mm to 3950 mm and the wall would be 3000 mm long. Move or narrow D98 first." -> names the door yes, names the wall yes
+   c) an offset wall from Wall F (door D97 at 3500 on it): Wall F's end edited to 3000 long (the base wall edit): "Opening must fit within its host wall." -> names the door NO, names the wall NO
+   (the generic sentences are model.ts's 'Opening must fit within its host wall.' and 'Hosted openings overlap.', the ones ROAD question 70 is about; the register's C-11 text promises the named sentence for a parameter change, which route b) gives)
+
+4. Whole groups moved, turned and scaled through the Move / Rotate / Scale panels' entry point (transformSelection, then revise), on the same design:
+   the whole rectangle room (4 walls, slab, roof) moved 1000 east: REFUSED on apply: "Wall 10 is driven by the parameters Width and Depth: its ends cannot be changed directly. Change the parameter, or remove the constraint to edit the wall freely."
+   the whole rectangle room turned 90 degrees about its corner: REFUSED on apply: "Wall 10 is driven by the parameters Width and Depth: its ends cannot be changed directly. Change the parameter, or remove the constraint to edit the wall freely."
+   the whole rectangle room scaled x2 about its corner: REFUSED on apply: "Wall 10 is driven by the parameters Width and Depth: its ends cannot be changed directly. Change the parameter, or remove the constraint to edit the wall freely."
+   the offset wall and the offset of the offset moved 500 east (their base is a room wall, which stays): REFUSED on apply: "Wall 14 is driven by the parameter Gap: its ends cannot be changed directly. Change the parameter, or remove the constraint to edit the wall freely."
+   Walls A B C D E (relations, a length-driven wall, a join) moved 2000 east and 1000 south together: accepted; every constraint still holds
+   Walls A B C D E turned 45 degrees about (20000, 0): accepted; every constraint still holds (notes: 1 door or window hosted by the walls turns with them.)
+   Walls A B C D E scaled x2 about (20000, 0): REFUSED on apply: "Wall C is driven by the wall length CLen: its length cannot be changed directly. Change the parameter, or remove the constraint to edit the wall freely."
+   Wall B (parallel to Wall A) alone moved 500 east: accepted; every constraint still holds
+   Wall A (the same length as Wall C) alone moved 500 south: accepted; every constraint still holds
+   Wall C (its length is CLen, its start is its own) alone moved 500 south: accepted; every constraint still holds
+
+5. The oracle's own control: 14 of 14 one-millimetre corruptions of the saved design (every driven wall, the slab, the roof, a parameter) were reported by it.

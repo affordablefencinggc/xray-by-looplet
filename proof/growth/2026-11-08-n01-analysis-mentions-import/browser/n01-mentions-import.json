@@ -1,0 +1,280 @@
+{
+  "schema": "xray.n01.mentions-import/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-11-08T01:17:43.596Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "133d7f58a04ce030e3b4e052a005478566c13d67",
+    "srcChanges": "",
+    "changes": ""
+  },
+  "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "bad-file-refused",
+          "pass": true,
+          "sentences": "Line 2: the document is blank. It is not guessed, so the row was not imported. Line 3: the board is blank. It is not guessed, so the row was not imported. Line 4: the row has 2 fields but the header has 3. Nothing was imported, so a partly read file cannot be mistaken for a whole one."
+        },
+        {
+          "id": "good-file-imported",
+          "pass": true,
+          "mentions": 4
+        },
+        {
+          "id": "identity-judges-imported",
+          "pass": true,
+          "text": "Circuit identity across drawings and schedules 2 circuits in the list. The supplied drawing, schedule and circuit-list records do not all agree. D1 puts circuit C2 on board DB-2, but the circuit list puts it on board DB-1. S1 mentions circuit C3, which is not in the circuit list. Source: Imported from synthetic-mentions.csv, line 5. Circuit C2 does not appear on any schedule. Listed circuit ids and aliases are matched exactly as typed; C1 and c1 are different ids unless you enter a document-spec"
+        },
+        {
+          "id": "same-file-refused",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-bad-file-refused.png",
+          "label": "A file with a blank document, a blank board and a short row is refused in sentences naming lines 2, 3 and 4; nothing is imported",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 143364,
+          "sha256": "45189042ad82dc87ef707773c0b8eddefc56f8c11f31a275791205480733d9f1",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-good-file-imported.png",
+          "label": "A good file uploaded through a file chooser: four mentions, each sourced to the file and line",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 108282,
+          "sha256": "76298086c432e0a844d79aca77fa57ca0a988ef6033c6927f0143ba4cf863009",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-identity-check-judges-imported-mentions.png",
+          "label": "The identity check reports C2 on the wrong board in D1, C3 not in the circuit list, and C2 missing from the schedule",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 147040,
+          "sha256": "698dcde60ff66c53e32f99a67fab4045a18270444234f2bb41dbc3bdf5d354b1",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-after-reload.png",
+          "label": "After a reload the imported mentions and their sources are still there",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 119828,
+          "sha256": "2ddde64d508d87538c9831b86b6c0ccff566c2324feacae9252879f590d3ead4",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "bad-file-refused",
+          "pass": true,
+          "sentences": "Line 2: the document is blank. It is not guessed, so the row was not imported. Line 3: the board is blank. It is not guessed, so the row was not imported. Line 4: the row has 2 fields but the header has 3. Nothing was imported, so a partly read file cannot be mistaken for a whole one."
+        },
+        {
+          "id": "good-file-imported",
+          "pass": true,
+          "mentions": 4
+        },
+        {
+          "id": "identity-judges-imported",
+          "pass": true,
+          "text": "Circuit identity across drawings and schedules 2 circuits in the list. The supplied drawing, schedule and circuit-list records do not all agree. D1 puts circuit C2 on board DB-2, but the circuit list puts it on board DB-1. S1 mentions circuit C3, which is not in the circuit list. Source: Imported from synthetic-mentions.csv, line 5. Circuit C2 does not appear on any schedule. Listed circuit ids and aliases are matched exactly as typed; C1 and c1 are different ids unless you enter a document-spec"
+        },
+        {
+          "id": "same-file-refused",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-bad-file-refused.png",
+          "label": "A file with a blank document, a blank board and a short row is refused in sentences naming lines 2, 3 and 4; nothing is imported",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 107725,
+          "sha256": "89f8b96988c61a1343e357134c614476923ecda3173dfe31017fbf97ff1b2589",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-good-file-imported.png",
+          "label": "A good file uploaded through a file chooser: four mentions, each sourced to the file and line",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 55598,
+          "sha256": "267679feebac41f2011c89f8ae04a313358099d69fcf0e535e21a824090db7be",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-identity-check-judges-imported-mentions.png",
+          "label": "The identity check reports C2 on the wrong board in D1, C3 not in the circuit list, and C2 missing from the schedule",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 108633,
+          "sha256": "0a66846cf91046e35b666df24eea9285729ad37b5601d57e739c0bb7b1d17239",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-after-reload.png",
+          "label": "After a reload the imported mentions and their sources are still there",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 69494,
+          "sha256": "50c62aa25df589fc17ca68c4a3d5c44c11ebcc799effe59433c73d6e44572780",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-11-08T01:18:12.026Z",
+  "result": "PASS",
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-bad-file-refused.png",
+      "label": "A file with a blank document, a blank board and a short row is refused in sentences naming lines 2, 3 and 4; nothing is imported",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 143364,
+      "sha256": "45189042ad82dc87ef707773c0b8eddefc56f8c11f31a275791205480733d9f1",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/02-good-file-imported.png",
+      "label": "A good file uploaded through a file chooser: four mentions, each sourced to the file and line",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 108282,
+      "sha256": "76298086c432e0a844d79aca77fa57ca0a988ef6033c6927f0143ba4cf863009",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/03-identity-check-judges-imported-mentions.png",
+      "label": "The identity check reports C2 on the wrong board in D1, C3 not in the circuit list, and C2 missing from the schedule",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 147040,
+      "sha256": "698dcde60ff66c53e32f99a67fab4045a18270444234f2bb41dbc3bdf5d354b1",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/04-after-reload.png",
+      "label": "After a reload the imported mentions and their sources are still there",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119828,
+      "sha256": "2ddde64d508d87538c9831b86b6c0ccff566c2324feacae9252879f590d3ead4",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/tablet-834x1112/01-bad-file-refused.png",
+      "label": "A file with a blank document, a blank board and a short row is refused in sentences naming lines 2, 3 and 4; nothing is imported",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 107725,
+      "sha256": "89f8b96988c61a1343e357134c614476923ecda3173dfe31017fbf97ff1b2589",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/02-good-file-imported.png",
+      "label": "A good file uploaded through a file chooser: four mentions, each sourced to the file and line",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 55598,
+      "sha256": "267679feebac41f2011c89f8ae04a313358099d69fcf0e535e21a824090db7be",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/03-identity-check-judges-imported-mentions.png",
+      "label": "The identity check reports C2 on the wrong board in D1, C3 not in the circuit list, and C2 missing from the schedule",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108633,
+      "sha256": "0a66846cf91046e35b666df24eea9285729ad37b5601d57e739c0bb7b1d17239",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/04-after-reload.png",
+      "label": "After a reload the imported mentions and their sources are still there",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 69494,
+      "sha256": "50c62aa25df589fc17ca68c4a3d5c44c11ebcc799effe59433c73d6e44572780",
+      "width": 834,
+      "height": 1112
+    }
+  ]
+}

@@ -1,0 +1,1063 @@
+{
+  "schema": "xray.c13.plot-styles/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-07T22:13:13.513Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "213239c91aef0f30df4271b99c94a455f1ade52b",
+    "subject": "docs(register): wave 105: C-08 naming follow-ups (one convention for every name on a Transform card, test first, twelve breaks caught) and the C-12 analysis (all six cited journeys run unchanged and held); both stay partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "no plot styles are stored for a fresh design",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the default PDF carries no plot-style keywords",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the default sheet draws door swings and grid bubbles in their own inks",
+              "ok": true,
+              "detail": "swings 2, bubbles 4"
+            },
+            {
+              "name": "ten kinds of mark are listed",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the text row has a colour box and no weight box",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the panel fits inside the screen width",
+              "ok": true,
+              "detail": "{\"x\":31,\"y\":415.359375,\"width\":973,\"height\":975.90625}"
+            },
+            {
+              "name": "every field is at least 40 px tall (touch size)",
+              "ok": true,
+              "detail": "min 44"
+            },
+            {
+              "name": "the four declared styles are saved in the design",
+              "ok": true,
+              "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"hatch\":{\"colour\":\"#445566\",\"weightMm\":0.09},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+            },
+            {
+              "name": "a colour typed without its hash is completed",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the row that was just saved says so",
+              "ok": true,
+              "detail": "Saved. The paper preview and the next PDF export use it."
+            },
+            {
+              "name": "the preview strokes cut outlines in #112233 at 0.5 mm on paper",
+              "ok": true,
+              "detail": "[\"#112233|25\"]"
+            },
+            {
+              "name": "the preview strokes hatching in #445566 at 0.09 mm",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the preview strokes dimensions in #aa1100 at 0.18 mm",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the preview writes text in #005588",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no cut outline is left in the default ink",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the Plot styles heading and its first rows are clear of the header for the capture",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the Text row and Reset all are clear of the bottom bar for the capture",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the top of the paper preview is clear of the header for the capture",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the PDF draws every previewed cut outline in #112233 at 0.5 mm (1.417 pt)",
+              "ok": true,
+              "detail": "pdf 15, preview 15"
+            },
+            {
+              "name": "the PDF draws every previewed hatch line in #445566 at 0.09 mm",
+              "ok": true,
+              "detail": "pdf 150, preview 150"
+            },
+            {
+              "name": "the PDF draws every previewed dimension line in #aa1100 at 0.18 mm",
+              "ok": true,
+              "detail": "pdf 20, preview 20"
+            },
+            {
+              "name": "the PDF writes text in #005588",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "kinds of mark that were not declared are drawn exactly as before",
+              "ok": true,
+              "detail": "swings 2/2, bubbles 4/4"
+            },
+            {
+              "name": "the PDF names the declared table in its keywords",
+              "ok": true,
+              "detail": "plotstyle:wall:#112233:0.5mm plotstyle:hatch:#445566:0.09mm plotstyle:dimension:#aa1100:0.18mm plotstyle:text:#005588"
+            },
+            {
+              "name": "a colour that is not six hex digits is refused with a reason",
+              "ok": true,
+              "detail": "A colour is six hex digits such as #112233. Nothing was saved."
+            },
+            {
+              "name": "the box that was refused is marked invalid",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the refusal is on screen, clear of the header, beside the box that caused it",
+              "ok": true,
+              "detail": "{\"top\":268.75,\"bottom\":286.75,\"visibleTop\":179,\"visibleBottom\":755,\"seen\":[true,true,true]}"
+            },
+            {
+              "name": "Escape puts the stored colour back in the box and clears the refusal",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a weight outside 0.05 to 2 mm is refused with a reason",
+              "ok": true,
+              "detail": "A line weight is between 0.05 and 2 mm on paper. Nothing was saved."
+            },
+            {
+              "name": "the refused values saved nothing",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "after a reload the boxes show the saved styles",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "after a reload the preview still draws them",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the reloaded panel's heading is clear of the header for the capture",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the Undo button names the change",
+              "ok": true,
+              "detail": "Undo: change plot styles"
+            },
+            {
+              "name": "one Undo removed the last step (the text colour) and kept the others",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the Redo button names the change",
+              "ok": true,
+              "detail": "Redo: change plot styles"
+            },
+            {
+              "name": "Redo brought the text colour back",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "resetting one row returns only that row to the default",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "resetting all removes the table from the saved design",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the preview is back to the default sheet, mark for mark",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the PDF is back to the default sheet",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "no plot styles are stored for a fresh design",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the default PDF carries no plot-style keywords",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the default sheet draws door swings and grid bubbles in their own inks",
+              "ok": true,
+              "detail": "swings 2, bubbles 4"
+            },
+            {
+              "name": "ten kinds of mark are listed",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the text row has a colour box and no weight box",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the panel fits inside the screen width",
+              "ok": true,
+              "detail": "{\"x\":31,\"y\":571.140625,\"width\":527,\"height\":1516.25}"
+            },
+            {
+              "name": "every field is at least 40 px tall (touch size)",
+              "ok": true,
+              "detail": "min 44"
+            },
+            {
+              "name": "the four declared styles are saved in the design",
+              "ok": true,
+              "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"hatch\":{\"colour\":\"#445566\",\"weightMm\":0.09},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+            },
+            {
+              "name": "a colour typed without its hash is completed",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the row that was just saved says so",
+              "ok": true,
+              "detail": "Saved. The paper preview and the next PDF export use it."
+            },
+            {
+              "name": "the preview strokes cut outlines in #112233 at 0.5 mm on paper",
+              "ok": true,
+              "detail": "[\"#112233|25\"]"
+            },
+            {
+              "name": "the preview strokes hatching in #445566 at 0.09 mm",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the preview strokes dimensions in #aa1100 at 0.18 mm",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the preview writes text in #005588",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no cut outline is left in the default ink",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the Plot styles heading and its first rows are clear of the header for the capture",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the Text row and Reset all are clear of the bottom bar for the capture",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the top of the paper preview is clear of the header for the capture",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the PDF draws every previewed cut outline in #112233 at 0.5 mm (1.417 pt)",
+              "ok": true,
+              "detail": "pdf 15, preview 15"
+            },
+            {
+              "name": "the PDF draws every previewed hatch line in #445566 at 0.09 mm",
+              "ok": true,
+              "detail": "pdf 150, preview 150"
+            },
+            {
+              "name": "the PDF draws every previewed dimension line in #aa1100 at 0.18 mm",
+              "ok": true,
+              "detail": "pdf 20, preview 20"
+            },
+            {
+              "name": "the PDF writes text in #005588",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "kinds of mark that were not declared are drawn exactly as before",
+              "ok": true,
+              "detail": "swings 2/2, bubbles 4/4"
+            },
+            {
+              "name": "the PDF names the declared table in its keywords",
+              "ok": true,
+              "detail": "plotstyle:wall:#112233:0.5mm plotstyle:hatch:#445566:0.09mm plotstyle:dimension:#aa1100:0.18mm plotstyle:text:#005588"
+            },
+            {
+              "name": "a colour that is not six hex digits is refused with a reason",
+              "ok": true,
+              "detail": "A colour is six hex digits such as #112233. Nothing was saved."
+            },
+            {
+              "name": "the box that was refused is marked invalid",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the refusal is on screen, clear of the header, beside the box that caused it",
+              "ok": true,
+              "detail": "{\"top\":321.765625,\"bottom\":339.765625,\"visibleTop\":179,\"visibleBottom\":1067,\"seen\":[true,true,true]}"
+            },
+            {
+              "name": "Escape puts the stored colour back in the box and clears the refusal",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a weight outside 0.05 to 2 mm is refused with a reason",
+              "ok": true,
+              "detail": "A line weight is between 0.05 and 2 mm on paper. Nothing was saved."
+            },
+            {
+              "name": "the refused values saved nothing",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "after a reload the boxes show the saved styles",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "after a reload the preview still draws them",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the reloaded panel's heading is clear of the header for the capture",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the Undo button names the change",
+              "ok": true,
+              "detail": "Undo: change plot styles"
+            },
+            {
+              "name": "one Undo removed the last step (the text colour) and kept the others",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the Redo button names the change",
+              "ok": true,
+              "detail": "Redo: change plot styles"
+            },
+            {
+              "name": "Redo brought the text colour back",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "resetting one row returns only that row to the default",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "resetting all removes the table from the saved design",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the preview is back to the default sheet, mark for mark",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the PDF is back to the default sheet",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Drawing sheets before any plot style is declared",
+      "file": "runs/desktop-1280x800/01-sheets-before.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95663,
+      "sha256": "d0299651b9ca469490e663f6ff43e7adf9abdcb5626f49eaf236e5db96ed48d0"
+    },
+    {
+      "kind": "the top of the Plot styles panel with cut outlines, hatching and dimensions declared",
+      "file": "runs/desktop-1280x800/02a-plot-styles-top.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 99605,
+      "sha256": "aaf426f757731c8fe43ba2a9c4128d6fe59a70a819a5996ede72688fb9dea6be"
+    },
+    {
+      "kind": "the bottom of the Plot styles panel: text declared, Reset all",
+      "file": "runs/desktop-1280x800/02b-plot-styles-bottom.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 79014,
+      "sha256": "17dac50220633e7f522db643e8d3a71036c557fcf07d78c16d2db3ba4fb836ab"
+    },
+    {
+      "kind": "the paper preview drawn with the declared styles",
+      "file": "runs/desktop-1280x800/03-paper-preview-declared.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 56465,
+      "sha256": "3d438db16694c807490670c2ce79ae13efee2e313bf41cdb367c35e50d01adba"
+    },
+    {
+      "kind": "the exported PDF opened in the app's own drawing viewer",
+      "file": "runs/desktop-1280x800/06-pdf-as-plotted.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 77199,
+      "sha256": "c79590728724f1b4df0a4f927bb7110899dbd8d30db44e3043791165792b2116"
+    },
+    {
+      "kind": "the refusal of a colour typed as the word red, in the row that caused it",
+      "file": "runs/desktop-1280x800/04-invalid-colour.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 93934,
+      "sha256": "84299dadad15726b29cca9a700076140a5ab4f04d860018d24b2bd8ec9572e95"
+    },
+    {
+      "kind": "the top of the Plot styles panel after a reload",
+      "file": "runs/desktop-1280x800/05-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 98750,
+      "sha256": "01691f7dfb588117ee586513f587e66e2949a44c8817806bfb0a6391d05884cc"
+    },
+    {
+      "kind": "Drawing sheets before any plot style is declared",
+      "file": "runs/tablet-834x1112/01-sheets-before.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 112318,
+      "sha256": "cf257a30628b0e45e7de5f6b858b4a59b053d5fbd73d86cf06a7c56a40654905"
+    },
+    {
+      "kind": "the top of the Plot styles panel with cut outlines, hatching and dimensions declared",
+      "file": "runs/tablet-834x1112/02a-plot-styles-top.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96081,
+      "sha256": "d14239c9310f645d3d010c77fed3ae05da4a4f1ef4b022e973e3dfc13c384fcf"
+    },
+    {
+      "kind": "the bottom of the Plot styles panel: text declared, Reset all",
+      "file": "runs/tablet-834x1112/02b-plot-styles-bottom.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 75892,
+      "sha256": "945b3ce29c8f69b49274edc470bcd921100b3c5042e61705d1089656cd12ef1f"
+    },
+    {
+      "kind": "the paper preview drawn with the declared styles",
+      "file": "runs/tablet-834x1112/03-paper-preview-declared.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 86995,
+      "sha256": "eea61a6e41aea4c448c81b18b3268adc9b130fb96ce970f15a755e85656da3e2"
+    },
+    {
+      "kind": "the exported PDF opened in the app's own drawing viewer",
+      "file": "runs/tablet-834x1112/06-pdf-as-plotted.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 83245,
+      "sha256": "95ee0e1452e6464c609589f87c11f916cedbdd788cd05084db6c86dbf2bcc5f9"
+    },
+    {
+      "kind": "the refusal of a colour typed as the word red, in the row that caused it",
+      "file": "runs/tablet-834x1112/04-invalid-colour.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 88329,
+      "sha256": "75fb93225d193c8863aa3d84912e5d9890e818b8124767d1e75efbe37bcaa943"
+    },
+    {
+      "kind": "the top of the Plot styles panel after a reload",
+      "file": "runs/tablet-834x1112/05-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95068,
+      "sha256": "a683b7efdbff2f1165d77ce01a4f7d87a3919bfc2bbe255d9511d9488e835551"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "no plot styles are stored for a fresh design",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the default PDF carries no plot-style keywords",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the default sheet draws door swings and grid bubbles in their own inks",
+          "ok": true,
+          "detail": "swings 2, bubbles 4"
+        },
+        {
+          "name": "ten kinds of mark are listed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the text row has a colour box and no weight box",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the panel fits inside the screen width",
+          "ok": true,
+          "detail": "{\"x\":31,\"y\":415.359375,\"width\":973,\"height\":975.90625}"
+        },
+        {
+          "name": "every field is at least 40 px tall (touch size)",
+          "ok": true,
+          "detail": "min 44"
+        },
+        {
+          "name": "the four declared styles are saved in the design",
+          "ok": true,
+          "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"hatch\":{\"colour\":\"#445566\",\"weightMm\":0.09},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+        },
+        {
+          "name": "a colour typed without its hash is completed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the row that was just saved says so",
+          "ok": true,
+          "detail": "Saved. The paper preview and the next PDF export use it."
+        },
+        {
+          "name": "the preview strokes cut outlines in #112233 at 0.5 mm on paper",
+          "ok": true,
+          "detail": "[\"#112233|25\"]"
+        },
+        {
+          "name": "the preview strokes hatching in #445566 at 0.09 mm",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the preview strokes dimensions in #aa1100 at 0.18 mm",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the preview writes text in #005588",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no cut outline is left in the default ink",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the Plot styles heading and its first rows are clear of the header for the capture",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the Text row and Reset all are clear of the bottom bar for the capture",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the top of the paper preview is clear of the header for the capture",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the PDF draws every previewed cut outline in #112233 at 0.5 mm (1.417 pt)",
+          "ok": true,
+          "detail": "pdf 15, preview 15"
+        },
+        {
+          "name": "the PDF draws every previewed hatch line in #445566 at 0.09 mm",
+          "ok": true,
+          "detail": "pdf 150, preview 150"
+        },
+        {
+          "name": "the PDF draws every previewed dimension line in #aa1100 at 0.18 mm",
+          "ok": true,
+          "detail": "pdf 20, preview 20"
+        },
+        {
+          "name": "the PDF writes text in #005588",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "kinds of mark that were not declared are drawn exactly as before",
+          "ok": true,
+          "detail": "swings 2/2, bubbles 4/4"
+        },
+        {
+          "name": "the PDF names the declared table in its keywords",
+          "ok": true,
+          "detail": "plotstyle:wall:#112233:0.5mm plotstyle:hatch:#445566:0.09mm plotstyle:dimension:#aa1100:0.18mm plotstyle:text:#005588"
+        },
+        {
+          "name": "a colour that is not six hex digits is refused with a reason",
+          "ok": true,
+          "detail": "A colour is six hex digits such as #112233. Nothing was saved."
+        },
+        {
+          "name": "the box that was refused is marked invalid",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the refusal is on screen, clear of the header, beside the box that caused it",
+          "ok": true,
+          "detail": "{\"top\":268.75,\"bottom\":286.75,\"visibleTop\":179,\"visibleBottom\":755,\"seen\":[true,true,true]}"
+        },
+        {
+          "name": "Escape puts the stored colour back in the box and clears the refusal",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a weight outside 0.05 to 2 mm is refused with a reason",
+          "ok": true,
+          "detail": "A line weight is between 0.05 and 2 mm on paper. Nothing was saved."
+        },
+        {
+          "name": "the refused values saved nothing",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "after a reload the boxes show the saved styles",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "after a reload the preview still draws them",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the reloaded panel's heading is clear of the header for the capture",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the Undo button names the change",
+          "ok": true,
+          "detail": "Undo: change plot styles"
+        },
+        {
+          "name": "one Undo removed the last step (the text colour) and kept the others",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the Redo button names the change",
+          "ok": true,
+          "detail": "Redo: change plot styles"
+        },
+        {
+          "name": "Redo brought the text colour back",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "resetting one row returns only that row to the default",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "resetting all removes the table from the saved design",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the preview is back to the default sheet, mark for mark",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the PDF is back to the default sheet",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "no plot styles are stored for a fresh design",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the default PDF carries no plot-style keywords",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the default sheet draws door swings and grid bubbles in their own inks",
+          "ok": true,
+          "detail": "swings 2, bubbles 4"
+        },
+        {
+          "name": "ten kinds of mark are listed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the text row has a colour box and no weight box",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the panel fits inside the screen width",
+          "ok": true,
+          "detail": "{\"x\":31,\"y\":571.140625,\"width\":527,\"height\":1516.25}"
+        },
+        {
+          "name": "every field is at least 40 px tall (touch size)",
+          "ok": true,
+          "detail": "min 44"
+        },
+        {
+          "name": "the four declared styles are saved in the design",
+          "ok": true,
+          "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"hatch\":{\"colour\":\"#445566\",\"weightMm\":0.09},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+        },
+        {
+          "name": "a colour typed without its hash is completed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the row that was just saved says so",
+          "ok": true,
+          "detail": "Saved. The paper preview and the next PDF export use it."
+        },
+        {
+          "name": "the preview strokes cut outlines in #112233 at 0.5 mm on paper",
+          "ok": true,
+          "detail": "[\"#112233|25\"]"
+        },
+        {
+          "name": "the preview strokes hatching in #445566 at 0.09 mm",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the preview strokes dimensions in #aa1100 at 0.18 mm",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the preview writes text in #005588",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no cut outline is left in the default ink",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the Plot styles heading and its first rows are clear of the header for the capture",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the Text row and Reset all are clear of the bottom bar for the capture",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the top of the paper preview is clear of the header for the capture",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the PDF draws every previewed cut outline in #112233 at 0.5 mm (1.417 pt)",
+          "ok": true,
+          "detail": "pdf 15, preview 15"
+        },
+        {
+          "name": "the PDF draws every previewed hatch line in #445566 at 0.09 mm",
+          "ok": true,
+          "detail": "pdf 150, preview 150"
+        },
+        {
+          "name": "the PDF draws every previewed dimension line in #aa1100 at 0.18 mm",
+          "ok": true,
+          "detail": "pdf 20, preview 20"
+        },
+        {
+          "name": "the PDF writes text in #005588",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "kinds of mark that were not declared are drawn exactly as before",
+          "ok": true,
+          "detail": "swings 2/2, bubbles 4/4"
+        },
+        {
+          "name": "the PDF names the declared table in its keywords",
+          "ok": true,
+          "detail": "plotstyle:wall:#112233:0.5mm plotstyle:hatch:#445566:0.09mm plotstyle:dimension:#aa1100:0.18mm plotstyle:text:#005588"
+        },
+        {
+          "name": "a colour that is not six hex digits is refused with a reason",
+          "ok": true,
+          "detail": "A colour is six hex digits such as #112233. Nothing was saved."
+        },
+        {
+          "name": "the box that was refused is marked invalid",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the refusal is on screen, clear of the header, beside the box that caused it",
+          "ok": true,
+          "detail": "{\"top\":321.765625,\"bottom\":339.765625,\"visibleTop\":179,\"visibleBottom\":1067,\"seen\":[true,true,true]}"
+        },
+        {
+          "name": "Escape puts the stored colour back in the box and clears the refusal",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a weight outside 0.05 to 2 mm is refused with a reason",
+          "ok": true,
+          "detail": "A line weight is between 0.05 and 2 mm on paper. Nothing was saved."
+        },
+        {
+          "name": "the refused values saved nothing",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "after a reload the boxes show the saved styles",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "after a reload the preview still draws them",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the reloaded panel's heading is clear of the header for the capture",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the Undo button names the change",
+          "ok": true,
+          "detail": "Undo: change plot styles"
+        },
+        {
+          "name": "one Undo removed the last step (the text colour) and kept the others",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the Redo button names the change",
+          "ok": true,
+          "detail": "Redo: change plot styles"
+        },
+        {
+          "name": "Redo brought the text colour back",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "resetting one row returns only that row to the default",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "resetting all removes the table from the saved design",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the preview is back to the default sheet, mark for mark",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the PDF is back to the default sheet",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-07T22:17:02.244Z"
+}

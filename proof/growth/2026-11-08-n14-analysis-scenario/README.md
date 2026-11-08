@@ -1,0 +1,16 @@
+# N-14 analysis: the handover scenario on screen (2026-11-08)
+
+Part of `proof/growth/2026-11-08-n14-analysis/README.md`. Proof only; no source changed. New script, written for this analysis: `h1/n14-handover-scenario.mjs`.
+
+What it does, with real typing and clicks in headless Chromium against my dev server (integration tip `205494d31`), at desktop 1280x800, tablet 834x1112 and a phone look 390x844 (the phone look is look-only):
+
+1. The worksheet is seeded through its own saved-draft storage from the application's own schema (the technique of the N-01 and N-07 scenarios): board DB-1 (12 ways), circuits C1 to C4 on ways 1 to 4 with 1 kW each, the way of C1 carrying device CB-1, 16 A with the source "SYNTHETIC TEST TABLE - not a standard" and equipment revision REV-A; ONE required test (insulation resistance on C1, at least 1 MOhm, source "SYNTHETIC limit, not a standard"); ONE result (2.5 MOhm, 2026-10-01, instrument INS-1, calibration due 2026-12-31). The page is reloaded so the application reads it as saved.
+2. Calculate electrical draft: the handover section says "Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument." while C2, C3 and C4 have no required test; the section names only the tested circuit (capture 01).
+3. The Electrical summary box (what the print page, CSV and JSON are made from): the way card of C1 reads "equipment revision REV-A" and the box carries no word of the test, the result, the instrument, the calibration or the handover (capture 02).
+4. REV-B is typed into the Equipment revision field of C1's way (capture 02b), then Calculate again: the handover text is identical to step 2 (capture 03) and the summary now says "equipment revision REV-B" (capture 04).
+
+Result: **13 of 13 checks at each of the three sizes**, 5 captures a size (15), no sideways overflow of the page at the handover section (checked once a size), 0 browser errors, 0 HTTP failures (`h1/results.json`, console `h1/n14-handover-scenario.out.txt`, full on-screen texts of the handover section and the summary before and after in `results.json` under `runs[].texts`). Two checks are deliberately marked in their names and go red the day the application changes: "summary carries no test requirement, result, instrument or handover" and "handover unchanged after the revision change". They hold today's behaviour; they do not say it is right.
+
+Captures in `h1/runs/<viewport>/` (all 15 opened): `01-handover-complete-with-three-circuits-untested`, `02-summary-names-REV-A-and-no-test` (the C1 card centred in the view), `02b-typed-REV-B-in-the-way-equipment-revision-field`, `03-handover-unchanged-after-the-equipment-revision-changed`, `04-summary-now-names-REV-B`. A first run of this script passed all its checks but two captures (02 and 04) showed the C3 and C4 cards and not the revision text; I changed the script to centre the REV-A and REV-B words and to check they are inside the captured view before capturing, and re-ran. The phone look shows the application's header wrapped on two lines with the tab strip scrolled to Estimate; that is the existing narrow layout, not examined here.
+
+One honest limit: the check "the-worksheet-holds-four-circuits" reads the load schedule section text of the page; the handover section itself never names C2 to C4, which is the point.

@@ -1,0 +1,3932 @@
+{
+  "schema": "xray.c11-limit-sentence.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-11-08T00:44:59.754Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "a954f541063843768ae36d899418a6ee3b22686c",
+    "subject": "fix(C-11): a parameter value that would drive a wall past the 1,000,000 mm coordinate limit is refused in a sentence naming the step, the wall and the limit, not as the schema's raw error list",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/limit (setParameter does not check the limit (the person reads the schema's error list))",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "limit",
+          "break": "setParameter does not check the limit (the person reads the schema's error list)",
+          "checks": [
+            {
+              "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+              "ok": true,
+              "detail": {
+                "room": {
+                  "id": "26078776-d02f-4fdf-8664-d3afb9fc5b47",
+                  "revision": 1,
+                  "kind": "rectangle",
+                  "levelId": "c47b8ec3-7873-44d8-8bd9-163cc8684847",
+                  "origin": [
+                    40000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "d1f36e9f-2b66-446a-93c2-a4ecdbb6a43f",
+                    "2fee72df-9fe2-4d56-8b43-5c092a73e9f5",
+                    "a9fc97e3-79c3-4806-b6fc-aed66fe92f90",
+                    "6233bcaa-b472-4286-bf17-7dd99d5f0b5a"
+                  ]
+                },
+                "parameters": [
+                  {
+                    "id": "5623b1fe-e717-4b18-b886-8d902dc43585",
+                    "revision": 1,
+                    "name": "Width",
+                    "value": 4000
+                  },
+                  {
+                    "id": "11f0e7d3-809e-4d26-aa67-ea8d7c0c845d",
+                    "revision": 1,
+                    "name": "Depth",
+                    "value": 3000
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+              "ok": false,
+              "detail": {
+                "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 6, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000,"
+              }
+            },
+            {
+              "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+              "ok": false,
+              "detail": {
+                "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\":"
+              }
+            },
+            {
+              "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+              "ok": true,
+              "detail": {
+                "inWidthRow": 1
+              }
+            },
+            {
+              "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+              "ok": true,
+              "detail": {
+                "box": "999999",
+                "width": 4000,
+                "revision": [
+                  3,
+                  3
+                ]
+              }
+            },
+            {
+              "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+              "ok": true,
+              "detail": {
+                "width": 960000,
+                "farthest": 1000000,
+                "revision": [
+                  3,
+                  4
+                ],
+                "alerts": ""
+              }
+            },
+            {
+              "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+              "ok": false,
+              "detail": {
+                "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 6, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000,"
+              }
+            },
+            {
+              "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+              "ok": true,
+              "detail": {
+                "width": 960000,
+                "revision": [
+                  4,
+                  4
+                ]
+              }
+            },
+            {
+              "name": "Undo names the step (change parameters) and puts Width 4000 and the room back",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change parameters",
+                "width": 4000
+              }
+            },
+            {
+              "name": "a second room with a corner at x = 40000 and a width of 999999 is refused in a sentence naming the step, a wall, how far it would reach and the limit, with the advice to choose a smaller width or depth or a corner nearer the origin",
+              "ok": true,
+              "detail": {
+                "said": "Making the room Wide by Deep would put the end of Wall 10 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller width or depth, or a corner nearer the origin."
+              }
+            },
+            {
+              "name": "and nothing is made: no parameter Wide or Deep, still one room, the same revision",
+              "ok": true,
+              "detail": {
+                "parameters": [
+                  "Width",
+                  "Depth"
+                ],
+                "revision": [
+                  5,
+                  5
+                ]
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/limit (a new room is not checked against the limit)",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "limit",
+          "break": "a new room is not checked against the limit",
+          "checks": [
+            {
+              "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+              "ok": true,
+              "detail": {
+                "room": {
+                  "id": "e70ef242-f4d6-41cf-9a7d-37ce3f25e2df",
+                  "revision": 1,
+                  "kind": "rectangle",
+                  "levelId": "c3ddd833-1996-41c7-92c4-738d0a4056c4",
+                  "origin": [
+                    40000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "8338a6ef-f8b0-45cb-a019-a7f690ec2622",
+                    "4c90ccbe-9c6b-4515-96e7-c4c72e362620",
+                    "b79edd79-a294-4960-bb26-63a2a8fb287e",
+                    "c3dad4dd-87b5-461b-85e8-9a6403b0a6d5"
+                  ]
+                },
+                "parameters": [
+                  {
+                    "id": "e2635b02-c451-43ac-a82c-be92046e157c",
+                    "revision": 1,
+                    "name": "Width",
+                    "value": 4000
+                  },
+                  {
+                    "id": "b80f9ab9-11b3-4243-b1ad-fda535fe5d60",
+                    "revision": 1,
+                    "name": "Depth",
+                    "value": 3000
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+              "ok": true,
+              "detail": {
+                "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+              "ok": true,
+              "detail": {
+                "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+              "ok": true,
+              "detail": {
+                "inWidthRow": 1
+              }
+            },
+            {
+              "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+              "ok": true,
+              "detail": {
+                "box": "999999",
+                "width": 4000,
+                "revision": [
+                  3,
+                  3
+                ]
+              }
+            },
+            {
+              "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+              "ok": true,
+              "detail": {
+                "width": 960000,
+                "farthest": 1000000,
+                "revision": [
+                  3,
+                  4
+                ],
+                "alerts": ""
+              }
+            },
+            {
+              "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+              "ok": true,
+              "detail": {
+                "said": "Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+              "ok": true,
+              "detail": {
+                "width": 960000,
+                "revision": [
+                  4,
+                  4
+                ]
+              }
+            },
+            {
+              "name": "Undo names the step (change parameters) and puts Width 4000 and the room back",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change parameters",
+                "width": 4000
+              }
+            },
+            {
+              "name": "a second room with a corner at x = 40000 and a width of 999999 is refused in a sentence naming the step, a wall, how far it would reach and the limit, with the advice to choose a smaller width or depth or a corner nearer the origin",
+              "ok": false,
+              "detail": {
+                "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 9, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 10, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000"
+              }
+            },
+            {
+              "name": "and nothing is made: no parameter Wide or Deep, still one room, the same revision",
+              "ok": true,
+              "detail": {
+                "parameters": [
+                  "Width",
+                  "Depth"
+                ],
+                "revision": [
+                  5,
+                  5
+                ]
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/limit (a wall exactly on the limit is refused)",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "limit",
+          "break": "a wall exactly on the limit is refused",
+          "checks": [
+            {
+              "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+              "ok": true,
+              "detail": {
+                "room": {
+                  "id": "dce75390-4851-49af-9f60-8ba06d52073f",
+                  "revision": 1,
+                  "kind": "rectangle",
+                  "levelId": "fafce486-7cc6-40f7-8edf-603d34b893bd",
+                  "origin": [
+                    40000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "627c08a2-9e5f-4331-8da6-360570b51473",
+                    "e993b6b3-700f-4a4d-abc4-ac8e51c6827c",
+                    "84f6d017-a45f-4135-92e0-ec3685757f13",
+                    "ae85a386-d7a7-4869-8e26-74b731a8c992"
+                  ]
+                },
+                "parameters": [
+                  {
+                    "id": "408b4cec-d915-4df0-82bc-2a5b3edd7508",
+                    "revision": 1,
+                    "name": "Width",
+                    "value": 4000
+                  },
+                  {
+                    "id": "6bd8d25b-4951-4a0a-9be0-f65f4a5318cb",
+                    "revision": 1,
+                    "name": "Depth",
+                    "value": 3000
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+              "ok": true,
+              "detail": {
+                "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+              "ok": true,
+              "detail": {
+                "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+              "ok": true,
+              "detail": {
+                "inWidthRow": 1
+              }
+            },
+            {
+              "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+              "ok": true,
+              "detail": {
+                "box": "999999",
+                "width": 4000,
+                "revision": [
+                  3,
+                  3
+                ]
+              }
+            },
+            {
+              "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+              "ok": false,
+              "detail": {
+                "width": 4000,
+                "farthest": 44000,
+                "revision": [
+                  3,
+                  3
+                ],
+                "alerts": "Making Width 960000 mm would put the end of Wall 6 at x = 1,000,000 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+              "ok": true,
+              "detail": {
+                "said": "Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+              "ok": false,
+              "detail": {
+                "width": 4000,
+                "revision": [
+                  3,
+                  3
+                ]
+              }
+            },
+            {
+              "name": "the scenario ran to its end (Cannot read properties of undefined (reading 'value'))",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/limit (setParameter does not check the limit (the person reads the schema's error list))",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "limit",
+          "break": "setParameter does not check the limit (the person reads the schema's error list)",
+          "checks": [
+            {
+              "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+              "ok": true,
+              "detail": {
+                "room": {
+                  "id": "3dd46d89-0f64-4237-beb9-4c0efe0756fc",
+                  "revision": 1,
+                  "kind": "rectangle",
+                  "levelId": "c360ff20-6c72-4e06-b516-12db3e837d6e",
+                  "origin": [
+                    40000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "67fd67dd-69ad-4aeb-9f89-cd9baf67f8ae",
+                    "78d36ed4-2204-4a2a-99bb-b466984ed338",
+                    "3103c900-a013-4c1f-9438-50dca4f7d443",
+                    "ea579d27-38a6-43b5-a2c6-2cd5555545fe"
+                  ]
+                },
+                "parameters": [
+                  {
+                    "id": "1937061a-8e2a-49c5-a56c-6a1e9400be7e",
+                    "revision": 1,
+                    "name": "Width",
+                    "value": 4000
+                  },
+                  {
+                    "id": "3047be03-dae4-46c6-8417-17c8580f0707",
+                    "revision": 1,
+                    "name": "Depth",
+                    "value": 3000
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+              "ok": false,
+              "detail": {
+                "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 6, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000,"
+              }
+            },
+            {
+              "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+              "ok": false,
+              "detail": {
+                "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\":"
+              }
+            },
+            {
+              "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+              "ok": true,
+              "detail": {
+                "inWidthRow": 1
+              }
+            },
+            {
+              "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+              "ok": true,
+              "detail": {
+                "box": "999999",
+                "width": 4000,
+                "revision": [
+                  3,
+                  3
+                ]
+              }
+            },
+            {
+              "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+              "ok": true,
+              "detail": {
+                "width": 960000,
+                "farthest": 1000000,
+                "revision": [
+                  3,
+                  4
+                ],
+                "alerts": ""
+              }
+            },
+            {
+              "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+              "ok": false,
+              "detail": {
+                "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 6, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000,"
+              }
+            },
+            {
+              "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+              "ok": true,
+              "detail": {
+                "width": 960000,
+                "revision": [
+                  4,
+                  4
+                ]
+              }
+            },
+            {
+              "name": "Undo names the step (change parameters) and puts Width 4000 and the room back",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change parameters",
+                "width": 4000
+              }
+            },
+            {
+              "name": "a second room with a corner at x = 40000 and a width of 999999 is refused in a sentence naming the step, a wall, how far it would reach and the limit, with the advice to choose a smaller width or depth or a corner nearer the origin",
+              "ok": true,
+              "detail": {
+                "said": "Making the room Wide by Deep would put the end of Wall 10 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller width or depth, or a corner nearer the origin."
+              }
+            },
+            {
+              "name": "and nothing is made: no parameter Wide or Deep, still one room, the same revision",
+              "ok": true,
+              "detail": {
+                "parameters": [
+                  "Width",
+                  "Depth"
+                ],
+                "revision": [
+                  5,
+                  5
+                ]
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/limit (a new room is not checked against the limit)",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "limit",
+          "break": "a new room is not checked against the limit",
+          "checks": [
+            {
+              "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+              "ok": true,
+              "detail": {
+                "room": {
+                  "id": "9be84e93-89e2-4f76-8482-baae9e7a96d9",
+                  "revision": 1,
+                  "kind": "rectangle",
+                  "levelId": "05f5bf0d-4b43-4356-8ee4-e37d922df86d",
+                  "origin": [
+                    40000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "f82fcce5-53ef-4f97-a078-f467bb846267",
+                    "3fdadb93-118b-408e-b0c7-abd9a0baa8e7",
+                    "cbcff42a-b2fa-4e1f-8cbc-564dca0066f6",
+                    "63d70897-1ddc-47ef-8e84-5a27e2be3e37"
+                  ]
+                },
+                "parameters": [
+                  {
+                    "id": "b09ded5e-7fc9-48ed-94f8-f8529bf9ac5f",
+                    "revision": 1,
+                    "name": "Width",
+                    "value": 4000
+                  },
+                  {
+                    "id": "412468af-266d-48a7-ad2b-659228774df7",
+                    "revision": 1,
+                    "name": "Depth",
+                    "value": 3000
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+              "ok": true,
+              "detail": {
+                "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+              "ok": true,
+              "detail": {
+                "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+              "ok": true,
+              "detail": {
+                "inWidthRow": 1
+              }
+            },
+            {
+              "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+              "ok": true,
+              "detail": {
+                "box": "999999",
+                "width": 4000,
+                "revision": [
+                  3,
+                  3
+                ]
+              }
+            },
+            {
+              "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+              "ok": true,
+              "detail": {
+                "width": 960000,
+                "farthest": 1000000,
+                "revision": [
+                  3,
+                  4
+                ],
+                "alerts": ""
+              }
+            },
+            {
+              "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+              "ok": true,
+              "detail": {
+                "said": "Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+              "ok": true,
+              "detail": {
+                "width": 960000,
+                "revision": [
+                  4,
+                  4
+                ]
+              }
+            },
+            {
+              "name": "Undo names the step (change parameters) and puts Width 4000 and the room back",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change parameters",
+                "width": 4000
+              }
+            },
+            {
+              "name": "a second room with a corner at x = 40000 and a width of 999999 is refused in a sentence naming the step, a wall, how far it would reach and the limit, with the advice to choose a smaller width or depth or a corner nearer the origin",
+              "ok": false,
+              "detail": {
+                "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 9, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 10, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000"
+              }
+            },
+            {
+              "name": "and nothing is made: no parameter Wide or Deep, still one room, the same revision",
+              "ok": true,
+              "detail": {
+                "parameters": [
+                  "Width",
+                  "Depth"
+                ],
+                "revision": [
+                  5,
+                  5
+                ]
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/limit (a wall exactly on the limit is refused)",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "limit",
+          "break": "a wall exactly on the limit is refused",
+          "checks": [
+            {
+              "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+              "ok": true,
+              "detail": {
+                "room": {
+                  "id": "423586a9-ddff-43a7-91b4-2c41ccb114b8",
+                  "revision": 1,
+                  "kind": "rectangle",
+                  "levelId": "87ebf75e-660f-4977-af93-4946574db0b4",
+                  "origin": [
+                    40000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "ad48e712-bf9e-49e1-8dee-a114d02119b2",
+                    "a4dc6993-44e1-4e2d-b448-fc9fe5f7c70c",
+                    "949337ff-0471-46c8-aaf8-9f06d987677e",
+                    "41b51def-b243-46f3-8224-8cbace4b18d4"
+                  ]
+                },
+                "parameters": [
+                  {
+                    "id": "dff616bc-7d3a-4bf0-b83f-71cdd756e9d5",
+                    "revision": 1,
+                    "name": "Width",
+                    "value": 4000
+                  },
+                  {
+                    "id": "dab3626a-a1bf-4111-8a4d-c21cf1801610",
+                    "revision": 1,
+                    "name": "Depth",
+                    "value": 3000
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+              "ok": true,
+              "detail": {
+                "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+              "ok": true,
+              "detail": {
+                "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+              "ok": true,
+              "detail": {
+                "inWidthRow": 1
+              }
+            },
+            {
+              "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+              "ok": true,
+              "detail": {
+                "box": "999999",
+                "width": 4000,
+                "revision": [
+                  3,
+                  3
+                ]
+              }
+            },
+            {
+              "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+              "ok": false,
+              "detail": {
+                "width": 4000,
+                "farthest": 44000,
+                "revision": [
+                  3,
+                  3
+                ],
+                "alerts": "Making Width 960000 mm would put the end of Wall 6 at x = 1,000,000 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+              "ok": true,
+              "detail": {
+                "said": "Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+              "ok": false,
+              "detail": {
+                "width": 4000,
+                "revision": [
+                  3,
+                  3
+                ]
+              }
+            },
+            {
+              "name": "the scenario ran to its end (Cannot read properties of undefined (reading 'value'))",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "phone-390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "walks": [
+        {
+          "name": "phone-390x844/limit (setParameter does not check the limit (the person reads the schema's error list))",
+          "viewport": {
+            "name": "phone-390x844",
+            "width": 390,
+            "height": 844
+          },
+          "scenario": "limit",
+          "break": "setParameter does not check the limit (the person reads the schema's error list)",
+          "checks": [
+            {
+              "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+              "ok": true,
+              "detail": {
+                "room": {
+                  "id": "eb57cf9b-37e0-4d40-8630-911644d43a90",
+                  "revision": 1,
+                  "kind": "rectangle",
+                  "levelId": "61ab7738-ea3c-4a99-a00b-2710580506a3",
+                  "origin": [
+                    40000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "352f4824-f6b5-4575-99bd-8a73ec09a423",
+                    "fb66fbc4-1b41-4704-ab01-6308a7809ae4",
+                    "a6525e86-0ab4-4d59-b29d-6e95b96654dd",
+                    "2990a3ab-09d7-42b2-b11a-10f353056127"
+                  ]
+                },
+                "parameters": [
+                  {
+                    "id": "b4266a6c-a264-4f3b-8d71-749b9d3ebfd8",
+                    "revision": 1,
+                    "name": "Width",
+                    "value": 4000
+                  },
+                  {
+                    "id": "50891c28-cb54-4a51-bdbd-3a071dafcb4b",
+                    "revision": 1,
+                    "name": "Depth",
+                    "value": 3000
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+              "ok": false,
+              "detail": {
+                "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 6, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000,"
+              }
+            },
+            {
+              "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+              "ok": false,
+              "detail": {
+                "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\":"
+              }
+            },
+            {
+              "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+              "ok": true,
+              "detail": {
+                "inWidthRow": 1
+              }
+            },
+            {
+              "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+              "ok": true,
+              "detail": {
+                "box": "999999",
+                "width": 4000,
+                "revision": [
+                  3,
+                  3
+                ]
+              }
+            },
+            {
+              "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+              "ok": true,
+              "detail": {
+                "width": 960000,
+                "farthest": 1000000,
+                "revision": [
+                  3,
+                  4
+                ],
+                "alerts": ""
+              }
+            },
+            {
+              "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+              "ok": false,
+              "detail": {
+                "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 6, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000,"
+              }
+            },
+            {
+              "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+              "ok": true,
+              "detail": {
+                "width": 960000,
+                "revision": [
+                  4,
+                  4
+                ]
+              }
+            },
+            {
+              "name": "Undo names the step (change parameters) and puts Width 4000 and the room back",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change parameters",
+                "width": 4000
+              }
+            },
+            {
+              "name": "a second room with a corner at x = 40000 and a width of 999999 is refused in a sentence naming the step, a wall, how far it would reach and the limit, with the advice to choose a smaller width or depth or a corner nearer the origin",
+              "ok": true,
+              "detail": {
+                "said": "Making the room Wide by Deep would put the end of Wall 10 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller width or depth, or a corner nearer the origin."
+              }
+            },
+            {
+              "name": "and nothing is made: no parameter Wide or Deep, still one room, the same revision",
+              "ok": true,
+              "detail": {
+                "parameters": [
+                  "Width",
+                  "Depth"
+                ],
+                "revision": [
+                  5,
+                  5
+                ]
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "phone-390x844/limit (a new room is not checked against the limit)",
+          "viewport": {
+            "name": "phone-390x844",
+            "width": 390,
+            "height": 844
+          },
+          "scenario": "limit",
+          "break": "a new room is not checked against the limit",
+          "checks": [
+            {
+              "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+              "ok": true,
+              "detail": {
+                "room": {
+                  "id": "5549922f-406e-431d-a0d8-954d832d3636",
+                  "revision": 1,
+                  "kind": "rectangle",
+                  "levelId": "97e5acf6-f835-48cb-9279-23844a831acd",
+                  "origin": [
+                    40000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "bdc036c4-3929-4143-8d10-9f79cc7e6ca2",
+                    "66404803-d53f-4abe-ae4e-7f65b25850d5",
+                    "c67b1bdd-9b4c-4dca-b879-d30cfe87698c",
+                    "269890e7-2383-4edf-8c03-26f6d1e38541"
+                  ]
+                },
+                "parameters": [
+                  {
+                    "id": "63d4b99f-dee7-47e9-b06f-4e6f799ece12",
+                    "revision": 1,
+                    "name": "Width",
+                    "value": 4000
+                  },
+                  {
+                    "id": "5b3e96b7-e5ff-4585-9783-8cefd6c1164c",
+                    "revision": 1,
+                    "name": "Depth",
+                    "value": 3000
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+              "ok": true,
+              "detail": {
+                "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+              "ok": true,
+              "detail": {
+                "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+              "ok": true,
+              "detail": {
+                "inWidthRow": 1
+              }
+            },
+            {
+              "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+              "ok": true,
+              "detail": {
+                "box": "999999",
+                "width": 4000,
+                "revision": [
+                  3,
+                  3
+                ]
+              }
+            },
+            {
+              "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+              "ok": true,
+              "detail": {
+                "width": 960000,
+                "farthest": 1000000,
+                "revision": [
+                  3,
+                  4
+                ],
+                "alerts": ""
+              }
+            },
+            {
+              "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+              "ok": true,
+              "detail": {
+                "said": "Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+              "ok": true,
+              "detail": {
+                "width": 960000,
+                "revision": [
+                  4,
+                  4
+                ]
+              }
+            },
+            {
+              "name": "Undo names the step (change parameters) and puts Width 4000 and the room back",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change parameters",
+                "width": 4000
+              }
+            },
+            {
+              "name": "a second room with a corner at x = 40000 and a width of 999999 is refused in a sentence naming the step, a wall, how far it would reach and the limit, with the advice to choose a smaller width or depth or a corner nearer the origin",
+              "ok": false,
+              "detail": {
+                "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 9, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 10, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000"
+              }
+            },
+            {
+              "name": "and nothing is made: no parameter Wide or Deep, still one room, the same revision",
+              "ok": true,
+              "detail": {
+                "parameters": [
+                  "Width",
+                  "Depth"
+                ],
+                "revision": [
+                  5,
+                  5
+                ]
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "phone-390x844/limit (a wall exactly on the limit is refused)",
+          "viewport": {
+            "name": "phone-390x844",
+            "width": 390,
+            "height": 844
+          },
+          "scenario": "limit",
+          "break": "a wall exactly on the limit is refused",
+          "checks": [
+            {
+              "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+              "ok": true,
+              "detail": {
+                "room": {
+                  "id": "995cbf2d-0ba3-41ba-836a-d94caa3f95f5",
+                  "revision": 1,
+                  "kind": "rectangle",
+                  "levelId": "8dd2b0ac-cc47-4712-9ea6-7bb0e1addee2",
+                  "origin": [
+                    40000,
+                    0
+                  ],
+                  "widthParam": "Width",
+                  "depthParam": "Depth",
+                  "wallIds": [
+                    "89d83fd6-dc05-45ce-b7c9-227ad19aed61",
+                    "d3f81064-a8a5-4b42-8ff0-23acfc4c59ca",
+                    "469c98e0-16f9-4b75-a8b2-4b81a79c022a",
+                    "aacefcc4-c2ac-4fe3-a874-376d92be87ac"
+                  ]
+                },
+                "parameters": [
+                  {
+                    "id": "4a3da59c-92aa-44e3-a68b-b7711a12f2f2",
+                    "revision": 1,
+                    "name": "Width",
+                    "value": 4000
+                  },
+                  {
+                    "id": "fada78c0-e6ca-4625-8e36-ff14101f76ac",
+                    "revision": 1,
+                    "name": "Depth",
+                    "value": 3000
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+              "ok": true,
+              "detail": {
+                "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+              "ok": true,
+              "detail": {
+                "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+              "ok": true,
+              "detail": {
+                "inWidthRow": 1
+              }
+            },
+            {
+              "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+              "ok": true,
+              "detail": {
+                "box": "999999",
+                "width": 4000,
+                "revision": [
+                  3,
+                  3
+                ]
+              }
+            },
+            {
+              "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+              "ok": false,
+              "detail": {
+                "width": 4000,
+                "farthest": 44000,
+                "revision": [
+                  3,
+                  3
+                ],
+                "alerts": "Making Width 960000 mm would put the end of Wall 6 at x = 1,000,000 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+              "ok": true,
+              "detail": {
+                "said": "Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+              "ok": false,
+              "detail": {
+                "width": 4000,
+                "revision": [
+                  3,
+                  3
+                ]
+              }
+            },
+            {
+              "name": "the scenario ran to its end (Cannot read properties of undefined (reading 'value'))",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Width typed as 999999 with the room's corner at x = 40000: refused in a sentence naming Width, the wall, how far it would reach (x = 1,039,999 mm) and the 1,000,000 mm limit, the typed number kept in the box",
+      "file": "runs-red-break-1/desktop-1280x800/01-width-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 148572,
+      "sha256": "88678be9e02eb6e4a31e75100eb4bff60b728f4fcee614ad13c12e4c3acdebb1"
+    },
+    {
+      "kind": "Width 960000 is in (the far wall ends exactly on the limit); 960001 typed over it is refused by name, x = 1,000,001 mm",
+      "file": "runs-red-break-1/desktop-1280x800/02-one-mm-over.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 144902,
+      "sha256": "c42d8a1d27fdd8b199eb0d95db013bb246431dfbedefaba7c1305fcd90f909ff"
+    },
+    {
+      "kind": "a new room typed with a width of 999999 at the corner x = 40000: refused at the top of the Parameters panel in a sentence, nothing made",
+      "file": "runs-red-break-1/desktop-1280x800/03-new-room-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 138202,
+      "sha256": "4e2e18c29840965b24455ce796ec48ea58c2e2c550e0b928cc7e1a11d41b2a84"
+    },
+    {
+      "kind": "Width typed as 999999 with the room's corner at x = 40000: refused in a sentence naming Width, the wall, how far it would reach (x = 1,039,999 mm) and the 1,000,000 mm limit, the typed number kept in the box",
+      "file": "runs-red-break-1/tablet-834x1112/01-width-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 141267,
+      "sha256": "70306d90e37a28312fefc20e4d5925757a529727713636b607add71a8f69033d"
+    },
+    {
+      "kind": "Width 960000 is in (the far wall ends exactly on the limit); 960001 typed over it is refused by name, x = 1,000,001 mm",
+      "file": "runs-red-break-1/tablet-834x1112/02-one-mm-over.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 137929,
+      "sha256": "1f75b6462c948b1e274a00c35b6ddef43d032058fa40524c39e9b11ef7697c86"
+    },
+    {
+      "kind": "a new room typed with a width of 999999 at the corner x = 40000: refused at the top of the Parameters panel in a sentence, nothing made",
+      "file": "runs-red-break-1/tablet-834x1112/03-new-room-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 136500,
+      "sha256": "9072e240fb2baf27047c7aac6fb174c6f95afb3247f53d6c721f23386d0dd197"
+    },
+    {
+      "kind": "Width typed as 999999 with the room's corner at x = 40000: refused in a sentence naming Width, the wall, how far it would reach (x = 1,039,999 mm) and the 1,000,000 mm limit, the typed number kept in the box",
+      "file": "runs-red-break-1/phone-390x844/01-width-refused.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 72668,
+      "sha256": "ebe006dea3b1cee6831a3d1c51b58ef2d937286dc11babd62846dc3d0d76741a"
+    },
+    {
+      "kind": "Width 960000 is in (the far wall ends exactly on the limit); 960001 typed over it is refused by name, x = 1,000,001 mm",
+      "file": "runs-red-break-1/phone-390x844/02-one-mm-over.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 72775,
+      "sha256": "462ceb2e372c4619a5e975a9dfb8482a07c4f4d14089b64a7574abf81b635d4f"
+    },
+    {
+      "kind": "a new room typed with a width of 999999 at the corner x = 40000: refused at the top of the Parameters panel in a sentence, nothing made",
+      "file": "runs-red-break-1/phone-390x844/03-new-room-refused.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 64184,
+      "sha256": "7592f237baa1c94d68236a4f74ea4c623b5c0bcfd10f7778d08da467831f436d"
+    },
+    {
+      "kind": "Width typed as 999999 with the room's corner at x = 40000: refused in a sentence naming Width, the wall, how far it would reach (x = 1,039,999 mm) and the 1,000,000 mm limit, the typed number kept in the box",
+      "file": "runs-red-break-2/desktop-1280x800/01-width-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 136676,
+      "sha256": "57d5b6cfa7fbd256e24ba266f6545d92222a295454ee4f9b6b49882f0b217d42"
+    },
+    {
+      "kind": "Width 960000 is in (the far wall ends exactly on the limit); 960001 typed over it is refused by name, x = 1,000,001 mm",
+      "file": "runs-red-break-2/desktop-1280x800/02-one-mm-over.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 132896,
+      "sha256": "22066a4b73c24283f98bc86d12a43436b17c59f6f4a52a4ead5c6348b1451b97"
+    },
+    {
+      "kind": "a new room typed with a width of 999999 at the corner x = 40000: refused at the top of the Parameters panel in a sentence, nothing made",
+      "file": "runs-red-break-2/desktop-1280x800/03-new-room-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 143520,
+      "sha256": "283084b22694e41397ae20bd7095e247864472ae76015ada5a42290aa9eecfdb"
+    },
+    {
+      "kind": "Width typed as 999999 with the room's corner at x = 40000: refused in a sentence naming Width, the wall, how far it would reach (x = 1,039,999 mm) and the 1,000,000 mm limit, the typed number kept in the box",
+      "file": "runs-red-break-2/tablet-834x1112/01-width-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 121577,
+      "sha256": "0ce503d5ddb0944756f8d82a619c09d095e5f525f6888b6702d72a5789ae4536"
+    },
+    {
+      "kind": "Width 960000 is in (the far wall ends exactly on the limit); 960001 typed over it is refused by name, x = 1,000,001 mm",
+      "file": "runs-red-break-2/tablet-834x1112/02-one-mm-over.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 117977,
+      "sha256": "cefc0f79ec95146af2b06bf9d7ff9af1f4e517ca59f649d5fc5d203527582ddc"
+    },
+    {
+      "kind": "a new room typed with a width of 999999 at the corner x = 40000: refused at the top of the Parameters panel in a sentence, nothing made",
+      "file": "runs-red-break-2/tablet-834x1112/03-new-room-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 143330,
+      "sha256": "cc90214522dd88941d10d2c40cb76fb149e4c28489ec4a0c2538e236d187e699"
+    },
+    {
+      "kind": "Width typed as 999999 with the room's corner at x = 40000: refused in a sentence naming Width, the wall, how far it would reach (x = 1,039,999 mm) and the 1,000,000 mm limit, the typed number kept in the box",
+      "file": "runs-red-break-2/phone-390x844/01-width-refused.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 65775,
+      "sha256": "76ac0d163d247d17a18523ccef452d4b64fbd94638bbafec5edb1ad1f8582426"
+    },
+    {
+      "kind": "Width 960000 is in (the far wall ends exactly on the limit); 960001 typed over it is refused by name, x = 1,000,001 mm",
+      "file": "runs-red-break-2/phone-390x844/02-one-mm-over.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 65603,
+      "sha256": "65d1073f5d27c602d989819877712fcfff06583f121389ef7b3bba4bcb092587"
+    },
+    {
+      "kind": "a new room typed with a width of 999999 at the corner x = 40000: refused at the top of the Parameters panel in a sentence, nothing made",
+      "file": "runs-red-break-2/phone-390x844/03-new-room-refused.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 74313,
+      "sha256": "9a66b1248d53b3dd851fafc58b2f6e226bfc000b461dc8a04742a6fe3ba46e20"
+    },
+    {
+      "kind": "Width typed as 999999 with the room's corner at x = 40000: refused in a sentence naming Width, the wall, how far it would reach (x = 1,039,999 mm) and the 1,000,000 mm limit, the typed number kept in the box",
+      "file": "runs-red-break-3/desktop-1280x800/01-width-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 136690,
+      "sha256": "af76749a55cfb165c5b6abfd6ec1f1010243f824929baa3f4ce37cdfa335f187"
+    },
+    {
+      "kind": "Width 960000 is in (the far wall ends exactly on the limit); 960001 typed over it is refused by name, x = 1,000,001 mm",
+      "file": "runs-red-break-3/desktop-1280x800/02-one-mm-over.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 136743,
+      "sha256": "b193c935ba51a2e7459fc9ae5b961499292522dc58f917a869e9eb748dd1b07e"
+    },
+    {
+      "kind": "Width typed as 999999 with the room's corner at x = 40000: refused in a sentence naming Width, the wall, how far it would reach (x = 1,039,999 mm) and the 1,000,000 mm limit, the typed number kept in the box",
+      "file": "runs-red-break-3/tablet-834x1112/01-width-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 121577,
+      "sha256": "0ce503d5ddb0944756f8d82a619c09d095e5f525f6888b6702d72a5789ae4536"
+    },
+    {
+      "kind": "Width 960000 is in (the far wall ends exactly on the limit); 960001 typed over it is refused by name, x = 1,000,001 mm",
+      "file": "runs-red-break-3/tablet-834x1112/02-one-mm-over.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 121597,
+      "sha256": "4c132127b981ad3c5442cb39a728f4a974ad81c28dc4d2b311585d6d72ac9a72"
+    },
+    {
+      "kind": "Width typed as 999999 with the room's corner at x = 40000: refused in a sentence naming Width, the wall, how far it would reach (x = 1,039,999 mm) and the 1,000,000 mm limit, the typed number kept in the box",
+      "file": "runs-red-break-3/phone-390x844/01-width-refused.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 65775,
+      "sha256": "76ac0d163d247d17a18523ccef452d4b64fbd94638bbafec5edb1ad1f8582426"
+    },
+    {
+      "kind": "Width 960000 is in (the far wall ends exactly on the limit); 960001 typed over it is refused by name, x = 1,000,001 mm",
+      "file": "runs-red-break-3/phone-390x844/02-one-mm-over.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 65601,
+      "sha256": "dd7f9bf0e3489b49b76a859eeb3ab875d0412a49b54892ac6ead0e005d674b83"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+      "ok": true,
+      "detail": {
+        "room": {
+          "id": "26078776-d02f-4fdf-8664-d3afb9fc5b47",
+          "revision": 1,
+          "kind": "rectangle",
+          "levelId": "c47b8ec3-7873-44d8-8bd9-163cc8684847",
+          "origin": [
+            40000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "d1f36e9f-2b66-446a-93c2-a4ecdbb6a43f",
+            "2fee72df-9fe2-4d56-8b43-5c092a73e9f5",
+            "a9fc97e3-79c3-4806-b6fc-aed66fe92f90",
+            "6233bcaa-b472-4286-bf17-7dd99d5f0b5a"
+          ]
+        },
+        "parameters": [
+          {
+            "id": "5623b1fe-e717-4b18-b886-8d902dc43585",
+            "revision": 1,
+            "name": "Width",
+            "value": 4000
+          },
+          {
+            "id": "11f0e7d3-809e-4d26-aa67-ea8d7c0c845d",
+            "revision": 1,
+            "name": "Depth",
+            "value": 3000
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+      "ok": false,
+      "detail": {
+        "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 6, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000,"
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+      "ok": false,
+      "detail": {
+        "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\":"
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+      "ok": true,
+      "detail": {
+        "inWidthRow": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+      "ok": true,
+      "detail": {
+        "box": "999999",
+        "width": 4000,
+        "revision": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+      "ok": true,
+      "detail": {
+        "width": 960000,
+        "farthest": 1000000,
+        "revision": [
+          3,
+          4
+        ],
+        "alerts": ""
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+      "ok": false,
+      "detail": {
+        "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 6, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000,"
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+      "ok": true,
+      "detail": {
+        "width": 960000,
+        "revision": [
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "Undo names the step (change parameters) and puts Width 4000 and the room back",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change parameters",
+        "width": 4000
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "a second room with a corner at x = 40000 and a width of 999999 is refused in a sentence naming the step, a wall, how far it would reach and the limit, with the advice to choose a smaller width or depth or a corner nearer the origin",
+      "ok": true,
+      "detail": {
+        "said": "Making the room Wide by Deep would put the end of Wall 10 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller width or depth, or a corner nearer the origin."
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "and nothing is made: no parameter Wide or Deep, still one room, the same revision",
+      "ok": true,
+      "detail": {
+        "parameters": [
+          "Width",
+          "Depth"
+        ],
+        "revision": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+      "ok": true,
+      "detail": {
+        "room": {
+          "id": "3dd46d89-0f64-4237-beb9-4c0efe0756fc",
+          "revision": 1,
+          "kind": "rectangle",
+          "levelId": "c360ff20-6c72-4e06-b516-12db3e837d6e",
+          "origin": [
+            40000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "67fd67dd-69ad-4aeb-9f89-cd9baf67f8ae",
+            "78d36ed4-2204-4a2a-99bb-b466984ed338",
+            "3103c900-a013-4c1f-9438-50dca4f7d443",
+            "ea579d27-38a6-43b5-a2c6-2cd5555545fe"
+          ]
+        },
+        "parameters": [
+          {
+            "id": "1937061a-8e2a-49c5-a56c-6a1e9400be7e",
+            "revision": 1,
+            "name": "Width",
+            "value": 4000
+          },
+          {
+            "id": "3047be03-dae4-46c6-8417-17c8580f0707",
+            "revision": 1,
+            "name": "Depth",
+            "value": 3000
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+      "ok": false,
+      "detail": {
+        "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 6, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000,"
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+      "ok": false,
+      "detail": {
+        "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\":"
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+      "ok": true,
+      "detail": {
+        "inWidthRow": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+      "ok": true,
+      "detail": {
+        "box": "999999",
+        "width": 4000,
+        "revision": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+      "ok": true,
+      "detail": {
+        "width": 960000,
+        "farthest": 1000000,
+        "revision": [
+          3,
+          4
+        ],
+        "alerts": ""
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+      "ok": false,
+      "detail": {
+        "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 6, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000,"
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+      "ok": true,
+      "detail": {
+        "width": 960000,
+        "revision": [
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "Undo names the step (change parameters) and puts Width 4000 and the room back",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change parameters",
+        "width": 4000
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "a second room with a corner at x = 40000 and a width of 999999 is refused in a sentence naming the step, a wall, how far it would reach and the limit, with the advice to choose a smaller width or depth or a corner nearer the origin",
+      "ok": true,
+      "detail": {
+        "said": "Making the room Wide by Deep would put the end of Wall 10 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller width or depth, or a corner nearer the origin."
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "and nothing is made: no parameter Wide or Deep, still one room, the same revision",
+      "ok": true,
+      "detail": {
+        "parameters": [
+          "Width",
+          "Depth"
+        ],
+        "revision": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "run": "phone-390x844/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+      "ok": true,
+      "detail": {
+        "room": {
+          "id": "eb57cf9b-37e0-4d40-8630-911644d43a90",
+          "revision": 1,
+          "kind": "rectangle",
+          "levelId": "61ab7738-ea3c-4a99-a00b-2710580506a3",
+          "origin": [
+            40000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "352f4824-f6b5-4575-99bd-8a73ec09a423",
+            "fb66fbc4-1b41-4704-ab01-6308a7809ae4",
+            "a6525e86-0ab4-4d59-b29d-6e95b96654dd",
+            "2990a3ab-09d7-42b2-b11a-10f353056127"
+          ]
+        },
+        "parameters": [
+          {
+            "id": "b4266a6c-a264-4f3b-8d71-749b9d3ebfd8",
+            "revision": 1,
+            "name": "Width",
+            "value": 4000
+          },
+          {
+            "id": "50891c28-cb54-4a51-bdbd-3a071dafcb4b",
+            "revision": 1,
+            "name": "Depth",
+            "value": 3000
+          }
+        ]
+      }
+    },
+    {
+      "run": "phone-390x844/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+      "ok": false,
+      "detail": {
+        "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 6, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000,"
+      }
+    },
+    {
+      "run": "phone-390x844/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+      "ok": false,
+      "detail": {
+        "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\":"
+      }
+    },
+    {
+      "run": "phone-390x844/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+      "ok": true,
+      "detail": {
+        "inWidthRow": 1
+      }
+    },
+    {
+      "run": "phone-390x844/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+      "ok": true,
+      "detail": {
+        "box": "999999",
+        "width": 4000,
+        "revision": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "run": "phone-390x844/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+      "ok": true,
+      "detail": {
+        "width": 960000,
+        "farthest": 1000000,
+        "revision": [
+          3,
+          4
+        ],
+        "alerts": ""
+      }
+    },
+    {
+      "run": "phone-390x844/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+      "ok": false,
+      "detail": {
+        "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 6, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000,"
+      }
+    },
+    {
+      "run": "phone-390x844/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+      "ok": true,
+      "detail": {
+        "width": 960000,
+        "revision": [
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "run": "phone-390x844/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "Undo names the step (change parameters) and puts Width 4000 and the room back",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change parameters",
+        "width": 4000
+      }
+    },
+    {
+      "run": "phone-390x844/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "a second room with a corner at x = 40000 and a width of 999999 is refused in a sentence naming the step, a wall, how far it would reach and the limit, with the advice to choose a smaller width or depth or a corner nearer the origin",
+      "ok": true,
+      "detail": {
+        "said": "Making the room Wide by Deep would put the end of Wall 10 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller width or depth, or a corner nearer the origin."
+      }
+    },
+    {
+      "run": "phone-390x844/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "name": "and nothing is made: no parameter Wide or Deep, still one room, the same revision",
+      "ok": true,
+      "detail": {
+        "parameters": [
+          "Width",
+          "Depth"
+        ],
+        "revision": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a new room is not checked against the limit)",
+      "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+      "ok": true,
+      "detail": {
+        "room": {
+          "id": "e70ef242-f4d6-41cf-9a7d-37ce3f25e2df",
+          "revision": 1,
+          "kind": "rectangle",
+          "levelId": "c3ddd833-1996-41c7-92c4-738d0a4056c4",
+          "origin": [
+            40000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "8338a6ef-f8b0-45cb-a019-a7f690ec2622",
+            "4c90ccbe-9c6b-4515-96e7-c4c72e362620",
+            "b79edd79-a294-4960-bb26-63a2a8fb287e",
+            "c3dad4dd-87b5-461b-85e8-9a6403b0a6d5"
+          ]
+        },
+        "parameters": [
+          {
+            "id": "e2635b02-c451-43ac-a82c-be92046e157c",
+            "revision": 1,
+            "name": "Width",
+            "value": 4000
+          },
+          {
+            "id": "b80f9ab9-11b3-4243-b1ad-fda535fe5d60",
+            "revision": 1,
+            "name": "Depth",
+            "value": 3000
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a new room is not checked against the limit)",
+      "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+      "ok": true,
+      "detail": {
+        "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a new room is not checked against the limit)",
+      "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+      "ok": true,
+      "detail": {
+        "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a new room is not checked against the limit)",
+      "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+      "ok": true,
+      "detail": {
+        "inWidthRow": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a new room is not checked against the limit)",
+      "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+      "ok": true,
+      "detail": {
+        "box": "999999",
+        "width": 4000,
+        "revision": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a new room is not checked against the limit)",
+      "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+      "ok": true,
+      "detail": {
+        "width": 960000,
+        "farthest": 1000000,
+        "revision": [
+          3,
+          4
+        ],
+        "alerts": ""
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a new room is not checked against the limit)",
+      "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+      "ok": true,
+      "detail": {
+        "said": "Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a new room is not checked against the limit)",
+      "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+      "ok": true,
+      "detail": {
+        "width": 960000,
+        "revision": [
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a new room is not checked against the limit)",
+      "name": "Undo names the step (change parameters) and puts Width 4000 and the room back",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change parameters",
+        "width": 4000
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a new room is not checked against the limit)",
+      "name": "a second room with a corner at x = 40000 and a width of 999999 is refused in a sentence naming the step, a wall, how far it would reach and the limit, with the advice to choose a smaller width or depth or a corner nearer the origin",
+      "ok": false,
+      "detail": {
+        "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 9, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 10, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000"
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a new room is not checked against the limit)",
+      "name": "and nothing is made: no parameter Wide or Deep, still one room, the same revision",
+      "ok": true,
+      "detail": {
+        "parameters": [
+          "Width",
+          "Depth"
+        ],
+        "revision": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (a new room is not checked against the limit)",
+      "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+      "ok": true,
+      "detail": {
+        "room": {
+          "id": "9be84e93-89e2-4f76-8482-baae9e7a96d9",
+          "revision": 1,
+          "kind": "rectangle",
+          "levelId": "05f5bf0d-4b43-4356-8ee4-e37d922df86d",
+          "origin": [
+            40000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "f82fcce5-53ef-4f97-a078-f467bb846267",
+            "3fdadb93-118b-408e-b0c7-abd9a0baa8e7",
+            "cbcff42a-b2fa-4e1f-8cbc-564dca0066f6",
+            "63d70897-1ddc-47ef-8e84-5a27e2be3e37"
+          ]
+        },
+        "parameters": [
+          {
+            "id": "b09ded5e-7fc9-48ed-94f8-f8529bf9ac5f",
+            "revision": 1,
+            "name": "Width",
+            "value": 4000
+          },
+          {
+            "id": "412468af-266d-48a7-ad2b-659228774df7",
+            "revision": 1,
+            "name": "Depth",
+            "value": 3000
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (a new room is not checked against the limit)",
+      "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+      "ok": true,
+      "detail": {
+        "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (a new room is not checked against the limit)",
+      "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+      "ok": true,
+      "detail": {
+        "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (a new room is not checked against the limit)",
+      "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+      "ok": true,
+      "detail": {
+        "inWidthRow": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (a new room is not checked against the limit)",
+      "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+      "ok": true,
+      "detail": {
+        "box": "999999",
+        "width": 4000,
+        "revision": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (a new room is not checked against the limit)",
+      "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+      "ok": true,
+      "detail": {
+        "width": 960000,
+        "farthest": 1000000,
+        "revision": [
+          3,
+          4
+        ],
+        "alerts": ""
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (a new room is not checked against the limit)",
+      "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+      "ok": true,
+      "detail": {
+        "said": "Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (a new room is not checked against the limit)",
+      "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+      "ok": true,
+      "detail": {
+        "width": 960000,
+        "revision": [
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (a new room is not checked against the limit)",
+      "name": "Undo names the step (change parameters) and puts Width 4000 and the room back",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change parameters",
+        "width": 4000
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (a new room is not checked against the limit)",
+      "name": "a second room with a corner at x = 40000 and a width of 999999 is refused in a sentence naming the step, a wall, how far it would reach and the limit, with the advice to choose a smaller width or depth or a corner nearer the origin",
+      "ok": false,
+      "detail": {
+        "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 9, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 10, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000"
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (a new room is not checked against the limit)",
+      "name": "and nothing is made: no parameter Wide or Deep, still one room, the same revision",
+      "ok": true,
+      "detail": {
+        "parameters": [
+          "Width",
+          "Depth"
+        ],
+        "revision": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "run": "phone-390x844/limit (a new room is not checked against the limit)",
+      "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+      "ok": true,
+      "detail": {
+        "room": {
+          "id": "5549922f-406e-431d-a0d8-954d832d3636",
+          "revision": 1,
+          "kind": "rectangle",
+          "levelId": "97e5acf6-f835-48cb-9279-23844a831acd",
+          "origin": [
+            40000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "bdc036c4-3929-4143-8d10-9f79cc7e6ca2",
+            "66404803-d53f-4abe-ae4e-7f65b25850d5",
+            "c67b1bdd-9b4c-4dca-b879-d30cfe87698c",
+            "269890e7-2383-4edf-8c03-26f6d1e38541"
+          ]
+        },
+        "parameters": [
+          {
+            "id": "63d4b99f-dee7-47e9-b06f-4e6f799ece12",
+            "revision": 1,
+            "name": "Width",
+            "value": 4000
+          },
+          {
+            "id": "5b3e96b7-e5ff-4585-9783-8cefd6c1164c",
+            "revision": 1,
+            "name": "Depth",
+            "value": 3000
+          }
+        ]
+      }
+    },
+    {
+      "run": "phone-390x844/limit (a new room is not checked against the limit)",
+      "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+      "ok": true,
+      "detail": {
+        "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "phone-390x844/limit (a new room is not checked against the limit)",
+      "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+      "ok": true,
+      "detail": {
+        "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "phone-390x844/limit (a new room is not checked against the limit)",
+      "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+      "ok": true,
+      "detail": {
+        "inWidthRow": 1
+      }
+    },
+    {
+      "run": "phone-390x844/limit (a new room is not checked against the limit)",
+      "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+      "ok": true,
+      "detail": {
+        "box": "999999",
+        "width": 4000,
+        "revision": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "run": "phone-390x844/limit (a new room is not checked against the limit)",
+      "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+      "ok": true,
+      "detail": {
+        "width": 960000,
+        "farthest": 1000000,
+        "revision": [
+          3,
+          4
+        ],
+        "alerts": ""
+      }
+    },
+    {
+      "run": "phone-390x844/limit (a new room is not checked against the limit)",
+      "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+      "ok": true,
+      "detail": {
+        "said": "Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "phone-390x844/limit (a new room is not checked against the limit)",
+      "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+      "ok": true,
+      "detail": {
+        "width": 960000,
+        "revision": [
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "run": "phone-390x844/limit (a new room is not checked against the limit)",
+      "name": "Undo names the step (change parameters) and puts Width 4000 and the room back",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change parameters",
+        "width": 4000
+      }
+    },
+    {
+      "run": "phone-390x844/limit (a new room is not checked against the limit)",
+      "name": "a second room with a corner at x = 40000 and a width of 999999 is refused in a sentence naming the step, a wall, how far it would reach and the limit, with the advice to choose a smaller width or depth or a corner nearer the origin",
+      "ok": false,
+      "detail": {
+        "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 9, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 10, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000"
+      }
+    },
+    {
+      "run": "phone-390x844/limit (a new room is not checked against the limit)",
+      "name": "and nothing is made: no parameter Wide or Deep, still one room, the same revision",
+      "ok": true,
+      "detail": {
+        "parameters": [
+          "Width",
+          "Depth"
+        ],
+        "revision": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a wall exactly on the limit is refused)",
+      "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+      "ok": true,
+      "detail": {
+        "room": {
+          "id": "dce75390-4851-49af-9f60-8ba06d52073f",
+          "revision": 1,
+          "kind": "rectangle",
+          "levelId": "fafce486-7cc6-40f7-8edf-603d34b893bd",
+          "origin": [
+            40000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "627c08a2-9e5f-4331-8da6-360570b51473",
+            "e993b6b3-700f-4a4d-abc4-ac8e51c6827c",
+            "84f6d017-a45f-4135-92e0-ec3685757f13",
+            "ae85a386-d7a7-4869-8e26-74b731a8c992"
+          ]
+        },
+        "parameters": [
+          {
+            "id": "408b4cec-d915-4df0-82bc-2a5b3edd7508",
+            "revision": 1,
+            "name": "Width",
+            "value": 4000
+          },
+          {
+            "id": "6bd8d25b-4951-4a0a-9be0-f65f4a5318cb",
+            "revision": 1,
+            "name": "Depth",
+            "value": 3000
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a wall exactly on the limit is refused)",
+      "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+      "ok": true,
+      "detail": {
+        "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a wall exactly on the limit is refused)",
+      "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+      "ok": true,
+      "detail": {
+        "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a wall exactly on the limit is refused)",
+      "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+      "ok": true,
+      "detail": {
+        "inWidthRow": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a wall exactly on the limit is refused)",
+      "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+      "ok": true,
+      "detail": {
+        "box": "999999",
+        "width": 4000,
+        "revision": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a wall exactly on the limit is refused)",
+      "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+      "ok": false,
+      "detail": {
+        "width": 4000,
+        "farthest": 44000,
+        "revision": [
+          3,
+          3
+        ],
+        "alerts": "Making Width 960000 mm would put the end of Wall 6 at x = 1,000,000 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a wall exactly on the limit is refused)",
+      "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+      "ok": true,
+      "detail": {
+        "said": "Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a wall exactly on the limit is refused)",
+      "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+      "ok": false,
+      "detail": {
+        "width": 4000,
+        "revision": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/limit (a wall exactly on the limit is refused)",
+      "name": "the scenario ran to its end (Cannot read properties of undefined (reading 'value'))",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/limit (a wall exactly on the limit is refused)",
+      "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+      "ok": true,
+      "detail": {
+        "room": {
+          "id": "423586a9-ddff-43a7-91b4-2c41ccb114b8",
+          "revision": 1,
+          "kind": "rectangle",
+          "levelId": "87ebf75e-660f-4977-af93-4946574db0b4",
+          "origin": [
+            40000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "ad48e712-bf9e-49e1-8dee-a114d02119b2",
+            "a4dc6993-44e1-4e2d-b448-fc9fe5f7c70c",
+            "949337ff-0471-46c8-aaf8-9f06d987677e",
+            "41b51def-b243-46f3-8224-8cbace4b18d4"
+          ]
+        },
+        "parameters": [
+          {
+            "id": "dff616bc-7d3a-4bf0-b83f-71cdd756e9d5",
+            "revision": 1,
+            "name": "Width",
+            "value": 4000
+          },
+          {
+            "id": "dab3626a-a1bf-4111-8a4d-c21cf1801610",
+            "revision": 1,
+            "name": "Depth",
+            "value": 3000
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (a wall exactly on the limit is refused)",
+      "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+      "ok": true,
+      "detail": {
+        "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (a wall exactly on the limit is refused)",
+      "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+      "ok": true,
+      "detail": {
+        "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (a wall exactly on the limit is refused)",
+      "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+      "ok": true,
+      "detail": {
+        "inWidthRow": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (a wall exactly on the limit is refused)",
+      "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+      "ok": true,
+      "detail": {
+        "box": "999999",
+        "width": 4000,
+        "revision": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (a wall exactly on the limit is refused)",
+      "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+      "ok": false,
+      "detail": {
+        "width": 4000,
+        "farthest": 44000,
+        "revision": [
+          3,
+          3
+        ],
+        "alerts": "Making Width 960000 mm would put the end of Wall 6 at x = 1,000,000 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (a wall exactly on the limit is refused)",
+      "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+      "ok": true,
+      "detail": {
+        "said": "Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (a wall exactly on the limit is refused)",
+      "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+      "ok": false,
+      "detail": {
+        "width": 4000,
+        "revision": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/limit (a wall exactly on the limit is refused)",
+      "name": "the scenario ran to its end (Cannot read properties of undefined (reading 'value'))",
+      "ok": false
+    },
+    {
+      "run": "phone-390x844/limit (a wall exactly on the limit is refused)",
+      "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+      "ok": true,
+      "detail": {
+        "room": {
+          "id": "995cbf2d-0ba3-41ba-836a-d94caa3f95f5",
+          "revision": 1,
+          "kind": "rectangle",
+          "levelId": "8dd2b0ac-cc47-4712-9ea6-7bb0e1addee2",
+          "origin": [
+            40000,
+            0
+          ],
+          "widthParam": "Width",
+          "depthParam": "Depth",
+          "wallIds": [
+            "89d83fd6-dc05-45ce-b7c9-227ad19aed61",
+            "d3f81064-a8a5-4b42-8ff0-23acfc4c59ca",
+            "469c98e0-16f9-4b75-a8b2-4b81a79c022a",
+            "aacefcc4-c2ac-4fe3-a874-376d92be87ac"
+          ]
+        },
+        "parameters": [
+          {
+            "id": "4a3da59c-92aa-44e3-a68b-b7711a12f2f2",
+            "revision": 1,
+            "name": "Width",
+            "value": 4000
+          },
+          {
+            "id": "fada78c0-e6ca-4625-8e36-ff14101f76ac",
+            "revision": 1,
+            "name": "Depth",
+            "value": 3000
+          }
+        ]
+      }
+    },
+    {
+      "run": "phone-390x844/limit (a wall exactly on the limit is refused)",
+      "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+      "ok": true,
+      "detail": {
+        "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "phone-390x844/limit (a wall exactly on the limit is refused)",
+      "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+      "ok": true,
+      "detail": {
+        "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "phone-390x844/limit (a wall exactly on the limit is refused)",
+      "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+      "ok": true,
+      "detail": {
+        "inWidthRow": 1
+      }
+    },
+    {
+      "run": "phone-390x844/limit (a wall exactly on the limit is refused)",
+      "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+      "ok": true,
+      "detail": {
+        "box": "999999",
+        "width": 4000,
+        "revision": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "run": "phone-390x844/limit (a wall exactly on the limit is refused)",
+      "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+      "ok": false,
+      "detail": {
+        "width": 4000,
+        "farthest": 44000,
+        "revision": [
+          3,
+          3
+        ],
+        "alerts": "Making Width 960000 mm would put the end of Wall 6 at x = 1,000,000 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "phone-390x844/limit (a wall exactly on the limit is refused)",
+      "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+      "ok": true,
+      "detail": {
+        "said": "Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "phone-390x844/limit (a wall exactly on the limit is refused)",
+      "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+      "ok": false,
+      "detail": {
+        "width": 4000,
+        "revision": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "run": "phone-390x844/limit (a wall exactly on the limit is refused)",
+      "name": "the scenario ran to its end (Cannot read properties of undefined (reading 'value'))",
+      "ok": false
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "limit",
+      "break": "setParameter does not check the limit (the person reads the schema's error list)",
+      "checks": [
+        {
+          "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+          "ok": true,
+          "detail": {
+            "room": {
+              "id": "26078776-d02f-4fdf-8664-d3afb9fc5b47",
+              "revision": 1,
+              "kind": "rectangle",
+              "levelId": "c47b8ec3-7873-44d8-8bd9-163cc8684847",
+              "origin": [
+                40000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "d1f36e9f-2b66-446a-93c2-a4ecdbb6a43f",
+                "2fee72df-9fe2-4d56-8b43-5c092a73e9f5",
+                "a9fc97e3-79c3-4806-b6fc-aed66fe92f90",
+                "6233bcaa-b472-4286-bf17-7dd99d5f0b5a"
+              ]
+            },
+            "parameters": [
+              {
+                "id": "5623b1fe-e717-4b18-b886-8d902dc43585",
+                "revision": 1,
+                "name": "Width",
+                "value": 4000
+              },
+              {
+                "id": "11f0e7d3-809e-4d26-aa67-ea8d7c0c845d",
+                "revision": 1,
+                "name": "Depth",
+                "value": 3000
+              }
+            ]
+          }
+        },
+        {
+          "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+          "ok": false,
+          "detail": {
+            "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 6, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000,"
+          }
+        },
+        {
+          "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+          "ok": false,
+          "detail": {
+            "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\":"
+          }
+        },
+        {
+          "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+          "ok": true,
+          "detail": {
+            "inWidthRow": 1
+          }
+        },
+        {
+          "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+          "ok": true,
+          "detail": {
+            "box": "999999",
+            "width": 4000,
+            "revision": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+          "ok": true,
+          "detail": {
+            "width": 960000,
+            "farthest": 1000000,
+            "revision": [
+              3,
+              4
+            ],
+            "alerts": ""
+          }
+        },
+        {
+          "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+          "ok": false,
+          "detail": {
+            "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 6, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000,"
+          }
+        },
+        {
+          "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+          "ok": true,
+          "detail": {
+            "width": 960000,
+            "revision": [
+              4,
+              4
+            ]
+          }
+        },
+        {
+          "name": "Undo names the step (change parameters) and puts Width 4000 and the room back",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change parameters",
+            "width": 4000
+          }
+        },
+        {
+          "name": "a second room with a corner at x = 40000 and a width of 999999 is refused in a sentence naming the step, a wall, how far it would reach and the limit, with the advice to choose a smaller width or depth or a corner nearer the origin",
+          "ok": true,
+          "detail": {
+            "said": "Making the room Wide by Deep would put the end of Wall 10 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller width or depth, or a corner nearer the origin."
+          }
+        },
+        {
+          "name": "and nothing is made: no parameter Wide or Deep, still one room, the same revision",
+          "ok": true,
+          "detail": {
+            "parameters": [
+              "Width",
+              "Depth"
+            ],
+            "revision": [
+              5,
+              5
+            ]
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "limit",
+      "break": "setParameter does not check the limit (the person reads the schema's error list)",
+      "checks": [
+        {
+          "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+          "ok": true,
+          "detail": {
+            "room": {
+              "id": "3dd46d89-0f64-4237-beb9-4c0efe0756fc",
+              "revision": 1,
+              "kind": "rectangle",
+              "levelId": "c360ff20-6c72-4e06-b516-12db3e837d6e",
+              "origin": [
+                40000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "67fd67dd-69ad-4aeb-9f89-cd9baf67f8ae",
+                "78d36ed4-2204-4a2a-99bb-b466984ed338",
+                "3103c900-a013-4c1f-9438-50dca4f7d443",
+                "ea579d27-38a6-43b5-a2c6-2cd5555545fe"
+              ]
+            },
+            "parameters": [
+              {
+                "id": "1937061a-8e2a-49c5-a56c-6a1e9400be7e",
+                "revision": 1,
+                "name": "Width",
+                "value": 4000
+              },
+              {
+                "id": "3047be03-dae4-46c6-8417-17c8580f0707",
+                "revision": 1,
+                "name": "Depth",
+                "value": 3000
+              }
+            ]
+          }
+        },
+        {
+          "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+          "ok": false,
+          "detail": {
+            "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 6, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000,"
+          }
+        },
+        {
+          "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+          "ok": false,
+          "detail": {
+            "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\":"
+          }
+        },
+        {
+          "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+          "ok": true,
+          "detail": {
+            "inWidthRow": 1
+          }
+        },
+        {
+          "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+          "ok": true,
+          "detail": {
+            "box": "999999",
+            "width": 4000,
+            "revision": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+          "ok": true,
+          "detail": {
+            "width": 960000,
+            "farthest": 1000000,
+            "revision": [
+              3,
+              4
+            ],
+            "alerts": ""
+          }
+        },
+        {
+          "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+          "ok": false,
+          "detail": {
+            "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 6, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000,"
+          }
+        },
+        {
+          "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+          "ok": true,
+          "detail": {
+            "width": 960000,
+            "revision": [
+              4,
+              4
+            ]
+          }
+        },
+        {
+          "name": "Undo names the step (change parameters) and puts Width 4000 and the room back",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change parameters",
+            "width": 4000
+          }
+        },
+        {
+          "name": "a second room with a corner at x = 40000 and a width of 999999 is refused in a sentence naming the step, a wall, how far it would reach and the limit, with the advice to choose a smaller width or depth or a corner nearer the origin",
+          "ok": true,
+          "detail": {
+            "said": "Making the room Wide by Deep would put the end of Wall 10 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller width or depth, or a corner nearer the origin."
+          }
+        },
+        {
+          "name": "and nothing is made: no parameter Wide or Deep, still one room, the same revision",
+          "ok": true,
+          "detail": {
+            "parameters": [
+              "Width",
+              "Depth"
+            ],
+            "revision": [
+              5,
+              5
+            ]
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "phone-390x844/limit (setParameter does not check the limit (the person reads the schema's error list))",
+      "viewport": {
+        "name": "phone-390x844",
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "limit",
+      "break": "setParameter does not check the limit (the person reads the schema's error list)",
+      "checks": [
+        {
+          "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+          "ok": true,
+          "detail": {
+            "room": {
+              "id": "eb57cf9b-37e0-4d40-8630-911644d43a90",
+              "revision": 1,
+              "kind": "rectangle",
+              "levelId": "61ab7738-ea3c-4a99-a00b-2710580506a3",
+              "origin": [
+                40000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "352f4824-f6b5-4575-99bd-8a73ec09a423",
+                "fb66fbc4-1b41-4704-ab01-6308a7809ae4",
+                "a6525e86-0ab4-4d59-b29d-6e95b96654dd",
+                "2990a3ab-09d7-42b2-b11a-10f353056127"
+              ]
+            },
+            "parameters": [
+              {
+                "id": "b4266a6c-a264-4f3b-8d71-749b9d3ebfd8",
+                "revision": 1,
+                "name": "Width",
+                "value": 4000
+              },
+              {
+                "id": "50891c28-cb54-4a51-bdbd-3a071dafcb4b",
+                "revision": 1,
+                "name": "Depth",
+                "value": 3000
+              }
+            ]
+          }
+        },
+        {
+          "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+          "ok": false,
+          "detail": {
+            "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 6, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000,"
+          }
+        },
+        {
+          "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+          "ok": false,
+          "detail": {
+            "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\":"
+          }
+        },
+        {
+          "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+          "ok": true,
+          "detail": {
+            "inWidthRow": 1
+          }
+        },
+        {
+          "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+          "ok": true,
+          "detail": {
+            "box": "999999",
+            "width": 4000,
+            "revision": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+          "ok": true,
+          "detail": {
+            "width": 960000,
+            "farthest": 1000000,
+            "revision": [
+              3,
+              4
+            ],
+            "alerts": ""
+          }
+        },
+        {
+          "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+          "ok": false,
+          "detail": {
+            "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 5, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 6, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000,"
+          }
+        },
+        {
+          "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+          "ok": true,
+          "detail": {
+            "width": 960000,
+            "revision": [
+              4,
+              4
+            ]
+          }
+        },
+        {
+          "name": "Undo names the step (change parameters) and puts Width 4000 and the room back",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change parameters",
+            "width": 4000
+          }
+        },
+        {
+          "name": "a second room with a corner at x = 40000 and a width of 999999 is refused in a sentence naming the step, a wall, how far it would reach and the limit, with the advice to choose a smaller width or depth or a corner nearer the origin",
+          "ok": true,
+          "detail": {
+            "said": "Making the room Wide by Deep would put the end of Wall 10 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller width or depth, or a corner nearer the origin."
+          }
+        },
+        {
+          "name": "and nothing is made: no parameter Wide or Deep, still one room, the same revision",
+          "ok": true,
+          "detail": {
+            "parameters": [
+              "Width",
+              "Depth"
+            ],
+            "revision": [
+              5,
+              5
+            ]
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/limit (a new room is not checked against the limit)",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "limit",
+      "break": "a new room is not checked against the limit",
+      "checks": [
+        {
+          "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+          "ok": true,
+          "detail": {
+            "room": {
+              "id": "e70ef242-f4d6-41cf-9a7d-37ce3f25e2df",
+              "revision": 1,
+              "kind": "rectangle",
+              "levelId": "c3ddd833-1996-41c7-92c4-738d0a4056c4",
+              "origin": [
+                40000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "8338a6ef-f8b0-45cb-a019-a7f690ec2622",
+                "4c90ccbe-9c6b-4515-96e7-c4c72e362620",
+                "b79edd79-a294-4960-bb26-63a2a8fb287e",
+                "c3dad4dd-87b5-461b-85e8-9a6403b0a6d5"
+              ]
+            },
+            "parameters": [
+              {
+                "id": "e2635b02-c451-43ac-a82c-be92046e157c",
+                "revision": 1,
+                "name": "Width",
+                "value": 4000
+              },
+              {
+                "id": "b80f9ab9-11b3-4243-b1ad-fda535fe5d60",
+                "revision": 1,
+                "name": "Depth",
+                "value": 3000
+              }
+            ]
+          }
+        },
+        {
+          "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+          "ok": true,
+          "detail": {
+            "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+          "ok": true,
+          "detail": {
+            "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+          "ok": true,
+          "detail": {
+            "inWidthRow": 1
+          }
+        },
+        {
+          "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+          "ok": true,
+          "detail": {
+            "box": "999999",
+            "width": 4000,
+            "revision": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+          "ok": true,
+          "detail": {
+            "width": 960000,
+            "farthest": 1000000,
+            "revision": [
+              3,
+              4
+            ],
+            "alerts": ""
+          }
+        },
+        {
+          "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+          "ok": true,
+          "detail": {
+            "said": "Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+          "ok": true,
+          "detail": {
+            "width": 960000,
+            "revision": [
+              4,
+              4
+            ]
+          }
+        },
+        {
+          "name": "Undo names the step (change parameters) and puts Width 4000 and the room back",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change parameters",
+            "width": 4000
+          }
+        },
+        {
+          "name": "a second room with a corner at x = 40000 and a width of 999999 is refused in a sentence naming the step, a wall, how far it would reach and the limit, with the advice to choose a smaller width or depth or a corner nearer the origin",
+          "ok": false,
+          "detail": {
+            "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 9, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 10, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000"
+          }
+        },
+        {
+          "name": "and nothing is made: no parameter Wide or Deep, still one room, the same revision",
+          "ok": true,
+          "detail": {
+            "parameters": [
+              "Width",
+              "Depth"
+            ],
+            "revision": [
+              5,
+              5
+            ]
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/limit (a new room is not checked against the limit)",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "limit",
+      "break": "a new room is not checked against the limit",
+      "checks": [
+        {
+          "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+          "ok": true,
+          "detail": {
+            "room": {
+              "id": "9be84e93-89e2-4f76-8482-baae9e7a96d9",
+              "revision": 1,
+              "kind": "rectangle",
+              "levelId": "05f5bf0d-4b43-4356-8ee4-e37d922df86d",
+              "origin": [
+                40000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "f82fcce5-53ef-4f97-a078-f467bb846267",
+                "3fdadb93-118b-408e-b0c7-abd9a0baa8e7",
+                "cbcff42a-b2fa-4e1f-8cbc-564dca0066f6",
+                "63d70897-1ddc-47ef-8e84-5a27e2be3e37"
+              ]
+            },
+            "parameters": [
+              {
+                "id": "b09ded5e-7fc9-48ed-94f8-f8529bf9ac5f",
+                "revision": 1,
+                "name": "Width",
+                "value": 4000
+              },
+              {
+                "id": "412468af-266d-48a7-ad2b-659228774df7",
+                "revision": 1,
+                "name": "Depth",
+                "value": 3000
+              }
+            ]
+          }
+        },
+        {
+          "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+          "ok": true,
+          "detail": {
+            "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+          "ok": true,
+          "detail": {
+            "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+          "ok": true,
+          "detail": {
+            "inWidthRow": 1
+          }
+        },
+        {
+          "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+          "ok": true,
+          "detail": {
+            "box": "999999",
+            "width": 4000,
+            "revision": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+          "ok": true,
+          "detail": {
+            "width": 960000,
+            "farthest": 1000000,
+            "revision": [
+              3,
+              4
+            ],
+            "alerts": ""
+          }
+        },
+        {
+          "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+          "ok": true,
+          "detail": {
+            "said": "Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+          "ok": true,
+          "detail": {
+            "width": 960000,
+            "revision": [
+              4,
+              4
+            ]
+          }
+        },
+        {
+          "name": "Undo names the step (change parameters) and puts Width 4000 and the room back",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change parameters",
+            "width": 4000
+          }
+        },
+        {
+          "name": "a second room with a corner at x = 40000 and a width of 999999 is refused in a sentence naming the step, a wall, how far it would reach and the limit, with the advice to choose a smaller width or depth or a corner nearer the origin",
+          "ok": false,
+          "detail": {
+            "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 9, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 10, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000"
+          }
+        },
+        {
+          "name": "and nothing is made: no parameter Wide or Deep, still one room, the same revision",
+          "ok": true,
+          "detail": {
+            "parameters": [
+              "Width",
+              "Depth"
+            ],
+            "revision": [
+              5,
+              5
+            ]
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "phone-390x844/limit (a new room is not checked against the limit)",
+      "viewport": {
+        "name": "phone-390x844",
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "limit",
+      "break": "a new room is not checked against the limit",
+      "checks": [
+        {
+          "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+          "ok": true,
+          "detail": {
+            "room": {
+              "id": "5549922f-406e-431d-a0d8-954d832d3636",
+              "revision": 1,
+              "kind": "rectangle",
+              "levelId": "97e5acf6-f835-48cb-9279-23844a831acd",
+              "origin": [
+                40000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "bdc036c4-3929-4143-8d10-9f79cc7e6ca2",
+                "66404803-d53f-4abe-ae4e-7f65b25850d5",
+                "c67b1bdd-9b4c-4dca-b879-d30cfe87698c",
+                "269890e7-2383-4edf-8c03-26f6d1e38541"
+              ]
+            },
+            "parameters": [
+              {
+                "id": "63d4b99f-dee7-47e9-b06f-4e6f799ece12",
+                "revision": 1,
+                "name": "Width",
+                "value": 4000
+              },
+              {
+                "id": "5b3e96b7-e5ff-4585-9783-8cefd6c1164c",
+                "revision": 1,
+                "name": "Depth",
+                "value": 3000
+              }
+            ]
+          }
+        },
+        {
+          "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+          "ok": true,
+          "detail": {
+            "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+          "ok": true,
+          "detail": {
+            "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+          "ok": true,
+          "detail": {
+            "inWidthRow": 1
+          }
+        },
+        {
+          "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+          "ok": true,
+          "detail": {
+            "box": "999999",
+            "width": 4000,
+            "revision": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+          "ok": true,
+          "detail": {
+            "width": 960000,
+            "farthest": 1000000,
+            "revision": [
+              3,
+              4
+            ],
+            "alerts": ""
+          }
+        },
+        {
+          "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+          "ok": true,
+          "detail": {
+            "said": "Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+          "ok": true,
+          "detail": {
+            "width": 960000,
+            "revision": [
+              4,
+              4
+            ]
+          }
+        },
+        {
+          "name": "Undo names the step (change parameters) and puts Width 4000 and the room back",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change parameters",
+            "width": 4000
+          }
+        },
+        {
+          "name": "a second room with a corner at x = 40000 and a width of 999999 is refused in a sentence naming the step, a wall, how far it would reach and the limit, with the advice to choose a smaller width or depth or a corner nearer the origin",
+          "ok": false,
+          "detail": {
+            "said": "[ { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 9, \"b\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000, \"inclusive\": true, \"path\": [ \"walls\", 10, \"a\", 0 ], \"message\": \"Too big: expected number to be <=1000000\" }, { \"origin\": \"number\", \"code\": \"too_big\", \"maximum\": 1000000"
+          }
+        },
+        {
+          "name": "and nothing is made: no parameter Wide or Deep, still one room, the same revision",
+          "ok": true,
+          "detail": {
+            "parameters": [
+              "Width",
+              "Depth"
+            ],
+            "revision": [
+              5,
+              5
+            ]
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/limit (a wall exactly on the limit is refused)",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "limit",
+      "break": "a wall exactly on the limit is refused",
+      "checks": [
+        {
+          "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+          "ok": true,
+          "detail": {
+            "room": {
+              "id": "dce75390-4851-49af-9f60-8ba06d52073f",
+              "revision": 1,
+              "kind": "rectangle",
+              "levelId": "fafce486-7cc6-40f7-8edf-603d34b893bd",
+              "origin": [
+                40000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "627c08a2-9e5f-4331-8da6-360570b51473",
+                "e993b6b3-700f-4a4d-abc4-ac8e51c6827c",
+                "84f6d017-a45f-4135-92e0-ec3685757f13",
+                "ae85a386-d7a7-4869-8e26-74b731a8c992"
+              ]
+            },
+            "parameters": [
+              {
+                "id": "408b4cec-d915-4df0-82bc-2a5b3edd7508",
+                "revision": 1,
+                "name": "Width",
+                "value": 4000
+              },
+              {
+                "id": "6bd8d25b-4951-4a0a-9be0-f65f4a5318cb",
+                "revision": 1,
+                "name": "Depth",
+                "value": 3000
+              }
+            ]
+          }
+        },
+        {
+          "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+          "ok": true,
+          "detail": {
+            "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+          "ok": true,
+          "detail": {
+            "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+          "ok": true,
+          "detail": {
+            "inWidthRow": 1
+          }
+        },
+        {
+          "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+          "ok": true,
+          "detail": {
+            "box": "999999",
+            "width": 4000,
+            "revision": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+          "ok": false,
+          "detail": {
+            "width": 4000,
+            "farthest": 44000,
+            "revision": [
+              3,
+              3
+            ],
+            "alerts": "Making Width 960000 mm would put the end of Wall 6 at x = 1,000,000 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+          "ok": true,
+          "detail": {
+            "said": "Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+          "ok": false,
+          "detail": {
+            "width": 4000,
+            "revision": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "name": "the scenario ran to its end (Cannot read properties of undefined (reading 'value'))",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/limit (a wall exactly on the limit is refused)",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "limit",
+      "break": "a wall exactly on the limit is refused",
+      "checks": [
+        {
+          "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+          "ok": true,
+          "detail": {
+            "room": {
+              "id": "423586a9-ddff-43a7-91b4-2c41ccb114b8",
+              "revision": 1,
+              "kind": "rectangle",
+              "levelId": "87ebf75e-660f-4977-af93-4946574db0b4",
+              "origin": [
+                40000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "ad48e712-bf9e-49e1-8dee-a114d02119b2",
+                "a4dc6993-44e1-4e2d-b448-fc9fe5f7c70c",
+                "949337ff-0471-46c8-aaf8-9f06d987677e",
+                "41b51def-b243-46f3-8224-8cbace4b18d4"
+              ]
+            },
+            "parameters": [
+              {
+                "id": "dff616bc-7d3a-4bf0-b83f-71cdd756e9d5",
+                "revision": 1,
+                "name": "Width",
+                "value": 4000
+              },
+              {
+                "id": "dab3626a-a1bf-4111-8a4d-c21cf1801610",
+                "revision": 1,
+                "name": "Depth",
+                "value": 3000
+              }
+            ]
+          }
+        },
+        {
+          "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+          "ok": true,
+          "detail": {
+            "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+          "ok": true,
+          "detail": {
+            "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+          "ok": true,
+          "detail": {
+            "inWidthRow": 1
+          }
+        },
+        {
+          "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+          "ok": true,
+          "detail": {
+            "box": "999999",
+            "width": 4000,
+            "revision": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+          "ok": false,
+          "detail": {
+            "width": 4000,
+            "farthest": 44000,
+            "revision": [
+              3,
+              3
+            ],
+            "alerts": "Making Width 960000 mm would put the end of Wall 6 at x = 1,000,000 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+          "ok": true,
+          "detail": {
+            "said": "Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+          "ok": false,
+          "detail": {
+            "width": 4000,
+            "revision": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "name": "the scenario ran to its end (Cannot read properties of undefined (reading 'value'))",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "phone-390x844/limit (a wall exactly on the limit is refused)",
+      "viewport": {
+        "name": "phone-390x844",
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "limit",
+      "break": "a wall exactly on the limit is refused",
+      "checks": [
+        {
+          "name": "a rectangle room with its corner at (40000, 0), Width 4000 by Depth 3000, as plain numbers",
+          "ok": true,
+          "detail": {
+            "room": {
+              "id": "995cbf2d-0ba3-41ba-836a-d94caa3f95f5",
+              "revision": 1,
+              "kind": "rectangle",
+              "levelId": "8dd2b0ac-cc47-4712-9ea6-7bb0e1addee2",
+              "origin": [
+                40000,
+                0
+              ],
+              "widthParam": "Width",
+              "depthParam": "Depth",
+              "wallIds": [
+                "89d83fd6-dc05-45ce-b7c9-227ad19aed61",
+                "d3f81064-a8a5-4b42-8ff0-23acfc4c59ca",
+                "469c98e0-16f9-4b75-a8b2-4b81a79c022a",
+                "aacefcc4-c2ac-4fe3-a874-376d92be87ac"
+              ]
+            },
+            "parameters": [
+              {
+                "id": "4a3da59c-92aa-44e3-a68b-b7711a12f2f2",
+                "revision": 1,
+                "name": "Width",
+                "value": 4000
+              },
+              {
+                "id": "fada78c0-e6ca-4625-8e36-ff14101f76ac",
+                "revision": 1,
+                "name": "Depth",
+                "value": 3000
+              }
+            ]
+          }
+        },
+        {
+          "name": "Width 999999 is refused in a sentence: Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+          "ok": true,
+          "detail": {
+            "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "the refusal is a sentence a person can read: no error list, no code, no path (nothing like too_big, code, path, walls.7.b.0 or a bracket)",
+          "ok": true,
+          "detail": {
+            "said": "Making Width 999999 mm would put the end of Wall 6 at x = 1,039,999 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "it is shown in Width's own row, under its boxes, not at the top of the panel",
+          "ok": true,
+          "detail": {
+            "inWidthRow": 1
+          }
+        },
+        {
+          "name": "the typed 999999 is still in the box, marked invalid, and nothing changed: Width is 4000, the room is where it was, and no step was saved",
+          "ok": true,
+          "detail": {
+            "box": "999999",
+            "width": 4000,
+            "revision": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "name": "Width 960000 puts the far wall exactly on the limit (x = 1,000,000) and is taken in ONE saved step, with no refusal left on the page",
+          "ok": false,
+          "detail": {
+            "width": 4000,
+            "farthest": 44000,
+            "revision": [
+              3,
+              3
+            ],
+            "alerts": "Making Width 960000 mm would put the end of Wall 6 at x = 1,000,000 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "Width 960001 is refused by name: Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width.",
+          "ok": true,
+          "detail": {
+            "said": "Making Width 960001 mm would put the end of Wall 6 at x = 1,000,001 mm, past the 1,000,000 mm a design can reach from its origin. Choose a smaller Width. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "and nothing changed: Width stays 960000, the room stays on the limit, no step was saved",
+          "ok": false,
+          "detail": {
+            "width": 4000,
+            "revision": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "name": "the scenario ran to its end (Cannot read properties of undefined (reading 'value'))",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-08T00:48:32.635Z"
+}

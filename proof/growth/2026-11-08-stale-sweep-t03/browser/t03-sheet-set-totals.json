@@ -1,0 +1,155 @@
+{
+  "schema": "xray.t03.sheet-set-totals/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-11-07T23:15:27.645Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "41eee06fb0acf5428c2efc3fc56cdd0d9e9e11ff",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "name": "Synthetic-T03-Sheet-Set.pdf",
+    "bytes": 3322,
+    "sha256": "ffe2cbc6482b69f56c23220261d7b708d828a32fbe4ae33eaffa4c311b38ec47",
+    "pages": 3,
+    "expected": {
+      "rows": [
+        {
+          "name": "Ground floor",
+          "mPerPt": 0.025,
+          "runM": 32.5,
+          "perimeterM": 32.5,
+          "areaM2": 62.5,
+          "count": 3
+        },
+        {
+          "name": "First floor",
+          "mPerPt": 0.025,
+          "runM": 25,
+          "perimeterM": 25,
+          "areaM2": 37.5,
+          "count": 2
+        },
+        {
+          "name": "Site plan",
+          "mPerPt": 0.05,
+          "runM": 47.5,
+          "perimeterM": 0,
+          "areaM2": 0,
+          "count": 4
+        }
+      ],
+      "lengthM": 105,
+      "perimeterM": 57.5,
+      "areaM2": 100,
+      "count": 9
+    }
+  },
+  "input": "Playwright page.mouse (CDP Input.dispatchMouseEvent, pointerType mouse) for every measurement point; locator clicks for items",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "per-sheet-measurements-match-fixture",
+          "pass": true,
+          "sheets": [
+            {
+              "sheet": 1,
+              "name": "Ground floor",
+              "mPerPt": 0.025,
+              "measured": {
+                "lengthM": 32.5,
+                "areaM2": 62.5,
+                "count": 3
+              },
+              "expected": {
+                "lengthM": 32.5,
+                "perimeterM": 32.5,
+                "areaM2": 62.5,
+                "count": 3
+              }
+            },
+            {
+              "sheet": 2,
+              "name": "First floor",
+              "mPerPt": 0.025,
+              "measured": {
+                "lengthM": 25,
+                "areaM2": 37.5,
+                "count": 2
+              },
+              "expected": {
+                "lengthM": 25,
+                "perimeterM": 25,
+                "areaM2": 37.5,
+                "count": 2
+              }
+            },
+            {
+              "sheet": 3,
+              "name": "Site plan",
+              "mPerPt": 0.05,
+              "measured": {
+                "lengthM": 47.5,
+                "areaM2": 0,
+                "count": 4
+              },
+              "expected": {
+                "lengthM": 47.5,
+                "perimeterM": 0,
+                "areaM2": 0,
+                "count": 4
+              }
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-sheet-1-measured.png",
+          "label": "Sheet 1 (Ground floor) calibrated to its own scale bar and measured",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 96395,
+          "sha256": "bd8ce63e3a81ddfd2a9e3b877fdb51032688732347a8e5b88471cf437448cdd2",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-sheet-2-measured.png",
+          "label": "Sheet 2 (First floor) calibrated to its own scale bar and measured",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 95488,
+          "sha256": "bac8f640f36841562b0a2a20eb9d2a75095023c5b3770649e1143695f52983ff",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-sheet-3-measured.png",
+          "label": "Sheet 3 (Site plan) calibrated to its own scale bar and measured",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 95259,
+          "sha256": "542847a1902dd8ea6ec6659918aa54533611136e0e6d09f50dae8924ca3f5bae",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-11-07T23:16:03.221Z"
+}

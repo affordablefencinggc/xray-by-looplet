@@ -1,0 +1,99 @@
+ok C-08: a move shifts what is selected by exactly the amount typed, keeps every id, leaves the doors, windows and dimensions a wall hosts with their wall, and does not touch the design given (18.3783ms)
+ok C-08: a grid line moves only across itself, scales its position about the base point, and turns only by a half turn (1.5888ms)
+ok C-08: a turn about a point is exact for quarter turns and right for any other angle: lengths kept, direction turned by the angle, curves turned with their angles, hosted openings left on their walls (3.9436ms)
+ok C-08: scaling changes where things are, not what they are: positions and curve radii scale, openings keep their size and their place along the wall in proportion, wall thickness stays, and a wall too short for its opening is refused (6.0207ms)
+ok C-08: a door, a window or a hosted dimension selected without its wall stays where it is and is named, and a selection of nothing else is refused in words (2.7097ms)
+ok C-08: a request that is not a request is refused in words: nothing typed, a factor of 0 or less, a turn or a move of nothing, nothing selected, a step of nothing, too many copies (2.107ms)
+ok C-08: a copy is new objects: new ids, the next free name and tag, the doors, windows and dimensions of a copied wall come with it, new layer ids, no existing or demolished status, and the original is untouched (5.4362ms)
+ok C-08: a row of copies, a rectangular array and copies round a point place every copy exactly and number the names and tags on (2.4679ms)
+ok C-08: grid lines are copied across or by a half turn only and take the next free label, a section line is not copied, and a window or a hosted dimension selected without its wall is not copied (4.7072ms)
+not ok C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise keeps fixed points (3.2061ms)
+not ok C-08: a note about a free dimension names it by where it is, so two free dimensions that follow different walls are told apart both in the refusal to move one alone and in the copy that leaves its wall behind (1.2429ms)
+ok C-08: the centre of a selection is the centre of the box round it, the words of a preview say what is done, and moving and moving back (or turning and turning back) returns the design to what it was (4.5549ms)
+ok C-08: the takeoff rows keep their ids when the design is moved, turned or scaled, a move keeps every quantity, a scale changes the quantity by the scale, and a copy adds rows of its own (34.9712ms)
+ok the inspector shows a worked-out length to a thousandth of a millimetre: 4676.225999999999 reads 4676.226, whole lengths stay whole, and a turned wall of 6000 reads 6000 (1.4842ms)
+ok C-08: the preview says where each end of a moved object was and where it will be, and the notes say when the closed rooms change and stay quiet when they do not (6.6135ms)
+ok C-08 with C-12: a dimension that follows a wall's ends goes with the wall when it is moved, turned or scaled, and the preview lists it as changed and does not call it loose (10.1631ms)
+not ok C-08 with C-12: a dimension that follows a wall is not moved on its own, moves with the wall when both are selected, and a copy of both follows the copy of the wall (1.1435ms)
+info tests 17
+info suites 0
+info pass 14
+info fail 3
+info cancelled 0
+info skipped 0
+info todo 0
+info duration_ms 639.4168
+
+not ok failing tests:
+
+test at src\studio\architect\transforms.test.ts:209:1
+not ok C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise keeps fixed points (3.2061ms)
+  AssertionError [ERR_ASSERTION]: the sentence names the dimension that was copied as fixed points by where it is
+  + actual - expected
+  
+    [
+  +   'Free dimension was copied as fixed points, because the element it follows was not copied.'
+  -   'Free dimension from 0, 0 to 9000, 0 was copied as fixed points, because the element it follows was not copied.'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/transforms.test.ts:231:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Free dimension was copied as fixed points, because the element it follows was not copied.' ],
+    expected: [ 'Free dimension from 0, 0 to 9000, 0 was copied as fixed points, because the element it follows was not copied.' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\transforms.test.ts:234:1
+not ok C-08: a note about a free dimension names it by where it is, so two free dimensions that follow different walls are told apart both in the refusal to move one alone and in the copy that leaves its wall behind (1.2429ms)
+  AssertionError [ERR_ASSERTION]: the card says it once for each dimension that lost the wall it followed, not once for both
+  + actual - expected
+  
+    [
+  +   'Free dimension was copied as fixed points, because the element it follows was not copied.'
+  -   'Free dimension from 0, 0 to 9000, 0 was copied as fixed points, because the element it follows was not copied.',
+  -   'Free dimension from 9000, 0 to 9000, 6000 was copied as fixed points, because the element it follows was not copied.'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/transforms.test.ts:251:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Free dimension was copied as fixed points, because the element it follows was not copied.' ],
+    expected: [ 'Free dimension from 0, 0 to 9000, 0 was copied as fixed points, because the element it follows was not copied.', 'Free dimension from 9000, 0 to 9000, 6000 was copied as fixed points, because the element it follows was not copied.' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\transforms.test.ts:361:1
+not ok C-08 with C-12: a dimension that follows a wall is not moved on its own, moves with the wall when both are selected, and a copy of both follows the copy of the wall (1.1435ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Free dimension follows Wall 1, which is not selected/. Input:
+  
+  'Free dimension from 0, 0 to 9000, 0 follows Wall 1, which is not selected, so it stays where it is. Select that too, or stop the dimension following it.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/transforms.test.ts:365:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Free dimension from 0, 0 to 9000, 0 follows Wall 1, which is not selected, so it stays where it is. Select that too, or stop the dimension following it.',
+    expected: /Free dimension follows Wall 1, which is not selected/,
+    operator: 'match',
+    diff: 'simple'
+  }

@@ -1,0 +1,206 @@
+I-14 analysis: which parts of a design does each export drop, and does its report say so?
+Base design: 9 walls, 3 openings, 1 slab(s), 1 roof(s), 2 room tags, 4 polylines, 1 spline(s), 2 block instances, 2 placed notes, 4 drawing layers, 4 wall and 2 free dimensions, 2 parameters, 1 constraints, 1 issued set(s), 1 alteration draft(s), plot styles, a rate, a project origin and 1 local origin(s), a drafted line and circle.
+Determinism, two exports of the same design a second apart: IFC raw different, normalised equal; PDF raw different, normalised equal; DXF equal; GeoJSON equal.
+Control (an unchanged copy of the design, exported): DXF same, IFC same, PDF same, GeoJSON same; so a "carried" below is a real change in the file, not export noise. (The wall build-up row is the positive control: it must be carried by the DXF, IFC and PDF.)
+
+REPORT DXF for this design
+  scope: ASCII DXF (AC1027) in millimetres: the plan of each level as lines, polylines, circles, arcs and text on one layer per drawing layer, with the X-Ray design embedded for X-Ray to restore while the drawing is unchanged.
+  [kept] plan: the plan of 1 level -- walls, openings and swings, slab outlines, room names and areas, dimensions, grids and drafting, on the layer each object is on (levels are told apart by their elevation)
+  [kept] coordinates: the project's world coordinates -- written in world coordinates: the project origin (E 500000 m, N 6900000 m, height 12 m) is added to every point, in millimetres
+  [kept] local-origins: 1 local origin -- each written as a named UCS (user coordinate system) at its place in the file's coordinates
+  [kept] polylines: 4 polylines -- each written as one LWPOLYLINE with its vertices exact, open or closed
+  [kept] splines: 1 spline -- each written as one SPLINE of degree 3 with its control points, knots and tolerance (as the fit tolerance); a changed drawing is read back as straight segments within 1 mm
+  [kept] blocks: 2 block instances -- each block written as a BLOCK (its shapes on layer 0, an ATTDEF for each attribute) and each instance as an INSERT with its place, turn, one scale and an ATTRIB for each attribute value; a changed drawing is read back with its blocks, except nested, mirrored or unevenly scaled ones
+  [kept] notes: 2 notes -- each line of text written as a TEXT entity, its letters at the paper height of the note times the sheet scale (1:50), so they plot at that height at 1:50; a leader is written as lines; text edited in CAD is not read back as a note
+  [kept] layers: 4 drawing layers -- each written as a DXF layer of the same name: a hidden layer frozen and a locked layer locked, with everything on a hidden layer still in the file
+  [kept] embedded-design: the full X-Ray design -- embedded and bound to the drawing by a SHA-256 hash: X-Ray restores it exactly while the drawn entities are unchanged; other CAD applications ignore it
+  [lost] heights: heights of 9 walls -- a 2D plan only: wall, sill and slab heights are not drawn
+  [lost] roofs: 1 roof -- roofs are not drawn on the plan
+  [lost] linetypes: 5 dashed lines -- grid and section lines are drawn continuous: the file declares only the CONTINUOUS line type
+  [lost] dimensions: 6 dimensions -- written as lines and text, not dimension entities: they do not update when the geometry is edited in CAD
+  [lost] fills: fill colours of 10 walls and slabs -- outlines only, on colour 7; wall hatching is written as lines
+  [lost] plot-styles: the declared pen colours and line weights -- plot styles are not written
+  [lost] drawings: 1 drawing sheet -- sheets, the title block, the scale bar and the section view are not exported
+
+REPORT IFC for this design
+  scope: IFC4 model: project, site, building and storeys; walls with their layer build-ups, doors, windows, unfilled openings, slabs and roof surfaces, each with its X-Ray id as its tag. No drawings, annotation or cost data.
+  [kept] storeys: 1 storey -- building storeys at their floor levels
+  [kept] walls: 9 walls -- solid walls, each with its layer build-up as a material layer set
+  [kept] doors: 2 doors -- nominal opening envelopes filling a void in their wall; hardware unspecified
+  [kept] windows: 1 window -- nominal opening envelopes filling a void in their wall
+  [kept] slabs: 1 slab -- floor slabs at their thickness and level
+  [kept] roofs: 1 roof -- roof surfaces with their fascia and gutter shells; build-up unspecified
+  [lost] rooms: 2 room tags -- no IfcSpace is written, so room names and areas stay in X-Ray
+  [lost] dimensions: 6 dimensions -- annotation is not written to the model
+  [lost] grids: 4 grid lines -- no IfcGrid is written
+  [lost] drafting: 7 drafted lines, circles, arcs, polylines and splines -- 2D drafting is not part of the model
+  [lost] blocks: 2 block instances -- a block is not part of the model, so its definition, its instances and their attribute values stay in X-Ray
+  [lost] door-operation: hinge side and swing of 2 doors -- written as the NOTDEFINED operation type; the plan swing is not in the model
+  [lost] lifecycle: existing, new, demolished or repaired status of 10 elements -- no phase or status property is written
+  [lost] rates: rates or supplier references of 1 wall layer -- cost data stays in X-Ray
+  [lost] drawings: 1 drawing sheet -- IFC carries the model, not the sheets, views, title block or plot styles
+
+REPORT PDF for this design
+  scope: Vector PDF of sheet A-101 (A3, 420 x 297 mm): its viewports drawn as lines, fills and text at their scale, the title block, scale bar, north arrow and placed callouts. A drawing for people to read and print; it cannot be imported back as a design.
+  [kept] viewports: 1 viewport -- plan of Ground at 1:50
+  [kept] title-block: the title block -- design name, address, sheet number, revision, model revision, scale bar and north arrow
+  [lost] editable-design: the editable X-Ray design -- a PDF holds drawn lines and text only
+  [lost] clipped: 37 drawn elements -- run past their viewport frame and are cut off at it; choose a smaller scale or a larger viewport
+  [lost] hidden-layers: 1 object on a hidden layer -- a hidden layer is not drawn on the sheet; show the layer to print what is on it
+
+REPORT GeoJSON for this design
+  scope: X-Ray's anchored reference-line profile (xray.reference-lines/v1): straight reference lines as WGS84 line features, placed from the anchor you enter (plan +X east, +Y north, no rotation). Nothing else in the design is written.
+  [kept] lines: 1 straight reference line -- each a two-point line feature with its id, revision and level name
+  [lost] walls: 9 walls -- walls are not written, so a GIS application will not see them
+  [lost] openings: 3 doors, windows and openings -- openings are not written
+  [lost] slabs: 1 slab -- slabs are not written
+  [lost] roofs: 1 roof -- roofs are not written
+  [lost] curves: 5 polylines and splines -- only straight two-point lines are exported; curves and multi-point lines are left out
+  [lost] circles-arcs: 1 circle or arc -- circles and arcs are not written
+  [lost] rooms: 2 room tags -- room names and areas are not written
+  [lost] dimensions: 6 dimensions -- annotation is not written
+  [lost] grids: 4 grid lines -- grid lines are not written
+
+== DXF (the drawn entities, as another CAD application sees them; the embedded model is listed apart)
+   collective line in this report: embedded-design (kept): "the full X-Ray design ... other CAD applications ignore it"
+wall layer build-ups (thickness)               carried
+doors and windows                              carried
+slabs                                          carried
+roofs                                          not drawn; only in the embedded model; an entry matches (judge it)
+      roofs(lost): "1 roof: roofs are not drawn ..."
+room tags                                      carried
+wall dimensions                                carried
+free dimensions                                carried
+grid lines                                     carried
+drafted lines                                  carried
+drafted circles                                carried
+polylines                                      carried
+splines                                        carried
+block instances                                carried
+placed notes                                   carried
+drawing layers (names)                         carried
+plot styles (pen colours and weights)          not drawn; only in the embedded model; an entry matches (judge it)
+      plot-styles(lost): "the declared pen colours and line weights: plo..."
+parameters and constraints (design intent)     not drawn; only in the embedded model
+project origin and local origins               carried
+element status (existing, new, demolished)     not drawn; only in the embedded model
+rates and supplier references                  not drawn; only in the embedded model
+the issued drawing set (revision history)      not drawn; only in the embedded model
+a saved alteration draft                       not drawn; only in the embedded model
+the design's free-text notes                   not drawn; only in the embedded model
+project address and design revision            not drawn; only in the embedded model
+   -> 15 carried; 9 drawn nowhere but kept in the embedded model; 0 dropped with an entry that matches by words (judge each); 0 dropped, covered only by the collective line; 0 dropped and NOT named anywhere.
+
+== IFC
+   collective line in this report: none (the scope is a positive list of what is written; nothing says what else is not)
+wall layer build-ups (thickness)               carried
+doors and windows                              carried
+slabs                                          carried
+roofs                                          carried
+room tags                                      NOT carried; an entry matches (judge it)
+      rooms(lost): "2 room tags: no IfcSpace is ..."
+wall dimensions                                NOT carried; an entry matches (judge it)
+      dimensions(lost): "6 dimensions: annotation is not wr..."
+free dimensions                                NOT carried; an entry matches (judge it)
+      dimensions(lost): "6 dimensions: annotation is not wr..."
+grid lines                                     NOT carried; an entry matches (judge it)
+      grids(lost): "4 grid lines: no IfcGrid is ..."
+drafted lines                                  NOT carried; an entry matches (judge it)
+      drafting(lost): "7 drafted lines, circles, arc..."
+drafted circles                                NOT carried; an entry matches (judge it)
+      drafting(lost): "7 drafted lines, circles, arcs, polylines and ..."
+polylines                                      NOT carried; an entry matches (judge it)
+      drafting(lost): "...lines, circles, arcs, polylines and splines: 2D draft..."
+splines                                        NOT carried; an entry matches (judge it)
+      drafting(lost): "..., arcs, polylines and splines: 2D drafting is not p..."
+block instances                                NOT carried; an entry matches (judge it)
+      blocks(lost): "2 block instances: a block is..."
+      drawings(lost): "... sheets, views, title block or plot styles"
+placed notes                                   NOT carried; an entry matches (judge it)
+      scope: "...its tag. No drawings, annotation or cost data."
+      dimensions(lost): "6 dimensions: annotation is not written to the..."
+drawing layers (names)                         NOT carried; NOT named anywhere in the report
+plot styles (pen colours and weights)          NOT carried; an entry matches (judge it)
+      drawings(lost): "...views, title block or plot styles"
+parameters and constraints (design intent)     NOT carried; NOT named anywhere in the report
+project origin and local origins               NOT carried; NOT named anywhere in the report
+element status (existing, new, demolished)     NOT carried; an entry matches (judge it)
+      lifecycle(lost): "existing, new, demolished or r..."
+rates and supplier references                  NOT carried; an entry matches (judge it)
+      scope: "...awings, annotation or cost data."
+      rates(lost): "rates or supplier reference..."
+the issued drawing set (revision history)      NOT carried; NOT named anywhere in the report
+a saved alteration draft                       NOT carried; NOT named anywhere in the report
+the design's free-text notes                   NOT carried; NOT named anywhere in the report
+project address and design revision            NOT carried; NOT named anywhere in the report
+   -> 4 carried; 0 drawn nowhere but kept in the embedded model; 13 dropped with an entry that matches by words (judge each); 0 dropped, covered only by the collective line; 7 dropped and NOT named anywhere.
+
+== Sheet PDF (page content: every operator with its coordinates, colours, widths and drawn text; the binary font programs are left out)
+   collective line in this report: editable-design (lost): "a PDF holds drawn lines and text only"
+wall layer build-ups (thickness)               carried
+doors and windows                              carried
+slabs                                          carried
+roofs                                          NOT carried; covered only by the collective line
+room tags                                      carried
+wall dimensions                                carried
+free dimensions                                carried
+grid lines                                     carried
+drafted lines                                  carried
+drafted circles                                carried
+polylines                                      carried
+splines                                        carried
+block instances                                carried
+placed notes                                   carried
+drawing layers (names)                         NOT carried; an entry matches (judge it)
+      hidden-layers(lost): "1 object on a hidden layer: a hidden layer is no..."
+plot styles (pen colours and weights)          carried
+parameters and constraints (design intent)     NOT carried; covered only by the collective line
+project origin and local origins               NOT carried; covered only by the collective line
+element status (existing, new, demolished)     NOT carried; covered only by the collective line
+rates and supplier references                  NOT carried; covered only by the collective line
+the issued drawing set (revision history)      NOT carried; covered only by the collective line
+a saved alteration draft                       NOT carried; covered only by the collective line
+the design's free-text notes                   NOT carried; covered only by the collective line
+project address and design revision            carried
+   -> 15 carried; 0 drawn nowhere but kept in the embedded model; 1 dropped with an entry that matches by words (judge each); 8 dropped, covered only by the collective line; 0 dropped and NOT named anywhere.
+
+== GeoJSON reference lines
+   collective line in this report: scope: "Nothing else in the design is written."
+wall layer build-ups (thickness)               NOT carried; an entry matches (judge it)
+      walls(lost): "9 walls: walls are not writte..."
+doors and windows                              NOT carried; an entry matches (judge it)
+      openings(lost): "3 doors, windows and openings..."
+slabs                                          NOT carried; an entry matches (judge it)
+      slabs(lost): "1 slab: slabs are not writte..."
+roofs                                          NOT carried; an entry matches (judge it)
+      roofs(lost): "1 roof: roofs are not writte..."
+room tags                                      NOT carried; an entry matches (judge it)
+      rooms(lost): "2 room tags: room names and ..."
+wall dimensions                                NOT carried; an entry matches (judge it)
+      dimensions(lost): "6 dimensions: annotation is not wr..."
+free dimensions                                NOT carried; an entry matches (judge it)
+      dimensions(lost): "6 dimensions: annotation is not wr..."
+grid lines                                     NOT carried; an entry matches (judge it)
+      grids(lost): "4 grid lines: grid lines are..."
+drafted lines                                  carried (the export is refused without it)
+drafted circles                                NOT carried; an entry matches (judge it)
+      circles-arcs(lost): "1 circle or arc: circles and a..."
+polylines                                      NOT carried; an entry matches (judge it)
+      curves(lost): "5 polylines and splines: only str..."
+splines                                        NOT carried; an entry matches (judge it)
+      curves(lost): "5 polylines and splines: only straight two-po..."
+block instances                                NOT carried; covered only by the collective line
+placed notes                                   NOT carried; an entry matches (judge it)
+      dimensions(lost): "6 dimensions: annotation is not written"
+drawing layers (names)                         NOT carried; covered only by the collective line
+plot styles (pen colours and weights)          NOT carried; covered only by the collective line
+parameters and constraints (design intent)     NOT carried; covered only by the collective line
+project origin and local origins               NOT carried; covered only by the collective line
+element status (existing, new, demolished)     NOT carried; covered only by the collective line
+rates and supplier references                  NOT carried; covered only by the collective line
+the issued drawing set (revision history)      NOT carried; covered only by the collective line
+a saved alteration draft                       NOT carried; covered only by the collective line
+the design's free-text notes                   NOT carried; covered only by the collective line
+project address and design revision            NOT carried; covered only by the collective line
+   -> 1 carried; 0 drawn nowhere but kept in the embedded model; 12 dropped with an entry that matches by words (judge each); 11 dropped, covered only by the collective line; 0 dropped and NOT named anywhere.
+
