@@ -1,0 +1,450 @@
+ok single-line SVG contains sourced source, board, way, circuit and load nodes labelled by circuit id (6.0598ms)
+ok single-line SVG draws the stated supply-to-main-to-sub-board path and preserves old board records (1.564ms)
+ok single-line SVG escapes user text and marks missing ways and loads as unknown (0.4469ms)
+ok renaming a registry circuit updates locally owned schedules and typed mentions but preserves imported CSV mentions (1.7962ms)
+ok single-line diagram refuses more than 300 unique circuit or board rows with a plain limit (5.7446ms)
+ok stale imported mention names its CSV source after registry rename and recalculation (11.573ms)
+ok blank circuit rename is refused without changing the registry or linked records (0.2864ms)
+ok duplicate circuit rename is refused without overwriting linked records or totals (1.0442ms)
+ok ambiguous existing circuit id rename is refused without changing registry or linked records (0.4694ms)
+ok diagram draws each circuit and load once, shows each board once, and names unlisted records (0.8405ms)
+ok long diagram labels and details are clipped inside their node and retain the full SVG title (0.9141ms)
+ok N-01 label shortening preserves labels that fit and drops a long board hint before the way identity (0.6731ms)
+ok a two-way label keeps its complete short circuit id (0.4023ms)
+ok N-01 priority labels preserve load, way and distinct id details while retaining complete titles (0.8471ms)
+ok N-01 uses SVG textLength as the last clamp when every way number must remain visible (0.504ms)
+ok N-01 labels: no node label or detail runs past its clip (short ids, listed records) (14.5398ms)
+not ok N-01 labels: no node label or detail runs past its clip (short ids, unlisted records) (13.9864ms)
+ok N-01 labels: no node label or detail runs past its clip (short ids, no-load records) (9.2894ms)
+ok N-01 labels: no node label or detail runs past its clip (short ids, no-way records) (9.9867ms)
+not ok N-01 labels: no node label or detail runs past its clip (short ids, two-ways records) (13.1314ms)
+ok N-01 labels: no node label or detail runs past its clip (medium ids, listed records) (4.0265ms)
+not ok N-01 labels: no node label or detail runs past its clip (medium ids, unlisted records) (3.4042ms)
+not ok N-01 labels: no node label or detail runs past its clip (medium ids, no-load records) (4.0058ms)
+ok N-01 labels: no node label or detail runs past its clip (medium ids, no-way records) (2.7682ms)
+not ok N-01 labels: no node label or detail runs past its clip (medium ids, two-ways records) (3.493ms)
+not ok N-01 labels: the source node of a circuit that is not in the circuit list keeps its whole id and says it is not listed (0.4884ms)
+ok N-01 labels: the board labels of the supply-to-board path fit their boxes in the bold face (0.5792ms)
+not ok N-01 export: an id holding a vertical tab is drawn with the replacement character so the SVG file stays well-formed XML (0.5919ms)
+not ok N-01 export: an id holding a form feed is drawn with the replacement character so the SVG file stays well-formed XML (0.4458ms)
+not ok N-01 export: an id holding a backspace is drawn with the replacement character so the SVG file stays well-formed XML (0.2901ms)
+not ok N-01 export: an id holding a unit separator is drawn with the replacement character so the SVG file stays well-formed XML (0.3063ms)
+not ok N-01 export: an id holding a lone surrogate is drawn with the replacement character so the SVG file stays well-formed XML (0.3566ms)
+ok N-01 export: characters XML can hold are kept as typed (tab, accents, CJK, an emoji pair) and the five markup characters are still escaped (0.4386ms)
+info tests 33
+info suites 0
+info pass 22
+info fail 11
+info cancelled 0
+info skipped 0
+info todo 0
+info duration_ms 377.5631
+
+not ok failing tests:
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:492:5
+not ok N-01 labels: no node label or detail runs past its clip (short ids, unlisted records) (13.9864ms)
+  AssertionError [ERR_ASSERTION]: 27 texts run past their clip
+  + actual - expected
+  
+  + [
+  +   'node-label "Source reference not listed - C1" is 180.7 wide, 180.0 is visible',
+  +   'node-label "Source reference not listed - C2" is 180.7 wide, 180.0 is visible',
+  +   'node-label "Source reference not listed - C3" is 180.7 wide, 180.0 is visible',
+  +   'node-label "Source reference not listed - C4" is 180.7 wide, 180.0 is visible'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/singleLineDiagram.test.ts:497:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'node-label "Source reference not listed - C1" is 180.7 wide, 180.0 is visible', 'node-label "Source reference not listed - C2" is 180.7 wide, 180.0 is visible', 'node-label "Source reference not listed - C3" is 180.7 wide, 180.0 is visible', 'node-label "Source reference not listed - C4" is 180.7 wide, 180.0 is visible' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:492:5
+not ok N-01 labels: no node label or detail runs past its clip (short ids, two-ways records) (13.1314ms)
+  AssertionError [ERR_ASSERTION]: 1 texts run past their clip
+  + actual - expected
+  
+  + [
+  +   'node-label "Referenced by schedule records" is 185.4 wide, 182.0 is visible'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/singleLineDiagram.test.ts:497:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'node-label "Referenced by schedule records" is 185.4 wide, 182.0 is visible' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:492:5
+not ok N-01 labels: no node label or detail runs past its clip (medium ids, unlisted records) (3.4042ms)
+  AssertionError [ERR_ASSERTION]: 4 texts run past their clip
+  + actual - expected
+  
+  + [
+  +   'node-label "Circuit SUBMAIN-A (unlisted)" is 167.3 wide, 167.0 is visible',
+  +   'node-label "Circuit SUBMAIN-B (unlisted)" is 167.3 wide, 167.0 is visible',
+  +   'node-label "Source not listed - ROOF-FAN-1" is 182.0 wide, 180.0 is visible',
+  +   'node-label "Source not listed - BORE-PUMP" is 181.4 wide, 180.0 is visible'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/singleLineDiagram.test.ts:497:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'node-label "Circuit SUBMAIN-A (unlisted)" is 167.3 wide, 167.0 is visible', 'node-label "Circuit SUBMAIN-B (unlisted)" is 167.3 wide, 167.0 is visible', 'node-label "Source not listed - ROOF-FAN-1" is 182.0 wide, 180.0 is visible', 'node-label "Source not listed - BORE-PUMP" is 181.4 wide, 180.0 is visible' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:492:5
+not ok N-01 labels: no node label or detail runs past its clip (medium ids, no-load records) (4.0058ms)
+  AssertionError [ERR_ASSERTION]: 3 texts run past their clip
+  + actual - expected
+  
+  + [
+  +   'node-label "Load not supplied - SYNTH-PUMP-1" is 204.0 wide, 202.0 is visible',
+  +   'node-label "Load not supplied - SYNTH-PUMP-2" is 204.0 wide, 202.0 is visible',
+  +   'node-label "Load not supplied - LAUNDRY-GPO" is 203.3 wide, 202.0 is visible'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/singleLineDiagram.test.ts:497:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'node-label "Load not supplied - SYNTH-PUMP-1" is 204.0 wide, 202.0 is visible', 'node-label "Load not supplied - SYNTH-PUMP-2" is 204.0 wide, 202.0 is visible', 'node-label "Load not supplied - LAUNDRY-GPO" is 203.3 wide, 202.0 is visible' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:492:5
+not ok N-01 labels: no node label or detail runs past its clip (medium ids, two-ways records) (3.493ms)
+  AssertionError [ERR_ASSERTION]: 1 texts run past their clip
+  + actual - expected
+  
+  + [
+  +   'node-label "Referenced by schedule records" is 185.4 wide, 182.0 is visible'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/singleLineDiagram.test.ts:497:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'node-label "Referenced by schedule records" is 185.4 wide, 182.0 is visible' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:502:1
+not ok N-01 labels: the source node of a circuit that is not in the circuit list keeps its whole id and says it is not listed (0.4884ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'node-label "Source reference not listed - X-9" is 184.1 wide, 180.0 is visible'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/singleLineDiagram.test.ts:515:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'node-label "Source reference not listed - X-9" is 184.1 wide, 180.0 is visible' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:566:3
+not ok N-01 export: an id holding a vertical tab is drawn with the replacement character so the SVG file stays well-formed XML (0.5919ms)
+  AssertionError [ERR_ASSERTION]: no character XML 1.0 cannot hold reaches the SVG text
+  + actual - expected
+  
+  + [
+  +   'b',
+  +   'b',
+  +   'b',
+  +   'b',
+  +   'b',
+  +   'b',
+  +   'b',
+  +   'b',
+  +   'b',
+  +   'b',
+  +   'b',
+  +   'b',
+  +   'b',
+  +   'b',
+  +   'b',
+  +   'b',
+  +   'b',
+  +   'b',
+  +   'b',
+  +   'b'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/singleLineDiagram.test.ts:570:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'b', 'b', 'b', 'b', 'b',
+      'b', 'b', 'b', 'b', 'b',
+      'b', 'b', 'b', 'b', 'b',
+      'b', 'b', 'b', 'b', 'b'
+    ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:566:3
+not ok N-01 export: an id holding a form feed is drawn with the replacement character so the SVG file stays well-formed XML (0.4458ms)
+  AssertionError [ERR_ASSERTION]: no character XML 1.0 cannot hold reaches the SVG text
+  + actual - expected
+  
+  + [
+  +   'c',
+  +   'c',
+  +   'c',
+  +   'c',
+  +   'c',
+  +   'c',
+  +   'c',
+  +   'c',
+  +   'c',
+  +   'c',
+  +   'c',
+  +   'c',
+  +   'c',
+  +   'c',
+  +   'c',
+  +   'c',
+  +   'c',
+  +   'c',
+  +   'c',
+  +   'c'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/singleLineDiagram.test.ts:570:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'c', 'c', 'c', 'c', 'c',
+      'c', 'c', 'c', 'c', 'c',
+      'c', 'c', 'c', 'c', 'c',
+      'c', 'c', 'c', 'c', 'c'
+    ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:566:3
+not ok N-01 export: an id holding a backspace is drawn with the replacement character so the SVG file stays well-formed XML (0.2901ms)
+  AssertionError [ERR_ASSERTION]: no character XML 1.0 cannot hold reaches the SVG text
+  + actual - expected
+  
+  + [
+  +   '8',
+  +   '8',
+  +   '8',
+  +   '8',
+  +   '8',
+  +   '8',
+  +   '8',
+  +   '8',
+  +   '8',
+  +   '8',
+  +   '8',
+  +   '8',
+  +   '8',
+  +   '8',
+  +   '8',
+  +   '8',
+  +   '8',
+  +   '8',
+  +   '8',
+  +   '8'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/singleLineDiagram.test.ts:570:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [
+      '8', '8', '8', '8', '8',
+      '8', '8', '8', '8', '8',
+      '8', '8', '8', '8', '8',
+      '8', '8', '8', '8', '8'
+    ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:566:3
+not ok N-01 export: an id holding a unit separator is drawn with the replacement character so the SVG file stays well-formed XML (0.3063ms)
+  AssertionError [ERR_ASSERTION]: no character XML 1.0 cannot hold reaches the SVG text
+  + actual - expected
+  
+  + [
+  +   '1f',
+  +   '1f',
+  +   '1f',
+  +   '1f',
+  +   '1f',
+  +   '1f',
+  +   '1f',
+  +   '1f',
+  +   '1f',
+  +   '1f',
+  +   '1f',
+  +   '1f',
+  +   '1f',
+  +   '1f',
+  +   '1f',
+  +   '1f',
+  +   '1f',
+  +   '1f',
+  +   '1f',
+  +   '1f'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/singleLineDiagram.test.ts:570:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [
+      '1f', '1f', '1f', '1f',
+      '1f', '1f', '1f', '1f',
+      '1f', '1f', '1f', '1f',
+      '1f', '1f', '1f', '1f',
+      '1f', '1f', '1f', '1f'
+    ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:566:3
+not ok N-01 export: an id holding a lone surrogate is drawn with the replacement character so the SVG file stays well-formed XML (0.3566ms)
+  AssertionError [ERR_ASSERTION]: no character XML 1.0 cannot hold reaches the SVG text
+  + actual - expected
+  
+  + [
+  +   'd800',
+  +   'd800',
+  +   'd800',
+  +   'd800',
+  +   'd800',
+  +   'd800',
+  +   'd800',
+  +   'd800',
+  +   'd800',
+  +   'd800',
+  +   'd800',
+  +   'd800',
+  +   'd800',
+  +   'd800',
+  +   'd800',
+  +   'd800',
+  +   'd800',
+  +   'd800',
+  +   'd800',
+  +   'd800'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/singleLineDiagram.test.ts:570:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'd800', 'd800', 'd800',
+      'd800', 'd800', 'd800',
+      'd800', 'd800', 'd800',
+      'd800', 'd800', 'd800',
+      'd800', 'd800', 'd800',
+      'd800', 'd800', 'd800',
+      'd800', 'd800'
+    ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
