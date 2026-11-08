@@ -50,6 +50,8 @@ export function ifcReport(p: ArchitectProject): ConversionReport {
       entry("roofs", p.roofs.length, plural(p.roofs.length, "roof"), "roof surfaces with their fascia and gutter shells; build-up unspecified"),
     ]),
     lost: present([
+      // The one line that covers what is not counted below, as the DXF, PDF and GeoJSON reports each have one: an IFC holds the model, and seven kinds of design information never reach the file (ifcReportCollective.test.ts holds this line to the file).
+      entry("editable-design", null, "the editable X-Ray design", "an IFC holds the model, not the design around it: drawing layers and their hidden and locked states, parameters and constraints, the project and local origins, the issued drawing set and its history, saved alteration drafts, free-text design notes, and the project address and design revision stay in X-Ray; an IFC cannot be opened as a design, so keep a backup to reopen it"),
       entry("rooms", p.roomTags.length, plural(p.roomTags.length, "room tag"), "no IfcSpace is written, so room names and areas stay in X-Ray"),
       entry("dimensions", dimensionCount(p), plural(dimensionCount(p), "dimension"), "annotation is not written to the model"),
       entry("grids", p.grids.length, plural(p.grids.length, "grid line"), "no IfcGrid is written"),
