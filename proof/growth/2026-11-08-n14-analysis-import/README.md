@@ -1,0 +1,13 @@
+# N-14 analysis: the test result import journey, run unchanged on the tip (2026-11-08)
+
+Part of `proof/growth/2026-11-08-n14-analysis/README.md`. Proof only; no source changed.
+
+- Journey: `browser/n14-test-result-import.mjs`, a BYTE-IDENTICAL copy (`cmp` checked, sha256 prefix 8ce7f586ce1c) of `proof/growth/2026-10-22-n14-test-result-import/browser/n14-test-result-import.mjs`, kept at the same depth so its relative paths resolve the same way.
+- Run: `node n14-test-result-import.mjs http://127.0.0.1:8127/` from `browser/`, headless Chromium (Playwright) against my own dev server started from the integration tip `205494d31`, no source change (`n14-test-result-import.json` records `source.commit` 205494d31 and empty `srcChanges`). Console: `browser/n14-test-result-import.mjs.out.txt`.
+- Result: **PASS** at desktop 1280x800 and tablet 834x1112, 5 checks and 4 captures a size, 0 browser errors. Real pointer events and a real file chooser, synthetic file.
+- Renamed words: none. The journey ran unchanged. `probe/harness-words.mjs` (in the main folder) found 16 locator words, 0 not found, 5 hooks, 0 not found; the 12 "other quoted words" it lists are test data (file lines, unit, tester name), not screen words.
+- Captures in `runs/<viewport>/` (all 8 opened):
+  - `01-bad-file-refused.png`: a pasted file with an Unknown value on line 3 and a 20/10/2026 date on line 4: three sentences ("Line 3: the value "Unknown" is not a plain number ... never turned into zero", "Line 4: the date "20/10/2026" is not a real date written YYYY-MM-DD", "Nothing was imported, so a partly read file cannot be mistaken for a whole one").
+  - `02-good-file-imported.png`: the good file read as Test result 1 and Test result 2 with ids `synthetic-results:line 2` and `:line 3`.
+  - `03-handover-judges-imported-rows.png` and `04-after-reload.png`: "Handover not complete: 1 of 2 required tests are recorded ... Test result synthetic-results:line 3: 0.5 is not at least your limit of 1." and the file and line of each imported result; the same after a reload (the worksheet revision under the summary goes 17 to 18 because the journey presses Calculate again).
+- Seen in these captures (tablet 03 and 04 show it; at desktop the summary is cut off below the fold), not asserted by the journey: the worksheet holds NO circuits (the Electrical summary directly under the handover says "No board rows calculated" and "No circuit rows calculated"), yet the handover judges tests for circuits C1 and C2 and the summary carries nothing of the two results or of the failing one. That is findings (a) and (d) of the main README, visible in the cited proof itself.
