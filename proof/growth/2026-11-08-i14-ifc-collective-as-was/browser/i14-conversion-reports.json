@@ -1,0 +1,90 @@
+{
+  "schema": "xray.i14.conversion-reports/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-08T00:57:23.154Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "de487a04660d6500f01a9a703791d8b48b466ba9",
+    "subject": "Merge branch 'codex/automatic-live-plan-trace-20261017' of C:/repos/xray-engine into feature/fix-ifc-collective-1108",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-demonstration-design-is-saved",
+              "pass": true,
+              "text": "5 walls, 3 openings"
+            },
+            {
+              "id": "the-report-is-offered-before-export",
+              "pass": true,
+              "text": "1 report control(s)"
+            },
+            {
+              "id": "ifc-report-names-each-loss-with-its-count",
+              "pass": false,
+              "text": "{\"editable-design\":null,\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1} expected {\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "readers": {},
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-demonstration-design-is-saved",
+          "pass": true,
+          "text": "5 walls, 3 openings"
+        },
+        {
+          "id": "the-report-is-offered-before-export",
+          "pass": true,
+          "text": "1 report control(s)"
+        },
+        {
+          "id": "ifc-report-names-each-loss-with-its-count",
+          "pass": false,
+          "text": "{\"editable-design\":null,\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1} expected {\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1}"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: ifc-report-names-each-loss-with-its-count: {\"editable-design\":null,\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1} expected {\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1}",
+  "finishedAt": "2026-11-08T00:57:38.690Z"
+}
