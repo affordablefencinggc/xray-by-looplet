@@ -132,3 +132,45 @@ test("the sentences the worksheet shows name the hold in both cases", () => {
     "Step S4 is recorded as done while hold point H1 before it has not been released.",
   ]);
 });
+
+// F-06 third gap (chief's go, 2026-11-08): work is compared with the LATEST release time among all earlier holds, not only with the most recent hold's.
+test("work done before an earlier hold's later release is reported against that hold, although a later hold was released sooner", () => {
+  const result = checkInspectionTestPlan(plan([
+    step("H1", "hold", { ...done(at(8)), ...release(at(12)) }),
+    step("H2", "hold", { ...done(at(9)), ...release(at(10)) }),
+    step("S3", "witness", done(at(11))),
+    step("S4", "witness", done(at(13))),
+  ]));
+  assert.equal(result.blockedAtHold, null);
+  assert.deepEqual(kinds(result), [
+    "step-completed-before-previous-hold-release:H2:H1",
+    "step-completed-before-previous-hold-release:S3:H1",
+  ]);
+});
+
+test("the latest release is judged as a moment, so a release written in another zone that is earlier does not hide the later one", () => {
+  // H1 is released at 09:00Z. H2 is released at 15:00+10:00, which is 05:00Z: later as text, earlier as a moment. Work at 07:00Z is before H1's release.
+  const result = checkInspectionTestPlan(plan([
+    step("H1", "hold", { ...done("2026-10-20T06:00:00Z"), ...release("2026-10-20T09:00:00Z") }),
+    step("H2", "hold", { ...done("2026-10-20T14:00:00+10:00"), ...release("2026-10-20T15:00:00+10:00") }),
+    step("S3", "witness", done("2026-10-20T07:00:00Z")),
+    step("S4", "witness", done("2026-10-20T09:30:00Z")),
+  ]));
+  assert.deepEqual(kinds(result), [
+    "step-completed-before-previous-hold-release:H2:H1",
+    "step-completed-before-previous-hold-release:S3:H1",
+  ]);
+});
+
+test("the sentences the worksheet shows name the hold whose release was latest", () => {
+  const result = calculateConstructionForm(form([
+    formHold("H1", at(8), { releasedBy: "Engineer", releasedAt: at(12) }),
+    formHold("H2", at(9), { releasedBy: "Engineer", releasedAt: at(10) }),
+    formWork("S3", at(11)),
+  ]));
+  assert.equal(result.inspectionTestPlan!.blockedAtHold, null);
+  assert.deepEqual(result.inspectionTestPlan!.issues.map(constructionIssueSentence), [
+    "Step H2 was completed before hold point H1 was released.",
+    "Step S3 was completed before hold point H1 was released.",
+  ]);
+});
