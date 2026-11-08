@@ -1,0 +1,356 @@
+TAP version 13
+# Subtest: a released hold lets later work proceed with no issues
+ok 1 - a released hold lets later work proceed with no issues
+  ---
+  duration_ms: 10.5209
+  type: 'test'
+  ...
+# Subtest: work past an unreleased hold, a release by someone not on the list, and a release before completion are reported and the hold stays
+ok 2 - work past an unreleased hold, a release by someone not on the list, and a release before completion are reported and the hold stays
+  ---
+  duration_ms: 0.9409
+  type: 'test'
+  ...
+# Subtest: times in different time zones are compared as moments
+ok 3 - times in different time zones are compared as moments
+  ---
+  duration_ms: 0.3187
+  type: 'test'
+  ...
+# Subtest: bad values are refused in plain words naming the row and field
+ok 4 - bad values are refused in plain words naming the row and field
+  ---
+  duration_ms: 3.1957
+  type: 'test'
+  ...
+# Subtest: blank step rows are skipped and an older saved draft without them still opens
+ok 5 - blank step rows are skipped and an older saved draft without them still opens
+  ---
+  duration_ms: 0.3556
+  type: 'test'
+  ...
+# Subtest: each inspection issue reads as one plain sentence
+ok 6 - each inspection issue reads as one plain sentence
+  ---
+  duration_ms: 0.6972
+  type: 'test'
+  ...
+# Subtest: F-06: a release resting on a confirmed, unchanged inspection record lets later work proceed, and the record is listed
+ok 7 - F-06: a release resting on a confirmed, unchanged inspection record lets later work proceed, and the record is listed
+  ---
+  duration_ms: 0.5642
+  type: 'test'
+  ...
+# Subtest: F-06: a release whose record is not confirmed, is marked older, has changed or is gone does not count, so later work is past an unreleased hold
+ok 8 - F-06: a release whose record is not confirmed, is marked older, has changed or is gone does not count, so later work is past an unreleased hold
+  ---
+  duration_ms: 0.851
+  type: 'test'
+  ...
+# Subtest: F-06: a typed release with no record behaves as before, and an older draft opens without records
+ok 9 - F-06: a typed release with no record behaves as before, and an older draft opens without records
+  ---
+  duration_ms: 0.4876
+  type: 'test'
+  ...
+# Subtest: F-06 finding 6: a confirmed inspection record whose file is missing, changed or not yet checked on this device does not release the hold
+ok 10 - F-06 finding 6: a confirmed inspection record whose file is missing, changed or not yet checked on this device does not release the hold
+  ---
+  duration_ms: 1.315
+  type: 'test'
+  ...
+# Subtest: a later hold that is released does not lift the block of an earlier unreleased hold
+not ok 11 - a later hold that is released does not lift the block of an earlier unreleased hold
+  ---
+  duration_ms: 3.1415
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-quality\\src\\studio\\industries\\construction\\inspectionHoldOrder.test.ts:24:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    null !== 'H1'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'H1'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/inspectionHoldOrder.test.ts:32:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.start (node:internal/test_runner/test:1242:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: a later unreleased hold does not take over from the first one
+not ok 12 - a later unreleased hold does not take over from the first one
+  ---
+  duration_ms: 0.3847
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-quality\\src\\studio\\industries\\construction\\inspectionHoldOrder.test.ts:41:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'H2' !== 'H1'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'H1'
+  actual: 'H2'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/inspectionHoldOrder.test.ts:47:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: a hold that is not done yet still blocks, and a released hold before it does not matter
+ok 13 - a hold that is not done yet still blocks, and a released hold before it does not matter
+  ---
+  duration_ms: 0.6357
+  type: 'test'
+  ...
+# Subtest: a release that does not count (unauthorised, or before completion) keeps blocking even after a later released hold
+not ok 14 - a release that does not count (unauthorised, or before completion) keeps blocking even after a later released hold
+  ---
+  duration_ms: 0.2151
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-quality\\src\\studio\\industries\\construction\\inspectionHoldOrder.test.ts:64:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    null !== 'H1'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'H1'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/inspectionHoldOrder.test.ts:70:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: when every hold is released the plan is not blocked
+ok 15 - when every hold is released the plan is not blocked
+  ---
+  duration_ms: 0.1565
+  type: 'test'
+  ...
+# Subtest: work done before a hold's release names that hold
+not ok 16 - work done before a hold's release names that hold
+  ---
+  duration_ms: 0.3279
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-quality\\src\\studio\\industries\\construction\\inspectionHoldOrder.test.ts:95:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'step-completed-before-previous-hold-release:S2:'
+    -   'step-completed-before-previous-hold-release:S2:H1'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'step-completed-before-previous-hold-release:S2:H1'
+  actual:
+    0: 'step-completed-before-previous-hold-release:S2:'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/inspectionHoldOrder.test.ts:100:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: with several released holds, the work names the most recent released hold it preceded
+not ok 17 - with several released holds, the work names the most recent released hold it preceded
+  ---
+  duration_ms: 0.221
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-quality\\src\\studio\\industries\\construction\\inspectionHoldOrder.test.ts:104:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'step-completed-before-previous-hold-release:S3:'
+    -   'step-completed-before-previous-hold-release:S3:H2'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'step-completed-before-previous-hold-release:S3:H2'
+  actual:
+    0: 'step-completed-before-previous-hold-release:S3:'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/inspectionHoldOrder.test.ts:110:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: the sentences the worksheet shows name the hold in both cases
+not ok 18 - the sentences the worksheet shows name the hold in both cases
+  ---
+  duration_ms: 9.0125
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-quality\\src\\studio\\industries\\construction\\inspectionHoldOrder.test.ts:118:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'Step S2 was completed before hold point  was released.'
+    -   'Step S2 was completed before hold point H1 was released.'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'Step S2 was completed before hold point H1 was released.'
+  actual:
+    0: 'Step S2 was completed before hold point  was released.'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/inspectionHoldOrder.test.ts:123:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: a released hold lets later work proceed with no issues
+ok 19 - a released hold lets later work proceed with no issues
+  ---
+  duration_ms: 3.1275
+  type: 'test'
+  ...
+# Subtest: work done past an unreleased hold is reported and the plan stays blocked at it
+ok 20 - work done past an unreleased hold is reported and the plan stays blocked at it
+  ---
+  duration_ms: 0.2621
+  type: 'test'
+  ...
+# Subtest: a not-yet-done step after an open hold is fine, the plan is just blocked
+ok 21 - a not-yet-done step after an open hold is fine, the plan is just blocked
+  ---
+  duration_ms: 0.1365
+  type: 'test'
+  ...
+# Subtest: a release by someone not on the list does not lift the hold
+ok 22 - a release by someone not on the list does not lift the hold
+  ---
+  duration_ms: 0.167
+  type: 'test'
+  ...
+# Subtest: a release before the hold was completed is reported and does not lift it
+ok 23 - a release before the hold was completed is reported and does not lift it
+  ---
+  duration_ms: 0.1574
+  type: 'test'
+  ...
+# Subtest: a release on a hold that was never completed is reported
+ok 24 - a release on a hold that was never completed is reported
+  ---
+  duration_ms: 0.1122
+  type: 'test'
+  ...
+# Subtest: a step completed before the previous hold was released is reported
+not ok 25 - a step completed before the previous hold was released is reported
+  ---
+  duration_ms: 0.8632
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-quality\\src\\studio\\industries\\construction\\inspectionTestPlan.test.ts:67:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        {
+    +     holdStepId: '',
+    -     holdStepId: 'S1',
+          kind: 'step-completed-before-previous-hold-release',
+          stepId: 'S2'
+        }
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      kind: 'step-completed-before-previous-hold-release'
+      stepId: 'S2'
+      holdStepId: 'S1'
+  actual:
+    0:
+      kind: 'step-completed-before-previous-hold-release'
+      stepId: 'S2'
+      holdStepId: ''
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/inspectionTestPlan.test.ts:72:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: witness and surveillance steps never block
+ok 26 - witness and surveillance steps never block
+  ---
+  duration_ms: 0.1359
+  type: 'test'
+  ...
+# Subtest: duplicate step ids are reported once; releaser names match as exact text
+ok 27 - duplicate step ids are reported once; releaser names match as exact text
+  ---
+  duration_ms: 0.1908
+  type: 'test'
+  ...
+# Subtest: a completed step with no named person, a release on a non-hold, empty plans and extra keys are rejected, input unchanged
+ok 28 - a completed step with no named person, a release on a non-hold, empty plans and extra keys are rejected, input unchanged
+  ---
+  duration_ms: 0.8594
+  type: 'test'
+  ...
+# Subtest: times in different time zones are compared as moments, not as text
+ok 29 - times in different time zones are compared as moments, not as text
+  ---
+  duration_ms: 0.216
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 22
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 422.5009

@@ -1,0 +1,410 @@
+{
+  "schema": "xray.electrical.n14-same-day-scenario/v1",
+  "startedAt": "2026-11-08T10:39:31.936Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "headless": true,
+  "source": {
+    "branch": "feature/fix-electrical-n14-1108",
+    "commit": "1261d1a71d452e07691824e9fb9014f937bcc6a6",
+    "fileStatus": ""
+  },
+  "fixture": "Synthetic: one required insulation resistance test on C1 (limit labelled not a standard), two results dated the same day, one in-date instrument; no source plan, no external standard.",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "browser-is-headless",
+          "pass": true
+        },
+        {
+          "id": "seed-written-to-the-saved-draft",
+          "pass": true
+        },
+        {
+          "id": "step1-handover-complete-the-later-entry-is-judged",
+          "pass": true,
+          "detail": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Results dated the same day: For the insul"
+        },
+        {
+          "id": "step1-the-page-names-the-judged-and-the-set-aside-result (goes red on the source before the fix)",
+          "pass": true,
+          "detail": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside."
+        },
+        {
+          "id": "step1-the-judging-note-carries-the-same-day-rule",
+          "pass": true,
+          "detail": "C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling."
+        },
+        {
+          "id": "step1-same-day-list-is-inside-the-captured-view",
+          "pass": true
+        },
+        {
+          "id": "step1-no-sideways-overflow-of-the-page",
+          "pass": true,
+          "detail": 0
+        },
+        {
+          "id": "step2-handover-not-complete-the-failing-lower-entry-is-judged",
+          "pass": true,
+          "detail": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance "
+        },
+        {
+          "id": "step2-the-page-still-names-R2-as-judged-and-R1-as-set-aside",
+          "pass": true,
+          "detail": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and "
+        },
+        {
+          "id": "step2-same-day-list-is-inside-the-captured-view",
+          "pass": true
+        },
+        {
+          "id": "step3-the-finding-says-it-looks-like-the-required-test (goes red on the source before the fix)",
+          "pass": true,
+          "detail": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R3 is for the insulation resistance test on circuit c1, which is not on your list of required tests. It differs from the required insulation resistance test on circuit C1 only in letter case or invisible characters. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the sa"
+        },
+        {
+          "id": "step3-an-earlier-dated-result-is-not-a-same-day-case",
+          "pass": true,
+          "detail": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R3 is for the insulation resistance test on circuit c1, which is not on your list of required tests. It differs from the required insulation resistance test on circuit C1 only in letter case or invisible characters. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the sa"
+        },
+        {
+          "id": "step3-finding-is-inside-the-captured-view",
+          "pass": true
+        },
+        {
+          "id": "step4-the-clause-explains-a-circuit-that-reads-the-same-on-screen",
+          "pass": true,
+          "detail": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R3 is for the insulation resistance test on circuit C1\u200b, which is not on your list of required tests. It differs from the required insulation resistance test on circuit C1 only in letter case or invisible characters. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the s"
+        },
+        {
+          "id": "step4-finding-is-inside-the-captured-view",
+          "pass": true
+        },
+        {
+          "id": "step4-no-sideways-overflow-of-the-page",
+          "pass": true,
+          "detail": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-same-day-complete-and-named.png",
+          "label": "Two results on one day, the passing one lower in the list: complete, and the page names R2 as judged and R1 as set aside",
+          "width": 1280,
+          "height": 800,
+          "bytes": 161921,
+          "sha256": "2c8c2b834c314ea50aae038b9cb7c0931300314c1f10a0473c2ee680073d73fd"
+        },
+        {
+          "file": "runs/desktop-1280x800/02-same-day-not-complete-and-named.png",
+          "label": "The two values swapped: R2, lower in the list, is judged and fails; the page still says R2 is judged and R1 is set aside",
+          "width": 1280,
+          "height": 800,
+          "bytes": 162718,
+          "sha256": "5518e5bbd686d9e8de9be58835514f0e34d1e2c9fca49fc883f34996c0f299df"
+        },
+        {
+          "file": "runs/desktop-1280x800/03-lower-case-circuit-looks-like-the-required-test.png",
+          "label": "A result for c1 against the required C1: the finding says they differ only in letter case or invisible characters",
+          "width": 1280,
+          "height": 800,
+          "bytes": 165280,
+          "sha256": "7d3be4c06d3468de19ecb37dddbb76d66c141b2d669824affae1d830ec6ddf2b"
+        },
+        {
+          "file": "runs/desktop-1280x800/04-invisible-character-explained.png",
+          "label": "A result for 'C1' plus an invisible character: the page says the two differ only in an invisible character",
+          "width": 1280,
+          "height": 800,
+          "bytes": 165274,
+          "sha256": "1288f9cef948f7d77526b31479032079baa3d497705857a612964cae4cb484dd"
+        }
+      ],
+      "texts": {
+        "step1": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling.",
+        "step2": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling.",
+        "step3": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R3 is for the insulation resistance test on circuit c1, which is not on your list of required tests. It differs from the required insulation resistance test on circuit C1 only in letter case or invisible characters. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling.",
+        "step4": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R3 is for the insulation resistance test on circuit C1\u200b, which is not on your list of required tests. It differs from the required insulation resistance test on circuit C1 only in letter case or invisible characters. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling."
+      }
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "browser-is-headless",
+          "pass": true
+        },
+        {
+          "id": "seed-written-to-the-saved-draft",
+          "pass": true
+        },
+        {
+          "id": "step1-handover-complete-the-later-entry-is-judged",
+          "pass": true,
+          "detail": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Results dated the same day: For the insul"
+        },
+        {
+          "id": "step1-the-page-names-the-judged-and-the-set-aside-result (goes red on the source before the fix)",
+          "pass": true,
+          "detail": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside."
+        },
+        {
+          "id": "step1-the-judging-note-carries-the-same-day-rule",
+          "pass": true,
+          "detail": "C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling."
+        },
+        {
+          "id": "step1-same-day-list-is-inside-the-captured-view",
+          "pass": true
+        },
+        {
+          "id": "step1-no-sideways-overflow-of-the-page",
+          "pass": true,
+          "detail": 0
+        },
+        {
+          "id": "step2-handover-not-complete-the-failing-lower-entry-is-judged",
+          "pass": true,
+          "detail": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance "
+        },
+        {
+          "id": "step2-the-page-still-names-R2-as-judged-and-R1-as-set-aside",
+          "pass": true,
+          "detail": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and "
+        },
+        {
+          "id": "step2-same-day-list-is-inside-the-captured-view",
+          "pass": true
+        },
+        {
+          "id": "step3-the-finding-says-it-looks-like-the-required-test (goes red on the source before the fix)",
+          "pass": true,
+          "detail": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R3 is for the insulation resistance test on circuit c1, which is not on your list of required tests. It differs from the required insulation resistance test on circuit C1 only in letter case or invisible characters. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the sa"
+        },
+        {
+          "id": "step3-an-earlier-dated-result-is-not-a-same-day-case",
+          "pass": true,
+          "detail": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R3 is for the insulation resistance test on circuit c1, which is not on your list of required tests. It differs from the required insulation resistance test on circuit C1 only in letter case or invisible characters. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the sa"
+        },
+        {
+          "id": "step3-finding-is-inside-the-captured-view",
+          "pass": true
+        },
+        {
+          "id": "step4-the-clause-explains-a-circuit-that-reads-the-same-on-screen",
+          "pass": true,
+          "detail": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R3 is for the insulation resistance test on circuit C1\u200b, which is not on your list of required tests. It differs from the required insulation resistance test on circuit C1 only in letter case or invisible characters. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the s"
+        },
+        {
+          "id": "step4-finding-is-inside-the-captured-view",
+          "pass": true
+        },
+        {
+          "id": "step4-no-sideways-overflow-of-the-page",
+          "pass": true,
+          "detail": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-same-day-complete-and-named.png",
+          "label": "Two results on one day, the passing one lower in the list: complete, and the page names R2 as judged and R1 as set aside",
+          "width": 834,
+          "height": 1112,
+          "bytes": 122435,
+          "sha256": "5ad7d59e8fc119d4e2e97e9bd3c264b43eac15bf466beca7c9c6487cdcaa6fbd"
+        },
+        {
+          "file": "runs/tablet-834x1112/02-same-day-not-complete-and-named.png",
+          "label": "The two values swapped: R2, lower in the list, is judged and fails; the page still says R2 is judged and R1 is set aside",
+          "width": 834,
+          "height": 1112,
+          "bytes": 123362,
+          "sha256": "012429a45c1de7b70643551c4eb38b7e2cd9707666928803d5f3d32611ec90ee"
+        },
+        {
+          "file": "runs/tablet-834x1112/03-lower-case-circuit-looks-like-the-required-test.png",
+          "label": "A result for c1 against the required C1: the finding says they differ only in letter case or invisible characters",
+          "width": 834,
+          "height": 1112,
+          "bytes": 130030,
+          "sha256": "f57f2a6d6577c70e36e50aa178f6e16e9e44b641391cada7de3a98383766e6c9"
+        },
+        {
+          "file": "runs/tablet-834x1112/04-invisible-character-explained.png",
+          "label": "A result for 'C1' plus an invisible character: the page says the two differ only in an invisible character",
+          "width": 834,
+          "height": 1112,
+          "bytes": 129983,
+          "sha256": "f7ce4582d52baceb90145c81ed724e72c35da6d9430def46047da895050c2fe0"
+        }
+      ],
+      "texts": {
+        "step1": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling.",
+        "step2": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling.",
+        "step3": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R3 is for the insulation resistance test on circuit c1, which is not on your list of required tests. It differs from the required insulation resistance test on circuit C1 only in letter case or invisible characters. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling.",
+        "step4": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R3 is for the insulation resistance test on circuit C1\u200b, which is not on your list of required tests. It differs from the required insulation resistance test on circuit C1 only in letter case or invisible characters. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling."
+      }
+    },
+    {
+      "viewport": {
+        "name": "phone-look-390x844",
+        "width": 390,
+        "height": 844
+      },
+      "checks": [
+        {
+          "id": "browser-is-headless",
+          "pass": true
+        },
+        {
+          "id": "seed-written-to-the-saved-draft",
+          "pass": true
+        },
+        {
+          "id": "step1-handover-complete-the-later-entry-is-judged",
+          "pass": true,
+          "detail": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Results dated the same day: For the insul"
+        },
+        {
+          "id": "step1-the-page-names-the-judged-and-the-set-aside-result (goes red on the source before the fix)",
+          "pass": true,
+          "detail": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside."
+        },
+        {
+          "id": "step1-the-judging-note-carries-the-same-day-rule",
+          "pass": true,
+          "detail": "C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling."
+        },
+        {
+          "id": "step1-same-day-list-is-inside-the-captured-view",
+          "pass": true
+        },
+        {
+          "id": "step1-no-sideways-overflow-of-the-page",
+          "pass": true,
+          "detail": 0
+        },
+        {
+          "id": "step2-handover-not-complete-the-failing-lower-entry-is-judged",
+          "pass": true,
+          "detail": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance "
+        },
+        {
+          "id": "step2-the-page-still-names-R2-as-judged-and-R1-as-set-aside",
+          "pass": true,
+          "detail": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and "
+        },
+        {
+          "id": "step2-same-day-list-is-inside-the-captured-view",
+          "pass": true
+        },
+        {
+          "id": "step3-the-finding-says-it-looks-like-the-required-test (goes red on the source before the fix)",
+          "pass": true,
+          "detail": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R3 is for the insulation resistance test on circuit c1, which is not on your list of required tests. It differs from the required insulation resistance test on circuit C1 only in letter case or invisible characters. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the sa"
+        },
+        {
+          "id": "step3-an-earlier-dated-result-is-not-a-same-day-case",
+          "pass": true,
+          "detail": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R3 is for the insulation resistance test on circuit c1, which is not on your list of required tests. It differs from the required insulation resistance test on circuit C1 only in letter case or invisible characters. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the sa"
+        },
+        {
+          "id": "step3-finding-is-inside-the-captured-view",
+          "pass": true
+        },
+        {
+          "id": "step4-the-clause-explains-a-circuit-that-reads-the-same-on-screen",
+          "pass": true,
+          "detail": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R3 is for the insulation resistance test on circuit C1\u200b, which is not on your list of required tests. It differs from the required insulation resistance test on circuit C1 only in letter case or invisible characters. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the s"
+        },
+        {
+          "id": "step4-finding-is-inside-the-captured-view",
+          "pass": true
+        },
+        {
+          "id": "step4-no-sideways-overflow-of-the-page",
+          "pass": true,
+          "detail": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/phone-look-390x844/01-same-day-complete-and-named.png",
+          "label": "Two results on one day, the passing one lower in the list: complete, and the page names R2 as judged and R1 as set aside",
+          "width": 390,
+          "height": 844,
+          "bytes": 71544,
+          "sha256": "2ccb9ac77421c99afeba07a9f6ae5071965b1cfa6f9e2a7efc8639a4b5a1086f"
+        },
+        {
+          "file": "runs/phone-look-390x844/02-same-day-not-complete-and-named.png",
+          "label": "The two values swapped: R2, lower in the list, is judged and fails; the page still says R2 is judged and R1 is set aside",
+          "width": 390,
+          "height": 844,
+          "bytes": 72590,
+          "sha256": "bcb088358a7095807d72ba3413b56db4a96023f186fea4d416238cfda9e04207"
+        },
+        {
+          "file": "runs/phone-look-390x844/03-lower-case-circuit-looks-like-the-required-test.png",
+          "label": "A result for c1 against the required C1: the finding says they differ only in letter case or invisible characters",
+          "width": 390,
+          "height": 844,
+          "bytes": 75443,
+          "sha256": "3814730ae0902b06596b78de5d804ca89f18cb4172d68b66e2fc5a598b41b18e"
+        },
+        {
+          "file": "runs/phone-look-390x844/04-invisible-character-explained.png",
+          "label": "A result for 'C1' plus an invisible character: the page says the two differ only in an invisible character",
+          "width": 390,
+          "height": 844,
+          "bytes": 75957,
+          "sha256": "818bff55dd860a687c2624934b8c901a015a2d2bb033ba5fce7b404e0e4c5261"
+        }
+      ],
+      "texts": {
+        "step1": "Test records and handover Handover complete: 1 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. No issues reported by this check. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling.",
+        "step2": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling.",
+        "step3": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R3 is for the insulation resistance test on circuit c1, which is not on your list of required tests. It differs from the required insulation resistance test on circuit C1 only in letter case or invisible characters. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling.",
+        "step4": "Test records and handover Handover not complete: 0 of 1 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result R3 is for the insulation resistance test on circuit C1\u200b, which is not on your list of required tests. It differs from the required insulation resistance test on circuit C1 only in letter case or invisible characters. Test result R2: 0.4 is not at least your limit of 1. Results dated the same day: For the insulation resistance test on circuit C1, results R1 and R2 are both dated 2026-10-01. R2, lower in the list, is judged; R1 is set aside. Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside. This holds no limits and no test methods of its own and is not a certificate. Not included: test methods, pass limits, certification, retest scheduling."
+      }
+    }
+  ],
+  "browserErrors": [],
+  "httpFailures": [],
+  "finishedAt": "2026-11-08T10:39:52.295Z",
+  "verdict": "passed",
+  "failure": null,
+  "summary": [
+    {
+      "viewport": "desktop-1280x800",
+      "checks": 16,
+      "passed": 16,
+      "screenshots": 4
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "checks": 16,
+      "passed": 16,
+      "screenshots": 4
+    },
+    {
+      "viewport": "phone-look-390x844",
+      "checks": 16,
+      "passed": 16,
+      "screenshots": 4
+    }
+  ]
+}

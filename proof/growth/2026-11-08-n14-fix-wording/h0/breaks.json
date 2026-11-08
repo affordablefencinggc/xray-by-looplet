@@ -1,0 +1,156 @@
+{
+  "files": [
+    "src/studio/industries/electrical/testHandover.ts",
+    "src/studio/industries/electrical/electricalIssueText.ts"
+  ],
+  "originalSha256": {
+    "src/studio/industries/electrical/testHandover.ts": "0e87e7d484c13a8686cc3a8500694ded4b1adc026cf37d95dd38a8746232acf7",
+    "src/studio/industries/electrical/electricalIssueText.ts": "8eec00ee306f6c66810cc4af017a1c5c5353474c8e1bf5a10b5dfcc2ef8309c6"
+  },
+  "baseline": {
+    "status": 0,
+    "failed": [],
+    "passLine": "36",
+    "failLine": "0"
+  },
+  "results": [
+    {
+      "id": "T1-same-day-tie-keeps-the-first-entry-for-the-verdict",
+      "file": "src/studio/industries/electrical/testHandover.ts",
+      "caught": true,
+      "failing": 1,
+      "failedTests": [
+        "two results for one test on the same day: the one lower in the list is judged and the other is named as set aside; the verdict does not change"
+      ]
+    },
+    {
+      "id": "T2-a-later-date-does-not-start-a-new-same-day-group",
+      "file": "src/studio/industries/electrical/testHandover.ts",
+      "caught": true,
+      "failing": 2,
+      "failedTests": [
+        "two results for one test on the same day: the one lower in the list is judged and the other is named as set aside; the verdict does not change",
+        "same-day results are named only for results that share the latest date; a repeated result id is not one of them"
+      ]
+    },
+    {
+      "id": "T3-an-earlier-dated-result-also-takes-the-verdict",
+      "file": "src/studio/industries/electrical/testHandover.ts",
+      "caught": true,
+      "failing": 1,
+      "failedTests": [
+        "a result dated earlier than the one already judged never takes over, wherever it stands in the list"
+      ]
+    },
+    {
+      "id": "T4-a-single-result-counts-as-a-same-day-case",
+      "file": "src/studio/industries/electrical/testHandover.ts",
+      "caught": true,
+      "failing": 3,
+      "failedTests": [
+        "two results for one test on the same day: the one lower in the list is judged and the other is named as set aside; the verdict does not change",
+        "same-day results are named only for results that share the latest date; a repeated result id is not one of them",
+        "a result dated earlier than the one already judged never takes over, wherever it stands in the list"
+      ]
+    },
+    {
+      "id": "T5-the-first-in-the-group-is-named-as-judged",
+      "file": "src/studio/industries/electrical/testHandover.ts",
+      "caught": true,
+      "failing": 2,
+      "failedTests": [
+        "two results for one test on the same day: the one lower in the list is judged and the other is named as set aside; the verdict does not change",
+        "same-day results are named only for results that share the latest date; a repeated result id is not one of them"
+      ]
+    },
+    {
+      "id": "T6-look-alike-ignores-letter-case-no-longer",
+      "file": "src/studio/industries/electrical/testHandover.ts",
+      "caught": true,
+      "failing": 1,
+      "failedTests": [
+        "a result that differs from a required test only in letter case or invisible characters says what it looks like"
+      ]
+    },
+    {
+      "id": "T7-look-alike-ignores-invisible-characters-no-longer",
+      "file": "src/studio/industries/electrical/testHandover.ts",
+      "caught": true,
+      "failing": 1,
+      "failedTests": [
+        "a result that differs from a required test only in letter case or invisible characters says what it looks like"
+      ]
+    },
+    {
+      "id": "T8-look-alike-compares-the-circuit-only",
+      "file": "src/studio/industries/electrical/testHandover.ts",
+      "caught": true,
+      "failing": 1,
+      "failedTests": [
+        "a result that is simply for another circuit or test carries no look-alike, and matching stays exact"
+      ]
+    },
+    {
+      "id": "T9-the-judging-note-loses-the-same-day-rule",
+      "file": "src/studio/industries/electrical/testHandover.ts",
+      "caught": true,
+      "failing": 1,
+      "failedTests": [
+        "the judging note says which result is judged when a test has several, including two on the same day"
+      ]
+    },
+    {
+      "id": "T10-the-same-day-sentence-says-both-for-three-results",
+      "file": "src/studio/industries/electrical/testHandover.ts",
+      "caught": true,
+      "failing": 1,
+      "failedTests": [
+        "the same-day sentence names the test, the date, the judged result and every result set aside"
+      ]
+    },
+    {
+      "id": "T11-the-same-day-sentence-says-is-for-two-set-aside",
+      "file": "src/studio/industries/electrical/testHandover.ts",
+      "caught": true,
+      "failing": 1,
+      "failedTests": [
+        "the same-day sentence names the test, the date, the judged result and every result set aside"
+      ]
+    },
+    {
+      "id": "T12-the-same-day-list-is-not-returned",
+      "file": "src/studio/industries/electrical/testHandover.ts",
+      "caught": true,
+      "failing": 3,
+      "failedTests": [
+        "two results for one test on the same day: the one lower in the list is judged and the other is named as set aside; the verdict does not change",
+        "same-day results are named only for results that share the latest date; a repeated result id is not one of them",
+        "a result dated earlier than the one already judged never takes over, wherever it stands in the list"
+      ]
+    },
+    {
+      "id": "S1-the-look-alike-clause-is-never-added-to-the-sentence",
+      "file": "src/studio/industries/electrical/electricalIssueText.ts",
+      "caught": true,
+      "failing": 1,
+      "failedTests": [
+        "an unrequired test result that looks like a required test says how the two differ"
+      ]
+    },
+    {
+      "id": "S2-the-clause-names-the-result-not-the-required-circuit",
+      "file": "src/studio/industries/electrical/electricalIssueText.ts",
+      "caught": true,
+      "failing": 1,
+      "failedTests": [
+        "an unrequired test result that looks like a required test says how the two differ"
+      ]
+    }
+  ],
+  "after": {
+    "status": 0,
+    "failed": [],
+    "passLine": "36",
+    "failLine": "0"
+  }
+}

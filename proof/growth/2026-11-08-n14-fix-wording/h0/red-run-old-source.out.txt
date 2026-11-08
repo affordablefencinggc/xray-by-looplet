@@ -1,0 +1,221 @@
+ok each known electrical issue reads as one plain sentence naming what to look at (1.7469ms)
+ok phase imbalance issue names the board, phases, user threshold, source and exact way (0.1168ms)
+ok controls I/O findings name the supplied identifiers and sources (0.0995ms)
+ok telecom findings name the unresolved identifiers and supplied sources (0.1437ms)
+ok security schedule findings name supplied device identifiers and sources (0.0695ms)
+ok the lighting issues read as plain sentences too (0.09ms)
+ok the protection issues read as plain sentences too (0.1636ms)
+ok the earthing issues read as plain sentences too (0.0893ms)
+ok earthing criteria document findings say which link or review detail to fix (0.0914ms)
+not ok an unrequired test result that looks like a required test says how the two differ (0.7248ms)
+ok the test record issues read as plain sentences too (0.1325ms)
+ok the solar, battery and charging issues read as plain sentences too (0.1126ms)
+ok a way used twice still reads sensibly when the circuit list is missing (0.0483ms)
+ok an issue this does not know is still shown by its kind and fields, never hidden or blank (0.0588ms)
+ok no known sentence contains raw JSON or the issue kind (0.1185ms)
+ok each circuit-to-board join issue reads as one plain sentence (0.0701ms)
+ok each circuit identity issue reads as one plain sentence (0.1033ms)
+ok phase reconciliation issues name the circuit, board, way and phase in one sentence (0.0402ms)
+ok instrumentation schedule findings read as actionable sentences (0.1208ms)
+ok a reused controls terminal identifies its device, terminal, mappings, sources and next step (0.0508ms)
+ok every required test recorded, in limits, in unit and with an in-date instrument completes the handover (4.3308ms)
+ok at-least and at-most limits: equal passes, one step the wrong way fails (1.0597ms)
+ok a required test with no result is reported and the handover is incomplete (0.6003ms)
+ok a result in another unit is reported and never converted (0.4087ms)
+ok an instrument due on the test day is in date; the day after is expired; unknown instruments are reported (0.7595ms)
+ok with several results for one test the latest test date is judged, so a retest after a failure can pass (0.5469ms)
+ok a result for a test nobody required, and test types matched as exact text (0.249ms)
+ok duplicate requirements, result ids and instruments are reported once (0.1723ms)
+ok negative or missing measurements, impossible dates, empty requirements and extra keys are rejected, input unchanged (1.4572ms)
+not ok the judging note says which result is judged when a test has several, including two on the same day (0.8411ms)
+not ok two results for one test on the same day: the one lower in the list is judged and the other is named as set aside; the verdict does not change (0.685ms)
+not ok same-day results are named only for results that share the latest date; a repeated result id is not one of them (0.8656ms)
+not ok a result dated earlier than the one already judged never takes over, wherever it stands in the list (0.2733ms)
+not ok the same-day sentence names the test, the date, the judged result and every result set aside (0.0788ms)
+not ok a result that differs from a required test only in letter case or invisible characters says what it looks like (0.2602ms)
+ok a result that is simply for another circuit or test carries no look-alike, and matching stays exact (0.1895ms)
+info tests 36
+info suites 0
+info pass 29
+info fail 7
+info cancelled 0
+info skipped 0
+info todo 0
+info duration_ms 194.1761
+
+not ok failing tests:
+
+test at src\studio\industries\electrical\electricalIssueText.test.ts:104:1
+not ok an unrequired test result that looks like a required test says how the two differ (0.7248ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Test result R1 is for the insulation test on circuit c1, which is not on your list of required tests.'
+  - 'Test result R1 is for the insulation test on circuit c1, which is not on your list of required tests. It differs from the required insulation test on circuit C1 only in letter case or invisible characters.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/electricalIssueText.test.ts:105:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Test result R1 is for the insulation test on circuit c1, which is not on your list of required tests.',
+    expected: 'Test result R1 is for the insulation test on circuit c1, which is not on your list of required tests. It differs from the required insulation test on circuit C1 only in letter case or invisible characters.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\testHandover.test.ts:94:1
+not ok the judging note says which result is judged when a test has several, including two on the same day (0.8411ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/testHandover.test.ts:95:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'Where a test has several results the latest test date is the one judged. If two are dated the same day, the one lower in the list is judged and the other is set aside.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\testHandover.test.ts:101:1
+not ok two results for one test on the same day: the one lower in the list is judged and the other is named as set aside; the verdict does not change (0.685ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - [
+  -   {
+  -     circuitId: 'C1',
+  -     judgedResultId: 'R3',
+  -     setAsideResultIds: [
+  -       'R1'
+  -     ],
+  -     testType: 'insulation',
+  -     testedOn: '2026-10-20'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/testHandover.test.ts:105:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [ { circuitId: 'C1', testType: 'insulation', testedOn: '2026-10-20', judgedResultId: 'R3', setAsideResultIds: [Array] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\testHandover.test.ts:111:1
+not ok same-day results are named only for results that share the latest date; a repeated result id is not one of them (0.8656ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - [
+  -   {
+  -     circuitId: 'C1',
+  -     judgedResultId: 'R3',
+  -     setAsideResultIds: [
+  -       'R2'
+  -     ],
+  -     testType: 'insulation',
+  -     testedOn: '2026-10-20'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/testHandover.test.ts:113:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [ { circuitId: 'C1', testType: 'insulation', testedOn: '2026-10-20', judgedResultId: 'R3', setAsideResultIds: [Array] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\testHandover.test.ts:121:1
+not ok a result dated earlier than the one already judged never takes over, wherever it stands in the list (0.2733ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  
+  undefined !== []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/testHandover.test.ts:125:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\testHandover.test.ts:131:1
+not ok the same-day sentence names the test, the date, the judged result and every result set aside (0.0788ms)
+  TypeError: handover.sameDayResultSentence is not a function
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/testHandover.test.ts:133:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\testHandover.test.ts:142:1
+not ok a result that differs from a required test only in letter case or invisible characters says what it looks like (0.2602ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      circuitId: 'c1',
+      kind: 'result-for-unrequired-test',
+  -   looksLike: {
+  -     circuitId: 'C1',
+  -     testType: 'insulation'
+  -   },
+      resultId: 'R1',
+      testType: 'insulation'
+    }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/industries/electrical/testHandover.test.ts:145:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'result-for-unrequired-test', resultId: 'R1', circuitId: 'c1', testType: 'insulation' },
+    expected: { kind: 'result-for-unrequired-test', resultId: 'R1', circuitId: 'c1', testType: 'insulation', looksLike: { circuitId: 'C1', testType: 'insulation' } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

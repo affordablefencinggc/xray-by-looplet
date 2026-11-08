@@ -159,8 +159,12 @@ export function electricalIssueSentence(issue: Issue): string {
       return `Test result ${num(issue.resultId)} is listed more than once. Only the first entry is used.`;
     case "duplicate-instrument-id":
       return `Instrument ${num(issue.instrumentId)} is listed more than once. Only the first entry is used.`;
-    case "result-for-unrequired-test":
-      return `Test result ${num(issue.resultId)} is for the ${num(issue.testType)} test on circuit ${num(issue.circuitId)}, which is not on your list of required tests.`;
+    case "result-for-unrequired-test": {
+      const unrequired = `Test result ${num(issue.resultId)} is for the ${num(issue.testType)} test on circuit ${num(issue.circuitId)}, which is not on your list of required tests.`;
+      if (typeof issue.looksLike !== "object" || issue.looksLike === null) return unrequired;
+      const required = issue.looksLike as Record<string, unknown>;
+      return `${unrequired} It differs from the required ${num(required.testType)} test on circuit ${num(required.circuitId)} only in letter case or invisible characters.`;
+    }
     case "required-test-has-no-result":
       return `The ${num(issue.testType)} test on circuit ${num(issue.circuitId)} is required but has no result.`;
     case "unit-differs-from-limit":

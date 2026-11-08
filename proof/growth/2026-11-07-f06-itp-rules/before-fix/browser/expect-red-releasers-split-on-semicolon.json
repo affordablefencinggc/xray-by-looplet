@@ -1,0 +1,695 @@
+{
+  "schema": "xray.f06.itp-rules/v1",
+  "mode": "expect-red:releasers-split-on-semicolon",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-07T11:10:02.804Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "2f2a5576e9e71ad1612781f9eca30651ff7bae71",
+    "branch": "feature/proof-f13-f06-1107",
+    "changes": "",
+    "changesAfterRun": ""
+  },
+  "harness": {
+    "file": "browser/f06-itp-rules.mjs",
+    "sha256": "41185b06c042b935b37839b6e16555dd269fa15fc6e53c4ddaf996ecd997bcb9"
+  },
+  "expected": {
+    "state1": {
+      "summary": "6 steps, 2 hold points. No hold point is blocking later work.",
+      "lines": []
+    },
+    "state2": {
+      "summary": "6 steps, 2 hold points. Work after hold point H3 is blocked until it is completed and released.",
+      "lines": [
+        "Hold point H3 was released by surveyor, who is not on the list of people who may release a hold. The hold stays in force.",
+        "Step S4 is recorded as done while hold point H3 before it has not been released."
+      ]
+    },
+    "state3": {
+      "summary": "6 steps, 2 hold points. Work after hold point H3 is blocked until it is completed and released.",
+      "lines": [
+        "Hold point H3 is dated as released before it was completed. The hold stays in force.",
+        "Step S4 is recorded as done while hold point H3 before it has not been released."
+      ]
+    },
+    "state4": {
+      "summary": "6 steps, 2 hold points. No hold point is blocking later work.",
+      "lines": [
+        "Step S4 was completed before hold point  was released."
+      ]
+    },
+    "state5": {
+      "summary": "6 steps, 2 hold points. No hold point is blocking later work.",
+      "lines": [
+        "Step S4 is listed more than once. Only the first entry is counted."
+      ]
+    },
+    "state6": {
+      "summary": "8 steps, 3 hold points. Work after hold point H5 is blocked until it is completed and released.",
+      "lines": [
+        "Step S4 is listed more than once. Only the first entry is counted.",
+        "Step S6 is recorded as done while hold point H5 before it has not been released."
+      ]
+    },
+    "bulk": {
+      "summary": "500 steps, 250 hold points. No hold point is blocking later work.",
+      "lines": [
+        "Step HB279 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB278 is recorded as done while hold point HB277 before it has not been released."
+      ]
+    },
+    "bulkRemoved3": {
+      "summary": "497 steps, 248 hold points. No hold point is blocking later work.",
+      "lines": [
+        "Step HB279 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB278 is recorded as done while hold point HB277 before it has not been released."
+      ]
+    }
+  },
+  "input": "Playwright locator clicks (trusted pointer events), typing and native select choice; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "empty-plan-refused-in-words",
+          "pass": true
+        },
+        {
+          "id": "state1-clean-plan-release-times-compared-as-moments",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '6 steps, 2 hold points. Work after hold point H3 is blocked until it is completed and released.'\n- '6 steps, 2 hold points. No hold point is blocking later work.'\n"
+        },
+        {
+          "id": "state2-release-by-a-name-in-another-case-keeps-the-hold",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'Hold point H1 was released by Engineer, who is not on the list of people who may release a hold. The hold stays in force.',\n    'Hold point H3 was released by surveyor, who is not on the list of people who may release a hold. The hold stays in force.',\n+   'Step H3 is recorded as done while hold point H1 before it has not been released.',\n    'Step S4 is recorded as done while hold point H3 before it has not been released.',\n+   'Step W2 is recorded as done while hold point H1 before it has not been released.'\n  ]\n"
+        },
+        {
+          "id": "state3-release-before-completion-in-another-zone-keeps-the-hold",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'Hold point H1 was released by Engineer, who is not on the list of people who may release a hold. The hold stays in force.',\n    'Hold point H3 is dated as released before it was completed. The hold stays in force.',\n+   'Hold point H3 was released by Surveyor, who is not on the list of people who may release a hold. The hold stays in force.',\n+   'Step H3 is recorded as done while hold point H1 before it has not been released.',\n    'Step S4 is recorded as done while hold point H3 before it has not been released.',\n+   'Step W2 is recorded as done while hold point H1 before it has not been released.'\n  ]\n"
+        },
+        {
+          "id": "state4-work-before-the-release-is-reported-and-the-hold-lifts",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '6 steps, 2 hold points. Work after hold point H3 is blocked until it is completed and released.'\n- '6 steps, 2 hold points. No hold point is blocking later work.'\n"
+        },
+        {
+          "id": "observation-the-early-work-sentence-has-no-hold-id",
+          "pass": false,
+          "message": "Hold point H1 was released by Engineer, who is not on the list of people who may release a hold. The hold stays in force.\n+ actual - expected\n\n+ 'Hold point H1 was released by Engineer, who is not on the list of people who may release a hold. The hold stays in force.'\n- 'Step S4 was completed before hold point was released.'\n"
+        },
+        {
+          "id": "state5-duplicate-step-counted-once",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '6 steps, 2 hold points. Work after hold point H3 is blocked until it is completed and released.'\n- '6 steps, 2 hold points. No hold point is blocking later work.'\n"
+        },
+        {
+          "id": "state6-an-unreleased-hold-blocks-later-work",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'Hold point H1 was released by Engineer, who is not on the list of people who may release a hold. The hold stays in force.',\n+   'Hold point H3 was released by Surveyor, who is not on the list of people who may release a hold. The hold stays in force.',\n+   'Step H3 is recorded as done while hold point H1 before it has not been released.',\n    'Step S4 is listed more than once. Only the first entry is counted.',\n+   'Step S4 is recorded as done while hold point H3 before it has not been released.',\n    'Step S6 is recorded as done while hold point H5 before it has not been released.',\n+   'Step W2 is recorded as done while hold point H1 before it has not been released.'\n  ]\n"
+        },
+        {
+          "id": "half-typed-release-refused-in-words",
+          "pass": true,
+          "what": "H5 released by Engineer with no time",
+          "error": "Step 8 release time: enter the date and time with its time zone, like 2026-10-20T09:30:00+10:00."
+        },
+        {
+          "id": "release-on-a-witness-step-refused-in-words",
+          "pass": true,
+          "what": "W2 released by Engineer",
+          "error": "Step 4: only a hold point can be released. Set the type to hold, or clear the release."
+        },
+        {
+          "id": "time-without-a-zone-refused-in-words",
+          "pass": true,
+          "what": "S1 completed at 2026-10-20T09:30:00",
+          "error": "Step 1 completion time: enter a real date and time with its time zone, like 2026-10-20T09:30:00+10:00."
+        },
+        {
+          "id": "after-the-refusals-the-same-result",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'Hold point H1 was released by Engineer, who is not on the list of people who may release a hold. The hold stays in force.',\n+   'Hold point H3 was released by Surveyor, who is not on the list of people who may release a hold. The hold stays in force.',\n+   'Step H3 is recorded as done while hold point H1 before it has not been released.',\n    'Step S4 is listed more than once. Only the first entry is counted.',\n+   'Step S4 is recorded as done while hold point H3 before it has not been released.',\n    'Step S6 is recorded as done while hold point H5 before it has not been released.',\n+   'Step W2 is recorded as done while hold point H1 before it has not been released.'\n  ]\n"
+        },
+        {
+          "id": "reload-keeps-the-plan-and-the-result",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'Hold point H1 was released by Engineer, who is not on the list of people who may release a hold. The hold stays in force.',\n+   'Hold point H3 was released by Surveyor, who is not on the list of people who may release a hold. The hold stays in force.',\n+   'Step H3 is recorded as done while hold point H1 before it has not been released.',\n    'Step S4 is listed more than once. Only the first entry is counted.',\n+   'Step S4 is recorded as done while hold point H3 before it has not been released.',\n    'Step S6 is recorded as done while hold point H5 before it has not been released.',\n+   'Step W2 is recorded as done while hold point H1 before it has not been released.'\n  ]\n"
+        },
+        {
+          "id": "five-hundred-step-plan-matches-the-rule",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '500 steps, 250 hold points. Work after hold point HB499 is blocked until it is completed and released.'\n- '500 steps, 250 hold points. No hold point is blocking later work.'\n"
+        },
+        {
+          "id": "observation-the-headline-forgets-an-earlier-unreleased-hold",
+          "pass": false,
+          "message": "500 steps, 250 hold points. Work after hold point HB499 is blocked until it is completed and released.\n+ actual - expected\n\n+ '500 steps, 250 hold points. Work after hold point HB499 is blocked until it is completed and released.'\n- '500 steps, 250 hold points. No hold point is blocking later work.'\n"
+        },
+        {
+          "id": "five-hundred-step-plan-fits-the-page",
+          "pass": true,
+          "docWidth": 1280,
+          "innerWidth": 1280,
+          "sectionRight": 818
+        },
+        {
+          "id": "removing-three-steps-changes-the-result",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '497 steps, 248 hold points. Work after hold point HB499 is blocked until it is completed and released.'\n- '497 steps, 248 hold points. No hold point is blocking later work.'\n"
+        },
+        {
+          "id": "restore-brings-back-the-plan-and-the-result",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '500 steps, 250 hold points. Work after hold point HB499 is blocked until it is completed and released.'\n- '500 steps, 250 hold points. No hold point is blocking later work.'\n"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/desktop-1280x800/01-empty-refused.png",
+          "label": "A plan and two releasers with no step: refused in one sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 112151,
+          "sha256": "5aef5bdfb7b1c92bb91905896ac4a414e8e7d0a15f171f5b64327945d2cac6f7",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/desktop-1280x800/02-state1-clean.png",
+          "label": "Six steps, two holds, times in +10:00, Z and -05:00: every release is after its completion as a moment, so no hold blocks later work and no issue is reported",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 149712,
+          "sha256": "5d9610ba89e7bb9dd4a294a475924bb09a44be9ead13bac978a84a6e3b2dbfc7",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/desktop-1280x800/03-state2-lowercase-name.png",
+          "label": "H3 released by surveyor (the list says Surveyor): the hold stays, S4 is reported as done past it, work after H3 is blocked",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 149470,
+          "sha256": "faaaf2b0f3645569a5eae472fc664a8f69a687417563b2de956568c6ff6cdd49",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/desktop-1280x800/04-state3-early-release.png",
+          "label": "H3 released at 2026-10-20T12:00:00+13:00: as a moment that is before H3 was completed, so the hold stays in force even though the text sorts later",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 149452,
+          "sha256": "da1911a5e72bb73935104c847114ca9cb39c66df527bb082fbcb696b684dff66",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/desktop-1280x800/05-state4-work-before-release.png",
+          "label": "H3 released at 13:00+10:00 (03:00Z) after its completion, but S4 was done at 12:30+10:00: the hold no longer blocks, the sentence reads 'before hold point was released' with no hold id",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 149712,
+          "sha256": "5d9610ba89e7bb9dd4a294a475924bb09a44be9ead13bac978a84a6e3b2dbfc7",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/desktop-1280x800/06-state5-duplicate.png",
+          "label": "A second step with the id S4: listed more than once, only the first is counted (6 steps, not 7)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 149159,
+          "sha256": "1857249e523472227f758ed3c45fbae1944f2386c62ddcdf6e41a4ebb6b1cb43",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/desktop-1280x800/07-state6-blocked.png",
+          "label": "H5 is neither completed nor released and S6 was done after it: work after H5 is blocked and S6 is reported as done past it",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 151930,
+          "sha256": "5d9a063b58b254a8a38c6b97444a5dcbdd3837b746a54fe5f16aba8620e6d61d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/desktop-1280x800/08-half-typed-release.png",
+          "label": "A release with a name and no time: refused in a sentence, nothing is drawn",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 115055,
+          "sha256": "edcd09fbf67a4c92f77ebc4b59d8ff1390839eac8cfd8b138bff066cddd4c8bf",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/desktop-1280x800/09-after-reload.png",
+          "label": "After a reload: the same plan, releasers and result",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 152177,
+          "sha256": "794376b1bc8ab180fe9c92140c5eee41e361f093937282dd5f3659e6b13a09dc",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/desktop-1280x800/10-five-hundred-steps.png",
+          "label": "Five hundred steps, hold HB277 never released: the two steps done past it are named, yet the headline reads that no hold blocks later work, because the later released hold HB279 clears it (an observation)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 188094,
+          "sha256": "2fe43e455b7e56892921d22e66201a8cfaa3fe4a798805142c8efd5daa9f835a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/desktop-1280x800/11-three-steps-removed.png",
+          "label": "Three steps removed after the backup (the state the restore must undo)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 189482,
+          "sha256": "30456e7eb201a83a64d0ef9c6570a7a85bafc0a51ca174445f769b87eee7ca0e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/desktop-1280x800/12-after-restore.png",
+          "label": "After restoring the backup: all five hundred steps and the same result",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 188335,
+          "sha256": "4777c7b87f723c0a090d03b97868bf468e5d432b2e4e27e42bb2e0d1e9ed71d2",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "failure": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "empty-plan-refused-in-words",
+          "pass": true
+        },
+        {
+          "id": "state1-clean-plan-release-times-compared-as-moments",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '6 steps, 2 hold points. Work after hold point H3 is blocked until it is completed and released.'\n- '6 steps, 2 hold points. No hold point is blocking later work.'\n"
+        },
+        {
+          "id": "state2-release-by-a-name-in-another-case-keeps-the-hold",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'Hold point H1 was released by Engineer, who is not on the list of people who may release a hold. The hold stays in force.',\n    'Hold point H3 was released by surveyor, who is not on the list of people who may release a hold. The hold stays in force.',\n+   'Step H3 is recorded as done while hold point H1 before it has not been released.',\n    'Step S4 is recorded as done while hold point H3 before it has not been released.',\n+   'Step W2 is recorded as done while hold point H1 before it has not been released.'\n  ]\n"
+        },
+        {
+          "id": "state3-release-before-completion-in-another-zone-keeps-the-hold",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'Hold point H1 was released by Engineer, who is not on the list of people who may release a hold. The hold stays in force.',\n    'Hold point H3 is dated as released before it was completed. The hold stays in force.',\n+   'Hold point H3 was released by Surveyor, who is not on the list of people who may release a hold. The hold stays in force.',\n+   'Step H3 is recorded as done while hold point H1 before it has not been released.',\n    'Step S4 is recorded as done while hold point H3 before it has not been released.',\n+   'Step W2 is recorded as done while hold point H1 before it has not been released.'\n  ]\n"
+        },
+        {
+          "id": "state4-work-before-the-release-is-reported-and-the-hold-lifts",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '6 steps, 2 hold points. Work after hold point H3 is blocked until it is completed and released.'\n- '6 steps, 2 hold points. No hold point is blocking later work.'\n"
+        },
+        {
+          "id": "observation-the-early-work-sentence-has-no-hold-id",
+          "pass": false,
+          "message": "Hold point H1 was released by Engineer, who is not on the list of people who may release a hold. The hold stays in force.\n+ actual - expected\n\n+ 'Hold point H1 was released by Engineer, who is not on the list of people who may release a hold. The hold stays in force.'\n- 'Step S4 was completed before hold point was released.'\n"
+        },
+        {
+          "id": "state5-duplicate-step-counted-once",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '6 steps, 2 hold points. Work after hold point H3 is blocked until it is completed and released.'\n- '6 steps, 2 hold points. No hold point is blocking later work.'\n"
+        },
+        {
+          "id": "state6-an-unreleased-hold-blocks-later-work",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'Hold point H1 was released by Engineer, who is not on the list of people who may release a hold. The hold stays in force.',\n+   'Hold point H3 was released by Surveyor, who is not on the list of people who may release a hold. The hold stays in force.',\n+   'Step H3 is recorded as done while hold point H1 before it has not been released.',\n    'Step S4 is listed more than once. Only the first entry is counted.',\n+   'Step S4 is recorded as done while hold point H3 before it has not been released.',\n    'Step S6 is recorded as done while hold point H5 before it has not been released.',\n+   'Step W2 is recorded as done while hold point H1 before it has not been released.'\n  ]\n"
+        },
+        {
+          "id": "half-typed-release-refused-in-words",
+          "pass": true,
+          "what": "H5 released by Engineer with no time",
+          "error": "Step 8 release time: enter the date and time with its time zone, like 2026-10-20T09:30:00+10:00."
+        },
+        {
+          "id": "release-on-a-witness-step-refused-in-words",
+          "pass": true,
+          "what": "W2 released by Engineer",
+          "error": "Step 4: only a hold point can be released. Set the type to hold, or clear the release."
+        },
+        {
+          "id": "time-without-a-zone-refused-in-words",
+          "pass": true,
+          "what": "S1 completed at 2026-10-20T09:30:00",
+          "error": "Step 1 completion time: enter a real date and time with its time zone, like 2026-10-20T09:30:00+10:00."
+        },
+        {
+          "id": "after-the-refusals-the-same-result",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'Hold point H1 was released by Engineer, who is not on the list of people who may release a hold. The hold stays in force.',\n+   'Hold point H3 was released by Surveyor, who is not on the list of people who may release a hold. The hold stays in force.',\n+   'Step H3 is recorded as done while hold point H1 before it has not been released.',\n    'Step S4 is listed more than once. Only the first entry is counted.',\n+   'Step S4 is recorded as done while hold point H3 before it has not been released.',\n    'Step S6 is recorded as done while hold point H5 before it has not been released.',\n+   'Step W2 is recorded as done while hold point H1 before it has not been released.'\n  ]\n"
+        },
+        {
+          "id": "reload-keeps-the-plan-and-the-result",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'Hold point H1 was released by Engineer, who is not on the list of people who may release a hold. The hold stays in force.',\n+   'Hold point H3 was released by Surveyor, who is not on the list of people who may release a hold. The hold stays in force.',\n+   'Step H3 is recorded as done while hold point H1 before it has not been released.',\n    'Step S4 is listed more than once. Only the first entry is counted.',\n+   'Step S4 is recorded as done while hold point H3 before it has not been released.',\n    'Step S6 is recorded as done while hold point H5 before it has not been released.',\n+   'Step W2 is recorded as done while hold point H1 before it has not been released.'\n  ]\n"
+        },
+        {
+          "id": "five-hundred-step-plan-matches-the-rule",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '500 steps, 250 hold points. Work after hold point HB499 is blocked until it is completed and released.'\n- '500 steps, 250 hold points. No hold point is blocking later work.'\n"
+        },
+        {
+          "id": "observation-the-headline-forgets-an-earlier-unreleased-hold",
+          "pass": false,
+          "message": "500 steps, 250 hold points. Work after hold point HB499 is blocked until it is completed and released.\n+ actual - expected\n\n+ '500 steps, 250 hold points. Work after hold point HB499 is blocked until it is completed and released.'\n- '500 steps, 250 hold points. No hold point is blocking later work.'\n"
+        },
+        {
+          "id": "five-hundred-step-plan-fits-the-page",
+          "pass": true,
+          "docWidth": 834,
+          "innerWidth": 834,
+          "sectionRight": 780
+        },
+        {
+          "id": "removing-three-steps-changes-the-result",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '497 steps, 248 hold points. Work after hold point HB499 is blocked until it is completed and released.'\n- '497 steps, 248 hold points. No hold point is blocking later work.'\n"
+        },
+        {
+          "id": "restore-brings-back-the-plan-and-the-result",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '500 steps, 250 hold points. Work after hold point HB499 is blocked until it is completed and released.'\n- '500 steps, 250 hold points. No hold point is blocking later work.'\n"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/tablet-834x1112/01-empty-refused.png",
+          "label": "A plan and two releasers with no step: refused in one sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 84541,
+          "sha256": "6c028b740c0c19833e6c8c10b9d2c66565fe1ad64e36bfd4e3e1b0f100a5640a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/tablet-834x1112/02-state1-clean.png",
+          "label": "Six steps, two holds, times in +10:00, Z and -05:00: every release is after its completion as a moment, so no hold blocks later work and no issue is reported",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 104683,
+          "sha256": "a813b46697e4f09b0b5b2dbac372fcc7664289e12eceebabdf24ee137b990f5e",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/tablet-834x1112/03-state2-lowercase-name.png",
+          "label": "H3 released by surveyor (the list says Surveyor): the hold stays, S4 is reported as done past it, work after H3 is blocked",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 104483,
+          "sha256": "985fb983e9414ef80d5e65f077159b5222e8180679c0e2c30d0cfb0cf4a518ce",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/tablet-834x1112/04-state3-early-release.png",
+          "label": "H3 released at 2026-10-20T12:00:00+13:00: as a moment that is before H3 was completed, so the hold stays in force even though the text sorts later",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 108013,
+          "sha256": "9d3b2c4a21eb59b283c55e3faae43f1ee60124b8868dbd35933200fb11ab17f8",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/tablet-834x1112/05-state4-work-before-release.png",
+          "label": "H3 released at 13:00+10:00 (03:00Z) after its completion, but S4 was done at 12:30+10:00: the hold no longer blocks, the sentence reads 'before hold point was released' with no hold id",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 104683,
+          "sha256": "a813b46697e4f09b0b5b2dbac372fcc7664289e12eceebabdf24ee137b990f5e",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/tablet-834x1112/06-state5-duplicate.png",
+          "label": "A second step with the id S4: listed more than once, only the first is counted (6 steps, not 7)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 107634,
+          "sha256": "b6b313906a337ef2cf9a09f827f0e47a9a53a030362202c7374087df1cc7997f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/tablet-834x1112/07-state6-blocked.png",
+          "label": "H5 is neither completed nor released and S6 was done after it: work after H5 is blocked and S6 is reported as done past it",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 109259,
+          "sha256": "1b436f53cb0159cbc9831ed16d68d2854acdec6fd5b4000c4828d72221c138e3",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/tablet-834x1112/08-half-typed-release.png",
+          "label": "A release with a name and no time: refused in a sentence, nothing is drawn",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 86772,
+          "sha256": "3b061bdc9e7285816dc8cbda7836429ad75c1a158979e6c01a72dfa0384435fe",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/tablet-834x1112/09-after-reload.png",
+          "label": "After a reload: the same plan, releasers and result",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 109486,
+          "sha256": "443b19486869e5c761fc883dd343dd2d6274e7318752126587ddb8fd0abb9c80",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/tablet-834x1112/10-five-hundred-steps.png",
+          "label": "Five hundred steps, hold HB277 never released: the two steps done past it are named, yet the headline reads that no hold blocks later work, because the later released hold HB279 clears it (an observation)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 228112,
+          "sha256": "5e1a73c674d2b2a33719be20c24c5aa77407042b6764ca323e586e13657a577a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/tablet-834x1112/11-three-steps-removed.png",
+          "label": "Three steps removed after the backup (the state the restore must undo)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 228938,
+          "sha256": "93efc043238d787dbe76143fd46a53b0e07b379b56de9e3f04f06ed3a0ff1abf",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-releasers-split-on-semicolon/tablet-834x1112/12-after-restore.png",
+          "label": "After restoring the backup: all five hundred steps and the same result",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 228350,
+          "sha256": "dc95a7f33763cd43dc0eb8b92a9028b52d3179db56d0ce32fc9ceb714704634c",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "failure": null
+    }
+  ],
+  "browserErrors": [],
+  "observations": [],
+  "break": {
+    "variant": "releasers-split-on-semicolon",
+    "layer": "the list of releasers (constructionForm.ts)",
+    "why": "the people who may release a hold are split on semicolons, so the typed list is one name",
+    "predictedToFail": [
+      "after-the-refusals-the-same-result",
+      "five-hundred-step-plan-matches-the-rule",
+      "observation-the-early-work-sentence-has-no-hold-id",
+      "observation-the-headline-forgets-an-earlier-unreleased-hold",
+      "reload-keeps-the-plan-and-the-result",
+      "removing-three-steps-changes-the-result",
+      "restore-brings-back-the-plan-and-the-result",
+      "state1-clean-plan-release-times-compared-as-moments",
+      "state2-release-by-a-name-in-another-case-keeps-the-hold",
+      "state3-release-before-completion-in-another-zone-keeps-the-hold",
+      "state4-work-before-the-release-is-reported-and-the-hold-lifts",
+      "state5-duplicate-step-counted-once",
+      "state6-an-unreleased-hold-blocks-later-work"
+    ],
+    "edits": [
+      {
+        "file": "src/studio/industries/construction/constructionForm.ts",
+        "find": "const releasers = parsed.itpReleasers.split(\",\")",
+        "replace": "const releasers = parsed.itpReleasers.split(\";\")"
+      }
+    ],
+    "servedModuleChangedBeforeFirstPageLoad": true,
+    "diffWhileBroken": "diff --git a/src/studio/industries/construction/constructionForm.ts b/src/studio/industries/construction/constructionForm.ts\nindex c4fcd0126..14f39a0e2 100644\n--- a/src/studio/industries/construction/constructionForm.ts\n+++ b/src/studio/industries/construction/constructionForm.ts\n@@ -746,7 +746,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec\n     const releaseRecords: ConstructionReleaseRecord[] = [];\n     if (itpRows.length === 0 && parsed.itpPlanId.trim() === \"\" && parsed.itpReleasers.trim() === \"\") return null;\n     if (itpRows.length === 0) throw Error(\"Inspection test plan: enter at least one step.\");\n-    const releasers = parsed.itpReleasers.split(\",\").map((name) => name.trim()).filter((name) => name !== \"\");\n+    const releasers = parsed.itpReleasers.split(\";\").map((name) => name.trim()).filter((name) => name !== \"\");\n     if (releasers.length === 0) throw Error(\"Inspection test plan people who may release a hold: enter at least one name, separated by commas.\");\n     const itpChecked = checkInspectionTestPlan({\n       planId: requiredText(parsed.itpPlanId, \"Inspection test plan id\"),",
+    "restored": [
+      {
+        "file": "src/studio/industries/construction/constructionForm.ts",
+        "originalSha256": "26dcfbb8448f0b0435dd8829541df3a9f2180fdb434a9c0c393093cb01c335f5",
+        "restoredSha256": "26dcfbb8448f0b0435dd8829541df3a9f2180fdb434a9c0c393093cb01c335f5",
+        "identical": true,
+        "blob": "c4fcd01267f57a578f3620f7ca3229b5b938c8fb",
+        "headBlob": "c4fcd01267f57a578f3620f7ca3229b5b938c8fb"
+      }
+    ],
+    "perRun": [
+      {
+        "name": "desktop-1280x800",
+        "predictedToFail": [
+          "after-the-refusals-the-same-result",
+          "five-hundred-step-plan-matches-the-rule",
+          "observation-the-early-work-sentence-has-no-hold-id",
+          "observation-the-headline-forgets-an-earlier-unreleased-hold",
+          "reload-keeps-the-plan-and-the-result",
+          "removing-three-steps-changes-the-result",
+          "restore-brings-back-the-plan-and-the-result",
+          "state1-clean-plan-release-times-compared-as-moments",
+          "state2-release-by-a-name-in-another-case-keeps-the-hold",
+          "state3-release-before-completion-in-another-zone-keeps-the-hold",
+          "state4-work-before-the-release-is-reported-and-the-hold-lifts",
+          "state5-duplicate-step-counted-once",
+          "state6-an-unreleased-hold-blocks-later-work"
+        ],
+        "failedChecks": [
+          "after-the-refusals-the-same-result",
+          "five-hundred-step-plan-matches-the-rule",
+          "observation-the-early-work-sentence-has-no-hold-id",
+          "observation-the-headline-forgets-an-earlier-unreleased-hold",
+          "reload-keeps-the-plan-and-the-result",
+          "removing-three-steps-changes-the-result",
+          "restore-brings-back-the-plan-and-the-result",
+          "state1-clean-plan-release-times-compared-as-moments",
+          "state2-release-by-a-name-in-another-case-keeps-the-hold",
+          "state3-release-before-completion-in-another-zone-keeps-the-hold",
+          "state4-work-before-the-release-is-reported-and-the-hold-lifts",
+          "state5-duplicate-step-counted-once",
+          "state6-an-unreleased-hold-blocks-later-work"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "passedChecks": 5,
+        "totalChecks": 18,
+        "threw": null
+      },
+      {
+        "name": "tablet-834x1112",
+        "predictedToFail": [
+          "after-the-refusals-the-same-result",
+          "five-hundred-step-plan-matches-the-rule",
+          "observation-the-early-work-sentence-has-no-hold-id",
+          "observation-the-headline-forgets-an-earlier-unreleased-hold",
+          "reload-keeps-the-plan-and-the-result",
+          "removing-three-steps-changes-the-result",
+          "restore-brings-back-the-plan-and-the-result",
+          "state1-clean-plan-release-times-compared-as-moments",
+          "state2-release-by-a-name-in-another-case-keeps-the-hold",
+          "state3-release-before-completion-in-another-zone-keeps-the-hold",
+          "state4-work-before-the-release-is-reported-and-the-hold-lifts",
+          "state5-duplicate-step-counted-once",
+          "state6-an-unreleased-hold-blocks-later-work"
+        ],
+        "failedChecks": [
+          "after-the-refusals-the-same-result",
+          "five-hundred-step-plan-matches-the-rule",
+          "observation-the-early-work-sentence-has-no-hold-id",
+          "observation-the-headline-forgets-an-earlier-unreleased-hold",
+          "reload-keeps-the-plan-and-the-result",
+          "removing-three-steps-changes-the-result",
+          "restore-brings-back-the-plan-and-the-result",
+          "state1-clean-plan-release-times-compared-as-moments",
+          "state2-release-by-a-name-in-another-case-keeps-the-hold",
+          "state3-release-before-completion-in-another-zone-keeps-the-hold",
+          "state4-work-before-the-release-is-reported-and-the-hold-lifts",
+          "state5-duplicate-step-counted-once",
+          "state6-an-unreleased-hold-blocks-later-work"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "passedChecks": 5,
+        "totalChecks": 18,
+        "threw": null
+      }
+    ]
+  },
+  "completedAt": "2026-11-07T11:12:28.578Z",
+  "result": "EXPECTED-RED-CONFIRMED"
+}

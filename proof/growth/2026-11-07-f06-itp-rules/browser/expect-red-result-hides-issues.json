@@ -1,0 +1,1137 @@
+{
+  "schema": "xray.f06.itp-rules/v1",
+  "mode": "expect-red:result-hides-issues",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-08T10:26:31.257Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "b47afbb5ccc80849e6c8554c66ade0946ed1caea",
+    "branch": "feature/proof-f13-f06-1107",
+    "changes": "",
+    "changesAfterRun": ""
+  },
+  "harness": {
+    "file": "browser/f06-itp-rules.mjs",
+    "sha256": "25c75b3ac4cbb7c22b7325b2b2239aa73dadbe66400270eccd459bfa197e2a30"
+  },
+  "expected": {
+    "state1": {
+      "summary": "6 steps, 2 hold points. No hold point is blocking later work.",
+      "lines": []
+    },
+    "state2": {
+      "summary": "6 steps, 2 hold points. Work after hold point H3 is blocked until it is completed and released.",
+      "lines": [
+        "Hold point H3 was released by surveyor, who is not on the list of people who may release a hold. The hold stays in force.",
+        "Step S4 is recorded as done while hold point H3 before it has not been released."
+      ]
+    },
+    "state3": {
+      "summary": "6 steps, 2 hold points. Work after hold point H3 is blocked until it is completed and released.",
+      "lines": [
+        "Hold point H3 is dated as released before it was completed. The hold stays in force.",
+        "Step S4 is recorded as done while hold point H3 before it has not been released."
+      ]
+    },
+    "state4": {
+      "summary": "6 steps, 2 hold points. No hold point is blocking later work.",
+      "lines": [
+        "Step S4 was completed before hold point H3 was released."
+      ]
+    },
+    "state5": {
+      "summary": "6 steps, 2 hold points. No hold point is blocking later work.",
+      "lines": [
+        "Step S4 is listed more than once. Only the first entry is counted."
+      ]
+    },
+    "state6": {
+      "summary": "8 steps, 3 hold points. Work after hold point H5 is blocked until it is completed and released.",
+      "lines": [
+        "Step S4 is listed more than once. Only the first entry is counted.",
+        "Step S6 is recorded as done while hold point H5 before it has not been released."
+      ]
+    },
+    "bulk": {
+      "summary": "500 steps, 250 hold points. Work after hold point HB277 is blocked until it is completed and released.",
+      "lines": [
+        "Step HB279 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB281 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB283 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB285 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB287 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB289 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB291 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB293 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB295 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB297 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB299 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB301 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB303 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB305 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB307 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB309 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB311 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB313 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB315 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB317 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB319 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB321 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB323 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB325 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB327 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB329 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB331 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB333 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB335 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB337 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB339 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB341 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB343 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB345 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB347 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB349 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB351 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB353 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB355 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB357 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB359 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB361 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB363 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB365 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB367 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB369 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB371 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB373 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB375 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB377 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB379 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB381 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB383 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB385 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB387 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB389 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB391 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB393 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB395 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB397 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB399 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB401 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB403 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB405 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB407 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB409 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB411 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB413 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB415 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB417 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB419 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB421 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB423 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB425 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB427 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB429 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB431 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB433 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB435 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB437 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB439 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB441 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB443 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB445 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB447 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB449 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB451 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB453 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB455 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB457 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB459 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB461 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB463 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB465 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB467 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB469 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB471 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB473 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB475 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB477 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB479 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB481 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB483 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB485 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB487 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB489 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB491 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB493 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB495 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB497 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB499 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB278 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB280 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB282 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB284 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB286 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB288 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB290 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB292 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB294 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB296 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB298 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB300 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB302 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB304 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB306 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB308 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB310 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB312 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB314 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB316 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB318 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB320 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB322 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB324 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB326 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB328 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB330 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB332 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB334 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB336 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB338 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB340 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB342 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB344 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB346 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB348 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB350 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB352 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB354 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB356 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB358 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB360 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB362 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB364 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB366 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB368 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB370 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB372 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB374 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB376 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB378 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB380 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB382 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB384 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB386 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB388 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB390 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB392 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB394 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB396 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB398 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB400 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB402 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB404 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB406 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB408 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB410 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB412 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB414 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB416 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB418 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB420 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB422 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB424 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB426 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB428 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB430 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB432 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB434 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB436 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB438 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB440 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB442 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB444 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB446 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB448 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB450 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB452 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB454 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB456 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB458 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB460 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB462 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB464 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB466 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB468 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB470 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB472 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB474 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB476 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB478 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB480 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB482 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB484 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB486 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB488 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB490 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB492 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB494 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB496 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB498 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB500 is recorded as done while hold point HB277 before it has not been released."
+      ]
+    },
+    "bulkRemoved3": {
+      "summary": "497 steps, 248 hold points. Work after hold point HB277 is blocked until it is completed and released.",
+      "lines": [
+        "Step HB279 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB281 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB283 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB285 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB287 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB289 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB291 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB293 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB295 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB297 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB299 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB301 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB303 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB305 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB307 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB309 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB311 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB313 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB315 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB317 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB319 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB321 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB323 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB325 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB327 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB329 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB331 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB333 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB335 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB337 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB339 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB341 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB343 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB345 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB347 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB349 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB351 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB353 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB355 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB357 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB359 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB361 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB363 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB365 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB367 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB369 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB371 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB373 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB375 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB377 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB379 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB381 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB383 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB385 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB387 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB389 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB391 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB393 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB395 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB397 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB399 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB401 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB403 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB405 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB407 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB409 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB411 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB413 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB415 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB417 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB419 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB421 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB423 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB425 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB427 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB429 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB431 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB433 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB435 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB437 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB439 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB441 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB443 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB445 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB447 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB449 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB451 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB453 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB455 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB457 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB459 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB461 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB463 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB465 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB467 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB469 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB471 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB473 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB475 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB477 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB479 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB481 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB483 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB485 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB487 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB489 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB491 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB493 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB495 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB497 is recorded as done while hold point HB277 before it has not been released.",
+        "Step HB499 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB278 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB280 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB282 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB284 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB286 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB288 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB290 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB292 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB294 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB296 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB298 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB300 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB302 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB304 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB306 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB308 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB310 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB312 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB314 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB316 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB318 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB320 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB322 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB324 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB326 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB328 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB330 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB332 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB334 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB336 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB338 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB340 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB342 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB344 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB346 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB348 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB350 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB352 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB354 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB356 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB358 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB360 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB362 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB364 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB366 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB368 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB370 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB372 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB374 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB376 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB378 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB380 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB382 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB384 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB386 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB388 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB390 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB392 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB394 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB396 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB398 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB400 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB402 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB404 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB406 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB408 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB410 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB412 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB414 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB416 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB418 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB420 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB422 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB424 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB426 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB428 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB430 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB432 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB434 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB436 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB438 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB440 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB442 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB444 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB446 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB448 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB450 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB452 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB454 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB456 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB458 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB460 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB462 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB464 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB466 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB468 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB470 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB472 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB474 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB476 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB478 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB480 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB482 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB484 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB486 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB488 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB490 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB492 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB494 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB496 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB498 is recorded as done while hold point HB277 before it has not been released.",
+        "Step SB500 is recorded as done while hold point HB277 before it has not been released."
+      ]
+    }
+  },
+  "input": "Playwright locator clicks (trusted pointer events), typing and native select choice; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "empty-plan-refused-in-words",
+          "pass": true
+        },
+        {
+          "id": "state1-clean-plan-release-times-compared-as-moments",
+          "pass": false,
+          "message": "reads 'No issues reported by this check.'\n\nfalse !== true\n"
+        },
+        {
+          "id": "state2-release-by-a-name-in-another-case-keeps-the-hold",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Hold point H3 was released by surveyor, who is not on the list of people who may release a hold. The hold stays in force.',\n-   'Step S4 is recorded as done while hold point H3 before it has not been released.'\n- ]\n"
+        },
+        {
+          "id": "state3-release-before-completion-in-another-zone-keeps-the-hold",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Hold point H3 is dated as released before it was completed. The hold stays in force.',\n-   'Step S4 is recorded as done while hold point H3 before it has not been released.'\n- ]\n"
+        },
+        {
+          "id": "state4-work-before-the-release-is-reported-and-the-hold-lifts",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Step S4 was completed before hold point H3 was released.'\n- ]\n"
+        },
+        {
+          "id": "state4-the-early-work-sentence-names-the-hold",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'Step S4 was completed before hold point H3 was released.'\n"
+        },
+        {
+          "id": "state5-duplicate-step-counted-once",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Step S4 is listed more than once. Only the first entry is counted.'\n- ]\n"
+        },
+        {
+          "id": "state6-an-unreleased-hold-blocks-later-work",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Step S4 is listed more than once. Only the first entry is counted.',\n-   'Step S6 is recorded as done while hold point H5 before it has not been released.'\n- ]\n"
+        },
+        {
+          "id": "half-typed-release-refused-in-words",
+          "pass": true,
+          "what": "H5 released by Engineer with no time",
+          "error": "Step 8 release time: enter the date and time with its time zone, like 2026-10-20T09:30:00+10:00."
+        },
+        {
+          "id": "release-on-a-witness-step-refused-in-words",
+          "pass": true,
+          "what": "W2 released by Engineer",
+          "error": "Step 4: only a hold point can be released. Set the type to hold, or clear the release."
+        },
+        {
+          "id": "time-without-a-zone-refused-in-words",
+          "pass": true,
+          "what": "S1 completed at 2026-10-20T09:30:00",
+          "error": "Step 1 completion time: enter a real date and time with its time zone, like 2026-10-20T09:30:00+10:00."
+        },
+        {
+          "id": "after-the-refusals-the-same-result",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Step S4 is listed more than once. Only the first entry is counted.',\n-   'Step S6 is recorded as done while hold point H5 before it has not been released.'\n- ]\n"
+        },
+        {
+          "id": "reload-keeps-the-plan-and-the-result",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Step S4 is listed more than once. Only the first entry is counted.',\n-   'Step S6 is recorded as done while hold point H5 before it has not been released.'\n- ]\n"
+        },
+        {
+          "id": "five-hundred-step-plan-matches-the-rule",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Step HB279 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB281 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB283 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB285 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB287 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB289 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB291 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB293 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB295 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB297 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB299 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB301 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB303 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB305 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB307 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB309 i"
+        },
+        {
+          "id": "five-hundred-step-headline-names-the-first-unreleased-hold",
+          "pass": false,
+          "message": "Step HB279 is recorded as done while hold point HB277 before it has not been released."
+        },
+        {
+          "id": "five-hundred-step-plan-fits-the-page",
+          "pass": true,
+          "docWidth": 1280,
+          "innerWidth": 1280,
+          "sectionRight": 818
+        },
+        {
+          "id": "removing-three-steps-changes-the-result",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Step HB279 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB281 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB283 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB285 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB287 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB289 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB291 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB293 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB295 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB297 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB299 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB301 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB303 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB305 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB307 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB309 i"
+        },
+        {
+          "id": "restore-brings-back-the-plan-and-the-result",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Step HB279 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB281 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB283 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB285 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB287 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB289 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB291 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB293 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB295 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB297 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB299 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB301 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB303 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB305 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB307 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB309 i"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-result-hides-issues/desktop-1280x800/01-empty-refused.png",
+          "label": "A plan and two releasers with no step: refused in one sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 112151,
+          "sha256": "5aef5bdfb7b1c92bb91905896ac4a414e8e7d0a15f171f5b64327945d2cac6f7",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/desktop-1280x800/02-state1-clean.png",
+          "label": "Six steps, two holds, times in +10:00, Z and -05:00: every release is after its completion as a moment, so no hold blocks later work and no issue is reported",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 134451,
+          "sha256": "1ec16bf354e5e4f469b23061f067efa1ec61bc0ec0b9a97f674eddb67dace978",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/desktop-1280x800/03-state2-lowercase-name.png",
+          "label": "H3 released by surveyor (the list says Surveyor): the hold stays, S4 is reported as done past it, work after H3 is blocked",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135542,
+          "sha256": "2fde993f8ba4574bb87a00a73d586932065efdb8ee599969a0df501ed07be363",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/desktop-1280x800/04-state3-early-release.png",
+          "label": "H3 released at 2026-10-20T12:00:00+13:00: as a moment that is before H3 was completed, so the hold stays in force even though the text sorts later",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135542,
+          "sha256": "2fde993f8ba4574bb87a00a73d586932065efdb8ee599969a0df501ed07be363",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/desktop-1280x800/05-state4-work-before-release.png",
+          "label": "H3 released at 13:00+10:00 (03:00Z) after its completion, but S4 was done at 12:30+10:00: the hold no longer blocks, and the sentence names the hold: 'before hold point H3 was released'",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 134451,
+          "sha256": "1ec16bf354e5e4f469b23061f067efa1ec61bc0ec0b9a97f674eddb67dace978",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/desktop-1280x800/06-state5-duplicate.png",
+          "label": "A second step with the id S4: listed more than once, only the first is counted (6 steps, not 7)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 134472,
+          "sha256": "edcdc0698683761ca42995b249f1cb68b6f8ec7a248cd8e7341e3c815da9d958",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/desktop-1280x800/07-state6-blocked.png",
+          "label": "H5 is neither completed nor released and S6 was done after it: work after H5 is blocked and S6 is reported as done past it",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135372,
+          "sha256": "5287a7f764df01b8bc561dd7321665103fe62e44e55b5487cb143f14f66d87bf",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/desktop-1280x800/08-half-typed-release.png",
+          "label": "A release with a name and no time: refused in a sentence, nothing is drawn",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 115055,
+          "sha256": "edcd09fbf67a4c92f77ebc4b59d8ff1390839eac8cfd8b138bff066cddd4c8bf",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/desktop-1280x800/09-after-reload.png",
+          "label": "After a reload: the same plan, releasers and result",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135609,
+          "sha256": "ade6445fd1de66428009ac55851b0198f2928cbc1b37a77951a27696508274e2",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/desktop-1280x800/10-five-hundred-steps.png",
+          "label": "Five hundred steps, holds HB277 and HB401 never released: the headline names the first one, HB277, and every step done after it is reported against it, although later holds were released",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135708,
+          "sha256": "0284112f102dc60f86e4f42d1756249300c85be65f6523a7021f477c48d76756",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/desktop-1280x800/11-three-steps-removed.png",
+          "label": "Three steps removed after the backup (the state the restore must undo)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135663,
+          "sha256": "75c7f458c947ece645a2db29842d2241cb7b44b2feea61c5b6094795a22814b0",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/desktop-1280x800/12-after-restore.png",
+          "label": "After restoring the backup: all five hundred steps and the same result",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135945,
+          "sha256": "a858329b323ae6976099c323409ec19f5406b42d91b866750e1923b3e048881b",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "failure": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "empty-plan-refused-in-words",
+          "pass": true
+        },
+        {
+          "id": "state1-clean-plan-release-times-compared-as-moments",
+          "pass": false,
+          "message": "reads 'No issues reported by this check.'\n\nfalse !== true\n"
+        },
+        {
+          "id": "state2-release-by-a-name-in-another-case-keeps-the-hold",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Hold point H3 was released by surveyor, who is not on the list of people who may release a hold. The hold stays in force.',\n-   'Step S4 is recorded as done while hold point H3 before it has not been released.'\n- ]\n"
+        },
+        {
+          "id": "state3-release-before-completion-in-another-zone-keeps-the-hold",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Hold point H3 is dated as released before it was completed. The hold stays in force.',\n-   'Step S4 is recorded as done while hold point H3 before it has not been released.'\n- ]\n"
+        },
+        {
+          "id": "state4-work-before-the-release-is-reported-and-the-hold-lifts",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Step S4 was completed before hold point H3 was released.'\n- ]\n"
+        },
+        {
+          "id": "state4-the-early-work-sentence-names-the-hold",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'Step S4 was completed before hold point H3 was released.'\n"
+        },
+        {
+          "id": "state5-duplicate-step-counted-once",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Step S4 is listed more than once. Only the first entry is counted.'\n- ]\n"
+        },
+        {
+          "id": "state6-an-unreleased-hold-blocks-later-work",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Step S4 is listed more than once. Only the first entry is counted.',\n-   'Step S6 is recorded as done while hold point H5 before it has not been released.'\n- ]\n"
+        },
+        {
+          "id": "half-typed-release-refused-in-words",
+          "pass": true,
+          "what": "H5 released by Engineer with no time",
+          "error": "Step 8 release time: enter the date and time with its time zone, like 2026-10-20T09:30:00+10:00."
+        },
+        {
+          "id": "release-on-a-witness-step-refused-in-words",
+          "pass": true,
+          "what": "W2 released by Engineer",
+          "error": "Step 4: only a hold point can be released. Set the type to hold, or clear the release."
+        },
+        {
+          "id": "time-without-a-zone-refused-in-words",
+          "pass": true,
+          "what": "S1 completed at 2026-10-20T09:30:00",
+          "error": "Step 1 completion time: enter a real date and time with its time zone, like 2026-10-20T09:30:00+10:00."
+        },
+        {
+          "id": "after-the-refusals-the-same-result",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Step S4 is listed more than once. Only the first entry is counted.',\n-   'Step S6 is recorded as done while hold point H5 before it has not been released.'\n- ]\n"
+        },
+        {
+          "id": "reload-keeps-the-plan-and-the-result",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Step S4 is listed more than once. Only the first entry is counted.',\n-   'Step S6 is recorded as done while hold point H5 before it has not been released.'\n- ]\n"
+        },
+        {
+          "id": "five-hundred-step-plan-matches-the-rule",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Step HB279 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB281 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB283 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB285 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB287 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB289 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB291 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB293 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB295 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB297 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB299 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB301 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB303 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB305 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB307 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB309 i"
+        },
+        {
+          "id": "five-hundred-step-headline-names-the-first-unreleased-hold",
+          "pass": false,
+          "message": "Step HB279 is recorded as done while hold point HB277 before it has not been released."
+        },
+        {
+          "id": "five-hundred-step-plan-fits-the-page",
+          "pass": true,
+          "docWidth": 834,
+          "innerWidth": 834,
+          "sectionRight": 780
+        },
+        {
+          "id": "removing-three-steps-changes-the-result",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Step HB279 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB281 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB283 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB285 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB287 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB289 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB291 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB293 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB295 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB297 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB299 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB301 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB303 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB305 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB307 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB309 i"
+        },
+        {
+          "id": "restore-brings-back-the-plan-and-the-result",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Step HB279 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB281 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB283 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB285 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB287 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB289 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB291 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB293 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB295 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB297 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB299 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB301 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB303 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB305 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB307 is recorded as done while hold point HB277 before it has not been released.',\n-   'Step HB309 i"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-result-hides-issues/tablet-834x1112/01-empty-refused.png",
+          "label": "A plan and two releasers with no step: refused in one sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 84541,
+          "sha256": "6c028b740c0c19833e6c8c10b9d2c66565fe1ad64e36bfd4e3e1b0f100a5640a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/tablet-834x1112/02-state1-clean.png",
+          "label": "Six steps, two holds, times in +10:00, Z and -05:00: every release is after its completion as a moment, so no hold blocks later work and no issue is reported",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 92908,
+          "sha256": "50af32943bf87fe407185b0e285c8f7c3129197b70e6d38e48e97954d0c7b09b",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/tablet-834x1112/03-state2-lowercase-name.png",
+          "label": "H3 released by surveyor (the list says Surveyor): the hold stays, S4 is reported as done past it, work after H3 is blocked",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 93970,
+          "sha256": "0d227b9b34e5235fc7703fb1d768914af4992ef40488eaa458c9d4b8b9d5344f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/tablet-834x1112/04-state3-early-release.png",
+          "label": "H3 released at 2026-10-20T12:00:00+13:00: as a moment that is before H3 was completed, so the hold stays in force even though the text sorts later",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 93970,
+          "sha256": "0d227b9b34e5235fc7703fb1d768914af4992ef40488eaa458c9d4b8b9d5344f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/tablet-834x1112/05-state4-work-before-release.png",
+          "label": "H3 released at 13:00+10:00 (03:00Z) after its completion, but S4 was done at 12:30+10:00: the hold no longer blocks, and the sentence names the hold: 'before hold point H3 was released'",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 92908,
+          "sha256": "50af32943bf87fe407185b0e285c8f7c3129197b70e6d38e48e97954d0c7b09b",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/tablet-834x1112/06-state5-duplicate.png",
+          "label": "A second step with the id S4: listed more than once, only the first is counted (6 steps, not 7)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 92908,
+          "sha256": "41876f2655f5e0e2f08c63401448772a056892da495a6f06ec4946de4e300740",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/tablet-834x1112/07-state6-blocked.png",
+          "label": "H5 is neither completed nor released and S6 was done after it: work after H5 is blocked and S6 is reported as done past it",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 94068,
+          "sha256": "feb28a2a59584d7afc5a6c711491f5482f1cdfd63f5eaf95f789ee3b8bd34396",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/tablet-834x1112/08-half-typed-release.png",
+          "label": "A release with a name and no time: refused in a sentence, nothing is drawn",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 86772,
+          "sha256": "3b061bdc9e7285816dc8cbda7836429ad75c1a158979e6c01a72dfa0384435fe",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/tablet-834x1112/09-after-reload.png",
+          "label": "After a reload: the same plan, releasers and result",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 94306,
+          "sha256": "107b249a9c01bc0b622a2a880386c03bf6ea11bbad453b594018257c17a4756c",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/tablet-834x1112/10-five-hundred-steps.png",
+          "label": "Five hundred steps, holds HB277 and HB401 never released: the headline names the first one, HB277, and every step done after it is reported against it, although later holds were released",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 94446,
+          "sha256": "877303606dd858be84484a74115569100a0c2d4d9fbc2fa5f5682874125e7ef2",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/tablet-834x1112/11-three-steps-removed.png",
+          "label": "Three steps removed after the backup (the state the restore must undo)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 94431,
+          "sha256": "cf7afb58bca6c668e4a2411fd3f54c8f43ae95d2bf8ac9a692efe28d9a500b8b",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-result-hides-issues/tablet-834x1112/12-after-restore.png",
+          "label": "After restoring the backup: all five hundred steps and the same result",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 94686,
+          "sha256": "e5abe1578dc6b7ae3a5be2adf6c60e570b96cacca1ad87efa3722127928125e9",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "failure": null
+    }
+  ],
+  "browserErrors": [],
+  "observations": [],
+  "break": {
+    "variant": "result-hides-issues",
+    "layer": "the result panel (ConstructionDraftResult.tsx)",
+    "why": "the plan's issue list is not drawn",
+    "predictedToFail": [
+      "after-the-refusals-the-same-result",
+      "five-hundred-step-headline-names-the-first-unreleased-hold",
+      "five-hundred-step-plan-matches-the-rule",
+      "reload-keeps-the-plan-and-the-result",
+      "removing-three-steps-changes-the-result",
+      "restore-brings-back-the-plan-and-the-result",
+      "state1-clean-plan-release-times-compared-as-moments",
+      "state2-release-by-a-name-in-another-case-keeps-the-hold",
+      "state3-release-before-completion-in-another-zone-keeps-the-hold",
+      "state4-the-early-work-sentence-names-the-hold",
+      "state4-work-before-the-release-is-reported-and-the-hold-lifts",
+      "state5-duplicate-step-counted-once",
+      "state6-an-unreleased-hold-blocks-later-work"
+    ],
+    "edits": [
+      {
+        "file": "src/studio/industries/construction/ConstructionDraftResult.tsx",
+        "find": "{issueList(result.inspectionTestPlan.issues)}",
+        "replace": "{null}"
+      }
+    ],
+    "servedModuleChangedBeforeFirstPageLoad": true,
+    "diffWhileBroken": "diff --git a/src/studio/industries/construction/ConstructionDraftResult.tsx b/src/studio/industries/construction/ConstructionDraftResult.tsx\nindex 6db5bc4f1..f01d359e5 100644\n--- a/src/studio/industries/construction/ConstructionDraftResult.tsx\n+++ b/src/studio/industries/construction/ConstructionDraftResult.tsx\n@@ -55,7 +55,7 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe\n       <h3>Inspection test plan {result.inspectionTestPlan.planId}</h3>\n       <p>{result.inspectionTestPlan.stepCount} steps, {result.inspectionTestPlan.holdCount} hold {result.inspectionTestPlan.holdCount === 1 ? \"point\" : \"points\"}. {result.inspectionTestPlan.blockedAtHold === null ? \"No hold point is blocking later work.\" : `Work after hold point ${result.inspectionTestPlan.blockedAtHold} is blocked until it is completed and released.`}</p>\n       {result.inspectionTestPlan.releaseRecords.length > 0 && <ul data-release-records=\"true\">{result.inspectionTestPlan.releaseRecords.map((entry) => <li key={entry.stepId} data-release-record={entry.stepId} data-release-record-status={entry.status}>Hold point {entry.stepId}: release record {entry.title ?? \"no longer in the project\"}{entry.fileName ? ` (${entry.fileName})` : \"\"}{entry.sha256 ? `, fingerprint ${entry.sha256.slice(0, 12)}...` : \"\"}: {entry.status === \"confirmed\" ? \"confirmed current and unchanged, so the release counts\" : \"the release does not count\"}.</li>)}</ul>}\n-      {issueList(result.inspectionTestPlan.issues)}\n+      {null}\n       <p className=\"industry-note\">A release resting on a project record counts only while that record is confirmed current and unchanged; a typed release is a record you typed, not a verified inspection, and nothing proves who released it (no sign-in). Names are matched exactly as typed and times are compared as moments, whatever time zone each is written in.</p>\n     </div>}",
+    "restored": [
+      {
+        "file": "src/studio/industries/construction/ConstructionDraftResult.tsx",
+        "originalSha256": "8790bce01620bd3f05b44e75ea86d8ad56f03b7d25f0c763135b698798b80d51",
+        "restoredSha256": "8790bce01620bd3f05b44e75ea86d8ad56f03b7d25f0c763135b698798b80d51",
+        "identical": true,
+        "blob": "6db5bc4f1cf52bde0cb552906af8d707a36710e2",
+        "headBlob": "6db5bc4f1cf52bde0cb552906af8d707a36710e2"
+      }
+    ],
+    "perRun": [
+      {
+        "name": "desktop-1280x800",
+        "predictedToFail": [
+          "after-the-refusals-the-same-result",
+          "five-hundred-step-headline-names-the-first-unreleased-hold",
+          "five-hundred-step-plan-matches-the-rule",
+          "reload-keeps-the-plan-and-the-result",
+          "removing-three-steps-changes-the-result",
+          "restore-brings-back-the-plan-and-the-result",
+          "state1-clean-plan-release-times-compared-as-moments",
+          "state2-release-by-a-name-in-another-case-keeps-the-hold",
+          "state3-release-before-completion-in-another-zone-keeps-the-hold",
+          "state4-the-early-work-sentence-names-the-hold",
+          "state4-work-before-the-release-is-reported-and-the-hold-lifts",
+          "state5-duplicate-step-counted-once",
+          "state6-an-unreleased-hold-blocks-later-work"
+        ],
+        "failedChecks": [
+          "after-the-refusals-the-same-result",
+          "five-hundred-step-headline-names-the-first-unreleased-hold",
+          "five-hundred-step-plan-matches-the-rule",
+          "reload-keeps-the-plan-and-the-result",
+          "removing-three-steps-changes-the-result",
+          "restore-brings-back-the-plan-and-the-result",
+          "state1-clean-plan-release-times-compared-as-moments",
+          "state2-release-by-a-name-in-another-case-keeps-the-hold",
+          "state3-release-before-completion-in-another-zone-keeps-the-hold",
+          "state4-the-early-work-sentence-names-the-hold",
+          "state4-work-before-the-release-is-reported-and-the-hold-lifts",
+          "state5-duplicate-step-counted-once",
+          "state6-an-unreleased-hold-blocks-later-work"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "passedChecks": 5,
+        "totalChecks": 18,
+        "threw": null
+      },
+      {
+        "name": "tablet-834x1112",
+        "predictedToFail": [
+          "after-the-refusals-the-same-result",
+          "five-hundred-step-headline-names-the-first-unreleased-hold",
+          "five-hundred-step-plan-matches-the-rule",
+          "reload-keeps-the-plan-and-the-result",
+          "removing-three-steps-changes-the-result",
+          "restore-brings-back-the-plan-and-the-result",
+          "state1-clean-plan-release-times-compared-as-moments",
+          "state2-release-by-a-name-in-another-case-keeps-the-hold",
+          "state3-release-before-completion-in-another-zone-keeps-the-hold",
+          "state4-the-early-work-sentence-names-the-hold",
+          "state4-work-before-the-release-is-reported-and-the-hold-lifts",
+          "state5-duplicate-step-counted-once",
+          "state6-an-unreleased-hold-blocks-later-work"
+        ],
+        "failedChecks": [
+          "after-the-refusals-the-same-result",
+          "five-hundred-step-headline-names-the-first-unreleased-hold",
+          "five-hundred-step-plan-matches-the-rule",
+          "reload-keeps-the-plan-and-the-result",
+          "removing-three-steps-changes-the-result",
+          "restore-brings-back-the-plan-and-the-result",
+          "state1-clean-plan-release-times-compared-as-moments",
+          "state2-release-by-a-name-in-another-case-keeps-the-hold",
+          "state3-release-before-completion-in-another-zone-keeps-the-hold",
+          "state4-the-early-work-sentence-names-the-hold",
+          "state4-work-before-the-release-is-reported-and-the-hold-lifts",
+          "state5-duplicate-step-counted-once",
+          "state6-an-unreleased-hold-blocks-later-work"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "passedChecks": 5,
+        "totalChecks": 18,
+        "threw": null
+      }
+    ]
+  },
+  "completedAt": "2026-11-08T10:28:56.561Z",
+  "result": "EXPECTED-RED-CONFIRMED"
+}

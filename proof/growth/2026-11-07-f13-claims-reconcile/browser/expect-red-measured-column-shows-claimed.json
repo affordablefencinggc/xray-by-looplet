@@ -1,0 +1,1147 @@
+{
+  "schema": "xray.f13.claims-reconcile/v1",
+  "mode": "expect-red:measured-column-shows-claimed",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-07T14:02:27.959Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "e564d72f0a63c5cac49a7dcca889483db948a22b",
+    "branch": "feature/proof-f13-f06-1107",
+    "changes": "",
+    "changesAfterRun": ""
+  },
+  "harness": {
+    "file": "browser/f13-claims-reconcile.mjs",
+    "sha256": "ae7cf6411247873d36c0cdf8983133528dcce98e519256b7d7fc9d30f927233c"
+  },
+  "fixture": {
+    "name": "Synthetic-T11-Room.pdf",
+    "from": "proof/growth/2026-10-22-t11-stock-lengths-packs/fixture/",
+    "bytes": 1716,
+    "sha256": "665319350285a0316ab3b155b79a313267c73c970afacdf677cdfa4cdfa2e06d",
+    "mPerPt": 0.025,
+    "topM": 10,
+    "rightM": 7.5,
+    "bottomM": 10
+  },
+  "expected": {
+    "A": {
+      "claims": [
+        {
+          "caption": "Claim 1, to 2026-09-30: this claim 206.66, cumulative 206.66",
+          "rows": [
+            [
+              "PIPE",
+              "m",
+              "3.333",
+              "3.333",
+              "8.33%",
+              "41.66",
+              "41.66"
+            ],
+            [
+              "CABLE",
+              "m",
+              "2",
+              "2",
+              "25%",
+              "15.00",
+              "15.00"
+            ],
+            [
+              "FILL",
+              "m3",
+              "4.5",
+              "4.5",
+              "37.5%",
+              "149.99",
+              "149.99"
+            ],
+            [
+              "TAPE",
+              "m",
+              "0.5",
+              "0.5",
+              "0.5%",
+              "0.01",
+              "0.01"
+            ]
+          ]
+        },
+        {
+          "caption": "Claim 2, to 2026-10-31: this claim 274.57, cumulative 481.23",
+          "rows": [
+            [
+              "PIPE",
+              "m",
+              "10",
+              "6.667",
+              "25%",
+              "125.00",
+              "83.34"
+            ],
+            [
+              "CABLE",
+              "m",
+              "7.5",
+              "5.5",
+              "93.75%",
+              "56.25",
+              "41.25"
+            ],
+            [
+              "FILL",
+              "m3",
+              "9",
+              "4.5",
+              "75%",
+              "299.97",
+              "149.98"
+            ],
+            [
+              "TAPE",
+              "m",
+              "1.499",
+              "0.999",
+              "1.49%",
+              "0.01",
+              "0.00"
+            ]
+          ]
+        }
+      ],
+      "measured": [
+        [
+          "PIPE",
+          "Pipe installed",
+          "m",
+          "10 (claim 2)",
+          "10",
+          "1",
+          "0"
+        ],
+        [
+          "CABLE",
+          "Cable installed",
+          "m",
+          "7.5 (claim 2)",
+          "7.5",
+          "1",
+          "0"
+        ]
+      ],
+      "lines": []
+    },
+    "B": {
+      "claims": [
+        {
+          "caption": "Claim 1, to 2026-09-30: this claim 206.66, cumulative 206.66",
+          "rows": [
+            [
+              "PIPE",
+              "m",
+              "3.333",
+              "3.333",
+              "8.33%",
+              "41.66",
+              "41.66"
+            ],
+            [
+              "CABLE",
+              "m",
+              "2",
+              "2",
+              "25%",
+              "15.00",
+              "15.00"
+            ],
+            [
+              "FILL",
+              "m3",
+              "4.5",
+              "4.5",
+              "37.5%",
+              "149.99",
+              "149.99"
+            ],
+            [
+              "TAPE",
+              "m",
+              "0.5",
+              "0.5",
+              "0.5%",
+              "0.01",
+              "0.01"
+            ]
+          ]
+        },
+        {
+          "caption": "Claim 2, to 2026-10-31: this claim 274.58, cumulative 481.24",
+          "rows": [
+            [
+              "PIPE",
+              "m",
+              "10",
+              "6.667",
+              "25%",
+              "125.00",
+              "83.34"
+            ],
+            [
+              "CABLE",
+              "m",
+              "7.501",
+              "5.501",
+              "93.76%",
+              "56.26",
+              "41.26"
+            ],
+            [
+              "FILL",
+              "m3",
+              "9",
+              "4.5",
+              "75%",
+              "299.97",
+              "149.98"
+            ],
+            [
+              "TAPE",
+              "m",
+              "1.499",
+              "0.999",
+              "1.49%",
+              "0.01",
+              "0.00"
+            ]
+          ]
+        }
+      ],
+      "measured": [
+        [
+          "PIPE",
+          "Pipe installed",
+          "m",
+          "10 (claim 2)",
+          "10",
+          "1",
+          "0"
+        ],
+        [
+          "CABLE",
+          "Cable installed",
+          "m",
+          "7.501 (claim 2)",
+          "7.5",
+          "1",
+          "0"
+        ]
+      ],
+      "lines": [
+        "Claim 2 claims 7.501 m of item CABLE to date, more than the 7.5 m measured for takeoff item Cable installed in the project's takeoff."
+      ]
+    },
+    "C": {
+      "claims": [
+        {
+          "caption": "Claim 1, to 2026-09-30: this claim 206.66, cumulative 206.66",
+          "rows": [
+            [
+              "PIPE",
+              "m",
+              "3.333",
+              "3.333",
+              "8.33%",
+              "41.66",
+              "41.66"
+            ],
+            [
+              "CABLE",
+              "m",
+              "2",
+              "2",
+              "25%",
+              "15.00",
+              "15.00"
+            ],
+            [
+              "FILL",
+              "m3",
+              "4.5",
+              "4.5",
+              "37.5%",
+              "149.99",
+              "149.99"
+            ],
+            [
+              "TAPE",
+              "m",
+              "0.5",
+              "0.5",
+              "0.5%",
+              "0.01",
+              "0.01"
+            ]
+          ]
+        },
+        {
+          "caption": "Claim 2, to 2026-10-31: this claim 274.58, cumulative 481.24",
+          "rows": [
+            [
+              "PIPE",
+              "m",
+              "10",
+              "6.667",
+              "25%",
+              "125.00",
+              "83.34"
+            ],
+            [
+              "CABLE",
+              "m",
+              "7.501",
+              "5.501",
+              "93.76%",
+              "56.26",
+              "41.26"
+            ],
+            [
+              "FILL",
+              "m3",
+              "9",
+              "4.5",
+              "75%",
+              "299.97",
+              "149.98"
+            ],
+            [
+              "TAPE",
+              "m",
+              "1.499",
+              "0.999",
+              "1.49%",
+              "0.01",
+              "0.00"
+            ]
+          ]
+        },
+        {
+          "caption": "Claim 3, to 2026-11-30: this claim 120.83, cumulative 602.07",
+          "rows": [
+            [
+              "PIPE",
+              "m",
+              "9",
+              "-1",
+              "22.5%",
+              "112.50",
+              "-12.50"
+            ],
+            [
+              "CABLE",
+              "m",
+              "7.501",
+              "0",
+              "93.76%",
+              "56.26",
+              "0.00"
+            ],
+            [
+              "FILL",
+              "m3",
+              "13",
+              "4",
+              "108.33%",
+              "433.29",
+              "133.32"
+            ],
+            [
+              "TAPE",
+              "m",
+              "1.5",
+              "0.001",
+              "1.5%",
+              "0.02",
+              "0.01"
+            ]
+          ]
+        }
+      ],
+      "measured": [
+        [
+          "PIPE",
+          "Pipe installed",
+          "m",
+          "9 (claim 3)",
+          "10",
+          "1",
+          "0"
+        ],
+        [
+          "CABLE",
+          "Cable installed",
+          "m",
+          "7.501 (claim 3)",
+          "7.5",
+          "1",
+          "0"
+        ]
+      ],
+      "lines": [
+        "Claim 3 claims 7.501 m of item CABLE to date, more than the 7.5 m measured for takeoff item Cable installed in the project's takeoff.",
+        "Claim 3 does not restate item CABLE. It is carried at the previous claim's figure, not treated as zero.",
+        "Claim 3 states less complete for item PIPE than the claim before it. The fall is shown as a negative amount.",
+        "Claim 3 states more complete for item FILL than the contract quantity. It is shown, not capped."
+      ]
+    },
+    "E": {
+      "claims": [
+        {
+          "caption": "Claim 1, to 2026-09-30: this claim 206.66, cumulative 206.66",
+          "rows": [
+            [
+              "PIPE",
+              "m",
+              "3.333",
+              "3.333",
+              "8.33%",
+              "41.66",
+              "41.66"
+            ],
+            [
+              "CABLE",
+              "m",
+              "2",
+              "2",
+              "25%",
+              "15.00",
+              "15.00"
+            ],
+            [
+              "FILL",
+              "m3",
+              "4.5",
+              "4.5",
+              "37.5%",
+              "149.99",
+              "149.99"
+            ],
+            [
+              "TAPE",
+              "m",
+              "0.5",
+              "0.5",
+              "0.5%",
+              "0.01",
+              "0.01"
+            ]
+          ]
+        },
+        {
+          "caption": "Claim 2, to 2026-10-31: this claim 274.58, cumulative 481.24",
+          "rows": [
+            [
+              "PIPE",
+              "m",
+              "10",
+              "6.667",
+              "25%",
+              "125.00",
+              "83.34"
+            ],
+            [
+              "CABLE",
+              "m",
+              "7.501",
+              "5.501",
+              "93.76%",
+              "56.26",
+              "41.26"
+            ],
+            [
+              "FILL",
+              "m3",
+              "9",
+              "4.5",
+              "75%",
+              "299.97",
+              "149.98"
+            ],
+            [
+              "TAPE",
+              "m",
+              "1.499",
+              "0.999",
+              "1.49%",
+              "0.01",
+              "0.00"
+            ]
+          ]
+        },
+        {
+          "caption": "Claim 3, to 2026-11-30: this claim 120.83, cumulative 602.07",
+          "rows": [
+            [
+              "PIPE",
+              "m",
+              "9",
+              "-1",
+              "22.5%",
+              "112.50",
+              "-12.50"
+            ],
+            [
+              "CABLE",
+              "m",
+              "7.501",
+              "0",
+              "93.76%",
+              "56.26",
+              "0.00"
+            ],
+            [
+              "FILL",
+              "m3",
+              "13",
+              "4",
+              "108.33%",
+              "433.29",
+              "133.32"
+            ],
+            [
+              "TAPE",
+              "m",
+              "1.5",
+              "0.001",
+              "1.5%",
+              "0.02",
+              "0.01"
+            ]
+          ]
+        }
+      ],
+      "measured": [
+        [
+          "PIPE",
+          "Pipe installed",
+          "m",
+          "9 (claim 3)",
+          "20",
+          "2",
+          "0"
+        ],
+        [
+          "CABLE",
+          "Cable installed",
+          "m",
+          "7.501 (claim 3)",
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "lines": [
+        "Claim 3 claims 7.501 m of item CABLE to date, more than the 0 m measured for takeoff item Cable installed in the project's takeoff.",
+        "Claim 3 does not restate item CABLE. It is carried at the previous claim's figure, not treated as zero.",
+        "Claim 3 states less complete for item PIPE than the claim before it. The fall is shown as a negative amount.",
+        "Claim 3 states more complete for item FILL than the contract quantity. It is shown, not capped."
+      ]
+    }
+  },
+  "input": "Playwright page.mouse (trusted pointer events) on the drawing for the scale and the runs; locator clicks, typing and native select choice for the forms; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "worksheet-offers-the-two-takeoff-items",
+          "pass": true
+        },
+        {
+          "id": "stateA-two-claims-equal-to-the-measurement-raise-nothing",
+          "pass": true
+        },
+        {
+          "id": "stateB-one-thousandth-over-the-measurement-is-reported",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n...\n      '7.501 (claim 2)',\n+     '7.501',\n-     '7.5',\n      '1',\n      '0'\n    ]\n  ]\n"
+        },
+        {
+          "id": "stateC-falling-over-contract-and-unrestated-claims",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n      '9 (claim 3)',\n+     '9',\n-     '10',\n      '1',\n      '0'\n    ],\n    [\n      'CABLE',\n...\n      '7.501 (claim 3)',\n+     '7.501',\n-     '7.5',\n      '1',\n      '0'\n    ]\n  ]\n"
+        },
+        {
+          "id": "stateD-more-evidence-raises-the-measured-quantity",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n      '9 (claim 3)',\n+     '9',\n-     '20',\n      '2',\n      '0'\n    ],\n    [\n      'CABLE',\n...\n      '7.501 (claim 3)',\n+     '7.501',\n-     '7.5',\n      '1',\n      '0'\n    ]\n  ]\n"
+        },
+        {
+          "id": "stateE-a-run-un-assigned-leaves-the-claim-over-the-measurement",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n      '9 (claim 3)',\n+     '9',\n-     '20',\n      '2',\n      '0'\n    ],\n    [\n      'CABLE',\n...\n      '7.501 (claim 3)',\n+     '7.501',\n      '0',\n      '0',\n-     '0'\n    ]\n  ]\n"
+        },
+        {
+          "id": "stateF-a-removed-takeoff-item-is-said-in-words",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n      '9 (claim 3)',\n+     '9',\n-     '20',\n      '2',\n      '0'\n    ]\n  ]\n"
+        },
+        {
+          "id": "undo-and-the-run-assigned-again-bring-the-figures-back",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n      '9 (claim 3)',\n+     '9',\n-     '20',\n      '2',\n      '0'\n    ],\n    [\n      'CABLE',\n...\n      '7.501 (claim 3)',\n+     '7.501',\n-     '7.5',\n      '1',\n      '0'\n    ]\n  ]\n"
+        },
+        {
+          "id": "claim-number-listed-twice-refused-in-words",
+          "pass": true,
+          "what": "claim 3 numbered 2",
+          "error": "Claim 3: claim 2 is listed more than once."
+        },
+        {
+          "id": "four-decimal-quantity-refused-in-words",
+          "pass": true,
+          "what": "claim line 1 with 3.3331",
+          "error": "Claim line 1 cumulative quantity: enter at most 3 decimal places."
+        },
+        {
+          "id": "zero-contract-quantity-refused-in-words",
+          "pass": true,
+          "what": "PIPE contract quantity 0",
+          "error": "Contract item 1 contract quantity: enter a value greater than zero."
+        },
+        {
+          "id": "after-the-refusals-the-same-result",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n      '9 (claim 3)',\n+     '9',\n-     '20',\n      '2',\n      '0'\n    ],\n    [\n      'CABLE',\n...\n      '7.501 (claim 3)',\n+     '7.501',\n-     '7.5',\n      '1',\n      '0'\n    ]\n  ]\n"
+        },
+        {
+          "id": "reload-keeps-the-links-and-the-result",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n      '9 (claim 3)',\n+     '9',\n-     '20',\n      '2',\n      '0'\n    ],\n    [\n      'CABLE',\n...\n      '7.501 (claim 3)',\n+     '7.501',\n-     '7.5',\n      '1',\n      '0'\n    ]\n  ]\n"
+        },
+        {
+          "id": "five-hundred-items-add-exactly-and-round-half-up",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n      '9 (claim 3)',\n+     '9',\n-     '20',\n      '2',\n      '0'\n    ],\n    [\n      'CABLE',\n...\n      '7.501 (claim 3)',\n+     '7.501',\n-     '7.5',\n      '1',\n      '0'\n    ]\n  ]\n"
+        },
+        {
+          "id": "five-hundred-items-fit-the-page",
+          "pass": true,
+          "docWidth": 1280,
+          "innerWidth": 1280,
+          "sectionRight": 818
+        },
+        {
+          "id": "removing-four-items-changes-the-result",
+          "pass": true
+        },
+        {
+          "id": "restore-brings-back-the-items-and-the-result",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n      '9 (claim 3)',\n+     '9',\n-     '20',\n      '2',\n      '0'\n    ],\n    [\n      'CABLE',\n...\n      '7.501 (claim 3)',\n+     '7.501',\n-     '7.5',\n      '1',\n      '0'\n    ]\n  ]\n"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/desktop-1280x800/01-takeoff-measured.png",
+          "label": "Takeoff: scale locked, Run 01 (10 m) and Run 02 (7.5 m) traced on the synthetic room with real pointer events; Run 02 selected",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 102912,
+          "sha256": "89124f00455c1de91ea2eafb94476dfa15f1772ab6bf452969728d090b403599",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/desktop-1280x800/02-claim-lines-typed.png",
+          "label": "Eight claim lines typed: cumulative quantities for PIPE, CABLE, FILL and TAPE in claims 1 and 2",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 103039,
+          "sha256": "042d67addf7cd0ee15e9e5bc6320fcb01a64d98eb15b60755cbca3b1806851be",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/desktop-1280x800/03-stateA-equal.png",
+          "label": "Claim 2 states 10 m of PIPE and 7.5 m of CABLE, exactly what the takeoff measures: no issue; FILL and TAPE are typed, not linked, and not in the measured table",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 134898,
+          "sha256": "e6f4b01dae28e54bbdded454d57fac17fb3c11675e18cff4c24595fee1ec307d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/desktop-1280x800/04-stateB-over-by-0.001.png",
+          "label": "Claim 2 states 7.501 m of CABLE against 7.5 m measured: reported, with both figures in thousandths",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 146817,
+          "sha256": "def8e3b7695762f894afee60b7d05ed940555a9521f8890abe5f297a3367bc44",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/desktop-1280x800/05-stateC-falling-over-contract.png",
+          "label": "Claim 3: PIPE falls to 9 (a negative amount), FILL passes the contract quantity, CABLE is not restated and is carried at 7.501, which is still more than measured",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 151210,
+          "sha256": "3c65eff4af84367176dcf5e6d68956eda3087f678f5b8c7cf19d9229972d2b40",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/desktop-1280x800/06-stateE-cable-run-unassigned.png",
+          "label": "Cable's run un-assigned: Cable installed measures 0 m with 0 counted measurements and the carried 7.501 m is more than the 0 m measured",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 151008,
+          "sha256": "0c819d97febbd4e00dfdb92dd031034b3c2cd408a43cd9e118ae29653651b580",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/desktop-1280x800/07-stateF-item-removed.png",
+          "label": "Cable installed removed while CABLE is linked to it: the sentence says so and CABLE leaves the measured table",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 153106,
+          "sha256": "12e1536499f96749effa2243bd807eb2030bdc6dc43361e0eb39bbe380eaa843",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/desktop-1280x800/08-refused.png",
+          "label": "A claim quantity with four decimals is refused in a sentence naming the line; nothing is drawn",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 111786,
+          "sha256": "62f956a90de089b8ec763955dc303a5621f6c668d0799a7a087685ec743fbf4c",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/desktop-1280x800/09-after-reload.png",
+          "label": "After a reload: the same claims, links and measured table",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 134917,
+          "sha256": "636e54affbb848cef1bb8a4c7f7ee8419e1e597123084ca1b114ec9bd4551bbc",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/desktop-1280x800/10-five-hundred-items.png",
+          "label": "Five hundred contract items: each claim's amount is the sum of per-item half-up amounts, and this claim is the difference of cumulative amounts",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 120482,
+          "sha256": "bf6a5a066017f040bbe8e2ee16ef7b154c0fc4405208b9390a01f3c12dc58eb6",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/desktop-1280x800/11-four-items-removed.png",
+          "label": "The four first contract items removed after the backup: their claim lines are reported as lines for items not in the contract (the state the restore must undo)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 119297,
+          "sha256": "4a9954fb1d55f295235a87d3d17bd6825e4284ece6b403ad1d73d8d4ec681250",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/desktop-1280x800/12-after-restore.png",
+          "label": "After restoring the backup: all the contract items, the links and the same result",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 120712,
+          "sha256": "d3183a9537e60ce25c4dd82f81b3437fa8b7807a9d36b7215303c8a91db6f9d5",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "failure": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "worksheet-offers-the-two-takeoff-items",
+          "pass": true
+        },
+        {
+          "id": "stateA-two-claims-equal-to-the-measurement-raise-nothing",
+          "pass": true
+        },
+        {
+          "id": "stateB-one-thousandth-over-the-measurement-is-reported",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n...\n      '7.501 (claim 2)',\n+     '7.501',\n-     '7.5',\n      '1',\n      '0'\n    ]\n  ]\n"
+        },
+        {
+          "id": "stateC-falling-over-contract-and-unrestated-claims",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n      '9 (claim 3)',\n+     '9',\n-     '10',\n      '1',\n      '0'\n    ],\n    [\n      'CABLE',\n...\n      '7.501 (claim 3)',\n+     '7.501',\n-     '7.5',\n      '1',\n      '0'\n    ]\n  ]\n"
+        },
+        {
+          "id": "stateD-more-evidence-raises-the-measured-quantity",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n      '9 (claim 3)',\n+     '9',\n-     '20',\n      '2',\n      '0'\n    ],\n    [\n      'CABLE',\n...\n      '7.501 (claim 3)',\n+     '7.501',\n-     '7.5',\n      '1',\n      '0'\n    ]\n  ]\n"
+        },
+        {
+          "id": "stateE-a-run-un-assigned-leaves-the-claim-over-the-measurement",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n      '9 (claim 3)',\n+     '9',\n-     '20',\n      '2',\n      '0'\n    ],\n    [\n      'CABLE',\n...\n      '7.501 (claim 3)',\n+     '7.501',\n      '0',\n      '0',\n-     '0'\n    ]\n  ]\n"
+        },
+        {
+          "id": "stateF-a-removed-takeoff-item-is-said-in-words",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n      '9 (claim 3)',\n+     '9',\n-     '20',\n      '2',\n      '0'\n    ]\n  ]\n"
+        },
+        {
+          "id": "undo-and-the-run-assigned-again-bring-the-figures-back",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n      '9 (claim 3)',\n+     '9',\n-     '20',\n      '2',\n      '0'\n    ],\n    [\n      'CABLE',\n...\n      '7.501 (claim 3)',\n+     '7.501',\n-     '7.5',\n      '1',\n      '0'\n    ]\n  ]\n"
+        },
+        {
+          "id": "claim-number-listed-twice-refused-in-words",
+          "pass": true,
+          "what": "claim 3 numbered 2",
+          "error": "Claim 3: claim 2 is listed more than once."
+        },
+        {
+          "id": "four-decimal-quantity-refused-in-words",
+          "pass": true,
+          "what": "claim line 1 with 3.3331",
+          "error": "Claim line 1 cumulative quantity: enter at most 3 decimal places."
+        },
+        {
+          "id": "zero-contract-quantity-refused-in-words",
+          "pass": true,
+          "what": "PIPE contract quantity 0",
+          "error": "Contract item 1 contract quantity: enter a value greater than zero."
+        },
+        {
+          "id": "after-the-refusals-the-same-result",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n      '9 (claim 3)',\n+     '9',\n-     '20',\n      '2',\n      '0'\n    ],\n    [\n      'CABLE',\n...\n      '7.501 (claim 3)',\n+     '7.501',\n-     '7.5',\n      '1',\n      '0'\n    ]\n  ]\n"
+        },
+        {
+          "id": "reload-keeps-the-links-and-the-result",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n      '9 (claim 3)',\n+     '9',\n-     '20',\n      '2',\n      '0'\n    ],\n    [\n      'CABLE',\n...\n      '7.501 (claim 3)',\n+     '7.501',\n-     '7.5',\n      '1',\n      '0'\n    ]\n  ]\n"
+        },
+        {
+          "id": "five-hundred-items-add-exactly-and-round-half-up",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n      '9 (claim 3)',\n+     '9',\n-     '20',\n      '2',\n      '0'\n    ],\n    [\n      'CABLE',\n...\n      '7.501 (claim 3)',\n+     '7.501',\n-     '7.5',\n      '1',\n      '0'\n    ]\n  ]\n"
+        },
+        {
+          "id": "five-hundred-items-fit-the-page",
+          "pass": true,
+          "docWidth": 834,
+          "innerWidth": 834,
+          "sectionRight": 780
+        },
+        {
+          "id": "removing-four-items-changes-the-result",
+          "pass": true
+        },
+        {
+          "id": "restore-brings-back-the-items-and-the-result",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'PIPE',\n      'Pipe installed',\n      'm',\n      '9 (claim 3)',\n+     '9',\n-     '20',\n      '2',\n      '0'\n    ],\n    [\n      'CABLE',\n...\n      '7.501 (claim 3)',\n+     '7.501',\n-     '7.5',\n      '1',\n      '0'\n    ]\n  ]\n"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/tablet-834x1112/01-takeoff-measured.png",
+          "label": "Takeoff: scale locked, Run 01 (10 m) and Run 02 (7.5 m) traced on the synthetic room with real pointer events; Run 02 selected",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 67797,
+          "sha256": "90a08c81eba770e20bb8e51ef178ce7817790ca95695b23df83c778c5646e702",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/tablet-834x1112/02-claim-lines-typed.png",
+          "label": "Eight claim lines typed: cumulative quantities for PIPE, CABLE, FILL and TAPE in claims 1 and 2",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 53307,
+          "sha256": "074e8991bc3e37c195c0e7cfe47bf549190c82467889f5a135f0b59cd7c765eb",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/tablet-834x1112/03-stateA-equal.png",
+          "label": "Claim 2 states 10 m of PIPE and 7.5 m of CABLE, exactly what the takeoff measures: no issue; FILL and TAPE are typed, not linked, and not in the measured table",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 115369,
+          "sha256": "de8921c2298d27b0f11ff9c1616f731bf96fc69d26620b9639b3112839a84f55",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/tablet-834x1112/04-stateB-over-by-0.001.png",
+          "label": "Claim 2 states 7.501 m of CABLE against 7.5 m measured: reported, with both figures in thousandths",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 105119,
+          "sha256": "075f60147d0c3c02104909453491f129724f61e3536d7c3334448176d9b3cd97",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/tablet-834x1112/05-stateC-falling-over-contract.png",
+          "label": "Claim 3: PIPE falls to 9 (a negative amount), FILL passes the contract quantity, CABLE is not restated and is carried at 7.501, which is still more than measured",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 113523,
+          "sha256": "f53f8c501022c607322a49a59a25ad8a217ba5e3dd6701bbf3f165a06b6ccb77",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/tablet-834x1112/06-stateE-cable-run-unassigned.png",
+          "label": "Cable's run un-assigned: Cable installed measures 0 m with 0 counted measurements and the carried 7.501 m is more than the 0 m measured",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 114545,
+          "sha256": "4097544ab4b298835157053fb32ee0b18ed08256c4e705b3a82d3d7cb2cac2f9",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/tablet-834x1112/07-stateF-item-removed.png",
+          "label": "Cable installed removed while CABLE is linked to it: the sentence says so and CABLE leaves the measured table",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 113092,
+          "sha256": "8966e454a76df4a6b6d96cc3b95bb315bb4ef4c0db66ad1f4deb00848ac46802",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/tablet-834x1112/08-refused.png",
+          "label": "A claim quantity with four decimals is refused in a sentence naming the line; nothing is drawn",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 85529,
+          "sha256": "5c29b9edebf2b71c0fbf63ed385c67ce0fa2aa1864027a2412a1fa08b084f67b",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/tablet-834x1112/09-after-reload.png",
+          "label": "After a reload: the same claims, links and measured table",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 129124,
+          "sha256": "6150c7ad60952cffc14ee51a9237bf827bff71f561e9209f0069335c3fe3be66",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/tablet-834x1112/10-five-hundred-items.png",
+          "label": "Five hundred contract items: each claim's amount is the sum of per-item half-up amounts, and this claim is the difference of cumulative amounts",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 80135,
+          "sha256": "14f981747346ee24c507d69def63a4f0a666d59e8e52996902d45449eac7c6f7",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/tablet-834x1112/11-four-items-removed.png",
+          "label": "The four first contract items removed after the backup: their claim lines are reported as lines for items not in the contract (the state the restore must undo)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 75779,
+          "sha256": "ee7532aa85736698a93f3df0dfe85cf047e900a0c04bc34a57cd0a7d0102cb33",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-measured-column-shows-claimed/tablet-834x1112/12-after-restore.png",
+          "label": "After restoring the backup: all the contract items, the links and the same result",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 80383,
+          "sha256": "1ed3f3df32ddf44e9a288662795567b4ef0010c457da2c57859794c13476cb64",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "failure": null
+    }
+  ],
+  "browserErrors": [],
+  "observations": [],
+  "break": {
+    "variant": "measured-column-shows-claimed",
+    "layer": "the measured table (ConstructionDraftResult.tsx)",
+    "why": "the Measured now column shows the claimed quantity",
+    "predictedToFail": [
+      "after-the-refusals-the-same-result",
+      "five-hundred-items-add-exactly-and-round-half-up",
+      "reload-keeps-the-links-and-the-result",
+      "restore-brings-back-the-items-and-the-result",
+      "stateB-one-thousandth-over-the-measurement-is-reported",
+      "stateC-falling-over-contract-and-unrestated-claims",
+      "stateD-more-evidence-raises-the-measured-quantity",
+      "stateE-a-run-un-assigned-leaves-the-claim-over-the-measurement",
+      "stateF-a-removed-takeoff-item-is-said-in-words",
+      "undo-and-the-run-assigned-again-bring-the-figures-back"
+    ],
+    "edits": [
+      {
+        "file": "src/studio/industries/construction/ConstructionDraftResult.tsx",
+        "find": "<td>{row.measuredQty}</td>",
+        "replace": "<td>{row.claimedQty}</td>"
+      }
+    ],
+    "servedModuleChangedBeforeFirstPageLoad": true,
+    "diffWhileBroken": "diff --git a/src/studio/industries/construction/ConstructionDraftResult.tsx b/src/studio/industries/construction/ConstructionDraftResult.tsx\nindex 6db5bc4f1..cd152ec3a 100644\n--- a/src/studio/industries/construction/ConstructionDraftResult.tsx\n+++ b/src/studio/industries/construction/ConstructionDraftResult.tsx\n@@ -137,7 +137,7 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe\n         <caption>Latest claim against the project's measured takeoff{result.progressClaims.measured[0]?.documentName ? ` on ${result.progressClaims.measured[0].documentName}` : \"\"}</caption>\n         <thead><tr><th>Item</th><th>Takeoff item</th><th>Unit</th><th>Claimed to date</th><th>Measured now</th><th>Counted measurements</th><th>Not counted</th></tr></thead>\n         <tbody>{result.progressClaims.measured.map((row) => <tr key={row.itemCode} data-claim-measured-item={row.itemCode}>\n-          <td>{row.itemCode}</td><td>{row.takeoffName}</td><td>{row.unit}</td><td>{row.claimedQty} (claim {row.claimNumber})</td><td>{row.measuredQty}</td><td>{row.countedMeasurements}</td><td>{row.notCounted}</td>\n+          <td>{row.itemCode}</td><td>{row.takeoffName}</td><td>{row.unit}</td><td>{row.claimedQty} (claim {row.claimNumber})</td><td>{row.claimedQty}</td><td>{row.countedMeasurements}</td><td>{row.notCounted}</td>\n         </tr>)}</tbody>\n       </table></div>}\n       {issueList(result.progressClaims.issues)}",
+    "restored": [
+      {
+        "file": "src/studio/industries/construction/ConstructionDraftResult.tsx",
+        "originalSha256": "8790bce01620bd3f05b44e75ea86d8ad56f03b7d25f0c763135b698798b80d51",
+        "restoredSha256": "8790bce01620bd3f05b44e75ea86d8ad56f03b7d25f0c763135b698798b80d51",
+        "identical": true,
+        "blob": "6db5bc4f1cf52bde0cb552906af8d707a36710e2",
+        "headBlob": "6db5bc4f1cf52bde0cb552906af8d707a36710e2"
+      }
+    ],
+    "perRun": [
+      {
+        "name": "desktop-1280x800",
+        "predictedToFail": [
+          "after-the-refusals-the-same-result",
+          "five-hundred-items-add-exactly-and-round-half-up",
+          "reload-keeps-the-links-and-the-result",
+          "restore-brings-back-the-items-and-the-result",
+          "stateB-one-thousandth-over-the-measurement-is-reported",
+          "stateC-falling-over-contract-and-unrestated-claims",
+          "stateD-more-evidence-raises-the-measured-quantity",
+          "stateE-a-run-un-assigned-leaves-the-claim-over-the-measurement",
+          "stateF-a-removed-takeoff-item-is-said-in-words",
+          "undo-and-the-run-assigned-again-bring-the-figures-back"
+        ],
+        "failedChecks": [
+          "after-the-refusals-the-same-result",
+          "five-hundred-items-add-exactly-and-round-half-up",
+          "reload-keeps-the-links-and-the-result",
+          "restore-brings-back-the-items-and-the-result",
+          "stateB-one-thousandth-over-the-measurement-is-reported",
+          "stateC-falling-over-contract-and-unrestated-claims",
+          "stateD-more-evidence-raises-the-measured-quantity",
+          "stateE-a-run-un-assigned-leaves-the-claim-over-the-measurement",
+          "stateF-a-removed-takeoff-item-is-said-in-words",
+          "undo-and-the-run-assigned-again-bring-the-figures-back"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "passedChecks": 7,
+        "totalChecks": 17,
+        "threw": null
+      },
+      {
+        "name": "tablet-834x1112",
+        "predictedToFail": [
+          "after-the-refusals-the-same-result",
+          "five-hundred-items-add-exactly-and-round-half-up",
+          "reload-keeps-the-links-and-the-result",
+          "restore-brings-back-the-items-and-the-result",
+          "stateB-one-thousandth-over-the-measurement-is-reported",
+          "stateC-falling-over-contract-and-unrestated-claims",
+          "stateD-more-evidence-raises-the-measured-quantity",
+          "stateE-a-run-un-assigned-leaves-the-claim-over-the-measurement",
+          "stateF-a-removed-takeoff-item-is-said-in-words",
+          "undo-and-the-run-assigned-again-bring-the-figures-back"
+        ],
+        "failedChecks": [
+          "after-the-refusals-the-same-result",
+          "five-hundred-items-add-exactly-and-round-half-up",
+          "reload-keeps-the-links-and-the-result",
+          "restore-brings-back-the-items-and-the-result",
+          "stateB-one-thousandth-over-the-measurement-is-reported",
+          "stateC-falling-over-contract-and-unrestated-claims",
+          "stateD-more-evidence-raises-the-measured-quantity",
+          "stateE-a-run-un-assigned-leaves-the-claim-over-the-measurement",
+          "stateF-a-removed-takeoff-item-is-said-in-words",
+          "undo-and-the-run-assigned-again-bring-the-figures-back"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "passedChecks": 7,
+        "totalChecks": 17,
+        "threw": null
+      }
+    ]
+  },
+  "completedAt": "2026-11-07T14:11:14.524Z",
+  "result": "EXPECTED-RED-CONFIRMED"
+}
