@@ -2,7 +2,7 @@
   "schema": "xray.u11.units-journey/v1",
   "baseUrl": "http://127.0.0.1:8128/",
   "mode": "red:damaged-value-accepted",
-  "startedAt": "2026-11-08T11:17:58.997Z",
+  "startedAt": "2026-11-08T11:36:37.334Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {
@@ -12,8 +12,8 @@
     }
   },
   "source": {
-    "commit": "abe7906b7623833d9960d1eb29ef9229d2649844",
-    "subject": "Merge branch 'codex/automatic-live-plan-trace-20261017' of C:/repos/xray-engine into feature/proof-u11-u13-1108",
+    "commit": "766bb650e1d5226c3e6da43139ce1cda077ba493",
+    "subject": "proof(U-11, U-13): second-window step redone (the read-only second window has no Settings button), U-13 green and both phone looks on the merged tip, second attempts of the two missed reds kept",
     "changes": "M src/studio/units.ts"
   },
   "runs": [
@@ -390,9 +390,23 @@
           "diff": []
         },
         {
-          "id": "second-window-step-error",
-          "pass": false,
-          "error": "locator.click: Timeout 30000ms exceeded. Call log: ?[2m - waiting for getByRole('button', { name: 'Settings', exact: true }).first()?[22m"
+          "id": "second-window-reads-the-same-stored-choice",
+          "pass": true,
+          "seenFirst": "imperial",
+          "seenSecond": "imperial"
+        },
+        {
+          "id": "a-change-made-in-another-window-reaches-this-one",
+          "pass": true,
+          "followed": "metric"
+        },
+        {
+          "id": "second-window-and-its-change-wrote-no-project-record",
+          "pass": true,
+          "projectKeys": [],
+          "all": [
+            "-ls:xray:unit-system:v1"
+          ]
         },
         {
           "id": "damaged-preference-reads-as-metric",
@@ -464,7 +478,13 @@
         },
         {
           "id": "second-window-first-words",
-          "value": "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while 755406f9-6e29-4085-90d9-510f673686af holds the session. Take Over Session Retry"
+          "value": "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while 1fdafe74-afa5-448d-8481-401ccb3a175c holds the session. Take Over Session Retry"
+        },
+        {
+          "id": "second-window-storage-names",
+          "value": [
+            "-ls:xray:unit-system:v1"
+          ]
         },
         {
           "id": "design-visualise-checks-in-metric-and-in-imperial",
@@ -480,7 +500,12 @@
                 "Exact drawing length mm=",
                 "Note letter height="
               ],
-              "visualise": [],
+              "visualise": [
+                "600 mm",
+                "400 mm",
+                "600 mm",
+                "400 mm"
+              ],
               "checks": []
             },
             "Imperial": {
@@ -494,7 +519,10 @@
                 "Exact drawing length mm=",
                 "Note letter height="
               ],
-              "visualise": [],
+              "visualise": [
+                "600 mm",
+                "400 mm"
+              ],
               "checks": []
             }
           }
@@ -874,9 +902,23 @@
           "diff": []
         },
         {
-          "id": "second-window-step-error",
-          "pass": false,
-          "error": "locator.click: Timeout 30000ms exceeded. Call log: ?[2m - waiting for getByRole('button', { name: 'Settings', exact: true }).first()?[22m"
+          "id": "second-window-reads-the-same-stored-choice",
+          "pass": true,
+          "seenFirst": "imperial",
+          "seenSecond": "imperial"
+        },
+        {
+          "id": "a-change-made-in-another-window-reaches-this-one",
+          "pass": true,
+          "followed": "metric"
+        },
+        {
+          "id": "second-window-and-its-change-wrote-no-project-record",
+          "pass": true,
+          "projectKeys": [],
+          "all": [
+            "-ls:xray:unit-system:v1"
+          ]
         },
         {
           "id": "damaged-preference-reads-as-metric",
@@ -948,7 +990,13 @@
         },
         {
           "id": "second-window-first-words",
-          "value": "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while 4e5ff348-8cce-4736-bb85-4f3a54bd613a holds the session. Take Over Session Retry"
+          "value": "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while f0404d27-abfb-4299-adfd-8e3f42351a5c holds the session. Take Over Session Retry"
+        },
+        {
+          "id": "second-window-storage-names",
+          "value": [
+            "-ls:xray:unit-system:v1"
+          ]
         },
         {
           "id": "design-visualise-checks-in-metric-and-in-imperial",
@@ -999,7 +1047,7 @@
   "screenshots": [],
   "browserErrors": [],
   "checks": [],
-  "result": "UNEXPECTED",
+  "result": "RED AS EXPECTED",
   "break": "damaged-value-accepted",
   "breakWhy": "a stored value that only looks like imperial (IMPERIAL with a trailing space) is read as imperial",
   "predictedRed": [
@@ -1020,35 +1068,31 @@
   "counts": [
     {
       "viewport": "desktop-1280x800",
-      "checks": 31,
-      "passed": 29,
+      "checks": 33,
+      "passed": 32,
       "gaps": 1,
-      "observed": 3
+      "observed": 4
     },
     {
       "viewport": "tablet-834x1112",
-      "checks": 31,
-      "passed": 29,
+      "checks": 33,
+      "passed": 32,
       "gaps": 1,
-      "observed": 3
+      "observed": 4
     }
   ],
   "failedChecks": [
-    "damaged-preference-reads-as-metric",
-    "second-window-step-error"
+    "damaged-preference-reads-as-metric"
   ],
   "failedPerSize": {
     "desktop-1280x800": [
-      "damaged-preference-reads-as-metric",
-      "second-window-step-error"
+      "damaged-preference-reads-as-metric"
     ],
     "tablet-834x1112": [
-      "damaged-preference-reads-as-metric",
-      "second-window-step-error"
+      "damaged-preference-reads-as-metric"
     ]
   },
-  "failure": "the break failed exactly its checks; failed {\"desktop-1280x800\":[\"damaged-preference-reads-as-metric\",\"second-window-step-error\"],\"tablet-834x1112\":[\"damaged-preference-reads-as-metric\",\"second-window-step-error\"]} expected [\"damaged-preference-reads-as-metric\"] @ u11-units-journey.mjs:432:15",
-  "finishedAt": "2026-11-08T11:22:45.473Z",
+  "finishedAt": "2026-11-08T11:40:21.794Z",
   "restored": {
     "src/studio/units.ts": true
   }
