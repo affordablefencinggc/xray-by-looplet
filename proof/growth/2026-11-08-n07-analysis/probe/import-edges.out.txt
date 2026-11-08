@@ -1,0 +1,92 @@
+N-07 probe 3: the load and way CSV import on the cells a spreadsheet produces (the importer is all or nothing, one sentence per bad line)
+Header used unless stated: circuit,board,way,load kw,circuit phase,way phase,device,rating a,rating source,revision
+
+A. the circuit phase cell (way phase left blank)
+  circuit phase "L1"                           KEPT   circuit phase "L1", way phase "not stated", way "3", load "6"
+  circuit phase "l1"                           KEPT   circuit phase "L1", way phase "not stated", way "3", load "6"
+  circuit phase " L1 "                         KEPT   circuit phase "L1", way phase "not stated", way "3", load "6"
+  circuit phase "L 1"                          REFUSED Line 2: the circuit phase "L 1" is not one of L1, L2, L3, 3-phase, not stated.
+  circuit phase "L-1"                          REFUSED Line 2: the circuit phase "L-1" is not one of L1, L2, L3, 3-phase, not stated.
+  circuit phase "1"                            REFUSED Line 2: the circuit phase "1" is not one of L1, L2, L3, 3-phase, not stated.
+  circuit phase "R"                            REFUSED Line 2: the circuit phase "R" is not one of L1, L2, L3, 3-phase, not stated.
+  circuit phase "red"                          REFUSED Line 2: the circuit phase "red" is not one of L1, L2, L3, 3-phase, not stated.
+  circuit phase "3-phase"                      KEPT   circuit phase "3-phase", way phase "not stated", way "3", load "6"
+  circuit phase "3-Phase"                      KEPT   circuit phase "3-phase", way phase "not stated", way "3", load "6"
+  circuit phase "3-PHASE"                      KEPT   circuit phase "3-phase", way phase "not stated", way "3", load "6"
+  circuit phase "3 phase"                      REFUSED Line 2: the circuit phase "3 phase" is not one of L1, L2, L3, 3-phase, not stated.
+  circuit phase "3PH"                          REFUSED Line 2: the circuit phase "3PH" is not one of L1, L2, L3, 3-phase, not stated.
+  circuit phase "three phase"                  REFUSED Line 2: the circuit phase "three phase" is not one of L1, L2, L3, 3-phase, not stated.
+  circuit phase "not stated"                   KEPT   circuit phase "not stated", way phase "not stated", way "3", load "6"
+  circuit phase "Not Stated"                   KEPT   circuit phase "not stated", way phase "not stated", way "3", load "6"
+  circuit phase ""                             KEPT   circuit phase "not stated", way phase "not stated", way "3", load "6"
+
+B. the way phase cell (circuit phase blank)
+  way phase "L1"                               KEPT   circuit phase "not stated", way phase "L1", way "3", load "6"
+  way phase "l2"                               KEPT   circuit phase "not stated", way phase "L2", way "3", load "6"
+  way phase "L3"                               KEPT   circuit phase "not stated", way phase "L3", way "3", load "6"
+  way phase "3-phase"                          REFUSED Line 2: the way phase "3-phase" is not one of L1, L2, L3, not stated.
+  way phase "N"                                REFUSED Line 2: the way phase "N" is not one of L1, L2, L3, not stated.
+  way phase "L1+L2"                            REFUSED Line 2: the way phase "L1+L2" is not one of L1, L2, L3, not stated.
+  way phase "L12"                              REFUSED Line 2: the way phase "L12" is not one of L1, L2, L3, not stated.
+
+C. the way number cell
+  way "3"                                      KEPT   circuit phase "not stated", way phase "not stated", way "3", load "6"
+  way "03"                                     KEPT   circuit phase "not stated", way phase "not stated", way "03", load "6"
+  way "3.0"                                    REFUSED Line 2: the way "3.0" is not a whole number of 1 or more.
+  way "3e0"                                    REFUSED Line 2: the way "3e0" is not a whole number of 1 or more.
+  way "+3"                                     REFUSED Line 2: the way "+3" is not a whole number of 1 or more.
+  way "-3"                                     REFUSED Line 2: the way "-3" is not a whole number of 1 or more.
+  way "0"                                      REFUSED Line 2: the way "0" is not a whole number of 1 or more.
+  way " 3 "                                    KEPT   circuit phase "not stated", way phase "not stated", way "3", load "6"
+  way "3,0"                                    REFUSED Line 2: the row has 11 fields but the header has 10.
+  way "1000"                                   KEPT   circuit phase "not stated", way phase "not stated", way "1000", load "6"
+  way "99999999999999999999"                   REFUSED Line 2: the way "99999999999999999999" is not a whole number of 1 or more.
+  way "\u0663"                                 REFUSED Line 2: the way "\u0663" is not a whole number of 1 or more.
+  way "\uff13"                                 REFUSED Line 2: the way "\uff13" is not a whole number of 1 or more.
+  way "three"                                  REFUSED Line 2: the way "three" is not a whole number of 1 or more.
+  way ""                                       REFUSED Line 2: the way is blank. It is not guessed, so the row was not imported.
+
+D. the load cell
+  load "6"                                     KEPT   circuit phase "not stated", way phase "not stated", way "3", load "6"
+  load "6.5"                                   KEPT   circuit phase "not stated", way phase "not stated", way "3", load "6.5"
+  load "6,5"                                   REFUSED Line 2: the row has 11 fields but the header has 10.
+  load "1,000"                                 REFUSED Line 2: the row has 11 fields but the header has 10.
+  load "1e3"                                   REFUSED Line 2: the load "1e3" is not a plain number greater than zero, so the row was not imported. Unknown is never turned into zero.
+  load ".5"                                    KEPT   circuit phase "not stated", way phase "not stated", way "3", load ".5"
+  load "5."                                    KEPT   circuit phase "not stated", way phase "not stated", way "3", load "5."
+  load "0"                                     REFUSED Line 2: the load "0" is not a plain number greater than zero, so the row was not imported. Unknown is never turned into zero.
+  load "-1"                                    REFUSED Line 2: the load "-1" is not a plain number greater than zero, so the row was not imported. Unknown is never turned into zero.
+  load "6 kW"                                  REFUSED Line 2: the load "6 kW" is not a plain number greater than zero, so the row was not imported. Unknown is never turned into zero.
+  load "6kW"                                   REFUSED Line 2: the load "6kW" is not a plain number greater than zero, so the row was not imported. Unknown is never turned into zero.
+  load "(6)"                                   REFUSED Line 2: the load "(6)" is not a plain number greater than zero, so the row was not imported. Unknown is never turned into zero.
+  load ""                                      REFUSED Line 2: the load is blank. A blank is not taken as zero, so the row was not imported.
+  load "0.001"                                 KEPT   circuit phase "not stated", way phase "not stated", way "3", load "0.001"
+  load "1000000000000"                         KEPT   circuit phase "not stated", way phase "not stated", way "3", load "1000000000000"
+
+E. the equipment cells (device, rating, rating source, revision)
+  all four filled                              KEPT   circuit phase "not stated", way phase "not stated", way "3", load "6", device "3P-MCB-1", rating "25"
+  device only                                  REFUSED Line 2: the device, rating, rating source and revision must either all be filled or all be blank.
+  rating only                                  REFUSED Line 2: the device, rating, rating source and revision must either all be filled or all be blank.
+  rating and source, no device or revision     REFUSED Line 2: the device, rating, rating source and revision must either all be filled or all be blank.
+  revision only                                REFUSED Line 2: the device, rating, rating source and revision must either all be filled or all be blank.
+  rating written with the unit: 25A            REFUSED Line 2: the equipment rating "25A" is not a plain number greater than zero.
+  rating zero                                  REFUSED Line 2: the equipment rating "0" is not a plain number greater than zero.
+
+F. the file and the header
+  with a byte-order mark (Excel 'CSV UTF-8')   KEPT   circuit phase "not stated", way phase "not stated", way "3", load "6"
+  CRLF line ends                               KEPT   circuit phase "not stated", way phase "not stated", way "3", load "6"
+  header in capitals                           KEPT   circuit phase "not stated", way phase "not stated", way "3", load "6"
+  semicolon separated                          REFUSED Line 1: the header has no "circuit" column. The columns are circuit, board, way, load kw, and optionally diversity, circuit phase, way phase, device, rating a, rating source, revision.
+  tab separated                                REFUSED Line 1: the header has no "circuit" column. The columns are circuit, board, way, load kw, and optionally diversity, circuit phase, way phase, device, rating a, rating source, revision.
+  header 'Load (kW)' instead of 'load kw'      REFUSED Line 1: the header has no "load kw" column. The columns are circuit, board, way, load kw, and optionally diversity, circuit phase, way phase, device, rating a, rating source, revision.
+  only the four required columns               KEPT   circuit phase "not stated", way phase "not stated", way "3", load "6"
+  a circuit id with a comma, quoted            KEPT   circuit phase "not stated", way phase "not stated", way "3", load "6"
+  a title line above the header                REFUSED Line 1: the header has no "circuit" column. The columns are circuit, board, way, load kw, and optionally diversity, circuit phase, way phase, device, rating a, rating source, revision.
+  the same file imported twice                 REFUSED Line 2: a load from "Imported from synthetic.csv, line 2" is already in the list, so this file looks already imported. Remove those loads first, or rename the file.
+
+G. limits
+  501 rows: REFUSED This would make 501 loads, and the list holds at most 500. Nothing was imported.
+  500 rows: KEPT 500 loads and 500 ways
+
+H. the same circuit on two rows (a circuit on two boards, or a repeated row)
+  three rows C1/DB-1, C1/DB-2, c1/DB-1: KEPT 3 loads and 3 ways (the importer does not compare rows with each other)

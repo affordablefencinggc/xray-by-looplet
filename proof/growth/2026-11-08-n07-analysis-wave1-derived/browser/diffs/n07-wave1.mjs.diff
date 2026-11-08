@@ -1,0 +1,34 @@
+--- 2026-11-08-n07-analysis-wave1/browser/n07-wave1.mjs	2026-11-08 12:12:55.234052800 +1000
++++ 2026-11-08-n07-analysis-wave1-derived/browser/n07-wave1.mjs	2026-11-08 12:16:07.601498100 +1000
+@@ -1,3 +1,4 @@
++// DERIVED COPY (N-07 analysis, 2026-11-08): the original n07-wave1.mjs, with the source name the page now gives a pasted CSV batch ("Imported from pasted CSV 1, line 2": each pasted batch is numbered since nextPastedCsvName) in the three places it expects the old "pasted CSV, line 2". Exact change in diffs/n07-wave1.mjs.diff. Nothing else differs.
+ import assert from "node:assert/strict";
+ import { execFileSync } from "node:child_process";
+ import { createHash } from "node:crypto";
+@@ -108,7 +109,7 @@
+     const way = form.locator('fieldset:has(> legend:text-is("Circuit way 1"))');
+     assert.equal(await circuit.locator("select").inputValue(), "L1");
+     assert.equal(await way.locator("select").inputValue(), "L2");
+-    assert.equal(await circuit.getByLabel("Connected load (kW) source reference", { exact: true }).inputValue(), "Imported from pasted CSV, line 2");
++    assert.equal(await circuit.getByLabel("Connected load (kW) source reference", { exact: true }).inputValue(), "Imported from pasted CSV 1, line 2");
+     check("circuit-way-phases-and-file-line-source-imported", { circuitPhase: "L1", wayPhase: "L2" });
+     await click(form.getByRole("button", { name: "Calculate electrical draft", exact: true }));
+     const equipment = form.locator("[data-electrical-way-equipment]");
+@@ -119,7 +120,7 @@
+     assert.match(boardWaysText, /DB-1 6 3 3 4, 5, 6/);
+     check("board-way-counts-and-spare-numbers-rendered", { board: "DB-1", totalWays: 6, used: 3, spare: 3, spareWayNumbers: [4, 5, 6] });
+     const equipmentText = (await equipment.innerText()).replace(/\s+/g, " ");
+-    assert.match(equipmentText, /DB-1 1 C1 L2 CB-SYN-1 37 SYNTHETIC TEST TABLE - not a standard; Imported from pasted CSV, line 2 SYNTH-REV-A/);
++    assert.match(equipmentText, /DB-1 1 C1 L2 CB-SYN-1 37 SYNTHETIC TEST TABLE - not a standard; Imported from pasted CSV 1, line 2 SYNTH-REV-A/);
+     const joinText = (await join.innerText()).replace(/\s+/g, " ");
+     assert.ok(joinText.includes("Circuit C1 is marked L1, but DB-1 way 1 is marked L2."), joinText);
+     check("way-equipment-and-sourced-rating-rendered", { equipment: equipmentText.slice(0, 400) });
+@@ -135,7 +136,7 @@
+     await page.waitForSelector('.workbench[data-hydration-status="ready"]', { timeout: 60000 });
+     form = await openElectrical();
+     assert.deepEqual(await rows(form), [3, 3, 1]);
+-    assert.equal(await form.locator('fieldset:has(> legend:text-is("Circuit load 1"))').getByLabel("Connected load (kW) source reference", { exact: true }).inputValue(), "Imported from pasted CSV, line 2");
++    assert.equal(await form.locator('fieldset:has(> legend:text-is("Circuit load 1"))').getByLabel("Connected load (kW) source reference", { exact: true }).inputValue(), "Imported from pasted CSV 1, line 2");
+     await click(form.getByRole("button", { name: "Calculate electrical draft", exact: true }));
+     const after = (await form.locator('[data-electrical-section="circuit-board-join"]').innerText()).replace(/\s+/g, " ");
+     assert.ok(after.includes("Circuit C1 is marked L1, but DB-1 way 1 is marked L2."), after);
