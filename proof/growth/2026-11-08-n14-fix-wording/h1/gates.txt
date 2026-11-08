@@ -1,0 +1,11 @@
+N-14 fixes: the gates on the committed merged code (merge commit 1261d1a71 = the code and tests f6e85e9e3 merged with the wave 120 integration tip f90aba95d), 2026-11-08
+
+npx tsc --noEmit                         exit 0, no diagnostics
+node scripts/run-src-tests.mjs           exit 0: 16 batches, 6380 tests, 6379 pass, 0 fail, 1 skipped
+                                         (the wave 120 tip counts 6372; this branch adds 7 tests in testHandover.test.ts and 1 in electricalIssueText.test.ts;
+                                         no new suite: both files are already registered and scripts/src-test-files.json is untouched)
+node --test (the nine planning files)    exit 0: 70 tests, 70 pass, 0 fail
+npm run build                            exit 0 (the database migration was skipped: DATABASE_URL is not set); .vercel deleted afterwards
+focused: the two suites                  36 tests, 36 pass on the fix; 7 of 36 fail on the unchanged source (h0/red-run-old-source.out.txt, h0/green-run-new-source.out.txt)
+deliberate breaks                        14 of 14 caught, the files restored byte for byte after each (h0/breaks.log, h0/breaks.json)
+the run began and ended with no modified file under src/ or scripts/ (chain-n14fix-gates.sh records git status before and after)

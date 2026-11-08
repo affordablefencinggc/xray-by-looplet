@@ -1,6 +1,7 @@
 import { ELECTRICAL_ESTIMATE_LABEL, ELECTRICAL_SCOPE_RULE } from "./electricalPolicy.ts";
 import { electricalIssueSentence } from "./electricalIssueText.ts";
 import { phaseUnknownSentence } from "./circuitBoardJoin.ts";
+import { sameDayResultSentence, TEST_HANDOVER_JUDGING_NOTE } from "./testHandover.ts";
 import { formatTelecomLossNumber } from "./telecomSchedule.ts";
 import type { ElectricalFormResult } from "./electricalForm.ts";
 
@@ -215,7 +216,11 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
         <p className="industry-note">Imported results and where each came from:</p>
         <ul>{result.testHandover.resultSources.map((source) => <li key={source.resultId}>{source.resultId}: {source.sourceReference}</li>)}</ul>
       </div>}
-      <p className="industry-note">Where a test has several results the latest test date is the one judged. This holds no limits and no test methods of its own and is not a certificate. Not included: {result.testHandover.exclusions.join(", ")}.</p>
+      {result.testHandover.sameDayResults.length > 0 && <div data-test-same-day-results>
+        <p className="industry-note">Results dated the same day:</p>
+        <ul>{result.testHandover.sameDayResults.map((entry) => <li key={entry.circuitId + "|" + entry.testType}>{sameDayResultSentence(entry)}</li>)}</ul>
+      </div>}
+      <p className="industry-note">{TEST_HANDOVER_JUDGING_NOTE} This holds no limits and no test methods of its own and is not a certificate. Not included: {result.testHandover.exclusions.join(", ")}.</p>
     </div>}
 
     {result.energySystem && <div data-electrical-section="energy-system">

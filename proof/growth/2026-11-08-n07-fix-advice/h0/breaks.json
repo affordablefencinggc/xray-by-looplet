@@ -1,0 +1,70 @@
+{
+  "source": "src/studio/industries/electrical/circuitBoardJoin.ts",
+  "originalSha256": "4b91a2ec5594b4527d316607bc0950c1a7a228685a4dd25d6108dbb2a1bba5a0",
+  "baseline": {
+    "status": 0,
+    "failed": [],
+    "passLine": "13",
+    "failLine": "0"
+  },
+  "results": [
+    {
+      "id": "B1-a-circuit-with-no-way-gets-the-per-phase-check-again",
+      "caught": true,
+      "failing": 2,
+      "failedTests": [
+        "a three-phase circuit with no way at all is one finding, not one for the circuit and one for each phase",
+        "the one-finding rule is only for a circuit with no way: a three-phase circuit that has ways still gets one finding per missing phase"
+      ]
+    },
+    {
+      "id": "B2-no-way-circuit-no-longer-leaves-phase-agreement-unknown",
+      "caught": true,
+      "failing": 1,
+      "failedTests": [
+        "a three-phase circuit with no way at all is one finding, not one for the circuit and one for each phase"
+      ]
+    },
+    {
+      "id": "B3-the-per-phase-check-is-skipped-for-every-three-phase-circuit",
+      "caught": true,
+      "failing": 2,
+      "failedTests": [
+        "a three-phase circuit needs one assigned way on each stated phase",
+        "the one-finding rule is only for a circuit with no way: a three-phase circuit that has ways still gets one finding per missing phase"
+      ]
+    },
+    {
+      "id": "B4-the-advice-offers-the-device-again",
+      "caught": true,
+      "failing": 2,
+      "failedTests": [
+        "a three-phase way with no stated way phase is explicitly uncheckable",
+        "the advice for an unstated three-phase way offers only what the join reads: three ways, never a device"
+      ]
+    },
+    {
+      "id": "B5-the-three-ways-advice-is-dropped-for-an-unstated-way",
+      "caught": true,
+      "failing": 2,
+      "failedTests": [
+        "a three-phase way with no stated way phase is explicitly uncheckable",
+        "the advice for an unstated three-phase way offers only what the join reads: three ways, never a device"
+      ]
+    },
+    {
+      "id": "B6-the-join-input-accepts-extra-way-fields-such-as-a-device",
+      "caught": true,
+      "failing": 1,
+      "failedTests": [
+        "the advice for an unstated three-phase way offers only what the join reads: three ways, never a device"
+      ]
+    }
+  ],
+  "after": {
+    "status": 0,
+    "failed": [],
+    "passLine": "13",
+    "failLine": "0"
+  }
+}

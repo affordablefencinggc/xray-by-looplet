@@ -1,0 +1,10 @@
+N-07 fix breaks on src/studio/industries/electrical/circuitBoardJoin.ts, original SHA-256 4b91a2ec5594b452
+baseline (unbroken): exit 0, pass 13, fail 0
+B1-a-circuit-with-no-way-gets-the-per-phase-check-again: CAUGHT (exit 1, 2 failing of 13) by "a three-phase circuit with no way at all is one finding, not one for the circuit and one for each ph"; "the one-finding rule is only for a circuit with no way: a three-phase circuit that has ways still ge"
+B2-no-way-circuit-no-longer-leaves-phase-agreement-unknown: CAUGHT (exit 1, 1 failing of 13) by "a three-phase circuit with no way at all is one finding, not one for the circuit and one for each ph"
+B3-the-per-phase-check-is-skipped-for-every-three-phase-circuit: CAUGHT (exit 1, 2 failing of 13) by "a three-phase circuit needs one assigned way on each stated phase"; "the one-finding rule is only for a circuit with no way: a three-phase circuit that has ways still ge"
+B4-the-advice-offers-the-device-again: CAUGHT (exit 1, 2 failing of 13) by "a three-phase way with no stated way phase is explicitly uncheckable"; "the advice for an unstated three-phase way offers only what the join reads: three ways, never a devi"
+B5-the-three-ways-advice-is-dropped-for-an-unstated-way: CAUGHT (exit 1, 2 failing of 13) by "a three-phase way with no stated way phase is explicitly uncheckable"; "the advice for an unstated three-phase way offers only what the join reads: three ways, never a devi"
+B6-the-join-input-accepts-extra-way-fields-such-as-a-device: CAUGHT (exit 1, 1 failing of 13) by "the advice for an unstated three-phase way offers only what the join reads: three ways, never a devi"
+after the breaks (file restored, SHA-256 4b91a2ec5594b452): exit 0, pass 13, fail 0
+6 of 6 breaks caught
