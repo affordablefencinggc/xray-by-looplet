@@ -49,7 +49,7 @@ const EXPECTED = {
 };
 const BREAKS = {
   "draft-limit-raised": { layer: "the saved draft size limit (draftStorage.ts)", why: "the limit on a project's saved drafts is ten times larger",
-    edits: [{ file: "src/studio/industries/draftStorage.ts", find: "if (raw.length > 2_000_000) throw Error('Saved industry drafts exceed the supported size. Original data is preserved.');", replace: "if (raw.length > 20_000_000) throw Error('Saved industry drafts exceed the supported size. Original data is preserved.');" }],
+    edits: [{ file: "src/studio/industries/draftStorage.ts", liveFind: "if (raw.length > 2e6) throw Error(\"Saved industry drafts exceed the supported size. Original data is preserved.\");", find: "if (raw.length > 2_000_000) throw Error('Saved industry drafts exceed the supported size. Original data is preserved.');", replace: "if (raw.length > 20_000_000) throw Error('Saved industry drafts exceed the supported size. Original data is preserved.');" }],
     predicted: ["after-a-reload-nothing-is-lost-and-nothing-is-chosen", "keeping-this-device-s-version-is-saved", "observation-using-the-field-copy-s-version-cannot-be-saved", "the-unsaved-inputs-file-holds-both-versions"] },
   "differences-limit-raised": { layer: "the side-by-side table (fieldCopies.ts)", why: "the table of differences shows up to 5000 lines, not 50",
     edits: [{ file: "src/studio/industries/construction/fieldCopies.ts", find: "return lines.slice(0, 50);", replace: "return lines.slice(0, 5000);" }],
