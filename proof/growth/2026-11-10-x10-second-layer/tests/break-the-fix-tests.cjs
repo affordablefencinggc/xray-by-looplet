@@ -20,8 +20,9 @@ const orig = fs.readFileSync(p), blob = cp.execFileSync("git", ["hash-object", f
 const run = () => {
   const r = cp.spawnSync(process.execPath, ["--experimental-strip-types", "--test", "src/lib/secretBoundary.test.ts", "src/lib/minimaxAi.server.test.ts"], { cwd: repo, encoding: "utf8", timeout: 240000 });
   const out = (r.stdout || "") + (r.stderr || "");
-  const failing = [...new Set((out.match(/^✖ .*? \(/gm) || []).map((s) => s.slice(2, -2)).filter((s) => s !== "failing tests:"))];
-  return { failing, pass: (out.match(/^ℹ pass (\d+)/m) || [])[1], fail: (out.match(/^ℹ fail (\d+)/m) || [])[1] };
+  const MARK_FAIL = String.fromCharCode(0x2716), MARK_INFO = String.fromCharCode(0x2139);
+  const failing = [...new Set((out.match(new RegExp("^" + MARK_FAIL + " .*? [(]", "gm")) || []).map((s) => s.slice(2, -2)).filter((s) => s !== "failing tests:"))];
+  return { failing, pass: (out.match(new RegExp("^" + MARK_INFO + " pass ([0-9]+)", "m")) || [])[1], fail: (out.match(new RegExp("^" + MARK_INFO + " fail ([0-9]+)", "m")) || [])[1] };
 };
 const results = [];
 for (const [id, from, to, predicted] of breaks) {

@@ -51,20 +51,28 @@ const secondLayerIds = (pick) => SECOND.flatMap((l) => [
   ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => pick("base32", l, n)).map((n) => `second-layer-${l}-in-base32-at-byte-offset-${n}`)]);
 const PIECE_IDS = SECOND.flatMap((l) => [`second-layer-first-30-characters-of-${l}-in-base64-at-byte-offset-1`, `second-layer-first-30-characters-of-${l}-in-base64-at-byte-offset-2`, `second-layer-first-30-characters-of-${l}-in-base32-at-byte-offset-3`]);
 const unit = (outer) => outer === "base64" ? 3 : 5;
+// FIRST PREDICTIONS MISSED, all three (kept as ...-FIRST-ATTEMPT-prediction-missed.json). They said an aligned row is damaged whenever the inner length is not a multiple of the unit, and they listed the "first 30
+// characters" row of every layer. Two facts were left out. (1) The text after the spelling starts with a space (0x20 = 00100000): the padding bits of the last partial character group are zeros, so they still match when
+// there are at most two of them (the space begins with two zero bits) and only differ when there are three or four. Padding bits: base64 remainder of 1 byte = 4, of 2 bytes = 2; base32 remainder of 1 byte = 2, of 2 = 4,
+// of 3 = 1, of 4 = 3. (2) The reversed and ROT13 spellings are 29 characters long, so "the first 30 characters" of them is the whole spelling, which is listed whole, not as a piece. Corrected rules, written after
+// those runs and before the re-runs:
+const PAD_BITS = { base64: [0, 4, 2], base32: [0, 2, 4, 1, 3] };
+const tailDamaged = (outer, l) => PAD_BITS[outer][inner(l).length % unit(outer)] > 2;
+const PROPER_PIECE_IDS = PIECE_IDS.filter((id) => SECOND.some((l) => id.startsWith(`second-layer-first-30-characters-of-${l}-in-`) && inner(l).length > 30));
 const BREAKS = {
   // The loop that lists the single-layer spellings at offsets is emptied: every layer row whose outer text is unaligned, every aligned row whose inner length is not a multiple of the unit, and every piece row.
   "layer-offsets-not-added": { file: "src/lib/secretBoundary.ts", from: "for (const spelling of offsetSpellings(source, true))", to: "for (const spelling of ([] as string[]))",
     why: "the single-layer spellings are no longer listed at byte offsets (the key's own bytes still are)",
-    red: () => [...secondLayerIds((outer, l, n) => n % unit(outer) !== 0 || inner(l).length % unit(outer) !== 0), ...PIECE_IDS] },
+    red: () => [...secondLayerIds((outer, l, n) => n % unit(outer) !== 0 || tailDamaged(outer, l)), ...PIECE_IDS] },
   // Only offset 0 is dropped: the aligned rows whose whole spelling is damaged by the text after it.
   "aligned-offset-not-listed": { file: "src/lib/secretBoundary.ts", from: "for (const offset of alsoAligned ? [0, ...offsets] : offsets) {", to: "for (const offset of offsets) {",
     why: "a single-layer spelling is not listed at offset 0",
-    red: () => secondLayerIds((outer, l, n) => n % unit(outer) === 0 && inner(l).length % unit(outer) !== 0) },
+    red: () => secondLayerIds((outer, l, n) => n % unit(outer) === 0 && tailDamaged(outer, l)) },
   // The offset spellings of the single-layer spellings are matched whole but no longer by pieces: only the piece rows.
   "layer-pieces-not-added": { file: "src/lib/secretBoundary.ts", from: "for (const source of layerOne) for (const spelling of offsetSpellings(source, true)) { spellings.add(spelling); pieceSources.add(spelling); }",
     to: "for (const source of layerOne) for (const spelling of offsetSpellings(source, true)) { spellings.add(spelling); }",
     why: "the single-layer spellings at offsets are matched whole but not by pieces of 12 characters",
-    red: () => [...PIECE_IDS] },
+    red: () => [...PROPER_PIECE_IDS] },
 };
 const brk = red ? BREAKS[redArg] : null;
 if (red && !brk) { console.error("unknown break; one of " + Object.keys(BREAKS).join(", ")); process.exit(2); }
