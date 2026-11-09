@@ -270,7 +270,10 @@ export function exportLandXml(project: ArchitectProject): string {
         const start = alignment.points[index - 1];
         const end = alignment.points[index];
         const lengthMm = horizontalLength(start, end);
-        lines.push(`        <Line dir="${azimuthDegrees(start, end).toFixed(9)}" length="${meters(lengthMm)}">`);
+        // The file carries metres to six decimals (a micrometre). dir is computed from those written coordinates, not from the unrounded stored millimetres,
+        // so a reader that checks it against the coordinates (as this importer does, to about 1.5e-9 degrees) finds them consistent.
+        const writtenMm = (point: LandXmlPoint2): LandXmlPoint2 => [Number(meters(point[0])) * 1000, Number(meters(point[1])) * 1000];
+        lines.push(`        <Line dir="${azimuthDegrees(writtenMm(start), writtenMm(end)).toFixed(9)}" length="${meters(lengthMm)}">`);
         lines.push(`          <Start>${meters(start[1])} ${meters(start[0])}</Start>`);
         lines.push(`          <End>${meters(end[1])} ${meters(end[0])}</End>`);
         lines.push("        </Line>");
