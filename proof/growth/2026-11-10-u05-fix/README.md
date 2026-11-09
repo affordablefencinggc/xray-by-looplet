@@ -105,7 +105,7 @@ Three code commits on `feature/fix-u05-1110`, each with its tests first (red, th
 
 ## How the work went (said plainly)
 
-- The first start of my dev server died with its shell (I had put `&` inside a background call); the second attempt found the port taken by the first, which was alive: its PIDs are the ones recorded for the stop.
+- I started my dev server twice by mistake: the first start was alive all along, but my listener check (`Get-NetTCPConnection -State Listen`) found nothing because the State column came back empty, so I started a second one, which refused ("Port 8127 is already in use"). The PIDs of the first are the ones recorded for the identity-checked stop, which found both processes as expected and stopped them; the port was free afterwards.
 - The reach probe was wrong twice before it was right (`probe/first-runs`, result files kept, their captures deleted): the first run left the strip open after a failed tap, so every later tablet screen was measured open; the second aborted because the launcher cannot be clicked while the assistant is open ("Collapse live assistant" is the control). The third run is `probe/f1-reach-*.json`. The first-run files show what they were: a probe bug, not an app result.
 - I wrote the planning-suite paths of my gates script from memory and three were wrong; I compared them with the U-06 script and fixed them before the run.
 - The tip run of the reach probe, before the assistant was closed between screens, showed the toggle clear on Design and Visualise (the open assistant had changed the layout): that run is replaced; `probe/geometry-before.json` (the unchanged tree) and the clean tip run agree on the four covered screens.
