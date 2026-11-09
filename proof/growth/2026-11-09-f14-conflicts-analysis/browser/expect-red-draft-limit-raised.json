@@ -1,0 +1,297 @@
+{
+  "schema": "xray.f14.big-section/v1",
+  "mode": "expect-red:draft-limit-raised",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-09T12:16:15.482Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "617d5d907f2408c9038fd70a03b11de0f3f29860",
+    "branch": "feature/proof-f14-analysis-1109",
+    "changes": "",
+    "changesAfterRun": ""
+  },
+  "harness": {
+    "file": "browser/f14-big-section.mjs",
+    "sha256": "29a5330b95488adc6f0a2d7cad6d683eeb2f256a3547a706a2b13a0e93ba92e0"
+  },
+  "seeded": {
+    "tasks": 400,
+    "sectionCharacters": 808293,
+    "limit": 2000000
+  },
+  "only": null,
+  "expected": {
+    "large-conflict-is-brought-back-and-stored": {
+      "conflicts": [
+        "punch-list"
+      ],
+      "awaiting": 1,
+      "storedFitsTheLimit": true,
+      "storedHoldsTwoWholeCopies": true
+    },
+    "observation-only-the-first-fifty-differences-are-shown": {
+      "rowsShown": 50,
+      "rowsDiffering": 400,
+      "saysThereAreMore": false
+    },
+    "observation-using-the-field-copy-s-version-cannot-be-saved": {
+      "alert": "Saved industry drafts exceed the supported size. Original data is preserved.",
+      "downloadButton": true,
+      "worksheetDisabled": true
+    },
+    "the-unsaved-inputs-file-holds-both-versions": {
+      "fieldVersionInWorksheet": "Sam (tablet)",
+      "keptStates": [
+        "chosen",
+        "not-chosen"
+      ],
+      "keptValues": [
+        "Sam (tablet)",
+        "Lee (office)"
+      ]
+    },
+    "after-a-reload-nothing-is-lost-and-nothing-is-chosen": {
+      "storedAwaiting": 1,
+      "storedKept": 1,
+      "storedAssignee": "Lee (office)",
+      "conflictShownAgain": true
+    },
+    "keeping-this-device-s-version-is-saved": {
+      "alert": false,
+      "storedStates": [
+        "not-chosen"
+      ],
+      "storedKeptValue": "Sam (tablet)",
+      "storedAssignee": "Lee (office)",
+      "storedFitsTheLimit": true
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "large-conflict-is-brought-back-and-stored",
+          "pass": true
+        },
+        {
+          "id": "observation-only-the-first-fifty-differences-are-shown",
+          "pass": true
+        },
+        {
+          "id": "observation-using-the-field-copy-s-version-cannot-be-saved",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   alert: '',\n+   downloadButton: false,\n+   worksheetDisabled: false\n-   alert: 'Saved industry drafts exceed the supported size. Original data is preserved.',\n-   downloadButton: true,\n-   worksheetDisabled: true\n  }\n"
+        },
+        {
+          "id": "the-unsaved-inputs-file-holds-both-versions",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   fieldVersionInWorksheet: null,\n+   keptStates: [],\n+   keptValues: []\n-   fieldVersionInWorksheet: 'Sam (tablet)',\n-   keptStates: [\n-     'chosen',\n-     'not-chosen'\n-   ],\n-   keptValues: [\n-     'Sam (tablet)',\n-     'Lee (office)'\n-   ]\n  }\n"
+        },
+        {
+          "id": "after-a-reload-nothing-is-lost-and-nothing-is-chosen",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   conflictShownAgain: false,\n+   storedAssignee: 'Sam (tablet)',\n+   storedAwaiting: 0,\n+   storedKept: 2\n-   conflictShownAgain: true,\n-   storedAssignee: 'Lee (office)',\n-   storedAwaiting: 1,\n-   storedKept: 1\n  }\n"
+        },
+        {
+          "id": "keeping-this-device-s-version-is-saved",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    alert: false,\n+   storedAssignee: 'Sam (tablet)',\n+   storedFitsTheLimit: false,\n-   storedAssignee: 'Lee (office)',\n-   storedFitsTheLimit: true,\n    storedKeptValue: 'Sam (tablet)',\n    storedStates: [\n+     'chosen',\n      'not-chosen'\n    ]\n  }\n"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-draft-limit-raised/desktop-1280x800/02-office-table-of-fifty.png",
+          "label": "Office: 400 tasks differ on both devices; the table shows the first 50 and says nothing of the other 350",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135994,
+          "sha256": "3f57ed1295de83f6ad98efa59f470db5c326fbaf6b5654c04bb03ea81f179540",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-draft-limit-raised/desktop-1280x800/03-office-cannot-save-the-field-version.png",
+          "label": "Office: using the field copy's version cannot be saved; the worksheet says so and offers the unsaved inputs",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 137254,
+          "sha256": "66c32205e24470d0c1e81ac03601984178f476dbaf6a9c61077d42368da03aa8",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "found": {
+        "seededChars": 809451,
+        "fieldCopyBytes": 849298,
+        "returnBytes": 852930,
+        "chars": {
+          "beforeBringBack": 814648,
+          "afterBringBack": 1647823,
+          "limit": 2000000,
+          "afterKeep": 2479197
+        }
+      },
+      "failure": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "large-conflict-is-brought-back-and-stored",
+          "pass": true
+        },
+        {
+          "id": "observation-only-the-first-fifty-differences-are-shown",
+          "pass": true
+        },
+        {
+          "id": "observation-using-the-field-copy-s-version-cannot-be-saved",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   alert: '',\n+   downloadButton: false,\n+   worksheetDisabled: false\n-   alert: 'Saved industry drafts exceed the supported size. Original data is preserved.',\n-   downloadButton: true,\n-   worksheetDisabled: true\n  }\n"
+        },
+        {
+          "id": "the-unsaved-inputs-file-holds-both-versions",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   fieldVersionInWorksheet: null,\n+   keptStates: [],\n+   keptValues: []\n-   fieldVersionInWorksheet: 'Sam (tablet)',\n-   keptStates: [\n-     'chosen',\n-     'not-chosen'\n-   ],\n-   keptValues: [\n-     'Sam (tablet)',\n-     'Lee (office)'\n-   ]\n  }\n"
+        },
+        {
+          "id": "after-a-reload-nothing-is-lost-and-nothing-is-chosen",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   conflictShownAgain: false,\n+   storedAssignee: 'Sam (tablet)',\n+   storedAwaiting: 0,\n+   storedKept: 2\n-   conflictShownAgain: true,\n-   storedAssignee: 'Lee (office)',\n-   storedAwaiting: 1,\n-   storedKept: 1\n  }\n"
+        },
+        {
+          "id": "keeping-this-device-s-version-is-saved",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    alert: false,\n+   storedAssignee: 'Sam (tablet)',\n+   storedFitsTheLimit: false,\n-   storedAssignee: 'Lee (office)',\n-   storedFitsTheLimit: true,\n    storedKeptValue: 'Sam (tablet)',\n    storedStates: [\n+     'chosen',\n      'not-chosen'\n    ]\n  }\n"
+        }
+      ],
+      "screenshots": [],
+      "found": {
+        "seededChars": 809451,
+        "fieldCopyBytes": 849298,
+        "returnBytes": 852930,
+        "chars": {
+          "beforeBringBack": 814648,
+          "afterBringBack": 1647823,
+          "limit": 2000000,
+          "afterKeep": 2479197
+        }
+      },
+      "failure": null
+    }
+  ],
+  "browserErrors": [],
+  "measured": [
+    {
+      "run": "desktop-1280x800",
+      "seededChars": 809451,
+      "fieldCopyBytes": 849298,
+      "returnBytes": 852930,
+      "chars": {
+        "beforeBringBack": 814648,
+        "afterBringBack": 1647823,
+        "limit": 2000000,
+        "afterKeep": 2479197
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "seededChars": 809451,
+      "fieldCopyBytes": 849298,
+      "returnBytes": 852930,
+      "chars": {
+        "beforeBringBack": 814648,
+        "afterBringBack": 1647823,
+        "limit": 2000000,
+        "afterKeep": 2479197
+      }
+    }
+  ],
+  "break": {
+    "variant": "draft-limit-raised",
+    "layer": "the saved draft size limit (draftStorage.ts)",
+    "why": "the limit on a project's saved drafts is ten times larger",
+    "predictedToFail": [
+      "after-a-reload-nothing-is-lost-and-nothing-is-chosen",
+      "keeping-this-device-s-version-is-saved",
+      "observation-using-the-field-copy-s-version-cannot-be-saved",
+      "the-unsaved-inputs-file-holds-both-versions"
+    ],
+    "edits": [
+      {
+        "file": "src/studio/industries/draftStorage.ts",
+        "find": "if (raw.length > 2_000_000) throw Error('Saved industry drafts exceed the supported size. Original data is preserved.');",
+        "replace": "if (raw.length > 20_000_000) throw Error('Saved industry drafts exceed the supported size. Original data is preserved.');"
+      }
+    ],
+    "diffWhileBroken": "diff --git a/src/studio/industries/draftStorage.ts b/src/studio/industries/draftStorage.ts\nindex ae4029eae..79304c610 100644\n--- a/src/studio/industries/draftStorage.ts\n+++ b/src/studio/industries/draftStorage.ts\n@@ -31,7 +31,7 @@ export function industryDraftScopeMatches(\n }\n \n export function parseIndustryDraftLibrary(raw: string, projectId: string): IndustryDraftLibrary {\n-  if (raw.length > 2_000_000) throw Error('Saved industry drafts exceed the supported size. Original data is preserved.');\n+  if (raw.length > 20_000_000) throw Error('Saved industry drafts exceed the supported size. Original data is preserved.');\n   const library = librarySchema.parse(JSON.parse(raw));\n   if (library.projectId !== projectId) throw Error('These drafts belong to another project. Original data is preserved.');\n   return library;",
+    "restored": [
+      {
+        "file": "src/studio/industries/draftStorage.ts",
+        "originalSha256": "ce4d96f16166cd82dc8c42f7d2e95986b9630ac316b026f8e3b7303258e0805b",
+        "restoredSha256": "ce4d96f16166cd82dc8c42f7d2e95986b9630ac316b026f8e3b7303258e0805b",
+        "identical": true,
+        "blob": "ae4029eaed3b18e608d61b576bf6f9bbaeb60000",
+        "headBlob": "ae4029eaed3b18e608d61b576bf6f9bbaeb60000"
+      }
+    ],
+    "perRun": [
+      {
+        "name": "desktop-1280x800",
+        "predictedToFail": [
+          "after-a-reload-nothing-is-lost-and-nothing-is-chosen",
+          "keeping-this-device-s-version-is-saved",
+          "observation-using-the-field-copy-s-version-cannot-be-saved",
+          "the-unsaved-inputs-file-holds-both-versions"
+        ],
+        "failedChecks": [
+          "after-a-reload-nothing-is-lost-and-nothing-is-chosen",
+          "keeping-this-device-s-version-is-saved",
+          "observation-using-the-field-copy-s-version-cannot-be-saved",
+          "the-unsaved-inputs-file-holds-both-versions"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "passedChecks": 2,
+        "totalChecks": 6,
+        "threw": null
+      },
+      {
+        "name": "tablet-834x1112",
+        "predictedToFail": [
+          "after-a-reload-nothing-is-lost-and-nothing-is-chosen",
+          "keeping-this-device-s-version-is-saved",
+          "observation-using-the-field-copy-s-version-cannot-be-saved",
+          "the-unsaved-inputs-file-holds-both-versions"
+        ],
+        "failedChecks": [
+          "after-a-reload-nothing-is-lost-and-nothing-is-chosen",
+          "keeping-this-device-s-version-is-saved",
+          "observation-using-the-field-copy-s-version-cannot-be-saved",
+          "the-unsaved-inputs-file-holds-both-versions"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "passedChecks": 2,
+        "totalChecks": 6,
+        "threw": null
+      }
+    ]
+  },
+  "completedAt": "2026-11-09T12:26:01.487Z",
+  "result": "EXPECTED-RED-CONFIRMED"
+}
