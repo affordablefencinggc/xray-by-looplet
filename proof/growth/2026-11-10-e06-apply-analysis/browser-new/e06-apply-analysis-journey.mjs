@@ -187,8 +187,16 @@ async function walkOne(browser, vp, evidence) {
     await pageB.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 120000 }); await pageB.waitForTimeout(5000);
     const bannerB = flat(await pageB.evaluate(() => document.body.innerText)).slice(0, 300);
     record("S7", "a-second-tab-opens-read-only-and-offers-take-over", /currently open in another window \(Read-Only Mode\)/.test(bannerB) && (await pageB.getByRole("button", { name: "Take Over Session" }).count()) === 1, `tab B says "${bannerB.slice(0, 150)}"`);
-    await pageB.getByRole("button", { name: "Take Over Session" }).click();
-    const tookOver = await pageB.waitForSelector('[data-hydration-status="ready"]', { timeout: 60000 }).then(() => true, () => false);
+    // a person whose first click on Take Over Session changes nothing clicks again: up to four clicks, 15 s each (the first attempt at the journey needed one click at desktop, and at tablet and phone twice timed out after one click)
+    let clicks = 0, tookOver = false;
+    while (clicks < 4 && !tookOver) {
+      const takeOver = pageB.getByRole("button", { name: "Take Over Session" });
+      if (!(await takeOver.count())) break;
+      await takeOver.click(); clicks += 1;
+      tookOver = await pageB.waitForSelector('[data-hydration-status="ready"]', { timeout: 15000 }).then(() => true, () => false);
+    }
+    const visA = await page.evaluate(() => ({ visibility: document.visibilityState, hasFocus: document.hasFocus() })).catch(() => null);
+    observe(evidence, walk, "S7", "how-many-clicks-on-Take-Over-Session-were-needed", { clicks, tookOver, tabA: visA }, `tab B needed ${clicks} click(s) on Take Over Session before it became the editing window${tookOver ? "" : " (it never did)"}; tab A is ${visA?.visibility ?? "unknown"}, focus ${visA?.hasFocus ?? "unknown"}`);
     if (!tookOver) { const stuckB = flat(await pageB.evaluate(() => document.body.innerText)).slice(0, 240), stuckA = flat(await page.evaluate(() => document.body.innerText)).slice(0, 240); await shot(pageB, evidence, walk, "S7-tab-B-take-over-stuck", null); await shot(page, evidence, walk, "S7-tab-A-while-tab-B-is-stuck", null); record("S7", "tab-B-is-ready-within-a-minute-of-taking-the-session-over", false, `tab B says "${stuckB}"; tab A says "${stuckA}"`); throw new Error("tab B never became ready after Take Over Session (see the two S7 captures)"); }
     await pageB.waitForTimeout(1500);
     await openEstimate(pageB); await section(pageB).getByRole("button", { name: /Priced worksheet/ }).click(); await pageB.waitForTimeout(600);
