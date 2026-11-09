@@ -177,6 +177,10 @@ async function runOne(spec) {
     if (MODE !== "sw-unvisited") {
       await press(issue.getByRole("button", { name: "Review this issue in Measure", exact: true }));
       await page.locator('.measure-document-preview[data-source-ready="true"] img.document-source-page').waitFor({ timeout: 60_000 });
+    } else {
+      // the Project dialog is closed by hand (opening Measure would have closed it)
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden", timeout: 15_000 }).catch(() => {});
     }
     check("register-and-checklist-online", { drawing: "A-101 P2 current", checklist: "Pre-pour checklist confirmed current" });
 
