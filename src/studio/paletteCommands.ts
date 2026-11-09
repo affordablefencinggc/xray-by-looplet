@@ -28,18 +28,39 @@ export const PALETTE_COMMANDS: readonly PaletteCommand[] = [
   { id: "shortcuts", label: "Show keyboard shortcuts", group: "Help", keywords: "keys help hotkeys keyboard", action: { type: "shortcuts" } },
 ];
 
-/** The keys the studio already answers to (src/studio/shortcuts.ts), as shown to the person. */
+/**
+ * The nine screens keys 1 to 9 open, in the order of PANES (Studio.tsx), named as the navigation names them (WorkflowNavigation.tsx: the tab, then the sub-tab).
+ * A test pins the order and the names to those two files, so the list cannot go back to the old pane names (Overview, Sheets, Sketch, Model...).
+ */
+export const SCREEN_KEYS: readonly { pane: Pane; name: string }[] = [
+  { pane: "overview", name: "Project overview" },
+  { pane: "sheets", name: "Drawings > Sheets & files" },
+  { pane: "measure", name: "Takeoff > Measure" },
+  { pane: "sketch", name: "Design > Sketch & redesign" },
+  { pane: "components", name: "Takeoff > Quantities & components" },
+  { pane: "model", name: "Visualise > 3D viewer" },
+  { pane: "render", name: "Visualise > Renders" },
+  { pane: "review", name: "Checks > Review issues" },
+  { pane: "cost", name: "Estimate > Costs & pricing" },
+];
+
+const NEEDS_SCALE = "; needs a locked scale (without one the key opens Measure and picks no tool)";
+
+/**
+ * The keys the studio already answers to (src/studio/shortcuts.ts, canvasKeyboard.ts, orbitKeyboard.ts, FirstPersonNavigation.ts), as shown to the person.
+ * Tests pin the screen names and order, the letters that need a locked scale, and the canvas and 3D keys to the code that handles them.
+ */
 export const KEYBOARD_SHORTCUTS: readonly { keys: string; does: string }[] = [
   { keys: "Ctrl+K (Cmd+K)", does: "Open this command list" },
-  { keys: "1 to 9", does: "Go to a workspace pane in the order Overview, Sheets, Measure, Sketch, Components, Model, Render, Review, Cost" },
-  { keys: "L", does: "Measure a run (length)" },
-  { keys: "A", does: "Measure an area" },
-  { keys: "C", does: "Count gates" },
-  { keys: "K", does: "Place a marker" },
-  { keys: "R", does: "Rectangle" },
-  { keys: "E", does: "Circle" },
-  { keys: "B", does: "Arc" },
-  { keys: "N", does: "Angle" },
+  { keys: "1 to 9", does: "Go to a screen: " + SCREEN_KEYS.map((s, i) => `${i + 1} ${s.name}`).join(", ") + ". Checks > Evidence & exports has no key: find it in the command list." },
+  { keys: "L", does: "Measure a run (length)" + NEEDS_SCALE },
+  { keys: "A", does: "Measure an area" + NEEDS_SCALE },
+  { keys: "C", does: "Count gates" + NEEDS_SCALE },
+  { keys: "K", does: "Place a marker" + NEEDS_SCALE },
+  { keys: "R", does: "Rectangle" + NEEDS_SCALE },
+  { keys: "E", does: "Circle" + NEEDS_SCALE },
+  { keys: "B", does: "Arc" + NEEDS_SCALE },
+  { keys: "N", does: "Angle" + NEEDS_SCALE },
   { keys: "M", does: "Stop measuring (no tool)" },
   { keys: "S", does: "Turn snapping on or off" },
   { keys: "O", does: "Cycle the angle lock" },
@@ -47,6 +68,11 @@ export const KEYBOARD_SHORTCUTS: readonly { keys: string; does: string }[] = [
   { keys: "Esc", does: "Cancel the trace and clear the selection" },
   { keys: "Delete / Backspace", does: "Remove the last point, or the selected item" },
   { keys: "Ctrl+Z / Ctrl+Y", does: "Undo / redo a drawn change" },
+  { keys: "Arrow keys (plan focused)", does: "Move the cross-hair; Shift for a larger step, Alt for one pixel" },
+  { keys: "Enter (plan focused)", does: "Place a point at the cross-hair, as a click there would; Enter again finishes the shape" },
+  { keys: "Esc (plan focused)", does: "Take the cross-hair away" },
+  { keys: "Arrow keys, Shift + arrow keys, + and -, Home or 0 (3D view focused)", does: "Pan, orbit, zoom in and out, fit the model" },
+  { keys: "W A S D (walking in 3D)", does: "Walk or fly; Shift goes faster" },
 ];
 
 /** Every word typed must appear in the label or its keywords; label-prefix matches come first, then label matches, then keyword matches. */

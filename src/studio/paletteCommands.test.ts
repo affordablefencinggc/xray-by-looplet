@@ -113,3 +113,80 @@ test("a result takes the highlight when the pointer moves over it, not when it a
   assert.match(source, /onMouseMove=\{\(\) => \{ if \(active !== i\) setActive\(i\); \}\}/);
   assert.ok(!/onMouseEnter/.test(source), "no onMouseEnter on the rows");
 });
+
+// U-02 fix C4 (2026-11-10): the shortcut list says what the keys do in the words the screen uses, says the tool letters need a locked scale, and lists the canvas keys. Every claim is pinned to the code it describes, so the list cannot drift from it again:
+// the order of keys 1 to 9 to PANES (Studio.tsx) and the names to the navigation (WorkflowNavigation.tsx); the letters that need a scale to MEASURING_TOOL_KEYS (measureGate.ts); the plan canvas keys to keyboardIntent (canvasKeyboard.ts); the 3D keys to
+// ORBIT_KEYBOARD_HINT (orbitKeyboard.ts) and the walk keys to FirstPersonNavigation.ts. (A namespace import: before the change, SCREEN_KEYS does not exist and only these tests may fail.)
+import * as palette from "./paletteCommands.ts";
+import { keyboardIntent } from "./canvasKeyboard.ts";
+const rowFor = (keys: string) => KEYBOARD_SHORTCUTS.find((k) => k.keys === keys);
+
+test("keys 1 to 9 are listed by the screens they open, in the order of PANES, named as the navigation names them (C4)", () => {
+  const studio = read("./Studio.tsx"), nav = read("./WorkflowNavigation.tsx");
+  const from = studio.indexOf("const PANES");
+  const panes = [...studio.slice(from, studio.indexOf("];", from)).matchAll(/id: "(\w+)"/g)].map((m) => m[1]);
+  assert.equal(panes.length, 10, "ten panes; only the first nine have a key");
+  const labelOf = new Map<string, string>();
+  for (const m of nav.matchAll(/\{ label: '([^']+)', panes: \[([^\]]*)\]/g)) for (const p of m[2].matchAll(/id: '(\w+)', label: '([^']+)'/g)) labelOf.set(p[1], `${m[1]} > ${p[2]}`);
+  const checks = nav.match(/const checks[^=]*= \[([^\]]*)\]/);
+  assert.ok(checks, "the Checks panes are found in the navigation source");
+  for (const p of checks![1].matchAll(/id: '(\w+)', label: '([^']+)'/g)) labelOf.set(p[1], `Checks > ${p[2]}`);
+  labelOf.set("overview", "Project overview");
+  const keys = (palette as any).SCREEN_KEYS as { pane: string; name: string }[] | undefined;
+  assert.ok(keys, "SCREEN_KEYS exists");
+  assert.deepEqual(keys!.map((s) => s.pane), panes.slice(0, 9), "the same panes in the same order as the keys 1 to 9 open them");
+  assert.deepEqual(keys!.map((s) => s.name), panes.slice(0, 9).map((p) => labelOf.get(p)), "named as the navigation names them");
+  const row = rowFor("1 to 9");
+  assert.ok(row, "the 1 to 9 row exists");
+  keys!.forEach((s, i) => assert.ok(row!.does.includes(`${i + 1} ${s.name}`), `the row says ${i + 1} ${s.name}`));
+  assert.ok(row!.does.includes(`${labelOf.get(panes[9])} has no key`), "the tenth pane says it has no key");
+});
+
+test("the measuring letters say they need a locked scale, and only those letters do (C4)", () => {
+  const letters = (read("./measureGate.ts").match(/MEASURING_TOOL_KEYS = \/\^\[([a-z]+)\]\$\/i/) ?? [])[1];
+  assert.equal(letters, "lacrebnk", "the tool letters the handler blocks without a scale");
+  for (const entry of KEYBOARD_SHORTCUTS) {
+    if (!/^[A-Z]$/.test(entry.keys)) continue;
+    assert.equal(/locked scale/.test(entry.does), letters!.includes(entry.keys.toLowerCase()), `${entry.keys}: "${entry.does}"`);
+  }
+});
+
+test("the plan canvas keys are listed as the canvas handles them (C4)", () => {
+  const move = (extra: Record<string, boolean> = {}) => keyboardIntent({ key: "ArrowRight", ...extra }, { cursor: null, movedSincePlace: false, placementActive: false }) as { kind: string; dx: number };
+  assert.ok(move().dx > 0 && move({ shiftKey: true }).dx > move().dx, "Shift is a larger step");
+  assert.equal(move({ altKey: true }).dx, 1, "Alt is one pixel");
+  const state = { cursor: { x: 5, y: 5 }, movedSincePlace: true, placementActive: true };
+  assert.equal(keyboardIntent({ key: "Enter" }, state).kind, "place");
+  assert.equal(keyboardIntent({ key: "Escape" }, state).kind, "cancel");
+  const arrows = rowFor("Arrow keys (plan focused)"), enter = rowFor("Enter (plan focused)"), esc = rowFor("Esc (plan focused)");
+  assert.ok(arrows && /cross-hair/.test(arrows.does) && /Shift for a larger step/.test(arrows.does) && /Alt for one pixel/.test(arrows.does), "arrows, Shift, Alt");
+  assert.ok(enter && /Place a point/.test(enter.does), "Enter places a point");
+  assert.ok(esc && /cross-hair/.test(esc.does), "Esc takes the cross-hair away");
+});
+
+test("the 3D keys are listed as the 3D canvases and the walk handle them (C4)", () => {
+  const hint = (read("./orbitKeyboard.ts").match(/ORBIT_KEYBOARD_HINT = "([^"]+)"/) ?? [])[1];
+  assert.equal(hint, "Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits the model.");
+  const orbit = KEYBOARD_SHORTCUTS.find((k) => /3D view focused/.test(k.keys));
+  assert.ok(orbit, "the 3D row exists");
+  for (const part of ["Arrow keys", "Shift + arrow keys", "+ and -", "Home or 0"]) assert.ok(orbit!.keys.includes(part), `the 3D row names ${part}`);
+  for (const word of ["Pan", "orbit", "zoom", "fit"]) assert.ok(orbit!.does.includes(word), `the 3D row says ${word}`);
+  const walk = read("./FirstPersonNavigation.ts");
+  for (const code of ["KeyW", "KeyA", "KeyS", "KeyD", "ShiftLeft"]) assert.ok(walk.includes(`"${code}"`), `${code} is handled by the walk`);
+  const wasd = rowFor("W A S D (walking in 3D)");
+  assert.ok(wasd && /Shift/.test(wasd.does), "the walk row says Shift goes faster");
+});
+
+test("the list still names the keys the cited journeys look for (C4)", () => {
+  const text = KEYBOARD_SHORTCUTS.map((k) => `${k.keys} ${k.does}`).join(" | ");
+  for (const k of ["Ctrl+K", "1 to 9", "Measure a run", "Turn snapping on or off", "Finish the trace you are drawing"]) assert.ok(text.includes(k), k);
+});
+
+test("the shortcut table lets a long key label wrap instead of widening the dialog (C4)", () => {
+  const css = read("./commandPalette.css");
+  const th = (css.match(/\.command-palette-keys th \{([^}]*)\}/) ?? [])[1] ?? "";
+  assert.ok(th, "the key column rule exists");
+  assert.ok(!/white-space:\s*nowrap/.test(th), "the key column wraps (the 3D row's key text is about 70 characters)");
+  assert.match(th, /vertical-align:\s*top;/, "a wrapped key stays level with the top of its description");
+  assert.match(th, /max-width:\s*\d+(em|ch|rem);/, "the key column is capped so the description keeps most of the width");
+});
