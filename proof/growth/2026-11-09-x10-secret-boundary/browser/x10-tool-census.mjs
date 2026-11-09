@@ -22,13 +22,15 @@ const BREAKS = {
   "export-tool-ungated": { file: "src/studio/assistant/skills.ts", from: '"edit_architect_elements", "calibrate_source_sheet", "trace_takeoff_run", "review_takeoff_item", "remove_takeoff_trace", "import_price_book", "export_design_file",',
     to: '"edit_architect_elements", "calibrate_source_sheet", "trace_takeoff_run", "review_takeoff_item", "remove_takeoff_trace", "import_price_book",',
     why: "export_design_file is dropped from the project-edit set, so the gate no longer judges it",
-    // export_design_file is not in the effectful set either, so it becomes a plain read: ask mode lets it run. The census must see it ungated (a writer by name) and the per-tool verdict check for it must fail.
-    red: ["every-writer-by-name-is-gated", "gated-tool-asks-in-ask-mode-export_design_file"] },
+    // export_design_file is not in the effectful set either, so it becomes a plain read: ask mode lets it run. FIRST PREDICTION MISSED (kept as ...-FIRST-ATTEMPT-prediction-missed.json): I named a per-tool verdict
+    // check, but an ungated tool has no such check (it disappears: 19 checks instead of 20, not a failed one), and I forgot that the prompt-title table still names the tool, so the check that every titled tool is gated also fails.
+    red: ["every-writer-by-name-is-gated", "every-name-in-the-prompt-title-table-is-gated-and-in-the-catalogue"] },
   "render-tool-ungated": { file: "src/studio/assistant/skills.ts", from: '"navigate_workspace", "show_design_in_model", "hide_designed_model", "control_draftsman", "generate_render_visualisation",',
     to: '"navigate_workspace", "show_design_in_model", "hide_designed_model", "control_draftsman",',
     why: "generate_render_visualisation (spends metered render quota at an outside provider) is dropped from the effectful set",
-    // It stays in VIEW_TOOLS (declared), so it runs without a prompt. By name it is an outward call, so the census flags it, and its own verdict check fails.
-    red: ["every-outward-call-by-name-is-gated", "gated-tool-asks-in-ask-mode-generate_render_visualisation"] },
+    // It stays in VIEW_TOOLS (declared), so it runs without a prompt. By name it is an outward call, so the census flags it. FIRST PREDICTION MISSED for the same two reasons as the export break (the per-tool check
+    // disappears; the prompt-title table still names the tool). Corrected list, written after that run and before the re-run:
+    red: ["every-outward-call-by-name-is-gated", "every-name-in-the-prompt-title-table-is-gated-and-in-the-catalogue"] },
 };
 const brk = red ? BREAKS[redArg] : null;
 if (red && !brk) { console.error("unknown break; one of " + Object.keys(BREAKS).join(", ")); process.exit(2); }

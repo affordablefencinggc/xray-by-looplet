@@ -1,0 +1,634 @@
+{
+  "schema": "xray.x10.tool-census/v1",
+  "mode": "red:render-tool-ungated",
+  "startedAt": "2026-11-09T11:27:59.755Z",
+  "node": "v24.19.0",
+  "break": "render-tool-ungated",
+  "breakWhy": "generate_render_visualisation (spends metered render quota at an outside provider) is dropped from the effectful set",
+  "predictedRed": [
+    "every-outward-call-by-name-is-gated",
+    "gated-tool-asks-in-ask-mode-generate_render_visualisation"
+  ],
+  "source": {
+    "commit": "888b98fe106e431dfbd73adace098480e2d3118b",
+    "srcChanges": "M src/studio/assistant/skills.ts"
+  },
+  "tools": [
+    {
+      "name": "search_standards_library",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "read_workflow_route",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "read_assistant_file",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "read_source_geometry",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "prepare_source_room",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "read_project_context",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "navigate_workspace",
+      "gated": true,
+      "edit": false,
+      "effectful": true,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "name": "read_work_packet",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "read_work_packet_event",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "read_architect_design",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "draw_architect_elements",
+      "gated": true,
+      "edit": true,
+      "effectful": false,
+      "writerByName": true,
+      "outwardByName": false,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "name": "undo_architect_change",
+      "gated": true,
+      "edit": true,
+      "effectful": false,
+      "writerByName": true,
+      "outwardByName": false,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "name": "capture_workspace_image",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "save_project",
+      "gated": true,
+      "edit": true,
+      "effectful": false,
+      "writerByName": true,
+      "outwardByName": false,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "name": "control_draftsman",
+      "gated": true,
+      "edit": false,
+      "effectful": true,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "name": "read_draftsman_status",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "read_workbench_structure",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "read_source_building",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "read_source_sheets",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "manage_source_sheet",
+      "gated": true,
+      "edit": true,
+      "effectful": false,
+      "writerByName": true,
+      "outwardByName": false,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "name": "read_takeoff_evidence",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "read_price_books",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "capture_project_backup",
+      "gated": true,
+      "edit": true,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "name": "edit_architect_elements",
+      "gated": true,
+      "edit": true,
+      "effectful": false,
+      "writerByName": true,
+      "outwardByName": false,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "name": "calibrate_source_sheet",
+      "gated": true,
+      "edit": true,
+      "effectful": false,
+      "writerByName": true,
+      "outwardByName": false,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "name": "trace_takeoff_run",
+      "gated": true,
+      "edit": true,
+      "effectful": false,
+      "writerByName": true,
+      "outwardByName": false,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "name": "review_takeoff_item",
+      "gated": true,
+      "edit": true,
+      "effectful": false,
+      "writerByName": true,
+      "outwardByName": false,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "name": "remove_takeoff_trace",
+      "gated": true,
+      "edit": true,
+      "effectful": false,
+      "writerByName": true,
+      "outwardByName": false,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "name": "import_price_book",
+      "gated": true,
+      "edit": true,
+      "effectful": false,
+      "writerByName": true,
+      "outwardByName": false,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "name": "export_design_file",
+      "gated": true,
+      "edit": true,
+      "effectful": false,
+      "writerByName": true,
+      "outwardByName": false,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "name": "generate_render_visualisation",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": true,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "show_design_in_model",
+      "gated": true,
+      "edit": false,
+      "effectful": true,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "name": "hide_designed_model",
+      "gated": true,
+      "edit": false,
+      "effectful": true,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "name": "calculate_draft_roof_area",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "calculate_draft_duct_material",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "classify_draft_quantities",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "calculate_draft_plumbing",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "calculate_draft_roof_sheet_coverage",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    },
+    {
+      "name": "calculate_draft_duct_wrap",
+      "gated": false,
+      "edit": false,
+      "effectful": false,
+      "writerByName": false,
+      "outwardByName": false,
+      "ask": "allowed",
+      "auto": "allowed",
+      "readonly": "allowed"
+    }
+  ],
+  "checks": [
+    {
+      "id": "gated-tool-asks-in-ask-mode-navigate_workspace",
+      "pass": true,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "id": "gated-tool-asks-in-ask-mode-draw_architect_elements",
+      "pass": true,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "id": "gated-tool-asks-in-ask-mode-undo_architect_change",
+      "pass": true,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "id": "gated-tool-asks-in-ask-mode-save_project",
+      "pass": true,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "id": "gated-tool-asks-in-ask-mode-control_draftsman",
+      "pass": true,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "id": "gated-tool-asks-in-ask-mode-manage_source_sheet",
+      "pass": true,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "id": "gated-tool-asks-in-ask-mode-capture_project_backup",
+      "pass": true,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "id": "gated-tool-asks-in-ask-mode-edit_architect_elements",
+      "pass": true,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "id": "gated-tool-asks-in-ask-mode-calibrate_source_sheet",
+      "pass": true,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "id": "gated-tool-asks-in-ask-mode-trace_takeoff_run",
+      "pass": true,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "id": "gated-tool-asks-in-ask-mode-review_takeoff_item",
+      "pass": true,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "id": "gated-tool-asks-in-ask-mode-remove_takeoff_trace",
+      "pass": true,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "id": "gated-tool-asks-in-ask-mode-import_price_book",
+      "pass": true,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "id": "gated-tool-asks-in-ask-mode-export_design_file",
+      "pass": true,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "id": "gated-tool-asks-in-ask-mode-show_design_in_model",
+      "pass": true,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "id": "gated-tool-asks-in-ask-mode-hide_designed_model",
+      "pass": true,
+      "ask": "ask",
+      "auto": "allowed",
+      "readonly": "blocked"
+    },
+    {
+      "id": "every-writer-by-name-is-gated",
+      "pass": true,
+      "ungatedWriters": []
+    },
+    {
+      "id": "every-outward-call-by-name-is-gated",
+      "pass": false,
+      "ungated": [
+        "generate_render_visualisation"
+      ]
+    },
+    {
+      "id": "every-name-in-the-prompt-title-table-is-gated-and-in-the-catalogue",
+      "pass": false,
+      "missing": []
+    }
+  ],
+  "gaps": [],
+  "observed": [
+    {
+      "id": "catalogue-size",
+      "value": {
+        "tools": 39,
+        "gated": 16,
+        "ungated": 23
+      }
+    },
+    {
+      "id": "gated-tools",
+      "value": [
+        "navigate_workspace",
+        "draw_architect_elements",
+        "undo_architect_change",
+        "save_project",
+        "control_draftsman",
+        "manage_source_sheet",
+        "capture_project_backup",
+        "edit_architect_elements",
+        "calibrate_source_sheet",
+        "trace_takeoff_run",
+        "review_takeoff_item",
+        "remove_takeoff_trace",
+        "import_price_book",
+        "export_design_file",
+        "show_design_in_model",
+        "hide_designed_model"
+      ]
+    },
+    {
+      "id": "ungated-tools-that-reach-the-network-or-spend-quota-by-name",
+      "value": [
+        "generate_render_visualisation"
+      ]
+    },
+    {
+      "id": "gate-names-not-in-createAppTools",
+      "value": []
+    }
+  ],
+  "counts": {
+    "checks": 19,
+    "passed": 17,
+    "gaps": 0
+  },
+  "failedChecks": [
+    "every-name-in-the-prompt-title-table-is-gated-and-in-the-catalogue",
+    "every-outward-call-by-name-is-gated"
+  ],
+  "finishedAt": "2026-11-09T11:28:00.246Z",
+  "restored": {
+    "src/studio/assistant/skills.ts": true
+  },
+  "result": "UNEXPECTED"
+}

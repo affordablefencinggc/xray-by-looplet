@@ -35,7 +35,9 @@ const BREAKS = {
     // With no piece possible only whole spellings are caught: the last 24 characters, the first half, the halves in the other order, and a key cut across a tool argument (the argument text has the words
     // label and note between the two chunks, so no whole spelling is contiguous; only a piece of the first chunk caught it). A key cut across two values and the list of 14-character pieces stay caught,
     // because the values in document order read as the whole key.
-    red: ["caught-last-24-characters", "caught-first-half", "caught-halves-in-the-other-order", "caught-cut-across-a-tool-argument"] },
+    // FIRST PREDICTION MISSED (kept as ...-FIRST-ATTEMPT-prediction-missed.json): it listed these four and forgot that the route-level group (added before the prediction was written) also sends the last 24 characters
+    // through the real route, so route-refuses-last-24-characters fails too. Corrected list, written after that run and before the re-run:
+    red: ["caught-last-24-characters", "caught-first-half", "caught-halves-in-the-other-order", "caught-cut-across-a-tool-argument", "route-refuses-last-24-characters"] },
   "streams-off": { file: "src/lib/secretBoundary.ts", from: "return (typeof input === \"string\" ? [input] : readAsStreams(input)).some(stream => looseMatch(stream, material));",
     to: "return (typeof input === \"string\" ? [input] : [JSON.stringify(input) ?? \"\"]).some(stream => looseMatch(stream, material));",
     why: "a structured reply is read as its JSON text only, not as streams of its values, key names and per-field values",
