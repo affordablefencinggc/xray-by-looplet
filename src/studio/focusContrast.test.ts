@@ -149,7 +149,7 @@ test("desktop: the closed diagnostics strip keeps its toggle beside 'Report a pr
 test("the clearance rules start where the launcher's desktop block starts and only touch the closed strip", () => {
   assert.match(css("./assistantPanel.css"), /@media \(min-width: 941px\) \{\s*\.live-assistant:not\(\.is-open\) \{/, "the launcher's desktop block starts at 941px");
   const source = css("./diagnosticsToggleClearance.css");
-  assert.deepEqual([...source.matchAll(/@media ([^{]+) {/g)].map((m) => m[1]), ["(min-width: 941px)", "(max-width: 940px)"], "two media blocks: the desktop clearance and the narrow pin, nothing else");
+  assert.deepEqual([...source.matchAll(/@media ([^{]+) {/g)].map((m) => m[1]), ["(min-width: 941px)", "(max-width: 940px)", "(max-width: 440px)"], "three media blocks: the desktop clearance, the narrow pin and the phone compaction, nothing else");
   for (const rule of rulesIn(blockOf(source, "@media (min-width: 941px)").text)) {
     for (const selector of rule.selectors) assert.ok(selector.startsWith('.workspace-rails .workspace-diagnostics[data-expanded="false"]'), `${selector} is scoped to the closed strip`);
   }
@@ -190,4 +190,30 @@ test("the narrow pin uses the tablet bottom row's own breakpoint and beats the s
   const relative = [...owner.matchAll(/([^{}]+)\{[^{}]*position:\s*relative;[^{}]*margin-top:\s*auto;[^{}]*\}/g)].map((m) => m[1].trim());
   assert.ok(relative.length >= 1, "workspacePanels.css gives the strip position: relative");
   for (const selector of relative) assert.ok(specificity(PIN_SELECTOR) > specificity(selector), `${PIN_SELECTOR} (${specificity(PIN_SELECTOR)}) beats ${selector} (${specificity(selector)})`);
+});
+
+// Narrow-width follow-up (2026-11-10), F11: at 440 px and under the closed strip's two buttons need 201 px, the bar leaves them half the width minus 8 px (152 px at 320 wide, 172 at 360, 187 at 390, 199 at 414), and the Diagnostics toggle lay under the
+// closed Live assistant launcher (10 of 25 points visible at 320, 15 at 360, 20 at 375 and 390). Both buttons take less padding, the toggle a tighter label gap, and the Report label may shrink to an ellipsis (its accessible name is whole).
+const COLLAPSED_STRIP = '.workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar';
+test("phone: the closed strip's two buttons are compacted so the toggle clears the launcher", () => {
+  const rules = rulesIn(blockOf(css("./diagnosticsToggleClearance.css"), "@media (max-width: 440px)").text);
+  const report = rules.find((r) => r.selectors.includes(COLLAPSED_STRIP + " .workspace-report-problem"));
+  assert.ok(report, "the report button has a phone rule");
+  for (const decl of [/padding-inline:\s*6px;/, /flex:\s*0 1 auto;/, /min-width:\s*0;/, /display:\s*block;/, /overflow:\s*hidden;/, /text-overflow:\s*ellipsis;/, /white-space:\s*nowrap;/]) assert.match(report.body, decl);
+  const toggle = rules.find((r) => r.selectors.includes(COLLAPSED_STRIP + " .workspace-diagnostics-toggle"));
+  assert.ok(toggle, "the toggle has a phone rule");
+  assert.match(toggle.body, /padding-inline:\s*6px;/);
+  assert.match(toggle.body, /gap:\s*4px;/);
+});
+
+test("the phone compaction only touches the closed strip and is more specific than the rules it replaces", () => {
+  for (const rule of rulesIn(blockOf(css("./diagnosticsToggleClearance.css"), "@media (max-width: 440px)").text)) {
+    for (const selector of rule.selectors) assert.ok(selector.startsWith('.workspace-rails .workspace-diagnostics[data-expanded="false"]'), `${selector} is scoped to the closed strip`);
+  }
+  const owners = [[css("./supportReport.css"), /([^{}]+)\{[^{}]*padding-inline:\s*12px;[^{}]*\}/g], [css("./workflowNavigation.css"), /([^{}]+\.workspace-diagnostics-toggle)\s*\{[^{}]*padding-inline:\s*12px;[^{}]*\}/g]] as const;
+  for (const [source, pattern] of owners) {
+    const selectors = [...source.matchAll(pattern)].map((m) => m[1].trim());
+    assert.ok(selectors.length >= 1, "an owner rule with padding-inline: 12px exists");
+    for (const selector of selectors) assert.ok(specificity(COLLAPSED_STRIP + " .workspace-report-problem") > specificity(selector), `${selector} stays weaker than the compaction`);
+  }
 });

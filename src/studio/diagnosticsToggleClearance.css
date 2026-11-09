@@ -16,3 +16,11 @@
 @media (max-width: 940px) {
   .workspace-rails .studio-main > .workspace-diagnostics { position: sticky; bottom: 0; z-index: 6; }
 }
+
+/* Narrow-width follow-up (F11 of the U-05 fixes). At 440 px and under the closed strip's two buttons need 201 px and the bar leaves them half the width minus 8 px (152 px at 320 wide, 172 at 360, 187 at 390, 199 at 414), so the Diagnostics
+   toggle lay under the closed Live assistant launcher (10 of 25 points visible at 320, 15 at 360, 20 at 375 and 390). Both buttons take less padding, the toggle a tighter gap between its label and its chevron, and the Report label may shrink to
+   an ellipsis when the room is short (its accessible name stays whole); a button stays 44 px tall and at least 80 px wide. Closed strip only: the opened strip has the whole width. */
+@media (max-width: 440px) {
+  .workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar .workspace-report-problem { padding-inline: 6px; flex: 0 1 auto; min-width: 0; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: calc(var(--workspace-bottom-bar-height) - 1px); }
+  .workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar .workspace-diagnostics-toggle { padding-inline: 6px; gap: 4px; }
+}
