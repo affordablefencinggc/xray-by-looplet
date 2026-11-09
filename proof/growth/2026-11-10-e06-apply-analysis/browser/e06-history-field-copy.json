@@ -1,0 +1,228 @@
+{
+  "schema": "xray.e06.remove-book/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "green",
+  "startedAt": "2026-11-09T15:51:38.169Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "cc04ba8305044077894386e304813c3c66e01d7d",
+    "subject": "docs(register): wave 134: Q-09 analysed (no compliance claim found; the existing guard sees one of ten planted claims; roofing names AS 4055 and AS 1170.2 without edition or jurisdiction); stays partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "three-priced-lines",
+              "pass": true,
+              "text": "{\"lines\":[[\"4a7de7c5-ad0f-4236-ba35-ce82a760c1eb\",\"3\"],[\"926d2730-d362-48c7-b61e-a9f8be91ab9e\",\"4\"],[\"a2de369c-cd49-4b9f-a858-4596eb874be7\",\"5\"]],\"lastRemoval\":0}"
+            },
+            {
+              "id": "preview-lists-both-post-lines-and-not-the-rail",
+              "pass": true,
+              "text": "2 will be removed | 0 kept by you | 0 kept (material register)"
+            },
+            {
+              "id": "the-second-card-is-the-quantity-5-line",
+              "pass": true,
+              "text": "No stock code | Will be removed\n\n5 at 20.00\n\nKeep this line"
+            },
+            {
+              "id": "keeping-one-leaves-one-to-remove",
+              "pass": true,
+              "text": "1 will be removed | 1 kept by you | 0 kept (material register)"
+            },
+            {
+              "id": "one-line-removed-the-rail-and-the-kept-post-stay",
+              "pass": true,
+              "text": "{\"lines\":[[\"926d2730-d362-48c7-b61e-a9f8be91ab9e\",\"4\"],[\"a2de369c-cd49-4b9f-a858-4596eb874be7\",\"5\"]],\"lastRemoval\":1}"
+            }
+          ],
+          "failure": "locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[aria-label=\"Remove a price book from the priced lines\"]').locator('[data-last-removal]')?[22m\n"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "three-priced-lines",
+              "pass": true,
+              "text": "{\"lines\":[[\"0ff110bf-efaf-4823-beb8-4da6671d7967\",\"3\"],[\"afc02a50-b5ba-421c-9a2c-bd059ec6215a\",\"4\"],[\"4081239f-3749-4d3b-bc5e-618d35fd4e0b\",\"5\"]],\"lastRemoval\":0}"
+            },
+            {
+              "id": "preview-lists-both-post-lines-and-not-the-rail",
+              "pass": true,
+              "text": "2 will be removed | 0 kept by you | 0 kept (material register)"
+            },
+            {
+              "id": "the-second-card-is-the-quantity-5-line",
+              "pass": true,
+              "text": "No stock code | Will be removed\n\n5 at 20.00\n\nKeep this line"
+            },
+            {
+              "id": "keeping-one-leaves-one-to-remove",
+              "pass": true,
+              "text": "1 will be removed | 1 kept by you | 0 kept (material register)"
+            },
+            {
+              "id": "one-line-removed-the-rail-and-the-kept-post-stay",
+              "pass": true,
+              "text": "{\"lines\":[[\"afc02a50-b5ba-421c-9a2c-bd059ec6215a\",\"4\"],[\"4081239f-3749-4d3b-bc5e-618d35fd4e0b\",\"5\"]],\"lastRemoval\":1}"
+            }
+          ],
+          "failure": "locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[aria-label=\"Remove a price book from the priced lines\"]').locator('[data-last-removal]')?[22m\n"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "removal preview for the Synthetic post book: two lines, the quantity-5 line kept",
+      "file": "runs/desktop-1280x800/01-removal-preview-one-kept.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 111952,
+      "sha256": "65a4c0ed66d971e9ad48488c7e3845c0fde378f0505fd94aad14925a137cb25d"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134459,
+      "sha256": "84f5bfb8c6f2cdc58fb3ea90c2af2465266b3de6731d653b83636a2c57e9f073"
+    },
+    {
+      "kind": "removal preview for the Synthetic post book: two lines, the quantity-5 line kept",
+      "file": "runs/tablet-834x1112/01-removal-preview-one-kept.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 87331,
+      "sha256": "16ae3a3e51af7c3ed060727c6ee84f728a0ca8a28f116bce6747c43e604072d1"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98806,
+      "sha256": "ccebd09667286402a1c61610ad535ac0fe33aedb7de4756211dfa7ef595682ad"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "three-priced-lines",
+          "pass": true,
+          "text": "{\"lines\":[[\"4a7de7c5-ad0f-4236-ba35-ce82a760c1eb\",\"3\"],[\"926d2730-d362-48c7-b61e-a9f8be91ab9e\",\"4\"],[\"a2de369c-cd49-4b9f-a858-4596eb874be7\",\"5\"]],\"lastRemoval\":0}"
+        },
+        {
+          "id": "preview-lists-both-post-lines-and-not-the-rail",
+          "pass": true,
+          "text": "2 will be removed | 0 kept by you | 0 kept (material register)"
+        },
+        {
+          "id": "the-second-card-is-the-quantity-5-line",
+          "pass": true,
+          "text": "No stock code | Will be removed\n\n5 at 20.00\n\nKeep this line"
+        },
+        {
+          "id": "keeping-one-leaves-one-to-remove",
+          "pass": true,
+          "text": "1 will be removed | 1 kept by you | 0 kept (material register)"
+        },
+        {
+          "id": "one-line-removed-the-rail-and-the-kept-post-stay",
+          "pass": true,
+          "text": "{\"lines\":[[\"926d2730-d362-48c7-b61e-a9f8be91ab9e\",\"4\"],[\"a2de369c-cd49-4b9f-a858-4596eb874be7\",\"5\"]],\"lastRemoval\":1}"
+        }
+      ],
+      "failure": "locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[aria-label=\"Remove a price book from the priced lines\"]').locator('[data-last-removal]')?[22m\n"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "three-priced-lines",
+          "pass": true,
+          "text": "{\"lines\":[[\"0ff110bf-efaf-4823-beb8-4da6671d7967\",\"3\"],[\"afc02a50-b5ba-421c-9a2c-bd059ec6215a\",\"4\"],[\"4081239f-3749-4d3b-bc5e-618d35fd4e0b\",\"5\"]],\"lastRemoval\":0}"
+        },
+        {
+          "id": "preview-lists-both-post-lines-and-not-the-rail",
+          "pass": true,
+          "text": "2 will be removed | 0 kept by you | 0 kept (material register)"
+        },
+        {
+          "id": "the-second-card-is-the-quantity-5-line",
+          "pass": true,
+          "text": "No stock code | Will be removed\n\n5 at 20.00\n\nKeep this line"
+        },
+        {
+          "id": "keeping-one-leaves-one-to-remove",
+          "pass": true,
+          "text": "1 will be removed | 1 kept by you | 0 kept (material register)"
+        },
+        {
+          "id": "one-line-removed-the-rail-and-the-kept-post-stay",
+          "pass": true,
+          "text": "{\"lines\":[[\"afc02a50-b5ba-421c-9a2c-bd059ec6215a\",\"4\"],[\"4081239f-3749-4d3b-bc5e-618d35fd4e0b\",\"5\"]],\"lastRemoval\":1}"
+        }
+      ],
+      "failure": "locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[aria-label=\"Remove a price book from the priced lines\"]').locator('[data-last-removal]')?[22m\n"
+    }
+  ],
+  "failure": "locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[aria-label=\"Remove a price book from the priced lines\"]').locator('[data-last-removal]')?[22m\n || locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[aria-label=\"Remove a price book from the priced lines\"]').locator('[data-last-removal]')?[22m\n",
+  "finishedAt": "2026-11-09T15:54:16.999Z"
+}
