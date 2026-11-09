@@ -1,0 +1,18 @@
+--- A: Ctrl+K then Esc, opener = the Takeoff tab (focused by its click)
+before        : button "Takeoff" in-dialog:false
+palette open : input "Search commands" in-dialog:true dialogs ["Commands"]
+after Esc +0ms: button "Takeoff" in-dialog:false dialogs []
+after Esc +50ms: button "Takeoff" in-dialog:false dialogs []
+after Esc +500ms: button "Takeoff" in-dialog:false dialogs []
+--- B: Ctrl+K then the Close button
+after Close   : button "Takeoff" in-dialog:false dialogs []
+--- C: Ctrl+K, a screen command (Estimate), Enter
+after Enter   : button "Takeoff" in-dialog:false dialogs []
+--- D: the shortcut list view (the same dialog element, the input is removed)
+list shown    : body(BODY) "X-RAY BY LOOPLETProject Untitl" in-dialog:false dialogs ["Keyboard shortcuts"]
+after one Tab  : button "Back to commands" in-dialog:true
+after Esc     : button "Takeoff" in-dialog:false dialogs []
+--- E: is Ctrl+K taken by the studio? a synthetic cancelable keydown on window (true = nobody called preventDefault)
+Ctrl+K key k    : {"notPrevented":false,"paletteOpen":false}
+Ctrl+K Cyrillic : {"notPrevented":true,"paletteOpen":false}
+Ctrl+Z Cyrillic (the handler honours the physical key; nothing to undo, only preventDefault is read): {"notPrevented":false,"paletteOpen":false}
