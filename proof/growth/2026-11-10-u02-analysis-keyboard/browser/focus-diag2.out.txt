@@ -1,0 +1,8 @@
+--- 1: a button outside the React root
+before: button#probe-outside-root "probe"
+open  : input ""
+after Esc: body(BODY) "X-RAY BY LOOPLETProject "
+--- 2: the Takeoff tab: is the node replaced while the list is open?
+before: button "Takeoff" | node connected: true
+open  : node connected: true
+after Esc: body(BODY) "X-RAY BY LOOPLETProject " | the SAME node still connected: true | a Takeoff tab exists: true

@@ -1,0 +1,500 @@
+TAP version 13
+# Subtest: typing narrows the list to what matches, label prefix first, and an empty query lists everything
+ok 1 - typing narrows the list to what matches, label prefix first, and an empty query lists everything
+  ---
+  duration_ms: 1.3086
+  type: 'test'
+  ...
+# Subtest: Ctrl+K and Cmd+K open the palette; no other modifier combination does
+ok 2 - Ctrl+K and Cmd+K open the palette; no other modifier combination does
+  ---
+  duration_ms: 0.2515
+  type: 'test'
+  ...
+# Subtest: every pane command points at a real pane and a label on the navigation bar
+ok 3 - every pane command points at a real pane and a label on the navigation bar
+  ---
+  duration_ms: 1.7658
+  type: 'test'
+  ...
+# Subtest: the shortcut list matches the keys the studio actually handles
+ok 4 - the shortcut list matches the keys the studio actually handles
+  ---
+  duration_ms: 0.4764
+  type: 'test'
+  ...
+# Subtest: project content becomes commands: drawings (not the bundled sample), named sheets of the open drawing, measured runs and takeoff items
+ok 5 - project content becomes commands: drawings (not the bundled sample), named sheets of the open drawing, measured runs and takeoff items
+  ---
+  duration_ms: 0.5515
+  type: 'test'
+  ...
+# Subtest: content shows only once something is typed, after the screens it matches, so the empty list is unchanged
+ok 6 - content shows only once something is typed, after the screens it matches, so the empty list is unchanged
+  ---
+  duration_ms: 0.3493
+  type: 'test'
+  ...
+# Subtest: Ctrl+K and Cmd+K open the list on every layout: the Latin letter k wherever its key is, the physical K key when the layout types a non-Latin letter
+ok 7 - Ctrl+K and Cmd+K open the list on every layout: the Latin letter k wherever its key is, the physical K key when the layout types a non-Latin letter
+  ---
+  duration_ms: 0.2242
+  type: 'test'
+  ...
+# Subtest: the shortcut view puts focus on Back to commands (C2)
+not ok 8 - the shortcut view puts focus on Back to commands (C2)
+  ---
+  duration_ms: 1.1124
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-editor\\src\\studio\\paletteCommands.test.ts:104:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /const back = useRef<HTMLButtonElement>\(null\);/. Input:
+    
+    'import { useEffect, useMemo, useRef, useState } from "react";\n' +
+      'import { WorkspaceDialog } from "./WorkspaceDialog";\n' +
+      'import { KEYBOARD_SHORTCUTS, searchCommands, type CommandAction, type ContentAction, type PaletteCommand, type ProjectContent } from "./paletteCommands";\n' +
+      'import { useStudio } from "./store";\n' +
+      'import { useSheetLifecycle } from "./useSheetLifecycle";\n' +
+      'import "./commandPalette.css";\n' +
+      '\n' +
+      "/** Focus the takeoff item's name field once the Measure pane has drawn it (a few frames at most). */\n" +
+      'function focusTakeoffItem(name: string, framesLeft = 30) {\n' +
+      '  const field = [...document.querySelectorAll<HTMLInputElement>("input.takeoff-item-name")].find((input) => input.value === name);\n' +
+      '  if (field) {\n' +
+      '    // Scroll the panels that hold the field, but never the page itself: scrollIntoView would also shift the fixed page and leave a blank band.\n' +
+      '    for (let panel = field.parentElement; panel && panel !== document.body && panel !== document.documentElement; panel = panel.parentElement) {\n' +
+      '      if (getComputedStyle(panel).overflowY === "visible" || panel.scrollHeight <= panel.clientHeight) continue;\n' +
+      '      const box = panel.getBoundingClientRect(), at = field.getBoundingClientRect();\n' +
+      '      panel.scrollTop += at.top - box.top - (box.height - at.height) / 2;\n' +
+      '    }\n' +
+      '    field.focus({ preventScroll: true });\n' +
+      '    return;\n' +
+      '  }\n' +
+      '  if (framesLeft > 0) requestAnimationFrame(() => focusTakeoffItem(name, framesLeft - 1));\n' +
+      '}\n' +
+      '\n' +
+      '/** Go to a drawing, sheet, measured run or takeoff item in the open project (U-02). */\n' +
+      'async function goToContent(action: ContentAction) {\n' +
+      '  const studio = () => useStudio.getState();\n' +
+      '  const openDrawing = async (documentId: string | undefined) => { if (documentId && studio().job.activeDocumentId !== documentId) await studio().selectDocument(documentId); };\n' +
+      '  if (action.type === "document") { await openDrawing(action.documentId); studio().setPane("sheets"); }\n' +
+      '  else if (action.type === "sheet") { await openDrawing(action.documentId); studio().setPane("measure"); studio().setSheet(action.sheet); }\n' +
+      '  else if (action.type === "run") {\n' +
+      '    await openDrawing(studio().job.runs.find((run) => run.id === action.runId)?.sourceRef?.documentId);\n' +
+      '    studio().setPane("measure"); studio().setSheet(action.sheet); studio().selectRun(action.runId);\n' +
+      '  } else { studio().setPane("measure"); focusTakeoffItem(action.name); }\n' +
+      '}\n' +
+      '\n' +
+      "/** A searchable list of places, actions and, once something is typed, the project's own drawings, sheets, runs and takeoff items. */\n" +
+      'export function CommandPalette({ onClose, onRun }: { onClose: () => void; onRun: (action: CommandAction) => void }) {\n' +
+      '  const [query, setQuery] = useState("");\n' +
+      '  const [active, setActive] = useState(0);\n' +
+      '  const [help, setHelp] = useState(false);\n' +
+      '  const input = useRef<HTMLInputElement>(null);\n' +
+      '  const job = useStudio((state) => state.job);\n' +
+      '  const activeDocument = job.documents.find((d) => d.id === job.activeDocumentId && d.source !== "sample");\n' +
+      '  const { value: organisation } = useSheetLifecycle(job.id, activeDocument);\n' +
+      '  const content = useMemo((): ProjectContent => ({\n' +
+      '    documents: job.documents, activeDocumentId: job.activeDocumentId, runs: job.runs, takeoffItems: job.takeoffItems ?? [],\n' +
+      '    sheets: organisation?.pages ?? Array.from({ length: activeDocument?.pageCount ?? 0 }, (_, pageIndex) => ({ pageIndex, name: `Sheet ${pageIndex + 1}` })),\n' +
+      '  }), [job, organisation, activeDocument]);\n' +
+      '  const results = useMemo(() => searchCommands(query, content), [query, content]);\n' +
+      '  useEffect(() => { setActive(0); }, [query]);\n' +
+      '  useEffect(() => { input.current?.focus(); }, [help]);\n' +
+      '  const run = (command: PaletteCommand) => {\n' +
+      '    if (command.action.type === "shortcuts") { setHelp(true); return; }\n' +
+      '    onClose();\n' +
+      '    const action = command.action;\n' +
+      '    if (action.type === "document" || action.type === "sheet" || action.type === "run" || action.type === "takeoffItem") void goToContent(action);\n' +
+      '    else onRun(action);\n' +
+      '  };\n' +
+      '  if (help) return (\n' +
+      '    <WorkspaceDialog title="Keyboard shortcuts" onClose={onClose}>\n' +
+      '      <div className="command-palette">\n' +
+      '        <table className="command-palette-keys"><tbody>{KEYBOARD_SHORTCUTS.map(k => <tr key={k.keys}><th scope="row"><kbd>{k.keys}</kbd></th><td>{k.does}</td></tr>)}</tbody></table>\n' +
+      '        <button type="button" className="pill" onClick={() => setHelp(false)}>Back to commands</button>\n' +
+      '      </div>\n' +
+      '    </WorkspaceDialog>\n' +
+      '  );\n' +
+      '  return (\n' +
+      '    <WorkspaceDialog title="Commands" onClose={onClose}>\n' +
+      '      <div className="command-palette">\n' +
+      '        <input\n' +
+      '          ref={input}\n' +
+      '          role="combobox"\n' +
+      '          aria-expanded="true"\n' +
+      '          aria-controls="command-palette-list"\n' +
+      '          aria-activedescendant={results[active] ? "command-" + results[active].id : undefined}\n' +
+      '          aria-label="Search commands"\n' +
+      '          placeholder="Type to find a screen, action, sheet, run or takeoff item, for example: price, scale, export"\n' +
+      '          value={query}\n' +
+      '          onChange={e => setQuery(e.target.value)}\n' +
+      '          onKeyDown={e => {\n' +
+      '            if (e.key === "ArrowDown") { e.preventDefault(); setActive(i => Math.min(results.length - 1, i + 1)); }\n' +
+      '            else if (e.key === "ArrowUp") { e.preventDefault(); setActive(i => Math.max(0, i - 1)); }\n' +
+      '            else if (e.key === "Enter" && results[active]) { e.preventDefault(); run(results[active]); }\n' +
+      '          }}\n' +
+      '        />\n' +
+      '        <ul id="command-palette-list" role="listbox" aria-label="Commands">\n' +
+      '          {results.map((c, i) => (\n' +
+      '            <li key={c.id} id={"command-" + c.id} role="option" aria-selected={i === active} data-active={i === active ? "true" : undefined}\n' +
+      '              onMouseEnter={() => setActive(i)} onClick={() => run(c)}>\n' +
+      '              <span>{c.label}</span><small>{c.group}</small>\n' +
+      '            </li>\n' +
+      '          ))}\n' +
+      '        </ul>\n' +
+      '        {!results.length && <p role="status">Nothing matches "{query}". Try a tab name such as Takeoff, Estimate or Checks, or the name of a sheet, run or takeoff item.</p>}\n' +
+      '        <p className="command-palette-hint">Enter runs the highlighted command. Esc closes. Ctrl+K opens this from any screen.</p>\n' +
+      '      </div>\n' +
+      '    </WorkspaceDialog>\n' +
+      '  );\n' +
+      '}\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    import { useEffect, useMemo, useRef, useState } from "react";
+    import { WorkspaceDialog } from "./WorkspaceDialog";
+    import { KEYBOARD_SHORTCUTS, searchCommands, type CommandAction, type ContentAction, type PaletteCommand, type ProjectContent } from "./paletteCommands";
+    import { useStudio } from "./store";
+    import { useSheetLifecycle } from "./useSheetLifecycle";
+    import "./commandPalette.css";
+    
+    /** Focus the takeoff item's name field once the Measure pane has drawn it (a few frames at most). */
+    function focusTakeoffItem(name: string, framesLeft = 30) {
+      const field = [...document.querySelectorAll<HTMLInputElement>("input.takeoff-item-name")].find((input) => input.value === name);
+      if (field) {
+        // Scroll the panels that hold the field, but never the page itself: scrollIntoView would also shift the fixed page and leave a blank band.
+        for (let panel = field.parentElement; panel && panel !== document.body && panel !== document.documentElement; panel = panel.parentElement) {
+          if (getComputedStyle(panel).overflowY === "visible" || panel.scrollHeight <= panel.clientHeight) continue;
+          const box = panel.getBoundingClientRect(), at = field.getBoundingClientRect();
+          panel.scrollTop += at.top - box.top - (box.height - at.height) / 2;
+        }
+        field.focus({ preventScroll: true });
+        return;
+      }
+      if (framesLeft > 0) requestAnimationFrame(() => focusTakeoffItem(name, framesLeft - 1));
+    }
+    
+    /** Go to a drawing, sheet, measured run or takeoff item in the open project (U-02). */
+    async function goToContent(action: ContentAction) {
+      const studio = () => useStudio.getState();
+      const openDrawing = async (documentId: string | undefined) => { if (documentId && studio().job.activeDocumentId !== documentId) await studio().selectDocument(documentId); };
+      if (action.type === "document") { await openDrawing(action.documentId); studio().setPane("sheets"); }
+      else if (action.type === "sheet") { await openDrawing(action.documentId); studio().setPane("measure"); studio().setSheet(action.sheet); }
+      else if (action.type === "run") {
+        await openDrawing(studio().job.runs.find((run) => run.id === action.runId)?.sourceRef?.documentId);
+        studio().setPane("measure"); studio().setSheet(action.sheet); studio().selectRun(action.runId);
+      } else { studio().setPane("measure"); focusTakeoffItem(action.name); }
+    }
+    
+    /** A searchable list of places, actions and, once something is typed, the project's own drawings, sheets, runs and takeoff items. */
+    export function CommandPalette({ onClose, onRun }: { onClose: () => void; onRun: (action: CommandAction) => void }) {
+      const [query, setQuery] = useState("");
+      const [active, setActive] = useState(0);
+      const [help, setHelp] = useState(false);
+      const input = useRef<HTMLInputElement>(null);
+      const job = useStudio((state) => state.job);
+      const activeDocument = job.documents.find((d) => d.id === job.activeDocumentId && d.source !== "sample");
+      const { value: organisation } = useSheetLifecycle(job.id, activeDocument);
+      const content = useMemo((): ProjectContent => ({
+        documents: job.documents, activeDocumentId: job.activeDocumentId, runs: job.runs, takeoffItems: job.takeoffItems ?? [],
+        sheets: organisation?.pages ?? Array.from({ length: activeDocument?.pageCount ?? 0 }, (_, pageIndex) => ({ pageIndex, name: `Sheet ${pageIndex + 1}` })),
+      }), [job, organisation, activeDocument]);
+      const results = useMemo(() => searchCommands(query, content), [query, content]);
+      useEffect(() => { setActive(0); }, [query]);
+      useEffect(() => { input.current?.focus(); }, [help]);
+      const run = (command: PaletteCommand) => {
+        if (command.action.type === "shortcuts") { setHelp(true); return; }
+        onClose();
+        const action = command.action;
+        if (action.type === "document" || action.type === "sheet" || action.type === "run" || action.type === "takeoffItem") void goToContent(action);
+        else onRun(action);
+      };
+      if (help) return (
+        <WorkspaceDialog title="Keyboard shortcuts" onClose={onClose}>
+          <div className="command-palette">
+            <table className="command-palette-keys"><tbody>{KEYBOARD_SHORTCUTS.map(k => <tr key={k.keys}><th scope="row"><kbd>{k.keys}</kbd></th><td>{k.does}</td></tr>)}</tbody></table>
+            <button type="button" className="pill" onClick={() => setHelp(false)}>Back to commands</button>
+          </div>
+        </WorkspaceDialog>
+      );
+      return (
+        <WorkspaceDialog title="Commands" onClose={onClose}>
+          <div className="command-palette">
+            <input
+              ref={input}
+              role="combobox"
+              aria-expanded="true"
+              aria-controls="command-palette-list"
+              aria-activedescendant={results[active] ? "command-" + results[active].id : undefined}
+              aria-label="Search commands"
+              placeholder="Type to find a screen, action, sheet, run or takeoff item, for example: price, scale, export"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === "ArrowDown") { e.preventDefault(); setActive(i => Math.min(results.length - 1, i + 1)); }
+                else if (e.key === "ArrowUp") { e.preventDefault(); setActive(i => Math.max(0, i - 1)); }
+                else if (e.key === "Enter" && results[active]) { e.preventDefault(); run(results[active]); }
+              }}
+            />
+            <ul id="command-palette-list" role="listbox" aria-label="Commands">
+              {results.map((c, i) => (
+                <li key={c.id} id={"command-" + c.id} role="option" aria-selected={i === active} data-active={i === active ? "true" : undefined}
+                  onMouseEnter={() => setActive(i)} onClick={() => run(c)}>
+                  <span>{c.label}</span><small>{c.group}</small>
+                </li>
+              ))}
+            </ul>
+            {!results.length && <p role="status">Nothing matches "{query}". Try a tab name such as Takeoff, Estimate or Checks, or the name of a sheet, run or takeoff item.</p>}
+            <p className="command-palette-hint">Enter runs the highlighted command. Esc closes. Ctrl+K opens this from any screen.</p>
+          </div>
+        </WorkspaceDialog>
+      );
+    }
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/paletteCommands.test.ts:106:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: a result takes the highlight when the pointer moves over it, not when it appears under a resting pointer (C3)
+not ok 9 - a result takes the highlight when the pointer moves over it, not when it appears under a resting pointer (C3)
+  ---
+  duration_ms: 0.3883
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-editor\\src\\studio\\paletteCommands.test.ts:111:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /onMouseMove=\{\(\) => \{ if \(active !== i\) setActive\(i\); \}\}/. Input:
+    
+    'import { useEffect, useMemo, useRef, useState } from "react";\n' +
+      'import { WorkspaceDialog } from "./WorkspaceDialog";\n' +
+      'import { KEYBOARD_SHORTCUTS, searchCommands, type CommandAction, type ContentAction, type PaletteCommand, type ProjectContent } from "./paletteCommands";\n' +
+      'import { useStudio } from "./store";\n' +
+      'import { useSheetLifecycle } from "./useSheetLifecycle";\n' +
+      'import "./commandPalette.css";\n' +
+      '\n' +
+      "/** Focus the takeoff item's name field once the Measure pane has drawn it (a few frames at most). */\n" +
+      'function focusTakeoffItem(name: string, framesLeft = 30) {\n' +
+      '  const field = [...document.querySelectorAll<HTMLInputElement>("input.takeoff-item-name")].find((input) => input.value === name);\n' +
+      '  if (field) {\n' +
+      '    // Scroll the panels that hold the field, but never the page itself: scrollIntoView would also shift the fixed page and leave a blank band.\n' +
+      '    for (let panel = field.parentElement; panel && panel !== document.body && panel !== document.documentElement; panel = panel.parentElement) {\n' +
+      '      if (getComputedStyle(panel).overflowY === "visible" || panel.scrollHeight <= panel.clientHeight) continue;\n' +
+      '      const box = panel.getBoundingClientRect(), at = field.getBoundingClientRect();\n' +
+      '      panel.scrollTop += at.top - box.top - (box.height - at.height) / 2;\n' +
+      '    }\n' +
+      '    field.focus({ preventScroll: true });\n' +
+      '    return;\n' +
+      '  }\n' +
+      '  if (framesLeft > 0) requestAnimationFrame(() => focusTakeoffItem(name, framesLeft - 1));\n' +
+      '}\n' +
+      '\n' +
+      '/** Go to a drawing, sheet, measured run or takeoff item in the open project (U-02). */\n' +
+      'async function goToContent(action: ContentAction) {\n' +
+      '  const studio = () => useStudio.getState();\n' +
+      '  const openDrawing = async (documentId: string | undefined) => { if (documentId && studio().job.activeDocumentId !== documentId) await studio().selectDocument(documentId); };\n' +
+      '  if (action.type === "document") { await openDrawing(action.documentId); studio().setPane("sheets"); }\n' +
+      '  else if (action.type === "sheet") { await openDrawing(action.documentId); studio().setPane("measure"); studio().setSheet(action.sheet); }\n' +
+      '  else if (action.type === "run") {\n' +
+      '    await openDrawing(studio().job.runs.find((run) => run.id === action.runId)?.sourceRef?.documentId);\n' +
+      '    studio().setPane("measure"); studio().setSheet(action.sheet); studio().selectRun(action.runId);\n' +
+      '  } else { studio().setPane("measure"); focusTakeoffItem(action.name); }\n' +
+      '}\n' +
+      '\n' +
+      "/** A searchable list of places, actions and, once something is typed, the project's own drawings, sheets, runs and takeoff items. */\n" +
+      'export function CommandPalette({ onClose, onRun }: { onClose: () => void; onRun: (action: CommandAction) => void }) {\n' +
+      '  const [query, setQuery] = useState("");\n' +
+      '  const [active, setActive] = useState(0);\n' +
+      '  const [help, setHelp] = useState(false);\n' +
+      '  const input = useRef<HTMLInputElement>(null);\n' +
+      '  const job = useStudio((state) => state.job);\n' +
+      '  const activeDocument = job.documents.find((d) => d.id === job.activeDocumentId && d.source !== "sample");\n' +
+      '  const { value: organisation } = useSheetLifecycle(job.id, activeDocument);\n' +
+      '  const content = useMemo((): ProjectContent => ({\n' +
+      '    documents: job.documents, activeDocumentId: job.activeDocumentId, runs: job.runs, takeoffItems: job.takeoffItems ?? [],\n' +
+      '    sheets: organisation?.pages ?? Array.from({ length: activeDocument?.pageCount ?? 0 }, (_, pageIndex) => ({ pageIndex, name: `Sheet ${pageIndex + 1}` })),\n' +
+      '  }), [job, organisation, activeDocument]);\n' +
+      '  const results = useMemo(() => searchCommands(query, content), [query, content]);\n' +
+      '  useEffect(() => { setActive(0); }, [query]);\n' +
+      '  useEffect(() => { input.current?.focus(); }, [help]);\n' +
+      '  const run = (command: PaletteCommand) => {\n' +
+      '    if (command.action.type === "shortcuts") { setHelp(true); return; }\n' +
+      '    onClose();\n' +
+      '    const action = command.action;\n' +
+      '    if (action.type === "document" || action.type === "sheet" || action.type === "run" || action.type === "takeoffItem") void goToContent(action);\n' +
+      '    else onRun(action);\n' +
+      '  };\n' +
+      '  if (help) return (\n' +
+      '    <WorkspaceDialog title="Keyboard shortcuts" onClose={onClose}>\n' +
+      '      <div className="command-palette">\n' +
+      '        <table className="command-palette-keys"><tbody>{KEYBOARD_SHORTCUTS.map(k => <tr key={k.keys}><th scope="row"><kbd>{k.keys}</kbd></th><td>{k.does}</td></tr>)}</tbody></table>\n' +
+      '        <button type="button" className="pill" onClick={() => setHelp(false)}>Back to commands</button>\n' +
+      '      </div>\n' +
+      '    </WorkspaceDialog>\n' +
+      '  );\n' +
+      '  return (\n' +
+      '    <WorkspaceDialog title="Commands" onClose={onClose}>\n' +
+      '      <div className="command-palette">\n' +
+      '        <input\n' +
+      '          ref={input}\n' +
+      '          role="combobox"\n' +
+      '          aria-expanded="true"\n' +
+      '          aria-controls="command-palette-list"\n' +
+      '          aria-activedescendant={results[active] ? "command-" + results[active].id : undefined}\n' +
+      '          aria-label="Search commands"\n' +
+      '          placeholder="Type to find a screen, action, sheet, run or takeoff item, for example: price, scale, export"\n' +
+      '          value={query}\n' +
+      '          onChange={e => setQuery(e.target.value)}\n' +
+      '          onKeyDown={e => {\n' +
+      '            if (e.key === "ArrowDown") { e.preventDefault(); setActive(i => Math.min(results.length - 1, i + 1)); }\n' +
+      '            else if (e.key === "ArrowUp") { e.preventDefault(); setActive(i => Math.max(0, i - 1)); }\n' +
+      '            else if (e.key === "Enter" && results[active]) { e.preventDefault(); run(results[active]); }\n' +
+      '          }}\n' +
+      '        />\n' +
+      '        <ul id="command-palette-list" role="listbox" aria-label="Commands">\n' +
+      '          {results.map((c, i) => (\n' +
+      '            <li key={c.id} id={"command-" + c.id} role="option" aria-selected={i === active} data-active={i === active ? "true" : undefined}\n' +
+      '              onMouseEnter={() => setActive(i)} onClick={() => run(c)}>\n' +
+      '              <span>{c.label}</span><small>{c.group}</small>\n' +
+      '            </li>\n' +
+      '          ))}\n' +
+      '        </ul>\n' +
+      '        {!results.length && <p role="status">Nothing matches "{query}". Try a tab name such as Takeoff, Estimate or Checks, or the name of a sheet, run or takeoff item.</p>}\n' +
+      '        <p className="command-palette-hint">Enter runs the highlighted command. Esc closes. Ctrl+K opens this from any screen.</p>\n' +
+      '      </div>\n' +
+      '    </WorkspaceDialog>\n' +
+      '  );\n' +
+      '}\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    import { useEffect, useMemo, useRef, useState } from "react";
+    import { WorkspaceDialog } from "./WorkspaceDialog";
+    import { KEYBOARD_SHORTCUTS, searchCommands, type CommandAction, type ContentAction, type PaletteCommand, type ProjectContent } from "./paletteCommands";
+    import { useStudio } from "./store";
+    import { useSheetLifecycle } from "./useSheetLifecycle";
+    import "./commandPalette.css";
+    
+    /** Focus the takeoff item's name field once the Measure pane has drawn it (a few frames at most). */
+    function focusTakeoffItem(name: string, framesLeft = 30) {
+      const field = [...document.querySelectorAll<HTMLInputElement>("input.takeoff-item-name")].find((input) => input.value === name);
+      if (field) {
+        // Scroll the panels that hold the field, but never the page itself: scrollIntoView would also shift the fixed page and leave a blank band.
+        for (let panel = field.parentElement; panel && panel !== document.body && panel !== document.documentElement; panel = panel.parentElement) {
+          if (getComputedStyle(panel).overflowY === "visible" || panel.scrollHeight <= panel.clientHeight) continue;
+          const box = panel.getBoundingClientRect(), at = field.getBoundingClientRect();
+          panel.scrollTop += at.top - box.top - (box.height - at.height) / 2;
+        }
+        field.focus({ preventScroll: true });
+        return;
+      }
+      if (framesLeft > 0) requestAnimationFrame(() => focusTakeoffItem(name, framesLeft - 1));
+    }
+    
+    /** Go to a drawing, sheet, measured run or takeoff item in the open project (U-02). */
+    async function goToContent(action: ContentAction) {
+      const studio = () => useStudio.getState();
+      const openDrawing = async (documentId: string | undefined) => { if (documentId && studio().job.activeDocumentId !== documentId) await studio().selectDocument(documentId); };
+      if (action.type === "document") { await openDrawing(action.documentId); studio().setPane("sheets"); }
+      else if (action.type === "sheet") { await openDrawing(action.documentId); studio().setPane("measure"); studio().setSheet(action.sheet); }
+      else if (action.type === "run") {
+        await openDrawing(studio().job.runs.find((run) => run.id === action.runId)?.sourceRef?.documentId);
+        studio().setPane("measure"); studio().setSheet(action.sheet); studio().selectRun(action.runId);
+      } else { studio().setPane("measure"); focusTakeoffItem(action.name); }
+    }
+    
+    /** A searchable list of places, actions and, once something is typed, the project's own drawings, sheets, runs and takeoff items. */
+    export function CommandPalette({ onClose, onRun }: { onClose: () => void; onRun: (action: CommandAction) => void }) {
+      const [query, setQuery] = useState("");
+      const [active, setActive] = useState(0);
+      const [help, setHelp] = useState(false);
+      const input = useRef<HTMLInputElement>(null);
+      const job = useStudio((state) => state.job);
+      const activeDocument = job.documents.find((d) => d.id === job.activeDocumentId && d.source !== "sample");
+      const { value: organisation } = useSheetLifecycle(job.id, activeDocument);
+      const content = useMemo((): ProjectContent => ({
+        documents: job.documents, activeDocumentId: job.activeDocumentId, runs: job.runs, takeoffItems: job.takeoffItems ?? [],
+        sheets: organisation?.pages ?? Array.from({ length: activeDocument?.pageCount ?? 0 }, (_, pageIndex) => ({ pageIndex, name: `Sheet ${pageIndex + 1}` })),
+      }), [job, organisation, activeDocument]);
+      const results = useMemo(() => searchCommands(query, content), [query, content]);
+      useEffect(() => { setActive(0); }, [query]);
+      useEffect(() => { input.current?.focus(); }, [help]);
+      const run = (command: PaletteCommand) => {
+        if (command.action.type === "shortcuts") { setHelp(true); return; }
+        onClose();
+        const action = command.action;
+        if (action.type === "document" || action.type === "sheet" || action.type === "run" || action.type === "takeoffItem") void goToContent(action);
+        else onRun(action);
+      };
+      if (help) return (
+        <WorkspaceDialog title="Keyboard shortcuts" onClose={onClose}>
+          <div className="command-palette">
+            <table className="command-palette-keys"><tbody>{KEYBOARD_SHORTCUTS.map(k => <tr key={k.keys}><th scope="row"><kbd>{k.keys}</kbd></th><td>{k.does}</td></tr>)}</tbody></table>
+            <button type="button" className="pill" onClick={() => setHelp(false)}>Back to commands</button>
+          </div>
+        </WorkspaceDialog>
+      );
+      return (
+        <WorkspaceDialog title="Commands" onClose={onClose}>
+          <div className="command-palette">
+            <input
+              ref={input}
+              role="combobox"
+              aria-expanded="true"
+              aria-controls="command-palette-list"
+              aria-activedescendant={results[active] ? "command-" + results[active].id : undefined}
+              aria-label="Search commands"
+              placeholder="Type to find a screen, action, sheet, run or takeoff item, for example: price, scale, export"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === "ArrowDown") { e.preventDefault(); setActive(i => Math.min(results.length - 1, i + 1)); }
+                else if (e.key === "ArrowUp") { e.preventDefault(); setActive(i => Math.max(0, i - 1)); }
+                else if (e.key === "Enter" && results[active]) { e.preventDefault(); run(results[active]); }
+              }}
+            />
+            <ul id="command-palette-list" role="listbox" aria-label="Commands">
+              {results.map((c, i) => (
+                <li key={c.id} id={"command-" + c.id} role="option" aria-selected={i === active} data-active={i === active ? "true" : undefined}
+                  onMouseEnter={() => setActive(i)} onClick={() => run(c)}>
+                  <span>{c.label}</span><small>{c.group}</small>
+                </li>
+              ))}
+            </ul>
+            {!results.length && <p role="status">Nothing matches "{query}". Try a tab name such as Takeoff, Estimate or Checks, or the name of a sheet, run or takeoff item.</p>}
+            <p className="command-palette-hint">Enter runs the highlighted command. Esc closes. Ctrl+K opens this from any screen.</p>
+          </div>
+        </WorkspaceDialog>
+      );
+    }
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/paletteCommands.test.ts:113:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 7
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 195.6393

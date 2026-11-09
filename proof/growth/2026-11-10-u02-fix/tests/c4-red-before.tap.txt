@@ -1,0 +1,159 @@
+TAP version 13
+# Subtest: typing narrows the list to what matches, label prefix first, and an empty query lists everything
+ok 1 - typing narrows the list to what matches, label prefix first, and an empty query lists everything
+  ---
+  duration_ms: 1.1873
+  type: 'test'
+  ...
+# Subtest: Ctrl+K and Cmd+K open the palette; no other modifier combination does
+ok 2 - Ctrl+K and Cmd+K open the palette; no other modifier combination does
+  ---
+  duration_ms: 0.1097
+  type: 'test'
+  ...
+# Subtest: every pane command points at a real pane and a label on the navigation bar
+ok 3 - every pane command points at a real pane and a label on the navigation bar
+  ---
+  duration_ms: 1.0759
+  type: 'test'
+  ...
+# Subtest: the shortcut list matches the keys the studio actually handles
+ok 4 - the shortcut list matches the keys the studio actually handles
+  ---
+  duration_ms: 0.3447
+  type: 'test'
+  ...
+# Subtest: project content becomes commands: drawings (not the bundled sample), named sheets of the open drawing, measured runs and takeoff items
+ok 5 - project content becomes commands: drawings (not the bundled sample), named sheets of the open drawing, measured runs and takeoff items
+  ---
+  duration_ms: 0.3389
+  type: 'test'
+  ...
+# Subtest: content shows only once something is typed, after the screens it matches, so the empty list is unchanged
+ok 6 - content shows only once something is typed, after the screens it matches, so the empty list is unchanged
+  ---
+  duration_ms: 0.2911
+  type: 'test'
+  ...
+# Subtest: Ctrl+K and Cmd+K open the list on every layout: the Latin letter k wherever its key is, the physical K key when the layout types a non-Latin letter
+ok 7 - Ctrl+K and Cmd+K open the list on every layout: the Latin letter k wherever its key is, the physical K key when the layout types a non-Latin letter
+  ---
+  duration_ms: 0.1999
+  type: 'test'
+  ...
+# Subtest: the shortcut view puts focus on Back to commands (C2)
+ok 8 - the shortcut view puts focus on Back to commands (C2)
+  ---
+  duration_ms: 0.2904
+  type: 'test'
+  ...
+# Subtest: a result takes the highlight when the pointer moves over it, not when it appears under a resting pointer (C3)
+ok 9 - a result takes the highlight when the pointer moves over it, not when it appears under a resting pointer (C3)
+  ---
+  duration_ms: 0.2241
+  type: 'test'
+  ...
+# Subtest: keys 1 to 9 are listed by the screens they open, in the order of PANES, named as the navigation names them (C4)
+not ok 10 - keys 1 to 9 are listed by the screens they open, in the order of PANES, named as the navigation names them (C4)
+  ---
+  duration_ms: 1.1085
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-editor\\src\\studio\\paletteCommands.test.ts:124:1'
+  failureType: 'testCodeFailure'
+  error: 'SCREEN_KEYS exists'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/paletteCommands.test.ts:136:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: the measuring letters say they need a locked scale, and only those letters do (C4)
+not ok 11 - the measuring letters say they need a locked scale, and only those letters do (C4)
+  ---
+  duration_ms: 0.5062
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-editor\\src\\studio\\paletteCommands.test.ts:145:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    L: "Measure a run (length)"
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/paletteCommands.test.ts:150:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: the plan canvas keys are listed as the canvas handles them (C4)
+not ok 12 - the plan canvas keys are listed as the canvas handles them (C4)
+  ---
+  duration_ms: 0.1948
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-editor\\src\\studio\\paletteCommands.test.ts:154:1'
+  failureType: 'testCodeFailure'
+  error: 'arrows, Shift, Alt'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/paletteCommands.test.ts:162:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: the 3D keys are listed as the 3D canvases and the walk handle them (C4)
+not ok 13 - the 3D keys are listed as the 3D canvases and the walk handle them (C4)
+  ---
+  duration_ms: 0.3188
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-editor\\src\\studio\\paletteCommands.test.ts:167:1'
+  failureType: 'testCodeFailure'
+  error: 'the 3D row exists'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/paletteCommands.test.ts:171:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: the list still names the keys the cited journeys look for (C4)
+ok 14 - the list still names the keys the cited journeys look for (C4)
+  ---
+  duration_ms: 0.0886
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 10
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 176.9763

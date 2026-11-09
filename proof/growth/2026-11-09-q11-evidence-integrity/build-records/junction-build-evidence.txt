@@ -1,0 +1,11 @@
+Build D (second folder, node_modules reached through a Windows junction to the first folder's): what differs from build A, read from the files.
+First line of one server file, same commit, A then D:
+A : //#region node_modules/defu/dist/defu.mjs
+D : //#region ../xray-engine-w-services/node_modules/defu/dist/defu.mjs
+
+The bundler writes the path of each dependency, relative to the folder being built, into the output (//#region lines). A junction makes the dependency's real path ../xray-engine-w-services/node_modules/..., so those lines and the content-hashed chunk names derived from them change.
+One client chunk, same import in both builds (static/assets/GLTFLoader-*.js), A then D (the same export got a different minified name; I did not trace why, a different module order is the likely cause, so this is an observation and not an explanation):
+A : import{Vt as e}from"./routes-QiD7XUCe.js";export{e as GLTFLoader};
+D : import{jt as e}from"./routes-DRg0Z3sa.js";export{e as GLTFLoader};
+
+compare-A-D.json: changed 55, only in A 35, only in D 35

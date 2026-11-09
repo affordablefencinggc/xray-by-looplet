@@ -61,3 +61,15 @@
   .workflow-context { grid-template-columns: minmax(0, max-content) minmax(0, 1fr); }
   .workflow-context-hint { grid-column: 2; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* U-05 (F4): in forced colors (Windows high contrast) the browser removes box-shadows and replaces backgrounds, which took away the only cue of the current main tab, the current sub-tab and the
+   pressed Settings skin choice (a pixel measurement read 0 on every edge). Each now carries a 2px frame in the system Highlight colour. The frame is an ::after inside the control (inset 0), so the
+   control keeps its size, and it is not an outline, so the browser's own focus ring on the control still shows. Normal colours are untouched: everything here is inside the media query. */
+@media (forced-colors: active) {
+  .workflow-nav button[aria-current],
+  .workflow-context button[aria-current],
+  .settings-actions .pill[aria-pressed="true"] { position: relative; }
+  .workflow-nav button[aria-current]::after,
+  .workflow-context button[aria-current]::after,
+  .settings-actions .pill[aria-pressed="true"]::after { content: ""; position: absolute; inset: 0; border: 2px solid Highlight; border-radius: inherit; pointer-events: none; box-sizing: border-box; }
+}

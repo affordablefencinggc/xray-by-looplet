@@ -1,0 +1,45 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('button.live-assistant-launcher').first()
+    - locator resolved to <button type="button" aria-expanded="true" class="live-assistant-launcher" aria-controls="live-assistant-panel">?</button>
+  - attempting click action
+    2 ? waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 ? waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+      - waiting 100ms
+    57 ? waiting for element to be visible, enabled and stable
+       - element is not visible
+     - retrying click action
+       - waiting 500ms
+
+    at closeAssistant (C:\repos\xray-engine-w-editor\proof\growth\2026-11-10-u05-fix\probe\f1-reach.mjs:85:219)
+    at async file:///C:/repos/xray-engine-w-editor/proof/growth/2026-11-10-u05-fix/probe/f1-reach.mjs:119:52 {
+  log: [
+    "  - waiting for locator('button.live-assistant-launcher').first()",
+    '    - locator resolved to <button type="button" aria-expanded="true" class="live-assistant-launcher" aria-controls="live-assistant-panel">?</button>',
+    '  - attempting click action',
+    '    2 ? waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 ? waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    57 ? waiting for element to be visible, enabled and stable',
+    '       - element is not visible',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.19.0

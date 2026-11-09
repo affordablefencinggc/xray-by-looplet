@@ -1,0 +1,157 @@
+--- proof/growth/2026-10-22-u06-touch-no-clipping/browser/u06-touch-no-clipping.mjs
++++ proof/growth/2026-11-08-u06-fix-journey/browser/u06-touch-no-clipping.mjs
+@@ -1,3 +1,9 @@
++// DERIVED COPY (U-06 fixes, 2026-11-08) of proof/growth/2026-10-22-u06-touch-no-clipping/browser/u06-touch-no-clipping.mjs: "journey updated for real taps and a phone look". Exact change in diffs/u06-touch-no-clipping.mjs.diff. What differs, and why:
++// (1) every action is a real touch tap (page.touchscreen.tap) instead of page.mouse.click, as the register text says and as the cited copy did before the refresh of 2026-10-26; the capture names and labels say "touch";
++// (2) a third viewport, phone-390x844 (a real mobile viewport: isMobile, touch, device scale factor 2), runs the same journey as a LOOK: it is not evidence (the rules allow 1280x800 and 834x1112 only), what its scan finds is
++//     recorded in evidence.phoneLook and printed but does not decide PASS or FAIL, a journey that stops there is recorded instead of thrown, and a capture of each scanned screen is taken at that size;
++// (3) src/styles.css and src/studio/takeoffClassification.css join the provenance list; (4) the clean function is written with character codes and the result file with JSON escapes, so that this file and its result stay ASCII.
++// The journey, the nine screens and the three scan rules (no page overflow, nothing clipped, every target at least 24 x 24 px) are the cited ones, and they still decide PASS or FAIL at 1280x800 and 834x1112.
+ import assert from "node:assert/strict";
+ import { execFileSync } from "node:child_process";
+ import { fileURLToPath } from "node:url";
+@@ -18,6 +24,7 @@
+ const viewports = [
+   { name: "desktop-1280x800", width: 1280, height: 800 },
+   { name: "tablet-834x1112", width: 834, height: 1112 },
++  { name: "phone-390x844", width: 390, height: 844, mobile: true, look: true },
+ ];
+ const sha = (b) => createHash("sha256").update(b).digest("hex");
+ const evidence = {
+@@ -25,14 +32,18 @@
+   fixtures: Object.fromEntries(Object.entries(fixtures).map(([k, p]) => [k, { path: p, sha256: sha(readFileSync(join(repoRoot, p))) }])),
+   runs: [], screenshots: [], browserErrors: [], result: "RUNNING",
+ };
+-const clean = (t) => String(t ?? "").replace(/[–—]/g, "-").replace(/·/g, "|").replace(/×/g, "x")
+-  .replace(/→/g, "->").replace(/…/g, "...").replace(/[^\x09\x0A\x0D\x20-\x7E]/g, "?");
++// (the original replaces five typographic characters by ASCII and everything else outside printable ASCII by "?"; written here with character codes so that this file stays ASCII)
++const clean = (t) => String(t ?? "").split("").map((c) => { const n = c.charCodeAt(0); return n === 0x2013 || n === 0x2014 ? "-" : n === 0xb7 ? "|" : n === 0xd7 ? "x" : n === 0x2192 ? "->" : n === 0x2026 ? "..." : ((n >= 32 && n <= 126) || n === 9 || n === 10 || n === 13 ? c : "?"); }).join("");
++// The result file is written with every non-ASCII character (the dots and superscripts of the page's own labels) as a JSON escape, so that it stays ASCII.
++const asciiJson = (value) => JSON.stringify(value, null, 2).split("").map((c) => (c.charCodeAt(0) > 126 ? String.fromCharCode(92) + "u" + c.charCodeAt(0).toString(16).padStart(4, "0") : c)).join("");
+ let browser = null;
+ // Provenance: the commit this run executed against and any uncommitted change to the code paths it exercises.
+ const SOURCE_PATHS = [
+   "src/studio/workspacePanels.css",
+   "src/studio/WorkspaceRails.tsx",
+-  "src/studio/nextSteps.css"
++  "src/studio/nextSteps.css",
++  "src/styles.css",
++  "src/studio/takeoffClassification.css"
+ ];
+ evidence.source = (() => {
+   const repoRootDir = fileURLToPath(new URL("../../../../", import.meta.url));
+@@ -46,8 +57,8 @@
+   const relative = "runs/" + run + "/" + file, path = join(packageDir, relative);
+   mkdirSync(dirname(path), { recursive: true });
+   const bytes = await page.screenshot({ path, fullPage: false }), vp = page.viewportSize();
+-  assert.equal(bytes.readUInt32BE(16), vp.width);
+-  assert.equal(bytes.readUInt32BE(20), vp.height);
++  assert.equal(bytes.readUInt32BE(16), vp.width * (page.__scale ?? 1));
++  assert.equal(bytes.readUInt32BE(20), vp.height * (page.__scale ?? 1));
+   evidence.screenshots.push({ kind, file: relative, viewport: vp, bytes: bytes.length, sha256: sha(bytes) });
+ }
+ 
+@@ -80,9 +91,11 @@
+   evidence.checks = [];
+   browser = await chromium.launch({ headless: true });
+   for (const vp of viewports) {
+-    const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1, hasTouch: true });
++   try {
++    const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.mobile ? 2 : 1, hasTouch: true, isMobile: !!vp.mobile });
+     await context.addInitScript(() => { Element.prototype.requestPointerLock = function () { return Promise.reject(new DOMException("Pointer lock is off in automated runs", "NotSupportedError")); }; });
+     const page = await context.newPage(), errors = [];
++    page.__scale = vp.mobile ? 2 : 1;
+     page.on("pageerror", (e) => errors.push(e.message));
+     page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+     await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 120_000 });
+@@ -91,11 +104,11 @@
+     const found = {};
+     const toScreen = ([x, y]) => page.evaluate(([x, y, w, h]) => { const img = document.querySelector('.measure-document-preview[data-source-ready="true"] img.document-source-page'); const r = img.getBoundingClientRect(); return { x: r.left + x / w * r.width, y: r.top + y / h * r.height }; }, [x, y, W, H]);
+     const focusSheet = async () => { await page.locator(".measure-document-preview .document-preview-viewport").first().evaluate((e) => e.scrollIntoView({ block: "center" })); await page.waitForTimeout(350); };
+-    const pointerAt = async (pt) => { const p = await toScreen(pt); await page.mouse.click(p.x, p.y); await page.waitForTimeout(300); };
+-    const pointer = async (target) => { await target.scrollIntoViewIfNeeded(); const box = await target.boundingBox(); assert.ok(box, "pointer target is visible"); await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); await page.waitForTimeout(500); };
++    const pointerAt = async (pt) => { const p = await toScreen(pt); await page.touchscreen.tap(p.x, p.y); await page.waitForTimeout(300); };
++    const pointer = async (target) => { await target.scrollIntoViewIfNeeded(); const box = await target.boundingBox(); assert.ok(box, "touch target is visible"); await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2); await page.waitForTimeout(500); };
+     const click = async (name, opts = {}) => pointer(page.getByRole("button", { name, ...opts }).first());
+ 
+-    // 1. Pointer journey: open a drawing, calibrate and trace a run with browser pointer input.
++    // 1. Touch journey: open a drawing, calibrate and trace a run with real touch taps.
+     await openSyntheticDrawing(page, "u06-pointer.svg", SVG);
+     await click("Takeoff", { exact: true });
+     await page.locator('.measure-document-preview[data-source-ready="true"]').waitFor({ timeout: 30_000 });
+@@ -113,10 +126,10 @@
+     await click("Finish trace", { exact: true });
+     await page.waitForTimeout(800);
+     const length = await page.evaluate(async () => (await import("/src/studio/store.ts")).useStudio.getState().job.runs.map((r) => r.lengthM));
+-    assert.equal(length.length, 1, "one run was traced with pointer input");
+-    assert.ok(Math.abs(length[0] - 20) <= 0.4, "the pointer-traced run measures about 20 m: " + length[0]);
+-    await shot(page, vp.name, "01-measured-by-pointer.png", "a drawing calibrated and a run traced with pointer input: about 20 m");
+-    found["measure by pointer"] = "scale locked and a " + length[0] + " m run traced with pointer input";
++    assert.equal(length.length, 1, "one run was traced with touch taps");
++    assert.ok(Math.abs(length[0] - 20) <= 0.4, "the run traced by touch measures about 20 m: " + length[0]);
++    await shot(page, vp.name, "01-measured-by-touch.png", "a drawing calibrated and a run traced with touch taps: about 20 m");
++    found["measure by touch"] = "scale locked and a " + length[0] + " m run traced with touch taps";
+ 
+     // 2. Price sheet by touch: import, review, save.
+     await click("Estimate", { exact: true });
+@@ -136,7 +149,7 @@
+     const save = section.getByRole("button", { name: "Save reviewed price book" });
+     await pointer(save); await page.waitForTimeout(1000);
+     await section.getByRole("button", { name: /^Library \(1\)/ }).waitFor({ timeout: 10_000 });
+-    found["price sheet by pointer"] = "import, review and save with pointer input; Library (1)";
++    found["price sheet by touch"] = "import, review and save with touch taps; Library (1)";
+ 
+     // 3. Every screen: no overflow, nothing clipped, every target at least 24 px.
+     const report = [];
+@@ -144,33 +157,45 @@
+       for (const l of path) { await click(l, { exact: true }); }
+       const r = await page.evaluate(SCAN);
+       report.push({ path: path.join(" > "), overflow: r.overflow, clipped: r.clipped, small: r.small });
+-      assert.ok(r.overflow <= 0, path.join(" > ") + ": no horizontal page overflow (" + r.overflow + ")");
+-      assert.deepEqual(r.clipped, [], path.join(" > ") + ": no control is clipped by the screen or its container");
+-      assert.deepEqual(r.small, [], path.join(" > ") + ": every touch target is at least 24 x 24 px");
++      if (!vp.look) assert.ok(r.overflow <= 0, path.join(" > ") + ": no horizontal page overflow (" + r.overflow + ")");
++      if (!vp.look) assert.deepEqual(r.clipped, [], path.join(" > ") + ": no control is clipped by the screen or its container");
++      if (!vp.look) assert.deepEqual(r.small, [], path.join(" > ") + ": every touch target is at least 24 x 24 px");
++      if (vp.look) await shot(page, vp.name, "screen-" + report.length + "-" + path.join("-").replace(/[^a-z0-9]+/gi, "").toLowerCase() + ".png", "phone look: " + path.join(" > "));
+       if (path[0] === "Settings") { await page.keyboard.press("Escape"); await page.waitForTimeout(400); }
+     }
+     found["no clipping, targets >= 24px"] = report.length + " screens clean";
+     evidence.scan = evidence.scan ?? [];
+     evidence.scan.push({ viewport: vp.name, screens: report });
+     await click("Estimate", { exact: true });
+-    await shot(page, vp.name, "02-estimate-after-pointer-import.png", "Estimate after the price sheet was imported with pointer input");
++    await shot(page, vp.name, "02-estimate-after-touch-import.png", "Estimate after the price sheet was imported with touch taps");
+ 
+     evidence.checks.push({ viewport: vp.name, found });
+     evidence.runs.push({ name: vp.name, viewport: { width: vp.width, height: vp.height }, browserErrors: errors });
+     evidence.browserErrors.push(...errors.map((x) => vp.name + ": " + clean(x)));
+     console.log("[" + vp.name + "] " + Object.keys(found).length + " checks");
++    if (vp.look) {
++      // A phone look is not evidence (the rules allow 1280x800 and 834x1112 only): what the scan finds is recorded and printed, and does not decide PASS or FAIL.
++      const findings = report.flatMap((s) => [...s.clipped.map((x) => s.path + ": clipped " + x), ...s.small.map((x) => s.path + ": under 24 px " + x), ...(s.overflow > 0 ? [s.path + ": page overflow " + s.overflow] : [])]);
++      evidence.phoneLook = { viewport: vp.name, journey: "completed", screens: report.length, findings };
++      console.log("[" + vp.name + " LOOK] journey completed on " + report.length + " screens; " + findings.length + " finding(s)" + (findings.length ? ": " + findings.join(" | ") : ""));
++    }
+     await context.close();
++   } catch (error) {
++     if (!vp.look) throw error;
++     evidence.phoneLook = { viewport: vp.name, journey: "stopped", failure: clean(error instanceof Error ? error.message : error).split(String.fromCharCode(10))[0] };
++     console.log("[" + vp.name + " LOOK] the journey stopped: " + evidence.phoneLook.failure);
++   }
+   }
+   assert.deepEqual(evidence.browserErrors, [], "no browser errors");
+   evidence.result = "PASS";
+   evidence.finishedAt = new Date().toISOString();
+-  writeFileSync(resultPath, JSON.stringify(evidence, null, 2) + String.fromCharCode(10));
++  writeFileSync(resultPath, asciiJson(evidence) + String.fromCharCode(10));
+   console.log("U-06 PASS");
+ } catch (error) {
+   evidence.result = "FAIL";
+   evidence.failure = clean(error instanceof Error ? error.message : error);
+   evidence.finishedAt = new Date().toISOString();
+-  writeFileSync(resultPath, JSON.stringify(evidence, null, 2) + String.fromCharCode(10));
++  writeFileSync(resultPath, asciiJson(evidence) + String.fromCharCode(10));
+   console.error(evidence.failure);
+   process.exitCode = 1;
+ } finally {

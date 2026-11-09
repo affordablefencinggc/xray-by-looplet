@@ -1,0 +1,36 @@
+{
+  "schema": "xray.u06.touch-no-clipping/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-11-08T11:42:08.250Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e14-cost-control/fixtures/e14-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    }
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "a drawing calibrated and a run traced with touch taps: about 20 m",
+      "file": "runs/desktop-1280x800/01-measured-by-touch.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 100726,
+      "sha256": "e4b911744497de89ff0cd09f15bfb54eacedb7d42f624fdb27784f7bd418e4c0"
+    }
+  ],
+  "browserErrors": [],
+  "result": "FAIL",
+  "source": {
+    "commit": "2fc69edee9182ddedfa646bdcd8d6081394a323a",
+    "subject": "test(U-06): the Choose box test measures the effective size, so the same outcome by another route stays green",
+    "changes": "M src/styles.css"
+  },
+  "checks": [],
+  "failure": "Takeoff: every touch target is at least 24 x 24 px\n+ actual - expected\n\n+ [\n+   'Choose Run 01 18x18'\n+ ]\n- []\n",
+  "finishedAt": "2026-11-08T11:42:27.716Z"
+}

@@ -1,0 +1,276 @@
+{
+  "schema": "xray.f14.big-section/v1",
+  "mode": "expect-red:differences-limit-raised",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-09T12:04:38.580Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "cbf6e665418dc87d7ef65e9838dd8895cacb3a10",
+    "branch": "feature/proof-f14-analysis-1109",
+    "changes": "",
+    "changesAfterRun": ""
+  },
+  "harness": {
+    "file": "browser/f14-big-section.mjs",
+    "sha256": "9cec8bbda8da1e9b99f6da0e16e1891374cdac93c006353708f044b9382fe934"
+  },
+  "seeded": {
+    "tasks": 400,
+    "sectionCharacters": 808293,
+    "limit": 2000000
+  },
+  "only": null,
+  "expected": {
+    "large-conflict-is-brought-back-and-stored": {
+      "conflicts": [
+        "punch-list"
+      ],
+      "awaiting": 1,
+      "storedFitsTheLimit": true,
+      "storedHoldsTwoWholeCopies": true
+    },
+    "observation-only-the-first-fifty-differences-are-shown": {
+      "rowsShown": 50,
+      "rowsDiffering": 400,
+      "saysThereAreMore": false
+    },
+    "observation-using-the-field-copy-s-version-cannot-be-saved": {
+      "alert": "Saved industry drafts exceed the supported size. Original data is preserved.",
+      "downloadButton": true,
+      "worksheetDisabled": true
+    },
+    "the-unsaved-inputs-file-holds-both-versions": {
+      "fieldVersionInWorksheet": "Sam (tablet)",
+      "keptStates": [
+        "chosen",
+        "not-chosen"
+      ],
+      "keptValues": [
+        "Sam (tablet)",
+        "Lee (office)"
+      ]
+    },
+    "after-a-reload-nothing-is-lost-and-nothing-is-chosen": {
+      "storedAwaiting": 1,
+      "storedKept": 1,
+      "storedAssignee": "Lee (office)",
+      "conflictShownAgain": true
+    },
+    "keeping-this-device-s-version-is-saved": {
+      "alert": false,
+      "storedStates": [
+        "not-chosen"
+      ],
+      "storedKeptValue": "Sam (tablet)",
+      "storedAssignee": "Lee (office)",
+      "storedFitsTheLimit": true
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "large-conflict-is-brought-back-and-stored",
+          "pass": true
+        },
+        {
+          "id": "observation-only-the-first-fifty-differences-are-shown",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    rowsDiffering: 400,\n+   rowsShown: 400,\n+   saysThereAreMore: true\n-   rowsShown: 50,\n-   saysThereAreMore: false\n  }\n"
+        },
+        {
+          "id": "observation-using-the-field-copy-s-version-cannot-be-saved",
+          "pass": true
+        },
+        {
+          "id": "the-unsaved-inputs-file-holds-both-versions",
+          "pass": true
+        },
+        {
+          "id": "after-a-reload-nothing-is-lost-and-nothing-is-chosen",
+          "pass": true
+        },
+        {
+          "id": "keeping-this-device-s-version-is-saved",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-differences-limit-raised/desktop-1280x800/02-office-table-of-fifty.png",
+          "label": "Office: 400 tasks differ on both devices; the table shows the first 50 and says nothing of the other 350",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 134870,
+          "sha256": "95f354fd88d67fb3892392336a41dff789addaffc7bc5b5e99562cee444bd75b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-differences-limit-raised/desktop-1280x800/03-office-cannot-save-the-field-version.png",
+          "label": "Office: using the field copy's version cannot be saved; the worksheet says so and offers the unsaved inputs",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 134066,
+          "sha256": "8b111d575e7449b4f4689f1fc7e3f9d0fd5fcaf1adafa120e04c5b20bb56ec49",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "found": {
+        "seededChars": 809451,
+        "fieldCopyBytes": 849298,
+        "returnBytes": 852930,
+        "chars": {
+          "beforeBringBack": 814648,
+          "afterBringBack": 1647823,
+          "limit": 2000000,
+          "afterKeep": 1647842
+        }
+      },
+      "failure": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "large-conflict-is-brought-back-and-stored",
+          "pass": true
+        },
+        {
+          "id": "observation-only-the-first-fifty-differences-are-shown",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    rowsDiffering: 400,\n+   rowsShown: 400,\n+   saysThereAreMore: true\n-   rowsShown: 50,\n-   saysThereAreMore: false\n  }\n"
+        },
+        {
+          "id": "observation-using-the-field-copy-s-version-cannot-be-saved",
+          "pass": true
+        },
+        {
+          "id": "the-unsaved-inputs-file-holds-both-versions",
+          "pass": true
+        },
+        {
+          "id": "after-a-reload-nothing-is-lost-and-nothing-is-chosen",
+          "pass": true
+        },
+        {
+          "id": "keeping-this-device-s-version-is-saved",
+          "pass": true
+        }
+      ],
+      "screenshots": [],
+      "found": {
+        "seededChars": 809451,
+        "fieldCopyBytes": 849298,
+        "returnBytes": 852930,
+        "chars": {
+          "beforeBringBack": 814648,
+          "afterBringBack": 1647823,
+          "limit": 2000000,
+          "afterKeep": 1647842
+        }
+      },
+      "failure": null
+    }
+  ],
+  "browserErrors": [],
+  "measured": [
+    {
+      "run": "desktop-1280x800",
+      "seededChars": 809451,
+      "fieldCopyBytes": 849298,
+      "returnBytes": 852930,
+      "chars": {
+        "beforeBringBack": 814648,
+        "afterBringBack": 1647823,
+        "limit": 2000000,
+        "afterKeep": 1647842
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "seededChars": 809451,
+      "fieldCopyBytes": 849298,
+      "returnBytes": 852930,
+      "chars": {
+        "beforeBringBack": 814648,
+        "afterBringBack": 1647823,
+        "limit": 2000000,
+        "afterKeep": 1647842
+      }
+    }
+  ],
+  "break": {
+    "variant": "differences-limit-raised",
+    "layer": "the side-by-side table (fieldCopies.ts)",
+    "why": "the table of differences shows up to 5000 lines, not 50",
+    "predictedToFail": [
+      "observation-only-the-first-fifty-differences-are-shown"
+    ],
+    "edits": [
+      {
+        "file": "src/studio/industries/construction/fieldCopies.ts",
+        "find": "return lines.slice(0, 50);",
+        "replace": "return lines.slice(0, 5000);"
+      }
+    ],
+    "diffWhileBroken": "diff --git a/src/studio/industries/construction/fieldCopies.ts b/src/studio/industries/construction/fieldCopies.ts\nindex dd68be803..ca035f82f 100644\n--- a/src/studio/industries/construction/fieldCopies.ts\n+++ b/src/studio/industries/construction/fieldCopies.ts\n@@ -227,7 +227,7 @@ export function fieldSectionDifferences(form: ConstructionForm, entry: Pick<Kept\n       lines.push({ where: label.charAt(0).toUpperCase() + label.slice(1), here: shown(a), there: shown(b) });\n     }\n   }\n-  return lines.slice(0, 50);\n+  return lines.slice(0, 5000);\n }\n \n /** One sentence for an exchange of field copies, as the worksheet and its result show it. */",
+    "restored": [
+      {
+        "file": "src/studio/industries/construction/fieldCopies.ts",
+        "originalSha256": "b8b6a1bd5b1b57d904c3773f18890b4be5cdcecc7d904d3b438027b29694a6ab",
+        "restoredSha256": "b8b6a1bd5b1b57d904c3773f18890b4be5cdcecc7d904d3b438027b29694a6ab",
+        "identical": true,
+        "blob": "dd68be803b855e881b3b2ddaa8cdc642ab09af64",
+        "headBlob": "dd68be803b855e881b3b2ddaa8cdc642ab09af64"
+      }
+    ],
+    "perRun": [
+      {
+        "name": "desktop-1280x800",
+        "predictedToFail": [
+          "observation-only-the-first-fifty-differences-are-shown"
+        ],
+        "failedChecks": [
+          "observation-only-the-first-fifty-differences-are-shown"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "passedChecks": 5,
+        "totalChecks": 6,
+        "threw": null
+      },
+      {
+        "name": "tablet-834x1112",
+        "predictedToFail": [
+          "observation-only-the-first-fifty-differences-are-shown"
+        ],
+        "failedChecks": [
+          "observation-only-the-first-fifty-differences-are-shown"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "passedChecks": 5,
+        "totalChecks": 6,
+        "threw": null
+      }
+    ]
+  },
+  "completedAt": "2026-11-09T12:15:22.369Z",
+  "result": "EXPECTED-RED-CONFIRMED"
+}

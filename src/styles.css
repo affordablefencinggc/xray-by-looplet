@@ -1,5 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
 @import "tailwindcss" source("./");
+@import "./studio/diagnosticsToggleClearance.css";
 
 @theme {
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
@@ -778,6 +779,9 @@
   .studio-right-rail { display: none; }
   .measure-workspace,
   .review-workspace { grid-template-columns: minmax(0, 1fr); }
+  /* U-06 (2026-11-09): stacked panels take the height of their content; min-height: 100% (two columns) left the first panel's box shorter than its list and printed the list over the next heading. */
+  .review-workspace .review-blockers,
+  .review-workspace .review-decisions { min-height: auto; }
   .review-workspace .review-blockers { border-right: 0; border-bottom: 1px solid var(--color-line); }
   .measure-inspector { overflow: visible; }
 }
@@ -795,10 +799,14 @@
   .studio-brand {
     flex: 1 1 auto;
   }
+  /* U-06 (2026-11-08): all four actions show on a phone (workspacePanels.css already forces them to), so the row wraps inside the header instead of running past the screen edge, where the
+     overflow-x: hidden above cuts it and "Log in" was only partly on screen below about 400 px. */
   .studio-header-actions {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
   }
-  .studio-header-actions > :not(:last-child) { display: none !important; }
   .studio-header-actions > :last-child {
     min-height: 32px;
     padding-inline: 12px;
@@ -871,6 +879,8 @@
   .source-ingest-steps { grid-template-columns: 1fr; gap: 16px; padding: 20px; }
   .measure-workspace,
   .review-workspace { grid-template-columns: minmax(0, 1fr); }
+  .review-workspace .review-blockers,
+  .review-workspace .review-decisions { min-height: auto; }
   .review-workspace .review-blockers { border-right: 0; border-bottom: 1px solid var(--color-line); }
   .measure-main-column { min-height: 540px; }
   .measure-inspector { overflow: visible; }
@@ -1276,6 +1286,8 @@
 .takeoff-measurements-table th:nth-child(6), .takeoff-measurements-table td:nth-child(6) { width: 158px; }
 .takeoff-measurements-table th:nth-child(7), .takeoff-measurements-table td:nth-child(7) { width: 220px; }
 .takeoff-measurements-table td { overflow-wrap: anywhere; }
+/* U-06 (2026-11-08): the Choose box of a measurement row is a touch target; the T-14 rule in takeoffClassification.css sets 18 px, so the 24 px minimum is kept here. */
+.takeoff-measurements-table .takeoff-choose { min-width: 24px; min-height: 24px; }
 .takeoff-model-parts-cell { min-width: 220px; }
 .takeoff-items-table th { padding: 6px 8px; text-align: left; font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--color-muted); border-bottom: 1px solid var(--color-line); }
 .takeoff-items-table td { padding: 8px; vertical-align: top; border-bottom: 1px solid var(--color-line); }

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { designQuantities, polygonArea, polygonIntersection, rooms } from "./geometry.ts";
+import { describeWallSolidOverlap, wallSolidOverlap } from "./wallFootprintOverlap.ts";
 import { area, intersection, pointInPolygon, validateProject, wallThickness, type ArchitectProject, type Point, type Roof, type Slab, type Wall } from "./model.ts";
 
 /**
@@ -13,7 +14,7 @@ import { area, intersection, pointInPolygon, validateProject, wallThickness, typ
  */
 export type ModelIssueCode =
   | "duplicate-wall" | "overlapping-walls" | "open-room" | "room-not-enclosed" | "room-tag-in-wall"
-  | "overlapping-slabs" | "overlapping-roofs" | "room-no-floor" | "wall-no-material";
+  | "overlapping-slabs" | "overlapping-roofs" | "room-no-floor" | "wall-no-material" | "overlapping-wall-solids";
 export type ModelIssue = { code: ModelIssueCode; elements: string[]; message: string; numbers?: Record<string, number> };
 
 const TOL = 1; // mm
@@ -81,7 +82,11 @@ export function checkModel(project: ArchitectProject): ModelIssue[] {
       if (same) overlapMm = lengthOf(a);
       else {
         const p = along(a.a, a.b, b.a), q = along(a.a, a.b, b.b);
-        if (p.off > TOL || q.off > TOL) continue; // not on the same line
+        if (p.off > TOL || q.off > TOL) { // not on the same line: their solids may still overlap
+          const solids = wallSolidOverlap(a, b);
+          if (solids) issues.push({ code: "overlapping-wall-solids", ...describeWallSolidOverlap(a, b, solids, levelName.get(a.levelId) ?? a.levelId) });
+          continue;
+        }
         const lo = Math.max(0, Math.min(p.t, q.t)), hi = Math.min(p.len, Math.max(p.t, q.t));
         if (hi - lo <= TOL) continue;
         overlapMm = hi - lo;

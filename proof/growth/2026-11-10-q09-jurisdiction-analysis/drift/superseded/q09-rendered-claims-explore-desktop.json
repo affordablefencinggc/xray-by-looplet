@@ -1,0 +1,332 @@
+{
+  "schema": "xray.q09-rendered-claims/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "explore",
+  "startedAt": "2026-11-09T15:22:47.696Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "181348c181405f2d73be1e652cf70bd9f40be6f1",
+    "subject": "proof(Q-09): ten planted claims against the guard test: only a claim worded with its list of words in the four folders it reads is seen (red, naming file and sentence); the other nine are green, as predicted; restored by blob hash",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "stage": "S1",
+          "id": "all-nine-worksheets-opened-and-showed-text",
+          "pass": true,
+          "detail": "roofing 8645, hvac 3322, quantity-surveying 5074, residential-building 16439, plumbing 5360, construction 8487, fire 2820, structural 2800, electrical 16136"
+        },
+        {
+          "stage": "S1",
+          "id": "no-worksheet-shows-a-compliance-certification-or-conformance-claim",
+          "pass": true,
+          "detail": "13 sentences name a criterion and none of the 1244 rendered sentences claims compliance outside a negation or exclusion"
+        },
+        {
+          "stage": "S1",
+          "id": "the-residential-worksheet-names-jurisdiction-review-date-and-edition-beside-its-criteria",
+          "pass": false,
+          "detail": "Queensland true, reviewed 20 Oct 2026 false, Excavation Work Code of Practice 2021 true, WHS Regulation 2011 true"
+        },
+        {
+          "stage": "S3",
+          "id": "no-main-screen-shows-a-compliance-certification-or-conformance-claim",
+          "pass": true,
+          "detail": "Takeoff, Design, Checks and Drawings read: Takeoff 0 criteria sentences, Design 0 criteria sentences, Checks 0 criteria sentences, Drawings 0 criteria sentences"
+        },
+        {
+          "stage": "end",
+          "id": "no-browser-errors",
+          "pass": true,
+          "detail": "no page errors or console errors"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "file": "runs/explore/desktop-1280x800-S1-roofing-worksheet.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 122942,
+      "sha256": "e4dd66671c650b2442bd13c5a7ccc72ce3d0062fb0ecbf18f384d3c3e5b7ba93"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "all-nine-worksheets-opened-and-showed-text",
+      "pass": true,
+      "detail": "roofing 8645, hvac 3322, quantity-surveying 5074, residential-building 16439, plumbing 5360, construction 8487, fire 2820, structural 2800, electrical 16136"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "no-worksheet-shows-a-compliance-certification-or-conformance-claim",
+      "pass": true,
+      "detail": "13 sentences name a criterion and none of the 1244 rendered sentences claims compliance outside a negation or exclusion"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "the-residential-worksheet-names-jurisdiction-review-date-and-edition-beside-its-criteria",
+      "pass": false,
+      "detail": "Queensland true, reviewed 20 Oct 2026 false, Excavation Work Code of Practice 2021 true, WHS Regulation 2011 true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S3",
+      "id": "no-main-screen-shows-a-compliance-certification-or-conformance-claim",
+      "pass": true,
+      "detail": "Takeoff, Design, Checks and Drawings read: Takeoff 0 criteria sentences, Design 0 criteria sentences, Checks 0 criteria sentences, Drawings 0 criteria sentences"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    }
+  ],
+  "result": "CHECKS-FAILED",
+  "observations": [
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "sentences-the-classifier-flagged-and-i-read-as-not-a-claim-about-the-product",
+      "data": {
+        "reviewed": [
+          {
+            "worksheet": "residential-building",
+            "sentence": "Under WHS Act 2011 s26A, a PCBU must comply with an approved code or manage work hazards and risks by a different method that provides an equivalent or higher health-and-safety standard."
+          }
+        ]
+      },
+      "says": "1 flagged sentence(s) read as the statement of a legal duty of the user, not a claim about what the product's output meets: residential-building: \"Under WHS Act 2011 s26A, a PCBU must comply with an approved code or manage work hazards and risks by a differ...\""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "criteria-named-on-screen-by-worksheet",
+      "data": {
+        "table": [
+          {
+            "worksheet": "roofing",
+            "criteriaSentences": 3,
+            "withoutEditionAndJurisdictionInTheSentence": 3
+          },
+          {
+            "worksheet": "hvac",
+            "criteriaSentences": 0,
+            "withoutEditionAndJurisdictionInTheSentence": 0
+          },
+          {
+            "worksheet": "quantity-surveying",
+            "criteriaSentences": 0,
+            "withoutEditionAndJurisdictionInTheSentence": 0
+          },
+          {
+            "worksheet": "residential-building",
+            "criteriaSentences": 10,
+            "withoutEditionAndJurisdictionInTheSentence": 7
+          },
+          {
+            "worksheet": "plumbing",
+            "criteriaSentences": 0,
+            "withoutEditionAndJurisdictionInTheSentence": 0
+          },
+          {
+            "worksheet": "construction",
+            "criteriaSentences": 0,
+            "withoutEditionAndJurisdictionInTheSentence": 0
+          },
+          {
+            "worksheet": "fire",
+            "criteriaSentences": 0,
+            "withoutEditionAndJurisdictionInTheSentence": 0
+          },
+          {
+            "worksheet": "structural",
+            "criteriaSentences": 0,
+            "withoutEditionAndJurisdictionInTheSentence": 0
+          },
+          {
+            "worksheet": "electrical",
+            "criteriaSentences": 0,
+            "withoutEditionAndJurisdictionInTheSentence": 0
+          }
+        ],
+        "sentences": {
+          "roofing": [
+            {
+              "names": "AS 4055",
+              "edition": false,
+              "jurisdiction": false,
+              "negated": false,
+              "sentence": "Automated ridge/valley/barge girth development (300/400/600mm), AS 4055 wind uplift fixings & SH-03 delivery sealing."
+            },
+            {
+              "names": "AS 4055",
+              "edition": false,
+              "jurisdiction": false,
+              "negated": false,
+              "sentence": "AS 4055 Wind Classification"
+            },
+            {
+              "names": "AS 4055",
+              "edition": false,
+              "jurisdiction": false,
+              "negated": false,
+              "sentence": "Fastener & Fixing Schedule (AS 4055 / AS 1170.2)"
+            }
+          ],
+          "hvac": [],
+          "quantity-surveying": [],
+          "residential-building": [
+            {
+              "names": "WHS Act",
+              "edition": false,
+              "jurisdiction": false,
+              "negated": false,
+              "sentence": "The responsible duty holder assesses work-specific applicability against the approved Excavation Code section 3.3 and its service-specific statement in section 3.6, PDF page 24, WHS Act s26A, and any separate WHS Regulation high-risk construction work trigger."
+            },
+            {
+              "names": "WHS Regulation 2011",
+              "edition": false,
+              "jurisdiction": false,
+              "negated": false,
+              "sentence": "Where WHS Regulation 2011 s304 applies, s304(1)-(2) cover the workplace part where excavation is being carried out and any adjacent areas."
+            },
+            {
+              "names": "Code of Practice",
+              "edition": true,
+              "jurisdiction": false,
+              "negated": false,
+              "sentence": "The Excavation Work Code of Practice 2021 separately says service plans obtained must be provided to the principal contractor and/or excavation contractor; other relevant parties, including subcontractors and plant operators, should also receive them."
+            },
+            {
+              "names": "Code of Practice",
+              "edition": true,
+              "jurisdiction": true,
+              "negated": false,
+              "sentence": "Safe work method statement (SWMS): Queensland's approved Excavation Work Code of Practice 2021 says in section 3.6, PDF page 24 (footer: Page 24 of 62), that a SWMS must be prepared for managing risks associated with excavation work involving underground servi"
+            },
+            {
+              "names": "WHS Act 2011",
+              "edition": false,
+              "jurisdiction": false,
+              "negated": false,
+              "sentence": "Under WHS Act 2011 s26A, a PCBU must comply with an approved code or manage work hazards and risks by a different method that provides an equivalent or higher health-and-safety standard."
+            },
+            {
+              "names": "WHS Regulation",
+              "edition": false,
+              "jurisdiction": false,
+              "negated": false,
+              "sentence": "Separately, WHS Regulation ss291 and 299 require a PCBU whose undertaking includes HRCW to ensure a SWMS is prepared before that work starts."
+            },
+            {
+              "names": "WHS Regulation",
+              "edition": false,
+              "jurisdiction": false,
+              "negated": false,
+              "sentence": "Under WHS Regulation s304(5)-(6), the information must be available for inspection under the Act until excavation is complete, or, if a notifiable incident occurs in connection with that excavation, for at least two years after the incident."
+            },
+            {
+              "names": "WHS Regulation 2011",
+              "edition": false,
+              "jurisdiction": false,
+              "negated": false,
+              "sentence": "WHS Regulation 2011 | excavation s304 and SWMS ss291, 299, 301, 303"
+            },
+            {
+              "names": "WHS Act 2011",
+              "edition": false,
+              "jurisdiction": false,
+              "negated": false,
+              "sentence": "WHS Act 2011 | approved-code duty and evidentiary role ss26A, 274-275"
+            },
+            {
+              "names": "Code of Practice",
+              "edition": true,
+              "jurisdiction": false,
+              "negated": false,
+              "sentence": "Excavation Code of Practice 2021 | underground-services SWMS s3.6, PDF page 24"
+            }
+          ],
+          "plumbing": [],
+          "construction": [],
+          "fire": [],
+          "structural": [],
+          "electrical": []
+        }
+      },
+      "says": "roofing: 3 naming a criterion, 3 of them with neither an edition nor a jurisdiction in the sentence and not negated; residential-building: 10 naming a criterion, 7 of them with neither an edition nor a jurisdiction in the sentence and not negated"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S2",
+      "id": "the-roofing-sealed-deliverable-json-names-its-criteria",
+      "data": {
+        "file": "deliv-roof-1794237795052-roofing-takeoff.json",
+        "bytes": 1990,
+        "namesAS4055": false,
+        "namesAS1170": false,
+        "windClassification": "N2",
+        "claimSentences": []
+      },
+      "says": "downloaded deliv-roof-1794237795052-roofing-takeoff.json (1990 bytes): names AS 4055 false, names AS 1170 false, wind classification field N2, claim sentences 0"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S2",
+      "id": "the-roofing-csv-transmittal-names-its-criteria",
+      "data": {
+        "characters": 1124,
+        "standardLines": [
+          "Wind Classification: N2 (AS 4055),Substrate: timber-softwood",
+          "--- FASTENER SCHEDULE (AS 1170.2) ---"
+        ],
+        "editionYearNextToAStandard": false,
+        "claimSentences": []
+      },
+      "says": "the CSV the app copies (1124 characters) has 2 line(s) naming a standard: Wind Classification: N2 (AS 4055),Substrate: timber-softwood | --- FASTENER SCHEDULE (AS 1170.2) ---; an edition year next to a standard: false"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S3",
+      "id": "criteria-named-on-the-main-screens",
+      "data": {
+        "sentences": {
+          "Takeoff": [],
+          "Design": [],
+          "Checks": [],
+          "Drawings": []
+        }
+      },
+      "says": "Takeoff: 0, Design: 0, Checks: 0, Drawings: 0"
+    }
+  ],
+  "failedIds": {
+    "desktop-1280x800": [
+      "S1:the-residential-worksheet-names-jurisdiction-review-date-and-edition-beside-its-criteria"
+    ]
+  },
+  "summary": {
+    "total": 5,
+    "failed": 1,
+    "observations": 5
+  },
+  "finishedAt": "2026-11-09T15:23:24.447Z"
+}
