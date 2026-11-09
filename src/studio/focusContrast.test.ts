@@ -278,9 +278,12 @@ test("F12: the rule is stronger than the two rules it replaces, and both are sti
 
 test("F12: the 1155 px ground still holds: two uncalibrated banners, a 5 px toolbar offset, a 45 px strip row", () => {
   const studio = readFileSync(new URL("./Studio.tsx", import.meta.url), "utf8");
-  const banners = [...studio.matchAll(/<div className="integrity-notice"[^>]*><strong>([^<]+)<\/strong>/g)].map((m) => m[1]);
-  assert.ok(banners.includes("Calibrate this source before drawing") && banners.includes("Sketching paused " + String.fromCharCode(183) + " drawing lineage needs attention"), "both banners are still there, as separate rows");
-  assert.equal(banners.length, 2, "exactly two banners: if they are merged or one is added, re-derive 1155 with proof/growth/2026-11-10-f12-analysis/probe/toolbar-reach.mjs and change it here and in the sheet");
+  const lines = studio.split("\n");
+  const first = lines.findIndex((l) => l.includes("<strong>Calibrate this source before drawing</strong>"));
+  assert.ok(first >= 0, "the calibrate banner is still there");
+  assert.ok(lines[first].includes('className="integrity-notice"'), "as an integrity notice row");
+  assert.ok(lines[first + 1].includes('className="integrity-notice"') && lines[first + 1].includes("<strong>Sketching paused " + String.fromCharCode(183) + " drawing lineage needs attention</strong>"), "the lineage banner is the next row");
+  assert.ok(!lines[first + 2].includes('className="integrity-notice"') && !lines[first - 1].includes('className="integrity-notice"'), "exactly two banners in that run: if they are merged or one is added, re-derive 1155 with proof/growth/2026-11-10-f12-analysis/probe/toolbar-reach.mjs and change it here and in the sheet");
   assert.match(css("./workspacePanels.css"), /\.workbench \.canvas-toolbar \{[^}]*bottom: 5px;/, "the toolbar's own offset from the preview's bottom edge");
   assert.match(css("./assistantPanel.css"), /--workspace-bottom-bar-height: 45px;/, "the strip's row");
   const sheet = css("./planToolbarReach.css");
