@@ -1,0 +1,466 @@
+{
+  "schema": "xray.u05-fix.breaks/v1",
+  "tip": "126d1248e",
+  "sourceHashes": {
+    "src/studio/focusContrast.test.ts": "8eb863cfd033",
+    "src/styles.css": "18ba7e58ed31",
+    "src/studio/sheetsLayout.css": "089133f0ffd1",
+    "src/studio/adjustableTopRow.css": "45e99bce858f",
+    "src/studio/workflowNavigation.css": "cbe75bbd1f6a",
+    "src/studio/diagnosticsToggleClearance.css": "3827601e71dd",
+    "src/studio/assistantPanel.css": "860dea700bfe",
+    "src/studio/supportReport.css": "f335d6ac7cd5",
+    "src/studio/architect/architect.css": "17e499019e5a"
+  },
+  "untouched": true,
+  "results": [
+    {
+      "name": "control: no change",
+      "tests": 13,
+      "failed": [],
+      "messages": [],
+      "expectedRed": [],
+      "ok": true
+    },
+    {
+      "name": "F2 undone: the two sheets as on the tip (the opacities are back)",
+      "tests": 13,
+      "failed": [
+        "the resize hint and the collapsed-row caption are not dimmed by opacity"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "the resize hint and the collapsed-row caption are not dimmed by opacity"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F4 undone: workflowNavigation.css as on the tip (no forced-colors block)",
+      "tests": 13,
+      "failed": [
+        "forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame",
+        "forced colors: the frame leaves the size of the control and its focus ring alone",
+        "forced colors: the frame is only in the forced-colors block, so normal colours keep their look"
+      ],
+      "messages": [
+        "'@media (forced-colors: active) exists'",
+        "'@media (forced-colors: active) exists'",
+        "'@media (forced-colors: active) exists'"
+      ],
+      "expectedRed": [
+        "forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame",
+        "forced colors: the frame leaves the size of the control and its focus ring alone",
+        "forced colors: the frame is only in the forced-colors block"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F1 undone: styles.css as on the tip (the sheet is not imported)",
+      "tests": 13,
+      "failed": [
+        "styles.css imports the clearance sheet among its imports, before any rule"
+      ],
+      "messages": [
+        "'imported'"
+      ],
+      "expectedRed": [
+        "styles.css imports the clearance sheet"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F1 undone: the clearance sheet deleted",
+      "tests": 13,
+      "failed": [
+        "desktop: the closed diagnostics strip keeps its toggle beside 'Report a problem', clear of the launcher",
+        "the clearance rules start where the launcher's desktop block starts and only touch the closed strip"
+      ],
+      "messages": [
+        "\"ENOENT: no such file or directory, open 'C:\\\\Users\\\\danie\\\\AppData\\\\Local\\\\Temp\\\\xray-u05fix-breaks-6NmSWx\\\\src\\\\studio\\\\diagnosticsToggleClearance.css'\"",
+        "\"ENOENT: no such file or directory, open 'C:\\\\Users\\\\danie\\\\AppData\\\\Local\\\\Temp\\\\xray-u05fix-breaks-6NmSWx\\\\src\\\\studio\\\\diagnosticsToggleClearance.css'\""
+      ],
+      "expectedRed": [
+        "desktop: the closed diagnostics strip keeps its toggle beside",
+        "the clearance rules start where the launcher's desktop block starts"
+      ],
+      "ok": true
+    },
+    {
+      "name": "all three undone (the four files as on the tip, the clearance sheet deleted)",
+      "tests": 13,
+      "failed": [
+        "the resize hint and the collapsed-row caption are not dimmed by opacity",
+        "forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame",
+        "forced colors: the frame leaves the size of the control and its focus ring alone",
+        "forced colors: the frame is only in the forced-colors block, so normal colours keep their look",
+        "desktop: the closed diagnostics strip keeps its toggle beside 'Report a problem', clear of the launcher",
+        "the clearance rules start where the launcher's desktop block starts and only touch the closed strip",
+        "styles.css imports the clearance sheet among its imports, before any rule"
+      ],
+      "messages": [
+        "|-",
+        "'@media (forced-colors: active) exists'",
+        "'@media (forced-colors: active) exists'",
+        "'@media (forced-colors: active) exists'",
+        "\"ENOENT: no such file or directory, open 'C:\\\\Users\\\\danie\\\\AppData\\\\Local\\\\Temp\\\\xray-u05fix-breaks-ljD7Ns\\\\src\\\\studio\\\\diagnosticsToggleClearance.css'\"",
+        "\"ENOENT: no such file or directory, open 'C:\\\\Users\\\\danie\\\\AppData\\\\Local\\\\Temp\\\\xray-u05fix-breaks-ljD7Ns\\\\src\\\\studio\\\\diagnosticsToggleClearance.css'\"",
+        "'imported'"
+      ],
+      "expectedRed": [
+        "the resize hint and the collapsed-row caption are not dimmed by opacity",
+        "forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame",
+        "forced colors: the frame leaves the size of the control and its focus ring alone",
+        "forced colors: the frame is only in the forced-colors block",
+        "desktop: the closed diagnostics strip keeps its toggle beside",
+        "the clearance rules start where the launcher's desktop block starts",
+        "styles.css imports the clearance sheet"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F2: opacity .8 put back on the resize hint",
+      "tests": 13,
+      "failed": [
+        "the resize hint and the collapsed-row caption are not dimmed by opacity"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "the resize hint and the collapsed-row caption are not dimmed by opacity"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F2: opacity 0.9 put back on the collapsed-row caption",
+      "tests": 13,
+      "failed": [
+        "the resize hint and the collapsed-row caption are not dimmed by opacity"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "the resize hint and the collapsed-row caption are not dimmed by opacity"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F2: a smaller dimming (0.99) is still caught",
+      "tests": 13,
+      "failed": [
+        "the resize hint and the collapsed-row caption are not dimmed by opacity"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "the resize hint and the collapsed-row caption are not dimmed by opacity"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F2: the resize hint text made 10 px",
+      "tests": 13,
+      "failed": [
+        "the two hint texts keep their size and their muted ink"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "the two hint texts keep their size and their muted ink"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F2: the caption's ink changed from the muted ink",
+      "tests": 13,
+      "failed": [
+        "the two hint texts keep their size and their muted ink"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "the two hint texts keep their size and their muted ink"
+      ],
+      "ok": true
+    },
+    {
+      "name": "outcome by another route: opacity: 1 written on both texts",
+      "tests": 13,
+      "failed": [],
+      "messages": [],
+      "expectedRed": [],
+      "ok": true
+    },
+    {
+      "name": "F4: the whole forced-colors block removed",
+      "tests": 13,
+      "failed": [
+        "forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame",
+        "forced colors: the frame leaves the size of the control and its focus ring alone",
+        "forced colors: the frame is only in the forced-colors block, so normal colours keep their look"
+      ],
+      "messages": [
+        "'@media (forced-colors: active) exists'",
+        "'@media (forced-colors: active) exists'",
+        "'@media (forced-colors: active) exists'"
+      ],
+      "expectedRed": [
+        "forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame",
+        "forced colors: the frame leaves the size of the control and its focus ring alone",
+        "forced colors: the frame is only in the forced-colors block"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F4: the Settings skin choice dropped from the host rule",
+      "tests": 13,
+      "failed": [
+        "forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame"
+      ],
+      "messages": [
+        "`.settings-actions .pill[aria-pressed=\"true\"] itself is made the frame's containing block`"
+      ],
+      "expectedRed": [
+        "forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F4: the frame is 1px instead of 2px",
+      "tests": 13,
+      "failed": [
+        "forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F4: the frame colour is not the system Highlight colour",
+      "tests": 13,
+      "failed": [
+        "forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F4: the frame is not inset to the control (inset 0 removed)",
+      "tests": 13,
+      "failed": [
+        "forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F4: the frame takes clicks (pointer-events none removed)",
+      "tests": 13,
+      "failed": [
+        "forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F4: a padding on the control itself (it would resize)",
+      "tests": 13,
+      "failed": [
+        "forced colors: the frame leaves the size of the control and its focus ring alone"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "forced colors: the frame leaves the size of the control and its focus ring alone"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F4: an outline on the control itself (it would replace the focus ring)",
+      "tests": 13,
+      "failed": [
+        "forced colors: the frame leaves the size of the control and its focus ring alone"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "forced colors: the frame leaves the size of the control and its focus ring alone"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F4: the frame rule also sets an outline",
+      "tests": 13,
+      "failed": [
+        "forced colors: the frame leaves the size of the control and its focus ring alone"
+      ],
+      "messages": [
+        "'.workflow-nav button[aria-current]::after, .workflow-context button[aria-current]::after, .settings-actions .pill[aria-pressed=\"true\"]::after does not touch the outline'"
+      ],
+      "expectedRed": [
+        "forced colors: the frame leaves the size of the control and its focus ring alone"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F4: a Highlight rule outside the forced-colors block (it would change normal colours)",
+      "tests": 13,
+      "failed": [
+        "forced colors: the frame is only in the forced-colors block, so normal colours keep their look"
+      ],
+      "messages": [
+        "'no Highlight outside the forced-colors block (comments do not count)'"
+      ],
+      "expectedRed": [
+        "forced colors: the frame is only in the forced-colors block"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F4: a second forced-colors block after the real one",
+      "tests": 13,
+      "failed": [
+        "forced colors: the frame is only in the forced-colors block, so normal colours keep their look"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "forced colors: the frame is only in the forced-colors block"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F1: the strip's justify-content back to space-between",
+      "tests": 13,
+      "failed": [
+        "desktop: the closed diagnostics strip keeps its toggle beside 'Report a problem', clear of the launcher"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "desktop: the closed diagnostics strip keeps its toggle beside"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F1: the report button's margin-right back to auto",
+      "tests": 13,
+      "failed": [
+        "desktop: the closed diagnostics strip keeps its toggle beside 'Report a problem', clear of the launcher"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "desktop: the closed diagnostics strip keeps its toggle beside"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F1: the breakpoint is 900 px instead of 941 px",
+      "tests": 13,
+      "failed": [
+        "desktop: the closed diagnostics strip keeps its toggle beside 'Report a problem', clear of the launcher",
+        "the clearance rules start where the launcher's desktop block starts and only touch the closed strip"
+      ],
+      "messages": [
+        "'@media (min-width: 941px) exists'",
+        "'@media (min-width: 941px) exists'"
+      ],
+      "expectedRed": [
+        "desktop: the closed diagnostics strip keeps its toggle beside",
+        "the clearance rules start where the launcher's desktop block starts"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F1: the strip rule loses its closed-strip scope (it would also move the open strip's tabs)",
+      "tests": 13,
+      "failed": [
+        "desktop: the closed diagnostics strip keeps its toggle beside 'Report a problem', clear of the launcher",
+        "the clearance rules start where the launcher's desktop block starts and only touch the closed strip"
+      ],
+      "messages": [
+        "'the closed strip has a rule'",
+        "'.workspace-rails .workspace-diagnostics .workspace-diagnostics-bar is scoped to the closed strip'"
+      ],
+      "expectedRed": [
+        "desktop: the closed diagnostics strip keeps its toggle beside",
+        "the clearance rules start where the launcher's desktop block starts"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F1: the import line removed from styles.css",
+      "tests": 13,
+      "failed": [
+        "styles.css imports the clearance sheet among its imports, before any rule"
+      ],
+      "messages": [
+        "'imported'"
+      ],
+      "expectedRed": [
+        "styles.css imports the clearance sheet"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F1: the import line names a file that does not exist",
+      "tests": 13,
+      "failed": [
+        "styles.css imports the clearance sheet among its imports, before any rule"
+      ],
+      "messages": [
+        "'imported'"
+      ],
+      "expectedRed": [
+        "styles.css imports the clearance sheet"
+      ],
+      "ok": true
+    },
+    {
+      "name": "F1: the owner's rule for the report button gets more specific than the override",
+      "tests": 13,
+      "failed": [
+        "the clearance rule for the report button is more specific than the rule that right-aligns the toggle"
+      ],
+      "messages": [
+        "'.workspace-rails .workspace-diagnostics[data-expanded=\"false\"] .workspace-diagnostics-bar .workspace-report-problem (5) beats .workspace-rails .workspace-diagnostics[dat"
+      ],
+      "expectedRed": [
+        "the clearance rule for the report button is more specific"
+      ],
+      "ok": true
+    }
+  ],
+  "allOk": true
+}
