@@ -1,0 +1,13 @@
+--- browser/self-walk.mjs	2026-11-08 06:52:39.237015600 +1000
++++ browser-adapted/self-walk.mjs	2026-11-08 07:02:35.516779600 +1000
+@@ -15,7 +15,9 @@
+ 
+ /** A real button by its filter key. The key goes into a CSS string, so a backslash or a double quote in a layer name (free text) is escaped first. */
+ const cssString = (value) => value.split(String.fromCharCode(92)).join(String.fromCharCode(92, 92)).split('"').join(String.fromCharCode(92) + '"');
+-const facetButton = (page, key) => page.locator(`[data-visibility-facet="${cssString(key)}"]`);
++// The parts list is a closed "Show or hide parts" row since the wave 70 first-screen change: a click on a chip opens every visible closed one with a real click first.
++const openParts = async (page) => { const closed = page.locator('[data-testid="model-visibility-details"]:not([open]) > summary'), n = await closed.count(); for (let i = 0; i < n; i++) { const summary = closed.nth(i); if (await summary.isVisible()) { await summary.scrollIntoViewIfNeeded(); await summary.click(); await page.waitForTimeout(300); } } };
++const facetButton = (page, key) => { const chip = page.locator(`[data-visibility-facet="${cssString(key)}"]`), click = chip.click.bind(chip); chip.click = async (options) => { await openParts(page); return click(options); }; return chip; };
+ 
+ const repoRoot = resolve(import.meta.dirname, "..", "..", "..", "..");
+ const packageDir = resolve(import.meta.dirname, "..");

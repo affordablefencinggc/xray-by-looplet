@@ -1,0 +1,51 @@
+--- tablet-834x1112 / framing
+  ok   tablet-834x1112 / framing S0 the-viewer-is-the-expected-view: the viewer says "GENERATED WALL FRAMING \u00b7 705 PARTS"
+  ok   tablet-834x1112 / framing S0 kind-chips-offered-and-all-shown: kind chips kind:frame-bottom-plate, kind:frame-corner, kind:frame-crip_over, kind:frame-jack, kind:frame-junction, kind:frame-king, kind:frame-lintel, kind:frame-noggin, kind:frame-ribbon-plate, kind:frame-stud, kind:frame-top-plate, kind:opening, kind:roof, kind:wall; hidden at start: 0
+  ok   tablet-834x1112 / framing S1 the-three-sets-look-different: pixels differing: all/A 9623, all/B 8662, A/B 10884 (A hides kind:frame-bottom-plate + kind:wall, B hides kind:frame-stud)
+  ok   tablet-834x1112 / framing S1 set-A-is-the-same-picture-each-time: 0 pixels differ between the first and the second picture of set A
+  FAIL tablet-834x1112 / framing S1 the-camera-does-not-move-while-filtering: largest camera position gap n/a
+  ok   tablet-834x1112 / framing S1 the-viewers-own-lists-differ-too: drawn ids: all 717, A 692, B 431
+  FAIL tablet-834x1112 / framing S2 the-record-holds-exactly-set-A: session record hidden undefined, stored records 1 with hidden ["kind:frame-bottom-plate","kind:wall"]; set A is ["kind:frame-bottom-plate","kind:wall"]
+  ok   tablet-834x1112 / framing S2 set-and-camera-were-changed-before-restoring: 82366 pixels differ from the recorded picture before Restore
+  ok   tablet-834x1112 / framing S2 restore-gives-the-recorded-picture: 0 pixels differ from the picture recorded with set A
+  FAIL tablet-834x1112 / framing S2 restore-puts-the-camera-back: largest camera position gap n/a
+  ok   tablet-834x1112 / framing S2 restore-presses-the-chips-of-set-A: hidden chips ["kind:frame-bottom-plate","kind:wall"], status "hidden: 2 kinds"
+  ok   tablet-834x1112 / framing S2 restore-gives-the-viewers-list-of-set-A: drawn ids 692 against 692 when set A was recorded
+  ok   tablet-834x1112 / framing S3 png-is-a-valid-recorded-view-file: Synthetic-Junction-Inside-90-pdf-recorded-view.png 832x699 against canvas 832x667
+  ok   tablet-834x1112 / framing S3 png-top-is-the-set-on-screen: 0 pixels of the PNG's canvas rows differ from the canvas by more than 8 (the set on screen)
+  ok   tablet-834x1112 / framing S3 png-differs-from-the-other-set: 10884 pixels differ from the picture with the other set
+  ok   tablet-834x1112 / framing S3 png-footer-carries-the-note: the footer carries "R-04 set A note: north corner"
+  FAIL tablet-834x1112 / framing S4 after-a-reload-the-record-is-offered-with-set-A: Restore camera in Model is not offered; stored hidden ["kind:frame-bottom-plate","kind:wall"]
+  FAIL tablet-834x1112 / framing S5 later-stages-were-run: the restore after the reload, its PNG and the second set were not run: nothing was offered to restore after the reload
+  ok   tablet-834x1112 / framing end no-browser-errors: no page errors or console errors
+--- tablet-834x1112 / plan-trace
+  ok   tablet-834x1112 / plan-trace S0 the-viewer-is-the-expected-view: the viewer says "AUTOMATIC PLAN TRACE \u00b7 12 PARTS"
+  ok   tablet-834x1112 / plan-trace S0 kind-chips-offered-and-all-shown: kind chips kind:opening, kind:roof, kind:wall; hidden at start: 0
+  ok   tablet-834x1112 / plan-trace S1 the-three-sets-look-different: pixels differing: all/A 7743, all/B 1126, A/B 8828 (A hides kind:opening + kind:wall, B hides kind:roof)
+  ok   tablet-834x1112 / plan-trace S1 set-A-is-the-same-picture-each-time: 0 pixels differ between the first and the second picture of set A
+  FAIL tablet-834x1112 / plan-trace S1 the-camera-does-not-move-while-filtering: largest camera position gap n/a
+  ok   tablet-834x1112 / plan-trace S1 the-viewers-own-lists-differ-too: drawn ids: all 12, A 1, B 11
+  FAIL tablet-834x1112 / plan-trace S2 the-record-holds-exactly-set-A: session record hidden undefined, stored records 1 with hidden ["kind:opening","kind:wall"]; set A is ["kind:opening","kind:wall"]
+  ok   tablet-834x1112 / plan-trace S2 set-and-camera-were-changed-before-restoring: 59663 pixels differ from the recorded picture before Restore
+  ok   tablet-834x1112 / plan-trace S2 restore-gives-the-recorded-picture: 0 pixels differ from the picture recorded with set A
+  FAIL tablet-834x1112 / plan-trace S2 restore-puts-the-camera-back: largest camera position gap n/a
+  ok   tablet-834x1112 / plan-trace S2 restore-presses-the-chips-of-set-A: hidden chips ["kind:opening","kind:wall"], status "hidden: 2 kinds"
+  ok   tablet-834x1112 / plan-trace S2 restore-gives-the-viewers-list-of-set-A: drawn ids 1 against 1 when set A was recorded
+  ok   tablet-834x1112 / plan-trace S3 png-is-a-valid-recorded-view-file: Synthetic-Printed-Scale-Plan-pdf-recorded-view.png 832x699 against canvas 832x667
+  ok   tablet-834x1112 / plan-trace S3 png-top-is-the-set-on-screen: 0 pixels of the PNG's canvas rows differ from the canvas by more than 8 (the set on screen)
+  ok   tablet-834x1112 / plan-trace S3 png-differs-from-the-other-set: 8828 pixels differ from the picture with the other set
+  ok   tablet-834x1112 / plan-trace S3 png-footer-carries-the-note: the footer carries "R-04 set A note: north corner"
+  FAIL tablet-834x1112 / plan-trace S4 after-a-reload-the-record-is-offered-with-set-A: Restore camera in Model is not offered; stored hidden ["kind:opening","kind:wall"]
+  FAIL tablet-834x1112 / plan-trace S5 later-stages-were-run: the restore after the reload, its PNG and the second set were not run: nothing was offered to restore after the reload
+  ok   tablet-834x1112 / plan-trace end no-browser-errors: no page errors or console errors
+r04-drawing-sets break-reload-loses-record: CHECKS-FAILED; 28/38 checks pass (look-only observations: 0)
+  FAIL tablet-834x1112 / framing S1:the-camera-does-not-move-while-filtering
+  FAIL tablet-834x1112 / framing S2:the-record-holds-exactly-set-A
+  FAIL tablet-834x1112 / framing S2:restore-puts-the-camera-back
+  FAIL tablet-834x1112 / framing S4:after-a-reload-the-record-is-offered-with-set-A
+  FAIL tablet-834x1112 / framing S5:later-stages-were-run
+  FAIL tablet-834x1112 / plan-trace S1:the-camera-does-not-move-while-filtering
+  FAIL tablet-834x1112 / plan-trace S2:the-record-holds-exactly-set-A
+  FAIL tablet-834x1112 / plan-trace S2:restore-puts-the-camera-back
+  FAIL tablet-834x1112 / plan-trace S4:after-a-reload-the-record-is-offered-with-set-A
+  FAIL tablet-834x1112 / plan-trace S5:later-stages-were-run

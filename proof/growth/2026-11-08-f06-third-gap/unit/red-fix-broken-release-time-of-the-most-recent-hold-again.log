@@ -1,0 +1,283 @@
+TAP version 13
+# Subtest: a released hold lets later work proceed with no issues
+ok 1 - a released hold lets later work proceed with no issues
+  ---
+  duration_ms: 19.7875
+  type: 'test'
+  ...
+# Subtest: work past an unreleased hold, a release by someone not on the list, and a release before completion are reported and the hold stays
+ok 2 - work past an unreleased hold, a release by someone not on the list, and a release before completion are reported and the hold stays
+  ---
+  duration_ms: 1.2617
+  type: 'test'
+  ...
+# Subtest: times in different time zones are compared as moments
+ok 3 - times in different time zones are compared as moments
+  ---
+  duration_ms: 0.8066
+  type: 'test'
+  ...
+# Subtest: bad values are refused in plain words naming the row and field
+ok 4 - bad values are refused in plain words naming the row and field
+  ---
+  duration_ms: 4.4836
+  type: 'test'
+  ...
+# Subtest: blank step rows are skipped and an older saved draft without them still opens
+ok 5 - blank step rows are skipped and an older saved draft without them still opens
+  ---
+  duration_ms: 0.5679
+  type: 'test'
+  ...
+# Subtest: each inspection issue reads as one plain sentence
+ok 6 - each inspection issue reads as one plain sentence
+  ---
+  duration_ms: 1.0987
+  type: 'test'
+  ...
+# Subtest: F-06: a release resting on a confirmed, unchanged inspection record lets later work proceed, and the record is listed
+ok 7 - F-06: a release resting on a confirmed, unchanged inspection record lets later work proceed, and the record is listed
+  ---
+  duration_ms: 1.114
+  type: 'test'
+  ...
+# Subtest: F-06: a release whose record is not confirmed, is marked older, has changed or is gone does not count, so later work is past an unreleased hold
+ok 8 - F-06: a release whose record is not confirmed, is marked older, has changed or is gone does not count, so later work is past an unreleased hold
+  ---
+  duration_ms: 1.7249
+  type: 'test'
+  ...
+# Subtest: F-06: a typed release with no record behaves as before, and an older draft opens without records
+ok 9 - F-06: a typed release with no record behaves as before, and an older draft opens without records
+  ---
+  duration_ms: 0.6583
+  type: 'test'
+  ...
+# Subtest: F-06 finding 6: a confirmed inspection record whose file is missing, changed or not yet checked on this device does not release the hold
+ok 10 - F-06 finding 6: a confirmed inspection record whose file is missing, changed or not yet checked on this device does not release the hold
+  ---
+  duration_ms: 1.3601
+  type: 'test'
+  ...
+# Subtest: a later hold that is released does not lift the block of an earlier unreleased hold
+ok 11 - a later hold that is released does not lift the block of an earlier unreleased hold
+  ---
+  duration_ms: 8.3445
+  type: 'test'
+  ...
+# Subtest: a later unreleased hold does not take over from the first one
+ok 12 - a later unreleased hold does not take over from the first one
+  ---
+  duration_ms: 0.586
+  type: 'test'
+  ...
+# Subtest: a hold that is not done yet still blocks, and a released hold before it does not matter
+ok 13 - a hold that is not done yet still blocks, and a released hold before it does not matter
+  ---
+  duration_ms: 0.507
+  type: 'test'
+  ...
+# Subtest: a release that does not count (unauthorised, or before completion) keeps blocking even after a later released hold
+ok 14 - a release that does not count (unauthorised, or before completion) keeps blocking even after a later released hold
+  ---
+  duration_ms: 0.5938
+  type: 'test'
+  ...
+# Subtest: when every hold is released the plan is not blocked
+ok 15 - when every hold is released the plan is not blocked
+  ---
+  duration_ms: 0.2853
+  type: 'test'
+  ...
+# Subtest: work done before a hold's release names that hold
+ok 16 - work done before a hold's release names that hold
+  ---
+  duration_ms: 0.2585
+  type: 'test'
+  ...
+# Subtest: with several released holds, the work names the most recent released hold it preceded
+ok 17 - with several released holds, the work names the most recent released hold it preceded
+  ---
+  duration_ms: 0.2666
+  type: 'test'
+  ...
+# Subtest: the sentences the worksheet shows name the hold in both cases
+ok 18 - the sentences the worksheet shows name the hold in both cases
+  ---
+  duration_ms: 10.4325
+  type: 'test'
+  ...
+# Subtest: work done before an earlier hold's later release is reported against that hold, although a later hold was released sooner
+not ok 19 - work done before an earlier hold's later release is reported against that hold, although a later hold was released sooner
+  ---
+  duration_ms: 1.6787
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-quality\\src\\studio\\industries\\construction\\inspectionHoldOrder.test.ts:137:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        'step-completed-before-previous-hold-release:H2:H1',
+    -   'step-completed-before-previous-hold-release:S3:H1'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'step-completed-before-previous-hold-release:H2:H1'
+    1: 'step-completed-before-previous-hold-release:S3:H1'
+  actual:
+    0: 'step-completed-before-previous-hold-release:H2:H1'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/inspectionHoldOrder.test.ts:145:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: the latest release is judged as a moment, so a release written in another zone that is earlier does not hide the later one
+not ok 20 - the latest release is judged as a moment, so a release written in another zone that is earlier does not hide the later one
+  ---
+  duration_ms: 0.6221
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-quality\\src\\studio\\industries\\construction\\inspectionHoldOrder.test.ts:151:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        'step-completed-before-previous-hold-release:H2:H1',
+    -   'step-completed-before-previous-hold-release:S3:H1'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'step-completed-before-previous-hold-release:H2:H1'
+    1: 'step-completed-before-previous-hold-release:S3:H1'
+  actual:
+    0: 'step-completed-before-previous-hold-release:H2:H1'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/inspectionHoldOrder.test.ts:159:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: the sentences the worksheet shows name the hold whose release was latest
+not ok 21 - the sentences the worksheet shows name the hold whose release was latest
+  ---
+  duration_ms: 1.3625
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-quality\\src\\studio\\industries\\construction\\inspectionHoldOrder.test.ts:165:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        'Step H2 was completed before hold point H1 was released.',
+    -   'Step S3 was completed before hold point H1 was released.'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'Step H2 was completed before hold point H1 was released.'
+    1: 'Step S3 was completed before hold point H1 was released.'
+  actual:
+    0: 'Step H2 was completed before hold point H1 was released.'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/inspectionHoldOrder.test.ts:172:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: a released hold lets later work proceed with no issues
+ok 22 - a released hold lets later work proceed with no issues
+  ---
+  duration_ms: 8.6686
+  type: 'test'
+  ...
+# Subtest: work done past an unreleased hold is reported and the plan stays blocked at it
+ok 23 - work done past an unreleased hold is reported and the plan stays blocked at it
+  ---
+  duration_ms: 1.0566
+  type: 'test'
+  ...
+# Subtest: a not-yet-done step after an open hold is fine, the plan is just blocked
+ok 24 - a not-yet-done step after an open hold is fine, the plan is just blocked
+  ---
+  duration_ms: 0.3625
+  type: 'test'
+  ...
+# Subtest: a release by someone not on the list does not lift the hold
+ok 25 - a release by someone not on the list does not lift the hold
+  ---
+  duration_ms: 0.4242
+  type: 'test'
+  ...
+# Subtest: a release before the hold was completed is reported and does not lift it
+ok 26 - a release before the hold was completed is reported and does not lift it
+  ---
+  duration_ms: 0.385
+  type: 'test'
+  ...
+# Subtest: a release on a hold that was never completed is reported
+ok 27 - a release on a hold that was never completed is reported
+  ---
+  duration_ms: 0.3361
+  type: 'test'
+  ...
+# Subtest: a step completed before the previous hold was released is reported
+ok 28 - a step completed before the previous hold was released is reported
+  ---
+  duration_ms: 0.2523
+  type: 'test'
+  ...
+# Subtest: witness and surveillance steps never block
+ok 29 - witness and surveillance steps never block
+  ---
+  duration_ms: 0.2079
+  type: 'test'
+  ...
+# Subtest: duplicate step ids are reported once; releaser names match as exact text
+ok 30 - duplicate step ids are reported once; releaser names match as exact text
+  ---
+  duration_ms: 0.3
+  type: 'test'
+  ...
+# Subtest: a completed step with no named person, a release on a non-hold, empty plans and extra keys are rejected, input unchanged
+ok 31 - a completed step with no named person, a release on a non-hold, empty plans and extra keys are rejected, input unchanged
+  ---
+  duration_ms: 3.1963
+  type: 'test'
+  ...
+# Subtest: times in different time zones are compared as moments, not as text
+ok 32 - times in different time zones are compared as moments, not as text
+  ---
+  duration_ms: 0.4284
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 29
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 520.8771

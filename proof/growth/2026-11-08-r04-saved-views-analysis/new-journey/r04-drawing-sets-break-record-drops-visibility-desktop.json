@@ -1,0 +1,948 @@
+{
+  "schema": "xray.r04-drawing-sets/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "break-record-drops-visibility",
+  "startedAt": "2026-11-08T10:28:51.590Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "framing": {
+      "path": "proof/growth/2026-10-30-framing-junction-studs/fixture/Synthetic-Junction-Inside-90.pdf",
+      "sha256": "ce10cd3192f0c9cc6f95a6bcc92d8707af4a0970db83b70594933375ea97f727"
+    },
+    "plan": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "3149289b68f20d5b6e04883508f5f4563cc3ae3b",
+    "subject": "proof(R-04): the journey's page-side reader finds the app's own module instance (the first run of breaks 2 to 4 read a second one), the break runner can run a chosen set, and the amendments to the predictions written before the re-runs",
+    "changes": "M src/studio/traceRecord.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800 / framing",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "stage": "S0",
+          "id": "the-viewer-is-the-expected-view",
+          "pass": true,
+          "detail": "the viewer says \"GENERATED WALL FRAMING \u00b7 705 PARTS\""
+        },
+        {
+          "stage": "S0",
+          "id": "kind-chips-offered-and-all-shown",
+          "pass": true,
+          "detail": "kind chips kind:frame-bottom-plate, kind:frame-corner, kind:frame-crip_over, kind:frame-jack, kind:frame-junction, kind:frame-king, kind:frame-lintel, kind:frame-noggin, kind:frame-ribbon-plate, kind:frame-stud, kind:frame-top-plate, kind:opening, kind:roof, kind:wall; hidden at start: 0"
+        },
+        {
+          "stage": "S1",
+          "id": "the-three-sets-look-different",
+          "pass": true,
+          "detail": "pixels differing: all/A 5161, all/B 4925, A/B 6010 (A hides kind:frame-bottom-plate + kind:wall, B hides kind:frame-stud)"
+        },
+        {
+          "stage": "S1",
+          "id": "set-A-is-the-same-picture-each-time",
+          "pass": true,
+          "detail": "0 pixels differ between the first and the second picture of set A"
+        },
+        {
+          "stage": "S1",
+          "id": "the-camera-does-not-move-while-filtering",
+          "pass": true,
+          "detail": "largest camera position gap 0.000000"
+        },
+        {
+          "stage": "S1",
+          "id": "the-viewers-own-lists-differ-too",
+          "pass": true,
+          "detail": "drawn ids: all 717, A 692, B 431"
+        },
+        {
+          "stage": "S2",
+          "id": "the-record-holds-exactly-set-A",
+          "pass": false,
+          "detail": "session record hidden [], stored records 1 with hidden []; set A is [\"kind:frame-bottom-plate\",\"kind:wall\"]"
+        },
+        {
+          "stage": "S2",
+          "id": "set-and-camera-were-changed-before-restoring",
+          "pass": true,
+          "detail": "58916 pixels differ from the recorded picture before Restore"
+        },
+        {
+          "stage": "S2",
+          "id": "restore-gives-the-recorded-picture",
+          "pass": false,
+          "detail": "5161 pixels differ from the picture recorded with set A"
+        },
+        {
+          "stage": "S2",
+          "id": "restore-puts-the-camera-back",
+          "pass": true,
+          "detail": "largest camera position gap 0.0000"
+        },
+        {
+          "stage": "S2",
+          "id": "restore-presses-the-chips-of-set-A",
+          "pass": false,
+          "detail": "hidden chips [], status \"null\""
+        },
+        {
+          "stage": "S2",
+          "id": "restore-gives-the-viewers-list-of-set-A",
+          "pass": false,
+          "detail": "drawn ids 717 against 692 when set A was recorded"
+        },
+        {
+          "stage": "S3",
+          "id": "png-is-a-valid-recorded-view-file",
+          "pass": true,
+          "detail": "Synthetic-Junction-Inside-90-pdf-recorded-view.png 1278x512 against canvas 1278x480"
+        },
+        {
+          "stage": "S3",
+          "id": "png-top-is-the-set-on-screen",
+          "pass": true,
+          "detail": "0 pixels of the PNG's canvas rows differ from the canvas by more than 8 (the set on screen)"
+        },
+        {
+          "stage": "S3",
+          "id": "png-differs-from-the-other-set",
+          "pass": true,
+          "detail": "4925 pixels differ from the picture with the other set"
+        },
+        {
+          "stage": "S3",
+          "id": "png-footer-carries-the-note",
+          "pass": true,
+          "detail": "the footer carries \"R-04 set A note: north corner\""
+        },
+        {
+          "stage": "S4",
+          "id": "after-a-reload-the-record-is-offered-with-set-A",
+          "pass": false,
+          "detail": "Restore camera in Model is offered; stored hidden []"
+        },
+        {
+          "stage": "S4",
+          "id": "restore-after-reload-gives-the-recorded-picture",
+          "pass": false,
+          "detail": "5161 pixels differ from the picture recorded with set A"
+        },
+        {
+          "stage": "S4",
+          "id": "restore-after-reload-puts-the-camera-back",
+          "pass": true,
+          "detail": "largest camera position gap 0.0000"
+        },
+        {
+          "stage": "S4",
+          "id": "restore-after-reload-presses-the-chips-of-set-A",
+          "pass": false,
+          "detail": "hidden chips []"
+        },
+        {
+          "stage": "S4",
+          "id": "restore-after-reload-gives-the-viewers-list-of-set-A",
+          "pass": false,
+          "detail": "drawn ids 717 against 692"
+        },
+        {
+          "stage": "S4",
+          "id": "png-is-a-valid-recorded-view-file",
+          "pass": true,
+          "detail": "Synthetic-Junction-Inside-90-pdf-recorded-view.png 1278x512 against canvas 1278x480"
+        },
+        {
+          "stage": "S4",
+          "id": "png-top-is-the-set-on-screen",
+          "pass": true,
+          "detail": "0 pixels of the PNG's canvas rows differ from the canvas by more than 8 (the set on screen)"
+        },
+        {
+          "stage": "S4",
+          "id": "png-differs-from-the-other-set",
+          "pass": true,
+          "detail": "4925 pixels differ from the picture with the other set"
+        },
+        {
+          "stage": "S4",
+          "id": "png-footer-carries-the-note",
+          "pass": true,
+          "detail": "the footer carries \"R-04 set A note: north corner\""
+        },
+        {
+          "stage": "S5",
+          "id": "set-B-is-the-same-picture-as-before",
+          "pass": true,
+          "detail": "0 pixels differ from the first picture of set B"
+        },
+        {
+          "stage": "S5",
+          "id": "one-record-holding-exactly-set-B",
+          "pass": false,
+          "detail": "stored records 1, hidden [], bytes differ from the first record"
+        },
+        {
+          "stage": "S5",
+          "id": "restore-after-reload-gives-set-B",
+          "pass": false,
+          "detail": "4925 pixels differ from set B's picture, 5161 from set A's"
+        },
+        {
+          "stage": "S5",
+          "id": "restore-presses-the-chips-of-set-B",
+          "pass": false,
+          "detail": "hidden chips []; drawn ids 717 against 431"
+        },
+        {
+          "stage": "end",
+          "id": "no-browser-errors",
+          "pass": true,
+          "detail": "no page errors or console errors"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800 / plan-trace",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "stage": "S0",
+          "id": "the-viewer-is-the-expected-view",
+          "pass": true,
+          "detail": "the viewer says \"AUTOMATIC PLAN TRACE \u00b7 12 PARTS\""
+        },
+        {
+          "stage": "S0",
+          "id": "kind-chips-offered-and-all-shown",
+          "pass": true,
+          "detail": "kind chips kind:opening, kind:roof, kind:wall; hidden at start: 0"
+        },
+        {
+          "stage": "S1",
+          "id": "the-three-sets-look-different",
+          "pass": true,
+          "detail": "pixels differing: all/A 5181, all/B 799, A/B 5915 (A hides kind:opening + kind:wall, B hides kind:roof)"
+        },
+        {
+          "stage": "S1",
+          "id": "set-A-is-the-same-picture-each-time",
+          "pass": true,
+          "detail": "0 pixels differ between the first and the second picture of set A"
+        },
+        {
+          "stage": "S1",
+          "id": "the-camera-does-not-move-while-filtering",
+          "pass": true,
+          "detail": "largest camera position gap 0.000000"
+        },
+        {
+          "stage": "S1",
+          "id": "the-viewers-own-lists-differ-too",
+          "pass": true,
+          "detail": "drawn ids: all 12, A 1, B 11"
+        },
+        {
+          "stage": "S2",
+          "id": "the-record-holds-exactly-set-A",
+          "pass": false,
+          "detail": "session record hidden [], stored records 1 with hidden []; set A is [\"kind:opening\",\"kind:wall\"]"
+        },
+        {
+          "stage": "S2",
+          "id": "set-and-camera-were-changed-before-restoring",
+          "pass": true,
+          "detail": "46333 pixels differ from the recorded picture before Restore"
+        },
+        {
+          "stage": "S2",
+          "id": "restore-gives-the-recorded-picture",
+          "pass": false,
+          "detail": "5181 pixels differ from the picture recorded with set A"
+        },
+        {
+          "stage": "S2",
+          "id": "restore-puts-the-camera-back",
+          "pass": true,
+          "detail": "largest camera position gap 0.0000"
+        },
+        {
+          "stage": "S2",
+          "id": "restore-presses-the-chips-of-set-A",
+          "pass": false,
+          "detail": "hidden chips [], status \"null\""
+        },
+        {
+          "stage": "S2",
+          "id": "restore-gives-the-viewers-list-of-set-A",
+          "pass": false,
+          "detail": "drawn ids 12 against 1 when set A was recorded"
+        },
+        {
+          "stage": "S3",
+          "id": "png-is-a-valid-recorded-view-file",
+          "pass": true,
+          "detail": "Synthetic-Printed-Scale-Plan-pdf-recorded-view.png 1278x512 against canvas 1278x480"
+        },
+        {
+          "stage": "S3",
+          "id": "png-top-is-the-set-on-screen",
+          "pass": true,
+          "detail": "0 pixels of the PNG's canvas rows differ from the canvas by more than 8 (the set on screen)"
+        },
+        {
+          "stage": "S3",
+          "id": "png-differs-from-the-other-set",
+          "pass": true,
+          "detail": "799 pixels differ from the picture with the other set"
+        },
+        {
+          "stage": "S3",
+          "id": "png-footer-carries-the-note",
+          "pass": true,
+          "detail": "the footer carries \"R-04 set A note: north corner\""
+        },
+        {
+          "stage": "S4",
+          "id": "after-a-reload-the-record-is-offered-with-set-A",
+          "pass": false,
+          "detail": "Restore camera in Model is offered; stored hidden []"
+        },
+        {
+          "stage": "S4",
+          "id": "restore-after-reload-gives-the-recorded-picture",
+          "pass": false,
+          "detail": "5181 pixels differ from the picture recorded with set A"
+        },
+        {
+          "stage": "S4",
+          "id": "restore-after-reload-puts-the-camera-back",
+          "pass": true,
+          "detail": "largest camera position gap 0.0000"
+        },
+        {
+          "stage": "S4",
+          "id": "restore-after-reload-presses-the-chips-of-set-A",
+          "pass": false,
+          "detail": "hidden chips []"
+        },
+        {
+          "stage": "S4",
+          "id": "restore-after-reload-gives-the-viewers-list-of-set-A",
+          "pass": false,
+          "detail": "drawn ids 12 against 1"
+        },
+        {
+          "stage": "S4",
+          "id": "png-is-a-valid-recorded-view-file",
+          "pass": true,
+          "detail": "Synthetic-Printed-Scale-Plan-pdf-recorded-view.png 1278x512 against canvas 1278x480"
+        },
+        {
+          "stage": "S4",
+          "id": "png-top-is-the-set-on-screen",
+          "pass": true,
+          "detail": "0 pixels of the PNG's canvas rows differ from the canvas by more than 8 (the set on screen)"
+        },
+        {
+          "stage": "S4",
+          "id": "png-differs-from-the-other-set",
+          "pass": true,
+          "detail": "799 pixels differ from the picture with the other set"
+        },
+        {
+          "stage": "S4",
+          "id": "png-footer-carries-the-note",
+          "pass": true,
+          "detail": "the footer carries \"R-04 set A note: north corner\""
+        },
+        {
+          "stage": "S5",
+          "id": "set-B-is-the-same-picture-as-before",
+          "pass": true,
+          "detail": "0 pixels differ from the first picture of set B"
+        },
+        {
+          "stage": "S5",
+          "id": "one-record-holding-exactly-set-B",
+          "pass": false,
+          "detail": "stored records 1, hidden [], bytes differ from the first record"
+        },
+        {
+          "stage": "S5",
+          "id": "restore-after-reload-gives-set-B",
+          "pass": true,
+          "detail": "0 pixels differ from set B's picture, 5915 from set A's"
+        },
+        {
+          "stage": "S5",
+          "id": "restore-presses-the-chips-of-set-B",
+          "pass": true,
+          "detail": "hidden chips [\"kind:roof\"]; drawn ids 11 against 11"
+        },
+        {
+          "stage": "end",
+          "id": "no-browser-errors",
+          "pass": true,
+          "detail": "no page errors or console errors"
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "file": "exports/break-record-drops-visibility/desktop-1280x800-framing-S3-Synthetic-Junction-Inside-90-pdf-recorded-view.png",
+      "sha256": "95cc7b69a171405e764bcce5d15f7c5558d8ace47f0fa2580a4c1d6bdc835839",
+      "dims": {
+        "w": 1278,
+        "h": 512
+      }
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "file": "exports/break-record-drops-visibility/desktop-1280x800-framing-S4-Synthetic-Junction-Inside-90-pdf-recorded-view.png",
+      "sha256": "95cc7b69a171405e764bcce5d15f7c5558d8ace47f0fa2580a4c1d6bdc835839",
+      "dims": {
+        "w": 1278,
+        "h": 512
+      }
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "file": "exports/break-record-drops-visibility/desktop-1280x800-plan-trace-S3-Synthetic-Printed-Scale-Plan-pdf-recorded-view.png",
+      "sha256": "c45a2b52018a9648a77c843a09262453245f5b919f4057d04005fa7074c45c23",
+      "dims": {
+        "w": 1278,
+        "h": 512
+      }
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "file": "exports/break-record-drops-visibility/desktop-1280x800-plan-trace-S4-Synthetic-Printed-Scale-Plan-pdf-recorded-view.png",
+      "sha256": "c45a2b52018a9648a77c843a09262453245f5b919f4057d04005fa7074c45c23",
+      "dims": {
+        "w": 1278,
+        "h": 512
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs/break-record-drops-visibility/desktop-1280x800-framing-S1-set-A-hidden.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 94411,
+      "sha256": "d29bd08cac0f3c00f29dd823da340fe8d970d289956399a1a3283579cbc27c1c"
+    },
+    {
+      "file": "runs/break-record-drops-visibility/desktop-1280x800-framing-S2-restored.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 94871,
+      "sha256": "2e36ce567cf58cabdd94a099a4af2e8679b96cffb4910c605caced0b2fe0ab55"
+    },
+    {
+      "file": "runs/break-record-drops-visibility/desktop-1280x800-framing-S4-restored-after-reload.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 94871,
+      "sha256": "2e36ce567cf58cabdd94a099a4af2e8679b96cffb4910c605caced0b2fe0ab55"
+    },
+    {
+      "file": "runs/break-record-drops-visibility/desktop-1280x800-framing-S5-set-B-restored-after-reload.png",
+      "viewport": "desktop-1280x800 / framing",
+      "bytes": 94871,
+      "sha256": "2e36ce567cf58cabdd94a099a4af2e8679b96cffb4910c605caced0b2fe0ab55"
+    },
+    {
+      "file": "runs/break-record-drops-visibility/desktop-1280x800-plan-trace-S1-set-A-hidden.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 83121,
+      "sha256": "e43135bbbb55c5200dff46154f6469d405fe9745ca57966b11e2ea798fd72821"
+    },
+    {
+      "file": "runs/break-record-drops-visibility/desktop-1280x800-plan-trace-S2-restored.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 83375,
+      "sha256": "1aa4d1c3823652455d4631693b9217f365500dfb47f7502841c939b6a611910f"
+    },
+    {
+      "file": "runs/break-record-drops-visibility/desktop-1280x800-plan-trace-S4-restored-after-reload.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 83375,
+      "sha256": "1aa4d1c3823652455d4631693b9217f365500dfb47f7502841c939b6a611910f"
+    },
+    {
+      "file": "runs/break-record-drops-visibility/desktop-1280x800-plan-trace-S5-set-B-restored-after-reload.png",
+      "viewport": "desktop-1280x800 / plan-trace",
+      "bytes": 80794,
+      "sha256": "90251c1523aac5b791e78c8f3734b00d0a54628f18729a3f9137f4ad89d152bf"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S0",
+      "id": "the-viewer-is-the-expected-view",
+      "pass": true,
+      "detail": "the viewer says \"GENERATED WALL FRAMING \u00b7 705 PARTS\""
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S0",
+      "id": "kind-chips-offered-and-all-shown",
+      "pass": true,
+      "detail": "kind chips kind:frame-bottom-plate, kind:frame-corner, kind:frame-crip_over, kind:frame-jack, kind:frame-junction, kind:frame-king, kind:frame-lintel, kind:frame-noggin, kind:frame-ribbon-plate, kind:frame-stud, kind:frame-top-plate, kind:opening, kind:roof, kind:wall; hidden at start: 0"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S1",
+      "id": "the-three-sets-look-different",
+      "pass": true,
+      "detail": "pixels differing: all/A 5161, all/B 4925, A/B 6010 (A hides kind:frame-bottom-plate + kind:wall, B hides kind:frame-stud)"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S1",
+      "id": "set-A-is-the-same-picture-each-time",
+      "pass": true,
+      "detail": "0 pixels differ between the first and the second picture of set A"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S1",
+      "id": "the-camera-does-not-move-while-filtering",
+      "pass": true,
+      "detail": "largest camera position gap 0.000000"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S1",
+      "id": "the-viewers-own-lists-differ-too",
+      "pass": true,
+      "detail": "drawn ids: all 717, A 692, B 431"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S2",
+      "id": "the-record-holds-exactly-set-A",
+      "pass": false,
+      "detail": "session record hidden [], stored records 1 with hidden []; set A is [\"kind:frame-bottom-plate\",\"kind:wall\"]"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S2",
+      "id": "set-and-camera-were-changed-before-restoring",
+      "pass": true,
+      "detail": "58916 pixels differ from the recorded picture before Restore"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S2",
+      "id": "restore-gives-the-recorded-picture",
+      "pass": false,
+      "detail": "5161 pixels differ from the picture recorded with set A"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S2",
+      "id": "restore-puts-the-camera-back",
+      "pass": true,
+      "detail": "largest camera position gap 0.0000"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S2",
+      "id": "restore-presses-the-chips-of-set-A",
+      "pass": false,
+      "detail": "hidden chips [], status \"null\""
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S2",
+      "id": "restore-gives-the-viewers-list-of-set-A",
+      "pass": false,
+      "detail": "drawn ids 717 against 692 when set A was recorded"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S3",
+      "id": "png-is-a-valid-recorded-view-file",
+      "pass": true,
+      "detail": "Synthetic-Junction-Inside-90-pdf-recorded-view.png 1278x512 against canvas 1278x480"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S3",
+      "id": "png-top-is-the-set-on-screen",
+      "pass": true,
+      "detail": "0 pixels of the PNG's canvas rows differ from the canvas by more than 8 (the set on screen)"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S3",
+      "id": "png-differs-from-the-other-set",
+      "pass": true,
+      "detail": "4925 pixels differ from the picture with the other set"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S3",
+      "id": "png-footer-carries-the-note",
+      "pass": true,
+      "detail": "the footer carries \"R-04 set A note: north corner\""
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S4",
+      "id": "after-a-reload-the-record-is-offered-with-set-A",
+      "pass": false,
+      "detail": "Restore camera in Model is offered; stored hidden []"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S4",
+      "id": "restore-after-reload-gives-the-recorded-picture",
+      "pass": false,
+      "detail": "5161 pixels differ from the picture recorded with set A"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S4",
+      "id": "restore-after-reload-puts-the-camera-back",
+      "pass": true,
+      "detail": "largest camera position gap 0.0000"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S4",
+      "id": "restore-after-reload-presses-the-chips-of-set-A",
+      "pass": false,
+      "detail": "hidden chips []"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S4",
+      "id": "restore-after-reload-gives-the-viewers-list-of-set-A",
+      "pass": false,
+      "detail": "drawn ids 717 against 692"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S4",
+      "id": "png-is-a-valid-recorded-view-file",
+      "pass": true,
+      "detail": "Synthetic-Junction-Inside-90-pdf-recorded-view.png 1278x512 against canvas 1278x480"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S4",
+      "id": "png-top-is-the-set-on-screen",
+      "pass": true,
+      "detail": "0 pixels of the PNG's canvas rows differ from the canvas by more than 8 (the set on screen)"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S4",
+      "id": "png-differs-from-the-other-set",
+      "pass": true,
+      "detail": "4925 pixels differ from the picture with the other set"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S4",
+      "id": "png-footer-carries-the-note",
+      "pass": true,
+      "detail": "the footer carries \"R-04 set A note: north corner\""
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S5",
+      "id": "set-B-is-the-same-picture-as-before",
+      "pass": true,
+      "detail": "0 pixels differ from the first picture of set B"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S5",
+      "id": "one-record-holding-exactly-set-B",
+      "pass": false,
+      "detail": "stored records 1, hidden [], bytes differ from the first record"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S5",
+      "id": "restore-after-reload-gives-set-B",
+      "pass": false,
+      "detail": "4925 pixels differ from set B's picture, 5161 from set A's"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "S5",
+      "id": "restore-presses-the-chips-of-set-B",
+      "pass": false,
+      "detail": "hidden chips []; drawn ids 717 against 431"
+    },
+    {
+      "viewport": "desktop-1280x800 / framing",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S0",
+      "id": "the-viewer-is-the-expected-view",
+      "pass": true,
+      "detail": "the viewer says \"AUTOMATIC PLAN TRACE \u00b7 12 PARTS\""
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S0",
+      "id": "kind-chips-offered-and-all-shown",
+      "pass": true,
+      "detail": "kind chips kind:opening, kind:roof, kind:wall; hidden at start: 0"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S1",
+      "id": "the-three-sets-look-different",
+      "pass": true,
+      "detail": "pixels differing: all/A 5181, all/B 799, A/B 5915 (A hides kind:opening + kind:wall, B hides kind:roof)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S1",
+      "id": "set-A-is-the-same-picture-each-time",
+      "pass": true,
+      "detail": "0 pixels differ between the first and the second picture of set A"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S1",
+      "id": "the-camera-does-not-move-while-filtering",
+      "pass": true,
+      "detail": "largest camera position gap 0.000000"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S1",
+      "id": "the-viewers-own-lists-differ-too",
+      "pass": true,
+      "detail": "drawn ids: all 12, A 1, B 11"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S2",
+      "id": "the-record-holds-exactly-set-A",
+      "pass": false,
+      "detail": "session record hidden [], stored records 1 with hidden []; set A is [\"kind:opening\",\"kind:wall\"]"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S2",
+      "id": "set-and-camera-were-changed-before-restoring",
+      "pass": true,
+      "detail": "46333 pixels differ from the recorded picture before Restore"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S2",
+      "id": "restore-gives-the-recorded-picture",
+      "pass": false,
+      "detail": "5181 pixels differ from the picture recorded with set A"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S2",
+      "id": "restore-puts-the-camera-back",
+      "pass": true,
+      "detail": "largest camera position gap 0.0000"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S2",
+      "id": "restore-presses-the-chips-of-set-A",
+      "pass": false,
+      "detail": "hidden chips [], status \"null\""
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S2",
+      "id": "restore-gives-the-viewers-list-of-set-A",
+      "pass": false,
+      "detail": "drawn ids 12 against 1 when set A was recorded"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S3",
+      "id": "png-is-a-valid-recorded-view-file",
+      "pass": true,
+      "detail": "Synthetic-Printed-Scale-Plan-pdf-recorded-view.png 1278x512 against canvas 1278x480"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S3",
+      "id": "png-top-is-the-set-on-screen",
+      "pass": true,
+      "detail": "0 pixels of the PNG's canvas rows differ from the canvas by more than 8 (the set on screen)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S3",
+      "id": "png-differs-from-the-other-set",
+      "pass": true,
+      "detail": "799 pixels differ from the picture with the other set"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S3",
+      "id": "png-footer-carries-the-note",
+      "pass": true,
+      "detail": "the footer carries \"R-04 set A note: north corner\""
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S4",
+      "id": "after-a-reload-the-record-is-offered-with-set-A",
+      "pass": false,
+      "detail": "Restore camera in Model is offered; stored hidden []"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S4",
+      "id": "restore-after-reload-gives-the-recorded-picture",
+      "pass": false,
+      "detail": "5181 pixels differ from the picture recorded with set A"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S4",
+      "id": "restore-after-reload-puts-the-camera-back",
+      "pass": true,
+      "detail": "largest camera position gap 0.0000"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S4",
+      "id": "restore-after-reload-presses-the-chips-of-set-A",
+      "pass": false,
+      "detail": "hidden chips []"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S4",
+      "id": "restore-after-reload-gives-the-viewers-list-of-set-A",
+      "pass": false,
+      "detail": "drawn ids 12 against 1"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S4",
+      "id": "png-is-a-valid-recorded-view-file",
+      "pass": true,
+      "detail": "Synthetic-Printed-Scale-Plan-pdf-recorded-view.png 1278x512 against canvas 1278x480"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S4",
+      "id": "png-top-is-the-set-on-screen",
+      "pass": true,
+      "detail": "0 pixels of the PNG's canvas rows differ from the canvas by more than 8 (the set on screen)"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S4",
+      "id": "png-differs-from-the-other-set",
+      "pass": true,
+      "detail": "799 pixels differ from the picture with the other set"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S4",
+      "id": "png-footer-carries-the-note",
+      "pass": true,
+      "detail": "the footer carries \"R-04 set A note: north corner\""
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S5",
+      "id": "set-B-is-the-same-picture-as-before",
+      "pass": true,
+      "detail": "0 pixels differ from the first picture of set B"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S5",
+      "id": "one-record-holding-exactly-set-B",
+      "pass": false,
+      "detail": "stored records 1, hidden [], bytes differ from the first record"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S5",
+      "id": "restore-after-reload-gives-set-B",
+      "pass": true,
+      "detail": "0 pixels differ from set B's picture, 5915 from set A's"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "S5",
+      "id": "restore-presses-the-chips-of-set-B",
+      "pass": true,
+      "detail": "hidden chips [\"kind:roof\"]; drawn ids 11 against 11"
+    },
+    {
+      "viewport": "desktop-1280x800 / plan-trace",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    }
+  ],
+  "result": "CHECKS-FAILED",
+  "observations": [],
+  "failedIds": {
+    "desktop-1280x800 / framing": [
+      "S2:the-record-holds-exactly-set-A",
+      "S2:restore-gives-the-recorded-picture",
+      "S2:restore-presses-the-chips-of-set-A",
+      "S2:restore-gives-the-viewers-list-of-set-A",
+      "S4:after-a-reload-the-record-is-offered-with-set-A",
+      "S4:restore-after-reload-gives-the-recorded-picture",
+      "S4:restore-after-reload-presses-the-chips-of-set-A",
+      "S4:restore-after-reload-gives-the-viewers-list-of-set-A",
+      "S5:one-record-holding-exactly-set-B",
+      "S5:restore-after-reload-gives-set-B",
+      "S5:restore-presses-the-chips-of-set-B"
+    ],
+    "desktop-1280x800 / plan-trace": [
+      "S2:the-record-holds-exactly-set-A",
+      "S2:restore-gives-the-recorded-picture",
+      "S2:restore-presses-the-chips-of-set-A",
+      "S2:restore-gives-the-viewers-list-of-set-A",
+      "S4:after-a-reload-the-record-is-offered-with-set-A",
+      "S4:restore-after-reload-gives-the-recorded-picture",
+      "S4:restore-after-reload-presses-the-chips-of-set-A",
+      "S4:restore-after-reload-gives-the-viewers-list-of-set-A",
+      "S5:one-record-holding-exactly-set-B"
+    ]
+  },
+  "summary": {
+    "total": 60,
+    "failed": 20,
+    "lookOnlyObservations": 0
+  },
+  "finishedAt": "2026-11-08T10:31:46.682Z"
+}

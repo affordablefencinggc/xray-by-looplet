@@ -1,0 +1,85 @@
+{
+  "schema": "xray.r04.saved-views/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "green",
+  "startedAt": "2026-11-07T20:57:19.273Z",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "245a60eb02e72b20db74ad92ceb43b5c485afc04",
+    "subject": "proof(R-04): the 2026-11-05 R-04 harnesses and fixtures copied unchanged (cmp identical) for the drift run on the integration tip fdddc307e",
+    "changes": ""
+  },
+  "fixtures": {
+    "fixture/r04-design.json": "7a479be293733f969333391391fba57ec81d60d24865e04a5f7ce6f2f875fe34",
+    "fixture/r04-design-edited.json": "fab50139fc1f627b04097a462356963804841f4f037dac52c555d4a88fdf8b9b"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "D0:design-restored",
+          "pass": true,
+          "text": "the Design header names the restored synthetic design (6 walls, 2 openings)"
+        },
+        {
+          "id": "D0:nothing-hidden-at-start",
+          "pass": true,
+          "text": "every filter on, no \"hidden:\" line (status null)"
+        },
+        {
+          "id": "Z:journey-completed",
+          "pass": false,
+          "text": "the journey stopped: locator.click: Timeout 60000ms exceeded."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "D0:design-restored",
+          "pass": true,
+          "text": "the Design header names the restored synthetic design (6 walls, 2 openings)"
+        },
+        {
+          "id": "D0:nothing-hidden-at-start",
+          "pass": true,
+          "text": "every filter on, no \"hidden:\" line (status null)"
+        },
+        {
+          "id": "Z:journey-completed",
+          "pass": false,
+          "text": "the journey stopped: locator.click: Timeout 60000ms exceeded."
+        }
+      ],
+      "observations": []
+    }
+  ],
+  "screenshots": [],
+  "result": "FAIL",
+  "finishedAt": "2026-11-07T20:59:50.318Z",
+  "summary": [
+    {
+      "viewport": "desktop-1280x800",
+      "checks": 3,
+      "passed": 2,
+      "failed": 1
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "checks": 3,
+      "passed": 2,
+      "failed": 1
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "schema": "xray.r04.self-walk/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "startedAt": "2026-11-07T20:59:50.612Z",
+  "source": {
+    "commit": "245a60eb02e72b20db74ad92ceb43b5c485afc04",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "empty:no-invented-filters",
+          "pass": true,
+          "text": "no filter button is offered for a design with no objects"
+        },
+        {
+          "id": "empty:says-why",
+          "pass": true,
+          "text": "no button is offered, so nothing can be shown without a design"
+        },
+        {
+          "id": "z:self-walk-completed",
+          "pass": false,
+          "text": "stopped: locator.click: Timeout 60000ms exceeded."
+        }
+      ],
+      "observations": [
+        {
+          "id": "empty:design-workspace",
+          "says": "Design workspace with nothing drawn: 3D canvas present, visibility controls present: \"Show or hide parts\"",
+          "data": {
+            "canvas": 1,
+            "controlsBox": 1,
+            "text": "Show or hide parts"
+          }
+        },
+        {
+          "id": "empty:model-viewer",
+          "says": "Visualise > 3D viewer with nothing drawn: the Show my design button is not offered",
+          "data": {
+            "showDesignButton": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "empty:no-invented-filters",
+          "pass": true,
+          "text": "no filter button is offered for a design with no objects"
+        },
+        {
+          "id": "empty:says-why",
+          "pass": true,
+          "text": "no button is offered, so nothing can be shown without a design"
+        },
+        {
+          "id": "z:self-walk-completed",
+          "pass": false,
+          "text": "stopped: locator.click: Timeout 60000ms exceeded."
+        }
+      ],
+      "observations": [
+        {
+          "id": "empty:design-workspace",
+          "says": "Design workspace with nothing drawn: 3D canvas present, visibility controls present: \"Show or hide parts\"",
+          "data": {
+            "canvas": 1,
+            "controlsBox": 1,
+            "text": "Show or hide parts"
+          }
+        },
+        {
+          "id": "empty:model-viewer",
+          "says": "Visualise > 3D viewer with nothing drawn: the Show my design button is not offered",
+          "data": {
+            "showDesignButton": 0
+          }
+        }
+      ]
+    }
+  ],
+  "result": "FAIL",
+  "finishedAt": "2026-11-07T21:02:28.512Z",
+  "summary": [
+    {
+      "viewport": "desktop-1280x800",
+      "checks": 3,
+      "passed": 2
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "checks": 3,
+      "passed": 2
+    }
+  ]
+}

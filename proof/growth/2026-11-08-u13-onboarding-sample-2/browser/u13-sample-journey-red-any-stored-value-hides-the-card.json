@@ -1,0 +1,467 @@
+{
+  "schema": "xray.u13.sample-journey/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "red:any-stored-value-hides-the-card",
+  "startedAt": "2026-11-07T22:03:34.731Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "bd930da09352534ea8308749a97f258d526f4019",
+    "subject": "proof(U-11): two red predictions missed for reasons in my harness (kept), the harness now reads the unit system from the app's own Settings panel",
+    "changes": "M src/studio/onboardingDismiss.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "a-first-visit-shows-the-card-and-stores-nothing",
+          "pass": true
+        },
+        {
+          "id": "a-hide-writes-only-its-own-key",
+          "pass": true,
+          "diff": [
+            "+ls:xray:onboarding-dismissed"
+          ]
+        },
+        {
+          "id": "a-hidden-survives-a-reload-and-nothing-else-is-written",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "a-second-window-reads-the-same-per-browser-choice",
+          "pass": true,
+          "words": "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while 84bc4f75-5d29-4112-88c6-fca97de0a113"
+        },
+        {
+          "id": "a-show-again-forgets-the-choice-and-writes-only-its-removal",
+          "pass": true,
+          "diff": [
+            "-ls:xray:onboarding-dismissed"
+          ]
+        },
+        {
+          "id": "a-damaged-value-shows-the-card",
+          "pass": false,
+          "stored": "true"
+        },
+        {
+          "id": "a-damaged-value-is-left-as-found",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "a-blocked-write-says-this-visit-only-and-writes-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "b-opening-the-hvac-worksheet-writes-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "b-an-empty-project-offers-the-labelled-sample",
+          "pass": true
+        },
+        {
+          "id": "b-start-with-sample-labels-it-in-every-place",
+          "pass": true,
+          "first": {
+            "reference": "SAMPLE - replace with your drawing reference",
+            "evidence": "sample",
+            "selected": "Sample - not project data",
+            "result": "Sample network | unverified | not eligible for a verified quote"
+          }
+        },
+        {
+          "id": "b-start-with-sample-writes-only-this-projects-records",
+          "pass": true,
+          "diff": [
+            "+ls:xray.industry-drafts.v1:<project>"
+          ]
+        },
+        {
+          "id": "b-typing-a-reference-keeps-the-sample-label",
+          "pass": true,
+          "typed": {
+            "reference": "Job 42 duct run",
+            "evidence": "sample",
+            "result": "Sample network | unverified | not eligible for a verified quote"
+          }
+        },
+        {
+          "id": "b-declaring-the-evidence-changes-the-label",
+          "pass": true,
+          "declared": {
+            "evidence": "declared",
+            "result": "Declared network | unverified | not eligible for a verified quote"
+          }
+        },
+        {
+          "id": "b-adding-a-run-marks-the-network-sample-again",
+          "pass": true,
+          "evidence": "sample"
+        },
+        {
+          "id": "b-reload-keeps-the-sample-label",
+          "pass": true,
+          "after": {
+            "reference": "Job 42 duct run",
+            "evidence": "sample",
+            "result": "Sample network | unverified | not eligible for a verified quote"
+          },
+          "diff": []
+        },
+        {
+          "id": "b-a-new-project-has-no-sample-network-and-the-first-ones-draft-is-untouched",
+          "pass": true,
+          "diff": [
+            "+ls:xray:assistant-project-tabs:v1",
+            "+ls:xray:bom-state:v1:<project>",
+            "+ls:xray:component-inventory:v1:<project>",
+            "+ls:xray:project-shelf:v1:<project>",
+            "+ls:xray:projects:v1",
+            "~ls:xray.recovery-journal/v1",
+            "~ls:xray:fencing-job:v2"
+          ]
+        },
+        {
+          "id": "c-sample-cuts-says-demonstration-data-and-writes-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "c-manual-cuts-start-with-12-sample-cuts-and-say-so",
+          "pass": true,
+          "words": "Manual cuts | starts with 12 editable sample cuts Cut label Length (m) Add cut Edit input l"
+        },
+        {
+          "id": "c-switching-between-sample-and-manual-writes-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "d-the-seeded-design-has-a-slab-and-a-room-tag-and-no-wall-or-line",
+          "pass": true,
+          "seeded": {
+            "key": "xray:architect:v1:job-a715561c-8f39-4b6f-b152-903ea9365c80",
+            "slabs": 1,
+            "roomTags": 1,
+            "walls": 0,
+            "lines": 0
+          }
+        },
+        {
+          "id": "d-the-design-shows-as-the-persons-own",
+          "pass": true,
+          "name": "Design: My own slab design"
+        },
+        {
+          "id": "d-undo-brings-the-slab-design-back-in-this-session",
+          "pass": true,
+          "storedAfterUndo": "My own slab design"
+        },
+        {
+          "id": "no-browser-errors",
+          "pass": true,
+          "errors": []
+        }
+      ],
+      "gaps": [
+        {
+          "id": "d-load-demonstration-replaces-a-slab-only-design-without-asking",
+          "status": "GAP",
+          "expected": "Load demonstration asks before replacing a saved design that holds a slab and a room tag (the 2026-11-07 journey proved the question for a design with a wall)",
+          "observed": {
+            "askedBefore": false,
+            "nameBefore": "My own slab design",
+            "nameAfterInTheHeader": "Design: Courtyard studio / demonstration",
+            "storedNameAfter": "Courtyard studio / demonstration",
+            "recordsChanged": [
+              "+ls:xray:architect:history:v1:<project>",
+              "~ls:xray:architect:v1:<project>"
+            ]
+          }
+        }
+      ],
+      "observed": [
+        {
+          "id": "b-start-with-sample-records",
+          "value": [
+            "+ls:xray.industry-drafts.v1:<project>"
+          ]
+        },
+        {
+          "id": "c-manual-cuts-source-note",
+          "value": {
+            "note": "Manual input | verify against drawings | Not issued",
+            "cutRows": 0
+          }
+        },
+        {
+          "id": "d-undo-after-the-replacement",
+          "value": {
+            "undoEnabled": true,
+            "storedNameAfterUndo": "My own slab design"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "a-first-visit-shows-the-card-and-stores-nothing",
+          "pass": true
+        },
+        {
+          "id": "a-hide-writes-only-its-own-key",
+          "pass": true,
+          "diff": [
+            "+ls:xray:onboarding-dismissed"
+          ]
+        },
+        {
+          "id": "a-hidden-survives-a-reload-and-nothing-else-is-written",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "a-second-window-reads-the-same-per-browser-choice",
+          "pass": true,
+          "words": "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while b96ac296-53cc-4d34-853d-2ba5c9820302"
+        },
+        {
+          "id": "a-show-again-forgets-the-choice-and-writes-only-its-removal",
+          "pass": true,
+          "diff": [
+            "-ls:xray:onboarding-dismissed"
+          ]
+        },
+        {
+          "id": "a-damaged-value-shows-the-card",
+          "pass": false,
+          "stored": "true"
+        },
+        {
+          "id": "a-damaged-value-is-left-as-found",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "a-blocked-write-says-this-visit-only-and-writes-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "b-opening-the-hvac-worksheet-writes-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "b-an-empty-project-offers-the-labelled-sample",
+          "pass": true
+        },
+        {
+          "id": "b-start-with-sample-labels-it-in-every-place",
+          "pass": true,
+          "first": {
+            "reference": "SAMPLE - replace with your drawing reference",
+            "evidence": "sample",
+            "selected": "Sample - not project data",
+            "result": "Sample network | unverified | not eligible for a verified quote"
+          }
+        },
+        {
+          "id": "b-start-with-sample-writes-only-this-projects-records",
+          "pass": true,
+          "diff": [
+            "+ls:xray.industry-drafts.v1:<project>"
+          ]
+        },
+        {
+          "id": "b-typing-a-reference-keeps-the-sample-label",
+          "pass": true,
+          "typed": {
+            "reference": "Job 42 duct run",
+            "evidence": "sample",
+            "result": "Sample network | unverified | not eligible for a verified quote"
+          }
+        },
+        {
+          "id": "b-declaring-the-evidence-changes-the-label",
+          "pass": true,
+          "declared": {
+            "evidence": "declared",
+            "result": "Declared network | unverified | not eligible for a verified quote"
+          }
+        },
+        {
+          "id": "b-adding-a-run-marks-the-network-sample-again",
+          "pass": true,
+          "evidence": "sample"
+        },
+        {
+          "id": "b-reload-keeps-the-sample-label",
+          "pass": true,
+          "after": {
+            "reference": "Job 42 duct run",
+            "evidence": "sample",
+            "result": "Sample network | unverified | not eligible for a verified quote"
+          },
+          "diff": []
+        },
+        {
+          "id": "b-a-new-project-has-no-sample-network-and-the-first-ones-draft-is-untouched",
+          "pass": true,
+          "diff": [
+            "+ls:xray:assistant-project-tabs:v1",
+            "+ls:xray:bom-state:v1:<project>",
+            "+ls:xray:component-inventory:v1:<project>",
+            "+ls:xray:project-shelf:v1:<project>",
+            "+ls:xray:projects:v1",
+            "~ls:xray.recovery-journal/v1",
+            "~ls:xray:fencing-job:v2"
+          ]
+        },
+        {
+          "id": "c-sample-cuts-says-demonstration-data-and-writes-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "c-manual-cuts-start-with-12-sample-cuts-and-say-so",
+          "pass": true,
+          "words": "Manual cuts | starts with 12 editable sample cuts Cut label Length (m) Add cut Edit input l"
+        },
+        {
+          "id": "c-switching-between-sample-and-manual-writes-nothing",
+          "pass": true,
+          "diff": []
+        },
+        {
+          "id": "d-the-seeded-design-has-a-slab-and-a-room-tag-and-no-wall-or-line",
+          "pass": true,
+          "seeded": {
+            "key": "xray:architect:v1:job-a397a86c-0019-4bef-aebb-0a927fcaed1d",
+            "slabs": 1,
+            "roomTags": 1,
+            "walls": 0,
+            "lines": 0
+          }
+        },
+        {
+          "id": "d-the-design-shows-as-the-persons-own",
+          "pass": true,
+          "name": "Design: My own slab design"
+        },
+        {
+          "id": "d-undo-brings-the-slab-design-back-in-this-session",
+          "pass": true,
+          "storedAfterUndo": "My own slab design"
+        },
+        {
+          "id": "no-browser-errors",
+          "pass": true,
+          "errors": []
+        }
+      ],
+      "gaps": [
+        {
+          "id": "d-load-demonstration-replaces-a-slab-only-design-without-asking",
+          "status": "GAP",
+          "expected": "Load demonstration asks before replacing a saved design that holds a slab and a room tag (the 2026-11-07 journey proved the question for a design with a wall)",
+          "observed": {
+            "askedBefore": false,
+            "nameBefore": "My own slab design",
+            "nameAfterInTheHeader": "Design: Courtyard studio / demonstration",
+            "storedNameAfter": "Courtyard studio / demonstration",
+            "recordsChanged": [
+              "+ls:xray:architect:history:v1:<project>",
+              "~ls:xray:architect:v1:<project>"
+            ]
+          }
+        }
+      ],
+      "observed": [
+        {
+          "id": "b-start-with-sample-records",
+          "value": [
+            "+ls:xray.industry-drafts.v1:<project>"
+          ]
+        },
+        {
+          "id": "c-manual-cuts-source-note",
+          "value": {
+            "note": "Manual input | verify against drawings | Not issued",
+            "cutRows": 0
+          }
+        },
+        {
+          "id": "d-undo-after-the-replacement",
+          "value": {
+            "undoEnabled": true,
+            "storedNameAfterUndo": "My own slab design"
+          }
+        }
+      ]
+    }
+  ],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "RED AS EXPECTED",
+  "break": "any-stored-value-hides-the-card",
+  "breakWhy": "any stored value, not only the exact value 1, hides the Getting started card",
+  "predictedRed": [
+    "a-damaged-value-shows-the-card"
+  ],
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "counts": [
+    {
+      "viewport": "desktop-1280x800",
+      "checks": 24,
+      "passed": 23,
+      "gaps": 1,
+      "observed": 3
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "checks": 24,
+      "passed": 23,
+      "gaps": 1,
+      "observed": 3
+    }
+  ],
+  "failedChecks": [
+    "a-damaged-value-shows-the-card"
+  ],
+  "failedPerSize": {
+    "desktop-1280x800": [
+      "a-damaged-value-shows-the-card"
+    ],
+    "tablet-834x1112": [
+      "a-damaged-value-shows-the-card"
+    ]
+  },
+  "finishedAt": "2026-11-07T22:06:54.083Z",
+  "restored": {
+    "src/studio/onboardingDismiss.ts": true
+  }
+}
