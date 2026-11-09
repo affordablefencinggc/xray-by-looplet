@@ -112,4 +112,4 @@ New text is ASCII except the byte-identical cited copies and the diffs that quot
 
 ## Expiry
 
-Run on the committed tip after this commit; the result is added here by the next commit.
+`node scripts/proof-expiry.mjs --register` on the committed branch (`f52be36ff`, on the integration tip `126d1248e`, which had not moved; `expiry.txt`): **25 verified rows: 25 current, 0 expired, 0 unpinned; 75 ticked rows outside the pricing-rows package: 75 current, 0 expired.** The 33 partial rows with a pinned proof, 31 of them stale, are as they were. Nothing under `src/` changed, so nothing could expire.
