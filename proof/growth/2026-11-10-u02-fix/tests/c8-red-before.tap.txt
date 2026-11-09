@@ -1,0 +1,201 @@
+TAP version 13
+# Subtest: typing narrows the list to what matches, label prefix first, and an empty query lists everything
+ok 1 - typing narrows the list to what matches, label prefix first, and an empty query lists everything
+  ---
+  duration_ms: 1.9238
+  type: 'test'
+  ...
+# Subtest: Ctrl+K and Cmd+K open the palette; no other modifier combination does
+ok 2 - Ctrl+K and Cmd+K open the palette; no other modifier combination does
+  ---
+  duration_ms: 0.113
+  type: 'test'
+  ...
+# Subtest: every pane command points at a real pane and a label on the navigation bar
+ok 3 - every pane command points at a real pane and a label on the navigation bar
+  ---
+  duration_ms: 0.9875
+  type: 'test'
+  ...
+# Subtest: the shortcut list matches the keys the studio actually handles
+ok 4 - the shortcut list matches the keys the studio actually handles
+  ---
+  duration_ms: 0.317
+  type: 'test'
+  ...
+# Subtest: project content becomes commands: drawings (not the bundled sample), named sheets of the open drawing, measured runs and takeoff items
+ok 5 - project content becomes commands: drawings (not the bundled sample), named sheets of the open drawing, measured runs and takeoff items
+  ---
+  duration_ms: 0.3224
+  type: 'test'
+  ...
+# Subtest: content shows only once something is typed, after the screens it matches, so the empty list is unchanged
+ok 6 - content shows only once something is typed, after the screens it matches, so the empty list is unchanged
+  ---
+  duration_ms: 1.0893
+  type: 'test'
+  ...
+# Subtest: Ctrl+K and Cmd+K open the list on every layout: the Latin letter k wherever its key is, the physical K key when the layout types a non-Latin letter
+ok 7 - Ctrl+K and Cmd+K open the list on every layout: the Latin letter k wherever its key is, the physical K key when the layout types a non-Latin letter
+  ---
+  duration_ms: 0.2139
+  type: 'test'
+  ...
+# Subtest: the shortcut view puts focus on Back to commands (C2)
+ok 8 - the shortcut view puts focus on Back to commands (C2)
+  ---
+  duration_ms: 0.2583
+  type: 'test'
+  ...
+# Subtest: a result takes the highlight when the pointer moves over it, not when it appears under a resting pointer (C3)
+ok 9 - a result takes the highlight when the pointer moves over it, not when it appears under a resting pointer (C3)
+  ---
+  duration_ms: 0.2064
+  type: 'test'
+  ...
+# Subtest: keys 1 to 9 are listed by the screens they open, in the order of PANES, named as the navigation names them (C4)
+ok 10 - keys 1 to 9 are listed by the screens they open, in the order of PANES, named as the navigation names them (C4)
+  ---
+  duration_ms: 1.1774
+  type: 'test'
+  ...
+# Subtest: the measuring letters say they need a locked scale, and only those letters do (C4)
+ok 11 - the measuring letters say they need a locked scale, and only those letters do (C4)
+  ---
+  duration_ms: 0.3625
+  type: 'test'
+  ...
+# Subtest: the plan canvas keys are listed as the canvas handles them (C4)
+ok 12 - the plan canvas keys are listed as the canvas handles them (C4)
+  ---
+  duration_ms: 0.1995
+  type: 'test'
+  ...
+# Subtest: the 3D keys are listed as the 3D canvases and the walk handle them (C4)
+ok 13 - the 3D keys are listed as the 3D canvases and the walk handle them (C4)
+  ---
+  duration_ms: 0.4373
+  type: 'test'
+  ...
+# Subtest: the list still names the keys the cited journeys look for (C4)
+ok 14 - the list still names the keys the cited journeys look for (C4)
+  ---
+  duration_ms: 0.0861
+  type: 'test'
+  ...
+# Subtest: the shortcut table lets a long key label wrap instead of widening the dialog (C4)
+ok 15 - the shortcut table lets a long key label wrap instead of widening the dialog (C4)
+  ---
+  duration_ms: 0.258
+  type: 'test'
+  ...
+# Subtest: a word typed matches the start of a word in the label or the keywords, not the middle of one (C5)
+ok 16 - a word typed matches the start of a word in the label or the keywords, not the middle of one (C5)
+  ---
+  duration_ms: 0.4642
+  type: 'test'
+  ...
+# Subtest: what people say finds the screen that has it (C5)
+ok 17 - what people say finds the screen that has it (C5)
+  ---
+  duration_ms: 0.7192
+  type: 'test'
+  ...
+# Subtest: Project overview is a navigation command on the existing pane action and points at the pane key 1 opens (C5)
+ok 18 - Project overview is a navigation command on the existing pane action and points at the pane key 1 opens (C5)
+  ---
+  duration_ms: 0.0982
+  type: 'test'
+  ...
+# Subtest: words in other scripts still match by their start, and project content is matched the same way (C5)
+ok 19 - words in other scripts still match by their start, and project content is matched the same way (C5)
+  ---
+  duration_ms: 0.479
+  type: 'test'
+  ...
+# Subtest: WorkspaceDialog captures the opener once, opens once, and returns focus only when it has left the page (C8)
+not ok 20 - WorkspaceDialog captures the opener once, opens once, and returns focus only when it has left the page (C8)
+  ---
+  duration_ms: 0.6411
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-editor\\src\\studio\\paletteCommands.test.ts:235:1'
+  failureType: 'testCodeFailure'
+  error: 'the opener lives in a ref'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    import { useEffect, useRef, type ReactNode } from "react";
+    import { X } from "lucide-react";
+    
+    export function WorkspaceDialog({
+      title,
+      onClose,
+      children,
+    }: {
+      title: string;
+      onClose: () => void;
+      children: ReactNode;
+    }) {
+      const ref = useRef<HTMLDialogElement>(null);
+      useEffect(() => {
+        const old = document.activeElement as HTMLElement | null;
+        ref.current?.showModal();
+        return () => {
+          ref.current?.close();
+          old?.focus();
+        };
+      }, []);
+      return (
+        <dialog
+          ref={ref}
+          className="workspace-dialog"
+          aria-label={title}
+          onCancel={onClose}
+          onKeyDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              const r = e.currentTarget.getBoundingClientRect();
+              if (
+                e.clientX < r.left ||
+                e.clientX > r.right ||
+                e.clientY < r.top ||
+                e.clientY > r.bottom
+              )
+                onClose();
+            }
+          }}
+        >
+          <header className="workspace-dialog-heading">
+            <div>
+              <span className="kicker">X-Ray workspace</span>
+              <h2>{title}</h2>
+            </div>
+            <button className="pill" aria-label={`Close ${title}`} onClick={onClose}>
+              <X size={18} /> Close
+            </button>
+          </header>
+          {children}
+        </dialog>
+      );
+    }
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/paletteCommands.test.ts:237:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 19
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 192.5734

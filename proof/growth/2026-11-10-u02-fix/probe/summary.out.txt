@@ -1,0 +1,36 @@
+== 1. The journey (browser/u02-fix-journey.mjs): checks per size, and the checks that FAIL, by id and name
+BEFORE: the unchanged tip, production build (journey without the trusted-key checks and with the older J3 click check): desktop-1280x800 15 of 28 pass; tablet-834x1112 15 of 28 pass
+   FAIL J1 Ctrl+K Russian: Cyrillic el on KeyK: taken
+   FAIL J1 Ctrl+K Hebrew: lamed on KeyK: taken
+   FAIL J1 Ctrl+K Greek: kappa on KeyK: taken
+   FAIL J2 after Show keyboard shortcuts focus is on Back to commands
+   FAIL J2 Enter on Back to commands returns to the list with focus in the search box
+   FAIL J3 pointer resting over row 5, Ctrl+K only: the first row is highlighted
+   FAIL J4 the list has the rows for the canvas, 3D and walk keys and the locked-scale words
+   FAIL J4 keys 1 to 9 open exactly the screens the list names, in the tab names
+   FAIL J5 typing count does not offer Open Settings (it matched inside account)
+   FAIL J5 typing wall offers Design: Sketch & redesign first
+   FAIL J5 typing theme offers Open Settings
+   FAIL J5 typing overview offers Project overview first
+   FAIL J5 Enter on it opens the screen key 1 opens
+C8 RED: the dev server with only the tip's WorkspaceDialog.tsx swapped in: desktop-1280x800 22 of 28 pass; tablet-834x1112 22 of 28 pass
+   FAIL J2 Esc closes the list and focus returns to the Takeoff tab
+   FAIL J6 command list, Esc: focus returns to Takeoff
+   FAIL J6 command list, Close button (clicked): focus returns to Takeoff
+   FAIL J6 command list, a command run: focus returns to Takeoff
+   FAIL J6 shortcut view, Esc: focus returns to Takeoff
+   FAIL J6 Project menu dialog, Esc: focus returns to the Project button
+AFTER: the fixed tree, production build: desktop-1280x800 32 of 32 pass; tablet-834x1112 32 of 32 pass
+AFTER: the fixed tree, dev server: desktop-1280x800 32 of 32 pass; tablet-834x1112 32 of 32 pass
+
+== 2. Findability (the analysis's 110 queries, palette-findability.mjs): before = proof/growth/2026-11-10-u02-analysis/probe/palette-findability.out.txt, after = probe/palette-findability.out.txt
+queries: 110; with a result before 75, after 82
+   count                  before: 1 Open Settings  | after: 1 Takeoff: Measure
+   wall                   before: 0 (nothing: the list says: Nothing matches ...)  | after: 1 Design: Sketch & redesign
+   invoice                before: 0 (nothing: the list says: Nothing matches ...)  | after: 1 Estimate: Costs & pricing
+   theme                  before: 0 (nothing: the list says: Nothing matches ...)  | after: 1 Open Settings
+   skin                   before: 0 (nothing: the list says: Nothing matches ...)  | after: 1 Open Settings
+   overview               before: 0 (nothing: the list says: Nothing matches ...)  | after: 1 Project overview
+   project overview       before: 0 (nothing: the list says: Nothing matches ...)  | after: 1 Project overview
+   home                   before: 0 (nothing: the list says: Nothing matches ...)  | after: 1 Project overview
+still nothing: fencing, concrete, landscaping, painting, undo, redo, save, backup, restore, history, layers, blocks, revision, sheet set, diagnostics, report a problem, login, log in, mcp, dark mode, language, units, metric, imperial, run 01, mesure, pricng, estmate
