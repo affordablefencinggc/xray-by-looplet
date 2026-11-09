@@ -1,0 +1,95 @@
+{
+  "schema": "xray.q04-mesh-probe/v1",
+  "rows": [
+    {
+      "id": "closed-box",
+      "what": "a closed unit box (12 triangles)",
+      "truth": "closed: 0 edges used by one triangle",
+      "scanned": 12,
+      "skipped": 0,
+      "findings": [],
+      "warnings": []
+    },
+    {
+      "id": "missing-face",
+      "what": "the top face (2 triangles) removed",
+      "truth": "open: 4 edges used by one triangle (a hole in the solid)",
+      "scanned": 10,
+      "skipped": 0,
+      "findings": [],
+      "warnings": []
+    },
+    {
+      "id": "flipped-face",
+      "what": "the top face wound the wrong way (an inverted normal)",
+      "truth": "closed but one side faces inwards",
+      "scanned": 12,
+      "skipped": 0,
+      "findings": [],
+      "warnings": []
+    },
+    {
+      "id": "duplicated-face",
+      "what": "the top face present twice in one mesh",
+      "truth": "a surface doubled",
+      "scanned": 14,
+      "skipped": 0,
+      "findings": [
+        "duplicate-surface",
+        "duplicate-surface"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "two-boxes-same-place",
+      "what": "the same box twice as two parts (a duplicated wall)",
+      "truth": "two solids in the same place",
+      "scanned": 24,
+      "skipped": 0,
+      "findings": [
+        "duplicate-surface",
+        "duplicate-surface",
+        "duplicate-surface",
+        "duplicate-surface",
+        "duplicate-surface",
+        "duplicate-surface",
+        "duplicate-surface",
+        "duplicate-surface",
+        "duplicate-surface",
+        "duplicate-surface",
+        "duplicate-surface",
+        "duplicate-surface"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "stray-triangle-own-part",
+      "what": "a small triangle far from the box, as a part of its own",
+      "truth": "a detached face (a separate part)",
+      "scanned": 13,
+      "skipped": 0,
+      "findings": [],
+      "warnings": []
+    },
+    {
+      "id": "stray-triangle-same-part",
+      "what": "a small triangle far from the box, inside the box's own mesh",
+      "truth": "a detached face (inside one part)",
+      "scanned": 13,
+      "skipped": 0,
+      "findings": [
+        "floating-face"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "degenerate-triangle",
+      "what": "a triangle with two equal corners",
+      "truth": "a zero-area face",
+      "scanned": 12,
+      "skipped": 1,
+      "findings": [],
+      "warnings": []
+    }
+  ]
+}
