@@ -61,7 +61,7 @@ function exifSegment({ dateTime, offset, gps }) {
 const FIXTURES = [
   { key: "p1", name: "Synthetic-door-exif.jpg", mime: "image/jpeg", exif: { dateTime: "2026:10:20 09:30:15", offset: "+10:00" }, captured: "2026-10-20T09:30:15+10:00", caption: "Door B2 before fix" },
   { key: "p2", name: "Synthetic-no-offset.jpg", mime: "image/jpeg", exif: { dateTime: "2026:10:21 08:00:00", offset: null }, captured: null, caption: "" },
-  { key: "p3", name: "Synthetic-with-gps.jpg", mime: "image/jpeg", exif: { dateTime: "2026:10:21 14:05:00", offset: "-05:00", gps: true }, captured: "2026-10-21T14:05:00-05:00", caption: "" },
+  { key: "p3", name: "Synthetic-tagged.jpg", mime: "image/jpeg", exif: { dateTime: "2026:10:21 14:05:00", offset: "-05:00", gps: true }, captured: "2026-10-21T14:05:00-05:00", caption: "" },
   { key: "p4", name: "Synthetic-detail.png", mime: "image/png", exif: null, captured: null, caption: "" },
   { key: "p5", name: "Synthetic-view.webp", mime: "image/webp", exif: null, captured: null, caption: "" },
 ];
@@ -391,7 +391,7 @@ async function runOne(browser, spec) {
     }));
     await t.calculate();
     const n9 = FIXTURES[0].name, n8 = FIXTURES[1].name;
-    await verify(IDS[11], { tabletHoldsPhotographs: 0, sentences: [`Task T8's evidence photo ${n8} is no longer in the project, so it is not counted as evidence.`, `Task T8 is marked closed, but none of its evidence counts, so it is counted as open.`, `Task T9's evidence photo ${n9} is no longer in the project, so it is not counted as evidence.`, `Task T9 is marked closed, but none of its evidence counts, so it is counted as open.`] }, async () => {
+    await verify(IDS[11], { tabletHoldsPhotographs: 0, sentences: [`Task T8's evidence photo ${n8} is no longer in the project, so it is not counted as evidence.`, `Task T8 is marked closed, but none of its evidence counts, so it is counted as open.`, `Task T9's evidence photo ${n9} is no longer in the project, so it is not counted as evidence.`, `Task T9 is marked closed, but none of its evidence counts, so it is counted as open.`].sort((a, b) => a.localeCompare(b)) }, async () => {
       const lines = (await t.form().locator('[data-construction-section="punch-list"] li').evaluateAll((lis) => lis.map((li) => li.textContent))).map(flat);
       return { tabletHoldsPhotographs: tabletPhotos, sentences: lines.filter((l) => /evidence photo|none of its evidence counts/.test(l)).sort((a, b) => a.localeCompare(b)) };
     });
