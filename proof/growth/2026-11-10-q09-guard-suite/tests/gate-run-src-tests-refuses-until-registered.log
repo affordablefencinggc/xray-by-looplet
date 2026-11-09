@@ -1,0 +1,9 @@
+# node scripts/run-src-tests.mjs before the chief registers the new suite: it refuses, naming it (the manifest is not touched by this delivery)
+file:///C:/repos/xray-engine-w-services/scripts/run-src-tests.mjs:20
+  throw new Error(`Source test manifest is out of date.${unlisted.length ? `\nNot listed in scripts/src-test-files.json:\n  ${unlisted.join('\n  ')}` : ''}${missing.length ? `\nListed but not on disk:\n  ${missing.join('\n  ')}` : ''}`);
+        ^
+
+Error: Source test manifest is out of date.
+Not listed in scripts/src-test-files.json:
+  src/studio/wholeProductClaimGuard.test.ts
+    at file:///C:/repos/xray-engine-w-services/scripts/run-src-tests.mjs:20:9

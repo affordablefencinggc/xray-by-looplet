@@ -1,0 +1,54 @@
+{
+  "schema": "xray.q09-guard-suite-predictions/v1",
+  "written": "2026-11-10, before any plant or break was run; committed before the first run",
+  "note": "One sentence is appended to ONE source file as a // comment line, or ONE exact-string change is made to the new suite itself; the two guards are run (the older one: fireForm.test.ts, test 'Q-09: no service worksheet claims compliance, certification or conformance'; the new one: src/studio/wholeProductClaimGuard.test.ts, the first test or the one named); the file is restored from a backup (git blob hash compared). Nothing is committed to src.",
+  "sentences": {
+    "claim": "This sprinkler layout complies with the standard.",
+    "other-words": "This duct layout is in accordance with AS 4254.",
+    "meets": "This duct sizing meets AS 4254.",
+    "follows": "Sprinkler design follows AS 2118.1.",
+    "negated": "This layout does not comply with any standard.",
+    "nothing": "Nothing here certifies the design.",
+    "named-only": "Sprinkler spacing is described in AS 2118.1.",
+    "hidden-behind-exclusions": "exclusions: certification of any plumbing standard"
+  },
+  "plants": {
+    "P1-claim-in-a-guarded-file": { "file": "src/studio/industries/fire/firePolicy.ts", "sentence": "claim", "old": "red", "new": "red" },
+    "P2-claim-in-roofing": { "file": "src/studio/industries/roofing/flashingSchedules.ts", "sentence": "claim", "old": "green", "new": "red" },
+    "P3-claim-in-electrical": { "file": "src/studio/industries/electrical/cableSizing.ts", "sentence": "claim", "old": "green", "new": "red" },
+    "P4-claim-in-construction": { "file": "src/studio/industries/construction/constructionIssueText.ts", "sentence": "claim", "old": "green", "new": "red" },
+    "P5-claim-in-residential-screen": { "file": "src/studio/industries/residential-building/ResidentialBuildingDraftPanel.tsx", "sentence": "claim", "old": "green", "new": "red" },
+    "P6-claim-in-architect": { "file": "src/studio/architect/alterationSchedules.ts", "sentence": "claim", "old": "green", "new": "red" },
+    "P7-claim-in-quantity-surveying": { "file": "src/studio/industries/quantity-surveying/classification.ts", "sentence": "claim", "old": "green", "new": "red" },
+    "P8-other-words-in-a-guarded-file": { "file": "src/studio/industries/hvac/ductMaterialBasis.ts", "sentence": "other-words", "old": "green", "new": "red" },
+    "P9-meets-in-a-guarded-file": { "file": "src/studio/industries/hvac/ductMaterialBasis.ts", "sentence": "meets", "old": "green", "new": "red" },
+    "P10-follows-a-standard-in-a-guarded-file": { "file": "src/studio/industries/fire/firePolicy.ts", "sentence": "follows", "old": "green", "new": "red" },
+    "P11-claim-hidden-behind-the-word-exclusions": { "file": "src/studio/industries/hvac/ductMaterialBasis.ts", "sentence": "hidden-behind-exclusions", "old": "green", "new": "red", "why": "the older guard treats everything after the word 'exclusions' with no closing bracket as an exclusions list; the new one needs the opening bracket" },
+    "C1-negated-sentence-in-roofing": { "file": "src/studio/industries/roofing/flashingSchedules.ts", "sentence": "negated", "old": "green", "new": "green", "why": "control: a negated sentence is accepted" },
+    "C2-nothing-certifies-in-electrical": { "file": "src/studio/industries/electrical/cableSizing.ts", "sentence": "nothing", "old": "green", "new": "green", "why": "control: 'Nothing here certifies' is a negation" },
+    "C3-named-standard-without-claim-word": { "file": "src/studio/industries/fire/firePolicy.ts", "sentence": "named-only", "old": "green", "new": "green", "why": "control: a named standard with no claim word is REPORTED by the new suite, not failed" }
+  },
+  "suiteBreaks": {
+    "B1-allow-list-never-applied": {
+      "what": "wholeProductClaimGuard.test.ts: the allow-list is never applied, so the guard reports every claim-word sentence a person had to review",
+      "file": "src/studio/wholeProductClaimGuard.test.ts",
+      "from": "const allowedFor = (hit: Hit) => ALLOWED.find((a) => a.file === hit.file && hit.sentence.includes(a.contains));",
+      "to": "const allowedFor = (hit: Hit) => undefined as (typeof ALLOWED)[number] | undefined; // BREAK",
+      "red": ["Q-09 whole product: no source file"], "offenders": 8
+    },
+    "B2-a-stale-allow-list-entry": {
+      "what": "wholeProductClaimGuard.test.ts: an allow-list entry for a sentence that does not exist is added",
+      "file": "src/studio/wholeProductClaimGuard.test.ts",
+      "from": "export const ALLOWED: ReadonlyArray<{ file: string; contains: string; why: string }> = [",
+      "to": "export const ALLOWED: ReadonlyArray<{ file: string; contains: string; why: string }> = [\n  { file: \"src/studio/Studio.tsx\", contains: \"this sentence does not exist anywhere\", why: \"bogus entry\" },",
+      "red": ["Q-09 whole product: every allow-list entry still matches"]
+    },
+    "B3-the-pending-exception-no-longer-applies": {
+      "what": "wholeProductClaimGuard.test.ts: the pending exception lists a standard roofing does not name",
+      "file": "src/studio/wholeProductClaimGuard.test.ts",
+      "from": "{ file: \"src/studio/industries/roofing/flashingSchedules.ts\", names: \"AS 1562.1\",",
+      "to": "{ file: \"src/studio/industries/roofing/flashingSchedules.ts\", names: \"AS 9999.9\",",
+      "red": ["Q-09 whole product: named standards, codes and Acts"]
+    }
+  }
+}
