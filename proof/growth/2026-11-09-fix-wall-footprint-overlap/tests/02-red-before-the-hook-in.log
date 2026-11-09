@@ -1,0 +1,142 @@
+# test first: modelCheck.test.ts with the new wall-solids tests, before the hook-in (fd17080d9 plus the uncommitted tests and the new module)
+ok a sound closed room reports nothing (5.7028ms)
+ok a wall drawn twice is a duplicate, in either direction, and says what that costs (2.5003ms)
+ok walls overlapping along one line are reported with the length; walls that only meet at an end are not (1.2404ms)
+ok a demolished wall and the new wall that replaces it may share a line (0.1425ms)
+ok a room with a wall missing on one side is open and names the side; a room with no walls says so (0.2501ms)
+ok a room on another level is not judged by this level's walls (0.1192ms)
+ok a room that looks closed to the four-direction test but is open at a corner is found, with the break named in mm (0.8826ms)
+ok a gap smaller than half the wall thickness is closed by the walls themselves, and so is a corner that overshoots (1.9362ms)
+ok a wall that stops short of the BODY of another wall (a T junction that does not touch) is measured against that wall (1.5031ms)
+ok the demonstration design reports nothing (16.4433ms)
+ok a room tag placed inside a wall is named, not reported as an open room (0.3745ms)
+ok a duplicate wall says what the design quantities take, measured, and that the plan and the exports contain both (16.7537ms)
+ok overlapping walls report the overlap length, what the design quantities count for each, and what the exports add up to (1.6583ms)
+ok two slabs that overlap are found with the area counted twice; touching slabs, separate heights and replacement pairs are not (0.9416ms)
+ok two roofs on one level and one height that overlap in plan are found with the shared plan area (0.4293ms)
+ok a room outside every floor slab is named when slabs exist; a design with no slabs at all is not nagged (1.3198ms)
+ok a wall whose layers are all voids has no material to count and says so (0.2005ms)
+ok a slab that crosses itself is refused by the loader and explained by edge, with the crossing point (7.7027ms)
+ok an opening that does not fit its wall is explained with where it runs and how long the wall is (2.1397ms)
+ok several problems are listed together, where the loader would name only the first (2.1226ms)
+ok a value the loader rejects by type is named by element and field, not as a bare list of numbers (3.2279ms)
+ok text that is not JSON, and a record that is not an object, are said plainly; a sound design needs no explanation (1.7678ms)
+ok a demolished wall no longer encloses a room, even though the app still draws it (0.2948ms)
+ok the numbers a finding reports are the numbers the quantities hold: a wall of another height changes the drawn area (0.7401ms)
+x a wall parallel to another with its centre line 100 mm off is reported with the shared area, in words and numbers (1.5082ms)
+x a wall 2 mm off the line of another (so the old 1 mm line test skips it) is reported: 198 mm of depth over 3000 mm = 0.59 m2 (0.4715ms)
+ok walls on ONE line keep the old finding and are not reported twice (0.8043ms)
+ok walls that only touch, sit apart, meet at a corner, a T or a cross, or kink a little are NOT reported (0.3124ms)
+x a demolished wall and the new wall that replaces it may sit off each other's line too (a wall moved by 100 mm in an alteration) (0.3868ms)
+ok walls on different levels are not compared (0.1488ms)
+x a sound room with a parallel inner wall a full thickness away still reports nothing, and the overlap is reported next to other findings (1.7687ms)
+i tests 31
+i suites 0
+i pass 27
+i fail 4
+i cancelled 0
+i skipped 0
+i todo 0
+i duration_ms 953.0527
+
+x failing tests:
+
+test at src\studio\architect\modelCheck.test.ts:275:1
+x a wall parallel to another with its centre line 100 mm off is reported with the shared area, in words and numbers (1.5082ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'overlapping-wall-solids'
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/architect/modelCheck.test.ts:278:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'overlapping-wall-solids' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\modelCheck.test.ts:286:1
+x a wall 2 mm off the line of another (so the old 1 mm line test skips it) is reported: 198 mm of depth over 3000 mm = 0.59 m2 (0.4715ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'overlapping-wall-solids'
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/architect/modelCheck.test.ts:289:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'overlapping-wall-solids' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\modelCheck.test.ts:312:1
+x a demolished wall and the new wall that replaces it may sit off each other's line too (a wall moved by 100 mm in an alteration) (0.3868ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'overlapping-wall-solids'
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/architect/modelCheck.test.ts:316:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'overlapping-wall-solids' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\modelCheck.test.ts:325:1
+x a sound room with a parallel inner wall a full thickness away still reports nothing, and the overlap is reported next to other findings (1.7687ms)
+  AssertionError [ERR_ASSERTION]: 110 mm walls with centre lines 60 mm apart share 110 - 60 = 50 mm over 5000 mm = 0.25 m2
+  + actual - expected
+  
+  + []
+  - [
+  -   'overlapping-wall-solids'
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/architect/modelCheck.test.ts:330:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'overlapping-wall-solids' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
