@@ -1,0 +1,205 @@
+{
+  "schema": "xray.u05.keyboard-only-journey/v1",
+  "tag": "tip7-tablet",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-11-09T13:29:30.351Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "b6683c9d2ef1682a6f49ff93c8a4cec1d249bf70",
+    "changes": ""
+  },
+  "fixtures": {
+    "pdf": {
+      "path": "proof/growth/2026-10-29-u05-keyboard-points/fixture/u05-synthetic-4m-plan.pdf",
+      "sha256": "88ec68ff29b660be427692bf2a6c07f0afd77d474ee8151d539d8f7aba4d36d3"
+    },
+    "csv": {
+      "path": "proof/growth/2026-10-22-e14-cost-control/fixtures/e14-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    }
+  },
+  "runs": [
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "name": "Tab to Open drawing",
+          "ok": true,
+          "tabs": 20
+        },
+        {
+          "name": "Enter opens the file chooser and the drawing loads",
+          "ok": false,
+          "tabs": 0,
+          "error": "page.waitForEvent: Timeout 40000ms exceeded while waiting for event \"filechooser\""
+        },
+        {
+          "name": "Tab to the Takeoff tab and press Enter",
+          "ok": true,
+          "tabs": 10,
+          "detail": "reached after 10 press(es)"
+        },
+        {
+          "name": "Tab to the known distance field and type 4",
+          "ok": false,
+          "tabs": 200,
+          "error": "focus never reached the target after 200 Tab presses"
+        },
+        {
+          "name": "Tab to Pick two points and press Enter",
+          "ok": false,
+          "tabs": 200,
+          "error": "focus never reached the target after 200 Tab presses"
+        },
+        {
+          "name": "Tab back to the plan (canvas)",
+          "ok": true,
+          "tabs": 36
+        },
+        {
+          "name": "steer the cross-hair to the left end and place point 1",
+          "ok": true,
+          "tabs": 0,
+          "detail": "Cross-hair at 19.2, 11.6 on the drawing."
+        },
+        {
+          "name": "steer to the right end and place point 2",
+          "ok": true,
+          "tabs": 0,
+          "detail": "Cross-hair at 19.2, 11.6 on the drawing."
+        },
+        {
+          "name": "Tab to the scale evidence and press Space",
+          "ok": false,
+          "tabs": 200,
+          "error": "focus never reached the target after 200 Tab presses"
+        },
+        {
+          "name": "Tab to Lock scale and press Enter",
+          "ok": false,
+          "tabs": 200,
+          "error": "focus never reached the target after 200 Tab presses"
+        },
+        {
+          "name": "Tab back to the plan and press L (Run)",
+          "ok": true,
+          "tabs": 10
+        },
+        {
+          "name": "place the two ends of the run and finish with Enter",
+          "ok": false,
+          "tabs": 0,
+          "error": "no 4 m run: []"
+        },
+        {
+          "name": "Tab to the Estimate tab and press Enter",
+          "ok": true,
+          "tabs": 10,
+          "detail": "reached after 10 press(es)"
+        },
+        {
+          "name": "Tab to Import price sheet and press Enter",
+          "ok": true,
+          "tabs": 10
+        },
+        {
+          "name": "Tab to Choose CSV or Excel workbook and press Enter (file chooser)",
+          "ok": true,
+          "tabs": 2
+        },
+        {
+          "name": "Tab to Price book name and type",
+          "ok": true,
+          "tabs": 5
+        },
+        {
+          "name": "Tab to Supplier and type",
+          "ok": true,
+          "tabs": 1
+        },
+        {
+          "name": "Tab to Currency code and type",
+          "ok": true,
+          "tabs": 1
+        },
+        {
+          "name": "Tab to Tax basis and choose Tax excluded with the Down arrow",
+          "ok": true,
+          "tabs": 2,
+          "detail": "value exclusive"
+        },
+        {
+          "name": "Tab to Tax percent (optional) and type",
+          "ok": true,
+          "tabs": 1
+        },
+        {
+          "name": "Tab to Effective date and type",
+          "ok": true,
+          "tabs": 1,
+          "detail": "value 2026-10-22"
+        },
+        {
+          "name": "Tab to Source reference and type",
+          "ok": true,
+          "tabs": 2
+        },
+        {
+          "name": "Tab to Review import and press Enter",
+          "ok": true,
+          "tabs": 8
+        },
+        {
+          "name": "Tab to Save reviewed price book and press Enter",
+          "ok": true,
+          "tabs": 1,
+          "detail": "Library (1)"
+        }
+      ],
+      "totalTabs": 920,
+      "failed": [
+        "Enter opens the file chooser and the drawing loads",
+        "Tab to the known distance field and type 4",
+        "Tab to Pick two points and press Enter",
+        "Tab to the scale evidence and press Space",
+        "Tab to Lock scale and press Enter",
+        "place the two ends of the run and finish with Enter"
+      ],
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs/tip7-tablet/tablet-834x1112/01-drawing-open.png",
+      "label": "after Open drawing by keyboard",
+      "bytes": 114686,
+      "sha256": "607833b78dcf93f3ece416d9ee52bb42be39d35129c8b140e38b6888c2bbde77"
+    },
+    {
+      "file": "runs/tip7-tablet/tablet-834x1112/02-scale-locked.png",
+      "label": "the scale locked from the keyboard",
+      "bytes": 108718,
+      "sha256": "a75844a88510c08dcbc95b3c8ba52d78484ea480d9bfa1b4bcba5517ef523576"
+    },
+    {
+      "file": "runs/tip7-tablet/tablet-834x1112/03-run-measured.png",
+      "label": "the 4 m run traced from the keyboard",
+      "bytes": 71328,
+      "sha256": "0eb419f97c9ac2d33693d6a6d67157eff3865c2e4b518e4f45a5596b57a64304"
+    },
+    {
+      "file": "runs/tip7-tablet/tablet-834x1112/04-price-book-saved.png",
+      "label": "the price book saved from the keyboard",
+      "bytes": 96118,
+      "sha256": "facff06616bb47d5d5d16ee14ae9aae82d4045544599c08eabc3b4f7eb70fabe"
+    }
+  ],
+  "finishedAt": "2026-11-09T13:44:27.067Z",
+  "result": "SOME STEPS FAILED"
+}

@@ -1,0 +1,620 @@
+{
+  "schema": "xray.q11-evidence/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "green",
+  "startedAt": "2026-11-09T13:28:30.582Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "78454a8747913fb72dacb262d8eac837357f23ec",
+    "subject": "proof(Q-11): journey stage S7 (the About page names the build commit; the manifest does not) and the prediction of break A4, before any red run",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "stage": "S1",
+          "id": "the-manifest-is-a-manifest",
+          "pass": true,
+          "detail": "schema xray-evidence-manifest/v1, product xray-by-looplet, file xray-evidence.json, 3970 bytes"
+        },
+        {
+          "stage": "S1",
+          "id": "the-manifest-names-the-source-by-the-sha256-of-the-file-given",
+          "pass": true,
+          "detail": "manifest says c895f828cb4d0c63; the harness hashed the PDF it gave the app: c895f828cb4d0c63"
+        },
+        {
+          "stage": "S2",
+          "id": "the-log-holds-one-entry-for-the-manifest",
+          "pass": true,
+          "detail": "entries 1, kind evidence-manifest, file xray-evidence.json"
+        },
+        {
+          "stage": "S2",
+          "id": "the-recorded-sha256-is-the-sha256-of-the-downloaded-bytes",
+          "pass": true,
+          "detail": "recorded 2441006fc7e1d9db; the harness hashed the downloaded file: 2441006fc7e1d9db"
+        },
+        {
+          "stage": "S2",
+          "id": "the-recorded-size-is-the-size-of-the-downloaded-bytes",
+          "pass": true,
+          "detail": "recorded 3970 bytes; the file is 3970"
+        },
+        {
+          "stage": "S2",
+          "id": "the-page-shows-that-hash-and-says-current",
+          "pass": true,
+          "detail": "the page lists \"Evidence manifest (JSON)\" 2441006fc7e1, state current"
+        },
+        {
+          "stage": "S3",
+          "id": "after-a-reload-the-stored-record-is-byte-for-byte-the-same",
+          "pass": true,
+          "detail": "325 characters before and after"
+        },
+        {
+          "stage": "S3",
+          "id": "after-a-reload-the-page-lists-the-same-hash",
+          "pass": true,
+          "detail": "the page lists 2441006fc7e1"
+        },
+        {
+          "stage": "S4",
+          "id": "the-second-manifest-has-its-own-recorded-hash",
+          "pass": true,
+          "detail": "newest e9921a4f07ea = hash of the second file e9921a4f07ea; the first entry still 2441006fc7e1"
+        },
+        {
+          "stage": "S5",
+          "id": "after-the-project-moved-on-the-earlier-exports-read-out-of-date",
+          "pass": true,
+          "detail": "states: out-of-date, out-of-date"
+        },
+        {
+          "stage": "S5",
+          "id": "the-new-manifest-binds-both-sources-by-sha256",
+          "pass": true,
+          "detail": "PDF c895f828cb4d (harness c895f828cb4d), SVG 6185dfc263c8 (harness 6185dfc263c8)"
+        },
+        {
+          "stage": "S5",
+          "id": "the-newest-entry-is-current-and-the-earlier-two-are-unchanged",
+          "pass": true,
+          "detail": "entry hashes 6d5aa6dc, e9921a4f, 2441006f"
+        },
+        {
+          "stage": "S5",
+          "id": "the-page-says-current-for-the-newest-only",
+          "pass": true,
+          "detail": "states: current, out-of-date, out-of-date"
+        },
+        {
+          "stage": "S6",
+          "id": "one-changed-byte-in-the-first-manifest-no-longer-matches-the-log",
+          "pass": true,
+          "detail": "changed file 0e3c996f8c66 against recorded 2441006fc7e1; the original file matches"
+        },
+        {
+          "stage": "S7",
+          "id": "the-about-page-names-the-commit-this-copy-was-built-from",
+          "pass": true,
+          "detail": "says \"This copy: Built from commit b25a5ffc6061, with no uncommitted changes.\"; full line \"Commit b25a5ffc606188d0ad1ed4367bb282afb0bccdf4\"; the commit the server was started from is b25a5ffc6061"
+        },
+        {
+          "stage": "end",
+          "id": "no-browser-errors",
+          "pass": true,
+          "detail": "no page errors or console errors"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "stage": "S1",
+          "id": "the-manifest-is-a-manifest",
+          "pass": true,
+          "detail": "schema xray-evidence-manifest/v1, product xray-by-looplet, file xray-evidence.json, 3970 bytes"
+        },
+        {
+          "stage": "S1",
+          "id": "the-manifest-names-the-source-by-the-sha256-of-the-file-given",
+          "pass": true,
+          "detail": "manifest says c895f828cb4d0c63; the harness hashed the PDF it gave the app: c895f828cb4d0c63"
+        },
+        {
+          "stage": "S2",
+          "id": "the-log-holds-one-entry-for-the-manifest",
+          "pass": true,
+          "detail": "entries 1, kind evidence-manifest, file xray-evidence.json"
+        },
+        {
+          "stage": "S2",
+          "id": "the-recorded-sha256-is-the-sha256-of-the-downloaded-bytes",
+          "pass": true,
+          "detail": "recorded f09dad9cdb67b43d; the harness hashed the downloaded file: f09dad9cdb67b43d"
+        },
+        {
+          "stage": "S2",
+          "id": "the-recorded-size-is-the-size-of-the-downloaded-bytes",
+          "pass": true,
+          "detail": "recorded 3970 bytes; the file is 3970"
+        },
+        {
+          "stage": "S2",
+          "id": "the-page-shows-that-hash-and-says-current",
+          "pass": true,
+          "detail": "the page lists \"Evidence manifest (JSON)\" f09dad9cdb67, state current"
+        },
+        {
+          "stage": "S3",
+          "id": "after-a-reload-the-stored-record-is-byte-for-byte-the-same",
+          "pass": true,
+          "detail": "325 characters before and after"
+        },
+        {
+          "stage": "S3",
+          "id": "after-a-reload-the-page-lists-the-same-hash",
+          "pass": true,
+          "detail": "the page lists f09dad9cdb67"
+        },
+        {
+          "stage": "S4",
+          "id": "the-second-manifest-has-its-own-recorded-hash",
+          "pass": true,
+          "detail": "newest 849d8810436a = hash of the second file 849d8810436a; the first entry still f09dad9cdb67"
+        },
+        {
+          "stage": "S5",
+          "id": "after-the-project-moved-on-the-earlier-exports-read-out-of-date",
+          "pass": true,
+          "detail": "states: out-of-date, out-of-date"
+        },
+        {
+          "stage": "S5",
+          "id": "the-new-manifest-binds-both-sources-by-sha256",
+          "pass": true,
+          "detail": "PDF c895f828cb4d (harness c895f828cb4d), SVG 6185dfc263c8 (harness 6185dfc263c8)"
+        },
+        {
+          "stage": "S5",
+          "id": "the-newest-entry-is-current-and-the-earlier-two-are-unchanged",
+          "pass": true,
+          "detail": "entry hashes 11dd17e6, 849d8810, f09dad9c"
+        },
+        {
+          "stage": "S5",
+          "id": "the-page-says-current-for-the-newest-only",
+          "pass": true,
+          "detail": "states: current, out-of-date, out-of-date"
+        },
+        {
+          "stage": "S6",
+          "id": "one-changed-byte-in-the-first-manifest-no-longer-matches-the-log",
+          "pass": true,
+          "detail": "changed file 2662fac6ee5b against recorded f09dad9cdb67; the original file matches"
+        },
+        {
+          "stage": "S7",
+          "id": "the-about-page-names-the-commit-this-copy-was-built-from",
+          "pass": true,
+          "detail": "says \"This copy: Built from commit b25a5ffc6061, with no uncommitted changes.\"; full line \"Commit b25a5ffc606188d0ad1ed4367bb282afb0bccdf4\"; the commit the server was started from is b25a5ffc6061"
+        },
+        {
+          "stage": "end",
+          "id": "no-browser-errors",
+          "pass": true,
+          "detail": "no page errors or console errors"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "file": "runs/green/desktop-1280x800-S2-export-list.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 116997,
+      "sha256": "3c3256a4312c2b8786c3ec3ab1d21a987d91830ebf95563ed79d6fe3449692fc"
+    },
+    {
+      "file": "runs/green/desktop-1280x800-S5-three-exports.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 136048,
+      "sha256": "cc0d6e0b96da43c9c72806940ab3c0464f1fdc0919f49c3fb0b9030ee444e818"
+    },
+    {
+      "file": "runs/green/desktop-1280x800-S7-about-this-build.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 36272,
+      "sha256": "46a27482e74d916855b3eac5228d1f8224d2debd9717bde54f937bc2db49de87"
+    },
+    {
+      "file": "runs/green/tablet-834x1112-S2-export-list.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 103567,
+      "sha256": "c28b1454b65ac96b42b4ce0edb396d53178a63e72111d8dcf1e4a97e1ce66fc0"
+    },
+    {
+      "file": "runs/green/tablet-834x1112-S5-three-exports.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 113897,
+      "sha256": "4b3aa9367007ea72b7005566835068ab75467988eeaa80d6061f852605608793"
+    },
+    {
+      "file": "runs/green/tablet-834x1112-S7-about-this-build.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 52769,
+      "sha256": "cac72ffbbf4eb3f6df38b880b7acd6d2f8c3953984618a49e32f0fc1ade7e139"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "the-manifest-is-a-manifest",
+      "pass": true,
+      "detail": "schema xray-evidence-manifest/v1, product xray-by-looplet, file xray-evidence.json, 3970 bytes"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "the-manifest-names-the-source-by-the-sha256-of-the-file-given",
+      "pass": true,
+      "detail": "manifest says c895f828cb4d0c63; the harness hashed the PDF it gave the app: c895f828cb4d0c63"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S2",
+      "id": "the-log-holds-one-entry-for-the-manifest",
+      "pass": true,
+      "detail": "entries 1, kind evidence-manifest, file xray-evidence.json"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S2",
+      "id": "the-recorded-sha256-is-the-sha256-of-the-downloaded-bytes",
+      "pass": true,
+      "detail": "recorded 2441006fc7e1d9db; the harness hashed the downloaded file: 2441006fc7e1d9db"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S2",
+      "id": "the-recorded-size-is-the-size-of-the-downloaded-bytes",
+      "pass": true,
+      "detail": "recorded 3970 bytes; the file is 3970"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S2",
+      "id": "the-page-shows-that-hash-and-says-current",
+      "pass": true,
+      "detail": "the page lists \"Evidence manifest (JSON)\" 2441006fc7e1, state current"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S3",
+      "id": "after-a-reload-the-stored-record-is-byte-for-byte-the-same",
+      "pass": true,
+      "detail": "325 characters before and after"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S3",
+      "id": "after-a-reload-the-page-lists-the-same-hash",
+      "pass": true,
+      "detail": "the page lists 2441006fc7e1"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "the-second-manifest-has-its-own-recorded-hash",
+      "pass": true,
+      "detail": "newest e9921a4f07ea = hash of the second file e9921a4f07ea; the first entry still 2441006fc7e1"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S5",
+      "id": "after-the-project-moved-on-the-earlier-exports-read-out-of-date",
+      "pass": true,
+      "detail": "states: out-of-date, out-of-date"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S5",
+      "id": "the-new-manifest-binds-both-sources-by-sha256",
+      "pass": true,
+      "detail": "PDF c895f828cb4d (harness c895f828cb4d), SVG 6185dfc263c8 (harness 6185dfc263c8)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S5",
+      "id": "the-newest-entry-is-current-and-the-earlier-two-are-unchanged",
+      "pass": true,
+      "detail": "entry hashes 6d5aa6dc, e9921a4f, 2441006f"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S5",
+      "id": "the-page-says-current-for-the-newest-only",
+      "pass": true,
+      "detail": "states: current, out-of-date, out-of-date"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S6",
+      "id": "one-changed-byte-in-the-first-manifest-no-longer-matches-the-log",
+      "pass": true,
+      "detail": "changed file 0e3c996f8c66 against recorded 2441006fc7e1; the original file matches"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S7",
+      "id": "the-about-page-names-the-commit-this-copy-was-built-from",
+      "pass": true,
+      "detail": "says \"This copy: Built from commit b25a5ffc6061, with no uncommitted changes.\"; full line \"Commit b25a5ffc606188d0ad1ed4367bb282afb0bccdf4\"; the commit the server was started from is b25a5ffc6061"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "the-manifest-is-a-manifest",
+      "pass": true,
+      "detail": "schema xray-evidence-manifest/v1, product xray-by-looplet, file xray-evidence.json, 3970 bytes"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "the-manifest-names-the-source-by-the-sha256-of-the-file-given",
+      "pass": true,
+      "detail": "manifest says c895f828cb4d0c63; the harness hashed the PDF it gave the app: c895f828cb4d0c63"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S2",
+      "id": "the-log-holds-one-entry-for-the-manifest",
+      "pass": true,
+      "detail": "entries 1, kind evidence-manifest, file xray-evidence.json"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S2",
+      "id": "the-recorded-sha256-is-the-sha256-of-the-downloaded-bytes",
+      "pass": true,
+      "detail": "recorded f09dad9cdb67b43d; the harness hashed the downloaded file: f09dad9cdb67b43d"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S2",
+      "id": "the-recorded-size-is-the-size-of-the-downloaded-bytes",
+      "pass": true,
+      "detail": "recorded 3970 bytes; the file is 3970"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S2",
+      "id": "the-page-shows-that-hash-and-says-current",
+      "pass": true,
+      "detail": "the page lists \"Evidence manifest (JSON)\" f09dad9cdb67, state current"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "after-a-reload-the-stored-record-is-byte-for-byte-the-same",
+      "pass": true,
+      "detail": "325 characters before and after"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "after-a-reload-the-page-lists-the-same-hash",
+      "pass": true,
+      "detail": "the page lists f09dad9cdb67"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "the-second-manifest-has-its-own-recorded-hash",
+      "pass": true,
+      "detail": "newest 849d8810436a = hash of the second file 849d8810436a; the first entry still f09dad9cdb67"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S5",
+      "id": "after-the-project-moved-on-the-earlier-exports-read-out-of-date",
+      "pass": true,
+      "detail": "states: out-of-date, out-of-date"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S5",
+      "id": "the-new-manifest-binds-both-sources-by-sha256",
+      "pass": true,
+      "detail": "PDF c895f828cb4d (harness c895f828cb4d), SVG 6185dfc263c8 (harness 6185dfc263c8)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S5",
+      "id": "the-newest-entry-is-current-and-the-earlier-two-are-unchanged",
+      "pass": true,
+      "detail": "entry hashes 11dd17e6, 849d8810, f09dad9c"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S5",
+      "id": "the-page-says-current-for-the-newest-only",
+      "pass": true,
+      "detail": "states: current, out-of-date, out-of-date"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S6",
+      "id": "one-changed-byte-in-the-first-manifest-no-longer-matches-the-log",
+      "pass": true,
+      "detail": "changed file 2662fac6ee5b against recorded f09dad9cdb67; the original file matches"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S7",
+      "id": "the-about-page-names-the-commit-this-copy-was-built-from",
+      "pass": true,
+      "detail": "says \"This copy: Built from commit b25a5ffc6061, with no uncommitted changes.\"; full line \"Commit b25a5ffc606188d0ad1ed4367bb282afb0bccdf4\"; the commit the server was started from is b25a5ffc6061"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    }
+  ],
+  "result": "PASS",
+  "observations": [
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "the-manifest-carries-no-app-build-identity",
+      "data": {
+        "keys": [
+          "schema",
+          "product",
+          "exportedAt",
+          "job",
+          "assetReadiness",
+          "readiness",
+          "handover",
+          "note"
+        ],
+        "buildLikeKeys": [
+          "schemaVersion"
+        ],
+        "hex40": 0
+      },
+      "says": "the manifest's top-level keys are schema, product, exportedAt, job, assetReadiness, readiness, handover, note; keys that look like a build, commit or version: schemaVersion; 40-hex strings in the file: 0"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "two-exports-of-one-state-differ-only-in-their-time",
+      "data": {
+        "sameExceptExportedAt": true,
+        "exportedAt": [
+          "2026-11-09T13:28:42.405Z",
+          "2026-11-09T13:28:50.304Z"
+        ]
+      },
+      "says": "the two manifests are equal except for exportedAt (2026-11-09T13:28:42.405Z and 2026-11-09T13:28:50.304Z); so a manifest's hash binds the moment it was made as well as the state"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S6",
+      "id": "the-app-has-no-control-to-verify-a-file-against-the-log",
+      "data": {
+        "mentionsVerifyFile": false
+      },
+      "says": "Evidence & exports lists the hashes; it offers no control to check a file against them (no such words on the page)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S7",
+      "id": "the-build-commit-is-in-the-app-but-not-in-the-manifest",
+      "data": {
+        "aboutCommit": "b25a5ffc606188d0ad1ed4367bb282afb0bccdf4",
+        "commitAppearsInAnyDownloadedManifest": false,
+        "shortCommitAppears": false
+      },
+      "says": "the About page names commit b25a5ffc6061; that commit does not appear in any of the three manifests downloaded in this walk, so a manifest alone does not say which build made it"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "the-manifest-carries-no-app-build-identity",
+      "data": {
+        "keys": [
+          "schema",
+          "product",
+          "exportedAt",
+          "job",
+          "assetReadiness",
+          "readiness",
+          "handover",
+          "note"
+        ],
+        "buildLikeKeys": [
+          "schemaVersion"
+        ],
+        "hex40": 0
+      },
+      "says": "the manifest's top-level keys are schema, product, exportedAt, job, assetReadiness, readiness, handover, note; keys that look like a build, commit or version: schemaVersion; 40-hex strings in the file: 0"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "two-exports-of-one-state-differ-only-in-their-time",
+      "data": {
+        "sameExceptExportedAt": true,
+        "exportedAt": [
+          "2026-11-09T13:29:14.856Z",
+          "2026-11-09T13:29:22.671Z"
+        ]
+      },
+      "says": "the two manifests are equal except for exportedAt (2026-11-09T13:29:14.856Z and 2026-11-09T13:29:22.671Z); so a manifest's hash binds the moment it was made as well as the state"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S6",
+      "id": "the-app-has-no-control-to-verify-a-file-against-the-log",
+      "data": {
+        "mentionsVerifyFile": false
+      },
+      "says": "Evidence & exports lists the hashes; it offers no control to check a file against them (no such words on the page)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S7",
+      "id": "the-build-commit-is-in-the-app-but-not-in-the-manifest",
+      "data": {
+        "aboutCommit": "b25a5ffc606188d0ad1ed4367bb282afb0bccdf4",
+        "commitAppearsInAnyDownloadedManifest": false,
+        "shortCommitAppears": false
+      },
+      "says": "the About page names commit b25a5ffc6061; that commit does not appear in any of the three manifests downloaded in this walk, so a manifest alone does not say which build made it"
+    }
+  ],
+  "failedIds": {
+    "desktop-1280x800": [],
+    "tablet-834x1112": []
+  },
+  "summary": {
+    "total": 32,
+    "failed": 0,
+    "observations": 8
+  },
+  "finishedAt": "2026-11-09T13:29:35.383Z"
+}
