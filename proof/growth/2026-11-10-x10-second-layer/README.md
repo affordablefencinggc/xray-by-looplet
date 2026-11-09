@@ -69,6 +69,10 @@ None.
 
 ## Merge
 
-Merge of the newest integration tip and the expiry result: see the last section, written after the merge.
+The newest integration tip (`66ec6e8f2`, wave 146 and the waves before it, including the merge of the first fix as wave 144) is merged into the branch (`127cf8f05`, no conflict). It changes none of the three files of this change beyond what the branch already had (`git diff --name-only 66ec6e8f2 HEAD -- src` lists exactly the three files, my own change), and none of `src/lib` otherwise, so no harness of this package reads a file the merge changed. The two suites (60 of 60) and the green route script (427 of 427) were re-run on the merged tip; the result files carry its commit.
+
+## Expiry
+
+`node scripts/proof-expiry.mjs --register` and `node scripts/proof-expiry.mjs` on the committed tip `90eee520d`: both report "25 verified rows: 25 current, 0 expired, 0 unpinned. 33 partial rows with a pinned proof: 2 fresh, 31 stale"; `--register` also reports "75 ticked rows outside the pricing-rows package: 75 current, 0 expired, 0 name no code commit, 0 list no files, 0 name a commit this repository does not have". Nothing expires: the three source files are named by no ticked row (the `who-lists` result above). A README-only commit follows this one.
 
 Pin: Code commit `b3676b96003a610bd016b2d1b9d27e76e1189992`. Code: `src/lib/secretBoundary.ts`; `src/lib/secretBoundary.test.ts`; `src/lib/minimaxAi.server.test.ts`. Re-proof: proof/growth/2026-11-10-x10-second-layer/README.md.
