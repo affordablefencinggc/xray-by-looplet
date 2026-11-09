@@ -1,6 +1,6 @@
 # I-03 IFC geometry and property exchange: analysis (proof only)
 
-Row: I-03 "Declared schema validates with correct object identity." (partial, stays partial; moved to POST-V1-BACKLOG by the v1 scope freeze). Written 2026-11-10 by wk-r14 on `feature/proof-i03-1110`, from integration tip `2db1b7aab`. Analysis first, proof only: NO source file, test, register row or manifest was edited. The expected-red runs changed one served module in flight through a browser route; nothing on disk.
+Row: I-03 "Declared schema validates with correct object identity." (partial, stays partial; moved to POST-V1-BACKLOG by the v1 scope freeze). Written 2026-11-10 by wk-r14 on `feature/proof-i03-1110`, from integration tip `2db1b7aab`, merged with `ddad18713`. Analysis first, proof only: NO source file, test, register row or manifest was edited. The expected-red runs changed one served module in flight through a browser route; nothing on disk.
 
 ## 1. The two cited journeys, run unchanged on the tip
 
@@ -32,6 +32,8 @@ Both cited harnesses compare counts, units, names and the wall tags, plus 22-cha
 | S5 reload and export | the edited design survives, every id is still the same, the read-back still equals the design |
 
 Result: desktop 1280x800 40 of 40 checks, tablet 834x1112 40 of 40, 0 console errors; phone 390x844 a plain-viewport look: all 40 readings ok (observations, not checks). The real click (at 270,252 on desktop and 305,474 on tablet) selected Wall 1: a guide line lies exactly on the centre line, so the click lands a quarter of the thickness (40 mm) off it, on the wall's own path.
+
+After merging the newest tip (`ddad18713`: 21 commits, none in `src/studio/architect`) the journey was run again on the merged tree at desktop and tablet (tag `green-merged`, `runs/green-merged/`): 80 of 80 checks, 0 console errors.
 
 My first roof expectation was wrong, and the first run said so: I assumed the roof surface starts at or above its level offset, but the demonstration's roof (offset 2700, eaves 450) has a lowest point at 2373.6 mm, 326 mm below the offset, and its fascia and gutter shells reach 135 mm past the eaves line (the box runs to -585 against a 450 overhang). The check now says what is true (eaves reached, at most 200 mm further, ridge above the offset) and is labelled loose.
 
