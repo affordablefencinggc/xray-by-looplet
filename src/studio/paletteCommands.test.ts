@@ -97,3 +97,19 @@ test("Ctrl+K and Cmd+K open the list on every layout: the Latin letter k whereve
   assert.equal(isPaletteShortcut({ key: "л", code: "KeyK" }), false, "plain K places a marker on any layout");
   assert.equal(isPaletteShortcut({ key: "k", ctrlKey: true }), true, "an event with no code still works");
 });
+
+// U-02 fixes C2 and C3 (2026-11-10), pinned on the component's source (the behaviour is proved in a browser, on the production build: proof/growth/2026-11-10-u02-fix).
+// C2: "Show keyboard shortcuts" swaps the content of the same <dialog>: the search box that had focus is removed and focus fell to the page body inside the modal until a Tab. It now goes to "Back to commands".
+// C3: a row took the highlight on mouseenter, which also fires when a row appears under a pointer that is resting there, so Ctrl+K alone highlighted the row under the pointer and Enter ran it; it now follows the pointer when the pointer MOVES.
+test("the shortcut view puts focus on Back to commands (C2)", () => {
+  const source = read("./CommandPalette.tsx");
+  assert.match(source, /const back = useRef<HTMLButtonElement>\(null\);/);
+  assert.match(source, /useEffect\(\(\) => \{ if \(help\) back\.current\?\.focus\(\); \}, \[help\]\);/);
+  assert.match(source, /<button type="button" ref=\{back\} className="pill" onClick=\{\(\) => setHelp\(false\)\}>Back to commands<\/button>/);
+});
+
+test("a result takes the highlight when the pointer moves over it, not when it appears under a resting pointer (C3)", () => {
+  const source = read("./CommandPalette.tsx");
+  assert.match(source, /onMouseMove=\{\(\) => \{ if \(active !== i\) setActive\(i\); \}\}/);
+  assert.ok(!/onMouseEnter/.test(source), "no onMouseEnter on the rows");
+});
