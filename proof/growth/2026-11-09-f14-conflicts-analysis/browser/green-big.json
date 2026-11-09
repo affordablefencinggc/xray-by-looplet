@@ -1,0 +1,243 @@
+{
+  "schema": "xray.f14.big-section/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-09T11:48:12.676Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "cbf6e665418dc87d7ef65e9838dd8895cacb3a10",
+    "branch": "feature/proof-f14-analysis-1109",
+    "changes": "",
+    "changesAfterRun": ""
+  },
+  "harness": {
+    "file": "browser/f14-big-section.mjs",
+    "sha256": "9cec8bbda8da1e9b99f6da0e16e1891374cdac93c006353708f044b9382fe934"
+  },
+  "seeded": {
+    "tasks": 400,
+    "sectionCharacters": 808293,
+    "limit": 2000000
+  },
+  "only": null,
+  "expected": {
+    "large-conflict-is-brought-back-and-stored": {
+      "conflicts": [
+        "punch-list"
+      ],
+      "awaiting": 1,
+      "storedFitsTheLimit": true,
+      "storedHoldsTwoWholeCopies": true
+    },
+    "observation-only-the-first-fifty-differences-are-shown": {
+      "rowsShown": 50,
+      "rowsDiffering": 400,
+      "saysThereAreMore": false
+    },
+    "observation-using-the-field-copy-s-version-cannot-be-saved": {
+      "alert": "Saved industry drafts exceed the supported size. Original data is preserved.",
+      "downloadButton": true,
+      "worksheetDisabled": true
+    },
+    "the-unsaved-inputs-file-holds-both-versions": {
+      "fieldVersionInWorksheet": "Sam (tablet)",
+      "keptStates": [
+        "chosen",
+        "not-chosen"
+      ],
+      "keptValues": [
+        "Sam (tablet)",
+        "Lee (office)"
+      ]
+    },
+    "after-a-reload-nothing-is-lost-and-nothing-is-chosen": {
+      "storedAwaiting": 1,
+      "storedKept": 1,
+      "storedAssignee": "Lee (office)",
+      "conflictShownAgain": true
+    },
+    "keeping-this-device-s-version-is-saved": {
+      "alert": false,
+      "storedStates": [
+        "not-chosen"
+      ],
+      "storedKeptValue": "Sam (tablet)",
+      "storedAssignee": "Lee (office)",
+      "storedFitsTheLimit": true
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "large-conflict-is-brought-back-and-stored",
+          "pass": true
+        },
+        {
+          "id": "observation-only-the-first-fifty-differences-are-shown",
+          "pass": true
+        },
+        {
+          "id": "observation-using-the-field-copy-s-version-cannot-be-saved",
+          "pass": true
+        },
+        {
+          "id": "the-unsaved-inputs-file-holds-both-versions",
+          "pass": true
+        },
+        {
+          "id": "after-a-reload-nothing-is-lost-and-nothing-is-chosen",
+          "pass": true
+        },
+        {
+          "id": "keeping-this-device-s-version-is-saved",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-green-big/desktop-1280x800/02-office-table-of-fifty.png",
+          "label": "Office: 400 tasks differ on both devices; the table shows the first 50 and says nothing of the other 350",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135994,
+          "sha256": "3f57ed1295de83f6ad98efa59f470db5c326fbaf6b5654c04bb03ea81f179540",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-green-big/desktop-1280x800/03-office-cannot-save-the-field-version.png",
+          "label": "Office: using the field copy's version cannot be saved; the worksheet says so and offers the unsaved inputs",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 134066,
+          "sha256": "8b111d575e7449b4f4689f1fc7e3f9d0fd5fcaf1adafa120e04c5b20bb56ec49",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "found": {
+        "seededChars": 809451,
+        "fieldCopyBytes": 849298,
+        "returnBytes": 852930,
+        "chars": {
+          "beforeBringBack": 814648,
+          "afterBringBack": 1647823,
+          "limit": 2000000,
+          "afterKeep": 1647842
+        }
+      },
+      "failure": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "large-conflict-is-brought-back-and-stored",
+          "pass": true
+        },
+        {
+          "id": "observation-only-the-first-fifty-differences-are-shown",
+          "pass": true
+        },
+        {
+          "id": "observation-using-the-field-copy-s-version-cannot-be-saved",
+          "pass": true
+        },
+        {
+          "id": "the-unsaved-inputs-file-holds-both-versions",
+          "pass": true
+        },
+        {
+          "id": "after-a-reload-nothing-is-lost-and-nothing-is-chosen",
+          "pass": true
+        },
+        {
+          "id": "keeping-this-device-s-version-is-saved",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-green-big/tablet-834x1112/02-office-table-of-fifty.png",
+          "label": "Office: 400 tasks differ on both devices; the table shows the first 50 and says nothing of the other 350",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 101541,
+          "sha256": "e98d484c1a3724e6b3a620d74353275008bd9e018b0d3e70cee655aaa93f5792",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-green-big/tablet-834x1112/03-office-cannot-save-the-field-version.png",
+          "label": "Office: using the field copy's version cannot be saved; the worksheet says so and offers the unsaved inputs",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 92019,
+          "sha256": "7ef2679fd34ce4dfe5f522ce709555ecb4e4ef2b225ca44f154930cecfccfab2",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "found": {
+        "seededChars": 809451,
+        "fieldCopyBytes": 849298,
+        "returnBytes": 852930,
+        "chars": {
+          "beforeBringBack": 814648,
+          "afterBringBack": 1647823,
+          "limit": 2000000,
+          "afterKeep": 1647842
+        }
+      },
+      "failure": null
+    }
+  ],
+  "browserErrors": [],
+  "measured": [
+    {
+      "run": "desktop-1280x800",
+      "seededChars": 809451,
+      "fieldCopyBytes": 849298,
+      "returnBytes": 852930,
+      "chars": {
+        "beforeBringBack": 814648,
+        "afterBringBack": 1647823,
+        "limit": 2000000,
+        "afterKeep": 1647842
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "seededChars": 809451,
+      "fieldCopyBytes": 849298,
+      "returnBytes": 852930,
+      "chars": {
+        "beforeBringBack": 814648,
+        "afterBringBack": 1647823,
+        "limit": 2000000,
+        "afterKeep": 1647842
+      }
+    }
+  ],
+  "completedAt": "2026-11-09T11:59:27.054Z",
+  "result": "PASS"
+}

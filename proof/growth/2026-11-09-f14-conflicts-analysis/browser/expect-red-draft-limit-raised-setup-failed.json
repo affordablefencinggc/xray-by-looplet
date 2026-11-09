@@ -1,0 +1,95 @@
+{
+  "schema": "xray.f14.big-section/v1",
+  "mode": "expect-red:draft-limit-raised",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-09T11:59:54.952Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "cbf6e665418dc87d7ef65e9838dd8895cacb3a10",
+    "branch": "feature/proof-f14-analysis-1109",
+    "changes": "",
+    "changesAfterRun": ""
+  },
+  "harness": {
+    "file": "browser/f14-big-section.mjs",
+    "sha256": "9cec8bbda8da1e9b99f6da0e16e1891374cdac93c006353708f044b9382fe934"
+  },
+  "seeded": {
+    "tasks": 400,
+    "sectionCharacters": 808293,
+    "limit": 2000000
+  },
+  "only": null,
+  "expected": {
+    "large-conflict-is-brought-back-and-stored": {
+      "conflicts": [
+        "punch-list"
+      ],
+      "awaiting": 1,
+      "storedFitsTheLimit": true,
+      "storedHoldsTwoWholeCopies": true
+    },
+    "observation-only-the-first-fifty-differences-are-shown": {
+      "rowsShown": 50,
+      "rowsDiffering": 400,
+      "saysThereAreMore": false
+    },
+    "observation-using-the-field-copy-s-version-cannot-be-saved": {
+      "alert": "Saved industry drafts exceed the supported size. Original data is preserved.",
+      "downloadButton": true,
+      "worksheetDisabled": true
+    },
+    "the-unsaved-inputs-file-holds-both-versions": {
+      "fieldVersionInWorksheet": "Sam (tablet)",
+      "keptStates": [
+        "chosen",
+        "not-chosen"
+      ],
+      "keptValues": [
+        "Sam (tablet)",
+        "Lee (office)"
+      ]
+    },
+    "after-a-reload-nothing-is-lost-and-nothing-is-chosen": {
+      "storedAwaiting": 1,
+      "storedKept": 1,
+      "storedAssignee": "Lee (office)",
+      "conflictShownAgain": true
+    },
+    "keeping-this-device-s-version-is-saved": {
+      "alert": false,
+      "storedStates": [
+        "not-chosen"
+      ],
+      "storedKeptValue": "Sam (tablet)",
+      "storedAssignee": "Lee (office)",
+      "storedFitsTheLimit": true
+    }
+  },
+  "runs": [],
+  "browserErrors": [],
+  "measured": [],
+  "break": {
+    "variant": "draft-limit-raised",
+    "layer": "the saved draft size limit (draftStorage.ts)",
+    "why": "the limit on a project's saved drafts is ten times larger",
+    "predictedToFail": [
+      "after-a-reload-nothing-is-lost-and-nothing-is-chosen",
+      "keeping-this-device-s-version-is-saved",
+      "observation-using-the-field-copy-s-version-cannot-be-saved",
+      "the-unsaved-inputs-file-holds-both-versions"
+    ],
+    "edits": [
+      {
+        "file": "src/studio/industries/draftStorage.ts",
+        "find": "if (raw.length > 2_000_000) throw Error('Saved industry drafts exceed the supported size. Original data is preserved.');",
+        "replace": "if (raw.length > 20_000_000) throw Error('Saved industry drafts exceed the supported size. Original data is preserved.');"
+      }
+    ],
+    "restored": []
+  },
+  "completedAt": "2026-11-09T12:04:10.803Z",
+  "failure": "Error: the dev server did not serve the original module within 120 s: src/studio/industries/draftStorage.ts\n    at waitServed (file:///C:/repos/xray-engine-w-quality/proof/growth/2026-11-09-f14-conflicts-analysis/browser/f14-big-section.mjs:333:9)\n    at async file:///C:/repos/xray-engine-w-quality/proof/growth/2026-11-09-f14-conflicts-analysis/browser/f14-big-section.mjs:342:5",
+  "result": "FAIL"
+}
