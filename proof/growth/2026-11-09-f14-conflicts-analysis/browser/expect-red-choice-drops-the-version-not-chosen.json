@@ -1,0 +1,394 @@
+{
+  "schema": "xray.f14.fan-out/v1",
+  "mode": "expect-red:choice-drops-the-version-not-chosen",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-09T11:31:50.528Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "976e16d6e3aa2fc04a717f9533485cc32e2bc794",
+    "branch": "feature/proof-f14-analysis-1109",
+    "changes": "",
+    "changesAfterRun": ""
+  },
+  "harness": {
+    "file": "browser/f14-fan-out.mjs",
+    "sha256": "3f4c3d9b92e0b49ef7f7e80f6a9df01d2b84d9ac236d8f80d8c6242412baf938"
+  },
+  "devices": "five separate browser contexts in one headless installed Chrome (separate cookies, localStorage and IndexedDB): office, tablet 1, tablet 2, and a fresh device for the restore",
+  "input": "Playwright locator clicks (trusted mouse events), typing, native select choices, real downloads and the file input",
+  "only": null,
+  "expected": {
+    "two-copies-from-one-base": {
+      "distinctCopyIds": true,
+      "sameBase": true,
+      "prints": 13,
+      "kinds": [
+        "field-copy",
+        "field-copy"
+      ]
+    },
+    "tablet-returns-carry-the-issued-base": {
+      "baseEqualsCopy": [
+        true,
+        true
+      ],
+      "returnedBy": [
+        "Tablet 1",
+        "Tablet 2"
+      ]
+    },
+    "first-return-is-taken": {
+      "message": "The field copy from Tablet 1 was brought back at <TIME>. Taken from the field copy: Daily site reports, Punch list. Kept from this device: none. Changed on both, both versions kept for your choice: none. The same on both: 11 sections.",
+      "versions": {
+        "rfi": "",
+        "dsr": "SITE-A",
+        "punch": "Sam (tablet 1)"
+      },
+      "awaiting": 0,
+      "kept": 0
+    },
+    "second-return-sentence": {
+      "message": "The field copy from Tablet 2 was brought back at <TIME>. Taken from the field copy: RFI register. Kept from this device: none. Changed on both, both versions kept for your choice: Daily site reports, Punch list. The same on both: 10 sections."
+    },
+    "second-return-tables": {
+      "panels": [
+        {
+          "section": "daily-site-reports",
+          "rows": [
+            [
+              "Report 1 site id",
+              "SITE-A",
+              "SITE-B"
+            ]
+          ]
+        },
+        {
+          "section": "punch-list",
+          "rows": [
+            [
+              "Task 1 assignee",
+              "Sam (tablet 1)",
+              "Kim (tablet 2)"
+            ]
+          ]
+        }
+      ]
+    },
+    "second-return-office-worksheet": {
+      "versions": {
+        "rfi": "2026-11-05",
+        "dsr": "SITE-A",
+        "punch": "Sam (tablet 1)"
+      }
+    },
+    "result-says-both-waiting": {
+      "waiting": "2 sections are waiting for your choice. 2 kept copies on this device.",
+      "issues": [
+        "Daily site reports was changed differently on this device and in the field copy from Tablet 2; both versions are kept until you choose one.",
+        "Punch list was changed differently on this device and in the field copy from Tablet 2; both versions are kept until you choose one."
+      ]
+    },
+    "choices-keep-every-version": {
+      "versions": {
+        "rfi": "2026-11-05",
+        "dsr": "SITE-B",
+        "punch": "Sam (tablet 1)"
+      },
+      "keptLines": [
+        "Daily site reports: the field copy's version, chosen, from Tablet 2",
+        "Punch list: a version not chosen, kept, from Tablet 2",
+        "Daily site reports: a version not chosen, kept, from Office"
+      ],
+      "stored": [
+        "daily-site-reports:chosen:SITE-B",
+        "punch-list:not-chosen:Kim (tablet 2)",
+        "daily-site-reports:not-chosen:SITE-A"
+      ]
+    },
+    "observation-the-kept-copies-cannot-be-opened-or-restored": {
+      "controlsInTheKeptList": 0,
+      "listShowsContent": false
+    },
+    "same-return-again-adds-nothing": {
+      "message": "The field copy from Tablet 2 was brought back at <TIME>. Taken from the field copy: none. Kept from this device: Punch list. Changed on both, both versions kept for your choice: none. The same on both: 12 sections.",
+      "awaiting": 0,
+      "kept": 3
+    },
+    "other-return-again-adds-nothing": {
+      "message": "The field copy from Tablet 1 was brought back at <TIME>. Taken from the field copy: none. Kept from this device: RFI register, Daily site reports. Changed on both, both versions kept for your choice: none. The same on both: 11 sections.",
+      "awaiting": 0,
+      "kept": 3
+    },
+    "reload-keeps-the-copies": {
+      "keptLines": [
+        "Daily site reports: the field copy's version, chosen, from Tablet 2",
+        "Punch list: a version not chosen, kept, from Tablet 2",
+        "Daily site reports: a version not chosen, kept, from Office"
+      ],
+      "stored": [
+        "daily-site-reports:chosen:SITE-B",
+        "punch-list:not-chosen:Kim (tablet 2)",
+        "daily-site-reports:not-chosen:SITE-A"
+      ],
+      "waiting": "No section is waiting for a choice. 3 kept copies on this device."
+    },
+    "restore-on-a-fresh-device-keeps-the-copies": {
+      "versions": {
+        "rfi": "2026-11-05",
+        "dsr": "SITE-B",
+        "punch": "Sam (tablet 1)"
+      },
+      "keptLines": [
+        "Daily site reports: the field copy's version, chosen, from Tablet 2",
+        "Punch list: a version not chosen, kept, from Tablet 2",
+        "Daily site reports: a version not chosen, kept, from Office"
+      ]
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "two-copies-from-one-base",
+          "pass": true
+        },
+        {
+          "id": "tablet-returns-carry-the-issued-base",
+          "pass": true
+        },
+        {
+          "id": "first-return-is-taken",
+          "pass": true
+        },
+        {
+          "id": "second-return-sentence",
+          "pass": true
+        },
+        {
+          "id": "second-return-tables",
+          "pass": true
+        },
+        {
+          "id": "second-return-office-worksheet",
+          "pass": true
+        },
+        {
+          "id": "result-says-both-waiting",
+          "pass": true
+        },
+        {
+          "id": "choices-keep-every-version",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    keptLines: [\n      \"Daily site reports: the field copy's version, chosen, from Tablet 2\",\n      'Punch list: a version not chosen, kept, from Tablet 2',\n-     'Daily site reports: a version not chosen, kept, from Office'\n    ],\n    stored: [\n      'daily-site-reports:chosen:SITE-B',\n      'punch-list:not-chosen:Kim (tablet 2)',\n-     'daily-site-reports:not-chosen:SITE-A'\n    ],\n    versions: {\n      dsr: 'SITE-B',\n      punch: 'Sam (tablet 1)',\n      rfi: '2026-11-05'\n"
+        },
+        {
+          "id": "observation-the-kept-copies-cannot-be-opened-or-restored",
+          "pass": true
+        },
+        {
+          "id": "same-return-again-adds-nothing",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    awaiting: 0,\n+   kept: 2,\n-   kept: 3,\n    message: 'The field copy from Tablet 2 was brought back at <TIME>. Taken from the field copy: none. Kept from this device: Punch list. Changed on both, both versions kept for your choice: none. The same on both: 12 sections.'\n  }\n"
+        },
+        {
+          "id": "other-return-again-adds-nothing",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    awaiting: 0,\n+   kept: 2,\n-   kept: 3,\n    message: 'The field copy from Tablet 1 was brought back at <TIME>. Taken from the field copy: none. Kept from this device: RFI register, Daily site reports. Changed on both, both versions kept for your choice: none. The same on both: 11 sections.'\n  }\n"
+        },
+        {
+          "id": "reload-keeps-the-copies",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    keptLines: [\n      \"Daily site reports: the field copy's version, chosen, from Tablet 2\",\n      'Punch list: a version not chosen, kept, from Tablet 2',\n-     'Daily site reports: a version not chosen, kept, from Office'\n    ],\n    stored: [\n      'daily-site-reports:chosen:SITE-B',\n      'punch-list:not-chosen:Kim (tablet 2)',\n-     'daily-site-reports:not-chosen:SITE-A'\n    ],\n+   waiting: 'No section is waiting for a choice. 2 kept copies on this device.'\n-   waiting: 'No section is waiting for a choice. 3 kept copies on this device.'\n  }\n"
+        },
+        {
+          "id": "restore-on-a-fresh-device-keeps-the-copies",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    keptLines: [\n      \"Daily site reports: the field copy's version, chosen, from Tablet 2\",\n      'Punch list: a version not chosen, kept, from Tablet 2',\n-     'Daily site reports: a version not chosen, kept, from Office'\n    ],\n    versions: {\n      dsr: 'SITE-B',\n      punch: 'Sam (tablet 1)',\n      rfi: '2026-11-05'\n"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-choice-drops-the-version-not-chosen/desktop-1280x800/02-office-second-return.png",
+          "label": "Office: tablet 2's return brought back after tablet 1's; the daily site report and the punch list changed on both, side by side, both versions kept",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 128486,
+          "sha256": "be9749a7ec43d4ce86a4d4cc193d053342798cd40bc0f8171d68601e4a4fa4c7",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-choice-drops-the-version-not-chosen/desktop-1280x800/03-office-kept-after-choices.png",
+          "label": "Office: the punch list kept as it was, the daily site report from tablet 2; the version not used in each case is in the kept copies",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 145342,
+          "sha256": "71334ba83fe2665a8a06437cf817ea02bc268149b6273026236e4072ba732ab0",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "found": {},
+      "failure": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "two-copies-from-one-base",
+          "pass": true
+        },
+        {
+          "id": "tablet-returns-carry-the-issued-base",
+          "pass": true
+        },
+        {
+          "id": "first-return-is-taken",
+          "pass": true
+        },
+        {
+          "id": "second-return-sentence",
+          "pass": true
+        },
+        {
+          "id": "second-return-tables",
+          "pass": true
+        },
+        {
+          "id": "second-return-office-worksheet",
+          "pass": true
+        },
+        {
+          "id": "result-says-both-waiting",
+          "pass": true
+        },
+        {
+          "id": "choices-keep-every-version",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    keptLines: [\n      \"Daily site reports: the field copy's version, chosen, from Tablet 2\",\n      'Punch list: a version not chosen, kept, from Tablet 2',\n-     'Daily site reports: a version not chosen, kept, from Office'\n    ],\n    stored: [\n      'daily-site-reports:chosen:SITE-B',\n      'punch-list:not-chosen:Kim (tablet 2)',\n-     'daily-site-reports:not-chosen:SITE-A'\n    ],\n    versions: {\n      dsr: 'SITE-B',\n      punch: 'Sam (tablet 1)',\n      rfi: '2026-11-05'\n"
+        },
+        {
+          "id": "observation-the-kept-copies-cannot-be-opened-or-restored",
+          "pass": true
+        },
+        {
+          "id": "same-return-again-adds-nothing",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    awaiting: 0,\n+   kept: 2,\n-   kept: 3,\n    message: 'The field copy from Tablet 2 was brought back at <TIME>. Taken from the field copy: none. Kept from this device: Punch list. Changed on both, both versions kept for your choice: none. The same on both: 12 sections.'\n  }\n"
+        },
+        {
+          "id": "other-return-again-adds-nothing",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    awaiting: 0,\n+   kept: 2,\n-   kept: 3,\n    message: 'The field copy from Tablet 1 was brought back at <TIME>. Taken from the field copy: none. Kept from this device: RFI register, Daily site reports. Changed on both, both versions kept for your choice: none. The same on both: 11 sections.'\n  }\n"
+        },
+        {
+          "id": "reload-keeps-the-copies",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    keptLines: [\n      \"Daily site reports: the field copy's version, chosen, from Tablet 2\",\n      'Punch list: a version not chosen, kept, from Tablet 2',\n-     'Daily site reports: a version not chosen, kept, from Office'\n    ],\n    stored: [\n      'daily-site-reports:chosen:SITE-B',\n      'punch-list:not-chosen:Kim (tablet 2)',\n-     'daily-site-reports:not-chosen:SITE-A'\n    ],\n+   waiting: 'No section is waiting for a choice. 2 kept copies on this device.'\n-   waiting: 'No section is waiting for a choice. 3 kept copies on this device.'\n  }\n"
+        },
+        {
+          "id": "restore-on-a-fresh-device-keeps-the-copies",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    keptLines: [\n      \"Daily site reports: the field copy's version, chosen, from Tablet 2\",\n      'Punch list: a version not chosen, kept, from Tablet 2',\n-     'Daily site reports: a version not chosen, kept, from Office'\n    ],\n    versions: {\n      dsr: 'SITE-B',\n      punch: 'Sam (tablet 1)',\n      rfi: '2026-11-05'\n"
+        }
+      ],
+      "screenshots": [],
+      "found": {},
+      "failure": null
+    }
+  ],
+  "browserErrors": [],
+  "break": {
+    "variant": "choice-drops-the-version-not-chosen",
+    "layer": "choosing a version (fieldCopies.ts)",
+    "why": "using the field copy's version no longer keeps this device's version",
+    "predictedToFail": [
+      "choices-keep-every-version",
+      "other-return-again-adds-nothing",
+      "reload-keeps-the-copies",
+      "restore-on-a-fresh-device-keeps-the-copies",
+      "same-return-again-adds-nothing"
+    ],
+    "edits": [
+      {
+        "file": "src/studio/industries/construction/fieldCopies.ts",
+        "find": "return { ...next, fieldKept: [...next.fieldKept.map(mark(\"chosen\")), replaced] };",
+        "replace": "return { ...next, fieldKept: next.fieldKept.map(mark(\"chosen\")) };"
+      }
+    ],
+    "servedModuleChangedBeforeFirstPageLoad": true,
+    "diffWhileBroken": "diff --git a/src/studio/industries/construction/fieldCopies.ts b/src/studio/industries/construction/fieldCopies.ts\nindex dd68be803..d01c35c0c 100644\n--- a/src/studio/industries/construction/fieldCopies.ts\n+++ b/src/studio/industries/construction/fieldCopies.ts\n@@ -184,7 +184,7 @@ export function resolveFieldConflict(form: ConstructionForm, keptId: string, cho\n   if (choice === \"this-device\") return { ...form, fieldKept: form.fieldKept.map(mark(\"not-chosen\")) };\n   const replaced: Kept = { keptId: newId(), sectionId: entry.sectionId, state: \"not-chosen\", from: deviceName(form), keptAt: now, resolvedAt: now, value: fieldSectionText(form, entry.sectionId) };\n   const next = withSection(form, entry.sectionId, JSON.parse(entry.value) as Record<string, unknown>);\n-  return { ...next, fieldKept: [...next.fieldKept.map(mark(\"chosen\")), replaced] };\n+  return { ...next, fieldKept: next.fieldKept.map(mark(\"chosen\")) };\n }\n \n const ROW_LABELS: Record<string, string> = {",
+    "restored": [
+      {
+        "file": "src/studio/industries/construction/fieldCopies.ts",
+        "originalSha256": "b8b6a1bd5b1b57d904c3773f18890b4be5cdcecc7d904d3b438027b29694a6ab",
+        "restoredSha256": "b8b6a1bd5b1b57d904c3773f18890b4be5cdcecc7d904d3b438027b29694a6ab",
+        "identical": true,
+        "blob": "dd68be803b855e881b3b2ddaa8cdc642ab09af64",
+        "headBlob": "dd68be803b855e881b3b2ddaa8cdc642ab09af64"
+      }
+    ],
+    "perRun": [
+      {
+        "name": "desktop-1280x800",
+        "predictedToFail": [
+          "choices-keep-every-version",
+          "other-return-again-adds-nothing",
+          "reload-keeps-the-copies",
+          "restore-on-a-fresh-device-keeps-the-copies",
+          "same-return-again-adds-nothing"
+        ],
+        "failedChecks": [
+          "choices-keep-every-version",
+          "other-return-again-adds-nothing",
+          "reload-keeps-the-copies",
+          "restore-on-a-fresh-device-keeps-the-copies",
+          "same-return-again-adds-nothing"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "passedChecks": 8,
+        "totalChecks": 13,
+        "threw": null
+      },
+      {
+        "name": "tablet-834x1112",
+        "predictedToFail": [
+          "choices-keep-every-version",
+          "other-return-again-adds-nothing",
+          "reload-keeps-the-copies",
+          "restore-on-a-fresh-device-keeps-the-copies",
+          "same-return-again-adds-nothing"
+        ],
+        "failedChecks": [
+          "choices-keep-every-version",
+          "other-return-again-adds-nothing",
+          "reload-keeps-the-copies",
+          "restore-on-a-fresh-device-keeps-the-copies",
+          "same-return-again-adds-nothing"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "passedChecks": 8,
+        "totalChecks": 13,
+        "threw": null
+      }
+    ]
+  },
+  "completedAt": "2026-11-09T11:34:09.767Z",
+  "result": "EXPECTED-RED-CONFIRMED"
+}
