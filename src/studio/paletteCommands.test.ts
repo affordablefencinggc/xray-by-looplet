@@ -228,3 +228,16 @@ test("words in other scripts still match by their start, and project content is 
   assert.equal(searchCommands("план", content).filter((c) => c.group === "In this project")[0]?.id, "document-d1", "a Cyrillic drawing name is found by the start of its first word");
   assert.deepEqual(searchCommands("page 2", { ...content, sheets: [{ pageIndex: 0, name: "Ground floor" }, { pageIndex: 1, name: "Site" }] }).map((c) => c.id), ["sheet-d1-1"], "page 2 finds page 2 of the open drawing only");
 });
+
+// U-02 fix C8 (2026-11-10): WorkspaceDialog is safe against React's StrictMode (development only: effect, cleanup, effect). The element to return focus to was captured in every run of the effect, so the second run captured the dialog's own search box and closing
+// then focused a detached input: on the dev server focus fell to the page body after every dialog (the production build was right). It is now captured once, the dialog is opened only if it is not open already, and focus returns only when the dialog has really left the page
+// (the simulated unmount of StrictMode leaves it connected). Pinned on the source; the behaviour is proved in a browser on BOTH the dev server and the production build (proof/growth/2026-11-10-u02-fix).
+test("WorkspaceDialog captures the opener once, opens once, and returns focus only when it has left the page (C8)", () => {
+  const source = read("./WorkspaceDialog.tsx");
+  assert.match(source, /const opener = useRef<HTMLElement \| null \| undefined>\(undefined\);/, "the opener lives in a ref");
+  assert.match(source, /if \(opener\.current === undefined\) opener\.current = /, "captured on the first run only");
+  assert.match(source, /if \(dialog && !dialog\.open\) dialog\.showModal\(\);/, "opened only if not open already");
+  assert.match(source, /queueMicrotask\(\(\) => \{ if \(dialog && !dialog\.isConnected\) back\?\.focus\(\); \}\);/, "focus returns only when the dialog has left the page");
+  assert.ok(!/const old = document\.activeElement/.test(source), "no per-run capture of the active element");
+  assert.ok(!/ref\.current\?\.close\(\)/.test(source), "no close() on a ref that React has already cleared");
+});
