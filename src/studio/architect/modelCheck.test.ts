@@ -38,7 +38,9 @@ test("walls overlapping along one line are reported with the length; walls that 
   assert.deepEqual(overlap.map(i => i.code), ["overlapping-walls"]);
   assert.match(overlap[0].message, /overlap for 2000 mm/);
   assert.deepEqual(checkModel(project([wall("a", [0, 0], [5000, 0]), wall("b", [5000, 0], [8000, 0])])), [], "end to end is fine");
-  assert.deepEqual(checkModel(project([wall("a", [0, 0], [5000, 0]), wall("b", [0, 100], [5000, 100])])), [], "parallel but apart is fine");
+  // The walls here are 110 mm thick, so centre lines 100 mm apart is NOT "apart": the solids share a 10 mm strip (0.05 m2) and are reported by the wall-solids test further down.
+  // This control used 100 mm before that test existed; walls whose centre lines are 300 mm apart really are apart.
+  assert.deepEqual(checkModel(project([wall("a", [0, 0], [5000, 0]), wall("b", [0, 300], [5000, 300])])), [], "parallel but apart is fine");
 });
 
 test("a demolished wall and the new wall that replaces it may share a line", () => {
@@ -261,4 +263,70 @@ test("the numbers a finding reports are the numbers the quantities hold: a wall 
   const issues = checkModel(project([tall, low]));
   assert.equal(issues[0].code, "duplicate-wall");
   assert.deepEqual([issues[0].numbers?.listedM2, issues[0].numbers?.drawnM2], [27, 15], "listed 15.0 + 12.0 m2; the 2400 mm wall lies inside the 3000 mm wall, so 15.0 m2 is drawn");
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Q-04 (wall solids): walls whose solids overlap although they do not lie on one line. The first overlap test only compared walls on ONE line (within 1 mm).
+// The arithmetic is written out next to each case; the footprint of a wall is its centre line widened by its thickness, with square ends.
+// ---------------------------------------------------------------------------------------------------------------------------------
+const thick = (id: string, thickness: number) => [{ id: "l-" + id, name: "Brickwork", thickness, kind: "solid", hatch: "brick", densityKgM3: null, rateM2: null, supplierReference: "", rateRevision: "", wastePercent: 0 }] as unknown as Wall["layers"];
+const wallT = (id: string, a: [number, number], b: [number, number], thickness = 200, extra: Partial<Wall> = {}) => wall(id, a, b, { layers: thick(id, thickness), ...extra });
+
+test("a wall parallel to another with its centre line 100 mm off is reported with the shared area, in words and numbers", () => {
+  // Two 200 mm walls, 6000 mm long, centre lines 100 mm apart: they share a strip 200 - 100 = 100 mm deep over 6000 mm = 600000 mm2 = 0.60 m2.
+  const issues = checkModel(project([wallT("south", [0, 0], [6000, 0]), wallT("parallel", [0, 100], [6000, 100])]));
+  assert.deepEqual(codes(issues), ["overlapping-wall-solids"]);
+  assert.deepEqual(issues[0].elements, ["south", "parallel"]);
+  assert.match(issues[0].message, /^Walls "south" and "parallel" on level Ground do not lie on one line, but their solids overlap: they share 0\.60 m2 of plan along 6000 mm/);
+  assert.match(issues[0].message, /centre lines are 100 mm apart and the walls are 200 mm and 200 mm thick/);
+  assert.match(issues[0].message, /Move one so their centre lines are at least 200 mm apart \(they then only touch\), or delete one\./);
+  assert.deepEqual([issues[0].numbers?.sharedM2, issues[0].numbers?.sharedLengthMm, issues[0].numbers?.centreLinesApartMm], [0.6, 6000, 100]);
+});
+
+test("a wall 2 mm off the line of another (so the old 1 mm line test skips it) is reported: 198 mm of depth over 3000 mm = 0.59 m2", () => {
+  // y in [-100, 100] and y in [-98, 102] share y in [-98, 100] = 198 mm; 198 * 3000 = 594000 mm2 = 0.594 m2, shown as 0.59.
+  const issues = checkModel(project([wallT("east", [0, 0], [3000, 0]), wallT("near", [0, 2], [3000, 2])]));
+  assert.deepEqual(codes(issues), ["overlapping-wall-solids"]);
+  assert.match(issues[0].message, /share 0\.59 m2 of plan along 3000 mm/);
+  assert.equal(issues[0].numbers?.sharedM2, 0.594);
+});
+
+test("walls on ONE line keep the old finding and are not reported twice", () => {
+  const issues = checkModel(project([wallT("a", [0, 0], [5000, 0]), wallT("b", [3000, 0], [8000, 0])]));
+  assert.deepEqual(codes(issues), ["overlapping-walls"]);
+  assert.deepEqual(codes(checkModel(project([wallT("a", [0, 0], [5000, 0]), wallT("a2", [0, 0], [5000, 0])]))), ["duplicate-wall"]);
+});
+
+test("walls that only touch, sit apart, meet at a corner, a T or a cross, or kink a little are NOT reported", () => {
+  const none = (walls: Wall[], why: string) => assert.deepEqual(checkModel(project(walls)), [], why);
+  none([wallT("a", [0, 0], [5000, 0]), wallT("b", [0, 200], [5000, 200])], "200 mm walls with centre lines 200 mm apart touch face to face: shared area 0");
+  none([wallT("a", [0, 0], [5000, 0]), wallT("b", [0, 300], [5000, 300])], "centre lines 300 mm apart: 100 mm of air between 200 mm walls");
+  none([wallT("a", [0, 0], [5000, 0]), wallT("b", [5000, 0], [5000, 4000])], "an L corner shares 100 x 100 mm = 0.01 m2: a junction");
+  none([wallT("a", [0, 0], [5000, 0]), wallT("b", [2500, 0], [2500, 4000])], "a T shares 200 x 100 mm = 0.02 m2: a junction");
+  none([wallT("a", [0, 0], [5000, 0]), wallT("b", [2500, -2000], [2500, 2000])], "a cross shares 200 x 200 mm = 0.04 m2: a junction");
+  none([wallT("a", [0, 0], [5000, 0]), wallT("b", [5000, 0], [5000 + 5000 * Math.cos(4 * Math.PI / 180), 5000 * Math.sin(4 * Math.PI / 180)])], "a 4 degree kink shares about 0.00035 m2");
+  none([wallT("a", [0, 0], [2000, 0]), wallT("b", [2500, 0], [5000, 0])], "one line, apart along it");
+  none([wallT("a", [0, 0], [2500, 0]), wallT("b", [2500, 0], [5000, 0])], "one line, end to end");
+});
+
+test("a demolished wall and the new wall that replaces it may sit off each other's line too (a wall moved by 100 mm in an alteration)", () => {
+  const lifecycle = (status: string) => ({ status }) as unknown as Wall["lifecycle"];
+  assert.deepEqual(checkModel(project([wallT("old", [0, 0], [6000, 0], 200, { lifecycle: lifecycle("demolished") }), wallT("new", [0, 100], [6000, 100], 200, { lifecycle: lifecycle("new") })])), []);
+  // Two existing walls drawn like that are not a replacement and are reported.
+  assert.deepEqual(codes(checkModel(project([wallT("a", [0, 0], [6000, 0]), wallT("b", [0, 100], [6000, 100])]))), ["overlapping-wall-solids"]);
+});
+
+test("walls on different levels are not compared", () => {
+  const p = project([wallT("a", [0, 0], [6000, 0]), wallT("b", [0, 100], [6000, 100], 200, { levelId: "lvl-2" })]);
+  p.levels = [...p.levels, { id: "lvl-2", name: "First", elevation: 2700, height: 2700 }];
+  assert.deepEqual(checkModel(p), []);
+});
+
+test("a sound room with a parallel inner wall a full thickness away still reports nothing, and the overlap is reported next to other findings", () => {
+  const sound = [...box(), wall("inner", [0, 1000], [5000, 1000])];
+  assert.deepEqual(checkModel(project(sound, [room("r", "Studio", [2500, 2000])])), []);
+  const mixed = [...box(), wall("shadow", [0, 60], [5000, 60])];
+  const issues = checkModel(project(mixed, [room("r", "Studio", [2500, 2000])]));
+  assert.deepEqual(codes(issues), ["overlapping-wall-solids"], "110 mm walls with centre lines 60 mm apart share 110 - 60 = 50 mm over 5000 mm = 0.25 m2");
+  assert.match(issues[0].message, /share 0\.25 m2 of plan along 5000 mm/);
 });

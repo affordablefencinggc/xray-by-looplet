@@ -1,0 +1,67 @@
+{
+  "schema": "xray.fix-wall-solids-predictions/v1",
+  "written": "2026-11-09, before any break was run; committed before the first run",
+  "note": "Each break is one change, run alone against src/studio/architect/wallFootprintOverlap.test.ts and modelCheck.test.ts, restored byte for byte, never committed. 'red' lists the NEW tests (keys below) predicted to fail; every other new test is predicted to stay green. Older tests of modelCheck.test.ts are not predicted one by one: for the breaks that make walls that merely sit apart reportable they are expected to go red as a side effect and are only counted.",
+  "tests": {
+    "W1": "two 200 mm walls whose centre lines are 100 mm apart",
+    "W2": "a wall only 2 mm off the line of another",
+    "W3": "a shorter wall beside a longer one",
+    "W4": "walls of different thickness: the depth",
+    "W5": "the result does not depend on the direction",
+    "W6": "it is not tied to the axes",
+    "W7": "walls a few degrees off parallel",
+    "W8": "walls that only touch face to face",
+    "W9": "walls that sit apart are not an overlap",
+    "W10": "a corner, a T and a cross are junctions",
+    "W11": "a slight kink where two walls meet",
+    "W12": "the limits are the documented ones",
+    "W13": "a wall shorter than 1 mm is not judged",
+    "W14": "the finding names both walls",
+    "W15": "for walls of different thickness the distance",
+    "M1": "a wall parallel to another with its centre line 100 mm off",
+    "M2": "a wall 2 mm off the line of another (so the old",
+    "M3": "walls on ONE line keep the old finding",
+    "M4": "walls that only touch, sit apart, meet at a corner",
+    "M5": "a demolished wall and the new wall that replaces it may sit off",
+    "M6": "walls on different levels are not compared",
+    "M7": "a sound room with a parallel inner wall"
+  },
+  "breaks": {
+    "limit-90": {
+      "what": "wallFootprintOverlap.ts: PARALLEL_LIMIT_DEG = 5 becomes 90, so corners, Ts and crosses are judged too",
+      "file": "src/studio/architect/wallFootprintOverlap.ts", "from": "export const PARALLEL_LIMIT_DEG = 5;", "to": "export const PARALLEL_LIMIT_DEG = 90;",
+      "red": ["W10", "W12", "M4"],
+      "why": "the corner (0.01 m2), T (0.02 m2) and cross (0.04 m2) reach the area test and the corner and T pass it (>= 0.01); W11 stays green because a 4 degree kink shares only 0.00035 m2; older tests may also go red where a design has a T joint of thick walls (not predicted)"
+    },
+    "no-minimum": {
+      "what": "wallFootprintOverlap.ts: MIN_SHARED_M2 = 0.01 becomes 0, so walls that touch or sit apart (shared area 0) and slivers are reported",
+      "file": "src/studio/architect/wallFootprintOverlap.ts", "from": "export const MIN_SHARED_M2 = 0.01;", "to": "export const MIN_SHARED_M2 = 0;",
+      "red": ["W8", "W9", "W11", "W12", "M4", "M7"],
+      "why": "area 0 passes a >= 0 test; W10 stays green because its walls are 45 and 90 degrees apart and the angle test comes first; older tests with two parallel walls apart (every closed room has two) are expected to go red as a side effect"
+    },
+    "half-area": {
+      "what": "wallFootprintOverlap.ts: the shared area is divided by 2e6 instead of 1e6",
+      "file": "src/studio/architect/wallFootprintOverlap.ts", "from": "const sharedM2 = polygonArea(shared) / 1e6;", "to": "const sharedM2 = polygonArea(shared) / 2e6;",
+      "red": ["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W14", "M1", "M2", "M7"],
+      "why": "every test that reads the area; W15 reads only the distance and the instruction; M3 to M6 read codes only"
+    },
+    "no-hook-in": {
+      "what": "modelCheck.ts: the new finding is never pushed (if (false && solids))",
+      "file": "src/studio/architect/modelCheck.ts", "from": "if (solids) issues.push(", "to": "if (false && solids) issues.push(",
+      "red": ["M1", "M2", "M5", "M7"],
+      "why": "the module's own tests (W*) do not go through the check and stay green; M3, M4 and M6 expect no new finding"
+    },
+    "touching-distance-wrong": {
+      "what": "wallFootprintOverlap.ts: the distance that makes the walls only touch is the sum of the thicknesses instead of half of it",
+      "file": "src/studio/architect/wallFootprintOverlap.ts", "from": "clear = (ta + tb) / 2;", "to": "clear = ta + tb;",
+      "red": ["W14", "W15", "M1"],
+      "why": "only the message and touchingAtMm carry it; M2 and M7 check the area and the stretch only"
+    },
+    "length-halved": {
+      "what": "wallFootprintOverlap.ts: the reported stretch is half of what it is",
+      "file": "src/studio/architect/wallFootprintOverlap.ts", "from": "sharedLengthMm: r4(hi - lo),", "to": "sharedLengthMm: r4((hi - lo) / 2),",
+      "red": ["W1", "W2", "W3", "W5", "W6", "W14", "M1", "M2", "M7"],
+      "why": "every test that reads the stretch (W7 and W4 read only area/angle)"
+    }
+  }
+}

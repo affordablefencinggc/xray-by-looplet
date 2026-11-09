@@ -1,0 +1,217 @@
+{
+  "schema": "xray.fix-wall-solids-breaks/v1",
+  "baseline": {
+    "exit": 0,
+    "tests": 46,
+    "fail": 0,
+    "red": []
+  },
+  "results": [
+    {
+      "name": "limit-90",
+      "what": "wallFootprintOverlap.ts: PARALLEL_LIMIT_DEG = 5 becomes 90, so corners, Ts and crosses are judged too",
+      "file": "src/studio/architect/wallFootprintOverlap.ts",
+      "blobBefore": "666034fbffeaca528244a89e05be1c0281171613",
+      "blobWithBreak": "02d23d23d50fe29ab6b9b94c9769099721000391",
+      "blobAfterRestore": "666034fbffeaca528244a89e05be1c0281171613",
+      "restoredByteForByte": true,
+      "tests": 46,
+      "failing": 4,
+      "newRed": [
+        "M4",
+        "W10",
+        "W12"
+      ],
+      "predicted": [
+        "W10",
+        "W12",
+        "M4"
+      ],
+      "predictedButGreen": [],
+      "redButNotPredicted": [],
+      "olderTestsRed": 1,
+      "olderTitles": [
+        "a gap smaller than half the wall thickness is closed by the walls themselves, and so is a corner that overshoots"
+      ],
+      "asPredicted": true
+    },
+    {
+      "name": "no-minimum",
+      "what": "wallFootprintOverlap.ts: MIN_SHARED_M2 = 0.01 becomes 0, so walls that touch or sit apart (shared area 0) and slivers are reported",
+      "file": "src/studio/architect/wallFootprintOverlap.ts",
+      "blobBefore": "666034fbffeaca528244a89e05be1c0281171613",
+      "blobWithBreak": "c56b2d71e25ab3b7f8fff60d6275fc608c268327",
+      "blobAfterRestore": "666034fbffeaca528244a89e05be1c0281171613",
+      "restoredByteForByte": true,
+      "tests": 46,
+      "failing": 17,
+      "newRed": [
+        "M4",
+        "M7",
+        "W11",
+        "W12",
+        "W8",
+        "W9"
+      ],
+      "predicted": [
+        "W8",
+        "W9",
+        "W11",
+        "W12",
+        "M4",
+        "M7"
+      ],
+      "predictedButGreen": [],
+      "redButNotPredicted": [],
+      "olderTestsRed": 11,
+      "olderTitles": [
+        "a sound closed room reports nothing",
+        "walls overlapping along one line are reported with the length; walls that only meet at an end are not",
+        "a room with a wall missing on one side is open and names the side; a room with no walls says so",
+        "a room on another level is not judged by this level's walls",
+        "a room that looks closed to the four-direction test but is open at a corner is found, with the break named in mm",
+        "a gap smaller than half the wall thickness is closed by the walls themselves, and so is a corner that overshoots",
+        "a wall that stops short of the BODY of another wall (a T junction that does not touch) is measured against that wall",
+        "the demonstration design reports nothing",
+        "a room tag placed inside a wall is named, not reported as an open room",
+        "a room outside every floor slab is named when slabs exist; a design with no slabs at all is not nagged",
+        "a demolished wall no longer encloses a room, even though the app still draws it"
+      ],
+      "asPredicted": true
+    },
+    {
+      "name": "half-area",
+      "what": "wallFootprintOverlap.ts: the shared area is divided by 2e6 instead of 1e6",
+      "file": "src/studio/architect/wallFootprintOverlap.ts",
+      "blobBefore": "666034fbffeaca528244a89e05be1c0281171613",
+      "blobWithBreak": "bb8435965656dadc6e9cee1d78208847d29406c1",
+      "blobAfterRestore": "666034fbffeaca528244a89e05be1c0281171613",
+      "restoredByteForByte": true,
+      "tests": 46,
+      "failing": 11,
+      "newRed": [
+        "M1",
+        "M2",
+        "M7",
+        "W1",
+        "W14",
+        "W2",
+        "W3",
+        "W4",
+        "W5",
+        "W6",
+        "W7"
+      ],
+      "predicted": [
+        "W1",
+        "W2",
+        "W3",
+        "W4",
+        "W5",
+        "W6",
+        "W7",
+        "W14",
+        "M1",
+        "M2",
+        "M7"
+      ],
+      "predictedButGreen": [],
+      "redButNotPredicted": [],
+      "olderTestsRed": 0,
+      "olderTitles": [],
+      "asPredicted": true
+    },
+    {
+      "name": "no-hook-in",
+      "what": "modelCheck.ts: the new finding is never pushed (if (false && solids))",
+      "file": "src/studio/architect/modelCheck.ts",
+      "blobBefore": "d0e1a31421c4ecd6a2e6de389d9b86fe3392c215",
+      "blobWithBreak": "79cb7815142b615a61f7b4041e5c4ada9c0a08e6",
+      "blobAfterRestore": "d0e1a31421c4ecd6a2e6de389d9b86fe3392c215",
+      "restoredByteForByte": true,
+      "tests": 46,
+      "failing": 4,
+      "newRed": [
+        "M1",
+        "M2",
+        "M5",
+        "M7"
+      ],
+      "predicted": [
+        "M1",
+        "M2",
+        "M5",
+        "M7"
+      ],
+      "predictedButGreen": [],
+      "redButNotPredicted": [],
+      "olderTestsRed": 0,
+      "olderTitles": [],
+      "asPredicted": true
+    },
+    {
+      "name": "touching-distance-wrong",
+      "what": "wallFootprintOverlap.ts: the distance that makes the walls only touch is the sum of the thicknesses instead of half of it",
+      "file": "src/studio/architect/wallFootprintOverlap.ts",
+      "blobBefore": "666034fbffeaca528244a89e05be1c0281171613",
+      "blobWithBreak": "0447690b3b7aa3720c47d51e6b5151fc9dafd7b3",
+      "blobAfterRestore": "666034fbffeaca528244a89e05be1c0281171613",
+      "restoredByteForByte": true,
+      "tests": 46,
+      "failing": 3,
+      "newRed": [
+        "M1",
+        "W14",
+        "W15"
+      ],
+      "predicted": [
+        "W14",
+        "W15",
+        "M1"
+      ],
+      "predictedButGreen": [],
+      "redButNotPredicted": [],
+      "olderTestsRed": 0,
+      "olderTitles": [],
+      "asPredicted": true
+    },
+    {
+      "name": "length-halved",
+      "what": "wallFootprintOverlap.ts: the reported stretch is half of what it is",
+      "file": "src/studio/architect/wallFootprintOverlap.ts",
+      "blobBefore": "666034fbffeaca528244a89e05be1c0281171613",
+      "blobWithBreak": "42e6ec8ad4559ea95e5398f8b3fc086667c3834a",
+      "blobAfterRestore": "666034fbffeaca528244a89e05be1c0281171613",
+      "restoredByteForByte": true,
+      "tests": 46,
+      "failing": 9,
+      "newRed": [
+        "M1",
+        "M2",
+        "M7",
+        "W1",
+        "W14",
+        "W2",
+        "W3",
+        "W5",
+        "W6"
+      ],
+      "predicted": [
+        "W1",
+        "W2",
+        "W3",
+        "W5",
+        "W6",
+        "W14",
+        "M1",
+        "M2",
+        "M7"
+      ],
+      "predictedButGreen": [],
+      "redButNotPredicted": [],
+      "olderTestsRed": 0,
+      "olderTitles": [],
+      "asPredicted": true
+    }
+  ]
+}
