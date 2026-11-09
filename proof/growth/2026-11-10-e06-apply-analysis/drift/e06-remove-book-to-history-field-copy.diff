@@ -1,0 +1,8 @@
+14c14
+< const resultPath = join(import.meta.dirname, red ? `e06-red${tag ? "-" + tag : ""}.json` : "e06.json");
+---
+> const resultPath = join(import.meta.dirname, red ? `e06-red${tag ? "-" + tag : ""}.json` : "e06-history-field-copy.json");
+38c38
+< const worksheet = (page) => page.evaluate(() => { for (const [k, v] of Object.entries(localStorage)) if (k.startsWith("xray:price-books:v1:")) { const l = JSON.parse(v); return { lines: l.worksheet.map((w) => [w.id, w.quantity]), lastRemoval: l.lastRemoval?.lines.length ?? 0 }; } return null; });
+---
+> const worksheet = (page) => page.evaluate(() => { for (const [k, v] of Object.entries(localStorage)) if (k.startsWith("xray:price-books:v1:")) { const l = JSON.parse(v); return { lines: l.worksheet.map((w) => [w.id, w.quantity]), lastRemoval: (l.removals?.at(-1) ?? l.lastRemoval)?.lines.length ?? 0 }; } return null; });

@@ -1,0 +1,49 @@
+--- proof/growth/2026-10-22-u02-command-palette/browser/u02-command-palette.mjs
++++ proof/growth/2026-11-08-u06-fix-ripple-header-derived/browser/u02-command-palette.mjs
+@@ -1,3 +1,8 @@
++// DERIVED COPY (U-06 fixes, 2026-11-08) of proof/growth/2026-10-22-u02-command-palette/browser/u02-command-palette.mjs: "journey updated for the new no-match wording". Exact change in diffs/u02-command-palette.mjs.diff.
++// The cited journey stops at its check 4: the palette's empty-result message was reworded by commit 982f80f56 (U-02, "find drawings, sheets, measured runs and takeoff items in the command list") from
++// 'No command matches "zzzz". Try a tab name such as Takeoff, Estimate or Checks.' to 'Nothing matches "zzzz". Try a tab name such as Takeoff, Estimate or Checks, or the name of a sheet, run or takeoff item.'
++// The one regular expression is updated to the new wording; nothing else differs, so the rest of the journey (it opens the palette from the header's Commands button and runs commands) is the cited one.
++// The clean function is written with character codes and the result file with JSON escapes, so that this file and its result stay ASCII (the only other differences).
+ import assert from "node:assert/strict";
+ import { execFileSync } from "node:child_process";
+ import { fileURLToPath } from "node:url";
+@@ -25,8 +30,10 @@
+   fixtures: Object.fromEntries(Object.entries(fixtures).map(([k, p]) => [k, { path: p, sha256: sha(readFileSync(join(repoRoot, p))) }])),
+   runs: [], screenshots: [], browserErrors: [], result: "RUNNING",
+ };
+-const clean = (t) => String(t ?? "").replace(/[–—]/g, "-").replace(/·/g, "|").replace(/×/g, "x")
+-  .replace(/→/g, "->").replace(/…/g, "...").replace(/[^\x09\x0A\x0D\x20-\x7E]/g, "?");
++// (the original replaces five typographic characters by ASCII and everything else outside printable ASCII by "?"; written here with character codes so that this file stays ASCII)
++const clean = (t) => String(t ?? "").split("").map((c) => { const n = c.charCodeAt(0); return n === 0x2013 || n === 0x2014 ? "-" : n === 0xb7 ? "|" : n === 0xd7 ? "x" : n === 0x2192 ? "->" : n === 0x2026 ? "..." : ((n >= 32 && n <= 126) || n === 9 || n === 10 || n === 13 ? c : "?"); }).join("");
++// The result file is written with every non-ASCII character as a JSON escape, so that it stays ASCII.
++const asciiJson = (value) => JSON.stringify(value, null, 2).split("").map((c) => (c.charCodeAt(0) > 126 ? String.fromCharCode(92) + "u" + c.charCodeAt(0).toString(16).padStart(4, "0") : c)).join("");
+ let browser = null;
+ // Provenance: the commit this run executed against and any uncommitted change to the code paths it exercises.
+ const SOURCE_PATHS = [
+@@ -118,7 +125,7 @@
+     await palette(page).waitFor({ timeout: 5000 });
+     await page.keyboard.type("zzzz");
+     await page.waitForTimeout(300);
+-    assert.match(await palette(page).innerText(), /No command matches "zzzz"\. Try a tab name such as Takeoff, Estimate or Checks\./);
++    assert.match(await palette(page).innerText(), /Nothing matches "zzzz"\. Try a tab name such as Takeoff, Estimate or Checks, or the name of a sheet, run or takeoff item\./);
+     await shot(page, vp.name, "03-no-match.png", "a search with no match says so and suggests tab names");
+     found["no match"] = "plain message";
+ 
+@@ -149,13 +156,13 @@
+   assert.deepEqual(evidence.browserErrors, [], "no browser errors");
+   evidence.result = "PASS";
+   evidence.finishedAt = new Date().toISOString();
+-  writeFileSync(resultPath, JSON.stringify(evidence, null, 2) + String.fromCharCode(10));
++  writeFileSync(resultPath, asciiJson(evidence) + String.fromCharCode(10));
+   console.log("U-02 PASS");
+ } catch (error) {
+   evidence.result = "FAIL";
+   evidence.failure = clean(error instanceof Error ? error.message : error);
+   evidence.finishedAt = new Date().toISOString();
+-  writeFileSync(resultPath, JSON.stringify(evidence, null, 2) + String.fromCharCode(10));
++  writeFileSync(resultPath, asciiJson(evidence) + String.fromCharCode(10));
+   console.error(evidence.failure);
+   process.exitCode = 1;
+ } finally {

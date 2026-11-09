@@ -1,0 +1,305 @@
+{
+  "schema": "xray.e06-analysis/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "green",
+  "startedAt": "2026-11-09T16:26:39.843Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "f8c8d53d5772d4096e1ed445f95f225bf86026e0",
+    "subject": "proof(E-06): journey diagnostic at the take-over wait, two more S7 captures, take-over probe, first attempt kept (S7 timeout at tablet and phone, cause not established)",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "stage": "S1",
+          "id": "six-priced-lines-on-revision-1-and-five-revisions-of-one-book",
+          "pass": true,
+          "detail": "A-POST@r1,A-RAIL@r1,A-PAL@r1,A-CAP@r1,A-GATE@r1,(none)@r1; E06 analysis rates has 5 revisions"
+        },
+        {
+          "stage": "S1",
+          "id": "the-worksheet-subtotal-is-the-arithmetic-of-the-fixture",
+          "pass": true,
+          "detail": "subtotal says \"Worksheet subtotals AUD 710.50 · tax excluded (10%) · 6 lines Subtotals sum roun\"; arithmetic 710.50 (qty x rate: 2x10 + 3x12 + 4x3 + 5x5 + 6x100 + 7x2.5)"
+        },
+        {
+          "stage": "S2",
+          "id": "the-preview-counts-are-three-change-and-three-cannot-be-applied",
+          "pass": true,
+          "detail": "3 will change · 3 cannot be applied · 0 manual · 0 already on revision 2"
+        },
+        {
+          "stage": "S2",
+          "id": "each-changing-line-shows-its-rate-arrow-from-the-fixture",
+          "pass": true,
+          "detail": "A-POST | Will change Rate 10.00 -> 11.50 (+1.5) Keep this line at its  | A-PAL | Will change Rate 3.00 -> 3.00 (+0) Keep this line at its curre | A-GATE | Will change Rate 100.00 -> 120.00 (+20) Keep this line at its"
+        },
+        {
+          "stage": "S2",
+          "id": "each-line-that-cannot-change-says-why-in-its-own-words",
+          "pass": true,
+          "detail": "A-RAIL | Kept (cannot apply) Rate stays 12.00 Unit differs (ea to m); no unit conversion is applied. | A-CAP | Kept (cannot apply) Rate stays 5.00 Stock code is not in the new revision. Keep this line at | No stock code | Kept (cannot apply) Rate stays 2.50 No stock code to match against the new revision."
+        },
+        {
+          "stage": "S3",
+          "id": "revision-3-NZD-nothing-can-be-applied-and-the-reason-is-currency",
+          "pass": true,
+          "detail": "skipped 6; currency reasons 5; apply button disabled"
+        },
+        {
+          "stage": "S3",
+          "id": "revision-4-tax-inclusive-nothing-can-be-applied-and-the-reason-is-tax-basis",
+          "pass": true,
+          "detail": "skipped 6; tax reasons 5; apply button disabled"
+        },
+        {
+          "stage": "S4",
+          "id": "keeping-a-line-moves-it-to-manual-and-the-counts-follow",
+          "pass": true,
+          "detail": "2 will change · 3 cannot be applied · 1 manual · 0 already on revision 2"
+        },
+        {
+          "stage": "S4",
+          "id": "previews-and-kept-lines-change-nothing-stored",
+          "pass": true,
+          "detail": "stored record 6407 characters before and after: identical true"
+        },
+        {
+          "stage": "S5",
+          "id": "the-three-lines-moved-to-revision-2-and-the-others-stayed",
+          "pass": true,
+          "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply {\"revision\":2,\"lines\":3}"
+        },
+        {
+          "stage": "S5",
+          "id": "the-worksheet-subtotal-moved-by-exactly-the-rate-changes",
+          "pass": true,
+          "detail": "subtotal says \"Worksheet subtotals AUD 833.50 · tax excluded (10%) · 6 lines Subtotals sum roun\"; arithmetic 833.50 (was 710.50: +123.00)"
+        },
+        {
+          "stage": "S6",
+          "id": "after-a-reload-the-pins-and-the-undo-record-are-the-same",
+          "pass": true,
+          "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply {\"revision\":2,\"lines\":3}"
+        },
+        {
+          "stage": "S6",
+          "id": "undo-puts-every-pin-back-exactly-and-clears-the-undo-record",
+          "pass": true,
+          "detail": "A-POST@r1,A-RAIL@r1,A-PAL@r1,A-CAP@r1,A-GATE@r1,(none)@r1; lastApply null"
+        },
+        {
+          "stage": "S6",
+          "id": "the-subtotal-is-back-to-the-arithmetic-of-revision-1",
+          "pass": true,
+          "detail": "Worksheet subtotals AUD 710.50 · tax excluded (10%) · 6 lines Subtotals sum roun"
+        },
+        {
+          "stage": "S7",
+          "id": "a-second-tab-opens-read-only-and-offers-take-over",
+          "pass": true,
+          "detail": "tab B says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window. Take Over Session Retry\""
+        },
+        {
+          "stage": "S7",
+          "id": "tab-B-is-ready-within-a-minute-of-taking-the-session-over",
+          "pass": false,
+          "detail": "tab B says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while fce0b9b1-a53f-4348-9286-cf40d2a66a50 holds the session. Take Over Session Retry\"; tab A says \"Project Untitled project Saved on this device MCP Commands Ctrl+K Settings Log in Drawings Takeoff Design Visualise Estimate Checks Estimate Costs & pricing Review quantities and build your estimate Industry worksheets Roofing, duct materia\""
+        },
+        {
+          "stage": "run",
+          "id": "journey-completed",
+          "pass": false,
+          "detail": "tab B never became ready after Take Over Session (see the two S7 captures)"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "file": "runs/green/tablet-834x1112-S2-preview-of-revision-2.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 81865,
+      "sha256": "296c6b505246c330b012560f9bfc094aee49f650e32f14cb6b89a8a8bd1263ec"
+    },
+    {
+      "file": "runs/green/tablet-834x1112-S5-after-apply.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 101458,
+      "sha256": "ec6f4cf9d1d7970f04e83c12f64bd0276e92609eb1cec7c5f7ce8e72841dfd8b"
+    },
+    {
+      "file": "runs/green/tablet-834x1112-S7-tab-B-take-over-stuck.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 27444,
+      "sha256": "98ffcb44f59b352f7652dfd5d8b16a12dd3b5be60092ab05adfcba2131ba844a"
+    },
+    {
+      "file": "runs/green/tablet-834x1112-S7-tab-A-while-tab-B-is-stuck.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 93120,
+      "sha256": "ab6bffe726a4689a75019308bca99f5326b8add4e30a17d6e22d25d03e967f7e"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "six-priced-lines-on-revision-1-and-five-revisions-of-one-book",
+      "pass": true,
+      "detail": "A-POST@r1,A-RAIL@r1,A-PAL@r1,A-CAP@r1,A-GATE@r1,(none)@r1; E06 analysis rates has 5 revisions"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "the-worksheet-subtotal-is-the-arithmetic-of-the-fixture",
+      "pass": true,
+      "detail": "subtotal says \"Worksheet subtotals AUD 710.50 | tax excluded (10%) | 6 lines Subtotals sum roun\"; arithmetic 710.50 (qty x rate: 2x10 + 3x12 + 4x3 + 5x5 + 6x100 + 7x2.5)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S2",
+      "id": "the-preview-counts-are-three-change-and-three-cannot-be-applied",
+      "pass": true,
+      "detail": "3 will change | 3 cannot be applied | 0 manual | 0 already on revision 2"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S2",
+      "id": "each-changing-line-shows-its-rate-arrow-from-the-fixture",
+      "pass": true,
+      "detail": "A-POST | Will change Rate 10.00 -> 11.50 (+1.5) Keep this line at its  | A-PAL | Will change Rate 3.00 -> 3.00 (+0) Keep this line at its curre | A-GATE | Will change Rate 100.00 -> 120.00 (+20) Keep this line at its"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S2",
+      "id": "each-line-that-cannot-change-says-why-in-its-own-words",
+      "pass": true,
+      "detail": "A-RAIL | Kept (cannot apply) Rate stays 12.00 Unit differs (ea to m); no unit conversion is applied. | A-CAP | Kept (cannot apply) Rate stays 5.00 Stock code is not in the new revision. Keep this line at | No stock code | Kept (cannot apply) Rate stays 2.50 No stock code to match against the new revision."
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "revision-3-NZD-nothing-can-be-applied-and-the-reason-is-currency",
+      "pass": true,
+      "detail": "skipped 6; currency reasons 5; apply button disabled"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "revision-4-tax-inclusive-nothing-can-be-applied-and-the-reason-is-tax-basis",
+      "pass": true,
+      "detail": "skipped 6; tax reasons 5; apply button disabled"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "keeping-a-line-moves-it-to-manual-and-the-counts-follow",
+      "pass": true,
+      "detail": "2 will change | 3 cannot be applied | 1 manual | 0 already on revision 2"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "previews-and-kept-lines-change-nothing-stored",
+      "pass": true,
+      "detail": "stored record 6407 characters before and after: identical true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S5",
+      "id": "the-three-lines-moved-to-revision-2-and-the-others-stayed",
+      "pass": true,
+      "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply {\"revision\":2,\"lines\":3}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S5",
+      "id": "the-worksheet-subtotal-moved-by-exactly-the-rate-changes",
+      "pass": true,
+      "detail": "subtotal says \"Worksheet subtotals AUD 833.50 | tax excluded (10%) | 6 lines Subtotals sum roun\"; arithmetic 833.50 (was 710.50: +123.00)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S6",
+      "id": "after-a-reload-the-pins-and-the-undo-record-are-the-same",
+      "pass": true,
+      "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply {\"revision\":2,\"lines\":3}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S6",
+      "id": "undo-puts-every-pin-back-exactly-and-clears-the-undo-record",
+      "pass": true,
+      "detail": "A-POST@r1,A-RAIL@r1,A-PAL@r1,A-CAP@r1,A-GATE@r1,(none)@r1; lastApply null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S6",
+      "id": "the-subtotal-is-back-to-the-arithmetic-of-revision-1",
+      "pass": true,
+      "detail": "Worksheet subtotals AUD 710.50 | tax excluded (10%) | 6 lines Subtotals sum roun"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S7",
+      "id": "a-second-tab-opens-read-only-and-offers-take-over",
+      "pass": true,
+      "detail": "tab B says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window. Take Over Session Retry\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S7",
+      "id": "tab-B-is-ready-within-a-minute-of-taking-the-session-over",
+      "pass": false,
+      "detail": "tab B says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while fce0b9b1-a53f-4348-9286-cf40d2a66a50 holds the session. Take Over Session Retry\"; tab A says \"Project Untitled project Saved on this device MCP Commands Ctrl+K Settings Log in Drawings Takeoff Design Visualise Estimate Checks Estimate Costs & pricing Review quantities and build your estimate Industry worksheets Roofing, duct materia\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "run",
+      "id": "journey-completed",
+      "pass": false,
+      "detail": "tab B never became ready after Take Over Session (see the two S7 captures)"
+    }
+  ],
+  "result": "CHECKS-FAILED",
+  "observations": [
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S2",
+      "id": "what-the-impact-preview-shows-and-does-not",
+      "data": {
+        "showsAMoneyTotal": false,
+        "changeCountIncludesALineWhoseRateStays": true
+      },
+      "says": "the preview lists rates per unit and counts lines; it shows no amount or total (the +123.00 of the apply appears only in the worksheet subtotals afterwards); the A-PAL line is counted under \"will change\" although its rate stays 3.00 (only its revision pin moves)"
+    }
+  ],
+  "arithmetic": {
+    "before": 710.5,
+    "afterR2": 833.5
+  },
+  "failedIds": {
+    "tablet-834x1112": [
+      "S7:tab-B-is-ready-within-a-minute-of-taking-the-session-over",
+      "run:journey-completed"
+    ]
+  },
+  "summary": {
+    "total": 17,
+    "failed": 2,
+    "observations": 1
+  },
+  "finishedAt": "2026-11-09T16:28:27.415Z"
+}
