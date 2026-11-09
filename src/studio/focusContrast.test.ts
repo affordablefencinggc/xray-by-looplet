@@ -149,7 +149,7 @@ test("desktop: the closed diagnostics strip keeps its toggle beside 'Report a pr
 test("the clearance rules start where the launcher's desktop block starts and only touch the closed strip", () => {
   assert.match(css("./assistantPanel.css"), /@media \(min-width: 941px\) \{\s*\.live-assistant:not\(\.is-open\) \{/, "the launcher's desktop block starts at 941px");
   const source = css("./diagnosticsToggleClearance.css");
-  assert.deepEqual([...source.matchAll(/@media ([^{]+) {/g)].map((m) => m[1]), ["(min-width: 941px)", "(max-width: 940px)", "(max-width: 440px)"], "three media blocks: the desktop clearance, the narrow pin and the phone compaction, nothing else");
+  assert.deepEqual([...source.matchAll(/@media ([^{]+) {/g)].map((m) => m[1]), ["(min-width: 941px)", "(max-width: 940px)", "(max-width: 440px)", "(min-width: 761px) and (max-width: 940px)"], "four media blocks: the desktop clearance, the narrow pin, the phone compaction and the tablet Settings width, nothing else");
   for (const rule of rulesIn(blockOf(source, "@media (min-width: 941px)").text)) {
     for (const selector of rule.selectors) assert.ok(selector.startsWith('.workspace-rails .workspace-diagnostics[data-expanded="false"]'), `${selector} is scoped to the closed strip`);
   }
@@ -181,7 +181,9 @@ test("narrow: the diagnostics strip is pinned to the bottom of its column", () =
   assert.ok(pin, "the pin rule exists inside the max-width: 940px block");
   assert.match(pin.body, /position:\s*sticky;/);
   assert.match(pin.body, /bottom:\s*0;/);
-  assert.match(pin.body, /z-index:\s*\d+;/);
+  const z = Number((pin.body.match(/z-index:\s*(\d+);/) ?? [])[1]);
+  // the plan canvas toolbar is z-index 10 and reached 5 px into the strip when the strip was 6; the Settings panel is 30 and the Live assistant 80, and the strip must stay under both
+  assert.ok(z > 10 && z < 30, `the strip z-index ${z} is above the plan toolbar (10) and under the Settings panel (30)`);
 });
 
 test("the narrow pin uses the tablet bottom row's own breakpoint and beats the strip's position: relative", () => {
@@ -216,4 +218,21 @@ test("the phone compaction only touches the closed strip and is more specific th
     assert.ok(selectors.length >= 1, "an owner rule with padding-inline: 12px exists");
     for (const selector of selectors) assert.ok(specificity(COLLAPSED_STRIP + " .workspace-report-problem") > specificity(selector), `${selector} stays weaker than the compaction`);
   }
+});
+
+// Narrow-width follow-up (2026-11-10), F10 on Settings at tablet width: the Settings panel is position: absolute, z-index 30, width var(--right-menu-width) (320 px at 834) and lay over the right part of the opened strip, whose toggle spans x 451 to 822 at 834 wide: only its
+// left 63 px (5 of 25 points) could be tapped. While the panel is open the strip stops at the panel's left edge. Between 761 and 940 px only: at 760 and under the panel is a full-width sheet over the whole lower area (workspacePanels.css), by design.
+const SETTINGS_STRIP = ".workspace-rails:has(.workspace-settings) .studio-main > .workspace-diagnostics";
+test("tablet: while the Settings panel is open the strip stops at the panel's left edge", () => {
+  const rules = rulesIn(blockOf(css("./diagnosticsToggleClearance.css"), "@media (min-width: 761px) and (max-width: 940px)").text);
+  const rule = rules.find((r) => r.selectors.includes(SETTINGS_STRIP));
+  assert.ok(rule, "the Settings rule exists");
+  assert.match(rule.body, /max-width:\s*calc\(100% - var\(--right-menu-width, 400px\) \+ 12px\);/);
+});
+
+test("the Settings width rule follows the panel's own width variable and the 760 px point where the panel goes full width", () => {
+  const panels = css("./workspacePanels.css");
+  assert.match(panels, /\.workspace-settings \{[^}]*position: absolute;[^}]*z-index: 30;[^}]*width: var\(--right-menu-width, 400px\);/);
+  assert.match(panels, /@media \(max-width: 760px\) \{[^@]*\.workspace-settings \{\s*width: 100%;/);
+  assert.ok(specificity(SETTINGS_STRIP) > specificity(".workspace-rails .studio-main > .workspace-diagnostics"), "the Settings rule is stronger than the narrow pin");
 });

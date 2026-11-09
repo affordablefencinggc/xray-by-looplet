@@ -14,7 +14,7 @@
    to the bottom of its column: always in view, and an opened strip grows upward over the content, as it already did on Drawings. Where the content already leaves room (Drawings and the other screens) the strip is at the bottom anyway and
    the rule changes nothing. Its selector is one class more specific than workspacePanels.css's `position: relative` for the strip. 940 px is the tablet bottom row's own breakpoint (workspace-shell.css). */
 @media (max-width: 940px) {
-  .workspace-rails .studio-main > .workspace-diagnostics { position: sticky; bottom: 0; z-index: 6; }
+  .workspace-rails .studio-main > .workspace-diagnostics { position: sticky; bottom: 0; z-index: 12; }
 }
 
 /* Narrow-width follow-up (F11 of the U-05 fixes). At 440 px and under the closed strip's two buttons need 201 px and the bar leaves them half the width minus 8 px (152 px at 320 wide, 172 at 360, 187 at 390, 199 at 414), so the Diagnostics
@@ -23,4 +23,11 @@
 @media (max-width: 440px) {
   .workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar .workspace-report-problem { padding-inline: 6px; flex: 0 1 auto; min-width: 0; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: calc(var(--workspace-bottom-bar-height) - 1px); }
   .workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar .workspace-diagnostics-toggle { padding-inline: 6px; gap: 4px; }
+}
+
+/* Narrow-width follow-up (F10 on Settings at tablet width). The Settings panel is position: absolute, z-index 30, width var(--right-menu-width) (320 px at 834 wide, workspacePanels.css) and lay over the right part of an opened strip, whose toggle spans x 451 to 822
+   at 834 wide: only its left 63 px (5 of 25 points) could be tapped. While the panel is open the strip stops at the panel's left edge (the column's 12 px side padding makes the +12px). Between 761 and 940 px only: at 760 px and under the panel is a full-width sheet
+   over the whole lower area (workspacePanels.css), which this sheet leaves as it is. */
+@media (min-width: 761px) and (max-width: 940px) {
+  .workspace-rails:has(.workspace-settings) .studio-main > .workspace-diagnostics { max-width: calc(100% - var(--right-menu-width, 400px) + 12px); }
 }
