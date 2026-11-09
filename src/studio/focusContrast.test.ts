@@ -127,3 +127,45 @@ test("forced colors: the frame is only in the forced-colors block, so normal col
   for (const group of FORCED_GROUPS) assert.ok(!outside.includes(group + "::after"), `${group}::after only in the forced-colors block`);
   assert.equal([...source.matchAll(/@media \(forced-colors: active\) \{/g)].length, 1, "one forced-colors block, at the top level of the file");
 });
+
+// U-05 fixes (2026-11-10), F1 (focus not obscured): at desktop widths the closed Live assistant launcher covers the right end of the bottom row, and on every screen without a right-hand column (Drawings, Design,
+// Design > Architectural workspace, Visualise) the closed Diagnostics strip runs under it, so its toggle, right-aligned by the 'Report a problem' button's margin-right: auto, lay wholly under the launcher: a keyboard
+// user tabbing to it saw nothing (the cited focus walk failed on it). The toggle now sits beside the 'Report a problem' button at the left end, as on tablet. The sheet is a new file; the sheets that own the launcher
+// (assistantPanel.css, assistantRail.css), the strip (workspacePanels.css, workspace-shell.css, supportReport.css) and WorkspaceDiagnostics.tsx are not edited.
+const specificity = (selector: string) => (selector.match(/\.[\w-]+|\[[^\]]+\]|:(?!:)[\w-]+(?:\([^)]*\))?/g) ?? []).length;
+const COLLAPSED_BAR = '.workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar';
+const REPORT_BUTTON = COLLAPSED_BAR + " .workspace-report-problem";
+
+test("desktop: the closed diagnostics strip keeps its toggle beside 'Report a problem', clear of the launcher", () => {
+  const rules = rulesIn(blockOf(css("./diagnosticsToggleClearance.css"), "@media (min-width: 941px)").text);
+  const strip = rules.find((r) => r.selectors.includes(COLLAPSED_BAR));
+  assert.ok(strip, "the closed strip has a rule");
+  assert.match(strip.body, /justify-content:\s*flex-start;/);
+  const report = rules.find((r) => r.selectors.includes(REPORT_BUTTON));
+  assert.ok(report, "the report button has a rule");
+  assert.match(report.body, /margin-right:\s*0;/);
+});
+
+test("the clearance rules start where the launcher's desktop block starts and only touch the closed strip", () => {
+  assert.match(css("./assistantPanel.css"), /@media \(min-width: 941px\) \{\s*\.live-assistant:not\(\.is-open\) \{/, "the launcher's desktop block starts at 941px");
+  const source = css("./diagnosticsToggleClearance.css");
+  assert.equal([...source.matchAll(/@media /g)].length, 1, "one media block");
+  for (const rule of rulesIn(blockOf(source, "@media (min-width: 941px)").text)) {
+    for (const selector of rule.selectors) assert.ok(selector.startsWith('.workspace-rails .workspace-diagnostics[data-expanded="false"]'), `${selector} is scoped to the closed strip`);
+  }
+});
+
+test("the clearance rule for the report button is more specific than the rule that right-aligns the toggle", () => {
+  const owner = css("./supportReport.css");
+  const margins = [...owner.matchAll(/([^{}]+)\{[^{}]*margin-right:\s*auto;[^{}]*\}/g)].map((m) => m[1].trim());
+  assert.ok(margins.length >= 1, "supportReport.css right-aligns the toggle with margin-right: auto");
+  for (const selector of margins) assert.ok(specificity(REPORT_BUTTON) > specificity(selector), `${REPORT_BUTTON} (${specificity(REPORT_BUTTON)}) beats ${selector} (${specificity(selector)})`);
+});
+
+test("styles.css imports the clearance sheet among its imports, before any rule", () => {
+  const styles = css("../styles.css");
+  const at = styles.indexOf('@import "./studio/diagnosticsToggleClearance.css";');
+  assert.ok(at >= 0, "imported");
+  const firstRule = styles.search(/^[^@\s/][^\n]*\{/m);
+  assert.ok(at < firstRule, "an @import must come before the first rule or the browser ignores it");
+});
