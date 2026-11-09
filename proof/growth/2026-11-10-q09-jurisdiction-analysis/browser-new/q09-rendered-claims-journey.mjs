@@ -96,6 +96,8 @@ async function walkOne(browser, vp, evidence) {
 
     // ---------------------------------------------------------------- S2 the roofing sealed deliverable (a real download)
     await bench.getByLabel("Industry worksheet", { exact: true }).selectOption("roofing"); await page.waitForTimeout(1500);
+    await page.locator('[data-testid="flashing-fixings-panel"]').first().scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(500);
+    await shot(page, evidence, walk, "S2-roofing-flashing-fixings-panel"); // capture only (added after the predictions; no check was added or changed)
     const dlButton = bench.getByRole("button", { name: /Download Sealed Deliverable/ }).first();
     if (await dlButton.count() && await dlButton.isEnabled().catch(() => false)) {
       const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 60000 }), dlButton.click()]);
