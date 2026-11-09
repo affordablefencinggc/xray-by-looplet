@@ -1,0 +1,397 @@
+{
+  "schema": "xray.f07.media-sync/v1",
+  "mode": "expect-red:backup-drops-drafts",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-09T13:30:28.922Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "f19ef3122633efae6888dcf1e757ff35e108284d",
+    "branch": "feature/proof-f07-analysis-1109",
+    "changes": "",
+    "changesAfterRun": ""
+  },
+  "harness": {
+    "file": "browser/f07-media-sync.mjs",
+    "sha256": "00897099815b3b809bc7ef1a573c6112e0c364bb749c3d033f78041be27a529e"
+  },
+  "devices": "three separate browser contexts in one headless installed Chrome (separate cookies, localStorage and IndexedDB): the office, a tablet restored from an early backup, and a fresh device restored from the final backup",
+  "input": "Playwright locator clicks (trusted mouse events), typing, native select choices, real file choosers and downloads",
+  "only": null,
+  "fixtures": [
+    {
+      "key": "p1",
+      "name": "Synthetic-door-exif.jpg",
+      "mime": "image/jpeg",
+      "exif": {
+        "dateTime": "2026:10:20 09:30:15",
+        "offset": "+10:00"
+      },
+      "expectedCapturedAt": "2026-10-20T09:30:15+10:00"
+    },
+    {
+      "key": "p2",
+      "name": "Synthetic-no-offset.jpg",
+      "mime": "image/jpeg",
+      "exif": {
+        "dateTime": "2026:10:21 08:00:00",
+        "offset": null
+      },
+      "expectedCapturedAt": null
+    },
+    {
+      "key": "p3",
+      "name": "Synthetic-tagged.jpg",
+      "mime": "image/jpeg",
+      "exif": {
+        "dateTime": "2026:10:21 14:05:00",
+        "offset": "-05:00",
+        "gps": true
+      },
+      "expectedCapturedAt": "2026-10-21T14:05:00-05:00"
+    },
+    {
+      "key": "p4",
+      "name": "Synthetic-detail.png",
+      "mime": "image/png",
+      "exif": null,
+      "expectedCapturedAt": null
+    },
+    {
+      "key": "p5",
+      "name": "Synthetic-view.webp",
+      "mime": "image/webp",
+      "exif": null,
+      "expectedCapturedAt": null
+    }
+  ],
+  "depends": {
+    "import-stores-originals-and-capture-times": [
+      "exif"
+    ],
+    "files-that-are-not-photos-are-refused": [],
+    "cards-show-the-capture-time-only-when-known": [
+      "exif"
+    ],
+    "observation-no-location-is-kept-or-shown": [],
+    "observation-a-photo-without-a-time-needs-one-typed": [],
+    "worksheet-uses-the-photos-own-time": [
+      "exif"
+    ],
+    "backup-then-fresh-device-same-records": [
+      "exif"
+    ],
+    "backup-then-fresh-device-same-original-bytes": [],
+    "backup-then-fresh-device-same-cards": [
+      "exif"
+    ],
+    "backup-then-fresh-device-worksheet-still-counts-the-photos": [
+      "exif",
+      "drafts"
+    ],
+    "field-copy-carries-the-reference-not-the-photograph": [
+      "copy-reference"
+    ],
+    "tablet-without-the-photographs-says-so": [
+      "copy-reference"
+    ]
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "import-stores-originals-and-capture-times",
+          "pass": true
+        },
+        {
+          "id": "files-that-are-not-photos-are-refused",
+          "pass": true
+        },
+        {
+          "id": "cards-show-the-capture-time-only-when-known",
+          "pass": true
+        },
+        {
+          "id": "observation-no-location-is-kept-or-shown",
+          "pass": true
+        },
+        {
+          "id": "observation-a-photo-without-a-time-needs-one-typed",
+          "pass": true
+        },
+        {
+          "id": "worksheet-uses-the-photos-own-time",
+          "pass": true
+        },
+        {
+          "id": "backup-then-fresh-device-same-records",
+          "pass": true
+        },
+        {
+          "id": "backup-then-fresh-device-same-original-bytes",
+          "pass": true
+        },
+        {
+          "id": "backup-then-fresh-device-same-cards",
+          "pass": true
+        },
+        {
+          "id": "backup-then-fresh-device-worksheet-still-counts-the-photos",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   t8: false,\n+   t9: false\n-   t8: true,\n-   t9: true\n  }\n"
+        },
+        {
+          "id": "field-copy-carries-the-reference-not-the-photograph",
+          "pass": true
+        },
+        {
+          "id": "tablet-without-the-photographs-says-so",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-backup-drops-drafts/desktop-1280x800/02-office-photo-cards.png",
+          "label": "Office: five photographs stored, the capture time shown only where the camera recorded it with an offset; a video and a HEIC image refused",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 107481,
+          "sha256": "21653f1ef7121b5edad82dbf0de9077db94f56463991839738a914617f993244",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-backup-drops-drafts/desktop-1280x800/04-fresh-device-photo-cards.png",
+          "label": "A fresh device restored from the office's backup: the same five photographs and capture times, originals available",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 100086,
+          "sha256": "162ff3c0f78bf63eafc6f64cd50624828cccb9e89d339ce3a6ae6573000ba1a6",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "found": {
+        "fixtures": [
+          {
+            "name": "Synthetic-door-exif.jpg",
+            "bytes": 989,
+            "sha256": "e8299ed2240a117100027d378b1653973749edd22cfe630e12a634df790f3b9e"
+          },
+          {
+            "name": "Synthetic-no-offset.jpg",
+            "bytes": 1021,
+            "sha256": "237816efbecedd22ec4bae9f2c5b9c1761cf021cda94a2edb54d28e2b9160ebb"
+          },
+          {
+            "name": "Synthetic-tagged.jpg",
+            "bytes": 1168,
+            "sha256": "9242414925a694ab8ba9237c1c6f7b280bd7e3cf00613f8ee4359f7811742c61"
+          },
+          {
+            "name": "Synthetic-detail.png",
+            "bytes": 271,
+            "sha256": "5924f6a59188ae9b2749b37172c727afc90e2dd021353fee8bd54ca494393253"
+          },
+          {
+            "name": "Synthetic-view.webp",
+            "bytes": 606,
+            "sha256": "9ff3e2f4cdc90753fd8b32933b594cd422977eb4d9cc16dbc65fb56eecaa298c"
+          }
+        ],
+        "officeRecordKeys": [
+          "addedAt",
+          "caption",
+          "capturedAt",
+          "gateIds",
+          "id",
+          "mimeType",
+          "name",
+          "order",
+          "revision",
+          "runIds",
+          "sha256",
+          "sizeBytes",
+          "source",
+          "updatedAt"
+        ],
+        "fieldCopyBytes": 4634
+      },
+      "failure": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "import-stores-originals-and-capture-times",
+          "pass": true
+        },
+        {
+          "id": "files-that-are-not-photos-are-refused",
+          "pass": true
+        },
+        {
+          "id": "cards-show-the-capture-time-only-when-known",
+          "pass": true
+        },
+        {
+          "id": "observation-no-location-is-kept-or-shown",
+          "pass": true
+        },
+        {
+          "id": "observation-a-photo-without-a-time-needs-one-typed",
+          "pass": true
+        },
+        {
+          "id": "worksheet-uses-the-photos-own-time",
+          "pass": true
+        },
+        {
+          "id": "backup-then-fresh-device-same-records",
+          "pass": true
+        },
+        {
+          "id": "backup-then-fresh-device-same-original-bytes",
+          "pass": true
+        },
+        {
+          "id": "backup-then-fresh-device-same-cards",
+          "pass": true
+        },
+        {
+          "id": "backup-then-fresh-device-worksheet-still-counts-the-photos",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   t8: false,\n+   t9: false\n-   t8: true,\n-   t9: true\n  }\n"
+        },
+        {
+          "id": "field-copy-carries-the-reference-not-the-photograph",
+          "pass": true
+        },
+        {
+          "id": "tablet-without-the-photographs-says-so",
+          "pass": true
+        }
+      ],
+      "screenshots": [],
+      "found": {
+        "fixtures": [
+          {
+            "name": "Synthetic-door-exif.jpg",
+            "bytes": 989,
+            "sha256": "e8299ed2240a117100027d378b1653973749edd22cfe630e12a634df790f3b9e"
+          },
+          {
+            "name": "Synthetic-no-offset.jpg",
+            "bytes": 1021,
+            "sha256": "237816efbecedd22ec4bae9f2c5b9c1761cf021cda94a2edb54d28e2b9160ebb"
+          },
+          {
+            "name": "Synthetic-tagged.jpg",
+            "bytes": 1168,
+            "sha256": "9242414925a694ab8ba9237c1c6f7b280bd7e3cf00613f8ee4359f7811742c61"
+          },
+          {
+            "name": "Synthetic-detail.png",
+            "bytes": 271,
+            "sha256": "5924f6a59188ae9b2749b37172c727afc90e2dd021353fee8bd54ca494393253"
+          },
+          {
+            "name": "Synthetic-view.webp",
+            "bytes": 606,
+            "sha256": "9ff3e2f4cdc90753fd8b32933b594cd422977eb4d9cc16dbc65fb56eecaa298c"
+          }
+        ],
+        "officeRecordKeys": [
+          "addedAt",
+          "caption",
+          "capturedAt",
+          "gateIds",
+          "id",
+          "mimeType",
+          "name",
+          "order",
+          "revision",
+          "runIds",
+          "sha256",
+          "sizeBytes",
+          "source",
+          "updatedAt"
+        ],
+        "fieldCopyBytes": 4634
+      },
+      "failure": null
+    }
+  ],
+  "browserErrors": [],
+  "break": {
+    "variant": "backup-drops-drafts",
+    "layer": "drafts",
+    "why": "a project backup no longer captures the industry drafts (projectBackupStorage.ts)",
+    "predictedToFail": [
+      "backup-then-fresh-device-worksheet-still-counts-the-photos"
+    ],
+    "edits": [
+      {
+        "file": "src/studio/projectBackupStorage.ts",
+        "find": "industryDrafts: localStorage.getItem(industryDraftKey(jobId)),",
+        "replace": "industryDrafts: null,"
+      }
+    ],
+    "diffWhileBroken": "diff --git a/src/studio/projectBackupStorage.ts b/src/studio/projectBackupStorage.ts\nindex 1a1c2fa8e..39c019c1f 100644\n--- a/src/studio/projectBackupStorage.ts\n+++ b/src/studio/projectBackupStorage.ts\n@@ -71,7 +71,7 @@ export async function readBackupRecords(jobId: string, job: FencingJob): Promise\n     materials: materials.raw, referenceRates: localStorage.getItem(referencePriceSheetKey(jobId)),\n     sheetMetadata: readJobSheetMetadata(job, localStorage),\n     priceBooks: localStorage.getItem(priceBookKey(jobId)),\n-    industryDrafts: localStorage.getItem(industryDraftKey(jobId)),\n+    industryDrafts: null,\n     modelViews: captureStoredModelViewRecords(jobId, job.documents.map(({ id, sha256, name }) => ({ id, sha256, name })), localStorage),\n     modelIssues: storedModelIssuesForBackup(jobId, localStorage),\n     modelFederation: storedFederationForBackup(jobId, localStorage),",
+    "restored": [
+      {
+        "file": "src/studio/projectBackupStorage.ts",
+        "originalSha256": "795edbf15a0a97ce13765a2d19ebe7b3d58affc7ba11198eaa81fa6dbc1e1076",
+        "restoredSha256": "795edbf15a0a97ce13765a2d19ebe7b3d58affc7ba11198eaa81fa6dbc1e1076",
+        "identical": true,
+        "blob": "1a1c2fa8eb520b31c8b02b2e0622cf3accba01ed",
+        "headBlob": "1a1c2fa8eb520b31c8b02b2e0622cf3accba01ed"
+      }
+    ],
+    "perRun": [
+      {
+        "name": "desktop-1280x800",
+        "predictedToFail": [
+          "backup-then-fresh-device-worksheet-still-counts-the-photos"
+        ],
+        "failedChecks": [
+          "backup-then-fresh-device-worksheet-still-counts-the-photos"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "passedChecks": 11,
+        "totalChecks": 12,
+        "threw": null
+      },
+      {
+        "name": "tablet-834x1112",
+        "predictedToFail": [
+          "backup-then-fresh-device-worksheet-still-counts-the-photos"
+        ],
+        "failedChecks": [
+          "backup-then-fresh-device-worksheet-still-counts-the-photos"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "passedChecks": 11,
+        "totalChecks": 12,
+        "threw": null
+      }
+    ]
+  },
+  "completedAt": "2026-11-09T13:32:10.727Z",
+  "result": "EXPECTED-RED-CONFIRMED"
+}
