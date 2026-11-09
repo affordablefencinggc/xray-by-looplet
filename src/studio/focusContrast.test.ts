@@ -286,8 +286,9 @@ test("F12: the 1155 px ground still holds: two uncalibrated banners, a 5 px tool
   assert.ok(!lines[first + 2].includes('className="integrity-notice"') && !lines[first - 1].includes('className="integrity-notice"'), "exactly two banners in that run: if they are merged or one is added, re-derive 1155 with proof/growth/2026-11-10-f12-analysis/probe/toolbar-reach.mjs and change it here and in the sheet");
   assert.match(css("./workspacePanels.css"), /\.workbench \.canvas-toolbar \{[^}]*bottom: 5px;/, "the toolbar's own offset from the preview's bottom edge");
   assert.match(css("./assistantPanel.css"), /--workspace-bottom-bar-height: 45px;/, "the strip's row");
-  const sheet = css("./planToolbarReach.css");
-  assert.match(sheet, /1155/, "the sheet names the number");
-  assert.match(sheet, /two uncalibrated banners/, "and its ground");
-  assert.match(sheet, /120 px/, "with the banner height");
+  const comments = [...css("./planToolbarReach.css").matchAll(/\/\*[\s\S]*?\*\//g)].map((m) => m[0]).join(" ");
+  assert.match(comments, /1155/, "the sheet's comment names the number (the media condition has it too, so the comment is what is read)");
+  assert.match(comments, /two uncalibrated banners/, "and its ground");
+  assert.match(comments, /120 px/, "with the banner height");
+  assert.match(comments, /45 px strip row/, "and the strip row it must clear");
 });
