@@ -39,6 +39,7 @@ export function CommandPalette({ onClose, onRun }: { onClose: () => void; onRun:
   const [active, setActive] = useState(0);
   const [help, setHelp] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
   const job = useStudio((state) => state.job);
   const activeDocument = job.documents.find((d) => d.id === job.activeDocumentId && d.source !== "sample");
   const { value: organisation } = useSheetLifecycle(job.id, activeDocument);
@@ -49,6 +50,8 @@ export function CommandPalette({ onClose, onRun }: { onClose: () => void; onRun:
   const results = useMemo(() => searchCommands(query, content), [query, content]);
   useEffect(() => { setActive(0); }, [query]);
   useEffect(() => { input.current?.focus(); }, [help]);
+  // The shortcut view replaces the content of the same dialog: the search box that had focus is gone, so focus goes to the way back (C2).
+  useEffect(() => { if (help) back.current?.focus(); }, [help]);
   const run = (command: PaletteCommand) => {
     if (command.action.type === "shortcuts") { setHelp(true); return; }
     onClose();
@@ -60,7 +63,7 @@ export function CommandPalette({ onClose, onRun }: { onClose: () => void; onRun:
     <WorkspaceDialog title="Keyboard shortcuts" onClose={onClose}>
       <div className="command-palette">
         <table className="command-palette-keys"><tbody>{KEYBOARD_SHORTCUTS.map(k => <tr key={k.keys}><th scope="row"><kbd>{k.keys}</kbd></th><td>{k.does}</td></tr>)}</tbody></table>
-        <button type="button" className="pill" onClick={() => setHelp(false)}>Back to commands</button>
+        <button type="button" ref={back} className="pill" onClick={() => setHelp(false)}>Back to commands</button>
       </div>
     </WorkspaceDialog>
   );
@@ -86,7 +89,7 @@ export function CommandPalette({ onClose, onRun }: { onClose: () => void; onRun:
         <ul id="command-palette-list" role="listbox" aria-label="Commands">
           {results.map((c, i) => (
             <li key={c.id} id={"command-" + c.id} role="option" aria-selected={i === active} data-active={i === active ? "true" : undefined}
-              onMouseEnter={() => setActive(i)} onClick={() => run(c)}>
+              onMouseMove={() => { if (active !== i) setActive(i); }} onClick={() => run(c)}>
               <span>{c.label}</span><small>{c.group}</small>
             </li>
           ))}
