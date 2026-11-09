@@ -93,5 +93,5 @@ New text is ASCII except the byte-identical cited copies and the diffs that quot
 
 ## Expiry
 
-Run on the committed tip after this commit and after the merge of the wave 124 tip (`1a85fd352`); the result is added here by the next commit.
+After merging the integration tip `1a85fd352` (wave 124; clean merge, only two construction files changed under `src/`, none of mine) the gates were run again on the merge commit `de6f6d172`: tsc exit 0, 6394 source tests (6393 pass, 0 fail, 1 skipped), planning 70 of 70, build exit 0 (`gates.txt`, `chains/merged-gates.log`). `node scripts/proof-expiry.mjs --register` on the same committed commit (`expiry.txt`): **25 verified rows: 25 current, 0 expired, 0 unpinned; 75 ticked rows outside the pricing-rows package: 75 current, 0 expired.** (The 33 partial rows with a pinned proof, 31 of them stale, are as they were: they still say partial.) No ticked row lists `src/styles.css` or `touchTargets.test.ts`, which is why nothing expires. The browser runs are pinned at `2fc69edee` on the base `79c416509`; the merge brought no change to any file they read.
 
