@@ -258,3 +258,85 @@ test("the viewpoint camera sits over the centre of the exported IFC's footprint,
   assert.ok(cx - half <= minX && cx + half >= maxX && cy - half <= minY && cy + half >= maxY, "a square of side ViewToWorldScale centred on the camera holds the whole footprint, the most generous reading of the scale");
   assert.match(viewpoint, /<CameraDirection><X>0<\/X><Y>0<\/Y><Z>-1<\/Z><\/CameraDirection><CameraUpVector><X>0<\/X><Y>1<\/Y><Z>0<\/Z><\/CameraUpVector>/, "looks straight down, north (+y in the IFC frame) up");
 });
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// BCF fix (chief GO 2026-11-10, I-04 finding 2): the xml namespace declarations other applications put on the root elements
+// (xmlns:xsi, xmlns:xsd) are accepted; every other namespace is refused in words that say what is wrong.
+
+const XSI = "http://www.w3.org/2001/XMLSchema-instance", XSD = "http://www.w3.org/2001/XMLSchema";
+type Root = "version" | "markup" | "viewpoint";
+/** The same archive with attributes added to the root elements (Version, Markup, VisualizationInfo), as another application writes them. */
+function withRootAttributes(archive: Uint8Array, attributes: string, only: Root[] = ["version", "markup", "viewpoint"]) {
+  const files = unzipSync(archive), out: Record<string, Uint8Array> = {};
+  for (const [name, bytes] of Object.entries(files)) {
+    let xml = text(bytes);
+    if (name === "bcf.version" && only.includes("version")) xml = xml.replace(/<Version /, `<Version ${attributes} `);
+    else if (name.endsWith("/markup.bcf") && only.includes("markup")) xml = xml.replace(/<Markup>/, `<Markup ${attributes}>`);
+    else if (name.endsWith(".bcfv") && only.includes("viewpoint")) xml = xml.replace(/<VisualizationInfo /, `<VisualizationInfo ${attributes} `);
+    out[name] = name.endsWith("/") ? bytes : strToU8(xml);
+  }
+  return zipSync(out);
+}
+
+test("the xml namespace declarations xmlns:xsi and xmlns:xsd on the root elements are accepted, and kept when the topic is exported again", () => {
+  const project = demonstration("bcf-namespaces"), issue = sampleIssue(project),
+    archive = withRootAttributes(exportBcf21(project, [issue]), `xmlns:xsi="${XSI}" xmlns:xsd="${XSD}"`);
+  const imported = importBcf21(archive, project);
+  assert.equal(imported.issues.length, 1);
+  assert.equal(imported.issues[0].title, issue.title);
+  assert.deepEqual(imported.issues[0].viewpoints[0].componentGuids, issue.viewpoints[0].componentGuids);
+  const again = unzipSync(exportBcf21(project, imported.issues, imported.rootFiles));
+  assert.match(text(again[`${TOPIC_GUID}/markup.bcf`]), /<Markup [^>]*xmlns:xsi="http:\/\/www\.w3\.org\/2001\/XMLSchema-instance"[^>]*xmlns:xsd="http:\/\/www\.w3\.org\/2001\/XMLSchema"/, "the root's declarations survive the next export unchanged");
+  const commented = addBcfComment(imported.issues[0], { guid: COMMENT_GUID, date: "2026-11-10T08:05:00.000Z", author: "X-Ray reviewer", text: "A comment after the import.", viewpointGuid: VIEWPOINT_GUID });
+  const withComment = unzipSync(exportBcf21(project, [commented], imported.rootFiles));
+  assert.match(text(withComment[`${TOPIC_GUID}/markup.bcf`]), /<Markup [^>]*xmlns:xsi=/, "also when a comment is added and the markup is written again");
+  assert.equal(importBcf21(exportBcf21(project, [commented], imported.rootFiles), project).issues[0].comments.length, 1);
+  // each root on its own, and the order the two declarations come in, does not matter
+  for (const only of [["version"], ["markup"], ["viewpoint"]] as Root[][])
+    assert.equal(importBcf21(withRootAttributes(exportBcf21(project, [issue]), `xmlns:xsd="${XSD}" xmlns:xsi="${XSI}"`, only), project).issues.length, 1);
+});
+
+test("every other namespace is refused in words that say what is wrong, and nothing is stored", () => {
+  const project = demonstration("bcf-namespace-refusals"), storage = new MemoryStorage(), existing = sampleIssue(project), base = exportBcf21(project, [existing]);
+  saveBcfIssues(project.id, [existing], storage);
+  const refuse = (attributes: string, pattern: RegExp, only?: Root[]) => {
+    const archive = withRootAttributes(base, attributes, only);
+    assert.throws(() => importBcf21(archive, project), (error: Error) => {
+      assert.match(error.message, pattern, attributes);
+      assert.doesNotMatch(error.message, /equals sign/, "the message is not the parser's accidental one");
+      assert.doesNotMatch(error.message, /[<>]/, "a hostile value never reaches the message as markup");
+      return true;
+    });
+  };
+  refuse(`xmlns:xsi="http://evil.example/ns"`, /prefix "xsi".*http:\/\/evil\.example\/ns.*only http:\/\/www\.w3\.org\/2001\/XMLSchema-instance is accepted/, ["markup"]); // a hostile namespace URI for an allowed prefix
+  refuse(`xmlns:xsd="${XSI}"`, /prefix "xsd".*only http:\/\/www\.w3\.org\/2001\/XMLSchema is accepted/, ["viewpoint"]);                                                   // prefix collision: xsd bound to the xsi URI
+  refuse(`xmlns:xsi="${XSD}"`, /prefix "xsi".*only http:\/\/www\.w3\.org\/2001\/XMLSchema-instance is accepted/, ["version"]);                                                // and the other way round
+  refuse(`xmlns:foo="${XSI}"`, /prefix "foo".*only xmlns:xsi and xmlns:xsd/, ["markup"]);                                                                                    // another prefix bound to an allowed URI
+  refuse(`xmlns:bcf="http://example.com/bcf"`, /prefix "bcf".*http:\/\/example\.com\/bcf.*only xmlns:xsi and xmlns:xsd/);                                                       // any other namespace
+  refuse(`xmlns="http://example.com/default"`, /default namespace.*http:\/\/example\.com\/default/, ["markup"]);                                                                // a default namespace
+  refuse(`xmlns:xsi="${XSI}" xmlns:xsi="${XSI}"`, /repeats an attribute/, ["markup"]);                                                                                         // the same declaration twice
+  refuse(`xsi:schemaLocation="http://example.com/x x.xsd"`, /attribute "xsi:schemaLocation" uses a namespace prefix/, ["markup"]);                                              // a prefixed attribute
+  refuse(`xmlns:xsi="http://evil.example/&lt;script&gt;alert(1)&lt;/script&gt;"`, /prefix "xsi"/, ["markup"]);                                                                  // a hostile value, shown without its markup
+  // a declaration on a nested element, and a prefixed element name
+  const files = unzipSync(base), nested: Record<string, Uint8Array> = { ...files };
+  nested[`${TOPIC_GUID}/markup.bcf`] = strToU8(text(files[`${TOPIC_GUID}/markup.bcf`]).replace(/<Topic /, `<Topic xmlns:xsi="${XSI}" `));
+  assert.throws(() => importBcf21(zipSync(nested), project), /prefix "xsi" on the nested element "Topic"/);
+  const prefixed: Record<string, Uint8Array> = { ...files };
+  prefixed[`${TOPIC_GUID}/markup.bcf`] = strToU8(text(files[`${TOPIC_GUID}/markup.bcf`]).replace(/<Topic /, "<bcf:Topic ").replace(/<\/Topic>/, "</bcf:Topic>"));
+  assert.throws(() => importBcf21(zipSync(prefixed), project), /element "bcf:Topic" uses a namespace prefix/);
+  assert.deepEqual(loadBcfIssues(project.id, storage), [existing], "the saved issues are as they were");
+});
+
+test("hostile-input controls stay refused: a DOCTYPE and entity in any of the three xml files, an oversized archive, a signature-only archive and a truncated one", () => {
+  const project = demonstration("bcf-hostile-controls"), base = exportBcf21(project, [sampleIssue(project)]), files = unzipSync(base);
+  const entity = `<!DOCTYPE X [<!ENTITY x "expanded">]>`;
+  for (const name of ["bcf.version", `${TOPIC_GUID}/markup.bcf`, `${TOPIC_GUID}/viewpoint.bcfv`]) {
+    const hostile = { ...files, [name]: strToU8(entity + text(files[name]).replace(/^<\?xml[^>]*\?>/, "")) };
+    assert.throws(() => importBcf21(zipSync(hostile), project), /declares entities/, name);
+  }
+  assert.throws(() => importBcf21(new Uint8Array(20 * 1024 * 1024 + 1), project), /not a supported ZIP archive/, "an archive over 20 MB");
+  assert.throws(() => importBcf21(Uint8Array.of(0x50, 0x4b, 0x03, 0x04), project), /not a supported ZIP archive/, "a four-byte zip signature alone");
+  assert.throws(() => importBcf21(Uint8Array.of(0x50, 0x4b, 0x05, 0x06, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), project), /bcf\.version|no supported topics/, "the end-of-directory record of an empty zip alone");
+  assert.throws(() => importBcf21(base.slice(0, base.length - 40), project), /ZIP/, "a package cut short");
+  assert.throws(() => importBcf21(base.slice(0, Math.floor(base.length / 2)), project), /ZIP/, "half a package");
+});
