@@ -1,0 +1,66 @@
+== 1. Real touch (page.touchscreen.tap, no scrolling). closed = the closed toggle at rest: in the viewport?, points of 25 that hit it. open = did a tap on it open the strip. opened = the opened toggle: points of 25, element at its centre. close = did a tap on it close the strip (the strip's state after).
+tablet-834x1112 | Drawings
+   tip:   closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 1112/1112 | close: tap -> closed
+   fixed: closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 1112/1112 | close: tap -> closed
+tablet-834x1112 | Takeoff
+   tip:   closed OUTSIDE the viewport 0/25 | open: tap not possible | opened (by keyboa): 0/25, top "live-assistant-launcher", strip bottom 1307/1112 | close: tap -> STILL OPEN
+   fixed: closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 1112/1112 | close: tap -> closed
+tablet-834x1112 | Design
+   tip:   closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 1112/1112 | close: tap -> closed
+   fixed: closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 1112/1112 | close: tap -> closed
+tablet-834x1112 | Visualise
+   tip:   closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 1112/1112 | close: tap -> closed
+   fixed: closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 1112/1112 | close: tap -> closed
+tablet-834x1112 | Estimate
+   tip:   closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 1112/1112 | close: tap -> closed
+   fixed: closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 1112/1112 | close: tap -> closed
+tablet-834x1112 | Checks
+   tip:   closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 1112/1112 | close: tap -> closed
+   fixed: closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 1112/1112 | close: tap -> closed
+tablet-834x1112 | Settings
+   tip:   closed in view 25/25 | open: tap -> opened | opened (by tap): 5/25, top "workspace-settings", strip bottom 1112/1112 | close: tap -> STILL OPEN
+   fixed: closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 1112/1112 | close: tap -> closed
+tablet-834x1112 | Settings (over Takeoff)
+   tip:   closed OUTSIDE the viewport 0/25 | open: tap not possible | opened (by keyboa): 0/25, top "live-assistant-launcher", strip bottom 1307/1112 | close: tap -> STILL OPEN
+   fixed: closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 1112/1112 | close: tap -> closed
+phone-390x844 | Drawings
+   tip:   closed in view 20/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 844/844 | close: tap -> closed
+   fixed: closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 844/844 | close: tap -> closed
+phone-390x844 | Takeoff
+   tip:   closed OUTSIDE the viewport 0/25 | open: tap not possible | opened (by keyboa): 0/25, top "live-assistant-launcher", strip bottom 1039/844 | close: tap -> STILL OPEN
+   fixed: closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 844/844 | close: tap -> closed
+phone-390x844 | Design
+   tip:   closed in view 20/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 844/844 | close: tap -> closed
+   fixed: closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 844/844 | close: tap -> closed
+phone-390x844 | Visualise
+   tip:   closed in view 20/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 844/844 | close: tap -> closed
+   fixed: closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 844/844 | close: tap -> closed
+phone-390x844 | Estimate
+   tip:   closed in view 20/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 844/844 | close: tap -> closed
+   fixed: closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 844/844 | close: tap -> closed
+phone-390x844 | Checks
+   tip:   closed in view 20/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 844/844 | close: tap -> closed
+   fixed: closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 844/844 | close: tap -> closed
+phone-390x844 | Settings
+   tip:   closed in view 0/25 | open: tap -> did NOT open | opened (by keyboa): 0/25, top "settings-actions", strip bottom 844/844 | close: tap -> STILL OPEN
+   fixed: closed in view 0/25 | open: tap -> did NOT open | opened (by keyboa): 0/25, top "settings-actions", strip bottom 844/844 | close: tap -> STILL OPEN
+phone-390x844 | Settings (over Takeoff)
+   tip:   closed OUTSIDE the viewport 0/25 | open: tap not possible | opened (by keyboa): 0/25, top "live-assistant-launcher", strip bottom 1039/844 | close: tap -> STILL OPEN
+   fixed: closed in view 25/25 | open: tap -> opened | opened (by tap): 25/25, top "toggle", strip bottom 844/844 | close: tap -> closed
+screens where a tap opens AND a tap closes the strip with the toggle fully visible both times: tip 5 of 16; fixed 15 of 16
+not working in the fixed run: phone Settings
+tip served with the three new blocks cut out: {"tablet-834x1112":1,"phone-390x844":1}
+
+== 2. The closed strip's two buttons against the closed launcher, Drawings, by viewport width (px; under = area of the toggle under the launcher, px2; grid = points of 25 that hit the toggle)
+ 320 px | before: toggle 96.8 wide, bar room 152 for 201, under the launcher 2174 px2, grid 10/25 | after: toggle 80.8 wide, report 71.2 wide (text cut true), bar room 152 for 152, under 0 px2, grid 25/25
+ 360 px | before: toggle 96.8 wide, bar room 172 for 201, under the launcher 1294 px2, grid 15/25 | after: toggle 80.8 wide, report 91.2 wide (text cut true), bar room 172 for 172, under 0 px2, grid 25/25
+ 375 px | before: toggle 96.8 wide, bar room 180 for 201, under the launcher 964 px2, grid 20/25 | after: toggle 80.8 wide, report 92.6 wide (text cut false), bar room 180 for 173, under 0 px2, grid 25/25
+ 390 px | before: toggle 96.8 wide, bar room 187 for 201, under the launcher 634 px2, grid 20/25 | after: toggle 80.8 wide, report 92.6 wide (text cut false), bar room 187 for 173, under 0 px2, grid 25/25
+ 414 px | before: toggle 96.8 wide, bar room 199 for 201, under the launcher 106 px2, grid 25/25 | after: toggle 80.8 wide, report 92.6 wide (text cut false), bar room 199 for 173, under 0 px2, grid 25/25
+ 430 px | before: toggle 96.8 wide, bar room 207 for 201, under the launcher 0 px2, grid 25/25 | after: toggle 80.8 wide, report 92.6 wide (text cut false), bar room 207 for 173, under 0 px2, grid 25/25
+ 480 px | before: toggle 96.8 wide, bar room 232 for 201, under the launcher 0 px2, grid 25/25 | after: toggle 96.8 wide, report 104.6 wide (text cut false), bar room 232 for 201, under 0 px2, grid 25/25
+ 600 px | before: toggle 96.8 wide, bar room 292 for 201, under the launcher 0 px2, grid 25/25 | after: toggle 96.8 wide, report 104.6 wide (text cut false), bar room 292 for 201, under 0 px2, grid 25/25
+ 768 px | before: toggle 96.8 wide, bar room 372 for 201, under the launcher 0 px2, grid 25/25 | after: toggle 96.8 wide, report 104.6 wide (text cut false), bar room 372 for 201, under 0 px2, grid 25/25
+ 834 px | before: toggle 96.8 wide, bar room 405 for 201, under the launcher 0 px2, grid 25/25 | after: toggle 96.8 wide, report 104.6 wide (text cut false), bar room 405 for 201, under 0 px2, grid 25/25
+ 940 px | before: toggle 96.8 wide, bar room 458 for 201, under the launcher 0 px2, grid 25/25 | after: toggle 96.8 wide, report 104.6 wide (text cut false), bar room 458 for 201, under 0 px2, grid 25/25
+widths with the toggle under the launcher or under 25 of 25 after the change: none; before: 320, 360, 375, 390, 414
