@@ -1,0 +1,97 @@
+{
+  "schema": "xray-evidence-manifest/v1",
+  "product": "xray-by-looplet",
+  "exportedAt": "2026-11-09T14:52:04.770Z",
+  "job": {
+    "schemaVersion": 2,
+    "id": "job-849e83b2-bcd4-41f6-8979-4498bcae2c19",
+    "revision": 1,
+    "name": "New project",
+    "trade": "general",
+    "status": "draft",
+    "createdAt": "2026-11-09T14:51:19.555Z",
+    "updatedAt": "2026-11-09T14:51:19.555Z",
+    "disciplineId": "auto",
+    "site": {
+      "address": "",
+      "estimator": "",
+      "inspectionDate": "",
+      "notes": ""
+    },
+    "documents": [
+      {
+        "id": "doc-sample",
+        "name": "No source plan",
+        "kind": "pdf",
+        "importedAt": "2026-11-09T14:51:19.555Z",
+        "pageCount": 1,
+        "sha256": null,
+        "source": "sample"
+      }
+    ],
+    "activeDocumentId": "doc-sample",
+    "calibrations": [
+      {
+        "sheet": 0,
+        "pageRotationDeg": 0,
+        "metresPerUnit": 1,
+        "source": "unverified",
+        "confidence": 0,
+        "locked": false,
+        "knownDistanceM": null,
+        "points": null,
+        "transform": {
+          "a": 1,
+          "b": 0,
+          "c": 0,
+          "d": 1,
+          "e": 0,
+          "f": 0
+        },
+        "inputDistance": null,
+        "candidates": [],
+        "selectedCandidateId": null,
+        "conflict": null
+      }
+    ],
+    "runs": [],
+    "gates": [],
+    "photos": [],
+    "bom": [],
+    "quoteDraft": null,
+    "revisionHistory": []
+  },
+  "assetReadiness": {
+    "document": {
+      "state": "unverified",
+      "message": "Import a source document before final review."
+    },
+    "photos": {}
+  },
+  "readiness": {
+    "ready": false,
+    "blockers": [
+      {
+        "code": "document",
+        "message": "Import or select a source document."
+      },
+      {
+        "code": "calibration",
+        "message": "Confirm and lock the drawing scale for sheet 1."
+      },
+      {
+        "code": "runs",
+        "message": "Trace at least one takeoff run."
+      }
+    ]
+  },
+  "handover": {
+    "electrical": {
+      "status": "not-saved",
+      "draftRevision": null,
+      "summary": null,
+      "note": "No electrical worksheet has been saved for this project."
+    }
+  },
+  "note": "This manifest records canonical evidence and current blockers. It is not a priced quote."
+}

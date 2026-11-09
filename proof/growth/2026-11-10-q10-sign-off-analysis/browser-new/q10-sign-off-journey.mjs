@@ -188,8 +188,26 @@ async function walkOne(browser, vp, evidence) {
     const kept = flat(await exportsLog(page).locator('[aria-label="Sign-off for exports"] [data-signoff-current]').innerText());
     record("S6", "after-the-refusals-and-a-reload-the-saved-sign-off-is-the-one-at-the-limits", kept.includes(NAME) && kept.includes(LIMITS), `the form shows ${kept.length} characters: name ${kept.includes(NAME)}, limitations ${kept.includes(LIMITS)}`);
 
+    // ---------------------------------------------------------------- S6b (observation only, added after the predictions: no check was added or changed) which sign-off does the export list attach to an issued sheet PDF?
+    // The issue carries the checker typed in the ISSUE form; the export list carries the project sign-off typed in Evidence & exports. They are two records.
+    await openSheets(page);
+    const cardT = page.locator(".arch-issue-history-card").filter({ hasText: T_NAME.slice(-26) }).first(); await cardT.waitFor(); await cardT.scrollIntoViewIfNeeded();
+    await cardT.getByRole("button", { name: "Inspect layout" }).click(); await page.waitForTimeout(1500);
+    const sheet6 = await download(page, page.getByRole("button", { name: "Export issued PDF" }), "S6b");
+    const sheet6Text = (await pdfPages(sheet6.bytes)).join(" ");
+    await page.getByRole("button", { name: "Close inspection" }).click().catch(() => {});
+    await openEvidence(page);
+    const sheetEntries = (await rows(page)).filter((r) => /Drawing sheet/.test(r.kind));
+    observe(evidence, walk, "S6b", "an-issued-sheet-pdf-prints-one-checker-and-its-list-entry-says-another-or-none",
+      { filePrintsTheIssuesChecker: sheet6Text.includes(`Checked by ${T_NAME}`), newestEntry: sheetEntries[0]?.text ?? null, newestEntryState: sheetEntries[0]?.sign ?? null, olderSheetEntries: sheetEntries.slice(1).map((e) => ({ state: e.sign, text: e.text.slice(0, 160) })) },
+      `the issued sheet PDF prints "Checked by ${T_NAME.slice(0, 18)}..." (typed in the issue form); the list entry made for that download says ${sheetEntries[0]?.sign === "signed" ? `"Checked by ${(/Checked by (.{0,24})/.exec(sheetEntries[0].text) ?? [])[1] ?? "?"}..." (the project sign-off)` : `"${(sheetEntries[0]?.text ?? "no entry").slice(-60)}"`}; ${sheetEntries.length - 1} earlier sheet entries: ${sheetEntries.slice(1).map((e) => e.sign).join(", ") || "none"}`);
+
     // ---------------------------------------------------------------- S7 an issue made with the sign-off AT the limits: whole on screen; what the PDFs print is measured
-    const s7 = await issueWith(page, NAME, LIMITS, "S7");
+    let issueReportText = "", sheetReportText = "";
+    const s7 = await issueWith(page, NAME, LIMITS, "S7", async (review) => { // the app's own list of what the issue PDF keeps and does not carry (expanded before the export closes the review)
+      const d = review.locator("details", { hasText: "What the issue PDF keeps and does not carry" }).first();
+      if (await d.count()) { await d.locator("summary").first().click().catch(() => {}); await page.waitForTimeout(400); issueReportText = flat(await d.innerText()); }
+    });
     record("S7", "the-review-of-an-issue-at-the-limits-states-the-whole-sign-off", s7.reviewText.includes(`Checked by ${NAME} (typed, not verified). Declared limitations: ${LIMITS}`), `${s7.reviewText.length} characters on screen`);
     const card7 = page.locator(".arch-issue-history-card", { hasText: NAME.slice(0, 30) }).first(); await card7.waitFor(); await card7.scrollIntoViewIfNeeded();
     const cardText7 = flat(await card7.locator("[data-sign-off]").innerText());
@@ -198,6 +216,8 @@ async function walkOne(browser, vp, evidence) {
     const regText7 = s7.pages.join(" ");
     const reg = { typedName: NAME.length, namePrinted: printedPrefix(regText7, NAME), typedLimitations: LIMITS.length, limitationsPrinted: printedPrefix(regText7, LIMITS), pages: s7.pages.length, endsWithEllipsis: /\.\.\.\s*$/.test(s7.pages[0] ?? "") };
     await card7.getByRole("button", { name: "Inspect layout" }).click(); await page.waitForTimeout(1500);
+    const dSheet = page.locator("details", { hasText: "What the recreated issued PDF keeps and does not carry" }).first();
+    if (await dSheet.count()) { await dSheet.locator("summary").first().click().catch(() => {}); await page.waitForTimeout(400); sheetReportText = flat(await dSheet.innerText()); }
     const sheet7 = await download(page, page.getByRole("button", { name: "Export issued PDF" }), "S7");
     const shText7 = (await pdfPages(sheet7.bytes)).join(" ");
     const sh = { typedName: NAME.length, namePrinted: printedPrefix(shText7, NAME), typedLimitations: LIMITS.length, limitationsPrinted: printedPrefix(shText7, LIMITS), ellipsisAfterLimits: /Limits: .*\.\.\./.test(shText7) };
@@ -205,6 +225,9 @@ async function walkOne(browser, vp, evidence) {
     const warned = /(cut|truncat|not all|too long|will not fit|not fit|shortened)/i.test(s7.reviewText);
     observe(evidence, walk, "S7", "what-the-two-pdfs-print-of-a-sign-off-at-the-limits", { registerPage: reg, issuedSheet: sh, reviewWarnsOfCutting: warned },
       `register page: name ${reg.namePrinted} of ${reg.typedName} characters, limitations ${reg.limitationsPrinted} of ${reg.typedLimitations} (ends with an ellipsis: ${reg.endsWithEllipsis}); recreated sheet: name ${sh.namePrinted} of ${sh.typedName}, limitations ${sh.limitationsPrinted} of ${sh.typedLimitations} (ellipsis after the limits: ${sh.ellipsisAfterLimits}); the review ${warned ? "mentions" : "does not mention"} that anything will be cut`);
+    const mentions = (t) => ({ chars: t.length, mentionsSignOffOrChecker: /(sign-off|checker|limitation)/i.test(t), mentionsCuttingOrClipping: /(cut off|clipp|truncat|does not fit|do not fit|off the page|shortened|ellipsis)/i.test(t) });
+    observe(evidence, walk, "S7", "the-apps-own-keeps-and-does-not-carry-lists-and-a-sign-off-that-does-not-print-in-full", { issuePdfList: { ...mentions(issueReportText), text: issueReportText.slice(0, 700) }, recreatedSheetList: { ...mentions(sheetReportText), text: sheetReportText.slice(0, 700) } },
+      `"What the issue PDF keeps and does not carry" (${issueReportText.length} characters): sign-off or limitations mentioned ${mentions(issueReportText).mentionsSignOffOrChecker}, cutting mentioned ${mentions(issueReportText).mentionsCuttingOrClipping}; the recreated sheet's list (${sheetReportText.length} characters): sign-off mentioned ${mentions(sheetReportText).mentionsSignOffOrChecker}, cutting mentioned ${mentions(sheetReportText).mentionsCuttingOrClipping}`);
     record("end", "no-browser-errors", errors.length === 0, errors.length ? errors.join(" | ").slice(0, 300) : "no page errors or console errors");
   } catch (error) {
     record("run", "journey-completed", false, String(error.message ?? error).split("\n")[0].slice(0, 300));
