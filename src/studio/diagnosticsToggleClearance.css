@@ -1,0 +1,10 @@
+/* U-05 (F1, focus not obscured): at desktop widths the closed Live assistant launcher covers the right end of the bottom row. On every screen without a right-hand column (Drawings, Design,
+   Design > Architectural workspace, Visualise) the closed Diagnostics strip runs the whole width under it, and its toggle, pushed to the right end by the 'Report a problem' button's
+   margin-right: auto (supportReport.css), lay wholly under the launcher: a keyboard user who tabbed to it saw nothing. The toggle now sits beside 'Report a problem' at the left end, as it already
+   does on tablet (workspace-shell.css, max-width: 940px). The launcher stays where it is. This is a separate sheet so that the sheets that own the launcher (assistantPanel.css, assistantRail.css),
+   the strip (workspacePanels.css, workspace-shell.css, supportReport.css) and WorkspaceDiagnostics.tsx are not edited; its selectors are one class more specific than the rule they replace.
+   The breakpoint is the one the launcher's desktop block uses (assistantPanel.css, min-width: 941px). The open strip (data-expanded="true") is above the launcher and is not touched. */
+@media (min-width: 941px) {
+  .workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar { justify-content: flex-start; }
+  .workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar .workspace-report-problem { margin-right: 0; }
+}

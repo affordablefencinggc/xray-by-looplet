@@ -1,0 +1,39 @@
+{
+  "schema": "xray.q10-predictions/v1",
+  "written": "2026-11-10, before any break was run; committed before the first run",
+  "note": "Each break is one exact-string change in one source file, run alone against browser-new/q10-sign-off-journey.mjs at desktop 1280x800 and tablet 834x1112, restored from a backup byte for byte (git blob hash compared), never committed. 'red' lists the checks (stage:id) predicted to fail at EACH size; every other check is predicted to stay green. Observations are not checks and may change.",
+  "breaks": {
+    "A1-sheet-drops-limitations": {
+      "what": "issuedDrawingPdf.ts: the recreated issued sheet prints 'Limits: see register' instead of the saved limitations",
+      "file": "src/studio/architect/issuedDrawingPdf.ts", "from": "(typed, not verified) | Limits: ${issue.signOff.limitations}`", "to": "(typed, not verified) | Limits: see register`",
+      "red": ["S3:the-recreated-sheet-prints-the-whole-sign-off", "S4:a-sheet-recreated-after-the-reload-prints-the-whole-sign-off"]
+    },
+    "A2-register-drops-identity-words": {
+      "what": "sheets.ts: the register page no longer says the name is not an authenticated identity",
+      "file": "src/studio/architect/sheets.ts", "from": "(name typed by the issuer; not an authenticated identity). DECLARED LIMITATIONS:", "to": "(name typed by the issuer). DECLARED LIMITATIONS:",
+      "red": ["S1:the-issue-pdf-prints-the-whole-sign-off", "S1:the-issue-pdf-says-the-name-is-not-an-authenticated-identity"]
+    },
+    "A3-limit-600": {
+      "what": "exportSignOff.ts: the limitations limit is 600 instead of 500, so 501 characters are accepted by the export form",
+      "file": "src/studio/exportSignOff.ts", "from": "export const SIGN_OFF_LIMITS_MAX = 500;", "to": "export const SIGN_OFF_LIMITS_MAX = 600;",
+      "red": ["S6:limitations-one-character-too-long-are-refused-in-words"]
+    },
+    "A4-entry-not-frozen": {
+      "what": "exportLog.ts: an export entry no longer freezes the sign-off in force",
+      "file": "src/studio/exportLog.ts", "from": "bytes, ...(signOff ? { signOff } : {}) };", "to": "bytes };",
+      "red": ["S5:each-export-entry-carries-the-whole-sign-off"]
+    },
+    "A5-card-drops-limitations": {
+      "what": "ArchitectSheets.tsx: the issue history card shows the checker and date but no limitations",
+      "file": "src/studio/architect/ArchitectSheets.tsx", "from": "(typed, not verified) on ${issue.signOff.signedAt.slice(0, 10)}. Declared limitations: ${issue.signOff.limitations}`", "to": "(typed, not verified) on ${issue.signOff.signedAt.slice(0, 10)}.`",
+      "red": ["S2:the-history-card-keeps-the-whole-sign-off", "S7:the-card-of-an-issue-at-the-limits-keeps-the-whole-sign-off-and-fits-the-screen"],
+      "why": "S4's card check compares the card before and after the reload, and both lack the limitations, so it stays green"
+    },
+    "A6-register-lines-moved-down": {
+      "what": "sheets.ts: the register page's sign-off block starts at y = 4 instead of 34, so its second line falls below the page",
+      "file": "src/studio/architect/sheets.ts", "from": "x: 35, y: 34 - index * 9, size: 7", "to": "x: 35, y: 4 - index * 9, size: 7",
+      "red": ["S1:the-issue-pdf-prints-the-whole-sign-off", "S1:the-issue-pdf-says-the-name-is-not-an-authenticated-identity"],
+      "why": "the typical sign-off is 284 characters, two lines; the first line (y = 4) holds the checker but ends before 'not an authenticated identity', which is on the second line (y = -5, off the page, which pdfjs-dist leaves out)"
+    }
+  }
+}
