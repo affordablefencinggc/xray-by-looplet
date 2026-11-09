@@ -85,7 +85,7 @@ All four ran. Not run: the Q-02 smoke gate (90 screens), the production preview 
 
 ## Gates
 
-See `gates.txt` (copied from the gate log after the runs). `chains/chain-f12fix-gates.sh`.
+`gates.txt`, run by `chains/chain-f12fix-gates.sh` on the committed fix tree (src identical to the delivered source): tsc exit 0; the whole source suite 6461 tests, 6460 pass, 0 fail, 1 skipped (the four F12 test names found passing by exact name); planning suites 70 of 70; build exit 0; `git status` of src and scripts clean afterwards, `.vercel` removed. Then the wave 148 tip was merged (layout-neutral: secretBoundary, BCF and LandXML exchange only) and `expiry.txt` records proof-expiry on the committed merged tree: 25 of 25 verified rows and 75 of 75 ticked rows current, none expired; `focusContrast.test.ts` 23 of 23 again on the merged tree. Not run: the Q-02 smoke gate.
 
 ## What this does not prove
 
