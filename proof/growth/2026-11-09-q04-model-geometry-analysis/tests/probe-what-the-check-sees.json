@@ -1,0 +1,153 @@
+{
+  "schema": "xray.q04-probe/v1",
+  "rows": [
+    {
+      "id": "sound",
+      "what": "four walls, one slab, one room tag",
+      "really": "no fault",
+      "loaderAccepts": true,
+      "loadError": null,
+      "refusalFindings": null,
+      "issues": [],
+      "checkError": null
+    },
+    {
+      "id": "duplicate-wall",
+      "what": "a wall drawn twice between the same two points",
+      "really": "two surfaces in the same place (overlap 6000 mm)",
+      "loaderAccepts": true,
+      "loadError": null,
+      "refusalFindings": null,
+      "issues": [
+        "duplicate-wall"
+      ],
+      "checkError": null
+    },
+    {
+      "id": "collinear-overlap",
+      "what": "a second wall along the south wall for 3000 mm",
+      "really": "overlap 3000 mm",
+      "loaderAccepts": true,
+      "loadError": null,
+      "refusalFindings": null,
+      "issues": [
+        "overlapping-walls"
+      ],
+      "checkError": null
+    },
+    {
+      "id": "parallel-offset-100",
+      "what": "a second wall parallel to the south wall, 100 mm off its centre line (both 200 mm thick)",
+      "really": "the two 200 mm thick solids share a 100 mm wide strip over 6000 mm (0.6 m2 in plan)",
+      "loaderAccepts": true,
+      "loadError": null,
+      "refusalFindings": null,
+      "issues": [],
+      "checkError": null
+    },
+    {
+      "id": "collinear-2mm-off",
+      "what": "a second wall along the south wall, 2 mm off its line",
+      "really": "the two solids overlap almost fully (198 mm of 200 mm) over 3000 mm",
+      "loaderAccepts": true,
+      "loadError": null,
+      "refusalFindings": null,
+      "issues": [],
+      "checkError": null
+    },
+    {
+      "id": "overlapping-openings",
+      "what": "two doors in the south wall whose openings overlap",
+      "really": "the openings overlap by 400 mm",
+      "loaderAccepts": false,
+      "loadError": "Hosted openings overlap.",
+      "refusalFindings": [
+        "openings-overlap"
+      ],
+      "issues": null,
+      "checkError": null
+    },
+    {
+      "id": "duplicate-opening",
+      "what": "the same door entered twice",
+      "really": "two identical voids",
+      "loaderAccepts": false,
+      "loadError": "Hosted openings overlap.",
+      "refusalFindings": [
+        "openings-overlap"
+      ],
+      "issues": null,
+      "checkError": null
+    },
+    {
+      "id": "open-corner",
+      "what": "the west wall stops 250 mm short of the south wall",
+      "really": "the room is not closed (a 250 mm gap at the corner)",
+      "loaderAccepts": true,
+      "loadError": null,
+      "refusalFindings": null,
+      "issues": [
+        "room-not-enclosed"
+      ],
+      "checkError": null
+    },
+    {
+      "id": "tag-in-wall",
+      "what": "the room tag placed inside the north wall",
+      "really": "the tag sits in a wall",
+      "loaderAccepts": true,
+      "loadError": null,
+      "refusalFindings": null,
+      "issues": [
+        "room-tag-in-wall"
+      ],
+      "checkError": null
+    },
+    {
+      "id": "overlapping-slabs",
+      "what": "a second slab overlapping the first by 2 m x 4 m",
+      "really": "8 m2 of slab counted twice",
+      "loaderAccepts": true,
+      "loadError": null,
+      "refusalFindings": null,
+      "issues": [
+        "overlapping-slabs"
+      ],
+      "checkError": null
+    },
+    {
+      "id": "zero-length-wall",
+      "what": "a wall whose two ends are the same point",
+      "really": "a wall with no length",
+      "loaderAccepts": false,
+      "loadError": "A wall must be at least 1 mm long.",
+      "refusalFindings": [
+        "wall-too-short"
+      ],
+      "issues": null,
+      "checkError": null
+    },
+    {
+      "id": "partition",
+      "what": "an interior wall across the room (a normal partition), the room tag moved off it",
+      "really": "no fault",
+      "loaderAccepts": true,
+      "loadError": null,
+      "refusalFindings": null,
+      "issues": [],
+      "checkError": null
+    },
+    {
+      "id": "opening-beyond-wall",
+      "what": "a door whose opening runs past the end of its wall",
+      "really": "the opening (centred 5800 mm, 900 wide) runs 250 mm past the end of its 6000 mm wall",
+      "loaderAccepts": false,
+      "loadError": "Opening must fit within its host wall.",
+      "refusalFindings": [
+        "opening-outside-wall"
+      ],
+      "issues": null,
+      "checkError": null
+    }
+  ]
+}
