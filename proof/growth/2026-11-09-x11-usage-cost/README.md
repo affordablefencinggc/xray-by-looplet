@@ -84,6 +84,6 @@ None until the owner answers the questions below; each answer changes what the f
 
 ## Expiry
 
-`node scripts/proof-expiry.mjs --register` and `node scripts/proof-expiry.mjs` on the committed tip: see the line the delivery message quotes; both report no verified row expired. (A README-only commit follows this one.)
+`node scripts/proof-expiry.mjs --register` and `node scripts/proof-expiry.mjs` on the committed tip `cd11ca549` (integration `68a9f81d9` merged): both report "25 verified rows: 25 current, 0 expired, 0 unpinned. 33 partial rows with a pinned proof: 2 fresh, 31 stale"; `--register` also reports "75 ticked rows outside the pricing-rows package: 75 current, 0 expired, 0 name no code commit, 0 list no files, 0 name a commit this repository does not have". `git diff --name-only 1a85fd352 HEAD -- src` filtered to the files the harnesses read lists only `src/lib/minimaxAi.server.test.ts` (the merged X-10 test, not read by any harness here); no X-11 source file changed. A README-only commit follows this one.
 
 Pin: Code commit `56f4f98422cc9de7a623c183be69e806744f1833`. Code: `src/studio/assistant/usageCost.ts`; `src/studio/assistant/workPacketRuntime.ts`; `src/lib/assistantAi.server.ts`; `src/lib/minimaxAi.server.ts`; `src/studio/assistant/useAssistantChat.ts`; `src/studio/assistant/ExecutionSettings.tsx`. Re-proof: proof/growth/2026-11-09-x11-usage-cost/README.md.
