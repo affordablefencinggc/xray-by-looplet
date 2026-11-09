@@ -59,7 +59,8 @@ export function checkInspectionTestPlan(input: unknown) {
   // The first hold that is not effectively released. Its release (if any) is on the hold itself, so once it is set no later step
   // can lift it; a later released hold does not clear it and a later unreleased hold does not take over from it.
   let openHold: string | null = null;
-  // The most recent hold whose release counted, and when it was released, for work recorded before that release.
+  // The hold whose counted release is the LATEST moment so far (not the last hold in the plan: a later hold can be released sooner than an earlier one),
+  // and when it was released, for work recorded before that release.
   let releasedHold: string | null = null;
   let releasedHoldAt: string | null = null;
 
@@ -88,8 +89,10 @@ export function checkInspectionTestPlan(input: unknown) {
       // An unauthorised or premature release does not lift the hold.
       const effective = released && !!step.completedAt && allowed.has(step.release!.releasedBy) && moment(step.release!.releasedAt) >= moment(step.completedAt);
       if (effective) {
-        releasedHold = step.stepId;
-        releasedHoldAt = step.release!.releasedAt;
+        if (releasedHoldAt === null || moment(step.release!.releasedAt) > moment(releasedHoldAt)) {
+          releasedHold = step.stepId;
+          releasedHoldAt = step.release!.releasedAt;
+        }
       } else if (openHold === null) {
         openHold = step.stepId;
       }

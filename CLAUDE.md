@@ -7,17 +7,17 @@ Read this first in every session. Detail lives in `PROFESSIONAL-A-Z-CHECKLIST.md
 Refresh with `node scripts/build-countdown.mjs --write` after every row tick (it rewrites the block below from the register and git history). Without `--write` it only prints.
 
 <!-- countdown:start -->
-Measured 8 Nov 2026, 9:21 pm Brisbane at 71703ca2a.
+Measured 9 Nov 2026, 10:23 pm Brisbane at 0569038f5.
 
 **275 of 375 rows to go** (100 verified, 26.7% complete).
 
 | Pool | Rows | Countdown at the measured rate |
 |---|---|---|
-| Proof work (not-assessed + partial) | 109 | 33d 4h, about 2026-12-11 |
-| Build work (gap + planned + failed) | 147 | 44d 18h, about 2026-12-23 (lower bound: these need features, not proof) |
+| Proof work (not-assessed + partial) | 109 | 33d 4h, about 2026-12-12 |
+| Build work (gap + planned + failed) | 147 | 44d 18h, about 2026-12-24 (lower bound: these need features, not proof) |
 | In progress | 0 | counted in the total below |
 | Dependency-blocked | 19 | clock stopped until an account service or credential is chosen |
-| **Everything** | **275** | **83d 17h, about 2027-01-31** (lower bound) |
+| **Everything** | **275** | **83d 17h, about 2027-02-01** (lower bound) |
 
 Rate: 23 rows verified in the last 7 days = 3.29 rows/day, calendar time.
 
@@ -33,7 +33,7 @@ The rate is calendar time measured from verified-row ticks in git over the last 
 ## Order of work
 
 1. **The document rows are assessed (25 Oct 2026).** No row is not-assessed any more. 13 of the 15 document rows are verified (D-15 among them); D-11 (no OCR) and D-12 (no drawn callout symbol or exported hyperlink) are partial. Do not restart the old D-15 plan.
-2. **Codex has three whole topics in `codex-work/`** (read `codex-work/README.md`): the drawing and takeoff editor (C-01/02/05 to 08/10 to 13, T-06/14/15, U-10), electrical (N-01 to N-14) and 3D review (R-01 to R-14, plus the Visualise first screen). Codex works in its own clones, delivers branches through `C:\repos\xray-coordination\codex-outbox.md`, and the chief chat merges them. Before picking a row in those lists, run `node scripts/coord/board.mjs status` and read the outbox; do not start the same rows in another chat.
+2. **Codex (handover of 2026-11-09, supersedes the older brief below where they differ): read `codex-work/CODEX-HANDOVER-2026-11-09.md`; Codex reports ONLY in `C:\repos\xray-coordination\CODEX-COMMS.md`.** It takes six lanes of separate work, 158 rows that never overlap the Claude lanes: electrical engines N-02 to N-06 and N-08 to N-13, HVAC H-03 to H-05 and H-12, structural S, procurement P, set-out SO and PH-02/03, and the later engines G Y L O J K M W. `node scripts/who-lists.mjs <path>` says which ticked rows list a file before anyone edits it. Older brief: Codex has three whole topics in `codex-work/` (read `codex-work/README.md`): the drawing and takeoff editor (C-01/02/05 to 08/10 to 13, T-06/14/15, U-10), electrical (N-01 to N-14) and 3D review (R-01 to R-14, plus the Visualise first screen). Codex works in its own clones, delivers branches through `C:\repos\xray-coordination\codex-outbox.md`, and the chief chat merges them. Before picking a row in those lists, run `node scripts/coord/board.mjs status` and read the outbox; do not start the same rows in another chat.
 3. **The 106 partial rows.** Close the named remaining boundary of each (usually inspected desktop and tablet captures, or proof across the whole app instead of one surface). Concentrated in C, T, D, I, R, X and Z; the C, N, R and T ones are in Codex's topics.
 4. **Delivery waves for gap rows**, in the register's dependency order: project lifecycle (B, D, V), sheet sets and safe removal (D, T), rate books and worksheet mapping (E), bounded Firecrawl search with review before applying a rate (P, X), staff handoff then team storage (A, B, V), discipline scenarios (G to O, S, W, Y), then working-day and disaster-recovery runs before the release rows (Q, Z).
 5. **Dependency-blocked rows (19)** wait for a decision: an account service (all of A, much of V and Z) or a live search credential.

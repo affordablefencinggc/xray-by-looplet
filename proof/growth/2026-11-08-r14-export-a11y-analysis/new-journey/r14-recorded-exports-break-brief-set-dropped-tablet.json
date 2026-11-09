@@ -1,0 +1,796 @@
+{
+  "schema": "xray.r14-recorded-exports/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "break-brief-set-dropped",
+  "startedAt": "2026-11-08T11:10:23.546Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "8fdc30e4e45d401b16b4a53f69d5385d08f0db57",
+    "subject": "proof(R-14): the recorded-exports journey (module reader fixed), its four one-line breaks and the predictions of which checks each must turn red, written before any red run",
+    "changes": "M src/studio/RenderStudio.tsx"
+  },
+  "runs": [
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "stage": "A",
+          "id": "canvas-is-reached-by-tab",
+          "pass": true,
+          "detail": "61 Tab presses from the top of the page"
+        },
+        {
+          "stage": "A",
+          "id": "canvas-has-a-name-and-a-keyboard-description",
+          "pass": true,
+          "detail": "role application, name \"Interactive source building model\", description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home \", focusable true"
+        },
+        {
+          "stage": "A",
+          "id": "export-button-is-reached-by-tab",
+          "pass": true,
+          "detail": "12 presses on from the canvas"
+        },
+        {
+          "stage": "A",
+          "id": "export-button-shows-a-focus-indicator",
+          "pass": true,
+          "detail": "outline or shadow true, on screen true"
+        },
+        {
+          "stage": "A",
+          "id": "file-is-named-for-what-it-is",
+          "pass": true,
+          "detail": "downloaded as residential-ruffles-seeka-reconstruction.png"
+        },
+        {
+          "stage": "A",
+          "id": "own-reader-accepts-the-png",
+          "pass": true,
+          "detail": "signature, every chunk CRC, IHDR and 834x426 pixels decode"
+        },
+        {
+          "stage": "A",
+          "id": "pillow-agrees-on-format-and-size",
+          "pass": true,
+          "detail": "Pillow 12.3.0: PNG 834x426"
+        },
+        {
+          "stage": "A",
+          "id": "png-has-the-live-canvas-width",
+          "pass": true,
+          "detail": "PNG 834x426; canvas backing store 834x360 (the footer is the extra height)"
+        },
+        {
+          "stage": "A",
+          "id": "png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "detail": "PNG box 227,124-677,268; canvas box 227,124-677,268"
+        },
+        {
+          "stage": "A",
+          "id": "png-is-legible-not-blank",
+          "pass": true,
+          "detail": "16967 model pixels (5.7 percent), model box 451x145"
+        },
+        {
+          "stage": "A",
+          "id": "footer-carries-text",
+          "pass": true,
+          "detail": "footer 66px tall with 4083 text pixels"
+        },
+        {
+          "stage": "A",
+          "id": "footer-text-has-no-recorded-note",
+          "pass": true,
+          "detail": "the footer text does not carry the note"
+        },
+        {
+          "stage": "B",
+          "id": "chip-is-pressed-from-the-keyboard",
+          "pass": true,
+          "detail": "chip kind:column pressed=false, status \"hidden: 1 kind\""
+        },
+        {
+          "stage": "B",
+          "id": "snapshot-note-is-reached-by-tab",
+          "pass": true,
+          "detail": "26 presses from the top of the Render page"
+        },
+        {
+          "stage": "B",
+          "id": "record-camera-is-reached-by-tab",
+          "pass": true,
+          "detail": "1 presses on from the note field"
+        },
+        {
+          "stage": "B",
+          "id": "record-camera-shows-a-focus-indicator",
+          "pass": true,
+          "detail": "outline or shadow true, on screen true"
+        },
+        {
+          "stage": "B",
+          "id": "the-record-holds-the-note-and-the-set",
+          "pass": true,
+          "detail": "record {\"note\":\"R-14 recorded view note: north corner\",\"hidden\":[\"kind:column\"]}"
+        },
+        {
+          "stage": "B",
+          "id": "recording-is-announced-in-a-status-line",
+          "pass": true,
+          "detail": "status lines [\"Saved on this device\",\"Model camera recorded: perspective \u00b7 position 47.45, 17.78, 12.40 \u00b7 zo\"]"
+        },
+        {
+          "stage": "C",
+          "id": "download-local-brief-is-reached-by-tab",
+          "pass": true,
+          "detail": "2 presses"
+        },
+        {
+          "stage": "C",
+          "id": "download-local-brief-shows-a-focus-indicator",
+          "pass": true,
+          "detail": "outline or shadow true, on screen true"
+        },
+        {
+          "stage": "C",
+          "id": "brief-is-named-for-what-it-is",
+          "pass": true,
+          "detail": "downloaded as xray-render-brief-sheet-1.json"
+        },
+        {
+          "stage": "C",
+          "id": "brief-is-valid-json-with-indentation",
+          "pass": true,
+          "detail": "3525 bytes, 153 lines, indented with two spaces"
+        },
+        {
+          "stage": "C",
+          "id": "brief-says-what-it-is",
+          "pass": true,
+          "detail": "kind xray-local-render-brief, renderStatus unavailable, provider null, note \"This local brief contains no generated image and makes no geometry-verification claim.\""
+        },
+        {
+          "stage": "C",
+          "id": "brief-names-the-source",
+          "pass": true,
+          "detail": "source 7bc2b1384809 (recorded view's 7bc2b1384809), plan source.pdf"
+        },
+        {
+          "stage": "C",
+          "id": "brief-camera-is-the-recorded-camera",
+          "pass": true,
+          "detail": "brief camera 47.452, 17.782, 12.396, recorded 47.452, 17.782, 12.396"
+        },
+        {
+          "stage": "C",
+          "id": "brief-carries-the-note-and-the-set",
+          "pass": false,
+          "detail": "note \"R-14 recorded view note: north corner\", hidden []"
+        },
+        {
+          "stage": "C",
+          "id": "brief-is-small-and-ascii",
+          "pass": true,
+          "detail": "3525 bytes, ASCII only"
+        },
+        {
+          "stage": "D",
+          "id": "restore-camera-is-reached-by-tab-after-the-reload",
+          "pass": true,
+          "detail": "27 presses from the top of the Render page"
+        },
+        {
+          "stage": "D",
+          "id": "restore-camera-is-offered-and-shows-a-focus-indicator",
+          "pass": true,
+          "detail": "disabled false, outline or shadow true, on screen true"
+        },
+        {
+          "stage": "D",
+          "id": "restore-brings-the-hidden-set-back",
+          "pass": true,
+          "detail": "chip kind:column pressed=false, status \"hidden: 1 kind\""
+        },
+        {
+          "stage": "D",
+          "id": "export-button-is-reached-by-tab",
+          "pass": true,
+          "detail": "12 presses on from the canvas"
+        },
+        {
+          "stage": "D",
+          "id": "export-button-shows-a-focus-indicator",
+          "pass": true,
+          "detail": "outline or shadow true, on screen true"
+        },
+        {
+          "stage": "D",
+          "id": "file-is-named-for-what-it-is",
+          "pass": true,
+          "detail": "downloaded as residential-ruffles-seeka-recorded-view.png"
+        },
+        {
+          "stage": "D",
+          "id": "own-reader-accepts-the-png",
+          "pass": true,
+          "detail": "signature, every chunk CRC, IHDR and 834x458 pixels decode"
+        },
+        {
+          "stage": "D",
+          "id": "pillow-agrees-on-format-and-size",
+          "pass": true,
+          "detail": "Pillow 12.3.0: PNG 834x458"
+        },
+        {
+          "stage": "D",
+          "id": "png-has-the-live-canvas-width",
+          "pass": true,
+          "detail": "PNG 834x458; canvas backing store 834x360 (the footer is the extra height)"
+        },
+        {
+          "stage": "D",
+          "id": "png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "detail": "PNG box 288,82-701,359; canvas box 288,82-701,359"
+        },
+        {
+          "stage": "D",
+          "id": "png-is-legible-not-blank",
+          "pass": true,
+          "detail": "40383 model pixels (13.5 percent), model box 414x278"
+        },
+        {
+          "stage": "D",
+          "id": "footer-carries-text",
+          "pass": true,
+          "detail": "footer 98px tall with 5044 text pixels"
+        },
+        {
+          "stage": "D",
+          "id": "footer-text-carries-the-recorded-note",
+          "pass": true,
+          "detail": "the footer text carries \"R-14 recorded view note: north corner\""
+        },
+        {
+          "stage": "D2",
+          "id": "download-local-brief-is-reached-by-tab",
+          "pass": true,
+          "detail": "29 presses"
+        },
+        {
+          "stage": "D2",
+          "id": "download-local-brief-shows-a-focus-indicator",
+          "pass": true,
+          "detail": "outline or shadow true, on screen true"
+        },
+        {
+          "stage": "D2",
+          "id": "brief-is-named-for-what-it-is",
+          "pass": true,
+          "detail": "downloaded as xray-render-brief-sheet-1.json"
+        },
+        {
+          "stage": "D2",
+          "id": "brief-is-valid-json-with-indentation",
+          "pass": true,
+          "detail": "3525 bytes, 153 lines, indented with two spaces"
+        },
+        {
+          "stage": "D2",
+          "id": "brief-says-what-it-is",
+          "pass": true,
+          "detail": "kind xray-local-render-brief, renderStatus unavailable, provider null, note \"This local brief contains no generated image and makes no geometry-verification claim.\""
+        },
+        {
+          "stage": "D2",
+          "id": "brief-names-the-source",
+          "pass": true,
+          "detail": "source 7bc2b1384809 (recorded view's 7bc2b1384809), plan source.pdf"
+        },
+        {
+          "stage": "D2",
+          "id": "brief-camera-is-the-recorded-camera",
+          "pass": true,
+          "detail": "brief camera 47.452, 17.782, 12.396, recorded 47.452, 17.782, 12.396"
+        },
+        {
+          "stage": "D2",
+          "id": "brief-carries-the-note-and-the-set",
+          "pass": false,
+          "detail": "note \"R-14 recorded view note: north corner\", hidden []"
+        },
+        {
+          "stage": "D2",
+          "id": "brief-is-small-and-ascii",
+          "pass": true,
+          "detail": "3525 bytes, ASCII only"
+        },
+        {
+          "stage": "D2",
+          "id": "brief-after-the-reload-is-the-same-view",
+          "pass": true,
+          "detail": "modelView equal between the brief before the reload and the brief after it"
+        },
+        {
+          "stage": "E",
+          "id": "ax-button-record-camera",
+          "pass": true,
+          "detail": "button /Record camera/: named \"Record camera\", focusable true, disabled false"
+        },
+        {
+          "stage": "E",
+          "id": "ax-button-restore-camera-in-model",
+          "pass": true,
+          "detail": "button /Restore camera in Model/: named \"Restore camera in Model\", focusable true, disabled false"
+        },
+        {
+          "stage": "E",
+          "id": "ax-button-download-local-brief",
+          "pass": true,
+          "detail": "button /Download local brief/: named \"Download local brief\", focusable true, disabled false"
+        },
+        {
+          "stage": "E",
+          "id": "ax-textbox-snapshot-note",
+          "pass": true,
+          "detail": "textbox /Snapshot note/: named \"Snapshot note\", focusable true, disabled false"
+        },
+        {
+          "stage": "end",
+          "id": "no-browser-errors",
+          "pass": true,
+          "detail": "no page errors or console errors"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "file": "runs/break-brief-set-dropped/tablet-834x1112-A-after-the-reconstruction-export.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 148642,
+      "sha256": "2108dfeadfc06a0fc2c9f202ee2f23b7ba41314c81c2860a0a269d021f0b9af9"
+    },
+    {
+      "file": "runs/break-brief-set-dropped/tablet-834x1112-B-set-hidden-and-camera-moved.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 152139,
+      "sha256": "d8e94a6f08b6434be7c323c5bec10e6c1ff2366ccdb241acb841ef31b43e5de6"
+    },
+    {
+      "file": "runs/break-brief-set-dropped/tablet-834x1112-B-camera-recorded.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 121019,
+      "sha256": "08e94d7d9dd8ca066dcb49a62073cfcb1a0b6007d4f459084456fa25e0660adc"
+    },
+    {
+      "file": "runs/break-brief-set-dropped/tablet-834x1112-D-restored-after-reload.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 154724,
+      "sha256": "7ccbad17bee799b76ddeb69d1dbb1297725bbf2e5129a9af4fbcd1fb9dc12e93"
+    },
+    {
+      "file": "runs/break-brief-set-dropped/tablet-834x1112-D-after-the-recorded-view-export.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 155285,
+      "sha256": "3a8fd4c11eb6fbe1338c348cad196f9d18e05749f58a7528c7429437e124ce65"
+    },
+    {
+      "file": "runs/break-brief-set-dropped/tablet-834x1112-E-render-page.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 120284,
+      "sha256": "dcc0083365acab5eab3fbc06a3d130f5d9a5a95bdb8525f39925c24877af0ff9"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A",
+      "id": "canvas-is-reached-by-tab",
+      "pass": true,
+      "detail": "61 Tab presses from the top of the page"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A",
+      "id": "canvas-has-a-name-and-a-keyboard-description",
+      "pass": true,
+      "detail": "role application, name \"Interactive source building model\", description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home \", focusable true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A",
+      "id": "export-button-is-reached-by-tab",
+      "pass": true,
+      "detail": "12 presses on from the canvas"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A",
+      "id": "export-button-shows-a-focus-indicator",
+      "pass": true,
+      "detail": "outline or shadow true, on screen true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A",
+      "id": "file-is-named-for-what-it-is",
+      "pass": true,
+      "detail": "downloaded as residential-ruffles-seeka-reconstruction.png"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A",
+      "id": "own-reader-accepts-the-png",
+      "pass": true,
+      "detail": "signature, every chunk CRC, IHDR and 834x426 pixels decode"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A",
+      "id": "pillow-agrees-on-format-and-size",
+      "pass": true,
+      "detail": "Pillow 12.3.0: PNG 834x426"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A",
+      "id": "png-has-the-live-canvas-width",
+      "pass": true,
+      "detail": "PNG 834x426; canvas backing store 834x360 (the footer is the extra height)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A",
+      "id": "png-shows-the-model-where-the-canvas-did",
+      "pass": true,
+      "detail": "PNG box 227,124-677,268; canvas box 227,124-677,268"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A",
+      "id": "png-is-legible-not-blank",
+      "pass": true,
+      "detail": "16967 model pixels (5.7 percent), model box 451x145"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A",
+      "id": "footer-carries-text",
+      "pass": true,
+      "detail": "footer 66px tall with 4083 text pixels"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A",
+      "id": "footer-text-has-no-recorded-note",
+      "pass": true,
+      "detail": "the footer text does not carry the note"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B",
+      "id": "chip-is-pressed-from-the-keyboard",
+      "pass": true,
+      "detail": "chip kind:column pressed=false, status \"hidden: 1 kind\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B",
+      "id": "snapshot-note-is-reached-by-tab",
+      "pass": true,
+      "detail": "26 presses from the top of the Render page"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B",
+      "id": "record-camera-is-reached-by-tab",
+      "pass": true,
+      "detail": "1 presses on from the note field"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B",
+      "id": "record-camera-shows-a-focus-indicator",
+      "pass": true,
+      "detail": "outline or shadow true, on screen true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B",
+      "id": "the-record-holds-the-note-and-the-set",
+      "pass": true,
+      "detail": "record {\"note\":\"R-14 recorded view note: north corner\",\"hidden\":[\"kind:column\"]}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B",
+      "id": "recording-is-announced-in-a-status-line",
+      "pass": true,
+      "detail": "status lines [\"Saved on this device\",\"Model camera recorded: perspective \u00b7 position 47.45, 17.78, 12.40 \u00b7 zo\"]"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C",
+      "id": "download-local-brief-is-reached-by-tab",
+      "pass": true,
+      "detail": "2 presses"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C",
+      "id": "download-local-brief-shows-a-focus-indicator",
+      "pass": true,
+      "detail": "outline or shadow true, on screen true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C",
+      "id": "brief-is-named-for-what-it-is",
+      "pass": true,
+      "detail": "downloaded as xray-render-brief-sheet-1.json"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C",
+      "id": "brief-is-valid-json-with-indentation",
+      "pass": true,
+      "detail": "3525 bytes, 153 lines, indented with two spaces"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C",
+      "id": "brief-says-what-it-is",
+      "pass": true,
+      "detail": "kind xray-local-render-brief, renderStatus unavailable, provider null, note \"This local brief contains no generated image and makes no geometry-verification claim.\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C",
+      "id": "brief-names-the-source",
+      "pass": true,
+      "detail": "source 7bc2b1384809 (recorded view's 7bc2b1384809), plan source.pdf"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C",
+      "id": "brief-camera-is-the-recorded-camera",
+      "pass": true,
+      "detail": "brief camera 47.452, 17.782, 12.396, recorded 47.452, 17.782, 12.396"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C",
+      "id": "brief-carries-the-note-and-the-set",
+      "pass": false,
+      "detail": "note \"R-14 recorded view note: north corner\", hidden []"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C",
+      "id": "brief-is-small-and-ascii",
+      "pass": true,
+      "detail": "3525 bytes, ASCII only"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D",
+      "id": "restore-camera-is-reached-by-tab-after-the-reload",
+      "pass": true,
+      "detail": "27 presses from the top of the Render page"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D",
+      "id": "restore-camera-is-offered-and-shows-a-focus-indicator",
+      "pass": true,
+      "detail": "disabled false, outline or shadow true, on screen true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D",
+      "id": "restore-brings-the-hidden-set-back",
+      "pass": true,
+      "detail": "chip kind:column pressed=false, status \"hidden: 1 kind\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D",
+      "id": "export-button-is-reached-by-tab",
+      "pass": true,
+      "detail": "12 presses on from the canvas"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D",
+      "id": "export-button-shows-a-focus-indicator",
+      "pass": true,
+      "detail": "outline or shadow true, on screen true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D",
+      "id": "file-is-named-for-what-it-is",
+      "pass": true,
+      "detail": "downloaded as residential-ruffles-seeka-recorded-view.png"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D",
+      "id": "own-reader-accepts-the-png",
+      "pass": true,
+      "detail": "signature, every chunk CRC, IHDR and 834x458 pixels decode"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D",
+      "id": "pillow-agrees-on-format-and-size",
+      "pass": true,
+      "detail": "Pillow 12.3.0: PNG 834x458"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D",
+      "id": "png-has-the-live-canvas-width",
+      "pass": true,
+      "detail": "PNG 834x458; canvas backing store 834x360 (the footer is the extra height)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D",
+      "id": "png-shows-the-model-where-the-canvas-did",
+      "pass": true,
+      "detail": "PNG box 288,82-701,359; canvas box 288,82-701,359"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D",
+      "id": "png-is-legible-not-blank",
+      "pass": true,
+      "detail": "40383 model pixels (13.5 percent), model box 414x278"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D",
+      "id": "footer-carries-text",
+      "pass": true,
+      "detail": "footer 98px tall with 5044 text pixels"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D",
+      "id": "footer-text-carries-the-recorded-note",
+      "pass": true,
+      "detail": "the footer text carries \"R-14 recorded view note: north corner\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D2",
+      "id": "download-local-brief-is-reached-by-tab",
+      "pass": true,
+      "detail": "29 presses"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D2",
+      "id": "download-local-brief-shows-a-focus-indicator",
+      "pass": true,
+      "detail": "outline or shadow true, on screen true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D2",
+      "id": "brief-is-named-for-what-it-is",
+      "pass": true,
+      "detail": "downloaded as xray-render-brief-sheet-1.json"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D2",
+      "id": "brief-is-valid-json-with-indentation",
+      "pass": true,
+      "detail": "3525 bytes, 153 lines, indented with two spaces"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D2",
+      "id": "brief-says-what-it-is",
+      "pass": true,
+      "detail": "kind xray-local-render-brief, renderStatus unavailable, provider null, note \"This local brief contains no generated image and makes no geometry-verification claim.\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D2",
+      "id": "brief-names-the-source",
+      "pass": true,
+      "detail": "source 7bc2b1384809 (recorded view's 7bc2b1384809), plan source.pdf"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D2",
+      "id": "brief-camera-is-the-recorded-camera",
+      "pass": true,
+      "detail": "brief camera 47.452, 17.782, 12.396, recorded 47.452, 17.782, 12.396"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D2",
+      "id": "brief-carries-the-note-and-the-set",
+      "pass": false,
+      "detail": "note \"R-14 recorded view note: north corner\", hidden []"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D2",
+      "id": "brief-is-small-and-ascii",
+      "pass": true,
+      "detail": "3525 bytes, ASCII only"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "D2",
+      "id": "brief-after-the-reload-is-the-same-view",
+      "pass": true,
+      "detail": "modelView equal between the brief before the reload and the brief after it"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "E",
+      "id": "ax-button-record-camera",
+      "pass": true,
+      "detail": "button /Record camera/: named \"Record camera\", focusable true, disabled false"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "E",
+      "id": "ax-button-restore-camera-in-model",
+      "pass": true,
+      "detail": "button /Restore camera in Model/: named \"Restore camera in Model\", focusable true, disabled false"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "E",
+      "id": "ax-button-download-local-brief",
+      "pass": true,
+      "detail": "button /Download local brief/: named \"Download local brief\", focusable true, disabled false"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "E",
+      "id": "ax-textbox-snapshot-note",
+      "pass": true,
+      "detail": "textbox /Snapshot note/: named \"Snapshot note\", focusable true, disabled false"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    }
+  ],
+  "result": "CHECKS-FAILED",
+  "observations": [],
+  "failedIds": {
+    "tablet-834x1112": [
+      "C:brief-carries-the-note-and-the-set",
+      "D2:brief-carries-the-note-and-the-set"
+    ]
+  },
+  "summary": {
+    "total": 55,
+    "failed": 2,
+    "lookOnlyObservations": 0
+  },
+  "finishedAt": "2026-11-08T11:11:10.396Z"
+}

@@ -1,0 +1,12 @@
+--- 2026-11-08-u13-onboarding-sample-2/browser/u13-journey.mjs	2026-11-08 06:54:13.931460500 +1000
++++ 2026-11-08-u13-onboarding-sample-2-derived/browser/u13-journey.mjs	2026-11-08 07:04:07.950894300 +1000
+@@ -356,7 +356,8 @@
+     // The registry and the assistant's project tabs are the two records binning a project changes; no project record is touched.
+     const REGISTRY_RECORDS = ["ls:xray:projects:v1", "ls:xray:assistant-project-tabs:v1"];
+     const sG1 = await snap(page), dBin = diffStorage(sG0, sG1);
+-    check("g1a-move-to-bin-touches-only-the-registry-and-the-assistant-tabs", dBin.added.length === 0 && dBin.removed.length === 0 && dBin.changed.every((k) => REGISTRY_RECORDS.includes(k)) && dBin.changed.includes("ls:xray:projects:v1"), { diff: dBin });
++    // DERIVED (2026-11-08): binning a project now also adds the record xray:assistant-project-tabs:binned:v1 (B-08, wave 100: the assistant's tab of a binned project is remembered so Restore puts it back); it is allowed here.
++    check("g1a-move-to-bin-touches-only-the-registry-and-the-assistant-tabs", dBin.added.every((k) => k === "ls:xray:assistant-project-tabs:binned:v1") && dBin.removed.length === 0 && dBin.changed.every((k) => REGISTRY_RECORDS.includes(k)) && dBin.changed.includes("ls:xray:projects:v1"), { diff: dBin });
+     await page.getByRole("button", { name: "Recycle bin", exact: true }).last().click(); await page.waitForTimeout(1000);
+     await page.getByRole("button", { name: "Restore", exact: true }).first().click(); await page.waitForTimeout(1500);
+     const sG2 = await snap(page), dRestoreBin = diffStorage(sG0, sG2);

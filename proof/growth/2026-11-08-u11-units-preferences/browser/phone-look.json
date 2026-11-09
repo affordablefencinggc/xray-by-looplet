@@ -1,0 +1,136 @@
+{
+  "schema": "xray.u11.phone-look/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "look-only",
+  "startedAt": "2026-11-08T11:30:55.134Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "abe7906b7623833d9960d1eb29ef9229d2649844",
+    "subject": "Merge branch 'codex/automatic-live-plan-trace-20261017' of C:/repos/xray-engine into feature/proof-u11-u13-1108",
+    "changes": ""
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "Settings > Measurement > Units with Imperial chosen at phone-390x844",
+      "file": "runs/phone-390x844/08-units-panel-imperial.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 58293,
+      "sha256": "84bb26829c4cb24b7187f7296ad3333da85112ec64df390ab36758ee32d77fbf"
+    },
+    {
+      "kind": "an imperial pack of 13 ft 14 in refused at phone-390x844",
+      "file": "runs/phone-390x844/09-imperial-refused-pack.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 55318,
+      "sha256": "a20accfcf3fd636070f46b416847b2264e43c611e9b7b262060081dd1840f687"
+    },
+    {
+      "kind": "Settings > Measurement > Units with Imperial chosen at tablet-820x1180",
+      "file": "runs/tablet-820x1180/08-units-panel-imperial.png",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 144785,
+      "sha256": "ded85c847e131bebb06fdc52b4a3aa7ecdb98575c0e29e11d1ef46d406f308cb"
+    },
+    {
+      "kind": "an imperial pack of 13 ft 14 in refused at tablet-820x1180",
+      "file": "runs/tablet-820x1180/09-imperial-refused-pack.png",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 114176,
+      "sha256": "1f34e0976988100a26afc1e4a4d54c9b7f930a082f1a0fccf226e2238ca6bdb3"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "looks": [
+    {
+      "size": "phone-390x844",
+      "id": "units-panel",
+      "value": {
+        "text": "Units Metric Metres, square metres and cubic metres. Imperial Feet and inches, square feet and cubic yards. Saved figures and exports stay metric. This changes what you see and how a typed figure is read. Kept on this de",
+        "imperialChecked": true,
+        "where": {
+          "top": 442,
+          "bottom": 540,
+          "inWindow": true
+        },
+        "sidewaysPx": 0
+      }
+    },
+    {
+      "size": "phone-390x844",
+      "id": "imperial-refused-pack",
+      "value": {
+        "sentence": true,
+        "where": {
+          "top": 507,
+          "bottom": 542,
+          "inWindow": true
+        },
+        "packKept": "13' 14\"",
+        "nameKept": "Bad pack",
+        "sidewaysPx": 0
+      }
+    },
+    {
+      "size": "phone-390x844",
+      "id": "browser-errors",
+      "value": []
+    },
+    {
+      "size": "tablet-820x1180",
+      "id": "units-panel",
+      "value": {
+        "text": "Units Metric Metres, square metres and cubic metres. Imperial Feet and inches, square feet and cubic yards. Saved figures and exports stay metric. This changes what you see and how a typed figure is read. Kept on this de",
+        "imperialChecked": true,
+        "where": {
+          "top": 395,
+          "bottom": 552,
+          "inWindow": true
+        },
+        "sidewaysPx": 0
+      }
+    },
+    {
+      "size": "tablet-820x1180",
+      "id": "imperial-refused-pack",
+      "value": {
+        "sentence": true,
+        "where": {
+          "top": 673,
+          "bottom": 690,
+          "inWindow": true
+        },
+        "packKept": "13' 14\"",
+        "nameKept": "Bad pack",
+        "sidewaysPx": 0
+      }
+    },
+    {
+      "size": "tablet-820x1180",
+      "id": "browser-errors",
+      "value": []
+    }
+  ],
+  "finishedAt": "2026-11-08T11:31:17.058Z"
+}

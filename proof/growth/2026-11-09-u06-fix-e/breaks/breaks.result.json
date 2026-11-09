@@ -1,0 +1,295 @@
+{
+  "schema": "xray.u06-fix.breaks/v1",
+  "sourceHashes": {
+    "src/studio/touchTargets.test.ts": "86dfcb484f8f",
+    "src/styles.css": "2d4d86d70a87",
+    "src/studio/architect/architect.css": "17e499019e5a",
+    "src/studio/nextSteps.css": "25069c3c181c",
+    "src/studio/workspacePanels.css": "cfab2418bd1c",
+    "src/studio/takeoffClassification.css": "1640c0a86776"
+  },
+  "untouched": true,
+  "results": [
+    {
+      "name": "control: no change",
+      "tests": 8,
+      "failed": [],
+      "messages": [],
+      "expectedRed": [],
+      "ok": true
+    },
+    {
+      "name": "the style sheet as on the tip before the fix (79c416509)",
+      "tests": 8,
+      "failed": [
+        "the Choose box of a measurement row is at least 24 px on both sides, whatever width and height the T-14 rule gives it",
+        "on a narrow screen the header actions wrap inside the header instead of running off the edge",
+        "in both single-column layouts the review panels take the height of their content, not 100% of their grid area",
+        "the narrow block does not hide header actions that the workspace sheet shows again"
+      ],
+      "messages": [
+        "'the Choose box is 18 px wide, under the 24 px minimum'",
+        "'the row of four actions wraps'",
+        "'761 to 940 px: the two panels reset their minimum height, or the readiness list is printed over the next heading'",
+        "'all four actions show on a phone, so no rule here hides the first three'"
+      ],
+      "expectedRed": [
+        "the Choose box of a measurement row",
+        "on a narrow screen the header actions wrap",
+        "the narrow block does not hide header actions",
+        "in both single-column layouts the review panels take the height of their content"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the style sheet with (a) and (c) but not (e) (2fc69edee)",
+      "tests": 8,
+      "failed": [
+        "in both single-column layouts the review panels take the height of their content, not 100% of their grid area"
+      ],
+      "messages": [
+        "'761 to 940 px: the two panels reset their minimum height, or the readiness list is printed over the next heading'"
+      ],
+      "expectedRed": [
+        "in both single-column layouts the review panels take the height of their content"
+      ],
+      "ok": true
+    },
+    {
+      "name": "(e): the reset removed from the 761 to 940 px block",
+      "tests": 8,
+      "failed": [
+        "in both single-column layouts the review panels take the height of their content, not 100% of their grid area"
+      ],
+      "messages": [
+        "'761 to 940 px: the two panels reset their minimum height, or the readiness list is printed over the next heading'"
+      ],
+      "expectedRed": [
+        "in both single-column layouts the review panels take the height of their content"
+      ],
+      "ok": true
+    },
+    {
+      "name": "(e): the reset removed from the 760 px block",
+      "tests": 8,
+      "failed": [
+        "in both single-column layouts the review panels take the height of their content, not 100% of their grid area"
+      ],
+      "messages": [
+        "'760 px and under: the two panels reset their minimum height, or the readiness list is printed over the next heading'"
+      ],
+      "expectedRed": [
+        "in both single-column layouts the review panels take the height of their content"
+      ],
+      "ok": true
+    },
+    {
+      "name": "(e): 100% instead of auto in the 761 to 940 px block",
+      "tests": 8,
+      "failed": [
+        "in both single-column layouts the review panels take the height of their content, not 100% of their grid area"
+      ],
+      "messages": [
+        "'761 to 940 px: the two panels reset their minimum height, or the readiness list is printed over the next heading'"
+      ],
+      "expectedRed": [
+        "in both single-column layouts the review panels take the height of their content"
+      ],
+      "ok": true
+    },
+    {
+      "name": "(e): 100% instead of auto in the 760 px block",
+      "tests": 8,
+      "failed": [
+        "in both single-column layouts the review panels take the height of their content, not 100% of their grid area"
+      ],
+      "messages": [
+        "'760 px and under: the two panels reset their minimum height, or the readiness list is printed over the next heading'"
+      ],
+      "expectedRed": [
+        "in both single-column layouts the review panels take the height of their content"
+      ],
+      "ok": true
+    },
+    {
+      "name": "(e): the reset only for the first panel in the 760 px block",
+      "tests": 8,
+      "failed": [
+        "in both single-column layouts the review panels take the height of their content, not 100% of their grid area"
+      ],
+      "messages": [
+        "'760 px and under: the two panels reset their minimum height, or the readiness list is printed over the next heading'"
+      ],
+      "expectedRed": [
+        "in both single-column layouts the review panels take the height of their content"
+      ],
+      "ok": true
+    },
+    {
+      "name": "(e): the two-column rule loses its min-height: 100% (the columns would no longer be equal)",
+      "tests": 8,
+      "failed": [
+        "the two-column review layout keeps equal-height panels"
+      ],
+      "messages": [
+        "'the panels still fill the row height side by side'"
+      ],
+      "expectedRed": [
+        "the two-column review layout keeps equal-height panels"
+      ],
+      "ok": true
+    },
+    {
+      "name": "Choose box: min-width removed",
+      "tests": 8,
+      "failed": [
+        "the Choose box of a measurement row is at least 24 px on both sides, whatever width and height the T-14 rule gives it"
+      ],
+      "messages": [
+        "'the Choose box is 18 px wide, under the 24 px minimum'"
+      ],
+      "expectedRed": [
+        "the Choose box of a measurement row"
+      ],
+      "ok": true
+    },
+    {
+      "name": "Choose box: min-height removed",
+      "tests": 8,
+      "failed": [
+        "the Choose box of a measurement row is at least 24 px on both sides, whatever width and height the T-14 rule gives it"
+      ],
+      "messages": [
+        "'the Choose box is 18 px tall, under the 24 px minimum'"
+      ],
+      "expectedRed": [
+        "the Choose box of a measurement row"
+      ],
+      "ok": true
+    },
+    {
+      "name": "Choose box: 23 px instead of 24",
+      "tests": 8,
+      "failed": [
+        "the Choose box of a measurement row is at least 24 px on both sides, whatever width and height the T-14 rule gives it"
+      ],
+      "messages": [
+        "'the Choose box is 23 px wide, under the 24 px minimum'"
+      ],
+      "expectedRed": [
+        "the Choose box of a measurement row"
+      ],
+      "ok": true
+    },
+    {
+      "name": "Choose box: the override rule deleted",
+      "tests": 8,
+      "failed": [
+        "the Choose box of a measurement row is at least 24 px on both sides, whatever width and height the T-14 rule gives it"
+      ],
+      "messages": [
+        "'the Choose box is 18 px wide, under the 24 px minimum'"
+      ],
+      "expectedRed": [
+        "the Choose box of a measurement row"
+      ],
+      "ok": true
+    },
+    {
+      "name": "header: flex-wrap removed",
+      "tests": 8,
+      "failed": [
+        "on a narrow screen the header actions wrap inside the header instead of running off the edge"
+      ],
+      "messages": [
+        "'the row of four actions wraps'"
+      ],
+      "expectedRed": [
+        "on a narrow screen the header actions wrap"
+      ],
+      "ok": true
+    },
+    {
+      "name": "header: max-width removed",
+      "tests": 8,
+      "failed": [
+        "on a narrow screen the header actions wrap inside the header instead of running off the edge"
+      ],
+      "messages": [
+        "'the row cannot be wider than the header'"
+      ],
+      "expectedRed": [
+        "on a narrow screen the header actions wrap"
+      ],
+      "ok": true
+    },
+    {
+      "name": "header: max-width is the screen (calc(100vw - 20px)), which was measured to put Settings over the collapse handle",
+      "tests": 8,
+      "failed": [
+        "on a narrow screen the header actions wrap inside the header instead of running off the edge"
+      ],
+      "messages": [
+        "'the row cannot be wider than the header'"
+      ],
+      "expectedRed": [
+        "on a narrow screen the header actions wrap"
+      ],
+      "ok": true
+    },
+    {
+      "name": "header: shrinking switched off again (flex: 0 0 auto)",
+      "tests": 8,
+      "failed": [
+        "on a narrow screen the header actions wrap inside the header instead of running off the edge"
+      ],
+      "messages": [
+        "\"a row that cannot shrink is cut off by the page's hidden horizontal overflow\""
+      ],
+      "expectedRed": [
+        "on a narrow screen the header actions wrap"
+      ],
+      "ok": true
+    },
+    {
+      "name": "header: the rule that hides the first three actions put back",
+      "tests": 8,
+      "failed": [
+        "the narrow block does not hide header actions that the workspace sheet shows again"
+      ],
+      "messages": [
+        "'all four actions show on a phone, so no rule here hides the first three'"
+      ],
+      "expectedRed": [
+        "the narrow block does not hide header actions"
+      ],
+      "ok": true
+    },
+    {
+      "name": "header: the whole .studio-header-actions rule deleted from the narrow block (braces stay balanced)",
+      "tests": 8,
+      "failed": [
+        "on a narrow screen the header actions wrap inside the header instead of running off the edge",
+        "the narrow block does not hide header actions that the workspace sheet shows again"
+      ],
+      "messages": [
+        "'the narrow-screen block that styles the header actions exists'",
+        "'the narrow-screen block that styles the header actions exists'"
+      ],
+      "expectedRed": [
+        "on a narrow screen the header actions wrap",
+        "the narrow block does not hide header actions"
+      ],
+      "ok": true
+    },
+    {
+      "name": "outcome by another route: the T-14 rule says 24 px and the override is deleted",
+      "tests": 8,
+      "failed": [],
+      "messages": [],
+      "expectedRed": [],
+      "ok": true
+    }
+  ],
+  "allOk": true
+}

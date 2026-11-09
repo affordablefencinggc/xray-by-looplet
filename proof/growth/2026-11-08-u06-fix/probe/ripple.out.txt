@@ -1,0 +1,22 @@
+U-06 fixes, probe 2, part 1: the cited T-14 journey (the Choose box) beside the committed result of its package
+
+T-14 batch restore, desktop 1280x800
+  committed result (original package) : PASS on e4120e105; 54 checks; S1@desktop:PASS S2@desktop:PASS S3@desktop:PASS S4@desktop:PASS S5@desktop:PASS S6@desktop:PASS
+  byte-identical copy run on the fix  : PASS on 2fc69edee; 54 checks; S1@desktop:PASS S2@desktop:PASS S3@desktop:PASS S4@desktop:PASS S5@desktop:PASS S6@desktop:PASS
+  same verdict, same checks, same scenarios: true
+
+T-14 batch restore, tablet 834x1112
+  committed result (original package) : PASS on e4120e105; 54 checks; S1@tablet-:PASS S2@tablet-:PASS S3@tablet-:PASS S4@tablet-:PASS S5@tablet-:PASS S6@tablet-:PASS
+  byte-identical copy run on the fix  : PASS on 2fc69edee; 54 checks; S1@tablet-:PASS S2@tablet-:PASS S3@tablet-:PASS S4@tablet-:PASS S5@tablet-:PASS S6@tablet-:PASS
+  same verdict, same checks, same scenarios: true
+
+U-06 fixes, probe 2, part 2: the header-bearing journey (U-02 command palette: opens the palette from the header's Commands button)
+  cited, unchanged, tip's style sheet                   : FAIL    on 2fc69edee; stops at: The input did not match the regular expression /No command matches "zzzz"\. Try a tab name such as Takeoff, Estimate or Checks\./. Input:
+  cited, unchanged, fix                                 : FAIL    on 2fc69edee; stops at: The input did not match the regular expression /No command matches "zzzz"\. Try a tab name such as Takeoff, Estimate or Checks\./. Input:
+  derived (new no-match wording), tip's style sheet     : PASS    on 2fc69edee; 10 checks
+  derived (new no-match wording), fix                   : PASS    on 2fc69edee; 10 checks
+
+  the cited journey fails at the same place on the tip and on the fix (a moved word, not the style sheet): true
+  the derived journey passes on both with the same number of checks: true
+
+RIPPLE: nothing changed on any cited journey between the tip's style sheet / the committed result and the fix
