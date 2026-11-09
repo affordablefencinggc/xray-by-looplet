@@ -38,6 +38,38 @@ const utf8Base32 = (value: string) => {
 };
 const rot13 = (value: string) => value.replace(/[A-Za-z]/g, c => { const base = c <= "Z" ? 65 : 97; return String.fromCharCode((c.charCodeAt(0) - base + 13) % 26 + base); });
 const reversed = (value: string) => [...value].reverse().join("");
+
+/**
+ * The key inside a LONGER text that is then base64 or base32 encoded. The encoding of the key alone is the encoding of that text only when the key
+ * starts on a three-byte (base64) or five-byte (base32) boundary; at every other byte offset the key's bytes fall across different character
+ * groups and the encoded text carries different characters. So the characters that depend only on the key's own bytes are listed for each offset:
+ * character i of an encoding with `bits` bits per character covers bits [bits*i, bits*i + bits), which lie inside the key when bits*i >= 8*offset
+ * and bits*i + bits <= 8*(offset + length). The bytes around the key are filler and never reach the characters kept.
+ */
+const BASE64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+const encodeBits = (bytes: Uint8Array, bits: number, alphabet: string) => {
+  let acc = 0, held = 0, out = "";
+  for (const byte of bytes) { acc = (acc << 8) | byte; held += 8; while (held >= bits) { held -= bits; out += alphabet[(acc >> held) & ((1 << bits) - 1)]; } acc &= (1 << held) - 1; }
+  if (held > 0) out += alphabet[(acc << (bits - held)) & ((1 << bits) - 1)];
+  return out;
+};
+/** Byte offsets other than zero (zero is the plain spelling above): base64 repeats every 3 bytes, base32 every 5. */
+const OFFSET_ENCODINGS: ReadonlyArray<{ bits: number; alphabet: string; offsets: readonly number[] }> = [
+  { bits: 6, alphabet: BASE64_ALPHABET, offsets: [1, 2] },
+  { bits: 5, alphabet: BASE32, offsets: [1, 2, 3, 4] },
+];
+export function offsetSpellings(value: string): string[] {
+  const body = new TextEncoder().encode(value), out: string[] = [];
+  for (const { bits, alphabet, offsets } of OFFSET_ENCODINGS) {
+    for (const offset of offsets) {
+      const padded = new Uint8Array(offset + body.length + 5);
+      padded.set(body, offset);
+      const first = Math.ceil(8 * offset / bits), last = Math.floor(8 * (offset + body.length) / bits);
+      if (last > first) out.push(encodeBits(padded, bits, alphabet).slice(first, last));
+    }
+  }
+  return out;
+}
 /** One layer of re-encoding a hostile reply might apply. Applied once or twice, in any order, to every key. */
 const LAYERS: ReadonlyArray<(value: string) => string> = [utf8Base64, utf8Hex, utf8Base32, encodeURIComponent, reversed, rot13];
 const DIGESTS = ["sha256", "sha1", "md5", "sha512"] as const;
@@ -86,6 +118,8 @@ function secretMaterial(env: Environment): Material {
       for (const layer of LAYERS) spellings.add(layer(first));
     }
     for (const algorithm of DIGESTS) for (const encoding of ["hex", "base64"] as const) spellings.add(createHash(algorithm).update(key).digest(encoding));
+    // The key inside a longer base64 or base32 text, at each byte offset: matched whole and by pieces, like the aligned spellings.
+    for (const spelling of offsetSpellings(key)) { spellings.add(spelling); pieceSources.add(spelling); }
   }
   const whole = new Set<string>(), pieces = new Set<string>();
   for (const spelling of spellings) {

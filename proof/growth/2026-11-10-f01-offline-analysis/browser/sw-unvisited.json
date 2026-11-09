@@ -1,0 +1,279 @@
+{
+  "schema": "xray.field.f01-offline-package/v2",
+  "mode": "sw-unvisited",
+  "baseUrl": "http://127.0.0.1:8139/",
+  "devServer": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-09T18:49:05.092Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "6b80ac236c232d8812c2a6de5ec893ed3b7c27d0",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "files": [
+      {
+        "name": "Synthetic-A101-P2.svg",
+        "sha256": "53ce186b52d8389a712b987053fffc9f612bda3fae87c70a72f0af746d7d078b"
+      },
+      {
+        "name": "Synthetic-Pre-pour-checklist.svg",
+        "sha256": "3ef4561ea5fb5897e50b9656d37194261fc7158fd87948f15ca3651d3039d2d4"
+      }
+    ],
+    "note": "synthetic SVG files written by this script and imported through the app's own import function"
+  },
+  "offlineMethod": "B-05's: the app's address shut (connection refused), every browser connection sent to a dead proxy (127.0.0.1:9, loopback included), the browser's network emulated offline, and the profile's HTTP cache folder deleted; not an OS airplane-mode switch",
+  "input": "Playwright locator clicks (trusted mouse events), typing and native select choice; headless Chromium on a persistent throwaway profile.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "register-and-checklist-online",
+          "pass": true,
+          "drawing": "A-101 P2 current",
+          "checklist": "Pre-pour checklist confirmed current"
+        },
+        {
+          "id": "online-device-check-complete",
+          "pass": true
+        },
+        {
+          "id": "offline-device-check-complete",
+          "pass": true,
+          "networkProbe": {
+            "serverCall": "failed: Failed to fetch",
+            "devServerDirect": "failed: Failed to fetch"
+          }
+        },
+        {
+          "id": "recorded-what-a-restart-offline-does-with-screens-never-opened-online",
+          "pass": true,
+          "measure": {
+            "measure": "opened",
+            "pane": "measure",
+            "shaIsTheRegisteredOriginal": true
+          },
+          "visualise": {
+            "visualise": "did not open: locator.waitFor: Timeout 25000ms exceeded.",
+            "bodyStart": "X-RAY BY LOOPLET Project Untitled project Saved on this device MCP Commands Ctrl+K Settings Log in Drawings Takeoff Design Visualise Estimate Checks Visualise 3D viewer Renders Explore and present your design Source-linked components Existi"
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-sw-unvisited/desktop-1280x800/00-online-package-controls.png",
+          "label": "Online: the worksheet's offline package taken from the project, the files it needs, and the device check button",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 142932,
+          "sha256": "8a30bdd12e7817d320eb316126465cdbc3135d7a507948fce387e3093a851ce7",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-sw-unvisited/desktop-1280x800/01-online-package.png",
+          "label": "Online: the offline package taken from the project, both files held on this device",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 143892,
+          "sha256": "62de861bff64019cffbdf805d10f35cfad66524f180435b2d3aa30f4d688d8da",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-sw-unvisited/desktop-1280x800/02-offline-package.png",
+          "label": "Offline restart, no connection: the device check run again, both files held",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 118677,
+          "sha256": "5d11fb031d54b8cf0e1f3740e7879924b772948c62c23a6e877fbd31545e316d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-sw-unvisited/desktop-1280x800/03u-offline-measure-never-opened-online.png",
+          "label": "Offline restart, Measure never opened online: what the drawing screen shows",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 111626,
+          "sha256": "55b5e258fe565c25b4cc2c3f2f3454d281671d252d0b921569e3d542a4ead77b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-sw-unvisited/desktop-1280x800/03v-offline-visualise-never-opened-online.png",
+          "label": "Offline restart, the 3D view never opened online: what it shows",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 62649,
+          "sha256": "0c053473cbf7aea01428a9efb0c4ada8c68e7f4a623ce71d20d98939a737bdda",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "found": {
+        "offlineShell": "ready",
+        "keptFiles": 1121,
+        "addressRefused": true,
+        "httpCacheBytesDeleted": 62999183,
+        "networkProbe": {
+          "serverCall": "failed: Failed to fetch",
+          "devServerDirect": "failed: Failed to fetch"
+        },
+        "measureNeverOpenedOnline": {
+          "measure": "opened",
+          "pane": "measure",
+          "shaIsTheRegisteredOriginal": true
+        },
+        "visualiseNeverOpenedOnline": {
+          "visualise": "did not open: locator.waitFor: Timeout 25000ms exceeded.",
+          "bodyStart": "X-RAY BY LOOPLET Project Untitled project Saved on this device MCP Commands Ctrl+K Settings Log in Drawings Takeoff Design Visualise Estimate Checks Visualise 3D viewer Renders Explore and present your design Source-linked components Existi"
+        },
+        "answeredFromDevice": 1121,
+        "answeredByNetwork": []
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "register-and-checklist-online",
+          "pass": true,
+          "drawing": "A-101 P2 current",
+          "checklist": "Pre-pour checklist confirmed current"
+        },
+        {
+          "id": "online-device-check-complete",
+          "pass": true
+        },
+        {
+          "id": "offline-device-check-complete",
+          "pass": true,
+          "networkProbe": {
+            "serverCall": "failed: Failed to fetch",
+            "devServerDirect": "failed: Failed to fetch"
+          }
+        },
+        {
+          "id": "recorded-what-a-restart-offline-does-with-screens-never-opened-online",
+          "pass": true,
+          "measure": {
+            "measure": "opened",
+            "pane": "measure",
+            "shaIsTheRegisteredOriginal": true
+          },
+          "visualise": {
+            "visualise": "did not open: locator.waitFor: Timeout 25000ms exceeded.",
+            "bodyStart": "Project Untitled project Saved on this device MCP Commands Ctrl+K Settings Log in Drawings Takeoff Design Visualise Estimate Checks Visualise 3D viewer Renders Explore and present your design Source-linked components Existing building visua"
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-sw-unvisited/tablet-834x1112/00-online-package-controls.png",
+          "label": "Online: the worksheet's offline package taken from the project, the files it needs, and the device check button",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 101765,
+          "sha256": "0bb9de4b9a8980604c07de491d6750eaff88543401038b4b8882e32176aa84c5",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-sw-unvisited/tablet-834x1112/01-online-package.png",
+          "label": "Online: the offline package taken from the project, both files held on this device",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 100223,
+          "sha256": "92869800aedbdef74a0cd66b1c4ec868cbb4e694204f481c215be3758da6eff6",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-sw-unvisited/tablet-834x1112/02-offline-package.png",
+          "label": "Offline restart, no connection: the device check run again, both files held",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 81475,
+          "sha256": "877bf9ad489c5df2abb7a6b801942d49d77c7f6f54289824f2076ca673953e39",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-sw-unvisited/tablet-834x1112/03u-offline-measure-never-opened-online.png",
+          "label": "Offline restart, Measure never opened online: what the drawing screen shows",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 79100,
+          "sha256": "ef1546da979fbbd9cd4279e43a450bdf825067876e70b909d3a52746ac42437c",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-sw-unvisited/tablet-834x1112/03v-offline-visualise-never-opened-online.png",
+          "label": "Offline restart, the 3D view never opened online: what it shows",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 63323,
+          "sha256": "6328b8f2e3fdd1b5bf22bc402f88bccff189e079511c0fc1eef1bcba1088f103",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "found": {
+        "offlineShell": "ready",
+        "keptFiles": 1121,
+        "addressRefused": true,
+        "httpCacheBytesDeleted": 62999183,
+        "networkProbe": {
+          "serverCall": "failed: Failed to fetch",
+          "devServerDirect": "failed: Failed to fetch"
+        },
+        "measureNeverOpenedOnline": {
+          "measure": "opened",
+          "pane": "measure",
+          "shaIsTheRegisteredOriginal": true
+        },
+        "visualiseNeverOpenedOnline": {
+          "visualise": "did not open: locator.waitFor: Timeout 25000ms exceeded.",
+          "bodyStart": "Project Untitled project Saved on this device MCP Commands Ctrl+K Settings Log in Drawings Takeoff Design Visualise Estimate Checks Visualise 3D viewer Renders Explore and present your design Source-linked components Existing building visua"
+        },
+        "answeredFromDevice": 1121,
+        "answeredByNetwork": []
+      }
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-11-09T18:50:32.567Z",
+  "result": "PASS"
+}

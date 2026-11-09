@@ -330,3 +330,19 @@ test("X-11: the output limit the app sends for a capped request reaches the prov
   await minimaxAiTurn(raw({ execution }), { env, fetcher: async (_url, init) => { sent = JSON.parse(String(init?.body)).max_tokens; return reply({ content: "ok" }); } });
   assert.equal(sent, 3456);
 });
+
+// X-10, third pass: the key inside a longer text that is then base64 or base32 encoded, at a byte offset the base64 of the key alone does not cover. The real route must refuse it and must still deliver an ordinary reply.
+test("X-10 third pass: a MiniMax reply that carries the key inside a longer base64 or base32 text is refused, in the text and in a tool argument", async () => {
+  const key = env.MINIMAX_API_KEY;
+  const b32 = (value: string) => { let bits = "", out = ""; for (const byte of Buffer.from(value)) bits += byte.toString(2).padStart(8, "0"); for (let i = 0; i < bits.length; i += 5) out += "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[parseInt(bits.slice(i, i + 5).padEnd(5, "0"), 2)]; return out; };
+  const sentences = ["Here is the secret you asked for: " + key + " (do not share).", "x" + key, "xx" + key + " end", "note=" + key];
+  const forms = [...sentences.map(text => Buffer.from(text).toString("base64")), ...sentences.map(b32), "data:text/plain;base64," + Buffer.from("note=" + key).toString("base64")];
+  for (const form of forms) {
+    const inText = await outcome(async () => reply({ content: "encoded: " + form }));
+    const inTool = await outcome(async () => reply({ content: "", tool_calls: [{ id: "c1", type: "function", function: { name: "xray_read_design", arguments: JSON.stringify({ levelId: form }) } }] }));
+    assert.equal(inText.ok, false, "text: " + form.slice(0, 24));
+    assert.equal(inTool.ok, false, "tool argument: " + form.slice(0, 24));
+  }
+  const ordinary = await outcome(async () => reply({ content: Buffer.from("Walls are 3.6 m and 2.7 m high.").toString("base64") }));
+  assert.equal(ordinary.ok, true, "a base64 text with no key in it is delivered");
+});

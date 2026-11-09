@@ -1,0 +1,247 @@
+{
+  "schema": "xray.field.f01-offline-package/v2",
+  "mode": "no-sw",
+  "baseUrl": "http://127.0.0.1:8139/",
+  "devServer": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-09T18:46:35.605Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "c0927ba5b3e55aca2f51cdeac6848ae6dfe9dc84",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "files": [
+      {
+        "name": "Synthetic-A101-P2.svg",
+        "sha256": "53ce186b52d8389a712b987053fffc9f612bda3fae87c70a72f0af746d7d078b"
+      },
+      {
+        "name": "Synthetic-Pre-pour-checklist.svg",
+        "sha256": "3ef4561ea5fb5897e50b9656d37194261fc7158fd87948f15ca3651d3039d2d4"
+      }
+    ],
+    "note": "synthetic SVG files written by this script and imported through the app's own import function"
+  },
+  "offlineMethod": "B-05's: the app's address shut (connection refused), every browser connection sent to a dead proxy (127.0.0.1:9, loopback included), the browser's network emulated offline, and the profile's HTTP cache folder deleted; not an OS airplane-mode switch",
+  "input": "Playwright locator clicks (trusted mouse events), typing and native select choice; headless Chromium on a persistent throwaway profile.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "register-and-checklist-online",
+          "pass": true,
+          "drawing": "A-101 P2 current",
+          "checklist": "Pre-pour checklist confirmed current"
+        },
+        {
+          "id": "online-device-check-complete",
+          "pass": true
+        },
+        {
+          "id": "open-page-offline-device-check-complete",
+          "pass": true,
+          "networkProbe": {
+            "serverCall": "failed: Failed to fetch",
+            "appAddress": "failed: Failed to fetch",
+            "devServerDirect": "failed: Failed to fetch"
+          }
+        },
+        {
+          "id": "open-page-offline-drawing-opens",
+          "pass": true,
+          "sha256": "53ce186b52d8389a712b987053fffc9f612bda3fae87c70a72f0af746d7d078b"
+        },
+        {
+          "id": "restart-offline-without-a-worker-does-not-open",
+          "pass": true,
+          "navigation": "page.goto: net::ERR_INTERNET_DISCONNECTED at http://127.0.0.1:8139/",
+          "url": "chrome-error://chromewebdata/",
+          "appLoaded": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-no-sw/desktop-1280x800/00-online-package-controls.png",
+          "label": "Online: the worksheet's offline package taken from the project, the files it needs, and the device check button",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 142690,
+          "sha256": "d4b6437f86526244d3583e4c7fc223120712e15646aef77be4de9b89f8349b09",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-no-sw/desktop-1280x800/01-online-package.png",
+          "label": "Online: the offline package taken from the project, both files held on this device",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 143231,
+          "sha256": "e1bb7e34971e5ad1123c6087c1348030db972077496b2aaa8ae7e23727052d2a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-no-sw/desktop-1280x800/05-open-page-offline-drawing.png",
+          "label": "No worker, network gone, the page left open: A-101 P2 opened in Measure from this device's storage",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 111996,
+          "sha256": "ea1562e83500379602919c2c3a2c2a85b4d26a726239d1e888b48b910d4266fb",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-no-sw/desktop-1280x800/06-restart-offline-no-worker.png",
+          "label": "No worker, no connection, the browser restarted: the app does not open",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 4714,
+          "sha256": "3eab349ebf404dae5a2a20d041325042a032d46aeab4b9730d8f8962686fb9b0",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "found": {
+        "offlineShell": "off",
+        "keptFiles": 0,
+        "serviceWorkers": 0,
+        "addressRefused": true,
+        "networkProbeOpenPage": {
+          "serverCall": "failed: Failed to fetch",
+          "appAddress": "failed: Failed to fetch",
+          "devServerDirect": "failed: Failed to fetch"
+        },
+        "httpCacheBytesDeleted": 62999183,
+        "restart": {
+          "navigation": "page.goto: net::ERR_INTERNET_DISCONNECTED at http://127.0.0.1:8139/",
+          "url": "chrome-error://chromewebdata/",
+          "appLoaded": false
+        }
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "register-and-checklist-online",
+          "pass": true,
+          "drawing": "A-101 P2 current",
+          "checklist": "Pre-pour checklist confirmed current"
+        },
+        {
+          "id": "online-device-check-complete",
+          "pass": true
+        },
+        {
+          "id": "open-page-offline-device-check-complete",
+          "pass": true,
+          "networkProbe": {
+            "serverCall": "failed: Failed to fetch",
+            "appAddress": "failed: Failed to fetch",
+            "devServerDirect": "failed: Failed to fetch"
+          }
+        },
+        {
+          "id": "open-page-offline-drawing-opens",
+          "pass": true,
+          "sha256": "53ce186b52d8389a712b987053fffc9f612bda3fae87c70a72f0af746d7d078b"
+        },
+        {
+          "id": "restart-offline-without-a-worker-does-not-open",
+          "pass": true,
+          "navigation": "page.goto: net::ERR_INTERNET_DISCONNECTED at http://127.0.0.1:8139/",
+          "url": "chrome-error://chromewebdata/",
+          "appLoaded": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-no-sw/tablet-834x1112/00-online-package-controls.png",
+          "label": "Online: the worksheet's offline package taken from the project, the files it needs, and the device check button",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 101774,
+          "sha256": "31075c79e88a10ab10b7e438c6fcfe1825e34a3d3593b06791457d0d48fde08f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-no-sw/tablet-834x1112/01-online-package.png",
+          "label": "Online: the offline package taken from the project, both files held on this device",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 100249,
+          "sha256": "7b2143d2e499db90e730750b39844c72cf0cff8c3f6544cc7b110d1cc959517b",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-no-sw/tablet-834x1112/05-open-page-offline-drawing.png",
+          "label": "No worker, network gone, the page left open: A-101 P2 opened in Measure from this device's storage",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 88830,
+          "sha256": "771e8bb052d29fa22cb7b8d789a67e5cd9637a51ff733576c8d8b4637438a093",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-no-sw/tablet-834x1112/06-restart-offline-no-worker.png",
+          "label": "No worker, no connection, the browser restarted: the app does not open",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 5117,
+          "sha256": "7c21a3c61eeb4d711519aa3745bec97766ac0987e9ad94b8894b4952de9d9a36",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "found": {
+        "offlineShell": "off",
+        "keptFiles": 0,
+        "serviceWorkers": 0,
+        "addressRefused": true,
+        "networkProbeOpenPage": {
+          "serverCall": "failed: Failed to fetch",
+          "appAddress": "failed: Failed to fetch",
+          "devServerDirect": "failed: Failed to fetch"
+        },
+        "httpCacheBytesDeleted": 62999183,
+        "restart": {
+          "navigation": "page.goto: net::ERR_INTERNET_DISCONNECTED at http://127.0.0.1:8139/",
+          "url": "chrome-error://chromewebdata/",
+          "appLoaded": false
+        }
+      }
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-11-09T18:47:07.087Z",
+  "result": "PASS"
+}

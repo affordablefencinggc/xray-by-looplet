@@ -1,0 +1,58 @@
+{
+  "schema": "xray.i04-analysis-predictions/v1",
+  "written": "2026-11-10, before any expected-red run; committed before the first run",
+  "note": "NO SOURCE FILE IS EDITED. Each break is ONE served module changed in flight by a Playwright route (the journey's --mutate option): the dev server's copy of architect/bcfExchange.ts is fetched, one exact string is replaced (it must occur exactly once), and the changed copy is served to the page. 'red' lists ALL checks (stage:id) predicted to fail at EACH size, including the three that already fail on the unchanged tip (the baseline, found in the exploratory desktop run: the camera is not over the IFC model, the model plan does not fit the view, and a package with xml namespace declarations is refused); every other check is predicted to stay green. The journey also checks that the changed module was really served. R4 and R8 are PREVIEWS OF A FIX served in flight, not a change to the product; R5, R6 and R7 preview accepting what the app refuses today.",
+  "baseline": ["S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system", "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system", "S4:a-package-written-with-xml-namespace-declarations-is-accepted"],
+  "breaks": {
+    "R1-wall-component-id-wrong": {
+      "what": "bcfExchange.ts: the GlobalId the app offers and writes for a wall is made from its design id plus an extra letter, so it is not the id the IFC export gives that wall",
+      "module": "architect/bcfExchange.ts", "from": "ifcGuid: ifcGlobalId(wall.id)", "to": "ifcGuid: ifcGlobalId(wall.id + \"x\")",
+      "red": ["S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system", "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system", "S4:a-package-written-with-xml-namespace-declarations-is-accepted", "S3:every-selected-component-is-the-GlobalId-of-an-element-in-the-IFC-file", "S3:each-selected-component-is-the-same-part-in-the-IFC-file-by-name-and-design-id", "S4:its-three-components-show-two-design-parts-and-one-unmatched-component"],
+      "why": "the wall in the five selected parts has the wrong id in the archive (4 of 5 in the IFC), and when the second application's package names the real wall id the app no longer recognises it: two unmatched components and no Wall 3 on the card"
+    },
+    "R2-project-guid-wrong": {
+      "what": "bcfExchange.ts: the BCF header names the IFC project by an id that is not the project's GlobalId in the IFC export",
+      "module": "architect/bcfExchange.ts", "from": "IfcProject=\"${ifcGlobalId(project.id)}\"", "to": "IfcProject=\"${ifcGlobalId(project.id + \"x\")}\"",
+      "red": ["S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system", "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system", "S4:a-package-written-with-xml-namespace-declarations-is-accepted", "S3:the-BCF-header-names-the-IFC-project-by-the-GlobalId-the-IFC-file-gives-it"],
+      "why": "only the generated markup of the app's own topic carries it; an imported topic keeps its source markup"
+    },
+    "R3-selection-dropped-from-the-viewpoint": {
+      "what": "bcfExchange.ts: the viewpoint the app writes has an empty selection (the parts are still stored in the app, not in the file)",
+      "module": "architect/bcfExchange.ts", "from": "<Selection>${components}</Selection>", "to": "<Selection></Selection>",
+      "red": ["S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system", "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system", "S4:a-package-written-with-xml-namespace-declarations-is-accepted", "S2:the-BCF-archive-is-version-2.1-with-one-topic-one-viewpoint-and-five-selected-components", "S3:every-selected-component-is-the-GlobalId-of-an-element-in-the-IFC-file", "S3:each-selected-component-is-the-same-part-in-the-IFC-file-by-name-and-design-id"],
+      "why": "the S4 check that the first topic keeps the same five ids compares two empty lists and stays green; that is a weakness of that check, not a pass of the feature (the S2 and S3 checks are the ones that see it)"
+    },
+    "R4-camera-y-negated-FIX-PREVIEW": {
+      "what": "bcfExchange.ts: the camera centre y is negated, as the IFC export negates plan y (a preview of the fix, served in flight)",
+      "module": "architect/bcfExchange.ts", "from": "centerY = (bounds.minY + bounds.maxY) / 2e3", "to": "centerY = -(bounds.minY + bounds.maxY) / 2e3",
+      "red": ["S4:a-package-written-with-xml-namespace-declarations-is-accepted", "S3:the-camera-centre-is-the-design-plan-centre-as-the-2026-10-30-reader-asserts"],
+      "why": "the two checks that are red on the tip (camera over the model, plan fits the view) turn green; the check that repeats the cited reader's 'checked by hand' Y = 3.0 turns red: a fix contradicts the 2026-10-30 reader's hand-written expectation"
+    },
+    "R5-text-only-topic-accepted-FIX-PREVIEW": {
+      "what": "bcfExchange.ts: a topic with no viewpoint is no longer refused (a preview of accepting a text-only topic)",
+      "module": "architect/bcfExchange.ts", "from": "if (!viewpoints.length) fail(", "to": "if (false) fail(",
+      "red": ["S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system", "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system", "S4:a-package-written-with-xml-namespace-declarations-is-accepted", "S4:a-text-only-topic-with-no-viewpoint-is-refused-in-words-and-the-saved-store-is-unchanged", "S4:a-good-topic-and-a-text-only-topic-in-one-package-is-refused-in-words-and-the-saved-store-is-unchanged"],
+      "why": "UNCERTAIN: if a later validation also refuses a topic without a viewpoint, the two S4 checks stay green; the journey puts the saved store back after an accepted variant so nothing cascades"
+    },
+    "R6-description-optional-FIX-PREVIEW": {
+      "what": "bcfExchange.ts: a topic without a Description element is accepted with an empty description",
+      "module": "architect/bcfExchange.ts", "from": "description: requiredText(topicNode, \"Description\", \"BCF topic description\", 2e4, true),", "to": "description: xmlChild(topicNode, \"Description\") ? requiredText(topicNode, \"Description\", \"BCF topic description\", 2e4, true) : \"\",",
+      "red": ["S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system", "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system", "S4:a-package-written-with-xml-namespace-declarations-is-accepted", "S4:a-topic-without-a-description-is-refused-in-words-and-the-saved-store-is-unchanged"],
+      "why": "UNCERTAIN: if the stored topic is validated again with a non-empty description rule, the check stays green"
+    },
+    "R7-component-without-IfcGuid-tolerated-FIX-PREVIEW": {
+      "what": "bcfExchange.ts: a selected component that has no IfcGuid is skipped instead of refusing the package",
+      "module": "architect/bcfExchange.ts", "from": ".map((component) => requireIfcGuid(component.attributes.IfcGuid, \"BCF selected component GlobalId\"))", "to": ".filter((component) => component.attributes.IfcGuid !== undefined).map((component) => requireIfcGuid(component.attributes.IfcGuid, \"BCF selected component GlobalId\"))",
+      "red": ["S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system", "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system", "S4:a-package-written-with-xml-namespace-declarations-is-accepted", "S4:a-component-named-by-tool-id-only-is-refused-in-words-and-the-saved-store-is-unchanged"],
+      "why": "the viewpoint is accepted with no component references"
+    },
+    "R8-namespace-declarations-skipped-FIX-PREVIEW": {
+      "what": "bcfExchange.ts: xmlns: attributes are parsed instead of refused, so a package written with namespace declarations is accepted (a preview of the fix)",
+      "module": "architect/bcfExchange.ts",
+      "from": "const attributeMatch = /^[A-Za-z_][A-Za-z0-9_.-]*/.exec(body.slice(cursor));\n\t\tif (!attributeMatch) fail(\"BCF XML has an invalid attribute.\");\n\t\tconst attribute = attributeMatch[0];\n\t\tif (attribute.includes(\":\")) fail(\"Namespaced BCF XML is not supported by this exchange path.\");",
+      "to": "const attributeMatch = /^[A-Za-z_][A-Za-z0-9_.:-]*/.exec(body.slice(cursor));\n\t\tif (!attributeMatch) fail(\"BCF XML has an invalid attribute.\");\n\t\tconst attribute = attributeMatch[0];\n\t\tif (attribute.includes(\":\") && !attribute.startsWith(\"xmlns:\")) fail(\"Namespaced BCF XML is not supported by this exchange path.\");",
+      "red": ["S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system", "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system"],
+      "why": "the namespaced package is accepted (one new topic); the journey then puts the saved store back, so the later stages are as on the tip"
+    }
+  }
+}

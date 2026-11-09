@@ -1,0 +1,100 @@
+{
+  "schema": "xray.x10.key-reads-census/v1",
+  "mode": "green",
+  "startedAt": "2026-11-09T18:51:27.792Z",
+  "node": "v24.19.0",
+  "break": null,
+  "breakWhy": null,
+  "predictedRed": [],
+  "source": {
+    "commit": "c41c2de2497135fcb9aa3080d9adc4fc22c28448"
+  },
+  "checks": [
+    {
+      "id": "only-server-modules-tests-and-the-boundary-name-a-provider-key",
+      "pass": true,
+      "offenders": []
+    },
+    {
+      "id": "no-source-names-a-browser-exposed-key-secret-token-or-password",
+      "pass": true,
+      "files": []
+    },
+    {
+      "id": "vite-config-does-not-define-or-expose-a-key-vite.config.ts",
+      "pass": true,
+      "define": false,
+      "envPrefix": false
+    },
+    {
+      "id": "vite-config-does-not-define-or-expose-a-key-vite.config.spa.ts",
+      "pass": true,
+      "define": false,
+      "envPrefix": false
+    },
+    {
+      "id": "every-importer-of-a-server-module-is-a-route-or-one-of-the-two-auth-files",
+      "pass": true,
+      "dual": [
+        "src/lib/auth/middleware.ts",
+        "src/lib/auth/server.ts"
+      ]
+    }
+  ],
+  "gaps": [],
+  "observed": [
+    {
+      "id": "src-files-naming-a-provider-key",
+      "value": {
+        "total": 16,
+        "server": 6,
+        "tests": 9,
+        "boundary": 1
+      }
+    },
+    {
+      "id": "non-server-non-test-files-importing-a-server-module",
+      "value": [
+        "src/lib/auth/middleware.ts",
+        "src/lib/auth/server.ts",
+        "src/routes/api.architect-ai.ts",
+        "src/routes/api.assistant-ai.ts",
+        "src/routes/api.cad-view.ts",
+        "src/routes/api.looplet-site-render.ts",
+        "src/routes/api.material-ai.ts",
+        "src/routes/api.mcp-connection.ts",
+        "src/routes/api.minimax-ai.ts",
+        "src/routes/api.plan-trace.ts",
+        "src/routes/api.pricing-research.ts",
+        "src/routes/api.render-ai.ts",
+        "src/routes/api.source-geometry.ts",
+        "src/routes/api.standards-library.ts",
+        "src/routes/api.voice.ts",
+        "src/routes/api.wall-framing.ts"
+      ]
+    },
+    {
+      "id": "importers-that-are-not-routes",
+      "value": [
+        "src/lib/auth/middleware.ts",
+        "src/lib/auth/server.ts"
+      ]
+    },
+    {
+      "id": "desktop-and-launcher-files-naming-a-provider-key",
+      "value": [
+        "scripts/start-local-desktop.ps1",
+        "src-tauri/src/material_ai.rs",
+        "src-tauri/src/minimax_ai.rs"
+      ]
+    }
+  ],
+  "counts": {
+    "checks": 5,
+    "passed": 5,
+    "gaps": 0
+  },
+  "failedChecks": [],
+  "finishedAt": "2026-11-09T18:51:30.586Z",
+  "result": "PASS"
+}

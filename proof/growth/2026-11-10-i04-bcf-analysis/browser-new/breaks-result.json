@@ -1,0 +1,353 @@
+{
+  "schema": "xray.i04-analysis-breaks/v1",
+  "results": [
+    {
+      "name": "R1-wall-component-id-wrong",
+      "what": "bcfExchange.ts: the GlobalId the app offers and writes for a wall is made from its design id plus an extra letter, so it is not the id the IFC export gives that wall",
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S3:every-selected-component-is-the-GlobalId-of-an-element-in-the-IFC-file",
+            "S3:each-selected-component-is-the-same-part-in-the-IFC-file-by-name-and-design-id",
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S4:its-three-components-show-two-design-parts-and-one-unmatched-component"
+          ],
+          "predicted": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S3:every-selected-component-is-the-GlobalId-of-an-element-in-the-IFC-file",
+            "S3:each-selected-component-is-the-same-part-in-the-IFC-file-by-name-and-design-id",
+            "S4:its-three-components-show-two-design-parts-and-one-unmatched-component"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S3:every-selected-component-is-the-GlobalId-of-an-element-in-the-IFC-file",
+            "S3:each-selected-component-is-the-same-part-in-the-IFC-file-by-name-and-design-id",
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S4:its-three-components-show-two-design-parts-and-one-unmatched-component"
+          ],
+          "predicted": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S3:every-selected-component-is-the-GlobalId-of-an-element-in-the-IFC-file",
+            "S3:each-selected-component-is-the-same-part-in-the-IFC-file-by-name-and-design-id",
+            "S4:its-three-components-show-two-design-parts-and-one-unmatched-component"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true
+    },
+    {
+      "name": "R2-project-guid-wrong",
+      "what": "bcfExchange.ts: the BCF header names the IFC project by an id that is not the project's GlobalId in the IFC export",
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S3:the-BCF-header-names-the-IFC-project-by-the-GlobalId-the-IFC-file-gives-it",
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted"
+          ],
+          "predicted": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S3:the-BCF-header-names-the-IFC-project-by-the-GlobalId-the-IFC-file-gives-it"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S3:the-BCF-header-names-the-IFC-project-by-the-GlobalId-the-IFC-file-gives-it",
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted"
+          ],
+          "predicted": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S3:the-BCF-header-names-the-IFC-project-by-the-GlobalId-the-IFC-file-gives-it"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true
+    },
+    {
+      "name": "R3-selection-dropped-from-the-viewpoint",
+      "what": "bcfExchange.ts: the viewpoint the app writes has an empty selection (the parts are still stored in the app, not in the file)",
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S2:the-BCF-archive-is-version-2.1-with-one-topic-one-viewpoint-and-five-selected-components",
+            "S3:every-selected-component-is-the-GlobalId-of-an-element-in-the-IFC-file",
+            "S3:each-selected-component-is-the-same-part-in-the-IFC-file-by-name-and-design-id",
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted"
+          ],
+          "predicted": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S2:the-BCF-archive-is-version-2.1-with-one-topic-one-viewpoint-and-five-selected-components",
+            "S3:every-selected-component-is-the-GlobalId-of-an-element-in-the-IFC-file",
+            "S3:each-selected-component-is-the-same-part-in-the-IFC-file-by-name-and-design-id"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S2:the-BCF-archive-is-version-2.1-with-one-topic-one-viewpoint-and-five-selected-components",
+            "S3:every-selected-component-is-the-GlobalId-of-an-element-in-the-IFC-file",
+            "S3:each-selected-component-is-the-same-part-in-the-IFC-file-by-name-and-design-id",
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted"
+          ],
+          "predicted": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S2:the-BCF-archive-is-version-2.1-with-one-topic-one-viewpoint-and-five-selected-components",
+            "S3:every-selected-component-is-the-GlobalId-of-an-element-in-the-IFC-file",
+            "S3:each-selected-component-is-the-same-part-in-the-IFC-file-by-name-and-design-id"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true
+    },
+    {
+      "name": "R4-camera-y-negated-FIX-PREVIEW",
+      "what": "bcfExchange.ts: the camera centre y is negated, as the IFC export negates plan y (a preview of the fix, served in flight)",
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S3:the-camera-centre-is-the-design-plan-centre-as-the-2026-10-30-reader-asserts",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted"
+          ],
+          "predicted": [
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S3:the-camera-centre-is-the-design-plan-centre-as-the-2026-10-30-reader-asserts"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S3:the-camera-centre-is-the-design-plan-centre-as-the-2026-10-30-reader-asserts",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted"
+          ],
+          "predicted": [
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S3:the-camera-centre-is-the-design-plan-centre-as-the-2026-10-30-reader-asserts"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true
+    },
+    {
+      "name": "R5-text-only-topic-accepted-FIX-PREVIEW",
+      "what": "bcfExchange.ts: a topic with no viewpoint is no longer refused (a preview of accepting a text-only topic)",
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S4:a-text-only-topic-with-no-viewpoint-is-refused-in-words-and-the-saved-store-is-unchanged",
+            "S4:a-good-topic-and-a-text-only-topic-in-one-package-is-refused-in-words-and-the-saved-store-is-unchanged"
+          ],
+          "predicted": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S4:a-text-only-topic-with-no-viewpoint-is-refused-in-words-and-the-saved-store-is-unchanged",
+            "S4:a-good-topic-and-a-text-only-topic-in-one-package-is-refused-in-words-and-the-saved-store-is-unchanged"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S4:a-text-only-topic-with-no-viewpoint-is-refused-in-words-and-the-saved-store-is-unchanged",
+            "S4:a-good-topic-and-a-text-only-topic-in-one-package-is-refused-in-words-and-the-saved-store-is-unchanged"
+          ],
+          "predicted": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S4:a-text-only-topic-with-no-viewpoint-is-refused-in-words-and-the-saved-store-is-unchanged",
+            "S4:a-good-topic-and-a-text-only-topic-in-one-package-is-refused-in-words-and-the-saved-store-is-unchanged"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true
+    },
+    {
+      "name": "R6-description-optional-FIX-PREVIEW",
+      "what": "bcfExchange.ts: a topic without a Description element is accepted with an empty description",
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S4:a-topic-without-a-description-is-refused-in-words-and-the-saved-store-is-unchanged"
+          ],
+          "predicted": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S4:a-topic-without-a-description-is-refused-in-words-and-the-saved-store-is-unchanged"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S4:a-topic-without-a-description-is-refused-in-words-and-the-saved-store-is-unchanged"
+          ],
+          "predicted": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S4:a-topic-without-a-description-is-refused-in-words-and-the-saved-store-is-unchanged"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true
+    },
+    {
+      "name": "R7-component-without-IfcGuid-tolerated-FIX-PREVIEW",
+      "what": "bcfExchange.ts: a selected component that has no IfcGuid is skipped instead of refusing the package",
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S4:a-component-named-by-tool-id-only-is-refused-in-words-and-the-saved-store-is-unchanged"
+          ],
+          "predicted": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S4:a-component-named-by-tool-id-only-is-refused-in-words-and-the-saved-store-is-unchanged"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S4:a-component-named-by-tool-id-only-is-refused-in-words-and-the-saved-store-is-unchanged"
+          ],
+          "predicted": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+            "S4:a-package-written-with-xml-namespace-declarations-is-accepted",
+            "S4:a-component-named-by-tool-id-only-is-refused-in-words-and-the-saved-store-is-unchanged"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true
+    },
+    {
+      "name": "R8-namespace-declarations-skipped-FIX-PREVIEW",
+      "what": "bcfExchange.ts: xmlns: attributes are parsed instead of refused, so a package written with namespace declarations is accepted (a preview of the fix)",
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system"
+          ],
+          "predicted": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system"
+          ],
+          "predicted": [
+            "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+            "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true
+    }
+  ]
+}

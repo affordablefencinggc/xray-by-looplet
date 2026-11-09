@@ -1,0 +1,44 @@
+{
+  "schema": "xray.i05-analysis-predictions/v1",
+  "written": "2026-11-10, before any expected-red run; committed before the first run",
+  "note": "NO SOURCE FILE IS EDITED. Each break is ONE served module changed in flight by a Playwright route (the journey's --mutate option): the dev server's copy of architect/landXmlExchange.ts is fetched, one exact string is replaced (it must occur exactly once), and the changed copy is served to the page. 'red' lists ALL checks (stage:id) predicted to fail at EACH size, including the four that already fail on the unchanged tip (the baseline, found in the exploratory desktop run: the app's own export is refused on re-import when the alignment came from inches, feet, US survey feet or yards); every other check is predicted to stay green. The journey also checks that the changed module was really served. L4 is a PREVIEW OF A FIX served in flight, not a change to the product.",
+  "baseline": ["unit-inch:own-export-is-accepted-on-re-import", "unit-foot:own-export-is-accepted-on-re-import", "unit-USSurveyFoot:own-export-is-accepted-on-re-import", "unit-yard:own-export-is-accepted-on-re-import"],
+  "breaks": {
+    "L1-US-survey-foot-taken-as-the-international-foot": {
+      "what": "landXmlExchange.ts: a US survey foot is converted with the international foot's 304.8 mm (the classic approximation)",
+      "module": "architect/landXmlExchange.ts", "from": "USSurveyFoot: 1200 / 3937 * 1e3,", "to": "USSurveyFoot: 304.8,",
+      "red": ["unit-inch:own-export-is-accepted-on-re-import", "unit-foot:own-export-is-accepted-on-re-import", "unit-USSurveyFoot:own-export-is-accepted-on-re-import", "unit-yard:own-export-is-accepted-on-re-import", "unit-USSurveyFoot:stored-millimetres-equal-the-exact-arithmetic", "unit-USSurveyFoot:export-metres-equal-the-exact-arithmetic"],
+      "why": "only the survey-foot file is converted differently (about 14 mm at these coordinates); the file's own length and dir attributes are in the same unit, so the import does not refuse it"
+    },
+    "L2-station-start-dropped-from-the-export": {
+      "what": "landXmlExchange.ts: the export writes staStart=\"0\" whatever the alignment's start station is",
+      "module": "architect/landXmlExchange.ts", "from": "staStart=\"${meters(alignment.stationStartMm)}\"", "to": "staStart=\"0\"",
+      "red": ["unit-inch:own-export-is-accepted-on-re-import", "unit-foot:own-export-is-accepted-on-re-import", "unit-USSurveyFoot:own-export-is-accepted-on-re-import", "unit-yard:own-export-is-accepted-on-re-import", "unit-millimeter:export-metres-equal-the-exact-arithmetic", "unit-centimeter:export-metres-equal-the-exact-arithmetic", "unit-meter:export-metres-equal-the-exact-arithmetic", "unit-kilometer:export-metres-equal-the-exact-arithmetic", "unit-inch:export-metres-equal-the-exact-arithmetic", "unit-foot:export-metres-equal-the-exact-arithmetic", "unit-USSurveyFoot:export-metres-equal-the-exact-arithmetic", "unit-yard:export-metres-equal-the-exact-arithmetic", "unit-mile:export-metres-equal-the-exact-arithmetic"],
+      "why": "every file starts at station 1000 units, so every export check is red; the stored check is not affected, and a station of 0 does not stop a re-import"
+    },
+    "L3-TIN-face-index-off-by-one-in-the-export": {
+      "what": "landXmlExchange.ts: the first vertex of each exported TIN face is written one lower than the point id it means",
+      "module": "architect/landXmlExchange.ts", "from": "${face[0] + 1} ${face[1] + 1} ${face[2] + 1}", "to": "${face[0]} ${face[1] + 1} ${face[2] + 1}",
+      "red": ["unit-millimeter:export-metres-equal-the-exact-arithmetic", "unit-centimeter:export-metres-equal-the-exact-arithmetic", "unit-meter:export-metres-equal-the-exact-arithmetic", "unit-kilometer:export-metres-equal-the-exact-arithmetic", "unit-inch:export-metres-equal-the-exact-arithmetic", "unit-foot:export-metres-equal-the-exact-arithmetic", "unit-USSurveyFoot:export-metres-equal-the-exact-arithmetic", "unit-yard:export-metres-equal-the-exact-arithmetic", "unit-mile:export-metres-equal-the-exact-arithmetic", "unit-millimeter:own-export-is-accepted-on-re-import", "unit-centimeter:own-export-is-accepted-on-re-import", "unit-meter:own-export-is-accepted-on-re-import", "unit-kilometer:own-export-is-accepted-on-re-import", "unit-inch:own-export-is-accepted-on-re-import", "unit-foot:own-export-is-accepted-on-re-import", "unit-USSurveyFoot:own-export-is-accepted-on-re-import", "unit-yard:own-export-is-accepted-on-re-import", "unit-mile:own-export-is-accepted-on-re-import"],
+      "why": "the face names point 0, which does not exist, so an independent reader cannot resolve it and the app's own re-import refuses the file (missing point); the five units that were accepted on the tip join the four that were already refused"
+    },
+    "L4-dir-written-from-the-rounded-coordinates-FIX-PREVIEW": {
+      "what": "landXmlExchange.ts: the exported dir is computed from the same micrometre-rounded coordinates the file carries (a preview of the fix, served in flight)",
+      "module": "architect/landXmlExchange.ts", "from": "azimuthDegrees(start, end).toFixed(9)", "to": "azimuthDegrees(start.map((v) => Math.round(v * 1e3) / 1e3), end.map((v) => Math.round(v * 1e3) / 1e3)).toFixed(9)",
+      "red": [],
+      "why": "UNCERTAIN: the four baseline failures should turn green and nothing should turn red; the per-line length is still computed from the unrounded points, which differ from the rounded ones by about a micrometre, well inside the importer's 0.01 mm allowance"
+    },
+    "L5-inch-is-25-mm": {
+      "what": "landXmlExchange.ts: an inch is converted as exactly 25 mm",
+      "module": "architect/landXmlExchange.ts", "from": "inch: 25.4,", "to": "inch: 25,",
+      "red": ["unit-inch:own-export-is-accepted-on-re-import", "unit-foot:own-export-is-accepted-on-re-import", "unit-USSurveyFoot:own-export-is-accepted-on-re-import", "unit-yard:own-export-is-accepted-on-re-import", "unit-inch:stored-millimetres-equal-the-exact-arithmetic", "unit-inch:export-metres-equal-the-exact-arithmetic"],
+      "why": "the inch file converts consistently with itself so the import is accepted; its own export is refused as before"
+    },
+    "L6-TIN-northing-and-easting-swapped-in-the-export": {
+      "what": "landXmlExchange.ts: each exported TIN point is written Easting, Northing, elevation instead of Northing, Easting, elevation",
+      "module": "architect/landXmlExchange.ts", "from": "${meters(point[1])} ${meters(point[0])} ${meters(point[2])}", "to": "${meters(point[0])} ${meters(point[1])} ${meters(point[2])}",
+      "red": ["unit-inch:own-export-is-accepted-on-re-import", "unit-foot:own-export-is-accepted-on-re-import", "unit-USSurveyFoot:own-export-is-accepted-on-re-import", "unit-yard:own-export-is-accepted-on-re-import", "unit-millimeter:export-metres-equal-the-exact-arithmetic", "unit-centimeter:export-metres-equal-the-exact-arithmetic", "unit-meter:export-metres-equal-the-exact-arithmetic", "unit-kilometer:export-metres-equal-the-exact-arithmetic", "unit-inch:export-metres-equal-the-exact-arithmetic", "unit-foot:export-metres-equal-the-exact-arithmetic", "unit-USSurveyFoot:export-metres-equal-the-exact-arithmetic", "unit-yard:export-metres-equal-the-exact-arithmetic", "unit-mile:export-metres-equal-the-exact-arithmetic"],
+      "why": "a TIN has no direction attribute to contradict, so the importer accepts the swapped file (no new re-import failure); only the independent read-back of the TIN points sees it"
+    }
+  }
+}
