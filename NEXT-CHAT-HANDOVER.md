@@ -66,7 +66,7 @@ STANDING RULES (still in force)
 - Do not claim broad completion, production readiness or repo-wide cleanliness without new evidence. Development-browser evidence only: no production/native/hardware claim.
 
 KNOWN BLOCKERS / NOT CLOSABLE YET
-- B-05 offline restart: no service worker or offline app shell; page.reload with the browser offline fails with net::ERR_INTERNET_DISCONNECTED.
+- B-05 offline restart: the app-shell service worker exists (public/xray-sw.js, src/lib/offline-shell.ts, since 2026-10-29) and an offline restart opens the app when it is allowed; with no worker the same reload fails with net::ERR_INTERNET_DISCONNECTED (F-01 analysis, wave 143). Still open: no OS airplane-mode run, development server only, no production build or installed app.
 - U-03: multi-monitor, hidden-grid and tablet gaps remain.
 - B-11 needs a real forced mid-write termination; B-09/B-12/B-13 need per-module records or a clean machine; Q-11 needs a build reproduced from its recorded hashes; C-04, C-11, C-12 and the other gap rows need features, not proof.
 

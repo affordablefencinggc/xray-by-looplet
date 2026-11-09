@@ -1,0 +1,11 @@
+--- proof/growth/2026-11-10-bcf-camera-namespace-fix/cited-cwd/proof/growth/2026-10-30-exchange-i04-bcf/verify/read_bcf.py	2026-11-10 04:54:37.169902400 +1000
++++ proof/growth/2026-11-10-bcf-camera-namespace-fix/cited-cwd/proof/growth/2026-10-30-exchange-i04-bcf/verify/read_bcf_camera_frame.py	2026-11-10 04:54:46.835692500 +1000
+@@ -98,7 +98,7 @@
+         require(math.isfinite(scale) and scale > 0, f"{path.name}: ViewToWorldScale is finite and positive")
+         # The demonstration footprint is 9 m wide by 6 m deep; its level is 2.7 m high.
+         # buildViewpointXml converts millimetres to metres, centers the plan, and adds 10% scale.
+-        require(numbers == {"X": 4.5, "Y": 3.0, "Z": 12.600000000000001}, f"{path.name}: camera center/height in metres, checked by hand: {numbers}")
++        require(numbers == {"X": 4.5, "Y": -3.0, "Z": 12.600000000000001}, f"{path.name}: camera center/height in metres in the IFC file's frame (journey updated for the camera frame), checked by hand: {numbers}")
+         require(scale == 9.9, f"{path.name}: 9 m max footprint with 10% margin is 9.9 m, got {scale}")
+ 
+         return {

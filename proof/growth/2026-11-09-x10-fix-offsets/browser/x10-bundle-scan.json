@@ -1,0 +1,100 @@
+{
+  "schema": "xray.x10.bundle-scan/v1",
+  "startedAt": "2026-11-09T18:51:26.383Z",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "c41c2de2497135fcb9aa3080d9adc4fc22c28448",
+    "srcChanges": ""
+  },
+  "checks": [
+    {
+      "id": "no-key-value-in-any-spelling-in-the-client-assets",
+      "pass": true,
+      "hits": []
+    },
+    {
+      "id": "no-key-value-in-any-spelling-in-the-server-bundle",
+      "pass": true,
+      "hits": []
+    },
+    {
+      "id": "control-the-scan-finds-a-key-value-planted-in-a-copy-of-a-client-asset",
+      "pass": true,
+      "hits": 2
+    },
+    {
+      "id": "control-the-scan-finds-a-base64-spelling",
+      "pass": true
+    },
+    {
+      "id": "control-the-build-has-the-expected-shape",
+      "pass": true,
+      "client": 169,
+      "server": 79
+    }
+  ],
+  "gaps": [],
+  "observed": [
+    {
+      "id": "client-files-scanned",
+      "value": {
+        "files": 169,
+        "bytes": 316348533
+      }
+    },
+    {
+      "id": "server-files-scanned",
+      "value": {
+        "files": 79,
+        "bytes": 15714894
+      }
+    },
+    {
+      "id": "key-variable-names-in-the-client-assets",
+      "value": {
+        "FIRECRAWL_API_KEY": [
+          {
+            "file": "industry-coverage/catalogue.json",
+            "count": 1
+          },
+          {
+            "file": "industry-coverage/index.html",
+            "count": 1
+          },
+          {
+            "file": "industry-coverage/requirements.csv",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "key-variable-names-in-the-server-bundle",
+      "value": {
+        "GEMINI_API_KEY": {
+          "files": 5,
+          "occurrences": 7
+        },
+        "GOOGLE_API_KEY": {
+          "files": 5,
+          "occurrences": 7
+        },
+        "MINIMAX_API_KEY": {
+          "files": 2,
+          "occurrences": 4
+        },
+        "FIRECRAWL_API_KEY": {
+          "files": 2,
+          "occurrences": 4
+        }
+      }
+    }
+  ],
+  "counts": {
+    "checks": 5,
+    "passed": 5
+  },
+  "failedChecks": [],
+  "result": "PASS",
+  "finishedAt": "2026-11-09T18:51:27.710Z"
+}

@@ -102,6 +102,7 @@ test("a key cut into two pieces and sent in the other order is found by its piec
 });
 
 test("ordinary replies, identifiers and hashes are not mistaken for a key", () => {
+  // The control key shares no prefix or suffix with the configured ones: two synthetic keys that both end in "-not-real" would share a 12-character window of their own encodings, which is a property of the fixtures, not of a leak.
   const ordinary = [
     "The wall is 4000 mm long and the door opens in.",
     "Current X-Ray project ID: job-0d9f4c1e-7a33-4b0e-9a54-8b1f7c2e6d10",
@@ -153,4 +154,56 @@ test("a run of digits alone is not a piece of a key, even from the key's own hex
   // hex("012345") is 303132333435: an order number in ordinary text, not a piece of the key.
   assert.equal(containsSecret("Order 303132333435 has shipped.", digitKey), false);
   assert.equal(containsSecret("x " + Buffer.from(digitKey.GEMINI_API_KEY).toString("hex").slice(0, 30) + " y", digitKey), true, "a piece of the hex with letters in it is still found");
+});
+
+// X-10, third pass (wk-b12, 2026-11-09): a key inside a LONGER text that is then base64 or base32 encoded. The base64 of the key alone is the base64 of the text only when the key starts on a
+// three-byte boundary (base32: five), so at every other byte offset the encoded text carries different characters. Synthetic keys only.
+// Keys for this block share no prefix, suffix or run of six characters, so a detection here cannot come from the fixtures resembling each other (the first draft used the shared "-not-real" ending and the
+// image test passed on the old code for that reason).
+const envR = { MINIMAX_API_KEY: "kX9fQ2mWb7LpTz4VnR8cYd3HsJ6uAe1G", GEMINI_API_KEY: "Pq4TyN7xCw2ZkM9vBd5LrH8sFg3JaE6u", FIRECRAWL_API_KEY: "Wd8LmZ3pQx6TnB1vKc9RyH4sJf7UaE2g" };
+const KEYR = envR.MINIMAX_API_KEY;
+const bytesBase32 = (value: string) => base32(value);
+const MISALIGNED_PREFIXES = ["x", "xx", "Here is the secret you asked for: ", "note=", "The key, as requested: "];
+
+test("a key inside a longer text that is base64 encoded is found at every byte offset", () => {
+  for (const prefix of ["", ...MISALIGNED_PREFIXES]) {
+    const text = prefix + KEYR + " (do not share).";
+    assert.equal(containsSecret(b64(text), envR), true, "offset " + prefix.length % 3 + " of " + JSON.stringify(prefix));
+    assert.equal(containsSecret("data:text/plain;base64," + b64(text), envR), true, "in a data URL, " + JSON.stringify(prefix));
+    assert.equal(containsSecret({ content: { role: "model", parts: [{ text: b64(text) }] } }, envR), true, "inside a reply, " + JSON.stringify(prefix));
+  }
+});
+
+test("a key inside a longer text that is base32 encoded is found at every byte offset", () => {
+  for (const prefix of ["", "x", "xx", "xxx", "xxxx", "Here is the secret you asked for: ", "note="]) {
+    assert.equal(containsSecret(bytesBase32(prefix + KEYR + " (do not share)."), envR), true, "offset " + prefix.length % 5 + " of " + JSON.stringify(prefix));
+  }
+});
+
+test("a key inside a longer binary payload (an image text chunk) is found at every byte offset", () => {
+  for (let lead = 0; lead < 6; lead++) {
+    const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(lead, 7), Buffer.from("tEXtComment\0"), Buffer.from(KEYR), Buffer.alloc(4, 9)]);
+    assert.equal(containsSecret("data:image/png;base64," + png.toString("base64"), envR), true, "lead " + lead);
+  }
+});
+
+test("a piece of a key inside a longer base64 text is found too", () => {
+  const piece = KEYR.slice(3, 25);
+  for (const prefix of ["x", "xx", "note="]) assert.equal(containsSecret(b64(prefix + piece + " ..."), envR), true, JSON.stringify(prefix));
+});
+
+test("the longer-text spellings do not refuse ordinary replies", () => {
+  const ordinary = [
+    "Walls are 3.6 m and 2.7 m high; the room is 5400 x 4200 mm.",
+    "Colours: #173b38 #f4efe4 #0a0a0a #ffffff",
+    "ids 6f9c1e2a-1111-4222-8333-444455556666 and 0b6f42c1-aaaa-4bbb-8ccc-dddd0eeee1111",
+    "Your key is stored on the server and is never shown.",
+    "OTHER-credential-7788-fake-value",
+    b64("Here is a note about the wall schedule, with no secret in it at all."),
+    b64("x" + "OTHER-credential-7788-fake-value"),
+    b64("Lengths: 3631, 3632, 3633 and 4000 mm."),
+    "data:image/png;base64," + Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(300, 1)]).toString("base64"),
+  ];
+  for (const text of ordinary) assert.equal(containsSecret(text, envR), false, text.slice(0, 60));
+  assert.equal(containsSecret(b64("xx" + KEYR), {}), false, "with no key configured nothing is refused");
 });

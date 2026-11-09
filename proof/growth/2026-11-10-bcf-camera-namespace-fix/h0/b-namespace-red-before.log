@@ -1,0 +1,54 @@
+✔ BCF component GUIDs are the same stable IFC GlobalIds written by the IFC export (14.5491ms)
+✔ BCF issues persist in a project-scoped store and survive a BCF 2.1 package round trip (8.9354ms)
+✔ adding a discussion comment to an imported topic retains its earlier comments and viewpoint (5.6569ms)
+✔ merging an updated BCF topic preserves existing fields and adds a distinct viewpoint and comment (3.5854ms)
+✔ BCF import rejects unsupported versions and leaves existing project issues untouched (1.6668ms)
+✔ the viewpoint camera sits over the centre of the exported IFC's footprint, in the IFC file's own frame, within 50 mm (3.3373ms)
+✖ the xml namespace declarations xmlns:xsi and xmlns:xsd on the root elements are accepted, and kept when the topic is exported again (2.1104ms)
+✖ every other namespace is refused in words that say what is wrong, and nothing is stored (3.8461ms)
+✔ hostile-input controls stay refused: a DOCTYPE and entity in any of the three xml files, an oversized archive, a signature-only archive and a truncated one (4.4093ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 7
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 481.092
+
+✖ failing tests:
+
+test at src\studio\architect\bcfExchange.test.ts:281:1
+✖ the xml namespace declarations xmlns:xsi and xmlns:xsd on the root elements are accepted, and kept when the topic is exported again (2.1104ms)
+  Error: BCF XML attribute is missing an equals sign.
+      at fail (file:///C:/repos/xray-engine-w-services/src/studio/architect/bcfExchange.ts:77:9)
+      at parseOpeningTag (file:///C:/repos/xray-engine-w-services/src/studio/architect/bcfExchange.ts:164:33)
+      at parseXml (file:///C:/repos/xray-engine-w-services/src/studio/architect/bcfExchange.ts:220:20)
+      at parseVersion (file:///C:/repos/xray-engine-w-services/src/studio/architect/bcfExchange.ts:689:16)
+      at importBcf21 (file:///C:/repos/xray-engine-w-services/src/studio/architect/bcfExchange.ts:766:3)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/architect/bcfExchange.test.ts:284:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+
+test at src\studio\architect\bcfExchange.test.ts:299:1
+✖ every other namespace is refused in words that say what is wrong, and nothing is stored (3.8461ms)
+  AssertionError [ERR_ASSERTION]: xmlns:xsi="http://evil.example/ns"
+      at Object.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/architect/bcfExchange.test.ts:305:14)
+      at expectedException (node:assert:578:17)
+      at expectsError (node:assert:703:21)
+      at strict.throws (node:assert:759:3)
+      at refuse (file:///C:/repos/xray-engine-w-services/src/studio/architect/bcfExchange.test.ts:304:12)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/architect/bcfExchange.test.ts:311:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'BCF XML attribute is missing an equals sign.',
+    expected: /prefix "xsi".*http:\/\/evil\.example\/ns.*only http:\/\/www\.w3\.org\/2001\/XMLSchema-instance is accepted/,
+    operator: 'match',
+    diff: 'simple'
+  }

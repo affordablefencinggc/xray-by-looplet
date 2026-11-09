@@ -1,0 +1,9 @@
+F12 analysis: proof-expiry on the committed merged tip 34204286c (wave 144 tip 79446a829 merged into feature/proof-f12-1110), 2026-11-10
+src changes since the measured tip ddad18713: src/lib/secretBoundary.ts and its two tests only (no layout file)
+
+25 verified rows: 25 current, 0 expired, 0 unpinned. 33 partial rows with a pinned proof: 2 fresh, 31 stale (they still say partial; what they were proved against has moved).
+75 ticked rows outside the pricing-rows package: 75 current, 0 expired (a file they list changed since their proof: the behaviour may be fine, the proof is not current), 0 name no code commit, 0 list no files, 0 name a commit this repository does not have.
+
+node --test src/studio/wholeProductClaimGuard.test.ts: tests 4
+node --test src/studio/wholeProductClaimGuard.test.ts: pass 4
+node --test src/studio/wholeProductClaimGuard.test.ts: fail 0
