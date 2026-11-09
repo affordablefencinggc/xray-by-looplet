@@ -1,0 +1,33 @@
+[
+  {
+    "break": "base64-offsets-removed",
+    "failing": [
+      "X-10 third pass: a MiniMax reply that carries the key inside a longer base64 or base32 text is refused, in the text and in a tool argument",
+      "a key inside a longer text that is base64 encoded is found at every byte offset",
+      "a key inside a longer binary payload",
+      "a piece of a key inside a longer base64 text is found too"
+    ],
+    "pass": "50",
+    "fail": "4",
+    "restored": true
+  },
+  {
+    "break": "base32-offsets-removed",
+    "failing": [
+      "X-10 third pass: a MiniMax reply that carries the key inside a longer base64 or base32 text is refused, in the text and in a tool argument",
+      "a key inside a longer text that is base32 encoded is found at every byte offset"
+    ],
+    "pass": "52",
+    "fail": "2",
+    "restored": true
+  },
+  {
+    "break": "pieces-not-added",
+    "failing": [
+      "a piece of a key inside a longer base64 text is found too"
+    ],
+    "pass": "53",
+    "fail": "1",
+    "restored": true
+  }
+]

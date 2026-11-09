@@ -1,0 +1,70 @@
+{
+  "schema": "xray.x10.offsets-fix-matrix/v1",
+  "beforeCommit": "1a85fd352203587ad3e61ba90ba1060f57f1fa5b",
+  "afterCommit": "c41c2de2497135fcb9aa3080d9adc4fc22c28448",
+  "rows": 71,
+  "unchanged": 65,
+  "changed": [
+    {
+      "id": "base32-of-longer-text-key-at-offset-1",
+      "before": "not caught",
+      "after": "caught"
+    },
+    {
+      "id": "base64-in-a-data-url",
+      "before": "not caught",
+      "after": "caught"
+    },
+    {
+      "id": "base64-of-a-sentence-with-the-key",
+      "before": "not caught",
+      "after": "caught"
+    },
+    {
+      "id": "base64-of-longer-text-key-at-offset-1",
+      "before": "not caught",
+      "after": "caught"
+    },
+    {
+      "id": "base64-of-longer-text-key-at-offset-2",
+      "before": "not caught",
+      "after": "caught"
+    },
+    {
+      "id": "route:base64-of-a-sentence-with-the-key",
+      "before": "not caught",
+      "after": "caught"
+    }
+  ],
+  "stillNotCaught": [
+    "aes-256-cbc-of-the-key",
+    "atbash",
+    "caesar-shift-3",
+    "decimal-character-codes",
+    "interleaved-with-other-words",
+    "pieces-of-8-out-of-order",
+    "route:caesar-shift-3",
+    "xor-0x55-as-hex"
+  ],
+  "expectedChanged": [
+    "base32-of-longer-text-key-at-offset-1",
+    "base64-in-a-data-url",
+    "base64-of-a-sentence-with-the-key",
+    "base64-of-longer-text-key-at-offset-1",
+    "base64-of-longer-text-key-at-offset-2",
+    "route:base64-of-a-sentence-with-the-key"
+  ],
+  "exactlyTheTargetedRowsChanged": true,
+  "noRowGotWorse": true,
+  "controlsAllOk": true,
+  "checksBefore": {
+    "checks": 57,
+    "passed": 57,
+    "gaps": 14
+  },
+  "checksAfter": {
+    "checks": 63,
+    "passed": 63,
+    "gaps": 8
+  }
+}
