@@ -1,0 +1,1168 @@
+{
+  "schema": "xray.i03-ifc-deep/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "break-B2-plan-y-not-negated",
+  "startedAt": "2026-11-09T17:28:36.965Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "6d4ef6f9382c3227b6068f0908724f2a23c60665",
+    "subject": "proof(I-03): analysis start: both cited IFC journeys pass unchanged on the tip, moved-words and renamed-words searches, deep web-ifc reader, new journey, eight break predictions written before any red run",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "stage": "S0",
+          "id": "the-demonstration-is-loaded",
+          "pass": true,
+          "detail": "walls 5, openings 3, slabs 1, roofs 1, levels 1; project \"Courtyard studio / demonstration\""
+        },
+        {
+          "stage": "S1",
+          "id": "file-declares-IFC4-and-millimetre-lengths",
+          "pass": true,
+          "detail": "schema IFC4; units MILLIMETRE, SQUARE_METRE, CUBIC_METRE"
+        },
+        {
+          "stage": "S1",
+          "id": "element-counts-equal-the-design",
+          "pass": true,
+          "detail": "read {\"project\":1,\"site\":1,\"building\":1,\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"slabs\":1,\"roofs\":1,\"openings\":3}; design {\"project\":1,\"site\":1,\"building\":1,\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"slabs\":1,\"roofs\":1,\"openings\":3}"
+        },
+        {
+          "stage": "S1",
+          "id": "global-ids-are-unique-22-character-IFC-ids-that-start-0-to-3",
+          "pass": true,
+          "detail": "17 ids, 17 unique, first characters 0123"
+        },
+        {
+          "stage": "S1",
+          "id": "every-wall-is-there-by-its-design-id-with-its-design-name",
+          "pass": true,
+          "detail": "5 walls matched by tag; names \"Wall 1\", \"Wall 2\", \"Wall 3\", \"Wall 4\", \"Wall 5\""
+        },
+        {
+          "stage": "S1",
+          "id": "every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+          "pass": false,
+          "detail": "Wall 2: box {\"min\":[8920,-6080,0],\"max\":[9080,80,2700],\"triangles\":12}; wants z 0..2700, thickness 160, centre line [[9000,0],[9000,6000]] | Wall 3: box {\"min\":[-80,-6080,0],\"max\":[9080,-5920,2700],\"triangles\":28}; wants z 0..2700, thickness 160, centre line [[9000,6000],[0,6000]] | Wall 4: box {\"min\":[-80,-6080,0],\"max\":[80,80,2700],\"triangles\":12}; wants z 0..2700, thickness 160, centre line [[0"
+        },
+        {
+          "stage": "S1",
+          "id": "every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+          "pass": true,
+          "detail": "5 layer sets equal the design layers (name, thickness, void layer ventilated)"
+        },
+        {
+          "stage": "S1",
+          "id": "every-opening-voids-the-wall-it-belongs-to",
+          "pass": true,
+          "detail": "3 opening elements, each related to its wall by the wall's design id"
+        },
+        {
+          "stage": "S1",
+          "id": "every-door-and-window-fills-its-opening-and-a-void-gets-no-fill",
+          "pass": true,
+          "detail": "3 fill relations, tags equal the design opening ids"
+        },
+        {
+          "stage": "S1",
+          "id": "every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+          "pass": false,
+          "detail": "D01: {\"name\":\"D01\",\"h\":2400,\"w\":1800,\"box\":{\"min\":[3600,-6020,0],\"max\":[5400,-5980,2400],\"triangles\":12}}; wants 1800 x 2400, sill 0, from [5400,6000] to [3600,6000] | D02: {\"name\":\"D02\",\"h\":2100,\"w\":870,\"box\":{\"min\":[5980,-3435,0],\"max\":[6020,-2565,2100],\"triangles\":12}}; wants 870 x 2100, sill 0, from [6000,2565] to [6000,3435]"
+        },
+        {
+          "stage": "S1",
+          "id": "every-slab-has-its-name-outline-bounds-and-thickness",
+          "pass": false,
+          "detail": "Ground slab: {\"express\":199,\"globalId\":\"170zeLq6G0v67qzd5uEgHX\",\"name\":\"Ground slab\",\"description\":\"Concrete\",\"objectType\":null,\"tag\":\"2dc9ab9d-9c6d-412a-8928-3fb283f9ac96\",\"predefinedType\":\"FLOOR\",\"overallHeight\":null,\"overallWidth\":null,\"box\":{\"min\":[0,-6000,-150],\"max\":[9000,0,0],\"triangles\":12}}; wants x 0..9000, y 0..6000, z -150..0"
+        },
+        {
+          "stage": "S1",
+          "id": "every-roof-has-its-name-reaches-its-eaves-and-rises-above-its-level-offset",
+          "pass": true,
+          "detail": "1 roof: a surface whose box reaches the eaves overhang on all four sides (at most 200 mm further, for the fascia and gutter shells) with a ridge above level + offset (a loose check: the roof is a surface, not a closed solid)"
+        },
+        {
+          "stage": "S1",
+          "id": "every-level-is-a-storey-with-its-name-and-elevation",
+          "pass": true,
+          "detail": "storeys Ground@0"
+        },
+        {
+          "stage": "S1",
+          "id": "every-element-is-contained-in-the-storey-of-its-level",
+          "pass": true,
+          "detail": "10 containments, each element in its own level's storey"
+        },
+        {
+          "stage": "S1",
+          "id": "project-site-building-storey-aggregation-is-complete",
+          "pass": true,
+          "detail": "3 aggregate relations (project > site > building > 1 storey)"
+        },
+        {
+          "stage": "S2",
+          "id": "a-second-export-of-the-same-design-is-the-same-file-except-the-time-in-its-header",
+          "pass": true,
+          "detail": "42061 and 42061 characters; lines differing 1 (the FILE_NAME line carries the export time)"
+        },
+        {
+          "stage": "S2",
+          "id": "the-same-global-ids-came-back",
+          "pass": true,
+          "detail": "17 ids in both readings"
+        },
+        {
+          "stage": "S3",
+          "id": "wall-1-is-selected-by-a-real-click-on-the-plan",
+          "pass": true,
+          "detail": "clicked the plan at 270,252; the inspector offers Wall name"
+        },
+        {
+          "stage": "S3",
+          "id": "the-edit-took-hold-in-the-stored-design-and-nothing-else-changed",
+          "pass": true,
+          "detail": "Wall 1 is now \"Brick's \\\"north\\\" wall - Café Ünit\" at 3000 mm; the four other walls are as they were; revision 2 -> 4"
+        },
+        {
+          "stage": "S4",
+          "id": "file-declares-IFC4-and-millimetre-lengths",
+          "pass": true,
+          "detail": "schema IFC4; units MILLIMETRE, SQUARE_METRE, CUBIC_METRE"
+        },
+        {
+          "stage": "S4",
+          "id": "element-counts-equal-the-design",
+          "pass": true,
+          "detail": "read {\"project\":1,\"site\":1,\"building\":1,\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"slabs\":1,\"roofs\":1,\"openings\":3}; design {\"project\":1,\"site\":1,\"building\":1,\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"slabs\":1,\"roofs\":1,\"openings\":3}"
+        },
+        {
+          "stage": "S4",
+          "id": "global-ids-are-unique-22-character-IFC-ids-that-start-0-to-3",
+          "pass": true,
+          "detail": "17 ids, 17 unique, first characters 0123"
+        },
+        {
+          "stage": "S4",
+          "id": "every-wall-is-there-by-its-design-id-with-its-design-name",
+          "pass": true,
+          "detail": "5 walls matched by tag; names \"Brick's \\\"north\\\" wall - Café Ünit\", \"Wall 2\", \"Wall 3\", \"Wall 4\", \"Wall 5\""
+        },
+        {
+          "stage": "S4",
+          "id": "every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+          "pass": false,
+          "detail": "Wall 2: box {\"min\":[8920,-6080,0],\"max\":[9080,80,2700],\"triangles\":12}; wants z 0..2700, thickness 160, centre line [[9000,0],[9000,6000]] | Wall 3: box {\"min\":[-80,-6080,0],\"max\":[9080,-5920,2700],\"triangles\":28}; wants z 0..2700, thickness 160, centre line [[9000,6000],[0,6000]] | Wall 4: box {\"min\":[-80,-6080,0],\"max\":[80,80,2700],\"triangles\":12}; wants z 0..2700, thickness 160, centre line [[0"
+        },
+        {
+          "stage": "S4",
+          "id": "every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+          "pass": true,
+          "detail": "5 layer sets equal the design layers (name, thickness, void layer ventilated)"
+        },
+        {
+          "stage": "S4",
+          "id": "every-opening-voids-the-wall-it-belongs-to",
+          "pass": true,
+          "detail": "3 opening elements, each related to its wall by the wall's design id"
+        },
+        {
+          "stage": "S4",
+          "id": "every-door-and-window-fills-its-opening-and-a-void-gets-no-fill",
+          "pass": true,
+          "detail": "3 fill relations, tags equal the design opening ids"
+        },
+        {
+          "stage": "S4",
+          "id": "every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+          "pass": false,
+          "detail": "D01: {\"name\":\"D01\",\"h\":2400,\"w\":1800,\"box\":{\"min\":[3600,-6020,0],\"max\":[5400,-5980,2400],\"triangles\":12}}; wants 1800 x 2400, sill 0, from [5400,6000] to [3600,6000] | D02: {\"name\":\"D02\",\"h\":2100,\"w\":870,\"box\":{\"min\":[5980,-3435,0],\"max\":[6020,-2565,2100],\"triangles\":12}}; wants 870 x 2100, sill 0, from [6000,2565] to [6000,3435]"
+        },
+        {
+          "stage": "S4",
+          "id": "every-slab-has-its-name-outline-bounds-and-thickness",
+          "pass": false,
+          "detail": "Ground slab: {\"express\":199,\"globalId\":\"170zeLq6G0v67qzd5uEgHX\",\"name\":\"Ground slab\",\"description\":\"Concrete\",\"objectType\":null,\"tag\":\"2dc9ab9d-9c6d-412a-8928-3fb283f9ac96\",\"predefinedType\":\"FLOOR\",\"overallHeight\":null,\"overallWidth\":null,\"box\":{\"min\":[0,-6000,-150],\"max\":[9000,0,0],\"triangles\":12}}; wants x 0..9000, y 0..6000, z -150..0"
+        },
+        {
+          "stage": "S4",
+          "id": "every-roof-has-its-name-reaches-its-eaves-and-rises-above-its-level-offset",
+          "pass": true,
+          "detail": "1 roof: a surface whose box reaches the eaves overhang on all four sides (at most 200 mm further, for the fascia and gutter shells) with a ridge above level + offset (a loose check: the roof is a surface, not a closed solid)"
+        },
+        {
+          "stage": "S4",
+          "id": "every-level-is-a-storey-with-its-name-and-elevation",
+          "pass": true,
+          "detail": "storeys Ground@0"
+        },
+        {
+          "stage": "S4",
+          "id": "every-element-is-contained-in-the-storey-of-its-level",
+          "pass": true,
+          "detail": "10 containments, each element in its own level's storey"
+        },
+        {
+          "stage": "S4",
+          "id": "project-site-building-storey-aggregation-is-complete",
+          "pass": true,
+          "detail": "3 aggregate relations (project > site > building > 1 storey)"
+        },
+        {
+          "stage": "S4",
+          "id": "every-element-keeps-the-global-id-it-had-before-the-edit",
+          "pass": true,
+          "detail": "17 ids; walls 1bfVNR,17zITt,0AC8zA,0nPrWW,2$wJ5a before, 1bfVNR,17zITt,0AC8zA,0nPrWW,2$wJ5a after"
+        },
+        {
+          "stage": "S4",
+          "id": "the-name-with-an-apostrophe-quotes-and-non-ASCII-letters-comes-back-character-for-character",
+          "pass": true,
+          "detail": "read back \"Brick's \\\"north\\\" wall - Café Ünit\"; sent \"Brick's \\\"north\\\" wall - Café Ünit\""
+        },
+        {
+          "stage": "S4",
+          "id": "the-file-spells-the-name-in-STEP-escapes",
+          "pass": true,
+          "detail": "the wall line holds \"IFCWALL('1bfVNRxfnsI81YcpMKqpPL',$,'Brick''s \\\"north\\\" wall - Caf\\\\X2\\\\00E9\\\\X0\\\\ \\\\X2\\\\00DC\\\\X0\\\\nit','Authored layered wall',$,#\""
+        },
+        {
+          "stage": "S5",
+          "id": "after-a-reload-the-design-is-the-edited-design",
+          "pass": true,
+          "detail": "Wall 1 \"Brick's \\\"north\\\" wall - Café Ünit\" at 3000 mm"
+        },
+        {
+          "stage": "S5",
+          "id": "after-a-reload-every-global-id-is-still-the-same",
+          "pass": true,
+          "detail": "17 ids"
+        },
+        {
+          "stage": "S5",
+          "id": "after-a-reload-the-read-back-still-equals-the-edited-design",
+          "pass": false,
+          "detail": "every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line, every-door-and-window-has-its-name-height-width-and-box-from-the-design, every-slab-has-its-name-outline-bounds-and-thickness"
+        },
+        {
+          "stage": "end",
+          "id": "the-changed-module-was-served",
+          "pass": true,
+          "detail": "B2-plan-y-not-negated: architect/ifc.ts was served changed 2 time(s)"
+        },
+        {
+          "stage": "end",
+          "id": "no-browser-errors",
+          "pass": true,
+          "detail": "no page errors or console errors"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "stage": "S0",
+          "id": "the-demonstration-is-loaded",
+          "pass": true,
+          "detail": "walls 5, openings 3, slabs 1, roofs 1, levels 1; project \"Courtyard studio / demonstration\""
+        },
+        {
+          "stage": "S1",
+          "id": "file-declares-IFC4-and-millimetre-lengths",
+          "pass": true,
+          "detail": "schema IFC4; units MILLIMETRE, SQUARE_METRE, CUBIC_METRE"
+        },
+        {
+          "stage": "S1",
+          "id": "element-counts-equal-the-design",
+          "pass": true,
+          "detail": "read {\"project\":1,\"site\":1,\"building\":1,\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"slabs\":1,\"roofs\":1,\"openings\":3}; design {\"project\":1,\"site\":1,\"building\":1,\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"slabs\":1,\"roofs\":1,\"openings\":3}"
+        },
+        {
+          "stage": "S1",
+          "id": "global-ids-are-unique-22-character-IFC-ids-that-start-0-to-3",
+          "pass": true,
+          "detail": "17 ids, 17 unique, first characters 0123"
+        },
+        {
+          "stage": "S1",
+          "id": "every-wall-is-there-by-its-design-id-with-its-design-name",
+          "pass": true,
+          "detail": "5 walls matched by tag; names \"Wall 1\", \"Wall 2\", \"Wall 3\", \"Wall 4\", \"Wall 5\""
+        },
+        {
+          "stage": "S1",
+          "id": "every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+          "pass": false,
+          "detail": "Wall 2: box {\"min\":[8920,-6080,0],\"max\":[9080,80,2700],\"triangles\":12}; wants z 0..2700, thickness 160, centre line [[9000,0],[9000,6000]] | Wall 3: box {\"min\":[-80,-6080,0],\"max\":[9080,-5920,2700],\"triangles\":28}; wants z 0..2700, thickness 160, centre line [[9000,6000],[0,6000]] | Wall 4: box {\"min\":[-80,-6080,0],\"max\":[80,80,2700],\"triangles\":12}; wants z 0..2700, thickness 160, centre line [[0"
+        },
+        {
+          "stage": "S1",
+          "id": "every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+          "pass": true,
+          "detail": "5 layer sets equal the design layers (name, thickness, void layer ventilated)"
+        },
+        {
+          "stage": "S1",
+          "id": "every-opening-voids-the-wall-it-belongs-to",
+          "pass": true,
+          "detail": "3 opening elements, each related to its wall by the wall's design id"
+        },
+        {
+          "stage": "S1",
+          "id": "every-door-and-window-fills-its-opening-and-a-void-gets-no-fill",
+          "pass": true,
+          "detail": "3 fill relations, tags equal the design opening ids"
+        },
+        {
+          "stage": "S1",
+          "id": "every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+          "pass": false,
+          "detail": "D01: {\"name\":\"D01\",\"h\":2400,\"w\":1800,\"box\":{\"min\":[3600,-6020,0],\"max\":[5400,-5980,2400],\"triangles\":12}}; wants 1800 x 2400, sill 0, from [5400,6000] to [3600,6000] | D02: {\"name\":\"D02\",\"h\":2100,\"w\":870,\"box\":{\"min\":[5980,-3435,0],\"max\":[6020,-2565,2100],\"triangles\":12}}; wants 870 x 2100, sill 0, from [6000,2565] to [6000,3435]"
+        },
+        {
+          "stage": "S1",
+          "id": "every-slab-has-its-name-outline-bounds-and-thickness",
+          "pass": false,
+          "detail": "Ground slab: {\"express\":199,\"globalId\":\"3HI8XhAlQmmyqPcyPHI84o\",\"name\":\"Ground slab\",\"description\":\"Concrete\",\"objectType\":null,\"tag\":\"78cc0d11-f826-4a38-a396-73ab258e43ff\",\"predefinedType\":\"FLOOR\",\"overallHeight\":null,\"overallWidth\":null,\"box\":{\"min\":[0,-6000,-150],\"max\":[9000,0,0],\"triangles\":12}}; wants x 0..9000, y 0..6000, z -150..0"
+        },
+        {
+          "stage": "S1",
+          "id": "every-roof-has-its-name-reaches-its-eaves-and-rises-above-its-level-offset",
+          "pass": true,
+          "detail": "1 roof: a surface whose box reaches the eaves overhang on all four sides (at most 200 mm further, for the fascia and gutter shells) with a ridge above level + offset (a loose check: the roof is a surface, not a closed solid)"
+        },
+        {
+          "stage": "S1",
+          "id": "every-level-is-a-storey-with-its-name-and-elevation",
+          "pass": true,
+          "detail": "storeys Ground@0"
+        },
+        {
+          "stage": "S1",
+          "id": "every-element-is-contained-in-the-storey-of-its-level",
+          "pass": true,
+          "detail": "10 containments, each element in its own level's storey"
+        },
+        {
+          "stage": "S1",
+          "id": "project-site-building-storey-aggregation-is-complete",
+          "pass": true,
+          "detail": "3 aggregate relations (project > site > building > 1 storey)"
+        },
+        {
+          "stage": "S2",
+          "id": "a-second-export-of-the-same-design-is-the-same-file-except-the-time-in-its-header",
+          "pass": true,
+          "detail": "42061 and 42061 characters; lines differing 1 (the FILE_NAME line carries the export time)"
+        },
+        {
+          "stage": "S2",
+          "id": "the-same-global-ids-came-back",
+          "pass": true,
+          "detail": "17 ids in both readings"
+        },
+        {
+          "stage": "S3",
+          "id": "wall-1-is-selected-by-a-real-click-on-the-plan",
+          "pass": true,
+          "detail": "clicked the plan at 305,474; the inspector offers Wall name"
+        },
+        {
+          "stage": "S3",
+          "id": "the-edit-took-hold-in-the-stored-design-and-nothing-else-changed",
+          "pass": true,
+          "detail": "Wall 1 is now \"Brick's \\\"north\\\" wall - Café Ünit\" at 3000 mm; the four other walls are as they were; revision 2 -> 4"
+        },
+        {
+          "stage": "S4",
+          "id": "file-declares-IFC4-and-millimetre-lengths",
+          "pass": true,
+          "detail": "schema IFC4; units MILLIMETRE, SQUARE_METRE, CUBIC_METRE"
+        },
+        {
+          "stage": "S4",
+          "id": "element-counts-equal-the-design",
+          "pass": true,
+          "detail": "read {\"project\":1,\"site\":1,\"building\":1,\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"slabs\":1,\"roofs\":1,\"openings\":3}; design {\"project\":1,\"site\":1,\"building\":1,\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"slabs\":1,\"roofs\":1,\"openings\":3}"
+        },
+        {
+          "stage": "S4",
+          "id": "global-ids-are-unique-22-character-IFC-ids-that-start-0-to-3",
+          "pass": true,
+          "detail": "17 ids, 17 unique, first characters 0123"
+        },
+        {
+          "stage": "S4",
+          "id": "every-wall-is-there-by-its-design-id-with-its-design-name",
+          "pass": true,
+          "detail": "5 walls matched by tag; names \"Brick's \\\"north\\\" wall - Café Ünit\", \"Wall 2\", \"Wall 3\", \"Wall 4\", \"Wall 5\""
+        },
+        {
+          "stage": "S4",
+          "id": "every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+          "pass": false,
+          "detail": "Wall 2: box {\"min\":[8920,-6080,0],\"max\":[9080,80,2700],\"triangles\":12}; wants z 0..2700, thickness 160, centre line [[9000,0],[9000,6000]] | Wall 3: box {\"min\":[-80,-6080,0],\"max\":[9080,-5920,2700],\"triangles\":28}; wants z 0..2700, thickness 160, centre line [[9000,6000],[0,6000]] | Wall 4: box {\"min\":[-80,-6080,0],\"max\":[80,80,2700],\"triangles\":12}; wants z 0..2700, thickness 160, centre line [[0"
+        },
+        {
+          "stage": "S4",
+          "id": "every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+          "pass": true,
+          "detail": "5 layer sets equal the design layers (name, thickness, void layer ventilated)"
+        },
+        {
+          "stage": "S4",
+          "id": "every-opening-voids-the-wall-it-belongs-to",
+          "pass": true,
+          "detail": "3 opening elements, each related to its wall by the wall's design id"
+        },
+        {
+          "stage": "S4",
+          "id": "every-door-and-window-fills-its-opening-and-a-void-gets-no-fill",
+          "pass": true,
+          "detail": "3 fill relations, tags equal the design opening ids"
+        },
+        {
+          "stage": "S4",
+          "id": "every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+          "pass": false,
+          "detail": "D01: {\"name\":\"D01\",\"h\":2400,\"w\":1800,\"box\":{\"min\":[3600,-6020,0],\"max\":[5400,-5980,2400],\"triangles\":12}}; wants 1800 x 2400, sill 0, from [5400,6000] to [3600,6000] | D02: {\"name\":\"D02\",\"h\":2100,\"w\":870,\"box\":{\"min\":[5980,-3435,0],\"max\":[6020,-2565,2100],\"triangles\":12}}; wants 870 x 2100, sill 0, from [6000,2565] to [6000,3435]"
+        },
+        {
+          "stage": "S4",
+          "id": "every-slab-has-its-name-outline-bounds-and-thickness",
+          "pass": false,
+          "detail": "Ground slab: {\"express\":199,\"globalId\":\"3HI8XhAlQmmyqPcyPHI84o\",\"name\":\"Ground slab\",\"description\":\"Concrete\",\"objectType\":null,\"tag\":\"78cc0d11-f826-4a38-a396-73ab258e43ff\",\"predefinedType\":\"FLOOR\",\"overallHeight\":null,\"overallWidth\":null,\"box\":{\"min\":[0,-6000,-150],\"max\":[9000,0,0],\"triangles\":12}}; wants x 0..9000, y 0..6000, z -150..0"
+        },
+        {
+          "stage": "S4",
+          "id": "every-roof-has-its-name-reaches-its-eaves-and-rises-above-its-level-offset",
+          "pass": true,
+          "detail": "1 roof: a surface whose box reaches the eaves overhang on all four sides (at most 200 mm further, for the fascia and gutter shells) with a ridge above level + offset (a loose check: the roof is a surface, not a closed solid)"
+        },
+        {
+          "stage": "S4",
+          "id": "every-level-is-a-storey-with-its-name-and-elevation",
+          "pass": true,
+          "detail": "storeys Ground@0"
+        },
+        {
+          "stage": "S4",
+          "id": "every-element-is-contained-in-the-storey-of-its-level",
+          "pass": true,
+          "detail": "10 containments, each element in its own level's storey"
+        },
+        {
+          "stage": "S4",
+          "id": "project-site-building-storey-aggregation-is-complete",
+          "pass": true,
+          "detail": "3 aggregate relations (project > site > building > 1 storey)"
+        },
+        {
+          "stage": "S4",
+          "id": "every-element-keeps-the-global-id-it-had-before-the-edit",
+          "pass": true,
+          "detail": "17 ids; walls 3S9YPr,1uNq6b,1bBxAe,039ITE,1MpdsY before, 3S9YPr,1uNq6b,1bBxAe,039ITE,1MpdsY after"
+        },
+        {
+          "stage": "S4",
+          "id": "the-name-with-an-apostrophe-quotes-and-non-ASCII-letters-comes-back-character-for-character",
+          "pass": true,
+          "detail": "read back \"Brick's \\\"north\\\" wall - Café Ünit\"; sent \"Brick's \\\"north\\\" wall - Café Ünit\""
+        },
+        {
+          "stage": "S4",
+          "id": "the-file-spells-the-name-in-STEP-escapes",
+          "pass": true,
+          "detail": "the wall line holds \"IFCWALL('3S9YPr2LhKxPfOVwJDnbRK',$,'Brick''s \\\"north\\\" wall - Caf\\\\X2\\\\00E9\\\\X0\\\\ \\\\X2\\\\00DC\\\\X0\\\\nit','Authored layered wall',$,#\""
+        },
+        {
+          "stage": "S5",
+          "id": "after-a-reload-the-design-is-the-edited-design",
+          "pass": true,
+          "detail": "Wall 1 \"Brick's \\\"north\\\" wall - Café Ünit\" at 3000 mm"
+        },
+        {
+          "stage": "S5",
+          "id": "after-a-reload-every-global-id-is-still-the-same",
+          "pass": true,
+          "detail": "17 ids"
+        },
+        {
+          "stage": "S5",
+          "id": "after-a-reload-the-read-back-still-equals-the-edited-design",
+          "pass": false,
+          "detail": "every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line, every-door-and-window-has-its-name-height-width-and-box-from-the-design, every-slab-has-its-name-outline-bounds-and-thickness"
+        },
+        {
+          "stage": "end",
+          "id": "the-changed-module-was-served",
+          "pass": true,
+          "detail": "B2-plan-y-not-negated: architect/ifc.ts was served changed 2 time(s)"
+        },
+        {
+          "stage": "end",
+          "id": "no-browser-errors",
+          "pass": true,
+          "detail": "no page errors or console errors"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "file": "runs/break-B2-plan-y-not-negated/desktop-1280x800-S4-after-the-edited-export.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 95377,
+      "sha256": "c0562b34fecaeda66da5d47b5aba7b16d529db25246668d56bb30ec14f246746"
+    },
+    {
+      "file": "runs/break-B2-plan-y-not-negated/tablet-834x1112-S4-after-the-edited-export.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 152272,
+      "sha256": "e4efb465eb11657b248ca240a41218f8f99bd4582aeb9c06a273f9bb61edadd5"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S0",
+      "id": "the-demonstration-is-loaded",
+      "pass": true,
+      "detail": "walls 5, openings 3, slabs 1, roofs 1, levels 1; project \"Courtyard studio / demonstration\""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "file-declares-IFC4-and-millimetre-lengths",
+      "pass": true,
+      "detail": "schema IFC4; units MILLIMETRE, SQUARE_METRE, CUBIC_METRE"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "element-counts-equal-the-design",
+      "pass": true,
+      "detail": "read {\"project\":1,\"site\":1,\"building\":1,\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"slabs\":1,\"roofs\":1,\"openings\":3}; design {\"project\":1,\"site\":1,\"building\":1,\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"slabs\":1,\"roofs\":1,\"openings\":3}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "global-ids-are-unique-22-character-IFC-ids-that-start-0-to-3",
+      "pass": true,
+      "detail": "17 ids, 17 unique, first characters 0123"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "every-wall-is-there-by-its-design-id-with-its-design-name",
+      "pass": true,
+      "detail": "5 walls matched by tag; names \"Wall 1\", \"Wall 2\", \"Wall 3\", \"Wall 4\", \"Wall 5\""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+      "pass": false,
+      "detail": "Wall 2: box {\"min\":[8920,-6080,0],\"max\":[9080,80,2700],\"triangles\":12}; wants z 0..2700, thickness 160, centre line [[9000,0],[9000,6000]] | Wall 3: box {\"min\":[-80,-6080,0],\"max\":[9080,-5920,2700],\"triangles\":28}; wants z 0..2700, thickness 160, centre line [[9000,6000],[0,6000]] | Wall 4: box {\"min\":[-80,-6080,0],\"max\":[80,80,2700],\"triangles\":12}; wants z 0..2700, thickness 160, centre line [[0"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+      "pass": true,
+      "detail": "5 layer sets equal the design layers (name, thickness, void layer ventilated)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "every-opening-voids-the-wall-it-belongs-to",
+      "pass": true,
+      "detail": "3 opening elements, each related to its wall by the wall's design id"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "every-door-and-window-fills-its-opening-and-a-void-gets-no-fill",
+      "pass": true,
+      "detail": "3 fill relations, tags equal the design opening ids"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+      "pass": false,
+      "detail": "D01: {\"name\":\"D01\",\"h\":2400,\"w\":1800,\"box\":{\"min\":[3600,-6020,0],\"max\":[5400,-5980,2400],\"triangles\":12}}; wants 1800 x 2400, sill 0, from [5400,6000] to [3600,6000] | D02: {\"name\":\"D02\",\"h\":2100,\"w\":870,\"box\":{\"min\":[5980,-3435,0],\"max\":[6020,-2565,2100],\"triangles\":12}}; wants 870 x 2100, sill 0, from [6000,2565] to [6000,3435]"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "every-slab-has-its-name-outline-bounds-and-thickness",
+      "pass": false,
+      "detail": "Ground slab: {\"express\":199,\"globalId\":\"170zeLq6G0v67qzd5uEgHX\",\"name\":\"Ground slab\",\"description\":\"Concrete\",\"objectType\":null,\"tag\":\"2dc9ab9d-9c6d-412a-8928-3fb283f9ac96\",\"predefinedType\":\"FLOOR\",\"overallHeight\":null,\"overallWidth\":null,\"box\":{\"min\":[0,-6000,-150],\"max\":[9000,0,0],\"triangles\":12}}; wants x 0..9000, y 0..6000, z -150..0"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "every-roof-has-its-name-reaches-its-eaves-and-rises-above-its-level-offset",
+      "pass": true,
+      "detail": "1 roof: a surface whose box reaches the eaves overhang on all four sides (at most 200 mm further, for the fascia and gutter shells) with a ridge above level + offset (a loose check: the roof is a surface, not a closed solid)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "every-level-is-a-storey-with-its-name-and-elevation",
+      "pass": true,
+      "detail": "storeys Ground@0"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "every-element-is-contained-in-the-storey-of-its-level",
+      "pass": true,
+      "detail": "10 containments, each element in its own level's storey"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "project-site-building-storey-aggregation-is-complete",
+      "pass": true,
+      "detail": "3 aggregate relations (project > site > building > 1 storey)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S2",
+      "id": "a-second-export-of-the-same-design-is-the-same-file-except-the-time-in-its-header",
+      "pass": true,
+      "detail": "42061 and 42061 characters; lines differing 1 (the FILE_NAME line carries the export time)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S2",
+      "id": "the-same-global-ids-came-back",
+      "pass": true,
+      "detail": "17 ids in both readings"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S3",
+      "id": "wall-1-is-selected-by-a-real-click-on-the-plan",
+      "pass": true,
+      "detail": "clicked the plan at 270,252; the inspector offers Wall name"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S3",
+      "id": "the-edit-took-hold-in-the-stored-design-and-nothing-else-changed",
+      "pass": true,
+      "detail": "Wall 1 is now \"Brick's \\\"north\\\" wall - Caf? ?nit\" at 3000 mm; the four other walls are as they were; revision 2 -> 4"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "file-declares-IFC4-and-millimetre-lengths",
+      "pass": true,
+      "detail": "schema IFC4; units MILLIMETRE, SQUARE_METRE, CUBIC_METRE"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "element-counts-equal-the-design",
+      "pass": true,
+      "detail": "read {\"project\":1,\"site\":1,\"building\":1,\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"slabs\":1,\"roofs\":1,\"openings\":3}; design {\"project\":1,\"site\":1,\"building\":1,\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"slabs\":1,\"roofs\":1,\"openings\":3}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "global-ids-are-unique-22-character-IFC-ids-that-start-0-to-3",
+      "pass": true,
+      "detail": "17 ids, 17 unique, first characters 0123"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "every-wall-is-there-by-its-design-id-with-its-design-name",
+      "pass": true,
+      "detail": "5 walls matched by tag; names \"Brick's \\\"north\\\" wall - Caf? ?nit\", \"Wall 2\", \"Wall 3\", \"Wall 4\", \"Wall 5\""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+      "pass": false,
+      "detail": "Wall 2: box {\"min\":[8920,-6080,0],\"max\":[9080,80,2700],\"triangles\":12}; wants z 0..2700, thickness 160, centre line [[9000,0],[9000,6000]] | Wall 3: box {\"min\":[-80,-6080,0],\"max\":[9080,-5920,2700],\"triangles\":28}; wants z 0..2700, thickness 160, centre line [[9000,6000],[0,6000]] | Wall 4: box {\"min\":[-80,-6080,0],\"max\":[80,80,2700],\"triangles\":12}; wants z 0..2700, thickness 160, centre line [[0"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+      "pass": true,
+      "detail": "5 layer sets equal the design layers (name, thickness, void layer ventilated)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "every-opening-voids-the-wall-it-belongs-to",
+      "pass": true,
+      "detail": "3 opening elements, each related to its wall by the wall's design id"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "every-door-and-window-fills-its-opening-and-a-void-gets-no-fill",
+      "pass": true,
+      "detail": "3 fill relations, tags equal the design opening ids"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+      "pass": false,
+      "detail": "D01: {\"name\":\"D01\",\"h\":2400,\"w\":1800,\"box\":{\"min\":[3600,-6020,0],\"max\":[5400,-5980,2400],\"triangles\":12}}; wants 1800 x 2400, sill 0, from [5400,6000] to [3600,6000] | D02: {\"name\":\"D02\",\"h\":2100,\"w\":870,\"box\":{\"min\":[5980,-3435,0],\"max\":[6020,-2565,2100],\"triangles\":12}}; wants 870 x 2100, sill 0, from [6000,2565] to [6000,3435]"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "every-slab-has-its-name-outline-bounds-and-thickness",
+      "pass": false,
+      "detail": "Ground slab: {\"express\":199,\"globalId\":\"170zeLq6G0v67qzd5uEgHX\",\"name\":\"Ground slab\",\"description\":\"Concrete\",\"objectType\":null,\"tag\":\"2dc9ab9d-9c6d-412a-8928-3fb283f9ac96\",\"predefinedType\":\"FLOOR\",\"overallHeight\":null,\"overallWidth\":null,\"box\":{\"min\":[0,-6000,-150],\"max\":[9000,0,0],\"triangles\":12}}; wants x 0..9000, y 0..6000, z -150..0"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "every-roof-has-its-name-reaches-its-eaves-and-rises-above-its-level-offset",
+      "pass": true,
+      "detail": "1 roof: a surface whose box reaches the eaves overhang on all four sides (at most 200 mm further, for the fascia and gutter shells) with a ridge above level + offset (a loose check: the roof is a surface, not a closed solid)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "every-level-is-a-storey-with-its-name-and-elevation",
+      "pass": true,
+      "detail": "storeys Ground@0"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "every-element-is-contained-in-the-storey-of-its-level",
+      "pass": true,
+      "detail": "10 containments, each element in its own level's storey"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "project-site-building-storey-aggregation-is-complete",
+      "pass": true,
+      "detail": "3 aggregate relations (project > site > building > 1 storey)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "every-element-keeps-the-global-id-it-had-before-the-edit",
+      "pass": true,
+      "detail": "17 ids; walls 1bfVNR,17zITt,0AC8zA,0nPrWW,2$wJ5a before, 1bfVNR,17zITt,0AC8zA,0nPrWW,2$wJ5a after"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "the-name-with-an-apostrophe-quotes-and-non-ASCII-letters-comes-back-character-for-character",
+      "pass": true,
+      "detail": "read back \"Brick's \\\"north\\\" wall - Caf? ?nit\"; sent \"Brick's \\\"north\\\" wall - Caf? ?nit\""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "the-file-spells-the-name-in-STEP-escapes",
+      "pass": true,
+      "detail": "the wall line holds \"IFCWALL('1bfVNRxfnsI81YcpMKqpPL',$,'Brick''s \\\"north\\\" wall - Caf\\\\X2\\\\00E9\\\\X0\\\\ \\\\X2\\\\00DC\\\\X0\\\\nit','Authored layered wall',$,#\""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S5",
+      "id": "after-a-reload-the-design-is-the-edited-design",
+      "pass": true,
+      "detail": "Wall 1 \"Brick's \\\"north\\\" wall - Caf? ?nit\" at 3000 mm"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S5",
+      "id": "after-a-reload-every-global-id-is-still-the-same",
+      "pass": true,
+      "detail": "17 ids"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S5",
+      "id": "after-a-reload-the-read-back-still-equals-the-edited-design",
+      "pass": false,
+      "detail": "every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line, every-door-and-window-has-its-name-height-width-and-box-from-the-design, every-slab-has-its-name-outline-bounds-and-thickness"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "end",
+      "id": "the-changed-module-was-served",
+      "pass": true,
+      "detail": "B2-plan-y-not-negated: architect/ifc.ts was served changed 2 time(s)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S0",
+      "id": "the-demonstration-is-loaded",
+      "pass": true,
+      "detail": "walls 5, openings 3, slabs 1, roofs 1, levels 1; project \"Courtyard studio / demonstration\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "file-declares-IFC4-and-millimetre-lengths",
+      "pass": true,
+      "detail": "schema IFC4; units MILLIMETRE, SQUARE_METRE, CUBIC_METRE"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "element-counts-equal-the-design",
+      "pass": true,
+      "detail": "read {\"project\":1,\"site\":1,\"building\":1,\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"slabs\":1,\"roofs\":1,\"openings\":3}; design {\"project\":1,\"site\":1,\"building\":1,\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"slabs\":1,\"roofs\":1,\"openings\":3}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "global-ids-are-unique-22-character-IFC-ids-that-start-0-to-3",
+      "pass": true,
+      "detail": "17 ids, 17 unique, first characters 0123"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "every-wall-is-there-by-its-design-id-with-its-design-name",
+      "pass": true,
+      "detail": "5 walls matched by tag; names \"Wall 1\", \"Wall 2\", \"Wall 3\", \"Wall 4\", \"Wall 5\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+      "pass": false,
+      "detail": "Wall 2: box {\"min\":[8920,-6080,0],\"max\":[9080,80,2700],\"triangles\":12}; wants z 0..2700, thickness 160, centre line [[9000,0],[9000,6000]] | Wall 3: box {\"min\":[-80,-6080,0],\"max\":[9080,-5920,2700],\"triangles\":28}; wants z 0..2700, thickness 160, centre line [[9000,6000],[0,6000]] | Wall 4: box {\"min\":[-80,-6080,0],\"max\":[80,80,2700],\"triangles\":12}; wants z 0..2700, thickness 160, centre line [[0"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+      "pass": true,
+      "detail": "5 layer sets equal the design layers (name, thickness, void layer ventilated)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "every-opening-voids-the-wall-it-belongs-to",
+      "pass": true,
+      "detail": "3 opening elements, each related to its wall by the wall's design id"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "every-door-and-window-fills-its-opening-and-a-void-gets-no-fill",
+      "pass": true,
+      "detail": "3 fill relations, tags equal the design opening ids"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+      "pass": false,
+      "detail": "D01: {\"name\":\"D01\",\"h\":2400,\"w\":1800,\"box\":{\"min\":[3600,-6020,0],\"max\":[5400,-5980,2400],\"triangles\":12}}; wants 1800 x 2400, sill 0, from [5400,6000] to [3600,6000] | D02: {\"name\":\"D02\",\"h\":2100,\"w\":870,\"box\":{\"min\":[5980,-3435,0],\"max\":[6020,-2565,2100],\"triangles\":12}}; wants 870 x 2100, sill 0, from [6000,2565] to [6000,3435]"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "every-slab-has-its-name-outline-bounds-and-thickness",
+      "pass": false,
+      "detail": "Ground slab: {\"express\":199,\"globalId\":\"3HI8XhAlQmmyqPcyPHI84o\",\"name\":\"Ground slab\",\"description\":\"Concrete\",\"objectType\":null,\"tag\":\"78cc0d11-f826-4a38-a396-73ab258e43ff\",\"predefinedType\":\"FLOOR\",\"overallHeight\":null,\"overallWidth\":null,\"box\":{\"min\":[0,-6000,-150],\"max\":[9000,0,0],\"triangles\":12}}; wants x 0..9000, y 0..6000, z -150..0"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "every-roof-has-its-name-reaches-its-eaves-and-rises-above-its-level-offset",
+      "pass": true,
+      "detail": "1 roof: a surface whose box reaches the eaves overhang on all four sides (at most 200 mm further, for the fascia and gutter shells) with a ridge above level + offset (a loose check: the roof is a surface, not a closed solid)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "every-level-is-a-storey-with-its-name-and-elevation",
+      "pass": true,
+      "detail": "storeys Ground@0"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "every-element-is-contained-in-the-storey-of-its-level",
+      "pass": true,
+      "detail": "10 containments, each element in its own level's storey"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "project-site-building-storey-aggregation-is-complete",
+      "pass": true,
+      "detail": "3 aggregate relations (project > site > building > 1 storey)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S2",
+      "id": "a-second-export-of-the-same-design-is-the-same-file-except-the-time-in-its-header",
+      "pass": true,
+      "detail": "42061 and 42061 characters; lines differing 1 (the FILE_NAME line carries the export time)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S2",
+      "id": "the-same-global-ids-came-back",
+      "pass": true,
+      "detail": "17 ids in both readings"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "wall-1-is-selected-by-a-real-click-on-the-plan",
+      "pass": true,
+      "detail": "clicked the plan at 305,474; the inspector offers Wall name"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "the-edit-took-hold-in-the-stored-design-and-nothing-else-changed",
+      "pass": true,
+      "detail": "Wall 1 is now \"Brick's \\\"north\\\" wall - Caf? ?nit\" at 3000 mm; the four other walls are as they were; revision 2 -> 4"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "file-declares-IFC4-and-millimetre-lengths",
+      "pass": true,
+      "detail": "schema IFC4; units MILLIMETRE, SQUARE_METRE, CUBIC_METRE"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "element-counts-equal-the-design",
+      "pass": true,
+      "detail": "read {\"project\":1,\"site\":1,\"building\":1,\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"slabs\":1,\"roofs\":1,\"openings\":3}; design {\"project\":1,\"site\":1,\"building\":1,\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"slabs\":1,\"roofs\":1,\"openings\":3}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "global-ids-are-unique-22-character-IFC-ids-that-start-0-to-3",
+      "pass": true,
+      "detail": "17 ids, 17 unique, first characters 0123"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "every-wall-is-there-by-its-design-id-with-its-design-name",
+      "pass": true,
+      "detail": "5 walls matched by tag; names \"Brick's \\\"north\\\" wall - Caf? ?nit\", \"Wall 2\", \"Wall 3\", \"Wall 4\", \"Wall 5\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+      "pass": false,
+      "detail": "Wall 2: box {\"min\":[8920,-6080,0],\"max\":[9080,80,2700],\"triangles\":12}; wants z 0..2700, thickness 160, centre line [[9000,0],[9000,6000]] | Wall 3: box {\"min\":[-80,-6080,0],\"max\":[9080,-5920,2700],\"triangles\":28}; wants z 0..2700, thickness 160, centre line [[9000,6000],[0,6000]] | Wall 4: box {\"min\":[-80,-6080,0],\"max\":[80,80,2700],\"triangles\":12}; wants z 0..2700, thickness 160, centre line [[0"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+      "pass": true,
+      "detail": "5 layer sets equal the design layers (name, thickness, void layer ventilated)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "every-opening-voids-the-wall-it-belongs-to",
+      "pass": true,
+      "detail": "3 opening elements, each related to its wall by the wall's design id"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "every-door-and-window-fills-its-opening-and-a-void-gets-no-fill",
+      "pass": true,
+      "detail": "3 fill relations, tags equal the design opening ids"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+      "pass": false,
+      "detail": "D01: {\"name\":\"D01\",\"h\":2400,\"w\":1800,\"box\":{\"min\":[3600,-6020,0],\"max\":[5400,-5980,2400],\"triangles\":12}}; wants 1800 x 2400, sill 0, from [5400,6000] to [3600,6000] | D02: {\"name\":\"D02\",\"h\":2100,\"w\":870,\"box\":{\"min\":[5980,-3435,0],\"max\":[6020,-2565,2100],\"triangles\":12}}; wants 870 x 2100, sill 0, from [6000,2565] to [6000,3435]"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "every-slab-has-its-name-outline-bounds-and-thickness",
+      "pass": false,
+      "detail": "Ground slab: {\"express\":199,\"globalId\":\"3HI8XhAlQmmyqPcyPHI84o\",\"name\":\"Ground slab\",\"description\":\"Concrete\",\"objectType\":null,\"tag\":\"78cc0d11-f826-4a38-a396-73ab258e43ff\",\"predefinedType\":\"FLOOR\",\"overallHeight\":null,\"overallWidth\":null,\"box\":{\"min\":[0,-6000,-150],\"max\":[9000,0,0],\"triangles\":12}}; wants x 0..9000, y 0..6000, z -150..0"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "every-roof-has-its-name-reaches-its-eaves-and-rises-above-its-level-offset",
+      "pass": true,
+      "detail": "1 roof: a surface whose box reaches the eaves overhang on all four sides (at most 200 mm further, for the fascia and gutter shells) with a ridge above level + offset (a loose check: the roof is a surface, not a closed solid)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "every-level-is-a-storey-with-its-name-and-elevation",
+      "pass": true,
+      "detail": "storeys Ground@0"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "every-element-is-contained-in-the-storey-of-its-level",
+      "pass": true,
+      "detail": "10 containments, each element in its own level's storey"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "project-site-building-storey-aggregation-is-complete",
+      "pass": true,
+      "detail": "3 aggregate relations (project > site > building > 1 storey)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "every-element-keeps-the-global-id-it-had-before-the-edit",
+      "pass": true,
+      "detail": "17 ids; walls 3S9YPr,1uNq6b,1bBxAe,039ITE,1MpdsY before, 3S9YPr,1uNq6b,1bBxAe,039ITE,1MpdsY after"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "the-name-with-an-apostrophe-quotes-and-non-ASCII-letters-comes-back-character-for-character",
+      "pass": true,
+      "detail": "read back \"Brick's \\\"north\\\" wall - Caf? ?nit\"; sent \"Brick's \\\"north\\\" wall - Caf? ?nit\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "the-file-spells-the-name-in-STEP-escapes",
+      "pass": true,
+      "detail": "the wall line holds \"IFCWALL('3S9YPr2LhKxPfOVwJDnbRK',$,'Brick''s \\\"north\\\" wall - Caf\\\\X2\\\\00E9\\\\X0\\\\ \\\\X2\\\\00DC\\\\X0\\\\nit','Authored layered wall',$,#\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S5",
+      "id": "after-a-reload-the-design-is-the-edited-design",
+      "pass": true,
+      "detail": "Wall 1 \"Brick's \\\"north\\\" wall - Caf? ?nit\" at 3000 mm"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S5",
+      "id": "after-a-reload-every-global-id-is-still-the-same",
+      "pass": true,
+      "detail": "17 ids"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S5",
+      "id": "after-a-reload-the-read-back-still-equals-the-edited-design",
+      "pass": false,
+      "detail": "every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line, every-door-and-window-has-its-name-height-width-and-box-from-the-design, every-slab-has-its-name-outline-bounds-and-thickness"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "end",
+      "id": "the-changed-module-was-served",
+      "pass": true,
+      "detail": "B2-plan-y-not-negated: architect/ifc.ts was served changed 2 time(s)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    }
+  ],
+  "result": "CHECKS-FAILED",
+  "observations": [
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "what-the-app-says-after-the-export",
+      "data": {
+        "status": "0 alignment(s), 0 TIN surface(s) stored in this project. This design has no linked external source files. Exported architect-design.ifc. IFC export does not carry: the editable X-Ray design, 2 room tags, 4 dimensions, 4 grid lines, hinge side and swing of 2 doors, 1 drawing sheet. The full list is under What each export keeps and does not carry.",
+        "bytes": 42061
+      },
+      "says": "status after the export: \"0 alignment(s), 0 TIN surface(s) stored in this project. This design has no linked external source files. Exported architect-design.ifc. IFC export does not carry: the editable X-Ray design, 2 room tags, 4 dimensions, 4 grid lines, hinge side and swing of 2 do\"; the file is 42061 characters"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "what-the-app-says-after-the-export",
+      "data": {
+        "status": "0 alignment(s), 0 TIN surface(s) stored in this project. This design has no linked external source files. Exported architect-design.ifc. IFC export does not carry: the editable X-Ray design, 2 room tags, 4 dimensions, 4 grid lines, hinge side and swing of 2 doors, 1 drawing sheet. The full list is under What each export keeps and does not carry.",
+        "bytes": 42061
+      },
+      "says": "status after the export: \"0 alignment(s), 0 TIN surface(s) stored in this project. This design has no linked external source files. Exported architect-design.ifc. IFC export does not carry: the editable X-Ray design, 2 room tags, 4 dimensions, 4 grid lines, hinge side and swing of 2 do\"; the file is 42061 characters"
+    }
+  ],
+  "hostileName": "Brick's \"north\" wall - Café Ünit",
+  "failedIds": {
+    "desktop-1280x800": [
+      "S1:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+      "S1:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+      "S1:every-slab-has-its-name-outline-bounds-and-thickness",
+      "S4:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+      "S4:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+      "S4:every-slab-has-its-name-outline-bounds-and-thickness",
+      "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+    ],
+    "tablet-834x1112": [
+      "S1:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+      "S1:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+      "S1:every-slab-has-its-name-outline-bounds-and-thickness",
+      "S4:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+      "S4:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+      "S4:every-slab-has-its-name-outline-bounds-and-thickness",
+      "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+    ]
+  },
+  "summary": {
+    "total": 82,
+    "failed": 14,
+    "observations": 2
+  },
+  "finishedAt": "2026-11-09T17:29:22.164Z"
+}

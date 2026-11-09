@@ -1,0 +1,145 @@
+== 1. F1 geometry: the diagnostics toggle against the Live assistant launcher (boxes in px; covered = area of the toggle under the launcher box)
+desktop-1280x800 | Drawings                           | tip: toggle 1171,756 97x44, covered 4268/4268, element at its centre: live-assistant-launcher || fixed: toggle 377,756 97x44, covered 0/4268, element at its centre: toggle
+desktop-1280x800 | Takeoff                            | tip: toggle 771,756 97x44, covered 0/4268, element at its centre: toggle || fixed: toggle 377,756 97x44, covered 0/4268, element at its centre: toggle
+desktop-1280x800 | Design                             | tip: toggle 1171,756 97x44, covered 4268/4268, element at its centre: live-assistant-launcher || fixed: toggle 377,756 97x44, covered 0/4268, element at its centre: toggle
+desktop-1280x800 | Design > Architectural workspace   | tip: toggle 1171,756 97x44, covered 4268/4268, element at its centre: live-assistant-launcher || fixed: toggle 117,756 97x44, covered 0/4268, element at its centre: toggle
+desktop-1280x800 | Visualise                          | tip: toggle 1183,756 97x44, covered 4268/4268, element at its centre: live-assistant-launcher || fixed: toggle 105,756 97x44, covered 0/4268, element at its centre: toggle
+desktop-1280x800 | Estimate                           | tip: toggle 771,756 97x44, covered 0/4268, element at its centre: toggle || fixed: toggle 377,756 97x44, covered 0/4268, element at its centre: toggle
+desktop-1280x800 | Checks                             | tip: toggle 771,756 97x44, covered 0/4268, element at its centre: toggle || fixed: toggle 377,756 97x44, covered 0/4268, element at its centre: toggle
+desktop-1280x800 | Settings                           | tip: toggle 771,756 97x44, covered 0/4268, element at its centre: toggle || fixed: toggle 377,756 97x44, covered 0/4268, element at its centre: toggle
+tablet-834x1112 | Drawings                           | tip: toggle 320,1068 97x44, covered 0/4268, element at its centre: toggle || fixed: toggle 320,1068 97x44, covered 0/4268, element at its centre: toggle
+tablet-834x1112 | Takeoff                            | tip: toggle 320,1113 97x44, covered 0/4268, element at its centre: null || fixed: toggle 320,1113 97x44, covered 0/4268, element at its centre: null
+tablet-834x1112 | Design                             | tip: toggle 320,1068 97x44, covered 0/4268, element at its centre: toggle || fixed: toggle 320,1068 97x44, covered 0/4268, element at its centre: toggle
+tablet-834x1112 | Design > Architectural workspace   | tip: toggle 320,1068 97x44, covered 0/4268, element at its centre: toggle || fixed: toggle 320,1068 97x44, covered 0/4268, element at its centre: toggle
+tablet-834x1112 | Visualise                          | tip: toggle 320,1068 97x44, covered 0/4268, element at its centre: toggle || fixed: toggle 320,1068 97x44, covered 0/4268, element at its centre: toggle
+tablet-834x1112 | Estimate                           | tip: toggle 320,1068 97x44, covered 0/4268, element at its centre: toggle || fixed: toggle 320,1068 97x44, covered 0/4268, element at its centre: toggle
+tablet-834x1112 | Checks                             | tip: toggle 320,1068 97x44, covered 0/4268, element at its centre: toggle || fixed: toggle 320,1068 97x44, covered 0/4268, element at its centre: toggle
+tablet-834x1112 | Settings                           | tip: toggle 320,1068 97x44, covered 0/4268, element at its centre: toggle || fixed: toggle 320,1068 97x44, covered 0/4268, element at its centre: toggle
+screens with the toggle under the launcher: tip 4 (desktop Drawings; desktop Design; desktop Design > Architectural workspace; desktop Visualise), fixed 0 (none)
+
+== 2. F1 reach (f1-reach.mjs): keyboard = a real Tab walk then Enter; pointer = mouse click at 1280x800, real touch tap at 834x1112. grid = how many of 25 points over the focused toggle hit it (the cited focus walk's test)
+desktop-1280x800 | Drawings
+   tip:   Tab 25, grid 0/25, Enter false->true | mouse click: top "live-assistant-launcher", strip false, OPENED THE ASSISTANT, then false (opened-strip toggle grid 0/25, under BUTTON Live assistant)
+   fixed: Tab 25, grid 25/25, Enter false->true | mouse click: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+desktop-1280x800 | Takeoff
+   tip:   Tab 51, grid 25/25, Enter false->true | mouse click: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+   fixed: Tab 35, grid 25/25, Enter false->true | mouse click: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+desktop-1280x800 | Design
+   tip:   Tab 28, grid 0/25, Enter false->true | mouse click: top "live-assistant-launcher", strip false, OPENED THE ASSISTANT, then false (opened-strip toggle grid 0/25, under BUTTON Live assistant)
+   fixed: Tab 28, grid 25/25, Enter false->true | mouse click: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+desktop-1280x800 | Design > Architectural workspace
+   tip:   Tab 99, grid 0/25, Enter false->true | mouse click: top "live-assistant-launcher", strip false, OPENED THE ASSISTANT, then false (opened-strip toggle grid 0/25, under BUTTON Live assistant)
+   fixed: Tab 75, grid 25/25, Enter false->true | mouse click: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+desktop-1280x800 | Visualise
+   tip:   Tab 38, grid 0/25, Enter false->true | mouse click: top "live-assistant-launcher", strip false, OPENED THE ASSISTANT, then false (opened-strip toggle grid 0/25, under BUTTON Live assistant)
+   fixed: Tab 24, grid 25/25, Enter false->true | mouse click: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+desktop-1280x800 | Estimate
+   tip:   Tab 69, grid 25/25, Enter false->true | mouse click: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+   fixed: Tab 50, grid 25/25, Enter false->true | mouse click: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+desktop-1280x800 | Checks
+   tip:   Tab 16, grid 25/25, Enter false->true | mouse click: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+   fixed: Tab 16, grid 25/25, Enter false->true | mouse click: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+desktop-1280x800 | Settings
+   tip:   Tab 25, grid 25/25, Enter false->true | mouse click: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+   fixed: Tab 25, grid 25/25, Enter false->true | mouse click: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+tablet-834x1112 | Drawings
+   tip:   Tab 22, grid 25/25, Enter false->true | touch tap: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+   fixed: Tab 22, grid 25/25, Enter false->true | touch tap: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+tablet-834x1112 | Takeoff
+   tip:   Tab 32, grid 25/25, Enter false->true | touch tap: top "toggle", strip true, then true (opened-strip toggle grid 0/25, under BUTTON Live assistant)
+   fixed: Tab 32, grid 25/25, Enter false->true | touch tap: top "toggle", strip true, then true (opened-strip toggle grid 0/25, under BUTTON Live assistant)
+tablet-834x1112 | Design
+   tip:   Tab 37, grid 25/25, Enter false->true | touch tap: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+   fixed: Tab 37, grid 25/25, Enter false->true | touch tap: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+tablet-834x1112 | Design > Architectural workspace
+   tip:   Tab 74, grid 25/25, Enter false->true | touch tap: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+   fixed: Tab 74, grid 25/25, Enter false->true | touch tap: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+tablet-834x1112 | Visualise
+   tip:   Tab 24, grid 25/25, Enter false->true | touch tap: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+   fixed: Tab 24, grid 25/25, Enter false->true | touch tap: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+tablet-834x1112 | Estimate
+   tip:   Tab 47, grid 25/25, Enter false->true | touch tap: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+   fixed: Tab 47, grid 25/25, Enter false->true | touch tap: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+tablet-834x1112 | Checks
+   tip:   Tab 13, grid 25/25, Enter false->true | touch tap: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+   fixed: Tab 13, grid 25/25, Enter false->true | touch tap: top "toggle", strip true, then false (opened-strip toggle grid 25/25)
+tablet-834x1112 | Settings
+   tip:   Tab 22, grid 25/25, Enter false->true | touch tap: top "toggle", strip true, then true (opened-strip toggle grid 5/25, under ASIDE Settings)
+   fixed: Tab 22, grid 25/25, Enter false->true | touch tap: top "toggle", strip true, then true (opened-strip toggle grid 5/25, under ASIDE Settings)
+desktop screens where the focused toggle has 0 of 25 points visible: tip 4 (Drawings; Design; Design > Architectural workspace; Visualise); fixed 0 (none)
+tablet screens where a touch tap could NOT close the opened strip: tip 2 (Takeoff; Settings); fixed 2 (Takeoff; Settings)
+served rewritten in the tip run: {"desktop-1280x800":{"workflowNavigation.css":1,"sheetsLayout.css":1,"adjustableTopRow.css":1,"styles.css (clearance rules cut out)":1},"tablet-834x1112":{"workflowNavigation.css":1,"sheetsLayout.css":1,"adjustableTopRow.css":1,"styles.css (clearance rules cut out)":1}}
+
+== 3. F4 before/after (f4-ab.mjs): the tip's workflowNavigation.css against the fixed one, element screenshots, same session
+normal        desktop-1280x800 | main-tabs-takeoff  | bytes IDENTICAL | differing pixels 0 | boxes of the buttons identical
+normal        desktop-1280x800 | sub-tabs-measure   | bytes IDENTICAL | differing pixels 0 | boxes of the buttons identical
+normal        desktop-1280x800 | main-tabs-checks   | bytes IDENTICAL | differing pixels 0 | boxes of the buttons identical
+normal        desktop-1280x800 | skin-choice        | bytes IDENTICAL | differing pixels 0 | boxes of the buttons identical
+normal        tablet-834x1112 | main-tabs-takeoff  | bytes IDENTICAL | differing pixels 0 | boxes of the buttons identical
+normal        tablet-834x1112 | sub-tabs-measure   | bytes IDENTICAL | differing pixels 0 | boxes of the buttons identical
+normal        tablet-834x1112 | main-tabs-checks   | bytes IDENTICAL | differing pixels 0 | boxes of the buttons identical
+normal        tablet-834x1112 | skin-choice        | bytes IDENTICAL | differing pixels 0 | boxes of the buttons identical
+forced-colors desktop-1280x800 | main-tabs-takeoff  | bytes differ | differing pixels 540 within 466,0,560,43 of 1236x44 | boxes of the buttons identical
+forced-colors desktop-1280x800 | sub-tabs-measure   | bytes differ | differing pixels 456 within 73,0,144,43 of 1236x44 | boxes of the buttons identical
+forced-colors desktop-1280x800 | main-tabs-checks   | bytes differ | differing pixels 464 within 1144,0,1219,43 of 1236x44 | boxes of the buttons identical
+forced-colors desktop-1280x800 | skin-choice        | bytes differ | differing pixels 340 within 1,1,60,27 of 359x30 | boxes of the buttons identical
+forced-colors tablet-834x1112 | main-tabs-takeoff  | bytes differ | differing pixels 540 within 243,0,337,43 of 790x44 | boxes of the buttons identical
+forced-colors tablet-834x1112 | sub-tabs-measure   | bytes differ | differing pixels 456 within 73,0,144,43 of 790x44 | boxes of the buttons identical
+forced-colors tablet-834x1112 | main-tabs-checks   | bytes differ | differing pixels 464 within 698,0,773,43 of 790x44 | boxes of the buttons identical
+forced-colors tablet-834x1112 | skin-choice        | bytes differ | differing pixels 340 within 1,1,60,27 of 279x30 | boxes of the buttons identical
+normal colours: 8 of 8 byte-identical, 8 of 8 with 0 differing pixels, 8 of 8 with identical button boxes
+forced colors: 8 of 8 differ (the frame), 8 of 8 with identical button boxes
+page state: {"normal|desktop-1280x800|tip":{"moduleServedRewritten":1,"frameRulePresentInPage":false},"normal|desktop-1280x800|fixed":{"moduleServedRewritten":0,"frameRulePresentInPage":true},"normal|tablet-834x1112|tip":{"moduleServedRewritten":1,"frameRulePresentInPage":false},"normal|tablet-834x1112|fixed":{"moduleServedRewritten":0,"frameRulePresentInPage":true},"forced-colors|desktop-1280x800|tip":{"moduleServedRewritten":1,"frameRulePresentInPage":false},"forced-colors|desktop-1280x800|fixed":{"moduleServedRewritten":0,"frameRulePresentInPage":true},"forced-colors|tablet-834x1112|tip":{"moduleServedRewritten":1,"frameRulePresentInPage":false},"forced-colors|tablet-834x1112|fixed":{"moduleServedRewritten":0,"frameRulePresentInPage":true}}
+
+== 4. F4 pixel-cue table (forced-cues.mjs): largest channel difference of the current control against an inactive sibling, bottom/top/left/right/corner; a value over 12 is a visible cue
+normal        desktop-1280x800 | main workflow tabs                   | tip: 210, 10, 16, 24, 10    | fixed: 210, 10, 16, 24, 10
+normal        desktop-1280x800 | Takeoff sub-tabs                     | tip: 12, 12, 12, 12, 12     | fixed: 12, 12, 12, 12, 12
+normal        desktop-1280x800 | plan toolbar toggles (Snap)          | tip: skipped                | fixed: skipped
+normal        desktop-1280x800 | Design tools (Select, Wall, ...)     | tip: 135, 91, 129, 134, 172 | fixed: 135, 91, 129, 134, 172
+normal        desktop-1280x800 | Design tabs (Drawing studio, ...)    | tip: 136, 92, 129, 125, 172 | fixed: 136, 92, 129, 125, 172
+normal        desktop-1280x800 | Settings skin (Cream, Charcoal)      | tip: 134, 212, 187, 113, 249 | fixed: 134, 212, 187, 113, 249
+normal        tablet-834x1112 | main workflow tabs                   | tip: 210, 10, 16, 24, 10    | fixed: 210, 10, 16, 24, 10
+normal        tablet-834x1112 | Takeoff sub-tabs                     | tip: 12, 12, 12, 12, 12     | fixed: 12, 12, 12, 12, 12
+normal        tablet-834x1112 | plan toolbar toggles (Snap)          | tip: skipped                | fixed: skipped
+normal        tablet-834x1112 | Design tools (Select, Wall, ...)     | tip: 135, 91, 129, 134, 172 | fixed: 135, 91, 129, 134, 172
+normal        tablet-834x1112 | Design tabs (Drawing studio, ...)    | tip: 136, 92, 129, 125, 172 | fixed: 136, 92, 129, 125, 172
+normal        tablet-834x1112 | Settings skin (Cream, Charcoal)      | tip: 134, 212, 187, 113, 249 | fixed: 134, 212, 187, 113, 249
+forced-colors desktop-1280x800 | main workflow tabs                   | tip: 0, 0, 0, 0, 0          | fixed: 172, 172, 170, 178, 51
+forced-colors desktop-1280x800 | Takeoff sub-tabs                     | tip: 0, 0, 0, 0, 0          | fixed: 165, 166, 162, 162, 18
+forced-colors desktop-1280x800 | plan toolbar toggles (Snap)          | tip: skipped                | fixed: skipped
+forced-colors desktop-1280x800 | Design tools (Select, Wall, ...)     | tip: 3, 3, 5, 5, 15         | fixed: 3, 3, 5, 5, 15
+forced-colors desktop-1280x800 | Design tabs (Drawing studio, ...)    | tip: 1, 1, 5, 5, 15         | fixed: 1, 1, 5, 5, 15
+forced-colors desktop-1280x800 | Settings skin (Cream, Charcoal)      | tip: 2, 2, 0, 6, 0          | fixed: 67, 143, 117, 46, 107
+forced-colors tablet-834x1112 | main workflow tabs                   | tip: 0, 0, 0, 0, 0          | fixed: 172, 172, 170, 178, 51
+forced-colors tablet-834x1112 | Takeoff sub-tabs                     | tip: 0, 0, 0, 0, 0          | fixed: 165, 166, 162, 162, 18
+forced-colors tablet-834x1112 | plan toolbar toggles (Snap)          | tip: skipped                | fixed: skipped
+forced-colors tablet-834x1112 | Design tools (Select, Wall, ...)     | tip: 3, 3, 5, 5, 15         | fixed: 3, 3, 5, 5, 15
+forced-colors tablet-834x1112 | Design tabs (Drawing studio, ...)    | tip: 1, 1, 5, 5, 15         | fixed: 1, 1, 5, 5, 15
+forced-colors tablet-834x1112 | Settings skin (Cream, Charcoal)      | tip: 2, 2, 0, 6, 0          | fixed: 67, 143, 117, 46, 107
+normal-colour rows identical between the tip run and the fixed run: true
+forced desktop-1280x800 | main workflow tabs: smallest of the five values 51 -> a cue on every edge and the corner
+forced desktop-1280x800 | Takeoff sub-tabs: smallest of the five values 18 -> a cue on every edge and the corner
+forced desktop-1280x800 | Settings skin (Cream, Charcoal): smallest of the five values 46 -> a cue on every edge and the corner
+forced tablet-834x1112 | main workflow tabs: smallest of the five values 51 -> a cue on every edge and the corner
+forced tablet-834x1112 | Takeoff sub-tabs: smallest of the five values 18 -> a cue on every edge and the corner
+forced tablet-834x1112 | Settings skin (Cream, Charcoal): smallest of the five values 46 -> a cue on every edge and the corner
+
+== 5. accessibility scan: the analysis summary (tip, 2026-11-09) against the fix summary, line by line (lines only in one of them)
+lines in the analysis summary: 78, in the fix summary: 75; only in the analysis (before): 10; only in the fix (after): 7
+   before only: Drawings                           AX  36 empty 0 symbol 0 | focus  37: ua 28 outline 5 shadow 0 pseudo 4 changeOnly 0 none 0; hidden 1 partly 2 cut 0 ring<3 0 | text 1 of 52 (min 3.25, 1 on a background image) | fields 0 of 0 (min null) icons<3 0
+   before only: Takeoff                            AX  67 empty 0 symbol 0 | focus  50: ua 34 outline 11 shadow 0 pseudo 5 changeOnly 0 none 0; hidden 0 partly 3 cut 0 ring<3 0 | text 1 of 107 (min 3.9, 1 on a background image) | fields 6 of 6 (min 2.46) icons<3 1
+   before only: Design                             AX  44 empty 0 symbol 0 | focus  42: ua 33 outline 5 shadow 0 pseudo 4 changeOnly 0 none 0; hidden 1 partly 2 cut 0 ring<3 0 | text 0 of 59 (min 4.73, 1 on a background image) | fields 0 of 0 (min null) icons<3 0
+   before only: Design > Architectural workspace   AX  93 empty 0 symbol 0 | focus  99: ua 71 outline 19 shadow 1 pseudo 6 changeOnly 1 none 0; hidden 1 partly 3 cut 1 ring<3 1 | text 0 of 90 (min 4.62, 34 on a background image) | fields 10 of 10 (min 1.98) icons<3 1
+   before only: Visualise                          AX  39 empty 0 symbol 0 | focus  37: ua 20 outline 12 shadow 0 pseudo 5 changeOnly 0 none 0; hidden 1 partly 1 cut 3 ring<3 0 | text 0 of 40 (min 4.73, 1 on a background image) | fields 1 of 1 (min 2.1) icons<3 0
+   before only: Drawings                           AX  31 empty 0 symbol 0 | focus  32: ua 24 outline 5 shadow 0 pseudo 3 changeOnly 0 none 0; hidden 0 partly 1 cut 0 ring<3 0 | text 1 of 46 (min 3.25, 1 on a background image) | fields 0 of 0 (min null) icons<3 0
+   before only: Takeoff                            AX  60 empty 0 symbol 0 | focus  43: ua 29 outline 11 shadow 0 pseudo 3 changeOnly 0 none 0; hidden 0 partly 2 cut 0 ring<3 0 | text 1 of 92 (min 3.9, 1 on a background image) | fields 6 of 6 (min 2.46) icons<3 0
+   before only:   desktop-1280x800 button.workspace-diagnostics-toggle "Expand workspace diagnostics" is under button.live-assistant-launcher on 4 screen(s)
+   before only:   span.size-handle-hint "Drag to resize ? largest the plan ca" 11px: 3.25:1 (needs 4.5); without the opacity 4.73:1; opacity 0.8; on 2 screen(s) incl. both sizes
+   before only:   span.top-row-contains "? Run, Area, Gate, Marker, Rectangle" 10px: 3.9:1 (needs 4.5); without the opacity 4.73:1; opacity 0.9; on 2 screen(s) incl. both sizes
+   after only:  Drawings                           AX  36 empty 0 symbol 0 | focus  37: ua 28 outline 5 shadow 0 pseudo 4 changeOnly 0 none 0; hidden 0 partly 2 cut 0 ring<3 0 | text 0 of 52 (min 4.73, 1 on a background image) | fields 0 of 0 (min null) icons<3 0
+   after only:  Takeoff                            AX  67 empty 0 symbol 0 | focus  50: ua 34 outline 11 shadow 0 pseudo 5 changeOnly 0 none 0; hidden 0 partly 3 cut 0 ring<3 0 | text 0 of 107 (min 4.73, 1 on a background image) | fields 6 of 6 (min 2.46) icons<3 1
+   after only:  Design                             AX  44 empty 0 symbol 0 | focus  42: ua 33 outline 5 shadow 0 pseudo 4 changeOnly 0 none 0; hidden 0 partly 2 cut 0 ring<3 0 | text 0 of 59 (min 4.73, 1 on a background image) | fields 0 of 0 (min null) icons<3 0
+   after only:  Design > Architectural workspace   AX  93 empty 0 symbol 0 | focus  99: ua 71 outline 19 shadow 1 pseudo 6 changeOnly 1 none 0; hidden 0 partly 3 cut 1 ring<3 1 | text 0 of 90 (min 4.62, 34 on a background image) | fields 10 of 10 (min 1.98) icons<3 1
+   after only:  Visualise                          AX  39 empty 0 symbol 0 | focus  37: ua 20 outline 12 shadow 0 pseudo 5 changeOnly 0 none 0; hidden 0 partly 1 cut 3 ring<3 0 | text 0 of 40 (min 4.73, 1 on a background image) | fields 1 of 1 (min 2.1) icons<3 0
+   after only:  Drawings                           AX  31 empty 0 symbol 0 | focus  32: ua 24 outline 5 shadow 0 pseudo 3 changeOnly 0 none 0; hidden 0 partly 1 cut 0 ring<3 0 | text 0 of 46 (min 4.73, 1 on a background image) | fields 0 of 0 (min null) icons<3 0
+   after only:  Takeoff                            AX  60 empty 0 symbol 0 | focus  43: ua 29 outline 11 shadow 0 pseudo 3 changeOnly 0 none 0; hidden 0 partly 2 cut 0 ring<3 0 | text 0 of 92 (min 4.73, 1 on a background image) | fields 6 of 6 (min 2.46) icons<3 0

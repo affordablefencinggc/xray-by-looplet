@@ -1,0 +1,138 @@
+{
+  "schema": "xray.u02.command-palette/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-11-09T17:06:48.041Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Ctrl+K opens the command list with focus in the search box",
+      "file": "runs/desktop-1280x800/01-command-list-open.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 77733,
+      "sha256": "47004a1787e4d147dec7e4dba887e38b79bcfb3b8f3b222d49dbb2b268954d5e"
+    },
+    {
+      "kind": "typing price narrows the list to Estimate: Costs & pricing",
+      "file": "runs/desktop-1280x800/02-typed-price.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 89092,
+      "sha256": "055caa7210d85ba2f09161405f565d9383f63ae7103b7d2f8de3ea6d550c7881"
+    },
+    {
+      "kind": "a search with no match says so and suggests tab names",
+      "file": "runs/desktop-1280x800/03-no-match.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92145,
+      "sha256": "50d5e233d238226746e0f174cc559dbb759a35c1cf3c893efe9006ff1a442461"
+    },
+    {
+      "kind": "the keyboard shortcut list",
+      "file": "runs/desktop-1280x800/04-keyboard-shortcuts.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 100400,
+      "sha256": "3994be80d35166866f02e99b0637e7ea16d157d0bc646b342601d39242ccd8fc"
+    },
+    {
+      "kind": "Ctrl+K opens the command list with focus in the search box",
+      "file": "runs/tablet-834x1112/01-command-list-open.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 107334,
+      "sha256": "1f48e1596d77e85eb48a0c097adc60efebf5397c724a453b5e07576fa9201267"
+    },
+    {
+      "kind": "typing price narrows the list to Estimate: Costs & pricing",
+      "file": "runs/tablet-834x1112/02-typed-price.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 109877,
+      "sha256": "bc19d720b72d8c6853b57404775a509215d77a95f413060e6e9afd7cdf0173e1"
+    },
+    {
+      "kind": "a search with no match says so and suggests tab names",
+      "file": "runs/tablet-834x1112/03-no-match.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 83176,
+      "sha256": "f910de9ea4d4fe93fd7e19f4b5d23796d08e914983d9abb70d00939c4b5f07ea"
+    },
+    {
+      "kind": "the keyboard shortcut list",
+      "file": "runs/tablet-834x1112/04-keyboard-shortcuts.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 136133,
+      "sha256": "0e71b58e457fc7d36ccd13f2f69703516b351c7a08b8b421a1655c7f95504575"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "1243cb5d9ea288c1f270c7ee20c20c05500cf617",
+    "subject": "fix(U-02): C8 WorkspaceDialog is safe against StrictMode: the opener is captured once, so focus returns to it on the dev server too",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "opens": "Ctrl+K and the Commands button; 22 commands listed",
+        "find and go": "price -> Estimate: Costs & pricing",
+        "keyboard": "opens from the keyboard anywhere; ArrowDown moves; Escape closes",
+        "no match": "plain message",
+        "shortcut list": "lists the keys; pressing 3 goes to Measure"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "opens": "Ctrl+K and the Commands button; 22 commands listed",
+        "find and go": "price -> Estimate: Costs & pricing",
+        "keyboard": "opens from the keyboard anywhere; ArrowDown moves; Escape closes",
+        "no match": "plain message",
+        "shortcut list": "lists the keys; pressing 3 goes to Measure"
+      }
+    }
+  ],
+  "finishedAt": "2026-11-09T17:08:12.456Z"
+}

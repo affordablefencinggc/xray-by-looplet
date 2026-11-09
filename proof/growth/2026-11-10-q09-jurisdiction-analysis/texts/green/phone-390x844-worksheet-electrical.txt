@@ -1,0 +1,288 @@
+Industry worksheets
+Roofing, duct material, quantity classification, residential building stages, plumbing, electrical, structural, construction and fire
+Worksheet
+Roofing areas
+HVAC duct material
+Quantity classification
+Residential building - site, survey, excavation and underground services (RBL.TOP.002 / RBL.TOP.003 / RBL.TOP.004 | RBL.STG.009)
+Plumbing and drainage - schedule, demand, velocity, falls, stormwater and gas
+Construction - RFIs, submittals, inspections, as-built, deliveries, timesheets, permits, claims, temporary works, offline package, sync, daily reports and punch list
+Fire - sprinkler and hydrant schedule
+Structural - member schedule
+Electrical - voltage drop, load schedule, board ways and spares, lighting, protection, earthing, test records, solar and charging
+
+Electrical draft. Enter each value with the reference it came from. Nothing here selects a cable, sizes protection or certifies a design.
+
+The worksheet uses supplied records only. Demand uses only the diversity factors you provide and stays Unknown if any factor is missing. Per-phase estimates use the stated circuit phase; a 3-phase load is split evenly across L1, L2 and L3. The imbalance is (heaviest minus lightest) / heaviest x 100 and is compared only with your threshold and its source. An unstated phase stays Unknown. These checks do not size cables, select protection or establish compliance with a wiring standard; a licensed electrical designer must review before issue.
+
+This worksheet is not tied to a drawing yet: the values are the ones you type.
+
+One row per circuit
+
+Enter the circuit id, board, connected load and its source, way, and circuit phase once. This table updates the existing load and way records below. Add a voltage-drop run here when needed, then enter its figures and sources in the Voltage drop section.
+
+Scroll sideways in this table to see every circuit column.
+
+If a saved draft has repeated or conflicting rows for one circuit, this table keeps them read-only and leaves every detailed record below unchanged.
+
+One row per circuit
+Circuit id Board Connected load Way Circuit phase Voltage-drop run (optional)
+No circuit rows yet. Add one here, or continue in the detailed sections below.
+Add circuit row
+Voltage drop
+
+Give the cable figure from its data sheet and the drop you allow. The result says whether the drop is inside the limit you entered. It does not say the cable is suitable.
+
+Run 1
+
+Use one source below to fill all five references, then edit an individual reference only when its source differs.
+
+Source for the figures on this run
+Circuit
+Supply nominal voltage (V)
+Supply nominal voltage (V) source reference
+Load current (A)
+Load current (A) source reference
+Power factor (typed, 0 to 1)
+Power factor (typed, 0 to 1) source reference
+
+Calculated starting value unavailable: Enter the circuit id to look up its scheduled load.
+
+Route length (m)
+Route length (m) source reference
+Cable drop (mV per amp per metre)
+Cable drop (mV per amp per metre) source reference
+Allowed drop (% of nominal)
+Allowed drop (% of nominal) source reference
+Remove run 1
+Add voltage drop run
+Calculate voltage drop
+Cable sizing from your table
+
+This calculation uses the cable values, source, edition, and assumptions you supply. It does not check those values against another source.
+
+Import a cable table from CSV
+
+Required columns: size_mm2, installation_method, capacity_a, mv_per_a_m, source, edition. Every row must have positive numeric values and source and edition text. A valid import replaces the current table; a rejected import leaves it unchanged.
+
+Cable table CSV (paste)
+Or upload a cable table CSV file
+Import or replace cable table
+Installation method from your table
+Choose a method
+Design current (A)
+Design current (A) source text
+Route length (m)
+Route length (m) source text
+Supply voltage (V)
+Supply voltage (V) source text
+Number of phases
+Choose a phase count
+1 phase
+3 phases
+Number of phases source text
+Allowed voltage drop (%)
+Allowed voltage drop (%) source text
+Installation derating factor
+Installation derating factor source text
+
+The supplied phase count is recorded. The calculation uses the table coefficient as supplied, with no additional phase multiplier.
+
+Calculate cable sizing from supplied table
+Load schedule
+
+Demand is worked out only where every circuit on a board has a diversity factor you entered. Leave the factor blank if you do not have one: demand then shows as Unknown, not zero. Set each circuit phase from your schedule; an old imported file without phases stays not stated. A 3-phase load is divided evenly across L1, L2 and L3 for the connected-load estimate.
+
+Add circuit load
+Import circuit loads and board ways from a CSV
+
+Columns: circuit, board, way, load kw; optionally diversity, circuit phase, way phase, device, rating a, rating source, revision. One row is one circuit: its board, way and connected load in kW. Missing phase columns on older files become not stated, never guessed. A blank diversity means not supplied; a blank or Unknown load or way is refused, never read as zero or 1. Equipment details need a device, rating, rating source and revision together. Pasted batches get a distinct source name such as pasted CSV 1, pasted CSV 2; uploaded files keep their file name. If any row is wrong nothing is imported. Boards and way counts are still entered by you. This table uses no standard or column aliases.
+
+Circuit loads CSV (paste)
+Or upload a loads CSV file
+Import circuit loads
+Board ways and spares
+
+List each board with its number of ways, then which circuit is on which way. The result shows the spare ways. It does not say how many spares are required.
+
+Add board
+Import boards and their ways from a CSV
+
+Columns: board, total ways. One row is one board and its number of ways. A blank or non-whole count is refused, not read as zero. If any row is wrong nothing is imported. Each way count keeps its file and line as its source. This reads a table you supply: it applies no standard and no column alias.
+
+Boards CSV (paste)
+Or upload a boards CSV file
+Import boards
+Add circuit way
+Lighting
+
+Average light level by the lumen method: fixtures x light output x utilisation factor x maintenance factor, divided by the room area. Enter each fixture and its light output from the supplied data. Leave a factor blank if you do not have it: the result then shows Unknown, not a guess. This is an average over the room, not a layout. You can compare it with an average lux value and tolerance you supply; it does not take or calibrate a measurement.
+
+Add supplied fixture table
+Add fixture type
+Add room
+Protection
+
+Compares the figures you enter with each other: each device rated at or above the circuit design current and at or below the cable capacity, a breaking capacity at least equal to the fault level you state, and a downstream device rated below the one upstream of it. It does not read time-current curves or prove discrimination.
+
+Add protected circuit
+Add device
+
+The fault-level values above are supplied assumptions. Attach their set id, revision and source before treating a comparison as version-bound. Recalculation snapshots the set together with each circuit fault value and source; edits make the last result stale.
+
+Add supplied fault assumption set
+
+A supplied curve table is recorded by its id and revision and linked to device ids. Curve points and source references are retained as supplied; this check does not analyze curve shape, discrimination, back-up, or device selection.
+
+Add supplied curve table
+Earthing and bonding
+
+Compares supplied conductor sizes, electrode resistance and bond lists. Link each criterion to a document id, revision and source reference. Review status, reviewer reference and date are user-entered; X-Ray does not read the document or verify a qualified review. It selects no conductor and designs no earthing.
+
+Add design criteria document
+Add earthed circuit
+
+Link each test-point expected criterion to a design criteria document as well as a named conductor. A test point stores supplied criteria only; it records no measurement and does not judge a result.
+
+Add test point
+Add electrode
+Add required bond
+Add recorded bond
+Test records and handover
+
+List each test that is required on each circuit with the pass limit you set, then record the results with the instrument used. A result counts only if it is inside your limit, in the same unit (units are never converted) and measured with an instrument whose calibration was in date on the test day. Where a test has several results, the latest test date is judged. Dates are written YYYY-MM-DD.
+
+Add required test
+Add test result
+Import test results from a CSV
+
+Columns: circuit, test, value, unit, date, instrument id; optionally tested by. Values are read as written and are never converted. A blank or Unknown value is refused, not read as zero. If any row is wrong nothing is imported. This reads a table you supply: it uses no tester format and is not a certificate.
+
+Test results CSV (paste)
+Or upload a CSV file
+Tested by for rows without a tester column
+Import test results
+Add instrument
+Solar, battery and EV charging
+
+Compares the figures you enter with each other. A string voltage is the number of modules in series times the module voltage you give for the coldest temperature you expect. Charger load needs a simultaneity: without one it shows as Unknown, not the full rating. It is not a design and not a yield estimate.
+
+Add inverter
+Add string
+Add battery
+Add EV charger
+Supply available to the chargers (kW, optional)
+Supply available to the chargers (kW, optional) source reference
+Share of charger rating running at once (0 to 1, optional)
+Share of charger rating running at once (0 to 1, optional) source reference
+Circuit identity
+
+List your circuits once, with the board each belongs to. Then list each drawing and schedule with its revision, and the circuit ids it mentions with the board it shows them on. Add an alias only for the specific listed document that uses a different id for a listed circuit. Alias matches are entered by you, need a source reference and never change the original mention. Renaming a listed circuit updates stored alias targets and typed mentions; CSV-imported mentions keep their original file and line.
+
+Add listed circuit
+Add drawing or schedule
+
+A circuit alias maps one id in one listed drawing or schedule to one listed circuit. Duplicate aliases for that document, unknown documents or circuits and aliases that reuse another circuit id are reported instead of guessed. The worksheet does not read drawing files or independently confirm an alias.
+
+Add circuit alias
+Add mention
+Import circuit mentions from a CSV
+
+Columns: document, circuit, board. One row is one mention: this drawing or schedule names this circuit on this board. A blank cell is refused, not guessed. If any row is wrong nothing is imported. Each mention keeps its file and line as its source. The circuits and the drawings and schedules above are still listed by you. This reads a table you supply: it applies no standard and no column alias.
+
+Mentions CSV (paste)
+Or upload a mentions CSV file
+Import mentions
+Controls and I/O tag schedule
+
+List each supplied tag with the device, terminal and channel it maps to, and keep a source reference on every row. A complete channel with no tag is shown as unmapped. These exact identifiers are cross-checked for duplicate tags, duplicate device/channel assignments and duplicate device/terminal assignments; no aliases, PLC catalogue or protocol rules are applied. This is an unverified draft and does not check a PLC project or hardware.
+
+Add controls I/O mapping
+Import controls I/O rows from a CSV
+
+Columns: tag, device, terminal, channel. The header must match exactly; one row is one mapping. Structural errors refuse the whole file, while incomplete rows remain visible for checking. Every imported row keeps its file and line as the source.
+
+Controls I/O CSV (paste)
+Or upload a controls I/O CSV file
+Import controls I/O rows
+Instrumentation tags, loops and document lines
+
+Record the tags, loop endpoints and document lines you supply. Checks compare exact identifiers and show missing or repeated links. Renaming a listed tag previews every typed document line that names it and updates only these typed lists after you apply the change. No drawing is read and no instrumentation standard is applied.
+
+Add instrument tag
+Import instrument tags from a CSV
+
+Columns: tag, device, area. Each row keeps the source file and physical line. Headers are fixed; extra columns or malformed rows refuse the whole import.
+
+Instrument tag CSV (paste)
+Or upload an instrument tag CSV file
+Import instrument tags
+Add instrumentation loop
+Add document line
+Rename an instrument tag in these records
+Listed tag
+Choose a listed tag
+New tag id
+Apply tag rename to listed records
+Telecommunications and fibre
+
+Record sourced ports, fibres and splices. For each fibre, the draft budget is its supplied length in km multiplied by your supplied dB/km figure, plus the number of listed splices multiplied by your supplied dB/splice figure. Enter a source for each figure. Unresolved records do not get a budget; no standard or typical loss value is applied.
+
+Loss per km (dB/km)
+Loss per km (dB/km) source reference
+Loss per splice (dB/splice)
+Loss per splice (dB/splice) source reference
+Ports
+Add port
+Fibres
+Add fibre
+Splices
+Add splice
+Import ports, fibres and splices from a CSV
+
+Required columns: recordtype, recordid. Optional columns: deviceid, fromportid, toportid, fibreid, lengthkm. recordType is port, fibre or splice; use only the columns for that type. Structural errors refuse the whole file. Each accepted record keeps its file and physical line as its source.
+
+Telecommunications CSV (paste)
+Or upload a telecommunications CSV file
+Import telecommunications rows
+Security, CCTV and access records
+
+List device identifiers, their recorded type and area, a coverage description as supplied, and its source. The draft checks only for blank fields and repeated device ids. It does not assess camera views, access control, security effectiveness or compliance. Do not enter passwords, PINs, tokens, keys or other credential values here.
+
+Add device record
+A restricted credential record exists elsewhere (existence only; no credential details are stored here)
+Import supplied security device records from a CSV
+
+Columns: deviceid, devicetype, area, coverage. One row is one supplied device record; source file and physical line are retained. The header is fixed and any extra column, including credential fields, refuses the whole import.
+
+Security device CSV (paste)
+Or upload a security device CSV file
+Import device records
+Containment routes
+
+Draw a measured line in the plan tools, then link that source-bound geometry here. Segment lengths are recalculated from its current points and locked sheet scale. Typed or imported legacy segments remain available and are labelled as manual.
+
+Sample plan geometry is illustrative. Import and verify a source drawing before measuring an electrical route.
+
+Measured line on sheet 1
+Choose a measured line
+Add measured plan route
+Add manual route
+Supplied cable diameter table
+
+Enter the table identifier, revision and source, then one or more cable rows. Cable counts and diameters are the values you provide; no cable library or standard values are included.
+
+Cable table id
+Cable table revision
+Cable table source reference
+Add cable diameter row
+Import legacy containment routes and segments from a CSV
+
+Columns: route, segment, length m, circuits; optionally allowance m. One row is one straight segment; put a route's circuits (separated by commas, quoted) and its allowance on each of its rows, and they must agree. A blank or Unknown length is refused, not read as zero; a blank allowance means none supplied. If any row is wrong nothing is imported. Each length keeps its file and line as its source. This reads a table you supply: it applies no standard and no column alias.
+
+Containment CSV (paste)
+Or upload a containment CSV file
+Import manual containment routes
+Calculate electrical draft
+
+Inputs will be saved on this device for this project.

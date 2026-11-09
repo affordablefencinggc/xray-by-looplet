@@ -1,0 +1,326 @@
+{
+  "schema": "xray.q11-evidence/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "green",
+  "startedAt": "2026-11-09T13:29:35.932Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "78454a8747913fb72dacb262d8eac837357f23ec",
+    "subject": "proof(Q-11): journey stage S7 (the About page names the build commit; the manifest does not) and the prediction of break A4, before any red run",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "phone-390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "checks": [
+        {
+          "stage": "S1",
+          "id": "the-manifest-is-a-manifest",
+          "pass": true,
+          "detail": "schema xray-evidence-manifest/v1, product xray-by-looplet, file xray-evidence.json, 3970 bytes"
+        },
+        {
+          "stage": "S1",
+          "id": "the-manifest-names-the-source-by-the-sha256-of-the-file-given",
+          "pass": true,
+          "detail": "manifest says c895f828cb4d0c63; the harness hashed the PDF it gave the app: c895f828cb4d0c63"
+        },
+        {
+          "stage": "S2",
+          "id": "the-log-holds-one-entry-for-the-manifest",
+          "pass": true,
+          "detail": "entries 1, kind evidence-manifest, file xray-evidence.json"
+        },
+        {
+          "stage": "S2",
+          "id": "the-recorded-sha256-is-the-sha256-of-the-downloaded-bytes",
+          "pass": true,
+          "detail": "recorded fcdcb1960a74aedc; the harness hashed the downloaded file: fcdcb1960a74aedc"
+        },
+        {
+          "stage": "S2",
+          "id": "the-recorded-size-is-the-size-of-the-downloaded-bytes",
+          "pass": true,
+          "detail": "recorded 3970 bytes; the file is 3970"
+        },
+        {
+          "stage": "S2",
+          "id": "the-page-shows-that-hash-and-says-current",
+          "pass": true,
+          "detail": "the page lists \"Evidence manifest (JSON)\" fcdcb1960a74, state current"
+        },
+        {
+          "stage": "S3",
+          "id": "after-a-reload-the-stored-record-is-byte-for-byte-the-same",
+          "pass": true,
+          "detail": "325 characters before and after"
+        },
+        {
+          "stage": "S3",
+          "id": "after-a-reload-the-page-lists-the-same-hash",
+          "pass": true,
+          "detail": "the page lists fcdcb1960a74"
+        },
+        {
+          "stage": "S4",
+          "id": "the-second-manifest-has-its-own-recorded-hash",
+          "pass": true,
+          "detail": "newest 70d85c0a867e = hash of the second file 70d85c0a867e; the first entry still fcdcb1960a74"
+        },
+        {
+          "stage": "S5",
+          "id": "after-the-project-moved-on-the-earlier-exports-read-out-of-date",
+          "pass": true,
+          "detail": "states: out-of-date, out-of-date"
+        },
+        {
+          "stage": "S5",
+          "id": "the-new-manifest-binds-both-sources-by-sha256",
+          "pass": true,
+          "detail": "PDF c895f828cb4d (harness c895f828cb4d), SVG 6185dfc263c8 (harness 6185dfc263c8)"
+        },
+        {
+          "stage": "S5",
+          "id": "the-newest-entry-is-current-and-the-earlier-two-are-unchanged",
+          "pass": true,
+          "detail": "entry hashes 2d488fd4, 70d85c0a, fcdcb196"
+        },
+        {
+          "stage": "S5",
+          "id": "the-page-says-current-for-the-newest-only",
+          "pass": true,
+          "detail": "states: current, out-of-date, out-of-date"
+        },
+        {
+          "stage": "S6",
+          "id": "one-changed-byte-in-the-first-manifest-no-longer-matches-the-log",
+          "pass": true,
+          "detail": "changed file d8aa0ac03462 against recorded fcdcb1960a74; the original file matches"
+        },
+        {
+          "stage": "S7",
+          "id": "the-about-page-names-the-commit-this-copy-was-built-from",
+          "pass": true,
+          "detail": "says \"This copy: Built from commit b25a5ffc6061, with no uncommitted changes.\"; full line \"Commit b25a5ffc606188d0ad1ed4367bb282afb0bccdf4\"; the commit the server was started from is b25a5ffc6061"
+        },
+        {
+          "stage": "end",
+          "id": "no-browser-errors",
+          "pass": true,
+          "detail": "no page errors or console errors"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "file": "runs/green/phone-390x844-S2-export-list.png",
+      "viewport": "phone-390x844",
+      "bytes": 58469,
+      "sha256": "07e4fa58fad7b500d7f2f3f48121d201b12a8dffb142ff75fb2e0d45932ff920"
+    },
+    {
+      "file": "runs/green/phone-390x844-S5-three-exports.png",
+      "viewport": "phone-390x844",
+      "bytes": 77411,
+      "sha256": "d178e997aa6d0cbeab6f69e7701c703e6cd2a0d527bf676169132ca7ddf7e150"
+    },
+    {
+      "file": "runs/green/phone-390x844-S7-about-this-build.png",
+      "viewport": "phone-390x844",
+      "bytes": 30071,
+      "sha256": "2d206156ea1f499710ae63d1098317d15edff32d114ac3cb06a9a523c58b4149"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "observations": [
+    {
+      "viewport": "phone-390x844",
+      "stage": "S1",
+      "id": "the-manifest-is-a-manifest",
+      "pass": true,
+      "detail": "schema xray-evidence-manifest/v1, product xray-by-looplet, file xray-evidence.json, 3970 bytes"
+    },
+    {
+      "viewport": "phone-390x844",
+      "stage": "S1",
+      "id": "the-manifest-names-the-source-by-the-sha256-of-the-file-given",
+      "pass": true,
+      "detail": "manifest says c895f828cb4d0c63; the harness hashed the PDF it gave the app: c895f828cb4d0c63"
+    },
+    {
+      "viewport": "phone-390x844",
+      "stage": "S1",
+      "id": "the-manifest-carries-no-app-build-identity",
+      "data": {
+        "keys": [
+          "schema",
+          "product",
+          "exportedAt",
+          "job",
+          "assetReadiness",
+          "readiness",
+          "handover",
+          "note"
+        ],
+        "buildLikeKeys": [
+          "schemaVersion"
+        ],
+        "hex40": 0
+      },
+      "says": "the manifest's top-level keys are schema, product, exportedAt, job, assetReadiness, readiness, handover, note; keys that look like a build, commit or version: schemaVersion; 40-hex strings in the file: 0"
+    },
+    {
+      "viewport": "phone-390x844",
+      "stage": "S2",
+      "id": "the-log-holds-one-entry-for-the-manifest",
+      "pass": true,
+      "detail": "entries 1, kind evidence-manifest, file xray-evidence.json"
+    },
+    {
+      "viewport": "phone-390x844",
+      "stage": "S2",
+      "id": "the-recorded-sha256-is-the-sha256-of-the-downloaded-bytes",
+      "pass": true,
+      "detail": "recorded fcdcb1960a74aedc; the harness hashed the downloaded file: fcdcb1960a74aedc"
+    },
+    {
+      "viewport": "phone-390x844",
+      "stage": "S2",
+      "id": "the-recorded-size-is-the-size-of-the-downloaded-bytes",
+      "pass": true,
+      "detail": "recorded 3970 bytes; the file is 3970"
+    },
+    {
+      "viewport": "phone-390x844",
+      "stage": "S2",
+      "id": "the-page-shows-that-hash-and-says-current",
+      "pass": true,
+      "detail": "the page lists \"Evidence manifest (JSON)\" fcdcb1960a74, state current"
+    },
+    {
+      "viewport": "phone-390x844",
+      "stage": "S3",
+      "id": "after-a-reload-the-stored-record-is-byte-for-byte-the-same",
+      "pass": true,
+      "detail": "325 characters before and after"
+    },
+    {
+      "viewport": "phone-390x844",
+      "stage": "S3",
+      "id": "after-a-reload-the-page-lists-the-same-hash",
+      "pass": true,
+      "detail": "the page lists fcdcb1960a74"
+    },
+    {
+      "viewport": "phone-390x844",
+      "stage": "S4",
+      "id": "the-second-manifest-has-its-own-recorded-hash",
+      "pass": true,
+      "detail": "newest 70d85c0a867e = hash of the second file 70d85c0a867e; the first entry still fcdcb1960a74"
+    },
+    {
+      "viewport": "phone-390x844",
+      "stage": "S4",
+      "id": "two-exports-of-one-state-differ-only-in-their-time",
+      "data": {
+        "sameExceptExportedAt": true,
+        "exportedAt": [
+          "2026-11-09T13:29:47.104Z",
+          "2026-11-09T13:29:56.337Z"
+        ]
+      },
+      "says": "the two manifests are equal except for exportedAt (2026-11-09T13:29:47.104Z and 2026-11-09T13:29:56.337Z); so a manifest's hash binds the moment it was made as well as the state"
+    },
+    {
+      "viewport": "phone-390x844",
+      "stage": "S5",
+      "id": "after-the-project-moved-on-the-earlier-exports-read-out-of-date",
+      "pass": true,
+      "detail": "states: out-of-date, out-of-date"
+    },
+    {
+      "viewport": "phone-390x844",
+      "stage": "S5",
+      "id": "the-new-manifest-binds-both-sources-by-sha256",
+      "pass": true,
+      "detail": "PDF c895f828cb4d (harness c895f828cb4d), SVG 6185dfc263c8 (harness 6185dfc263c8)"
+    },
+    {
+      "viewport": "phone-390x844",
+      "stage": "S5",
+      "id": "the-newest-entry-is-current-and-the-earlier-two-are-unchanged",
+      "pass": true,
+      "detail": "entry hashes 2d488fd4, 70d85c0a, fcdcb196"
+    },
+    {
+      "viewport": "phone-390x844",
+      "stage": "S5",
+      "id": "the-page-says-current-for-the-newest-only",
+      "pass": true,
+      "detail": "states: current, out-of-date, out-of-date"
+    },
+    {
+      "viewport": "phone-390x844",
+      "stage": "S6",
+      "id": "one-changed-byte-in-the-first-manifest-no-longer-matches-the-log",
+      "pass": true,
+      "detail": "changed file d8aa0ac03462 against recorded fcdcb1960a74; the original file matches"
+    },
+    {
+      "viewport": "phone-390x844",
+      "stage": "S6",
+      "id": "the-app-has-no-control-to-verify-a-file-against-the-log",
+      "data": {
+        "mentionsVerifyFile": false
+      },
+      "says": "Evidence & exports lists the hashes; it offers no control to check a file against them (no such words on the page)"
+    },
+    {
+      "viewport": "phone-390x844",
+      "stage": "S7",
+      "id": "the-about-page-names-the-commit-this-copy-was-built-from",
+      "pass": true,
+      "detail": "says \"This copy: Built from commit b25a5ffc6061, with no uncommitted changes.\"; full line \"Commit b25a5ffc606188d0ad1ed4367bb282afb0bccdf4\"; the commit the server was started from is b25a5ffc6061"
+    },
+    {
+      "viewport": "phone-390x844",
+      "stage": "S7",
+      "id": "the-build-commit-is-in-the-app-but-not-in-the-manifest",
+      "data": {
+        "aboutCommit": "b25a5ffc606188d0ad1ed4367bb282afb0bccdf4",
+        "commitAppearsInAnyDownloadedManifest": false,
+        "shortCommitAppears": false
+      },
+      "says": "the About page names commit b25a5ffc6061; that commit does not appear in any of the three manifests downloaded in this walk, so a manifest alone does not say which build made it"
+    },
+    {
+      "viewport": "phone-390x844",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    }
+  ],
+  "failedIds": {},
+  "summary": {
+    "total": 0,
+    "failed": 0,
+    "observations": 20
+  },
+  "finishedAt": "2026-11-09T13:30:09.276Z"
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "xray.i03-analysis-predictions/v1",
+  "written": "2026-11-10, before any expected-red run; committed before the first run",
+  "note": "NO SOURCE FILE IS EDITED. Each break is ONE served module changed in flight by a Playwright route (the journey's --mutate option): the dev server's copy of architect/ifc.ts is fetched, one exact string is replaced (it must occur exactly once), and the changed copy is served to the page. 'red' lists the checks (stage:id) predicted to fail at EACH size; every other check is predicted to stay green; the journey also checks that the changed module was really served.",
+  "breaks": {
+    "B1-wall-global-id-random-per-export": {
+      "what": "ifc.ts: a wall's GlobalId is made from its design id plus a random number, so it changes on every export",
+      "module": "architect/ifc.ts", "from": "IFCWALL(${guid(w.id)}", "to": "IFCWALL(${guid(w.id + Math.random())}",
+      "red": ["S2:a-second-export-of-the-same-design-is-the-same-file-except-the-time-in-its-header", "S2:the-same-global-ids-came-back", "S4:every-element-keeps-the-global-id-it-had-before-the-edit", "S5:after-a-reload-every-global-id-is-still-the-same"],
+      "why": "uniqueness and format of the ids stay green (random ids are still unique 22-character ids); everything that compares two exports is red; the read-back against the design does not use the wall GlobalId (walls are matched by Tag)"
+    },
+    "B2-plan-y-not-negated": {
+      "what": "ifc.ts: the plan y of every extruded outline is no longer negated (the file would be mirrored north to south)",
+      "module": "architect/ifc.ts", "from": "point([v[0], -v[1]])", "to": "point([v[0], v[1]])",
+      "red": ["S1:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line", "S1:every-door-and-window-has-its-name-height-width-and-box-from-the-design", "S1:every-slab-has-its-name-outline-bounds-and-thickness", "S4:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line", "S4:every-door-and-window-has-its-name-height-width-and-box-from-the-design", "S4:every-slab-has-its-name-outline-bounds-and-thickness", "S5:after-a-reload-the-read-back-still-equals-the-edited-design"],
+      "why": "walls, door and window envelopes and the slab all go through that one function; the roof builds its points separately and stays right, so the roof check stays green; wall 1 and the window sit on y = 0 where a mirror changes nothing, but wall 2, 3, 5, the doors and the slab move, so each of the three checks is red as a whole"
+    },
+    "B3-wall-height-100-short": {
+      "what": "ifc.ts: every wall solid is extruded 100 mm lower than the design height",
+      "module": "architect/ifc.ts", "from": "solid(r, base, w.height)", "to": "solid(r, base, w.height - 100)",
+      "red": ["S1:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line", "S4:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line", "S5:after-a-reload-the-read-back-still-equals-the-edited-design"],
+      "why": "only the wall boxes are lower; the door and window envelopes use the opening height, the slab and roof are separate"
+    },
+    "B4-no-STEP-escape-for-non-ASCII": {
+      "what": "ifc.ts: non-ASCII letters in a string are written raw instead of as \\X2\\ escapes (the apostrophe doubling stays)",
+      "module": "architect/ifc.ts", "from": "/[^\\x20-\\x7e]/g", "to": "/[^\\s\\S]/g",
+      "red": ["S4:every-wall-is-there-by-its-design-id-with-its-design-name", "S4:every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag", "S4:the-name-with-an-apostrophe-quotes-and-non-ASCII-letters-comes-back-character-for-character", "S4:the-file-spells-the-name-in-STEP-escapes", "S5:after-a-reload-the-read-back-still-equals-the-edited-design"],
+      "why": "the demonstration has only ASCII names, so S1 stays green; after the edit the wall name and its layer set name carry the e acute and the U umlaut: a STEP reader is expected to give them back wrongly. THIS IS THE LEAST CERTAIN PREDICTION: if web-ifc reads raw UTF-8 correctly, only the 'file spells the name in STEP escapes' check is red"
+    },
+    "B5-door-height-and-width-swapped": {
+      "what": "ifc.ts: a door's or window's OverallHeight and OverallWidth are written in each other's place",
+      "module": "architect/ifc.ts", "from": "${num(o.height)},${num(o.width)}", "to": "${num(o.width)},${num(o.height)}",
+      "red": ["S1:every-door-and-window-has-its-name-height-width-and-box-from-the-design", "S4:every-door-and-window-has-its-name-height-width-and-box-from-the-design", "S5:after-a-reload-the-read-back-still-equals-the-edited-design"],
+      "why": "only the two attributes change; the envelope geometry uses the real size"
+    },
+    "B6-layer-thickness-plus-one": {
+      "what": "ifc.ts: every material layer is written 1 mm thicker than the design layer",
+      "module": "architect/ifc.ts", "from": "${num(l.thickness)}", "to": "${num(l.thickness + 1)}",
+      "red": ["S1:every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag", "S4:every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag", "S5:after-a-reload-the-read-back-still-equals-the-edited-design"],
+      "why": "the wall solid is built from the geometry code, not from the layer record, so the wall geometry check stays green"
+    },
+    "B7-walls-not-contained-in-their-storey": {
+      "what": "ifc.ts: walls are no longer listed in the spatial containment of their storey",
+      "module": "architect/ifc.ts", "from": "contained.get(w.levelId).push(ref)", "to": "void ref",
+      "red": ["S1:every-element-is-contained-in-the-storey-of-its-level", "S4:every-element-is-contained-in-the-storey-of-its-level", "S5:after-a-reload-the-read-back-still-equals-the-edited-design"],
+      "why": "the walls stay in the file and keep their geometry, only the containment relation loses five members"
+    },
+    "B8-slab-sits-above-its-level": {
+      "what": "ifc.ts: the slab solid starts at its level plus offset instead of ending there (it rises by its thickness instead of sitting below)",
+      "module": "architect/ifc.ts", "from": "+ s.offset - s.thickness", "to": "+ s.offset",
+      "red": ["S1:every-slab-has-its-name-outline-bounds-and-thickness", "S4:every-slab-has-its-name-outline-bounds-and-thickness", "S5:after-a-reload-the-read-back-still-equals-the-edited-design"],
+      "why": "the slab box moves up by its thickness; nothing else reads it"
+    }
+  }
+}

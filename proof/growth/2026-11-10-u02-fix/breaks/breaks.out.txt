@@ -1,0 +1,32 @@
+U-02 fixes: breaks on purpose (tests mirrored into a hidden folder inside the repository; src/ untouched). Source hashes at start: paletteCommands.test.ts 7fcaf852d555, paletteCommands.ts 64c52bb93839, CommandPalette.tsx 4db41403421a, WorkspaceDialog.tsx 10a60c486dcb, commandPalette.css 96f8620ef50b, ...
+as expected | control: no change | 20 passed, 0 failed
+as expected | CommandPalette.tsx as on the tip (C2, C3 undone) | 18 passed, 2 failed: the shortcut view puts focus on Back to commands / a result takes the highlight when the pointer mo
+as expected | WorkspaceDialog.tsx as on the tip (C8 undone) | 19 passed, 1 failed: WorkspaceDialog captures the opener once, opens 
+as expected | commandPalette.css as on the tip (the key column does not wrap) | 19 passed, 1 failed: the shortcut table lets a long key label wrap in
+as expected | paletteCommands.ts as on the tip (C1, C4, C5 undone) | 12 passed, 8 failed: Ctrl+K and Cmd+K open the list on every layout:  / keys 1 to 9 are listed by the screens they open, / the measuring letters say they need a locked sca / the plan canvas keys are listed as the canvas ha / the 3D keys are listed as the 3D canvases and th / a word typed matches the start of a word in the  / what people say finds the screen that has it (C5 / Project overview is a navigation command on the 
+as expected | C1: the physical-key branch removed | 19 passed, 1 failed: Ctrl+K and Cmd+K open the list on every layout: 
+as expected | C1: the physical K key accepted for a Latin letter too (it would take Ctrl+T on Dvorak) | 19 passed, 1 failed: Ctrl+K and Cmd+K open the list on every layout: 
+as expected | C1: Unidentified no longer accepted | 19 passed, 1 failed: Ctrl+K and Cmd+K open the list on every layout: 
+as expected | C1: Shift allowed | 18 passed, 2 failed: Ctrl+K and Cmd+K open the palette; no other modi / Ctrl+K and Cmd+K open the list on every layout: 
+as expected | C2: the effect that focuses Back to commands removed | 19 passed, 1 failed: the shortcut view puts focus on Back to commands
+as expected | C2: the ref taken off the Back button | 19 passed, 1 failed: the shortcut view puts focus on Back to commands
+as expected | C3: onMouseEnter back on the rows | 19 passed, 1 failed: a result takes the highlight when the pointer mo
+as expected | C4: two screens swapped in SCREEN_KEYS | 19 passed, 1 failed: keys 1 to 9 are listed by the screens they open,
+as expected | C4: a screen named by its old pane name | 19 passed, 1 failed: keys 1 to 9 are listed by the screens they open,
+as expected | C4: the locked-scale words removed from the L row | 19 passed, 1 failed: the measuring letters say they need a locked sca
+as expected | C4: the locked-scale words put on the M row (M needs no scale) | 19 passed, 1 failed: the measuring letters say they need a locked sca
+as expected | C4: Alt for one pixel removed from the plan arrows row | 19 passed, 1 failed: the plan canvas keys are listed as the canvas ha
+as expected | C4: Home or 0 removed from the 3D row | 19 passed, 1 failed: the 3D keys are listed as the 3D canvases and th
+as expected | C4: the W A S D row removed | 19 passed, 1 failed: the 3D keys are listed as the 3D canvases and th
+as expected | C4: the key column nowrap again | 19 passed, 1 failed: the shortcut table lets a long key label wrap in
+as expected | C5: substring matching back in the label words | 19 passed, 1 failed: a word typed matches the start of a word in the 
+as expected | C5: substring matching back in the keyword words | 19 passed, 1 failed: a word typed matches the start of a word in the 
+as expected | C5: the wall keywords removed | 19 passed, 1 failed: what people say finds the screen that has it (C5
+as expected | C5: the theme keywords removed | 19 passed, 1 failed: what people say finds the screen that has it (C5
+as expected | C5: the Project overview entry removed | 18 passed, 2 failed: what people say finds the screen that has it (C5 / Project overview is a navigation command on the 
+as expected | C8: the dialog opened again even if open | 19 passed, 1 failed: WorkspaceDialog captures the opener once, opens 
+as expected | C8: focus returned at once, not only when the dialog has left the page | 19 passed, 1 failed: WorkspaceDialog captures the opener once, opens 
+as expected | C8: the opener captured in every run | 19 passed, 1 failed: WorkspaceDialog captures the opener once, opens 
+as expected | outcome by another route: the locked-scale wording changed (the tests read the words 'locked scale') | 20 passed, 0 failed
+Source hashes at the end are the same as at the start: true
+ALL 29 runs as expected (the control passes 20 of 20; each source as on the tip is caught by the tests named for it; every single break is caught by the tests named for it; the outcome-by-another-route run stays green)

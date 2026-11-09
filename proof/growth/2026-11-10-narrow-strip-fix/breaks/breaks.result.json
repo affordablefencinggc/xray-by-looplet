@@ -1,0 +1,372 @@
+{
+  "schema": "xray.narrow-strip.breaks/v1",
+  "before": "056fac688",
+  "sourceHashes": {
+    "src/studio/focusContrast.test.ts": "423aff53baed",
+    "src/styles.css": "18ba7e58ed31",
+    "src/studio/sheetsLayout.css": "089133f0ffd1",
+    "src/studio/adjustableTopRow.css": "45e99bce858f",
+    "src/studio/workflowNavigation.css": "cbe75bbd1f6a",
+    "src/studio/diagnosticsToggleClearance.css": "8095a5627cb4",
+    "src/studio/assistantPanel.css": "860dea700bfe",
+    "src/studio/supportReport.css": "f335d6ac7cd5",
+    "src/studio/architect/architect.css": "17e499019e5a",
+    "src/studio/workspace-shell.css": "4b70e9c5530a",
+    "src/studio/workspacePanels.css": "cfab2418bd1c"
+  },
+  "untouched": true,
+  "results": [
+    {
+      "name": "control: no change",
+      "tests": 19,
+      "failed": [],
+      "messages": [],
+      "expectedRed": [],
+      "ok": true
+    },
+    {
+      "name": "all three fixes undone: the sheet as before this follow-up (the desktop F1 block only)",
+      "tests": 19,
+      "failed": [
+        "the clearance rules start where the launcher's desktop block starts and only touch the closed strip",
+        "narrow: the diagnostics strip is pinned to the bottom of its column",
+        "phone: the closed strip's two buttons are compacted so the toggle clears the launcher",
+        "the phone compaction only touches the closed strip and is more specific than the rules it replaces",
+        "tablet: while the Settings panel is open the strip stops at the panel's left edge"
+      ],
+      "messages": [
+        "|-",
+        "'@media (max-width: 940px) exists'",
+        "'@media (max-width: 440px) exists'",
+        "'@media (max-width: 440px) exists'",
+        "'@media (min-width: 761px) and (max-width: 940px) exists'"
+      ],
+      "expectedRed": [
+        "the clearance rules start where the launcher's desktop block starts",
+        "narrow: the diagnostics strip is pinned to the bottom of its column",
+        "the phone compaction only touches the closed strip",
+        "phone: the closed strip's two buttons are compacted",
+        "tablet: while the Settings panel is open the strip stops"
+      ],
+      "ok": true
+    },
+    {
+      "name": "pin: sticky back to relative",
+      "tests": 19,
+      "failed": [
+        "narrow: the diagnostics strip is pinned to the bottom of its column"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "narrow: the diagnostics strip is pinned to the bottom of its column"
+      ],
+      "ok": true
+    },
+    {
+      "name": "pin: bottom: 0 removed",
+      "tests": 19,
+      "failed": [
+        "narrow: the diagnostics strip is pinned to the bottom of its column"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "narrow: the diagnostics strip is pinned to the bottom of its column"
+      ],
+      "ok": true
+    },
+    {
+      "name": "pin: z-index 6 (under the plan toolbar, which is 10: the first version)",
+      "tests": 19,
+      "failed": [
+        "narrow: the diagnostics strip is pinned to the bottom of its column"
+      ],
+      "messages": [
+        "'the strip z-index 6 is above the plan toolbar (10) and under the Settings panel (30)'"
+      ],
+      "expectedRed": [
+        "narrow: the diagnostics strip is pinned to the bottom of its column"
+      ],
+      "ok": true
+    },
+    {
+      "name": "pin: z-index 30 (over the Settings panel)",
+      "tests": 19,
+      "failed": [
+        "narrow: the diagnostics strip is pinned to the bottom of its column"
+      ],
+      "messages": [
+        "'the strip z-index 30 is above the plan toolbar (10) and under the Settings panel (30)'"
+      ],
+      "expectedRed": [
+        "narrow: the diagnostics strip is pinned to the bottom of its column"
+      ],
+      "ok": true
+    },
+    {
+      "name": "pin: the selector loses the .studio-main > scope",
+      "tests": 19,
+      "failed": [
+        "narrow: the diagnostics strip is pinned to the bottom of its column"
+      ],
+      "messages": [
+        "'the pin rule exists inside the max-width: 940px block'"
+      ],
+      "expectedRed": [
+        "narrow: the diagnostics strip is pinned to the bottom of its column"
+      ],
+      "ok": true
+    },
+    {
+      "name": "pin: the breakpoint is 900 px instead of 940 px",
+      "tests": 19,
+      "failed": [
+        "the clearance rules start where the launcher's desktop block starts and only touch the closed strip",
+        "narrow: the diagnostics strip is pinned to the bottom of its column"
+      ],
+      "messages": [
+        "|-",
+        "'@media (max-width: 940px) exists'"
+      ],
+      "expectedRed": [
+        "narrow: the diagnostics strip is pinned to the bottom of its column",
+        "the clearance rules start where the launcher's desktop block starts"
+      ],
+      "ok": true
+    },
+    {
+      "name": "guard: the strip's own position: relative made more specific than the pin",
+      "tests": 19,
+      "failed": [
+        "the narrow pin uses the tablet bottom row's own breakpoint and beats the strip's position: relative"
+      ],
+      "messages": [
+        "'.workspace-rails .studio-main > .workspace-diagnostics (3) beats .workspace-rails .studio-main > .workspace-diagnostics.workspace-diagnostics (4)'"
+      ],
+      "expectedRed": [
+        "the narrow pin uses the tablet bottom row's own breakpoint"
+      ],
+      "ok": true
+    },
+    {
+      "name": "phone: the Report button's padding back to 12px",
+      "tests": 19,
+      "failed": [
+        "phone: the closed strip's two buttons are compacted so the toggle clears the launcher"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "phone: the closed strip's two buttons are compacted"
+      ],
+      "ok": true
+    },
+    {
+      "name": "phone: the Report button's ellipsis removed",
+      "tests": 19,
+      "failed": [
+        "phone: the closed strip's two buttons are compacted so the toggle clears the launcher"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "phone: the closed strip's two buttons are compacted"
+      ],
+      "ok": true
+    },
+    {
+      "name": "phone: the Report button no longer shrinks (flex 0 0 auto)",
+      "tests": 19,
+      "failed": [
+        "phone: the closed strip's two buttons are compacted so the toggle clears the launcher"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "phone: the closed strip's two buttons are compacted"
+      ],
+      "ok": true
+    },
+    {
+      "name": "phone: the toggle's padding back to 12px",
+      "tests": 19,
+      "failed": [
+        "phone: the closed strip's two buttons are compacted so the toggle clears the launcher"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "phone: the closed strip's two buttons are compacted"
+      ],
+      "ok": true
+    },
+    {
+      "name": "phone: the toggle's label gap back to 8px",
+      "tests": 19,
+      "failed": [
+        "phone: the closed strip's two buttons are compacted so the toggle clears the launcher"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "phone: the closed strip's two buttons are compacted"
+      ],
+      "ok": true
+    },
+    {
+      "name": "phone: the Report rule loses the closed-strip scope",
+      "tests": 19,
+      "failed": [
+        "phone: the closed strip's two buttons are compacted so the toggle clears the launcher",
+        "the phone compaction only touches the closed strip and is more specific than the rules it replaces"
+      ],
+      "messages": [
+        "'the report button has a phone rule'",
+        "'.workspace-rails .workspace-diagnostics .workspace-diagnostics-bar .workspace-report-problem is scoped to the closed strip'"
+      ],
+      "expectedRed": [
+        "phone: the closed strip's two buttons are compacted",
+        "the phone compaction only touches the closed strip"
+      ],
+      "ok": true
+    },
+    {
+      "name": "phone: the breakpoint is 400 px instead of 440 px",
+      "tests": 19,
+      "failed": [
+        "the clearance rules start where the launcher's desktop block starts and only touch the closed strip",
+        "phone: the closed strip's two buttons are compacted so the toggle clears the launcher",
+        "the phone compaction only touches the closed strip and is more specific than the rules it replaces"
+      ],
+      "messages": [
+        "|-",
+        "'@media (max-width: 440px) exists'",
+        "'@media (max-width: 440px) exists'"
+      ],
+      "expectedRed": [
+        "phone: the closed strip's two buttons are compacted",
+        "the phone compaction only touches the closed strip",
+        "the clearance rules start where the launcher's desktop block starts"
+      ],
+      "ok": true
+    },
+    {
+      "name": "Settings: the max-width removed",
+      "tests": 19,
+      "failed": [
+        "tablet: while the Settings panel is open the strip stops at the panel's left edge"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "tablet: while the Settings panel is open the strip stops"
+      ],
+      "ok": true
+    },
+    {
+      "name": "Settings: a variable the panel does not use",
+      "tests": 19,
+      "failed": [
+        "tablet: while the Settings panel is open the strip stops at the panel's left edge"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "tablet: while the Settings panel is open the strip stops"
+      ],
+      "ok": true
+    },
+    {
+      "name": "Settings: without the 12px gutter (- 0px)",
+      "tests": 19,
+      "failed": [
+        "tablet: while the Settings panel is open the strip stops at the panel's left edge"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "tablet: while the Settings panel is open the strip stops"
+      ],
+      "ok": true
+    },
+    {
+      "name": "Settings: 100% instead of 100vw (the first version's basis, which broke when the column has no padding)",
+      "tests": 19,
+      "failed": [
+        "tablet: while the Settings panel is open the strip stops at the panel's left edge"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "tablet: while the Settings panel is open the strip stops"
+      ],
+      "ok": true
+    },
+    {
+      "name": "Settings: a margin-right instead of the cap (did nothing against the studio's inline width)",
+      "tests": 19,
+      "failed": [
+        "tablet: while the Settings panel is open the strip stops at the panel's left edge"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "tablet: while the Settings panel is open the strip stops"
+      ],
+      "ok": true
+    },
+    {
+      "name": "Settings: the lower bound 700 px instead of 761 px (the full-width sheet starts at 760)",
+      "tests": 19,
+      "failed": [
+        "the clearance rules start where the launcher's desktop block starts and only touch the closed strip",
+        "tablet: while the Settings panel is open the strip stops at the panel's left edge"
+      ],
+      "messages": [
+        "|-",
+        "'@media (min-width: 761px) and (max-width: 940px) exists'"
+      ],
+      "expectedRed": [
+        "tablet: while the Settings panel is open the strip stops",
+        "the clearance rules start where the launcher's desktop block starts"
+      ],
+      "ok": true
+    },
+    {
+      "name": "guard: the Settings panel's width no longer the variable (workspacePanels.css)",
+      "tests": 19,
+      "failed": [
+        "the Settings width rule follows the panel's own width variable and the 760 px point where the panel goes full width"
+      ],
+      "messages": [
+        "|-"
+      ],
+      "expectedRed": [
+        "the Settings width rule follows the panel's own width variable"
+      ],
+      "ok": true
+    },
+    {
+      "name": "outcome by another route: z-index 11",
+      "tests": 19,
+      "failed": [],
+      "messages": [],
+      "expectedRed": [],
+      "ok": true
+    }
+  ],
+  "allOk": true
+}

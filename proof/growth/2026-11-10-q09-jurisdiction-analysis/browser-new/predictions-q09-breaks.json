@@ -1,0 +1,38 @@
+{
+  "schema": "xray.q09-journey-predictions/v1",
+  "written": "2026-11-10, before any break was run; committed before the first run",
+  "note": "Each break is one exact-string change in one source file. For each, BOTH detectors are run: the rendered-text journey (browser-new/q09-rendered-claims-journey.mjs at desktop 1280x800 and tablet 834x1112) and the source-text guard of 2026-10-28 (fireForm.test.ts, test 'Q-09: no service worksheet claims compliance, certification or conformance'). The file is restored from a backup (git blob hash compared) and never committed.",
+  "breaks": {
+    "R1-rendered-claim-in-the-roofing-panel": {
+      "what": "FlashingFixingsPanel.tsx: the roofing panel's subtitle gains the sentence 'This fixing schedule complies with AS 4055.' (shown on screen)",
+      "file": "src/studio/industries/roofing/FlashingFixingsPanel.tsx",
+      "from": "SH-03 delivery sealing.",
+      "to": "SH-03 delivery sealing. This fixing schedule complies with AS 4055.",
+      "journeyRed": [
+        "S1:no-worksheet-shows-a-compliance-certification-or-conformance-claim"
+      ],
+      "guard": "green",
+      "why": "the claim is rendered in the roofing worksheet, which the journey reads; roofing is not one of the four folders the guard reads"
+    },
+    "R2-rendered-claim-in-the-residential-panel-other-words": {
+      "what": "ResidentialBuildingDraftPanel.tsx: the Queensland references section gains the sentence 'The excavation plan is in accordance with the Excavation Work Code of Practice 2021.' (shown on screen)",
+      "file": "src/studio/industries/residential-building/ResidentialBuildingDraftPanel.tsx",
+      "from": "verify the project's jurisdiction, approval date, duty holders and current rules.",
+      "to": "verify the project's jurisdiction, approval date, duty holders and current rules. The excavation plan is in accordance with the Excavation Work Code of Practice 2021.",
+      "journeyRed": [
+        "S1:no-worksheet-shows-a-compliance-certification-or-conformance-claim"
+      ],
+      "guard": "green",
+      "why": "a claim that names its criterion WITH edition and jurisdiction (so it would satisfy 'identifies applicable published criteria') is still a claim; the journey flags every claim word outside a negation and the sentence is judged by a person; the guard does not read residential-building"
+    },
+    "R3-claim-comment-in-a-guarded-file": {
+      "what": "firePolicy.ts: a source comment 'This sprinkler layout complies with the standard.' (never shown on screen)",
+      "file": "src/studio/industries/fire/firePolicy.ts",
+      "from": "export const FIRE_ESTIMATE_LABEL",
+      "to": "// This sprinkler layout complies with the standard.\nexport const FIRE_ESTIMATE_LABEL",
+      "journeyRed": [],
+      "guard": "red",
+      "why": "the guard reads the source of the fire folder and names the sentence; nothing new is rendered, so the journey stays green: the two detectors see different things"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+✔ BCF component GUIDs are the same stable IFC GlobalIds written by the IFC export (13.0294ms)
+✔ BCF issues persist in a project-scoped store and survive a BCF 2.1 package round trip (9.095ms)
+✔ adding a discussion comment to an imported topic retains its earlier comments and viewpoint (3.407ms)
+✔ merging an updated BCF topic preserves existing fields and adds a distinct viewpoint and comment (4.3738ms)
+✔ BCF import rejects unsupported versions and leaves existing project issues untouched (1.8221ms)
+✔ every file in the source that can cancel something is in the cancel register or classified as view-only, and every registered file still can (78.9589ms)
+✔ every operation that stores the person's work is covered by a test that mentions cancelling or aborting, or is on the explicit untested list (1.7229ms)
+✔ cancelling the material scan or the AI review reaches the saved register only through a guard that throws first (pinned in the source) (0.4362ms)
+✔ a staged restore can be cancelled only before it starts writing, and cancelling touches neither the project records nor the journal history (3.0922ms)
+✔ a cancelled bill of materials build keeps the previous snapshot, in memory and after it is saved and read back (19.1286ms)
+✔ a cancelled CAD conversion never reaches the converter, and an import preview writes nothing until it is applied (3.2056ms)
+✔ a project backup file: every hostile text is refused with an Error, and nothing is written (9.462ms)
+✔ a portable archive: empty, tiny, random, truncated and non-archive files are refused with an Error (5.4474ms)
+✔ the other files a person opens: the material register backup, takeoff backup, saved design, DXF, site and plan are refused or read as nothing, never written (5.1029ms)
+✔ every source file that gives the person a file chooser is in the file-entry register with its parser and its hostile-file cover, and every registered file still has one (71.4126ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 730.001

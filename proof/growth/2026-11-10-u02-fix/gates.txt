@@ -1,0 +1,8 @@
+U-02 fixes (2026-11-10): the gates on the committed fix tree; chains/chain-u02fix-gates.sh.
+commit under test: 1243cb5d9ea288c1f270c7ee20c20c05500cf617 (branch feature/fix-u02-palette-1110, five code commits on the wave 135 tip 5ae85a549); git status under src and scripts after the run: clean
+npx tsc --noEmit                         exit 0
+node scripts/run-src-tests.mjs           exit 0: 16 batches, 6445 tests, 6444 pass, 0 fail, 1 skipped, 0 cancelled (paletteCommands.test.ts is registered already: no new suite path, manifest untouched)
+planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industries, public-assets, coordination, workflows, validate)   exit 0: tests 70, pass 70, fail 0
+npm run build                            exit 0 (.vercel removed afterwards)
+The 14 new tests of this delivery appear as passing, by exact name, in the src-tests log: 14 of 14.
+Not run: the Q-02 smoke gate (90 screens); the native shutdown gate; any real device.

@@ -1,0 +1,34 @@
+/* U-05 (F1, focus not obscured): at desktop widths the closed Live assistant launcher covers the right end of the bottom row. On every screen without a right-hand column (Drawings, Design,
+   Design > Architectural workspace, Visualise) the closed Diagnostics strip runs the whole width under it, and its toggle, pushed to the right end by the 'Report a problem' button's
+   margin-right: auto (supportReport.css), lay wholly under the launcher: a keyboard user who tabbed to it saw nothing. The toggle now sits beside 'Report a problem' at the left end, as it already
+   does on tablet (workspace-shell.css, max-width: 940px). The launcher stays where it is. This is a separate sheet so that the sheets that own the launcher (assistantPanel.css, assistantRail.css),
+   the strip (workspacePanels.css, workspace-shell.css, supportReport.css) and WorkspaceDiagnostics.tsx are not edited; its selectors are one class more specific than the rule they replace.
+   The breakpoint is the one the launcher's desktop block uses (assistantPanel.css, min-width: 941px). The open strip (data-expanded="true") is above the launcher and is not touched. */
+@media (min-width: 941px) {
+  .workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar { justify-content: flex-start; }
+  .workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar .workspace-report-problem { margin-right: 0; }
+}
+
+/* Narrow-width follow-up (F9 and F10 of the U-05 fixes). At 940 px and under, the Takeoff and Settings columns hold a block that cannot shrink (min-height: 100%, workspacePanels.css) in a column that does not scroll at tablet
+   width, so the closed strip lay wholly below the viewport, out of reach of a touch, and an opened strip grew downward past the edge with its toggle under the closed Live assistant launcher, where a tap could not close it. The strip is pinned
+   to the bottom of its column: always in view, and an opened strip grows upward over the content, as it already did on Drawings. Where the content already leaves room (Drawings and the other screens) the strip is at the bottom anyway and
+   the rule changes nothing. Its selector is one class more specific than workspacePanels.css's `position: relative` for the strip. 940 px is the tablet bottom row's own breakpoint (workspace-shell.css). */
+@media (max-width: 940px) {
+  .workspace-rails .studio-main > .workspace-diagnostics { position: sticky; bottom: 0; z-index: 12; }
+}
+
+/* Narrow-width follow-up (F11 of the U-05 fixes). At 440 px and under the closed strip's two buttons need 201 px and the bar leaves them half the width minus 8 px (152 px at 320 wide, 172 at 360, 187 at 390, 199 at 414), so the Diagnostics
+   toggle lay under the closed Live assistant launcher (10 of 25 points visible at 320, 15 at 360, 20 at 375 and 390). Both buttons take less padding, the toggle a tighter gap between its label and its chevron, and the Report label may shrink to
+   an ellipsis when the room is short (its accessible name stays whole); a button stays 44 px tall and at least 80 px wide. Closed strip only: the opened strip has the whole width. */
+@media (max-width: 440px) {
+  .workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar .workspace-report-problem { padding-inline: 6px; flex: 0 1 auto; min-width: 0; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: calc(var(--workspace-bottom-bar-height) - 1px); }
+  .workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar .workspace-diagnostics-toggle { padding-inline: 6px; gap: 4px; }
+}
+
+/* Narrow-width follow-up (F10 on Settings at tablet width). The Settings panel is position: absolute, z-index 30, width var(--right-menu-width) (320 px at 834 wide, workspacePanels.css) and lay over the right part of an opened strip, whose toggle spans x 451 to 822
+   at 834 wide: only its left 63 px (5 of 25 points) could be tapped. While the panel is open the strip is capped at the panel's left edge: max-width is the viewport width minus the panel's own width variable minus 12px, the strip's left gutter (its left edge is
+   x = 12 whether that comes from the column's padding or from the inline margin-left the studio sets). A cap on max-width is the one thing that works here: the studio also sets an inline width (810px) on the strip, which no rule can override without !important, and a
+   margin-right does nothing against it. Between 761 and 940 px only: at 760 px and under the panel is a full-width sheet over the whole lower area (workspacePanels.css), which this sheet leaves as it is. */
+@media (min-width: 761px) and (max-width: 940px) {
+  .workspace-rails:has(.workspace-settings) .studio-main > .workspace-diagnostics { max-width: calc(100vw - var(--right-menu-width, 400px) - 12px); }
+}
