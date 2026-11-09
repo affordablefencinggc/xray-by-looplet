@@ -1,0 +1,110 @@
+{
+  "schema": "xray.u11.preferences-keep-geometry/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "startedAt": "2026-11-07T20:54:28.313Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "a calibrated drawing with one measured run of about 20 m, before any preference is changed",
+      "file": "runs/desktop-1280x800/01-measured-before-preferences.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 101317,
+      "sha256": "9eb17c3577ba90735815cc2e403a21fb68ee225149b2f67c413ab8b7f7b22d37"
+    },
+    {
+      "kind": "Settings after the theme, menu widths and measurement display preferences were changed",
+      "file": "runs/desktop-1280x800/02-preferences-changed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92002,
+      "sha256": "fba320d34e1ead7ce1ab46f9346fcd37f489880275094359aa348d4eecfec44f"
+    },
+    {
+      "kind": "after changing preferences and reloading, the measured drawing is the same",
+      "file": "runs/desktop-1280x800/03-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 105576,
+      "sha256": "e0cf04121be19b45bd00620c73d529b0375f4aed3a78e4fad41e438e81487332"
+    },
+    {
+      "kind": "a calibrated drawing with one measured run of about 20 m, before any preference is changed",
+      "file": "runs/tablet-834x1112/01-measured-before-preferences.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 65833,
+      "sha256": "2175488e7b6108a39115f09a8bed841872daa94cf067f918547e4865e87f991f"
+    },
+    {
+      "kind": "Settings after the theme, menu widths and measurement display preferences were changed",
+      "file": "runs/tablet-834x1112/02-preferences-changed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 90604,
+      "sha256": "ccbfbecc265c44be8872247025bb511362f5f04710165ffd59cd6c98c527241c"
+    },
+    {
+      "kind": "after changing preferences and reloading, the measured drawing is the same",
+      "file": "runs/tablet-834x1112/03-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 67446,
+      "sha256": "600dac8b782d95a7e24d103eb977cc7c4d8113ff23dfd362dec82107d95f6f99"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "fdddc307e44bab8ec019219dc195118fd1c72e81",
+    "subject": "docs(register): wave 103: U-09 and Q-12 re-assessed in a browser, C-08 S1 to S4 dimensions proved in a browser; all stay partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "preferences": "theme, menu widths and 3 measurement toggles changed: run 20 m, scale and the saved record unchanged, also after reload"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "preferences": "theme, menu widths and 3 measurement toggles changed: run 20.000000706062224 m, scale and the saved record unchanged, also after reload"
+      }
+    }
+  ],
+  "finishedAt": "2026-11-07T20:55:19.179Z"
+}

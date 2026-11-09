@@ -1,0 +1,299 @@
+{
+  "schema": "xray.ux.units-estimate/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "expectRed": false,
+  "startedAt": "2026-11-07T20:55:55.279Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-18-audit-to-az/fixtures/rotation-calibration-two-sheet-synthetic.pdf",
+    "bytes": 2594,
+    "sha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2"
+  },
+  "source": {
+    "commit": "fdddc307e44bab8ec019219dc195118fd1c72e81",
+    "subject": "docs(register): wave 103: U-09 and Q-12 re-assessed in a browser, C-08 S1 to S4 dimensions proved in a browser; all stay partial; 100 of 375 verified",
+    "srcChanges": ""
+  },
+  "input": "real file chooser, Playwright locator clicks, page.mouse picks on the drawing canvas, keyboard typing; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "fence-per-ft-saved-per-m",
+          "pass": true,
+          "offer": "Boundary fence: 13.12 ft",
+          "filled": {
+            "quantity": "13.12336",
+            "unit": "ft"
+          },
+          "line": "Boundary fence 13.12 ft \u00d7 13.716 = AUD 180.00 \u00b7 tax excluded Typed rate: Boundary fence (m) \u00b7 revision 1 \u00b7 Entered by the estimator \u00b7 effective 2026-11-08 Typed in X-Ray on 2026-11-08; not from a supp",
+          "stored": [
+            {
+              "quantity": "4",
+              "unit": "m",
+              "rate": 45,
+              "amount": "180.00",
+              "book": "Typed rate: Boundary fence (m)"
+            }
+          ]
+        },
+        {
+          "id": "slab-per-sqft-saved-per-m2",
+          "pass": true,
+          "line": "Slab 100.00 sq ft \u00d7 2.50 = AUD 250.00 \u00b7 tax excluded Typed rate: Slab (m2) \u00b7 revision 1 \u00b7 Entered by the estimator \u00b7 effective 2026-11-08 Typed in X-Ray on 2026-11-08; not from a supplier price sheet ",
+          "stored": [
+            {
+              "quantity": "4",
+              "unit": "m",
+              "rate": 45,
+              "amount": "180.00",
+              "book": "Typed rate: Boundary fence (m)"
+            },
+            {
+              "quantity": "9.290304",
+              "unit": "m2",
+              "rate": 26.909776,
+              "amount": "250.00",
+              "book": "Typed rate: Slab (m2)"
+            }
+          ]
+        },
+        {
+          "id": "quote-metric",
+          "pass": true,
+          "quote": "DRAFT QUOTE For review - not sent to the customer Synthetic Fencing Co Customer: Synthetic customer Site: Not recorded Reference: Q-20261108 Prepared: 2026-11-08 Valid for: 30 days from the prepared date Description Qty Unit Rate Amount Boundary fence 4 m 45.00 AUD 180.00 Slab 9.290304 m2 26.909776 AUD 250.00 Estimate - draft, not yet approved Subtotal AUD 430.00 Total AUD 430.00 Basis of this draft Price library revision: 2 - Typed rate: Boundary fence (m) revision 1 \u00b7 rate entered by the estimator, effective 2026-11-08; not from a supplier price sheet - Typed rate: Slab (m2) revision 1 \u00b7 rat"
+        },
+        {
+          "id": "back-to-metric",
+          "pass": true,
+          "line": "Boundary fence 4 m \u00d7 45.00 = AUD 180.00 \u00b7 tax excluded Typed rate: Boundary fence (m) \u00b7 revision 1 \u00b7 Entered by the estimator \u00b7 effective 2026-11-08 Typed in X-Ray on 2026-11-08; not from a supplier p"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-typed-form-imperial.png",
+          "label": "Imperial: the typed-rate form asks for feet and says the line is saved metric",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 116892,
+          "sha256": "b3343056eced779e9b6fb64e199fabc5e1e0fe54173c9eb7f1633628a197b91c",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/01b-offer-filled-in-feet.png",
+          "label": "Boundary fence chosen from the takeoff: 13.12336 ft filled in",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 116231,
+          "sha256": "169bb3273fe1c9cfc8a7cf28918b0efa0c93b5edd27aa30c1fc7efd0f66be72e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-fence-line-imperial.png",
+          "label": "The line in feet: 13.12 ft x 13.716 = AUD 180.00, still matching the takeoff",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 128419,
+          "sha256": "b07297d83f2c1185d4ac7e80bad1e87e27f49c9963393699886106736adacde3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-slab-line-imperial.png",
+          "label": "A line typed per sq ft: 100.00 sq ft x 2.50 = AUD 250.00",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 128233,
+          "sha256": "d8cf57b1e203924380b397c23e32dfb8529e8092529ff135523e79677471a473",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-quote-says-metric.png",
+          "label": "The draft quote section says it lists the saved metric figures",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 141310,
+          "sha256": "7646c328abe27e340b8112d1697e3a5fcedee493f19a6ae802510006716a4613",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-back-to-metric.png",
+          "label": "Back to metric: 4 m x 45.00 = AUD 180.00",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 126739,
+          "sha256": "d331ecee8b41139b386d61e51a436b451bbec4aea266356cea5ba9be731b3045",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "offers": [
+        "Type it myself",
+        "Boundary fence: 13.12 ft"
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "fence-per-ft-saved-per-m",
+          "pass": true,
+          "offer": "Boundary fence: 13.12 ft",
+          "filled": {
+            "quantity": "13.12336",
+            "unit": "ft"
+          },
+          "line": "Boundary fence 13.12 ft \u00d7 13.716 = AUD 180.00 \u00b7 tax excluded Typed rate: Boundary fence (m) \u00b7 revision 1 \u00b7 Entered by the estimator \u00b7 effective 2026-11-08 Typed in X-Ray on 2026-11-08; not from a supp",
+          "stored": [
+            {
+              "quantity": "4",
+              "unit": "m",
+              "rate": 45,
+              "amount": "180.00",
+              "book": "Typed rate: Boundary fence (m)"
+            }
+          ]
+        },
+        {
+          "id": "slab-per-sqft-saved-per-m2",
+          "pass": true,
+          "line": "Slab 100.00 sq ft \u00d7 2.50 = AUD 250.00 \u00b7 tax excluded Typed rate: Slab (m2) \u00b7 revision 1 \u00b7 Entered by the estimator \u00b7 effective 2026-11-08 Typed in X-Ray on 2026-11-08; not from a supplier price sheet ",
+          "stored": [
+            {
+              "quantity": "4",
+              "unit": "m",
+              "rate": 45,
+              "amount": "180.00",
+              "book": "Typed rate: Boundary fence (m)"
+            },
+            {
+              "quantity": "9.290304",
+              "unit": "m2",
+              "rate": 26.909776,
+              "amount": "250.00",
+              "book": "Typed rate: Slab (m2)"
+            }
+          ]
+        },
+        {
+          "id": "quote-metric",
+          "pass": true,
+          "quote": "DRAFT QUOTE For review - not sent to the customer Synthetic Fencing Co Customer: Synthetic customer Site: Not recorded Reference: Q-20261108 Prepared: 2026-11-08 Valid for: 30 days from the prepared date Description Qty Unit Rate Amount Boundary fence 4 m 45.00 AUD 180.00 Slab 9.290304 m2 26.909776 AUD 250.00 Estimate - draft, not yet approved Subtotal AUD 430.00 Total AUD 430.00 Basis of this draft Price library revision: 2 - Typed rate: Boundary fence (m) revision 1 \u00b7 rate entered by the estimator, effective 2026-11-08; not from a supplier price sheet - Typed rate: Slab (m2) revision 1 \u00b7 rat"
+        },
+        {
+          "id": "back-to-metric",
+          "pass": true,
+          "line": "Boundary fence 4 m \u00d7 45.00 = AUD 180.00 \u00b7 tax excluded Typed rate: Boundary fence (m) \u00b7 revision 1 \u00b7 Entered by the estimator \u00b7 effective 2026-11-08 Typed in X-Ray on 2026-11-08; not from a supplier p"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-typed-form-imperial.png",
+          "label": "Imperial: the typed-rate form asks for feet and says the line is saved metric",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 82498,
+          "sha256": "b65a56c2e474e5a707c3512e5130e8929a4f964cfccdc63fa97ecb12a1fa7431",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/01b-offer-filled-in-feet.png",
+          "label": "Boundary fence chosen from the takeoff: 13.12336 ft filled in",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 81687,
+          "sha256": "bb9c3021ea345b052aefd946080b972df47c8313a4e234f559eb5ee39820e83e",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-fence-line-imperial.png",
+          "label": "The line in feet: 13.12 ft x 13.716 = AUD 180.00, still matching the takeoff",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 98734,
+          "sha256": "c0dd94d53d5093ad8cc315d871c5ef89fe2d0f49d136ca41821f07561f14b46b",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-slab-line-imperial.png",
+          "label": "A line typed per sq ft: 100.00 sq ft x 2.50 = AUD 250.00",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 98995,
+          "sha256": "068b33ec7d1cb3f4b5afe7ae592f1d2a8a10113313b186ae3bd82a02072210a8",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-quote-says-metric.png",
+          "label": "The draft quote section says it lists the saved metric figures",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 101338,
+          "sha256": "b9f4e9f7b9edae3cc96ed656cb043c11e20b5b22903e24ce9545c4f968ae4ecb",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-back-to-metric.png",
+          "label": "Back to metric: 4 m x 45.00 = AUD 180.00",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 87474,
+          "sha256": "e280be00ef0b80e88409901fa588e26ce70402fdf5af7283219b6d6958f4e226",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "offers": [
+        "Type it myself",
+        "Boundary fence: 13.12 ft"
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [],
+  "finishedAt": "2026-11-07T20:56:26.929Z",
+  "result": "PASS"
+}
