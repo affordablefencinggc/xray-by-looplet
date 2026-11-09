@@ -238,3 +238,57 @@ test("the Settings width rule follows the panel's own width variable and the 760
   assert.match(panels, /@media \(max-width: 760px\) \{[^@]*\.workspace-settings \{\s*width: 100%;/);
   assert.ok(specificity(SETTINGS_STRIP) > specificity(".workspace-rails .studio-main > .workspace-diagnostics"), "the Settings rule is stronger than the narrow pin");
 });
+
+// F12 (2026-11-10, chief GO after the F12 analysis, proof/growth/2026-11-10-f12-analysis): on Design > Sketch & redesign > Source annotations the plan canvas toolbar (IsoCanvas.tsx, position: absolute; bottom: 5px in the plan preview) lay
+// below the edge of its own scrolling column, because the preview keeps a minimum height of clamp(360px, 66vh, 640px) with flex-shrink: 0 whatever room the banners above it leave. At 834x1112, 940x1100 and 941x1100 with an uncalibrated drawing
+// all eight toolbar buttons read 0 of 25 (in the strip's row, under the strip, the launcher and the status light); at 768x1024 the toolbar was below the fold. A new sheet lets the preview shrink into the room the column has left, on portrait
+// tablets only. The 1155 px is derived, not chosen: today's banner stack above the plan (the two uncalibrated banners, 120 px) and the toolbar row put the toolbar's bottom at about 1111 px, and it clears the 45 px strip row only from a window
+// 1156 px tall (820x1180 clear, 834x1112 not). Change the banners and the number must be re-derived: the pin below goes red on purpose.
+const PLAN_FIT_MEDIA = "@media (orientation: portrait) and (min-width: 761px) and (max-height: 1155px)";
+const PLAN_PREVIEW = '.workspace-rails[data-pane="sketch"] .workspace-central-content > .measure-document-preview';
+const stripComments = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, "");
+
+test("F12: styles.css imports the plan toolbar sheet among its imports, before any rule", () => {
+  const styles = css("../styles.css");
+  const at = styles.indexOf('@import "./studio/planToolbarReach.css";');
+  assert.ok(at >= 0, "imported");
+  const firstRule = styles.search(/^[^@\s/][^\n]*\{/m);
+  assert.ok(at < firstRule, "an @import must come before the first rule or the browser ignores it");
+});
+
+test("F12: on a portrait tablet the plan preview on Design fits the room the column has left", () => {
+  const sheet = css("./planToolbarReach.css");
+  assert.deepEqual([...stripComments(sheet).matchAll(/@media ([^{]+) \{/g)].map((m) => "@media " + m[1]), [PLAN_FIT_MEDIA], "one media block, portrait tablets only: not phone widths (760 and under), not landscape, not tall windows");
+  const rules = rulesIn(blockOf(stripComments(sheet), PLAN_FIT_MEDIA).text);
+  assert.equal(rules.length, 1, "one rule");
+  assert.deepEqual(rules[0].selectors, [PLAN_PREVIEW], "scoped to the sketch pane's plan preview, a direct child of the scrolling column");
+  assert.match(rules[0].body, /flex:\s*1 1 0;/);
+  assert.match(rules[0].body, /flex-shrink:\s*1;/);
+  const floor = Number((rules[0].body.match(/min-height:\s*(\d+)px;/) ?? [])[1]);
+  assert.ok(floor >= 200 && floor <= 240, `the plan keeps at least 200 px (the rule's floor is ${floor} px)`);
+});
+
+test("F12: the rule is stronger than the two rules it replaces, and both are still there", () => {
+  const panels = css("./workspacePanels.css");
+  assert.match(panels, /\.workspace-rails \.measure-document-preview \{ flex-shrink: 0; \}/, "the preview does not shrink on the tip");
+  assert.match(css("../styles.css"), /\.measure-document-preview \{ flex: 1; min-height: clamp\(360px, 66vh, 640px\); \}/, "the preview's minimum height follows 66vh on the tip");
+  assert.ok(specificity(PLAN_PREVIEW) > specificity(".workspace-rails .measure-document-preview"), "stronger than flex-shrink: 0");
+  assert.ok(specificity(PLAN_PREVIEW) > specificity(".measure-document-preview"), "stronger than the minimum height");
+});
+
+test("F12: the 1155 px ground still holds: two uncalibrated banners, a 5 px toolbar offset, a 45 px strip row", () => {
+  const studio = readFileSync(new URL("./Studio.tsx", import.meta.url), "utf8");
+  const lines = studio.split("\n");
+  const first = lines.findIndex((l) => l.includes("<strong>Calibrate this source before drawing</strong>"));
+  assert.ok(first >= 0, "the calibrate banner is still there");
+  assert.ok(lines[first].includes('className="integrity-notice"'), "as an integrity notice row");
+  assert.ok(lines[first + 1].includes('className="integrity-notice"') && lines[first + 1].includes("<strong>Sketching paused " + String.fromCharCode(183) + " drawing lineage needs attention</strong>"), "the lineage banner is the next row");
+  assert.ok(!lines[first + 2].includes('className="integrity-notice"') && !lines[first - 1].includes('className="integrity-notice"'), "exactly two banners in that run: if they are merged or one is added, re-derive 1155 with proof/growth/2026-11-10-f12-analysis/probe/toolbar-reach.mjs and change it here and in the sheet");
+  assert.match(css("./workspacePanels.css"), /\.workbench \.canvas-toolbar \{[^}]*bottom: 5px;/, "the toolbar's own offset from the preview's bottom edge");
+  assert.match(css("./assistantPanel.css"), /--workspace-bottom-bar-height: 45px;/, "the strip's row");
+  const comments = [...css("./planToolbarReach.css").matchAll(/\/\*[\s\S]*?\*\//g)].map((m) => m[0]).join(" ");
+  assert.match(comments, /1155/, "the sheet's comment names the number (the media condition has it too, so the comment is what is read)");
+  assert.match(comments, /two uncalibrated banners/, "and its ground");
+  assert.match(comments, /120 px/, "with the banner height");
+  assert.match(comments, /45 px strip row/, "and the strip row it must clear");
+});
