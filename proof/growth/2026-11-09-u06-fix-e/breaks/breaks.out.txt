@@ -1,0 +1,45 @@
+U-06 fixes: breaks on purpose (tests mirrored into a temp folder; src/ untouched). Source hashes at start: touchTargets.test.ts 86dfcb484f8f, styles.css 2d4d86d70a87, architect.css 17e499019e5a, nextSteps.css 25069c3c181c, workspacePanels.css cfab2418bd1c, takeoffClassification.css 1640c0a86776
+as expected | control: no change | 8 passed, 0 failed
+as expected | the style sheet as on the tip before the fix (79c416509) | 4 passed, 4 failed: the Choose box of a measurement row is at least 24 px on bot / on a narrow screen the header actions wrap inside the header / in both single-column layouts the review panels take the hei / the narrow block does not hide header actions that the works
+      assertion: 'the Choose box is 18 px wide, under the 24 px minimum'
+      assertion: 'the row of four actions wraps'
+      assertion: '761 to 940 px: the two panels reset their minimum height, or the readiness list is printed over the next heading'
+      assertion: 'all four actions show on a phone, so no rule here hides the first three'
+as expected | the style sheet with (a) and (c) but not (e) (2fc69edee) | 7 passed, 1 failed: in both single-column layouts the review panels take the hei
+      assertion: '761 to 940 px: the two panels reset their minimum height, or the readiness list is printed over the next heading'
+as expected | (e): the reset removed from the 761 to 940 px block | 7 passed, 1 failed: in both single-column layouts the review panels take the hei
+      assertion: '761 to 940 px: the two panels reset their minimum height, or the readiness list is printed over the next heading'
+as expected | (e): the reset removed from the 760 px block | 7 passed, 1 failed: in both single-column layouts the review panels take the hei
+      assertion: '760 px and under: the two panels reset their minimum height, or the readiness list is printed over the next heading'
+as expected | (e): 100% instead of auto in the 761 to 940 px block | 7 passed, 1 failed: in both single-column layouts the review panels take the hei
+      assertion: '761 to 940 px: the two panels reset their minimum height, or the readiness list is printed over the next heading'
+as expected | (e): 100% instead of auto in the 760 px block | 7 passed, 1 failed: in both single-column layouts the review panels take the hei
+      assertion: '760 px and under: the two panels reset their minimum height, or the readiness list is printed over the next heading'
+as expected | (e): the reset only for the first panel in the 760 px block | 7 passed, 1 failed: in both single-column layouts the review panels take the hei
+      assertion: '760 px and under: the two panels reset their minimum height, or the readiness list is printed over the next heading'
+as expected | (e): the two-column rule loses its min-height: 100% (the columns would no longer be equal) | 7 passed, 1 failed: the two-column review layout keeps equal-height panels
+      assertion: 'the panels still fill the row height side by side'
+as expected | Choose box: min-width removed | 7 passed, 1 failed: the Choose box of a measurement row is at least 24 px on bot
+      assertion: 'the Choose box is 18 px wide, under the 24 px minimum'
+as expected | Choose box: min-height removed | 7 passed, 1 failed: the Choose box of a measurement row is at least 24 px on bot
+      assertion: 'the Choose box is 18 px tall, under the 24 px minimum'
+as expected | Choose box: 23 px instead of 24 | 7 passed, 1 failed: the Choose box of a measurement row is at least 24 px on bot
+      assertion: 'the Choose box is 23 px wide, under the 24 px minimum'
+as expected | Choose box: the override rule deleted | 7 passed, 1 failed: the Choose box of a measurement row is at least 24 px on bot
+      assertion: 'the Choose box is 18 px wide, under the 24 px minimum'
+as expected | header: flex-wrap removed | 7 passed, 1 failed: on a narrow screen the header actions wrap inside the header
+      assertion: 'the row of four actions wraps'
+as expected | header: max-width removed | 7 passed, 1 failed: on a narrow screen the header actions wrap inside the header
+      assertion: 'the row cannot be wider than the header'
+as expected | header: max-width is the screen (calc(100vw - 20px)), which was measured to put Settings over the collapse handle | 7 passed, 1 failed: on a narrow screen the header actions wrap inside the header
+      assertion: 'the row cannot be wider than the header'
+as expected | header: shrinking switched off again (flex: 0 0 auto) | 7 passed, 1 failed: on a narrow screen the header actions wrap inside the header
+      assertion: "a row that cannot shrink is cut off by the page's hidden horizontal overflow"
+as expected | header: the rule that hides the first three actions put back | 7 passed, 1 failed: the narrow block does not hide header actions that the works
+      assertion: 'all four actions show on a phone, so no rule here hides the first three'
+as expected | header: the whole .studio-header-actions rule deleted from the narrow block (braces stay balanced) | 6 passed, 2 failed: on a narrow screen the header actions wrap inside the header / the narrow block does not hide header actions that the works
+      assertion: 'the narrow-screen block that styles the header actions exists'
+      assertion: 'the narrow-screen block that styles the header actions exists'
+as expected | outcome by another route: the T-14 rule says 24 px and the override is deleted | 8 passed, 0 failed
+Source hashes at the end are the same as at the start: true
+ALL 20 runs as expected (the control passes 8 of 8; the tip before the fix is caught by the four new tests of the fix; the sheet without (e) by the (e) test alone; every break is caught by the test named for it; the other route stays green)

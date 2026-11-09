@@ -10,12 +10,13 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const lines = [];
 const say = (t = "") => { lines.push(t); console.log(t); };
-const phases = ["red", "green"];
+const phases = ["red", "green", "e"]; // red: the tip; green: the fix of (a) and (c); e: the fix with (e) added (2026-11-09-u06-fix-e)
 const summary = {};
 for (const phase of phases) {
-  const dir = join(here, "..", "..", `2026-11-08-u06-fix-${phase}`, "browser");
+  const folder = phase === "e" ? "2026-11-09-u06-fix-e" : `2026-11-08-u06-fix-${phase}`;
+  const dir = join(here, "..", "..", folder, "browser");
   const files = readdirSync(dir).filter((f) => new RegExp(`^u06-collect-${phase}-.*\\.json$`).test(f)).sort();
-  say(`=== ${phase.toUpperCase()}: ${files.length} result file(s) in 2026-11-08-u06-fix-${phase}/browser`);
+  say(`=== ${phase.toUpperCase()}: ${files.length} result file(s) in ${folder}/browser`);
   for (const file of files) {
     const j = JSON.parse(readFileSync(join(dir, file), "utf8"));
     say(`  ${file}: ${j.result} at commit ${String(j.source?.commit).slice(0, 9)}; uncommitted changes to the fix files: ${JSON.stringify(j.source?.changes ?? "")}`);
@@ -39,7 +40,7 @@ for (const phase of phases) {
   }
   say();
 }
-say("=== BEFORE (red, tip 79c416509) and AFTER (green, the fix) per viewport, totals over the nine scanned screens");
+say("=== BEFORE (red, tip 79c416509), AFTER (a) and (c) (green) and AFTER (a), (c) and (e) (e) per viewport, totals over the nine scanned screens");
 say("viewport".padEnd(20) + "phase".padEnd(7) + "steps".padEnd(8) + "HARD-clipped".padEnd(14) + "swipeable".padEnd(11) + "<24px".padEnd(8) + "covered".padEnd(9) + "screens clean by the cited rule");
 for (const [viewport, byPhase] of Object.entries(summary)) {
   for (const phase of phases) {

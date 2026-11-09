@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: the architectural view toggles are at least 24 px tall
+ok 1 - the architectural view toggles are at least 24 px tall
+  ---
+  duration_ms: 1.5809
+  type: 'test'
+  ...
+# Subtest: the Drawings next-step controls meet the 44 px touch target
+ok 2 - the Drawings next-step controls meet the 44 px touch target
+  ---
+  duration_ms: 0.9733
+  type: 'test'
+  ...
+# Subtest: the floating plan toolbar wraps and stays inside its pane
+ok 3 - the floating plan toolbar wraps and stays inside its pane
+  ---
+  duration_ms: 0.8548
+  type: 'test'
+  ...
+# Subtest: the Choose box of a measurement row is at least 24 px on both sides, whatever width and height the T-14 rule gives it
+ok 4 - the Choose box of a measurement row is at least 24 px on both sides, whatever width and height the T-14 rule gives it
+  ---
+  duration_ms: 0.9666
+  type: 'test'
+  ...
+# Subtest: on a narrow screen the header actions wrap inside the header instead of running off the edge
+ok 5 - on a narrow screen the header actions wrap inside the header instead of running off the edge
+  ---
+  duration_ms: 0.4381
+  type: 'test'
+  ...
+# Subtest: in both single-column layouts the review panels take the height of their content, not 100% of their grid area
+not ok 6 - in both single-column layouts the review panels take the height of their content, not 100% of their grid area
+  ---
+  duration_ms: 1.6038
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-editor\\src\\studio\\touchTargets.test.ts:76:1'
+  failureType: 'testCodeFailure'
+  error: '761 to 940 px: the two panels reset their minimum height, or the readiness list is printed over the next heading'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    @media (min-width: 761px) and (max-width: 940px) {
+      .studio-layout { grid-template-columns: minmax(0, 1fr) !important; }
+      .studio-right-rail { display: none; }
+      .measure-workspace,
+      .review-workspace { grid-template-columns: minmax(0, 1fr); }
+      .review-workspace .review-blockers { border-right: 0; border-bottom: 1px solid var(--color-line); }
+      .measure-inspector { overflow: visible; }
+    }
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/touchTargets.test.ts:80:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: the two-column review layout keeps equal-height panels
+ok 7 - the two-column review layout keeps equal-height panels
+  ---
+  duration_ms: 0.1274
+  type: 'test'
+  ...
+# Subtest: the narrow block does not hide header actions that the workspace sheet shows again
+ok 8 - the narrow block does not hide header actions that the workspace sheet shows again
+  ---
+  duration_ms: 0.3112
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 7
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 477.5254

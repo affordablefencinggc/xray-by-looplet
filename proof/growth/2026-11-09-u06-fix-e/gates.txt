@@ -1,0 +1,7 @@
+U-06 fixes, item (e): the gates on the committed tree with (e), merged with the wave 125 tip ccbab7409 (2026-11-09), script chains/chain-u06e-gates.sh run by chains/chain-u06e.sh.
+commit under test: 00d3e6e681eda569518c8dc80e14db4293fb7490 (feature/fix-u06-touch-1108); git status under src and scripts: clean (the chain script refuses to start otherwise).
+npx tsc --noEmit                         exit 0
+node scripts/run-src-tests.mjs           exit 0: 16 batches, 6396 tests, 6395 pass, 0 fail, 1 skipped, 0 cancelled (touchTargets.test.ts is registered already: no new suite path, manifest untouched)
+planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industries, public-assets, coordination, workflows, validate)   exit 0: 70 tests, 70 pass, 0 fail
+npm run build                            exit 0 (.vercel removed afterwards)
+Not run: the Q-02 smoke gate (90 screens); the native shutdown gate; any real device.
