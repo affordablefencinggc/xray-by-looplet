@@ -1,0 +1,457 @@
+{
+  "schema": "xray.i04-bcf-deep/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "green",
+  "startedAt": "2026-11-09T17:50:20.927Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "94d8ebbedab155ec6f90a464273a5a549e9c7524",
+    "subject": "proof(I-04): analysis start: cited BCF journey passes unchanged on the tip, moved-words and renamed-words searches, independent BCF and IFC readers, second-application fixtures, new journey, eight break predictions written before any red run",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "stage": "S0",
+          "id": "the-demonstration-is-loaded",
+          "pass": true,
+          "detail": "walls 5, openings 3; project \"Courtyard studio / demonstration\""
+        },
+        {
+          "stage": "S1",
+          "id": "the-topic-was-created-with-five-referenced-parts-and-a-comment",
+          "pass": true,
+          "detail": "parts offered: 11; ticked by real clicks: Include Ground (storey), Include Wall 3, Include D01, Include Ground slab, Include Main roof"
+        },
+        {
+          "stage": "S2",
+          "id": "the-BCF-archive-is-version-2.1-with-one-topic-one-viewpoint-and-five-selected-components",
+          "pass": true,
+          "detail": "version 2.1; 1 topic; 1 viewpoint file; 5 selected components; 4 entries; download named Courtyard-studio-demonstration-issues.bcf"
+        },
+        {
+          "stage": "S3",
+          "id": "the-BCF-header-names-the-IFC-project-by-the-GlobalId-the-IFC-file-gives-it",
+          "pass": true,
+          "detail": "BCF Header/File IfcProject 0wUeYpqFcVkehRF_9$g2v3; IFC project GlobalId 0wUeYpqFcVkehRF_9$g2v3"
+        },
+        {
+          "stage": "S3",
+          "id": "every-selected-component-is-the-GlobalId-of-an-element-in-the-IFC-file",
+          "pass": true,
+          "detail": "5 selected in the BCF, 5 of them are GlobalIds in the IFC file"
+        },
+        {
+          "stage": "S3",
+          "id": "each-selected-component-is-the-same-part-in-the-IFC-file-by-name-and-design-id",
+          "pass": true,
+          "detail": "storey, Wall 3, D01, slab and roof: each BCF IfcGuid equals the GlobalId web-ifc reads for the element with that design id (or storey name)"
+        },
+        {
+          "stage": "S3",
+          "id": "the-camera-looks-straight-down-from-above-the-model-with-north-up",
+          "pass": true,
+          "detail": "OrthogonalCamera; direction {\"X\":0,\"Y\":0,\"Z\":-1}; up {\"X\":0,\"Y\":1,\"Z\":0}; height 12.600000000000001 m over a model top of 2.7 m"
+        },
+        {
+          "stage": "S3",
+          "id": "the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+          "pass": false,
+          "detail": "camera x,y = 4.5, 3 m; the IFC file's walls and slab span x -0.08 to 9.08 and y -6.08 to 0.08 m (centre 4.50, -3.00): 6.00 m apart in y"
+        },
+        {
+          "stage": "S3",
+          "id": "the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+          "pass": false,
+          "detail": "a square of side ViewToWorldScale 9.9 m centred on the camera spans x -0.45 to 9.45, y -1.95 to 7.95 m; the model spans x -0.08 to 9.08, y -6.08 to 0.08 m (the most generous reading of the scale)"
+        },
+        {
+          "stage": "S3",
+          "id": "the-camera-centre-is-the-design-plan-centre-as-the-2026-10-30-reader-asserts",
+          "pass": true,
+          "detail": "camera 4.5, 3 m; the cited read_bcf.py asserts X 4.5, Y 3.0 as 'checked by hand'"
+        },
+        {
+          "stage": "S4",
+          "id": "a-package-written-with-xml-namespace-declarations-is-accepted",
+          "pass": false,
+          "detail": "alert: \"BCF XML attribute is missing an equals sign. No imported topic replaced the project store.\"; store byte-identical"
+        },
+        {
+          "stage": "S4",
+          "id": "a-text-only-topic-with-no-viewpoint-is-refused-in-words-and-the-saved-store-is-unchanged",
+          "pass": true,
+          "detail": "alert: \"BCF topic 5b3d9c1e-1111-4a10-9f01-0000000000a2 has no viewpoint; nothing was imported. No imported topic replaced the project store.\"; store byte-identical"
+        },
+        {
+          "stage": "S4",
+          "id": "a-topic-without-a-description-is-refused-in-words-and-the-saved-store-is-unchanged",
+          "pass": true,
+          "detail": "alert: \"BCF topic description is missing from BCF markup. No imported topic replaced the project store.\"; store byte-identical"
+        },
+        {
+          "stage": "S4",
+          "id": "a-component-named-by-tool-id-only-is-refused-in-words-and-the-saved-store-is-unchanged",
+          "pass": true,
+          "detail": "alert: \"BCF selected component GlobalId must be a 22-character IFC GlobalId. No imported topic replaced the project store.\"; store byte-identical"
+        },
+        {
+          "stage": "S4",
+          "id": "a-good-topic-and-a-text-only-topic-in-one-package-is-refused-in-words-and-the-saved-store-is-unchanged",
+          "pass": true,
+          "detail": "alert: \"BCF topic 5b3d9c1e-1111-4a10-9f01-0000000000a2 has no viewpoint; nothing was imported. No imported topic replaced the project store.\"; store byte-identical"
+        },
+        {
+          "stage": "S4",
+          "id": "the-full-second-application-package-is-accepted-and-its-topic-is-listed",
+          "pass": true,
+          "detail": "imported: \"Imported 1 BCF topic: 1 new, 0 matched by GUID. Existing topic text and status were kept; missing comments, viewpoints, IFC references and files were merged.\"; topic listed: true"
+        },
+        {
+          "stage": "S4",
+          "id": "its-three-components-show-two-design-parts-and-one-unmatched-component",
+          "pass": true,
+          "detail": "the card names Wall 3: true, D01: true, and says \"Unmatched IFC component\" 1 time(s)"
+        },
+        {
+          "stage": "S4",
+          "id": "the-next-export-returns-the-second-application-markup-viewpoints-and-snapshot-byte-for-byte",
+          "pass": true,
+          "detail": "markup.bcf: identical; viewpoint-perspective.bcfv: identical; viewpoint-plan.bcfv: identical; snapshot-perspective.png: identical"
+        },
+        {
+          "stage": "S4",
+          "id": "the-first-topic-is-still-there-with-the-same-five-GlobalIds",
+          "pass": true,
+          "detail": "2 topics in the archive; first topic present with 5 components"
+        },
+        {
+          "stage": "S4",
+          "id": "a-comment-added-in-the-app-joins-the-two-original-comments-and-every-other-field-viewpoint-and-snapshot-stays",
+          "pass": true,
+          "detail": "3 comments; the two originals unchanged (guid, text, date, author, viewpoint link): true; the new one is tied to viewpoint 5b3d9c1e-2222-4a10-9f01-0000000000b2 (the topic's last: 5b3d9c1e-2222-4a10-9f01-0000000000b2); topic fields kept: true; viewpoint and snapshot bytes unchanged: true"
+        },
+        {
+          "stage": "end",
+          "id": "no-browser-errors",
+          "pass": true,
+          "detail": "no page errors or console errors"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "file": "runs/green/tablet-834x1112-S1-topic-created.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 91286,
+      "sha256": "be9de6650372f2fc58322c216050809088ae0bcdcd147f5ffdab6191407908df"
+    },
+    {
+      "file": "runs/green/tablet-834x1112-S4-second-application-topic-imported.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 92353,
+      "sha256": "9076535c99f05b1db6673ca847061d2cc89122f161ec88741735c66bdebd5c2f"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S0",
+      "id": "the-demonstration-is-loaded",
+      "pass": true,
+      "detail": "walls 5, openings 3; project \"Courtyard studio / demonstration\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "the-topic-was-created-with-five-referenced-parts-and-a-comment",
+      "pass": true,
+      "detail": "parts offered: 11; ticked by real clicks: Include Ground (storey), Include Wall 3, Include D01, Include Ground slab, Include Main roof"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S2",
+      "id": "the-BCF-archive-is-version-2.1-with-one-topic-one-viewpoint-and-five-selected-components",
+      "pass": true,
+      "detail": "version 2.1; 1 topic; 1 viewpoint file; 5 selected components; 4 entries; download named Courtyard-studio-demonstration-issues.bcf"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "the-BCF-header-names-the-IFC-project-by-the-GlobalId-the-IFC-file-gives-it",
+      "pass": true,
+      "detail": "BCF Header/File IfcProject 0wUeYpqFcVkehRF_9$g2v3; IFC project GlobalId 0wUeYpqFcVkehRF_9$g2v3"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "every-selected-component-is-the-GlobalId-of-an-element-in-the-IFC-file",
+      "pass": true,
+      "detail": "5 selected in the BCF, 5 of them are GlobalIds in the IFC file"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "each-selected-component-is-the-same-part-in-the-IFC-file-by-name-and-design-id",
+      "pass": true,
+      "detail": "storey, Wall 3, D01, slab and roof: each BCF IfcGuid equals the GlobalId web-ifc reads for the element with that design id (or storey name)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "the-camera-looks-straight-down-from-above-the-model-with-north-up",
+      "pass": true,
+      "detail": "OrthogonalCamera; direction {\"X\":0,\"Y\":0,\"Z\":-1}; up {\"X\":0,\"Y\":1,\"Z\":0}; height 12.600000000000001 m over a model top of 2.7 m"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+      "pass": false,
+      "detail": "camera x,y = 4.5, 3 m; the IFC file's walls and slab span x -0.08 to 9.08 and y -6.08 to 0.08 m (centre 4.50, -3.00): 6.00 m apart in y"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+      "pass": false,
+      "detail": "a square of side ViewToWorldScale 9.9 m centred on the camera spans x -0.45 to 9.45, y -1.95 to 7.95 m; the model spans x -0.08 to 9.08, y -6.08 to 0.08 m (the most generous reading of the scale)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "the-camera-centre-is-the-design-plan-centre-as-the-2026-10-30-reader-asserts",
+      "pass": true,
+      "detail": "camera 4.5, 3 m; the cited read_bcf.py asserts X 4.5, Y 3.0 as 'checked by hand'"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "a-package-written-with-xml-namespace-declarations-is-accepted",
+      "pass": false,
+      "detail": "alert: \"BCF XML attribute is missing an equals sign. No imported topic replaced the project store.\"; store byte-identical"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "a-text-only-topic-with-no-viewpoint-is-refused-in-words-and-the-saved-store-is-unchanged",
+      "pass": true,
+      "detail": "alert: \"BCF topic 5b3d9c1e-1111-4a10-9f01-0000000000a2 has no viewpoint; nothing was imported. No imported topic replaced the project store.\"; store byte-identical"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "a-topic-without-a-description-is-refused-in-words-and-the-saved-store-is-unchanged",
+      "pass": true,
+      "detail": "alert: \"BCF topic description is missing from BCF markup. No imported topic replaced the project store.\"; store byte-identical"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "a-component-named-by-tool-id-only-is-refused-in-words-and-the-saved-store-is-unchanged",
+      "pass": true,
+      "detail": "alert: \"BCF selected component GlobalId must be a 22-character IFC GlobalId. No imported topic replaced the project store.\"; store byte-identical"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "a-good-topic-and-a-text-only-topic-in-one-package-is-refused-in-words-and-the-saved-store-is-unchanged",
+      "pass": true,
+      "detail": "alert: \"BCF topic 5b3d9c1e-1111-4a10-9f01-0000000000a2 has no viewpoint; nothing was imported. No imported topic replaced the project store.\"; store byte-identical"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "the-full-second-application-package-is-accepted-and-its-topic-is-listed",
+      "pass": true,
+      "detail": "imported: \"Imported 1 BCF topic: 1 new, 0 matched by GUID. Existing topic text and status were kept; missing comments, viewpoints, IFC references and files were merged.\"; topic listed: true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "its-three-components-show-two-design-parts-and-one-unmatched-component",
+      "pass": true,
+      "detail": "the card names Wall 3: true, D01: true, and says \"Unmatched IFC component\" 1 time(s)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "the-next-export-returns-the-second-application-markup-viewpoints-and-snapshot-byte-for-byte",
+      "pass": true,
+      "detail": "markup.bcf: identical; viewpoint-perspective.bcfv: identical; viewpoint-plan.bcfv: identical; snapshot-perspective.png: identical"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "the-first-topic-is-still-there-with-the-same-five-GlobalIds",
+      "pass": true,
+      "detail": "2 topics in the archive; first topic present with 5 components"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "a-comment-added-in-the-app-joins-the-two-original-comments-and-every-other-field-viewpoint-and-snapshot-stays",
+      "pass": true,
+      "detail": "3 comments; the two originals unchanged (guid, text, date, author, viewpoint link): true; the new one is tied to viewpoint 5b3d9c1e-2222-4a10-9f01-0000000000b2 (the topic's last: 5b3d9c1e-2222-4a10-9f01-0000000000b2); topic fields kept: true; viewpoint and snapshot bytes unchanged: true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    }
+  ],
+  "result": "CHECKS-FAILED",
+  "observations": [
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S2",
+      "id": "the-names-of-the-two-downloads",
+      "data": {
+        "bcf": "Courtyard-studio-demonstration-issues.bcf",
+        "ifc": "architect-design.ifc",
+        "headerFilename": "Courtyard-studio-demonstration.ifc"
+      },
+      "says": "the BCF header names its IFC \"Courtyard-studio-demonstration.ifc\" (isExternal true); the IFC downloaded from the same screen is named \"architect-design.ifc\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S2",
+      "id": "what-the-BCF-report-says-it-keeps-and-does-not-carry",
+      "data": {
+        "text": "What BCF export keeps and does not carryBCF 2.1BCF 2.1 issue package: topics with their discussion and viewpoints, each viewpoint naming the IFC GlobalIds of the parts it selects (the same ids this design's IFC export writes). No model geometry, drawings or cost data.Keeps1 topic: title, description, status and type1 comment: author, date and text1 viewpoint: a plan-view camera over the design and the selected parts5 IFC part references: IFC GlobalIds, matching this design's IFC exportDoes not carry1 viewpoint snapshot picture: no picture is written beside a viewpoint: the receiving application shows the camera and selection, not the screen you saw"
+      },
+      "says": "the panel's own report: \"What BCF export keeps and does not carryBCF 2.1BCF 2.1 issue package: topics with their discussion and viewpoints, each viewpoint naming the IFC GlobalIds of the parts it selects (the same ids this design's IFC export writes). No model geometry, drawings or cost data.Keeps1 topic: title, description, status and type1 comment: author, date and text1 viewpoint: a plan-view camera over the design and the selected parts5\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "the-namespaced-package",
+      "data": {
+        "outcome": "alert",
+        "message": "BCF XML attribute is missing an equals sign. No imported topic replaced the project store.",
+        "storeUnchanged": true
+      },
+      "says": "the full package with xmlns:xsi and xmlns:xsd on its root elements: alert; the app says \"BCF XML attribute is missing an equals sign. No imported topic replaced the project store.\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "refusal-of-no-viewpoint",
+      "data": {
+        "outcome": "alert",
+        "message": "BCF topic 5b3d9c1e-1111-4a10-9f01-0000000000a2 has no viewpoint; nothing was imported. No imported topic replaced the project store.",
+        "storeUnchanged": true
+      },
+      "says": "a-text-only-topic-with-no-viewpoint: alert; the app says \"BCF topic 5b3d9c1e-1111-4a10-9f01-0000000000a2 has no viewpoint; nothing was imported. No imported topic replaced the project store.\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "refusal-of-no-description",
+      "data": {
+        "outcome": "alert",
+        "message": "BCF topic description is missing from BCF markup. No imported topic replaced the project store.",
+        "storeUnchanged": true
+      },
+      "says": "a-topic-without-a-description: alert; the app says \"BCF topic description is missing from BCF markup. No imported topic replaced the project store.\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "refusal-of-no-ifcguid",
+      "data": {
+        "outcome": "alert",
+        "message": "BCF selected component GlobalId must be a 22-character IFC GlobalId. No imported topic replaced the project store.",
+        "storeUnchanged": true
+      },
+      "says": "a-component-named-by-tool-id-only: alert; the app says \"BCF selected component GlobalId must be a 22-character IFC GlobalId. No imported topic replaced the project store.\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "refusal-of-good-and-bad",
+      "data": {
+        "outcome": "alert",
+        "message": "BCF topic 5b3d9c1e-1111-4a10-9f01-0000000000a2 has no viewpoint; nothing was imported. No imported topic replaced the project store.",
+        "storeUnchanged": true
+      },
+      "says": "a-good-topic-and-a-text-only-topic-in-one-package: alert; the app says \"BCF topic 5b3d9c1e-1111-4a10-9f01-0000000000a2 has no viewpoint; nothing was imported. No imported topic replaced the project store.\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "what-came-back-for-the-second-application-topic",
+      "data": {
+        "markup": {
+          "topic": {
+            "guid": "5b3d9c1e-1111-4a10-9f01-0000000000a1",
+            "type": "Clash",
+            "status": "Active",
+            "ReferenceLink": "https://example.invalid/issues/42",
+            "Title": "Wall 3 clashes with the services route",
+            "Priority": "High",
+            "Index": "7",
+            "CreationDate": "2026-11-02T10:15:00Z",
+            "CreationAuthor": "reviewer.one@example.invalid",
+            "ModifiedDate": "2026-11-03T08:00:00Z",
+            "ModifiedAuthor": "reviewer.two@example.invalid",
+            "DueDate": "2026-12-01T00:00:00Z",
+            "AssignedTo": "engineer@example.invalid",
+            "Stage": null,
+            "Description": "Wall and door clash with the services route (synthetic text).",
+            "Labels": [
+              "Structure",
+              "Level 1"
+            ]
+          },
+          "comments": 3,
+          "viewpoints": [
+            {
+              "guid": "5b3d9c1e-2222-4a10-9f01-0000000000b1",
+              "viewpoint": "viewpoint-perspective.bcfv",
+              "snapshot": "snapshot-perspective.png",
+              "index": "0"
+            },
+            {
+              "guid": "5b3d9c1e-2222-4a10-9f01-0000000000b2",
+              "viewpoint": "viewpoint-plan.bcfv",
+              "snapshot": null,
+              "index": "0"
+            }
+          ]
+        },
+        "camera": [
+          "PerspectiveCamera",
+          "OrthogonalCamera"
+        ]
+      },
+      "says": "after the comment the archive holds the topic with Priority High, Labels [\"Structure\",\"Level 1\"], AssignedTo engineer@example.invalid, DueDate 2026-12-01T00:00:00Z, 3 comments and viewpoint cameras [\"PerspectiveCamera\",\"OrthogonalCamera\"]"
+    }
+  ],
+  "failedIds": {
+    "tablet-834x1112": [
+      "S3:the-camera-is-over-the-model-in-the-IFC-coordinate-system",
+      "S3:the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system",
+      "S4:a-package-written-with-xml-namespace-declarations-is-accepted"
+    ]
+  },
+  "summary": {
+    "total": 21,
+    "failed": 3,
+    "observations": 8
+  },
+  "finishedAt": "2026-11-09T17:50:50.574Z"
+}
