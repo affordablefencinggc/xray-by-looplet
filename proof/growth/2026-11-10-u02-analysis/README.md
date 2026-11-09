@@ -109,4 +109,4 @@ A real screen reader, a Mac (Cmd+K), what each browser does with Ctrl+K when the
 
 ## Expiry
 
-Run on the committed tip after this commit; the result is added in `expiry.txt` by the next commit.
+Run on the merged committed tip 0c0580525 (the analysis commit on f8a96b102, then the merge of the wave 134 tip cc04ba830): **25 of 25 verified rows and 75 of 75 ticked rows current, none expired** (`expiry.txt`, with the raw output).
