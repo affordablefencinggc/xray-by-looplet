@@ -69,6 +69,24 @@ test("on a narrow screen the header actions wrap inside the header instead of ru
   assert.doesNotMatch(actions, /flex: 0 0 auto;/, "a row that cannot shrink is cut off by the page's hidden horizontal overflow");
 });
 
+// (e) 2026-11-09: on Checks > Review issues the readiness list was printed over the next section's heading at phone width (20.5 px at 390 px on the old header, more under the wrapped one). The two panels carry min-height: 100%
+// (the two-column layout uses it to make the columns equal), and in the single-column layouts that percentage plus the clipping workspace made the first panel's box shorter than its content (traced: browser/checks-overlap-trace.mjs).
+const SINGLE_COLUMN_REVIEW = [["761 to 940 px", "@media (min-width: 761px) and (max-width: 940px)"], ["760 px and under", "@media (max-width: 760px)"]] as const;
+
+test("in both single-column layouts the review panels take the height of their content, not 100% of their grid area", () => {
+  for (const [name, query] of SINGLE_COLUMN_REVIEW) {
+    const block = mediaBlocks(styles, query).find((b) => /\.review-workspace \{ grid-template-columns: minmax\(0, 1fr\); \}/.test(b));
+    assert.ok(block, name + ": the single-column review layout exists");
+    assert.match(block, /\.review-workspace \.review-blockers,\s*\.review-workspace \.review-decisions \{\s*min-height: auto;/, name + ": the two panels reset their minimum height, or the readiness list is printed over the next heading");
+  }
+});
+
+test("the two-column review layout keeps equal-height panels", () => {
+  const at = styles.indexOf(".review-workspace .review-decisions {");
+  assert.ok(at >= 0, "the two-column rule exists");
+  assert.match(styles.slice(at, styles.indexOf("}", at)), /min-height: 100%;/, "the panels still fill the row height side by side");
+});
+
 test("the narrow block does not hide header actions that the workspace sheet shows again", () => {
   assert.doesNotMatch(narrowHeaderBlock(), /studio-header-actions > :not\(:last-child\)/, "all four actions show on a phone, so no rule here hides the first three");
 });

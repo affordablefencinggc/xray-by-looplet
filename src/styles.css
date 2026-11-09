@@ -778,6 +778,9 @@
   .studio-right-rail { display: none; }
   .measure-workspace,
   .review-workspace { grid-template-columns: minmax(0, 1fr); }
+  /* U-06 (2026-11-09): stacked panels take the height of their content; min-height: 100% (two columns) left the first panel's box shorter than its list and printed the list over the next heading. */
+  .review-workspace .review-blockers,
+  .review-workspace .review-decisions { min-height: auto; }
   .review-workspace .review-blockers { border-right: 0; border-bottom: 1px solid var(--color-line); }
   .measure-inspector { overflow: visible; }
 }
@@ -875,6 +878,8 @@
   .source-ingest-steps { grid-template-columns: 1fr; gap: 16px; padding: 20px; }
   .measure-workspace,
   .review-workspace { grid-template-columns: minmax(0, 1fr); }
+  .review-workspace .review-blockers,
+  .review-workspace .review-decisions { min-height: auto; }
   .review-workspace .review-blockers { border-right: 0; border-bottom: 1px solid var(--color-line); }
   .measure-main-column { min-height: 540px; }
   .measure-inspector { overflow: visible; }
