@@ -2,13 +2,13 @@
   "schema": "xray.e06-analysis/v1",
   "baseUrl": "http://127.0.0.1:8121/",
   "mode": "green",
-  "startedAt": "2026-11-09T16:24:27.687Z",
+  "startedAt": "2026-11-09T16:33:59.361Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "f8c8d53d5772d4096e1ed445f95f225bf86026e0",
-    "subject": "proof(E-06): journey diagnostic at the take-over wait, two more S7 captures, take-over probe, first attempt kept (S7 timeout at tablet and phone, cause not established)",
+    "commit": "e7fa32a61884f57258d85f1f1262a02a4a9a7670",
+    "subject": "proof(E-06): journey clicks Take Over Session again when the first click changes nothing and records how many clicks it took; the stuck tablet attempt kept as evidence",
     "changes": ""
   },
   "runs": [
@@ -107,7 +107,7 @@
           "stage": "S7",
           "id": "a-second-tab-opens-read-only-and-offers-take-over",
           "pass": true,
-          "detail": "tab B says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window. Take Over Session Retry\""
+          "detail": "tab B says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while 92d33263-f36b-41d6-9192-cc\""
         },
         {
           "stage": "S7",
@@ -183,8 +183,8 @@
     {
       "file": "runs/green/desktop-1280x800-S7-tab-A-after-tab-B-took-over.png",
       "viewport": "desktop-1280x800",
-      "bytes": 27018,
-      "sha256": "14c66eb8e62a88d242961dff631bbe46364466f1df5fbe4ae5235d803d9aef9b"
+      "bytes": 26912,
+      "sha256": "a7dfcb2600e3cf593d36f9b2a3b0a8e7a4afabb72cf9351a058cc44cbc74a050"
     },
     {
       "file": "runs/green/desktop-1280x800-S7-tab-B-after-apply.png",
@@ -304,7 +304,7 @@
       "stage": "S7",
       "id": "a-second-tab-opens-read-only-and-offers-take-over",
       "pass": true,
-      "detail": "tab B says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window. Take Over Session Retry\""
+      "detail": "tab B says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while 92d33263-f36b-41d6-9192-cc\""
     },
     {
       "viewport": "desktop-1280x800",
@@ -385,10 +385,24 @@
     {
       "viewport": "desktop-1280x800",
       "stage": "S7",
+      "id": "how-many-clicks-on-Take-Over-Session-were-needed",
+      "data": {
+        "clicks": 2,
+        "tookOver": true,
+        "tabA": {
+          "visibility": "visible",
+          "hasFocus": true
+        }
+      },
+      "says": "tab B needed 2 click(s) on Take Over Session before it became the editing window; tab A is visible, focus true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S7",
       "id": "a-stale-preview-in-the-window-that-lost-the-session",
       "data": {
         "previewInA": "3 will change · 3 cannot be applied · 0 manual · 0 already on revision 2",
-        "tabAAfterTakeOver": "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while 1824f8a1-8472-47c7-b6d3-ac044f795d5d holds the session. Take Over Session Re",
+        "tabAAfterTakeOver": "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while 9d6c07de-30fd-4048-a380-af2c06a5857d holds the session. Take Over Session Re",
         "applyButtonInA": "absent",
         "aClicked": false,
         "storedAfterB": {
@@ -433,7 +447,7 @@
   "summary": {
     "total": 24,
     "failed": 0,
-    "observations": 3
+    "observations": 4
   },
-  "finishedAt": "2026-11-09T16:26:39.534Z"
+  "finishedAt": "2026-11-09T16:36:23.965Z"
 }

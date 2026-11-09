@@ -2,13 +2,13 @@
   "schema": "xray.e06-analysis/v1",
   "baseUrl": "http://127.0.0.1:8121/",
   "mode": "green",
-  "startedAt": "2026-11-09T16:26:39.843Z",
+  "startedAt": "2026-11-09T16:31:50.015Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "f8c8d53d5772d4096e1ed445f95f225bf86026e0",
-    "subject": "proof(E-06): journey diagnostic at the take-over wait, two more S7 captures, take-over probe, first attempt kept (S7 timeout at tablet and phone, cause not established)",
+    "commit": "e7fa32a61884f57258d85f1f1262a02a4a9a7670",
+    "subject": "proof(E-06): journey clicks Take Over Session again when the first click changes nothing and records how many clicks it took; the stuck tablet attempt kept as evidence",
     "changes": ""
   },
   "runs": [
@@ -107,19 +107,61 @@
           "stage": "S7",
           "id": "a-second-tab-opens-read-only-and-offers-take-over",
           "pass": true,
-          "detail": "tab B says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window. Take Over Session Retry\""
+          "detail": "tab B says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while f2f8e811-6a56-4b77-adcb-23\""
         },
         {
           "stage": "S7",
-          "id": "tab-B-is-ready-within-a-minute-of-taking-the-session-over",
-          "pass": false,
-          "detail": "tab B says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while fce0b9b1-a53f-4348-9286-cf40d2a66a50 holds the session. Take Over Session Retry\"; tab A says \"Project Untitled project Saved on this device MCP Commands Ctrl+K Settings Log in Drawings Takeoff Design Visualise Estimate Checks Estimate Costs & pricing Review quantities and build your estimate Industry worksheets Roofing, duct materia\""
+          "id": "tab-B-applied-r2-after-taking-over",
+          "pass": true,
+          "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; library revision 14; lastApply {\"revision\":2,\"lines\":3}"
         },
         {
-          "stage": "run",
-          "id": "journey-completed",
-          "pass": false,
-          "detail": "tab B never became ready after Take Over Session (see the two S7 captures)"
+          "stage": "S7",
+          "id": "whatever-tab-A-did-the-stored-pins-are-the-r2-pins-once-and-no-line-is-lost-or-doubled",
+          "pass": true,
+          "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lines 6; lastApply {\"revision\":2,\"lines\":3}"
+        },
+        {
+          "stage": "S8",
+          "id": "applying-r5-on-top-of-r2-moves-the-five-lines-with-a-stock-code-and-replaces-the-undo-record",
+          "pass": true,
+          "detail": "5 will change · 1 cannot be applied · 0 manual · 0 already on revision 5; A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1; lastApply {\"revision\":5,\"lines\":5}"
+        },
+        {
+          "stage": "S8",
+          "id": "undo-goes-back-to-the-state-before-r5-not-before-r2",
+          "pass": true,
+          "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1 (before r5: A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1)"
+        },
+        {
+          "stage": "S8",
+          "id": "no-second-undo-exists-for-the-earlier-apply",
+          "pass": true,
+          "detail": "undo button count 0, lastApply null"
+        },
+        {
+          "stage": "S9",
+          "id": "with-every-line-removed-undo-apply-is-refused-in-words-and-changes-nothing",
+          "pass": true,
+          "detail": "lines left 0; the Undo-apply button is still offered; refusal \"A line changed after the price book was applied (it was removed). Nothing was restored.\"; stored record unchanged true"
+        },
+        {
+          "stage": "S9",
+          "id": "undoing-the-removal-brings-the-six-lines-back-in-their-places-with-the-r5-pins",
+          "pass": true,
+          "detail": "A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1 (before the removal: A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1)"
+        },
+        {
+          "stage": "S9",
+          "id": "and-then-undo-apply-works-and-the-lines-are-back-where-they-were-before-r5",
+          "pass": true,
+          "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply null"
+        },
+        {
+          "stage": "end",
+          "id": "no-browser-errors",
+          "pass": true,
+          "detail": "no page errors or console errors"
         }
       ]
     }
@@ -139,16 +181,22 @@
       "sha256": "ec6f4cf9d1d7970f04e83c12f64bd0276e92609eb1cec7c5f7ce8e72841dfd8b"
     },
     {
-      "file": "runs/green/tablet-834x1112-S7-tab-B-take-over-stuck.png",
+      "file": "runs/green/tablet-834x1112-S7-tab-A-after-tab-B-took-over.png",
       "viewport": "tablet-834x1112",
-      "bytes": 27444,
-      "sha256": "98ffcb44f59b352f7652dfd5d8b16a12dd3b5be60092ab05adfcba2131ba844a"
+      "bytes": 27292,
+      "sha256": "6a15c13de3369ce882535c703554fed64633a988ed8afae1f0cd91bd087066b5"
     },
     {
-      "file": "runs/green/tablet-834x1112-S7-tab-A-while-tab-B-is-stuck.png",
+      "file": "runs/green/tablet-834x1112-S7-tab-B-after-apply.png",
       "viewport": "tablet-834x1112",
-      "bytes": 93120,
-      "sha256": "ab6bffe726a4689a75019308bca99f5326b8add4e30a17d6e22d25d03e967f7e"
+      "bytes": 101458,
+      "sha256": "ec6f4cf9d1d7970f04e83c12f64bd0276e92609eb1cec7c5f7ce8e72841dfd8b"
+    },
+    {
+      "file": "runs/green/tablet-834x1112-S9-end-state.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 103427,
+      "sha256": "074ed878fb3a23c3ee9aaf31dbfbbeb173c3a07c1eb59311850cd7d971e0a9d9"
     }
   ],
   "browserErrors": [],
@@ -256,24 +304,73 @@
       "stage": "S7",
       "id": "a-second-tab-opens-read-only-and-offers-take-over",
       "pass": true,
-      "detail": "tab B says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window. Take Over Session Retry\""
+      "detail": "tab B says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while f2f8e811-6a56-4b77-adcb-23\""
     },
     {
       "viewport": "tablet-834x1112",
       "stage": "S7",
-      "id": "tab-B-is-ready-within-a-minute-of-taking-the-session-over",
-      "pass": false,
-      "detail": "tab B says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while fce0b9b1-a53f-4348-9286-cf40d2a66a50 holds the session. Take Over Session Retry\"; tab A says \"Project Untitled project Saved on this device MCP Commands Ctrl+K Settings Log in Drawings Takeoff Design Visualise Estimate Checks Estimate Costs & pricing Review quantities and build your estimate Industry worksheets Roofing, duct materia\""
+      "id": "tab-B-applied-r2-after-taking-over",
+      "pass": true,
+      "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; library revision 14; lastApply {\"revision\":2,\"lines\":3}"
     },
     {
       "viewport": "tablet-834x1112",
-      "stage": "run",
-      "id": "journey-completed",
-      "pass": false,
-      "detail": "tab B never became ready after Take Over Session (see the two S7 captures)"
+      "stage": "S7",
+      "id": "whatever-tab-A-did-the-stored-pins-are-the-r2-pins-once-and-no-line-is-lost-or-doubled",
+      "pass": true,
+      "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lines 6; lastApply {\"revision\":2,\"lines\":3}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S8",
+      "id": "applying-r5-on-top-of-r2-moves-the-five-lines-with-a-stock-code-and-replaces-the-undo-record",
+      "pass": true,
+      "detail": "5 will change | 1 cannot be applied | 0 manual | 0 already on revision 5; A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1; lastApply {\"revision\":5,\"lines\":5}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S8",
+      "id": "undo-goes-back-to-the-state-before-r5-not-before-r2",
+      "pass": true,
+      "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1 (before r5: A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S8",
+      "id": "no-second-undo-exists-for-the-earlier-apply",
+      "pass": true,
+      "detail": "undo button count 0, lastApply null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S9",
+      "id": "with-every-line-removed-undo-apply-is-refused-in-words-and-changes-nothing",
+      "pass": true,
+      "detail": "lines left 0; the Undo-apply button is still offered; refusal \"A line changed after the price book was applied (it was removed). Nothing was restored.\"; stored record unchanged true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S9",
+      "id": "undoing-the-removal-brings-the-six-lines-back-in-their-places-with-the-r5-pins",
+      "pass": true,
+      "detail": "A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1 (before the removal: A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S9",
+      "id": "and-then-undo-apply-works-and-the-lines-are-back-where-they-were-before-r5",
+      "pass": true,
+      "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
     }
   ],
-  "result": "CHECKS-FAILED",
+  "result": "PASS",
   "observations": [
     {
       "viewport": "tablet-834x1112",
@@ -284,6 +381,60 @@
         "changeCountIncludesALineWhoseRateStays": true
       },
       "says": "the preview lists rates per unit and counts lines; it shows no amount or total (the +123.00 of the apply appears only in the worksheet subtotals afterwards); the A-PAL line is counted under \"will change\" although its rate stays 3.00 (only its revision pin moves)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S7",
+      "id": "how-many-clicks-on-Take-Over-Session-were-needed",
+      "data": {
+        "clicks": 1,
+        "tookOver": true,
+        "tabA": {
+          "visibility": "visible",
+          "hasFocus": true
+        }
+      },
+      "says": "tab B needed 1 click(s) on Take Over Session before it became the editing window; tab A is visible, focus true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S7",
+      "id": "a-stale-preview-in-the-window-that-lost-the-session",
+      "data": {
+        "previewInA": "3 will change · 3 cannot be applied · 0 manual · 0 already on revision 2",
+        "tabAAfterTakeOver": "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while b70fdf5a-73de-49cb-9e47-fa2318a948fd holds the session. Take Over Session Re",
+        "applyButtonInA": "absent",
+        "aClicked": false,
+        "storedAfterB": {
+          "pins": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1",
+          "revision": 14,
+          "lastApply": {
+            "revision": 2,
+            "lines": 3
+          }
+        },
+        "storedAfterA": {
+          "pins": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1",
+          "revision": 14,
+          "lastApply": {
+            "revision": 2,
+            "lines": 3
+          }
+        },
+        "messageInA": ""
+      },
+      "says": "tab A previewed \"3 will change | 3 cannot be applied | 0 manual | 0 already o\", tab B took the session over and applied r2 (library revision 14); tab A now says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay clos\", its Apply button is absent"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S8",
+      "id": "the-apply-undo-is-one-level",
+      "data": {
+        "undoButtonPresent": false,
+        "lastApply": null,
+        "pinsNow": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1"
+      },
+      "says": "after undoing r5 the lines are on A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; there is NO 'Undo last apply' button: the r2 apply (made earlier) cannot be undone from the app; removals keep 10 undo steps, applies keep 1"
     }
   ],
   "arithmetic": {
@@ -291,15 +442,12 @@
     "afterR2": 833.5
   },
   "failedIds": {
-    "tablet-834x1112": [
-      "S7:tab-B-is-ready-within-a-minute-of-taking-the-session-over",
-      "run:journey-completed"
-    ]
+    "tablet-834x1112": []
   },
   "summary": {
-    "total": 17,
-    "failed": 2,
-    "observations": 1
+    "total": 24,
+    "failed": 0,
+    "observations": 4
   },
-  "finishedAt": "2026-11-09T16:28:27.415Z"
+  "finishedAt": "2026-11-09T16:33:59.081Z"
 }
