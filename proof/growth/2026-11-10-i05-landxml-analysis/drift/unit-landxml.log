@@ -1,0 +1,22 @@
+✔ exports straight alignments and TIN surfaces in metres with LandXML northing/easting order (7.799ms)
+✔ imports metre alignments and TINs as millimetres, mapping northing/easting to project y/x and keeping existing civil data (1.6767ms)
+✔ rejects a TIN face that references a missing point instead of silently dropping it (0.3584ms)
+✔ refuses unsupported alignment curves rather than flattening or omitting them (0.1696ms)
+✔ keeps the supported horizontal alignment when a vertical profile is present and reports the omission (0.399ms)
+✔ imports every Faces collection in a TIN definition, including opposite face order (0.3465ms)
+✔ accepts a non-degenerate vertical 3D TIN face and does not require one winding direction (0.2386ms)
+✔ rejects an alignment with a 0.5 mm gap instead of silently snapping the next line (0.1996ms)
+✔ preserves positive sub-millimetre alignment segments (0.3254ms)
+✔ rejects a reported line length that differs from its endpoints by 9 mm (0.2271ms)
+✔ uses the precision of a reported direction instead of a blanket half-degree allowance (0.1604ms)
+✔ refuses a direction token whose exponent makes its stated precision non-finite (0.12ms)
+✔ converts a US survey foot to 1200/3937 metres without a 0.3048 approximation (0.2927ms)
+✔ rejects DTD and entity declarations before invoking the XML parser (0.1754ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 648.1426

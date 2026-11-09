@@ -1,0 +1,11 @@
+--- proof/growth/2026-11-10-i05-landxml-analysis/browser/retention.mjs	2026-11-10 04:06:22.769207200 +1000
++++ proof/growth/2026-11-10-i05-landxml-analysis/browser/retention-8121-copy.mjs	2026-11-10 04:10:04.969838000 +1000
+@@ -3,7 +3,7 @@
+ import {join,resolve} from 'node:path';
+ import {boot,finish,makeEvidence,openDesignWorkspace,repoRootOf,shotWriter,viewports} from '../../2026-10-25-r01-orbit-pan-zoom-fit/browser/walk-lib.mjs';
+ import {downloadOf,storedProject,storedText} from '../../2026-10-30-c06-drawing-layers/browser/editor-lib.mjs';
+-const root=repoRootOf(import.meta.url),pkg=resolve(import.meta.dirname,'..'),baseUrl='http://127.0.0.1:8136/';
++const root=repoRootOf(import.meta.url),pkg=resolve(import.meta.dirname,'..'),baseUrl='http://127.0.0.1:8121/';
+ const xml=readFileSync(join(root,'proof/growth/2026-11-01-i05-wave51/fixtures/straight-alignment-and-tin.landxml'),'utf8');
+ const second=xml.replace('name="Centerline"','name="Centerline 2"').replace('name="Existing ground"','name="Existing ground 2"');
+ mkdirSync(join(pkg,'fixtures'),{recursive:true});writeFileSync(join(pkg,'fixtures/second.landxml'),second);
