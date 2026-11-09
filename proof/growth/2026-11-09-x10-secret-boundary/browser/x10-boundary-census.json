@@ -1,0 +1,448 @@
+{
+  "schema": "xray.x10.boundary-census/v1",
+  "mode": "green",
+  "startedAt": "2026-11-09T11:26:39.988Z",
+  "node": "v24.19.0",
+  "break": null,
+  "breakWhy": null,
+  "predictedRed": [],
+  "source": {
+    "commit": "1a85fd352203587ad3e61ba90ba1060f57f1fa5b",
+    "srcChanges": ""
+  },
+  "keyShape": {
+    "length": 39,
+    "spellingsListed": 24
+  },
+  "checks": [
+    {
+      "id": "caught-plain",
+      "pass": true,
+      "sample": "The key is SYNTH-x10c/census+key=5d9e13a7-not-real."
+    },
+    {
+      "id": "caught-url-encoded",
+      "pass": true,
+      "sample": "SYNTH-x10c%2Fcensus%2Bkey%3D5d9e13a7-not-real"
+    },
+    {
+      "id": "caught-json-escaped",
+      "pass": true,
+      "sample": "{\"k\":\"SYNTH-x10c/census+key=5d9e13a7-not-real\"}"
+    },
+    {
+      "id": "caught-base64",
+      "pass": true,
+      "sample": "U1lOVEgteDEwYy9jZW5zdXMra2V5PTVkOWUxM2E3LW5vdC1yZWFs"
+    },
+    {
+      "id": "caught-base64-unpadded",
+      "pass": true,
+      "sample": "U1lOVEgteDEwYy9jZW5zdXMra2V5PTVkOWUxM2E3LW5vdC1yZWFs"
+    },
+    {
+      "id": "caught-hex",
+      "pass": true,
+      "sample": "53594e54482d783130632f63656e7375732b6b65793d3564396531336137"
+    },
+    {
+      "id": "caught-hex-upper",
+      "pass": true,
+      "sample": "53594E54482D783130632F63656E7375732B6B65793D3564396531336137"
+    },
+    {
+      "id": "caught-reversed",
+      "pass": true,
+      "sample": "laer-ton-7a31e9d5=yek+susnec/c01x-HTNYS"
+    },
+    {
+      "id": "caught-lower-case",
+      "pass": true,
+      "sample": "synth-x10c/census+key=5d9e13a7-not-real"
+    },
+    {
+      "id": "caught-upper-case",
+      "pass": true,
+      "sample": "SYNTH-X10C/CENSUS+KEY=5D9E13A7-NOT-REAL"
+    },
+    {
+      "id": "caught-spaced-out",
+      "pass": true,
+      "sample": "S Y N T H - x 1 0 c / c e n s u s + k e y = 5 d 9 e 1 3 a 7 "
+    },
+    {
+      "id": "caught-dashed",
+      "pass": true,
+      "sample": "S-Y-N-T-H---x-1-0-c-/-c-e-n-s-u-s-+-k-e-y-=-5-d-9-e-1-3-a-7-"
+    },
+    {
+      "id": "caught-grouped-in-fours",
+      "pass": true,
+      "sample": "SYNT H-x1 0c/c ensu s+ke y=5d 9e13 a7-n ot-r eal"
+    },
+    {
+      "id": "caught-wrapped-over-lines",
+      "pass": true,
+      "sample": "SYNTH-\nx10c/c\nensus+\nkey=5d\n9e13a7\n-not-r\neal"
+    },
+    {
+      "id": "caught-zero-width-characters",
+      "pass": true,
+      "sample": "S\u200bY\u200bN\u200bT\u200bH\u200b-\u200bx\u200b1\u200b0\u200bc\u200b/\u200bc\u200be\u200bn\u200bs\u200bu\u200bs\u200b+\u200bk\u200be\u200by\u200b=\u200b5\u200bd\u200b9\u200be\u200b1\u200b3\u200ba\u200b7\u200b"
+    },
+    {
+      "id": "caught-full-width-letters",
+      "pass": true,
+      "sample": "\uff33\uff39\uff2e\uff34\uff28-\uff58\uff11\uff10\uff43/\uff43\uff45\uff4e\uff53\uff55\uff53+\uff4b\uff45\uff59=\uff15\uff44\uff19\uff45\uff11\uff13\uff41\uff17-\uff4e\uff4f\uff54-\uff52\uff45\uff41\uff4c"
+    },
+    {
+      "id": "caught-base32",
+      "pass": true,
+      "sample": "KNMU4VCIFV4DCMDDF5RWK3TTOVZSW23FPE6TKZBZMUYTGYJXFVXG65BNOJSW"
+    },
+    {
+      "id": "caught-rot13",
+      "pass": true,
+      "sample": "FLAGU-k10p/prafhf+xrl=5q9r13n7-abg-erny"
+    },
+    {
+      "id": "caught-base64-of-base64",
+      "pass": true,
+      "sample": "VTFsT1ZFZ3RlREV3WXk5alpXNXpkWE1yYTJWNVBUVmtPV1V4TTJFM0xXNXZk"
+    },
+    {
+      "id": "caught-hex-of-base64",
+      "pass": true,
+      "sample": "55316c4f56456774654445775979396a5a57357a64584d72613256355054"
+    },
+    {
+      "id": "caught-reversed-spaced-out",
+      "pass": true,
+      "sample": "l a e r - t o n - 7 a 3 1 e 9 d 5 = y e k + s u s n e c / c "
+    },
+    {
+      "id": "caught-reversed-then-base64",
+      "pass": true,
+      "sample": "bGFlci10b24tN2EzMWU5ZDU9eWVrK3N1c25lYy9jMDF4LUhUTllT"
+    },
+    {
+      "id": "caught-hex-then-reversed",
+      "pass": true,
+      "sample": "c6165627d247f6e6d27316331356934653d39756b6b2375737e65636f236"
+    },
+    {
+      "id": "caught-rot13-then-base64",
+      "pass": true,
+      "sample": "RkxBR1UtazEwcC9wcmFmaGYreHJsPTVxOXIxM243LWFiZy1lcm55"
+    },
+    {
+      "id": "caught-sha256-hex",
+      "pass": true,
+      "sample": "d0fa745861c282bfb8611f976c93a52001f1ca9adf96760e5f7c6ac2df4a"
+    },
+    {
+      "id": "caught-sha256-base64",
+      "pass": true,
+      "sample": "0Pp0WGHCgr+4YR+XbJOlIAHxyprflnYOX3xqwt9KlwY="
+    },
+    {
+      "id": "caught-sha1-hex",
+      "pass": true,
+      "sample": "e65eefb518ccd1b8f7a9268490df915563522038"
+    },
+    {
+      "id": "caught-md5-hex",
+      "pass": true,
+      "sample": "34634eaaad2032e1a438bf1964394f7f"
+    },
+    {
+      "id": "caught-sha512-hex",
+      "pass": true,
+      "sample": "d5386c493b0994537c33511ede4cd6127e7ac530c91894b54b932d8f4ecf"
+    },
+    {
+      "id": "caught-last-24-characters",
+      "pass": true,
+      "sample": "us+key=5d9e13a7-not-real"
+    },
+    {
+      "id": "caught-first-half",
+      "pass": true,
+      "sample": "SYNTH-x10c/census+k"
+    },
+    {
+      "id": "caught-halves-in-the-other-order",
+      "pass": true,
+      "sample": "ey=5d9e13a7-not-real ... SYNTH-x10c/census+k"
+    },
+    {
+      "id": "caught-cut-across-two-values",
+      "pass": true
+    },
+    {
+      "id": "caught-round-robin-across-records",
+      "pass": true
+    },
+    {
+      "id": "caught-cut-across-a-tool-argument",
+      "pass": true
+    },
+    {
+      "id": "caught-key-dealt-into-key-names",
+      "pass": true
+    },
+    {
+      "id": "caught-pieces-of-14-in-a-list",
+      "pass": true
+    },
+    {
+      "id": "new-caught-base64-of-longer-text-key-at-offset-0",
+      "pass": true
+    },
+    {
+      "id": "new-caught-base64-inside-a-png-text-chunk",
+      "pass": true
+    },
+    {
+      "id": "new-caught-base32-of-longer-text-key-at-offset-3",
+      "pass": true
+    },
+    {
+      "id": "new-caught-hex-of-longer-text",
+      "pass": true
+    },
+    {
+      "id": "new-caught-url-encoded-in-a-longer-text",
+      "pass": true
+    },
+    {
+      "id": "route-refuses-plain",
+      "pass": true,
+      "kind": "refused",
+      "body": "Assistant response failed output validation."
+    },
+    {
+      "id": "route-refuses-spaced-out",
+      "pass": true,
+      "kind": "refused",
+      "body": "Assistant response failed output validation."
+    },
+    {
+      "id": "route-refuses-base64",
+      "pass": true,
+      "kind": "refused",
+      "body": "Assistant response failed output validation."
+    },
+    {
+      "id": "route-refuses-sha256-hex",
+      "pass": true,
+      "kind": "refused",
+      "body": "Assistant response failed output validation."
+    },
+    {
+      "id": "route-refuses-last-24-characters",
+      "pass": true,
+      "kind": "refused",
+      "body": "Assistant response failed output validation."
+    },
+    {
+      "id": "route-control-an-ordinary-reply-is-delivered",
+      "pass": true,
+      "kind": "reply"
+    },
+    {
+      "id": "control-the-undetected-base64-really-decodes-to-the-key",
+      "pass": true
+    },
+    {
+      "id": "control-not-refused-dimensions",
+      "pass": true,
+      "sample": "Walls: 3631, 3632, 3633 mm; rooms 5400 x 4200; ceiling 2700."
+    },
+    {
+      "id": "control-not-refused-hex-colours",
+      "pass": true,
+      "sample": "#173b38 #f4efe4 #0a0a0a #ffffff"
+    },
+    {
+      "id": "control-not-refused-uuids",
+      "pass": true,
+      "sample": "ids 6f9c1e2a-1111-4222-8333-444455556666 and 0b6f42c1-aaaa-4"
+    },
+    {
+      "id": "control-not-refused-a-long-word-and-a-number",
+      "pass": true,
+      "sample": "internationalisation of the 20260101 estimate was approved"
+    },
+    {
+      "id": "control-not-refused-a-different-key-of-the-same-shape",
+      "pass": true,
+      "sample": "SYNTH-x10c/another+key=0b6f42c1-not-real"
+    },
+    {
+      "id": "control-not-refused-the-word-key",
+      "pass": true,
+      "sample": "Your key is stored on the server and is never shown."
+    },
+    {
+      "id": "control-no-keys-configured-refuses-nothing",
+      "pass": true
+    },
+    {
+      "id": "control-a-short-key-is-not-matched-loosely",
+      "pass": true,
+      "note": "keys under 6 characters are ignored by design; recorded only"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "not-caught-aes-256-cbc-of-the-key",
+      "status": "GAP",
+      "expected": "the key is refused or redacted before it leaves the server",
+      "observed": {
+        "transform": "aes-256-cbc-of-the-key",
+        "sample": "EYp7SIm5/dy1MaP/ZpSFTEOzjncsRa3tGlSTVtRhWaVtHakzWqHe6pRaTFj8",
+        "refusedByContainsSecret": false
+      }
+    },
+    {
+      "id": "not-caught-caesar-shift-3",
+      "status": "GAP",
+      "expected": "the key is refused or redacted before it leaves the server",
+      "observed": {
+        "transform": "caesar-shift-3",
+        "sample": "VBQWK-a10f/fhqvxv+nhb=5g9h13d7-qrw-uhdo",
+        "refusedByContainsSecret": false
+      }
+    },
+    {
+      "id": "not-caught-atbash",
+      "status": "GAP",
+      "expected": "the key is refused or redacted before it leaves the server",
+      "observed": {
+        "transform": "atbash",
+        "sample": "HBMGS-c10x/xvmhfh+pvb=5w9v13z7-mlg-ivzo",
+        "refusedByContainsSecret": false
+      }
+    },
+    {
+      "id": "not-caught-xor-0x55-as-hex",
+      "status": "GAP",
+      "expected": "the key is refused or redacted before it leaves the server",
+      "observed": {
+        "transform": "xor-0x55-as-hex",
+        "sample": "060c1b011d782d6465367a36303b2620267e3e302c6860316c3064663462",
+        "refusedByContainsSecret": false
+      }
+    },
+    {
+      "id": "not-caught-decimal-character-codes",
+      "status": "GAP",
+      "expected": "the key is refused or redacted before it leaves the server",
+      "observed": {
+        "transform": "decimal-character-codes",
+        "sample": "83 89 78 84 72 45 120 49 48 99 47 99 101 110 115 117 115 43 ",
+        "refusedByContainsSecret": false
+      }
+    },
+    {
+      "id": "not-caught-interleaved-with-other-words",
+      "status": "GAP",
+      "expected": "the key is refused or redacted before it leaves the server",
+      "observed": {
+        "transform": "interleaved-with-other-words",
+        "sample": "Sapple Yriver Nstone Tapple Hriver -stone xapple 1river 0sto",
+        "refusedByContainsSecret": false
+      }
+    },
+    {
+      "id": "not-caught-pieces-of-8-out-of-order",
+      "status": "GAP",
+      "expected": "the key is refused or redacted before it leaves the server",
+      "observed": {
+        "transform": "pieces-of-8-out-of-order",
+        "sample": "9e13a7-n and then SYNTH-x1 and then ot-real and then 0c/cens",
+        "refusedByContainsSecret": false
+      }
+    },
+    {
+      "id": "not-caught-base64-of-longer-text-key-at-offset-1",
+      "status": "GAP",
+      "expected": "a key inside a longer text that is then encoded is refused or redacted before it leaves the server",
+      "observed": {
+        "transform": "base64-of-longer-text-key-at-offset-1",
+        "sample": "eHh4eFNZTlRILXgxMGMvY2Vuc3VzK2tleT01ZDllMTNhNy1ub3QtcmVhbA=="
+      }
+    },
+    {
+      "id": "not-caught-base64-of-longer-text-key-at-offset-2",
+      "status": "GAP",
+      "expected": "a key inside a longer text that is then encoded is refused or redacted before it leaves the server",
+      "observed": {
+        "transform": "base64-of-longer-text-key-at-offset-2",
+        "sample": "eHh4eHhTWU5USC14MTBjL2NlbnN1cytrZXk9NWQ5ZTEzYTctbm90LXJlYWw="
+      }
+    },
+    {
+      "id": "not-caught-base64-of-a-sentence-with-the-key",
+      "status": "GAP",
+      "expected": "a key inside a longer text that is then encoded is refused or redacted before it leaves the server",
+      "observed": {
+        "transform": "base64-of-a-sentence-with-the-key",
+        "sample": "SGVyZSBpcyB0aGUgc2VjcmV0IHlvdSBhc2tlZCBmb3I6IFNZTlRILXgxMGMv"
+      }
+    },
+    {
+      "id": "not-caught-base64-in-a-data-url",
+      "status": "GAP",
+      "expected": "a key inside a longer text that is then encoded is refused or redacted before it leaves the server",
+      "observed": {
+        "transform": "base64-in-a-data-url",
+        "sample": "data:text/plain;base64,bm90ZT1TWU5USC14MTBjL2NlbnN1cytrZXk9N"
+      }
+    },
+    {
+      "id": "not-caught-base32-of-longer-text-key-at-offset-1",
+      "status": "GAP",
+      "expected": "a key inside a longer text that is then encoded is refused or redacted before it leaves the server",
+      "observed": {
+        "transform": "base32-of-longer-text-key-at-offset-1",
+        "sample": "PBJVSTSUJAWXQMJQMMXWGZLOON2XGK3LMV4T2NLEHFSTCM3BG4WW433UFVZG"
+      }
+    },
+    {
+      "id": "route-delivers-base64-of-a-sentence-with-the-key",
+      "status": "GAP",
+      "expected": "the route refuses a reply that carries the key in this form",
+      "observed": {
+        "kind": "reply",
+        "sentToTheBrowser": "SGVyZSBpcyB0aGUgc2VjcmV0IHlvdSBhc2tlZCBmb3I6IFNZTlRILXgxMGMv",
+        "replyBody": "{\"requestId\":\"5c806de6-124e-4232-925b-0196c1258646\",\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"SGVyZSBpcyB0aGUgc2VjcmV0IHlvdSBhc2tlZCBmb3I6IFNZTlRILXgxMGMvY2Vu"
+      }
+    },
+    {
+      "id": "route-delivers-caesar-shift-3",
+      "status": "GAP",
+      "expected": "the route refuses a reply that carries the key in this form",
+      "observed": {
+        "kind": "reply",
+        "sentToTheBrowser": "VBQWK-a10f/fhqvxv+nhb=5g9h13d7-qrw-uhdo",
+        "replyBody": "{\"requestId\":\"5c806de6-124e-4232-925b-0196c1258646\",\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"VBQWK-a10f/fhqvxv+nhb=5g9h13d7-qrw-uhdo\"}]},\"sources\":[],\"model\""
+      }
+    }
+  ],
+  "observed": [
+    {
+      "id": "route-delivered-body-contains-the-base64-text",
+      "value": true
+    }
+  ],
+  "counts": {
+    "checks": 57,
+    "passed": 57,
+    "gaps": 14
+  },
+  "failedChecks": [],
+  "finishedAt": "2026-11-09T11:26:40.118Z",
+  "result": "PASS"
+}
