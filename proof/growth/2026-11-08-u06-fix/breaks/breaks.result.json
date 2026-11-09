@@ -1,0 +1,194 @@
+{
+  "schema": "xray.u06-fix.breaks/v1",
+  "sourceHashes": {
+    "src/studio/touchTargets.test.ts": "988a12c45c8a",
+    "src/styles.css": "d504f43f58d5",
+    "src/studio/architect/architect.css": "17e499019e5a",
+    "src/studio/nextSteps.css": "25069c3c181c",
+    "src/studio/workspacePanels.css": "cfab2418bd1c",
+    "src/studio/takeoffClassification.css": "1640c0a86776"
+  },
+  "untouched": true,
+  "results": [
+    {
+      "name": "control: no change",
+      "tests": 6,
+      "failed": [],
+      "messages": [],
+      "expectedRed": [],
+      "ok": true
+    },
+    {
+      "name": "the style sheet as on the tip before the fix (79c416509)",
+      "tests": 6,
+      "failed": [
+        "the Choose box of a measurement row is at least 24 px on both sides, whatever width and height the T-14 rule gives it",
+        "on a narrow screen the header actions wrap inside the header instead of running off the edge",
+        "the narrow block does not hide header actions that the workspace sheet shows again"
+      ],
+      "messages": [
+        "'the Choose box is 18 px wide, under the 24 px minimum'",
+        "'the row of four actions wraps'",
+        "'all four actions show on a phone, so no rule here hides the first three'"
+      ],
+      "expectedRed": [
+        "the Choose box of a measurement row",
+        "on a narrow screen the header actions wrap",
+        "the narrow block does not hide header actions"
+      ],
+      "ok": true
+    },
+    {
+      "name": "Choose box: min-width removed",
+      "tests": 6,
+      "failed": [
+        "the Choose box of a measurement row is at least 24 px on both sides, whatever width and height the T-14 rule gives it"
+      ],
+      "messages": [
+        "'the Choose box is 18 px wide, under the 24 px minimum'"
+      ],
+      "expectedRed": [
+        "the Choose box of a measurement row"
+      ],
+      "ok": true
+    },
+    {
+      "name": "Choose box: min-height removed",
+      "tests": 6,
+      "failed": [
+        "the Choose box of a measurement row is at least 24 px on both sides, whatever width and height the T-14 rule gives it"
+      ],
+      "messages": [
+        "'the Choose box is 18 px tall, under the 24 px minimum'"
+      ],
+      "expectedRed": [
+        "the Choose box of a measurement row"
+      ],
+      "ok": true
+    },
+    {
+      "name": "Choose box: 23 px instead of 24",
+      "tests": 6,
+      "failed": [
+        "the Choose box of a measurement row is at least 24 px on both sides, whatever width and height the T-14 rule gives it"
+      ],
+      "messages": [
+        "'the Choose box is 23 px wide, under the 24 px minimum'"
+      ],
+      "expectedRed": [
+        "the Choose box of a measurement row"
+      ],
+      "ok": true
+    },
+    {
+      "name": "Choose box: the override rule deleted",
+      "tests": 6,
+      "failed": [
+        "the Choose box of a measurement row is at least 24 px on both sides, whatever width and height the T-14 rule gives it"
+      ],
+      "messages": [
+        "'the Choose box is 18 px wide, under the 24 px minimum'"
+      ],
+      "expectedRed": [
+        "the Choose box of a measurement row"
+      ],
+      "ok": true
+    },
+    {
+      "name": "header: flex-wrap removed",
+      "tests": 6,
+      "failed": [
+        "on a narrow screen the header actions wrap inside the header instead of running off the edge"
+      ],
+      "messages": [
+        "'the row of four actions wraps'"
+      ],
+      "expectedRed": [
+        "on a narrow screen the header actions wrap"
+      ],
+      "ok": true
+    },
+    {
+      "name": "header: max-width removed",
+      "tests": 6,
+      "failed": [
+        "on a narrow screen the header actions wrap inside the header instead of running off the edge"
+      ],
+      "messages": [
+        "'the row cannot be wider than the header'"
+      ],
+      "expectedRed": [
+        "on a narrow screen the header actions wrap"
+      ],
+      "ok": true
+    },
+    {
+      "name": "header: max-width is the screen (calc(100vw - 20px)), which was measured to put Settings over the collapse handle",
+      "tests": 6,
+      "failed": [
+        "on a narrow screen the header actions wrap inside the header instead of running off the edge"
+      ],
+      "messages": [
+        "'the row cannot be wider than the header'"
+      ],
+      "expectedRed": [
+        "on a narrow screen the header actions wrap"
+      ],
+      "ok": true
+    },
+    {
+      "name": "header: shrinking switched off again (flex: 0 0 auto)",
+      "tests": 6,
+      "failed": [
+        "on a narrow screen the header actions wrap inside the header instead of running off the edge"
+      ],
+      "messages": [
+        "\"a row that cannot shrink is cut off by the page's hidden horizontal overflow\""
+      ],
+      "expectedRed": [
+        "on a narrow screen the header actions wrap"
+      ],
+      "ok": true
+    },
+    {
+      "name": "header: the rule that hides the first three actions put back",
+      "tests": 6,
+      "failed": [
+        "the narrow block does not hide header actions that the workspace sheet shows again"
+      ],
+      "messages": [
+        "'all four actions show on a phone, so no rule here hides the first three'"
+      ],
+      "expectedRed": [
+        "the narrow block does not hide header actions"
+      ],
+      "ok": true
+    },
+    {
+      "name": "header: the whole .studio-header-actions rule deleted from the narrow block",
+      "tests": 6,
+      "failed": [
+        "on a narrow screen the header actions wrap inside the header instead of running off the edge",
+        "the narrow block does not hide header actions that the workspace sheet shows again"
+      ],
+      "messages": [
+        "'the narrow-screen block that styles the header actions exists'",
+        "'the narrow-screen block that styles the header actions exists'"
+      ],
+      "expectedRed": [
+        "on a narrow screen the header actions wrap",
+        "the narrow block does not hide header actions"
+      ],
+      "ok": true
+    },
+    {
+      "name": "outcome by another route: the T-14 rule says 24 px and the override is deleted",
+      "tests": 6,
+      "failed": [],
+      "messages": [],
+      "expectedRed": [],
+      "ok": true
+    }
+  ],
+  "allOk": true
+}

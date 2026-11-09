@@ -1,0 +1,30 @@
+--- proof/growth/2026-11-08-u06-analysis-taps/browser/u06-journey-collect.mjs
++++ proof/growth/2026-11-08-u06-fix-red/browser/u06-journey-collect.mjs
+@@ -8,6 +8,8 @@
+ //     says whether a person can swipe to it (a scrollable ancestor), scroll the page to it, or not at all (hard-clipped); and a second probe, COVER, brings every control to the middle of the screen and checks that the
+ //     element at its centre point is the control (the cited scan records that it cannot see a control hidden behind another element);
+ // (4) the result file is u06-collect-<tag>.json next to this file and says COLLECTED, never PASS.
++// SECOND DERIVATION (U-06 fixes, 2026-11-08), exact change in diffs/u06-journey-collect.mjs.diff: (5) one more viewport, phone-375x812 (the chief asked for 390, 375 and 360), and (6) src/styles.css and
++// src/studio/takeoffClassification.css are added to the provenance list, so an uncommitted change to the two files this fix touches shows in the result.
+ // The journey itself (open a synthetic drawing, calibrate, trace a run, import and save a price book, then scan nine screens) is the cited one.
+ import assert from "node:assert/strict";
+ import { execFileSync } from "node:child_process";
+@@ -31,6 +33,7 @@
+   "tablet-834x1112": { name: "tablet-834x1112", width: 834, height: 1112 },
+   "phone-414x896": { name: "phone-414x896", width: 414, height: 896, mobile: true },
+   "phone-390x844": { name: "phone-390x844", width: 390, height: 844, mobile: true },
++  "phone-375x812": { name: "phone-375x812", width: 375, height: 812, mobile: true },
+   "phone-360x740": { name: "phone-360x740", width: 360, height: 740, mobile: true },
+   "phone-320x568": { name: "phone-320x568", width: 320, height: 568, mobile: true },
+ };
+@@ -54,7 +57,9 @@
+ const SOURCE_PATHS = [
+   "src/studio/workspacePanels.css",
+   "src/studio/WorkspaceRails.tsx",
+-  "src/studio/nextSteps.css"
++  "src/studio/nextSteps.css",
++  "src/styles.css",
++  "src/studio/takeoffClassification.css"
+ ];
+ evidence.source = (() => {
+   const repoRootDir = fileURLToPath(new URL("../../../../", import.meta.url));

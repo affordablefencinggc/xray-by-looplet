@@ -1,0 +1,138 @@
+{
+  "schema": "xray.u02.command-palette/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-11-09T11:24:07.688Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Ctrl+K opens the command list with focus in the search box",
+      "file": "runs/desktop-1280x800/01-command-list-open.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 78455,
+      "sha256": "634891a9a479507ea13417bfaec01cad4e4b6b1e66bd007027284c7400e6b2cc"
+    },
+    {
+      "kind": "typing price narrows the list to Estimate: Costs & pricing",
+      "file": "runs/desktop-1280x800/02-typed-price.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 88273,
+      "sha256": "36d7fe26caf37933d40a597d746e37760d8c23f6ce332da006383dbe8267c0c7"
+    },
+    {
+      "kind": "a search with no match says so and suggests tab names",
+      "file": "runs/desktop-1280x800/03-no-match.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92138,
+      "sha256": "d3dadf74790cf493c0eb170c3069e3ef9f8f0ddfd054794e9998a63f6a0fc5e1"
+    },
+    {
+      "kind": "the keyboard shortcut list",
+      "file": "runs/desktop-1280x800/04-keyboard-shortcuts.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 94123,
+      "sha256": "618fd2b370f07d717e7c7ccd8c3f8e84793d6b9ab79668ee29776f93d2888f91"
+    },
+    {
+      "kind": "Ctrl+K opens the command list with focus in the search box",
+      "file": "runs/tablet-834x1112/01-command-list-open.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108137,
+      "sha256": "036de3b5dcd97e91c546eb277192a35b7279f336bd018efb51273ff739c3e9fb"
+    },
+    {
+      "kind": "typing price narrows the list to Estimate: Costs & pricing",
+      "file": "runs/tablet-834x1112/02-typed-price.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 109877,
+      "sha256": "bc19d720b72d8c6853b57404775a509215d77a95f413060e6e9afd7cdf0173e1"
+    },
+    {
+      "kind": "a search with no match says so and suggests tab names",
+      "file": "runs/tablet-834x1112/03-no-match.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 83176,
+      "sha256": "f910de9ea4d4fe93fd7e19f4b5d23796d08e914983d9abb70d00939c4b5f07ea"
+    },
+    {
+      "kind": "the keyboard shortcut list",
+      "file": "runs/tablet-834x1112/04-keyboard-shortcuts.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 94167,
+      "sha256": "09cb59f0e73638861a4e84881d90551bebb6e575737c6dd3527fed05f2a736aa"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "2fc69edee9182ddedfa646bdcd8d6081394a323a",
+    "subject": "test(U-06): the Choose box test measures the effective size, so the same outcome by another route stays green",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "opens": "Ctrl+K and the Commands button; 21 commands listed",
+        "find and go": "price -> Estimate: Costs & pricing",
+        "keyboard": "opens from the keyboard anywhere; ArrowDown moves; Escape closes",
+        "no match": "plain message",
+        "shortcut list": "lists the keys; pressing 3 goes to Measure"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "opens": "Ctrl+K and the Commands button; 21 commands listed",
+        "find and go": "price -> Estimate: Costs & pricing",
+        "keyboard": "opens from the keyboard anywhere; ArrowDown moves; Escape closes",
+        "no match": "plain message",
+        "shortcut list": "lists the keys; pressing 3 goes to Measure"
+      }
+    }
+  ],
+  "finishedAt": "2026-11-09T11:25:35.963Z"
+}
