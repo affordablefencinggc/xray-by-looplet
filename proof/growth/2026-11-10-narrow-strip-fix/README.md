@@ -105,4 +105,4 @@ A real tablet or phone (touch emulation only), the on-screen keyboard over the s
 
 ## Expiry
 
-Run on the committed tip after this commit; the result is added in `expiry.txt` by the next commit.
+Run on the merged committed tip 76ec697f5 (after the merge of the wave 135 tip, which adds the whole-product claim guard; it passes here): **25 of 25 verified rows and 75 of 75 ticked rows current, none expired** (`expiry.txt`, with the raw output).
