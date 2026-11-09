@@ -1,0 +1,61 @@
+--- browser/r04-visibility-baseline.mjs	2026-11-08 06:52:39.376735200 +1000
++++ browser-adapted/r04-visibility-baseline.mjs	2026-11-08 07:08:05.171562500 +1000
+@@ -44,6 +44,12 @@
+   await waitForIds(page, expectedIds);
+ }
+ 
++// The parts list is a closed "Show or hide parts" row since the wave 70 first-screen change: open every visible closed one with a real click before a chip is pressed.
++async function openParts(page) {
++  const closed = page.locator('[data-testid="model-visibility-details"]:not([open]) > summary'), n = await closed.count();
++  for (let i = 0; i < n; i++) { const summary = closed.nth(i); if (await summary.isVisible()) { await summary.scrollIntoViewIfNeeded(); await summary.click(); await page.waitForTimeout(300); } }
++}
++
+ try {
+   for (const viewport of viewports) {
+     const errors = [];
+@@ -88,11 +94,13 @@
+         assert.equal(await page.locator('[data-testid="model-visibility-no-phase"]').count(), 1, "trace does not invent phase labels");
+         const providedFacets = await page.locator('[data-testid="model-visibility"] button[data-visibility-facet]').evaluateAll((nodes) => nodes.map((node) => ({ key: node.getAttribute("data-visibility-facet"), label: node.textContent.trim() })));
+         console.log(`${viewport.name} trace facets: ${JSON.stringify(providedFacets)}`);
++        await openParts(page);
+         await page.getByRole("button", { name: "Hide Roof", exact: true }).click();
+         await page.waitForFunction(({ selector, before }) => JSON.parse(document.querySelector(selector).dataset.visibleObjectIds).length < before.length, { selector: canvasSelector, before: initial });
+         const noRoof = await visibleIds(page);
+         assert.ok(noRoof.length < initial.length && noRoof.every((id) => initial.includes(id)), "hiding roof removes only stable identities");
+         assert.equal(await page.getByRole("button", { name: "Show Roof", exact: true }).getAttribute("aria-pressed"), "false");
++        await openParts(page);
+         await page.getByRole("button", { name: "Hide Walls", exact: true }).click();
+         await page.getByRole("status", { name: "" }).filter({ hasText: "hidden: 2 kinds" }).waitFor();
+         const onlyOpenings = await visibleIds(page);
+@@ -106,6 +114,7 @@
+         assert.ok(record[0][1].includes('"schema":"xray.model-view/v5"') && record[0][1].includes('"hidden":["kind:roof","kind:wall"]'), "the saved record includes the exact hidden visibility facets");
+         await page.getByRole("button", { name: "Adjust Model camera", exact: true }).click();
+         await page.locator(canvasSelector).first().waitFor({ timeout: 90000 });
++        await openParts(page);
+         await page.getByRole("button", { name: "Hide Roof", exact: true }).click();
+         const changedBeforeRestore = await visibleIds(page);
+         assert.ok(changedBeforeRestore.length > onlyOpenings.length && changedBeforeRestore.join("|") !== onlyOpenings.join("|"), "changed visibility before restore");
+@@ -129,6 +138,7 @@
+         const facetKey = await facet.getAttribute("data-visibility-facet");
+         const label = await facet.getAttribute("aria-label");
+         assert.ok(facetKey && label?.startsWith("Hide "), "a named category facet can be hidden");
++        await openParts(page);
+         await facet.click();
+         await page.waitForFunction(({ selector, before }) => JSON.parse(document.querySelector(selector).dataset.visibleObjectIds).length < before.length, { selector: canvasSelector, before: initial });
+         const hiddenSet = await visibleIds(page);
+@@ -140,6 +150,7 @@
+         await page.getByRole("button", { name: "Adjust Model camera", exact: true }).click();
+         await page.getByRole("button", { name: /Prepared reconstruction/ }).click().catch(() => {});
+         await page.locator(canvasSelector).first().waitFor({ timeout: 90000 });
++        await openParts(page);
+         await page.locator(`[data-visibility-facet="${facetKey}"]`).click();
+         await goRenders(page);
+         await restoreRecordedView(page, hiddenSet);
+@@ -186,6 +197,7 @@
+         const proposed = phase.locator('[data-visibility-facet="phase:proposed"]');
+         assert.equal(await proposed.count(), 1, "the authored model exposes a proposed phase filter");
+         const initial = await visibleIds(page);
++        await openParts(page);
+         await proposed.click();
+         const hiddenSet = await visibleIds(page);
+         assert.ok(hiddenSet.length > 0 && hiddenSet.length < initial.length && hiddenSet.every((id) => initial.includes(id)), "hiding proposed geometry changes the stable visible identity set");
