@@ -1,0 +1,66 @@
+=== A1-hash-of-other-bytes  23:30:33
+{"name":"A1-hash-of-other-bytes","file":"src/studio/exportLog.ts","from":"new TextEncoder().encode(data)","to":"new TextEncoder().encode(data + \" \")","blobBefore":"60af85b40e359907122ad698f1e80fc18bc5da9e","blobAfter":"cb05b8d17baff38666f735a6a4c88634b039609a"}
+  FAIL desktop-1280x800 S2 the-recorded-sha256-is-the-sha256-of-the-downloaded-bytes: recorded b438ef85e15deefb; the harness hashed the downloaded file: fbe05097c0f4c563
+  FAIL desktop-1280x800 S2 the-recorded-size-is-the-size-of-the-downloaded-bytes: recorded 3971 bytes; the file is 3970
+  FAIL desktop-1280x800 S2 the-page-shows-that-hash-and-says-current: the page lists "Evidence manifest (JSON)" b438ef85e15d, state current
+  FAIL desktop-1280x800 S3 after-a-reload-the-page-lists-the-same-hash: the page lists b438ef85e15d
+  FAIL desktop-1280x800 S4 the-second-manifest-has-its-own-recorded-hash: newest 789af83a1998 = hash of the second file 4fa96f7bec80; the first entry still b438ef85e15d
+  FAIL desktop-1280x800 S5 the-newest-entry-is-current-and-the-earlier-two-are-unchanged: entry hashes 94d93642, 789af83a, b438ef85
+  FAIL desktop-1280x800 S6 one-changed-byte-in-the-first-manifest-no-longer-matches-the-log: changed file ded39af039e9 against recorded b438ef85e15d; the original file matches
+  FAIL tablet-834x1112 S2 the-recorded-sha256-is-the-sha256-of-the-downloaded-bytes: recorded b31eaa263e9905de; the harness hashed the downloaded file: 043d97ffd6c7a16a
+  FAIL tablet-834x1112 S2 the-recorded-size-is-the-size-of-the-downloaded-bytes: recorded 3971 bytes; the file is 3970
+  FAIL tablet-834x1112 S2 the-page-shows-that-hash-and-says-current: the page lists "Evidence manifest (JSON)" b31eaa263e99, state current
+  FAIL tablet-834x1112 S3 after-a-reload-the-page-lists-the-same-hash: the page lists b31eaa263e99
+  FAIL tablet-834x1112 S4 the-second-manifest-has-its-own-recorded-hash: newest ff2c92029e32 = hash of the second file c8365024ab89; the first entry still b31eaa263e99
+  FAIL tablet-834x1112 S5 the-newest-entry-is-current-and-the-earlier-two-are-unchanged: entry hashes 3fa4f937, ff2c9202, b31eaa26
+  FAIL tablet-834x1112 S6 one-changed-byte-in-the-first-manifest-no-longer-matches-the-log: changed file 4cc0f43fa36c against recorded b31eaa263e99; the original file matches
+q11-evidence break-A1-hash-of-other-bytes: CHECKS-FAILED; 18/32 checks pass (observations: 8)
+  FAIL desktop-1280x800 S2:the-recorded-sha256-is-the-sha256-of-the-downloaded-bytes
+  FAIL desktop-1280x800 S2:the-recorded-size-is-the-size-of-the-downloaded-bytes
+  FAIL desktop-1280x800 S2:the-page-shows-that-hash-and-says-current
+  FAIL desktop-1280x800 S3:after-a-reload-the-page-lists-the-same-hash
+  FAIL desktop-1280x800 S4:the-second-manifest-has-its-own-recorded-hash
+  FAIL desktop-1280x800 S5:the-newest-entry-is-current-and-the-earlier-two-are-unchanged
+  FAIL desktop-1280x800 S6:one-changed-byte-in-the-first-manifest-no-longer-matches-the-log
+  FAIL tablet-834x1112 S2:the-recorded-sha256-is-the-sha256-of-the-downloaded-bytes
+  FAIL tablet-834x1112 S2:the-recorded-size-is-the-size-of-the-downloaded-bytes
+  FAIL tablet-834x1112 S2:the-page-shows-that-hash-and-says-current
+  FAIL tablet-834x1112 S3:after-a-reload-the-page-lists-the-same-hash
+  FAIL tablet-834x1112 S4:the-second-manifest-has-its-own-recorded-hash
+  FAIL tablet-834x1112 S5:the-newest-entry-is-current-and-the-earlier-two-are-unchanged
+  FAIL tablet-834x1112 S6:one-changed-byte-in-the-first-manifest-no-longer-matches-the-log
+{"name":"A1-hash-of-other-bytes","file":"src/studio/exportLog.ts","restoredBlob":"60af85b40e359907122ad698f1e80fc18bc5da9e"}
+git status of src after restore: []
+=== A2-size-off-by-one  23:31:53
+{"name":"A2-size-off-by-one","file":"src/studio/exportLog.ts","from":"bytes: bytes.length }","to":"bytes: bytes.length + 1 }","blobBefore":"60af85b40e359907122ad698f1e80fc18bc5da9e","blobAfter":"05a48dec468e7d1afc19f00e184c05d7ff14dd23"}
+  FAIL desktop-1280x800 S2 the-recorded-size-is-the-size-of-the-downloaded-bytes: recorded 3971 bytes; the file is 3970
+  FAIL tablet-834x1112 S2 the-recorded-size-is-the-size-of-the-downloaded-bytes: recorded 3971 bytes; the file is 3970
+q11-evidence break-A2-size-off-by-one: CHECKS-FAILED; 30/32 checks pass (observations: 8)
+  FAIL desktop-1280x800 S2:the-recorded-size-is-the-size-of-the-downloaded-bytes
+  FAIL tablet-834x1112 S2:the-recorded-size-is-the-size-of-the-downloaded-bytes
+{"name":"A2-size-off-by-one","file":"src/studio/exportLog.ts","restoredBlob":"60af85b40e359907122ad698f1e80fc18bc5da9e"}
+git status of src after restore: []
+=== A3-out-of-date-never-reported  23:33:08
+{"name":"A3-out-of-date-never-reported","file":"src/studio/exportLog.ts","from":"if (now > entry.revision)","to":"if (false)","blobBefore":"60af85b40e359907122ad698f1e80fc18bc5da9e","blobAfter":"93b2f5b93e28e19f76a4d3d88ef87377688813fd"}
+  FAIL desktop-1280x800 S5 after-the-project-moved-on-the-earlier-exports-read-out-of-date: states: unknown, unknown
+  FAIL desktop-1280x800 S5 the-page-says-current-for-the-newest-only: states: current, unknown, unknown
+  FAIL tablet-834x1112 S5 after-the-project-moved-on-the-earlier-exports-read-out-of-date: states: unknown, unknown
+  FAIL tablet-834x1112 S5 the-page-says-current-for-the-newest-only: states: current, unknown, unknown
+q11-evidence break-A3-out-of-date-never-reported: CHECKS-FAILED; 28/32 checks pass (observations: 8)
+  FAIL desktop-1280x800 S5:after-the-project-moved-on-the-earlier-exports-read-out-of-date
+  FAIL desktop-1280x800 S5:the-page-says-current-for-the-newest-only
+  FAIL tablet-834x1112 S5:after-the-project-moved-on-the-earlier-exports-read-out-of-date
+  FAIL tablet-834x1112 S5:the-page-says-current-for-the-newest-only
+{"name":"A3-out-of-date-never-reported","file":"src/studio/exportLog.ts","restoredBlob":"60af85b40e359907122ad698f1e80fc18bc5da9e"}
+git status of src after restore: []
+=== A4-build-commit-shown-wrong  23:34:25
+{"name":"A4-build-commit-shown-wrong","file":"src/studio/sourceIdentityLabel.ts","from":"full: `Commit ${commit}`","to":"full: `Commit ${commit.replace(/.$/, \"0\")}`","blobBefore":"92500806b1a32749252239ea98ee78ec23330744","blobAfter":"5b5b0b89a1336fa6ccdd090da6e98658b62420cf"}
+  FAIL desktop-1280x800 S7 the-about-page-names-the-commit-this-copy-was-built-from: says "This copy: Built from commit b25a5ffc6061, with no uncommitted changes."; full line "Commit b25a5ffc606188d0ad1ed4367bb282afb0bccdf0"; the commit the server was started from is b25a5ffc6061
+  FAIL tablet-834x1112 S7 the-about-page-names-the-commit-this-copy-was-built-from: says "This copy: Built from commit b25a5ffc6061, with no uncommitted changes."; full line "Commit b25a5ffc606188d0ad1ed4367bb282afb0bccdf0"; the commit the server was started from is b25a5ffc6061
+q11-evidence break-A4-build-commit-shown-wrong: CHECKS-FAILED; 30/32 checks pass (observations: 8)
+  FAIL desktop-1280x800 S7:the-about-page-names-the-commit-this-copy-was-built-from
+  FAIL tablet-834x1112 S7:the-about-page-names-the-commit-this-copy-was-built-from
+{"name":"A4-build-commit-shown-wrong","file":"src/studio/sourceIdentityLabel.ts","restoredBlob":"92500806b1a32749252239ea98ee78ec23330744"}
+git status of src after restore: []
+all breaks run 23:35:38
+exit 0
