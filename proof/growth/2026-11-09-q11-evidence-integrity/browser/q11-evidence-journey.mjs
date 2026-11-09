@@ -2,7 +2,7 @@
 //   the evidence manifest names the source drawing by SHA-256 (checked against the SHA-256 of the file the harness itself gave the app), the export list records the SHA-256 and size of the EXACT bytes
 //   downloaded (checked against hashes computed here from the downloaded files), the list survives a reload byte for byte, an export made before the project moved on reads "out of date" while the newest reads
 //   current, and a second source drawing changes what the next manifest binds. Whether the manifest also names the app BUILD is recorded as an observation (it does not).
-//   node q11-evidence-journey.mjs [<base url>] [--tag=<name>] [--viewport=desktop|tablet|phone]
+//   node q11-evidence-journey.mjs [<base url>] [--tag=<name>] [--viewport=desktop|tablet|phone] [--expect-commit=<40 hex: the commit the dev server was started from>]
 // phone 390x844 is a look only (checks recorded as observations).
 import { chromium } from "playwright";
 import { createHash } from "node:crypto";
@@ -15,6 +15,7 @@ const args = process.argv.slice(2);
 const baseUrl = args.find((a) => a.startsWith("http")) ?? "http://127.0.0.1:8121/";
 const tag = args.find((a) => a.startsWith("--tag="))?.slice(6) ?? "run";
 const only = args.find((a) => a.startsWith("--viewport="))?.slice(11);
+const expectCommit = args.find((a) => a.startsWith("--expect-commit="))?.slice(16); // the commit the dev server was started from (the About page must name it)
 const PHONE = { name: "phone-390x844", width: 390, height: 844, lookOnly: true };
 const sizes = [...viewports, PHONE].filter((v) => (only ? v.name.startsWith(only) : !v.lookOnly));
 const shotDir = join(packageDir, "runs", tag), exportDir = join(packageDir, "exports", tag);
@@ -118,13 +119,23 @@ async function walkOne(browser, vp, evidence) {
     record("S6", "one-changed-byte-in-the-first-manifest-no-longer-matches-the-log", sha(flipped) !== e5[2].sha256 && sha(m1.bytes) === e5[2].sha256, `changed file ${sha(flipped).slice(0, 12)} against recorded ${String(e5[2].sha256).slice(0, 12)}; the original file matches`);
     const bodyText = await page.evaluate(() => document.body.innerText);
     observe(evidence, walk, "S6", "the-app-has-no-control-to-verify-a-file-against-the-log", { mentionsVerifyFile: /verify (?:a|this) file|check (?:a|this) file against/i.test(bodyText) }, `Evidence & exports lists the hashes; it offers no control to check a file against them (${/verify (?:a|this) file|check (?:a|this) file against/i.test(bodyText) ? "words found" : "no such words on the page"})`);
+    // ---------------------------------------------------------------- S7 the app states which source it was built from (Settings > About this build); the exported manifest does not carry it
+    await page.getByRole("button", { name: "Settings", exact: true }).first().click(); await page.waitForTimeout(900);
+    await page.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name: "About this build", exact: true }).click(); await page.waitForTimeout(900);
+    const aboutCopy = (await page.locator('[data-testid="about-this-copy"]').innerText()).replace(/\s+/g, " "), aboutKnown = await page.locator('[data-testid="about-this-copy"]').getAttribute("data-source-known");
+    const aboutFull = await page.locator('[data-testid="about-this-copy-full"]').innerText().then((t) => t.replace(/\s+/g, " ")).catch(() => "");
+    const aboutCommit = (/\b([0-9a-f]{40})\b/.exec(aboutFull) ?? [])[1];
+    record("S7", "the-about-page-names-the-commit-this-copy-was-built-from", aboutKnown === "true" && !!aboutCommit && (!expectCommit || aboutCommit === expectCommit), `says "${aboutCopy.slice(0, 120)}"; full line "${aboutFull.slice(0, 80)}"; ${expectCommit ? "the commit the server was started from is " + expectCommit.slice(0, 12) : "no commit given to compare"}`);
+    const allManifestText = [m1, m2, m3].map((m) => m.bytes.toString("utf8")).join("\n");
+    observe(evidence, walk, "S7", "the-build-commit-is-in-the-app-but-not-in-the-manifest", { aboutCommit: aboutCommit ?? null, commitAppearsInAnyDownloadedManifest: !!aboutCommit && allManifestText.includes(aboutCommit), shortCommitAppears: !!aboutCommit && allManifestText.includes(aboutCommit.slice(0, 12)) }, `the About page names commit ${String(aboutCommit).slice(0, 12)}; that commit ${aboutCommit && allManifestText.includes(aboutCommit.slice(0, 12)) ? "DOES" : "does not"} appear in any of the three manifests downloaded in this walk, so a manifest alone does not say which build made it`);
+    await shot(page, evidence, walk, "S7-about-this-build", page.locator(".settings-content"));
     record("end", "no-browser-errors", errors.length === 0, errors.length ? errors.join(" | ").slice(0, 300) : "no page errors or console errors");
   } catch (error) {
     record("run", "journey-completed", false, String(error.message ?? error).split("\n")[0].slice(0, 300));
   } finally { await context.close(); }
 }
 
-const evidence = makeEvidence({ schema: "xray.q11-evidence/v1", baseUrl, mode: tag, repoRoot, sourcePaths: ["src/studio/exportLog.ts", "src/studio/ExportLogPanel.tsx", "src/studio/Studio.tsx"], fixtures: { pdf: PDF_REL } });
+const evidence = makeEvidence({ schema: "xray.q11-evidence/v1", baseUrl, mode: tag, repoRoot, sourcePaths: ["src/studio/exportLog.ts", "src/studio/ExportLogPanel.tsx", "src/studio/Studio.tsx", "src/studio/sourceIdentityLabel.ts", "src/studio/AboutBuildSection.tsx"], fixtures: { pdf: PDF_REL } });
 evidence.observations = [];
 const browser = await chromium.launch({ headless: true });
 let failure = null;
