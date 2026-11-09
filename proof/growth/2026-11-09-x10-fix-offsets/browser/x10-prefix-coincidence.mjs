@@ -21,7 +21,7 @@ const BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 const b32 = (v) => { let bits = "", out = ""; for (const byte of Buffer.from(v, "utf8")) bits += byte.toString(2).padStart(8, "0"); for (let i = 0; i < bits.length; i += 5) out += BASE32[parseInt(bits.slice(i, i + 5).padEnd(5, "0"), 2)]; return out; };
 const census = { MINIMAX_API_KEY: "SYNTH-x10c/census+key=5d9e13a7-not-real", GEMINI_API_KEY: "SYNTH-x10c/gemini+key=8a31d6e4-not-real", FIRECRAWL_API_KEY: "SYNTH-x10c/firecrawl+key=c2770b95-not-real" };
 const unrelated = { MINIMAX_API_KEY: "rq7Zk+L1m/4T9wRbXe2nSd0pYa6Hv", GEMINI_API_KEY: "Jm3Nf8/Cu5Ey0+Gh2Pb7Ds1Tl9Wx", FIRECRAWL_API_KEY: "Vb6Ao4+Ki9Qz2/Uc7Rt3Hn8Xe1Mw" };
-const environments = { "census-three-keys-sharing-text": census, "census-minimax-key-alone": { MINIMAX_API_KEY: census.MINIMAX_API_KEY }, "unrelated-three-keys": unrelated };
+const environments = { "census-three-keys-sharing-text": census, "census-minimax-key-alone": { MINIMAX_API_KEY: census.MINIMAX_API_KEY }, "census-minimax-key-with-two-unrelated-other-keys": { MINIMAX_API_KEY: census.MINIMAX_API_KEY, GEMINI_API_KEY: unrelated.GEMINI_API_KEY, FIRECRAWL_API_KEY: unrelated.FIRECRAWL_API_KEY }, "unrelated-three-keys": unrelated };
 const rows = [];
 for (const [name, env] of Object.entries(environments)) {
   const key = env.MINIMAX_API_KEY;
@@ -32,8 +32,8 @@ for (const [name, env] of Object.entries(environments)) {
 }
 const show = (name, enc) => rows.filter((r) => r.environment === name).map((r) => `${r.prefixBytes}:${r[enc].before ? "Y" : "n"}/${r[enc].after ? "Y" : "n"}`).join(" ");
 const evidence = { schema: "xray.x10.prefix-coincidence/v1", startedAt: new Date().toISOString(), node: process.version, source: { commit: execFileSync("git", ["rev-parse", "HEAD"], { cwd: repoRoot, encoding: "utf8" }).trim(), beforeModule: "git show 1a85fd352:src/lib/secretBoundary.ts" }, note: "each cell is before/after the fix: Y = recognised, n = not", rows,
-  base32WithCensusKeys: show("census-three-keys-sharing-text", "base32"), base32WithMinimaxKeyAlone: show("census-minimax-key-alone", "base32"), base32WithUnrelatedKeys: show("unrelated-three-keys", "base32"),
+  base32WithCensusKeys: show("census-three-keys-sharing-text", "base32"), base32WithMinimaxKeyAlone: show("census-minimax-key-alone", "base32"), base32WithCensusKeyAndTwoUnrelatedOthers: show("census-minimax-key-with-two-unrelated-other-keys", "base32"), base32WithUnrelatedKeys: show("unrelated-three-keys", "base32"),
   base64WithCensusKeys: show("census-three-keys-sharing-text", "base64"), base64WithMinimaxKeyAlone: show("census-minimax-key-alone", "base64"), base64WithUnrelatedKeys: show("unrelated-three-keys", "base64") };
 writeFileSync(join(import.meta.dirname, "x10-prefix-coincidence.json"), JSON.stringify(evidence, null, 2) + "\n");
 console.log("columns are <prefix bytes>:<before the fix>/<after the fix>");
-for (const k of ["base32WithCensusKeys", "base32WithMinimaxKeyAlone", "base32WithUnrelatedKeys", "base64WithCensusKeys", "base64WithMinimaxKeyAlone", "base64WithUnrelatedKeys"]) console.log(k.padEnd(28) + evidence[k]);
+for (const k of ["base32WithCensusKeys", "base32WithMinimaxKeyAlone", "base32WithCensusKeyAndTwoUnrelatedOthers", "base32WithUnrelatedKeys", "base64WithCensusKeys", "base64WithMinimaxKeyAlone", "base64WithUnrelatedKeys"]) console.log(k.padEnd(28) + evidence[k]);
