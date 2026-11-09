@@ -1,0 +1,92 @@
+{
+  "schema": "xray.r06.caroline-gables-integrity/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "green",
+  "startedAt": "2026-11-09T11:31:29.427Z",
+  "source": {
+    "commit": "3286842334f9919f95e8048819d56e8614af1b58",
+    "changes": ""
+  },
+  "fixtures": {
+    "model": {
+      "path": "public/models/caroline/source-building.json",
+      "sha256": "951b39bc244038df66d6dc1ecb19b8790b400f79326e75944ea3674e6180bd5b",
+      "objects": 1176,
+      "faces": 15219
+    }
+  },
+  "input": "Playwright bundled Chromium headless; real clicks and a real pointer drag",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "caroline-shown",
+          "meshCount": 1176
+        },
+        {
+          "id": "check-mesh",
+          "text": "Checked 15,219 faces; skipped 0 degenerate or invalid faces. Tolerance: 0.001 m. No possible floating faces or duplicate surfaces were found in the checked faces.",
+          "checkedFaces": 15219,
+          "findings": 0
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "caroline-shown",
+          "meshCount": 1176
+        },
+        {
+          "id": "check-mesh",
+          "text": "Checked 15,219 faces; skipped 0 degenerate or invalid faces. Tolerance: 0.001 m. No possible floating faces or duplicate surfaces were found in the checked faces.",
+          "checkedFaces": 15219,
+          "findings": 0
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-caroline.png",
+      "label": "Caroline in the 3D viewer",
+      "bytes": 182481,
+      "sha256": "b204018e7c4f4ebdc9c633aeb49dd97bdd72560616c795d1ee3eb1f177587c44"
+    },
+    {
+      "file": "runs/desktop-1280x800/02-caroline-gable-end.png",
+      "label": "Turned toward a gable end: the gable meets the roof slopes",
+      "bytes": 168117,
+      "sha256": "342b56f037e384fbd14b8206a2a5c4c78a98cd8560534d5216588df028582023"
+    },
+    {
+      "file": "runs/desktop-1280x800/03-check-mesh.png",
+      "label": "Check mesh on Caroline",
+      "bytes": 168454,
+      "sha256": "bd9e469cc10dccee1f5d58acc15d3898f7643299cff9098b0493891301c78ed0"
+    },
+    {
+      "file": "runs/tablet-834x1112/01-caroline.png",
+      "label": "Caroline in the 3D viewer",
+      "bytes": 157322,
+      "sha256": "d5f61daeb09820e5887099a9433802a86d74a0530aed80c61a5f010a7a8b01e2"
+    },
+    {
+      "file": "runs/tablet-834x1112/02-caroline-gable-end.png",
+      "label": "Turned toward a gable end: the gable meets the roof slopes",
+      "bytes": 144409,
+      "sha256": "6d8b13bfee0519ef581ec615d4672c3db27a75971450b08989b5d079bfa35195"
+    },
+    {
+      "file": "runs/tablet-834x1112/03-check-mesh.png",
+      "label": "Check mesh on Caroline",
+      "bytes": 135728,
+      "sha256": "fc74a32be7a0a7cf217cd15372e45ca4813c743d2989514a8b3f5322c533cfd0"
+    }
+  ],
+  "failures": [],
+  "browserErrors": [],
+  "result": "PASS"
+}

@@ -1,0 +1,40 @@
+✔ a sound closed room reports nothing (5.4117ms)
+✔ a wall drawn twice is a duplicate, in either direction, and says what that costs (3.618ms)
+✔ walls overlapping along one line are reported with the length; walls that only meet at an end are not (2.1029ms)
+✔ a demolished wall and the new wall that replaces it may share a line (0.3323ms)
+✔ a room with a wall missing on one side is open and names the side; a room with no walls says so (0.4504ms)
+✔ a room on another level is not judged by this level's walls (0.201ms)
+✔ a room that looks closed to the four-direction test but is open at a corner is found, with the break named in mm (1.5637ms)
+✔ a gap smaller than half the wall thickness is closed by the walls themselves, and so is a corner that overshoots (1.637ms)
+✔ a wall that stops short of the BODY of another wall (a T junction that does not touch) is measured against that wall (1.0148ms)
+✔ the demonstration design reports nothing (15.2384ms)
+✔ a room tag placed inside a wall is named, not reported as an open room (0.3411ms)
+✔ a duplicate wall says what the design quantities take, measured, and that the plan and the exports contain both (31.6704ms)
+✔ overlapping walls report the overlap length, what the design quantities count for each, and what the exports add up to (1.6911ms)
+✔ two slabs that overlap are found with the area counted twice; touching slabs, separate heights and replacement pairs are not (0.9804ms)
+✔ two roofs on one level and one height that overlap in plan are found with the shared plan area (0.4584ms)
+✔ a room outside every floor slab is named when slabs exist; a design with no slabs at all is not nagged (1.415ms)
+✔ a wall whose layers are all voids has no material to count and says so (0.2228ms)
+✔ a slab that crosses itself is refused by the loader and explained by edge, with the crossing point (8.4653ms)
+✔ an opening that does not fit its wall is explained with where it runs and how long the wall is (2.0732ms)
+✔ several problems are listed together, where the loader would name only the first (1.958ms)
+✔ a value the loader rejects by type is named by element and field, not as a bare list of numbers (3.0431ms)
+✔ text that is not JSON, and a record that is not an object, are said plainly; a sound design needs no explanation (1.1589ms)
+✔ a demolished wall no longer encloses a room, even though the app still draws it (0.2347ms)
+✔ the numbers a finding reports are the numbers the quantities hold: a wall of another height changes the drawn area (0.5009ms)
+✔ a detached face in a mesh is reported with its owning object and face number (3.2516ms)
+✔ coplanar overlapping triangles across duplicate wall meshes are reported within tolerance (8.6747ms)
+✔ adjacent triangles in one wall face are not reported as a duplicate surface (0.4473ms)
+✔ opposite-facing coplanar faces at a solid interface are not reported as duplicate surfaces (0.4467ms)
+✔ the authored demonstration assembly does not flag joined wall and frame faces as duplicate surfaces (73.8788ms)
+✔ the gable roof produced by architect geometry joins its slopes without floating or duplicate faces (2.7695ms)
+✔ invalid mesh inputs fail closed with a named warning (0.5703ms)
+✔ Caroline: the gables meet the main roof slopes exactly, and the whole model has no floating faces or duplicate surfaces (447.1666ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1943.5742
