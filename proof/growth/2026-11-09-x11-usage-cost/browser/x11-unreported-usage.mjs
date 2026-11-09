@@ -28,7 +28,12 @@ const BREAKS = {
     why: "the room left for an answer no longer subtracts the tokens the provider has already reported for the task",
     // Tasks C and D report nothing or 10 tokens, so they are unaffected. Task E, the honest control, reports more than the cap leaves after its first response: with the break the second request is sent (the
     // reported total is no longer counted), so the checks that the second request is not sent, that the record says why and that the chat says why in numbers fail.
-    red: ["honest-usage-the-second-request-is-not-sent", "honest-usage-the-refusal-is-in-the-task-record", "honest-usage-the-chat-says-why-in-numbers"] },
+    // FIRST PREDICTION MISSED (kept as ...-FIRST-ATTEMPT-prediction-missed.json): it listed three checks, the third being honest-usage-the-chat-says-why-in-numbers. That check passed. With the break the second
+    // request WAS sent (2 requests) and its response reported 298,800 tokens in all; the app then stopped the third request with a second message ("the provider has reported 298,800 tokens for this task, which
+    // reaches your cap of 249,000. Nothing further was sent."), which begins with the same words and names the cap, so the chat check matched it. I had assumed one gate (before the request) and there are two
+    // (before the request, by the room left; after a response, by the reported total reaching the cap). The task record of that second stop has modelRequestSent false but reports 298,800 tokens, not 60 per cent of
+    // the cap, so the record check still fails. Corrected list, written after that run and before the re-run:
+    red: ["honest-usage-the-second-request-is-not-sent", "honest-usage-the-refusal-is-in-the-task-record"] },
 };
 const brk = red ? BREAKS[redArg] : null;
 if (red && !brk) { console.error("unknown break; one of " + Object.keys(BREAKS).join(", ")); process.exit(2); }
