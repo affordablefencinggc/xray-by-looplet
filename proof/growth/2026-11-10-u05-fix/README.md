@@ -118,4 +118,4 @@ Three code commits on `feature/fix-u05-1110`, each with its tests first (red, th
 
 ## Expiry
 
-Run on the committed tip after this commit; the result is added in `expiry.txt` by the next commit.
+Run on the committed tip d51d0c46e: **25 of 25 verified rows and 75 of 75 ticked rows current, none expired** (`expiry.txt`, with the raw output).
