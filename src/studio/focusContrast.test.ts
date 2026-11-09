@@ -48,3 +48,26 @@ test("the 3px focus bar is declared after the 1px hover hairline so it is the on
     assert.ok(bar > hairline, `${handle}: the focus bar must come after the hover hairline`);
   }
 });
+
+// U-05 fixes (2026-11-10), F2: a small text keeps the full strength of its colour. The contrast scan multiplies in the opacity of an element and of its ancestors; it read the Drawings
+// resize hint at 3.25:1 and the collapsed Takeoff row's "contains" caption at 3.9:1, and both at 4.73:1 once the opacity was left out (proof/growth/2026-11-09-u05-analysis, finding F2).
+const ruleBody = (source: string, selector: string) => {
+  const at = source.indexOf(selector + " {");
+  assert.ok(at >= 0, selector + " exists");
+  return source.slice(at, source.indexOf("}", at));
+};
+const opacitiesIn = (body: string) => [...body.matchAll(/(?:^|[\s;{])opacity:\s*([0-9.]+)/g)].map((m) => Number(m[1]));
+
+test("the resize hint and the collapsed-row caption are not dimmed by opacity", () => {
+  const cases: Array<[string, string]> = [["./sheetsLayout.css", ".size-handle-hint"], ["./adjustableTopRow.css", ".top-row-contains"]];
+  const dimmed: string[] = [];
+  for (const [file, selector] of cases) {
+    for (const value of opacitiesIn(ruleBody(css(file), selector))) if (value < 1) dimmed.push(`${selector} in ${file} has opacity ${value}`);
+  }
+  assert.deepEqual(dimmed, [], "the contrast scan counts opacity against a text");
+});
+
+test("the two hint texts keep their size and their muted ink", () => {
+  assert.match(ruleBody(css("./sheetsLayout.css"), ".size-handle-hint"), /font-size: 11px;/);
+  assert.match(ruleBody(css("./adjustableTopRow.css"), ".top-row-contains"), /color: var\(--color-muted\);/);
+});
