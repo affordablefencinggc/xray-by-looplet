@@ -13,18 +13,19 @@ export type PaletteCommand = { id: string; label: string; group: string; keyword
  * what they see on screen.
  */
 export const PALETTE_COMMANDS: readonly PaletteCommand[] = [
+  { id: "pane-overview", label: "Project overview", group: "Go to", keywords: "overview home start summary project glance", action: { type: "pane", pane: "overview" } },
   { id: "pane-sheets", label: "Drawings: Sheets & files", group: "Go to", keywords: "plans sheets files pdf dxf svg", action: { type: "pane", pane: "sheets" } },
-  { id: "pane-measure", label: "Takeoff: Measure", group: "Go to", keywords: "scale calibrate run area gate marker takeoff items", action: { type: "pane", pane: "measure" } },
+  { id: "pane-measure", label: "Takeoff: Measure", group: "Go to", keywords: "scale calibrate run area gate marker takeoff items count counting length perimeter snap angle rectangle circle arc", action: { type: "pane", pane: "measure" } },
   { id: "pane-components", label: "Takeoff: Quantities & components", group: "Go to", keywords: "quantities components materials ai review inventory", action: { type: "pane", pane: "components" } },
-  { id: "pane-sketch", label: "Design: Sketch & redesign", group: "Go to", keywords: "design sketch architectural workspace ai layout draw", action: { type: "pane", pane: "sketch" } },
+  { id: "pane-sketch", label: "Design: Sketch & redesign", group: "Go to", keywords: "design sketch architectural workspace ai layout draw wall walls roof slab room rooms opening door window floor elevation building", action: { type: "pane", pane: "sketch" } },
   { id: "pane-model", label: "Visualise: 3D viewer", group: "Go to", keywords: "3d model viewer orbit fly walk", action: { type: "pane", pane: "model" } },
   { id: "pane-render", label: "Visualise: Renders", group: "Go to", keywords: "render image visualise", action: { type: "pane", pane: "render" } },
-  { id: "pane-cost", label: "Estimate: Costs & pricing", group: "Go to", keywords: "estimate price books quote rates supplier cost worksheet", action: { type: "pane", pane: "cost" } },
+  { id: "pane-cost", label: "Estimate: Costs & pricing", group: "Go to", keywords: "estimate price books quote invoice rates supplier cost worksheet", action: { type: "pane", pane: "cost" } },
   ...INDUSTRY_WORKSHEETS.map((worksheet): PaletteCommand => ({ id: `worksheet-${worksheet.id}`, label: `Estimate: ${worksheet.label} worksheet`, group: "Go to", keywords: `industry worksheet ${worksheet.keywords}`, action: { type: "worksheet", industry: worksheet.id } })),
   { id: "pane-review", label: "Checks: Review issues", group: "Go to", keywords: "checks issues review readiness", action: { type: "pane", pane: "review" } },
   { id: "pane-proof", label: "Checks: Evidence & exports", group: "Go to", keywords: "evidence export proof csv pdf", action: { type: "pane", pane: "proof" } },
   { id: "open-plan", label: "Open a drawing", group: "Do", keywords: "import upload plan pdf dxf svg", action: { type: "openPlan" } },
-  { id: "settings", label: "Open Settings", group: "Do", keywords: "preferences account assistant", action: { type: "settings" } },
+  { id: "settings", label: "Open Settings", group: "Do", keywords: "preferences account assistant theme skin appearance cream charcoal colour colours", action: { type: "settings" } },
   { id: "shortcuts", label: "Show keyboard shortcuts", group: "Help", keywords: "keys help hotkeys keyboard", action: { type: "shortcuts" } },
 ];
 
@@ -75,17 +76,24 @@ export const KEYBOARD_SHORTCUTS: readonly { keys: string; does: string }[] = [
   { keys: "W A S D (walking in 3D)", does: "Walk or fly; Shift goes faster" },
 ];
 
-/** Every word typed must appear in the label or its keywords; label-prefix matches come first, then label matches, then keyword matches. */
+/** The words of a text, lower-cased, each without leading punctuation (so "(length)" is "length)"), in any script. */
+const wordsOf = (text: string) => text.toLowerCase().split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+/u, "")).filter(Boolean);
+
+/**
+ * Every word typed must match the START of a word in the label or its keywords (so "count" no longer finds Settings through "account", and "ricing" finds nothing); punctuation words such as "&" are ignored.
+ * Label-prefix matches come first, then matches whose words are all in the label, then keyword matches.
+ */
 export function filterCommands(query: string, commands: readonly PaletteCommand[] = PALETTE_COMMANDS): PaletteCommand[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = wordsOf(query);
   if (!words.length) return [...commands];
   const rank = (c: PaletteCommand) => {
-    const label = c.label.toLowerCase(), all = label + " " + c.keywords.toLowerCase();
-    if (!words.every(w => all.includes(w))) return null;
+    const label = c.label.toLowerCase(), labelWords = wordsOf(label), keywordWords = wordsOf(c.keywords);
+    const inLabel = (w: string) => labelWords.some((l) => l.startsWith(w));
+    if (!words.every((w) => inLabel(w) || keywordWords.some((k) => k.startsWith(w)))) return null;
     if (label.startsWith(words[0])) return 0;
-    return words.every(w => label.includes(w)) ? 1 : 2;
+    return words.every(inLabel) ? 1 : 2;
   };
-  return commands.map((c, i) => ({ c, i, r: rank(c) })).filter(x => x.r !== null).sort((a, b) => a.r! - b.r! || a.i - b.i).map(x => x.c);
+  return commands.map((c, i) => ({ c, i, r: rank(c) })).filter((x) => x.r !== null).sort((a, b) => a.r! - b.r! || a.i - b.i).map((x) => x.c);
 }
 
 /**

@@ -29,7 +29,7 @@ test("every pane command points at a real pane and a label on the navigation bar
   for (const command of PALETTE_COMMANDS) {
     if (command.action.type !== "pane") continue;
     assert.match(store, new RegExp(`["']${command.action.pane}["']`), command.id + " pane exists");
-    const tail = command.label.split(": ")[1].replace("&", "&");
+    const tail = (command.label.includes(": ") ? command.label.split(": ")[1] : command.label).replace("&", "&");
     assert.ok(nav.includes(tail), command.label + " names a tab on the navigation bar");
   }
 });
@@ -189,4 +189,42 @@ test("the shortcut table lets a long key label wrap instead of widening the dial
   assert.ok(!/white-space:\s*nowrap/.test(th), "the key column wraps (the 3D row's key text is about 70 characters)");
   assert.match(th, /vertical-align:\s*top;/, "a wrapped key stays level with the top of its description");
   assert.match(th, /max-width:\s*\d+(em|ch|rem);/, "the key column is capped so the description keeps most of the width");
+});
+
+// U-02 fix C5 (2026-11-10), limited to what needs no new action in Studio.tsx: matching by the START of a word (so "count" no longer finds Settings through "account"), keywords for what people say, and the Project overview screen that key 1 opens.
+// Left out because each needs a new command action that Studio.tsx would have to carry out: Report a problem, Diagnostics, Log in, MCP, the Project menu, Settings > Appearance as a section, backup and restore, layers and blocks.
+const ids = (query: string) => filterCommands(query).map((c) => c.id);
+test("a word typed matches the start of a word in the label or the keywords, not the middle of one (C5)", () => {
+  assert.ok(!ids("count").includes("settings"), "count no longer finds Open Settings through 'account'");
+  assert.ok(ids("account").includes("settings"), "account still does");
+  assert.ok(ids("count").includes("pane-measure"), "count finds Takeoff: Measure (Count gates)");
+  assert.deepEqual(ids("ricing"), [], "the middle of a word matches nothing");
+  assert.deepEqual(ids("ount"), []);
+  assert.ok(ids("meas").includes("pane-measure") && ids("calibrat").includes("pane-measure") && ids("est").includes("pane-cost"), "the start of a word still finds it");
+  assert.ok(ids("sheets & files").includes("pane-sheets"), "punctuation words are ignored");
+  assert.equal(filterCommands("takeoff")[0].label.startsWith("Takeoff"), true, "a label prefix still ranks first");
+});
+
+test("what people say finds the screen that has it (C5)", () => {
+  assert.equal(ids("wall")[0], "pane-sketch", "wall finds Design: Sketch & redesign");
+  for (const q of ["roof", "slab", "room", "opening", "door", "window"]) assert.ok(ids(q).includes("pane-sketch"), q + " finds Design");
+  for (const q of ["theme", "skin", "appearance", "charcoal"]) assert.ok(ids(q).includes("settings"), q + " finds Open Settings");
+  assert.ok(ids("invoice").includes("pane-cost"), "invoice finds Estimate: Costs & pricing");
+  assert.equal(ids("overview")[0], "pane-overview");
+  assert.equal(ids("project overview")[0], "pane-overview", "the screen key 1 opens can be found by name");
+  assert.ok(ids("home").includes("pane-overview"));
+});
+
+test("Project overview is a navigation command on the existing pane action and points at the pane key 1 opens (C5)", () => {
+  const command = PALETTE_COMMANDS.find((c) => c.id === "pane-overview");
+  assert.ok(command, "the command exists");
+  assert.deepEqual(command!.action, { type: "pane", pane: "overview" }, "an existing action: Studio.tsx needs no change");
+  assert.equal(command!.group, "Go to");
+  assert.equal(((palette as any).SCREEN_KEYS as { pane: string }[])[0].pane, "overview", "key 1 opens the same pane");
+});
+
+test("words in other scripts still match by their start, and project content is matched the same way (C5)", () => {
+  const content = { documents: [{ id: "d1", name: "План-а.pdf", source: "web" }], activeDocumentId: "d1", sheets: [{ pageIndex: 0, name: "Sheet 1" }, { pageIndex: 1, name: "Sheet 2" }], runs: [], takeoffItems: [] };
+  assert.equal(searchCommands("план", content).filter((c) => c.group === "In this project")[0]?.id, "document-d1", "a Cyrillic drawing name is found by the start of its first word");
+  assert.deepEqual(searchCommands("page 2", { ...content, sheets: [{ pageIndex: 0, name: "Ground floor" }, { pageIndex: 1, name: "Site" }] }).map((c) => c.id), ["sheet-d1-1"], "page 2 finds page 2 of the open drawing only");
 });
