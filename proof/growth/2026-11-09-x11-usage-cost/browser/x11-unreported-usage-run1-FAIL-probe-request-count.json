@@ -1,0 +1,405 @@
+{
+  "schema": "xray.x11.unreported-usage/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "green",
+  "startedAt": "2026-11-09T11:46:53.070Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "1a85fd352203587ad3e61ba90ba1060f57f1fa5b",
+    "subject": "docs(codex): Codex handover and work order of 2026-11-09 (six lanes, 158 rows, rules and traps) and scripts/who-lists.mjs (which register rows name a file)",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "probe-one-request-with-no-cap-and-the-default-output-limit",
+          "pass": false,
+          "requests": 3,
+          "limit": 32768
+        },
+        {
+          "id": "the-cap-is-saved",
+          "pass": true,
+          "cap": 249000,
+          "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already "
+        },
+        {
+          "id": "no-usage-every-request-is-bounded-by-its-own-size",
+          "pass": true,
+          "limitsC": [
+            {
+              "limit": 32768,
+              "bound": 191071
+            },
+            {
+              "limit": 32768,
+              "bound": 191305
+            },
+            {
+              "limit": 32768,
+              "bound": 191930
+            },
+            {
+              "limit": 32768,
+              "bound": 192555
+            },
+            {
+              "limit": 32768,
+              "bound": 193180
+            }
+          ]
+        },
+        {
+          "id": "no-usage-the-record-says-the-provider-reported-nothing",
+          "pass": true,
+          "responses": 5,
+          "tokenUsage": {
+            "total": 0,
+            "recordedResponses": 0,
+            "missingResponses": 5,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "splitResponses": 0
+          }
+        },
+        {
+          "id": "no-usage-the-task-says-usage-was-not-reported",
+          "pass": true,
+          "text": "Work packet review required\n\nNew project | Project revision 1 | Design revision 1\n\nExplain what the Sheets pane is for\n\nGoverning revisions\nNot established\nDecision owner\nUnassigned\nAuthority\nInternal"
+        },
+        {
+          "id": "understated-every-request-is-bounded-by-its-own-size",
+          "pass": true,
+          "requests": 5
+        },
+        {
+          "id": "understated-the-record-keeps-what-the-provider-said",
+          "pass": true,
+          "reported": 50,
+          "requests": 5
+        },
+        {
+          "id": "honest-usage-the-second-request-is-not-sent",
+          "pass": true,
+          "requests": 1
+        },
+        {
+          "id": "honest-usage-the-refusal-is-in-the-task-record",
+          "pass": true,
+          "payload": {
+            "cap": 249000,
+            "reportedTokens": 149400,
+            "basis": "utf8-bytes",
+            "inputTokens": 192518,
+            "images": 0,
+            "guaranteed": true,
+            "modelRequestSent": false
+          }
+        },
+        {
+          "id": "honest-usage-the-chat-says-why-in-numbers",
+          "pass": true,
+          "text": "Stopped before the next provider request: this request's input is at most 192,518 tokens (its size in bytes, which a byte-level tokenizer never exceeds); with the 149,400 tokens the provider has already reported for this task, that leaves 0"
+        },
+        {
+          "id": "no-unexpected-browser-errors",
+          "pass": true,
+          "errors": []
+        }
+      ],
+      "gaps": [
+        {
+          "id": "cap-does-not-stop-a-task-whose-provider-reports-no-usage",
+          "status": "GAP",
+          "expected": "a task is stopped at the cap whatever the provider reports",
+          "observed": {
+            "cap": 249000,
+            "requestsSent": 5,
+            "reportedTokens": 0,
+            "whatBoundsTheTask": "each request is bounded by its own size; the number of requests by the execution budget (64 rounds by default)"
+          }
+        },
+        {
+          "id": "cap-does-not-stop-a-task-whose-provider-understates-usage",
+          "status": "GAP",
+          "expected": "a task is stopped when the true usage reaches the cap, whatever the provider reports",
+          "observed": {
+            "cap": 249000,
+            "requestsSent": 5,
+            "reportedTokens": 50
+          }
+        }
+      ],
+      "observed": [
+        {
+          "id": "probe-byte-bound-and-cap",
+          "value": {
+            "byteBound": 188624,
+            "cap": 249000
+          }
+        },
+        {
+          "id": "task-c-requests-sent",
+          "value": {
+            "requests": 5,
+            "cap": 249000,
+            "reportedTotal": 0
+          }
+        },
+        {
+          "id": "task-d-requests-sent",
+          "value": {
+            "requests": 5,
+            "cap": 249000,
+            "reportedTotal": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "probe-one-request-with-no-cap-and-the-default-output-limit",
+          "pass": false,
+          "requests": 3,
+          "limit": 32768
+        },
+        {
+          "id": "the-cap-is-saved",
+          "pass": true,
+          "cap": 249000,
+          "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already "
+        },
+        {
+          "id": "no-usage-every-request-is-bounded-by-its-own-size",
+          "pass": true,
+          "limitsC": [
+            {
+              "limit": 32768,
+              "bound": 191053
+            },
+            {
+              "limit": 32768,
+              "bound": 191287
+            },
+            {
+              "limit": 32768,
+              "bound": 191912
+            },
+            {
+              "limit": 32768,
+              "bound": 192537
+            },
+            {
+              "limit": 32768,
+              "bound": 193162
+            }
+          ]
+        },
+        {
+          "id": "no-usage-the-record-says-the-provider-reported-nothing",
+          "pass": true,
+          "responses": 5,
+          "tokenUsage": {
+            "total": 0,
+            "recordedResponses": 0,
+            "missingResponses": 5,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "splitResponses": 0
+          }
+        },
+        {
+          "id": "no-usage-the-task-says-usage-was-not-reported",
+          "pass": true,
+          "text": "Work packet review required\n\nNew project | Project revision 1 | Design revision 1\n\nExplain what the Sheets pane is for\n\nGoverning revisions\nNot established\nDecision owner\nUnassigned\nAuthority\nInternal"
+        },
+        {
+          "id": "understated-every-request-is-bounded-by-its-own-size",
+          "pass": true,
+          "requests": 5
+        },
+        {
+          "id": "understated-the-record-keeps-what-the-provider-said",
+          "pass": true,
+          "reported": 50,
+          "requests": 5
+        },
+        {
+          "id": "honest-usage-the-second-request-is-not-sent",
+          "pass": true,
+          "requests": 1
+        },
+        {
+          "id": "honest-usage-the-refusal-is-in-the-task-record",
+          "pass": true,
+          "payload": {
+            "cap": 249000,
+            "reportedTokens": 149400,
+            "basis": "utf8-bytes",
+            "inputTokens": 192500,
+            "images": 0,
+            "guaranteed": true,
+            "modelRequestSent": false
+          }
+        },
+        {
+          "id": "honest-usage-the-chat-says-why-in-numbers",
+          "pass": true,
+          "text": "Stopped before the next provider request: this request's input is at most 192,500 tokens (its size in bytes, which a byte-level tokenizer never exceeds); with the 149,400 tokens the provider has already reported for this task, that leaves 0"
+        },
+        {
+          "id": "no-unexpected-browser-errors",
+          "pass": true,
+          "errors": []
+        }
+      ],
+      "gaps": [
+        {
+          "id": "cap-does-not-stop-a-task-whose-provider-reports-no-usage",
+          "status": "GAP",
+          "expected": "a task is stopped at the cap whatever the provider reports",
+          "observed": {
+            "cap": 249000,
+            "requestsSent": 5,
+            "reportedTokens": 0,
+            "whatBoundsTheTask": "each request is bounded by its own size; the number of requests by the execution budget (64 rounds by default)"
+          }
+        },
+        {
+          "id": "cap-does-not-stop-a-task-whose-provider-understates-usage",
+          "status": "GAP",
+          "expected": "a task is stopped when the true usage reaches the cap, whatever the provider reports",
+          "observed": {
+            "cap": 249000,
+            "requestsSent": 5,
+            "reportedTokens": 50
+          }
+        }
+      ],
+      "observed": [
+        {
+          "id": "probe-byte-bound-and-cap",
+          "value": {
+            "byteBound": 188615,
+            "cap": 249000
+          }
+        },
+        {
+          "id": "task-c-requests-sent",
+          "value": {
+            "requests": 5,
+            "cap": 249000,
+            "reportedTotal": 0
+          }
+        },
+        {
+          "id": "task-d-requests-sent",
+          "value": {
+            "requests": 5,
+            "cap": 249000,
+            "reportedTotal": 50
+          }
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "a task whose provider reported no usage: 5 requests were sent under a cap of 249,000",
+      "file": "runs/desktop-1280x800/01-no-usage-reported.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 189710,
+      "sha256": "e7fc7ba43223d1fdac6c38889220ca97e70f0e1b2acb78ffdee5ca85070d7a93"
+    },
+    {
+      "kind": "the control: a provider that reports honestly is stopped before its second request, and the chat says why",
+      "file": "runs/desktop-1280x800/02-honest-usage-stops-the-task.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 198094,
+      "sha256": "5ea5fd9ce33f5020063d3ae1f999bf6999b32dcd247641ac0099974d5e4bc445"
+    },
+    {
+      "kind": "a task whose provider reported no usage: 5 requests were sent under a cap of 249,000",
+      "file": "runs/tablet-834x1112/01-no-usage-reported.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 174819,
+      "sha256": "670eb99f32410af602a720bacdda8f8ca03f77a820b15dbc6d7e4041dbf125e2"
+    },
+    {
+      "kind": "the control: a provider that reports honestly is stopped before its second request, and the chat says why",
+      "file": "runs/tablet-834x1112/02-honest-usage-stops-the-task.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 180905,
+      "sha256": "54b9fca76dd42fe2ea4aafaea81c408b818fd38ed4f77067ad2776c671bd32c0"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "break": null,
+  "breakWhy": null,
+  "predictedRed": [],
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "provider": "scripted stand-in behind /api/minimax-ai (no live model)",
+  "counts": [
+    {
+      "viewport": "desktop-1280x800",
+      "checks": 11,
+      "passed": 10,
+      "gaps": 2,
+      "observed": 3
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "checks": 11,
+      "passed": 10,
+      "gaps": 2,
+      "observed": 3
+    }
+  ],
+  "failedChecks": [
+    "probe-one-request-with-no-cap-and-the-default-output-limit"
+  ],
+  "failedPerSize": {
+    "desktop-1280x800": [
+      "probe-one-request-with-no-cap-and-the-default-output-limit"
+    ],
+    "tablet-834x1112": [
+      "probe-one-request-with-no-cap-and-the-default-output-limit"
+    ]
+  },
+  "finishedAt": "2026-11-09T11:49:15.693Z"
+}
