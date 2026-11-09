@@ -1,0 +1,49 @@
+[
+  {
+    "break": "layer-offsets-not-added",
+    "predicted": [
+      "a key re-encoded once and placed inside a longer base64 text is found at every byte offset",
+      "a key re-encoded once and placed inside a longer base32 text is found at every byte offset",
+      "a piece of a re-encoded key inside a longer base64 or base32 text is found too",
+      "X-10 fourth pass: a MiniMax reply that carries the key re-encoded once inside a longer base64 or base32 text is refused, in the text and in a tool argument"
+    ],
+    "failing": [
+      "X-10 fourth pass: a MiniMax reply that carries the key re-encoded once inside a longer base64 or base32 text is refused, in the text and in a tool argument",
+      "a key re-encoded once and placed inside a longer base64 text is found at every byte offset",
+      "a key re-encoded once and placed inside a longer base32 text is found at every byte offset",
+      "a piece of a re-encoded key inside a longer base64 or base32 text is found too"
+    ],
+    "pass": "56",
+    "fail": "4",
+    "predictionMatches": true,
+    "restored": true
+  },
+  {
+    "break": "aligned-offset-not-listed",
+    "predicted": [
+      "a key re-encoded once and placed inside a longer base64 text is found at every byte offset",
+      "a key re-encoded once and placed inside a longer base32 text is found at every byte offset"
+    ],
+    "failing": [
+      "a key re-encoded once and placed inside a longer base64 text is found at every byte offset",
+      "a key re-encoded once and placed inside a longer base32 text is found at every byte offset"
+    ],
+    "pass": "58",
+    "fail": "2",
+    "predictionMatches": true,
+    "restored": true
+  },
+  {
+    "break": "layer-pieces-not-added",
+    "predicted": [
+      "a piece of a re-encoded key inside a longer base64 or base32 text is found too"
+    ],
+    "failing": [
+      "a piece of a re-encoded key inside a longer base64 or base32 text is found too"
+    ],
+    "pass": "59",
+    "fail": "1",
+    "predictionMatches": true,
+    "restored": true
+  }
+]

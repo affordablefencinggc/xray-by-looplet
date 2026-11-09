@@ -1,0 +1,105 @@
+✔ exports straight alignments and TIN surfaces in metres with LandXML northing/easting order (7.4952ms)
+✔ imports metre alignments and TINs as millimetres, mapping northing/easting to project y/x and keeping existing civil data (2.4606ms)
+✔ rejects a TIN face that references a missing point instead of silently dropping it (0.6592ms)
+✔ refuses unsupported alignment curves rather than flattening or omitting them (0.3116ms)
+✔ keeps the supported horizontal alignment when a vertical profile is present and reports the omission (0.5936ms)
+✔ imports every Faces collection in a TIN definition, including opposite face order (0.3582ms)
+✔ accepts a non-degenerate vertical 3D TIN face and does not require one winding direction (0.2574ms)
+✔ rejects an alignment with a 0.5 mm gap instead of silently snapping the next line (0.1808ms)
+✔ preserves positive sub-millimetre alignment segments (0.3274ms)
+✔ rejects a reported line length that differs from its endpoints by 9 mm (0.2318ms)
+✔ uses the precision of a reported direction instead of a blanket half-degree allowance (0.1866ms)
+✔ refuses a direction token whose exponent makes its stated precision non-finite (0.1303ms)
+✔ converts a US survey foot to 1200/3937 metres without a 0.3048 approximation (0.2677ms)
+✔ rejects DTD and entity declarations before invoking the XML parser (0.1967ms)
+✔ the app's own LandXML export of an alignment surveyed in millimeter (three decimals, two oblique lines) is accepted by the importer's own direction check (2.5359ms)
+✔ the app's own LandXML export of an alignment surveyed in centimeter (three decimals, two oblique lines) is accepted by the importer's own direction check (0.4608ms)
+✔ the app's own LandXML export of an alignment surveyed in meter (three decimals, two oblique lines) is accepted by the importer's own direction check (0.2872ms)
+✔ the app's own LandXML export of an alignment surveyed in kilometer (three decimals, two oblique lines) is accepted by the importer's own direction check (0.2608ms)
+✔ the app's own LandXML export of an alignment surveyed in mile (three decimals, two oblique lines) is accepted by the importer's own direction check (0.2759ms)
+✖ the app's own LandXML export of an alignment surveyed in inch (three decimals, two oblique lines) is accepted by the importer's own direction check, which it was not before (0.6745ms)
+✖ the app's own LandXML export of an alignment surveyed in foot (three decimals, two oblique lines) is accepted by the importer's own direction check, which it was not before (0.2753ms)
+✖ the app's own LandXML export of an alignment surveyed in USSurveyFoot (three decimals, two oblique lines) is accepted by the importer's own direction check, which it was not before (0.174ms)
+✖ the app's own LandXML export of an alignment surveyed in yard (three decimals, two oblique lines) is accepted by the importer's own direction check, which it was not before (0.149ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 19
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 457.8449
+
+✖ failing tests:
+
+test at src\studio\architect\landXmlExchange.test.ts:241:3
+✖ the app's own LandXML export of an alignment surveyed in inch (three decimals, two oblique lines) is accepted by the importer's own direction check, which it was not before (0.6745ms)
+  AssertionError [ERR_ASSERTION]: the exported dir 116.714096120 is within 1.5e-9 degrees of the azimuth of the coordinates written beside it (116.71409627735216)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/architect/landXmlExchange.test.ts:263:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\landXmlExchange.test.ts:241:3
+✖ the app's own LandXML export of an alignment surveyed in foot (three decimals, two oblique lines) is accepted by the importer's own direction check, which it was not before (0.2753ms)
+  AssertionError [ERR_ASSERTION]: the exported dir 45.254640793 is within 1.5e-9 degrees of the azimuth of the coordinates written beside it (45.25464068011951)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/architect/landXmlExchange.test.ts:263:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\landXmlExchange.test.ts:241:3
+✖ the app's own LandXML export of an alignment surveyed in USSurveyFoot (three decimals, two oblique lines) is accepted by the importer's own direction check, which it was not before (0.174ms)
+  AssertionError [ERR_ASSERTION]: the exported dir 45.254640793 is within 1.5e-9 degrees of the azimuth of the coordinates written beside it (45.25464074374912)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/architect/landXmlExchange.test.ts:263:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\landXmlExchange.test.ts:241:3
+✖ the app's own LandXML export of an alignment surveyed in yard (three decimals, two oblique lines) is accepted by the importer's own direction check, which it was not before (0.149ms)
+  AssertionError [ERR_ASSERTION]: the exported dir 45.254639239 is within 1.5e-9 degrees of the azimuth of the coordinates written beside it (45.25463912497963)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/architect/landXmlExchange.test.ts:263:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -45,6 +45,8 @@ const reversed = (value: string) => [...value].reverse().join("");
  * groups and the encoded text carries different characters. So the characters that depend only on the key's own bytes are listed for each offset:
  * character i of an encoding with `bits` bits per character covers bits [bits*i, bits*i + bits), which lie inside the key when bits*i >= 8*offset
  * and bits*i + bits <= 8*(offset + length). The bytes around the key are filler and never reach the characters kept.
+ * The same is done for each single-layer spelling of the key (hex, base64, base32, URL-encoded, reversed, ROT13), which can sit at any byte offset inside a longer
+ * text just as the key can. Two layers at an offset are not listed.
  */
 const BASE64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 const encodeBits = (bytes: Uint8Array, bits: number, alphabet: string) => {
@@ -58,10 +60,10 @@ const OFFSET_ENCODINGS: ReadonlyArray<{ bits: number; alphabet: string; offsets:
   { bits: 6, alphabet: BASE64_ALPHABET, offsets: [1, 2] },
   { bits: 5, alphabet: BASE32, offsets: [1, 2, 3, 4] },
 ];
-export function offsetSpellings(value: string): string[] {
+export function offsetSpellings(value: string, alsoAligned = false): string[] {
   const body = new TextEncoder().encode(value), out: string[] = [];
   for (const { bits, alphabet, offsets } of OFFSET_ENCODINGS) {
-    for (const offset of offsets) {
+    for (const offset of alsoAligned ? [0, ...offsets] : offsets) {
       const padded = new Uint8Array(offset + body.length + 5);
       padded.set(body, offset);
       const first = Math.ceil(8 * offset / bits), last = Math.floor(8 * (offset + body.length) / bits);
@@ -118,8 +120,11 @@ function secretMaterial(env: Environment): Material {
       for (const layer of LAYERS) spellings.add(layer(first));
     }
     for (const algorithm of DIGESTS) for (const encoding of ["hex", "base64"] as const) spellings.add(createHash(algorithm).update(key).digest(encoding));
-    // The key inside a longer base64 or base32 text, at each byte offset: matched whole and by pieces, like the aligned spellings.
+    // The key, and each single-layer spelling of it, inside a longer base64 or base32 text at each byte offset: matched whole and by pieces, like the aligned spellings.
+    // A single-layer spelling is also listed at offset 0: it is two layers when its own encoding wraps it from the start, and then the plain two-layer spelling (whole, no pieces) misses it as soon as text
+    // follows it, because the last partial character group of the encoding changes. (One layer only: a second layer at an offset, and the transforms named as not detected, stay unlisted.)
     for (const spelling of offsetSpellings(key)) { spellings.add(spelling); pieceSources.add(spelling); }
+    for (const source of layerOne) for (const spelling of offsetSpellings(source, true)) { spellings.add(spelling); pieceSources.add(spelling); }
   }
   const whole = new Set<string>(), pieces = new Set<string>();
   for (const spelling of spellings) {
