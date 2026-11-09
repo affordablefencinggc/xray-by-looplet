@@ -1,0 +1,253 @@
+{
+  "schema": "xray.field.f01-offline-package/v2",
+  "mode": "sw",
+  "baseUrl": "http://127.0.0.1:8139/",
+  "devServer": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-09T18:45:31.206Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "c0927ba5b3e55aca2f51cdeac6848ae6dfe9dc84",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "files": [
+      {
+        "name": "Synthetic-A101-P2.svg",
+        "sha256": "53ce186b52d8389a712b987053fffc9f612bda3fae87c70a72f0af746d7d078b"
+      },
+      {
+        "name": "Synthetic-Pre-pour-checklist.svg",
+        "sha256": "3ef4561ea5fb5897e50b9656d37194261fc7158fd87948f15ca3651d3039d2d4"
+      }
+    ],
+    "note": "synthetic SVG files written by this script and imported through the app's own import function"
+  },
+  "offlineMethod": "B-05's: the app's address shut (connection refused), every browser connection sent to a dead proxy (127.0.0.1:9, loopback included), the browser's network emulated offline, and the profile's HTTP cache folder deleted; not an OS airplane-mode switch",
+  "input": "Playwright locator clicks (trusted mouse events), typing and native select choice; headless Chromium on a persistent throwaway profile.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "register-and-checklist-online",
+          "pass": true,
+          "drawing": "A-101 P2 current",
+          "checklist": "Pre-pour checklist confirmed current"
+        },
+        {
+          "id": "online-device-check-complete",
+          "pass": true
+        },
+        {
+          "id": "offline-device-check-complete",
+          "pass": true,
+          "networkProbe": {
+            "serverCall": "failed: Failed to fetch",
+            "devServerDirect": "failed: Failed to fetch"
+          }
+        },
+        {
+          "id": "drawing-opens-offline",
+          "pass": true,
+          "sha256": "53ce186b52d8389a712b987053fffc9f612bda3fae87c70a72f0af746d7d078b"
+        },
+        {
+          "id": "missing-copy-is-said",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-sw-control/desktop-1280x800/00-online-package-controls.png",
+          "label": "Online: the worksheet's offline package taken from the project, the files it needs, and the device check button",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 142717,
+          "sha256": "b8c572a64e01617bc1872898d636af47862f7db61b20bcac91f7cd3b680e830c",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-sw-control/desktop-1280x800/01-online-package.png",
+          "label": "Online: the offline package taken from the project, both files held on this device",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 143227,
+          "sha256": "bf82498dff7d9fd16446e51c3b5eb3e01795b87186a08450c44e306ceae01f28",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-sw-control/desktop-1280x800/02-offline-package.png",
+          "label": "Offline restart, no connection: the device check run again, both files held",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 118421,
+          "sha256": "5cada37a936efd3a2a6b6be6e678a2c1a02e76796fb52f3295df98780ba603b9",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-sw-control/desktop-1280x800/03-offline-drawing.png",
+          "label": "Offline: A-101 P2 opened in Measure from the register, its original read from this device",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 102559,
+          "sha256": "b53f6a27410c0a70a7e972d267053d370ad5697bb5874a51aa77e05f14b1026f",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-sw-control/desktop-1280x800/04-offline-missing-copy.png",
+          "label": "Offline, after the checklist's stored copy is removed from this device: the check says it will not open without a connection",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 118302,
+          "sha256": "6ed988d4d757fdf88f8a5e8ea96b0fce80fda85832a15cc651e8ace63546a060",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "found": {
+        "offlineShell": "ready",
+        "keptFiles": 1121,
+        "addressRefused": true,
+        "httpCacheBytesDeleted": 62999183,
+        "networkProbe": {
+          "serverCall": "failed: Failed to fetch",
+          "devServerDirect": "failed: Failed to fetch"
+        },
+        "answeredFromDevice": 1121,
+        "answeredByNetwork": []
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "register-and-checklist-online",
+          "pass": true,
+          "drawing": "A-101 P2 current",
+          "checklist": "Pre-pour checklist confirmed current"
+        },
+        {
+          "id": "online-device-check-complete",
+          "pass": true
+        },
+        {
+          "id": "offline-device-check-complete",
+          "pass": true,
+          "networkProbe": {
+            "serverCall": "failed: Failed to fetch",
+            "devServerDirect": "failed: Failed to fetch"
+          }
+        },
+        {
+          "id": "drawing-opens-offline",
+          "pass": true,
+          "sha256": "53ce186b52d8389a712b987053fffc9f612bda3fae87c70a72f0af746d7d078b"
+        },
+        {
+          "id": "missing-copy-is-said",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-sw-control/tablet-834x1112/00-online-package-controls.png",
+          "label": "Online: the worksheet's offline package taken from the project, the files it needs, and the device check button",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 101644,
+          "sha256": "ac77e4baf7f3951f4980d3b775c4845cb9dd0c5111238e02ad8c75f1c2f53ce3",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-sw-control/tablet-834x1112/01-online-package.png",
+          "label": "Online: the offline package taken from the project, both files held on this device",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 100045,
+          "sha256": "26cbc09f5e1ea7ecabcea65f71136bd237bb3bf41e6038cd6c17c70225b22d81",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-sw-control/tablet-834x1112/02-offline-package.png",
+          "label": "Offline restart, no connection: the device check run again, both files held",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 81688,
+          "sha256": "b14737e867053472061f21b20a9891486837aa1f43b7895afdaca148916f473f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-sw-control/tablet-834x1112/03-offline-drawing.png",
+          "label": "Offline: A-101 P2 opened in Measure from the register, its original read from this device",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 81943,
+          "sha256": "b86d059b59b06f563d39d3f55f949e17b76ed8d8975d247095082617d506efa8",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-sw-control/tablet-834x1112/04-offline-missing-copy.png",
+          "label": "Offline, after the checklist's stored copy is removed from this device: the check says it will not open without a connection",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 81861,
+          "sha256": "375640e4d1da2f3d0b360422b735dd6f3a0d471fe8303a414b1ccfd57fd3faa2",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "found": {
+        "offlineShell": "ready",
+        "keptFiles": 1121,
+        "addressRefused": true,
+        "httpCacheBytesDeleted": 62999183,
+        "networkProbe": {
+          "serverCall": "failed: Failed to fetch",
+          "devServerDirect": "failed: Failed to fetch"
+        },
+        "answeredFromDevice": 1121,
+        "answeredByNetwork": []
+      }
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-11-09T18:46:25.424Z",
+  "result": "PASS"
+}

@@ -1,0 +1,15 @@
+diff --git a/proof/growth/2026-11-10-f01-offline-analysis/browser/f01-offline-variants.mjs b/proof/growth/2026-11-10-f01-offline-analysis/browser/f01-offline-variants.mjs
+index a70b70e8f..6526e7755 100644
+--- a/proof/growth/2026-11-10-f01-offline-analysis/browser/f01-offline-variants.mjs
++++ b/proof/growth/2026-11-10-f01-offline-analysis/browser/f01-offline-variants.mjs
+@@ -177,6 +177,10 @@ async function runOne(spec) {
+     if (MODE !== "sw-unvisited") {
+       await press(issue.getByRole("button", { name: "Review this issue in Measure", exact: true }));
+       await page.locator('.measure-document-preview[data-source-ready="true"] img.document-source-page').waitFor({ timeout: 60_000 });
++    } else {
++      // the Project dialog is closed by hand (opening Measure would have closed it)
++      await page.keyboard.press("Escape");
++      await dialog.waitFor({ state: "hidden", timeout: 15_000 }).catch(() => {});
+     }
+     check("register-and-checklist-online", { drawing: "A-101 P2 current", checklist: "Pre-pour checklist confirmed current" });
+ 

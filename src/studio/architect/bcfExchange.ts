@@ -142,23 +142,30 @@ function findTagEnd(xml: string, start: number) {
   fail("BCF XML has an unfinished tag.");
 }
 
-function parseOpeningTag(body: string): XmlNode {
+/** The namespace declarations accepted, and only on a file's root element: the two that .NET XML writers put on BCF files. Any other declaration is refused in words. */
+const ACCEPTED_NAMESPACES: Readonly<Record<string, string>> = { xsi: "http://www.w3.org/2001/XMLSchema-instance", xsd: "http://www.w3.org/2001/XMLSchema" };
+/** A value taken from the file, for a message: no markup or control characters, at most 60 characters. */
+function shown(value: string) {
+  const clean = value.replace(/[<>&"'\u0000-\u001f\u007f]/g, "?");
+  return `"${clean.length > 60 ? `${clean.slice(0, 60)}...` : clean}"`;
+}
+
+function parseOpeningTag(body: string, isRoot: boolean): XmlNode {
   let cursor = 0;
   const skipSpace = () => { while (/\s/.test(body[cursor] ?? "")) cursor++; };
   skipSpace();
-  const nameMatch = /^[A-Za-z_][A-Za-z0-9_.-]*/.exec(body.slice(cursor));
+  const nameMatch = /^[A-Za-z_][A-Za-z0-9_.:-]*/.exec(body.slice(cursor));
   if (!nameMatch) fail("BCF XML has an invalid element name.");
   const name = nameMatch[0];
-  if (name.includes(":")) fail("Namespaced BCF XML is not supported by this exchange path.");
+  if (name.includes(":")) fail(`BCF XML element "${name}" uses a namespace prefix; BCF markup has no prefixed elements, so this exchange path does not read it.`);
   cursor += name.length;
   const attributes: Record<string, string> = {};
   while (cursor < body.length) {
     skipSpace();
     if (cursor >= body.length) break;
-    const attributeMatch = /^[A-Za-z_][A-Za-z0-9_.-]*/.exec(body.slice(cursor));
+    const attributeMatch = /^[A-Za-z_][A-Za-z0-9_.:-]*/.exec(body.slice(cursor));
     if (!attributeMatch) fail("BCF XML has an invalid attribute.");
     const attribute = attributeMatch[0];
-    if (attribute.includes(":")) fail("Namespaced BCF XML is not supported by this exchange path.");
     cursor += attribute.length;
     skipSpace();
     if (body[cursor++] !== "=") fail("BCF XML attribute is missing an equals sign.");
@@ -168,7 +175,15 @@ function parseOpeningTag(body: string): XmlNode {
     const end = body.indexOf(quote, cursor);
     if (end < 0) fail("BCF XML attribute is unfinished.");
     if (Object.hasOwn(attributes, attribute)) fail("BCF XML repeats an attribute.");
-    attributes[attribute] = xmlUnescape(body.slice(cursor, end));
+    const value = xmlUnescape(body.slice(cursor, end));
+    if (attribute === "xmlns") fail(`BCF XML declares a default namespace (${shown(value)}); BCF markup declares none, so this exchange path does not read it.`);
+    if (attribute.startsWith("xmlns:")) {
+      const prefix = attribute.slice("xmlns:".length), expected = Object.hasOwn(ACCEPTED_NAMESPACES, prefix) ? ACCEPTED_NAMESPACES[prefix] : null;
+      if (!isRoot) fail(`BCF XML declares the namespace prefix "${prefix}" on the nested element "${name}"; only the root element may declare xmlns:xsi and xmlns:xsd.`);
+      if (!expected) fail(`BCF XML declares the namespace prefix "${prefix}" for ${shown(value)}; only xmlns:xsi and xmlns:xsd are accepted, on the root element.`);
+      if (value !== expected) fail(`BCF XML binds the namespace prefix "${prefix}" to ${shown(value)}; only ${expected} is accepted for it.`);
+    } else if (attribute.includes(":")) fail(`BCF XML attribute "${attribute}" uses a namespace prefix; this exchange path does not read prefixed attributes.`);
+    attributes[attribute] = value;
     cursor = end + 1;
   }
   return { name, attributes, content: [] };
@@ -217,7 +232,7 @@ function parseXml(xml: string): XmlNode {
       stack.pop();
     } else {
       const selfClosing = /\/\s*$/.test(body);
-      const node = parseOpeningTag(selfClosing ? body.replace(/\/\s*$/, "") : body);
+      const node = parseOpeningTag(selfClosing ? body.replace(/\/\s*$/, "") : body, !stack.length && !root);
       if (stack.length) stack.at(-1)!.content.push(node);
       else if (root) fail("BCF XML has more than one root element.");
       else root = node;
@@ -495,7 +510,8 @@ function buildViewpointXml(project: ArchitectProject, guid: string, componentGui
     scale = Math.max(widthMeters, heightMeters, 1) * 1.1,
     topZ = Math.max(...project.levels.map((level) => level.elevation + level.height), 1000) / 1000,
     centerX = (bounds.minX + bounds.maxX) / 2000,
-    centerY = (bounds.minY + bounds.maxY) / 2000,
+    // BCF coordinates are the IFC file's own, and the IFC export writes plan y negated (ifc.ts), so the model sits at -y: the camera centre must too.
+    centerY = -(bounds.minY + bounds.maxY) / 2000,
     cameraZ = topZ + scale;
   const components = componentGuids.map((id) => `<Component IfcGuid="${xmlEscape(id)}"/>`).join("");
   return `<?xml version="1.0" encoding="UTF-8"?><VisualizationInfo Guid="${xmlEscape(guid)}"><Components><Selection>${components}</Selection><Visibility DefaultVisibility="true"/></Components><OrthogonalCamera><CameraViewPoint><X>${centerX}</X><Y>${centerY}</Y><Z>${cameraZ}</Z></CameraViewPoint><CameraDirection><X>0</X><Y>0</Y><Z>-1</Z></CameraDirection><CameraUpVector><X>0</X><Y>1</Y><Z>0</Z></CameraUpVector><ViewToWorldScale>${scale}</ViewToWorldScale></OrthogonalCamera></VisualizationInfo>`;

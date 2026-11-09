@@ -7,7 +7,7 @@ Read this first in every session. Detail lives in `PROFESSIONAL-A-Z-CHECKLIST.md
 Refresh with `node scripts/build-countdown.mjs --write` after every row tick (it rewrites the block below from the register and git history). Without `--write` it only prints.
 
 <!-- countdown:start -->
-Measured 10 Nov 2026, 4:47 am Brisbane at 984306ad7.
+Measured 10 Nov 2026, 5:10 am Brisbane at ef7c0ec84.
 
 **275 of 375 rows to go** (100 verified, 26.7% complete).
 
@@ -37,7 +37,7 @@ The rate is calendar time measured from verified-row ticks in git over the last 
 3. **The 106 partial rows.** Close the named remaining boundary of each (usually inspected desktop and tablet captures, or proof across the whole app instead of one surface). Concentrated in C, T, D, I, R, X and Z; the C, N, R and T ones are in Codex's topics.
 4. **Delivery waves for gap rows**, in the register's dependency order: project lifecycle (B, D, V), sheet sets and safe removal (D, T), rate books and worksheet mapping (E), bounded Firecrawl search with review before applying a rate (P, X), staff handoff then team storage (A, B, V), discipline scenarios (G to O, S, W, Y), then working-day and disaster-recovery runs before the release rows (Q, Z).
 5. **Dependency-blocked rows (19)** wait for a decision: an account service (all of A, much of V and Z) or a live search credential.
-6. **Known blockers:** B-05 offline restart (no service worker), U-03 multi-monitor and tablet gaps, B-11 forced mid-write termination, B-09/B-12/B-13 clean machine, Q-11 reproduced build, Q-13 installed-app verification (failed).
+6. **Known blockers:** B-05 offline restart (the app-shell service worker exists, public/xray-sw.js; still open: no OS airplane-mode run, development server only, no production build or installed app, and a restart is proved only for what the page loaded), U-03 multi-monitor and tablet gaps, B-11 forced mid-write termination, B-09/B-12/B-13 clean machine, Q-11 reproduced build, Q-13 installed-app verification (failed).
 
 ## Per-row shape (do not skip steps)
 

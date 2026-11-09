@@ -1,0 +1,11 @@
+F12 analysis (2026-11-10): the runs made by hand after chain-reach.sh, one browser job at a time, in probe/, against my dev server http://127.0.0.1:8127/ (tip ddad18713 merged into feature/proof-f12-1110, src status clean).
+node toolbar-reach.mjs <base> --tag=pre-pin --pre-pin --sizes=768x1024,820x1180,834x1112,940x1100            (the chain's own pre-pin run was refused: one-line rule text did not match the served multi-line rule; this is the rerun)
+node toolbar-reach.mjs <base> --tag=calibrated --calibrate --sizes=834x1112,1280x800 --screens --shots
+node toolbar-reach.mjs <base> --tag=calibrated-sizes --calibrate
+node touch-routes.mjs <base> --tag=tip --shots
+node desktop-scroll.mjs <base> --tag=uncalibrated --shots ; node desktop-scroll.mjs <base> --tag=calibrated --calibrate --shots
+node toolbar-reach.mjs <base> --tag=candA-uncalibrated --css=candidate-preview-fit.css --sizes=390x844,768x1024,820x1180,834x1112,912x1368,940x1100,1024x768,1112x834,1280x800,1440x900
+node toolbar-reach.mjs <base> --tag=candA-calibrated --calibrate --css=candidate-preview-fit.css --sizes=(the same ten)
+node toolbar-reach.mjs <base> --tag=phone-uncal --sizes=390x844 --shots ; node toolbar-reach.mjs <base> --tag=phone-cal --calibrate --sizes=390x844 --shots
+node toolbar-reach.mjs <base> --tag=candA-shot --css=candidate-preview-fit.css --sizes=834x1112,1280x800 --shots
+node summarise-f12.mjs > summary.out.txt
