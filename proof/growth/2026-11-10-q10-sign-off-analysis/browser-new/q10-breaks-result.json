@@ -1,0 +1,245 @@
+{
+  "schema": "xray.q10-breaks/v1",
+  "results": [
+    {
+      "name": "A1-sheet-drops-limitations",
+      "what": "issuedDrawingPdf.ts: the recreated issued sheet prints 'Limits: see register' instead of the saved limitations",
+      "file": "src/studio/architect/issuedDrawingPdf.ts",
+      "blobBefore": "4faf4b53ff8a1d41b694854f9a20fcc981f869b9",
+      "blobWithBreak": "84e3f3c6a3578bf381f3cf9663acaa3dd000430f",
+      "blobAfterRestore": "4faf4b53ff8a1d41b694854f9a20fcc981f869b9",
+      "restoredByteForByte": true,
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S3:the-recreated-sheet-prints-the-whole-sign-off",
+            "S4:a-sheet-recreated-after-the-reload-prints-the-whole-sign-off"
+          ],
+          "predicted": [
+            "S3:the-recreated-sheet-prints-the-whole-sign-off",
+            "S4:a-sheet-recreated-after-the-reload-prints-the-whole-sign-off"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S3:the-recreated-sheet-prints-the-whole-sign-off",
+            "S4:a-sheet-recreated-after-the-reload-prints-the-whole-sign-off"
+          ],
+          "predicted": [
+            "S3:the-recreated-sheet-prints-the-whole-sign-off",
+            "S4:a-sheet-recreated-after-the-reload-prints-the-whole-sign-off"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true,
+      "journeyResult": "CHECKS-FAILED"
+    },
+    {
+      "name": "A2-register-drops-identity-words",
+      "what": "sheets.ts: the register page no longer says the name is not an authenticated identity",
+      "file": "src/studio/architect/sheets.ts",
+      "blobBefore": "e8ed6e425d3e591c4635870c4d2d99707c44bbb0",
+      "blobWithBreak": "7ec4539636c1b769263db860c4dc49a4e1b1db02",
+      "blobAfterRestore": "e8ed6e425d3e591c4635870c4d2d99707c44bbb0",
+      "restoredByteForByte": true,
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S1:the-issue-pdf-prints-the-whole-sign-off",
+            "S1:the-issue-pdf-says-the-name-is-not-an-authenticated-identity"
+          ],
+          "predicted": [
+            "S1:the-issue-pdf-prints-the-whole-sign-off",
+            "S1:the-issue-pdf-says-the-name-is-not-an-authenticated-identity"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S1:the-issue-pdf-prints-the-whole-sign-off",
+            "S1:the-issue-pdf-says-the-name-is-not-an-authenticated-identity"
+          ],
+          "predicted": [
+            "S1:the-issue-pdf-prints-the-whole-sign-off",
+            "S1:the-issue-pdf-says-the-name-is-not-an-authenticated-identity"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true,
+      "journeyResult": "CHECKS-FAILED"
+    },
+    {
+      "name": "A3-limit-600",
+      "what": "exportSignOff.ts: the limitations limit is 600 instead of 500, so 501 characters are accepted by the export form",
+      "file": "src/studio/exportSignOff.ts",
+      "blobBefore": "6fa134657d786ce16b062254d12fc994e49baea3",
+      "blobWithBreak": "ab0b5ce9bb56b6f10cd725726602d5a56ac71158",
+      "blobAfterRestore": "6fa134657d786ce16b062254d12fc994e49baea3",
+      "restoredByteForByte": true,
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S6:limitations-one-character-too-long-are-refused-in-words"
+          ],
+          "predicted": [
+            "S6:limitations-one-character-too-long-are-refused-in-words"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S6:limitations-one-character-too-long-are-refused-in-words"
+          ],
+          "predicted": [
+            "S6:limitations-one-character-too-long-are-refused-in-words"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true,
+      "journeyResult": "CHECKS-FAILED"
+    },
+    {
+      "name": "A4-entry-not-frozen",
+      "what": "exportLog.ts: an export entry no longer freezes the sign-off in force",
+      "file": "src/studio/exportLog.ts",
+      "blobBefore": "60af85b40e359907122ad698f1e80fc18bc5da9e",
+      "blobWithBreak": "09b67c0b944750df2ebed203f81aba16c9a4b89e",
+      "blobAfterRestore": "60af85b40e359907122ad698f1e80fc18bc5da9e",
+      "restoredByteForByte": true,
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S5:each-export-entry-carries-the-whole-sign-off"
+          ],
+          "predicted": [
+            "S5:each-export-entry-carries-the-whole-sign-off"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S5:each-export-entry-carries-the-whole-sign-off"
+          ],
+          "predicted": [
+            "S5:each-export-entry-carries-the-whole-sign-off"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true,
+      "journeyResult": "CHECKS-FAILED"
+    },
+    {
+      "name": "A5-card-drops-limitations",
+      "what": "ArchitectSheets.tsx: the issue history card shows the checker and date but no limitations",
+      "file": "src/studio/architect/ArchitectSheets.tsx",
+      "blobBefore": "ddc14ffeaeec144e3e5cdc38b9f50891685944d2",
+      "blobWithBreak": "1828b5fa64527e0de7befbbc7c2698f961bdb1fb",
+      "blobAfterRestore": "ddc14ffeaeec144e3e5cdc38b9f50891685944d2",
+      "restoredByteForByte": true,
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S2:the-history-card-keeps-the-whole-sign-off",
+            "S7:the-card-of-an-issue-at-the-limits-keeps-the-whole-sign-off-and-fits-the-screen"
+          ],
+          "predicted": [
+            "S2:the-history-card-keeps-the-whole-sign-off",
+            "S7:the-card-of-an-issue-at-the-limits-keeps-the-whole-sign-off-and-fits-the-screen"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S2:the-history-card-keeps-the-whole-sign-off",
+            "S7:the-card-of-an-issue-at-the-limits-keeps-the-whole-sign-off-and-fits-the-screen"
+          ],
+          "predicted": [
+            "S2:the-history-card-keeps-the-whole-sign-off",
+            "S7:the-card-of-an-issue-at-the-limits-keeps-the-whole-sign-off-and-fits-the-screen"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true,
+      "journeyResult": "CHECKS-FAILED"
+    },
+    {
+      "name": "A6-register-lines-moved-down",
+      "what": "sheets.ts: the register page's sign-off block starts at y = 4 instead of 34, so its second line falls below the page",
+      "file": "src/studio/architect/sheets.ts",
+      "blobBefore": "e8ed6e425d3e591c4635870c4d2d99707c44bbb0",
+      "blobWithBreak": "2dc412e21b8ca874d7f84ce14233b34f143e0c5b",
+      "blobAfterRestore": "e8ed6e425d3e591c4635870c4d2d99707c44bbb0",
+      "restoredByteForByte": true,
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S1:the-issue-pdf-prints-the-whole-sign-off"
+          ],
+          "predicted": [
+            "S1:the-issue-pdf-prints-the-whole-sign-off",
+            "S1:the-issue-pdf-says-the-name-is-not-an-authenticated-identity"
+          ],
+          "predictedButGreen": [
+            "S1:the-issue-pdf-says-the-name-is-not-an-authenticated-identity"
+          ],
+          "redButNotPredicted": [],
+          "asPredicted": false
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S1:the-issue-pdf-prints-the-whole-sign-off"
+          ],
+          "predicted": [
+            "S1:the-issue-pdf-prints-the-whole-sign-off",
+            "S1:the-issue-pdf-says-the-name-is-not-an-authenticated-identity"
+          ],
+          "predictedButGreen": [
+            "S1:the-issue-pdf-says-the-name-is-not-an-authenticated-identity"
+          ],
+          "redButNotPredicted": [],
+          "asPredicted": false
+        }
+      ],
+      "asPredicted": false,
+      "journeyResult": "CHECKS-FAILED"
+    }
+  ]
+}
