@@ -1,0 +1,72 @@
+TAP version 13
+# Subtest: typing narrows the list to what matches, label prefix first, and an empty query lists everything
+ok 1 - typing narrows the list to what matches, label prefix first, and an empty query lists everything
+  ---
+  duration_ms: 2.2559
+  type: 'test'
+  ...
+# Subtest: Ctrl+K and Cmd+K open the palette; no other modifier combination does
+ok 2 - Ctrl+K and Cmd+K open the palette; no other modifier combination does
+  ---
+  duration_ms: 0.3138
+  type: 'test'
+  ...
+# Subtest: every pane command points at a real pane and a label on the navigation bar
+ok 3 - every pane command points at a real pane and a label on the navigation bar
+  ---
+  duration_ms: 1.253
+  type: 'test'
+  ...
+# Subtest: the shortcut list matches the keys the studio actually handles
+ok 4 - the shortcut list matches the keys the studio actually handles
+  ---
+  duration_ms: 0.3432
+  type: 'test'
+  ...
+# Subtest: project content becomes commands: drawings (not the bundled sample), named sheets of the open drawing, measured runs and takeoff items
+ok 5 - project content becomes commands: drawings (not the bundled sample), named sheets of the open drawing, measured runs and takeoff items
+  ---
+  duration_ms: 0.3704
+  type: 'test'
+  ...
+# Subtest: content shows only once something is typed, after the screens it matches, so the empty list is unchanged
+ok 6 - content shows only once something is typed, after the screens it matches, so the empty list is unchanged
+  ---
+  duration_ms: 0.316
+  type: 'test'
+  ...
+# Subtest: Ctrl+K and Cmd+K open the list on every layout: the Latin letter k wherever its key is, the physical K key when the layout types a non-Latin letter
+not ok 7 - Ctrl+K and Cmd+K open the list on every layout: the Latin letter k wherever its key is, the physical K key when the layout types a non-Latin letter
+  ---
+  duration_ms: 0.6568
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-editor\\src\\studio\\paletteCommands.test.ts:83:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Russian: the Cyrillic letter el is on the physical K key
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/paletteCommands.test.ts:89:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 6
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 201.6336
