@@ -1,0 +1,27 @@
+Narrow-width follow-up: breaks on purpose (tests mirrored into a temp folder; src/ untouched). Source hashes at start: focusContrast.test.ts 423aff53baed, styles.css 18ba7e58ed31, sheetsLayout.css 089133f0ffd1, adjustableTopRow.css 45e99bce858f, workflowNavigation.css cbe75bbd1f6a, diagnosticsToggleClearance.css 8095a5627cb4, assistantPanel.css 860dea700bfe, supportReport.css f335d6ac7cd5, architect.css 17e499019e5a, workspace-shell.css 4b70e9c5530a, workspacePanels.css cfab2418bd1c
+as expected | control: no change | 19 passed, 0 failed
+as expected | all three fixes undone: the sheet as before this follow-up (the desktop F1 block only) | 14 passed, 5 failed: the clearance rules start where the launcher's desktop block / narrow: the diagnostics strip is pinned to the bottom of its / phone: the closed strip's two buttons are compacted so the t / the phone compaction only touches the closed strip and is mo / tablet: while the Settings panel is open the strip stops at 
+as expected | pin: sticky back to relative | 18 passed, 1 failed: narrow: the diagnostics strip is pinned to the bottom of its
+as expected | pin: bottom: 0 removed | 18 passed, 1 failed: narrow: the diagnostics strip is pinned to the bottom of its
+as expected | pin: z-index 6 (under the plan toolbar, which is 10: the first version) | 18 passed, 1 failed: narrow: the diagnostics strip is pinned to the bottom of its
+as expected | pin: z-index 30 (over the Settings panel) | 18 passed, 1 failed: narrow: the diagnostics strip is pinned to the bottom of its
+as expected | pin: the selector loses the .studio-main > scope | 18 passed, 1 failed: narrow: the diagnostics strip is pinned to the bottom of its
+as expected | pin: the breakpoint is 900 px instead of 940 px | 17 passed, 2 failed: the clearance rules start where the launcher's desktop block / narrow: the diagnostics strip is pinned to the bottom of its
+as expected | guard: the strip's own position: relative made more specific than the pin | 18 passed, 1 failed: the narrow pin uses the tablet bottom row's own breakpoint a
+as expected | phone: the Report button's padding back to 12px | 18 passed, 1 failed: phone: the closed strip's two buttons are compacted so the t
+as expected | phone: the Report button's ellipsis removed | 18 passed, 1 failed: phone: the closed strip's two buttons are compacted so the t
+as expected | phone: the Report button no longer shrinks (flex 0 0 auto) | 18 passed, 1 failed: phone: the closed strip's two buttons are compacted so the t
+as expected | phone: the toggle's padding back to 12px | 18 passed, 1 failed: phone: the closed strip's two buttons are compacted so the t
+as expected | phone: the toggle's label gap back to 8px | 18 passed, 1 failed: phone: the closed strip's two buttons are compacted so the t
+as expected | phone: the Report rule loses the closed-strip scope | 17 passed, 2 failed: phone: the closed strip's two buttons are compacted so the t / the phone compaction only touches the closed strip and is mo
+as expected | phone: the breakpoint is 400 px instead of 440 px | 16 passed, 3 failed: the clearance rules start where the launcher's desktop block / phone: the closed strip's two buttons are compacted so the t / the phone compaction only touches the closed strip and is mo
+as expected | Settings: the max-width removed | 18 passed, 1 failed: tablet: while the Settings panel is open the strip stops at 
+as expected | Settings: a variable the panel does not use | 18 passed, 1 failed: tablet: while the Settings panel is open the strip stops at 
+as expected | Settings: without the 12px gutter (- 0px) | 18 passed, 1 failed: tablet: while the Settings panel is open the strip stops at 
+as expected | Settings: 100% instead of 100vw (the first version's basis, which broke when the column has no padding) | 18 passed, 1 failed: tablet: while the Settings panel is open the strip stops at 
+as expected | Settings: a margin-right instead of the cap (did nothing against the studio's inline width) | 18 passed, 1 failed: tablet: while the Settings panel is open the strip stops at 
+as expected | Settings: the lower bound 700 px instead of 761 px (the full-width sheet starts at 760) | 17 passed, 2 failed: the clearance rules start where the launcher's desktop block / tablet: while the Settings panel is open the strip stops at 
+as expected | guard: the Settings panel's width no longer the variable (workspacePanels.css) | 18 passed, 1 failed: the Settings width rule follows the panel's own width variab
+as expected | outcome by another route: z-index 11 | 19 passed, 0 failed
+Source hashes at the end are the same as at the start: true
+ALL 24 runs as expected (the control passes 19 of 19; the follow-up undone is caught by five tests; every single break is caught by the tests named for it; the outcome-by-another-route run stays green)

@@ -1,0 +1,228 @@
+{
+  "schema": "xray.e06.remove-book/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "green",
+  "startedAt": "2026-11-09T15:49:57.247Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "cc04ba8305044077894386e304813c3c66e01d7d",
+    "subject": "docs(register): wave 134: Q-09 analysed (no compliance claim found; the existing guard sees one of ten planted claims; roofing names AS 4055 and AS 1170.2 without edition or jurisdiction); stays partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "three-priced-lines",
+              "pass": true,
+              "text": "{\"lines\":[[\"c7bf6f18-46d7-4df7-8f42-157854eddd7a\",\"3\"],[\"2281326b-7d11-4683-8482-88ea09b6d14d\",\"4\"],[\"113771a5-d35c-4342-8017-e9ae73dcb451\",\"5\"]],\"lastRemoval\":0}"
+            },
+            {
+              "id": "preview-lists-both-post-lines-and-not-the-rail",
+              "pass": true,
+              "text": "2 will be removed | 0 kept by you | 0 kept (material register)"
+            },
+            {
+              "id": "the-second-card-is-the-quantity-5-line",
+              "pass": true,
+              "text": "No stock code | Will be removed\n\n5 at 20.00\n\nKeep this line"
+            },
+            {
+              "id": "keeping-one-leaves-one-to-remove",
+              "pass": true,
+              "text": "1 will be removed | 1 kept by you | 0 kept (material register)"
+            },
+            {
+              "id": "one-line-removed-the-rail-and-the-kept-post-stay",
+              "pass": false,
+              "text": "{\"lines\":[[\"2281326b-7d11-4683-8482-88ea09b6d14d\",\"4\"],[\"113771a5-d35c-4342-8017-e9ae73dcb451\",\"5\"]],\"lastRemoval\":0}"
+            }
+          ],
+          "failure": "desktop-1280x800: one-line-removed-the-rail-and-the-kept-post-stay: {\"lines\":[[\"2281326b-7d11-4683-8482-88ea09b6d14d\",\"4\"],[\"113771a5-d35c-4342-8017-e9ae73dcb451\",\"5\"]],\"lastRemoval\":0}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "three-priced-lines",
+              "pass": true,
+              "text": "{\"lines\":[[\"e83d5514-0e29-4985-b102-6cc824cc4687\",\"3\"],[\"ed353c1f-ccd8-4d05-b199-ecf0c951178d\",\"4\"],[\"5c9f8b62-7ddb-4546-99b1-cef2f7a12db0\",\"5\"]],\"lastRemoval\":0}"
+            },
+            {
+              "id": "preview-lists-both-post-lines-and-not-the-rail",
+              "pass": true,
+              "text": "2 will be removed | 0 kept by you | 0 kept (material register)"
+            },
+            {
+              "id": "the-second-card-is-the-quantity-5-line",
+              "pass": true,
+              "text": "No stock code | Will be removed\n\n5 at 20.00\n\nKeep this line"
+            },
+            {
+              "id": "keeping-one-leaves-one-to-remove",
+              "pass": true,
+              "text": "1 will be removed | 1 kept by you | 0 kept (material register)"
+            },
+            {
+              "id": "one-line-removed-the-rail-and-the-kept-post-stay",
+              "pass": false,
+              "text": "{\"lines\":[[\"ed353c1f-ccd8-4d05-b199-ecf0c951178d\",\"4\"],[\"5c9f8b62-7ddb-4546-99b1-cef2f7a12db0\",\"5\"]],\"lastRemoval\":0}"
+            }
+          ],
+          "failure": "tablet-834x1112: one-line-removed-the-rail-and-the-kept-post-stay: {\"lines\":[[\"ed353c1f-ccd8-4d05-b199-ecf0c951178d\",\"4\"],[\"5c9f8b62-7ddb-4546-99b1-cef2f7a12db0\",\"5\"]],\"lastRemoval\":0}"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "removal preview for the Synthetic post book: two lines, the quantity-5 line kept",
+      "file": "runs/desktop-1280x800/01-removal-preview-one-kept.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 111952,
+      "sha256": "65a4c0ed66d971e9ad48488c7e3845c0fde378f0505fd94aad14925a137cb25d"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124258,
+      "sha256": "5d54cfbf3c8105d8378465eec9ea2441f13ae72edf5a20213e8739b170e66dd0"
+    },
+    {
+      "kind": "removal preview for the Synthetic post book: two lines, the quantity-5 line kept",
+      "file": "runs/tablet-834x1112/01-removal-preview-one-kept.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 87331,
+      "sha256": "16ae3a3e51af7c3ed060727c6ee84f728a0ca8a28f116bce6747c43e604072d1"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 99295,
+      "sha256": "7f284e6f4fcdcf7012bc55cba23951581464983d132ea5d81d7bc254baf9a542"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "three-priced-lines",
+          "pass": true,
+          "text": "{\"lines\":[[\"c7bf6f18-46d7-4df7-8f42-157854eddd7a\",\"3\"],[\"2281326b-7d11-4683-8482-88ea09b6d14d\",\"4\"],[\"113771a5-d35c-4342-8017-e9ae73dcb451\",\"5\"]],\"lastRemoval\":0}"
+        },
+        {
+          "id": "preview-lists-both-post-lines-and-not-the-rail",
+          "pass": true,
+          "text": "2 will be removed | 0 kept by you | 0 kept (material register)"
+        },
+        {
+          "id": "the-second-card-is-the-quantity-5-line",
+          "pass": true,
+          "text": "No stock code | Will be removed\n\n5 at 20.00\n\nKeep this line"
+        },
+        {
+          "id": "keeping-one-leaves-one-to-remove",
+          "pass": true,
+          "text": "1 will be removed | 1 kept by you | 0 kept (material register)"
+        },
+        {
+          "id": "one-line-removed-the-rail-and-the-kept-post-stay",
+          "pass": false,
+          "text": "{\"lines\":[[\"2281326b-7d11-4683-8482-88ea09b6d14d\",\"4\"],[\"113771a5-d35c-4342-8017-e9ae73dcb451\",\"5\"]],\"lastRemoval\":0}"
+        }
+      ],
+      "failure": "desktop-1280x800: one-line-removed-the-rail-and-the-kept-post-stay: {\"lines\":[[\"2281326b-7d11-4683-8482-88ea09b6d14d\",\"4\"],[\"113771a5-d35c-4342-8017-e9ae73dcb451\",\"5\"]],\"lastRemoval\":0}"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "three-priced-lines",
+          "pass": true,
+          "text": "{\"lines\":[[\"e83d5514-0e29-4985-b102-6cc824cc4687\",\"3\"],[\"ed353c1f-ccd8-4d05-b199-ecf0c951178d\",\"4\"],[\"5c9f8b62-7ddb-4546-99b1-cef2f7a12db0\",\"5\"]],\"lastRemoval\":0}"
+        },
+        {
+          "id": "preview-lists-both-post-lines-and-not-the-rail",
+          "pass": true,
+          "text": "2 will be removed | 0 kept by you | 0 kept (material register)"
+        },
+        {
+          "id": "the-second-card-is-the-quantity-5-line",
+          "pass": true,
+          "text": "No stock code | Will be removed\n\n5 at 20.00\n\nKeep this line"
+        },
+        {
+          "id": "keeping-one-leaves-one-to-remove",
+          "pass": true,
+          "text": "1 will be removed | 1 kept by you | 0 kept (material register)"
+        },
+        {
+          "id": "one-line-removed-the-rail-and-the-kept-post-stay",
+          "pass": false,
+          "text": "{\"lines\":[[\"ed353c1f-ccd8-4d05-b199-ecf0c951178d\",\"4\"],[\"5c9f8b62-7ddb-4546-99b1-cef2f7a12db0\",\"5\"]],\"lastRemoval\":0}"
+        }
+      ],
+      "failure": "tablet-834x1112: one-line-removed-the-rail-and-the-kept-post-stay: {\"lines\":[[\"ed353c1f-ccd8-4d05-b199-ecf0c951178d\",\"4\"],[\"5c9f8b62-7ddb-4546-99b1-cef2f7a12db0\",\"5\"]],\"lastRemoval\":0}"
+    }
+  ],
+  "failure": "desktop-1280x800: one-line-removed-the-rail-and-the-kept-post-stay: {\"lines\":[[\"2281326b-7d11-4683-8482-88ea09b6d14d\",\"4\"],[\"113771a5-d35c-4342-8017-e9ae73dcb451\",\"5\"]],\"lastRemoval\":0} || tablet-834x1112: one-line-removed-the-rail-and-the-kept-post-stay: {\"lines\":[[\"ed353c1f-ccd8-4d05-b199-ecf0c951178d\",\"4\"],[\"5c9f8b62-7ddb-4546-99b1-cef2f7a12db0\",\"5\"]],\"lastRemoval\":0}",
+  "finishedAt": "2026-11-09T15:50:25.201Z"
+}
