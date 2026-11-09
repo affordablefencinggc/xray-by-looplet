@@ -26,8 +26,9 @@
 }
 
 /* Narrow-width follow-up (F10 on Settings at tablet width). The Settings panel is position: absolute, z-index 30, width var(--right-menu-width) (320 px at 834 wide, workspacePanels.css) and lay over the right part of an opened strip, whose toggle spans x 451 to 822
-   at 834 wide: only its left 63 px (5 of 25 points) could be tapped. While the panel is open the strip stops at the panel's left edge (the column's 12 px side padding makes the +12px). Between 761 and 940 px only: at 760 px and under the panel is a full-width sheet
-   over the whole lower area (workspacePanels.css), which this sheet leaves as it is. */
+   at 834 wide: only its left 63 px (5 of 25 points) could be tapped. While the panel is open the strip is capped at the panel's left edge: max-width is the viewport width minus the panel's own width variable minus 12px, the strip's left gutter (its left edge is
+   x = 12 whether that comes from the column's padding or from the inline margin-left the studio sets). A cap on max-width is the one thing that works here: the studio also sets an inline width (810px) on the strip, which no rule can override without !important, and a
+   margin-right does nothing against it. Between 761 and 940 px only: at 760 px and under the panel is a full-width sheet over the whole lower area (workspacePanels.css), which this sheet leaves as it is. */
 @media (min-width: 761px) and (max-width: 940px) {
-  .workspace-rails:has(.workspace-settings) .studio-main > .workspace-diagnostics { max-width: calc(100% - var(--right-menu-width, 400px) + 12px); }
+  .workspace-rails:has(.workspace-settings) .studio-main > .workspace-diagnostics { max-width: calc(100vw - var(--right-menu-width, 400px) - 12px); }
 }

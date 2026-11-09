@@ -221,13 +221,15 @@ test("the phone compaction only touches the closed strip and is more specific th
 });
 
 // Narrow-width follow-up (2026-11-10), F10 on Settings at tablet width: the Settings panel is position: absolute, z-index 30, width var(--right-menu-width) (320 px at 834) and lay over the right part of the opened strip, whose toggle spans x 451 to 822 at 834 wide: only its
-// left 63 px (5 of 25 points) could be tapped. While the panel is open the strip stops at the panel's left edge. Between 761 and 940 px only: at 760 and under the panel is a full-width sheet over the whole lower area (workspacePanels.css), by design.
+// left 63 px (5 of 25 points) could be tapped. While the panel is open the strip is capped at the panel's left edge: max-width: calc(100vw - the panel's own width variable - 12px), the 12px being the strip's own left gutter (x = 12 whether it comes from the column's
+// padding or from the inline margin-left the studio sets). Two versions went before it: max-width 100% - 308px assumed the column padding and ended 24 px under the panel when Settings opens over Takeoff (the column has none there); margin-right did nothing there because the
+// studio sets an inline width (810px) on the strip, which only a max-width can cap. Between 761 and 940 px only: at 760 and under the panel is a full-width sheet over the whole lower area (workspacePanels.css), by design.
 const SETTINGS_STRIP = ".workspace-rails:has(.workspace-settings) .studio-main > .workspace-diagnostics";
 test("tablet: while the Settings panel is open the strip stops at the panel's left edge", () => {
   const rules = rulesIn(blockOf(css("./diagnosticsToggleClearance.css"), "@media (min-width: 761px) and (max-width: 940px)").text);
   const rule = rules.find((r) => r.selectors.includes(SETTINGS_STRIP));
   assert.ok(rule, "the Settings rule exists");
-  assert.match(rule.body, /max-width:\s*calc\(100% - var\(--right-menu-width, 400px\) \+ 12px\);/);
+  assert.match(rule.body, /max-width:\s*calc\(100vw - var\(--right-menu-width, 400px\) - 12px\);/);
 });
 
 test("the Settings width rule follows the panel's own width variable and the 760 px point where the panel goes full width", () => {
