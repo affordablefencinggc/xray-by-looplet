@@ -78,9 +78,11 @@ test("BCF issues persist in a project-scoped store and survive a BCF 2.1 package
   assert.match(new TextDecoder().decode(files["bcf.version"]), /VersionId="2\.1"/);
   const viewpointXml = new TextDecoder().decode(files[viewpointPath]),
     scale = Number(/<ViewToWorldScale>([^<]+)<\/ViewToWorldScale>/.exec(viewpointXml)?.[1]),
-    cameraX = Number(/<CameraViewPoint><X>([^<]+)<\/X>/.exec(viewpointXml)?.[1]);
+    cameraX = Number(/<CameraViewPoint><X>([^<]+)<\/X>/.exec(viewpointXml)?.[1]),
+    cameraY = Number(/<CameraViewPoint><X>[^<]+<\/X><Y>([^<]+)<\/Y>/.exec(viewpointXml)?.[1]);
   assert.equal(scale, 9.9, "the 9,000 mm demonstration width becomes a 9.9 m view scale");
   assert.equal(cameraX, 4.5, "the camera center converts millimetres to metres");
+  assert.equal(cameraY, -3, "the camera is in the IFC file's frame, where plan y is negated: the 6,000 mm demonstration depth centres at y = -3 m, not +3 m");
 
   const importedPackage = importBcf21(archive, project),
     imported = importedPackage.issues;
@@ -222,4 +224,37 @@ test("BCF import rejects unsupported versions and leaves existing project issues
   });
   assert.throws(() => importBcf21(entityDeclaration, project), /declares entities/);
   assert.deepEqual(loadBcfIssues(project.id, storage), [existing]);
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// BCF fix (chief GO 2026-11-10, I-04 finding 1): the viewpoint camera is written in the IFC file's frame, where the export negates plan y.
+
+const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
+function sampleIssue(project: ReturnType<typeof demonstration>) {
+  const wall = project.walls[0];
+  return createBcfIssue(project, {
+    guid: TOPIC_GUID, viewpointGuid: VIEWPOINT_GUID, title: "Namespace and camera sample", description: "Synthetic.", topicType: "Issue", topicStatus: "Open",
+    createdAt: "2026-11-10T08:00:00.000Z", createdBy: "X-Ray reviewer", componentRefs: [{ ifcGuid: ifcGlobalId(wall.id), elementId: wall.id, label: wall.name }],
+  });
+}
+
+test("the viewpoint camera sits over the centre of the exported IFC's footprint, in the IFC file's own frame, within 50 mm", () => {
+  const project = demonstration("bcf-camera-frame"),
+    ifc = exportIfc(project),
+    outline = [...ifc.matchAll(/^#\d+=IFCCARTESIANPOINT\(\(([-0-9.eE]+),([-0-9.eE]+)\)\);$/gm)].map((m) => [Number(m[1]), Number(m[2])]);
+  assert.ok(outline.length >= 20, "the two-coordinate points of the IFC are the wall, opening and slab outlines");
+  const xs = outline.map((p) => p[0]), ys = outline.map((p) => p[1]),
+    footprintCentre = [(Math.min(...xs) + Math.max(...xs)) / 2000, (Math.min(...ys) + Math.max(...ys)) / 2000]; // millimetres to metres
+  const archive = exportBcf21(project, [sampleIssue(project)]),
+    viewpoint = text(unzipSync(archive)[`${TOPIC_GUID}/viewpoint.bcfv`]),
+    camera = /<CameraViewPoint><X>([^<]+)<\/X><Y>([^<]+)<\/Y><Z>([^<]+)<\/Z><\/CameraViewPoint>/.exec(viewpoint),
+    scale = Number(/<ViewToWorldScale>([^<]+)<\/ViewToWorldScale>/.exec(viewpoint)?.[1]);
+  assert.ok(camera, "the viewpoint has a camera point");
+  const [cx, cy] = [Number(camera[1]), Number(camera[2])];
+  assert.ok(footprintCentre[1] < 0, "in the IFC file the demonstration lies at negative y (the export negates plan y)");
+  assert.ok(Math.abs(cx - footprintCentre[0]) <= 0.05, `camera x ${cx} m is within 50 mm of the footprint centre ${footprintCentre[0]} m`);
+  assert.ok(Math.abs(cy - footprintCentre[1]) <= 0.05, `camera y ${cy} m is within 50 mm of the footprint centre ${footprintCentre[1]} m (the footprint spans y ${Math.min(...ys) / 1000} to ${Math.max(...ys) / 1000} m)`);
+  const half = scale / 2, [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)].map((v) => v / 1000);
+  assert.ok(cx - half <= minX && cx + half >= maxX && cy - half <= minY && cy + half >= maxY, "a square of side ViewToWorldScale centred on the camera holds the whole footprint, the most generous reading of the scale");
+  assert.match(viewpoint, /<CameraDirection><X>0<\/X><Y>0<\/Y><Z>-1<\/Z><\/CameraDirection><CameraUpVector><X>0<\/X><Y>1<\/Y><Z>0<\/Z><\/CameraUpVector>/, "looks straight down, north (+y in the IFC frame) up");
 });

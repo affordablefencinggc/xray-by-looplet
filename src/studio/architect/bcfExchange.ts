@@ -495,7 +495,8 @@ function buildViewpointXml(project: ArchitectProject, guid: string, componentGui
     scale = Math.max(widthMeters, heightMeters, 1) * 1.1,
     topZ = Math.max(...project.levels.map((level) => level.elevation + level.height), 1000) / 1000,
     centerX = (bounds.minX + bounds.maxX) / 2000,
-    centerY = (bounds.minY + bounds.maxY) / 2000,
+    // BCF coordinates are the IFC file's own, and the IFC export writes plan y negated (ifc.ts), so the model sits at -y: the camera centre must too.
+    centerY = -(bounds.minY + bounds.maxY) / 2000,
     cameraZ = topZ + scale;
   const components = componentGuids.map((id) => `<Component IfcGuid="${xmlEscape(id)}"/>`).join("");
   return `<?xml version="1.0" encoding="UTF-8"?><VisualizationInfo Guid="${xmlEscape(guid)}"><Components><Selection>${components}</Selection><Visibility DefaultVisibility="true"/></Components><OrthogonalCamera><CameraViewPoint><X>${centerX}</X><Y>${centerY}</Y><Z>${cameraZ}</Z></CameraViewPoint><CameraDirection><X>0</X><Y>0</Y><Z>-1</Z></CameraDirection><CameraUpVector><X>0</X><Y>1</Y><Z>0</Z></CameraUpVector><ViewToWorldScale>${scale}</ViewToWorldScale></OrthogonalCamera></VisualizationInfo>`;

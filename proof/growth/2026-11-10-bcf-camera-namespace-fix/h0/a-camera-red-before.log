@@ -1,0 +1,55 @@
+✔ BCF component GUIDs are the same stable IFC GlobalIds written by the IFC export (15.6402ms)
+✖ BCF issues persist in a project-scoped store and survive a BCF 2.1 package round trip (7.8777ms)
+✔ adding a discussion comment to an imported topic retains its earlier comments and viewpoint (4.5204ms)
+✔ merging an updated BCF topic preserves existing fields and adds a distinct viewpoint and comment (3.4534ms)
+✔ BCF import rejects unsupported versions and leaves existing project issues untouched (1.4239ms)
+✖ the viewpoint camera sits over the centre of the exported IFC's footprint, in the IFC file's own frame, within 50 mm (2.6309ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 4
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 542.9125
+
+✖ failing tests:
+
+test at src\studio\architect\bcfExchange.test.ts:37:1
+✖ BCF issues persist in a project-scoped store and survive a BCF 2.1 package round trip (7.8777ms)
+  AssertionError [ERR_ASSERTION]: the camera is in the IFC file's frame, where plan y is negated: the 6,000 mm demonstration depth centres at y = -3 m, not +3 m
+  
+  3 !== -3
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/architect/bcfExchange.test.ts:85:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: -3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\bcfExchange.test.ts:241:1
+✖ the viewpoint camera sits over the centre of the exported IFC's footprint, in the IFC file's own frame, within 50 mm (2.6309ms)
+  AssertionError [ERR_ASSERTION]: camera y 3 m is within 50 mm of the footprint centre -3 m (the footprint spans y -6.081 to 0.081 m)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/architect/bcfExchange.test.ts:256:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
