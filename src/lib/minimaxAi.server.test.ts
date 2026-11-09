@@ -346,3 +346,23 @@ test("X-10 third pass: a MiniMax reply that carries the key inside a longer base
   const ordinary = await outcome(async () => reply({ content: Buffer.from("Walls are 3.6 m and 2.7 m high.").toString("base64") }));
   assert.equal(ordinary.ok, true, "a base64 text with no key in it is delivered");
 });
+
+test("X-10 fourth pass: a MiniMax reply that carries the key re-encoded once inside a longer base64 or base32 text is refused, in the text and in a tool argument", async () => {
+  const key = env.MINIMAX_API_KEY;
+  const b32 = (value: string) => { let bits = "", out = ""; for (const byte of Buffer.from(value)) bits += byte.toString(2).padStart(8, "0"); for (let i = 0; i < bits.length; i += 5) out += "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[parseInt(bits.slice(i, i + 5).padEnd(5, "0"), 2)]; return out; };
+  const rot13 = (value: string) => value.replace(/[A-Za-z]/g, c => { const base = c <= "Z" ? 65 : 97; return String.fromCharCode((c.charCodeAt(0) - base + 13) % 26 + base); });
+  const layers = [(v: string) => Buffer.from(v).toString("hex"), (v: string) => Buffer.from(v).toString("base64"), b32, (v: string) => [...v].reverse().join(""), rot13];
+  const forms: string[] = [];
+  for (const layer of layers) {
+    for (const lead of ["x", "xx"]) forms.push(Buffer.from(lead + layer(key) + " end").toString("base64"));
+    for (const lead of ["x", "xxx"]) forms.push(b32(lead + layer(key) + " end"));
+  }
+  for (const form of forms) {
+    const inText = await outcome(async () => reply({ content: "encoded: " + form }));
+    const inTool = await outcome(async () => reply({ content: "", tool_calls: [{ id: "c1", type: "function", function: { name: "xray_read_design", arguments: JSON.stringify({ levelId: form }) } }] }));
+    assert.equal(inText.ok, false, "text: " + form.slice(0, 24));
+    assert.equal(inTool.ok, false, "tool argument: " + form.slice(0, 24));
+  }
+  const ordinary = await outcome(async () => reply({ content: Buffer.from("x" + Buffer.from("Walls are 3.6 m and 2.7 m high.").toString("hex")).toString("base64") }));
+  assert.equal(ordinary.ok, true, "a base64 text of a hex dump with no key in it is delivered");
+});
