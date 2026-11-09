@@ -71,3 +71,59 @@ test("the two hint texts keep their size and their muted ink", () => {
   assert.match(ruleBody(css("./sheetsLayout.css"), ".size-handle-hint"), /font-size: 11px;/);
   assert.match(ruleBody(css("./adjustableTopRow.css"), ".top-row-contains"), /color: var\(--color-muted\);/);
 });
+
+// U-05 fixes (2026-11-10), F4: in forced colors (Windows high contrast) the current main tab, the current sub-tab and the pressed Settings skin choice show their state. Their normal-colour cue is a background and an
+// inset box-shadow, and forced colors takes both away: a pixel measurement read 0 on every edge (proof/growth/2026-11-09-u05-analysis-looks, forced-cues). The cue added is a frame drawn by ::after in the system
+// Highlight colour. It is inside the control (inset 0), so the control keeps its size, and it is not an outline, so the browser's own focus ring on the control is not replaced.
+const blockOf = (source: string, header: string) => {
+  const at = source.indexOf(header + " {");
+  assert.ok(at >= 0, header + " exists");
+  let depth = 0;
+  for (let i = source.indexOf("{", at); i < source.length; i++) {
+    if (source[i] === "{") depth++;
+    if (source[i] === "}" && --depth === 0) return { text: source.slice(source.indexOf("{", at) + 1, i), start: at, end: i + 1 };
+  }
+  throw new Error(header + " is not closed");
+};
+const rulesIn = (block: string) => [...block.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selectors: m[1].split(",").map((s) => s.trim()), body: m[2] }));
+const FORCED_GROUPS = [
+  ".workflow-nav button[aria-current]",
+  ".workflow-context button[aria-current]",
+  '.settings-actions .pill[aria-pressed="true"]',
+];
+
+test("forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame", () => {
+  const source = css("./workflowNavigation.css");
+  const rules = rulesIn(blockOf(source, "@media (forced-colors: active)").text);
+  for (const group of FORCED_GROUPS) {
+    const frame = rules.find((r) => r.selectors.includes(group + "::after"));
+    assert.ok(frame, `${group}::after has a rule in the forced-colors block`);
+    assert.match(frame.body, /content:\s*"";/);
+    assert.match(frame.body, /position:\s*absolute;/);
+    assert.match(frame.body, /inset:\s*0;/);
+    assert.match(frame.body, /border:\s*2px solid Highlight;/);
+    assert.match(frame.body, /pointer-events:\s*none;/);
+    const host = rules.find((r) => r.selectors.includes(group));
+    assert.ok(host, `${group} itself is made the frame's containing block`);
+    assert.match(host.body, /position:\s*relative;/);
+  }
+});
+
+test("forced colors: the frame leaves the size of the control and its focus ring alone", () => {
+  const rules = rulesIn(blockOf(css("./workflowNavigation.css"), "@media (forced-colors: active)").text);
+  for (const rule of rules) {
+    const onControl = rule.selectors.some((s) => FORCED_GROUPS.includes(s));
+    const properties = [...rule.body.matchAll(/(?:^|;)\s*([a-z-]+)\s*:/g)].map((m) => m[1]);
+    if (onControl) assert.deepEqual(properties, ["position"], `${rule.selectors.join(", ")} sets only position (a size, margin, border or outline here would move the control or hide its focus ring)`);
+    else assert.ok(!properties.includes("outline") && !properties.includes("outline-offset"), `${rule.selectors.join(", ")} does not touch the outline`);
+  }
+});
+
+test("forced colors: the frame is only in the forced-colors block, so normal colours keep their look", () => {
+  const source = css("./workflowNavigation.css");
+  const block = blockOf(source, "@media (forced-colors: active)");
+  const outside = (source.slice(0, block.start) + source.slice(block.end)).replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.ok(!/Highlight/.test(outside), "no Highlight outside the forced-colors block (comments do not count)");
+  for (const group of FORCED_GROUPS) assert.ok(!outside.includes(group + "::after"), `${group}::after only in the forced-colors block`);
+  assert.equal([...source.matchAll(/@media \(forced-colors: active\) \{/g)].length, 1, "one forced-colors block, at the top level of the file");
+});
