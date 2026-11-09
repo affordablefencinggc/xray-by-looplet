@@ -1,0 +1,87 @@
+{
+  "schema": "xray.q04-junction-areas/v1",
+  "thicknessMm": 200,
+  "minSharedM2": 0.01,
+  "rows": [
+    {
+      "what": "L corner, 200 mm walls meeting at their ends",
+      "sharedMm2": 10000,
+      "sharedM2": 0.01,
+      "arithmetic": "(h) x (h) = 100 x 100",
+      "expectedMm2": 10000,
+      "reportedAsOverlap": false
+    },
+    {
+      "what": "T, b ends on the centre line of a",
+      "sharedMm2": 20000,
+      "sharedM2": 0.02,
+      "arithmetic": "t x h = 200 x 100",
+      "expectedMm2": 20000,
+      "reportedAsOverlap": false
+    },
+    {
+      "what": "cross, two walls through each other",
+      "sharedMm2": 40000,
+      "sharedM2": 0.04,
+      "arithmetic": "t x t = 200 x 200",
+      "expectedMm2": 40000,
+      "reportedAsOverlap": false
+    },
+    {
+      "what": "kink of 1 degrees where two walls meet end to end",
+      "sharedMm2": 87.257,
+      "sharedM2": 0.000087,
+      "arithmetic": "h^2 x tan(angle) / 2",
+      "expectedMm2": 87.27532464108793,
+      "reportedAsOverlap": false
+    },
+    {
+      "what": "kink of 4 degrees where two walls meet end to end",
+      "sharedMm2": 349.225,
+      "sharedM2": 0.000349,
+      "arithmetic": "h^2 x tan(angle) / 2",
+      "expectedMm2": 349.6340597175521,
+      "reportedAsOverlap": false
+    },
+    {
+      "what": "kink of 5 degrees where two walls meet end to end",
+      "sharedMm2": 436.631,
+      "sharedM2": 0.000437,
+      "arithmetic": "h^2 x tan(angle) / 2",
+      "expectedMm2": 437.44331762962,
+      "reportedAsOverlap": false
+    },
+    {
+      "what": "kink of 10 degrees where two walls meet end to end",
+      "sharedMm2": 874.896,
+      "sharedM2": 0.000875,
+      "arithmetic": "h^2 x tan(angle) / 2",
+      "expectedMm2": 881.6349035423249,
+      "reportedAsOverlap": false
+    },
+    {
+      "what": "parallel, centre lines 100 mm apart, 6000 mm long",
+      "sharedMm2": 600000,
+      "sharedM2": 0.6,
+      "arithmetic": "(t - 100) x 6000 = 100 x 6000",
+      "expectedMm2": 600000,
+      "reportedAsOverlap": true
+    },
+    {
+      "what": "parallel, centre lines 2 mm apart, 3000 mm long",
+      "sharedMm2": 594000,
+      "sharedM2": 0.594,
+      "arithmetic": "(t - 2) x 3000 = 198 x 3000",
+      "expectedMm2": 594000,
+      "reportedAsOverlap": true
+    },
+    {
+      "what": "parallel, faces touching (centre lines one thickness apart)",
+      "sharedMm2": 0,
+      "sharedM2": 0,
+      "arithmetic": "0",
+      "expectedMm2": 0,
+      "reportedAsOverlap": false
+    }
+  ]
+}
