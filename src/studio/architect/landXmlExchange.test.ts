@@ -208,3 +208,64 @@ test("rejects DTD and entity declarations before invoking the XML parser", () =>
   );
   assert.equal(parsed, false);
 });
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// I-05 fix (chief GO 2026-11-10): the export writes each line's dir from the coordinates it writes. The export carries metres to six decimals
+// (a micrometre) but computed dir from the unrounded stored millimetres, so an alignment imported from inches, feet, US survey feet or yards
+// was refused by the importer's own direction check when the app's export was offered back. Nine units, three decimals in the unit as a survey
+// writes them, two oblique lines; the four that failed on the tip and the five that never did (a coordinate already on the micrometre grid does not move).
+
+/** A minimal reader for the exporter's own regular output (one element per line), producing the same fake elements the other tests use. */
+function parseExported(xml: string): Document {
+  const root: Element[] = [], stack: Array<{ attributes: Record<string, string>; children: Element[]; text: string }> = [];
+  for (const token of xml.replace(/<\?xml[^>]*\?>/, "").matchAll(/<(\/?)([A-Za-z][A-Za-z0-9]*)((?:\s+[A-Za-z:]+="[^"]*")*)\s*(\/?)>|([^<]+)/g)) {
+    const [, closing, name, attributeText, selfClosing, text] = token;
+    if (text !== undefined) { if (stack.length) stack.at(-1)!.text += text; continue; }
+    if (closing) { stack.pop(); continue; }
+    const attributes = Object.fromEntries([...(attributeText ?? "").matchAll(/([A-Za-z:]+)="([^"]*)"/g)].map((m) => [m[1], m[2].replaceAll("&amp;", "&")]));
+    const open = { attributes, children: [] as Element[], text: "" };
+    const node = { localName: name, namespaceURI: ns, children: open.children, get textContent() { return open.text.trim(); }, getAttribute: (key: string) => attributes[key] ?? null } as unknown as Element;
+    (stack.length ? stack.at(-1)!.children : root).push(node);
+    if (!selfClosing) stack.push(open);
+  }
+  return { documentElement: root[0] } as unknown as Document;
+}
+
+const SURVEY_UNITS: Array<[string, "Metric" | "Imperial", number]> = [
+  // unit, system, metres per unit
+  ["millimeter", "Metric", 0.001], ["centimeter", "Metric", 0.01], ["meter", "Metric", 1], ["kilometer", "Metric", 1000], ["mile", "Imperial", 1609.344],
+  ["inch", "Imperial", 0.0254], ["foot", "Imperial", 0.3048], ["USSurveyFoot", "Imperial", 1200 / 3937], ["yard", "Imperial", 0.9144],
+];
+const FAILED_BEFORE = new Set(["inch", "foot", "USSurveyFoot", "yard"]);
+for (const [unit, system, metresPerUnit] of SURVEY_UNITS) {
+  test(`the app's own LandXML export of an alignment surveyed in ${unit} (three decimals, two oblique lines) is accepted by the importer's own direction check${FAILED_BEFORE.has(unit) ? ", which it was not before" : ""}`, () => {
+    const value = (metres: number) => Math.round((metres / metresPerUnit) * 1000) / 1000, three = (n: number) => n.toFixed(3);
+    const points = [[500123.456, 6951234.567], [500223.789, 6951334.012], [500310.25, 6951290.5]].map(([e, n]) => [value(e), value(n)]); // [easting, northing] in the unit
+    const azimuth = (a: number[], b: number[]) => ((Math.atan2(b[0] - a[0], b[1] - a[1]) * 180) / Math.PI + 360) % 360;
+    const lines = [0, 1].map((i) => element("Line", { dir: azimuth(points[i], points[i + 1]).toFixed(12), length: Math.hypot(points[i + 1][1] - points[i][1], points[i + 1][0] - points[i][0]).toFixed(9) }, "", [
+      element("Start", {}, `${three(points[i][1])} ${three(points[i][0])}`), element("End", {}, `${three(points[i + 1][1])} ${three(points[i + 1][0])}`),
+    ]));
+    const total = [0, 1].reduce((sum, i) => sum + Math.hypot(points[i + 1][1] - points[i][1], points[i + 1][0] - points[i][0]), 0);
+    const fixture = document([
+      element("Units", {}, "", [element(system, { linearUnit: unit, angularUnit: "decimal degrees" })]),
+      element("Alignments", {}, "", [element("Alignment", { name: "Survey centreline", length: total.toFixed(9), staStart: "1000" }, "", [element("CoordGeom", {}, "", lines)])]),
+    ]);
+    const imported = importLandXmlDocument(fixture, emptyProject(`job-landxml-${unit}`));
+    const stored = imported.project.landXml!.alignments[0].points;
+    assert.equal(stored.length, 3);
+    assert.ok(stored.every((p, i) => Math.abs(p[0] - points[i][0] * metresPerUnit * 1000) < 1e-5 && Math.abs(p[1] - points[i][1] * metresPerUnit * 1000) < 1e-5), "the surveyed coordinates are stored in millimetres");
+    const xml = exportLandXml(imported.project);
+    // the importer's own allowance for a dir written to nine decimals is half a unit in the last place plus 1e-9 degrees, 1.5e-9: it is not loosened here
+    const written = [...xml.matchAll(/<Line dir="([0-9.]+)"[^>]*>\s*<Start>([-0-9.]+) ([-0-9.]+)<\/Start>\s*<End>([-0-9.]+) ([-0-9.]+)<\/End>/g)];
+    assert.equal(written.length, 2);
+    for (const [, dir, startN, startE, endN, endE] of written) {
+      const fromWritten = ((Math.atan2(Number(endE) - Number(startE), Number(endN) - Number(startN)) * 180) / Math.PI + 360) % 360;
+      assert.ok(Math.abs(fromWritten - Number(dir)) <= 1.5e-9, `the exported dir ${dir} is within 1.5e-9 degrees of the azimuth of the coordinates written beside it (${fromWritten})`);
+    }
+    const again = importLandXmlDocument(parseExported(xml), emptyProject(`job-landxml-${unit}-again`));
+    assert.equal(again.alignmentsImported, 1, "the export is accepted when offered back");
+    // what comes back is the micrometre-rounded coordinate, within half a micrometre of what was stored
+    const back = again.project.landXml!.alignments[0].points;
+    assert.ok(back.every((p, i) => Math.abs(p[0] - stored[i][0]) <= 5.1e-4 && Math.abs(p[1] - stored[i][1]) <= 5.1e-4), "the coordinates differ by at most half a micrometre");
+  });
+}

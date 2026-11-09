@@ -1,0 +1,11 @@
+--- proof/growth/2026-11-10-bcf-camera-namespace-fix/browser-new/i04-bcf-deep-journey.mjs	2026-11-10 04:54:29.345512500 +1000
++++ proof/growth/2026-11-10-bcf-camera-namespace-fix/browser-new/i04-bcf-deep-journey-camera-frame.mjs	2026-11-10 04:54:30.452791100 +1000
+@@ -160,7 +160,7 @@
+     record("S3", "the-camera-is-over-the-model-in-the-IFC-coordinate-system", p?.X >= modelX[0] && p?.X <= modelX[1] && p?.Y >= modelYifc[0] && p?.Y <= modelYifc[1], `camera x,y = ${p?.X}, ${p?.Y} m; the IFC file's walls and slab span x ${modelX.map((v) => v.toFixed(2)).join(" to ")} and y ${modelYifc.map((v) => v.toFixed(2)).join(" to ")} m (centre ${centre.map((v) => v.toFixed(2)).join(", ")}): ${Math.abs(p?.Y - centre[1]).toFixed(2)} m apart in y`);
+     const half = (scale ?? 0) / 2;
+     record("S3", "the-model-plan-fits-inside-the-view-at-the-stated-scale-in-the-IFC-coordinate-system", p?.X - half <= modelX[0] && p?.X + half >= modelX[1] && p?.Y - half <= modelYifc[0] && p?.Y + half >= modelYifc[1], `a square of side ViewToWorldScale ${scale} m centred on the camera spans x ${(p?.X - half).toFixed(2)} to ${(p?.X + half).toFixed(2)}, y ${(p?.Y - half).toFixed(2)} to ${(p?.Y + half).toFixed(2)} m; the model spans x ${modelX.map((v) => v.toFixed(2)).join(" to ")}, y ${modelYifc.map((v) => v.toFixed(2)).join(" to ")} m (the most generous reading of the scale)`);
+-    record("S3", "the-camera-centre-is-the-design-plan-centre-as-the-2026-10-30-reader-asserts", near(p?.X, 4.5) && near(p?.Y, 3.0), `camera ${p?.X}, ${p?.Y} m; the cited read_bcf.py asserts X 4.5, Y 3.0 as 'checked by hand'`);
++    record("S3", "the-camera-centre-is-the-IFC-frame-plan-centre", near(p?.X, 4.5) && near(p?.Y, -3.0), `camera ${p?.X}, ${p?.Y} m; the 2026-10-30 reader's hand-checked Y 3.0 is updated for the camera frame: Y -3.0`);
+ 
+     // ---------------------------------------------------------------- S4 a second application
+     const fixDir = join(shotDir, `${walk.name}-second-app`); mkdirSync(fixDir, { recursive: true });
