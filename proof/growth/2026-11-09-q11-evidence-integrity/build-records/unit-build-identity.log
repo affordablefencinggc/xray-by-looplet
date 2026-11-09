@@ -1,0 +1,30 @@
+ok Z-01 a clean tree's record names no changes and has no changes file (3216.7864ms)
+ok Z-01 a dirty tree's record names every changed path with its git status (2888.6042ms)
+ok Z-01 the changes bytes hash to the recorded diff SHA-256 and hold the diff and each untracked file (1796.2527ms)
+ok Z-01 writing a record puts the changes file beside it, and the file is checked against the record (1185.0639ms)
+ok Z-01 writing a record of a clean tree leaves no changes file behind from an earlier dirty one (2461.5386ms)
+ok Z-01 sourceChanges and sourceIdentity read one tree: same commit, count and hash; outside git there is nothing (1868.4676ms)
+ok keeps VITE_-prefixed string entries (1.9898ms)
+ok drops non-VITE keys, non-string values and malformed documents (0.2904ms)
+ok a missing app-env.json is a clean no-op (1.3434ms)
+ok reads the app env from a workspace (2.8761ms)
+ok an explicit process-env override wins over the file (0.3127ms)
+ok the template ships auth off (1.9028ms)
+ok vite loadEnv resolves the wrapped value (4.2965ms)
+ok the wrapped command runs with the app env applied (2209.4706ms)
+ok the wrapped command sees an explicit override, not the file value (2872.4023ms)
+ok the wrapper propagates the command's exit code (1847.4955ms)
+ok a signal-killed command is never reported as success (1510.0359ms)
+- the CLI still runs when invoked through a symlinked path (0.2508ms) # this OS denies symlink creation to unprivileged processes (EPERM)
+ok Z-01 a clean tree is its commit; any uncommitted change, tracked or not, gives a changes hash that names it (4225.1456ms)
+ok Z-01 the wrapper hands the source identity to the build as VITE_ variables, and an explicit value still wins (4686.4321ms)
+ok Q-11 a build record lists every artifact with its SHA-256, and a rebuild is compared file by file (1227.6375ms)
+ok Q-11 the time a build ran (nitro.json date) is named in the record and left out of the hash; any other change still counts (1753.3313ms)
+i tests 22
+i suites 0
+i pass 21
+i fail 0
+i cancelled 0
+i skipped 1
+i todo 0
+i duration_ms 21187.3812
