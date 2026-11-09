@@ -1,0 +1,29 @@
+--- proof/growth/2026-11-08-u05-analysis-cited-focus-walk/browser/focus-walk.mjs
++++ proof/growth/2026-11-09-u05-analysis-focus-collect/browser/focus-walk.mjs
+@@ -1,3 +1,6 @@
++// DERIVED COPY (U-05 analysis, 2026-11-09) of proof/growth/2026-10-29-ux-focus-walk/browser/focus-walk.mjs: "collecting". The cited walk throws at the first screen of a viewport that has a focus problem, so on the tip it never
++// reaches the other eight desktop screens. Here the two assertions of the walk (at least 3 stops, no focus problem) are recorded per screen (fewStops, problemList) instead of thrown; the result file is focus-walk-collect.json.
++// Exact change: diffs/focus-walk.mjs.diff. The walk itself (Tab presses, the pixel check, the hit grid) is the cited one.
+ // U-05: keyboard focus walked to the end of every screen (w-services, 2026-10-29). Headless
+ // installed Chrome, fresh on-disk profile per viewport, desktop 1280x800 and tablet 834x1112, real
+ // Tab presses (page.keyboard) from a click on the page edge, with a synthetic plan open.
+@@ -122,8 +125,9 @@
+     const file = `focus-${run.screens.length.toString().padStart(2, "0")}-${label.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.png`;
+     const bytes = await page.screenshot({ path: join(runDir, file) });
+     run.screenshots.push({ file: `${runsName}/${spec.name}/${file}`, label: `${label}: focus at the last stop`, bytes: bytes.length, sha256: sha(bytes) });
+-    assert.ok(stops.length >= 3, `${label}: only ${stops.length} focus stops`);
+-    assert.deepEqual(problems.map((p) => `${p.problem}: ${p.tag} "${p.name}"`), [], `${label} has focus problems`);
++    // COLLECTING COPY: the two assertions of the cited walk are recorded instead of thrown, so every screen of a viewport is walked and every problem is listed.
++    run.screens[run.screens.length - 1].fewStops = stops.length < 3;
++    run.screens[run.screens.length - 1].problemList = problems.map((p) => `${p.problem}: ${p.tag} "${p.name}"`);
+   };
+ 
+   const go = async (tab, sub) => {
+@@ -159,6 +163,6 @@
+ }
+ evidence.result = expectRed ? (evidence.failures.length === RUNS.length ? "RED-AS-EXPECTED" : "NOT-RED")
+   : (evidence.failures.length === 0 && evidence.browserErrors.length === 0 ? "PASS" : "FAIL");
+-writeFileSync(join(browserDir, expectRed ? "focus-walk-red.json" : "focus-walk.json"), JSON.stringify(evidence, null, 2) + "\n", "utf8");
++writeFileSync(join(browserDir, "focus-walk-collect.json"), JSON.stringify(evidence, null, 2) + "\n", "utf8");
+ console.log(JSON.stringify({ result: evidence.result, failures: evidence.failures, runs: evidence.runs.map((r) => ({ name: r.name, screens: r.screens.map((s) => `${s.screen}: ${s.stops} stops, ${s.problems.length} problems`) })), browserErrors: evidence.browserErrors.length }, null, 2));
+ if (expectRed ? evidence.result !== "RED-AS-EXPECTED" : evidence.result !== "PASS") process.exit(1);
