@@ -84,6 +84,6 @@ All six opened and read: `runs/x10/<size>/echo-spaced.png`, `echo-split-text-too
 
 ## Expiry
 
-See the final section below.
+`node scripts/proof-expiry.mjs --register` and `node scripts/proof-expiry.mjs` on the committed tip `e38dadbe8` (`git diff --name-only 1a85fd352 HEAD` lists only this proof folder, never a src file): both report "25 verified rows: 25 current, 0 expired, 0 unpinned. 33 partial rows with a pinned proof: 2 fresh, 31 stale"; `--register` also reports "75 ticked rows outside the pricing-rows package: 75 current, 0 expired". Logs: `logs/proof-expiry-register.log` and `logs/proof-expiry-default.log`. Expiring rows: NONE. New test suites to register: NONE.
 
 Pin: Code commit `1a85fd352203587ad3e61ba90ba1060f57f1fa5b`. Code: `src/lib/secretBoundary.ts`; `src/lib/minimaxAi.server.ts`; `src/lib/assistantAi.server.ts`; `src/studio/assistant/skills.ts`; `src/studio/assistant/permissions.ts`; `src/studio/assistant/appTools.ts`. Re-proof: proof/growth/2026-11-09-x10-secret-boundary/README.md.
