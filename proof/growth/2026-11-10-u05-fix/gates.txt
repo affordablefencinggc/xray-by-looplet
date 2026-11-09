@@ -1,0 +1,8 @@
+U-05 fixes F2, F4, F1 (2026-11-10): the gates on the committed fix tree AFTER the merge of the integration tip 7a1a75860 (wave 131, which holds the Q-04 fix and the U-05 analysis merge); chains/chain-u05fix-gates.sh.
+commit under test: fc254694b65d7dd2ed016ad48477d58d677e0a1c (merge commit fc254694b; branch feature/fix-u05-1110); git status under src and scripts after the run: clean
+npx tsc --noEmit                         exit 0
+node scripts/run-src-tests.mjs           exit 0: 16 batches, 6427 tests, 6426 pass, 0 fail, 1 skipped, 0 cancelled (focusContrast.test.ts is registered already: no new suite path, manifest untouched by this work; the wave 131 tip added wallFootprintOverlap.test.ts)
+planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industries, public-assets, coordination, workflows, validate)   exit 0: tests 70, pass 70, fail 0
+npm run build                            exit 0 (.vercel removed afterwards)
+Not run: the Q-02 smoke gate (90 screens); the native shutdown gate; a browser against the production bundle; any real device.
+The 9 new tests of this delivery appear as passing, by exact name, in the src-tests log: 9 of 9 (checked line by line against the log).

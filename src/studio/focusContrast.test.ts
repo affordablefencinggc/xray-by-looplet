@@ -48,3 +48,124 @@ test("the 3px focus bar is declared after the 1px hover hairline so it is the on
     assert.ok(bar > hairline, `${handle}: the focus bar must come after the hover hairline`);
   }
 });
+
+// U-05 fixes (2026-11-10), F2: a small text keeps the full strength of its colour. The contrast scan multiplies in the opacity of an element and of its ancestors; it read the Drawings
+// resize hint at 3.25:1 and the collapsed Takeoff row's "contains" caption at 3.9:1, and both at 4.73:1 once the opacity was left out (proof/growth/2026-11-09-u05-analysis, finding F2).
+const ruleBody = (source: string, selector: string) => {
+  const at = source.indexOf(selector + " {");
+  assert.ok(at >= 0, selector + " exists");
+  return source.slice(at, source.indexOf("}", at));
+};
+const opacitiesIn = (body: string) => [...body.matchAll(/(?:^|[\s;{])opacity:\s*([0-9.]+)/g)].map((m) => Number(m[1]));
+
+test("the resize hint and the collapsed-row caption are not dimmed by opacity", () => {
+  const cases: Array<[string, string]> = [["./sheetsLayout.css", ".size-handle-hint"], ["./adjustableTopRow.css", ".top-row-contains"]];
+  const dimmed: string[] = [];
+  for (const [file, selector] of cases) {
+    for (const value of opacitiesIn(ruleBody(css(file), selector))) if (value < 1) dimmed.push(`${selector} in ${file} has opacity ${value}`);
+  }
+  assert.deepEqual(dimmed, [], "the contrast scan counts opacity against a text");
+});
+
+test("the two hint texts keep their size and their muted ink", () => {
+  assert.match(ruleBody(css("./sheetsLayout.css"), ".size-handle-hint"), /font-size: 11px;/);
+  assert.match(ruleBody(css("./adjustableTopRow.css"), ".top-row-contains"), /color: var\(--color-muted\);/);
+});
+
+// U-05 fixes (2026-11-10), F4: in forced colors (Windows high contrast) the current main tab, the current sub-tab and the pressed Settings skin choice show their state. Their normal-colour cue is a background and an
+// inset box-shadow, and forced colors takes both away: a pixel measurement read 0 on every edge (proof/growth/2026-11-09-u05-analysis-looks, forced-cues). The cue added is a frame drawn by ::after in the system
+// Highlight colour. It is inside the control (inset 0), so the control keeps its size, and it is not an outline, so the browser's own focus ring on the control is not replaced.
+const blockOf = (source: string, header: string) => {
+  const at = source.indexOf(header + " {");
+  assert.ok(at >= 0, header + " exists");
+  let depth = 0;
+  for (let i = source.indexOf("{", at); i < source.length; i++) {
+    if (source[i] === "{") depth++;
+    if (source[i] === "}" && --depth === 0) return { text: source.slice(source.indexOf("{", at) + 1, i), start: at, end: i + 1 };
+  }
+  throw new Error(header + " is not closed");
+};
+const rulesIn = (block: string) => [...block.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selectors: m[1].split(",").map((s) => s.trim()), body: m[2] }));
+const FORCED_GROUPS = [
+  ".workflow-nav button[aria-current]",
+  ".workflow-context button[aria-current]",
+  '.settings-actions .pill[aria-pressed="true"]',
+];
+
+test("forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame", () => {
+  const source = css("./workflowNavigation.css");
+  const rules = rulesIn(blockOf(source, "@media (forced-colors: active)").text);
+  for (const group of FORCED_GROUPS) {
+    const frame = rules.find((r) => r.selectors.includes(group + "::after"));
+    assert.ok(frame, `${group}::after has a rule in the forced-colors block`);
+    assert.match(frame.body, /content:\s*"";/);
+    assert.match(frame.body, /position:\s*absolute;/);
+    assert.match(frame.body, /inset:\s*0;/);
+    assert.match(frame.body, /border:\s*2px solid Highlight;/);
+    assert.match(frame.body, /pointer-events:\s*none;/);
+    const host = rules.find((r) => r.selectors.includes(group));
+    assert.ok(host, `${group} itself is made the frame's containing block`);
+    assert.match(host.body, /position:\s*relative;/);
+  }
+});
+
+test("forced colors: the frame leaves the size of the control and its focus ring alone", () => {
+  const rules = rulesIn(blockOf(css("./workflowNavigation.css"), "@media (forced-colors: active)").text);
+  for (const rule of rules) {
+    const onControl = rule.selectors.some((s) => FORCED_GROUPS.includes(s));
+    const properties = [...rule.body.matchAll(/(?:^|;)\s*([a-z-]+)\s*:/g)].map((m) => m[1]);
+    if (onControl) assert.deepEqual(properties, ["position"], `${rule.selectors.join(", ")} sets only position (a size, margin, border or outline here would move the control or hide its focus ring)`);
+    else assert.ok(!properties.includes("outline") && !properties.includes("outline-offset"), `${rule.selectors.join(", ")} does not touch the outline`);
+  }
+});
+
+test("forced colors: the frame is only in the forced-colors block, so normal colours keep their look", () => {
+  const source = css("./workflowNavigation.css");
+  const block = blockOf(source, "@media (forced-colors: active)");
+  const outside = (source.slice(0, block.start) + source.slice(block.end)).replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.ok(!/Highlight/.test(outside), "no Highlight outside the forced-colors block (comments do not count)");
+  for (const group of FORCED_GROUPS) assert.ok(!outside.includes(group + "::after"), `${group}::after only in the forced-colors block`);
+  assert.equal([...source.matchAll(/@media \(forced-colors: active\) \{/g)].length, 1, "one forced-colors block, at the top level of the file");
+});
+
+// U-05 fixes (2026-11-10), F1 (focus not obscured): at desktop widths the closed Live assistant launcher covers the right end of the bottom row, and on every screen without a right-hand column (Drawings, Design,
+// Design > Architectural workspace, Visualise) the closed Diagnostics strip runs under it, so its toggle, right-aligned by the 'Report a problem' button's margin-right: auto, lay wholly under the launcher: a keyboard
+// user tabbing to it saw nothing (the cited focus walk failed on it). The toggle now sits beside the 'Report a problem' button at the left end, as on tablet. The sheet is a new file; the sheets that own the launcher
+// (assistantPanel.css, assistantRail.css), the strip (workspacePanels.css, workspace-shell.css, supportReport.css) and WorkspaceDiagnostics.tsx are not edited.
+const specificity = (selector: string) => (selector.match(/\.[\w-]+|\[[^\]]+\]|:(?!:)[\w-]+(?:\([^)]*\))?/g) ?? []).length;
+const COLLAPSED_BAR = '.workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar';
+const REPORT_BUTTON = COLLAPSED_BAR + " .workspace-report-problem";
+
+test("desktop: the closed diagnostics strip keeps its toggle beside 'Report a problem', clear of the launcher", () => {
+  const rules = rulesIn(blockOf(css("./diagnosticsToggleClearance.css"), "@media (min-width: 941px)").text);
+  const strip = rules.find((r) => r.selectors.includes(COLLAPSED_BAR));
+  assert.ok(strip, "the closed strip has a rule");
+  assert.match(strip.body, /justify-content:\s*flex-start;/);
+  const report = rules.find((r) => r.selectors.includes(REPORT_BUTTON));
+  assert.ok(report, "the report button has a rule");
+  assert.match(report.body, /margin-right:\s*0;/);
+});
+
+test("the clearance rules start where the launcher's desktop block starts and only touch the closed strip", () => {
+  assert.match(css("./assistantPanel.css"), /@media \(min-width: 941px\) \{\s*\.live-assistant:not\(\.is-open\) \{/, "the launcher's desktop block starts at 941px");
+  const source = css("./diagnosticsToggleClearance.css");
+  assert.equal([...source.matchAll(/@media /g)].length, 1, "one media block");
+  for (const rule of rulesIn(blockOf(source, "@media (min-width: 941px)").text)) {
+    for (const selector of rule.selectors) assert.ok(selector.startsWith('.workspace-rails .workspace-diagnostics[data-expanded="false"]'), `${selector} is scoped to the closed strip`);
+  }
+});
+
+test("the clearance rule for the report button is more specific than the rule that right-aligns the toggle", () => {
+  const owner = css("./supportReport.css");
+  const margins = [...owner.matchAll(/([^{}]+)\{[^{}]*margin-right:\s*auto;[^{}]*\}/g)].map((m) => m[1].trim());
+  assert.ok(margins.length >= 1, "supportReport.css right-aligns the toggle with margin-right: auto");
+  for (const selector of margins) assert.ok(specificity(REPORT_BUTTON) > specificity(selector), `${REPORT_BUTTON} (${specificity(REPORT_BUTTON)}) beats ${selector} (${specificity(selector)})`);
+});
+
+test("styles.css imports the clearance sheet among its imports, before any rule", () => {
+  const styles = css("../styles.css");
+  const at = styles.indexOf('@import "./studio/diagnosticsToggleClearance.css";');
+  assert.ok(at >= 0, "imported");
+  const firstRule = styles.search(/^[^@\s/][^\n]*\{/m);
+  assert.ok(at < firstRule, "an @import must come before the first rule or the browser ignores it");
+});

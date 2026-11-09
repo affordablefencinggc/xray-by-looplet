@@ -1,0 +1,132 @@
+TAP version 13
+# Subtest: small Design workspace text meets AA 4.5:1 on its own background
+ok 1 - small Design workspace text meets AA 4.5:1 on its own background
+  ---
+  duration_ms: 2.9288
+  type: 'test'
+  ...
+# Subtest: the evidence surface label uses the muted ink, not the pale blue meant for dark panels
+ok 2 - the evidence surface label uses the muted ink, not the pale blue meant for dark panels
+  ---
+  duration_ms: 1.5378
+  type: 'test'
+  ...
+# Subtest: a focused resize handle shows a 3px bar
+ok 3 - a focused resize handle shows a 3px bar
+  ---
+  duration_ms: 1.0225
+  type: 'test'
+  ...
+# Subtest: the 3px focus bar is declared after the 1px hover hairline so it is the one that shows
+ok 4 - the 3px focus bar is declared after the 1px hover hairline so it is the one that shows
+  ---
+  duration_ms: 2.3719
+  type: 'test'
+  ...
+# Subtest: the resize hint and the collapsed-row caption are not dimmed by opacity
+ok 5 - the resize hint and the collapsed-row caption are not dimmed by opacity
+  ---
+  duration_ms: 6.2894
+  type: 'test'
+  ...
+# Subtest: the two hint texts keep their size and their muted ink
+ok 6 - the two hint texts keep their size and their muted ink
+  ---
+  duration_ms: 4.1579
+  type: 'test'
+  ...
+# Subtest: forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame
+ok 7 - forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame
+  ---
+  duration_ms: 1.1263
+  type: 'test'
+  ...
+# Subtest: forced colors: the frame leaves the size of the control and its focus ring alone
+ok 8 - forced colors: the frame leaves the size of the control and its focus ring alone
+  ---
+  duration_ms: 0.7379
+  type: 'test'
+  ...
+# Subtest: forced colors: the frame is only in the forced-colors block, so normal colours keep their look
+ok 9 - forced colors: the frame is only in the forced-colors block, so normal colours keep their look
+  ---
+  duration_ms: 0.9702
+  type: 'test'
+  ...
+# Subtest: desktop: the closed diagnostics strip keeps its toggle beside 'Report a problem', clear of the launcher
+not ok 10 - desktop: the closed diagnostics strip keeps its toggle beside 'Report a problem', clear of the launcher
+  ---
+  duration_ms: 0.5916
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-editor\\src\\studio\\focusContrast.test.ts:139:1'
+  failureType: 'testCodeFailure'
+  error: "ENOENT: no such file or directory, open 'C:\\repos\\xray-engine-w-editor\\src\\studio\\diagnosticsToggleClearance.css'"
+  code: 'ENOENT'
+  stack: |-
+    readFileSync (node:fs:484:20)
+    css (file:///C:/repos/xray-engine-w-editor/src/studio/focusContrast.test.ts:6:31)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/focusContrast.test.ts:140:33)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: the clearance rules start where the launcher's desktop block starts and only touch the closed strip
+not ok 11 - the clearance rules start where the launcher's desktop block starts and only touch the closed strip
+  ---
+  duration_ms: 7.2015
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-editor\\src\\studio\\focusContrast.test.ts:149:1'
+  failureType: 'testCodeFailure'
+  error: "ENOENT: no such file or directory, open 'C:\\repos\\xray-engine-w-editor\\src\\studio\\diagnosticsToggleClearance.css'"
+  code: 'ENOENT'
+  stack: |-
+    readFileSync (node:fs:484:20)
+    css (file:///C:/repos/xray-engine-w-editor/src/studio/focusContrast.test.ts:6:31)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/focusContrast.test.ts:151:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: the clearance rule for the report button is more specific than the rule that right-aligns the toggle
+ok 12 - the clearance rule for the report button is more specific than the rule that right-aligns the toggle
+  ---
+  duration_ms: 4.132
+  type: 'test'
+  ...
+# Subtest: styles.css imports the clearance sheet among its imports, before any rule
+not ok 13 - styles.css imports the clearance sheet among its imports, before any rule
+  ---
+  duration_ms: 3.6368
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-w-editor\\src\\studio\\focusContrast.test.ts:165:1'
+  failureType: 'testCodeFailure'
+  error: 'imported'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/focusContrast.test.ts:168:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 10
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 234.0781

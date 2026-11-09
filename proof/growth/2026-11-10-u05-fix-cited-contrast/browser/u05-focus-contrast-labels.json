@@ -1,0 +1,282 @@
+{
+  "schema": "xray.u05.focus-contrast-labels/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-11-09T14:43:32.193Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Takeoff opened with the Enter key; the focused control shows its ring",
+      "file": "runs/desktop-1280x800/01-keyboard-focus-takeoff.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 109374,
+      "sha256": "a3c4c2264bd4b7969d7b724bffc743bdd73e65897bf16b7810bce8558da66292"
+    },
+    {
+      "kind": "Design > Architectural workspace: field labels, notes and the status line at AA contrast",
+      "file": "runs/desktop-1280x800/02-design-workspace-contrast.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 115922,
+      "sha256": "8b05d90d4cff2c9b614310c1b59cceae5abd9c495b9d68dab3537c6068e75fb1"
+    },
+    {
+      "kind": "Estimate: the 2D and 3D measured labels at AA contrast",
+      "file": "runs/desktop-1280x800/03-estimate-evidence-label.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123568,
+      "sha256": "cf6006afe8a6f2cb9ddb652fa209905af7b41e2c4a28f30713c01dfba684c561"
+    },
+    {
+      "kind": "Takeoff opened with the Enter key; the focused control shows its ring",
+      "file": "runs/tablet-834x1112/01-keyboard-focus-takeoff.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 87051,
+      "sha256": "a20e9924219c3596b5bfd41963562729d7584440bbfe842b3315c317ea70c19c"
+    },
+    {
+      "kind": "Design > Architectural workspace: field labels, notes and the status line at AA contrast",
+      "file": "runs/tablet-834x1112/02-design-workspace-contrast.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113565,
+      "sha256": "b12086eb5d56ae9565450064ace344efdca6be91ba57f32a473600a631ad0e65"
+    },
+    {
+      "kind": "Estimate: the 2D and 3D measured labels at AA contrast",
+      "file": "runs/tablet-834x1112/03-estimate-evidence-label.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 82673,
+      "sha256": "c17052a4edf7492414f8eaf336f3b85a3c24ac38e66055768ccde80d458bf434"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "056fac68849bbe9be02f21f0a3ff11913d49d004",
+    "subject": "fix(U-05): F1 desktop: the diagnostics toggle sits beside 'Report a problem', no longer under the Live assistant launcher",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "keyboard focus": "177 Tab stops on Drawings, Takeoff and Estimate: all show an indicator and are on screen; resize bar 3px",
+        "keyboard activation": "Enter opens Takeoff; one tab is aria-current",
+        "labels and contrast": "13 screens: 0 unnamed controls, 0 text below AA"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "keyboard focus": "176 Tab stops on Drawings, Takeoff and Estimate: all show an indicator and are on screen; resize bar 3px",
+        "keyboard activation": "Enter opens Takeoff; one tab is aria-current",
+        "labels and contrast": "13 screens: 0 unnamed controls, 0 text below AA"
+      }
+    }
+  ],
+  "contrastReport": [
+    {
+      "viewport": "desktop-1280x800",
+      "screens": [
+        {
+          "path": "Drawings",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Takeoff",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Takeoff > Quantities & components",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Takeoff > Quantities & components > Project material takeoff",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Design",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Design > Architectural workspace",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Design > Source annotations",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Visualise",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Visualise > Renders",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Estimate",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Checks",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Checks > Evidence & exports",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Settings",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        }
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "screens": [
+        {
+          "path": "Drawings",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Takeoff",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Takeoff > Quantities & components",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Takeoff > Quantities & components > Project material takeoff",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Design",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Design > Architectural workspace",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Design > Source annotations",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Visualise",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Visualise > Renders",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Estimate",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Checks",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Checks > Evidence & exports",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Settings",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-11-09T14:44:38.918Z"
+}
