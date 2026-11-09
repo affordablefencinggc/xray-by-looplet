@@ -1,0 +1,7 @@
+/* F12 candidate A (tried by route override only; nothing under src is changed): on Design (pane sketch) let the plan preview shrink into the room the column has left, so the toolbar anchored to its bottom edge stays in view.
+   The tip gives the preview flex-shrink 0 (workspacePanels.css) and a minimum height of 66vh clamped to 360 to 640 px (styles.css), whatever room the banners above it leave. */
+.workspace-rails[data-pane="sketch"] .workspace-central-content > .measure-document-preview {
+  flex: 1 1 0;
+  flex-shrink: 1;
+  min-height: 240px;
+}
