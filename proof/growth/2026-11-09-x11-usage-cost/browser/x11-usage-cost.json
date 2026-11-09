@@ -1,0 +1,173 @@
+{
+  "schema": "xray.x11.usage-cost/v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "startedAt": "2026-11-09T11:44:15.309Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "providerTurns": 8,
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "providerTurns": 8,
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "operation A: the provider-reported tokens are shown and no cost is invented because no rate has been entered",
+      "file": "runs/desktop-1280x800/01-tokens-without-a-rate.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 192177,
+      "sha256": "34d3bea5f657ff2c70b1b4bbcded3a82dc2321889dab77d6919d3180c3ba595c"
+    },
+    {
+      "kind": "the cost rate typed by the operator: currency, price per million tokens and its source; a rate without a source was refused",
+      "file": "runs/desktop-1280x800/02-cost-rate-entered.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 193397,
+      "sha256": "bde83317774a51aa920082b962353de342ca26b17ea399bea8f38a6bd0852ad6"
+    },
+    {
+      "kind": "the task history shows operation A with its own provider-reported tokens and cost",
+      "file": "runs/desktop-1280x800/03a-history-cost-operation-a.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 197363,
+      "sha256": "23144b2006c455ab621f04e91cd60bdae6a4d7ec47560227f93323cf0c1ca429"
+    },
+    {
+      "kind": "the task history shows operation B with its own provider-reported tokens and cost",
+      "file": "runs/desktop-1280x800/03b-history-cost-operation-b.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 194356,
+      "sha256": "915e8c705c681db6a09707d9211c2a18d3df3a0716b047b1e0d34ebc13dc33d2"
+    },
+    {
+      "kind": "with the working-context budget set to 16000 an oversized task is stopped before any provider request and the stop is recorded",
+      "file": "runs/desktop-1280x800/04-context-cap-stops-the-task.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 189969,
+      "sha256": "67b4ee75444fcad8bb08e2da2f0412089e4a41f524fbdd0b3a53d153852a4d62"
+    },
+    {
+      "kind": "operation A: the provider-reported tokens are shown and no cost is invented because no rate has been entered",
+      "file": "runs/tablet-834x1112/01-tokens-without-a-rate.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 169643,
+      "sha256": "ade33d6e9e2b7d0b733c7497108b63e437668fa9c4be23f9755a7409f9711a2a"
+    },
+    {
+      "kind": "the cost rate typed by the operator: currency, price per million tokens and its source; a rate without a source was refused",
+      "file": "runs/tablet-834x1112/02-cost-rate-entered.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 173237,
+      "sha256": "bc0b2ee3305e99876a1737f8193becb92df36f406fec5d14cdba867f8ded96a3"
+    },
+    {
+      "kind": "the task history shows operation A with its own provider-reported tokens and cost",
+      "file": "runs/tablet-834x1112/03a-history-cost-operation-a.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 174276,
+      "sha256": "a65a62446076e5d0565e37e1b9b8e20d25a4bcfd2ee7229495c48266af990098"
+    },
+    {
+      "kind": "the task history shows operation B with its own provider-reported tokens and cost",
+      "file": "runs/tablet-834x1112/03b-history-cost-operation-b.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 173844,
+      "sha256": "f7b60435d8a1c7fbf659867ff7c7b90fa65a25399067ba527dded62f41ef7816"
+    },
+    {
+      "kind": "with the working-context budget set to 16000 an oversized task is stopped before any provider request and the stop is recorded",
+      "file": "runs/tablet-834x1112/04-context-cap-stops-the-task.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 171241,
+      "sha256": "17ad46fdbd818518a653c465762bd3ccbbed65097e2125381ca43668e6538dda"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "1a85fd352203587ad3e61ba90ba1060f57f1fa5b",
+    "subject": "docs(codex): Codex handover and work order of 2026-11-09 (six lanes, 158 rows, rules and traps) and scripts/who-lists.mjs (which register rows name a file)",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "operations": [
+    {
+      "viewport": "desktop-1280x800",
+      "rate": {
+        "currency": "AUD",
+        "perMillion": "3.60",
+        "source": "Synthetic price sheet X11-1"
+      },
+      "tokensA": 5370,
+      "costA": "0.0194",
+      "tokensB": 7562,
+      "costB": "0.0273",
+      "cappedBeforeProvider": true,
+      "providerTurnsAtCap": 8
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "rate": {
+        "currency": "AUD",
+        "perMillion": "3.60",
+        "source": "Synthetic price sheet X11-1"
+      },
+      "tokensA": 5370,
+      "costA": "0.0194",
+      "tokensB": 7562,
+      "costB": "0.0273",
+      "cappedBeforeProvider": true,
+      "providerTurnsAtCap": 8
+    }
+  ],
+  "finishedAt": "2026-11-09T11:46:14.542Z"
+}
