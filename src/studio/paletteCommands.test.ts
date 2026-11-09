@@ -76,3 +76,24 @@ test("content shows only once something is typed, after the screens it matches, 
   assert.deepEqual(searchCommands("old survey", content), [], "a removed (archived) sheet is not offered");
   assert.deepEqual(searchCommands("sample", content).filter((c) => c.group === "In this project"), [], "the bundled sample is not offered as project content");
 });
+
+// U-02 fix C1 (2026-11-10): Ctrl+K on every keyboard layout. The list used to look at the typed character only, so on a layout that types a non-Latin letter on the K key (Russian, Hebrew, Greek) Ctrl+K did not open it, while Ctrl+Z, in shortcuts.ts,
+// already honours the physical key. The rule: the typed Latin letter k wins wherever its key is (QWERTY, AZERTY, Dvorak, where k is on the physical V key); the physical K key counts only when the layout types a single character that is not a Latin
+// letter (or "Unidentified"), so on Dvorak, where the physical K key types t, Ctrl+T stays the browser's.
+test("Ctrl+K and Cmd+K open the list on every layout: the Latin letter k wherever its key is, the physical K key when the layout types a non-Latin letter", () => {
+  const press = (key: string, code: string, extra: Record<string, boolean> = {}) => isPaletteShortcut({ key, code, ctrlKey: true, ...extra });
+  assert.equal(press("k", "KeyK"), true, "QWERTY, and AZERTY (K is in the same place)");
+  assert.equal(isPaletteShortcut({ key: "K", code: "KeyK", metaKey: true }), true, "Cmd+K");
+  assert.equal(press("k", "KeyV"), true, "Dvorak: the letter k is on the physical V key");
+  assert.equal(press("t", "KeyK"), false, "Dvorak: the physical K key types t, so Ctrl+T stays the browser's");
+  assert.equal(press("л", "KeyK"), true, "Russian: the Cyrillic letter el is on the physical K key");
+  assert.equal(press("ל", "KeyK"), true, "Hebrew: lamed");
+  assert.equal(press("κ", "KeyK"), true, "Greek: kappa");
+  assert.equal(press("Unidentified", "KeyK"), true, "a browser that cannot name the character: the physical key");
+  assert.equal(press("Dead", "KeyK"), false, "a dead key is not a letter");
+  assert.equal(press("л", "KeyL"), false, "a non-Latin letter on another physical key is not K");
+  assert.equal(press("л", "KeyK", { shiftKey: true }), false, "no other modifier, on any layout");
+  assert.equal(press("л", "KeyK", { altKey: true }), false);
+  assert.equal(isPaletteShortcut({ key: "л", code: "KeyK" }), false, "plain K places a marker on any layout");
+  assert.equal(isPaletteShortcut({ key: "k", ctrlKey: true }), true, "an event with no code still works");
+});

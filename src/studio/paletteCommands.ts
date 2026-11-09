@@ -62,9 +62,16 @@ export function filterCommands(query: string, commands: readonly PaletteCommand[
   return commands.map((c, i) => ({ c, i, r: rank(c) })).filter(x => x.r !== null).sort((a, b) => a.r! - b.r! || a.i - b.i).map(x => x.c);
 }
 
-/** Ctrl+K or Cmd+K, with no other modifier. */
-export function isPaletteShortcut(e: { key: string; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; shiftKey?: boolean }): boolean {
-  return (e.ctrlKey === true || e.metaKey === true) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k";
+/**
+ * Ctrl+K or Cmd+K, with no other modifier, on any keyboard layout. The typed Latin letter k wins wherever its key is (QWERTY, AZERTY, Dvorak,
+ * where k is on the physical V key). The physical K key counts only when the layout types a single character that is not a Latin letter on it
+ * (Russian, Hebrew, Greek: Ctrl+Z already works that way in shortcuts.ts) or the browser cannot name the character; on Dvorak the physical K key
+ * types t, and Ctrl+T stays the browser's.
+ */
+export function isPaletteShortcut(e: { key: string; code?: string; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; shiftKey?: boolean }): boolean {
+  if (!(e.ctrlKey === true || e.metaKey === true) || e.altKey || e.shiftKey) return false;
+  if (e.key.toLowerCase() === "k") return true;
+  return e.code === "KeyK" && (e.key === "Unidentified" || (e.key.length === 1 && !/[a-z]/i.test(e.key)));
 }
 
 /** What the open project holds, in the shape the command list needs (U-02). */
