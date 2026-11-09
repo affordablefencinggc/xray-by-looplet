@@ -1,0 +1,379 @@
+{
+  "schema": "xray.q10-sign-off/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "explore",
+  "startedAt": "2026-11-09T14:33:55.943Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "d8c83561fe6fded20644b46bc48c784a87e1cf18",
+    "subject": "Merge integration tip into feature/proof-q10-1110",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "stage": "S1",
+          "id": "the-review-states-the-whole-sign-off",
+          "pass": true,
+          "detail": "246 characters on screen; typed 39 + 150"
+        },
+        {
+          "stage": "S1",
+          "id": "the-issue-pdf-prints-the-whole-sign-off",
+          "pass": true,
+          "detail": "register page of 2; printed prefix of the name 39 of 39, of the limitations 150 of 150"
+        },
+        {
+          "stage": "S1",
+          "id": "the-issue-pdf-says-the-name-is-not-an-authenticated-identity",
+          "pass": true,
+          "detail": "the register page says so next to the name"
+        },
+        {
+          "stage": "S2",
+          "id": "the-history-card-keeps-the-whole-sign-off",
+          "pass": true,
+          "detail": "260 characters on the card"
+        },
+        {
+          "stage": "S2",
+          "id": "the-card-text-fits-the-screen-without-sideways-scrolling",
+          "pass": true,
+          "detail": "{\"overflowX\":0,\"pageOverflowX\":0,\"right\":1219,\"viewport\":1280,\"cardOverflowX\":0}"
+        },
+        {
+          "stage": "S3",
+          "id": "the-recreated-sheet-prints-the-whole-sign-off",
+          "pass": true,
+          "detail": "printed prefix of the name 39 of 39, of the limitations 150 of 150"
+        },
+        {
+          "stage": "S4",
+          "id": "after-a-reload-the-card-still-keeps-the-whole-sign-off",
+          "pass": true,
+          "detail": "260 characters, equal to before the reload: true"
+        },
+        {
+          "stage": "S4",
+          "id": "a-sheet-recreated-after-the-reload-prints-the-whole-sign-off",
+          "pass": true,
+          "detail": "printed prefix of the limitations 150 of 150"
+        },
+        {
+          "stage": "S5",
+          "id": "the-export-sign-off-is-saved",
+          "pass": true,
+          "detail": "Sign-off saved. Exports made from now on record it."
+        },
+        {
+          "stage": "S5",
+          "id": "each-export-entry-carries-the-whole-sign-off",
+          "pass": true,
+          "detail": "dxf: signed, 473 characters; ifc: signed, 473 characters; manifest: signed, 457 characters"
+        },
+        {
+          "stage": "S5",
+          "id": "each-listed-hash-is-the-hash-of-the-downloaded-bytes",
+          "pass": true,
+          "detail": "dxf e211e6296835/e211e6296835, ifc c1d635186890/c1d635186890, manifest 1aa10a3a8ba8/1aa10a3a8ba8"
+        },
+        {
+          "stage": "S5",
+          "id": "the-page-says-the-name-is-not-written-inside-the-file-and-that-is-true-of-these-three",
+          "pass": true,
+          "detail": "files carrying any of it: none"
+        },
+        {
+          "stage": "S6",
+          "id": "a-sign-off-exactly-at-the-limits-is-accepted",
+          "pass": true,
+          "detail": "120 + 500 characters: Sign-off saved. Exports made from now on record it."
+        },
+        {
+          "stage": "S6",
+          "id": "a-name-one-character-too-long-is-refused-in-words",
+          "pass": true,
+          "detail": "the form says: \"Keep the checker name within 120 characters.\""
+        },
+        {
+          "stage": "S6",
+          "id": "limitations-one-character-too-long-are-refused-in-words",
+          "pass": true,
+          "detail": "the form says: \"Keep the declared limitations within 500 characters.\""
+        },
+        {
+          "stage": "S6",
+          "id": "after-the-refusals-and-a-reload-the-saved-sign-off-is-the-one-at-the-limits",
+          "pass": true,
+          "detail": "the form shows 729 characters: name true, limitations true"
+        },
+        {
+          "stage": "S7",
+          "id": "the-review-of-an-issue-at-the-limits-states-the-whole-sign-off",
+          "pass": true,
+          "detail": "677 characters on screen"
+        },
+        {
+          "stage": "S7",
+          "id": "the-card-of-an-issue-at-the-limits-keeps-the-whole-sign-off-and-fits-the-screen",
+          "pass": true,
+          "detail": "691 characters on the card; {\"overflowX\":0,\"pageOverflowX\":0,\"right\":1219,\"viewport\":1280,\"cardOverflowX\":0}"
+        },
+        {
+          "stage": "end",
+          "id": "no-browser-errors",
+          "pass": true,
+          "detail": "no page errors or console errors"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "file": "runs/explore/desktop-1280x800-S1-review-states-the-sign-off.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 72719,
+      "sha256": "7bfee69863f812acc876878598acf3dc6aa3872f0cbd8ead6bae682ca7fc2f99"
+    },
+    {
+      "file": "runs/explore/desktop-1280x800-S2-history-card.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 79241,
+      "sha256": "b43000b9737ecea1645161d1327a9d03a87e7e211d16040f535b60f7af4c9250"
+    },
+    {
+      "file": "runs/explore/desktop-1280x800-S5-export-list.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 158059,
+      "sha256": "2dadbe6f5af79a6007b5c67fd2ce35c4031f8f9b18ef28ee3709c8c0fe1d78b7"
+    },
+    {
+      "file": "runs/explore/desktop-1280x800-S7-history-card-at-the-limits.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 103744,
+      "sha256": "537233b5e2e7fd8b8c3870dae6e443bd64d58be7408ce9a9dc95f32149b29e69"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "the-review-states-the-whole-sign-off",
+      "pass": true,
+      "detail": "246 characters on screen; typed 39 + 150"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "the-issue-pdf-prints-the-whole-sign-off",
+      "pass": true,
+      "detail": "register page of 2; printed prefix of the name 39 of 39, of the limitations 150 of 150"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "the-issue-pdf-says-the-name-is-not-an-authenticated-identity",
+      "pass": true,
+      "detail": "the register page says so next to the name"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S2",
+      "id": "the-history-card-keeps-the-whole-sign-off",
+      "pass": true,
+      "detail": "260 characters on the card"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S2",
+      "id": "the-card-text-fits-the-screen-without-sideways-scrolling",
+      "pass": true,
+      "detail": "{\"overflowX\":0,\"pageOverflowX\":0,\"right\":1219,\"viewport\":1280,\"cardOverflowX\":0}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S3",
+      "id": "the-recreated-sheet-prints-the-whole-sign-off",
+      "pass": true,
+      "detail": "printed prefix of the name 39 of 39, of the limitations 150 of 150"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "after-a-reload-the-card-still-keeps-the-whole-sign-off",
+      "pass": true,
+      "detail": "260 characters, equal to before the reload: true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "a-sheet-recreated-after-the-reload-prints-the-whole-sign-off",
+      "pass": true,
+      "detail": "printed prefix of the limitations 150 of 150"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S5",
+      "id": "the-export-sign-off-is-saved",
+      "pass": true,
+      "detail": "Sign-off saved. Exports made from now on record it."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S5",
+      "id": "each-export-entry-carries-the-whole-sign-off",
+      "pass": true,
+      "detail": "dxf: signed, 473 characters; ifc: signed, 473 characters; manifest: signed, 457 characters"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S5",
+      "id": "each-listed-hash-is-the-hash-of-the-downloaded-bytes",
+      "pass": true,
+      "detail": "dxf e211e6296835/e211e6296835, ifc c1d635186890/c1d635186890, manifest 1aa10a3a8ba8/1aa10a3a8ba8"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S5",
+      "id": "the-page-says-the-name-is-not-written-inside-the-file-and-that-is-true-of-these-three",
+      "pass": true,
+      "detail": "files carrying any of it: none"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S6",
+      "id": "a-sign-off-exactly-at-the-limits-is-accepted",
+      "pass": true,
+      "detail": "120 + 500 characters: Sign-off saved. Exports made from now on record it."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S6",
+      "id": "a-name-one-character-too-long-is-refused-in-words",
+      "pass": true,
+      "detail": "the form says: \"Keep the checker name within 120 characters.\""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S6",
+      "id": "limitations-one-character-too-long-are-refused-in-words",
+      "pass": true,
+      "detail": "the form says: \"Keep the declared limitations within 500 characters.\""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S6",
+      "id": "after-the-refusals-and-a-reload-the-saved-sign-off-is-the-one-at-the-limits",
+      "pass": true,
+      "detail": "the form shows 729 characters: name true, limitations true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S7",
+      "id": "the-review-of-an-issue-at-the-limits-states-the-whole-sign-off",
+      "pass": true,
+      "detail": "677 characters on screen"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S7",
+      "id": "the-card-of-an-issue-at-the-limits-keeps-the-whole-sign-off-and-fits-the-screen",
+      "pass": true,
+      "detail": "691 characters on the card; {\"overflowX\":0,\"pageOverflowX\":0,\"right\":1219,\"viewport\":1280,\"cardOverflowX\":0}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    }
+  ],
+  "result": "PASS",
+  "observations": [
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S5",
+      "id": "what-each-exported-file-carries-of-the-sign-off",
+      "data": {
+        "matrix": [
+          {
+            "kind": "DXF",
+            "file": "architect-design.dxf",
+            "bytes": 40398,
+            "containsChecker": false,
+            "containsLimitations": false,
+            "containsAnyOfTheName": false
+          },
+          {
+            "kind": "IFC",
+            "file": "architect-design.ifc",
+            "bytes": 42089,
+            "containsChecker": false,
+            "containsLimitations": false,
+            "containsAnyOfTheName": false
+          },
+          {
+            "kind": "evidence manifest",
+            "file": "xray-evidence.json",
+            "bytes": 2306,
+            "containsChecker": false,
+            "containsLimitations": false,
+            "containsAnyOfTheName": false
+          }
+        ],
+        "pageSays": "The name is typed by you; there are no accounts, so it is a declaration and not a verified identity. It is recorded in this list with each export; it is not written inside the exported file."
+      },
+      "says": "DXF (40398 bytes): name not inside, limitations not inside; IFC (42089 bytes): name not inside, limitations not inside; evidence manifest (2306 bytes): name not inside, limitations not inside; the page says: \" It is recorded in this list with each export; it is not written inside the exported file.\""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S7",
+      "id": "what-the-two-pdfs-print-of-a-sign-off-at-the-limits",
+      "data": {
+        "registerPage": {
+          "typedName": 120,
+          "namePrinted": 120,
+          "typedLimitations": 500,
+          "limitationsPrinted": 406,
+          "pages": 2,
+          "endsWithEllipsis": false
+        },
+        "issuedSheet": {
+          "typedName": 120,
+          "namePrinted": 120,
+          "typedLimitations": 500,
+          "limitationsPrinted": 85,
+          "ellipsisAfterLimits": true
+        },
+        "reviewWarnsOfCutting": false
+      },
+      "says": "register page: name 120 of 120 characters, limitations 406 of 500 (ends with an ellipsis: false); recreated sheet: name 120 of 120, limitations 85 of 500 (ellipsis after the limits: true); the review does not mention that anything will be cut"
+    }
+  ],
+  "facts": {
+    "typicalNameLength": 39,
+    "typicalLimitsLength": 150,
+    "nameLength": 120,
+    "limitsLength": 500
+  },
+  "failedIds": {
+    "desktop-1280x800": []
+  },
+  "summary": {
+    "total": 19,
+    "failed": 0,
+    "observations": 2
+  },
+  "finishedAt": "2026-11-09T14:35:04.929Z"
+}

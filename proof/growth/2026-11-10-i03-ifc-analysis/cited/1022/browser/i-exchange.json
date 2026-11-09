@@ -1,0 +1,234 @@
+{
+  "schema": "xray.i01-i03.independent-readers/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "startedAt": "2026-11-09T17:14:37.471Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "2db1b7aab176210117cfdb04a610ea33f2c503d7",
+    "srcChanges": ""
+  },
+  "readers": {
+    "ezdxf": "ezdxf 1.4.4",
+    "web-ifc": "web-ifc IfcAPI2"
+  },
+  "input": "Playwright real mouse clicks on the Export DXF and Export IFC buttons; the downloaded files are read by ezdxf and web-ifc",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "dxf-read-by-ezdxf",
+          "pass": true,
+          "reader": "ezdxf 1.4.4",
+          "dxfversion": "AC1027",
+          "insunits": 4,
+          "layers": [
+            "0",
+            "Defpoints",
+            "LEVEL_Ground"
+          ],
+          "entityTypes": {
+            "LWPOLYLINE": 15,
+            "TEXT": 20,
+            "LINE": 186,
+            "ARC": 2,
+            "CIRCLE": 4
+          },
+          "extents": {
+            "min": [
+              -1160,
+              -7000
+            ],
+            "max": [
+              10000,
+              1160
+            ]
+          },
+          "auditErrors": 0,
+          "roomNames": [
+            "STUDIO",
+            "WORKSHOP"
+          ],
+          "textCount": 20
+        },
+        {
+          "id": "ifc-read-by-web-ifc",
+          "pass": true,
+          "reader": "web-ifc IfcAPI2",
+          "schema": "IFC4",
+          "counts": {
+            "project": 1,
+            "site": 1,
+            "building": 1,
+            "storeys": 1,
+            "walls": 5,
+            "doors": 2,
+            "windows": 1,
+            "slabs": 1,
+            "roofs": 1
+          },
+          "guids": 14,
+          "wallTagsMatch": true
+        },
+        {
+          "id": "no-error-shown",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-cad-exchange-buttons.png",
+          "label": "The CAD exchange footer with Export DXF and Export IFC",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 91751,
+          "sha256": "61ebbda9da933a4235c6f5f67945fcaecd88956ef76f1119af4b8e848e5b5ab8",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-after-export.png",
+          "label": "The same footer after both exports completed with no error",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 90942,
+          "sha256": "6a026e8838d2dd0a030f8a0b7c0d3fca7fab64cdb53eeecda62fff290db909bf",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "files": [
+        {
+          "file": "runs/desktop-1280x800/architect-design.dxf",
+          "suggested": "architect-design.dxf",
+          "bytes": 30770,
+          "sha256": "26692f0c9e190c1478d046779ff5ad9dc4975e4c0a6845886ce9699227a3951f"
+        },
+        {
+          "file": "runs/desktop-1280x800/architect-design.ifc",
+          "suggested": "architect-design.ifc",
+          "bytes": 42089,
+          "sha256": "f4428eeb3261d00b31a7c0ccdc5b49d9d11a83058b73b6fffcb01ae239fcc274"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "dxf-read-by-ezdxf",
+          "pass": true,
+          "reader": "ezdxf 1.4.4",
+          "dxfversion": "AC1027",
+          "insunits": 4,
+          "layers": [
+            "0",
+            "Defpoints",
+            "LEVEL_Ground"
+          ],
+          "entityTypes": {
+            "LWPOLYLINE": 15,
+            "TEXT": 20,
+            "LINE": 186,
+            "ARC": 2,
+            "CIRCLE": 4
+          },
+          "extents": {
+            "min": [
+              -1160,
+              -7000
+            ],
+            "max": [
+              10000,
+              1160
+            ]
+          },
+          "auditErrors": 0,
+          "roomNames": [
+            "STUDIO",
+            "WORKSHOP"
+          ],
+          "textCount": 20
+        },
+        {
+          "id": "ifc-read-by-web-ifc",
+          "pass": true,
+          "reader": "web-ifc IfcAPI2",
+          "schema": "IFC4",
+          "counts": {
+            "project": 1,
+            "site": 1,
+            "building": 1,
+            "storeys": 1,
+            "walls": 5,
+            "doors": 2,
+            "windows": 1,
+            "slabs": 1,
+            "roofs": 1
+          },
+          "guids": 14,
+          "wallTagsMatch": true
+        },
+        {
+          "id": "no-error-shown",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-cad-exchange-buttons.png",
+          "label": "The CAD exchange footer with Export DXF and Export IFC",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 138668,
+          "sha256": "92fdd1908f7f43a83c44c45f82a302b94533364edf84c092a35a6dd85d5901aa",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-after-export.png",
+          "label": "The same footer after both exports completed with no error",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 142760,
+          "sha256": "20c528f1793309dbc6c6a4d6f9eaf359bb9d1936a27cfd3fdc0d0492a1eb5783",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "files": [
+        {
+          "file": "runs/tablet-834x1112/architect-design.dxf",
+          "suggested": "architect-design.dxf",
+          "bytes": 30770,
+          "sha256": "ece46fbbf8420d43b42464da989fb57e82c104893902b363f6ad8d19ca0065d3"
+        },
+        {
+          "file": "runs/tablet-834x1112/architect-design.ifc",
+          "suggested": "architect-design.ifc",
+          "bytes": 42089,
+          "sha256": "1bb634af3608d1a85a7225b5fee66621768ab045decfee1119070b8e84e7a695"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-11-09T17:14:57.335Z"
+}

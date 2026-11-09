@@ -1,0 +1,48 @@
+{
+  "schema": "xray.e06-apply-edge-probe/v1",
+  "results": [
+    {
+      "id": "1-tax-percent-differs",
+      "finding": "status skipped; reason \"Tax basis differs between revisions.\"",
+      "data": {
+        "status": "skipped",
+        "reason": "Tax basis differs between revisions.",
+        "counts": {
+          "change": 0,
+          "unchanged": 0,
+          "skipped": 1,
+          "keptManual": 0
+        }
+      }
+    },
+    {
+      "id": "2-case-and-spaces",
+      "finding": "a stock code that differs only in case, and a unit that differs in case and spaces: status change",
+      "data": {
+        "status": "change",
+        "reason": null,
+        "delta": "2"
+      }
+    },
+    {
+      "id": "3-rate-does-not-move",
+      "finding": "status change, delta \"0\", the line is re-pinned to revision 2 (the library revision goes 3 -> 4); undo puts it back on 1",
+      "data": {
+        "status": "change",
+        "delta": "0",
+        "pinAfterApply": 2,
+        "pinAfterUndo": 1
+      }
+    },
+    {
+      "id": "4-apply-an-older-revision",
+      "finding": "a line on revision 2 previewed against revision 1: status change, rate 13 -> 12 (-1); an older revision can be applied, nothing marks it as a step back",
+      "data": {
+        "status": "change",
+        "from": 13,
+        "to": 12,
+        "delta": "-1"
+      }
+    }
+  ]
+}

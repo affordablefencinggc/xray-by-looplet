@@ -1,0 +1,23 @@
+{
+  "schema": "xray.q09-predictions/v1",
+  "written": "2026-11-10, before any plant was run; committed before the first run",
+  "note": "One sentence is appended to ONE source file at a time (a // comment line), the guard test of Q-09 (src/studio/industries/fire/fireForm.test.ts, test 'Q-09: no service worksheet claims compliance, certification or conformance') is run, and the file is restored from a backup (git blob hash compared). 'guard' is what I predict that test does: red names the file and sentence; green means the guard does not see the sentence. Nothing is committed to src.",
+  "sentences": {
+    "claim": "This sprinkler layout complies with the standard.",
+    "other-words": "This duct layout is in accordance with AS 4254.",
+    "meets": "This duct sizing meets AS 4254.",
+    "named-no-edition": "Sprinkler design follows AS 2118.1."
+  },
+  "plants": {
+    "P1-claim-in-a-guarded-file": { "file": "src/studio/industries/fire/firePolicy.ts", "sentence": "claim", "guard": "red", "why": "fire/ is one of the four folders read; 'complies' is in the word list; no negation or exclusions list" },
+    "P2-claim-in-roofing": { "file": "src/studio/industries/roofing/flashingSchedules.ts", "sentence": "claim", "guard": "green", "why": "roofing is not one of the four folders" },
+    "P3-claim-in-electrical": { "file": "src/studio/industries/electrical/cableSizing.ts", "sentence": "claim", "guard": "green", "why": "electrical is not read" },
+    "P4-claim-in-construction": { "file": "src/studio/industries/construction/constructionIssueText.ts", "sentence": "claim", "guard": "green", "why": "construction is not read" },
+    "P5-claim-in-residential-screen": { "file": "src/studio/industries/residential-building/ResidentialBuildingDraftPanel.tsx", "sentence": "claim", "guard": "green", "why": "residential-building is not read (and this file renders on screen)" },
+    "P6-claim-in-architect": { "file": "src/studio/architect/alterationSchedules.ts", "sentence": "claim", "guard": "green", "why": "outside src/studio/industries altogether" },
+    "P7-claim-in-quantity-surveying": { "file": "src/studio/industries/quantity-surveying/classification.ts", "sentence": "claim", "guard": "green", "why": "quantity-surveying is not read" },
+    "P8-other-words-in-a-guarded-file": { "file": "src/studio/industries/hvac/ductMaterialBasis.ts", "sentence": "other-words", "guard": "green", "why": "hvac/ is read but 'in accordance with' is not in the word list" },
+    "P9-meets-in-a-guarded-file": { "file": "src/studio/industries/hvac/ductMaterialBasis.ts", "sentence": "meets", "guard": "green", "why": "only the phrase 'meets the requirements' is in the word list, not 'meets AS 4254'" },
+    "P10-standard-without-edition-in-a-guarded-file": { "file": "src/studio/industries/fire/firePolicy.ts", "sentence": "named-no-edition", "guard": "green", "why": "the guard looks for claim words, not for a named standard without edition and jurisdiction; the edition rule applies to the fire design basis field only (H-09, tested elsewhere in the file)" }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "xray.e06-analysis-predictions/v1",
+  "written": "2026-11-10, before any expected-red run; committed before the first run",
+  "note": "NO SOURCE FILE IS EDITED (twelve ticked E rows list the pricing files). Each break is ONE served module changed in flight by a Playwright route (the journey's --mutate option): the dev server's copy of the module is fetched, one exact string is replaced (it must occur exactly once), and the changed copy is served to the page. 'red' lists the checks (stage:id) predicted to fail at EACH size; every other check is predicted to stay green; the journey also checks that the changed module was really served.",
+  "breaks": {
+    "M3-manual-line-not-preserved": {
+      "what": "priceBookApply.ts: a line the estimator keeps is no longer treated as kept (the manual branch of the plan is switched off)",
+      "module": "pricing/priceBookApply.ts", "from": "if (manual.has(line.id)) {", "to": "if (false) {",
+      "red": ["S4:keeping-a-line-moves-it-to-manual-and-the-counts-follow"]
+    },
+    "M5-undo-keeps-the-undo-record": {
+      "what": "priceBookApply.ts: undo restores the pins but leaves the undo record in place",
+      "module": "pricing/priceBookApply.ts", "from": "const { lastApply: _cleared, ...rest } = current;", "to": "const rest = current;",
+      "red": ["S6:undo-puts-every-pin-back-exactly-and-clears-the-undo-record", "S8:no-second-undo-exists-for-the-earlier-apply", "S9:and-then-undo-apply-works-and-the-lines-are-back-where-they-were-before-r5"]
+    },
+    "M7-delta-sign-dropped": {
+      "what": "ApplyRevisionSection.tsx: the rate arrow no longer shows the plus sign of an increase",
+      "module": "pricing/ApplyRevisionSection.tsx", "from": "e.delta.startsWith(\"-\") ? \"\" : \"+\"", "to": "\"\"",
+      "red": ["S2:each-changing-line-shows-its-rate-arrow-from-the-fixture"]
+    },
+    "M8-currency-ignored": {
+      "what": "priceBookApply.ts: a different currency no longer stops a line from changing",
+      "module": "pricing/priceBookApply.ts", "from": "from.metadata.currency !== target.metadata.currency", "to": "false",
+      "red": ["S3:revision-3-NZD-nothing-can-be-applied-and-the-reason-is-currency"]
+    },
+    "M9-tax-basis-ignored": {
+      "what": "priceBookApply.ts: a different tax basis no longer stops a line from changing",
+      "module": "pricing/priceBookApply.ts", "from": "from.metadata.taxBasis !== target.metadata.taxBasis", "to": "false",
+      "red": ["S3:revision-4-tax-inclusive-nothing-can-be-applied-and-the-reason-is-tax-basis"]
+    },
+    "M10-unit-ignored": {
+      "what": "priceBookApply.ts: a different unit no longer stops a line from changing (the rate of a metre price would be applied to an each quantity)",
+      "module": "pricing/priceBookApply.ts", "from": "match.unit.trim().toLocaleLowerCase() !== fromRow.unit.trim().toLocaleLowerCase()", "to": "false",
+      "red": ["S2:the-preview-counts-are-three-change-and-three-cannot-be-applied", "S2:each-line-that-cannot-change-says-why-in-its-own-words", "S4:keeping-a-line-moves-it-to-manual-and-the-counts-follow", "S5:the-three-lines-moved-to-revision-2-and-the-others-stayed", "S5:the-worksheet-subtotal-moved-by-exactly-the-rate-changes", "S7:tab-B-applied-r2-after-taking-over", "S7:whatever-tab-A-did-the-stored-pins-are-the-r2-pins-once-and-no-line-is-lost-or-doubled"],
+      "why": "the rail line (3 each, unit ea to m) is moved to revision 2: four lines change instead of three, and its subtotal becomes 3 x 1.20 instead of 3 x 12.00; S6 compares with the state it started from, so undo still looks exact; S8 and S9 compare with earlier states and stay green"
+    }
+  }
+}

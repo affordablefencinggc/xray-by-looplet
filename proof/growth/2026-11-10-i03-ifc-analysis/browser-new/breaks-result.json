@@ -1,0 +1,347 @@
+{
+  "schema": "xray.i03-analysis-breaks/v1",
+  "results": [
+    {
+      "name": "B1-wall-global-id-random-per-export",
+      "what": "ifc.ts: a wall's GlobalId is made from its design id plus a random number, so it changes on every export",
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S2:a-second-export-of-the-same-design-is-the-same-file-except-the-time-in-its-header",
+            "S2:the-same-global-ids-came-back",
+            "S4:every-element-keeps-the-global-id-it-had-before-the-edit",
+            "S5:after-a-reload-every-global-id-is-still-the-same"
+          ],
+          "predicted": [
+            "S2:a-second-export-of-the-same-design-is-the-same-file-except-the-time-in-its-header",
+            "S2:the-same-global-ids-came-back",
+            "S4:every-element-keeps-the-global-id-it-had-before-the-edit",
+            "S5:after-a-reload-every-global-id-is-still-the-same"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S2:a-second-export-of-the-same-design-is-the-same-file-except-the-time-in-its-header",
+            "S2:the-same-global-ids-came-back",
+            "S4:every-element-keeps-the-global-id-it-had-before-the-edit",
+            "S5:after-a-reload-every-global-id-is-still-the-same"
+          ],
+          "predicted": [
+            "S2:a-second-export-of-the-same-design-is-the-same-file-except-the-time-in-its-header",
+            "S2:the-same-global-ids-came-back",
+            "S4:every-element-keeps-the-global-id-it-had-before-the-edit",
+            "S5:after-a-reload-every-global-id-is-still-the-same"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true
+    },
+    {
+      "name": "B2-plan-y-not-negated",
+      "what": "ifc.ts: the plan y of every extruded outline is no longer negated (the file would be mirrored north to south)",
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S1:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+            "S1:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+            "S1:every-slab-has-its-name-outline-bounds-and-thickness",
+            "S4:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+            "S4:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+            "S4:every-slab-has-its-name-outline-bounds-and-thickness",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predicted": [
+            "S1:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+            "S1:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+            "S1:every-slab-has-its-name-outline-bounds-and-thickness",
+            "S4:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+            "S4:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+            "S4:every-slab-has-its-name-outline-bounds-and-thickness",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S1:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+            "S1:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+            "S1:every-slab-has-its-name-outline-bounds-and-thickness",
+            "S4:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+            "S4:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+            "S4:every-slab-has-its-name-outline-bounds-and-thickness",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predicted": [
+            "S1:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+            "S1:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+            "S1:every-slab-has-its-name-outline-bounds-and-thickness",
+            "S4:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+            "S4:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+            "S4:every-slab-has-its-name-outline-bounds-and-thickness",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true
+    },
+    {
+      "name": "B3-wall-height-100-short",
+      "what": "ifc.ts: every wall solid is extruded 100 mm lower than the design height",
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S1:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+            "S4:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predicted": [
+            "S1:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+            "S4:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S1:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+            "S4:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predicted": [
+            "S1:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+            "S4:every-wall-solid-has-its-height-elevation-thickness-and-sits-on-its-centre-line",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true
+    },
+    {
+      "name": "B4-no-STEP-escape-for-non-ASCII",
+      "what": "ifc.ts: non-ASCII letters in a string are written raw instead of as \\X2\\ escapes (the apostrophe doubling stays)",
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S4:the-file-spells-the-name-in-STEP-escapes"
+          ],
+          "predicted": [
+            "S4:every-wall-is-there-by-its-design-id-with-its-design-name",
+            "S4:every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+            "S4:the-name-with-an-apostrophe-quotes-and-non-ASCII-letters-comes-back-character-for-character",
+            "S4:the-file-spells-the-name-in-STEP-escapes",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predictedButGreen": [
+            "S4:every-wall-is-there-by-its-design-id-with-its-design-name",
+            "S4:every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+            "S4:the-name-with-an-apostrophe-quotes-and-non-ASCII-letters-comes-back-character-for-character",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "redButNotPredicted": [],
+          "asPredicted": false
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S4:the-file-spells-the-name-in-STEP-escapes"
+          ],
+          "predicted": [
+            "S4:every-wall-is-there-by-its-design-id-with-its-design-name",
+            "S4:every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+            "S4:the-name-with-an-apostrophe-quotes-and-non-ASCII-letters-comes-back-character-for-character",
+            "S4:the-file-spells-the-name-in-STEP-escapes",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predictedButGreen": [
+            "S4:every-wall-is-there-by-its-design-id-with-its-design-name",
+            "S4:every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+            "S4:the-name-with-an-apostrophe-quotes-and-non-ASCII-letters-comes-back-character-for-character",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "redButNotPredicted": [],
+          "asPredicted": false
+        }
+      ],
+      "asPredicted": false
+    },
+    {
+      "name": "B5-door-height-and-width-swapped",
+      "what": "ifc.ts: a door's or window's OverallHeight and OverallWidth are written in each other's place",
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S1:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+            "S4:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predicted": [
+            "S1:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+            "S4:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S1:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+            "S4:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predicted": [
+            "S1:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+            "S4:every-door-and-window-has-its-name-height-width-and-box-from-the-design",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true
+    },
+    {
+      "name": "B6-layer-thickness-plus-one",
+      "what": "ifc.ts: every material layer is written 1 mm thicker than the design layer",
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S1:every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+            "S4:every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predicted": [
+            "S1:every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+            "S4:every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S1:every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+            "S4:every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predicted": [
+            "S1:every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+            "S4:every-wall-carries-its-material-layers-in-order-with-thickness-and-the-void-flag",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true
+    },
+    {
+      "name": "B7-walls-not-contained-in-their-storey",
+      "what": "ifc.ts: walls are no longer listed in the spatial containment of their storey",
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S1:every-element-is-contained-in-the-storey-of-its-level",
+            "S4:every-element-is-contained-in-the-storey-of-its-level",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predicted": [
+            "S1:every-element-is-contained-in-the-storey-of-its-level",
+            "S4:every-element-is-contained-in-the-storey-of-its-level",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S1:every-element-is-contained-in-the-storey-of-its-level",
+            "S4:every-element-is-contained-in-the-storey-of-its-level",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predicted": [
+            "S1:every-element-is-contained-in-the-storey-of-its-level",
+            "S4:every-element-is-contained-in-the-storey-of-its-level",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true
+    },
+    {
+      "name": "B8-slab-sits-above-its-level",
+      "what": "ifc.ts: the slab solid starts at its level plus offset instead of ending there (it rises by its thickness instead of sitting below)",
+      "sizes": [
+        {
+          "size": "desktop-1280x800",
+          "red": [
+            "S1:every-slab-has-its-name-outline-bounds-and-thickness",
+            "S4:every-slab-has-its-name-outline-bounds-and-thickness",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predicted": [
+            "S1:every-slab-has-its-name-outline-bounds-and-thickness",
+            "S4:every-slab-has-its-name-outline-bounds-and-thickness",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        },
+        {
+          "size": "tablet-834x1112",
+          "red": [
+            "S1:every-slab-has-its-name-outline-bounds-and-thickness",
+            "S4:every-slab-has-its-name-outline-bounds-and-thickness",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predicted": [
+            "S1:every-slab-has-its-name-outline-bounds-and-thickness",
+            "S4:every-slab-has-its-name-outline-bounds-and-thickness",
+            "S5:after-a-reload-the-read-back-still-equals-the-edited-design"
+          ],
+          "predictedButGreen": [],
+          "redButNotPredicted": [],
+          "asPredicted": true
+        }
+      ],
+      "asPredicted": true
+    }
+  ]
+}

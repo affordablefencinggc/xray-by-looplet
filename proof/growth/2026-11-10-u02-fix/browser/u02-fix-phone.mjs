@@ -1,0 +1,40 @@
+// U-02 fixes (2026-11-10): the phone look at 390x844 (touch, device scale 2; LOOK ONLY): the command list and the new shortcut view, opened by real taps; does the shortcut table stay inside the dialog and the window, is focus on Back to commands, how tall is the view, what does a tap on a result do.
+// Usage: node u02-fix-phone.mjs <baseUrl> --tag=<name>     writes u02-fix-phone-<tag>.json (ASCII) and two captures under u02-fix-phone-<tag>/
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { chromium } from "playwright";
+import { openDrawing } from "./open-drawing.mjs";
+const here = import.meta.dirname;
+const argv = process.argv.slice(2);
+const baseUrl = argv.find((a) => a.startsWith("http")) ?? "http://127.0.0.1:8128/";
+const tag = argv.find((a) => a.startsWith("--tag="))?.slice(6) ?? "run";
+const capDir = join(here, `u02-fix-phone-${tag}`); mkdirSync(capDir, { recursive: true });
+const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120"><title>Synthetic source</title><rect x="1" y="1" width="238" height="118" fill="none" stroke="#173b38" stroke-width="1"/></svg>';
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+await context.addInitScript(() => { Element.prototype.requestPointerLock = function () { return Promise.reject(new DOMException("Pointer lock is off in automated runs", "NotSupportedError")); }; });
+const page = await context.newPage();
+await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 120_000 });
+await page.waitForSelector('[data-hydration-status="ready"]', { timeout: 120_000 });
+await page.waitForTimeout(2500);
+await openDrawing(page, "u02-phone.svg", SVG);
+const out = { schema: "xray.u02.fix-phone/v1", tag, baseUrl, startedAt: new Date().toISOString() };
+await page.getByRole("button", { name: /^Commands/ }).first().tap(); await page.waitForTimeout(600);
+out.list = await page.evaluate(() => { const d = document.querySelector("dialog[open]"); const r = d.getBoundingClientRect(); return { dialog: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)], options: d.querySelectorAll("li[role=option]").length, first: d.querySelector("li > span")?.textContent, highlighted: d.querySelector("li[data-active=true] > span")?.textContent, viewport: [innerWidth, innerHeight] }; });
+await page.keyboard.type("keyboard shortcuts"); await page.waitForTimeout(300);
+await page.getByRole("option", { name: /Show keyboard shortcuts/ }).tap(); await page.waitForTimeout(700);
+out.shortcutView = await page.evaluate(() => {
+  const d = document.querySelector("dialog[open]"), t = d.querySelector("table"), r = d.getBoundingClientRect(), tr = t.getBoundingClientRect(), a = document.activeElement;
+  const scroller = [d, ...d.querySelectorAll("*")].find((e) => e.scrollHeight > e.clientHeight + 2 && ["auto", "scroll"].includes(getComputedStyle(e).overflowY));
+  return { dialog: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)], table: [Math.round(tr.x), Math.round(tr.width), Math.round(tr.height)], viewport: [innerWidth, innerHeight], horizontalOverflow: d.scrollWidth > d.clientWidth + 1, tableInsideDialog: tr.x >= r.x - 1 && tr.right <= r.right + 1, rows: t.querySelectorAll("tr").length, scrollsVertically: !!scroller, focus: { tag: a.tagName.toLowerCase(), name: (a.textContent || "").trim().slice(0, 30), inDialog: !!a.closest("dialog") } };
+});
+await page.screenshot({ path: join(capDir, "phone-390x844-shortcut-view.png") });
+console.log("shortcut view at 390x844: " + JSON.stringify(out.shortcutView));
+await page.getByRole("button", { name: "Back to commands" }).tap(); await page.waitForTimeout(500);
+await page.getByRole("option", { name: /^Takeoff: Measure/ }).tap().catch(() => {});
+await page.waitForTimeout(300);
+out.afterBack = await page.evaluate(() => ({ dialogOpen: !!document.querySelector("dialog[open]"), main: document.querySelector(".workflow-main-tabs button[aria-current]")?.textContent?.trim() ?? null }));
+console.log("after Back to commands and a tap on a result: " + JSON.stringify(out.afterBack));
+await browser.close();
+out.finishedAt = new Date().toISOString();
+writeFileSync(join(here, `u02-fix-phone-${tag}.json`), JSON.stringify(out, null, 2) + "\n", "ascii");

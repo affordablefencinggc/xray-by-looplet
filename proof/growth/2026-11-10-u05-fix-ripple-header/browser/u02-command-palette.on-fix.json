@@ -1,0 +1,138 @@
+{
+  "schema": "xray.u02.command-palette/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-11-09T15:01:50.424Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Ctrl+K opens the command list with focus in the search box",
+      "file": "runs/desktop-1280x800/01-command-list-open.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 79312,
+      "sha256": "30ccfd295d17865b6ee6180db856d9d4ff9da49ba6348e33b3fbd7e298f7bdf0"
+    },
+    {
+      "kind": "typing price narrows the list to Estimate: Costs & pricing",
+      "file": "runs/desktop-1280x800/02-typed-price.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 89092,
+      "sha256": "055caa7210d85ba2f09161405f565d9383f63ae7103b7d2f8de3ea6d550c7881"
+    },
+    {
+      "kind": "a search with no match says so and suggests tab names",
+      "file": "runs/desktop-1280x800/03-no-match.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92145,
+      "sha256": "50d5e233d238226746e0f174cc559dbb759a35c1cf3c893efe9006ff1a442461"
+    },
+    {
+      "kind": "the keyboard shortcut list",
+      "file": "runs/desktop-1280x800/04-keyboard-shortcuts.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 94135,
+      "sha256": "16869b3b6ec67fae2af98dd99fbfc54009f7af66dd6beb430a13f2a5917d6238"
+    },
+    {
+      "kind": "Ctrl+K opens the command list with focus in the search box",
+      "file": "runs/tablet-834x1112/01-command-list-open.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108137,
+      "sha256": "036de3b5dcd97e91c546eb277192a35b7279f336bd018efb51273ff739c3e9fb"
+    },
+    {
+      "kind": "typing price narrows the list to Estimate: Costs & pricing",
+      "file": "runs/tablet-834x1112/02-typed-price.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 109877,
+      "sha256": "bc19d720b72d8c6853b57404775a509215d77a95f413060e6e9afd7cdf0173e1"
+    },
+    {
+      "kind": "a search with no match says so and suggests tab names",
+      "file": "runs/tablet-834x1112/03-no-match.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 83176,
+      "sha256": "f910de9ea4d4fe93fd7e19f4b5d23796d08e914983d9abb70d00939c4b5f07ea"
+    },
+    {
+      "kind": "the keyboard shortcut list",
+      "file": "runs/tablet-834x1112/04-keyboard-shortcuts.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 94167,
+      "sha256": "09cb59f0e73638861a4e84881d90551bebb6e575737c6dd3527fed05f2a736aa"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "056fac68849bbe9be02f21f0a3ff11913d49d004",
+    "subject": "fix(U-05): F1 desktop: the diagnostics toggle sits beside 'Report a problem', no longer under the Live assistant launcher",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "opens": "Ctrl+K and the Commands button; 21 commands listed",
+        "find and go": "price -> Estimate: Costs & pricing",
+        "keyboard": "opens from the keyboard anywhere; ArrowDown moves; Escape closes",
+        "no match": "plain message",
+        "shortcut list": "lists the keys; pressing 3 goes to Measure"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "opens": "Ctrl+K and the Commands button; 21 commands listed",
+        "find and go": "price -> Estimate: Costs & pricing",
+        "keyboard": "opens from the keyboard anywhere; ArrowDown moves; Escape closes",
+        "no match": "plain message",
+        "shortcut list": "lists the keys; pressing 3 goes to Measure"
+      }
+    }
+  ],
+  "finishedAt": "2026-11-09T15:03:15.745Z"
+}

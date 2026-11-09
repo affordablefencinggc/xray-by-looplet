@@ -1,0 +1,356 @@
+{
+  "schema": "xray.u02-fix.breaks/v1",
+  "tip": "5ae85a549",
+  "sourceHashes": {
+    "src/studio/paletteCommands.test.ts": "7fcaf852d555",
+    "src/studio/paletteCommands.ts": "64c52bb93839",
+    "src/studio/CommandPalette.tsx": "4db41403421a",
+    "src/studio/WorkspaceDialog.tsx": "10a60c486dcb",
+    "src/studio/commandPalette.css": "96f8620ef50b",
+    "src/studio/canvasKeyboard.ts": "8f1cc60b4560",
+    "src/studio/Studio.tsx": "2fc8af0b8662",
+    "src/studio/WorkflowNavigation.tsx": "2be18493dfb3",
+    "src/studio/measureGate.ts": "3fcd84f1c2c1",
+    "src/studio/orbitKeyboard.ts": "1b3f61b88bf8",
+    "src/studio/FirstPersonNavigation.ts": "fbc1da22b220",
+    "src/studio/shortcuts.ts": "4d64ec2cb140",
+    "src/studio/store.ts": "62c79b9a61e6",
+    "src/studio/industries/industryChoice.ts": "6c8e3278a172",
+    "src/studio/industries/draftStorage.ts": "ce4d96f16166"
+  },
+  "untouched": true,
+  "results": [
+    {
+      "name": "control: no change",
+      "tests": 20,
+      "failed": [],
+      "expectedRed": [],
+      "ok": true
+    },
+    {
+      "name": "CommandPalette.tsx as on the tip (C2, C3 undone)",
+      "tests": 20,
+      "failed": [
+        "the shortcut view puts focus on Back to commands (C2)",
+        "a result takes the highlight when the pointer moves over it, not when it appears under a resting pointer (C3)"
+      ],
+      "expectedRed": [
+        "the shortcut view puts focus on Back to commands",
+        "a result takes the highlight when the pointer moves"
+      ],
+      "ok": true
+    },
+    {
+      "name": "WorkspaceDialog.tsx as on the tip (C8 undone)",
+      "tests": 20,
+      "failed": [
+        "WorkspaceDialog captures the opener once, opens once, and returns focus only when it has left the page (C8)"
+      ],
+      "expectedRed": [
+        "WorkspaceDialog captures the opener once"
+      ],
+      "ok": true
+    },
+    {
+      "name": "commandPalette.css as on the tip (the key column does not wrap)",
+      "tests": 20,
+      "failed": [
+        "the shortcut table lets a long key label wrap instead of widening the dialog (C4)"
+      ],
+      "expectedRed": [
+        "the shortcut table lets a long key label wrap"
+      ],
+      "ok": true
+    },
+    {
+      "name": "paletteCommands.ts as on the tip (C1, C4, C5 undone)",
+      "tests": 20,
+      "failed": [
+        "Ctrl+K and Cmd+K open the list on every layout: the Latin letter k wherever its key is, the physical K key when the layout types a non-Latin letter",
+        "keys 1 to 9 are listed by the screens they open, in the order of PANES, named as the navigation names them (C4)",
+        "the measuring letters say they need a locked scale, and only those letters do (C4)",
+        "the plan canvas keys are listed as the canvas handles them (C4)",
+        "the 3D keys are listed as the 3D canvases and the walk handle them (C4)",
+        "a word typed matches the start of a word in the label or the keywords, not the middle of one (C5)",
+        "what people say finds the screen that has it (C5)",
+        "Project overview is a navigation command on the existing pane action and points at the pane key 1 opens (C5)"
+      ],
+      "expectedRed": [
+        "Ctrl+K and Cmd+K open the list on every layout",
+        "keys 1 to 9 are listed by the screens they open",
+        "the measuring letters say they need a locked scale",
+        "the plan canvas keys are listed as the canvas handles them",
+        "the 3D keys are listed as the 3D canvases and the walk handle them",
+        "a word typed matches the start of a word",
+        "what people say finds the screen that has it",
+        "Project overview is a navigation command"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C1: the physical-key branch removed",
+      "tests": 20,
+      "failed": [
+        "Ctrl+K and Cmd+K open the list on every layout: the Latin letter k wherever its key is, the physical K key when the layout types a non-Latin letter"
+      ],
+      "expectedRed": [
+        "Ctrl+K and Cmd+K open the list on every layout"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C1: the physical K key accepted for a Latin letter too (it would take Ctrl+T on Dvorak)",
+      "tests": 20,
+      "failed": [
+        "Ctrl+K and Cmd+K open the list on every layout: the Latin letter k wherever its key is, the physical K key when the layout types a non-Latin letter"
+      ],
+      "expectedRed": [
+        "Ctrl+K and Cmd+K open the list on every layout"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C1: Unidentified no longer accepted",
+      "tests": 20,
+      "failed": [
+        "Ctrl+K and Cmd+K open the list on every layout: the Latin letter k wherever its key is, the physical K key when the layout types a non-Latin letter"
+      ],
+      "expectedRed": [
+        "Ctrl+K and Cmd+K open the list on every layout"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C1: Shift allowed",
+      "tests": 20,
+      "failed": [
+        "Ctrl+K and Cmd+K open the palette; no other modifier combination does",
+        "Ctrl+K and Cmd+K open the list on every layout: the Latin letter k wherever its key is, the physical K key when the layout types a non-Latin letter"
+      ],
+      "expectedRed": [
+        "Ctrl+K and Cmd+K open the list on every layout",
+        "Ctrl+K and Cmd+K open the palette"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C2: the effect that focuses Back to commands removed",
+      "tests": 20,
+      "failed": [
+        "the shortcut view puts focus on Back to commands (C2)"
+      ],
+      "expectedRed": [
+        "the shortcut view puts focus on Back to commands"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C2: the ref taken off the Back button",
+      "tests": 20,
+      "failed": [
+        "the shortcut view puts focus on Back to commands (C2)"
+      ],
+      "expectedRed": [
+        "the shortcut view puts focus on Back to commands"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C3: onMouseEnter back on the rows",
+      "tests": 20,
+      "failed": [
+        "a result takes the highlight when the pointer moves over it, not when it appears under a resting pointer (C3)"
+      ],
+      "expectedRed": [
+        "a result takes the highlight when the pointer moves"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C4: two screens swapped in SCREEN_KEYS",
+      "tests": 20,
+      "failed": [
+        "keys 1 to 9 are listed by the screens they open, in the order of PANES, named as the navigation names them (C4)"
+      ],
+      "expectedRed": [
+        "keys 1 to 9 are listed by the screens they open"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C4: a screen named by its old pane name",
+      "tests": 20,
+      "failed": [
+        "keys 1 to 9 are listed by the screens they open, in the order of PANES, named as the navigation names them (C4)"
+      ],
+      "expectedRed": [
+        "keys 1 to 9 are listed by the screens they open"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C4: the locked-scale words removed from the L row",
+      "tests": 20,
+      "failed": [
+        "the measuring letters say they need a locked scale, and only those letters do (C4)"
+      ],
+      "expectedRed": [
+        "the measuring letters say they need a locked scale"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C4: the locked-scale words put on the M row (M needs no scale)",
+      "tests": 20,
+      "failed": [
+        "the measuring letters say they need a locked scale, and only those letters do (C4)"
+      ],
+      "expectedRed": [
+        "the measuring letters say they need a locked scale"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C4: Alt for one pixel removed from the plan arrows row",
+      "tests": 20,
+      "failed": [
+        "the plan canvas keys are listed as the canvas handles them (C4)"
+      ],
+      "expectedRed": [
+        "the plan canvas keys are listed as the canvas handles them"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C4: Home or 0 removed from the 3D row",
+      "tests": 20,
+      "failed": [
+        "the 3D keys are listed as the 3D canvases and the walk handle them (C4)"
+      ],
+      "expectedRed": [
+        "the 3D keys are listed as the 3D canvases and the walk handle them"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C4: the W A S D row removed",
+      "tests": 20,
+      "failed": [
+        "the 3D keys are listed as the 3D canvases and the walk handle them (C4)"
+      ],
+      "expectedRed": [
+        "the 3D keys are listed as the 3D canvases and the walk handle them"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C4: the key column nowrap again",
+      "tests": 20,
+      "failed": [
+        "the shortcut table lets a long key label wrap instead of widening the dialog (C4)"
+      ],
+      "expectedRed": [
+        "the shortcut table lets a long key label wrap"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C5: substring matching back in the label words",
+      "tests": 20,
+      "failed": [
+        "a word typed matches the start of a word in the label or the keywords, not the middle of one (C5)"
+      ],
+      "expectedRed": [
+        "a word typed matches the start of a word"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C5: substring matching back in the keyword words",
+      "tests": 20,
+      "failed": [
+        "a word typed matches the start of a word in the label or the keywords, not the middle of one (C5)"
+      ],
+      "expectedRed": [
+        "a word typed matches the start of a word"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C5: the wall keywords removed",
+      "tests": 20,
+      "failed": [
+        "what people say finds the screen that has it (C5)"
+      ],
+      "expectedRed": [
+        "what people say finds the screen that has it"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C5: the theme keywords removed",
+      "tests": 20,
+      "failed": [
+        "what people say finds the screen that has it (C5)"
+      ],
+      "expectedRed": [
+        "what people say finds the screen that has it"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C5: the Project overview entry removed",
+      "tests": 20,
+      "failed": [
+        "what people say finds the screen that has it (C5)",
+        "Project overview is a navigation command on the existing pane action and points at the pane key 1 opens (C5)"
+      ],
+      "expectedRed": [
+        "what people say finds the screen that has it",
+        "Project overview is a navigation command"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C8: the dialog opened again even if open",
+      "tests": 20,
+      "failed": [
+        "WorkspaceDialog captures the opener once, opens once, and returns focus only when it has left the page (C8)"
+      ],
+      "expectedRed": [
+        "WorkspaceDialog captures the opener once"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C8: focus returned at once, not only when the dialog has left the page",
+      "tests": 20,
+      "failed": [
+        "WorkspaceDialog captures the opener once, opens once, and returns focus only when it has left the page (C8)"
+      ],
+      "expectedRed": [
+        "WorkspaceDialog captures the opener once"
+      ],
+      "ok": true
+    },
+    {
+      "name": "C8: the opener captured in every run",
+      "tests": 20,
+      "failed": [
+        "WorkspaceDialog captures the opener once, opens once, and returns focus only when it has left the page (C8)"
+      ],
+      "expectedRed": [
+        "WorkspaceDialog captures the opener once"
+      ],
+      "ok": true
+    },
+    {
+      "name": "outcome by another route: the locked-scale wording changed (the tests read the words 'locked scale')",
+      "tests": 20,
+      "failed": [],
+      "expectedRed": [],
+      "ok": true
+    }
+  ],
+  "allOk": true
+}

@@ -1,0 +1,375 @@
+{
+  "schema": "xray.u05.keyboard-only-journey/v1",
+  "tag": "tip2",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-11-09T12:54:32.293Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "b6683c9d2ef1682a6f49ff93c8a4cec1d249bf70",
+    "changes": ""
+  },
+  "fixtures": {
+    "pdf": {
+      "path": "proof/growth/2026-10-29-u05-keyboard-points/fixture/u05-synthetic-4m-plan.pdf",
+      "sha256": "88ec68ff29b660be427692bf2a6c07f0afd77d474ee8151d539d8f7aba4d36d3"
+    },
+    "csv": {
+      "path": "proof/growth/2026-10-22-e14-cost-control/fixtures/e14-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "name": "Tab to Open drawing",
+          "ok": true,
+          "tabs": 20
+        },
+        {
+          "name": "Enter opens the file chooser and the drawing loads",
+          "ok": false,
+          "tabs": 0,
+          "error": "page.waitForEvent: Timeout 8000ms exceeded while waiting for event \"filechooser\""
+        },
+        {
+          "name": "Tab to the Takeoff tab and press Enter",
+          "ok": true,
+          "tabs": 10,
+          "detail": "reached after 10 press(es)"
+        },
+        {
+          "name": "Tab to the known distance field and type 4",
+          "ok": false,
+          "tabs": 200,
+          "error": "focus never reached the target after 200 Tab presses"
+        },
+        {
+          "name": "Tab to Pick two points and press Enter",
+          "ok": false,
+          "tabs": 200,
+          "error": "focus never reached the target after 200 Tab presses"
+        },
+        {
+          "name": "Tab back to the plan (canvas)",
+          "ok": true,
+          "tabs": 8
+        },
+        {
+          "name": "steer the cross-hair to the left end and place point 1",
+          "ok": true,
+          "tabs": 0,
+          "detail": "Cross-hair at 19.7, 13.1 on the drawing."
+        },
+        {
+          "name": "steer to the right end and place point 2",
+          "ok": true,
+          "tabs": 0,
+          "detail": "Cross-hair at 19.7, 13.1 on the drawing."
+        },
+        {
+          "name": "Tab to the scale evidence and press Space",
+          "ok": false,
+          "tabs": 200,
+          "error": "focus never reached the target after 200 Tab presses"
+        },
+        {
+          "name": "Tab to Lock scale and press Enter",
+          "ok": false,
+          "tabs": 200,
+          "error": "focus never reached the target after 200 Tab presses"
+        },
+        {
+          "name": "Tab back to the plan and press L (Run)",
+          "ok": true,
+          "tabs": 24
+        },
+        {
+          "name": "place the two ends of the run and finish with Enter",
+          "ok": false,
+          "tabs": 0,
+          "error": "no 4 m run: []"
+        },
+        {
+          "name": "Tab to the Estimate tab and press Enter",
+          "ok": true,
+          "tabs": 13,
+          "detail": "reached after 13 press(es)"
+        },
+        {
+          "name": "Tab to Import price sheet and press Enter",
+          "ok": true,
+          "tabs": 13
+        },
+        {
+          "name": "Tab to Choose CSV or Excel workbook and press Enter (file chooser)",
+          "ok": true,
+          "tabs": 2
+        },
+        {
+          "name": "Tab to Price book name and type",
+          "ok": true,
+          "tabs": 5
+        },
+        {
+          "name": "Tab to Supplier and type",
+          "ok": true,
+          "tabs": 1
+        },
+        {
+          "name": "Tab to Currency code and type",
+          "ok": true,
+          "tabs": 1
+        },
+        {
+          "name": "Tab to Tax percent (optional) and type",
+          "ok": false,
+          "tabs": 200,
+          "error": "focus never reached the target after 200 Tab presses"
+        },
+        {
+          "name": "Tab to Effective date and type",
+          "ok": true,
+          "tabs": 13
+        },
+        {
+          "name": "Tab to Source reference and type",
+          "ok": true,
+          "tabs": 2
+        },
+        {
+          "name": "Tab to Tax basis and choose exclusive by typing",
+          "ok": true,
+          "tabs": 65
+        },
+        {
+          "name": "Tab to Review import and press Enter",
+          "ok": true,
+          "tabs": 13
+        },
+        {
+          "name": "Tab to Save reviewed price book and press Enter",
+          "ok": false,
+          "tabs": 200,
+          "error": "focus never reached the target after 200 Tab presses"
+        }
+      ],
+      "totalTabs": 1390,
+      "failed": [
+        "Enter opens the file chooser and the drawing loads",
+        "Tab to the known distance field and type 4",
+        "Tab to Pick two points and press Enter",
+        "Tab to the scale evidence and press Space",
+        "Tab to Lock scale and press Enter",
+        "place the two ends of the run and finish with Enter",
+        "Tab to Tax percent (optional) and type",
+        "Tab to Save reviewed price book and press Enter"
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "name": "Tab to Open drawing",
+          "ok": true,
+          "tabs": 20
+        },
+        {
+          "name": "Enter opens the file chooser and the drawing loads",
+          "ok": true,
+          "tabs": 0,
+          "detail": "2 drawing(s)"
+        },
+        {
+          "name": "Tab to the Takeoff tab and press Enter",
+          "ok": true,
+          "tabs": 10,
+          "detail": "reached after 10 press(es)"
+        },
+        {
+          "name": "Tab to the known distance field and type 4",
+          "ok": true,
+          "tabs": 30
+        },
+        {
+          "name": "Tab to Pick two points and press Enter",
+          "ok": true,
+          "tabs": 2
+        },
+        {
+          "name": "Tab back to the plan (canvas)",
+          "ok": true,
+          "tabs": 13
+        },
+        {
+          "name": "steer the cross-hair to the left end and place point 1",
+          "ok": true,
+          "tabs": 0,
+          "detail": "Calibration point 1 of 2 placed. Cross-hair at 221.0, 295.0 on the drawing."
+        },
+        {
+          "name": "steer to the right end and place point 2",
+          "ok": true,
+          "tabs": 0,
+          "detail": "Calibration point 2 of 2 placed. Cross-hair at 622.3, 298.0 on the drawing."
+        },
+        {
+          "name": "Tab to the scale evidence and press Space",
+          "ok": true,
+          "tabs": 17
+        },
+        {
+          "name": "Tab to Lock scale and press Enter",
+          "ok": true,
+          "tabs": 1,
+          "detail": "metres per unit 0.01"
+        },
+        {
+          "name": "Tab back to the plan and press L (Run)",
+          "ok": true,
+          "tabs": 13
+        },
+        {
+          "name": "place the two ends of the run and finish with Enter",
+          "ok": true,
+          "tabs": 0,
+          "detail": "run 4 m"
+        },
+        {
+          "name": "Tab to the Estimate tab and press Enter",
+          "ok": true,
+          "tabs": 22,
+          "detail": "reached after 22 press(es)"
+        },
+        {
+          "name": "Tab to Import price sheet and press Enter",
+          "ok": true,
+          "tabs": 10
+        },
+        {
+          "name": "Tab to Choose CSV or Excel workbook and press Enter (file chooser)",
+          "ok": true,
+          "tabs": 2
+        },
+        {
+          "name": "Tab to Price book name and type",
+          "ok": true,
+          "tabs": 5
+        },
+        {
+          "name": "Tab to Supplier and type",
+          "ok": true,
+          "tabs": 1
+        },
+        {
+          "name": "Tab to Currency code and type",
+          "ok": true,
+          "tabs": 1
+        },
+        {
+          "name": "Tab to Tax percent (optional) and type",
+          "ok": false,
+          "tabs": 200,
+          "error": "focus never reached the target after 200 Tab presses"
+        },
+        {
+          "name": "Tab to Effective date and type",
+          "ok": true,
+          "tabs": 31
+        },
+        {
+          "name": "Tab to Source reference and type",
+          "ok": true,
+          "tabs": 2
+        },
+        {
+          "name": "Tab to Tax basis and choose exclusive by typing",
+          "ok": true,
+          "tabs": 52
+        },
+        {
+          "name": "Tab to Review import and press Enter",
+          "ok": true,
+          "tabs": 13
+        },
+        {
+          "name": "Tab to Save reviewed price book and press Enter",
+          "ok": false,
+          "tabs": 200,
+          "error": "focus never reached the target after 200 Tab presses"
+        }
+      ],
+      "totalTabs": 645,
+      "failed": [
+        "Tab to Tax percent (optional) and type",
+        "Tab to Save reviewed price book and press Enter"
+      ],
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs/tip2/desktop-1280x800/01-drawing-open.png",
+      "label": "after Open drawing by keyboard",
+      "bytes": 118109,
+      "sha256": "d79169a28b82f50af209b84d1aa638a774468a3d707f84080f6d2bd58e4e88f5"
+    },
+    {
+      "file": "runs/tip2/desktop-1280x800/02-scale-locked.png",
+      "label": "the scale locked from the keyboard",
+      "bytes": 137675,
+      "sha256": "bba016766438a88f7d25006cff0961922eb71f3253430c72596cff047b9ae462"
+    },
+    {
+      "file": "runs/tip2/desktop-1280x800/03-run-measured.png",
+      "label": "the 4 m run traced from the keyboard",
+      "bytes": 101819,
+      "sha256": "30c9012ab9ac2223178cf970f56f5e417db61f15d158554e8b805632999504fb"
+    },
+    {
+      "file": "runs/tip2/desktop-1280x800/04-price-book-saved.png",
+      "label": "the price book saved from the keyboard",
+      "bytes": 110656,
+      "sha256": "df7a0b90283a50c47fe3c93bce50f395e77a40acd00fe70d4fdaf3b0c6ded1ca"
+    },
+    {
+      "file": "runs/tip2/tablet-834x1112/01-drawing-open.png",
+      "label": "after Open drawing by keyboard",
+      "bytes": 68729,
+      "sha256": "dc7395fb91e9d3a0815df35d54008837fa6e9b39c136d1458a898f63e877567c"
+    },
+    {
+      "file": "runs/tip2/tablet-834x1112/02-scale-locked.png",
+      "label": "the scale locked from the keyboard",
+      "bytes": 90735,
+      "sha256": "1f82914393925cc31f9cbf20e19b7aa361f62cdf0fdf302592a3ca882633b04d"
+    },
+    {
+      "file": "runs/tip2/tablet-834x1112/03-run-measured.png",
+      "label": "the 4 m run traced from the keyboard",
+      "bytes": 82971,
+      "sha256": "e220bedd89aa574dae4c6ab5c5d9ce69d7def23602428206687bb176367bd49d"
+    },
+    {
+      "file": "runs/tip2/tablet-834x1112/04-price-book-saved.png",
+      "label": "the price book saved from the keyboard",
+      "bytes": 86689,
+      "sha256": "3d36c5728f53228eabbddcecd1126fdf5aa6d9d1e4a3399a869e2fad9376b96f"
+    }
+  ],
+  "finishedAt": "2026-11-09T13:03:52.830Z",
+  "result": "SOME STEPS FAILED"
+}

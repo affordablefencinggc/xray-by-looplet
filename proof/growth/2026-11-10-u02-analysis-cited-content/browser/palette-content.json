@@ -1,0 +1,291 @@
+{
+  "schema": "xray.ux.palette-content/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "expectRed": false,
+  "startedAt": "2026-11-09T15:26:06.608Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-18-audit-to-az/fixtures/rotation-calibration-two-sheet-synthetic.pdf",
+    "bytes": 2594,
+    "sha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2"
+  },
+  "source": {
+    "commit": "f8a96b10270420912e866aba830107ffbba66ecd",
+    "subject": "docs(register): wave 132: Q-10 analysed (a sign-off the form accepts is silently cut when printed; the export list records the project's checker, not the one printed on an issued sheet); stays partial; 100 of 375 verified",
+    "srcChanges": ""
+  },
+  "input": "real file chooser, page.mouse picks on the drawing canvas, keyboard Control+K, typing and Enter; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "setup",
+          "pass": true,
+          "setup": {
+            "pane": "cost",
+            "sheet": 1,
+            "selectedRunId": null,
+            "runs": [
+              {
+                "id": "run-2edec3c1-86c0-420f-9ed8-f56a5171c33b",
+                "label": "Run 01",
+                "sheet": 0
+              }
+            ],
+            "items": [
+              "Synthetic retaining wall"
+            ]
+          }
+        },
+        {
+          "id": "empty-query-unchanged",
+          "pass": true,
+          "count": 21
+        },
+        {
+          "id": "goes-to-run",
+          "pass": true,
+          "option": "Measured run: Run 01 (4.00 m, sheet 1)\nIn this project",
+          "atRun": {
+            "pane": "measure",
+            "sheet": 0,
+            "selectedRunId": "run-2edec3c1-86c0-420f-9ed8-f56a5171c33b",
+            "runs": [
+              {
+                "id": "run-2edec3c1-86c0-420f-9ed8-f56a5171c33b",
+                "label": "Run 01",
+                "sheet": 0
+              }
+            ],
+            "items": [
+              "Synthetic retaining wall"
+            ]
+          }
+        },
+        {
+          "id": "goes-to-sheet",
+          "pass": true,
+          "option": "Sheet: Sheet 2 (rotation-calibration-two-sheet-synthetic.pdf, page 2)\nIn this project",
+          "pageLabel": "Page 2"
+        },
+        {
+          "id": "goes-to-takeoff-item",
+          "pass": true,
+          "option": "Takeoff item: Synthetic retaining wall (length)\nIn this project",
+          "focused": {
+            "value": "Synthetic retaining wall",
+            "onScreen": true,
+            "uncovered": true,
+            "pageScrollTop": 0,
+            "workbenchTop": 0
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-empty-list.png",
+          "label": "Ctrl+K with nothing typed: screens and actions only",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 89199,
+          "sha256": "017bfacb0f1e7cd10f4e4e806bc54c9f39650bc04906e4e57c2546144d450d18",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-typed-run-01.png",
+          "label": "Typed 'run 01': the measured run is offered",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 103566,
+          "sha256": "18374320e2295670e9755324c7737451c112b0a07b2891924cfabbd99d0abd04",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-went-to-run.png",
+          "label": "Enter: Takeoff on page 1 with Run 01 selected",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 121668,
+          "sha256": "93dfa4d2941b737d6340b0ee063d2bcc35ba4fbbd172fa6efab9aa08b5fbdc89",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-went-to-page-2.png",
+          "label": "Typed 'page 2', Enter: page 2 shows (Page 2, sheet rail on 02 Sheet 2)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 137063,
+          "sha256": "0d94f82be1addd3914777ae4291c1f2c3c424f765407d274f5d55a48f0b16038",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-went-to-item.png",
+          "label": "Typed 'retaining', Enter: the takeoff item's name field has focus",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 136944,
+          "sha256": "c363a7dff450d55c7d9be0a9fdfea14306c6cc34d5c8300f6086f065686603d7",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "setup",
+          "pass": true,
+          "setup": {
+            "pane": "cost",
+            "sheet": 1,
+            "selectedRunId": null,
+            "runs": [
+              {
+                "id": "run-da4ac94a-218a-457a-9f92-85f06c305ff5",
+                "label": "Run 01",
+                "sheet": 0
+              }
+            ],
+            "items": [
+              "Synthetic retaining wall"
+            ]
+          }
+        },
+        {
+          "id": "empty-query-unchanged",
+          "pass": true,
+          "count": 21
+        },
+        {
+          "id": "goes-to-run",
+          "pass": true,
+          "option": "Measured run: Run 01 (4.00 m, sheet 1)\nIn this project",
+          "atRun": {
+            "pane": "measure",
+            "sheet": 0,
+            "selectedRunId": "run-da4ac94a-218a-457a-9f92-85f06c305ff5",
+            "runs": [
+              {
+                "id": "run-da4ac94a-218a-457a-9f92-85f06c305ff5",
+                "label": "Run 01",
+                "sheet": 0
+              }
+            ],
+            "items": [
+              "Synthetic retaining wall"
+            ]
+          }
+        },
+        {
+          "id": "goes-to-sheet",
+          "pass": true,
+          "option": "Sheet: Sheet 2 (rotation-calibration-two-sheet-synthetic.pdf, page 2)\nIn this project",
+          "pageLabel": "Page 2"
+        },
+        {
+          "id": "goes-to-takeoff-item",
+          "pass": true,
+          "option": "Takeoff item: Synthetic retaining wall (length)\nIn this project",
+          "focused": {
+            "value": "Synthetic retaining wall",
+            "onScreen": true,
+            "uncovered": true,
+            "pageScrollTop": 0,
+            "workbenchTop": 0
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-empty-list.png",
+          "label": "Ctrl+K with nothing typed: screens and actions only",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 104674,
+          "sha256": "65813cee296d61aecf2c058d703a6da331cda4d3f96265ea4032dcb893b3f5e9",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-typed-run-01.png",
+          "label": "Typed 'run 01': the measured run is offered",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 86609,
+          "sha256": "af15fae8d4ad2e794c3582b093f2418305b1a8db92c844ae3d18f828070b3e89",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-went-to-run.png",
+          "label": "Enter: Takeoff on page 1 with Run 01 selected",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 77333,
+          "sha256": "373d3d808550213cd6f557b03621d8fabe61e2e0c52cd9523e3f060b0250d154",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-went-to-page-2.png",
+          "label": "Typed 'page 2', Enter: page 2 shows (Page 2, sheet rail on 02 Sheet 2)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 91031,
+          "sha256": "186059080cd9c6f368bc1a98ba86633de2292fd0061a662a98dd31145273a3f8",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-went-to-item.png",
+          "label": "Typed 'retaining', Enter: the takeoff item's name field has focus",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 116119,
+          "sha256": "f12d0aafc93eb15d42cd4523d497ad8a71f15c2553b5be1b0390c2e62fa274bc",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [],
+  "finishedAt": "2026-11-09T15:26:39.445Z",
+  "result": "PASS"
+}

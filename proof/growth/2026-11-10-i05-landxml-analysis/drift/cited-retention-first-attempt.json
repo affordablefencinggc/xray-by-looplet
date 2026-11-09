@@ -1,0 +1,334 @@
+{
+  "schema": "xray.i05.retention.v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "mode": "green-supplement",
+  "startedAt": "2026-11-09T18:06:43.400Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "c684ba8142a1496f56c0c681bdfe22db8253ebf5",
+    "subject": "docs(register): wave 139: I-03 analysed (cited journeys pass unchanged; a deep reader and journey 40/40 per size; the IFC carries no property or quantity sets; the schema is checked only by a parser); stays partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "steps": [
+        {
+          "name": "existing-demonstration-is-saved",
+          "ok": true,
+          "detail": {
+            "walls": 5,
+            "openings": 3
+          }
+        },
+        {
+          "name": "first-review-reports-counts-and-omitted-profile",
+          "ok": true,
+          "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nAdd 1 straight alignment(s) and 1 TIN surface(s) to this project? Existing LandXML civil data will be kept.\n\nCoordinates are converted from the declared linear unit to project millimetres. Imported coordinates keep their numeric values; a coordinate-system transformation is not applied.\n\nVertical profiles are not imported.\n\nCurves, vertical profiles, grid surfaces and non-civil project sections are outside this supported subset.\n\nCancel change\nConfirm design change"
+        },
+        {
+          "name": "cancel-preserves-existing-authored-design-bytes",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "first-import-preserves-authored-model",
+          "ok": true,
+          "detail": {
+            "walls": 5,
+            "openings": 3
+          }
+        },
+        {
+          "name": "stored-alignment-has-exact-converted-points",
+          "ok": true,
+          "detail": {
+            "id": "354caabd-9da9-4f28-8822-c5318956d50b",
+            "name": "Centerline",
+            "stationStartMm": 100000,
+            "points": [
+              [
+                200000,
+                100000
+              ],
+              [
+                201500,
+                100000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "stored-tin-has-exact-converted-points-and-faces",
+          "ok": true,
+          "detail": {
+            "id": "0c9e9c0f-01a1-497a-b642-9e9a47cdc841",
+            "name": "Existing ground",
+            "points": [
+              [
+                200000,
+                100000,
+                3000
+              ],
+              [
+                210000,
+                100000,
+                4000
+              ],
+              [
+                200000,
+                110000,
+                5000
+              ]
+            ],
+            "faces": [
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                0,
+                2,
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "name": "cancel-preserves-existing-civil-and-authored-bytes",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "second-import-adds-civil-records",
+          "ok": true,
+          "detail": {
+            "alignments": 2,
+            "surfaces": 2
+          }
+        },
+        {
+          "name": "first-civil-records-remain-byte-equivalent",
+          "ok": true,
+          "detail": "first alignment and surface unchanged"
+        },
+        {
+          "name": "authored-design-still-unchanged",
+          "ok": true,
+          "detail": "authored collections unchanged"
+        },
+        {
+          "name": "reload-retains-both-civil-imports-and-authored-design",
+          "ok": true,
+          "detail": {
+            "alignments": 2,
+            "surfaces": 2,
+            "walls": 5
+          }
+        },
+        {
+          "name": "no-browser-errors",
+          "ok": true,
+          "detail": [
+            "pageerror: $_TSR is not defined",
+            "pageerror: Invariant failed: Expected to find bootstrap data on window.$_TSR, but we did not. Please file an issue!"
+          ]
+        }
+      ],
+      "exportPath": "runs/desktop-1280x800/two-civil-imports.landxml",
+      "failure": "page.waitForFunction: Timeout 60000ms exceeded."
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Cancel leaves the demonstration and zero civil records unchanged",
+      "file": "runs/desktop-1280x800/01-first-cancel.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 96632,
+      "sha256": "df58f42c300d02336190339a7418fa79f3e9ea02f8cf34b803218710695fc54b"
+    },
+    {
+      "kind": "one alignment and one TIN stored with the existing demonstration design",
+      "file": "runs/desktop-1280x800/02-authored-and-civil-retained.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 96609,
+      "sha256": "6e744a71046d57cfb798650b18bc60b07bb4f9b4cead5bb6c5b497215367ccac"
+    },
+    {
+      "kind": "Cancel keeps the first civil records and authored design",
+      "file": "runs/desktop-1280x800/03-second-cancel.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 96609,
+      "sha256": "6e744a71046d57cfb798650b18bc60b07bb4f9b4cead5bb6c5b497215367ccac"
+    },
+    {
+      "kind": "two civil imports survive reload with original authored model",
+      "file": "runs/desktop-1280x800/04-after-second-import-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 96650,
+      "sha256": "bb96fe77e488de802093aaf37d5cdf3b9e0c1899a68602a10cde143ba2518e28"
+    },
+    {
+      "kind": "page.waitForFunction: Timeout 60000ms exceeded.",
+      "file": "runs/desktop-1280x800/failed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 82385,
+      "sha256": "48bf65cfc09ce6e627750f2b4ccfe0bc94d0eb428ee5d4a69101850a87a10a26"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "steps": [
+        {
+          "name": "existing-demonstration-is-saved",
+          "ok": true,
+          "detail": {
+            "walls": 5,
+            "openings": 3
+          }
+        },
+        {
+          "name": "first-review-reports-counts-and-omitted-profile",
+          "ok": true,
+          "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nAdd 1 straight alignment(s) and 1 TIN surface(s) to this project? Existing LandXML civil data will be kept.\n\nCoordinates are converted from the declared linear unit to project millimetres. Imported coordinates keep their numeric values; a coordinate-system transformation is not applied.\n\nVertical profiles are not imported.\n\nCurves, vertical profiles, grid surfaces and non-civil project sections are outside this supported subset.\n\nCancel change\nConfirm design change"
+        },
+        {
+          "name": "cancel-preserves-existing-authored-design-bytes",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "first-import-preserves-authored-model",
+          "ok": true,
+          "detail": {
+            "walls": 5,
+            "openings": 3
+          }
+        },
+        {
+          "name": "stored-alignment-has-exact-converted-points",
+          "ok": true,
+          "detail": {
+            "id": "354caabd-9da9-4f28-8822-c5318956d50b",
+            "name": "Centerline",
+            "stationStartMm": 100000,
+            "points": [
+              [
+                200000,
+                100000
+              ],
+              [
+                201500,
+                100000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "stored-tin-has-exact-converted-points-and-faces",
+          "ok": true,
+          "detail": {
+            "id": "0c9e9c0f-01a1-497a-b642-9e9a47cdc841",
+            "name": "Existing ground",
+            "points": [
+              [
+                200000,
+                100000,
+                3000
+              ],
+              [
+                210000,
+                100000,
+                4000
+              ],
+              [
+                200000,
+                110000,
+                5000
+              ]
+            ],
+            "faces": [
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                0,
+                2,
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "name": "cancel-preserves-existing-civil-and-authored-bytes",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "second-import-adds-civil-records",
+          "ok": true,
+          "detail": {
+            "alignments": 2,
+            "surfaces": 2
+          }
+        },
+        {
+          "name": "first-civil-records-remain-byte-equivalent",
+          "ok": true,
+          "detail": "first alignment and surface unchanged"
+        },
+        {
+          "name": "authored-design-still-unchanged",
+          "ok": true,
+          "detail": "authored collections unchanged"
+        },
+        {
+          "name": "reload-retains-both-civil-imports-and-authored-design",
+          "ok": true,
+          "detail": {
+            "alignments": 2,
+            "surfaces": 2,
+            "walls": 5
+          }
+        },
+        {
+          "name": "no-browser-errors",
+          "ok": true,
+          "detail": [
+            "pageerror: $_TSR is not defined",
+            "pageerror: Invariant failed: Expected to find bootstrap data on window.$_TSR, but we did not. Please file an issue!"
+          ]
+        }
+      ],
+      "exportPath": "runs/desktop-1280x800/two-civil-imports.landxml",
+      "failure": "page.waitForFunction: Timeout 60000ms exceeded."
+    }
+  ],
+  "failure": "page.waitForFunction: Timeout 60000ms exceeded.",
+  "finishedAt": "2026-11-09T18:07:58.715Z"
+}

@@ -1,0 +1,74 @@
+U-05 fixes F2, F4, F1: breaks on purpose (tests mirrored into a temp folder; src/ untouched). Source hashes at start: focusContrast.test.ts 8eb863cfd033, styles.css 18ba7e58ed31, sheetsLayout.css 089133f0ffd1, adjustableTopRow.css 45e99bce858f, workflowNavigation.css cbe75bbd1f6a, diagnosticsToggleClearance.css 3827601e71dd, assistantPanel.css 860dea700bfe, supportReport.css f335d6ac7cd5, architect.css 17e499019e5a
+as expected | control: no change | 13 passed, 0 failed
+as expected | F2 undone: the two sheets as on the tip (the opacities are back) | 12 passed, 1 failed: the resize hint and the collapsed-row caption are not dimmed
+      assertion: |-
+as expected | F4 undone: workflowNavigation.css as on the tip (no forced-colors block) | 10 passed, 3 failed: forced colors: the current tab, the current sub-tab and the  / forced colors: the frame leaves the size of the control and  / forced colors: the frame is only in the forced-colors block,
+      assertion: '@media (forced-colors: active) exists'
+      assertion: '@media (forced-colors: active) exists'
+      assertion: '@media (forced-colors: active) exists'
+as expected | F1 undone: styles.css as on the tip (the sheet is not imported) | 12 passed, 1 failed: styles.css imports the clearance sheet among its imports, be
+      assertion: 'imported'
+as expected | F1 undone: the clearance sheet deleted | 11 passed, 2 failed: desktop: the closed diagnostics strip keeps its toggle besid / the clearance rules start where the launcher's desktop block
+      assertion: "ENOENT: no such file or directory, open 'C:\\Users\\danie\\AppData\\Local\\Temp\\xray-u05fix-breaks-6NmSWx\\src\\studio\\diagnosticsToggleClearance.css'"
+      assertion: "ENOENT: no such file or directory, open 'C:\\Users\\danie\\AppData\\Local\\Temp\\xray-u05fix-breaks-6NmSWx\\src\\studio\\diagnosticsToggleClearance.css'"
+as expected | all three undone (the four files as on the tip, the clearance sheet deleted) | 6 passed, 7 failed: the resize hint and the collapsed-row caption are not dimmed / forced colors: the current tab, the current sub-tab and the  / forced colors: the frame leaves the size of the control and  / forced colors: the frame is only in the forced-colors block, / desktop: the closed diagnostics strip keeps its toggle besid / the clearance rules start where the launcher's desktop block / styles.css imports the clearance sheet among its imports, be
+      assertion: |-
+      assertion: '@media (forced-colors: active) exists'
+      assertion: '@media (forced-colors: active) exists'
+      assertion: '@media (forced-colors: active) exists'
+      assertion: "ENOENT: no such file or directory, open 'C:\\Users\\danie\\AppData\\Local\\Temp\\xray-u05fix-breaks-ljD7Ns\\src\\studio\\diagnosticsToggleClearance.css'"
+      assertion: "ENOENT: no such file or directory, open 'C:\\Users\\danie\\AppData\\Local\\Temp\\xray-u05fix-breaks-ljD7Ns\\src\\studio\\diagnosticsToggleClearance.css'"
+      assertion: 'imported'
+as expected | F2: opacity .8 put back on the resize hint | 12 passed, 1 failed: the resize hint and the collapsed-row caption are not dimmed
+      assertion: |-
+as expected | F2: opacity 0.9 put back on the collapsed-row caption | 12 passed, 1 failed: the resize hint and the collapsed-row caption are not dimmed
+      assertion: |-
+as expected | F2: a smaller dimming (0.99) is still caught | 12 passed, 1 failed: the resize hint and the collapsed-row caption are not dimmed
+      assertion: |-
+as expected | F2: the resize hint text made 10 px | 12 passed, 1 failed: the two hint texts keep their size and their muted ink
+      assertion: |-
+as expected | F2: the caption's ink changed from the muted ink | 12 passed, 1 failed: the two hint texts keep their size and their muted ink
+      assertion: |-
+as expected | outcome by another route: opacity: 1 written on both texts | 13 passed, 0 failed
+as expected | F4: the whole forced-colors block removed | 10 passed, 3 failed: forced colors: the current tab, the current sub-tab and the  / forced colors: the frame leaves the size of the control and  / forced colors: the frame is only in the forced-colors block,
+      assertion: '@media (forced-colors: active) exists'
+      assertion: '@media (forced-colors: active) exists'
+      assertion: '@media (forced-colors: active) exists'
+as expected | F4: the Settings skin choice dropped from the host rule | 12 passed, 1 failed: forced colors: the current tab, the current sub-tab and the 
+      assertion: `.settings-actions .pill[aria-pressed="true"] itself is made the frame's containing block`
+as expected | F4: the frame is 1px instead of 2px | 12 passed, 1 failed: forced colors: the current tab, the current sub-tab and the 
+      assertion: |-
+as expected | F4: the frame colour is not the system Highlight colour | 12 passed, 1 failed: forced colors: the current tab, the current sub-tab and the 
+      assertion: |-
+as expected | F4: the frame is not inset to the control (inset 0 removed) | 12 passed, 1 failed: forced colors: the current tab, the current sub-tab and the 
+      assertion: |-
+as expected | F4: the frame takes clicks (pointer-events none removed) | 12 passed, 1 failed: forced colors: the current tab, the current sub-tab and the 
+      assertion: |-
+as expected | F4: a padding on the control itself (it would resize) | 12 passed, 1 failed: forced colors: the frame leaves the size of the control and 
+      assertion: |-
+as expected | F4: an outline on the control itself (it would replace the focus ring) | 12 passed, 1 failed: forced colors: the frame leaves the size of the control and 
+      assertion: |-
+as expected | F4: the frame rule also sets an outline | 12 passed, 1 failed: forced colors: the frame leaves the size of the control and 
+      assertion: '.workflow-nav button[aria-current]::after, .workflow-context button[aria-current]::after, .settings-actions .pill[aria-pressed="true"]::after does not touch the outline'
+as expected | F4: a Highlight rule outside the forced-colors block (it would change normal colours) | 12 passed, 1 failed: forced colors: the frame is only in the forced-colors block,
+      assertion: 'no Highlight outside the forced-colors block (comments do not count)'
+as expected | F4: a second forced-colors block after the real one | 12 passed, 1 failed: forced colors: the frame is only in the forced-colors block,
+      assertion: |-
+as expected | F1: the strip's justify-content back to space-between | 12 passed, 1 failed: desktop: the closed diagnostics strip keeps its toggle besid
+      assertion: |-
+as expected | F1: the report button's margin-right back to auto | 12 passed, 1 failed: desktop: the closed diagnostics strip keeps its toggle besid
+      assertion: |-
+as expected | F1: the breakpoint is 900 px instead of 941 px | 11 passed, 2 failed: desktop: the closed diagnostics strip keeps its toggle besid / the clearance rules start where the launcher's desktop block
+      assertion: '@media (min-width: 941px) exists'
+      assertion: '@media (min-width: 941px) exists'
+as expected | F1: the strip rule loses its closed-strip scope (it would also move the open strip's tabs) | 11 passed, 2 failed: desktop: the closed diagnostics strip keeps its toggle besid / the clearance rules start where the launcher's desktop block
+      assertion: 'the closed strip has a rule'
+      assertion: '.workspace-rails .workspace-diagnostics .workspace-diagnostics-bar is scoped to the closed strip'
+as expected | F1: the import line removed from styles.css | 12 passed, 1 failed: styles.css imports the clearance sheet among its imports, be
+      assertion: 'imported'
+as expected | F1: the import line names a file that does not exist | 12 passed, 1 failed: styles.css imports the clearance sheet among its imports, be
+      assertion: 'imported'
+as expected | F1: the owner's rule for the report button gets more specific than the override | 12 passed, 1 failed: the clearance rule for the report button is more specific th
+      assertion: '.workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar .workspace-report-problem (5) beats .workspace-rails .workspace-diagnostics[dat
+Source hashes at the end are the same as at the start: true
+ALL 30 runs as expected (the control passes 13 of 13; each fix undone is caught by the tests named for it; every single break is caught by the test named for it; the outcome-by-another-route run stays green)

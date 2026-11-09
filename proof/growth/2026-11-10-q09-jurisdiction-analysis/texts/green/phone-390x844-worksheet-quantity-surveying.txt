@@ -1,0 +1,154 @@
+Industry worksheets
+Roofing, duct material, quantity classification, residential building stages, plumbing, electrical, structural, construction and fire
+Worksheet
+Roofing areas
+HVAC duct material
+Quantity classification
+Residential building - site, survey, excavation and underground services (RBL.TOP.002 / RBL.TOP.003 / RBL.TOP.004 | RBL.STG.009)
+Plumbing and drainage - schedule, demand, velocity, falls, stormwater and gas
+Construction - RFIs, submittals, inspections, as-built, deliveries, timesheets, permits, claims, temporary works, offline package, sync, daily reports and punch list
+Fire - sprinkler and hydrant schedule
+Structural - member schedule
+Electrical - voltage drop, load schedule, board ways and spares, lighting, protection, earthing, test records, solar and charging
+
+Manual draft quantities. Binding records the source you pointed at; it does not verify the quantity. Classifications do not create prices or an issued cost plan.
+
+Source binding
+Source page index (0-based)
+Source units
+Choose length unit
+mm
+cm
+m
+in
+ft
+Evidence class
+Choose evidence class
+Traced source geometry
+Dimensioned source geometry
+Inferred reconstruction
+Declared typed reference
+Reference
+Bind to current project source
+
+No project source revision is available to bind to. Quantities stay manual and unverified.
+
+Not bound to a project source. Results are the supplied inputs only.
+
+Your classification hierarchy
+Hierarchy name
+Hierarchy revision
+Add classification
+Quantity rows
+
+Add a quantity row and enter its quantity and unit.
+
+Add quantity
+Calculate classification
+
+Item-level evidence binding (QS-03)
+
+Each item is bound to the measured entity it came from. Binding status is recomputed from live geometry on every render; nothing here is stored.
+
+Measured item bindings - 0 items
+Item Row quantity Bound entity Binding status Pricing
+
+No items to bind. Recalculate the draft.
+
+A binding records the entity, its geometry hash and the calibration the quantity was measured under. Whether it still holds is derived on every render - a stored verdict would let an item keep pricing against geometry that changed underneath it.
+
+Cost changes are off until a drawing is open, calibrated and measured: open one in Drawings, set the scale and measure in Takeoff > Measure.
+
+Measured cost plan
+
+Pin supplier revisions, review allowances and keep each saved estimate intact.
+
+Draft estimate
+
+Rates use the existing project price library. Tax / GST follows each pinned supplier revision. This worksheet does not issue or approve a quotation.
+
+Estimate basis
+Cost preparer
+Estimate currency
+AUD
+NZD
+USD
+GBP
+EUR
+
+Supplier currencies require an explicitly reviewed direct exchange rate when they differ from the estimate currency. Units must match; m?/m2 and m?/m3 are spelling equivalents only.
+
+Reviewed currency conversion
+
+Enter the conversion you reviewed. No market rate is fetched or assumed. The preparer's name is recorded as reviewer when you select the rate.
+
+Exchange source currency
+Choose supplier currency
+NZD
+USD
+GBP
+EUR
+AUD per 1 source currency
+Exchange source reference
+Exchange effective time (local)
+Exchange valid until (local, blank = no expiry)
+Review and select exchange rate
+Rate definition
+Cost item to price
+No measured quantity rows
+
+Import a supplier CSV or workbook in the project Price Books panel before choosing material or labour rates.
+
+Alternative options
+
+Base tender stays separate. Accepting an option adds only that option to the accepted total.
+
+Add alternative option
+Cost totals withheld
+Add and bind measured quantity rows before calculating a cost plan.
+Enter the preparer's name for the cost revision.
+Save immutable cost revision 1
+Compare cost revisions
+
+0 recorded cost revisions. Changing geometry, rates or options recalculates the draft and preserves recorded revisions. Project save status is shown below this worksheet.
+
+Cost plan package
+Draft quantities remain draft
+
+Sealed files preserve a saved cost revision, classifications and source references. Integrity checks do not certify quantities, classify estimates as verified, or issue anything to a recipient.
+
+Save a measured cost revision before exporting. An existing package can still be inspected.
+
+Export details
+Cost plan title
+Transmittal reference
+Revision label
+Prepared by
+Intended recipient
+Purpose
+Transmittal created at
+
+One statement per line. Enter an explicit ?None? where appropriate; empty assumptions or exclusions are not silently supplied.
+
+Basis of estimate
+Assumptions
+Exclusions
+Delivery identity and review record
+Delivery identifier
+Delivery state
+Choose delivery state
+Draft export
+Saved draft
+Reviewed estimate
+Issued deliverable
+Delivery created at
+Reviewed at (reviewed or issued only)
+Issued at (issued only)
+
+Review/issue timestamps are explicit declarations. Choosing a state does not verify the source or send this package. Draft delivery states cannot carry review/issue timestamps.
+
+Prepare package from saved revision
+Reopen and inspect
+Cost-plan package ZIP (maximum 32 MiB)
+
+Inputs will be saved on this device for this project.
