@@ -1,0 +1,33 @@
+15c15
+< const resultPath = join(browserDir, "q10-issue-sign-off.json");
+---
+> const resultPath = join(browserDir, "q10-issue-sign-off-pdfjs.json");
+58,64c58,65
+< const pdfText = (bytes) => {
+<   const raw = Buffer.from(bytes).toString("latin1"), out = [];
+<   for (const m of raw.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)) {
+<     let c; try { c = inflateSync(Buffer.from(m[1], "latin1")).toString("latin1"); } catch { continue; }
+<     for (const t of c.matchAll(/<([0-9A-Fa-f]+)>\s*Tj|\(((?:\\.|[^\\)])*)\)\s*Tj/g)) out.push(t[1] ? Buffer.from(t[1], "hex").toString("latin1") : (t[2] ?? ""));
+<   }
+<   return out.join(" ").replace(/\\([()\\])/g, "$1").replace(/\s+/g, " ");
+---
+> // CHANGED (wk-r14, Q-10 analysis): the original reader below matched Tj strings in inflated streams; the issue PDFs now embed Type0 fonts (glyph ids, not characters), so it reads nothing.
+> // This copy reads the text with pdfjs-dist (the same package the viewer uses), which maps glyphs back through the font's ToUnicode table.
+> const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
+> const pdfText = async (bytes) => {
+>   const doc = await getDocument({ data: new Uint8Array(bytes), standardFontDataUrl: new URL("../../../../node_modules/pdfjs-dist/standard_fonts/", import.meta.url).href, verbosity: 0 }).promise;
+>   const out = [];
+>   for (let n = 1; n <= doc.numPages; n++) out.push((await (await doc.getPage(n)).getTextContent()).items.map((i) => i.str).join(" "));
+>   return out.join(" ").replace(/\s+/g, " ");
+117c118
+<     const registerText = pdfText(readFileSync(await dl1.path()));
+---
+>     const registerText = (await pdfText(readFileSync(await dl1.path())));
+131c132
+<     assert.ok(pdfText(readFileSync(await dl2.path())).includes("Checked by " + CHECKER + " (typed, not verified) | Limits: " + LIMITS), "the recreated issued sheet prints the sign-off");
+---
+>     assert.ok((await pdfText(readFileSync(await dl2.path()))).includes("Checked by " + CHECKER + " (typed, not verified) | Limits: " + LIMITS), "the recreated issued sheet prints the sign-off");
+143c144
+<     assert.match(pdfText(readFileSync(await dl3.path())), /NO PROFESSIONAL SIGN-OFF RECORDED FOR THIS ISSUE\. No checker or limitations were declared\./);
+---
+>     assert.match((await pdfText(readFileSync(await dl3.path()))), /NO PROFESSIONAL SIGN-OFF RECORDED FOR THIS ISSUE\. No checker or limitations were declared\./);
