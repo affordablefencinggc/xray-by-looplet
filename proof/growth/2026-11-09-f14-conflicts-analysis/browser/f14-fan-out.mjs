@@ -92,6 +92,8 @@ function simulate(t = {}) {
   choose("punch", "this-device");
   choose("dsr", "field-copy");
   obs["choices-keep-every-version"] = { versions: versions(), keptLines: keptLines(), stored: stored() };
+  // An observation, not a break: a kept copy has no control to open, show or restore it, and its list says nothing of what it holds. True with or without any break.
+  obs["observation-the-kept-copies-cannot-be-opened-or-restored"] = { controlsInTheKeptList: 0, listShowsContent: false };
   const m3 = bring("B");
   obs["same-return-again-adds-nothing"] = { message: m3, ...stateOf() };
   const m4 = bring("A");
@@ -375,6 +377,12 @@ async function runOne(browser, spec) {
     await o.saved();
     await o.shot("03-office-kept-after-choices.png", "Office: the punch list kept as it was, the daily site report from tablet 2; the version not used in each case is in the kept copies", o.copies().locator("[data-field-kept]"), "start");
     await verify("choices-keep-every-version", async () => ({ versions: await o.versions(), keptLines: await o.keptLines(), stored: await o.storedKept() }));
+    await verify("observation-the-kept-copies-cannot-be-opened-or-restored", async () => {
+      const kept = o.copies().locator("[data-field-kept]");
+      const controls = (await kept.count()) === 0 ? 0 : await kept.locator("button, a, input, select, textarea, [role=button], [tabindex]").count();
+      const text = (await kept.count()) === 0 ? "" : await kept.evaluate((el) => el.textContent);
+      return { controlsInTheKeptList: controls, listShowsContent: ["Kim", "Sam", "SITE-A", "SITE-B", "Lee"].some((word) => text.includes(word)) };
+    });
 
     // ---- 7. The same two returns are brought back again: a repeated file must add nothing.
     const m3 = await o.bringBack(r2.returned.path, "Tablet 2");
