@@ -188,7 +188,9 @@ async function walkOne(browser, vp, evidence) {
     const bannerB = flat(await pageB.evaluate(() => document.body.innerText)).slice(0, 300);
     record("S7", "a-second-tab-opens-read-only-and-offers-take-over", /currently open in another window \(Read-Only Mode\)/.test(bannerB) && (await pageB.getByRole("button", { name: "Take Over Session" }).count()) === 1, `tab B says "${bannerB.slice(0, 150)}"`);
     await pageB.getByRole("button", { name: "Take Over Session" }).click();
-    await pageB.waitForSelector('[data-hydration-status="ready"]', { timeout: 120000 }); await pageB.waitForTimeout(1500);
+    const tookOver = await pageB.waitForSelector('[data-hydration-status="ready"]', { timeout: 60000 }).then(() => true, () => false);
+    if (!tookOver) { const stuckB = flat(await pageB.evaluate(() => document.body.innerText)).slice(0, 240), stuckA = flat(await page.evaluate(() => document.body.innerText)).slice(0, 240); await shot(pageB, evidence, walk, "S7-tab-B-take-over-stuck", null); await shot(page, evidence, walk, "S7-tab-A-while-tab-B-is-stuck", null); record("S7", "tab-B-is-ready-within-a-minute-of-taking-the-session-over", false, `tab B says "${stuckB}"; tab A says "${stuckA}"`); throw new Error("tab B never became ready after Take Over Session (see the two S7 captures)"); }
+    await pageB.waitForTimeout(1500);
     await openEstimate(pageB); await section(pageB).getByRole("button", { name: /Priced worksheet/ }).click(); await pageB.waitForTimeout(600);
     const aB = await preview(pageB, 2);
     await aB.getByRole("button", { name: /^Apply to \d+ lines?/ }).click(); await pageB.waitForTimeout(1200);
@@ -197,6 +199,7 @@ async function walkOne(browser, vp, evidence) {
     // tab A still shows the preview it made BEFORE tab B applied
     const btnA = aA.getByRole("button", { name: /^Apply to \d+ lines?/ });
     const bannerA = flat(await page.evaluate(() => document.body.innerText)).slice(0, 200);
+    await shot(page, evidence, walk, "S7-tab-A-after-tab-B-took-over", null);
     const btnState = (await btnA.count()) ? (await btnA.isDisabled() ? "disabled" : "enabled") : "absent";
     let clicked = false; if (btnState === "enabled") { await btnA.click(); clicked = true; await page.waitForTimeout(1200); }
     const s7 = await stored(page);
@@ -204,7 +207,7 @@ async function walkOne(browser, vp, evidence) {
     observe(evidence, walk, "S7", "a-stale-preview-in-the-window-that-lost-the-session", { previewInA: headA, tabAAfterTakeOver: bannerA, applyButtonInA: btnState, aClicked: clicked, storedAfterB: { pins: pinsOf(s7b, codeOf), revision: s7b.revision, lastApply: s7b.lastApply }, storedAfterA: { pins: pinsOf(s7, codeOf), revision: s7.revision, lastApply: s7.lastApply }, messageInA: alertA.slice(0, 300) },
       `tab A previewed "${headA.slice(0, 60)}", tab B took the session over and applied r2 (library revision ${s7b.revision}); tab A now says "${bannerA.slice(0, 100)}", its Apply button is ${btnState}${clicked ? ` and was clicked: stored library revision ${s7.revision}, pins ${pinsOf(s7, codeOf)}, lastApply ${JSON.stringify(s7.lastApply)}; message in A "${alertA.slice(0, 120)}"` : ""}`);
     record("S7", "whatever-tab-A-did-the-stored-pins-are-the-r2-pins-once-and-no-line-is-lost-or-doubled", JSON.stringify(s7.worksheet.map((w) => w.bookRevision)) === JSON.stringify(wantPins5) && s7.worksheet.length === 6 && (s7.lastApply?.lines ?? 0) === 3, `${pinsOf(s7, codeOf)}; lines ${s7.worksheet.length}; lastApply ${JSON.stringify(s7.lastApply)}`);
-    await shot(pageB, evidence, walk, "S7-tab-B-after-apply", null);
+    await shot(pageB, evidence, walk, "S7-tab-B-after-apply", applyBox(pageB));
     await pageB.close();
     await page.reload({ waitUntil: "domcontentloaded" });
     if (!(await page.locator('[data-hydration-status="ready"]').count())) { await page.getByRole("button", { name: "Take Over Session" }).click().catch(() => {}); }

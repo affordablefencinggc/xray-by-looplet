@@ -1,0 +1,69 @@
+--- desktop-1280x800
+  ok   desktop-1280x800 S1 six-priced-lines-on-revision-1-and-five-revisions-of-one-book: A-POST@r1,A-RAIL@r1,A-PAL@r1,A-CAP@r1,A-GATE@r1,(none)@r1; E06 analysis rates has 5 revisions
+  ok   desktop-1280x800 S1 the-worksheet-subtotal-is-the-arithmetic-of-the-fixture: subtotal says "Worksheet subtotals AUD 710.50 | tax excluded (10%) | 6 lines Subtotals sum roun"; arithmetic 710.50 (qty x rate: 2x10 + 3x12 + 4x3 + 5x5 + 6x100 + 7x2.5)
+  ok   desktop-1280x800 S2 the-preview-counts-are-three-change-and-three-cannot-be-applied: 3 will change | 3 cannot be applied | 0 manual | 0 already on revision 2
+  ok   desktop-1280x800 S2 each-changing-line-shows-its-rate-arrow-from-the-fixture: A-POST | Will change Rate 10.00 -> 11.50 (+1.5) Keep this line at its  | A-PAL | Will change Rate 3.00 -> 3.00 (+0) Keep this line at its curre | A-GATE | Will change Rate 100.00 -> 120.00 (+20) Keep this line at its
+  ok   desktop-1280x800 S2 each-line-that-cannot-change-says-why-in-its-own-words: A-RAIL | Kept (cannot apply) Rate stays 12.00 Unit differs (ea to m); no unit conversion is applied. | A-CAP | Kept (cannot apply) Rate stays 5.00 Stock code is not in the new revision. Keep this line at | No stock code | Kept (cannot apply) Rate stays 2.50 No stock code to match against the new revision.
+  obs  desktop-1280x800 S2 what-the-impact-preview-shows-and-does-not: the preview lists rates per unit and counts lines; it shows no amount or total (the +123.00 of the apply appears only in the worksheet subtotals afterwards); the A-PAL line is counted under "will change" although its rate stays 3.00 (only its revision pin moves)
+  ok   desktop-1280x800 S3 revision-3-NZD-nothing-can-be-applied-and-the-reason-is-currency: skipped 6; currency reasons 5; apply button disabled
+  ok   desktop-1280x800 S3 revision-4-tax-inclusive-nothing-can-be-applied-and-the-reason-is-tax-basis: skipped 6; tax reasons 5; apply button disabled
+  ok   desktop-1280x800 S4 keeping-a-line-moves-it-to-manual-and-the-counts-follow: 2 will change | 3 cannot be applied | 1 manual | 0 already on revision 2
+  ok   desktop-1280x800 S4 previews-and-kept-lines-change-nothing-stored: stored record 6407 characters before and after: identical true
+  ok   desktop-1280x800 S5 the-three-lines-moved-to-revision-2-and-the-others-stayed: A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply {"revision":2,"lines":3}
+  ok   desktop-1280x800 S5 the-worksheet-subtotal-moved-by-exactly-the-rate-changes: subtotal says "Worksheet subtotals AUD 833.50 | tax excluded (10%) | 6 lines Subtotals sum roun"; arithmetic 833.50 (was 710.50: +123.00)
+  ok   desktop-1280x800 S6 after-a-reload-the-pins-and-the-undo-record-are-the-same: A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply {"revision":2,"lines":3}
+  ok   desktop-1280x800 S6 undo-puts-every-pin-back-exactly-and-clears-the-undo-record: A-POST@r1,A-RAIL@r1,A-PAL@r1,A-CAP@r1,A-GATE@r1,(none)@r1; lastApply null
+  ok   desktop-1280x800 S6 the-subtotal-is-back-to-the-arithmetic-of-revision-1: Worksheet subtotals AUD 710.50 | tax excluded (10%) | 6 lines Subtotals sum roun
+  ok   desktop-1280x800 S7 a-second-tab-opens-read-only-and-offers-take-over: tab B says "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window. Take Over Session Retry"
+  ok   desktop-1280x800 S7 tab-B-applied-r2-after-taking-over: A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; library revision 14; lastApply {"revision":2,"lines":3}
+  obs  desktop-1280x800 S7 a-stale-preview-in-the-window-that-lost-the-session: tab A previewed "3 will change | 3 cannot be applied | 0 manual | 0 already o", tab B took the session over and applied r2 (library revision 14); tab A now says "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay clos", its Apply button is absent
+  ok   desktop-1280x800 S7 whatever-tab-A-did-the-stored-pins-are-the-r2-pins-once-and-no-line-is-lost-or-doubled: A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lines 6; lastApply {"revision":2,"lines":3}
+  ok   desktop-1280x800 S8 applying-r5-on-top-of-r2-moves-the-five-lines-with-a-stock-code-and-replaces-the-undo-record: 5 will change | 1 cannot be applied | 0 manual | 0 already on revision 5; A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1; lastApply {"revision":5,"lines":5}
+  ok   desktop-1280x800 S8 undo-goes-back-to-the-state-before-r5-not-before-r2: A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1 (before r5: A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1)
+  obs  desktop-1280x800 S8 the-apply-undo-is-one-level: after undoing r5 the lines are on A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; there is NO 'Undo last apply' button: the r2 apply (made earlier) cannot be undone from the app; removals keep 10 undo steps, applies keep 1
+  ok   desktop-1280x800 S8 no-second-undo-exists-for-the-earlier-apply: undo button count 0, lastApply null
+  ok   desktop-1280x800 S9 with-every-line-removed-undo-apply-is-refused-in-words-and-changes-nothing: lines left 0; the Undo-apply button is still offered; refusal "A line changed after the price book was applied (it was removed). Nothing was restored."; stored record unchanged true
+  ok   desktop-1280x800 S9 undoing-the-removal-brings-the-six-lines-back-in-their-places-with-the-r5-pins: A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1 (before the removal: A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1)
+  ok   desktop-1280x800 S9 and-then-undo-apply-works-and-the-lines-are-back-where-they-were-before-r5: A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply null
+  ok   desktop-1280x800 end no-browser-errors: no page errors or console errors
+--- tablet-834x1112
+  ok   tablet-834x1112 S1 six-priced-lines-on-revision-1-and-five-revisions-of-one-book: A-POST@r1,A-RAIL@r1,A-PAL@r1,A-CAP@r1,A-GATE@r1,(none)@r1; E06 analysis rates has 5 revisions
+  ok   tablet-834x1112 S1 the-worksheet-subtotal-is-the-arithmetic-of-the-fixture: subtotal says "Worksheet subtotals AUD 710.50 | tax excluded (10%) | 6 lines Subtotals sum roun"; arithmetic 710.50 (qty x rate: 2x10 + 3x12 + 4x3 + 5x5 + 6x100 + 7x2.5)
+  ok   tablet-834x1112 S2 the-preview-counts-are-three-change-and-three-cannot-be-applied: 3 will change | 3 cannot be applied | 0 manual | 0 already on revision 2
+  ok   tablet-834x1112 S2 each-changing-line-shows-its-rate-arrow-from-the-fixture: A-POST | Will change Rate 10.00 -> 11.50 (+1.5) Keep this line at its  | A-PAL | Will change Rate 3.00 -> 3.00 (+0) Keep this line at its curre | A-GATE | Will change Rate 100.00 -> 120.00 (+20) Keep this line at its
+  ok   tablet-834x1112 S2 each-line-that-cannot-change-says-why-in-its-own-words: A-RAIL | Kept (cannot apply) Rate stays 12.00 Unit differs (ea to m); no unit conversion is applied. | A-CAP | Kept (cannot apply) Rate stays 5.00 Stock code is not in the new revision. Keep this line at | No stock code | Kept (cannot apply) Rate stays 2.50 No stock code to match against the new revision.
+  obs  tablet-834x1112 S2 what-the-impact-preview-shows-and-does-not: the preview lists rates per unit and counts lines; it shows no amount or total (the +123.00 of the apply appears only in the worksheet subtotals afterwards); the A-PAL line is counted under "will change" although its rate stays 3.00 (only its revision pin moves)
+  ok   tablet-834x1112 S3 revision-3-NZD-nothing-can-be-applied-and-the-reason-is-currency: skipped 6; currency reasons 5; apply button disabled
+  ok   tablet-834x1112 S3 revision-4-tax-inclusive-nothing-can-be-applied-and-the-reason-is-tax-basis: skipped 6; tax reasons 5; apply button disabled
+  ok   tablet-834x1112 S4 keeping-a-line-moves-it-to-manual-and-the-counts-follow: 2 will change | 3 cannot be applied | 1 manual | 0 already on revision 2
+  ok   tablet-834x1112 S4 previews-and-kept-lines-change-nothing-stored: stored record 6407 characters before and after: identical true
+  ok   tablet-834x1112 S5 the-three-lines-moved-to-revision-2-and-the-others-stayed: A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply {"revision":2,"lines":3}
+  ok   tablet-834x1112 S5 the-worksheet-subtotal-moved-by-exactly-the-rate-changes: subtotal says "Worksheet subtotals AUD 833.50 | tax excluded (10%) | 6 lines Subtotals sum roun"; arithmetic 833.50 (was 710.50: +123.00)
+  ok   tablet-834x1112 S6 after-a-reload-the-pins-and-the-undo-record-are-the-same: A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply {"revision":2,"lines":3}
+  ok   tablet-834x1112 S6 undo-puts-every-pin-back-exactly-and-clears-the-undo-record: A-POST@r1,A-RAIL@r1,A-PAL@r1,A-CAP@r1,A-GATE@r1,(none)@r1; lastApply null
+  ok   tablet-834x1112 S6 the-subtotal-is-back-to-the-arithmetic-of-revision-1: Worksheet subtotals AUD 710.50 | tax excluded (10%) | 6 lines Subtotals sum roun
+  ok   tablet-834x1112 S7 a-second-tab-opens-read-only-and-offers-take-over: tab B says "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window. Take Over Session Retry"
+  FAIL tablet-834x1112 run journey-completed: page.waitForSelector: Timeout 120000ms exceeded.
+e06-apply-analysis green: CHECKS-FAILED; 39/40 checks pass (observations: 4)
+  FAIL tablet-834x1112 run:journey-completed
+exit 1
+--- phone-390x844
+  look ok   phone-390x844 S1 six-priced-lines-on-revision-1-and-five-revisions-of-one-book: A-POST@r1,A-RAIL@r1,A-PAL@r1,A-CAP@r1,A-GATE@r1,(none)@r1; E06 analysis rates has 5 revisions
+  look ok   phone-390x844 S1 the-worksheet-subtotal-is-the-arithmetic-of-the-fixture: subtotal says "Worksheet subtotals AUD 710.50 | tax excluded (10%) | 6 lines Subtotals sum roun"; arithmetic 710.50 (qty x rate: 2x10 + 3x12 + 4x3 + 5x5 + 6x100 + 7x2.5)
+  look ok   phone-390x844 S2 the-preview-counts-are-three-change-and-three-cannot-be-applied: 3 will change | 3 cannot be applied | 0 manual | 0 already on revision 2
+  look ok   phone-390x844 S2 each-changing-line-shows-its-rate-arrow-from-the-fixture: A-POST | Will change Rate 10.00 -> 11.50 (+1.5) Keep this line at its  | A-PAL | Will change Rate 3.00 -> 3.00 (+0) Keep this line at its curre | A-GATE | Will change Rate 100.00 -> 120.00 (+20) Keep this line at its
+  look ok   phone-390x844 S2 each-line-that-cannot-change-says-why-in-its-own-words: A-RAIL | Kept (cannot apply) Rate stays 12.00 Unit differs (ea to m); no unit conversion is applied. | A-CAP | Kept (cannot apply) Rate stays 5.00 Stock code is not in the new revision. Keep this line at | No stock code | Kept (cannot apply) Rate stays 2.50 No stock code to match against the new revision.
+  obs  phone-390x844 S2 what-the-impact-preview-shows-and-does-not: the preview lists rates per unit and counts lines; it shows no amount or total (the +123.00 of the apply appears only in the worksheet subtotals afterwards); the A-PAL line is counted under "will change" although its rate stays 3.00 (only its revision pin moves)
+  look ok   phone-390x844 S3 revision-3-NZD-nothing-can-be-applied-and-the-reason-is-currency: skipped 6; currency reasons 5; apply button disabled
+  look ok   phone-390x844 S3 revision-4-tax-inclusive-nothing-can-be-applied-and-the-reason-is-tax-basis: skipped 6; tax reasons 5; apply button disabled
+  look ok   phone-390x844 S4 keeping-a-line-moves-it-to-manual-and-the-counts-follow: 2 will change | 3 cannot be applied | 1 manual | 0 already on revision 2
+  look ok   phone-390x844 S4 previews-and-kept-lines-change-nothing-stored: stored record 6407 characters before and after: identical true
+  look ok   phone-390x844 S5 the-three-lines-moved-to-revision-2-and-the-others-stayed: A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply {"revision":2,"lines":3}
+  look ok   phone-390x844 S5 the-worksheet-subtotal-moved-by-exactly-the-rate-changes: subtotal says "Worksheet subtotals AUD 833.50 | tax excluded (10%) | 6 lines Subtotals sum roun"; arithmetic 833.50 (was 710.50: +123.00)
+  look ok   phone-390x844 S6 after-a-reload-the-pins-and-the-undo-record-are-the-same: A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply {"revision":2,"lines":3}
+  look ok   phone-390x844 S6 undo-puts-every-pin-back-exactly-and-clears-the-undo-record: A-POST@r1,A-RAIL@r1,A-PAL@r1,A-CAP@r1,A-GATE@r1,(none)@r1; lastApply null
+  look ok   phone-390x844 S6 the-subtotal-is-back-to-the-arithmetic-of-revision-1: Worksheet subtotals AUD 710.50 | tax excluded (10%) | 6 lines Subtotals sum roun
+  look ok   phone-390x844 S7 a-second-tab-opens-read-only-and-offers-take-over: tab B says "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window. Take Over Session Retry"
+  look NOTE phone-390x844 run journey-completed: page.waitForSelector: Timeout 120000ms exceeded.
+e06-apply-analysis green: PASS; 0/0 checks pass (observations: 17)
+exit phone 0
