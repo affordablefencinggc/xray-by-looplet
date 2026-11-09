@@ -1,0 +1,30 @@
+U-06 fixes: breaks on purpose (tests mirrored into a temp folder; src/ untouched). Source hashes at start: touchTargets.test.ts 988a12c45c8a, styles.css d504f43f58d5, architect.css 17e499019e5a, nextSteps.css 25069c3c181c, workspacePanels.css cfab2418bd1c, takeoffClassification.css 1640c0a86776
+as expected | control: no change | 6 passed, 0 failed
+as expected | the style sheet as on the tip before the fix (79c416509) | 3 passed, 3 failed: the Choose box of a measurement row is at least 24 px on bot / on a narrow screen the header actions wrap inside the header / the narrow block does not hide header actions that the works
+      assertion: 'the Choose box is 18 px wide, under the 24 px minimum'
+      assertion: 'the row of four actions wraps'
+      assertion: 'all four actions show on a phone, so no rule here hides the first three'
+as expected | Choose box: min-width removed | 5 passed, 1 failed: the Choose box of a measurement row is at least 24 px on bot
+      assertion: 'the Choose box is 18 px wide, under the 24 px minimum'
+as expected | Choose box: min-height removed | 5 passed, 1 failed: the Choose box of a measurement row is at least 24 px on bot
+      assertion: 'the Choose box is 18 px tall, under the 24 px minimum'
+as expected | Choose box: 23 px instead of 24 | 5 passed, 1 failed: the Choose box of a measurement row is at least 24 px on bot
+      assertion: 'the Choose box is 23 px wide, under the 24 px minimum'
+as expected | Choose box: the override rule deleted | 5 passed, 1 failed: the Choose box of a measurement row is at least 24 px on bot
+      assertion: 'the Choose box is 18 px wide, under the 24 px minimum'
+as expected | header: flex-wrap removed | 5 passed, 1 failed: on a narrow screen the header actions wrap inside the header
+      assertion: 'the row of four actions wraps'
+as expected | header: max-width removed | 5 passed, 1 failed: on a narrow screen the header actions wrap inside the header
+      assertion: 'the row cannot be wider than the header'
+as expected | header: max-width is the screen (calc(100vw - 20px)), which was measured to put Settings over the collapse handle | 5 passed, 1 failed: on a narrow screen the header actions wrap inside the header
+      assertion: 'the row cannot be wider than the header'
+as expected | header: shrinking switched off again (flex: 0 0 auto) | 5 passed, 1 failed: on a narrow screen the header actions wrap inside the header
+      assertion: "a row that cannot shrink is cut off by the page's hidden horizontal overflow"
+as expected | header: the rule that hides the first three actions put back | 5 passed, 1 failed: the narrow block does not hide header actions that the works
+      assertion: 'all four actions show on a phone, so no rule here hides the first three'
+as expected | header: the whole .studio-header-actions rule deleted from the narrow block | 4 passed, 2 failed: on a narrow screen the header actions wrap inside the header / the narrow block does not hide header actions that the works
+      assertion: 'the narrow-screen block that styles the header actions exists'
+      assertion: 'the narrow-screen block that styles the header actions exists'
+as expected | outcome by another route: the T-14 rule says 24 px and the override is deleted | 6 passed, 0 failed
+Source hashes at the end are the same as at the start: true
+ALL 13 runs as expected (the control passes 6 of 6; the tip before the fix is caught by the three new tests; each of the 10 breaks is caught by the test named for it; the other route stays green)

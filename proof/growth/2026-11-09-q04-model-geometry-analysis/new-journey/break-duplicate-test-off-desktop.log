@@ -1,0 +1,23 @@
+--- desktop-1280x800
+  ok   desktop-1280x800 S1 a-sound-design-reports-no-problems: the panel says "No problems found in 4 walls and 1 rooms. Also checked: 1 slab and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance." with 0 findings
+  ok   desktop-1280x800 S2 the-faulty-design-is-the-one-in-the-app: the Design header names Q-04 damaged (synthetic) and 6 walls
+  ok   desktop-1280x800 S3 count-line-says-four-problems: the panel says "4 problems found in 6 walls and 1 rooms. Also checked: 2 slabs and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance."
+  FAIL desktop-1280x800 S3 the-four-kinds-are-listed: findings: overlapping-walls, overlapping-walls, room-not-enclosed, overlapping-slabs
+  FAIL desktop-1280x800 S3 duplicate-names-both-walls-and-says-what-to-do: names ["East wall","East wall copy"]; "..."
+  FAIL desktop-1280x800 S3 duplicate-numbers-equal-the-arithmetic: arithmetic: 21.60 m2 listed, 10.80 m2 drawn (overlap 4000 mm)
+  FAIL desktop-1280x800 S3 overlap-names-both-walls-and-the-length: names ["North wall","North extra"], overlap 2500 mm
+  FAIL desktop-1280x800 S3 overlap-numbers-equal-the-arithmetic: arithmetic: 22.95 m2 listed, 16.20 m2 drawn
+  ok   desktop-1280x800 S3 open-room-names-the-room-the-break-and-the-gap: gap 250 mm, clear 150 mm (250 less half of the 200 mm wall)
+  ok   desktop-1280x800 S3 slab-overlap-names-both-slabs-and-the-areas: overlap 8.00 m2, listed 24.00 and 16.00, covered 32.00
+  ok   desktop-1280x800 S3 every-finding-says-what-to-do: every one of the 4 messages carries an instruction (Shorten one, Shorten one, Join them, Trim one)
+  obs  desktop-1280x800 S4 mesh-check-on-the-faulty-design: Check mesh on the faulty design in the Model viewer: 2 findings (duplicate-surface, duplicate-surface); Checked 372 faces; skipped 0 degenerate or invalid faces. Tolerance: 0.001 m.
+  ok   desktop-1280x800 S5 after-the-repair-and-a-reload-the-panel-is-quiet: the panel says "No problems found in 4 walls and 1 rooms. Also checked: 1 slab and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance." with 0 findings
+  obs  desktop-1280x800 S6 solids-share-volume-but-the-check-says-nothing: the design has 2 pairs of walls whose 200 mm thick solids share volume (South wall / South parallel: a 100 mm wide strip over 6000 mm = 0.60 m2 in plan; East wall / East near: a 198 mm wide strip over 3000 mm = 0.59 m2 in plan); the panel says "No problems found in 6 walls and 1 rooms. Also checked: 1 slab and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance." with 0 findings
+  ok   desktop-1280x800 S6 the-arithmetic-finds-the-shared-volume-the-observation-rests-on: 2 pairs with shared strips in plan: 0.60 m2, 0.59 m2
+  ok   desktop-1280x800 end no-browser-errors: no page errors or console errors
+q04-design-faults break-duplicate-test-off: CHECKS-FAILED; 9/14 checks pass (observations: 2)
+  FAIL desktop-1280x800 S3:the-four-kinds-are-listed
+  FAIL desktop-1280x800 S3:duplicate-names-both-walls-and-says-what-to-do
+  FAIL desktop-1280x800 S3:duplicate-numbers-equal-the-arithmetic
+  FAIL desktop-1280x800 S3:overlap-names-both-walls-and-the-length
+  FAIL desktop-1280x800 S3:overlap-numbers-equal-the-arithmetic

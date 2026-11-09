@@ -1,0 +1,16 @@
+U-06 fixes: the gates on the committed fix tree (2026-11-09 21:2x Brisbane), script chains/chain-u06fix-gates.sh, run by chains/chain-u06fix-final.sh phase 3.
+commit under test: 2fc69edee9182ddedfa646bdcd8d6081394a323a (feature/fix-u06-touch-1108, on the integration tip 79c416509); git status under src and scripts: clean (src/styles.css restored by sha256 after the swap runs: d504f43f58d5).
+npx tsc --noEmit                         exit 0
+node scripts/run-src-tests.mjs           exit 0: 16 batches, 6391 tests, 6390 pass, 0 fail, 1 skipped, 0 cancelled (touchTargets.test.ts is registered already: no new suite path, manifest untouched)
+planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industries, public-assets, coordination, workflows, validate)   exit 0: 70 tests, 70 pass, 0 fail
+npm run build                            exit 0 (.vercel removed afterwards)
+Not run: the Q-02 smoke gate (90 screens); the native shutdown gate; any real device.
+The gates after merging the integration tip 1a85fd352 (wave 124) and proof-expiry on the committed tip follow below.
+
+After merging the integration tip 1a85fd352 (wave 124; only two construction files changed under src, none of mine), commit de6f6d172cf56d682547dade11e8ae26bb4fa99b (the merge; chains/chain-u06mrg-gates.sh, the same script with its log names changed):
+npx tsc --noEmit                         exit 0
+node scripts/run-src-tests.mjs           exit 0: 16 batches, 6394 tests, 6393 pass, 0 fail, 1 skipped, 0 cancelled
+planning suites                          exit 0: 70 tests, 70 pass, 0 fail
+npm run build                            exit 0 (.vercel removed afterwards)
+node scripts/proof-expiry.mjs --register on the same commit (expiry.txt): 25 verified rows: 25 current, 0 expired, 0 unpinned; 75 ticked rows outside the pricing-rows package: 75 current, 0 expired.
+The browser runs are pinned at 2fc69edee on the base 79c416509; the merge brought no change to any file they read.
