@@ -1,7 +1,7 @@
 # Q-09 Jurisdiction and edition register: "Every compliance claim identifies applicable published criteria." Analysis: a whole-product claim scan, what the guard really covers, a rendered-text crawl of the nine worksheets, expected-red runs (wk-r14, 2026-11-10)
 
 PROOF AND ANALYSIS ONLY. No source, register, manifest, package.json or older harness was edited; the thirteen temporary source changes (ten planted claims, three breaks) were restored byte for byte (blob hashes in `tests/plant-claims.json` and `browser-new/q09-breaks-result.json`) and never committed.
-Branch `feature/proof-q09-1110` in my clone `C:/repos/xray-engine-w-services`, from integration tip `7a1a75860`. Dev server 127.0.0.1:8121, headless Chromium, desktop 1280x800 and tablet 834x1112 (phone 390x844 a look only), real clicks, one browser job at a time. No clone, no install.
+Branch `feature/proof-q09-1110` in my clone `C:/repos/xray-engine-w-services`, from integration tip `7a1a75860`, merged with `f19b975e3` before the delivery (that merge changed only CSS and a contrast test; the journey was run again on the merged tree: `browser-new/q09-rendered-claims-merged-tip.json`, 10 of 10 checks, and the fire suite 18 of 18). Dev server 127.0.0.1:8121, headless Chromium, desktop 1280x800 and tablet 834x1112 (phone 390x844 a look only), real clicks, one browser job at a time. No clone, no install.
 
 ## 1. Short answer
 
