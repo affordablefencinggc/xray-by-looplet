@@ -1,5 +1,5 @@
 // COPY of proof/growth/2026-11-09-q04-model-geometry-analysis/browser-new/q04-design-faults-journey.mjs, changed in ONE place: stage S6. Before the wall-solids fix S6 was an observation that the panel said nothing about two overlaps off one line;
-// after the fix S6 is five checks that the panel lists both with the numbers of the arithmetic written in this file. Stages S1 to S5 are unchanged (their checks are the evidence that the fix left every older finding alone).
+// after the fix S6 is five checks (with a reload between the restore and the read) that the panel lists both with the numbers of the arithmetic written in this file. Stages S1 to S5 are unchanged (their checks are the evidence that the fix left every older finding alone).
 // Q-04 "Model geometry validation": "Invalid solids, overlaps and missing faces are detected and explained."
 // Synthetic designs with faults the loader ACCEPTS are put into the app through the real Restore control (a file chooser and the Confirm button), then Checks > Review issues is read:
 // the kinds of finding, the elements named, the numbers quoted (against arithmetic written HERE from the fixture's own numbers, not read from the app) and the instruction each one gives.
@@ -188,6 +188,7 @@ async function walkOne(browser, vp, evidence) {
     // ---------------------------------------------------------------- S6 (changed after the wall-solids fix) overlaps off one line: before the fix an observation that the panel said nothing, now two findings with the arithmetic's numbers
     await gotoDesign(page);
     await restoreDesign(page, "q04-offset-overlap.json");
+    await reloadApp(page); // a reload between putting the design in and reading the check (added with the fix: the first run of the new S6 read the panel without one)
     await openReview(page); await showPanel(page);
     const offset = await readPanel(page), strips = sharedStrips(OFFSET.walls);
     record("S6", "the-arithmetic-finds-the-shared-volume-the-findings-rest-on", strips.length === 2 && strips.every((s) => s.sharedM2InPlan > 0.5), `${strips.length} pairs with shared strips in plan: ${strips.map((s) => m2(s.sharedM2InPlan) + " m2 over " + Math.round(s.lengthMm) + " mm").join(", ")}`);
