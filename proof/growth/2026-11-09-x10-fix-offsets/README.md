@@ -82,6 +82,6 @@ None new from this fix. One for the chief, not the owner: whether to extend the 
 
 ## Expiry
 
-Filled in by the follow-up commit below the code (see the delivery message and `git log` for the committed tip).
+`node scripts/proof-expiry.mjs --register` and `node scripts/proof-expiry.mjs` on the committed tip `49373b8b7` (the newest integration tip `4b5e8333b` fetched and merged; `git fetch` showed nothing newer): both report "25 verified rows: 25 current, 0 expired, 0 unpinned. 33 partial rows with a pinned proof: 2 fresh, 31 stale"; `--register` also reports "75 ticked rows outside the pricing-rows package: 75 current, 0 expired, 0 name no code commit, 0 list no files, 0 name a commit this repository does not have". Nothing expires: the three source files this fix touches are named by no ticked row. A README-only commit follows this one, which changes no code.
 
 Pin: Code commit `4621786b892fb4f898f3aa3ce446e4dfc5cd07a2`. Code: `src/lib/secretBoundary.ts`; `src/lib/secretBoundary.test.ts`; `src/lib/minimaxAi.server.test.ts`. Re-proof: proof/growth/2026-11-09-x10-fix-offsets/README.md.
