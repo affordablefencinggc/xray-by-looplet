@@ -8,3 +8,11 @@
   .workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar { justify-content: flex-start; }
   .workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar .workspace-report-problem { margin-right: 0; }
 }
+
+/* Narrow-width follow-up (F9 and F10 of the U-05 fixes). At 940 px and under, the Takeoff and Settings columns hold a block that cannot shrink (min-height: 100%, workspacePanels.css) in a column that does not scroll at tablet
+   width, so the closed strip lay wholly below the viewport, out of reach of a touch, and an opened strip grew downward past the edge with its toggle under the closed Live assistant launcher, where a tap could not close it. The strip is pinned
+   to the bottom of its column: always in view, and an opened strip grows upward over the content, as it already did on Drawings. Where the content already leaves room (Drawings and the other screens) the strip is at the bottom anyway and
+   the rule changes nothing. Its selector is one class more specific than workspacePanels.css's `position: relative` for the strip. 940 px is the tablet bottom row's own breakpoint (workspace-shell.css). */
+@media (max-width: 940px) {
+  .workspace-rails .studio-main > .workspace-diagnostics { position: sticky; bottom: 0; z-index: 6; }
+}

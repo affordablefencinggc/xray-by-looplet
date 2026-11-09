@@ -149,7 +149,7 @@ test("desktop: the closed diagnostics strip keeps its toggle beside 'Report a pr
 test("the clearance rules start where the launcher's desktop block starts and only touch the closed strip", () => {
   assert.match(css("./assistantPanel.css"), /@media \(min-width: 941px\) \{\s*\.live-assistant:not\(\.is-open\) \{/, "the launcher's desktop block starts at 941px");
   const source = css("./diagnosticsToggleClearance.css");
-  assert.equal([...source.matchAll(/@media /g)].length, 1, "one media block");
+  assert.deepEqual([...source.matchAll(/@media ([^{]+) {/g)].map((m) => m[1]), ["(min-width: 941px)", "(max-width: 940px)"], "two media blocks: the desktop clearance and the narrow pin, nothing else");
   for (const rule of rulesIn(blockOf(source, "@media (min-width: 941px)").text)) {
     for (const selector of rule.selectors) assert.ok(selector.startsWith('.workspace-rails .workspace-diagnostics[data-expanded="false"]'), `${selector} is scoped to the closed strip`);
   }
@@ -168,4 +168,26 @@ test("styles.css imports the clearance sheet among its imports, before any rule"
   assert.ok(at >= 0, "imported");
   const firstRule = styles.search(/^[^@\s/][^\n]*\{/m);
   assert.ok(at < firstRule, "an @import must come before the first rule or the browser ignores it");
+});
+
+// Narrow-width follow-up to the U-05 fixes (2026-11-10), F9 + F10: on tablet and phone widths the Takeoff and Settings columns hold a content block that cannot shrink (min-height: 100%) in a column that cannot scroll at tablet width, so the closed
+// diagnostics strip lay wholly below the viewport (y 1112 of 1112 px), out of reach of a touch, and the opened strip grew DOWNWARD past the edge with its toggle under the closed Live assistant launcher: a tap could not close it. The strip is now pinned
+// to the bottom of its column (position: sticky; bottom: 0), so it is always in view and an opened strip grows upward, as it already did on Drawings. New rules in the same new sheet; WorkspaceDiagnostics.tsx and the sheets that own the strip and the launcher are not edited.
+const PIN_SELECTOR = ".workspace-rails .studio-main > .workspace-diagnostics";
+
+test("narrow: the diagnostics strip is pinned to the bottom of its column", () => {
+  const rules = rulesIn(blockOf(css("./diagnosticsToggleClearance.css"), "@media (max-width: 940px)").text);
+  const pin = rules.find((r) => r.selectors.includes(PIN_SELECTOR));
+  assert.ok(pin, "the pin rule exists inside the max-width: 940px block");
+  assert.match(pin.body, /position:\s*sticky;/);
+  assert.match(pin.body, /bottom:\s*0;/);
+  assert.match(pin.body, /z-index:\s*\d+;/);
+});
+
+test("the narrow pin uses the tablet bottom row's own breakpoint and beats the strip's position: relative", () => {
+  assert.match(css("./workspace-shell.css"), /@media \(max-width: 940px\) \{\s*\.workspace-diagnostics-bar \{[^}]*padding-right: 50%/, "the tablet bottom row is at 940px and under");
+  const owner = css("./workspacePanels.css");
+  const relative = [...owner.matchAll(/([^{}]+)\{[^{}]*position:\s*relative;[^{}]*margin-top:\s*auto;[^{}]*\}/g)].map((m) => m[1].trim());
+  assert.ok(relative.length >= 1, "workspacePanels.css gives the strip position: relative");
+  for (const selector of relative) assert.ok(specificity(PIN_SELECTOR) > specificity(selector), `${PIN_SELECTOR} (${specificity(PIN_SELECTOR)}) beats ${selector} (${specificity(selector)})`);
 });
