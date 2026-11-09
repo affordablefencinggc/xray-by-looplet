@@ -1,0 +1,90 @@
+✔ small Design workspace text meets AA 4.5:1 on its own background (2.3985ms)
+✔ the evidence surface label uses the muted ink, not the pale blue meant for dark panels (0.5395ms)
+✔ a focused resize handle shows a 3px bar (0.8972ms)
+✔ the 3px focus bar is declared after the 1px hover hairline so it is the one that shows (0.6906ms)
+✔ the resize hint and the collapsed-row caption are not dimmed by opacity (1.4872ms)
+✔ the two hint texts keep their size and their muted ink (0.9233ms)
+✔ forced colors: the current tab, the current sub-tab and the pressed skin choice get a Highlight frame (0.877ms)
+✔ forced colors: the frame leaves the size of the control and its focus ring alone (0.7409ms)
+✔ forced colors: the frame is only in the forced-colors block, so normal colours keep their look (0.5717ms)
+✔ desktop: the closed diagnostics strip keeps its toggle beside 'Report a problem', clear of the launcher (0.6409ms)
+✔ the clearance rules start where the launcher's desktop block starts and only touch the closed strip (1.0402ms)
+✔ the clearance rule for the report button is more specific than the rule that right-aligns the toggle (0.7893ms)
+✔ styles.css imports the clearance sheet among its imports, before any rule (0.2371ms)
+✔ narrow: the diagnostics strip is pinned to the bottom of its column (0.5092ms)
+✔ the narrow pin uses the tablet bottom row's own breakpoint and beats the strip's position: relative (4.0746ms)
+✔ phone: the closed strip's two buttons are compacted so the toggle clears the launcher (0.9796ms)
+✔ the phone compaction only touches the closed strip and is more specific than the rules it replaces (2.5568ms)
+✔ tablet: while the Settings panel is open the strip stops at the panel's left edge (0.8651ms)
+✔ the Settings width rule follows the panel's own width variable and the 760 px point where the panel goes full width (0.7376ms)
+✖ F12: styles.css imports the plan toolbar sheet among its imports, before any rule (0.6453ms)
+✖ F12: on a portrait tablet the plan preview on Design fits the room the column has left (0.2154ms)
+✔ F12: the rule is stronger than the two rules it replaces, and both are still there (0.826ms)
+✖ F12: the 1155 px ground still holds: two uncalibrated banners, a 5 px toolbar offset, a 45 px strip row (0.8524ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 20
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 115.4296
+
+✖ failing tests:
+
+test at src\studio\focusContrast.test.ts:251:1
+✖ F12: styles.css imports the plan toolbar sheet among its imports, before any rule (0.6453ms)
+  AssertionError [ERR_ASSERTION]: imported
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/focusContrast.test.ts:254:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\focusContrast.test.ts:259:1
+✖ F12: on a portrait tablet the plan preview on Design fits the room the column has left (0.2154ms)
+  Error: ENOENT: no such file or directory, open 'C:\repos\xray-engine-w-editor\src\studio\planToolbarReach.css'
+      at readFileSync (node:fs:484:20)
+      at css (file:///C:/repos/xray-engine-w-editor/src/studio/focusContrast.test.ts:6:31)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/focusContrast.test.ts:260:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    errno: -4058,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: 'C:\\repos\\xray-engine-w-editor\\src\\studio\\planToolbarReach.css'
+  }
+
+test at src\studio\focusContrast.test.ts:279:1
+✖ F12: the 1155 px ground still holds: two uncalibrated banners, a 5 px toolbar offset, a 45 px strip row (0.8524ms)
+  AssertionError [ERR_ASSERTION]: exactly two banners: if they are merged or one is added, re-derive 1155 with proof/growth/2026-11-10-f12-analysis/probe/toolbar-reach.mjs and change it here and in the sheet
+  
+  4 !== 2
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/focusContrast.test.ts:283:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
