@@ -49,6 +49,11 @@ function makeRecorder(evidence, walk, lookOnly) {
   };
 }
 const observe = (evidence, walk, stage, id, data, says) => { evidence.observations.push({ viewport: walk.name, stage, id, data, says }); console.log(`  obs  ${walk.name} ${stage} ${id}: ${says}`); };
+// A viewport capture with the export list scrolled into view (an element capture lets the sticky bottom bar cover the rows).
+async function listShot(page, evidence, walk, name) {
+  await log(page).locator("li").last().scrollIntoViewIfNeeded(); await page.waitForTimeout(500);
+  await shot(page, evidence, walk, name, null);
+}
 async function shot(page, evidence, walk, name, locator) {
   const file = `${walk.name}-${name}.png`, path = join(shotDir, file);
   const bytes = locator ? await locator.screenshot({ path }) : await page.screenshot({ path, fullPage: false });
@@ -83,7 +88,7 @@ async function walkOne(browser, vp, evidence) {
     record("S2", "the-recorded-size-is-the-size-of-the-downloaded-bytes", entry1?.bytes === m1.bytes.length, `recorded ${entry1?.bytes} bytes; the file is ${m1.bytes.length}`);
     let list = await rows(page);
     record("S2", "the-page-shows-that-hash-and-says-current", list.length === 1 && list[0].sha === sha(m1.bytes).slice(0, 12) && list[0].state === "current", `the page lists "${list[0]?.kind}" ${list[0]?.sha}, state ${list[0]?.state}`);
-    await shot(page, evidence, walk, "S2-export-list", log(page));
+    await listShot(page, evidence, walk, "S2-export-list");
 
     // ---------------------------------------------------------------- S3 a reload: the list and the stored record are the same bytes
     await reloadApp(page); await openEvidence(page);
@@ -112,7 +117,7 @@ async function walkOne(browser, vp, evidence) {
     record("S5", "the-newest-entry-is-current-and-the-earlier-two-are-unchanged", e5.length === 3 && e5[0].sha256 === sha(m3.bytes) && e5[1].sha256 === sha(m2.bytes) && e5[2].sha256 === sha(m1.bytes), `entry hashes ${e5.map((e) => String(e.sha256).slice(0, 8)).join(", ")}`);
     list = await rows(page);
     record("S5", "the-page-says-current-for-the-newest-only", list.length === 3 && list[0].state === "current" && list[1].state === "out-of-date" && list[2].state === "out-of-date", `states: ${list.map((r) => r.state).join(", ")}`);
-    await shot(page, evidence, walk, "S5-three-exports", log(page));
+    await listShot(page, evidence, walk, "S5-three-exports");
 
     // ---------------------------------------------------------------- S6 a file that was changed after it was downloaded no longer matches its recorded hash (the app has no verify control; the log is the stamp)
     const flipped = Buffer.from(m1.bytes); flipped[Math.floor(flipped.length / 2)] ^= 0x01;
