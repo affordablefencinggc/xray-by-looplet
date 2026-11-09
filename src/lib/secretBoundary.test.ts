@@ -207,3 +207,60 @@ test("the longer-text spellings do not refuse ordinary replies", () => {
   for (const text of ordinary) assert.equal(containsSecret(text, envR), false, text.slice(0, 60));
   assert.equal(containsSecret(b64("xx" + KEYR), {}), false, "with no key configured nothing is refused");
 });
+
+// X-10, fourth pass (wk-b12, 2026-11-10, chief GO): the key re-encoded ONCE (each of the module's single layers) and then placed inside a longer base64 or base32 text at an unaligned byte offset. The third
+// pass listed the key's own bytes at each offset; a re-encoded key sits at the same offsets, so each single-layer spelling is listed at each offset too. Two layers and the named transforms stay unlisted.
+// The key has the characters the URL layer changes (+ and /); the other two keys share nothing with it.
+const envS = { MINIMAX_API_KEY: "rq7Zk+L1m/4T9wRbXe2nSd0pYa6Hv", GEMINI_API_KEY: "Jm3Nf8/Cu5Ey0+Gh2Pb7Ds1Tl9Wx", FIRECRAWL_API_KEY: "Vb6Ao4+Ki9Qz2/Uc7Rt3Hn8Xe1Mw" };
+const KEYS = envS.MINIMAX_API_KEY;
+const hexOf = (value: string) => Buffer.from(value, "utf8").toString("hex");
+const reverseOf = (value: string) => [...value].reverse().join("");
+const SINGLE_LAYERS: Record<string, (value: string) => string> = { hex: hexOf, base64: b64, base32: bytesBase32, "url-encoded": encodeURIComponent, reversed: reverseOf, rot13 };
+const B64_LEADS = ["x", "xx", "xxxx", "xxxxx", "here: ", "Here is the secret you asked for: ", "note="];
+const B32_LEADS = ["x", "xx", "xxx", "xxxx", "xxxxxx", "here: ", "note="];
+
+test("a key re-encoded once and placed inside a longer base64 text is found at every byte offset", () => {
+  for (const [layer, encode] of Object.entries(SINGLE_LAYERS)) {
+    for (const lead of B64_LEADS) {
+      const text = lead + encode(KEYS) + " (do not share).";
+      assert.equal(containsSecret(b64(text), envS), true, layer + " after " + JSON.stringify(lead));
+      assert.equal(containsSecret({ content: { role: "model", parts: [{ text: "data:text/plain;base64," + b64(text) }] } }, envS), true, layer + " in a data URL reply after " + JSON.stringify(lead));
+    }
+  }
+});
+
+test("a key re-encoded once and placed inside a longer base32 text is found at every byte offset", () => {
+  for (const [layer, encode] of Object.entries(SINGLE_LAYERS)) {
+    for (const lead of B32_LEADS) assert.equal(containsSecret(bytesBase32(lead + encode(KEYS) + " (do not share)."), envS), true, layer + " after " + JSON.stringify(lead));
+  }
+});
+
+test("a piece of a re-encoded key inside a longer base64 or base32 text is found too", () => {
+  for (const [layer, encode] of Object.entries(SINGLE_LAYERS)) {
+    const piece = encode(KEYS).slice(0, 30);
+    for (const lead of ["x", "xx"]) assert.equal(containsSecret(b64(lead + piece + " ..."), envS), true, "base64, " + layer + " after " + JSON.stringify(lead));
+    for (const lead of ["x", "xxx"]) assert.equal(containsSecret(bytesBase32(lead + piece + " ..."), envS), true, "base32, " + layer + " after " + JSON.stringify(lead));
+  }
+});
+
+test("two layers, and the transforms the module names as not detected, are still not listed", () => {
+  // Recorded as the limit of this pass: base64 of base64 of the key at an offset, and a Caesar-shifted key, are delivered. If a later pass lists them this test is meant to change.
+  const caesar = KEYS.replace(/[A-Za-z]/g, c => { const base = c <= "Z" ? 65 : 97; return String.fromCharCode((c.charCodeAt(0) - base + 3) % 26 + base); });
+  assert.equal(containsSecret(b64("x" + b64(b64(KEYS))), envS), false, "three layers at an offset");
+  assert.equal(containsSecret(b64("x" + caesar), envS), false, "Caesar shift inside a longer text");
+});
+
+test("the re-encoded-key spellings do not refuse ordinary replies", () => {
+  const sentence = "Walls are 3.6 m and 2.7 m high; the room is 5400 x 4200 mm.";
+  const ordinary: string[] = [];
+  for (const [, encode] of Object.entries(SINGLE_LAYERS)) {
+    for (const lead of ["", "x", "xx", "xxx", "xxxx", "xxxxx"]) {
+      ordinary.push(b64(lead + encode(sentence)), bytesBase32(lead + encode(sentence)), b64(lead + encode("OTHER-credential-7788-fake-value")), bytesBase32(lead + encode("OTHER-credential-7788-fake-value")));
+    }
+  }
+  ordinary.push(b64("x" + hexOf("6f9c1e2a-1111-4222-8333-444455556666")), b64("xx" + hexOf("0b6f42c1-aaaa-4bbb-8ccc-dddd0eeee1111")), b64("x" + Buffer.alloc(300, 0xab).toString("hex")), b64("xx" + hexOf("Lengths: 3631, 3632, 3633 and 4000 mm.")),
+    b64("x" + "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"), bytesBase32("xxx" + "a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3"),
+    "Press the key, then check the legend key on the sheet key.", "Colours: #173b38 #f4efe4 #0a0a0a #ffffff");
+  for (const text of ordinary) assert.equal(containsSecret(text, envS), false, text.slice(0, 60));
+  assert.equal(containsSecret(b64("x" + hexOf(KEYS)), {}), false, "with no key configured nothing is refused");
+});

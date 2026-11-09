@@ -1,0 +1,150 @@
+ok status keeps the credential private and web access operator opt-in (0.7521ms)
+ok an unconfigured provider refuses before any request is attempted (0.54ms)
+ok the request carries bearer auth, the model and the system instruction (17.6748ms)
+ok tool declarations become OpenAI-style function tools (0.9754ms)
+ok a returned tool call becomes a functionCall the app already understands (1.3995ms)
+ok an undeclared tool call is refused rather than executed (0.4779ms)
+ok unparseable tool arguments degrade to an empty object, not a thrown request (0.5227ms)
+ok an HTTP error names the provider and maps 429 to 429 (0.5035ms)
+ok a failure reported inside a 200 response is not treated as success (0.8775ms)
+ok a truncated reply is refused with a message that says nothing was executed (0.5605ms)
+ok grounded web search is refused rather than answered without sources (0.2314ms)
+ok overlapping turns are refused so provider quota is not doubled (0.9034ms)
+ok an aborted request never reaches the provider (0.2952ms)
+ok images are marked as unsent rather than silently dropped (2.1608ms)
+ok M3 receives source and captured tool pixels after paired tool receipts (0.5015ms)
+ok tool calls and their results pair up even when the contract carries no id (0.0956ms)
+ok an empty reply still produces valid content rather than an invalid part (0.0425ms)
+ok reasoning blocks are removed so the user never reads the model thinking aloud (0.0494ms)
+ok a reply cut off inside its own reasoning yields no answer rather than leaking the thought (0.0893ms)
+ok a tool call still arrives when the text was only reasoning (0.0719ms)
+ok removing a reasoning block never joins the words on either side of it (0.094ms)
+ok a lone closing tag is treated as the end of reasoning, not shown as a bare tag (0.0395ms)
+ok two unopened reasoning segments leave neither a stray tag nor the reasoning behind it (0.0292ms)
+ok a key echoed in the reply text, a tool argument or an error status message never reaches the browser (2.3075ms)
+ok another provider's key in a MiniMax reply is refused too (0.9132ms)
+ok X-10 second pass: a MiniMax reply that spaces out, splits or partly sends the key is refused, in the text and in a tool argument (1.6777ms)
+ok X-10 second pass: a MiniMax reply that cuts the key into short pieces across tool arguments is refused (0.2966ms)
+ok a MiniMax reply passes on prompt and completion tokens only when they add up to its reported total (0.8953ms)
+ok a MiniMax outage or dropped connection is marked retryable; a refusal, a rate limit or a bad answer is not (1.074ms)
+ok a malformed MiniMax answer or a body that is not UTF-8 is not marked retryable; a dropped connection still is (0.5443ms)
+ok X-11: the output limit the app sends for a capped request reaches the provider as max_tokens (0.5925ms)
+ok X-10 third pass: a MiniMax reply that carries the key inside a longer base64 or base32 text is refused, in the text and in a tool argument (2.5472ms)
+FAIL X-10 fourth pass: a MiniMax reply that carries the key re-encoded once inside a longer base64 or base32 text is refused, in the text and in a tool argument (1.4116ms)
+ok the plain key and its common re-encodings are all recognised (2.2345ms)
+ok every configured provider key is checked, not only the one in use (0.0851ms)
+ok ordinary text, an unset key and a too-short value are not treated as secrets (0.5301ms)
+ok redaction removes every spelling and leaves the rest of the text (1.4735ms)
+ok a key cut across two fields of a reply is found by reading the fields as one stream (0.4083ms)
+ok a key cut into small pieces in order, across tool arguments, is still found (0.2939ms)
+ok separators, spacing, case and look-alike letters do not hide a key (0.4022ms)
+ok a second layer of encoding does not hide a key (0.3784ms)
+ok a digest of the key is treated as a fingerprint of it and refused (0.1925ms)
+ok a long enough piece of a key is refused wherever it sits; a short one is not (0.2233ms)
+ok a key cut into two pieces and sent in the other order is found by its pieces (0.2458ms)
+ok ordinary replies, identifiers and hashes are not mistaken for a key (0.3248ms)
+ok a redacted provider message that still carries disguised key material is replaced whole (0.1467ms)
+ok checking a two-megabyte reply stays fast (270.7388ms)
+ok pieces dealt round-robin into the same field of several records are found by field (0.4107ms)
+ok ordinary number lists are not mistaken for a piece of a key (0.4556ms)
+ok a run of digits alone is not a piece of a key, even from the key's own hex (0.2964ms)
+ok a key inside a longer text that is base64 encoded is found at every byte offset (0.7681ms)
+ok a key inside a longer text that is base32 encoded is found at every byte offset (0.2053ms)
+ok a key inside a longer binary payload (an image text chunk) is found at every byte offset (0.1527ms)
+ok a piece of a key inside a longer base64 text is found too (0.0674ms)
+ok the longer-text spellings do not refuse ordinary replies (0.1659ms)
+FAIL a key re-encoded once and placed inside a longer base64 text is found at every byte offset (1.0996ms)
+FAIL a key re-encoded once and placed inside a longer base32 text is found at every byte offset (0.1847ms)
+FAIL a piece of a re-encoded key inside a longer base64 or base32 text is found too (0.138ms)
+ok two layers, and the transforms the module names as not detected, are still not listed (0.1069ms)
+ok the re-encoded-key spellings do not refuse ordinary replies (3.7747ms)
+info tests 60
+info suites 0
+info pass 56
+info fail 4
+info cancelled 0
+info skipped 0
+info todo 0
+info duration_ms 788.2644
+
+FAIL failing tests:
+
+test at src\lib\minimaxAi.server.test.ts:350:1
+FAIL X-10 fourth pass: a MiniMax reply that carries the key re-encoded once inside a longer base64 or base32 text is refused, in the text and in a tool argument (1.4116ms)
+  AssertionError [ERR_ASSERTION]: text: eDcwNzI2OTc2NjE3NDY1MmQ3
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/lib/minimaxAi.server.test.ts:363:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\secretBoundary.test.ts:222:1
+FAIL a key re-encoded once and placed inside a longer base64 text is found at every byte offset (1.0996ms)
+  AssertionError [ERR_ASSERTION]: hex after "x"
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/lib/secretBoundary.test.ts:226:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\secretBoundary.test.ts:232:1
+FAIL a key re-encoded once and placed inside a longer base32 text is found at every byte offset (0.1847ms)
+  AssertionError [ERR_ASSERTION]: hex after "x"
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/lib/secretBoundary.test.ts:234:42)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\secretBoundary.test.ts:238:1
+FAIL a piece of a re-encoded key inside a longer base64 or base32 text is found too (0.138ms)
+  AssertionError [ERR_ASSERTION]: base64, hex after "x"
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/lib/secretBoundary.test.ts:241:44)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
