@@ -1,12 +1,18 @@
 import "./exportLog.css";
-import { useEffect, useState } from "react";
+import "./worksheetTakeoffDrift.css";
+import { useEffect, useMemo, useState } from "react";
 import { useStudio } from "./store";
 import { loadArchitect } from "./architect/persistence";
-import { readPriceBooks } from "./pricing/priceBooks";
+import { priceBookKey, readPriceBooks } from "./pricing/priceBooks";
 import { EXPORT_KIND_LABEL, exportStatus, readExportLog, readSignOff, saveSignOff, signOffStatus, type ExportBasis, type ExportEntry } from "./exportLog";
 import { EXPORT_LOGGED_EVENT } from "./exportLogBrowser";
 import { readIndustryDraftLibrary } from "./industries/draftStorage.ts";
 import { ConsistencyPanel } from "./ConsistencyPanel";
+import { useSourceModelParts } from "./SourceModelPartsContext.tsx";
+import { withModelWallOffers } from "./pricing/takeoffQuantities.ts";
+import { shownQuantity } from "./pricing/typedRateUnits.ts";
+import { useUnitSystem } from "./units";
+import { takeoffOffersWhenReady, worksheetDriftNote, worksheetTakeoffDrift } from "./worksheetTakeoffDrift.ts";
 
 function storage(): Storage | null { try { return typeof localStorage === "undefined" ? null : localStorage; } catch { return null; } }
 
@@ -24,6 +30,16 @@ export function ExportLogPanel() {
   try { if (store) { const d = loadArchitect(projectId, store); revisions.design = d.blocked ? null : d.value.revision; } } catch { /* stays unknown */ }
   try { if (store) { const b = readPriceBooks(store, projectId); revisions["price-books"] = b.blocked ? null : b.value.revision; } } catch { /* stays unknown */ }
   try { if (store) { const drafts = readIndustryDraftLibrary(projectId); revisions["electrical-drafts"] = drafts?.drafts.electrical?.revision ?? 0; } } catch { /* stays unknown */ }
+  // Q-07: a worksheet export that is Current holds the worksheet as it is now; say when the takeoff has moved since the worksheet was priced. A note only: the export's own state stays the price-book revision's to say.
+  const job = useStudio(s => s.job), hydrated = useStudio(s => s.persistenceHydrated), planProject = useStudio(s => s.activePlanProjectId), planBinary = useStudio(s => s.activePlanBinary), documentState = useStudio(s => s.assetReadiness.document.state);
+  const units = useUnitSystem(), model = useSourceModelParts().current;
+  // the saved price books are read every render (as the revision above is), but parsed again only when their saved text has changed
+  const booksRaw = (() => { try { return store ? store.getItem(priceBookKey(projectId)) : null; } catch { return null; } })();
+  const books = useMemo(() => { try { const read = store && booksRaw !== null ? readPriceBooks(store, projectId) : null; return read && !read.blocked ? read.value : null; } catch { return null; } }, [store, projectId, booksRaw]);
+  const drift = useMemo(() => {
+    const offers = takeoffOffersWhenReady(job, { persistenceHydrated: hydrated, activePlanProjectId: planProject, activePlanBinary: planBinary ? { documentId: planBinary.documentId, sha256: planBinary.sha256 } : null, documentState });
+    return worksheetTakeoffDrift(books, offers ? withModelWallOffers(offers, model) : null);
+  }, [books, job, hydrated, planProject, planBinary, documentState, model]);
   const stale = entries.filter(e => exportStatus(e, revisions).state === "out-of-date").length;
   const unsigned = entries.filter(e => !e.signOff).length;
   const signOff = readSignOff(store, projectId);
@@ -51,9 +67,11 @@ export function ExportLogPanel() {
       <p>{entries.length ? `${entries.length} recorded. ${stale ? `${stale} out of date: the source changed after ${stale === 1 ? "it was" : "they were"} made.` : "All current."}${unsigned ? ` ${unsigned} without a professional sign-off.` : ""}` : "Nothing exported yet. Files you export (takeoff CSVs, the evidence manifest, drawing sheet PDFs, the priced worksheet, architectural design files, and electrical summary pages, CSVs and JSON) are listed here with the revision they were made from."}</p>
       {entries.length > 0 && <ul>{entries.map(entry => {
         const status = exportStatus(entry, revisions), sign = signOffStatus(entry);
+        const driftNote = worksheetDriftNote(drift, entry, status.state, (quantity, unit) => shownQuantity(quantity, unit, units));
         return <li key={entry.id} data-export-state={status.state}>
           <strong>{EXPORT_KIND_LABEL[entry.kind]}</strong> <code>{entry.filename}</code> | {entry.at.slice(0, 16).replace("T", " ")} UTC | SHA-256 <code>{entry.sha256.slice(0, 12)}</code>
           <br /><span className={`export-status export-status-${status.state}`}>{status.text}</span>
+          {driftNote && <><br /><span className="export-takeoff-drift" role="status" data-export-takeoff-drift={drift.state}>{driftNote}</span></>}
           <br /><span className={`export-signoff export-signoff-${sign.state}`} data-signoff-state={sign.state}>{sign.text}</span>
         </li>;
       })}</ul>}

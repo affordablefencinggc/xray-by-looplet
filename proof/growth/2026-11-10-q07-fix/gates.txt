@@ -1,0 +1,6 @@
+Q-07 fix A: gates on commit 62c6b58ac (the source commits are 271f3170e and 969878a2d; the integration tip underneath is bcc4fc12c, wave 150, still the newest tip when the gates ran; nothing under src changed after 969878a2d), 2026-11-11
+tsc --noEmit: exit 0
+node scripts/run-src-tests.mjs: exit 0; 6497 tests, 6496 pass, 0 fail, 1 skipped (the chief's wave 150 count was 6480; +17 = the new suite; all 17 new test names found passing by exact name). The new suite src/studio/worksheetTakeoffDrift.test.ts was added to scripts/src-test-files.json for the run ONLY from a saved copy; the manifest was restored and is identical to HEAD (git diff --quiet): the chief registers the suite.
+planning suites (the list in NEXT-CHAT-HANDOVER.md): exit 0; 70 tests, 70 pass, 0 fail
+npm run build: exit 0 (DATABASE_URL not set message is the migrate step skipping; .vercel removed afterwards)
+git status --short -- src scripts after the gates: clean
