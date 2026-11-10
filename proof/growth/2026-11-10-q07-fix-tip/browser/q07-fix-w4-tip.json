@@ -1,0 +1,201 @@
+{
+  "schema": "xray.q07.fix-w4/v1",
+  "tag": "tip",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-11-10T14:18:48.851Z",
+  "runs": [
+    {
+      "viewport": "desktop-1280x800",
+      "edit": "drag",
+      "projectId": "q07-fix-1794320351050",
+      "checks": [
+        {
+          "id": "A1 line priced from the takeoff says it matches",
+          "ok": true,
+          "detail": "Quantity from the takeoff item Measured wall A; it still matches."
+        },
+        {
+          "id": "A2 the worksheet CSV is listed Current with no drift note (nothing is behind)",
+          "ok": true,
+          "detail": "[{\"state\":\"current\",\"kind\":\"Priced worksheet (CSV)\",\"note\":null}]"
+        },
+        {
+          "id": "A3 the edit shortened the run (drag)",
+          "ok": true,
+          "detail": "run A 5 m -> 3.997353513345923 m, job revision 1 -> 2"
+        },
+        {
+          "id": "A4 the worksheet line says the takeoff moved (existing behaviour)",
+          "ok": true,
+          "detail": "The takeoff now says 4 m for Measured wall A; this line is priced at 5 m. Update to 4 m Keep my quantity"
+        },
+        {
+          "id": "N1 the Current worksheet export carries the note, and is still listed Current",
+          "ok": false,
+          "detail": "[{\"state\":\"current\",\"kind\":\"Priced worksheet (CSV)\",\"note\":null}]"
+        },
+        {
+          "id": "N2 the consistency panel has a worksheet section marked differ with one finding, and the headline counts one disagreement",
+          "ok": false,
+          "detail": "section null; headline Nothing found out of step between the saved records. This compares the design, its material register lines, the latest issued drawing set and issued quotes with each other. It does not look inside exported files, and it cannot see a file that another program changed."
+        },
+        {
+          "id": "A5 Review quote for issue refuses while the line is behind (existing behaviour)",
+          "ok": true,
+          "detail": "The takeoff changed after this line was priced (Measured wall A). Open Estimate > Priced worksheet and update it to the takeoff quantity, then prepare the quote. || The takeoff changed after this line was priced (Measured wall A). Open Estimate > Priced worksheet and update it to the takeoff quantity, then prepare the quote."
+        },
+        {
+          "id": "A6 a second export has the same bytes as the first (the line still holds 5 m)",
+          "ok": true,
+          "detail": "2eda42187531 vs 2eda42187531"
+        },
+        {
+          "id": "N6 an Out of date export gets no note while the worksheet is behind: the newest is Current with the note, the two before it are Out of date with none",
+          "ok": false,
+          "detail": "[[\"current\",null],[\"out-of-date\",null],[\"out-of-date\",null]]"
+        },
+        {
+          "id": "N3 after Update the new export is Current with no note, the three earlier are Out of date with no note, the section reads agree and the headline is the old sentence",
+          "ok": false,
+          "detail": "list [[\"current\",null],[\"out-of-date\",null],[\"out-of-date\",null],[\"out-of-date\",null]]; section undefined; headline Nothing found out of step between the saved records. This compares the design, its material register lines, the latest issued drawing set and issued quotes with each other. It does not look inside exported files, and it cannot see a file that another program changed."
+        },
+        {
+          "id": "N4 when the takeoff cannot be read the note says Cannot check and never match or current",
+          "ok": false,
+          "detail": "note ; headline Nothing found out of step between the saved records. This compares the design, its material register lines, the latest issued drawing set and issued quotes with each other. It does not look inside exported files, and it cannot see a file that another program changed."
+        },
+        {
+          "id": "N5 a line priced from the 3D model while the model is closed says Cannot check, naming the 3D model (a seeded link, the plan file restored first)",
+          "ok": false,
+          "detail": "edited true; note ; section undefined undefined"
+        },
+        {
+          "id": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "facts": {
+        "dragFrom": [
+          758,
+          324
+        ],
+        "dragTo": [
+          683,
+          324
+        ],
+        "runBefore": {
+          "label": "Measured wall A",
+          "lengthM": 5,
+          "revision": 1
+        },
+        "runAfter": {
+          "label": "Measured wall A",
+          "lengthM": 3.997353513345923,
+          "revision": 2
+        },
+        "section": null,
+        "headline": "Nothing found out of step between the saved records. This compares the design, its material register lines, the latest issued drawing set and issued quotes with each other. It does not look inside exported files, and it cannot see a file that another program changed."
+      },
+      "browserErrors": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "edit": "drag",
+      "projectId": "q07-fix-1794320524914",
+      "checks": [
+        {
+          "id": "A1 line priced from the takeoff says it matches",
+          "ok": true,
+          "detail": "Quantity from the takeoff item Measured wall A; it still matches."
+        },
+        {
+          "id": "A2 the worksheet CSV is listed Current with no drift note (nothing is behind)",
+          "ok": true,
+          "detail": "[{\"state\":\"current\",\"kind\":\"Priced worksheet (CSV)\",\"note\":null}]"
+        },
+        {
+          "id": "A3 the edit shortened the run (drag)",
+          "ok": true,
+          "detail": "run A 5 m -> 3.996150911018277 m, job revision 1 -> 2"
+        },
+        {
+          "id": "A4 the worksheet line says the takeoff moved (existing behaviour)",
+          "ok": true,
+          "detail": "The takeoff now says 4 m for Measured wall A; this line is priced at 5 m. Update to 4 m Keep my quantity"
+        },
+        {
+          "id": "N1 the Current worksheet export carries the note, and is still listed Current",
+          "ok": false,
+          "detail": "[{\"state\":\"current\",\"kind\":\"Priced worksheet (CSV)\",\"note\":null}]"
+        },
+        {
+          "id": "N2 the consistency panel has a worksheet section marked differ with one finding, and the headline counts one disagreement",
+          "ok": false,
+          "detail": "section null; headline Nothing found out of step between the saved records. This compares the design, its material register lines, the latest issued drawing set and issued quotes with each other. It does not look inside exported files, and it cannot see a file that another program changed."
+        },
+        {
+          "id": "A5 Review quote for issue refuses while the line is behind (existing behaviour)",
+          "ok": true,
+          "detail": "The takeoff changed after this line was priced (Measured wall A). Open Estimate > Priced worksheet and update it to the takeoff quantity, then prepare the quote. || The takeoff changed after this line was priced (Measured wall A). Open Estimate > Priced worksheet and update it to the takeoff quantity, then prepare the quote."
+        },
+        {
+          "id": "A6 a second export has the same bytes as the first (the line still holds 5 m)",
+          "ok": true,
+          "detail": "61eaa7110add vs 61eaa7110add"
+        },
+        {
+          "id": "N6 an Out of date export gets no note while the worksheet is behind: the newest is Current with the note, the two before it are Out of date with none",
+          "ok": false,
+          "detail": "[[\"current\",null],[\"out-of-date\",null],[\"out-of-date\",null]]"
+        },
+        {
+          "id": "N3 after Update the new export is Current with no note, the three earlier are Out of date with no note, the section reads agree and the headline is the old sentence",
+          "ok": false,
+          "detail": "list [[\"current\",null],[\"out-of-date\",null],[\"out-of-date\",null],[\"out-of-date\",null]]; section undefined; headline Nothing found out of step between the saved records. This compares the design, its material register lines, the latest issued drawing set and issued quotes with each other. It does not look inside exported files, and it cannot see a file that another program changed."
+        },
+        {
+          "id": "N4 when the takeoff cannot be read the note says Cannot check and never match or current",
+          "ok": false,
+          "detail": "note ; headline Nothing found out of step between the saved records. This compares the design, its material register lines, the latest issued drawing set and issued quotes with each other. It does not look inside exported files, and it cannot see a file that another program changed."
+        },
+        {
+          "id": "N5 a line priced from the 3D model while the model is closed says Cannot check, naming the 3D model (a seeded link, the plan file restored first)",
+          "ok": false,
+          "detail": "edited true; note ; section undefined undefined"
+        },
+        {
+          "id": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "facts": {
+        "dragFrom": [
+          676,
+          452
+        ],
+        "dragTo": [
+          572,
+          452
+        ],
+        "runBefore": {
+          "label": "Measured wall A",
+          "lengthM": 5,
+          "revision": 1
+        },
+        "runAfter": {
+          "label": "Measured wall A",
+          "lengthM": 3.996150911018277,
+          "revision": 2
+        },
+        "section": null,
+        "headline": "Nothing found out of step between the saved records. This compares the design, its material register lines, the latest issued drawing set and issued quotes with each other. It does not look inside exported files, and it cannot see a file that another program changed."
+      },
+      "browserErrors": []
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-11-10T14:24:40.655Z",
+  "failures": 12
+}
