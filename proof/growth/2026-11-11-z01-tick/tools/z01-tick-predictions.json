@@ -1,0 +1,34 @@
+{
+  "schema": "xray.z01.tick-predictions/v1",
+  "writtenBeforeAnyRedRun": "2026-11-11, worker wk-t14z. Written from reading scripts/source-identity.mjs and scripts/build-identity.mjs at the integration tip bcc4fc12c, before any red run of this package. Each mutant is ONE textual change served to node by tools/z01-mutant-loader.mjs (a module customization hook); no file on disk is edited. A run that comes out differently stays a miss in the result.",
+  "mutants": {
+    "commit": {
+      "claim": "commit",
+      "file": "scripts/source-identity.mjs",
+      "from": "git([\"rev-parse\", \"HEAD\"]).trim()",
+      "to": "git([\"rev-parse\", \"HEAD~1\"]).trim()",
+      "why": "the record names the parent commit instead of the one the tree is at",
+      "target": "built-clean",
+      "predictedRed": ["commit", "baked"]
+    },
+    "untracked": {
+      "claim": "dirty diff",
+      "file": "scripts/source-identity.mjs",
+      "from": "\"--untracked-files=all\"",
+      "to": "\"--untracked-files=no\"",
+      "why": "the record leaves untracked files out of the dirty diff",
+      "target": "built-dirty",
+      "predictedRed": ["count", "hash", "paths", "baked"],
+      "roundtripPredictedRed": ["count", "hash", "paths", "files"]
+    },
+    "artifact": {
+      "claim": "artifact hashes",
+      "file": "scripts/build-identity.mjs",
+      "from": "return { sha256: createHash(\"sha256\").update(bytes).digest(\"hex\") };",
+      "to": "return { sha256: createHash(\"sha256\").update(bytes.subarray(0, 65536)).digest(\"hex\") };",
+      "why": "the record hashes only the first 64 KiB of each artifact",
+      "target": "built-clean",
+      "predictedRed": ["artifacts", "digest", "verify"]
+    }
+  }
+}

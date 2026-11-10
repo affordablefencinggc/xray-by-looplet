@@ -1,0 +1,12 @@
+ok   commit   the record's commit is the scratch repository's HEAD
+ok   count    the record counts the changed files the independent measurer found
+ok   hash     the record's diff SHA-256 is the independent measurer's
+ok   kept     the changes file beside the record hashes to the recorded diff SHA-256
+ok   paths    the record names the same changed paths and statuses the independent measurer found
+ok   diff     the changes file starts with the tree's own git diff, byte for byte
+ok   verify   verify accepts the record and finds its changes file matching
+ok   clean    a record of a clean checkout names no changes and leaves no changes file
+ok   rebuilt  a clean checkout of the recorded commit plus the kept changes measures as the recorded identity
+ok   files    every changed file in the rebuilt tree equals the original, and the deleted file is gone
+ok   tamper   one changed byte in the kept changes makes verify fail
+PASS: failed [] -> C:\repos\xray-engine-w-lifecycle\proof\growth\2026-11-11-z01-tick\tools\z01-roundtrip.json

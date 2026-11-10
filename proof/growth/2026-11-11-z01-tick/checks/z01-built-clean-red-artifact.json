@@ -1,0 +1,164 @@
+{
+  "schema": "xray.z01.tick-build/v1",
+  "phase": "built-clean",
+  "expectRed": "artifact",
+  "startedAt": "2026-11-10T14:59:44.808Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "headNow": "fd8248b2f8110a212f878e90be1b070bbf5d6355",
+  "record": "node_modules/.cache/w-tmp/z01-tick/red-artifact/build-identity.json",
+  "recordSource": {
+    "commit": "fd8248b2f8110a212f878e90be1b070bbf5d6355",
+    "changedFiles": 0,
+    "diffSha256": null,
+    "changes": []
+  },
+  "recordFiles": 250,
+  "recordBytes": 332212546,
+  "recordArtifactsSha256": "67cffb49d31d66da81513acc07959b9612130b5246d82cc566e8f2d6718a8a1f",
+  "treeAtBuildStart": {
+    "commit": "fd8248b2f8110a212f878e90be1b070bbf5d6355",
+    "changedFiles": 0,
+    "diffSha256": null,
+    "entries": [],
+    "measuredAt": "2026-11-10T14:57:35.532Z"
+  },
+  "treeNow": {
+    "commit": "fd8248b2f8110a212f878e90be1b070bbf5d6355",
+    "changedFiles": 0,
+    "diffSha256": null
+  },
+  "predictedRed": [
+    "artifacts",
+    "digest",
+    "verify"
+  ],
+  "checks": [
+    {
+      "id": "tree",
+      "name": "the tree is still the one measured when the build started",
+      "ok": true,
+      "detail": {
+        "ok": true
+      }
+    },
+    {
+      "id": "commit",
+      "name": "the record's commit is the commit the tree was at when the build started",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "record": "fd8248b2f8110a212f878e90be1b070bbf5d6355",
+        "tree": "fd8248b2f8110a212f878e90be1b070bbf5d6355"
+      }
+    },
+    {
+      "id": "count",
+      "name": "the record counts the changed files the independent measurer found",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "record": 0,
+        "tree": 0
+      }
+    },
+    {
+      "id": "hash",
+      "name": "the record's diff SHA-256 is the independent measurer's (null for a clean tree)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "record": null,
+        "tree": null
+      }
+    },
+    {
+      "id": "paths",
+      "name": "the record names the changed paths and statuses the independent measurer found",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "want": [],
+        "got": []
+      }
+    },
+    {
+      "id": "kept",
+      "name": "a clean record names no changes file and none lies beside it",
+      "ok": true,
+      "detail": {
+        "ok": true
+      }
+    },
+    {
+      "id": "baked",
+      "name": "the built client code carries the record's commit",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "withCommit": [
+          "functions/__server.func/_ssr/routes-00zFe1SM.mjs",
+          "static/assets/routes-B3uwr__5.js"
+        ],
+        "withDiff": []
+      }
+    },
+    {
+      "id": "artifacts",
+      "name": "every output file, hashed by this file's own walk, has the record's path, size and SHA-256 (and the same count and total bytes)",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "files": 250,
+        "bytes": 332212546,
+        "missing": [],
+        "extra": [],
+        "differ": [
+          "functions/__server.func/_libs/@modelcontextprotocol/sdk+[...].mjs",
+          "functions/__server.func/_libs/@tanstack/react-router+[...].mjs",
+          "functions/__server.func/_libs/@tanstack/router-core+[...].mjs",
+          "functions/__server.func/_libs/node-fetch.mjs",
+          "functions/__server.func/_libs/pako+pdf-lib__fontkit.mjs",
+          "functions/__server.func/_libs/pdf-lib.mjs",
+          "functions/__server.func/_libs/pdf-lib__standard-fonts.mjs",
+          "functions/__server.func/_libs/pdfjs-dist.mjs",
+          "functions/__server.func/_libs/three.mjs",
+          "functions/__server.func/_libs/xlsx.mjs"
+        ],
+        "differCount": 119
+      }
+    },
+    {
+      "id": "digest",
+      "name": "one SHA-256 over the list (path, size, hash per line), computed here, equals the record's artifactsSha256",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "mine": "03ed6bc364add7305890d7db801587f92b813532ea697579a723f9745bcbc05c"
+      }
+    },
+    {
+      "id": "verify",
+      "name": "the project's own verify finds the output identical to the record and its changes file clean",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "exit": 1,
+        "identical": false,
+        "changes": "clean",
+        "counts": {
+          "missing": 0,
+          "extra": 0,
+          "changed": 119
+        }
+      }
+    }
+  ],
+  "failed": [
+    "artifacts",
+    "digest",
+    "verify"
+  ],
+  "result": "RED AS PREDICTED",
+  "finishedAt": "2026-11-10T14:59:56.028Z"
+}
