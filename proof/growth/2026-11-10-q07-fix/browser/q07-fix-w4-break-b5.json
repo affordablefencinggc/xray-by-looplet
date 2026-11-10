@@ -1,0 +1,121 @@
+{
+  "schema": "xray.q07.fix-w4/v1",
+  "tag": "break-b5",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-11-10T13:08:24.804Z",
+  "runs": [
+    {
+      "viewport": "desktop-1280x800",
+      "edit": "drag",
+      "projectId": "q07-fix-1794316109926",
+      "checks": [
+        {
+          "id": "A1 line priced from the takeoff says it matches",
+          "ok": true,
+          "detail": "Quantity from the takeoff item Measured wall A; it still matches."
+        },
+        {
+          "id": "A2 the worksheet CSV is listed Current with no drift note (nothing is behind)",
+          "ok": true,
+          "detail": "[{\"state\":\"current\",\"kind\":\"Priced worksheet (CSV)\",\"note\":null}]"
+        },
+        {
+          "id": "A3 the edit shortened the run (drag)",
+          "ok": true,
+          "detail": "run A 5 m -> 3.997353513345923 m, job revision 1 -> 2"
+        },
+        {
+          "id": "A4 the worksheet line says the takeoff moved (existing behaviour)",
+          "ok": true,
+          "detail": "The takeoff now says 4 m for Measured wall A; this line is priced at 5 m. Update to 4 m Keep my quantity"
+        },
+        {
+          "id": "N1 the Current worksheet export carries the note, and is still listed Current",
+          "ok": true,
+          "detail": "[{\"state\":\"current\",\"kind\":\"Priced worksheet (CSV)\",\"note\":{\"kind\":\"behind\",\"text\":\"The takeoff has changed since this worksheet was priced: 1 of 1 linked line is out of date. Measured wall A is priced at 5 m; the takeoff now says 4 m. Open Estimate > Priced worksheet to update it. This file holds the old quantity.\"}}]"
+        },
+        {
+          "id": "N2 the consistency panel has a worksheet section marked differ with one finding, and the headline counts one disagreement",
+          "ok": true,
+          "detail": "section {\"status\":\"differ\",\"text\":\"Priced worksheet and the takeoff 1 of 1 priced line is out of date with the takeoff. A quote is refused until they are updated; the worksheet CSV and XLSX exports hold the old quantity. Measured wall A is priced at 5 m; the takeoff now says 4 m.\",\"findings\":1}; headline 1 disagreement found between the saved records. This compares the design, its material register lines, the latest "
+        },
+        {
+          "id": "A5 Review quote for issue refuses while the line is behind (existing behaviour)",
+          "ok": true,
+          "detail": "The takeoff changed after this line was priced (Measured wall A). Open Estimate > Priced worksheet and update it to the takeoff quantity, then prepare the quote. || The takeoff changed after this line was priced (Measured wall A). Open Estimate > Priced worksheet and update it to the takeoff quantity, then prepare the quote."
+        },
+        {
+          "id": "A6 a second export has the same bytes as the first (the line still holds 5 m)",
+          "ok": true,
+          "detail": "f532a8de7723 vs f532a8de7723"
+        },
+        {
+          "id": "N6 an Out of date export gets no note while the worksheet is behind: the newest is Current with the note, the two before it are Out of date with none",
+          "ok": true,
+          "detail": "[[\"current\",\"behind\"],[\"out-of-date\",null],[\"out-of-date\",null]]"
+        },
+        {
+          "id": "N3 after Update the new export is Current with no note, the three earlier are Out of date with no note, the section reads agree and the headline is the old sentence",
+          "ok": true,
+          "detail": "list [[\"current\",null],[\"out-of-date\",null],[\"out-of-date\",null],[\"out-of-date\",null]]; section agree; headline Nothing found out of step between the saved records. This compares the design, its material register lines, the latest issued drawing set and issued quotes with each other. It also compares the priced worksheet with the takeoff. It does not look inside exported files, and it cannot see a file that another p"
+        },
+        {
+          "id": "N4 when the takeoff cannot be read the note says Cannot check and never match or current",
+          "ok": false,
+          "detail": "note ; headline Nothing found out of step between the saved records. This compares the design, its material register lines, the latest issued drawing set and issued quotes with each other. It also compares the priced worksheet with the takeoff. It does not look inside exported files, and it cannot see a file that another program changed."
+        },
+        {
+          "id": "N5 a line priced from the 3D model while the model is closed says Cannot check, naming the 3D model (a seeded link, the plan file restored first)",
+          "ok": true,
+          "detail": "edited true; note Cannot check 1 line priced from the 3D model while the model is not open: open Visualise to check it.; section unknown Priced worksheet and the takeoff Cannot check every line of the worksheet against the takeoff: 1 line priced from the 3D model while the model is not open. Cann"
+        },
+        {
+          "id": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "facts": {
+        "dragFrom": [
+          758,
+          324
+        ],
+        "dragTo": [
+          683,
+          324
+        ],
+        "runBefore": {
+          "label": "Measured wall A",
+          "lengthM": 5,
+          "revision": 1
+        },
+        "runAfter": {
+          "label": "Measured wall A",
+          "lengthM": 3.997353513345923,
+          "revision": 2
+        },
+        "section": {
+          "status": "differ",
+          "text": "Priced worksheet and the takeoff 1 of 1 priced line is out of date with the takeoff. A quote is refused until they are updated; the worksheet CSV and XLSX exports hold the old quantity. Measured wall A is priced at 5 m; the takeoff now says 4 m.",
+          "findings": 1
+        },
+        "headline": "1 disagreement found between the saved records. This compares the design, its material register lines, the latest issued drawing set and issued quotes with each other. It also compares the priced worksheet with the takeoff. It does not look inside exported files, and it cannot see a file that another program changed."
+      },
+      "browserErrors": []
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-11-10T13:09:20.356Z",
+  "failures": 1,
+  "break": {
+    "id": "b5",
+    "what": "the takeoff is read even when the drawing is not open and verified",
+    "rewrittenServed": 1,
+    "failedChecks": [
+      "N4"
+    ],
+    "expectedRed": [
+      "N4"
+    ]
+  }
+}

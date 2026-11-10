@@ -1,0 +1,123 @@
+{
+  "schema": "xray.q07.export-staleness/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-11-10T13:15:15.370Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e14-cost-control/fixtures/e14-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "after exporting the takeoff summary it is listed as current with its SHA-256",
+      "file": "runs/desktop-1280x800/01-export-listed-current.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 86954,
+      "sha256": "8ac4e51181f739260a995399fc9569d2d761ac4d312595298a207abdb7d2a248"
+    },
+    {
+      "kind": "after another edit the export is marked out of date",
+      "file": "runs/desktop-1280x800/02-export-out-of-date.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 87850,
+      "sha256": "27f7b4986c2620ca7d6c0485907bafd2ddc5e3d43bbc9cae9ea5d4c7e6c56cbc"
+    },
+    {
+      "kind": "the sheet PDF is out of date after a design edit while the project-record exports are not",
+      "file": "runs/desktop-1280x800/03-sheet-pdf-out-of-date-manifest-current.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 97041,
+      "sha256": "2a54ddd3463137bb19c9b1f4a8cb6fece72b1342c368a301f0d015829714d604"
+    },
+    {
+      "kind": "after exporting the takeoff summary it is listed as current with its SHA-256",
+      "file": "runs/tablet-834x1112/01-export-listed-current.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 88003,
+      "sha256": "15636a7823f3428a08a9bfd69b7fc1fc82b920a4a36e9f348eca04f80656f9fb"
+    },
+    {
+      "kind": "after another edit the export is marked out of date",
+      "file": "runs/tablet-834x1112/02-export-out-of-date.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 90941,
+      "sha256": "18c4700e8b061514a4c43a4c914187a7441f620064837af972b09940106c64b6"
+    },
+    {
+      "kind": "the sheet PDF is out of date after a design edit while the project-record exports are not",
+      "file": "runs/tablet-834x1112/03-sheet-pdf-out-of-date-manifest-current.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106178,
+      "sha256": "634a4b41e89aaddb0a7e2109b55bc6dadd7ecc24ccab3c543966dfbb88191e51"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "9426611aa0278b3834bda14312c270c409607a88",
+    "subject": "proof(Q-07 fix): source-break runner with the expected-red tests written before its first run",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "export listed": "current; SHA-256 prefix matches the downloaded file",
+        "marked out of date": "after one more edit the earlier export says Out of date with both revisions",
+        "export again": "new export current, earlier one still out of date",
+        "sheet pdf and manifest": "PDF out of date after a design edit; manifest still current",
+        "reload": "list survives a reload"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "export listed": "current; SHA-256 prefix matches the downloaded file",
+        "marked out of date": "after one more edit the earlier export says Out of date with both revisions",
+        "export again": "new export current, earlier one still out of date",
+        "sheet pdf and manifest": "PDF out of date after a design edit; manifest still current",
+        "reload": "list survives a reload"
+      }
+    }
+  ],
+  "finishedAt": "2026-11-10T13:16:53.250Z"
+}

@@ -28,7 +28,7 @@ const breakId = argv.find((a) => a.startsWith("--break="))?.slice(8) ?? "";
 // Deliberate breaks, by route override of the served module (no file of src/ is touched). Each rewrites ONE text of src/studio/worksheetTakeoffDrift.ts as Vite serves it, is counted per page, and the run refuses to call itself that break if nothing was rewritten.
 // The checks that must go red (and no others) are listed with it; the run exits 0 only when exactly those failed.
 const BREAKS = {
-  b1: { what: "no note for a worksheet that is behind (the behind branch of worksheetDriftNote switched off)", find: 'if (drift.state === "behind") {', replace: "if (false) {", all: false, red: ["N1"] },
+  b1: { what: "no note for a worksheet that is behind (the behind branch of worksheetDriftNote switched off)", find: 'if (drift.state === "behind") {', replace: "if (false) {", all: false, red: ["N1", "N6"] }, // my first expectation was N1 alone; N6 also asserts the note on the newest export, so it goes red too (the first run, break-b1, is kept as it ran)
   b2: { what: "the note also given to Out of date exports (the Current-only rule removed)", find: 'status !== "current"', replace: "false", all: false, red: ["N6"] },
   b3: { what: "the headline ignores the worksheet's lines", find: '(drift.state === "behind" ? drift.behind.length : 0)', replace: "0", all: false, red: ["N2"] },
   b4: { what: "a worksheet that matches is not reported as agree", find: 'status: "agree",', replace: 'status: "none",', all: false, red: ["N3"] },
@@ -180,6 +180,7 @@ for (const vp of VIEWPORTS) {
   const n4words = ws4?.note?.text ?? "";
   const head4 = await headline();
   check("N4 when the takeoff cannot be read the note says Cannot check and never match or current", binary && ws4?.note?.kind === "cannot-check" && /Cannot check this worksheet against the takeoff/.test(n4words) && !/match|current|up to date/i.test(n4words) && /^Nothing found out of step between the saved records, but the priced worksheet could not be checked against the takeoff\./.test(head4 ?? ""), `note ${n4words}; headline ${head4}`);
+  await page.locator("[data-export-takeoff-drift]").first().scrollIntoViewIfNeeded().catch(() => {});
   await shot("n4-cannot-check-takeoff-unavailable");
   // N5 a line linked to the 3D model while the model is closed (the saved link edited in storage: a seeded state); the plan file is available again first
   const restored = await store((u) => { u.setState({ activePlanBinary: globalThis.__q07PlanBinary }); return Boolean(u.getState().activePlanBinary); });
@@ -189,6 +190,7 @@ for (const vp of VIEWPORTS) {
   const ws5 = list.filter((e) => /Priced worksheet \(CSV\)/.test(e.kind));
   const n5 = ws5[0]?.note?.text ?? "", sec5 = await worksheetSection();
   check("N5 a line priced from the 3D model while the model is closed says Cannot check, naming the 3D model (a seeded link, the plan file restored first)", restored && edited && ws5[0]?.state === "current" && ws5[0]?.note?.kind === "cannot-check" && /Cannot check 1 line priced from the 3D model while the model is not open: open Visualise to check it\./.test(n5) && !/match|current|up to date/i.test(n5.replace(/ The other .*$/, "")) && sec5?.status === "unknown", `edited ${edited}; note ${n5}; section ${sec5?.status} ${sec5?.text?.slice(0, 160)}`);
+  await page.locator("[data-export-takeoff-drift]").first().scrollIntoViewIfNeeded().catch(() => {});
   await shot("n5-cannot-check-model-closed");
   run.browserErrors = errors; out.browserErrors.push(...errors.map((x) => vp.name + ": " + x));
   check("no browser errors", errors.length === 0, errors.join(" || "));
