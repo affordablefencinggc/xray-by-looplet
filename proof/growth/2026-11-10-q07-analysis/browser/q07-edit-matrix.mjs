@@ -13,11 +13,9 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright";
-import { SEED as SEED_FULL } from "../../2026-10-22-e08-e09-build-up/browser/seed-source.mjs";
-// CORRECTION (said in the README): my first run of the shared seed threw a ZodError at appendPriceBookRevision (Invalid UUID at books[0].id) because I passed it a supplier id that is not a UUID; the e08/e09 harness passes a UUID and the seed is NOT stale (probe/seed-zod-error.mjs). This analysis needs only the two measured walls, so the seed is used with its price-book and QS-draft part cut out, from the "Exact CSV bytes" comment up to the "source binary" comment (both markers asserted). That cut was made on the wrong belief that the seed was stale; it is kept because the results were measured with it.
-const CUT_FROM = "  // Exact CSV bytes are parsed through the existing supplier import boundary.", CUT_TO = "  // The source binary is genuinely durable";
-if (!SEED_FULL.includes(CUT_FROM) || !SEED_FULL.includes(CUT_TO)) throw Error("seed markers missing: the shared seed changed");
-const SEED = SEED_FULL.slice(0, SEED_FULL.indexOf(CUT_FROM)) + "  const supplierHashes = [];" + String.fromCharCode(10) + SEED_FULL.slice(SEED_FULL.indexOf(CUT_TO));
+import { SEED } from "../../2026-10-22-e08-e09-build-up/browser/seed-source.mjs";
+// The shared SC-10 seed is used UNMODIFIED, with the supplier id the e08/e09 harness passes (a UUID). An earlier version of this script cut the seed's price-book and QS-draft part out because my first run threw a ZodError (Invalid UUID at books[0].id): I had passed a non-UUID supplier id, the seed is not stale (probe/seed-zod-error.mjs). The final runs use the full seed.
+const SUPPLIER_ID = "10000000-0000-4000-8000-000000000010";
 
 const here = import.meta.dirname;
 const argv = process.argv.slice(2);
@@ -50,7 +48,7 @@ for (const vp of VIEWPORTS) {
   await page.waitForSelector('[data-hydration-status="ready"]', { timeout: 120_000 });
   await page.waitForTimeout(2500);
   const projectId = "q07-matrix-" + Date.now();
-  await page.evaluate("(" + SEED + ")(" + JSON.stringify(projectId) + ",\"supplier-q07\",\"q07-matrix\")");
+  await page.evaluate("(" + SEED + ")(" + JSON.stringify(projectId) + "," + JSON.stringify(SUPPLIER_ID) + ",\"q07-matrix\")");
   await page.waitForTimeout(800);
   const run = { viewport: vp.name, projectId, phases: [] };
   out.runs.push(run);

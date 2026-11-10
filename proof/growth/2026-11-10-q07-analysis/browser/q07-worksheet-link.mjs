@@ -12,10 +12,9 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright";
-import { SEED as SEED_FULL } from "../../2026-10-22-e08-e09-build-up/browser/seed-source.mjs";
-const CUT_FROM = "  // Exact CSV bytes are parsed through the existing supplier import boundary.", CUT_TO = "  // The source binary is genuinely durable";
-if (!SEED_FULL.includes(CUT_FROM) || !SEED_FULL.includes(CUT_TO)) throw Error("seed markers missing: the shared seed changed");
-const SEED = SEED_FULL.slice(0, SEED_FULL.indexOf(CUT_FROM)) + "  const supplierHashes = [];" + String.fromCharCode(10) + SEED_FULL.slice(SEED_FULL.indexOf(CUT_TO));
+import { SEED } from "../../2026-10-22-e08-e09-build-up/browser/seed-source.mjs";
+// The shared SC-10 seed is used UNMODIFIED, with the supplier id the e08/e09 harness passes (a UUID). An earlier version of this script cut the seed's price-book and QS-draft part out because my first run threw a ZodError (Invalid UUID at books[0].id): I had passed a non-UUID supplier id, the seed is not stale (probe/seed-zod-error.mjs). The final runs use the full seed.
+const SUPPLIER_ID = "10000000-0000-4000-8000-000000000010";
 
 const here = import.meta.dirname;
 const argv = process.argv.slice(2);
@@ -25,7 +24,9 @@ const vpOnly = argv.find((a) => a.startsWith("--vp="))?.slice(5) ?? "";
 const capDir = join(here, `q07-worksheet-link-${tag}`); mkdirSync(capDir, { recursive: true });
 const NL = String.fromCharCode(10);
 const sha = (b) => createHash("sha256").update(b).digest("hex");
-const VIEWPORTS = [{ name: "desktop-1280x800", width: 1280, height: 800 }, { name: "tablet-834x1112", width: 834, height: 1112 }].filter((v) => !vpOnly || v.name.startsWith(vpOnly));
+// phone-390x844 is a plain viewport (mouse clicks, no touch emulation): a LOOK, as the multi-view-audit rule asks, not a touch proof. The default run (no --vp) is desktop and tablet only.
+const ALL_VIEWPORTS = [{ name: "desktop-1280x800", width: 1280, height: 800 }, { name: "tablet-834x1112", width: 834, height: 1112 }, { name: "phone-390x844", width: 390, height: 844 }];
+const VIEWPORTS = vpOnly ? ALL_VIEWPORTS.filter((v) => v.name.startsWith(vpOnly)) : ALL_VIEWPORTS.slice(0, 2);
 const out = { schema: "xray.q07.worksheet-link/v1", tag, baseUrl, startedAt: new Date().toISOString(), runs: [], browserErrors: [] };
 const browser = await chromium.launch({ headless: true });
 for (const vp of VIEWPORTS) {
@@ -38,7 +39,7 @@ for (const vp of VIEWPORTS) {
   await page.waitForSelector('[data-hydration-status="ready"]', { timeout: 120_000 });
   await page.waitForTimeout(2500);
   const projectId = "q07-worksheet-" + Date.now();
-  await page.evaluate("(" + SEED + ")(" + JSON.stringify(projectId) + ",\"supplier-q07\",\"q07-worksheet\")");
+  await page.evaluate("(" + SEED + ")(" + JSON.stringify(projectId) + "," + JSON.stringify(SUPPLIER_ID) + ",\"q07-worksheet\")");
   await page.waitForTimeout(800);
   const run = { viewport: vp.name, projectId, steps: {} }; out.runs.push(run);
   const goto = async (name) => { await page.getByRole("button", { name, exact: true }).first().click(); await page.waitForTimeout(1000); };
