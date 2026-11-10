@@ -1,0 +1,36 @@
+{
+  "schema": "xray.t14.tick-red-predictions/v1",
+  "writtenBeforeAnyRedRun": "2026-11-11, worker wk-t14z, from reading the transformed modules the dev server on port 8132 serves at bcc4fc12c and the unchanged harness t14-batch.mjs. Each break is ONE rewrite of ONE module, served to the page by browser/red-route.mjs through a Playwright route on every browser context; no file under src is edited. A scenario that comes out differently stays a miss in the result.",
+  "breaks": {
+    "undo": {
+      "claim": "one Undo restores all affected quantities and associations of a batch (session undo, owner answer 76)",
+      "module": "/src/studio/store.ts",
+      "from": "if (entry.takeoff) {",
+      "to": "if (false && entry.takeoff) {",
+      "why": "undo and redo skip the takeoff part of a history step (the same layer as the 2026-11-06 break B4, now served by route instead of edited in place)",
+      "predictedRed": {
+        "S2": "one-undo-restores-all-four-and-the-quantities",
+        "S3": "one-ctrl-z-unclassifies-both-and-leaves-the-assignments",
+        "S4": "window-twos-undo-gives-the-saved-state-back-exactly"
+      },
+      "predictedGreen": ["S1", "S5", "S6"]
+    },
+    "reload": {
+      "claim": "after a reload the saved work is exact (owner answer 76: the saved work must be exact after a reload)",
+      "module": "/src/studio/persistence.ts",
+      "from": "job: parseFencingJob(candidate),",
+      "to": "job: { ...parseFencingJob(candidate), takeoffAssignments: [] },",
+      "why": "the saved project is read back without its item assignments",
+      "predictedRed": {
+        "S1": "after-reload-5.00-m-and-the-assignment-kept",
+        "S2": "after-a-reload-the-batch-is-kept-exactly-and-there-is-nothing-to-undo",
+        "S4": "taking-over-shows-window-ones-batch-and-writes-nothing",
+        "S6": "after-a-reload-the-restored-state-is-kept"
+      },
+      "notPredicted": {
+        "S3": "its reload check compares the stored bytes only; red only if the app writes the loaded job back",
+        "S5": "the restore in a fresh profile may or may not read the job through loadFencingJob"
+      }
+    }
+  }
+}
