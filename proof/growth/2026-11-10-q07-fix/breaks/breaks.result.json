@@ -1,0 +1,312 @@
+{
+  "schema": "xray.q07-fix.breaks/v1",
+  "sourceHashes": {
+    "src/studio/worksheetTakeoffDrift.test.ts": "28c3b91a393c",
+    "src/studio/worksheetTakeoffDrift.ts": "a95e472890b8",
+    "src/studio/ExportLogPanel.tsx": "eda2fad57e98",
+    "src/studio/ConsistencyPanel.tsx": "1942eed476e5",
+    "src/studio/worksheetTakeoffDrift.css": "edffc5d2f90d",
+    "src/studio/Studio.tsx": "2fc8af0b8662"
+  },
+  "untouched": true,
+  "results": [
+    {
+      "name": "control: no change",
+      "tests": 17,
+      "failed": [],
+      "expectedRed": [],
+      "ok": true
+    },
+    {
+      "name": "a line that cannot be checked is counted as current",
+      "tests": 17,
+      "failed": [
+        "a line priced from the 3D model while the model is not open cannot be checked: it says so in words and is never called current",
+        "behind and unchecked together: the note says both"
+      ],
+      "expectedRed": [
+        "a line priced from the 3D model while the model is not open",
+        "behind and unchecked together"
+      ],
+      "ok": true
+    },
+    {
+      "name": "an unreadable takeoff is reported as current",
+      "tests": 17,
+      "failed": [
+        "when the takeoff itself cannot be read (the drawing is not open and verified) a linked worksheet cannot be checked",
+        "the headline counts the worksheet's lines as disagreements, keeps the old sentence when nothing is wrong, and names a part that could not be checked"
+      ],
+      "expectedRed": [
+        "when the takeoff itself cannot be read",
+        "the headline counts"
+      ],
+      "ok": true
+    },
+    {
+      "name": "a missing takeoff item is not counted as behind",
+      "tests": 17,
+      "failed": [
+        "a changed unit is behind too, and so is an item the takeoff no longer counts or holds for overlap review"
+      ],
+      "expectedRed": [
+        "a changed unit is behind too"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the note is given to exports that are not Current",
+      "tests": 17,
+      "failed": [
+        "the note belongs to worksheet exports that are Current, nothing else: other kinds, Out of date and Cannot tell entries get none"
+      ],
+      "expectedRed": [
+        "the note belongs to worksheet exports"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the XLSX is left out of the worksheet export kinds",
+      "tests": 17,
+      "failed": [
+        "when the takeoff itself cannot be read (the drawing is not open and verified) a linked worksheet cannot be checked",
+        "the note belongs to worksheet exports that are Current, nothing else: other kinds, Out of date and Cannot tell entries get none",
+        "the set of worksheet export kinds is exactly the kinds judged by the price-book revision, so a new one cannot be forgotten"
+      ],
+      "expectedRed": [
+        "the set of worksheet export kinds",
+        "the note belongs to worksheet exports",
+        "when the takeoff itself cannot be read"
+      ],
+      "ok": true
+    },
+    {
+      "name": "every behind line is named (no cap at three)",
+      "tests": 17,
+      "failed": [
+        "the export note: wording for one line and for many, names capped at three, in the unit the person reads"
+      ],
+      "expectedRed": [
+        "the export note: wording"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the note no longer says the file holds the old quantity",
+      "tests": 17,
+      "failed": [
+        "the export note: wording for one line and for many, names capped at three, in the unit the person reads"
+      ],
+      "expectedRed": [
+        "the export note: wording"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the note no longer tells where to update",
+      "tests": 17,
+      "failed": [
+        "the export note: wording for one line and for many, names capped at three, in the unit the person reads"
+      ],
+      "expectedRed": [
+        "the export note: wording"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the headline ignores the worksheet's lines",
+      "tests": 17,
+      "failed": [
+        "the headline counts the worksheet's lines as disagreements, keeps the old sentence when nothing is wrong, and names a part that could not be checked"
+      ],
+      "expectedRed": [
+        "the headline counts"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the headline does not mention a part that could not be checked",
+      "tests": 17,
+      "failed": [
+        "the headline counts the worksheet's lines as disagreements, keeps the old sentence when nothing is wrong, and names a part that could not be checked"
+      ],
+      "expectedRed": [
+        "the headline counts"
+      ],
+      "ok": true
+    },
+    {
+      "name": "a worksheet that matches is not reported as agree",
+      "tests": 17,
+      "failed": [
+        "the consistency section: one finding per line that is behind, an agree section when all match, none when nothing is linked"
+      ],
+      "expectedRed": [
+        "the consistency section"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the section says agree when the lines cannot be checked",
+      "tests": 17,
+      "failed": [
+        "a line priced from the 3D model while the model is not open cannot be checked: it says so in words and is never called current"
+      ],
+      "expectedRed": [
+        "a line priced from the 3D model while the model is not open"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the takeoff is read without the drawing's file loaded",
+      "tests": 17,
+      "failed": [
+        "the takeoff is read only when the drawing is open and verified, as Studio does for the priced worksheet"
+      ],
+      "expectedRed": [
+        "the takeoff is read only when"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the takeoff is read without checking the file's hash",
+      "tests": 17,
+      "failed": [
+        "the takeoff is read only when the drawing is open and verified, as Studio does for the priced worksheet"
+      ],
+      "expectedRed": [
+        "the takeoff is read only when"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the takeoff is read before the project has loaded",
+      "tests": 17,
+      "failed": [
+        "the takeoff is read only when the drawing is open and verified, as Studio does for the priced worksheet"
+      ],
+      "expectedRed": [
+        "the takeoff is read only when"
+      ],
+      "ok": true
+    },
+    {
+      "name": "Studio.tsx's own readiness guard changes (a sample drawing is no longer exempt)",
+      "tests": 17,
+      "failed": [
+        "the readiness rule is the one Studio.tsx uses for the priced worksheet (a change there shows up here)"
+      ],
+      "expectedRed": [
+        "the readiness rule is the one Studio.tsx uses"
+      ],
+      "ok": true
+    },
+    {
+      "name": "ExportLogPanel: the note's marker attribute removed",
+      "tests": 17,
+      "failed": [
+        "ExportLogPanel adds the note under a Current worksheet export and leaves the entry's own state alone"
+      ],
+      "expectedRed": [
+        "ExportLogPanel adds the note"
+      ],
+      "ok": true
+    },
+    {
+      "name": "ExportLogPanel: the entry's own state is overridden by the note",
+      "tests": 17,
+      "failed": [
+        "ExportLogPanel adds the note under a Current worksheet export and leaves the entry's own state alone"
+      ],
+      "expectedRed": [
+        "ExportLogPanel adds the note"
+      ],
+      "ok": true
+    },
+    {
+      "name": "ExportLogPanel: the 3D model's offers are no longer added",
+      "tests": 17,
+      "failed": [
+        "ExportLogPanel adds the note under a Current worksheet export and leaves the entry's own state alone"
+      ],
+      "expectedRed": [
+        "ExportLogPanel adds the note"
+      ],
+      "ok": true
+    },
+    {
+      "name": "ExportLogPanel: the stylesheet is not imported",
+      "tests": 17,
+      "failed": [
+        "the note's style sheet is imported by the Exports list and uses only colours the list already has"
+      ],
+      "expectedRed": [
+        "the note's style sheet"
+      ],
+      "ok": true
+    },
+    {
+      "name": "ConsistencyPanel: the worksheet section removed",
+      "tests": 17,
+      "failed": [
+        "ConsistencyPanel adds a worksheet section and keeps the headline's old sentences"
+      ],
+      "expectedRed": [
+        "ConsistencyPanel adds a worksheet section"
+      ],
+      "ok": true
+    },
+    {
+      "name": "ConsistencyPanel: the headline no longer uses the rule",
+      "tests": 17,
+      "failed": [
+        "ConsistencyPanel adds a worksheet section and keeps the headline's old sentences"
+      ],
+      "expectedRed": [
+        "ConsistencyPanel adds a worksheet section"
+      ],
+      "ok": true
+    },
+    {
+      "name": "ConsistencyPanel: the old sentence is lost",
+      "tests": 17,
+      "failed": [
+        "ConsistencyPanel adds a worksheet section and keeps the headline's old sentences"
+      ],
+      "expectedRed": [
+        "ConsistencyPanel adds a worksheet section"
+      ],
+      "ok": true
+    },
+    {
+      "name": "ConsistencyPanel: it no longer says it compares the worksheet",
+      "tests": 17,
+      "failed": [
+        "ConsistencyPanel adds a worksheet section and keeps the headline's old sentences"
+      ],
+      "expectedRed": [
+        "ConsistencyPanel adds a worksheet section"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the stylesheet uses a colour the Exports list does not have",
+      "tests": 17,
+      "failed": [
+        "the note's style sheet is imported by the Exports list and uses only colours the list already has"
+      ],
+      "expectedRed": [
+        "the note's style sheet"
+      ],
+      "ok": true
+    },
+    {
+      "name": "outcome by another route: a comment in the module reworded",
+      "tests": 17,
+      "failed": [],
+      "expectedRed": [],
+      "ok": true
+    }
+  ],
+  "allOk": true
+}

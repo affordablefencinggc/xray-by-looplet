@@ -1,0 +1,30 @@
+Q-07 fix A: breaks on purpose (the suite and all of src/ mirrored into a hidden folder inside the repository; the working tree untouched). Hashes at start: worksheetTakeoffDrift.test.ts 28c3b91a393c, worksheetTakeoffDrift.ts a95e472890b8, ExportLogPanel.tsx eda2fad57e98, ConsistencyPanel.tsx 1942eed476e5, worksheetTakeoffDrift.css edffc5d2f90d, Studio.tsx 2fc8af0b8662
+as expected | control: no change | 17 passed, 0 failed
+as expected | a line that cannot be checked is counted as current | 15 passed, 2 failed: a line priced from the 3D model while the model is n / behind and unchecked together: the note says both
+as expected | an unreadable takeoff is reported as current | 15 passed, 2 failed: when the takeoff itself cannot be read (the drawing  / the headline counts the worksheet's lines as disagre
+as expected | a missing takeoff item is not counted as behind | 16 passed, 1 failed: a changed unit is behind too, and so is an item the 
+as expected | the note is given to exports that are not Current | 16 passed, 1 failed: the note belongs to worksheet exports that are Curre
+as expected | the XLSX is left out of the worksheet export kinds | 14 passed, 3 failed: when the takeoff itself cannot be read (the drawing  / the note belongs to worksheet exports that are Curre / the set of worksheet export kinds is exactly the kin
+as expected | every behind line is named (no cap at three) | 16 passed, 1 failed: the export note: wording for one line and for many, 
+as expected | the note no longer says the file holds the old quantity | 16 passed, 1 failed: the export note: wording for one line and for many, 
+as expected | the note no longer tells where to update | 16 passed, 1 failed: the export note: wording for one line and for many, 
+as expected | the headline ignores the worksheet's lines | 16 passed, 1 failed: the headline counts the worksheet's lines as disagre
+as expected | the headline does not mention a part that could not be checked | 16 passed, 1 failed: the headline counts the worksheet's lines as disagre
+as expected | a worksheet that matches is not reported as agree | 16 passed, 1 failed: the consistency section: one finding per line that i
+as expected | the section says agree when the lines cannot be checked | 16 passed, 1 failed: a line priced from the 3D model while the model is n
+as expected | the takeoff is read without the drawing's file loaded | 16 passed, 1 failed: the takeoff is read only when the drawing is open an
+as expected | the takeoff is read without checking the file's hash | 16 passed, 1 failed: the takeoff is read only when the drawing is open an
+as expected | the takeoff is read before the project has loaded | 16 passed, 1 failed: the takeoff is read only when the drawing is open an
+as expected | Studio.tsx's own readiness guard changes (a sample drawing is no longer exempt) | 16 passed, 1 failed: the readiness rule is the one Studio.tsx uses for th
+as expected | ExportLogPanel: the note's marker attribute removed | 16 passed, 1 failed: ExportLogPanel adds the note under a Current workshe
+as expected | ExportLogPanel: the entry's own state is overridden by the note | 16 passed, 1 failed: ExportLogPanel adds the note under a Current workshe
+as expected | ExportLogPanel: the 3D model's offers are no longer added | 16 passed, 1 failed: ExportLogPanel adds the note under a Current workshe
+as expected | ExportLogPanel: the stylesheet is not imported | 16 passed, 1 failed: the note's style sheet is imported by the Exports li
+as expected | ConsistencyPanel: the worksheet section removed | 16 passed, 1 failed: ConsistencyPanel adds a worksheet section and keeps 
+as expected | ConsistencyPanel: the headline no longer uses the rule | 16 passed, 1 failed: ConsistencyPanel adds a worksheet section and keeps 
+as expected | ConsistencyPanel: the old sentence is lost | 16 passed, 1 failed: ConsistencyPanel adds a worksheet section and keeps 
+as expected | ConsistencyPanel: it no longer says it compares the worksheet | 16 passed, 1 failed: ConsistencyPanel adds a worksheet section and keeps 
+as expected | the stylesheet uses a colour the Exports list does not have | 16 passed, 1 failed: the note's style sheet is imported by the Exports li
+as expected | outcome by another route: a comment in the module reworded | 17 passed, 0 failed
+Source hashes at the end are the same as at the start: true
+ALL 27 runs as expected (the control passes 17 of 17; every break is caught by the tests named for it; the outcome-by-another-route run stays green)

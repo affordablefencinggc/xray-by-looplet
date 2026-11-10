@@ -23,12 +23,12 @@ const edit = (file, find, replace) => ({ file, find, replace });
 const breaks = [
   { name: "control: no change", changes: [], red: [] },
   { name: "a line that cannot be checked is counted as current", changes: [edit(MOD, 'if (state.state === "unchecked") unchecked++;', 'if (state.state === "unchecked") current++;')], red: [T.model, T.both] },
-  { name: "an unreadable takeoff is reported as current", changes: [edit(MOD, 'if (offers === null) return { state: "cannot-check", linked: linked.length, reason: "takeoff-unavailable", checked: 0 };', 'if (offers === null) return { state: "current", linked: linked.length };')], red: [T.unavailable] },
+  { name: "an unreadable takeoff is reported as current", changes: [edit(MOD, 'if (offers === null) return { state: "cannot-check", linked: linked.length, reason: "takeoff-unavailable", checked: 0 };', 'if (offers === null) return { state: "current", linked: linked.length };')], red: [T.unavailable, T.headline] }, // first run: the headline test also builds its cannot-check case from an unreadable takeoff, so it goes red too (my first list had T.unavailable only)
   { name: "a missing takeoff item is not counted as behind", changes: [edit(MOD, 'else behind.push({ lineId: line.id, label: state.label, unit: link.unit, was: link.quantity, now: null, why: "missing"', 'else if (false) behind.push({ lineId: line.id, label: state.label, unit: link.unit, was: link.quantity, now: null, why: "missing"')], red: [T.unit] },
   { name: "the note is given to exports that are not Current", changes: [edit(MOD, 'status !== "current"', "false")], red: [T.only] },
-  { name: "the XLSX is left out of the worksheet export kinds", changes: [edit(MOD, 'new Set(["priced-worksheet-csv", "priced-worksheet-xlsx"])', 'new Set(["priced-worksheet-csv"])')], red: [T.kinds, T.only] },
+  { name: "the XLSX is left out of the worksheet export kinds", changes: [edit(MOD, 'new Set(["priced-worksheet-csv", "priced-worksheet-xlsx"])', 'new Set(["priced-worksheet-csv"])')], red: [T.kinds, T.only, T.unavailable] }, // first run: the unreadable-takeoff test uses an XLSX entry, so it goes red too
   { name: "every behind line is named (no cap at three)", changes: [edit(MOD, "const MAX_NAMED = 3;", "const MAX_NAMED = 99;")], red: [T.words] },
-  { name: "the note no longer says the file holds the old quantity", changes: [edit(MOD, ' This file holds the old ${plural(n, "quantity", "quantities")}.', "")], red: [T.words, T.only] },
+  { name: "the note no longer says the file holds the old quantity", changes: [edit(MOD, ' This file holds the old ${plural(n, "quantity", "quantities")}.', "")], red: [T.words] }, // first run: the Current-only test checks that a note exists, not its words, so only the wording test goes red
   { name: "the note no longer tells where to update", changes: [edit(MOD, "Open Estimate > Priced worksheet to update", "Update")], red: [T.words] },
   { name: "the headline ignores the worksheet's lines", changes: [edit(MOD, '(drift.state === "behind" ? drift.behind.length : 0)', "0")], red: [T.headline] },
   { name: "the headline does not mention a part that could not be checked", changes: [edit(MOD, 'if (drift.state === "cannot-check") return `${base}${total ? ", and" : ", but"} the priced worksheet could not be checked against the takeoff.`;', "")], red: [T.headline] },
@@ -46,7 +46,7 @@ const breaks = [
   { name: "ConsistencyPanel: the headline no longer uses the rule", changes: [edit(CONSIST, "{consistencyHeadline(differing, drift)}", '{differing ? "x" : "Nothing found out of step between the saved records."}')], red: [T.consistPanel] },
   { name: "ConsistencyPanel: the old sentence is lost", changes: [edit(CONSIST, "This compares the design, its material register lines, the latest issued drawing set and issued quotes with each other.", "This compares things.")], red: [T.consistPanel] },
   { name: "ConsistencyPanel: it no longer says it compares the worksheet", changes: [edit(CONSIST, " It also compares the priced worksheet with the takeoff.", "")], red: [T.consistPanel] },
-  { name: "the stylesheet uses a colour the Exports list does not have", changes: [edit(CSS, "#7a2418", "#aa0000")], red: [T.style] },
+  { name: "the stylesheet uses a colour the Exports list does not have", changes: [edit(CSS, '[data-export-takeoff-drift="behind"] { color: #7a2418; }', '[data-export-takeoff-drift="behind"] { color: #aa0000; }')], red: [T.style] }, // first run stopped here: "#7a2418" is in the comment as well as the rule, so the first target was not unique (my runner's mistake)
   // the same outcome another way stays green
   { name: "outcome by another route: a comment in the module reworded", changes: [edit(MOD, "It reads nothing and writes nothing:", "It does not read or write anything:")], red: [] },
 ];
