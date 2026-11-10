@@ -1,0 +1,229 @@
+{
+  "schema": "xray.f12-fix.breaks/v1",
+  "sourceHashes": {
+    "src/studio/focusContrast.test.ts": "02fff7812a1b",
+    "src/studio/planToolbarReach.css": "4bfa3b884635",
+    "src/styles.css": "6f56f9255dd7",
+    "src/studio/workspacePanels.css": "cfab2418bd1c",
+    "src/studio/assistantPanel.css": "860dea700bfe",
+    "src/studio/Studio.tsx": "2fc8af0b8662"
+  },
+  "untouched": true,
+  "results": [
+    {
+      "name": "control: no change",
+      "tests": 4,
+      "failed": [],
+      "expectedRed": [],
+      "ok": true
+    },
+    {
+      "name": "the sheet is missing",
+      "tests": 4,
+      "failed": [
+        "F12: on a portrait tablet the plan preview on Design fits the room the column has left",
+        "F12: the 1155 px ground still holds: two uncalibrated banners, a 5 px toolbar offset, a 45 px strip row"
+      ],
+      "expectedRed": [
+        "F12: on a portrait tablet the plan preview on Design fits the room",
+        "F12: the 1155 px ground still holds"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the import line is missing from styles.css",
+      "tests": 4,
+      "failed": [
+        "F12: styles.css imports the plan toolbar sheet among its imports, before any rule"
+      ],
+      "expectedRed": [
+        "F12: styles.css imports the plan toolbar sheet"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the orientation condition dropped (landscape and desktop heights would change)",
+      "tests": 4,
+      "failed": [
+        "F12: on a portrait tablet the plan preview on Design fits the room the column has left"
+      ],
+      "expectedRed": [
+        "F12: on a portrait tablet the plan preview on Design fits the room"
+      ],
+      "ok": true
+    },
+    {
+      "name": "max-height 1200 instead of 1155 (820x1180 would change)",
+      "tests": 4,
+      "failed": [
+        "F12: on a portrait tablet the plan preview on Design fits the room the column has left"
+      ],
+      "expectedRed": [
+        "F12: on a portrait tablet the plan preview on Design fits the room"
+      ],
+      "ok": true
+    },
+    {
+      "name": "min-width dropped (the phone band would change)",
+      "tests": 4,
+      "failed": [
+        "F12: on a portrait tablet the plan preview on Design fits the room the column has left"
+      ],
+      "expectedRed": [
+        "F12: on a portrait tablet the plan preview on Design fits the room"
+      ],
+      "ok": true
+    },
+    {
+      "name": "scoped to the wrong pane",
+      "tests": 4,
+      "failed": [
+        "F12: on a portrait tablet the plan preview on Design fits the room the column has left"
+      ],
+      "expectedRed": [
+        "F12: on a portrait tablet the plan preview on Design fits the room"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the preview does not shrink (flex-shrink 0)",
+      "tests": 4,
+      "failed": [
+        "F12: on a portrait tablet the plan preview on Design fits the room the column has left"
+      ],
+      "expectedRed": [
+        "F12: on a portrait tablet the plan preview on Design fits the room"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the floor is 360 px",
+      "tests": 4,
+      "failed": [
+        "F12: on a portrait tablet the plan preview on Design fits the room the column has left"
+      ],
+      "expectedRed": [
+        "F12: on a portrait tablet the plan preview on Design fits the room"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the floor is 150 px (the plan could be squeezed under 200)",
+      "tests": 4,
+      "failed": [
+        "F12: on a portrait tablet the plan preview on Design fits the room the column has left"
+      ],
+      "expectedRed": [
+        "F12: on a portrait tablet the plan preview on Design fits the room"
+      ],
+      "ok": true
+    },
+    {
+      "name": "flex: 1 instead of flex: 1 1 0",
+      "tests": 4,
+      "failed": [
+        "F12: on a portrait tablet the plan preview on Design fits the room the column has left"
+      ],
+      "expectedRed": [
+        "F12: on a portrait tablet the plan preview on Design fits the room"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the tip's flex-shrink: 0 rule changed (the sheet no longer replaces what it says)",
+      "tests": 4,
+      "failed": [
+        "F12: the rule is stronger than the two rules it replaces, and both are still there"
+      ],
+      "expectedRed": [
+        "F12: the rule is stronger than the two rules it replaces"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the tip's 66vh minimum height changed",
+      "tests": 4,
+      "failed": [
+        "F12: the rule is stronger than the two rules it replaces, and both are still there"
+      ],
+      "expectedRed": [
+        "F12: the rule is stronger than the two rules it replaces"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the banners restructured (the lineage banner is no longer the next integrity notice)",
+      "tests": 4,
+      "failed": [
+        "F12: the 1155 px ground still holds: two uncalibrated banners, a 5 px toolbar offset, a 45 px strip row"
+      ],
+      "expectedRed": [
+        "F12: the 1155 px ground still holds"
+      ],
+      "ok": true
+    },
+    {
+      "name": "a third banner added in front of the two",
+      "tests": 4,
+      "failed": [
+        "F12: the 1155 px ground still holds: two uncalibrated banners, a 5 px toolbar offset, a 45 px strip row"
+      ],
+      "expectedRed": [
+        "F12: the 1155 px ground still holds"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the toolbar's offset from the preview's bottom edge changed (5 px to 8 px)",
+      "tests": 4,
+      "failed": [
+        "F12: the 1155 px ground still holds: two uncalibrated banners, a 5 px toolbar offset, a 45 px strip row"
+      ],
+      "expectedRed": [
+        "F12: the 1155 px ground still holds"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the strip row changed (45 px to 52 px)",
+      "tests": 4,
+      "failed": [
+        "F12: the 1155 px ground still holds: two uncalibrated banners, a 5 px toolbar offset, a 45 px strip row"
+      ],
+      "expectedRed": [
+        "F12: the 1155 px ground still holds"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the sheet's comment no longer names 1155 (the media condition still has it)",
+      "tests": 4,
+      "failed": [
+        "F12: the 1155 px ground still holds: two uncalibrated banners, a 5 px toolbar offset, a 45 px strip row"
+      ],
+      "expectedRed": [
+        "F12: the 1155 px ground still holds"
+      ],
+      "ok": true
+    },
+    {
+      "name": "the sheet's comment no longer names the two uncalibrated banners",
+      "tests": 4,
+      "failed": [
+        "F12: the 1155 px ground still holds: two uncalibrated banners, a 5 px toolbar offset, a 45 px strip row"
+      ],
+      "expectedRed": [
+        "F12: the 1155 px ground still holds"
+      ],
+      "ok": true
+    },
+    {
+      "name": "outcome by another route: the sheet's closing sentence reworded",
+      "tests": 4,
+      "failed": [],
+      "expectedRed": [],
+      "ok": true
+    }
+  ],
+  "allOk": true
+}

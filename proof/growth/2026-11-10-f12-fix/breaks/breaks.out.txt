@@ -1,0 +1,23 @@
+F12 fix: breaks on purpose (the F12 tests mirrored into a hidden folder inside the repository; src/ untouched). Source hashes at start: focusContrast.test.ts 02fff7812a1b, planToolbarReach.css 4bfa3b884635, styles.css 6f56f9255dd7, workspacePanels.css cfab2418bd1c, assistantPanel.css 860dea700bfe, Studio.tsx 2fc8af0b8662
+as expected | control: no change | 4 passed, 0 failed
+as expected | the sheet is missing | 2 passed, 2 failed: F12: on a portrait tablet the plan preview on Design / F12: the 1155 px ground still holds: two uncalibrate
+as expected | the import line is missing from styles.css | 3 passed, 1 failed: F12: styles.css imports the plan toolbar sheet among
+as expected | the orientation condition dropped (landscape and desktop heights would change) | 3 passed, 1 failed: F12: on a portrait tablet the plan preview on Design
+as expected | max-height 1200 instead of 1155 (820x1180 would change) | 3 passed, 1 failed: F12: on a portrait tablet the plan preview on Design
+as expected | min-width dropped (the phone band would change) | 3 passed, 1 failed: F12: on a portrait tablet the plan preview on Design
+as expected | scoped to the wrong pane | 3 passed, 1 failed: F12: on a portrait tablet the plan preview on Design
+as expected | the preview does not shrink (flex-shrink 0) | 3 passed, 1 failed: F12: on a portrait tablet the plan preview on Design
+as expected | the floor is 360 px | 3 passed, 1 failed: F12: on a portrait tablet the plan preview on Design
+as expected | the floor is 150 px (the plan could be squeezed under 200) | 3 passed, 1 failed: F12: on a portrait tablet the plan preview on Design
+as expected | flex: 1 instead of flex: 1 1 0 | 3 passed, 1 failed: F12: on a portrait tablet the plan preview on Design
+as expected | the tip's flex-shrink: 0 rule changed (the sheet no longer replaces what it says) | 3 passed, 1 failed: F12: the rule is stronger than the two rules it repl
+as expected | the tip's 66vh minimum height changed | 3 passed, 1 failed: F12: the rule is stronger than the two rules it repl
+as expected | the banners restructured (the lineage banner is no longer the next integrity notice) | 3 passed, 1 failed: F12: the 1155 px ground still holds: two uncalibrate
+as expected | a third banner added in front of the two | 3 passed, 1 failed: F12: the 1155 px ground still holds: two uncalibrate
+as expected | the toolbar's offset from the preview's bottom edge changed (5 px to 8 px) | 3 passed, 1 failed: F12: the 1155 px ground still holds: two uncalibrate
+as expected | the strip row changed (45 px to 52 px) | 3 passed, 1 failed: F12: the 1155 px ground still holds: two uncalibrate
+as expected | the sheet's comment no longer names 1155 (the media condition still has it) | 3 passed, 1 failed: F12: the 1155 px ground still holds: two uncalibrate
+as expected | the sheet's comment no longer names the two uncalibrated banners | 3 passed, 1 failed: F12: the 1155 px ground still holds: two uncalibrate
+as expected | outcome by another route: the sheet's closing sentence reworded | 4 passed, 0 failed
+Source hashes at the end are the same as at the start: true
+ALL 20 runs as expected (the control passes 4 of 4; every break is caught by the tests named for it; the outcome-by-another-route run stays green)
