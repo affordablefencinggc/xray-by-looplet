@@ -1,0 +1,164 @@
+{
+  "schema": "xray.z01.roundtrip/v1",
+  "mode": "green",
+  "break": null,
+  "breakWhy": null,
+  "startedAt": "2026-11-10T14:27:11.353Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "bcc4fc12c4d8732ba795169affd65caa6e1decb9",
+    "changes": ""
+  },
+  "commit": "08e448082acfc172f26e13da05f8660e6b34e56e",
+  "independent": {
+    "changedFiles": 7,
+    "diffSha256": "0bb1cd7a8568c5b450f5c9c2255db65cc491d340854bca71678ed2d1e714b61d",
+    "entries": [
+      {
+        "code": " M",
+        "path": "fixtures/a.txt"
+      },
+      {
+        "code": " D",
+        "path": "fixtures/b.txt"
+      },
+      {
+        "code": "R ",
+        "path": "fixtures/d.txt"
+      },
+      {
+        "code": "A ",
+        "path": "fixtures/e.txt"
+      },
+      {
+        "code": " M",
+        "path": "fixtures/logo.bin"
+      },
+      {
+        "code": "??",
+        "path": "fixtures/new note.txt"
+      },
+      {
+        "code": "??",
+        "path": "fixtures/untracked.bin"
+      }
+    ]
+  },
+  "recordSource": {
+    "commit": "08e448082acfc172f26e13da05f8660e6b34e56e",
+    "changedFiles": 7,
+    "diffSha256": "0bb1cd7a8568c5b450f5c9c2255db65cc491d340854bca71678ed2d1e714b61d",
+    "trackedDiffBytes": 1513,
+    "changesFile": "build-identity.changes",
+    "changeCount": 7
+  },
+  "keptBytes": 2393,
+  "keptSha256": "0bb1cd7a8568c5b450f5c9c2255db65cc491d340854bca71678ed2d1e714b61d",
+  "recordCliOutput": "Build identity: 2 files, 46 bytes, artifacts SHA-256 053e27b093a7fc145201dcc27f74b2a2ae943c5fedb54aa76b3c2e334c811687; source 08e448082acf with 7 changed files (changes SHA-256 0bb1cd7a8568). Written to ..\\record\\build-identity.json with the changes in ..\\record\\build-identity.changes.",
+  "checks": [
+    {
+      "id": "commit",
+      "name": "the record's commit is the scratch repository's HEAD",
+      "ok": true
+    },
+    {
+      "id": "count",
+      "name": "the record counts the changed files the independent measurer found",
+      "ok": true
+    },
+    {
+      "id": "hash",
+      "name": "the record's diff SHA-256 is the independent measurer's",
+      "ok": true
+    },
+    {
+      "id": "kept",
+      "name": "the changes file beside the record hashes to the recorded diff SHA-256",
+      "ok": true
+    },
+    {
+      "id": "paths",
+      "name": "the record names the same changed paths and statuses the independent measurer found",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "want": [
+          " D|fixtures/b.txt",
+          " M|fixtures/a.txt",
+          " M|fixtures/logo.bin",
+          "??|fixtures/new note.txt",
+          "??|fixtures/untracked.bin",
+          "A |fixtures/e.txt",
+          "R |fixtures/d.txt"
+        ],
+        "got": [
+          " D|fixtures/b.txt",
+          " M|fixtures/a.txt",
+          " M|fixtures/logo.bin",
+          "??|fixtures/new note.txt",
+          "??|fixtures/untracked.bin",
+          "A |fixtures/e.txt",
+          "R |fixtures/d.txt"
+        ]
+      }
+    },
+    {
+      "id": "diff",
+      "name": "the changes file starts with the tree's own git diff, byte for byte",
+      "ok": true
+    },
+    {
+      "id": "verify",
+      "name": "verify accepts the record and finds its changes file matching",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "exit": 0,
+        "changes": "matches"
+      }
+    },
+    {
+      "id": "clean",
+      "name": "a record of a clean checkout names no changes and leaves no changes file",
+      "ok": true,
+      "detail": {
+        "ok": true
+      }
+    },
+    {
+      "id": "rebuilt",
+      "name": "a clean checkout of the recorded commit plus the kept changes measures as the recorded identity",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "rebuilt": {
+          "changedFiles": 7,
+          "diffSha256": "0bb1cd7a8568c5b450f5c9c2255db65cc491d340854bca71678ed2d1e714b61d"
+        }
+      }
+    },
+    {
+      "id": "files",
+      "name": "every changed file in the rebuilt tree equals the original, and the deleted file is gone",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "id": "tamper",
+      "name": "one changed byte in the kept changes makes verify fail",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "exit": 1,
+        "changes": "mismatch"
+      }
+    }
+  ],
+  "failed": [],
+  "expectedRed": [],
+  "result": "PASS"
+}
