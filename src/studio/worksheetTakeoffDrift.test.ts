@@ -73,10 +73,14 @@ test("a line priced from the 3D model while the model is not open cannot be chec
   assert.match(words, /Cannot check/);
   assert.match(words, /3D model/);
   assert.match(words, /open Visualise/i);
-  assert.doesNotMatch(words, /match|current|up to date|still the same/i, "an unchecked line is never reported as fine");
+  // the sentence about the other, checked line may say it matches; the sentence about the unchecked line may not
+  const aboutUnchecked = words.replace(/ The other .*$/, "");
+  assert.match(words, /The other 1 linked line was checked and matches the takeoff\./);
+  assert.doesNotMatch(aboutUnchecked, /match|current|up to date|still the same/i, "an unchecked line is never reported as fine");
   const section = worksheetConsistencySection(closed);
   assert.equal(section.status, "unknown");
-  assert.doesNotMatch(section.summary + section.findings.map(f => f.message).join(" "), /agree|match|current|up to date/i);
+  assert.doesNotMatch(section.summary, /agree|match|current|up to date/i);
+  assert.doesNotMatch(section.findings.map(f => f.message).join(" ").replace(/ The other .*$/, ""), /agree|match|current|up to date/i);
   // with the model open and the same wall length it is current; with another length it is behind
   assert.equal(worksheetTakeoffDrift(lib, withModelWallOffers(offers, wallModel("5000 mm wall", "4800 mm wall"))).state, "current");
   const moved = worksheetTakeoffDrift(lib, withModelWallOffers(offers, wallModel("5000 mm wall", "3000 mm wall")));
@@ -112,7 +116,7 @@ test("the export note: wording for one line and for many, names capped at three,
   assert.match(words, /Wall A is priced at 10 m; the takeoff now says 20 m\./);
   assert.match(words, /Wall C is priced at 12 m; the takeoff now says 22 m\./);
   assert.doesNotMatch(words, /Wall D/, "only the first three are named");
-  assert.match(words, /and 2 more/);
+  assert.match(words, /2 more lines not named here\./);
   assert.match(words, /Open Estimate > Priced worksheet to update them\. This file holds the old quantities\./);
   const one = worksheetDriftNote(worksheetTakeoffDrift(await library(wallA), [offer("run-a", "Measured wall A", "m", "4")]), { kind: "priced-worksheet-csv" }, "current") ?? "";
   assert.equal(one, "The takeoff has changed since this worksheet was priced: 1 of 1 linked line is out of date. Measured wall A is priced at 5 m; the takeoff now says 4 m. Open Estimate > Priced worksheet to update it. This file holds the old quantity.");
@@ -180,7 +184,7 @@ test("the takeoff is read only when the drawing is open and verified, as Studio 
   assert.equal(takeoffOffersWhenReady(job, { ...ready, activePlanBinary: { documentId: "doc-1", sha256: "b".repeat(64) } }), null);
   assert.equal(takeoffOffersWhenReady(job, { ...ready, documentState: "loading" }), null);
   assert.equal(takeoffOffersWhenReady({ ...job, activeDocumentId: "none" }, ready), null);
-  const sample = { ...job, documents: [{ ...doc, source: "sample" as const, sha256: undefined }] };
+  const sample = { ...job, documents: [{ ...doc, source: "sample" as const, sha256: null }] };
   assert.ok(Array.isArray(takeoffOffersWhenReady(sample, { ...ready, activePlanBinary: null, documentState: "loading" })), "a sample drawing needs no file");
 });
 
@@ -214,5 +218,12 @@ test("ConsistencyPanel adds a worksheet section and keeps the headline's old sen
   assert.match(panel, /consistencyHeadline\(/);
   assert.match(panel, /This compares the design, its material register lines, the latest issued drawing set and issued quotes with each other\./, "the panel's existing sentence is kept");
   assert.match(panel, /priced worksheet with the takeoff/, "and says it now also compares the worksheet");
-  assert.doesNotMatch(panel, /localStorage\.setItem|persist|save[A-Z]/, "display only");
+  assert.doesNotMatch(panel, /\.setItem\(|\.removeItem\(|recordExport|logExport|saveSignOff|updateLineFromTakeoff|unlinkTakeoffLine/, "display only: the panel writes nothing and changes no worksheet line");
+});
+
+test("the note's style sheet is imported by the Exports list and uses only colours the list already has", () => {
+  assert.match(read("./ExportLogPanel.tsx"), /import "\.\/worksheetTakeoffDrift\.css";/);
+  const css = read("./worksheetTakeoffDrift.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  const known = read("./exportLog.css");
+  for (const color of css.match(/#[0-9a-fA-F]{6}/g) ?? []) assert.ok(known.includes(color), `${color} is a colour the Exports list already uses`);
 });
