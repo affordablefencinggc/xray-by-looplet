@@ -1,0 +1,60 @@
+Files with a download site: 54. Of them 6 call logExport and 48 do not.
+Download sites: 165 in all; 40 in files that log, 125 in files that do not.
+
+== files that call logExport (kinds named in the call; a file may also hold sites it does not log)
+  src/studio/architect/ArchitectCadExchange.tsx                  sites  8  kinds: architect-geojson, architect-landxml, architect-dxf, architect-dwg, architect-ifc  files: architect-reference-lines.geojson, architect-civil.landxml, architect-design.dxf, architect-design.dwg, architect-design.ifc
+  src/studio/architect/ArchitectSheets.tsx                       sites  3  kinds: sheet-pdf  files: -
+  src/studio/industries/electrical/ElectricalSummaryExport.tsx   sites  5  kinds: (a kind passed in)  files: electrical-summary.html
+  src/studio/pricing/PriceBookPanel.tsx                          sites 12  kinds: priced-worksheet-csv, priced-worksheet-xlsx  files: price-book-template.csv, project-priced-worksheet.csv
+  src/studio/Studio.tsx                                          sites  4  kinds: evidence-manifest, electrical-summary-manifest  files: xray-evidence.json
+  src/studio/TakeoffItemsPanel.tsx                               sites  8  kinds: takeoff-summary-csv, takeoff-summary-xlsx, takeoff-evidence-csv, takeoff-evidence-xlsx  files: -
+
+== files with a download site and no logExport
+  src/studio/AiMaterialReviewPanel.tsx                           sites  2  files: ai-benchmark-${run.id}.json
+  src/studio/architect/AlterationIssueHistory.tsx                sites  1  files: (no literal name near the site)
+  src/studio/architect/AlterationPanel.tsx                       sites  2  files: (no literal name near the site)
+  src/studio/architect/AlterationStagePreview.tsx                sites  6  files: (no literal name near the site)
+  src/studio/architect/Architect3D.tsx                           sites  1  files: (no literal name near the site)
+  src/studio/architect/ArchitectWorkspace.tsx                    sites  9  files: architect-design-backup.json, unreadable-design-original.json, opening-schedule.csv, design-materials.csv
+  src/studio/architect/BcfIssuesPanel.tsx                        sites  2  files: (no literal name near the site)
+  src/studio/architect/sheetImageExport.ts                       sites  1  files: (no literal name near the site)
+  src/studio/architect/sheets.ts                                 sites  3  files: (no literal name near the site)
+  src/studio/assistant/AssistantFiles.tsx                        sites  1  files: (no literal name near the site)
+  src/studio/assistant/exportTools.ts                            sites  2  files: (no literal name near the site)
+  src/studio/assistant/nccLibrary.ts                             sites  1  files: (no literal name near the site)
+  src/studio/assistant/NccLibraryPanel.tsx                       sites  1  files: (no literal name near the site)
+  src/studio/assistant/readAttachment.ts                         sites  1  files: (no literal name near the site)
+  src/studio/assistant/screenContext.ts                          sites  1  files: (no literal name near the site)
+  src/studio/assistant/WorkPacketPanel.tsx                       sites  1  files: (no literal name near the site)
+  src/studio/blueprintBook.ts                                    sites  5  files: (no literal name near the site)
+  src/studio/blueprintSheet.ts                                   sites  1  files: (no literal name near the site)
+  src/studio/ConnectionTrialPanel.tsx                            sites  2  files: thornton-roof-connection-count.json
+  src/studio/DocumentPreview.tsx                                 sites  2  files: (no literal name near the site)
+  src/studio/evidence.ts                                         sites  1  files: (no literal name near the site)
+  src/studio/FencingStockPanel.tsx                               sites  3  files: fencing-cuts-register-${plan.commitRevision}.csv
+  src/studio/FloorConstructionStudio.tsx                         sites  1  files: one-floor-construction.png
+  src/studio/industries/construction/ConstructionDraftPanel.tsx  sites  4  files: } ${stamp}.xray-field-copy.json
+  src/studio/industries/electrical/ElectricalDraftResult.tsx     sites  2  files: electrical-single-line.svg
+  src/studio/industries/hvac/HvacCoordinationPanel.tsx           sites  4  files: hvac-commissioning-draft.pdf
+  src/studio/industries/IndustryDraftHost.tsx                    sites  2  files: ${industry}-draft-inputs.json
+  src/studio/industries/quantity-surveying/QSCostPlanPackagePanel.tsx sites  3  files: xray-qs.zip
+  src/studio/industries/quantity-surveying/QSReportPanel.tsx     sites  4  files: }.csv, quantity-draft-items.csv
+  src/studio/industries/roofing/FlashingFixingsPanel.tsx         sites  2  files: ${deliverable.packageId}-roofing-takeoff.json
+  src/studio/industries/structural/StructuralCalculationRecord.tsx sites  2  files: structural-calculation-record.txt
+  src/studio/LiveAssistantVoice.tsx                              sites  1  files: (no literal name near the site)
+  src/studio/MagicPencilDraftsman.ts                             sites  1  files: (no literal name near the site)
+  src/studio/MaterialRegisterPanel.tsx                           sites  4  files: altitude-material-register.csv, altitude-material-register.xlsx
+  src/studio/ModelReviewControls.tsx                             sites  5  files: ${filename}.json
+  src/studio/persistence/ProjectPortableArchive.tsx              sites  1  files: (no literal name near the site)
+  src/studio/ProjectBackups.tsx                                  sites  3  files: }.xray-backup.json
+  src/studio/ProjectMaterialsPanel.tsx                           sites  5  files: project-materials-backup.json, project-materials.csv
+  src/studio/ProjectRecoveryNotice.tsx                           sites  5  files: xray-saved-project-record.txt, xray-unsaved-project-revision-${job.revision}.json
+  src/studio/RenderStudio.tsx                                    sites  4  files: (no literal name near the site)
+  src/studio/SheetManager.tsx                                    sites  2  files: (no literal name near the site)
+  src/studio/SiteImport.tsx                                      sites  1  files: (no literal name near the site)
+  src/studio/SourceBuildingViewer.tsx                            sites  3  files: -recorded-view.png, caroline-wireframe-${svgProjection}.svg
+  src/studio/SourceModelViewer.tsx                               sites  2  files: }.png
+  src/studio/SourceTakeoffPanel.tsx                              sites  2  files: altitude-source-takeoff.json
+  src/studio/SupportReportPanel.tsx                              sites  2  files: (no literal name near the site)
+  src/studio/TakeoffTransferPanel.tsx                            sites  6  files: material-import-template.csv
+  src/studio/WorkspaceStartup.tsx                                sites  5  files: ${name}.xray-backup.json
