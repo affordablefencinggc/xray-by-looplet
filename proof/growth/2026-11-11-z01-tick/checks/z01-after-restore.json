@@ -1,0 +1,101 @@
+{
+  "schema": "xray.z01.tick-build/v1",
+  "phase": "after-restore",
+  "expectRed": null,
+  "startedAt": "2026-11-10T15:03:05.670Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "headNow": "fd8248b2f8110a212f878e90be1b070bbf5d6355",
+  "record": "node_modules/.cache/w-tmp/z01-tick/dirty/build-identity.json",
+  "recordSource": {
+    "commit": "fd8248b2f8110a212f878e90be1b070bbf5d6355",
+    "changedFiles": 2,
+    "diffSha256": "1daefbae73fa861d6dd078a5693def69865d9b07f216458c744b446b1fc317c2",
+    "changes": [
+      {
+        "status": " M",
+        "path": "proof/growth/2026-11-11-z01-tick/fixture/tracked-note.txt"
+      },
+      {
+        "status": "??",
+        "path": "proof/growth/2026-11-11-z01-tick/fixture/untracked-note.txt",
+        "bytes": 113
+      }
+    ],
+    "trackedDiffBytes": 522,
+    "changesFile": "build-identity.changes"
+  },
+  "recordFiles": 250,
+  "recordBytes": 332212867,
+  "recordArtifactsSha256": "188710a19334df0e60af3d6bb719add33075894d8baa31d3910ea531c420149a",
+  "treeNow": {
+    "commit": "fd8248b2f8110a212f878e90be1b070bbf5d6355",
+    "changedFiles": 0,
+    "diffSha256": null
+  },
+  "checks": [
+    {
+      "id": "clean-now",
+      "name": "the two synthetic changes are put back: the tree is clean at the recorded commit",
+      "ok": true,
+      "detail": {
+        "ok": true
+      }
+    },
+    {
+      "id": "names",
+      "name": "the record still names both uncommitted files with their statuses",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "got": [
+          " M|proof/growth/2026-11-11-z01-tick/fixture/tracked-note.txt",
+          "??|proof/growth/2026-11-11-z01-tick/fixture/untracked-note.txt"
+        ],
+        "want": [
+          " M|proof/growth/2026-11-11-z01-tick/fixture/tracked-note.txt",
+          "??|proof/growth/2026-11-11-z01-tick/fixture/untracked-note.txt"
+        ]
+      }
+    },
+    {
+      "id": "kept",
+      "name": "the kept changes still hash to the recorded diff SHA-256",
+      "ok": true,
+      "detail": {
+        "ok": true
+      }
+    },
+    {
+      "id": "applies",
+      "name": "the kept git diff applies to the recorded commit (git apply --check, nothing written)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "exit": 0,
+        "stderr": ""
+      }
+    },
+    {
+      "id": "untracked",
+      "name": "the untracked file is in the kept changes byte for byte, at the length the record gives",
+      "ok": true,
+      "detail": {
+        "ok": true
+      }
+    },
+    {
+      "id": "verify",
+      "name": "verify still finds the output identical and the kept changes matching",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "exit": 0,
+        "changes": "matches"
+      }
+    }
+  ],
+  "failed": [],
+  "result": "PASS",
+  "finishedAt": "2026-11-10T15:03:11.405Z"
+}

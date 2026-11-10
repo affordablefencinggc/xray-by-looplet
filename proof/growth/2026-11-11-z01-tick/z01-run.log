@@ -1,0 +1,121 @@
+(terminal colour codes removed and non-ASCII characters shown as ?; nothing else changed)
+== 2026-11-10T14:56:34Z precondition: the tree is clean
+fd8248b2f8110a212f878e90be1b070bbf5d6355
+(empty line above = no source difference from the integration tip bcc4fc12c)
+== 2026-11-10T14:56:39Z unit suites of the identity scripts
+exit 0
+? Q-11 the time a build ran (nitro.json date) is named in the record and left out of the hash; any other change still counts (2434.7259ms)
+? tests 22
+? suites 0
+? pass 21
+? fail 0
+? cancelled 0
+? skipped 1
+? todo 0
+? duration_ms 51466.3662
+== 2026-11-10T14:57:33Z CLEAN BUILD: measure, build through the wrapper, record, check
+build exit 0
+Build identity: 250 files, 332212546 bytes, artifacts SHA-256 03ed6bc364add7305890d7db801587f92b813532ea697579a723f9745bcbc05c; source fd8248b2f811 (clean). Written to node_modules\.cache\w-tmp\z01-tick\clean\build-identity.json.
+verify exit 0
+ok   tree       the tree is still the one measured when the build started
+ok   commit     the record's commit is the commit the tree was at when the build started
+ok   count      the record counts the changed files the independent measurer found
+ok   hash       the record's diff SHA-256 is the independent measurer's (null for a clean tree)
+ok   paths      the record names the changed paths and statuses the independent measurer found
+ok   kept       a clean record names no changes file and none lies beside it
+ok   baked      the built client code carries the record's commit
+ok   artifacts  every output file, hashed by this file's own walk, has the record's path, size and SHA-256 (and the same count and total bytes)
+ok   digest     one SHA-256 over the list (path, size, hash per line), computed here, equals the record's artifactsSha256
+ok   verify     the project's own verify finds the output identical to the record and its changes file clean
+ok   tamper     one flipped byte in one output file makes verify fail and name that file; the file is put back
+built-clean: PASS; failed []
+check exit 0
+== 2026-11-10T14:59:04Z RED commit: record written with the mutant served, then the same check
+Build identity: 250 files, 332212546 bytes, artifacts SHA-256 03ed6bc364add7305890d7db801587f92b813532ea697579a723f9745bcbc05c; source c818b2a9f4b0 (clean). Written to node_modules\.cache\w-tmp\z01-tick\red-commit\build-identity.json.
+[z01-mutant] commit served to file:///C:/repos/xray-engine-w-lifecycle/scripts/source-identity.mjs
+ok   tree       the tree is still the one measured when the build started
+RED  commit     the record's commit is the commit the tree was at when the build started
+ok   count      the record counts the changed files the independent measurer found
+ok   hash       the record's diff SHA-256 is the independent measurer's (null for a clean tree)
+ok   paths      the record names the changed paths and statuses the independent measurer found
+ok   kept       a clean record names no changes file and none lies beside it
+RED  baked      the built client code carries the record's commit
+ok   artifacts  every output file, hashed by this file's own walk, has the record's path, size and SHA-256 (and the same count and total bytes)
+ok   digest     one SHA-256 over the list (path, size, hash per line), computed here, equals the record's artifactsSha256
+ok   verify     the project's own verify finds the output identical to the record and its changes file clean
+built-clean: RED AS PREDICTED; failed [commit, baked]
+red check exit 0 (0 = red as predicted)
+== 2026-11-10T14:59:27Z RED artifact: record written with the mutant served, then the same check
+Build identity: 250 files, 332212546 bytes, artifacts SHA-256 67cffb49d31d66da81513acc07959b9612130b5246d82cc566e8f2d6718a8a1f; source fd8248b2f811 (clean). Written to node_modules\.cache\w-tmp\z01-tick\red-artifact\build-identity.json.
+[z01-mutant] artifact served to file:///C:/repos/xray-engine-w-lifecycle/scripts/build-identity.mjs
+ok   tree       the tree is still the one measured when the build started
+ok   commit     the record's commit is the commit the tree was at when the build started
+ok   count      the record counts the changed files the independent measurer found
+ok   hash       the record's diff SHA-256 is the independent measurer's (null for a clean tree)
+ok   paths      the record names the changed paths and statuses the independent measurer found
+ok   kept       a clean record names no changes file and none lies beside it
+ok   baked      the built client code carries the record's commit
+RED  artifacts  every output file, hashed by this file's own walk, has the record's path, size and SHA-256 (and the same count and total bytes)
+RED  digest     one SHA-256 over the list (path, size, hash per line), computed here, equals the record's artifactsSha256
+RED  verify     the project's own verify finds the output identical to the record and its changes file clean
+built-clean: RED AS PREDICTED; failed [artifacts, digest, verify]
+red check exit 0 (0 = red as predicted)
+== 2026-11-10T14:59:57Z DIRTY BUILD: two synthetic changes (one tracked edit, one untracked file), measure, build, record, check
+ M proof/growth/2026-11-11-z01-tick/fixture/tracked-note.txt
+?? proof/growth/2026-11-11-z01-tick/fixture/untracked-note.txt
+build exit 0
+Build identity: 250 files, 332212867 bytes, artifacts SHA-256 188710a19334df0e60af3d6bb719add33075894d8baa31d3910ea531c420149a; source fd8248b2f811 with 2 changed files (changes SHA-256 1daefbae73fa). Written to node_modules\.cache\w-tmp\z01-tick\dirty\build-identity.json with the changes in node_modules\.cache\w-tmp\z01-tick\dirty\build-identity.changes.
+verify exit 0
+ok   tree       the tree is still the one measured when the build started
+ok   commit     the record's commit is the commit the tree was at when the build started
+ok   count      the record counts the changed files the independent measurer found
+ok   hash       the record's diff SHA-256 is the independent measurer's (null for a clean tree)
+ok   paths      the record names the changed paths and statuses the independent measurer found
+ok   kept       the changes file beside the record hashes to the recorded diff SHA-256
+ok   baked      the built client code carries the record's commit and its diff SHA-256
+ok   artifacts  every output file, hashed by this file's own walk, has the record's path, size and SHA-256 (and the same count and total bytes)
+ok   digest     one SHA-256 over the list (path, size, hash per line), computed here, equals the record's artifactsSha256
+ok   verify     the project's own verify finds the output identical to the record and its changes file matching
+ok   tamper     one flipped byte in one output file makes verify fail and name that file; the file is put back
+built-dirty: PASS; failed []
+check exit 0
+== 2026-11-10T15:02:24Z RED untracked: record written with the mutant served, then the same check
+Build identity: 250 files, 332212867 bytes, artifacts SHA-256 188710a19334df0e60af3d6bb719add33075894d8baa31d3910ea531c420149a; source fd8248b2f811 with 1 changed files (changes SHA-256 0f21934e4fb7). Written to node_modules\.cache\w-tmp\z01-tick\red-untracked\build-identity.json with the changes in node_modules\.cache\w-tmp\z01-tick\red-untracked\build-identity.changes.
+[z01-mutant] untracked served to file:///C:/repos/xray-engine-w-lifecycle/scripts/source-identity.mjs
+ok   tree       the tree is still the one measured when the build started
+ok   commit     the record's commit is the commit the tree was at when the build started
+RED  count      the record counts the changed files the independent measurer found
+RED  hash       the record's diff SHA-256 is the independent measurer's (null for a clean tree)
+RED  paths      the record names the changed paths and statuses the independent measurer found
+ok   kept       the changes file beside the record hashes to the recorded diff SHA-256
+RED  baked      the built client code carries the record's commit and its diff SHA-256
+ok   artifacts  every output file, hashed by this file's own walk, has the record's path, size and SHA-256 (and the same count and total bytes)
+ok   digest     one SHA-256 over the list (path, size, hash per line), computed here, equals the record's artifactsSha256
+ok   verify     the project's own verify finds the output identical to the record and its changes file matching
+built-dirty: RED AS PREDICTED; failed [count, hash, paths, baked]
+red check exit 0 (0 = red as predicted)
+== 2026-11-10T15:02:47Z PUT BACK: the two synthetic changes removed, then the dirty record read again
+(nothing above = clean)
+ok   clean-now  the two synthetic changes are put back: the tree is clean at the recorded commit
+ok   names      the record still names both uncommitted files with their statuses
+ok   kept       the kept changes still hash to the recorded diff SHA-256
+ok   applies    the kept git diff applies to the recorded commit (git apply --check, nothing written)
+ok   untracked  the untracked file is in the kept changes byte for byte, at the length the record gives
+ok   verify     verify still finds the output identical and the kept changes matching
+after-restore: PASS; failed []
+check exit 0
+== 2026-11-10T15:03:13Z ROUND TRIP red: the unchanged 2026-11-06 round trip with the untracked mutant served to every node process
+exit 1
+ok   commit   the record's commit is the scratch repository's HEAD
+RED  count    the record counts the changed files the independent measurer found
+RED  hash     the record's diff SHA-256 is the independent measurer's
+ok   kept     the changes file beside the record hashes to the recorded diff SHA-256
+RED  paths    the record names the same changed paths and statuses the independent measurer found
+ok   diff     the changes file starts with the tree's own git diff, byte for byte
+ok   verify   verify accepts the record and finds its changes file matching
+ok   clean    a record of a clean checkout names no changes and leaves no changes file
+ok   rebuilt  a clean checkout of the recorded commit plus the kept changes measures as the recorded identity
+RED  files    every changed file in the rebuilt tree equals the original, and the deleted file is gone
+ok   tamper   one changed byte in the kept changes makes verify fail
+FAIL: failed [count, hash, paths, files] -> C:\repos\xray-engine-w-lifecycle\proof\growth\2026-11-11-z01-tick\tools\z01-roundtrip.json
+== 2026-11-10T15:03:38Z done

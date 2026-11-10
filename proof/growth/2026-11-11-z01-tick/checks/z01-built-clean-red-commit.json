@@ -1,0 +1,148 @@
+{
+  "schema": "xray.z01.tick-build/v1",
+  "phase": "built-clean",
+  "expectRed": "commit",
+  "startedAt": "2026-11-10T14:59:18.998Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "headNow": "fd8248b2f8110a212f878e90be1b070bbf5d6355",
+  "record": "node_modules/.cache/w-tmp/z01-tick/red-commit/build-identity.json",
+  "recordSource": {
+    "commit": "c818b2a9f4b066911346ccf8982e58fdbf1dfa94",
+    "changedFiles": 0,
+    "diffSha256": null,
+    "changes": []
+  },
+  "recordFiles": 250,
+  "recordBytes": 332212546,
+  "recordArtifactsSha256": "03ed6bc364add7305890d7db801587f92b813532ea697579a723f9745bcbc05c",
+  "treeAtBuildStart": {
+    "commit": "fd8248b2f8110a212f878e90be1b070bbf5d6355",
+    "changedFiles": 0,
+    "diffSha256": null,
+    "entries": [],
+    "measuredAt": "2026-11-10T14:57:35.532Z"
+  },
+  "treeNow": {
+    "commit": "fd8248b2f8110a212f878e90be1b070bbf5d6355",
+    "changedFiles": 0,
+    "diffSha256": null
+  },
+  "predictedRed": [
+    "commit",
+    "baked"
+  ],
+  "checks": [
+    {
+      "id": "tree",
+      "name": "the tree is still the one measured when the build started",
+      "ok": true,
+      "detail": {
+        "ok": true
+      }
+    },
+    {
+      "id": "commit",
+      "name": "the record's commit is the commit the tree was at when the build started",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "record": "c818b2a9f4b066911346ccf8982e58fdbf1dfa94",
+        "tree": "fd8248b2f8110a212f878e90be1b070bbf5d6355"
+      }
+    },
+    {
+      "id": "count",
+      "name": "the record counts the changed files the independent measurer found",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "record": 0,
+        "tree": 0
+      }
+    },
+    {
+      "id": "hash",
+      "name": "the record's diff SHA-256 is the independent measurer's (null for a clean tree)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "record": null,
+        "tree": null
+      }
+    },
+    {
+      "id": "paths",
+      "name": "the record names the changed paths and statuses the independent measurer found",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "want": [],
+        "got": []
+      }
+    },
+    {
+      "id": "kept",
+      "name": "a clean record names no changes file and none lies beside it",
+      "ok": true,
+      "detail": {
+        "ok": true
+      }
+    },
+    {
+      "id": "baked",
+      "name": "the built client code carries the record's commit",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "withCommit": [],
+        "withDiff": []
+      }
+    },
+    {
+      "id": "artifacts",
+      "name": "every output file, hashed by this file's own walk, has the record's path, size and SHA-256 (and the same count and total bytes)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "files": 250,
+        "bytes": 332212546,
+        "missing": [],
+        "extra": [],
+        "differ": [],
+        "differCount": 0
+      }
+    },
+    {
+      "id": "digest",
+      "name": "one SHA-256 over the list (path, size, hash per line), computed here, equals the record's artifactsSha256",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "mine": "03ed6bc364add7305890d7db801587f92b813532ea697579a723f9745bcbc05c"
+      }
+    },
+    {
+      "id": "verify",
+      "name": "the project's own verify finds the output identical to the record and its changes file clean",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "exit": 0,
+        "identical": true,
+        "changes": "clean",
+        "counts": {
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        }
+      }
+    }
+  ],
+  "failed": [
+    "commit",
+    "baked"
+  ],
+  "result": "RED AS PREDICTED",
+  "finishedAt": "2026-11-10T14:59:25.424Z"
+}

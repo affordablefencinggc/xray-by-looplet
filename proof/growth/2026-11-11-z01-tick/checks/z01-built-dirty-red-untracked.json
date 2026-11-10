@@ -1,0 +1,178 @@
+{
+  "schema": "xray.z01.tick-build/v1",
+  "phase": "built-dirty",
+  "expectRed": "untracked",
+  "startedAt": "2026-11-10T15:02:31.493Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "headNow": "fd8248b2f8110a212f878e90be1b070bbf5d6355",
+  "record": "node_modules/.cache/w-tmp/z01-tick/red-untracked/build-identity.json",
+  "recordSource": {
+    "commit": "fd8248b2f8110a212f878e90be1b070bbf5d6355",
+    "changedFiles": 1,
+    "diffSha256": "0f21934e4fb7ed4c80d11092ed1255bbb38dfd8a15407612cbf13c1281decec2",
+    "changes": [
+      {
+        "status": " M",
+        "path": "proof/growth/2026-11-11-z01-tick/fixture/tracked-note.txt"
+      }
+    ],
+    "trackedDiffBytes": 522,
+    "changesFile": "build-identity.changes"
+  },
+  "recordFiles": 250,
+  "recordBytes": 332212867,
+  "recordArtifactsSha256": "188710a19334df0e60af3d6bb719add33075894d8baa31d3910ea531c420149a",
+  "treeAtBuildStart": {
+    "commit": "fd8248b2f8110a212f878e90be1b070bbf5d6355",
+    "changedFiles": 2,
+    "diffSha256": "1daefbae73fa861d6dd078a5693def69865d9b07f216458c744b446b1fc317c2",
+    "entries": [
+      {
+        "code": " M",
+        "path": "proof/growth/2026-11-11-z01-tick/fixture/tracked-note.txt"
+      },
+      {
+        "code": "??",
+        "path": "proof/growth/2026-11-11-z01-tick/fixture/untracked-note.txt"
+      }
+    ],
+    "measuredAt": "2026-11-10T15:00:04.798Z"
+  },
+  "treeNow": {
+    "commit": "fd8248b2f8110a212f878e90be1b070bbf5d6355",
+    "changedFiles": 2,
+    "diffSha256": "1daefbae73fa861d6dd078a5693def69865d9b07f216458c744b446b1fc317c2"
+  },
+  "predictedRed": [
+    "count",
+    "hash",
+    "paths",
+    "baked"
+  ],
+  "checks": [
+    {
+      "id": "tree",
+      "name": "the tree is still the one measured when the build started",
+      "ok": true,
+      "detail": {
+        "ok": true
+      }
+    },
+    {
+      "id": "commit",
+      "name": "the record's commit is the commit the tree was at when the build started",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "record": "fd8248b2f8110a212f878e90be1b070bbf5d6355",
+        "tree": "fd8248b2f8110a212f878e90be1b070bbf5d6355"
+      }
+    },
+    {
+      "id": "count",
+      "name": "the record counts the changed files the independent measurer found",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "record": 1,
+        "tree": 2
+      }
+    },
+    {
+      "id": "hash",
+      "name": "the record's diff SHA-256 is the independent measurer's (null for a clean tree)",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "record": "0f21934e4fb7ed4c80d11092ed1255bbb38dfd8a15407612cbf13c1281decec2",
+        "tree": "1daefbae73fa861d6dd078a5693def69865d9b07f216458c744b446b1fc317c2"
+      }
+    },
+    {
+      "id": "paths",
+      "name": "the record names the changed paths and statuses the independent measurer found",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "want": [
+          " M|proof/growth/2026-11-11-z01-tick/fixture/tracked-note.txt",
+          "??|proof/growth/2026-11-11-z01-tick/fixture/untracked-note.txt"
+        ],
+        "got": [
+          " M|proof/growth/2026-11-11-z01-tick/fixture/tracked-note.txt"
+        ]
+      }
+    },
+    {
+      "id": "kept",
+      "name": "the changes file beside the record hashes to the recorded diff SHA-256",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "keptBytes": 522,
+        "keptSha256": "0f21934e4fb7ed4c80d11092ed1255bbb38dfd8a15407612cbf13c1281decec2"
+      }
+    },
+    {
+      "id": "baked",
+      "name": "the built client code carries the record's commit and its diff SHA-256",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "withCommit": [
+          "functions/__server.func/_ssr/routes-DDr22y2W.mjs",
+          "static/assets/routes-BVIRzTSS.js"
+        ],
+        "withDiff": []
+      }
+    },
+    {
+      "id": "artifacts",
+      "name": "every output file, hashed by this file's own walk, has the record's path, size and SHA-256 (and the same count and total bytes)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "files": 250,
+        "bytes": 332212867,
+        "missing": [],
+        "extra": [],
+        "differ": [],
+        "differCount": 0
+      }
+    },
+    {
+      "id": "digest",
+      "name": "one SHA-256 over the list (path, size, hash per line), computed here, equals the record's artifactsSha256",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "mine": "188710a19334df0e60af3d6bb719add33075894d8baa31d3910ea531c420149a"
+      }
+    },
+    {
+      "id": "verify",
+      "name": "the project's own verify finds the output identical to the record and its changes file matching",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "exit": 0,
+        "identical": true,
+        "changes": "matches",
+        "counts": {
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        }
+      }
+    }
+  ],
+  "failed": [
+    "count",
+    "hash",
+    "paths",
+    "baked"
+  ],
+  "result": "RED AS PREDICTED",
+  "finishedAt": "2026-11-10T15:02:41.587Z"
+}

@@ -1,0 +1,31 @@
+(terminal colour codes removed and non-ASCII characters shown as ?; nothing else changed)
+? Z-01 a clean tree's record names no changes and has no changes file (5287.0803ms)
+? Z-01 a dirty tree's record names every changed path with its git status (5284.2124ms)
+? Z-01 the changes bytes hash to the recorded diff SHA-256 and hold the diff and each untracked file (7576.5149ms)
+? Z-01 writing a record puts the changes file beside it, and the file is checked against the record (6210.8416ms)
+? Z-01 writing a record of a clean tree leaves no changes file behind from an earlier dirty one (3636.6769ms)
+? Z-01 sourceChanges and sourceIdentity read one tree: same commit, count and hash; outside git there is nothing (16207.8571ms)
+? keeps VITE_-prefixed string entries (2.1536ms)
+? drops non-VITE keys, non-string values and malformed documents (0.3156ms)
+? a missing app-env.json is a clean no-op (1.1187ms)
+? reads the app env from a workspace (2.907ms)
+? an explicit process-env override wins over the file (0.4097ms)
+? the template ships auth off (1.4074ms)
+? vite loadEnv resolves the wrapped value (13.2478ms)
+? the wrapped command runs with the app env applied (4325.8777ms)
+? the wrapped command sees an explicit override, not the file value (4393.4094ms)
+? the wrapper propagates the command's exit code (3505.0651ms)
+? a signal-killed command is never reported as success (4708.9529ms)
+? the CLI still runs when invoked through a symlinked path (0.4572ms) # this OS denies symlink creation to unprivileged processes (EPERM)
+? Z-01 a clean tree is its commit; any uncommitted change, tracked or not, gives a changes hash that names it (11813.9086ms)
+? Z-01 the wrapper hands the source identity to the build as VITE_ variables, and an explicit value still wins (14388.4438ms)
+? Q-11 a build record lists every artifact with its SHA-256, and a rebuild is compared file by file (5246.0335ms)
+? Q-11 the time a build ran (nitro.json date) is named in the record and left out of the hash; any other change still counts (2434.7259ms)
+? tests 22
+? suites 0
+? pass 21
+? fail 0
+? cancelled 0
+? skipped 1
+? todo 0
+? duration_ms 51466.3662
