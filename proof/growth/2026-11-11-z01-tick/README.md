@@ -130,4 +130,8 @@ file agree with each other, only not with the tree).
 
 ## Expiry checks on the committed tree
 
-EXPIRY-PLACEHOLDER
+Run on the committed tree `6f2c93f71` (this branch with both tick-prep packages committed; proof files only on top of `bcc4fc12c`):
+- `node scripts/proof-expiry.mjs`: 25 verified rows: 25 current, 0 expired, 0 unpinned (33 partial rows with a pinned proof: 2 fresh, 31 stale). Exit 0. `gates/proof-expiry.log`.
+- `node scripts/proof-expiry.mjs --register`: the same, plus 75 ticked rows outside the pricing-rows package: 75 current, 0 expired. Exit 0. `gates/proof-expiry-register.log`.
+Nothing expires: this package adds proof files only. The build output `.vercel/output` was rebuilt by this run (it is ignored by git) and holds the
+dirty build's output now; the next build replaces it.
