@@ -1,0 +1,120 @@
+{
+  "schema": "xray.q07.cad-exports/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-11-09T20:33:11.118Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the CAD exchange footer: Export DXF, Export DWG (disabled in the web build, with its reason) and Export IFC",
+      "file": "runs/desktop-1280x800/01-cad-exchange-footer.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 91112,
+      "sha256": "50b999d680d2a3f652218e26d76a721b583810986de342020dbba20033afce5f"
+    },
+    {
+      "kind": "the DXF and IFC exports are listed as current against the architectural design revision, with SHA-256 prefixes",
+      "file": "runs/desktop-1280x800/02-cad-exports-current.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 96327,
+      "sha256": "513e0e3aaaaee374c15ca27917ba6ccec9f6ec744782e2192ac932e7b270c0cf"
+    },
+    {
+      "kind": "after a design edit both CAD exports say Out of date with both revisions",
+      "file": "runs/desktop-1280x800/03-cad-exports-out-of-date.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 94313,
+      "sha256": "93e11417875d42a2c2e682058eeeaac043d54d52cb17957357036055c5517a1d"
+    },
+    {
+      "kind": "the CAD exchange footer: Export DXF, Export DWG (disabled in the web build, with its reason) and Export IFC",
+      "file": "runs/tablet-834x1112/01-cad-exchange-footer.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 144154,
+      "sha256": "3b6d3e2fec184dd43d5f4199601d592db8a1cb61fb0044dec2a91936dfa758b4"
+    },
+    {
+      "kind": "the DXF and IFC exports are listed as current against the architectural design revision, with SHA-256 prefixes",
+      "file": "runs/tablet-834x1112/02-cad-exports-current.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96124,
+      "sha256": "58753ecd87e508f947ec9844f852e7f0c61d32e7706f220d33b9c7ae0a181102"
+    },
+    {
+      "kind": "after a design edit both CAD exports say Out of date with both revisions",
+      "file": "runs/tablet-834x1112/03-cad-exports-out-of-date.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 101021,
+      "sha256": "3c25d02a7bf2bdd99396dc3af1cccf13370d243d7a1e11d8a6ead936576f85b1"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "0fa979881a87e3da2d71b181e0a6475f2a6f0d01",
+    "subject": "proof(Q-07): predictions written before any measurement",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "empty": "Nothing exported yet; the text names architectural design files among the exports it will list",
+        "dwg": "disabled in the web build: DWG conversion is available in the Windows desktop app. Use DXF on the web.",
+        "listed": "DXF and IFC current at design revision 2; SHA-256 prefixes equal the downloaded bytes",
+        "out of date": "both say Out of date after one design edit",
+        "export again": "new DXF current; earlier IFC and DXF still out of date",
+        "reload": "list and states survive a reload"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "empty": "Nothing exported yet; the text names architectural design files among the exports it will list",
+        "dwg": "disabled in the web build: DWG conversion is available in the Windows desktop app. Use DXF on the web.",
+        "listed": "DXF and IFC current at design revision 2; SHA-256 prefixes equal the downloaded bytes",
+        "out of date": "both say Out of date after one design edit",
+        "export again": "new DXF current; earlier IFC and DXF still out of date",
+        "reload": "list and states survive a reload"
+      }
+    }
+  ],
+  "finishedAt": "2026-11-09T20:34:24.924Z"
+}
