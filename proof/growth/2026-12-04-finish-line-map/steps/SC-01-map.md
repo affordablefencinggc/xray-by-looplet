@@ -26,3 +26,16 @@ Local Git reads and fetches into the private clone compared candidate tips with 
 ## Diff and limits
 
 The local commit labelled `# checkpoint: finish-line-map` contains the exact diff to the master map and this step. Reproduce the diff with `git show ":/# checkpoint: finish-line-map$" -- FINISH-LINE-MAPPING-MASTER.md`. This step inspected tracked files, used existing read-only reporters, and checked branch ancestry. Product journeys inside the six candidate packages still require the chief's review on the intended integration tree.
+
+## Combined local checks
+
+The combined code commit was `b10e553afdd6913485b98a468ea839dc686cb71a`. The later map and gate receipts are documentation. The following checks used the private clone.
+
+| Check | Executed result |
+|---|---|
+| `node --test --test-reporter=tap "planning/professional-coverage/*.test.mjs" planning/industry-work/coordination.test.mjs scripts/register-status.test.mjs scripts/finish-line-smoke.test.mjs` | 58 tests, 58 passed, zero failures or skips. The file glob was expanded into individual arguments before invoking Node. |
+| `node scripts/proof-expiry.mjs --json --strict-register` | Exit 0. All 25 verified package rows current, zero expired or unpinned. All 77 other ticked rows current, zero expired, missing dependencies or missing/invalid pins. The same report lists 31 older partial-row pins. |
+| `node scripts/register-status.mjs --check-export` | Delivery source exited 1 with C-13, D-14 and T-10. The corrected trial exited 0 with 375 rows compared and zero differences. `git apply --check` accepted the catalogue patch against the combined branch. |
+| `node proof/growth/2026-12-04-finish-line-reload-diagnostic/verify.mjs` | Three recorded profiles validated, five ready standalone documents per profile, 17 capture hashes checked, and zero remaining job processes. The live diagnostic's recorded exit 1 is preserved. |
+
+The source-test retry, TypeScript, production web build and original source-test timing failure have their own [gate record](../../2026-12-04-finish-line-gates/steps/GATE-01.md).

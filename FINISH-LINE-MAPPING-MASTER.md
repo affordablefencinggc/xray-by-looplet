@@ -28,6 +28,8 @@ Q-13, installed-app verification, is the failed row. The other tracked states ha
 | Fencing hardware | The source bill-of-materials command returned the complete expected bill for the synthetic 2,000 mm gate. Models 1 mm narrower and 1 mm wider were both refused. In the four related suites, 50 tests passed and one Windows symlink test was skipped. | [Fixture, expected failures and test results](proof/growth/2026-12-04-finish-line-fencing/steps/SC-03-gate-fit.md) |
 | Development reload | Three isolated desktop sessions loaded the empty Drawings workspace. All six desktop reloads reached readiness in 769–872 ms. Standalone phone and tablet also reached readiness. Both simultaneous device frames showed the second-window notice after the audit tool's top-level emulation was turned off. The diagnostic retained the default-frame bootstrap errors and the blocked external font request and exited 1. | [Measurements and screenshots by device](proof/growth/2026-12-04-finish-line-reload-diagnostic/steps/SC-09.md) |
 
+On combined code commit `b10e553af`, TypeScript and the local production web build passed. The stock source suite passed on retry with **6,496 passed, one skipped**. Its first run exceeded one timing limit (1,553 ms against 1,500 ms). With five CPUs visible under the same 20% aggregate cap, the same test took 409 ms. The 58 planning and tooling tests passed. The strict proof-expiry gate found all 25 verified package rows and all 77 other ticked rows current. [Combined gates and logs](proof/growth/2026-12-04-finish-line-gates/steps/GATE-01.md)
+
 ## What remains for the Windows finish line
 
 | September release condition | Latest evidence in the checkout | Evidence needed to close it |
@@ -56,7 +58,9 @@ The baseline contains **65,228 tracked paths**. Of these, 61,709 are under `proo
 
 ## Parallel work and local checkpoints
 
-Six claims dated 11 November or earlier were still on the shared board when this work began. Their age does not establish whether their owners are active. Each writer uses a separate clone and a feature branch, checks and claims specific paths, commits a tested change locally and releases the claim. Heavy gates run one at a time. The chief owns the shared register and generated coverage. [Coordination rules](CLAUDE.md) · [Board tool](scripts/coord/board.mjs)
+The November engineering handover allows up to **three Codex implementation sessions**, each with its own clone, branch and claimed paths. OpenCode has separate assignments. Six earlier claims were still on the shared board at the start of this run. Recheck ownership before scheduling another writer. The chief owns the register and generated coverage, and heavy gates run one at a time. [November work order](codex-work/CODEX-HANDOVER-2026-11-09.md) · [Coordination rules](CLAUDE.md) · [Board tool](scripts/coord/board.mjs)
+
+This continuation used three workers concurrently for the export comparison, action history and reload diagnostic. The coordinator reconciled the map, checked candidate branches and exercised the fencing command. Each workstream committed to a local feature branch before its results were combined.
 
 | Independent work | Starting evidence | Next decision or checkpoint |
 |---|---|---|
