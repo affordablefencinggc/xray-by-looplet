@@ -20,6 +20,8 @@ const report = { host: hostname(), origin, sourceCommit, startUtc: new Date().to
   multiViewScriptSha256: sha256(skill), measurements: [], frames: [], browserEvents: [], errors: [], cleanup: {} };
 let server, browser, socket, campaign;
 let phase = "startup";
+const responseBodies = [];
+report.documents = [];
 
 const deadline = (promise, ms, label) => {
   let timer;
@@ -118,20 +120,21 @@ async function viewport(name, width, height) {
   return context;
 }
 
-async function framed(device, expectedWidth, expectedHeight) {
-  phase = "desktop-with-" + device;
+async function framed(device, expectedWidth, expectedHeight, mode = "default") {
+  phase = (mode === "default" ? "" : "normal-") + "desktop-with-" + device;
   const ctx = campaign.context("desktop");
   await campaign.execute(["eval", "desktop", "__mva." + device + "(); __mva.moveTo(innerWidth-600,8); true"]);
   const frame = "document.querySelector('#__multi_view_audit iframe')";
   const frameState = "(()=>{const f=" + frame + ";const w=f?.contentWindow,d=f?.contentDocument;if(!w||!d)return null;" +
     "return {width:w.innerWidth,height:w.innerHeight,readyState:d.readyState,hydration:d.querySelector('[data-hydration-status]')?.dataset.hydrationStatus ?? null," +
-    "workspaceNotice:/take over session/i.test(d.body?.innerText ?? ''),bodyTextLength:d.body?.innerText.length ?? 0, deskWidth:innerWidth, deskHeight:innerHeight};})()";
-  const row = { device, expectedWidth, expectedHeight };
+    "workspaceNotice:/take over session/i.test(d.body?.innerText ?? ''),bodyTextLength:d.body?.innerText.length ?? 0," +
+    " sameSelf:w.self===w, workerControlled:!!w.navigator.serviceWorker?.controller, deskWidth:innerWidth, deskHeight:innerHeight};})()";
+  const row = { device, mode, expectedWidth, expectedHeight };
   try { await campaign.waitForFunction(ctx, "(()=>{const s=" + frameState + ";return s?.width===" + expectedWidth + " && s.height===" + expectedHeight + " && (s.hydration==='ready' || s.workspaceNotice);})()", 18000); }
   catch (error) { row.waitError = error.message; }
   row.observed = await socket.evaluate(frameState, ctx.sessionId);
   report.frames.push(row);
-  await campaign.execute(["screenshot", "desktop", "desktop-with-" + device + ".png"]);
+  await campaign.execute(["screenshot", "desktop", phase + ".png"]);
   await save();
 }
 
@@ -163,10 +166,27 @@ try {
   socket = await connect(wsUrl);
   report.browser.version = (await socket.call("Browser.getVersion")).product;
   campaign = new FastCdpCampaign(socket, output);
+  const documentRequests = new Map();
   socket.onEvent(({ sessionId, method, params }) => {
     const context = campaign.sessions.get(sessionId);
     if (!context) return;
-    if (method === "Network.loadingFailed") {
+    const requestKey = sessionId + ":" + params.requestId;
+    if (method === "Network.responseReceived" && params.type === "Document" && params.response.url === origin + "/") {
+      const response = params.response;
+      const record = { phase, context, status: response.status, fromServiceWorker: response.fromServiceWorker ?? false,
+        serviceWorkerResponseSource: response.serviceWorkerResponseSource ?? null };
+      report.documents.push(record);
+      documentRequests.set(requestKey, record);
+    } else if (method === "Network.loadingFinished" && documentRequests.has(requestKey)) {
+      const record = documentRequests.get(requestKey);
+      documentRequests.delete(requestKey);
+      responseBodies.push(socket.call("Network.getResponseBody", { requestId: params.requestId }, sessionId).then((reply) => {
+        const html = reply.base64Encoded ? Buffer.from(reply.body, "base64").toString() : reply.body;
+        record.tanstackBootstrap = html.includes("self.$_TSR");
+        record.viteClient = html.includes("/@vite/client");
+        record.sha256 = sha256(html);
+      }).catch((error) => { record.bodyError = error.message; }));
+    } else if (method === "Network.loadingFailed") {
       const request = campaign.requests.get(sessionId + ":" + params.requestId);
       let location = null;
       if (request?.url) {
@@ -192,6 +212,10 @@ try {
   await campaign.execute(["eval", "desktop", skill]);
   await framed("phone", 390, 844);
   await framed("tablet", 820, 1180);
+  phase = "normal-desktop-with-phone";
+  await campaign.execute(["eval", "desktop", "__mva.phone(); __mva.topLevel(false); true"]);
+  await framed("phone", 390, 844, "normal-self");
+  await framed("tablet", 820, 1180, "normal-self");
   await campaign.execute(["eval", "desktop", "__mva.close(); true"]);
   for (const [name, width, height] of [["phone", 390, 844], ["tablet", 834, 1112]]) {
     await viewport(name, width, height);
@@ -208,6 +232,7 @@ try {
 } catch (error) { report.errors.push(error.message); }
 finally {
   if (campaign) {
+    await Promise.all(responseBodies);
     report.browserErrors = campaign.browserErrors.map(({ kind, message, context }) => ({ kind, message, context }));
     try { await campaign.cleanupContexts(); } catch (error) { report.errors.push(error.message); }
     report.cleanup.contexts = campaign.cleanup;
