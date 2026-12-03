@@ -1,0 +1,189 @@
+TAP version 13
+# Subtest: parseSmokeConfig: defaults
+ok 1 - parseSmokeConfig: defaults
+  ---
+  duration_ms: 1.3464
+  type: 'test'
+  ...
+# Subtest: parseSmokeConfig: env overrides and flags
+ok 2 - parseSmokeConfig: env overrides and flags
+  ---
+  duration_ms: 0.1917
+  type: 'test'
+  ...
+# Subtest: parseSmokeConfig: rejects unknown flags and missing values
+ok 3 - parseSmokeConfig: rejects unknown flags and missing values
+  ---
+  duration_ms: 0.2617
+  type: 'test'
+  ...
+# Subtest: pollReady: resolves once the server answers, retries while it does not
+ok 4 - pollReady: resolves once the server answers, retries while it does not
+  ---
+  duration_ms: 5.9442
+  type: 'test'
+  ...
+# Subtest: pollReady: times out when nothing answers
+ok 5 - pollReady: times out when nothing answers
+  ---
+  duration_ms: 13.0116
+  type: 'test'
+  ...
+# Subtest: previewEnvFromUrl: derives PREVIEW_HOST/PREVIEW_PORT for the SSR preview
+ok 6 - previewEnvFromUrl: derives PREVIEW_HOST/PREVIEW_PORT for the SSR preview
+  ---
+  duration_ms: 0.5216
+  type: 'test'
+  ...
+# Subtest: the recorded action history starts with a separate nine-column header
+not ok 7 - the recorded action history starts with a separate nine-column header
+  ---
+  duration_ms: 2.6093
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\scripts\\finish-line-smoke.test.mjs:89:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'timestamp,section,title,mode,gates,commit,push,result,detail2026-10-11T05:29:57.683Z,FL-01,Lockfile regeneration + typecheck fixes,live,typecheck,7f0e3d6e4130d2eacbfc8ba54e8a0c4d24f59c09,yes,done,'
+    - 'timestamp,section,title,mode,gates,commit,push,result,detail'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'timestamp,section,title,mode,gates,commit,push,result,detail'
+  actual: 'timestamp,section,title,mode,gates,commit,push,result,detail2026-10-11T05:29:57.683Z,FL-01,Lockfile regeneration + typecheck fixes,live,typecheck,7f0e3d6e4130d2eacbfc8ba54e8a0c4d24f59c09,yes,done,'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/scripts/finish-line-smoke.test.mjs:91:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: new and empty action logs receive one header and retain every attempted checkpoint
+not ok 8 - new and empty action logs receive one header and retain every attempted checkpoint
+  ---
+  duration_ms: 3.6062
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\scripts\\finish-line-smoke.test.mjs:94:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + '2026-12-04T00:00:00.000Z,FL-X,Unit checks,live,tests,,,halted,gate failure\n' +
+    - 'timestamp,section,title,mode,gates,commit,push,result,detail\n' +
+    -   '2026-12-04T00:00:00.000Z,FL-X,Unit checks,live,tests,,,halted,gate failure\n' +
+        '2026-12-04T00:00:00.000Z,FL-X,Unit checks,live,tests,,,halted,gate failure\n'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: |-
+    timestamp,section,title,mode,gates,commit,push,result,detail
+    2026-12-04T00:00:00.000Z,FL-X,Unit checks,live,tests,,,halted,gate failure
+    2026-12-04T00:00:00.000Z,FL-X,Unit checks,live,tests,,,halted,gate failure
+
+  actual: |-
+    2026-12-04T00:00:00.000Z,FL-X,Unit checks,live,tests,,,halted,gate failure
+    2026-12-04T00:00:00.000Z,FL-X,Unit checks,live,tests,,,halted,gate failure
+
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/scripts/finish-line-smoke.test.mjs:100:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: an append preserves a pre-existing header or record and supplies only a missing line ending
+not ok 9 - an append preserves a pre-existing header or record and supplies only a missing line ending
+  ---
+  duration_ms: 2.4785
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\scripts\\finish-line-smoke.test.mjs:104:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'timestamp,section,title,mode,gates,commit,push,result,detail2026-12-04T00:00:00.000Z,FL-X,Unit checks,live,tests,,,halted,gate failure\n'
+    - 'timestamp,section,title,mode,gates,commit,push,result,detail\n' +
+    -   '2026-12-04T00:00:00.000Z,FL-X,Unit checks,live,tests,,,halted,gate failure\n'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: |-
+    timestamp,section,title,mode,gates,commit,push,result,detail
+    2026-12-04T00:00:00.000Z,FL-X,Unit checks,live,tests,,,halted,gate failure
+
+  actual: |-
+    timestamp,section,title,mode,gates,commit,push,result,detail2026-12-04T00:00:00.000Z,FL-X,Unit checks,live,tests,,,halted,gate failure
+
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/scripts/finish-line-smoke.test.mjs:111:14)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: action fields preserve commas, quotes, CR and LF inside one CSV record
+not ok 10 - action fields preserve commas, quotes, CR and LF inside one CSV record
+  ---
+  duration_ms: 2.2921
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\scripts\\finish-line-smoke.test.mjs:116:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+      'timestamp,section,title,mode,gates,commit,push,result,detail\n' +
+    +   '2026-12-04T00:00:00.000Z,FL-X,Plan, "A",live,tests,,,halted,first\rsecond\n' +
+    -   '2026-12-04T00:00:00.000Z,FL-X,"Plan, ""A""",live,tests,,,halted,"first\rsecond\n' +
+        'third\r\n' +
+    +   '"fourth"\n'
+    -   '""fourth"""\n'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: |-
+    timestamp,section,title,mode,gates,commit,push,result,detail
+    2026-12-04T00:00:00.000Z,FL-X,"Plan, ""A""",live,tests,,,halted,"first
+second
+    third
+    ""fourth"""
+
+  actual: |-
+    timestamp,section,title,mode,gates,commit,push,result,detail
+    2026-12-04T00:00:00.000Z,FL-X,Plan, "A",live,tests,,,halted,first
+second
+    third
+    "fourth"
+
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/scripts/finish-line-smoke.test.mjs:124:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 6
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 114.126

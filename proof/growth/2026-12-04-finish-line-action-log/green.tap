@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: parseSmokeConfig: defaults
+ok 1 - parseSmokeConfig: defaults
+  ---
+  duration_ms: 1.268
+  type: 'test'
+  ...
+# Subtest: parseSmokeConfig: env overrides and flags
+ok 2 - parseSmokeConfig: env overrides and flags
+  ---
+  duration_ms: 0.2409
+  type: 'test'
+  ...
+# Subtest: parseSmokeConfig: rejects unknown flags and missing values
+ok 3 - parseSmokeConfig: rejects unknown flags and missing values
+  ---
+  duration_ms: 0.2691
+  type: 'test'
+  ...
+# Subtest: pollReady: resolves once the server answers, retries while it does not
+ok 4 - pollReady: resolves once the server answers, retries while it does not
+  ---
+  duration_ms: 5.9445
+  type: 'test'
+  ...
+# Subtest: pollReady: times out when nothing answers
+ok 5 - pollReady: times out when nothing answers
+  ---
+  duration_ms: 7.0287
+  type: 'test'
+  ...
+# Subtest: previewEnvFromUrl: derives PREVIEW_HOST/PREVIEW_PORT for the SSR preview
+ok 6 - previewEnvFromUrl: derives PREVIEW_HOST/PREVIEW_PORT for the SSR preview
+  ---
+  duration_ms: 0.7418
+  type: 'test'
+  ...
+# Subtest: the recorded action history starts with a separate nine-column header
+ok 7 - the recorded action history starts with a separate nine-column header
+  ---
+  duration_ms: 1.4569
+  type: 'test'
+  ...
+# Subtest: new and empty action logs receive one header and retain every attempted checkpoint
+ok 8 - new and empty action logs receive one header and retain every attempted checkpoint
+  ---
+  duration_ms: 10.3047
+  type: 'test'
+  ...
+# Subtest: an append preserves a pre-existing header or record and supplies only a missing line ending
+ok 9 - an append preserves a pre-existing header or record and supplies only a missing line ending
+  ---
+  duration_ms: 35.6893
+  type: 'test'
+  ...
+# Subtest: action fields preserve commas, quotes, CR and LF inside one CSV record
+ok 10 - action fields preserve commas, quotes, CR and LF inside one CSV record
+  ---
+  duration_ms: 4.4378
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 172.2406
