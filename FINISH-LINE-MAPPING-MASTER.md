@@ -19,6 +19,15 @@ OpenRouter had committed the first map and a coordination snapshot. It stopped w
 
 Q-13, installed-app verification, is the failed row. The other tracked states have zero rows. The older file `finish-line/ACTIONS.csv` records a different process. It contains 20 completed sections and four halted attempts. On the baseline its first record is joined to the header. The separate root recovery ledger covers engine provenance and local tooling. [Action history](finish-line/ACTIONS.csv) · [Recovery ledger](LEDGER.md) · [Recovery scope](FINISH-RECOVERY.md)
 
+## Local checkpoints delivered on 4 December
+
+| Work | Result on the private feature branch | Evidence |
+|---|---|---|
+| A–Z export | `node scripts/register-status.mjs --check-export` identifies all three divergent acceptance sentences. A three-line catalogue correction run through the normal generator in a separate checkout brought all 375 rows into agreement. Applying it to integration belongs to the coverage owner. | [Command and regression checks](proof/growth/2026-12-04-register-export-parity/steps/REG-01.md) · [Regeneration and patch](proof/growth/2026-12-04-register-export-parity/steps/REG-02.md) |
+| Action history | One newline restored the nine-column header. All 24 historical action records retain their original bytes. The writer now handles missing final newlines and quoted or multiline fields. Ten checks passed. | [Byte comparison and test results](proof/growth/2026-12-04-finish-line-action-log/steps/ACTION-01.md) |
+| Fencing hardware | The source bill-of-materials command returned the complete expected bill for the synthetic 2,000 mm gate. Models 1 mm narrower and 1 mm wider were both refused. In the four related suites, 50 tests passed and one Windows symlink test was skipped. | [Fixture, expected failures and test results](proof/growth/2026-12-04-finish-line-fencing/steps/SC-03-gate-fit.md) |
+| Development reload | Three isolated desktop sessions loaded the empty Drawings workspace. All six desktop reloads reached readiness in 769–872 ms. Standalone phone and tablet also reached readiness. Both simultaneous device frames showed the second-window notice after the audit tool's top-level emulation was turned off. The diagnostic retained the default-frame bootstrap errors and the blocked external font request and exited 1. | [Measurements and screenshots by device](proof/growth/2026-12-04-finish-line-reload-diagnostic/steps/SC-09.md) |
+
 ## What remains for the Windows finish line
 
 | September release condition | Latest evidence in the checkout | Evidence needed to close it |
@@ -51,8 +60,8 @@ Six claims dated 11 November or earlier were still on the shared board when this
 
 | Independent work | Starting evidence | Next decision or checkpoint |
 |---|---|---|
-| Coverage and history | Three differing acceptance sentences in the public export and one fused header in the historical action CSV. | Check every register row by ID, verify the export correction in isolation and demonstrate that the action-log repair preserves all 24 records. |
-| Development stability | Earlier DANS1 and local runs passed in their recorded environments. | Collect a fresh, synthetic cold-open and reload on this source. Preserve a failing observation if the historical symptom recurs. Keep native close acceptance tied to its own artifact. |
+| Coverage and history | The read-only export check, the corrected trial, and the repaired action log are available locally above. | Apply the reviewed catalogue correction in the coverage-owner checkout and regenerate. A passing check there closes the export discrepancy. |
+| Development stability | Current-source blank-workspace opens and reloads are measured above. The archived 135-operation scenario seeds local storage and makes saved edits to a populated project. | A separately scoped writable synthetic run can replay that scenario with the timeout measurements. Native close acceptance requires the identified candidate and retained workload evidence. |
 | Chief review of existing proof | Three local branch tips contain six proposed row ticks. Their merge bases and exact tips are listed below. | Re-run the candidate journeys on the intended tree and apply individual register decisions. F-13 has three outstanding browser cases. |
 | New discipline engineering | The 11 November chief order reserves electrical, selected HVAC/structural, procurement and set-out rows for OpenCode. Codex's next independent cluster starts at S-05 through S-12. | Begin with a row-specific review in an unclaimed clone. Subsequent procurement, phasing and later-engine work follows the current order in `C:/repos/xray-coordination/CODEX-COMMS.md`, Part 2. |
 | Release and business evidence | The build pointer, signing gate and real-job fencing evidence each have a specified owner or input. | Bind an eligible release candidate and its qualification results before signed-install work. Collect authorised price and site inputs for the fence journey. |
