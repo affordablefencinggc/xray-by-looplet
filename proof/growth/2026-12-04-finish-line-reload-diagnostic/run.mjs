@@ -17,8 +17,9 @@ const skill = await fs.readFile(path.join(homedir(), ".agents/skills/multi-view-
 const profile = await fs.mkdtemp(path.join(tmpdir(), "xray-finish-reload-"));
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 const report = { host: hostname(), origin, sourceCommit, startUtc: new Date().toISOString(),
-  multiViewScriptSha256: sha256(skill), measurements: [], frames: [], errors: [], cleanup: {} };
+  multiViewScriptSha256: sha256(skill), measurements: [], frames: [], browserEvents: [], errors: [], cleanup: {} };
 let server, browser, socket, campaign;
+let phase = "startup";
 
 const deadline = (promise, ms, label) => {
   let timer;
@@ -88,6 +89,7 @@ const initSource = "new MutationObserver(function(_, observer){if(document.query
   "window.__reloadReadyAt=performance.now();observer.disconnect();}}).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['data-hydration-status']});";
 
 async function observe(name, label, previousOrigin) {
+  phase = name + "/" + label;
   const ctx = campaign.context(name);
   const finishNetwork = scriptTally(ctx.sessionId);
   const start = performance.now();
@@ -117,6 +119,7 @@ async function viewport(name, width, height) {
 }
 
 async function framed(device, expectedWidth, expectedHeight) {
+  phase = "desktop-with-" + device;
   const ctx = campaign.context("desktop");
   await campaign.execute(["eval", "desktop", "__mva." + device + "(); __mva.moveTo(innerWidth-600,8); true"]);
   const frame = "document.querySelector('#__multi_view_audit iframe')";
@@ -160,6 +163,24 @@ try {
   socket = await connect(wsUrl);
   report.browser.version = (await socket.call("Browser.getVersion")).product;
   campaign = new FastCdpCampaign(socket, output);
+  socket.onEvent(({ sessionId, method, params }) => {
+    const context = campaign.sessions.get(sessionId);
+    if (!context) return;
+    if (method === "Network.loadingFailed") {
+      const request = campaign.requests.get(sessionId + ":" + params.requestId);
+      let location = null;
+      if (request?.url) {
+        const parsed = new URL(request.url);
+        location = parsed.origin + parsed.pathname;
+      }
+      report.browserEvents.push({ phase, context, kind: "load-failure", type: params.type, location,
+        blockedReason: params.blockedReason ?? null, errorText: params.errorText ?? null });
+    } else if (method === "Runtime.exceptionThrown") {
+      const info = params.exceptionDetails;
+      const message = (info.exception?.description ?? info.text ?? "").split("\n", 1)[0];
+      report.browserEvents.push({ phase, context, kind: "exception", message });
+    }
+  });
   await viewport("desktop", 1280, 800);
   const cold = await observe("desktop", "cold", null);
   if (cold.waitError || !cold.timeOrigin) throw Error(cold.waitError ?? "The initial document identity could not be read");
@@ -167,6 +188,7 @@ try {
   if (first.waitError || !first.timeOrigin) throw Error(first.waitError ?? "The reloaded document identity could not be read");
   await observe("desktop", "reload-2", first.timeOrigin);
   await campaign.execute(["screenshot", "desktop", "desktop.png"]);
+  phase = "desktop-with-phone";
   await campaign.execute(["eval", "desktop", skill]);
   await framed("phone", 390, 844);
   await framed("tablet", 820, 1180);
