@@ -49,6 +49,7 @@ async function connect(url) {
     for (const item of pending.values()) item.reject(Error("CDP socket closed"));
   });
   const call = (method, params = {}, sessionId, timeoutMs = 30000) => {
+    if (ws.readyState !== WebSocket.OPEN) return Promise.reject(Error("CDP socket is closed"));
     const id = ++sequence;
     return deadline(new Promise((resolve, reject) => {
       pending.set(id, { method, resolve, reject });
@@ -132,7 +133,12 @@ async function framed(device, expectedWidth, expectedHeight) {
 }
 
 try {
-  server = await createServer({ server: { host: "127.0.0.1", port: 8117, strictPort: true }, clearScreen: false });
+  const deps = JSON.parse(await fs.readFile("package.json", "utf8"));
+  for (const pkg of Object.keys({ ...deps.dependencies, ...deps.devDependencies })) {
+    await fs.access(path.join("node_modules", pkg, "package.json"));
+  }
+  server = await createServer({ cacheDir: path.resolve("node_modules", ".vite-finish-line", path.basename(output)),
+    server: { host: "127.0.0.1", port: 8117, strictPort: true }, clearScreen: false });
   await server.listen();
   report.vite = { pid: process.pid, version: (await import("vite")).version, address: server.httpServer.address() };
   const args = ["--headless=new", "--enable-automation", "--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0",
@@ -156,7 +162,9 @@ try {
   campaign = new FastCdpCampaign(socket, output);
   await viewport("desktop", 1280, 800);
   const cold = await observe("desktop", "cold", null);
+  if (cold.waitError || !cold.timeOrigin) throw Error(cold.waitError ?? "The initial document identity could not be read");
   const first = await observe("desktop", "reload-1", cold.timeOrigin);
+  if (first.waitError || !first.timeOrigin) throw Error(first.waitError ?? "The reloaded document identity could not be read");
   await observe("desktop", "reload-2", first.timeOrigin);
   await campaign.execute(["screenshot", "desktop", "desktop.png"]);
   await campaign.execute(["eval", "desktop", skill]);
