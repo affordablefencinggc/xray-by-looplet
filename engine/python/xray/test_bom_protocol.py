@@ -90,6 +90,29 @@ class BomProtocolTests(unittest.TestCase):
                 self.assertTrue(target.read_bytes().endswith(b"\n"))
         self.assertEqual(list(self.directory.glob(".xray-bom-*")), [])
 
+    def test_gate_hardware_requires_a_model_matching_the_opening_width(self):
+        request = fixture("colorbond")
+        gate = request["gates"][0]
+        model = next(model for model in request["recipeSet"]["recipes"][0]["gateHardwareModels"]
+                     if model["id"] == gate["hardwareModelId"])
+        width = gate["widthMm"]
+        for offset in (0, -1, 1):
+            with self.subTest(model_width=width + offset):
+                model["widthMm"] = width + offset
+                request["inputDigest"] = compute_input_digest(request)
+                target = self.directory / f"gate-model-{width + offset}.json"
+                completed = self.calculate(request, result=target)
+                self.assertEqual(completed.returncode, 0, completed.stderr)
+                response = json.loads(target.read_bytes())
+                self.assertEqual(response["requestId"], request["requestId"])
+                if offset == 0:
+                    self.assertEqual(response, fixture("colorbond", "response"))
+                else:
+                    self.assertFalse(response["ok"])
+                    self.assertNotIn("bom", response)
+                    self.assertEqual(response["issues"][0]["code"], "unsupported-configuration")
+                    self.assertEqual(response["issues"][0]["path"], "gates.0.hardwareModelId")
+
     def test_well_formed_domain_rejection_publishes_bound_error_response(self):
         request = fixture("colorbond")
         request["runs"][0]["approval"]["entityRevision"] += 1
