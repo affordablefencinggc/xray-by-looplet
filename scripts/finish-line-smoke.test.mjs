@@ -1,5 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync, rmdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { appendAction } from "./finish-line.mjs";
 import { parseSmokeConfig, pollReady, previewEnvFromUrl } from "./finish-line-smoke.mjs";
 
 test("parseSmokeConfig: defaults", () => {
@@ -66,4 +70,56 @@ test("previewEnvFromUrl: derives PREVIEW_HOST/PREVIEW_PORT for the SSR preview",
   // No port in the URL falls back to the recovered preview's own default.
   assert.equal(previewEnvFromUrl("http://127.0.0.1/").PREVIEW_PORT, "8081");
   assert.equal(previewEnvFromUrl("http://127.0.0.1/").PREVIEW_HOST, "127.0.0.1");
+});
+
+const actionHeader = "timestamp,section,title,mode,gates,commit,push,result,detail";
+const attempt = ["2026-12-04T00:00:00.000Z", "FL-X", "Unit checks", "live", "tests", "", "", "halted", "gate failure"];
+const plainRecord = "2026-12-04T00:00:00.000Z,FL-X,Unit checks,live,tests,,,halted,gate failure";
+
+function temporaryActionLog(t) {
+  const directory = mkdtempSync(join(tmpdir(), "xray-finish-line-"));
+  const file = join(directory, "ACTIONS.csv");
+  t.after(() => {
+    rmSync(file, { force: true });
+    rmdirSync(directory);
+  });
+  return file;
+}
+
+test("the recorded action history starts with a separate nine-column header", () => {
+  const history = readFileSync(new URL("../finish-line/ACTIONS.csv", import.meta.url), "utf8");
+  assert.equal(history.split(/\r?\n/, 1)[0], actionHeader);
+});
+
+test("new and empty action logs receive one header and retain every attempted checkpoint", (t) => {
+  for (const existing of [false, true]) {
+    const file = temporaryActionLog(t);
+    if (existing) writeFileSync(file, "");
+    appendAction(attempt, file);
+    appendAction(attempt, file);
+    assert.equal(readFileSync(file, "utf8"), [actionHeader, plainRecord, plainRecord, ""].join("\n"));
+  }
+});
+
+test("an append preserves a pre-existing header or record and supplies only a missing line ending", (t) => {
+  for (const content of [actionHeader, actionHeader + "\n" + plainRecord]) {
+    for (const ending of ["", "\r", "\n", "\r\n"]) {
+      const file = temporaryActionLog(t);
+      writeFileSync(file, content + ending);
+      appendAction(attempt, file);
+      const separator = ending.endsWith("\n") ? "" : "\n";
+      assert.equal(readFileSync(file, "utf8"), content + ending + separator + plainRecord + "\n");
+    }
+  }
+});
+
+test("action fields preserve commas, quotes, CR and LF inside one CSV record", (t) => {
+  const file = temporaryActionLog(t);
+  writeFileSync(file, actionHeader + "\n");
+  const row = [...attempt];
+  row[2] = 'Plan, "A"';
+  row[8] = 'first\rsecond\nthird\r\n"fourth"';
+  appendAction(row, file);
+  const expected = '2026-12-04T00:00:00.000Z,FL-X,"Plan, ""A""",live,tests,,,halted,"first\rsecond\nthird\r\n""fourth"""';
+  assert.equal(readFileSync(file, "utf8"), actionHeader + "\n" + expected + "\n");
 });

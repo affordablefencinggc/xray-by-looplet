@@ -30,6 +30,7 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const LEDGER_PATH = path.join(REPO_ROOT, 'finish-line', 'LEDGER.json');
 const STATE_PATH = path.join(REPO_ROOT, 'finish-line', 'state.json');
 const ACTIONS_CSV = path.join(REPO_ROOT, 'finish-line', 'ACTIONS.csv');
+const ACTION_HEADER = 'timestamp,section,title,mode,gates,commit,push,result,detail';
 
 const args = process.argv.slice(2);
 const has = (f) => args.includes(f);
@@ -82,8 +83,24 @@ function saveState(state) {
   fs.writeFileSync(STATE_PATH, JSON.stringify(state, null, 2) + '\n');
 }
 
-function appendAction(row) {
-  fs.appendFileSync(ACTIONS_CSV, row.join(',') + '\n');
+export function appendAction(row, logFile = ACTIONS_CSV) {
+  const fields = row.map((field) => {
+    const text = String(field ?? '');
+    return /[,"\r\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
+  });
+  const file = fs.openSync(logFile, 'a+');
+  try {
+    const size = fs.fstatSync(file).size;
+    let prefix = ACTION_HEADER + '\n';
+    if (size > 0) {
+      const lastByte = Buffer.alloc(1);
+      fs.readSync(file, lastByte, 0, 1, size - 1);
+      prefix = lastByte[0] === 0x0a ? '' : '\n';
+    }
+    fs.appendFileSync(file, prefix + fields.join(',') + '\n');
+  } finally {
+    fs.closeSync(file);
+  }
 }
 
 function gitDirty() {
@@ -203,4 +220,6 @@ function main() {
   if (DRY_RUN) log('   Pass --live to start the belt. Pass --live --deploy for production.');
 }
 
-main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
+}
