@@ -1,293 +1,66 @@
-# X-Ray Engine Finish Line — Deep Analysis & Parallel Agent Mapping
-
-**Generated**: 2026-12-04  
-**Current HEAD**: `464fdc6f3` — wave 152, 102 of 375 verified  
-**Target**: Wednesday 18 November 2026 (39 working days from 23 September 2026)
-
----
-
-## 1. Current Status Snapshot
-
-### Git State
-- **Branch**: `codex/automatic-live-plan-trace-20261017` (integration branch)
-- **Current tip**: `464fdc6f3` — wave 152 merge (T-14 + Z-01 ticked)
-- **12 open lanes** working in parallel (see Lane Map below)
-- **13 retirement clones** awaiting cleanup per section 9 of handover
-
-### A-Z Register Coverage (2026-10-29 reconciliation)
-| State | Rows | % | Notes |
-|-------|------|----|-------|
-| **verified** | **102** | 27.2% | Ticked rows with full proof |
-| partial | 107 | 28.5% | Implemented with named boundary |
-| gap | 188 | 50.3% | Capability not implemented |
-| dependency-blocked | 19 | 5.1% | Account/service credential pending |
-| failed | 1 | 0.3% | Q-13 installed-app verification |
-| **Total** | **375** | 100% | Across 28 categories, 68 profiles |
-
-**Key observation**: 109 rows expired in waves 73-90 and re-proved; waves 73-89 added 24 verified rows via expiry re-runs.
-
----
-
-## 2. Finish Line — All 6 Conditions Must Be True
-
-From `FINISH-LINE.md` Section "The finish line (all must be true)":
-
-| # | Condition | Status | Critical Path |
-|---|-----------|--------|---------------|
-| 1 | **Closeout ledger SC-01..20 all [[done]]** | 14 done, 4 partial, 2 pending | ✅ Partially complete |
-| 2 | **Signed installer passes DAY-01..08 at 1024×768/768×1024** | Q-13 currently failed | ❌ Blocking Section 6 |
-| 3 | **Clean shutdown — native graceful-shutdown gate passes** | Currently fails | ❌ Blocking Section 1 |
-| 4 | **LATEST-VERIFIED-BUILD.md points at signed build** | Points at 8e14ac427 from 9 Sep | ❌ Needs update |
-| 5 | **Fence → quote chain with real job, gate hardware prices** | Missing hardware prices, acceptance cases | ⚠️ In progress, Section 3 exit |
-| 6 | **All in-scope TODOs ticked, rest moved to POST-V1-BACKLOG** | Partial — many still open | ⚠️ Ongoing |
-
----
-
-## 3. Finish Line Timeline (Working Days Only)
-
-```
-Day 0:  Thu 24 Sep  — Ledger hygiene & scope freeze
-Day 1-4:  Fri 25 Sep – Wed 30 Sep  — Stability blockers (Section 1)
-Day 5-11:  Thu 1 Oct – Mon 12 Oct   — Industry worksheets closeout (Section 2)
-Day 12-19:  Tue 13 Oct – Thu 22 Oct  — Fencing & estimating (Section 3)
-Day 20-27:  Fri 23 Oct – Tue 3 Nov   — Everyday workspace & recovery (Section 4)
-Day 28-34:  Wed 4 Nov – Tue 10 Nov   — Assistant reliability (Section 5)
-Day 35-39:  Wed 11 Nov – Wed 18 Nov  — Release (Section 6) ← TARGET DATE
-```
-
-**Critical risk**: Code-signing certificate (OV: 1–5 biz days, EV: 1–2 weeks) — **only external item on critical path**.
-
----
-
-## 4. Maximum Parallel Agents — Lane Map & Safe Commit Points
-
-### Agent Structure (from HANDOVER-CHIEF-2026-10-31.md Section 2)
-
-| Lane | Clone Location | Topic Ownership | Status 2026-10-31 |
-|------|---------------|-----------------|-------------------|
-| **chief** | `C:\repos\xray-engine-b0` (scratch merge clone) | merge, gates, register, counts | Running — waves 41–52 merged |
-| **w-editor** | `C:\repos\xray-engine-w-editor` | drawing editor C/D rows, T-02/06/14/15 | Active: C-02 SPLINE import |
-| **codex-1** | `C:\repos\xray-engine-codex-1` | imports & exchange (I rows) | Active: I-10 branch; 4 deliveries waiting |
-| **codex-b** | `C:\repos\xray-engine-codex-b` | electrical N-01 to N-14 | Active: N-06; proof-only deliveries |
-| **codex-t2** | `C:\repos\xray-engine-codex-t2` | independent review | Idle — owes review waves 36–40 |
-| **chrome-qa** | `C:\repos\xray-engine-codex-chrome` | browser checks | Idle — 5 checks queued (Section 6) |
-| **w-services** | `C:\repos\xray-engine-w-services` | 3D review R-03, R-09, R-12 | NOT RUNNING (killed 2026-10-31) |
-| **w-assistant** | `C:\repos\xray-engine-w-assistant` | support report, X-10, Z-11 | Not running |
-| **w-quality** | `C:\repos\xray-engine-w-quality` | pricing E rows, quote PDF | Not running |
-| **w-lifecycle** | `C:\repos\xray-engine-w-lifecycle` | Z-01, Q-11, Z-13 | Not running |
-| **w-plan** | `C:\repos\xray-engine-w-plan` | plan-trace, wall framing | Not running |
-| **w-field** | (reuse clone) | construction F rows, 3D viewers | Not running |
-
-### Port Allocation
-- **Lanes**: ports 8121–8139 (19 ports for 12 lanes, some shared)
-- **Chief dev server**: port 8140 (re-runs)
-- **chrome-qa**: port 8135
-
-### Disk Throttle
-- **Free disk**: ~74 GB of 1.9 TB
-- **Per clone**: ~3–4 GB with node_modules
-- **Maximum live clones**: 8 (keeps ~32 GB free)
-- **Cleanup rule**: Delete merged clones immediately (section 9)
-
----
-
-## 5. Safe Commit Checkpoints (Per Handover Rules)
-
-### Rule 8 from Handover: Every commit/push/merge ends with:
-```
-# checkpoint: <label>
-```
-
-### Chief Loop Safe Points (Section 3):
-
-| Step | Action | Checkpoint Label | What Must Pass |
-|------|--------|-----------------|----------------|
-| 3.1 | Merge a wave | `# checkpoint: merge-<x>` | tsc 0, `run-src-tests.mjs` 0 fail, `npm run build` 0, proof-expiry N/N current |
-| 3.2 | Tick a new row (verified) | `# checkpoint: H1` | Proof package with README + pin line; chief re-run on merged tree |
-| 3.3 | Re-pin expired row | `# checkpoint: re-run <date>` | Lane re-runs harness unchanged; pin line added; `--register` N/N |
-| 3.4 | Integration merge | `# checkpoint: wave<N>-...` | `git merge --ff-only` from scratch clone; `git push github` |
-| 3.5 | Gates script | `gates.sh` runs: tsc, src-tests, build, proof-expiry, proof-expiry --register | All rc.txt must say "done" |
-
-### Per-Row H0/H1/H2 Pattern (from CLAUDE.md):
-
-| Phase | Description | Checkpoint |
-|-------|-------------|------------|
-| **H0** | Code + test commit. Register new suite in `scripts/src-test-files.json`. Break fix on purpose — new test goes red. | `# checkpoint: H0-<row>` |
-| **H1** | Proof + tick commit. Create proof record first, edit row, run planning suites, commit proof package (checked rows must name tracked paths). | `# checkpoint: H1-<row>` |
-| **H2** | Commit-pinned `verify.mjs` + `verification.log`, then push. | `# checkpoint: H2-<row>` |
-
-### Board Claim Safe Points (from `scripts/coord/board.mjs`):
-
-| Action | Command | Safe When |
-|--------|---------|-----------|
-| **Claim files** | `claim --chat <name> --paths a,b --plan "..." --branch <feature>` | No clash from other chats; STALE if >12 h old |
-| **Check conflicts** | `check --chat <name> --paths a,b` | Exit 0 if no other chat claimed paths |
-| **Release on commit** | `release --chat <name> [--paths a,b]` | Files freed for other agents |
-
----
-
-## 6. Parallelization Strategy — Maximum Efficiency
-
-### Current Active Lanes (Priority Order from Handover Section 7):
-
-1. **chief** — merge waves, run gates, maintain register
-2. **w-editor** — C-02 SPLINE import (feature/editor-c01-c02-followups), then D-12 features
-3. **codex-1** — I-10 (referenced files), I-08 (sheet exports), I-04 (BCF)
-4. **codex-b** — electrical N rows (proof-only, stays partial)
-5. **w-quality** — E rows (quote PDF, Amount column fix)
-6. **w-lifecycle** — Z-01, Q-11, Z-13 lifecycle
-7. **w-plan** — plan-trace, wall framing
-8. **w-assistant** — X-10, Z-11, Z-08
-9. **w-services** — R-09 scale check, R-03, R-12 Float32
-10. **w-field** — construction F rows (13 of 14 left: F-01, F-03 first)
-
-### Idle Lanes (awaiting triggers):
-- **codex-t2** — review only; resumes after each wave pair
-- **chrome-qa** — runs after each pair of waves (Section 6)
-- **w-services** — restart when Daniel permits (killed 2026-10-31)
-- **w-assistant** — restart when needed
-- **w-quality** — restart when needed
-- **w-lifecycle** — restart when needed
-- **w-plan** — restart when needed
-- **w-field** — restart when needed
-
-### Maximum Parallel Efficiency Rules:
-
-| Rule | Source | Consequence |
-|------|--------|-------------|
-| **One writer per shared file** | Handover §2 invariant 4 | `PROFESSIONAL-A-Z-CHECKLIST.md`, `scripts/src-test-files.json`, `package.json` claimed by chief only |
-| **Never rebase integration branch** | §2 invariant 2 | Only `git merge --ff-only`; rebase blocked |
-| **Claim before edit** | §3 rule 3 | `board.mjs claim` must succeed; STALE >12h = wait |
-| **No worktrees ever** | §2 invariant (working rules) | Blocked; use separate clones in sibling folders |
-| **Max 8 live clones** | §8 throttles | Disk: 74 GB free, ~3–4 GB per clone |
-| **Headless only** | §8 throttles | Browser evidence at desktop 1280×800, tablet 834×1112 |
-| **Every commit ends `# checkpoint:`** | §3.5 template | Mandatory for gate scripts and chief loop |
-
----
-
-## 7. Critical Path & Safe Point Summary
-
-### Current Bottlenecks (in finish-line order):
-
-| Priority | Blocking Item | Owner | Safe Point to Unblock |
-|----------|--------------|-------|----------------------|
-| 1 | **Code-signing certificate** | External | Order OV (1–5 days) or EV (1–2 weeks) — **by Fri 25 Sep deadline** |
-| 2 | **Section 1: Hydration defect (SC-09)** | Chief | Fix dev reload 135/135; graceful-shutdown gate pass |
-| 3 | **Section 2: HVAC SC-12/13/14** | w-services / w-quality | Ruling on mass without velocity; SC-13 depends on SC-12 |
-| 4 | **Section 3: Gate hardware prices** | w-quality | Add to Looplet CRM price list — by Fri 9 Oct |
-| 5 | **Section 3: Real fence job** | w-field | Provide drawing + site notes — by Fri 16 Oct |
-| 6 | **Section 4: 10-tab audit + DAY-TO-DAY** | w-plan / w-field | Complete all SC-01..08 (minus SC-05 SC-06 → backlog) |
-| 7 | **Section 5: Assistant MCP SC-02..07** | w-assistant | MiniMax roofing/QS turns pass |
-| 8 | **Section 6: Signed exe + installed-app verification** | chief | Q-13 fix, Z-02/Z-03 verification |
-
-### Parallelization Opportunity Matrix:
-
-| Workstream | Can Run In Parallel With | Requires First |
-|------------|-------------------------|---------------|
-| **Codex I-08 / I-14 sheet exports** | codex-1 I-10 | Integration base must include C-02 spline import |
-| **Electrical N-rows (codex-b)** | w-quality E-rows | No shared files; separate clones |
-| **3D review R-rows (w-services)** | w-lifecycle lifecycle rows | Requires 3D viewer fixes first |
-| **Price PDF E-rows (w-quality)** | w-editor C-11 wall params | No file collision; separate concerns |
-| **Browser QA (chrome-qa)** | Any lane | Runs after wave pair merges |
-| **Proof expiry re-runs** | All lanes | Runs when chief detects expirations (§3.3) |
-
----
-
-## 8. Recommended Immediate Actions (Next 5 Safe Points)
-
-### Safe Point 1 — Certificate Acquisition (Today)
-```
-# Action: Order code-signing certificate
-# Deadline: Fri 25 Sep 2026 (per FINISH-LINE.md decisions table)
-# Impact: Unblocks entire Section 6 release path
-# Owner: Chief (or delegate)
-```
-
-### Safe Point 2 — Section 1 Stability Fix (This Week)
-```
-# Action: Fix hydration measurement SC09RR-RELOAD-11 on Dans1
-# Action: Fix native graceful-shutdown gate (window-close after share/email/CDP)
-# Checkpoint: SC-09 passes 135/135 dev reload; app closes 10/10 clean
-# Owner: Chief + w-editor (hydration) + w-services (shutdown gate)
-```
-
-### Safe Point 3 — Wave 41 Delivery (Next Merge Window)
-```
-# Action: Merge codex-1 I-08 (sheet exports) + I-14 (loss reports)
-# Checkpoint: `# checkpoint: merge-41` → gates all pass → push github
-# Impact: Frees C-02 for editor; expires D-03 D-07 D-08 D-13 D-15 rows
-# Owner: codex-1 chief merge
-```
-
-### Safe Point 4 — Gate Hardware Prices (Fri 9 Oct)
-```
-# Action: Add gate hardware + timber double-gate prices to Looplet CRM
-# Checkpoint: `# checkpoint: prices-added` → Section 3 exit clear
-# Owner: w-quality
-```
-
-### Safe Point 5 — Fence Job Evidence (Fri 16 Oct)
-```
-# Action: Capture real fence job with drawing + site notes
-# Checkpoint: `# checkpoint: fence-job` → Section 3 exit → Section 4 starts
-# Owner: w-field + w-editor (drawing integration)
-```
-
----
-
-## 9. Parallel Agent Coordination Protocol
-
-### Daily Rhythm (per Handover §12):
-
-1. **09:00** — Chief runs `board.mjs status`; reads outbox tail
-2. **Every 10 min** — While lanes work: `board.mjs status`, `git log --oneline -3`, `df -h /c`
-3. **Nudge idle lanes** — Message if stale >12h or not starting
-4. **End of day** — Chief appends to `FINISH-LINE.md` line 5; runs `node progress-page.mjs`
-
-### Collision Avoidance:
-
-| Scenario | Resolution |
-|----------|------------|
-| Two agents claim same files | Wait for first to release; message chat |
-| Agent's claim goes STALE (>12h) | Message before assuming freedom |
-| File collision during edit | Stop immediately; message owner |
-| Integration merge conflict | Chief resolves via `git merge --ff-only`; lanes re-merge before next piece |
-
-### Evidence Standards (what "done" means at each safe point):
-
-- **Code diff + executed test/log** — H0
-- **Red test first, fix, deliberate breaks caught** — H0
-- **Browser journey green at 1280×800 and 834×1112** — H1
-- **Expected-red run documented** — H1
-- **README with limits + pin line** — H1
-- **Chief re-run on merged tree** — H1 tick
-- **Proof expiry check green** — H1 sustainability
-- **Registered paths only in proof** — No synthetic fixtures in public proof
-
----
-
-## 10. Final Finish Line Projection
-
-**Current velocity**: 3.57 rows verified / day (calendar time, last 7 days)  
-**Rows remaining to verify**: 273 (375 - 102)  
-**Estimated finish (proof only)**: ~76 days from 11 Nov 2026 → **~26 Dec 2026**
-
-**But critical path items can accelerate or delay**:
-
-| Scenario | Impact on Finish Date |
-|----------|----------------------|
-| Code-signing certificate ordered today | No delay (1–5 days OV) |
-| Section 1 hydration fix this week | Moves all later sections forward |
-| Gate hardware prices by 9 Oct | Unblocks Section 3 → Section 4 earlier |
-| All 19 dependency-blocked rows resolved | Removes clock stop on A, V, Z categories |
-| **Optimal**: All above + code-signing on day 1 | **Finish: Wed 18 Nov 2026 (target)** |
-| **Worst**: Certificate delay + SC-09 slip | **Finish: Late Jan 2027** |
-
-**Conclusion**: The finish line is achievable by 18 Nov 2026 **if and only if**:
-1. Code-signing certificate ordered immediately (Fri 25 Sep deadline)
-2. Section 1 hydration defect fixed within first week
-3. Gate hardware prices supplied by 9 Oct
-4. No further unexpected blockers in Sections 4–6
-
----
-*Mapping complete. Next: initiate certificate acquisition and Section 1 hydration fix at first safe point.*
+# X-Ray Engine finish-line map
+
+**4 December 2026 | Local integration baseline `2025f4beb` | Last register change `464fdc6f3` (wave 152)**
+
+The register has **102 of 375 requirements verified**. Of the 227 requirements in the owner's launch categories, **126 remain open**. Windows release sign-off is a separate decision. Its closeout ledger records 18 of 20 steps done and identifies the two pending steps below. The 18 November date came from the September plan. The seven days ending 4 December added zero verified rows, so the countdown gives no current finish date. [Register](PROFESSIONAL-A-Z-CHECKLIST.md) · [Launch scope](scripts/register-status.mjs) · [Closeout ledger](XRAY-PRODUCTION-CLOSEOUT-LEDGER.md) · [September plan](FINISH-LINE.md)
+
+## Where OpenRouter stopped
+
+OpenRouter had committed the first map and a coordination snapshot. It stopped while investigating stale CSV data and the earlier reload and shutdown failures. The scope-freeze export, Windows test runner and written backlog already have September proof. A new comparison found three differences in **what a row must demonstrate**. C-13 differs on plotted output, D-14 on restoring a named view of the original page, and T-10 on visibly highlighting linked geometry and confirming its source revision. All 375 row IDs, titles, states, checkboxes and assessment texts agree. Generating again from the baseline catalogue carries the same three differences into the public report. [September proof](proof/growth/2026-09-24-v1-scope-freeze/README.md) · [Backlog](POST-V1-BACKLOG.md) · [Coverage generator](planning/professional-coverage/generate.mjs)
+
+| Register state | Rows |
+|---|---:|
+| Verified | 102 |
+| Partial | 107 |
+| Gap | 146 |
+| Dependency-blocked | 19 |
+| Failed | 1 |
+| **Total** | **375** |
+
+Q-13, installed-app verification, is the failed row. The other tracked states have zero rows. The older file `finish-line/ACTIONS.csv` records a different process. It contains 20 completed sections and four halted attempts. On the baseline its first record is joined to the header. The separate root recovery ledger covers engine provenance and local tooling. [Action history](finish-line/ACTIONS.csv) · [Recovery ledger](LEDGER.md) · [Recovery scope](FINISH-RECOVERY.md)
+
+## What remains for the Windows finish line
+
+| September release condition | Latest evidence in the checkout | Evidence needed to close it |
+|---|---|---|
+| All 20 production closeout steps | The master table marks 18 done, including QS SC-09 and HVAC SC-12/13/14. SC-18 and SC-20 are pending. | Signed packaging for SC-18 and acceptance of the same release candidate for SC-20. [Closeout ledger](XRAY-PRODUCTION-CLOSEOUT-LEDGER.md) |
+| Signed installed application passes DAY-01 through DAY-08 | The ledger records eight journeys on an executable whose packaging record says `NotSigned`. Q-13 is failed, Z-02 is gap and Z-03 is partial. | A qualified, identified candidate, signed artifacts and the approved installed-upgrade and daily-use runs at 1024 x 768 and 768 x 1024. [Recovery gates 3 to 7](FINISH-RECOVERY.md) |
+| Clean shutdown after activity | The September DANS1 record has ten test-copy closes within five seconds and zero forced closes. Its verifier now stops at the absent `native/all-workloads.json`. The local closeout also records ten closes on its own executable. | Ten timed closes after activity on the identified release candidate with an isolated profile, retained workload evidence and cleanup records. [DANS1 verifier](proof/growth/2026-09-24-stability/verify.mjs) · [Local closeout](V1-FINISH-TODO.md) |
+| Verified-build pointer identifies the accepted artifact | The pointer names `8e14ac427997`, a September package. | Advance the pointer after the actual signed build passes its gates. Keep its executable and installer identities together with the results. [Build pointer](LATEST-VERIFIED-BUILD.md) |
+| Fence-to-quote journey on a real job | Bay division and level stock nesting have recorded passes. The fencing ledger records hardware mapping and explicitly leaves a mismatched gate unpriced. Four of its six steps remain open. | A reviewed slope/product schedule, a fitting gate and hardware rates, repair/site evidence and the real-job walkthrough on the accepted build. Customer material stays project-bound. [Fencing ledger](FENCING-IMPROVEMENTS-TODO.md) |
+| All in-scope work evidenced or explicitly deferred | The September freeze records 192 deferred checkbox lines. Later launch decisions include construction, structural, services and electrical work. Workspace recovery, assistant acceptance and live provider benchmarking have their own open items. | Use the relevant row's current contract and proof. Close the remaining workspace, assistant and release journeys on the required targets. [Scope freeze](proof/growth/2026-09-24-v1-scope-freeze/README.md) · [Daily work](DAY-TO-DAY-TODO.md) · [Assistant](ASSISTANT-MCP-TODO.md) · [Materials benchmark](AI-MATERIALS-TODO.md) |
+
+The DANS1 record also reports 135/135 development reload operations and 46/46 HVAC operations in each environment. The original reload stall was never reproduced in that campaign. The next distinguishing measurement on a timeout is the hydration marker, document readiness and pending or failed module requests at the deadline. Signing, installation over the normal profile and release have separate authority in the recovery plan. Neither the certificate order status nor a replacement release date is established by these files. [Reload measurement](proof/growth/2026-09-20-sc09-room-roof/steps/SC09RR-RELOAD-11.md) · [Recovery plan](FINISH-RECOVERY.md)
+
+## Application tree and acceptance boundaries
+
+The baseline contains **65,228 tracked paths**. Of these, 61,709 are under `proof/`. The source count includes tests. File count alone gives no measure of feature readiness. [Tree census and reproduction](proof/growth/2026-12-04-finish-line-map/steps/SC-01-map.md)
+
+| Tree | Entry point and downstream dependency |
+|---|---|
+| Web routes and studio | The root route mounts workspace startup, CAD sheets, linework and Studio. Of 1,631 paths under `src/`, 1,529 belong to `src/studio/`. The architect, persistence, construction, pricing and assistant subtrees serve the drawing, save/reopen, takeoff and quote journeys. [Home route](src/routes/index.tsx) · [Studio](src/studio/Studio.tsx) |
+| Discipline tools | `src/studio/industries/` contains construction, electrical, fire, HVAC, plumbing, quantity surveying, residential building, roofing and structural modules. Each has its own scope and acceptance rows. [Workbench](src/studio/industries/IndustryDraftWorkbench.tsx) · [Industry specifications](planning/industry-specs) |
+| Server and providers | The API routes use `src/lib/` modules for plan tracing, pricing research, materials, voice and assistant calls. The server middleware, migrations and Supabase files support the relevant runtime and storage paths. Real-service proof requires the corresponding configured workflow. [API routes](src/routes) · [Server modules](src/lib) · [Middleware](server/middleware) |
+| Native host and engines | `src-tauri/` enters through Rust. `engine/` contains the native host, CAD converter, Python implementation, server and fixtures. Browser success leaves bundled-engine identity, native invocation and installed acceptance to the native gates. [Desktop entry](src-tauri/src/main.rs) · [Engine tree](engine) · [Qualification plan](QUALIFICATION-COLLECTION-PLAN.md) |
+| CAD, assets and reference material | `cad/` contains the fence takeoff scripts. `public/` serves application assets and coverage exports. `showcase/`, `research/`, `attachments/` and `downloads/` hold examples or inputs with their own provenance. A customer's drawing stays with its project. [CAD](cad) · [Coverage export](public/industry-coverage/requirements.csv) · [Project privacy rules](AGENTS.project.md) |
+| Planning, testing and evidence | `planning/`, `contracts/`, `scripts/` and `codex-work/` define requirements, gates and assignments. `proof/`, `screenshots/`, `output/` and `artifacts/` hold evidence from particular builds. `finish-line/`, `.ledger/`, the October coordination snapshot, repository-root records and editor/agent/CI configuration have different dates and owners. [Planning](planning) · [Proof expiry](scripts/proof-expiry.mjs) · [Recorded handover](codex-work/CODEX-HANDOVER-2026-11-09.md) |
+
+## Parallel work and local checkpoints
+
+Six claims dated 11 November or earlier were still on the shared board when this work began. Their age does not establish whether their owners are active. Each writer uses a separate clone and a feature branch, checks and claims specific paths, commits a tested change locally and releases the claim. Heavy gates run one at a time. The chief owns the shared register and generated coverage. [Coordination rules](CLAUDE.md) · [Board tool](scripts/coord/board.mjs)
+
+| Independent work | Starting evidence | Next decision or checkpoint |
+|---|---|---|
+| Coverage and history | Three differing acceptance sentences in the public export and one fused header in the historical action CSV. | Check every register row by ID, verify the export correction in isolation and demonstrate that the action-log repair preserves all 24 records. |
+| Development stability | Earlier DANS1 and local runs passed in their recorded environments. | Collect a fresh, synthetic cold-open and reload on this source. Preserve a failing observation if the historical symptom recurs. Keep native close acceptance tied to its own artifact. |
+| Chief review of existing proof | Three local branch tips contain six proposed row ticks. Their merge bases and exact tips are listed below. | Re-run the candidate journeys on the intended tree and apply individual register decisions. F-13 has three outstanding browser cases. |
+| New discipline engineering | The 11 November chief order reserves electrical, selected HVAC/structural, procurement and set-out rows for OpenCode. Codex's next independent cluster starts at S-05 through S-12. | Begin with a row-specific review in an unclaimed clone. Subsequent procurement, phasing and later-engine work follows the current order in `C:/repos/xray-coordination/CODEX-COMMS.md`, Part 2. |
+| Release and business evidence | The build pointer, signing gate and real-job fencing evidence each have a specified owner or input. | Bind an eligible release candidate and its qualification results before signed-install work. Collect authorised price and site inputs for the fence journey. |
+
+| Local proof branch | Tip / common baseline with this integration | Register decision awaiting chief review |
+|---|---|---|
+| `feature/oc-u01-q05` in `xray-engine-oc-a` | `f6907cba6850` / `464fdc6f3` | U-01, Q-05 and Z-11 proposed. F-13 stays partial. |
+| `feature/proof-r14-r09-tick-1111` in `xray-engine-w-assistant` | `a85df493a026` / `bcc4fc12c` | R-09 and R-14 proposed. |
+| `feature/proof-d11-review-1110` in `xray-engine-w-plan` | `2e16ab0be5cd` / `bcc4fc12c` | D-11 proposed. |
+
+Wave 41 already landed C-02. Wave 43 merged I-08/I-14/I-04. Wave 48 verified I-08. Reopening these as pending merges would duplicate completed work. For new product rows the local checkpoints are H0 for code and red/green tests, H1 for the proof package and chief register decision, and H2 for commit-pinned verification. [Git and branch checks](proof/growth/2026-12-04-finish-line-map/steps/SC-01-map.md) · [Row workflow](CLAUDE.md)
