@@ -1,0 +1,3 @@
+# S-13 proposed register text
+
+Partial. The project structural worksheet compares its scheduled marks, quantities, nominal diameters and cut lengths to an operator transcription from one current, revision-labelled drawing. Both sides retain source locations. The drawing ID, document ID, revision and SHA-256 must match active project records. Missing or changed sources withhold results. The issued synthetic fixture shows one matching mark, one differing mark and one mark unique to each side despite equal bar totals. Wider detailing, automated extraction and qualified review remain open. [S-13 evidence](steps/S-13.md)

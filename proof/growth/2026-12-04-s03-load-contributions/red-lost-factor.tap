@@ -1,0 +1,111 @@
+TAP version 13
+# Subtest: two case inventories match their scheduled amounts, signed factor subtotals and reported combination
+not ok 1 - two case inventories match their scheduled amounts, signed factor subtotals and reported combination
+  ---
+  duration_ms: 14.3933
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\src\\studio\\industries\\structural\\loadContributions.test.ts:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+    +   '2',
+        '2.8',
+    -   '2.8',
+        2.8,
+        'kN'
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: '2.8'
+    1: '2.8'
+    2: 2.8
+    3: 'kN'
+  actual:
+    0: '2'
+    1: '2.8'
+    2: 2.8
+    3: 'kN'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/src/studio/industries/structural/loadContributions.test.ts:18:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.start (node:internal/test_runner/test:1242:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: scheduled kilogram case and a negative member direction are traced independently
+not ok 2 - scheduled kilogram case and a negative member direction are traced independently
+  ---
+  duration_ms: 2.3417
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\src\\studio\\industries\\structural\\loadContributions.test.ts:26:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    '0' !== '0.4'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '0.4'
+  actual: '0'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/src/studio/industries/structural/loadContributions.test.ts:39:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: exact pound-force conversion reconciles a kip record, including harmless trailing zeros
+ok 3 - exact pound-force conversion reconciles a kip record, including harmless trailing zeros
+  ---
+  duration_ms: 1.6049
+  type: 'test'
+  ...
+# Subtest: opposing discrepancies cannot cancel into reconciliation when weighted totals happen to agree
+ok 4 - opposing discrepancies cannot cancel into reconciliation when weighted totals happen to agree
+  ---
+  duration_ms: 1.4438
+  type: 'test'
+  ...
+# Subtest: incomplete or incompatible sources and operands withhold all totals
+ok 5 - incomplete or incompatible sources and operands withhold all totals
+  ---
+  duration_ms: 14.608
+  type: 'test'
+  ...
+# Subtest: duplicate inventory IDs, repeated model member, duplicate case/factor or unknown member are withheld
+ok 6 - duplicate inventory IDs, repeated model member, duplicate case/factor or unknown member are withheld
+  ---
+  duration_ms: 4.6454
+  type: 'test'
+  ...
+# Subtest: project identity and the actual schedule govern a saved binding
+ok 7 - project identity and the actual schedule govern a saved binding
+  ---
+  duration_ms: 1.4714
+  type: 'test'
+  ...
+# Subtest: project draft storage restores traced operands, binding and explicit zero without imputing a blank
+ok 8 - project draft storage restores traced operands, binding and explicit zero without imputing a blank
+  ---
+  duration_ms: 5.5317
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 6
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 309.787
