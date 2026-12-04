@@ -1,0 +1,3 @@
+# S-10 proposed register text
+
+Partial. For a named foundation and service case, the project worksheet matches the member, current schedule review, exact force and source before showing figures. A spread support reproduces central mean pressure on matching gross or net bases. An explicitly equal-share group reproduces axial load per identically designated pile. Whole-foundation settlement comes from a named, revisioned report table within its bounds. Source changes, stale reviews, missing records, incompatible units and extrapolation withhold results. Complete soil modelling, eccentric loading, nonuniform pile response and qualified engineering review remain open. [S-10 evidence](steps/S-10.md)
