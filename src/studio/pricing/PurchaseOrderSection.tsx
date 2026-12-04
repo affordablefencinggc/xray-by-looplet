@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AcceptedMatchPriceSection } from "../procurement/AcceptedMatchPriceSection.tsx";
 import { priceBookError, type PriceBookLibrary } from "./priceBooks.ts";
 import { checkProductMatch, committedQuantity, formatMinor, fromMicro, lineAmountMinor, micro, orderTotalMinor, type PurchaseOrder } from "./procurement.ts";
 import { approvePurchaseOrder, createPurchaseOrder, issuePurchaseOrder, purchaseOrderText, removePurchaseOrder, setPurchaseOrderQuantities } from "./procurementActions.ts";
@@ -15,11 +16,12 @@ export function PurchaseOrderSection({ library, disabled, onSave }: { library: P
     try { void onSave(next(), message).then(ok => { if (ok) { setError(""); after?.(); } }); } catch (e) { setError(priceBookError(e)); }
   };
   const sources = rfqs.flatMap(rfq => rfq.offers.map(offer => ({ value: `${rfq.id}|${offer.id}`, label: `${rfq.reference} · ${offer.supplier} (${offer.supplierReference})`, rfq, offer })));
-  if (!sources.length) return null;
+  const matchPricing = <AcceptedMatchPriceSection key={library.jobId} library={library} disabled={disabled} onSave={onSave} />;
+  if (!sources.length) return matchPricing;
   const chosen = sources.find(s => s.value === source);
   const orderable = chosen ? chosen.rfq.lines.flatMap(line => { const quoted = chosen.offer.lines.find(l => l.itemId === line.itemId);
     return quoted && checkProductMatch(line, quoted.offered, line.unit).ok ? [{ line, quoted, left: micro(line.quantity) - committedQuantity(orders, chosen.rfq.id, line.itemId) }] : []; }) : [];
-  return <section aria-label="Purchase orders" className="price-rfqs">
+  return <>{matchPricing}<section aria-label="Purchase orders" className="price-rfqs">
     <h3>Purchase orders</h3>
     <p className="price-help">Order from a supplier's offer. Each line takes the offered rate; only lines whose product meets the request can be ordered, and never more than is still to order. An order is issued only after its exact quantities and rates are approved. Changing a quantity withdraws the approval. An issued order is kept as issued.</p>
     <div className="price-fields">
@@ -35,7 +37,7 @@ export function PurchaseOrderSection({ library, disabled, onSave }: { library: P
         `Draft order ${number.trim()} created.`, () => { setNumber(""); setQuantities({}); })}>Create draft order</button></div>
     {error && <p role="alert">{error}</p>}
     {orders.map(order => <OrderCard key={order.id} library={library} order={order} currency={rfqs.find(r => r.id === order.rfqId)?.currency ?? ""} disabled={disabled} onSave={onSave} />)}
-  </section>;
+  </section></>;
 }
 
 function OrderCard({ library, order, currency, disabled, onSave }: { library: PriceBookLibrary; order: PurchaseOrder; currency: string; disabled: boolean; onSave: Save }) {
