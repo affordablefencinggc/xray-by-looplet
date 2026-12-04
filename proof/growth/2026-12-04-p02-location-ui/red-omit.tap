@@ -1,0 +1,181 @@
+TAP version 13
+# Subtest: the submitted JSON includes the trimmed regional text, supplied country, supplier and limit
+not ok 1 - the submitted JSON includes the trimmed regional text, supplied country, supplier and limit
+  ---
+  duration_ms: 6.0129
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-coverage-review\\src\\studio\\procurement\\supplierResearchFilters.test.ts:20:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      {
+        country: 'AU',
+        includeDomains: [
+          'supplier.example.com'
+        ],
+        limit: 3,
+    -   location: 'North Fixture, Zone 7',
+        projectId: 'synthetic-project',
+        query: 'fixture fastener',
+        requestId: 'test-request-1',
+        schema: 'xray.pricing-research/v1'
+      }
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    schema: 'xray.pricing-research/v1'
+    query: 'fixture fastener'
+    country: 'AU'
+    location: 'North Fixture, Zone 7'
+    includeDomains:
+      0: 'supplier.example.com'
+    limit: 3
+    projectId: 'synthetic-project'
+    requestId: 'test-request-1'
+  actual:
+    schema: 'xray.pricing-research/v1'
+    query: 'fixture fastener'
+    country: 'AU'
+    includeDomains:
+      0: 'supplier.example.com'
+    limit: 3
+    projectId: 'synthetic-project'
+    requestId: 'test-request-1'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-coverage-review/src/studio/procurement/supplierResearchFilters.test.ts:21:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.start (node:internal/test_runner/test:1242:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: empty or whitespace-only optional filters are omitted without changing the search country
+ok 2 - empty or whitespace-only optional filters are omitted without changing the search country
+  ---
+  duration_ms: 0.6142
+  type: 'test'
+  ...
+# Subtest: location uses the service's 120-character boundary and keeps punctuation and interior spaces
+not ok 3 - location uses the service's 120-character boundary and keeps punctuation and interior spaces
+  ---
+  duration_ms: 0.73
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-coverage-review\\src\\studio\\procurement\\supplierResearchFilters.test.ts:36:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + undefined
+    - 'Zone-7 / A,  Bxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Zone-7 / A,  Bxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-coverage-review/src/studio/procurement/supplierResearchFilters.test.ts:40:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: invalid supplier or empty query is rejected before a request can be sent
+ok 4 - invalid supplier or empty query is rejected before a request can be sent
+  ---
+  duration_ms: 1.0195
+  type: 'test'
+  ...
+# Subtest: edits to each effective field are distinguished from the submitted search
+not ok 5 - edits to each effective field are distinguished from the submitted search
+  ---
+  duration_ms: 0.5312
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-coverage-review\\src\\studio\\procurement\\supplierResearchFilters.test.ts:50:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"location":"South Fixture"}
+
+    false !== true
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-coverage-review/src/studio/procurement/supplierResearchFilters.test.ts:53:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: a retry captures the current fields under a fresh ID and keeps the earlier attempt intact
+not ok 6 - a retry captures the current fields under a fresh ID and keeps the earlier attempt intact
+  ---
+  duration_ms: 0.4801
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-coverage-review\\src\\studio\\procurement\\supplierResearchFilters.test.ts:61:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + undefined
+    - 'North Fixture, Zone 7'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'North Fixture, Zone 7'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-coverage-review/src/studio/procurement/supplierResearchFilters.test.ts:65:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: a successful reply must echo the submitted identity and filters, including a real blank search
+not ok 7 - a successful reply must echo the submitted identity and filters, including a real blank search
+  ---
+  duration_ms: 0.9153
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-coverage-review\\src\\studio\\procurement\\supplierResearchFilters.test.ts:74:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {}
+
+    true !== false
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-coverage-review/src/studio/procurement/supplierResearchFilters.test.ts:82:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 2
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 350.8698

@@ -12,8 +12,9 @@ import time
 
 base = Path(__file__).resolve().parent
 root = base.parents[2]
-if len(sys.argv) not in (3, 4) or (len(sys.argv) == 4 and sys.argv[3] != "--milestone-two"):
-    raise SystemExit("Usage: run-capped.py browser|source|types|build output-directory [--milestone-two]")
+mode = sys.argv[3] if len(sys.argv) == 4 else ""
+if len(sys.argv) not in (3, 4) or mode not in ("", "--milestone-two", "--p02", "--p02-baseline", "--p02-legacy", "--p04", "--p05"):
+    raise SystemExit("Usage: run-capped.py browser|source|types|build output-directory [--milestone-two|--p02|--p02-baseline|--p02-legacy|--p04|--p05]")
 name, out = sys.argv[1], Path(sys.argv[2]).resolve()
 out.mkdir(parents=True, exist_ok=True)
 head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
@@ -25,13 +26,28 @@ env.update(NPM_CONFIG_USERCONFIG=str(out/"empty.npmrc"), NPM_CONFIG_UPDATE_NOTIF
            NO_COLOR="1")
 if name == "browser":
     env.update(VITE_DEV_HOST="127.0.0.1", VITE_AUTH_ENABLED="false", XRAY_STRUCTURAL_PROOF_CAPPED="1")
-    if len(sys.argv) == 4:
+    if mode == "--milestone-two":
         env["XRAY_STRUCTURAL_MILESTONE2"] = "1"
+    if mode.startswith("--p02"):
+        env["XRAY_P02_PROOF"] = {"--p02-baseline": "baseline", "--p02-legacy": "legacy-service", "--p02": "proposed-hook"}[mode]
+    if mode == "--p04":
+        env["XRAY_P04_PROOF_CAPPED"] = "1"
+    if mode == "--p05":
+        env["XRAY_P05_PROOF_CAPPED"] = "1"
 (out/"empty.npmrc").touch(exist_ok=True)
 node = Path(shutil.which("node.exe"))
+browser_folder = base
+browser_args = []
+if mode.startswith("--p02"):
+    browser_folder = base.parent/"2026-12-04-p02-supplier-region"
+elif mode == "--p04":
+    browser_folder = base.parent/"2026-12-04-p04-priced-line-browser"
+    browser_args = ["--experimental-strip-types", "--import", str((base.parent/"2026-12-04-p04-accepted-match-pricing/register-worksheet.mjs").as_uri())]
+elif mode == "--p05":
+    browser_folder = base.parent/"2026-12-04-p05-typed-rate-verification"
 commands = {
-    "browser": [str(node), str(base/"browser.mjs"), str(out)],
-    "source": [str(node), str(base/"full-source.mjs")],
+    "browser": [str(node), *browser_args, str(browser_folder/"browser.mjs"), str(out)],
+    "source": [str(node), str(base/"full-source.mjs")] + ([("--p04" if mode == "--p05" else mode)] if mode in ("--p02", "--p04", "--p05") else []),
     "types": [str(node), "node_modules/typescript/bin/tsc", "--noEmit"],
     "build": [str(node), str(node.parent/"node_modules/npm/bin/npm-cli.js"), "run", "build"],
 }
@@ -60,7 +76,7 @@ def active(job):
 exit_codes = []
 for name,command,timeout in gates:
     record={"gate":name,"sourceCommit":head,"cwd":str(root),"startUtc":now(),"runnerPid":os.getpid(),"command":command,
-            "purpose":"structural studies isolated verification","databaseUrlPresent":False}
+            "purpose":"procurement isolated verification" if mode.startswith(("--p02", "--p04", "--p05")) else "structural studies isolated verification","databaseUrlPresent":False}
     with (out/(name+".log")).open("x",encoding="utf-8") as log:
         job=k.CreateJobObjectW(None,None);check(job)
         cap,actual=Cpu(5,2000),Cpu()

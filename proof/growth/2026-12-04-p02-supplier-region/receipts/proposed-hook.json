@@ -1,0 +1,491 @@
+{
+  "mode": "proposed-hook",
+  "sourceCommit": "506dafcd63aec1674dc5c83aae47e1e88b544520",
+  "baseline": "27d318a32b291725326c0200c417ef31f90eaf33",
+  "startUtc": "2026-12-04T03:25:19.442Z",
+  "auditSha256": "0abff19b37a45f13964bec83a21c536f66a24df3d2fb82fcbd83baee52cbb77d",
+  "observations": [
+    {
+      "detail": "desktop normal Estimate",
+      "sent": {
+        "schema": "xray.pricing-research/v1",
+        "query": "treated pine",
+        "country": "AU",
+        "location": "Brisbane",
+        "includeDomains": [
+          "supplier-a.example"
+        ],
+        "limit": 1,
+        "projectId": "job-2d392895-4417-46d9-a492-b7e99dfa2b5e",
+        "requestId": "94736578-a98d-4f5e-882f-02231a51c63e"
+      },
+      "receipt": {
+        "schema": "xray.pricing-research/v1",
+        "requestId": "94736578-a98d-4f5e-882f-02231a51c63e",
+        "query": "treated pine",
+        "country": "AU",
+        "location": "Brisbane",
+        "includeDomains": [
+          "supplier-a.example"
+        ],
+        "startedAt": "2026-12-04T03:25:48.887Z",
+        "finishedAt": "2026-12-04T03:25:48.892Z",
+        "provider": "firecrawl",
+        "endpoint": "search",
+        "candidates": [
+          {
+            "url": "https://shop.supplier-a.example/pine",
+            "title": "Supplier A treated pine"
+          }
+        ],
+        "creditsUsed": 0,
+        "nominalCreditEstimate": 2,
+        "providerJobId": "AU-Brisbane",
+        "warning": "Omitted 1 result link outside the selected supplier filter."
+      },
+      "links": [
+        "https://shop.supplier-a.example/pine"
+      ],
+      "dimensions": {
+        "width": 1280,
+        "height": 800,
+        "left": 292,
+        "right": 848,
+        "resultWidth": 554,
+        "resultScrollWidth": 554
+      }
+    },
+    {
+      "detail": "edited pending search",
+      "snapshot": "Searching NZ for “treated pine” · location Wellington · supplier filter no-catalogue.example · started 12/4/2026, 1:25:49 PM (2026-12-04T03:25:49.201Z).",
+      "currentLocation": "Auckland"
+    },
+    {
+      "detail": "empty submitted region after form edit",
+      "sent": {
+        "schema": "xray.pricing-research/v1",
+        "query": "treated pine",
+        "country": "NZ",
+        "location": "Wellington",
+        "includeDomains": [
+          "no-catalogue.example"
+        ],
+        "limit": 1,
+        "projectId": "job-2d392895-4417-46d9-a492-b7e99dfa2b5e",
+        "requestId": "a82d7560-5839-4f78-a967-0900378dfc77"
+      },
+      "receipt": {
+        "schema": "xray.pricing-research/v1",
+        "requestId": "a82d7560-5839-4f78-a967-0900378dfc77",
+        "query": "treated pine",
+        "country": "NZ",
+        "location": "Wellington",
+        "includeDomains": [
+          "no-catalogue.example"
+        ],
+        "startedAt": "2026-12-04T03:25:49.273Z",
+        "finishedAt": "2026-12-04T03:25:49.274Z",
+        "provider": "firecrawl",
+        "endpoint": "search",
+        "candidates": [],
+        "creditsUsed": 0,
+        "nominalCreditEstimate": 2,
+        "providerJobId": "NZ-Wellington",
+        "warning": "Omitted 2 result links outside the selected supplier filter."
+      },
+      "links": [],
+      "dimensions": {
+        "width": 1280,
+        "height": 800,
+        "left": 292,
+        "right": 848,
+        "resultWidth": 554,
+        "resultScrollWidth": 554
+      }
+    },
+    {
+      "detail": "retry with current country and blank location/supplier",
+      "sent": {
+        "schema": "xray.pricing-research/v1",
+        "query": "treated pine",
+        "country": "NZ",
+        "limit": 2,
+        "projectId": "job-2d392895-4417-46d9-a492-b7e99dfa2b5e",
+        "requestId": "8d7d830c-7088-4440-a895-9d2cb3de70f0"
+      },
+      "receipt": {
+        "schema": "xray.pricing-research/v1",
+        "requestId": "8d7d830c-7088-4440-a895-9d2cb3de70f0",
+        "query": "treated pine",
+        "country": "NZ",
+        "startedAt": "2026-12-04T03:25:49.666Z",
+        "finishedAt": "2026-12-04T03:25:49.667Z",
+        "provider": "firecrawl",
+        "endpoint": "search",
+        "candidates": [
+          {
+            "url": "https://supplier-b.example/pine",
+            "title": "Supplier B treated pine"
+          },
+          {
+            "url": "https://shop.supplier-a.example/pine",
+            "title": "Supplier A treated pine"
+          }
+        ],
+        "creditsUsed": 0,
+        "nominalCreditEstimate": 2,
+        "providerJobId": "NZ-all"
+      },
+      "links": [
+        "https://supplier-b.example/pine",
+        "https://shop.supplier-a.example/pine"
+      ],
+      "dimensions": {
+        "width": 1280,
+        "height": 800,
+        "left": 292,
+        "right": 848,
+        "resultWidth": 554,
+        "resultScrollWidth": 554
+      }
+    },
+    {
+      "detail": "explicit retry",
+      "failureCode": "rate-limited",
+      "freshRequestId": true
+    },
+    {
+      "detail": "phone normal Estimate",
+      "sent": {
+        "schema": "xray.pricing-research/v1",
+        "query": "treated pine",
+        "country": "AU",
+        "location": "Brisbane",
+        "includeDomains": [
+          "supplier-a.example"
+        ],
+        "limit": 1,
+        "projectId": "job-ddc35e05-8031-406f-a92e-a241a36c2a39",
+        "requestId": "559f3657-4511-4bb7-a2ca-7ef7e2a3931b"
+      },
+      "receipt": {
+        "schema": "xray.pricing-research/v1",
+        "requestId": "559f3657-4511-4bb7-a2ca-7ef7e2a3931b",
+        "query": "treated pine",
+        "country": "AU",
+        "location": "Brisbane",
+        "includeDomains": [
+          "supplier-a.example"
+        ],
+        "startedAt": "2026-12-04T03:25:54.050Z",
+        "finishedAt": "2026-12-04T03:25:54.051Z",
+        "provider": "firecrawl",
+        "endpoint": "search",
+        "candidates": [
+          {
+            "url": "https://shop.supplier-a.example/pine",
+            "title": "Supplier A treated pine"
+          }
+        ],
+        "creditsUsed": 0,
+        "nominalCreditEstimate": 2,
+        "providerJobId": "AU-Brisbane",
+        "warning": "Omitted 1 result link outside the selected supplier filter."
+      },
+      "links": [
+        "https://shop.supplier-a.example/pine"
+      ],
+      "dimensions": {
+        "width": 390,
+        "height": 844,
+        "left": 20,
+        "right": 370,
+        "resultWidth": 348,
+        "resultScrollWidth": 348
+      }
+    },
+    {
+      "detail": "tablet normal Estimate",
+      "sent": {
+        "schema": "xray.pricing-research/v1",
+        "query": "treated pine",
+        "country": "AU",
+        "location": "Brisbane",
+        "includeDomains": [
+          "supplier-a.example"
+        ],
+        "limit": 1,
+        "projectId": "job-f7f8bce5-ef1e-420a-82bb-8751d898568a",
+        "requestId": "72389056-4f58-4922-bbfa-4ab337e813d2"
+      },
+      "receipt": {
+        "schema": "xray.pricing-research/v1",
+        "requestId": "72389056-4f58-4922-bbfa-4ab337e813d2",
+        "query": "treated pine",
+        "country": "AU",
+        "location": "Brisbane",
+        "includeDomains": [
+          "supplier-a.example"
+        ],
+        "startedAt": "2026-12-04T03:25:58.352Z",
+        "finishedAt": "2026-12-04T03:25:58.353Z",
+        "provider": "firecrawl",
+        "endpoint": "search",
+        "candidates": [
+          {
+            "url": "https://shop.supplier-a.example/pine",
+            "title": "Supplier A treated pine"
+          }
+        ],
+        "creditsUsed": 0,
+        "nominalCreditEstimate": 2,
+        "providerJobId": "AU-Brisbane",
+        "warning": "Omitted 1 result link outside the selected supplier filter."
+      },
+      "links": [
+        "https://shop.supplier-a.example/pine"
+      ],
+      "dimensions": {
+        "width": 834,
+        "height": 1112,
+        "left": 32,
+        "right": 802,
+        "resultWidth": 768,
+        "resultScrollWidth": 768
+      }
+    },
+    {
+      "detail": "paired component desktop",
+      "sent": {
+        "schema": "xray.pricing-research/v1",
+        "query": "treated pine",
+        "country": "AU",
+        "location": "Brisbane",
+        "includeDomains": [
+          "supplier-a.example"
+        ],
+        "limit": 1,
+        "projectId": "p02-frame-catalogue",
+        "requestId": "19859b34-3266-4930-982a-fc74d5938c2d"
+      },
+      "receipt": {
+        "schema": "xray.pricing-research/v1",
+        "requestId": "19859b34-3266-4930-982a-fc74d5938c2d",
+        "query": "treated pine",
+        "country": "AU",
+        "location": "Brisbane",
+        "includeDomains": [
+          "supplier-a.example"
+        ],
+        "startedAt": "2026-12-04T03:25:59.373Z",
+        "finishedAt": "2026-12-04T03:25:59.374Z",
+        "provider": "firecrawl",
+        "endpoint": "search",
+        "candidates": [
+          {
+            "url": "https://shop.supplier-a.example/pine",
+            "title": "Supplier A treated pine"
+          }
+        ],
+        "creditsUsed": 0,
+        "nominalCreditEstimate": 2,
+        "providerJobId": "AU-Brisbane",
+        "warning": "Omitted 1 result link outside the selected supplier filter."
+      },
+      "links": [
+        "https://shop.supplier-a.example/pine"
+      ],
+      "dimensions": {
+        "width": 1280,
+        "height": 800,
+        "left": 16,
+        "right": 724,
+        "resultWidth": 706,
+        "resultScrollWidth": 706
+      }
+    },
+    {
+      "detail": "paired component phone",
+      "sent": {
+        "schema": "xray.pricing-research/v1",
+        "query": "treated pine",
+        "country": "AU",
+        "location": "Brisbane",
+        "includeDomains": [
+          "supplier-a.example"
+        ],
+        "limit": 1,
+        "projectId": "p02-frame-catalogue",
+        "requestId": "5374561d-d6a5-448c-9181-de63fedb6a4d"
+      },
+      "receipt": {
+        "schema": "xray.pricing-research/v1",
+        "requestId": "5374561d-d6a5-448c-9181-de63fedb6a4d",
+        "query": "treated pine",
+        "country": "AU",
+        "location": "Brisbane",
+        "includeDomains": [
+          "supplier-a.example"
+        ],
+        "startedAt": "2026-12-04T03:26:00.262Z",
+        "finishedAt": "2026-12-04T03:26:00.263Z",
+        "provider": "firecrawl",
+        "endpoint": "search",
+        "candidates": [
+          {
+            "url": "https://shop.supplier-a.example/pine",
+            "title": "Supplier A treated pine"
+          }
+        ],
+        "creditsUsed": 0,
+        "nominalCreditEstimate": 2,
+        "providerJobId": "AU-Brisbane",
+        "warning": "Omitted 1 result link outside the selected supplier filter."
+      },
+      "links": [
+        "https://shop.supplier-a.example/pine"
+      ],
+      "dimensions": {
+        "width": 390,
+        "height": 844,
+        "left": 16,
+        "right": 374,
+        "resultWidth": 356,
+        "resultScrollWidth": 356
+      }
+    },
+    {
+      "detail": "paired component tablet",
+      "sent": {
+        "schema": "xray.pricing-research/v1",
+        "query": "treated pine",
+        "country": "AU",
+        "location": "Brisbane",
+        "includeDomains": [
+          "supplier-a.example"
+        ],
+        "limit": 1,
+        "projectId": "p02-frame-catalogue",
+        "requestId": "60f9c548-84f2-46b8-abf8-1d40d39d1878"
+      },
+      "receipt": {
+        "schema": "xray.pricing-research/v1",
+        "requestId": "60f9c548-84f2-46b8-abf8-1d40d39d1878",
+        "query": "treated pine",
+        "country": "AU",
+        "location": "Brisbane",
+        "includeDomains": [
+          "supplier-a.example"
+        ],
+        "startedAt": "2026-12-04T03:26:00.824Z",
+        "finishedAt": "2026-12-04T03:26:00.824Z",
+        "provider": "firecrawl",
+        "endpoint": "search",
+        "candidates": [
+          {
+            "url": "https://shop.supplier-a.example/pine",
+            "title": "Supplier A treated pine"
+          }
+        ],
+        "creditsUsed": 0,
+        "nominalCreditEstimate": 2,
+        "providerJobId": "AU-Brisbane",
+        "warning": "Omitted 1 result link outside the selected supplier filter."
+      },
+      "links": [
+        "https://shop.supplier-a.example/pine"
+      ],
+      "dimensions": {
+        "width": 820,
+        "height": 1180,
+        "left": 16,
+        "right": 724,
+        "resultWidth": 706,
+        "resultScrollWidth": 706
+      }
+    }
+  ],
+  "captures": [
+    {
+      "name": "desktop-form.png",
+      "width": 1280,
+      "height": 800,
+      "sha256": "5f76d447dad2bccdbcb211c793969b424ab84bd09c25dd8f02e4e09ac7ec54b2"
+    },
+    {
+      "name": "desktop-result.png",
+      "width": 1280,
+      "height": 800,
+      "sha256": "ccc809fb66fd92d8f0cbeaf4003beeb2218ff50294e4fd8c1d95bf9075499940"
+    },
+    {
+      "name": "phone-form.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "73fb53414e6c37d3bd997f5bb8eda455a68eaf8093fab0988c3db03f2507b790"
+    },
+    {
+      "name": "phone-result.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "335afce893fb957fb71d9b18aa014f9f463b3b096ed4c7974ad2b556284d9015"
+    },
+    {
+      "name": "tablet-form.png",
+      "width": 834,
+      "height": 1112,
+      "sha256": "853fbff1cc8d5d5f0f5b9ad1ce978dcbcd5241e3bfa7e5dd36063d5071fe28b6"
+    },
+    {
+      "name": "tablet-result.png",
+      "width": 834,
+      "height": 1112,
+      "sha256": "b891414695c02e6287c0370936999c15422f9d31aad21717eac8a2d3391d101a"
+    },
+    {
+      "name": "desktop-with-phone.png",
+      "width": 1280,
+      "height": 800,
+      "sha256": "809ced0f0c5b5bd21d1a0703d3b0025fa0745f642a6607aa73af0726c7e3b46c"
+    },
+    {
+      "name": "desktop-with-tablet.png",
+      "width": 1280,
+      "height": 800,
+      "sha256": "f5c23299fdd45f709eb8df7356d5d40ce8962e964381823afc7f8b981c368d34"
+    }
+  ],
+  "errors": [],
+  "blockedExternalHosts": [
+    "fonts.googleapis.com",
+    "fonts.googleapis.com",
+    "fonts.googleapis.com",
+    "fonts.googleapis.com",
+    "fonts.googleapis.com",
+    "fonts.googleapis.com"
+  ],
+  "transforms": [
+    {
+      "path": "src/studio/pricing/PricingResearchPanel.tsx",
+      "sha256": "6a2d871fdd2d4d46fba7ea1097cd080b6de66ede4db5f88d8507c4c43a4a3766"
+    },
+    {
+      "path": "src/studio/pricing/pricingResearch.ts",
+      "sha256": "d155daaa7f3a08e24aa62373fea94ee8b49f8447f4530d0505e223532caec088"
+    },
+    {
+      "path": "src/studio/pricing/PricingResearchPanel.tsx",
+      "sha256": "6a2d871fdd2d4d46fba7ea1097cd080b6de66ede4db5f88d8507c4c43a4a3766"
+    },
+    {
+      "path": "src/studio/pricing/pricingResearch.ts",
+      "sha256": "d155daaa7f3a08e24aa62373fea94ee8b49f8447f4530d0505e223532caec088"
+    },
+    {
+      "path": "src/lib/pricingResearch.server.ts",
+      "sha256": "e54c2938249500a19e90e001d84e682a83ffa8245e25a2155cf96d05ec09a2ed"
+    }
+  ],
+  "chromePid": 9504,
+  "endUtc": "2026-12-04T03:26:01.378Z"
+}
