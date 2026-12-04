@@ -10,8 +10,9 @@ import { waitForFunctionSource } from "../../../scripts/fast-cdp.mjs";
 import { patchSupplierAdapter } from "./adapter-preview.mjs";
 
 const mode = process.env.XRAY_P02_PROOF;
-assert.ok(["baseline", "proposed-hook"].includes(mode), "Use the capped P-02 browser runner");
+assert.ok(["baseline", "proposed-hook", "legacy-service"].includes(mode), "Use the capped P-02 browser runner");
 const red = mode === "baseline";
+const legacy = mode === "legacy-service";
 const baseline = "27d318a32b291725326c0200c417ef31f90eaf33";
 const origin = "http://127.0.0.1:8148";
 const fixturePath = "/proof/growth/2026-12-04-p02-supplier-region/view.html";
@@ -40,7 +41,7 @@ function proofPlugin(fixtureHtml) {
       if (!target) return;
       let source = red ? execFileSync("git", ["show", baseline + ":" + target], { encoding: "utf8" }) : code;
       if (target === paths[0]) {
-        if (!red) source = patchSupplierAdapter(source);
+        if (mode === "proposed-hook") source = patchSupplierAdapter(source);
         // Only the fixture's provider transport and provider status can run. No real provider or database is required.
         source = replaceOnce(source, "(options.fetcher ?? fetch)", "(options.fetcher ?? fixtureFetch)");
         source = replaceOnce(source, "env: Environment = process.env", "env: Environment = fixtureEnvironment");
@@ -123,7 +124,7 @@ async function submit(page, panel, label = "Search supplier products") {
   return { sent: reply.request().postDataJSON(), received: await reply.json(), http: reply.status() };
 }
 
-async function result(panel, exchange, scope, expectedLinks, detail) {
+async function result(panel, exchange, scope, expectedLinks, detail, wireLinks = expectedLinks) {
   const { received: { result: receipt }, sent, http } = exchange;
   assert.equal(http, 200);
   assert.equal(receipt.requestId, sent.requestId);
@@ -137,11 +138,11 @@ async function result(panel, exchange, scope, expectedLinks, detail) {
   const block = panel.locator(".pricing-research-result");
   await block.waitFor();
   assert.equal(Number(await block.getAttribute("data-candidate-count")), expectedLinks.length);
-  assert.deepEqual(receipt.candidates.map(r => r.url), expectedLinks);
+  assert.deepEqual(receipt.candidates.map(r => r.url), wireLinks);
   assert.deepEqual(await block.locator("a").evaluateAll(links => links.map(link => link.href)), expectedLinks);
   const text = await block.innerText();
   for (const term of [scope.country, scope.location ?? "", ...(scope.includeDomains ?? []), receipt.finishedAt]) assert.ok(text.includes(term));
-  if (!expectedLinks.length) assert.match(text, /No public supplier links/);
+  if (!expectedLinks.length) assert.match(text, /No (?:matching |public )?supplier links/i);
   await block.evaluate(node => node.scrollIntoView({ block: "center", behavior: "instant" }));
   const dimensions = await block.evaluate(node => {
     const rect = node.getBoundingClientRect();
@@ -164,6 +165,17 @@ async function normal(device, width, height) {
       await capture(session, device + "-form");
     }
     const reply = await submit(page, panel);
+    if (legacy) {
+      const scope = { country: "AU", location: "Brisbane", includeDomains: [scoped], limit: 1 };
+      await result(panel, reply, scope, [], "older service returned an unrelated link first", [outside]);
+      assert.match(await panel.locator(".pricing-research-result").innerText(), /outside.*supplier/i);
+      await capture(session, "desktop-legacy-wrong-only");
+      await edit(panel, { limit: 2 });
+      await result(panel, await submit(page, panel), { ...scope, limit: 2 }, [inside],
+        "older service returned both catalogues", [outside, inside]);
+      await capture(session, "desktop-legacy-mixed");
+      return;
+    }
     await result(panel, reply, { country: "AU", location: red ? undefined : "Brisbane", includeDomains: [scoped], limit: 1 },
       [red ? outside : inside], device + " normal Estimate");
     await capture(session, device + (red ? "-baseline" : "-result"));
@@ -236,7 +248,7 @@ try {
   report.chromePid = chrome.process().pid;
   browser = await chromium.connect(chrome.wsEndpoint());
   await normal("desktop", 1280, 800);
-  if (!red) { await normal("phone", 390, 844); await normal("tablet", 834, 1112); await paired(); }
+  if (!red && !legacy) { await normal("phone", 390, 844); await normal("tablet", 834, 1112); await paired(); }
   assert.deepEqual(report.errors, []);
   for (const target of paths) assert.ok(report.transforms.some(r => r.path === target), target + " not instrumented");
 } catch (error) {

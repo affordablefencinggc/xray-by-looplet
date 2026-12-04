@@ -13,8 +13,8 @@ import time
 base = Path(__file__).resolve().parent
 root = base.parents[2]
 mode = sys.argv[3] if len(sys.argv) == 4 else ""
-if len(sys.argv) not in (3, 4) or mode not in ("", "--milestone-two", "--p02", "--p02-baseline"):
-    raise SystemExit("Usage: run-capped.py browser|source|types|build output-directory [--milestone-two|--p02|--p02-baseline]")
+if len(sys.argv) not in (3, 4) or mode not in ("", "--milestone-two", "--p02", "--p02-baseline", "--p02-legacy"):
+    raise SystemExit("Usage: run-capped.py browser|source|types|build output-directory [--milestone-two|--p02|--p02-baseline|--p02-legacy]")
 name, out = sys.argv[1], Path(sys.argv[2]).resolve()
 out.mkdir(parents=True, exist_ok=True)
 head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
@@ -29,7 +29,7 @@ if name == "browser":
     if mode == "--milestone-two":
         env["XRAY_STRUCTURAL_MILESTONE2"] = "1"
     if mode.startswith("--p02"):
-        env["XRAY_P02_PROOF"] = "baseline" if mode == "--p02-baseline" else "proposed-hook"
+        env["XRAY_P02_PROOF"] = {"--p02-baseline": "baseline", "--p02-legacy": "legacy-service", "--p02": "proposed-hook"}[mode]
 (out/"empty.npmrc").touch(exist_ok=True)
 node = Path(shutil.which("node.exe"))
 commands = {
