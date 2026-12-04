@@ -1,0 +1,14 @@
+# P-04 and P-05 procurement handoff
+
+These two partial rows follow the [P-02 supplier-filter handoff](../2026-12-04-p02-supplier-region/README.md). Conditional worksheet behavior was exercised by loading the exact chief patches in memory. The normal feature branch contains the estimator controls and support for typed commercial terms. The shareable register wording is in the [P-04 proposal](REGISTER-TEXT.md) and [P-05 proposal](../2026-12-04-p05-typed-rate/REGISTER-TEXT.md).
+
+| Row | Local result and remaining integration |
+| --- | --- |
+| P-04 | The proposed storage schema preserved two distinct AUD 36.00 matched lines from a shared catalogue row. The original schema hides the action. An older reader blocks a price book containing the linked line and preserves its bytes. Apply the two-file worksheet/revision patch and coordinate reader versions. [P-04 step and device views](steps/P-04.md) · [Older-reader receipt](../2026-12-04-p04-priced-line-browser/old-reader.json) |
+| P-05 | Typed pack, stock and delivery terms survive save, reopen, revisioning and worksheet CSV/XLSX export. The physical catalogue displays them. The typed worksheet card needs its separate display change. Use an updated client when adding lines to a book with new commercial terms. [P-05 step and device views](../2026-12-04-p05-typed-rate/steps/P-05.md) · [Three-version receipt](../2026-12-04-p05-client-history/client-history.json) |
+
+On the combined product **6,617 source tests passed, one was skipped and zero failed**. TypeScript and the production build exited 0. Planning passed 42/42 and register tooling 16/16. Gate receipts cover both the earlier P-04-only build and the combined product. The recorded Windows Jobs enforced the 20% CPU limit and closed with zero remaining child processes. The build took the local database-free path. All 25 package proofs and 77 other verified proofs remained current. The export comparison still identifies the pre-existing C-13, D-14 and T-10 acceptance-text differences. [Gate receipts](gates.json)
+
+Pin: Code commit `e5f44f495f8fd834eaf7a5a930c61f6f500a0f65`. Code: `src/studio/procurement/acceptedMatchPricing.ts`; `src/studio/procurement/acceptedMatchPriceLink.ts`; `src/studio/procurement/AcceptedMatchPriceSection.tsx`; `src/studio/pricing/PurchaseOrderSection.tsx`. Re-proof: `python proof/growth/2026-12-04-p04-priced-line/verify.py`.
+
+The new source suites for this batch are `src/studio/procurement/acceptedMatchPricing.test.ts` and `src/studio/procurement/typedRateConditions.test.ts`, six tests each. The standard runner exercised them with temporary manifest entries, then restored the original file. The P-04 browser selected and viewed an existing accepted match. Its service tests performed real saves to a synthetic local store. The P-05 browser inspected an already saved draft and price book. Its export replay generated a real workbook and checked the resulting XML in memory.
