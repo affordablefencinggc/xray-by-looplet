@@ -4,6 +4,22 @@
 
 The register has **102 of 375 requirements verified**. Of the 227 requirements in the owner's launch categories, **126 remain open**. Windows release sign-off is a separate decision. Its closeout ledger records 18 of 20 steps done and identifies the two pending steps below. The 18 November date came from the September plan. The seven days ending 4 December added zero verified rows, so the countdown gives no current finish date. [Register](PROFESSIONAL-A-Z-CHECKLIST.md) · [Launch scope](scripts/register-status.mjs) · [Closeout ledger](XRAY-PRODUCTION-CLOSEOUT-LEDGER.md) · [September plan](FINISH-LINE.md)
 
+## One-module work queue
+
+Only one module is open for implementation. The planner may map one module ahead.
+
+| Assignment | What passes to the next person |
+| --- | --- |
+| Implementer | Pick one observable outcome for the active module. Give the cleaner/checker the revision and the command that should prove it. |
+| Planner | Map the next module's entry point and acceptance cases. Leave implementation queued. |
+| Cleaner/checker | Check the diff for unrelated changes and run the acceptance case. Send failures to the repairer with the input, expected result and actual result. |
+| Repairer | Fix the failure and send the revision back to the same checker. The checker reruns the reproduction and regression checks. |
+| Local shipper | After the independent recheck passes, commit locally and record the branch, commit, test result and remaining work. The lead handles implementation and local shipping in this team. |
+
+**P-09 is the current module.** Its latest local shipment fixed the test handoff. The checker found 18 missing suite registrations. The repairer supplied the manifest patch, and the checker matched all 645 registered paths to the files on disk. The isolated candidate ran the standard source suite with both the manifest and cancellation inventory patches applied. All 17 batches finished: **6,649 passed, zero failed, one skipped**. The tested commit is `f41198539`, available in t1 on `feature/p09-checked-candidate-dec04`. Shared integration remains with the chief. P-09 stays partial. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json) · [Integration patches](proof/growth/2026-12-04-p09-local-integration/README.md)
+
+**P-10 is mapped one ahead.** In Daniel's fresh session, run `node proof/growth/2026-12-04-p10-response-body-cancel/verify.mjs` in t3 at `e46bac129`. Check cancellation before headers, cancellation during the response body, and a fully received malformed response. The first two cases should allow a manual retry with a fresh request ID. The malformed response should disable retry. These cases remain queued.
+
 ## Starting point for the OpenRouter continuation
 
 The first map is at `c8a5ac2fd` and the coordination snapshot is at `2025f4beb`. The continuation checked the CSV export and the recorded reload and shutdown evidence. The scope-freeze export, Windows test runner and written backlog already have September proof. The CSV comparison found three differences in **what a row must demonstrate**. C-13 differs on plotted output, D-14 on restoring a named view of the original page, and T-10 on visibly highlighting linked geometry and confirming its source revision. All 375 row IDs, titles, states, checkboxes and assessment texts agree. Generating again from the baseline catalogue carries the same three differences into the public report. [September proof](proof/growth/2026-09-24-v1-scope-freeze/README.md) · [Backlog](POST-V1-BACKLOG.md) · [Coverage generator](planning/professional-coverage/generate.mjs)
