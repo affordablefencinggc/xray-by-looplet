@@ -1,0 +1,36 @@
+# the suite pair rows.mjs names for D-11 (tests/sheet-suggestions-suite.log in refresh-proof SUITES): node --experimental-strip-types --test src/studio/sheetSuggestions.test.ts src/studio/sheetLifecycle.test.ts
+# commit: 2b4867d78f55d4972a79f73b8db75afb79f112c5; node v24.19.0; started 2026-11-10T14:39:10Z
+▶ source sheet organisation
+  ✔ persists custom disciplines and stable grouped order in backup and ordered export without source renumbering (31.4471ms)
+  ✔ keeps old metadata byte-shape compatible and persists/removes source-page bookmarks without discarding grouping (3.8196ms)
+  ✔ archive review counts only the selected page's evidence, deduplicates linked photos and refuses changed sources (1.0145ms)
+  ✔ D-04: archive review does not count the blank calibration record import creates for every page (0.5563ms)
+  ✔ D-04: archive review counts the saved views stored on the reviewed page only and refuses a lifecycle from another source (1.2314ms)
+  ✔ D-02: rename changes only the page label and discipline; page-keyed evidence and saved views are untouched (3.0883ms)
+  ✔ D-05: a recovered middle page keeps its managed slot, metadata, saved views and page-keyed evidence (scale, annotations, traces, items) after neighbours moved, and the export reflects the same order (4.5849ms)
+  ✔ accepts valid source timestamps with a timezone offset (1.4705ms)
+  ✔ renames and reorders without renumbering source pages or changing their source (0.9311ms)
+  ✔ archives and recovers every page without deleting a page; ordering skips archived slots (2.903ms)
+  ✔ refuses stale edits and preserves the latest saved names (1.0547ms)
+  ✔ keeps organisation separate when source bytes, revision, page count or project change (1.1851ms)
+  ✔ refuses malformed stored metadata and does not overwrite it (1.4037ms)
+  ✔ surfaces storage failures without presenting an unsaved edit as successful (4.4217ms)
+  ✔ captures inactive documents and validates portable metadata against every exact source identity (2.2046ms)
+✔ source sheet organisation (64.2289ms)
+✔ the largest usable printed text is suggested, first in reading order on a tie, and carries no confidence score (2.1006ms)
+✔ a page with no text, or only unusable text, yields no suggestion and says why (0.299ms)
+✔ over-long text is not offered as a name, and a long usable line is cut to the register's limit (0.2454ms)
+✔ the sheet register offers Accept, Edit first and Ignore, and never renames on its own (1.7453ms)
+✔ OCR lines become a suggestion labelled as OCR with its confidence: the tallest line OCR is sure of (0.4457ms)
+✔ text OCR is unsure of is never offered, and a page image with nothing readable says so (0.2584ms)
+✔ tesseract's blocks are flattened to lines with their height in image pixels (0.3881ms)
+✔ OCR is asked only for pages with no text layer, its result is labelled OCR in the register, and it is never mixed into the page text (2.6758ms)
+ℹ tests 23
+ℹ suites 1
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1219.2312
+# exit code: 0

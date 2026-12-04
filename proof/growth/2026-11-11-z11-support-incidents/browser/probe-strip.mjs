@@ -1,0 +1,11 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+await page.goto("http://127.0.0.1:8142/", { waitUntil: "domcontentloaded", timeout: 120000 });
+await page.waitForSelector('[data-hydration-status="ready"]', { timeout: 120000 });
+await page.waitForTimeout(2500);
+const labels = await page.locator(".workspace-build-label").evaluateAll((els) => els.map((e) => ({ text: e.textContent, title: e.getAttribute("title"), build: e.getAttribute("data-xray-build"), tag: e.tagName })));
+console.log(JSON.stringify(labels, null, 1));
+const strip = await page.locator(".workspace-diagnostics").first().innerText().catch(() => null);
+console.log("STRIP TEXT:", (strip ?? "").slice(0, 400));
+await browser.close();

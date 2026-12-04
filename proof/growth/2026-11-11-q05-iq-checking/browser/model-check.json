@@ -1,0 +1,383 @@
+{
+  "schema": "xray.q04.model-check/v2",
+  "baseUrl": "http://127.0.0.1:8142/",
+  "mode": "green",
+  "startedAt": "2026-11-11T10:13:05.445Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "1e2f82194ab6a068b4b317f2a3c687ee046f130d",
+    "subject": "proof(U-01): the red table's served counts corrected to the final run (the no-preset-branch mutant was served 11 times at 834x1112) # checkpoint: u01-tickprep",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "no-design-says-nothing-to-check",
+              "pass": true,
+              "text": "the panel reads: Design model check No architectural design is saved for this project yet, so there is nothing to check. Open Design, then Architectural workspace, to draw one."
+            },
+            {
+              "id": "the-demonstration-design-has-no-problems",
+              "pass": true,
+              "text": "the panel reads: Design model check No problems found in 5 walls and 2 rooms. Also checked: 1 slab and 1 roof. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance. Information requirements Rule set None selected Design handover v1 Cost estimate v1 Alterati"
+            },
+            {
+              "id": "the-damaged-design-is-stored",
+              "pass": true,
+              "text": "the stored design now has 7 walls and 2 slabs"
+            },
+            {
+              "id": "five-problems-are-found",
+              "pass": true,
+              "text": "codes: duplicate-wall, overlapping-walls, room-not-enclosed, room-no-floor, overlapping-slabs | Design model check 5 problems found in 7 walls and 2 rooms. Also checked: 2 slabs and 1 roof. This checks wall, room, sl"
+            },
+            {
+              "id": "the-open-corner-is-named-in-mm",
+              "pass": true,
+              "text": "Room \"STUDIO\" on level Ground is not enclosed: the walls around it do not form a closed loop, so the app finds no floor area for it. The nearest break: wall \"Wall 1\" ends at (0, 0) mm, 250 mm from the centre line of wall \"Wall 4\" (170 mm clear of its face). Join them."
+            },
+            {
+              "id": "the-duplicate-says-what-the-quantities-take-and-what-the-exports-add-up-to",
+              "pass": true,
+              "text": "Walls \"Wall 2\" and \"Wall copy\" on level Ground are drawn between the same two points, so the model has a hidden duplicate surface. The design quantities count 16.08 m2 for \"Wall 2\" and 0.00 m2 for \"Wall copy\", but the DXF and IFC exports contain both walls in full, so a program reading those files adds 32.40 m2 of wall face where 16.20 m2 is drawn. Delete one."
+            },
+            {
+              "id": "the-overlapping-wall-is-measured",
+              "pass": true,
+              "text": "Walls \"Wall 5\" and \"Wall overlapping\" on level Ground run along the same line and overlap for 3000 mm. Where they overlap there are two surfaces in the same place. The design quantities count 13.94 m2 for \"Wall 5\" and 8.80 m2 for \"Wall overlapping\", but the DXF and IFC exports contain both walls in full, so a program reading those files adds 32.40 m2 of wall face where 24.30 m2 is drawn. Shorten one so they only meet at their ends."
+            },
+            {
+              "id": "the-overlapping-slabs-are-counted",
+              "pass": true,
+              "text": "Slabs \"Ground slab\" and \"Patio slab\" on level Ground overlap over 6.00 m2. The design quantities list 36.00 m2 and 12.00 m2 but together they cover 42.00 m2, so 6.00 m2 of slab is counted twice. Trim one so they only meet at an edge."
+            },
+            {
+              "id": "the-room-with-no-floor-is-named",
+              "pass": true,
+              "text": "Room \"WORKSHOP\" on level Ground is not over any floor slab, so its floor area is missing from the slab quantity. Extend a slab under it or draw one."
+            },
+            {
+              "id": "after-the-repair-no-problems",
+              "pass": true,
+              "text": "the panel reads: Design model check No problems found in 5 walls and 2 rooms. Also checked: 1 slab and 1 roof. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models"
+            },
+            {
+              "id": "a-refused-design-is-explained-by-element",
+              "pass": true,
+              "text": "the panel reads: Design model check The saved design could not be read, so it was not checked. It is preserved. 1 problem found in the st | boundary-crosses-itself: The slab \"Ground slab\" crosses itself: edge 1 (0, 0)-(9000, 6000) crosses edge 3 (9000, 0)-(0, 4000) at about (3600, 2400). Redraw its outline so the edges only meet at corners."
+            },
+            {
+              "id": "the-stored-bytes-are-untouched",
+              "pass": true,
+              "text": "stored length 5845 against 5845"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "no-design-says-nothing-to-check",
+              "pass": true,
+              "text": "the panel reads: Design model check No architectural design is saved for this project yet, so there is nothing to check. Open Design, then Architectural workspace, to draw one."
+            },
+            {
+              "id": "the-demonstration-design-has-no-problems",
+              "pass": true,
+              "text": "the panel reads: Design model check No problems found in 5 walls and 2 rooms. Also checked: 1 slab and 1 roof. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance. Information requirements Rule set None selected Design handover v1 Cost estimate v1 Alterati"
+            },
+            {
+              "id": "the-damaged-design-is-stored",
+              "pass": true,
+              "text": "the stored design now has 7 walls and 2 slabs"
+            },
+            {
+              "id": "five-problems-are-found",
+              "pass": true,
+              "text": "codes: duplicate-wall, overlapping-walls, room-not-enclosed, room-no-floor, overlapping-slabs | Design model check 5 problems found in 7 walls and 2 rooms. Also checked: 2 slabs and 1 roof. This checks wall, room, sl"
+            },
+            {
+              "id": "the-open-corner-is-named-in-mm",
+              "pass": true,
+              "text": "Room \"STUDIO\" on level Ground is not enclosed: the walls around it do not form a closed loop, so the app finds no floor area for it. The nearest break: wall \"Wall 1\" ends at (0, 0) mm, 250 mm from the centre line of wall \"Wall 4\" (170 mm clear of its face). Join them."
+            },
+            {
+              "id": "the-duplicate-says-what-the-quantities-take-and-what-the-exports-add-up-to",
+              "pass": true,
+              "text": "Walls \"Wall 2\" and \"Wall copy\" on level Ground are drawn between the same two points, so the model has a hidden duplicate surface. The design quantities count 16.08 m2 for \"Wall 2\" and 0.00 m2 for \"Wall copy\", but the DXF and IFC exports contain both walls in full, so a program reading those files adds 32.40 m2 of wall face where 16.20 m2 is drawn. Delete one."
+            },
+            {
+              "id": "the-overlapping-wall-is-measured",
+              "pass": true,
+              "text": "Walls \"Wall 5\" and \"Wall overlapping\" on level Ground run along the same line and overlap for 3000 mm. Where they overlap there are two surfaces in the same place. The design quantities count 13.94 m2 for \"Wall 5\" and 8.80 m2 for \"Wall overlapping\", but the DXF and IFC exports contain both walls in full, so a program reading those files adds 32.40 m2 of wall face where 24.30 m2 is drawn. Shorten one so they only meet at their ends."
+            },
+            {
+              "id": "the-overlapping-slabs-are-counted",
+              "pass": true,
+              "text": "Slabs \"Ground slab\" and \"Patio slab\" on level Ground overlap over 6.00 m2. The design quantities list 36.00 m2 and 12.00 m2 but together they cover 42.00 m2, so 6.00 m2 of slab is counted twice. Trim one so they only meet at an edge."
+            },
+            {
+              "id": "the-room-with-no-floor-is-named",
+              "pass": true,
+              "text": "Room \"WORKSHOP\" on level Ground is not over any floor slab, so its floor area is missing from the slab quantity. Extend a slab under it or draw one."
+            },
+            {
+              "id": "after-the-repair-no-problems",
+              "pass": true,
+              "text": "the panel reads: Design model check No problems found in 5 walls and 2 rooms. Also checked: 1 slab and 1 roof. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models"
+            },
+            {
+              "id": "a-refused-design-is-explained-by-element",
+              "pass": true,
+              "text": "the panel reads: Design model check The saved design could not be read, so it was not checked. It is preserved. 1 problem found in the st | boundary-crosses-itself: The slab \"Ground slab\" crosses itself: edge 1 (0, 0)-(9000, 6000) crosses edge 3 (9000, 0)-(0, 4000) at about (3600, 2400). Redraw its outline so the edges only meet at corners."
+            },
+            {
+              "id": "the-stored-bytes-are-untouched",
+              "pass": true,
+              "text": "stored length 5845 against 5845"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the demonstration design: no problems found in 5 walls and 2 rooms, 1 slab and 1 roof",
+      "file": "runs/desktop-1280x800/01-sound-design-no-problems.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 118617,
+      "sha256": "f1653235415961341e1cb98767f6a42d147caa239c3378dc93b35d232d9fff59"
+    },
+    {
+      "kind": "the damaged design: five problems, each in words with its measured numbers",
+      "file": "runs/desktop-1280x800/02-five-problems-explained.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 152603,
+      "sha256": "7f1e7ad39f2c89678926dc268275001249757679dff4bd738d54c459ee65c921"
+    },
+    {
+      "kind": "a design the loader refuses: the slab that crosses itself is named, with the edges and the crossing point",
+      "file": "runs/desktop-1280x800/03-refused-design-explained.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 115106,
+      "sha256": "fee3b893183c45e1437d5bf22878675cb3358e9474cce3c7c1f399400dcb9b56"
+    },
+    {
+      "kind": "the demonstration design: no problems found in 5 walls and 2 rooms, 1 slab and 1 roof",
+      "file": "runs/tablet-834x1112/01-sound-design-no-problems.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 75237,
+      "sha256": "47e511f78904c9c2be821768c56e96ac8f79c3f46f8a1f86c9ac09b2568f3415"
+    },
+    {
+      "kind": "the damaged design: five problems, each in words with its measured numbers",
+      "file": "runs/tablet-834x1112/02-five-problems-explained.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 128425,
+      "sha256": "1caf6768855c2b985b75cc59231f94dbc807855a5a4d240e6cfc6a954b25ba9a"
+    },
+    {
+      "kind": "a design the loader refuses: the slab that crosses itself is named, with the edges and the crossing point",
+      "file": "runs/tablet-834x1112/03-refused-design-explained.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 72645,
+      "sha256": "907898a19dc9438ed7cbdc659eb54e256317d3d7effd590f77fa4bc26c15abe3"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "no-design-says-nothing-to-check",
+          "pass": true,
+          "text": "the panel reads: Design model check No architectural design is saved for this project yet, so there is nothing to check. Open Design, then Architectural workspace, to draw one."
+        },
+        {
+          "id": "the-demonstration-design-has-no-problems",
+          "pass": true,
+          "text": "the panel reads: Design model check No problems found in 5 walls and 2 rooms. Also checked: 1 slab and 1 roof. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance. Information requirements Rule set None selected Design handover v1 Cost estimate v1 Alterati"
+        },
+        {
+          "id": "the-damaged-design-is-stored",
+          "pass": true,
+          "text": "the stored design now has 7 walls and 2 slabs"
+        },
+        {
+          "id": "five-problems-are-found",
+          "pass": true,
+          "text": "codes: duplicate-wall, overlapping-walls, room-not-enclosed, room-no-floor, overlapping-slabs | Design model check 5 problems found in 7 walls and 2 rooms. Also checked: 2 slabs and 1 roof. This checks wall, room, sl"
+        },
+        {
+          "id": "the-open-corner-is-named-in-mm",
+          "pass": true,
+          "text": "Room \"STUDIO\" on level Ground is not enclosed: the walls around it do not form a closed loop, so the app finds no floor area for it. The nearest break: wall \"Wall 1\" ends at (0, 0) mm, 250 mm from the centre line of wall \"Wall 4\" (170 mm clear of its face). Join them."
+        },
+        {
+          "id": "the-duplicate-says-what-the-quantities-take-and-what-the-exports-add-up-to",
+          "pass": true,
+          "text": "Walls \"Wall 2\" and \"Wall copy\" on level Ground are drawn between the same two points, so the model has a hidden duplicate surface. The design quantities count 16.08 m2 for \"Wall 2\" and 0.00 m2 for \"Wall copy\", but the DXF and IFC exports contain both walls in full, so a program reading those files adds 32.40 m2 of wall face where 16.20 m2 is drawn. Delete one."
+        },
+        {
+          "id": "the-overlapping-wall-is-measured",
+          "pass": true,
+          "text": "Walls \"Wall 5\" and \"Wall overlapping\" on level Ground run along the same line and overlap for 3000 mm. Where they overlap there are two surfaces in the same place. The design quantities count 13.94 m2 for \"Wall 5\" and 8.80 m2 for \"Wall overlapping\", but the DXF and IFC exports contain both walls in full, so a program reading those files adds 32.40 m2 of wall face where 24.30 m2 is drawn. Shorten one so they only meet at their ends."
+        },
+        {
+          "id": "the-overlapping-slabs-are-counted",
+          "pass": true,
+          "text": "Slabs \"Ground slab\" and \"Patio slab\" on level Ground overlap over 6.00 m2. The design quantities list 36.00 m2 and 12.00 m2 but together they cover 42.00 m2, so 6.00 m2 of slab is counted twice. Trim one so they only meet at an edge."
+        },
+        {
+          "id": "the-room-with-no-floor-is-named",
+          "pass": true,
+          "text": "Room \"WORKSHOP\" on level Ground is not over any floor slab, so its floor area is missing from the slab quantity. Extend a slab under it or draw one."
+        },
+        {
+          "id": "after-the-repair-no-problems",
+          "pass": true,
+          "text": "the panel reads: Design model check No problems found in 5 walls and 2 rooms. Also checked: 1 slab and 1 roof. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models"
+        },
+        {
+          "id": "a-refused-design-is-explained-by-element",
+          "pass": true,
+          "text": "the panel reads: Design model check The saved design could not be read, so it was not checked. It is preserved. 1 problem found in the st | boundary-crosses-itself: The slab \"Ground slab\" crosses itself: edge 1 (0, 0)-(9000, 6000) crosses edge 3 (9000, 0)-(0, 4000) at about (3600, 2400). Redraw its outline so the edges only meet at corners."
+        },
+        {
+          "id": "the-stored-bytes-are-untouched",
+          "pass": true,
+          "text": "stored length 5845 against 5845"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "no-design-says-nothing-to-check",
+          "pass": true,
+          "text": "the panel reads: Design model check No architectural design is saved for this project yet, so there is nothing to check. Open Design, then Architectural workspace, to draw one."
+        },
+        {
+          "id": "the-demonstration-design-has-no-problems",
+          "pass": true,
+          "text": "the panel reads: Design model check No problems found in 5 walls and 2 rooms. Also checked: 1 slab and 1 roof. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance. Information requirements Rule set None selected Design handover v1 Cost estimate v1 Alterati"
+        },
+        {
+          "id": "the-damaged-design-is-stored",
+          "pass": true,
+          "text": "the stored design now has 7 walls and 2 slabs"
+        },
+        {
+          "id": "five-problems-are-found",
+          "pass": true,
+          "text": "codes: duplicate-wall, overlapping-walls, room-not-enclosed, room-no-floor, overlapping-slabs | Design model check 5 problems found in 7 walls and 2 rooms. Also checked: 2 slabs and 1 roof. This checks wall, room, sl"
+        },
+        {
+          "id": "the-open-corner-is-named-in-mm",
+          "pass": true,
+          "text": "Room \"STUDIO\" on level Ground is not enclosed: the walls around it do not form a closed loop, so the app finds no floor area for it. The nearest break: wall \"Wall 1\" ends at (0, 0) mm, 250 mm from the centre line of wall \"Wall 4\" (170 mm clear of its face). Join them."
+        },
+        {
+          "id": "the-duplicate-says-what-the-quantities-take-and-what-the-exports-add-up-to",
+          "pass": true,
+          "text": "Walls \"Wall 2\" and \"Wall copy\" on level Ground are drawn between the same two points, so the model has a hidden duplicate surface. The design quantities count 16.08 m2 for \"Wall 2\" and 0.00 m2 for \"Wall copy\", but the DXF and IFC exports contain both walls in full, so a program reading those files adds 32.40 m2 of wall face where 16.20 m2 is drawn. Delete one."
+        },
+        {
+          "id": "the-overlapping-wall-is-measured",
+          "pass": true,
+          "text": "Walls \"Wall 5\" and \"Wall overlapping\" on level Ground run along the same line and overlap for 3000 mm. Where they overlap there are two surfaces in the same place. The design quantities count 13.94 m2 for \"Wall 5\" and 8.80 m2 for \"Wall overlapping\", but the DXF and IFC exports contain both walls in full, so a program reading those files adds 32.40 m2 of wall face where 24.30 m2 is drawn. Shorten one so they only meet at their ends."
+        },
+        {
+          "id": "the-overlapping-slabs-are-counted",
+          "pass": true,
+          "text": "Slabs \"Ground slab\" and \"Patio slab\" on level Ground overlap over 6.00 m2. The design quantities list 36.00 m2 and 12.00 m2 but together they cover 42.00 m2, so 6.00 m2 of slab is counted twice. Trim one so they only meet at an edge."
+        },
+        {
+          "id": "the-room-with-no-floor-is-named",
+          "pass": true,
+          "text": "Room \"WORKSHOP\" on level Ground is not over any floor slab, so its floor area is missing from the slab quantity. Extend a slab under it or draw one."
+        },
+        {
+          "id": "after-the-repair-no-problems",
+          "pass": true,
+          "text": "the panel reads: Design model check No problems found in 5 walls and 2 rooms. Also checked: 1 slab and 1 roof. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models"
+        },
+        {
+          "id": "a-refused-design-is-explained-by-element",
+          "pass": true,
+          "text": "the panel reads: Design model check The saved design could not be read, so it was not checked. It is preserved. 1 problem found in the st | boundary-crosses-itself: The slab \"Ground slab\" crosses itself: edge 1 (0, 0)-(9000, 6000) crosses edge 3 (9000, 0)-(0, 4000) at about (3600, 2400). Redraw its outline so the edges only meet at corners."
+        },
+        {
+          "id": "the-stored-bytes-are-untouched",
+          "pass": true,
+          "text": "stored length 5845 against 5845"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-11-11T10:14:16.998Z"
+}

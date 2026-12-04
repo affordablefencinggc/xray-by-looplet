@@ -1,0 +1,816 @@
+{
+  "schema": "xray.r14.export-a11y/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "mode": "red-render-extension-always-png",
+  "startedAt": "2026-11-10T14:54:44.808Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "bcc4fc12c4d8732ba795169affd65caa6e1decb9",
+    "subject": "docs(register): wave 150: the Q-07 analysis merged (proof only: cited journeys pass unchanged; 11-edit x 2-size export matrix, no export listed Current with out-of-date bytes, 8 safe over-marks; the gap: the priced worksheet CSV stays listed Current after the takeoff under a priced line changes; candidate fix A display-only, not built); stays partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "A0:empty-says-no-render",
+          "pass": true,
+          "text": "section reads NONE / No AI render in this session"
+        },
+        {
+          "id": "A0:no-download-image-button-when-nothing-rendered",
+          "pass": true,
+          "text": "no Download image button in the page"
+        },
+        {
+          "id": "A0:generate-button-is-disabled-and-explained",
+          "pass": true,
+          "text": "Generate unavailable is disabled with its title"
+        },
+        {
+          "id": "A0:brief-download-is-disabled-until-a-camera-is-recorded",
+          "pass": true,
+          "text": "Download local brief disabled"
+        },
+        {
+          "id": "A1:over:service-was-asked",
+          "pass": true,
+          "text": "1 request(s) reached the image service"
+        },
+        {
+          "id": "A1:over:the-tool-reported-an-error",
+          "pass": true,
+          "text": "tool results: capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:err"
+        },
+        {
+          "id": "A1:over:nothing-is-stored-or-offered",
+          "pass": true,
+          "text": "page still reads NONE with no Download image button"
+        },
+        {
+          "id": "A1:http500:service-was-asked",
+          "pass": true,
+          "text": "1 request(s) reached the image service"
+        },
+        {
+          "id": "A1:http500:the-tool-reported-an-error",
+          "pass": true,
+          "text": "tool results: capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:err"
+        },
+        {
+          "id": "A1:http500:nothing-is-stored-or-offered",
+          "pass": true,
+          "text": "page still reads NONE with no Download image button"
+        },
+        {
+          "id": "png:render-was-made",
+          "pass": true,
+          "text": "service requests 1, tool results capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:ok"
+        },
+        {
+          "id": "png:picture-has-a-text-alternative",
+          "pass": true,
+          "text": "alt \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "png:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 640x480, shown 590px wide, inside the screen true"
+        },
+        {
+          "id": "png:no-horizontal-overflow",
+          "pass": true,
+          "text": "page scroll width within 1280"
+        },
+        {
+          "id": "png:says-what-it-is",
+          "pass": true,
+          "text": "AI VISUALISATION, provenance sentence and 'session memory only' on the page"
+        },
+        {
+          "id": "png:download-is-reached-by-tab",
+          "pass": true,
+          "text": "28 Tab presses from the top of the page"
+        },
+        {
+          "id": "png:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "png:enter-downloads-a-file",
+          "pass": true,
+          "text": "xray-ai-render-sheet-1.png, 8425 bytes in 820 ms"
+        },
+        {
+          "id": "png:file-name-matches-the-image-type",
+          "pass": true,
+          "text": "named xray-ai-render-sheet-1.png, expected xray-ai-render-sheet-1.png for image/png"
+        },
+        {
+          "id": "png:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "sha256 0bcb6b1b42057a6d vs provider 0bcb6b1b42057a6d"
+        },
+        {
+          "id": "png:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "every chunk CRC valid, 640x480"
+        },
+        {
+          "id": "png:scene-is-legible-in-the-pixels",
+          "pass": true,
+          "text": "70.9 percent of pixels unlike the sky, box 640x480 in 640x480"
+        },
+        {
+          "id": "png:pillow-agrees-on-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 640x480"
+        },
+        {
+          "id": "png:download-is-announced",
+          "pass": true,
+          "text": "role=status text: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render image downloaded. It is an illustration, not evidence."
+        },
+        {
+          "id": "jpeg:render-was-made",
+          "pass": true,
+          "text": "service requests 1, tool results capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:ok"
+        },
+        {
+          "id": "jpeg:picture-has-a-text-alternative",
+          "pass": true,
+          "text": "alt \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "jpeg:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 640x480, shown 590px wide, inside the screen true"
+        },
+        {
+          "id": "jpeg:no-horizontal-overflow",
+          "pass": true,
+          "text": "page scroll width within 1280"
+        },
+        {
+          "id": "jpeg:says-what-it-is",
+          "pass": true,
+          "text": "AI VISUALISATION, provenance sentence and 'session memory only' on the page"
+        },
+        {
+          "id": "jpeg:download-is-reached-by-tab",
+          "pass": true,
+          "text": "28 Tab presses from the top of the page"
+        },
+        {
+          "id": "jpeg:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "jpeg:enter-downloads-a-file",
+          "pass": true,
+          "text": "xray-ai-render-sheet-1.png, 23160 bytes in 315 ms"
+        },
+        {
+          "id": "jpeg:file-name-matches-the-image-type",
+          "pass": false,
+          "text": "named xray-ai-render-sheet-1.png, expected xray-ai-render-sheet-1.jpg for image/jpeg"
+        },
+        {
+          "id": "jpeg:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "sha256 21513df30a9a5f58 vs provider 21513df30a9a5f58"
+        },
+        {
+          "id": "jpeg:pillow-reads-the-file",
+          "pass": true,
+          "text": "Pillow 12.3.0: JPEG 640x480"
+        },
+        {
+          "id": "jpeg:scene-is-legible-in-the-pixels",
+          "pass": true,
+          "text": "214711 pixels unlike the sky, box 0,0,639,479"
+        },
+        {
+          "id": "jpeg:download-is-announced",
+          "pass": true,
+          "text": "role=status text: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render image downloaded. It is an illustration, not evidence."
+        },
+        {
+          "id": "webp:render-was-made",
+          "pass": true,
+          "text": "service requests 1, tool results capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:ok"
+        },
+        {
+          "id": "webp:picture-has-a-text-alternative",
+          "pass": true,
+          "text": "alt \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "webp:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 640x480, shown 590px wide, inside the screen true"
+        },
+        {
+          "id": "webp:no-horizontal-overflow",
+          "pass": true,
+          "text": "page scroll width within 1280"
+        },
+        {
+          "id": "webp:says-what-it-is",
+          "pass": true,
+          "text": "AI VISUALISATION, provenance sentence and 'session memory only' on the page"
+        },
+        {
+          "id": "webp:download-is-reached-by-tab",
+          "pass": true,
+          "text": "28 Tab presses from the top of the page"
+        },
+        {
+          "id": "webp:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "webp:space-downloads-a-file",
+          "pass": true,
+          "text": "xray-ai-render-sheet-1.png, 8836 bytes in 186 ms"
+        },
+        {
+          "id": "webp:file-name-matches-the-image-type",
+          "pass": false,
+          "text": "named xray-ai-render-sheet-1.png, expected xray-ai-render-sheet-1.webp for image/webp"
+        },
+        {
+          "id": "webp:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "sha256 f95ec6cb7b179b40 vs provider f95ec6cb7b179b40"
+        },
+        {
+          "id": "webp:pillow-reads-the-file",
+          "pass": true,
+          "text": "Pillow 12.3.0: WEBP 640x480"
+        },
+        {
+          "id": "webp:scene-is-legible-in-the-pixels",
+          "pass": true,
+          "text": "211948 pixels unlike the sky, box 0,0,639,479"
+        },
+        {
+          "id": "webp:download-is-announced",
+          "pass": true,
+          "text": "role=status text: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render image downloaded. It is an illustration, not evidence."
+        },
+        {
+          "id": "large:render-was-made",
+          "pass": true,
+          "text": "service requests 1, tool results capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:ok"
+        },
+        {
+          "id": "large:picture-has-a-text-alternative",
+          "pass": true,
+          "text": "alt \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "large:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 1500x1500, shown 590px wide, inside the screen true"
+        },
+        {
+          "id": "large:no-horizontal-overflow",
+          "pass": true,
+          "text": "page scroll width within 1280"
+        },
+        {
+          "id": "large:says-what-it-is",
+          "pass": true,
+          "text": "AI VISUALISATION, provenance sentence and 'session memory only' on the page"
+        },
+        {
+          "id": "large:download-is-reached-by-tab",
+          "pass": true,
+          "text": "28 Tab presses from the top of the page"
+        },
+        {
+          "id": "large:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "large:enter-downloads-a-file",
+          "pass": true,
+          "text": "xray-ai-render-sheet-1.png, 6753628 bytes in 347 ms"
+        },
+        {
+          "id": "large:file-name-matches-the-image-type",
+          "pass": true,
+          "text": "named xray-ai-render-sheet-1.png, expected xray-ai-render-sheet-1.png for image/png"
+        },
+        {
+          "id": "large:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "sha256 deb5abb2cf760638 vs provider deb5abb2cf760638"
+        },
+        {
+          "id": "large:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "every chunk CRC valid, 1500x1500"
+        },
+        {
+          "id": "large:pillow-agrees-on-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 1500x1500"
+        },
+        {
+          "id": "large:download-is-announced",
+          "pass": true,
+          "text": "role=status text: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render image downloaded. It is an illustration, not evidence."
+        },
+        {
+          "id": "C:renders-scope-found",
+          "pass": true,
+          "text": "144 accessible nodes in the Render page"
+        },
+        {
+          "id": "C:download-image-is-a-named-focusable-button",
+          "pass": true,
+          "text": "{\"role\":\"button\",\"name\":\"Download image\",\"description\":\"Download the AI render image; it is an illustration, not evidence\",\"ignored\":false,\"focusable\":true,\"disabled\":false}"
+        },
+        {
+          "id": "C:discard-is-a-named-focusable-button",
+          "pass": true,
+          "text": "{\"role\":\"button\",\"name\":\"Discard\",\"description\":\"\",\"ignored\":false,\"focusable\":true,\"disabled\":false}"
+        },
+        {
+          "id": "C:render-picture-has-an-accessible-name",
+          "pass": true,
+          "text": "image \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "C:render-region-is-named",
+          "pass": true,
+          "text": "node named Latest AI render: region"
+        },
+        {
+          "id": "C:no-unnamed-interactive-element-on-the-render-page",
+          "pass": true,
+          "text": "22 controls, all named"
+        },
+        {
+          "id": "D:discard-is-reached-by-tab",
+          "pass": true,
+          "text": "29 Tab presses from the top"
+        },
+        {
+          "id": "D:discard-by-keyboard-removes-the-render",
+          "pass": true,
+          "text": "page reads NONE, no Download image button"
+        },
+        {
+          "id": "D:reload-leaves-no-stale-render-or-download",
+          "pass": true,
+          "text": "after a reload the page reads NONE with no Download image button (session memory only)"
+        },
+        {
+          "id": "render:no-browser-console-or-page-errors",
+          "pass": true,
+          "text": "0 errors"
+        }
+      ],
+      "observations": [
+        {
+          "id": "D:status-after-discard",
+          "value": "announced",
+          "text": "role=status elements after Discard: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render discarded from session memory.. The app sets the sentence 'AI render discarded from session memory.' but RenderStudio.tsx only draws the status span while a camera is recorded or a render exists, so with no recorded camera it is never drawn."
+        },
+        {
+          "id": "D:focus-after-discard",
+          "value": "SECTION Latest AI render",
+          "text": "where keyboard focus is after the focused Discard button is pressed and removed (BODY means the keyboard user is sent back to the top of the page)"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "A0:empty-says-no-render",
+          "pass": true,
+          "text": "section reads NONE / No AI render in this session"
+        },
+        {
+          "id": "A0:no-download-image-button-when-nothing-rendered",
+          "pass": true,
+          "text": "no Download image button in the page"
+        },
+        {
+          "id": "A0:generate-button-is-disabled-and-explained",
+          "pass": true,
+          "text": "Generate unavailable is disabled with its title"
+        },
+        {
+          "id": "A0:brief-download-is-disabled-until-a-camera-is-recorded",
+          "pass": true,
+          "text": "Download local brief disabled"
+        },
+        {
+          "id": "A1:over:service-was-asked",
+          "pass": true,
+          "text": "1 request(s) reached the image service"
+        },
+        {
+          "id": "A1:over:the-tool-reported-an-error",
+          "pass": true,
+          "text": "tool results: capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:err"
+        },
+        {
+          "id": "A1:over:nothing-is-stored-or-offered",
+          "pass": true,
+          "text": "page still reads NONE with no Download image button"
+        },
+        {
+          "id": "A1:http500:service-was-asked",
+          "pass": true,
+          "text": "1 request(s) reached the image service"
+        },
+        {
+          "id": "A1:http500:the-tool-reported-an-error",
+          "pass": true,
+          "text": "tool results: capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:err"
+        },
+        {
+          "id": "A1:http500:nothing-is-stored-or-offered",
+          "pass": true,
+          "text": "page still reads NONE with no Download image button"
+        },
+        {
+          "id": "png:render-was-made",
+          "pass": true,
+          "text": "service requests 1, tool results capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:ok"
+        },
+        {
+          "id": "png:picture-has-a-text-alternative",
+          "pass": true,
+          "text": "alt \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "png:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 640x480, shown 367px wide, inside the screen true"
+        },
+        {
+          "id": "png:no-horizontal-overflow",
+          "pass": true,
+          "text": "page scroll width within 834"
+        },
+        {
+          "id": "png:says-what-it-is",
+          "pass": true,
+          "text": "AI VISUALISATION, provenance sentence and 'session memory only' on the page"
+        },
+        {
+          "id": "png:download-is-reached-by-tab",
+          "pass": true,
+          "text": "28 Tab presses from the top of the page"
+        },
+        {
+          "id": "png:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "png:enter-downloads-a-file",
+          "pass": true,
+          "text": "xray-ai-render-sheet-1.png, 8425 bytes in 206 ms"
+        },
+        {
+          "id": "png:file-name-matches-the-image-type",
+          "pass": true,
+          "text": "named xray-ai-render-sheet-1.png, expected xray-ai-render-sheet-1.png for image/png"
+        },
+        {
+          "id": "png:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "sha256 0bcb6b1b42057a6d vs provider 0bcb6b1b42057a6d"
+        },
+        {
+          "id": "png:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "every chunk CRC valid, 640x480"
+        },
+        {
+          "id": "png:scene-is-legible-in-the-pixels",
+          "pass": true,
+          "text": "70.9 percent of pixels unlike the sky, box 640x480 in 640x480"
+        },
+        {
+          "id": "png:pillow-agrees-on-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 640x480"
+        },
+        {
+          "id": "png:download-is-announced",
+          "pass": true,
+          "text": "role=status text: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render image downloaded. It is an illustration, not evidence."
+        },
+        {
+          "id": "jpeg:render-was-made",
+          "pass": true,
+          "text": "service requests 1, tool results capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:ok"
+        },
+        {
+          "id": "jpeg:picture-has-a-text-alternative",
+          "pass": true,
+          "text": "alt \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "jpeg:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 640x480, shown 367px wide, inside the screen true"
+        },
+        {
+          "id": "jpeg:no-horizontal-overflow",
+          "pass": true,
+          "text": "page scroll width within 834"
+        },
+        {
+          "id": "jpeg:says-what-it-is",
+          "pass": true,
+          "text": "AI VISUALISATION, provenance sentence and 'session memory only' on the page"
+        },
+        {
+          "id": "jpeg:download-is-reached-by-tab",
+          "pass": true,
+          "text": "28 Tab presses from the top of the page"
+        },
+        {
+          "id": "jpeg:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "jpeg:enter-downloads-a-file",
+          "pass": true,
+          "text": "xray-ai-render-sheet-1.png, 23160 bytes in 172 ms"
+        },
+        {
+          "id": "jpeg:file-name-matches-the-image-type",
+          "pass": false,
+          "text": "named xray-ai-render-sheet-1.png, expected xray-ai-render-sheet-1.jpg for image/jpeg"
+        },
+        {
+          "id": "jpeg:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "sha256 21513df30a9a5f58 vs provider 21513df30a9a5f58"
+        },
+        {
+          "id": "jpeg:pillow-reads-the-file",
+          "pass": true,
+          "text": "Pillow 12.3.0: JPEG 640x480"
+        },
+        {
+          "id": "jpeg:scene-is-legible-in-the-pixels",
+          "pass": true,
+          "text": "214711 pixels unlike the sky, box 0,0,639,479"
+        },
+        {
+          "id": "jpeg:download-is-announced",
+          "pass": true,
+          "text": "role=status text: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render image downloaded. It is an illustration, not evidence."
+        },
+        {
+          "id": "webp:render-was-made",
+          "pass": true,
+          "text": "service requests 1, tool results capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:ok"
+        },
+        {
+          "id": "webp:picture-has-a-text-alternative",
+          "pass": true,
+          "text": "alt \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "webp:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 640x480, shown 367px wide, inside the screen true"
+        },
+        {
+          "id": "webp:no-horizontal-overflow",
+          "pass": true,
+          "text": "page scroll width within 834"
+        },
+        {
+          "id": "webp:says-what-it-is",
+          "pass": true,
+          "text": "AI VISUALISATION, provenance sentence and 'session memory only' on the page"
+        },
+        {
+          "id": "webp:download-is-reached-by-tab",
+          "pass": true,
+          "text": "28 Tab presses from the top of the page"
+        },
+        {
+          "id": "webp:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "webp:space-downloads-a-file",
+          "pass": true,
+          "text": "xray-ai-render-sheet-1.png, 8836 bytes in 146 ms"
+        },
+        {
+          "id": "webp:file-name-matches-the-image-type",
+          "pass": false,
+          "text": "named xray-ai-render-sheet-1.png, expected xray-ai-render-sheet-1.webp for image/webp"
+        },
+        {
+          "id": "webp:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "sha256 f95ec6cb7b179b40 vs provider f95ec6cb7b179b40"
+        },
+        {
+          "id": "webp:pillow-reads-the-file",
+          "pass": true,
+          "text": "Pillow 12.3.0: WEBP 640x480"
+        },
+        {
+          "id": "webp:scene-is-legible-in-the-pixels",
+          "pass": true,
+          "text": "211948 pixels unlike the sky, box 0,0,639,479"
+        },
+        {
+          "id": "webp:download-is-announced",
+          "pass": true,
+          "text": "role=status text: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render image downloaded. It is an illustration, not evidence."
+        },
+        {
+          "id": "large:render-was-made",
+          "pass": true,
+          "text": "service requests 1, tool results capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:ok"
+        },
+        {
+          "id": "large:picture-has-a-text-alternative",
+          "pass": true,
+          "text": "alt \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "large:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 1500x1500, shown 367px wide, inside the screen true"
+        },
+        {
+          "id": "large:no-horizontal-overflow",
+          "pass": true,
+          "text": "page scroll width within 834"
+        },
+        {
+          "id": "large:says-what-it-is",
+          "pass": true,
+          "text": "AI VISUALISATION, provenance sentence and 'session memory only' on the page"
+        },
+        {
+          "id": "large:download-is-reached-by-tab",
+          "pass": true,
+          "text": "28 Tab presses from the top of the page"
+        },
+        {
+          "id": "large:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "large:enter-downloads-a-file",
+          "pass": true,
+          "text": "xray-ai-render-sheet-1.png, 6753628 bytes in 242 ms"
+        },
+        {
+          "id": "large:file-name-matches-the-image-type",
+          "pass": true,
+          "text": "named xray-ai-render-sheet-1.png, expected xray-ai-render-sheet-1.png for image/png"
+        },
+        {
+          "id": "large:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "sha256 deb5abb2cf760638 vs provider deb5abb2cf760638"
+        },
+        {
+          "id": "large:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "every chunk CRC valid, 1500x1500"
+        },
+        {
+          "id": "large:pillow-agrees-on-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 1500x1500"
+        },
+        {
+          "id": "large:download-is-announced",
+          "pass": true,
+          "text": "role=status text: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render image downloaded. It is an illustration, not evidence."
+        },
+        {
+          "id": "C:renders-scope-found",
+          "pass": true,
+          "text": "144 accessible nodes in the Render page"
+        },
+        {
+          "id": "C:download-image-is-a-named-focusable-button",
+          "pass": true,
+          "text": "{\"role\":\"button\",\"name\":\"Download image\",\"description\":\"Download the AI render image; it is an illustration, not evidence\",\"ignored\":false,\"focusable\":true,\"disabled\":false}"
+        },
+        {
+          "id": "C:discard-is-a-named-focusable-button",
+          "pass": true,
+          "text": "{\"role\":\"button\",\"name\":\"Discard\",\"description\":\"\",\"ignored\":false,\"focusable\":true,\"disabled\":false}"
+        },
+        {
+          "id": "C:render-picture-has-an-accessible-name",
+          "pass": true,
+          "text": "image \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "C:render-region-is-named",
+          "pass": true,
+          "text": "node named Latest AI render: region"
+        },
+        {
+          "id": "C:no-unnamed-interactive-element-on-the-render-page",
+          "pass": true,
+          "text": "22 controls, all named"
+        },
+        {
+          "id": "D:discard-is-reached-by-tab",
+          "pass": true,
+          "text": "29 Tab presses from the top"
+        },
+        {
+          "id": "D:discard-by-keyboard-removes-the-render",
+          "pass": true,
+          "text": "page reads NONE, no Download image button"
+        },
+        {
+          "id": "D:reload-leaves-no-stale-render-or-download",
+          "pass": true,
+          "text": "after a reload the page reads NONE with no Download image button (session memory only)"
+        },
+        {
+          "id": "render:no-browser-console-or-page-errors",
+          "pass": true,
+          "text": "0 errors"
+        }
+      ],
+      "observations": [
+        {
+          "id": "D:status-after-discard",
+          "value": "announced",
+          "text": "role=status elements after Discard: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render discarded from session memory.. The app sets the sentence 'AI render discarded from session memory.' but RenderStudio.tsx only draws the status span while a camera is recorded or a render exists, so with no recorded camera it is never drawn."
+        },
+        {
+          "id": "D:focus-after-discard",
+          "value": "SECTION Latest AI render",
+          "text": "where keyboard focus is after the focused Discard button is pressed and removed (BODY means the keyboard user is sent back to the top of the page)"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "CHECKS-FAILED",
+  "summary": {
+    "total": 146,
+    "failed": 4,
+    "byViewport": {
+      "desktop-1280x800": {
+        "total": 73,
+        "failed": [
+          "jpeg:file-name-matches-the-image-type",
+          "webp:file-name-matches-the-image-type"
+        ]
+      },
+      "tablet-834x1112": {
+        "total": 73,
+        "failed": [
+          "jpeg:file-name-matches-the-image-type",
+          "webp:file-name-matches-the-image-type"
+        ]
+      }
+    }
+  },
+  "finishedAt": "2026-11-10T15:00:27.541Z"
+}

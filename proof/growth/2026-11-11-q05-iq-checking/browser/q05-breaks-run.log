@@ -1,0 +1,14 @@
+{"name":"missing-never","unit":{"break":"missing-never","what":"the missing-property rule never finds anything missing","unitRed":true,"said":"a design missing one required property fails the selected rule set with that exact finding","restored":true},"browserValid":true,"browserSaid":"RED AS EXPECTED missing-never: desktop-1280x800: 47 failed, 47 expected, missing 0, unexpected 0; tablet-834x1112: 47 failed, 47 expected, missing 0, unexpected 0; restored true","sourceRestored":true}
+{"name":"blank-string-present","unit":{"break":"blank-string-present","what":"an empty or blank string counts as present","unitRed":true,"said":"a design missing one required property fails the selected rule set with that exact finding","restored":true},"browserValid":true,"browserSaid":"RED AS EXPECTED blank-string-present: desktop-1280x800: 31 failed, 31 expected, missing 0, unexpected 0; tablet-834x1112: 31 failed, 31 expected, missing 0, unexpected 0; restored true","sourceRestored":true}
+{"name":"null-present","unit":{"break":"null-present","what":"a null (a rate or density never entered) counts as present","unitRed":true,"said":"each finding names its element: the cost estimate lists every solid wall layer without a rate, and not the cavity","restored":true},"browserValid":false,"browserSaid":"","sourceRestored":false}
+file:///C:/repos/xray-engine-oc-a/proof/growth/2026-11-11-q05-iq-checking/browser/q05-breaks.mjs:33
+  if (!same) { for (const f of files) writeFileSync(join(root, f), originals[f]); throw Error("the source differs after " + name + "; it was put back from the bytes read at the start. Stopping."); }
+                                                                                        ^
+
+Error: the source differs after null-present; it was put back from the bytes read at the start. Stopping.
+    at file:///C:/repos/xray-engine-oc-a/proof/growth/2026-11-11-q05-iq-checking/browser/q05-breaks.mjs:33:89
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.19.0

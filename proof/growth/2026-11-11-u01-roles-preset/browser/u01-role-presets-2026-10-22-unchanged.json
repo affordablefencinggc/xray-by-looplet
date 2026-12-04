@@ -1,0 +1,110 @@
+{
+  "schema": "xray.u01.role-presets/v1",
+  "baseUrl": "http://127.0.0.1:8142/",
+  "startedAt": "2026-11-11T10:10:31.665Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Settings > Layout > Where the app opens: Architect chosen, with what it does said in words",
+      "file": "runs/desktop-1280x800/01-role-preset-architect.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134791,
+      "sha256": "684c48ca36b9f0151eea441eff7120fe069ed117353c32418ca82cebc8e71cbb"
+    },
+    {
+      "kind": "after a reload the app opens on Design > Sketch & redesign",
+      "file": "runs/desktop-1280x800/02-opens-on-design.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 115910,
+      "sha256": "2024f7b17138628873bbe92fdffc3ffd1681193ac9a7c8199f1eb07b4a6a1801"
+    },
+    {
+      "kind": "after a reload the app opens on Estimate > Costs & pricing",
+      "file": "runs/desktop-1280x800/03-opens-on-estimate.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123124,
+      "sha256": "f26b40a4be1da206212409e641251f73d280d57eea455297a0637ba80b9cc546"
+    },
+    {
+      "kind": "Settings > Layout > Where the app opens: Architect chosen, with what it does said in words",
+      "file": "runs/tablet-834x1112/01-role-preset-architect.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 152799,
+      "sha256": "f20582f2de6dfdce8e905f1121be6ba26fd31902f3d18e6115cf640419554f1d"
+    },
+    {
+      "kind": "after a reload the app opens on Design > Sketch & redesign",
+      "file": "runs/tablet-834x1112/02-opens-on-design.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113550,
+      "sha256": "c3b8fa8090117f07cd072b46864574f679319c0757fbf69e83698a2ed8194f1b"
+    },
+    {
+      "kind": "after a reload the app opens on Estimate > Costs & pricing",
+      "file": "runs/tablet-834x1112/03-opens-on-estimate.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 82655,
+      "sha256": "2df52c57b478e99de62d09033af96e63961de858e7818d956a02e6b89a847f0a"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "1e2f82194ab6a068b4b317f2a3c687ee046f130d",
+    "subject": "proof(U-01): the red table's served counts corrected to the final run (the no-preset-branch mutant was served 11 times at 834x1112) # checkpoint: u01-tickprep",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "role presets": "Architect -> Design, Estimator -> Estimate, ?pane=model wins, Everyone -> Drawings; same job id and byte-identical record; every main screen reachable"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "role presets": "Architect -> Design, Estimator -> Estimate, ?pane=model wins, Everyone -> Drawings; same job id and byte-identical record; every main screen reachable"
+      }
+    }
+  ],
+  "finishedAt": "2026-11-11T10:11:41.206Z"
+}

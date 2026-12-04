@@ -1,0 +1,145 @@
+{
+  "schema": "xray.support-report-journey/v1",
+  "baseUrl": "http://127.0.0.1:8142/",
+  "mode": "green",
+  "startedAt": "2026-11-11T10:35:13.309Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "ecfca23e8e1f9b3a1e27cbf5d3ed5e1b375d47db",
+    "subject": "proof(Z-11): the first support-report attempt stopped at the identity check and its output is kept: the dev server on 8142 was the one started at 19:57 (its vite child outlived the wrapper), so it served the identity of an earlier commit # checkpoint: z11-first-attempt",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "planted-project-name-is-the-project-name",
+              "pass": true,
+              "text": "header reads \"Quokka Ridge Residence\""
+            },
+            {
+              "id": "the-import-is-refused-on-screen",
+              "pass": true,
+              "text": "No plans were imported. 1 selected file needs attention: ? Quokka Ridge Residence plans api_key=[redacted]: The PDF has no complete end marker and cannot be counted safely."
+            },
+            {
+              "id": "the-assistant-failure-is-on-screen",
+              "pass": true,
+              "text": "upstream failure for prompt [{\"text\":\"Current X-Ray project ID: job-426e4599-d660-42d5-8fa0-6337d323c68e\\nPlease check the Quokka Ridge Residence plans before Friday. Keep the side gate exactly where it is. My key is [redacted]\\nAttachment "
+            },
+            {
+              "id": "report-a-problem-is-visible-and-on-top-in-the-strip",
+              "pass": true,
+              "text": "button at {\"x\":12,\"y\":756,\"width\":104.640625,\"height\":44}; the element at its centre is \"Report a problem\""
+            },
+            {
+              "id": "the-file-is-the-support-report",
+              "pass": true,
+              "text": "xray-support-XR-20261111-59FCF1.json 6373 bytes, schema xray.support-report/v1"
+            },
+            {
+              "id": "the-build-is-the-one-the-strip-shows-and-the-commit-under-test",
+              "pass": false,
+              "text": "report null \"Development server, built from commit ecfca23e8e1f with no uncommitted changes\", strip development, HEAD ecfca23e8e1f"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The planted project name in the header and the refused import on screen",
+      "file": "runs/desktop-1280x800/01-import-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126921,
+      "sha256": "3b074493231edb608428547023945cbf09eef67ad7a16f95eadc83afc1f42939"
+    },
+    {
+      "kind": "The assistant's failure on screen after the planted message",
+      "file": "runs/desktop-1280x800/02-assistant-failed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 198627,
+      "sha256": "b99fa003840ef99e638aae4d0a566dedd89ff0e1ebd06e23482ca35017bc363c"
+    },
+    {
+      "kind": "Report a problem: the short form, typed into, with the planted name and key",
+      "file": "runs/desktop-1280x800/03-report-form-filled.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 87172,
+      "sha256": "cc1e7d400f24045a67e472ce0c9b241d34a1f4e3baa12a48286e3e4e0ba8ee81"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "planted-project-name-is-the-project-name",
+          "pass": true,
+          "text": "header reads \"Quokka Ridge Residence\""
+        },
+        {
+          "id": "the-import-is-refused-on-screen",
+          "pass": true,
+          "text": "No plans were imported. 1 selected file needs attention: ? Quokka Ridge Residence plans api_key=[redacted]: The PDF has no complete end marker and cannot be counted safely."
+        },
+        {
+          "id": "the-assistant-failure-is-on-screen",
+          "pass": true,
+          "text": "upstream failure for prompt [{\"text\":\"Current X-Ray project ID: job-426e4599-d660-42d5-8fa0-6337d323c68e\\nPlease check the Quokka Ridge Residence plans before Friday. Keep the side gate exactly where it is. My key is [redacted]\\nAttachment "
+        },
+        {
+          "id": "report-a-problem-is-visible-and-on-top-in-the-strip",
+          "pass": true,
+          "text": "button at {\"x\":12,\"y\":756,\"width\":104.640625,\"height\":44}; the element at its centre is \"Report a problem\""
+        },
+        {
+          "id": "the-file-is-the-support-report",
+          "pass": true,
+          "text": "xray-support-XR-20261111-59FCF1.json 6373 bytes, schema xray.support-report/v1"
+        },
+        {
+          "id": "the-build-is-the-one-the-strip-shows-and-the-commit-under-test",
+          "pass": false,
+          "text": "report null \"Development server, built from commit ecfca23e8e1f with no uncommitted changes\", strip development, HEAD ecfca23e8e1f"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-build-is-the-one-the-strip-shows-and-the-commit-under-test: report null \"Development server, built from commit ecfca23e8e1f with no uncommitted changes\", strip development, HEAD ecfca23e8e1f",
+  "finishedAt": "2026-11-11T10:35:31.344Z"
+}

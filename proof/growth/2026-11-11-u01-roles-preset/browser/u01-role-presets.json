@@ -1,0 +1,415 @@
+{
+  "schema": "xray.u01.role-presets/v1",
+  "baseUrl": "http://127.0.0.1:8142/",
+  "startedAt": "2026-11-11T10:08:34.860Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": [],
+      "checks": 21
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": [],
+      "checks": 42
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Settings > Layout > Where the app opens: Architect chosen, with what it does said in words",
+      "file": "runs/desktop-1280x800/01-role-preset-architect.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134747,
+      "sha256": "5ab5ec0684b399786793fa371d7610f6a32422c216f1a032d93a2cb149d0e5ce"
+    },
+    {
+      "kind": "after a reload the app opens on Design > Sketch & redesign",
+      "file": "runs/desktop-1280x800/02-opens-on-design.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 115910,
+      "sha256": "2024f7b17138628873bbe92fdffc3ffd1681193ac9a7c8199f1eb07b4a6a1801"
+    },
+    {
+      "kind": "after a reload the app opens on Estimate > Costs & pricing",
+      "file": "runs/desktop-1280x800/03-opens-on-estimate.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123124,
+      "sha256": "f26b40a4be1da206212409e641251f73d280d57eea455297a0637ba80b9cc546"
+    },
+    {
+      "kind": "with a storage that refuses the write the screen says the choice is for this visit only",
+      "file": "runs/desktop-1280x800/04-visit-only-when-storage-refuses.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 140424,
+      "sha256": "d3e630ea0ca87208cd6f620f40184bd033e86a43626412e95c90b4b95dca473e"
+    },
+    {
+      "kind": "Settings > Layout > Where the app opens: Architect chosen, with what it does said in words",
+      "file": "runs/tablet-834x1112/01-role-preset-architect.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 152799,
+      "sha256": "f20582f2de6dfdce8e905f1121be6ba26fd31902f3d18e6115cf640419554f1d"
+    },
+    {
+      "kind": "after a reload the app opens on Design > Sketch & redesign",
+      "file": "runs/tablet-834x1112/02-opens-on-design.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113550,
+      "sha256": "c3b8fa8090117f07cd072b46864574f679319c0757fbf69e83698a2ed8194f1b"
+    },
+    {
+      "kind": "after a reload the app opens on Estimate > Costs & pricing",
+      "file": "runs/tablet-834x1112/03-opens-on-estimate.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 82655,
+      "sha256": "2df52c57b478e99de62d09033af96e63961de858e7818d956a02e6b89a847f0a"
+    },
+    {
+      "kind": "with a storage that refuses the write the screen says the choice is for this visit only",
+      "file": "runs/tablet-834x1112/04-visit-only-when-storage-refuses.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 160479,
+      "sha256": "b2e29f1a86886ed4daa0d5b359f4adb371ad8d916229f04368f6dc1bd23d3059"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "group": "role presets",
+      "name": "with no preset chosen the app opens on Drawings",
+      "ok": true,
+      "detail": "main workflow reads Drawings",
+      "ms": 2
+    },
+    {
+      "group": "role presets",
+      "name": "the control offers exactly three fixed roles",
+      "ok": true,
+      "detail": "Everyone, Architect, Estimator",
+      "ms": 4
+    },
+    {
+      "group": "role presets",
+      "name": "choosing Architect says what it does",
+      "ok": true,
+      "detail": "the status line reads Opens on Design > Sketch & redesign",
+      "ms": 2
+    },
+    {
+      "group": "role presets",
+      "name": "the screen says the choice is kept on this browser profile",
+      "ok": true,
+      "detail": "Kept on this device for this browser profile; there are no accounts yet.",
+      "ms": 1
+    },
+    {
+      "group": "role presets",
+      "name": "after a reload the architect preset opens on Design > Sketch & redesign",
+      "ok": true,
+      "detail": "Design / Sketch & redesign",
+      "ms": 4
+    },
+    {
+      "group": "role presets",
+      "name": "after a reload the estimator preset opens on Estimate > Costs & pricing",
+      "ok": true,
+      "detail": "Estimate / Costs & pricing",
+      "ms": 4
+    },
+    {
+      "group": "role presets",
+      "name": "the same project is open under every preset",
+      "ok": true,
+      "detail": "job id job-202b573a-a676-4e20-b83b-e8d66a9a5235",
+      "ms": 2
+    },
+    {
+      "group": "role presets",
+      "name": "the saved project record is byte-identical after switching presets",
+      "ok": true,
+      "detail": "859 bytes, unchanged",
+      "ms": 2
+    },
+    {
+      "group": "role presets",
+      "name": "every main screen is still reachable under the estimator preset",
+      "ok": true,
+      "detail": "Drawings, Takeoff, Design, Visualise, Estimate, Checks",
+      "ms": 3764
+    },
+    {
+      "group": "role presets",
+      "name": "no second project record was created",
+      "ok": true,
+      "detail": "one xray:fencing-job:v2 key",
+      "ms": 1
+    },
+    {
+      "group": "role presets",
+      "name": "an explicit link wins over a preset",
+      "ok": true,
+      "detail": "Visualise",
+      "ms": 3
+    },
+    {
+      "group": "no separate data copies",
+      "name": "choosing a preset changes nothing else in the browser storage",
+      "ok": true,
+      "detail": "only xray.role-preset.v1 and the remembered-screen keys changed; the project records stayed [\"xray:fencing-job:v2\"]; control drift over 2.5 s without a click: {\"added\":[],\"removed\":[],\"changed\":[]}",
+      "ms": 0
+    },
+    {
+      "group": "no separate data copies",
+      "name": "the project record in storage is byte-identical across the preset change",
+      "ok": true,
+      "detail": "byte-identical",
+      "ms": 1
+    },
+    {
+      "group": "no separate data copies",
+      "name": "the session storage is untouched by a preset change",
+      "ok": true,
+      "detail": "3 session keys, unchanged",
+      "ms": 0
+    },
+    {
+      "group": "no separate data copies",
+      "name": "the indexeddb records are untouched by a preset change",
+      "ok": true,
+      "detail": "xray-chat-history-v1, xray-governed-work-v1, xray-workspace-restore-v1; records identical",
+      "ms": 0
+    },
+    {
+      "group": "no separate data copies",
+      "name": "the project id is unchanged by a preset change",
+      "ok": true,
+      "detail": "job id job-202b573a-a676-4e20-b83b-e8d66a9a5235",
+      "ms": 1
+    },
+    {
+      "group": "reopen precedence",
+      "name": "the remembered screen wins over the preset after the first open",
+      "ok": true,
+      "detail": "the app remembered [\"xray:last-pane:v1:job-202b573a-a676-4e20-b83b-e8d66a9a5235\"] and reopened on Estimate",
+      "ms": 4844
+    },
+    {
+      "group": "reopen precedence",
+      "name": "choosing a preset clears the remembered screen, so the preset decides the next open",
+      "ok": true,
+      "detail": "every remembered screen was removed and the app reopened on Drawings",
+      "ms": 5370
+    },
+    {
+      "group": "reopen precedence",
+      "name": "a project with no remembered screen opens on the preset screen",
+      "ok": true,
+      "detail": "no remembered screen, so the architect preset decided the open",
+      "ms": 5242
+    },
+    {
+      "group": "the words on screen",
+      "name": "with a storage that refuses the write the screen says the choice is for this visit only",
+      "ok": true,
+      "detail": "the screen reads: Opens on Design > Sketch & redesign, where the building is drawn and edited. This choice is for this visit only: this browser could not keep it, so after a relo",
+      "ms": 5935
+    },
+    {
+      "group": "console",
+      "name": "no browser console or page errors",
+      "ok": true,
+      "detail": "0 errors",
+      "ms": 0
+    },
+    {
+      "group": "role presets",
+      "name": "with no preset chosen the app opens on Drawings",
+      "ok": true,
+      "detail": "main workflow reads Drawings",
+      "ms": 3
+    },
+    {
+      "group": "role presets",
+      "name": "the control offers exactly three fixed roles",
+      "ok": true,
+      "detail": "Everyone, Architect, Estimator",
+      "ms": 4
+    },
+    {
+      "group": "role presets",
+      "name": "choosing Architect says what it does",
+      "ok": true,
+      "detail": "the status line reads Opens on Design > Sketch & redesign",
+      "ms": 2
+    },
+    {
+      "group": "role presets",
+      "name": "the screen says the choice is kept on this browser profile",
+      "ok": true,
+      "detail": "Kept on this device for this browser profile; there are no accounts yet.",
+      "ms": 2
+    },
+    {
+      "group": "role presets",
+      "name": "after a reload the architect preset opens on Design > Sketch & redesign",
+      "ok": true,
+      "detail": "Design / Sketch & redesign",
+      "ms": 5
+    },
+    {
+      "group": "role presets",
+      "name": "after a reload the estimator preset opens on Estimate > Costs & pricing",
+      "ok": true,
+      "detail": "Estimate / Costs & pricing",
+      "ms": 4
+    },
+    {
+      "group": "role presets",
+      "name": "the same project is open under every preset",
+      "ok": true,
+      "detail": "job id job-8bc1dfe9-9b86-4e3b-8003-ae2d01385114",
+      "ms": 2
+    },
+    {
+      "group": "role presets",
+      "name": "the saved project record is byte-identical after switching presets",
+      "ok": true,
+      "detail": "859 bytes, unchanged",
+      "ms": 1
+    },
+    {
+      "group": "role presets",
+      "name": "every main screen is still reachable under the estimator preset",
+      "ok": true,
+      "detail": "Drawings, Takeoff, Design, Visualise, Estimate, Checks",
+      "ms": 3893
+    },
+    {
+      "group": "role presets",
+      "name": "no second project record was created",
+      "ok": true,
+      "detail": "one xray:fencing-job:v2 key",
+      "ms": 1
+    },
+    {
+      "group": "role presets",
+      "name": "an explicit link wins over a preset",
+      "ok": true,
+      "detail": "Visualise",
+      "ms": 2
+    },
+    {
+      "group": "no separate data copies",
+      "name": "choosing a preset changes nothing else in the browser storage",
+      "ok": true,
+      "detail": "only xray.role-preset.v1 and the remembered-screen keys changed; the project records stayed [\"xray:fencing-job:v2\"]; control drift over 2.5 s without a click: {\"added\":[],\"removed\":[],\"changed\":[]}",
+      "ms": 0
+    },
+    {
+      "group": "no separate data copies",
+      "name": "the project record in storage is byte-identical across the preset change",
+      "ok": true,
+      "detail": "byte-identical",
+      "ms": 0
+    },
+    {
+      "group": "no separate data copies",
+      "name": "the session storage is untouched by a preset change",
+      "ok": true,
+      "detail": "3 session keys, unchanged",
+      "ms": 0
+    },
+    {
+      "group": "no separate data copies",
+      "name": "the indexeddb records are untouched by a preset change",
+      "ok": true,
+      "detail": "xray-chat-history-v1, xray-governed-work-v1, xray-workspace-restore-v1; records identical",
+      "ms": 0
+    },
+    {
+      "group": "no separate data copies",
+      "name": "the project id is unchanged by a preset change",
+      "ok": true,
+      "detail": "job id job-8bc1dfe9-9b86-4e3b-8003-ae2d01385114",
+      "ms": 1
+    },
+    {
+      "group": "reopen precedence",
+      "name": "the remembered screen wins over the preset after the first open",
+      "ok": true,
+      "detail": "the app remembered [\"xray:last-pane:v1:job-8bc1dfe9-9b86-4e3b-8003-ae2d01385114\"] and reopened on Estimate",
+      "ms": 5200
+    },
+    {
+      "group": "reopen precedence",
+      "name": "choosing a preset clears the remembered screen, so the preset decides the next open",
+      "ok": true,
+      "detail": "every remembered screen was removed and the app reopened on Drawings",
+      "ms": 5493
+    },
+    {
+      "group": "reopen precedence",
+      "name": "a project with no remembered screen opens on the preset screen",
+      "ok": true,
+      "detail": "no remembered screen, so the architect preset decided the open",
+      "ms": 5545
+    },
+    {
+      "group": "the words on screen",
+      "name": "with a storage that refuses the write the screen says the choice is for this visit only",
+      "ok": true,
+      "detail": "the screen reads: Opens on Design > Sketch & redesign, where the building is drawn and edited. This choice is for this visit only: this browser could not keep it, so after a relo",
+      "ms": 6133
+    },
+    {
+      "group": "console",
+      "name": "no browser console or page errors",
+      "ok": true,
+      "detail": "0 errors",
+      "ms": 0
+    }
+  ],
+  "result": "PASS",
+  "source": {
+    "commit": "1e2f82194ab6a068b4b317f2a3c687ee046f130d",
+    "subject": "proof(U-01): the red table's served counts corrected to the final run (the no-preset-branch mutant was served 11 times at 834x1112) # checkpoint: u01-tickprep",
+    "changes": ""
+  },
+  "failedChecks": [],
+  "finishedAt": "2026-11-11T10:10:31.110Z"
+}

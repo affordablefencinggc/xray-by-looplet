@@ -1,0 +1,10 @@
+# R-09 tick-prep: expected-red predictions (written before any red run, wk-r3d, 2026-11-11)
+
+No file in src/ is edited. The journey files are the unchanged copies. A run counts as red only when the injected fault reached the page at EACH size
+and the checks below, and only those, failed at EACH size.
+
+| Break | How it is injected | Claim it tests | Journey run | Predicted red at each size | Everything else |
+|---|---|---|---|---|---|
+| wrong-unit | route-served rewrite of src/studio/modelMeasurement.ts (browser/route-break.mjs): the distance is computed x 100 and still labelled metres (the 2026-11-05 package's wrong-unit break, served instead of written) | picked distance reports units with known accuracy | browser/r09-journey.mjs --designs=house --tag=red-wrong-unit | the 2026-11-05 RED_PLAN for wrong-unit, on the house: every corner-stage (V, L, W, A, F, R) `distance` and `distance-text`, `V:distance-is-authored-height`, `S3:surface-distance` | green: coordinates, components, corner labels, markers, the accuracy line, same-point-twice (0 x 100 = 0), empty-space refusals |
+| refusal-words-dropped | route-served rewrite of src/studio/planTraceGate.ts: SCALE_NEEDED_MESSAGE becomes "Measuring is not available for this model." | owner answer 35: a model with no verified scale is refused, and the refusal says why in words | browser/r09-journey.mjs --tag=red-refusal-words-dropped (all four designs, so stage P runs) | `reconstruction:P:measure-disabled-with-reason` (1) | green: `reconstruction:P:no-measure-started` (the button is still disabled) and every design check |
+| scale-unverified (the harness's own red) | the unchanged plan-trace harness's --expect-red: a Playwright route marks the trace calibration unverified in the local API response, nothing else | a plan trace whose scale is not verified refuses to measure, in words | browser/r09-plan-trace-baseline.mjs --expect-red | `distance-result-available-without-scale` at both sizes; the harness itself requires the exact Takeoff scale message and no result | n/a (the harness stops each size at the refusal) |

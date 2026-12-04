@@ -1,0 +1,178 @@
+[
+  {
+    "break": "wrong-unit",
+    "injection": "route-served module rewrite (route-break.mjs)",
+    "served": {
+      "1280x800": 2,
+      "834x1112": 2
+    },
+    "perSize": [
+      {
+        "size": "desktop-1280x800",
+        "served": 2,
+        "checksRun": 79,
+        "failed": [
+          "house:V:distance",
+          "house:V:distance-text",
+          "house:V:distance-is-authored-height",
+          "house:L:distance",
+          "house:L:distance-text",
+          "house:W:distance",
+          "house:W:distance-text",
+          "house:A:distance",
+          "house:A:distance-text",
+          "house:F:distance",
+          "house:F:distance-text",
+          "house:S3:surface-distance",
+          "house:R:distance",
+          "house:R:distance-text"
+        ],
+        "mustFailed": [
+          "house:V:distance",
+          "house:V:distance-text",
+          "house:V:distance-is-authored-height",
+          "house:L:distance",
+          "house:L:distance-text",
+          "house:W:distance",
+          "house:W:distance-text",
+          "house:A:distance",
+          "house:A:distance-text",
+          "house:F:distance",
+          "house:F:distance-text",
+          "house:S3:surface-distance",
+          "house:R:distance",
+          "house:R:distance-text"
+        ],
+        "unpredicted": [],
+        "exact": true,
+        "mustTotal": 14,
+        "mustStillGreen": []
+      },
+      {
+        "size": "tablet-834x1112",
+        "served": 2,
+        "checksRun": 79,
+        "failed": [
+          "house:V:distance",
+          "house:V:distance-text",
+          "house:V:distance-is-authored-height",
+          "house:L:distance",
+          "house:L:distance-text",
+          "house:W:distance",
+          "house:W:distance-text",
+          "house:A:distance",
+          "house:A:distance-text",
+          "house:F:distance",
+          "house:F:distance-text",
+          "house:S3:surface-distance",
+          "house:R:distance",
+          "house:R:distance-text"
+        ],
+        "mustFailed": [
+          "house:V:distance",
+          "house:V:distance-text",
+          "house:V:distance-is-authored-height",
+          "house:L:distance",
+          "house:L:distance-text",
+          "house:W:distance",
+          "house:W:distance-text",
+          "house:A:distance",
+          "house:A:distance-text",
+          "house:F:distance",
+          "house:F:distance-text",
+          "house:S3:surface-distance",
+          "house:R:distance",
+          "house:R:distance-text"
+        ],
+        "unpredicted": [],
+        "exact": true,
+        "mustTotal": 14,
+        "mustStillGreen": []
+      }
+    ],
+    "red": true,
+    "harnessResult": "FAIL",
+    "harnessFailure": null,
+    "log": "proof/growth/2026-11-11-r09-tick/red/wrong-unit.log",
+    "source": "(src clean)"
+  },
+  {
+    "break": "refusal-words-dropped",
+    "injection": "route-served module rewrite (route-break.mjs)",
+    "served": {
+      "1280x800": 6,
+      "834x1112": 6
+    },
+    "perSize": [
+      {
+        "size": "desktop-1280x800",
+        "served": 6,
+        "checksRun": 150,
+        "failed": [
+          "reconstruction:P:measure-disabled-with-reason"
+        ],
+        "mustFailed": [
+          "reconstruction:P:measure-disabled-with-reason"
+        ],
+        "unpredicted": [],
+        "exact": true
+      },
+      {
+        "size": "tablet-834x1112",
+        "served": 6,
+        "checksRun": 150,
+        "failed": [
+          "reconstruction:P:measure-disabled-with-reason"
+        ],
+        "mustFailed": [
+          "reconstruction:P:measure-disabled-with-reason"
+        ],
+        "unpredicted": [],
+        "exact": true
+      }
+    ],
+    "red": true,
+    "harnessResult": "FAIL",
+    "harnessFailure": null,
+    "log": "proof/growth/2026-11-11-r09-tick/red/refusal-words-dropped.log",
+    "source": "(src clean)"
+  },
+  {
+    "break": "scale-unverified",
+    "injection": "the harness's own --expect-red (API response route)",
+    "served": null,
+    "perSize": [
+      {
+        "size": "desktop-1280x800",
+        "served": null,
+        "checksRun": 3,
+        "failed": [
+          "distance-result-available-without-scale"
+        ],
+        "mustFailed": [
+          "distance-result-available-without-scale"
+        ],
+        "unpredicted": [],
+        "exact": true
+      },
+      {
+        "size": "tablet-834x1112",
+        "served": null,
+        "checksRun": 3,
+        "failed": [
+          "distance-result-available-without-scale"
+        ],
+        "mustFailed": [
+          "distance-result-available-without-scale"
+        ],
+        "unpredicted": [],
+        "exact": true
+      }
+    ],
+    "red": true,
+    "harnessResult": "FAIL",
+    "harnessFailure": "Expected-red confirmed at both viewports: marking the scale unverified made Measure distance refuse with the explicit Takeoff scale message.",
+    "log": "proof/growth/2026-11-11-r09-tick/red/scale-unverified.log",
+    "source": "(src clean)"
+  }
+]

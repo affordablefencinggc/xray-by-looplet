@@ -1,0 +1,10 @@
+# command: python -I proof/growth/2026-10-29-d11-ocr-scanned-sheets/breaks.py   (the 29 Oct script, unchanged: git blob d98519469ed05a798d3a7eb6054b4a801fedb462, SHA-256 7db36230d15890333e192dbc1835f1e852c5af35daa36a6fbdcbd19b8c14e738)
+# cwd: the clone root; commit: 2b4867d78f55d4972a79f73b8db75afb79f112c5 (merged tip; integration tip bcc4fc12c); Python 3.12.10; node v24.19.0; started 2026-11-10T15:11:56Z; no browser run was open while it ran
+RED   unsure OCR text is offered -> ['text OCR is unsure of is never offered, and a page image with nothing readable says so']
+RED   OCR suggestion loses its OCR label -> ['OCR lines become a suggestion labelled as OCR with its confidence: the tallest line OCR is sure of', 'text OCR is unsure of is never offered, and a page image with nothing readable says so']
+RED   OCR is run on pages that have text -> ['OCR is asked only for pages with no text layer, its result is labelled OCR in the register, and it is never mixed into the page text']
+RED   the register shows OCR text as page text -> ['OCR is asked only for pages with no text layer, its result is labelled OCR in the register, and it is never mixed into the page text']
+RED   the OCR files come from a CDN -> ['OCR is asked only for pages with no text layer, its result is labelled OCR in the register, and it is never mixed into the page text']
+RED   line heights are not measured -> ["tesseract's blocks are flattened to lines with their height in image pixels"]
+# exit code: 0
+# after the run: git status --porcelain -- src prints 0 lines; git diff --stat HEAD -- src prints 0 lines

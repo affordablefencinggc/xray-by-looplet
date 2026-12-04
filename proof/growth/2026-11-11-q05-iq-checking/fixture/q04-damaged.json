@@ -1,0 +1,318 @@
+{
+  "schema": "xray.architect/v1",
+  "id": "q04-damaged",
+  "revision": 1,
+  "name": "Q-04 damaged (synthetic)",
+  "address": "",
+  "designRevision": "A",
+  "units": "mm",
+  "levels": [
+    {
+      "id": "level-ground",
+      "name": "Ground",
+      "elevation": 0,
+      "height": 2700
+    }
+  ],
+  "walls": [
+    {
+      "id": "south",
+      "revision": 1,
+      "levelId": "level-ground",
+      "name": "South wall",
+      "a": [
+        0,
+        0
+      ],
+      "b": [
+        6000,
+        0
+      ],
+      "height": 2700,
+      "layers": [
+        {
+          "id": "layer-south",
+          "name": "Brickwork",
+          "thickness": 200,
+          "kind": "solid",
+          "hatch": "brick",
+          "densityKgM3": null,
+          "rateM2": null,
+          "supplierReference": "",
+          "rateRevision": "",
+          "wastePercent": 0
+        }
+      ]
+    },
+    {
+      "id": "east",
+      "revision": 1,
+      "levelId": "level-ground",
+      "name": "East wall",
+      "a": [
+        6000,
+        0
+      ],
+      "b": [
+        6000,
+        4000
+      ],
+      "height": 2700,
+      "layers": [
+        {
+          "id": "layer-east",
+          "name": "Brickwork",
+          "thickness": 200,
+          "kind": "solid",
+          "hatch": "brick",
+          "densityKgM3": null,
+          "rateM2": null,
+          "supplierReference": "",
+          "rateRevision": "",
+          "wastePercent": 0
+        }
+      ]
+    },
+    {
+      "id": "north",
+      "revision": 1,
+      "levelId": "level-ground",
+      "name": "North wall",
+      "a": [
+        6000,
+        4000
+      ],
+      "b": [
+        0,
+        4000
+      ],
+      "height": 2700,
+      "layers": [
+        {
+          "id": "layer-north",
+          "name": "Brickwork",
+          "thickness": 200,
+          "kind": "solid",
+          "hatch": "brick",
+          "densityKgM3": null,
+          "rateM2": null,
+          "supplierReference": "",
+          "rateRevision": "",
+          "wastePercent": 0
+        }
+      ]
+    },
+    {
+      "id": "west",
+      "revision": 1,
+      "levelId": "level-ground",
+      "name": "West wall",
+      "a": [
+        0,
+        4000
+      ],
+      "b": [
+        0,
+        250
+      ],
+      "height": 2700,
+      "layers": [
+        {
+          "id": "layer-west",
+          "name": "Brickwork",
+          "thickness": 200,
+          "kind": "solid",
+          "hatch": "brick",
+          "densityKgM3": null,
+          "rateM2": null,
+          "supplierReference": "",
+          "rateRevision": "",
+          "wastePercent": 0
+        }
+      ]
+    },
+    {
+      "id": "east-copy",
+      "revision": 1,
+      "levelId": "level-ground",
+      "name": "East wall copy",
+      "a": [
+        6000,
+        0
+      ],
+      "b": [
+        6000,
+        4000
+      ],
+      "height": 2700,
+      "layers": [
+        {
+          "id": "layer-east-copy",
+          "name": "Brickwork",
+          "thickness": 200,
+          "kind": "solid",
+          "hatch": "brick",
+          "densityKgM3": null,
+          "rateM2": null,
+          "supplierReference": "",
+          "rateRevision": "",
+          "wastePercent": 0
+        }
+      ]
+    },
+    {
+      "id": "north-extra",
+      "revision": 1,
+      "levelId": "level-ground",
+      "name": "North extra",
+      "a": [
+        1000,
+        4000
+      ],
+      "b": [
+        3500,
+        4000
+      ],
+      "height": 2700,
+      "layers": [
+        {
+          "id": "layer-north-extra",
+          "name": "Brickwork",
+          "thickness": 200,
+          "kind": "solid",
+          "hatch": "brick",
+          "densityKgM3": null,
+          "rateM2": null,
+          "supplierReference": "",
+          "rateRevision": "",
+          "wastePercent": 0
+        }
+      ]
+    }
+  ],
+  "openings": [
+    {
+      "id": "door-1",
+      "revision": 1,
+      "wallId": "south",
+      "tag": "D1",
+      "kind": "door",
+      "offset": 1500,
+      "width": 900,
+      "height": 2100,
+      "sill": 0,
+      "hinge": "left",
+      "swing": "in"
+    },
+    {
+      "id": "window-1",
+      "revision": 1,
+      "wallId": "north",
+      "tag": "W1",
+      "kind": "window",
+      "offset": 3000,
+      "width": 1200,
+      "height": 1200,
+      "sill": 900,
+      "hinge": "left",
+      "swing": "in"
+    }
+  ],
+  "slabs": [
+    {
+      "id": "slab-ground",
+      "revision": 1,
+      "levelId": "level-ground",
+      "name": "Ground slab",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          6000,
+          0
+        ],
+        [
+          6000,
+          4000
+        ],
+        [
+          0,
+          4000
+        ]
+      ],
+      "thickness": 150,
+      "offset": 0,
+      "material": "concrete"
+    },
+    {
+      "id": "slab-patio",
+      "revision": 1,
+      "levelId": "level-ground",
+      "name": "Patio slab",
+      "points": [
+        [
+          4000,
+          0
+        ],
+        [
+          8000,
+          0
+        ],
+        [
+          8000,
+          4000
+        ],
+        [
+          4000,
+          4000
+        ]
+      ],
+      "thickness": 150,
+      "offset": 0,
+      "material": "concrete"
+    }
+  ],
+  "roofs": [],
+  "lines": [],
+  "circles": [],
+  "arcs": [],
+  "grids": [],
+  "roomTags": [
+    {
+      "id": "room-main",
+      "revision": 1,
+      "point": [
+        3000,
+        2000
+      ],
+      "levelId": "level-ground",
+      "name": "STUDIO"
+    }
+  ],
+  "dimensions": [],
+  "section": {
+    "a": [
+      0,
+      1800
+    ],
+    "b": [
+      9000,
+      1800
+    ]
+  },
+  "landXml": {
+    "alignments": [],
+    "surfaces": []
+  },
+  "externalReferences": [],
+  "sheet": {
+    "size": "A3",
+    "scale": "50",
+    "number": "A-101",
+    "northAngle": 0,
+    "viewports": []
+  },
+  "notes": "Synthetic Q-04 fixture. No customer plan, address or imagery."
+}

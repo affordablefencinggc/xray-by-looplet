@@ -1,0 +1,15 @@
+{
+  "note": "The rewrite texts are taken from the module the DEV SERVER sends (the transformed module), not from the source file, and each must be found exactly once. Written before the red run.",
+  "madeFrom": "the module the dev server sends at http://127.0.0.1:8142/src/studio/supportReport.ts",
+  "breaks": {
+    "commit-not-recorded": {
+      "module": "/src/studio/supportReport.ts",
+      "from": "const commit = matching(env.VITE_XRAY_SOURCE_COMMIT, /^[0-9a-f]{40}$/)",
+      "to": "const commit = null /* RED MUTANT: the source commit is not read */",
+      "claim": "the support report names the commit under test",
+      "expectedRed": [
+        "the-build-is-the-one-the-strip-shows-and-the-commit-under-test"
+      ]
+    }
+  }
+}

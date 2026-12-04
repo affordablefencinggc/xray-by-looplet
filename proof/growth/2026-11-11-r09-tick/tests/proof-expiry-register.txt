@@ -1,0 +1,221 @@
+# node scripts/proof-expiry.mjs --register on the committed tree e9ddb8d57, exit 0
+E-05  current   code unchanged since 70dbd26c
+E-06  stale     changed since b915bec5: src/studio/pricing/ApplyRevisionSection.tsx, src/studio/pricing/PriceBookPanel.tsx, src/studio/pricing/priceBookApply.test.ts, src/studio/pricing/priceBookApply.ts, src/studio/pricing/priceBooks.css, src/studio/pricing/priceBooks.ts
+        c6f26bfe2 feat(i-09): export typed tabular XLSX workbooks
+        9c042b825 fix(pricing, chief's T-08 decision): a takeoff item with measurements held for overlap review is not offered for pricing until the review is done; a line priced from it reads as missing and names the hold, updating it is refused, and the quote refuses to issue naming the item and the hold # checkpoint: held-pricing-h0
+        60daad7c1 Merge w-quality E-14 forecast of final cost and forecast variance at the delivered commit 85671fa38 # checkpoint: merge-e14-forecast
+        4d70e4bde Merge wave 12 code 05937e5d9 into feature/pricing-e14-forecast # checkpoint: e14-forecast-merge-wave12
+        67c62ef1e feat(draft quote total): the draft quote PDF prints the composed estimate breakdown and total the review shows, through the same lines as the sealed quote (headed "Estimate - draft, not yet approved"), so review, draft and sealed quote have one total; the panel hands the review's estimate to the draft PDF; the unsealed golden's draft text is updated on purpose (same total 61.05, breakdown in place of line totals); sealed PDF bytes unchanged (pinned) # checkpoint: draft-quote-total-h0
+        8e7b592a1 Merge w-quality E-15 and the quote review total at the delivered commit 13481bec0 (quotePdf.ts: E-15's indented item rows and per-row currency with w-editor's rule over the Total; priceBooks.css: E-15's item-row lines kept) # checkpoint: merge-e15-quote-review-total
+E-04  current   code unchanged since 70dbd26c
+E-08  current   code unchanged since 8e6a105c
+E-09  current   code unchanged since 8e6a105c
+E-10  current   code unchanged since 70dbd26c
+E-12  current   code unchanged since 70dbd26c
+E-13  current   code unchanged since f18496c0
+E-07  current   code unchanged since 70dbd26c
+B-03  current   code unchanged since 28a55fbc
+B-08  stale     changed since 49170190: src/studio/ProjectLibrary.tsx, src/studio/projectRecycleBin.test.ts, src/studio/projectRecycleBin.ts, src/studio/projectRegistry.ts
+        9f28a304d fix(B-08, B-03): Restore from the bin puts the project's assistant tab back (new module projectBinTabs.ts, three one-line hook-ins in projectRecycleBin.ts, which no ticked row lists); the Project library stacks its rows and gives the search box its own line at 520 px and below (projectLibrary.css, no register row lists it). Unit suites 138 pass, tsc clean; library-layout journey green at all four sizes, gated captures pixel-identical before and after
+        dc9b014c4 fix(b03): a refused copy or open says one plain sentence instead of the raw zod JSON
+        256dcb98c fix(b03): Duplicate restarts the history of every kept document workspace too, so a renamed project can be copied
+        8358ab77f fix(b08,b14,b03): review findings: the delete reaches the assistant context log, the kept original and materials recovery rows; the key matcher reads one place per key shape; archives per entry; counts tied to their project
+        ba0f8d654 fix(b03,b08): the copy note has its own title, and held-elsewhere counts read 'label (n)'
+        a409eccdb fix(b03): the copy's summary is shown over the page, because the project dialog closes when the copy opens
+B-14  stale     changed since 5f54e459: src/studio/ProjectLibrary.tsx, src/studio/persistence/MigrationAuditPanel.tsx, src/studio/persistence/migrationAudit.test.ts, src/studio/persistence/migrationAudit.ts
+        dc9b014c4 fix(b03): a refused copy or open says one plain sentence instead of the raw zod JSON
+        8358ab77f fix(b08,b14,b03): review findings: the delete reaches the assistant context log, the kept original and materials recovery rows; the key matcher reads one place per key shape; archives per entry; counts tied to their project
+        ba0f8d654 fix(b03,b08): the copy note has its own title, and held-elsewhere counts read 'label (n)'
+        a409eccdb fix(b03): the copy's summary is shown over the page, because the project dialog closes when the copy opens
+        aed4459a0 fix(b03): say 'the BOM', not 'bom', in the not-carried-over list
+        883352f59 feat(b03,b08): Save As name and review, module copy in Duplicate, exact delete counts, retention and the expired purge in the project library
+B-02  stale     changed since ea274c04: src/studio/pricing/PriceBookPanel.tsx, src/studio/pricing/priceBooks.ts
+        c6f26bfe2 feat(i-09): export typed tabular XLSX workbooks
+        9c042b825 fix(pricing, chief's T-08 decision): a takeoff item with measurements held for overlap review is not offered for pricing until the review is done; a line priced from it reads as missing and names the hold, updating it is refused, and the quote refuses to issue naming the item and the hold # checkpoint: held-pricing-h0
+        60daad7c1 Merge w-quality E-14 forecast of final cost and forecast variance at the delivered commit 85671fa38 # checkpoint: merge-e14-forecast
+        4d70e4bde Merge wave 12 code 05937e5d9 into feature/pricing-e14-forecast # checkpoint: e14-forecast-merge-wave12
+        67c62ef1e feat(draft quote total): the draft quote PDF prints the composed estimate breakdown and total the review shows, through the same lines as the sealed quote (headed "Estimate - draft, not yet approved"), so review, draft and sealed quote have one total; the panel hands the review's estimate to the draft PDF; the unsealed golden's draft text is updated on purpose (same total 61.05, breakdown in place of line totals); sealed PDF bytes unchanged (pinned) # checkpoint: draft-quote-total-h0
+        8e7b592a1 Merge w-quality E-15 and the quote review total at the delivered commit 13481bec0 (quotePdf.ts: E-15's indented item rows and per-row currency with w-editor's rule over the Total; priceBooks.css: E-15's item-row lines kept) # checkpoint: merge-e15-quote-review-total
+E-14  current   code unchanged since b11d1dcd
+E-15  current   code unchanged since b11d1dcd
+E-11  current   code unchanged since f18496c0
+E-01  current   code unchanged since 70dbd26c
+E-02  current   code unchanged since 70dbd26c
+X-12  current   code unchanged since f18496c0
+X-10  stale     changed since 1f0e5f71: src/lib/architectAi.server.test.ts, src/lib/architectAi.server.ts, src/lib/assistantAi.server.test.ts, src/lib/assistantAi.server.ts, src/lib/materialAi.server.test.ts, src/lib/materialAi.server.ts, src/lib/minimaxAi.server.test.ts, src/lib/minimaxAi.server.ts, src/lib/pricingResearch.server.test.ts, src/lib/pricingResearch.server.ts, src/lib/secretBoundary.test.ts, src/lib/secretBoundary.ts
+        b3676b960 fix(X-10): the key re-encoded once is found inside a longer base64 or base32 text at every byte offset
+        4621786b8 fix(X-10): the key inside a longer base64 or base32 text is found at every byte offset
+        56f4f9842 fix(X-11): the usage cap holds against what the provider counts: a capped request's input is the provider's own count where it gives one before sending (web Gemini, countTokens), otherwise its size in UTF-8 bytes, which a byte-level tokenizer never exceeds; the basis is saved in the task record (review finding 10)
+        4263aa15f test(X-11): the MiniMax route sends the bounded output limit as max_tokens
+        efc55c2b3 test(secrets): a run of digits alone is not a piece of a key (X-10, review finding 5) # checkpoint: x10-review-test
+        90069ccb8 fix(replay): a ledger of executed call IDs and drawings kept beside the shortened transcript, labels renamed with their references in the fingerprint, only a failed connection marked retryable (X-14, review findings 1, 7 and 8) # checkpoint: x14-review-fixes
+X-13  current   code unchanged since 05643554
+X-11  stale     changed since 07a71cc8: src/lib/assistantAi.server.test.ts, src/lib/assistantAi.server.ts, src/routes/api.assistant-ai.ts, src/studio/assistant/capBound.test.ts, src/studio/assistant/contract.ts, src/studio/assistant/providerRetry.ts, src/studio/assistant/transport.ts, src/studio/assistant/usageCost.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts
+        56f4f9842 fix(X-11): the usage cap holds against what the provider counts: a capped request's input is the provider's own count where it gives one before sending (web Gemini, countTokens), otherwise its size in UTF-8 bytes, which a byte-level tokenizer never exceeds; the basis is saved in the task record (review finding 10)
+        47d2ea84e fix(X-12): a rejection whose journal save meets a compare-and-swap conflict is retried after reading the task again (up to 3 tries); if it still fails the chat says the task was found but the rejection could not be recorded (review finding 7)
+X-14  current   code unchanged since 05643554
+X-06  current   code unchanged since 7c8da890
+X-07  current   code unchanged since 04a31648
+X-08  current   code unchanged since 05643554
+Q-02  stale     changed since 75db2492: scripts/smoke-all-screens.mjs, scripts/smoke-screens-lib.mjs, scripts/smoke-screens-lib.test.mjs
+        f3ad23d8b fix(q02): an application that is gone after its state was set up is a reported failure, not a crash of the gate
+        97fab00ee fix(q02): the gate closes a drawer that stays open after Escape, so later dialogs are captured without it
+        af83f3ce6 feat(q02): the screen smoke gate walks data-bearing states and dialogs, and runs as a step of the web audit job
+Q-12  stale     changed since 866f3d83: src/studio/CadViewScaleAction.tsx, src/studio/PrintedScaleAction.tsx, src/studio/bomPersistence.test.ts, src/studio/bomPersistence.ts, src/studio/construction/inventoryPersistence.ts, src/studio/fencingRecipePersistence.test.ts, src/studio/fencingRecipePersistence.ts, src/studio/persistence/adversarialScaleShelf.test.ts, src/studio/persistence/adversarialStores.test.ts, src/studio/projectRegistry.ts, src/studio/scaleRecovery.ts
+        256dcb98c fix(b03): Duplicate restarts the history of every kept document workspace too, so a renamed project can be copied
+        8649b7593 fix(Z-08): failure and status text on screen goes through safeErrorText: the Plan source banner and every notice in Studio.tsx, run specification and photo errors, the building viewer, the assistant's failure, retry and attachment lines, the NCC library, Project > Backups and Archive, the recovery notices and the calibration and area errors. Test first: red on 14 sites, green # checkpoint: redact-h0
+        ec7d79a65 test(manifest): register supportReport.test.ts; cover xray:support-tickets in the adversarial store guard (w-assistant's ticket store, found by its own gate) # checkpoint: wave30-manifest
+        58f24459c feat(3d): R-12 federated models: each model keeps its identity (scene SHA-256) beside its typed version and discipline, both meshes are drawn in one shared-frame 3D view placed by their stated units, rotation and origin, the extents' overlap or gap is stated, and a saved alignment per project says when a model has changed since it was aligned
+        eb345d88f fix(b02): the header never says "Saved on this device" while a module record of the open project did not save: the design, the bill of materials state and the fencing recipes report each write, and the chip says "Not saved: needs attention" and names them # checkpoint: b02-h0
+        458596769 feat(units): U-11 delivery 3 calibration: known distance in feet and inches, imperial printed scales (1/4in = 1ft-0in read as 1:48)
+U-09  stale     changed since 5b1aae9f: src/studio/TakeoffItemsPanel.tsx, src/studio/TakeoffItemsView.test.ts, src/studio/TakeoffItemsView.tsx
+        0dbb55e9f feat(T-14): the Takeoff items panel previews a bulk assignment through previewBulkAssignCounted (one import, one prop); wiring test red before, green after
+        c6f26bfe2 feat(i-09): export typed tabular XLSX workbooks
+        88cea253f test(T-05): the takeoffAreaBasis tests live in TakeoffItemsView.test.ts, so the shared suite manifest is unchanged (it is listed by E-03); breaks re-run against the one suite # checkpoint: t05-basis-h0c
+        af0d05d03 fix(T-05): an area's basis wraps under its quantity in the body font, so the 100 px quantity column never cuts it off, and a basis that is not established shows in the warning colour (new takeoffAreaBasis.css) # checkpoint: t05-basis-h0b
+        09cf7f18e feat(T-05): the Takeoff items measurement list prints each area's basis under its quantity (plan area, sloped roof surface with its pitch, or why it is not established), the item row says what its counted areas rest on, and an item that adds plan areas and sloped roof surfaces is flagged # checkpoint: t05-basis-h0
+        3d6035e15 feat(T-06): trade and work package on a takeoff item; totals by each with a check that they add up to the items; reclassify one item, several with a preview, or a whole group by renaming it, each one undo step that never adds or drops a measurement; Trade and WorkPackage CSV columns once used # checkpoint: t06-h0
+U-13  stale     changed since 1d2f3f20: src/studio/Studio.tsx, src/studio/gettingStarted.css, src/studio/gettingStarted.test.ts, src/studio/gettingStartedSteps.ts
+        8649b7593 fix(Z-08): failure and status text on screen goes through safeErrorText: the Plan source banner and every notice in Studio.tsx, run specification and photo errors, the building viewer, the assistant's failure, retry and attachment lines, the NCC library, Project > Backups and Archive, the recovery notices and the calibration and area errors. Test first: red on 14 sites, green # checkpoint: redact-h0
+        be14c5b70 feat(B-02 follow-up): the header save chip keeps to one row when several module records did not save ("Not saved: 2 parts need attention"; names and sentences on hover and in a details box shown on focus); a sentence about the fencing recipes says "were not"; Accept assumption without a reviewer says plainly that a name is needed and offers no build retry; Resolve before generating drops an accepted assumption at once. Logic in saveChip.ts and bomCurrentIssues.ts; Studio.tsx makes calls # checkpoint: save-chip-observations-h0
+        0aa014015 feat(T-05): the markup list beside the plan prints each area's basis line with the same words as the Takeoff items list; the logic is in takeoffAreaBasis.ts and Studio.tsx renders it with one element # checkpoint: t05-markup-basis-h0
+        2620d48ce Merge integration 51e2de37 (wave 12) into feature/takeoff-t02-axes # checkpoint: t02-merge-wave12
+        19d77496b feat(T-02): a stretched scan is measured with one scale across and one down, solved from two conflicting references and locked only by the person's explicit choice; takeoff lengths, areas, perimeters and gates use each axis; the plan trace and the BOM refuse the sheet with a sentence # checkpoint: t02-h0
+        eb345d88f fix(b02): the header never says "Saved on this device" while a module record of the open project did not save: the design, the bill of materials state and the fencing recipes report each write, and the chip says "Not saved: needs attention" and names them # checkpoint: b02-h0
+U-05  stale     changed since b13d9c82: src/studio/adjustableTopRow.css, src/studio/architect/architect.css, src/studio/focusContrast.test.ts, src/styles.css
+        7426e00fa test(F12): the 1155 pin reads the sheet's comment, not the media condition that also holds the number; adds the strip row to the ground
+        6d13d2c34 fix(F12): on a portrait tablet (761 px up, 1155 px tall at most) the plan preview on Design fits the room the column has left, so the plan toolbar is no longer pushed below the strip; new sheet planToolbarReach.css imported from styles.css; pins tied to the two banners that the 1155 is derived from
+        84bee735a test(F12): pins for the plan toolbar sheet (red before it exists): import, portrait-tablet media condition, the rule and its floor, stronger than the two tip rules, the 1155 px ground tied to the two banners
+        0a95bf77a fix(U-05 narrow): F10 on Settings the strip is capped at the panel's left edge by the viewport, not by an assumed column padding
+        555a37753 fix(U-05 narrow): F10 on Settings at tablet width the strip stops at the panel's left edge; the pinned strip sits above the plan toolbar (z-index 12)
+        f8518322d fix(U-05 narrow): F11 at 440 px and under the closed strip's two buttons are compacted so the Diagnostics toggle clears the Live assistant launcher
+U-08  stale     changed since b6506ca7: src/studio/architect/ArchitectAi.tsx
+        14ee36719 feat(X-07): the AI layout review shows an overlay of what the proposal changes on the level (walls and openings kept, removed red dashed, added green, matched by position) with a sentence, under the side-by-side drawings
+U-02  stale     changed since 1d2f3f20: src/studio/CommandPalette.tsx, src/studio/Studio.tsx, src/studio/commandPalette.css, src/studio/paletteCommands.test.ts, src/studio/paletteCommands.ts
+        1243cb5d9 fix(U-02): C8 WorkspaceDialog is safe against StrictMode: the opener is captured once, so focus returns to it on the dev server too
+        8e98f7c9f fix(U-02): C5 the command list matches the start of a word, has keywords for what people say, and offers the Project overview that key 1 opens
+        7bd6df5e7 fix(U-02): C4 the shortcut list uses the tab names, says the measuring letters need a locked scale, and lists the canvas and 3D keys; every claim pinned to the code it describes
+        3f371921b fix(U-02): C2 the shortcut view puts focus on Back to commands; C3 a result takes the highlight when the pointer moves, not when it appears under a resting pointer
+        cc5cd6883 fix(U-02): C1 Ctrl+K opens the command list on every keyboard layout
+        8649b7593 fix(Z-08): failure and status text on screen goes through safeErrorText: the Plan source banner and every notice in Studio.tsx, run specification and photo errors, the building viewer, the assistant's failure, retry and attachment lines, the NCC library, Project > Backups and Archive, the recovery notices and the calibration and area errors. Test first: red on 14 sites, green # checkpoint: redact-h0
+U-11  stale     changed since f3359398: src/studio/SettingsRail.tsx
+        e00609835 feat(units): U-11 metric by default, imperial as a choice: Settings, Takeoff display and typed pack sizes; CSV quantity headers name their unit
+        292f9b4d3 Merge w-storage feature/storage-concurrent-failure-adversarial (B-12 B-13 Q-12) # checkpoint: merge-w-storage
+        eb89dd09b fix(settings): the Layout choice reads back whether the browser kept it, and the owner-journey source pin still holds
+        b962107aa test(storage): a register of every cancellable operation and of every file chooser; the cancel and hostile-file paths that had no test are driven; a wrong file is refused in words
+        92d755ceb fix(storage): a damaged scale note or a full browser is said in words when Apply scale is clicked; an unsaved display choice is carried by the next save; the source takeoff refusal sits beside its button
+        19263f5f8 fix(storage): a window that was away cannot put older settings, framing choices, recipe decisions or BOM state over a newer copy; typed work survives Retry restore; refusals say why
+U-04  stale     changed since a70954ea: src/studio/DocumentPreview.tsx, src/studio/documentPreview.test.ts
+        87ddeac02 fix(plan-trace): a page chosen before See it in 3D is traced and kept; each sheet tag is shown against its opening; a page's blob: URL outlives the image loading it # checkpoint: ruffles-p20-h0
+U-03  fresh     code unchanged since d2532d4f
+U-06  stale     changed since b13d9c82: src/studio/architect/architect.css, src/studio/touchTargets.test.ts
+        00d3e6e68 fix(U-06): on Checks at phone width the readiness list is no longer printed over the next section's heading (test first)
+        2fc69edee test(U-06): the Choose box test measures the effective size, so the same outcome by another route stays green
+        da66cfd35 fix(U-06): a measurement row's Choose box keeps a 24 px target and the header actions wrap on a phone, so "Log in" is whole at 360 px (test first)
+        811c74cbf fix(I-05): enlarge LandXML touch controls # checkpoint: I-05-h0a
+        c2a184cab feat(I-05): persist LandXML civil exchange # checkpoint: I-05-h0
+        618394d13 feat(I-07): add anchored GeoJSON reference lines
+U-01  stale     changed since 1d2f3f20: src/studio/SettingsRail.tsx, src/studio/Studio.tsx
+        8649b7593 fix(Z-08): failure and status text on screen goes through safeErrorText: the Plan source banner and every notice in Studio.tsx, run specification and photo errors, the building viewer, the assistant's failure, retry and attachment lines, the NCC library, Project > Backups and Archive, the recovery notices and the calibration and area errors. Test first: red on 14 sites, green # checkpoint: redact-h0
+        be14c5b70 feat(B-02 follow-up): the header save chip keeps to one row when several module records did not save ("Not saved: 2 parts need attention"; names and sentences on hover and in a details box shown on focus); a sentence about the fencing recipes says "were not"; Accept assumption without a reviewer says plainly that a name is needed and offers no build retry; Resolve before generating drops an accepted assumption at once. Logic in saveChip.ts and bomCurrentIssues.ts; Studio.tsx makes calls # checkpoint: save-chip-observations-h0
+        0aa014015 feat(T-05): the markup list beside the plan prints each area's basis line with the same words as the Takeoff items list; the logic is in takeoffAreaBasis.ts and Studio.tsx renders it with one element # checkpoint: t05-markup-basis-h0
+        2620d48ce Merge integration 51e2de37 (wave 12) into feature/takeoff-t02-axes # checkpoint: t02-merge-wave12
+        19d77496b feat(T-02): a stretched scan is measured with one scale across and one down, solved from two conflicting references and locked only by the person's explicit choice; takeoff lengths, areas, perimeters and gates use each axis; the plan trace and the BOM refuse the sheet with a sentence # checkpoint: t02-h0
+        eb345d88f fix(b02): the header never says "Saved on this device" while a module record of the open project did not save: the design, the bill of materials state and the fencing recipes report each write, and the chip says "Not saved: needs attention" and names them # checkpoint: b02-h0
+Z-09  stale     changed since b13d9c82: src/studio/architect/ArchitectWorkspace.tsx, src/studio/architect/persistence.ts, src/studio/documents.ts, src/studio/persistence/adversarialStores.test.ts
+        55e6d1c1a feat(C-12 c): a Note tool places a note by clicking: the words and height typed in the Notes panel, a first click puts the text, a second click puts the leader end, the same spot or Enter places it with no leader; 7 tests, 12 of 12 deliberate breaks of the module caught
+        54c6df062 merge(I-10): retain reference guard and issued PDF loss summary with wave43
+        b3e1c7cac feat(I-10): link exact external source revisions
+        71508fdd1 feat(i-04): BCF issue exchange # checkpoint: i04-bcf-h0
+        ec7d79a65 test(manifest): register supportReport.test.ts; cover xray:support-tickets in the adversarial store guard (w-assistant's ticket store, found by its own gate) # checkpoint: wave30-manifest
+        7b0ed6024 Merge the integration branch at 7683fbe5d (waves 26 to 29, includes 9253473d) into feature/review3d-r12-federation so the R-12 proof runs pin the current tree
+Z-12  stale     changed since b13d9c82: scripts/proof-expiry-lib.mjs, scripts/proof-expiry.mjs, scripts/proof-expiry.test.mjs
+        289a807ee fix(proof): the register-wide expiry check reads plural 'Code commits' citations and judges a row against the newest commit cited
+        e6fe47a50 Merge w-plan feature/plan-opening-evidence (windows read from drawn glazing) # checkpoint: merge-w-plan
+Z-08  stale     changed since e66bb627: src/lib/credentialShapes.test.ts, src/lib/credentialShapes.ts, src/studio/assistant/transport.ts
+        56f4f9842 fix(X-11): the usage cap holds against what the provider counts: a capped request's input is the provider's own count where it gives one before sending (web Gemini, countTokens), otherwise its size in UTF-8 bytes, which a byte-level tokenizer never exceeds; the basis is saved in the task record (review finding 10)
+        40293b461 fix(retry): a JSON error that does not say whether trying again can help is not guessed at; keep the X-13 regression run # checkpoint: x14-h0b
+        f23873448 test: tighten three tests that stayed green when their fix was broken (JWT as a whole, a key straddling the diagnostics line limit, operation labels in the drawing fingerprint) # checkpoint: weak-tests
+        eee0a8029 feat(retry): bounded visible retry after a provider outage and a refusal to repeat a saved drawing sent under a new call ID (X-14) # checkpoint: x14-h0
+        1be3cda61 fix(errors): widen credential shapes (JWT, cloud and provider keys, URL user info and query strings, cookies, private keys, long random tokens) and redact at the diagnostics drawer and the two client transports that showed server text raw (Z-08) # checkpoint: z08-h0
+Z-10  stale     changed since 2cdd71a3: src/studio/architect/persistence.ts, src/studio/persistence/migrationAudit.ts
+        eb345d88f fix(b02): the header never says "Saved on this device" while a module record of the open project did not save: the design, the bill of materials state and the fencing recipes report each write, and the chip says "Not saved: needs attention" and names them # checkpoint: b02-h0
+        8358ab77f fix(b08,b14,b03): review findings: the delete reaches the assistant context log, the kept original and materials recovery rows; the key matcher reads one place per key shape; archives per entry; counts tied to their project
+        b820e8d66 feat(b14): audit the source takeoff's in-place v1 to v2 upgrade, and give a kept original a 90 day retention period
+B-13  stale     changed since aad89a10: src/studio/pricing/priceBooks.ts
+        c6f26bfe2 feat(i-09): export typed tabular XLSX workbooks
+        4d70e4bde Merge wave 12 code 05937e5d9 into feature/pricing-e14-forecast # checkpoint: e14-forecast-merge-wave12
+        8e7b592a1 Merge w-quality E-15 and the quote review total at the delivered commit 13481bec0 (quotePdf.ts: E-15's indented item rows and per-row currency with w-editor's rule over the Total; priceBooks.css: E-15's item-row lines kept) # checkpoint: merge-e15-quote-review-total
+        8d672e644 feat(e14): a typed forecast of the final cost: the estimator records an estimate to complete as of a date with its basis and name (append-only, citing the quote hash); forecast final cost = cost to date at the forecast + estimate to complete; forecast variance = approved total - forecast final cost, flagged when over; later costs are counted as "since this forecast", not twice; earlier forecasts kept; the independent check covers it # checkpoint: e14-forecast-h0
+        93ae1877b feat(e15): a preliminary can be a percentage of the measured cost in its own currency and tax group (after escalation, rounded up to the cent, refused when no measured lines are in that group); each preliminary item is listed under its subtotal in the estimate breakdown, the sealed quote and its PDF (detail rows, not added again; items checked against their subtotal; quotes sealed earlier verify and print as before) # checkpoint: e15-percent-items-h0
+        53730aae9 feat(e06): the 10 most recent price-book removals are kept and undone newest first, each exactly; a removal can archive the book it emptied (offered only when no kept line, material-register line or mapping still uses it) and undo makes it active again; the old single lastRemoval still loads and joins the history # checkpoint: e06-history-h0
+B-12  fresh     code unchanged since 2cdd71a3
+Q-07  stale     changed since 082ae616: src/studio/ExportLogPanel.tsx, src/studio/Studio.tsx, src/studio/TakeoffItemsPanel.tsx, src/studio/architect/ArchitectCadExchange.tsx, src/studio/architect/ArchitectSheets.tsx, src/studio/exportLog.test.ts, src/studio/exportLog.ts, src/studio/exportLogBrowser.ts, src/studio/pricing/PriceBookPanel.tsx
+        0dbb55e9f feat(T-14): the Takeoff items panel previews a bulk assignment through previewBulkAssignCounted (one import, one prop); wiring test red before, green after
+        5a2f2a77c merge(I-05): retain civil, notes and reference collections on wave51
+        e1049a8df Merge integration tip (wave 49) into the D-12 click-to-reference branch
+        0f9608ff2 wip(D-12 3): make a reference by clicking a view on the paper: sheetViewReference module with 7 tests, a Reference a view panel, and the hook-in in ArchitectSheets.tsx (journey, breaks and gates still to do)
+        4b234c12c merge: bring dfcd89015 integration into LandXML delivery
+        54c6df062 merge(I-10): retain reference guard and issued PDF loss summary with wave43
+Q-04  stale     changed since 1d2f3f20: src/studio/ModelCheckPanel.tsx, src/studio/Studio.tsx, src/studio/architect/modelCheck.test.ts, src/studio/architect/modelCheck.ts
+        363355ca7 fix(Q-04): walls whose solids overlap off one line are reported with the shared area (new pure module wallFootprintOverlap.ts plus one hook-in in modelCheck.ts); tests first, 46 of 46
+        8649b7593 fix(Z-08): failure and status text on screen goes through safeErrorText: the Plan source banner and every notice in Studio.tsx, run specification and photo errors, the building viewer, the assistant's failure, retry and attachment lines, the NCC library, Project > Backups and Archive, the recovery notices and the calibration and area errors. Test first: red on 14 sites, green # checkpoint: redact-h0
+        be14c5b70 feat(B-02 follow-up): the header save chip keeps to one row when several module records did not save ("Not saved: 2 parts need attention"; names and sentences on hover and in a details box shown on focus); a sentence about the fencing recipes says "were not"; Accept assumption without a reviewer says plainly that a name is needed and offers no build retry; Resolve before generating drops an accepted assumption at once. Logic in saveChip.ts and bomCurrentIssues.ts; Studio.tsx makes calls # checkpoint: save-chip-observations-h0
+        0aa014015 feat(T-05): the markup list beside the plan prints each area's basis line with the same words as the Takeoff items list; the logic is in takeoffAreaBasis.ts and Studio.tsx renders it with one element # checkpoint: t05-markup-basis-h0
+        2620d48ce Merge integration 51e2de37 (wave 12) into feature/takeoff-t02-axes # checkpoint: t02-merge-wave12
+        19d77496b feat(T-02): a stretched scan is measured with one scale across and one down, solved from two conflicting references and locked only by the person's explicit choice; takeoff lengths, areas, perimeters and gates use each axis; the plan trace and the BOM refuse the sheet with a sentence # checkpoint: t02-h0
+C-13  stale     changed since df067046: src/studio/architect/DrawingPrimitives.tsx, src/studio/architect/drawing.ts, src/studio/architect/pdfStyleParity.test.ts, src/studio/architect/sheets.ts
+        045e15700 feat(C-12 b): a note's paper height is honoured on sheets, in the PDF and in the DXF: sized at each viewport's scale, printed exactly (no 5.5 pt floor), DXF text height = paper height x sheet scale, and the DXF report says so; 8 tests (7 fail on the old code), 14 of 14 deliberate breaks caught
+        b361f04ad feat(C-12 a): placed notes: text at a point with an optional leader, letter height in mm on paper, typed placement from a Notes panel in the inspector
+        5f56489db feat(C-10): blocks: a design holds block definitions and instances; define from a selection, insert with attributes, redefine, explode, delete; drawn, selected, moved, copied, layered and deleted like any drafted object
+        faee5f285 feat(C-01, C-02): the polyline and the spline as drafting objects: the saved shape, the drawing, selection, transforms and the DXF
+        c26715646 feat(C-06): drawing layers core: a layer table on the design, hide, lock and isolate that change no object
+        46243e07c Merge feature/editor-selection (C-07 with U-10, selection and batch edit) # checkpoint: merge-editor-selection
+D-11  stale     changed since ab137009: src/studio/SheetManager.tsx, src/studio/sheetSuggestions.test.ts, src/studio/sheetSuggestions.ts, src/studio/sheetSuggestionsPdf.ts
+        d65a25df2 feat(d-11): a scanned page with no text layer has its printed text read by the bundled OCR, offered as a name labelled OCR with its confidence; text OCR is unsure of is not offered and OCR text is never mixed into page text # checkpoint: d11-ocr-h0
+D-12  current   code unchanged since 67987a4e
+C-12  stale     changed since b13d9c82: src/studio/architect/ArchitectInspector.tsx, src/studio/architect/ArchitectWorkspace.tsx, src/studio/architect/drawing.ts, src/studio/architect/freeDimensions.test.ts, src/studio/architect/model.ts
+        55e6d1c1a feat(C-12 c): a Note tool places a note by clicking: the words and height typed in the Notes panel, a first click puts the text, a second click puts the leader end, the same spot or Enter places it with no leader; 7 tests, 12 of 12 deliberate breaks of the module caught
+        8ba2191de Merge integration 6b39fcfdb (wave 52) into C-12 (b)
+        045e15700 feat(C-12 b): a note's paper height is honoured on sheets, in the PDF and in the DXF: sized at each viewport's scale, printed exactly (no 5.5 pt floor), DXF text height = paper height x sheet scale, and the DXF report says so; 8 tests (7 fail on the old code), 14 of 14 deliberate breaks caught
+        5a2f2a77c merge(I-05): retain civil, notes and reference collections on wave51
+        53d02c46d Merge integration tip b6709958e (wave 49, I-10) into the C-12 notes branch
+        4b234c12c merge: bring dfcd89015 integration into LandXML delivery
+Q-10  stale     changed since 0257463f: src/studio/architect/ArchitectSheets.tsx, src/studio/architect/issueHistory.ts, src/studio/architect/issueSignOff.test.ts, src/studio/architect/issuedDrawingPdf.ts, src/studio/architect/sheets.ts
+        045e15700 feat(C-12 b): a note's paper height is honoured on sheets, in the PDF and in the DXF: sized at each viewport's scale, printed exactly (no 5.5 pt floor), DXF text height = paper height x sheet scale, and the DXF report says so; 8 tests (7 fail on the old code), 14 of 14 deliberate breaks caught
+        92edbfe70 feat(C-12 b): placed notes kept in issued drawing sets: frozen with the issue, re-created, compared and checked against the model; 14 tests (8 fail on the old code), 15 of 15 deliberate breaks caught
+        e1049a8df Merge integration tip (wave 49) into the D-12 click-to-reference branch
+        0f9608ff2 wip(D-12 3): make a reference by clicking a view on the paper: sheetViewReference module with 7 tests, a Reference a view panel, and the hook-in in ArchitectSheets.tsx (journey, breaks and gates still to do)
+        54c6df062 merge(I-10): retain reference guard and issued PDF loss summary with wave43
+        64c46d14d Merge codex-1 I14 at the delivered branch tip # checkpoint: merge-I14
+T-05  stale     changed since b13d9c82: src/studio/architect/ArchitectWorkspace.tsx
+        55e6d1c1a feat(C-12 c): a Note tool places a note by clicking: the words and height typed in the Notes panel, a first click puts the text, a second click puts the leader end, the same spot or Enter places it with no leader; 7 tests, 12 of 12 deliberate breaks of the module caught
+        54c6df062 merge(I-10): retain reference guard and issued PDF loss summary with wave43
+        b3e1c7cac feat(I-10): link exact external source revisions
+        71508fdd1 feat(i-04): BCF issue exchange # checkpoint: i04-bcf-h0
+        11724ecad fix(C-06): what is on a hidden layer does not stay selected; the pressed toggle keeps the workspace's own look; the C-06 browser journey (hide, sheet, lock, current, dxf) in development
+        e30c8b00a feat(C-06, C-05, C-01, C-02): the workspace hook-ins: the Layers and Coordinates panels, the polyline and spline tools and inspector, the cursor readout
+T-08  stale     changed since 9c8adefc: src/studio/TakeoffItemsView.tsx, src/studio/domain.ts, src/studio/takeoffAreaDuplicates.test.ts, src/studio/takeoffItems.ts, src/studio/takeoffOverlapReview.ts
+        c6f26bfe2 feat(i-09): export typed tabular XLSX workbooks
+        09cf7f18e feat(T-05): the Takeoff items measurement list prints each area's basis under its quantity (plan area, sloped roof surface with its pitch, or why it is not established), the item row says what its counted areas rest on, and an item that adds plan areas and sloped roof surfaces is flagged # checkpoint: t05-basis-h0
+        3d6035e15 feat(T-06): trade and work package on a takeoff item; totals by each with a check that they add up to the items; reclassify one item, several with a preview, or a whole group by renaming it, each one undo step that never adds or drops a measurement; Trade and WorkPackage CSV columns once used # checkpoint: t06-h0
+        4df60e414 Merge feature/takeoff-t15-classification (T-15 classification, T-14 bulk edit and undo); TakeoffItemsView.tsx conflict with U-11 units resolved by keeping both # checkpoint: merge-takeoff-t15-t14
+        62237c34a fix(t14): the measurement choose box sits in the Measurement cell, so the fixed column widths stay on their columns; render test for it # checkpoint: t14-h0-layout
+        6568f492c feat(t14): takeoff item and assignment changes are undoable; bulk assign and bulk classify with an affected-items preview, each one undo step
+R-01  current   code unchanged since 7e3a5784
+R-02  current   code unchanged since 54b03350
+R-14  stale     changed since b13d9c82: src/studio/SourceBuildingViewer.tsx, src/studio/SourceModelViewer.tsx, src/studio/architect/Architect3D.tsx
+        4ce0b418e fix(R-08): a saved view of the generated wall framing is put back, not refused as an earlier trace
+        3e01764ae fix(R-03): the Plan view of the source-model viewer keeps camera.up at +Y and sits a hair south of the pole, so it can be steered at every spin
+        74a91d746 fix(R-03): a section removes the shadow of the geometry it removes in the Design 3D view
+        72676e5d2 Merge feature/proof-r04-1105 (136abc09d): R-04 recorded view of an authored design keeps its layer and phase filters, with independent-reading proof # checkpoint: merge-wave73
+        85b005cbb feat(R-04): a recorded view of an authored design keeps its layer and phase filters
+        249440386 fix(visualise): the two closed rows (parts, section box) sit under the 3D model, so the model is the first screen again
+R-08  current   code unchanged since 7e3a5784
+R-07  current   code unchanged since 7e3a5784
+
+25 verified rows: 25 current, 0 expired, 0 unpinned. 33 partial rows with a pinned proof: 2 fresh, 31 stale (they still say partial; what they were proved against has moved).
+
+Ticked rows outside the pricing-rows package (judged from the code commit and files their register text names):
+
+75 ticked rows outside the pricing-rows package: 75 current, 0 expired (a file they list changed since their proof: the behaviour may be fine, the proof is not current), 0 name no code commit, 0 list no files, 0 name a commit this repository does not have.

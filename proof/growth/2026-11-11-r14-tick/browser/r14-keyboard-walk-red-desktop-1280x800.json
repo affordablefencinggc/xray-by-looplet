@@ -1,0 +1,122 @@
+{
+  "schema": "xray.r14.3d-keyboard-export/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "mode": "red",
+  "startedAt": "2026-11-10T14:48:05.538Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "bcc4fc12c4d8732ba795169affd65caa6e1decb9",
+    "subject": "docs(register): wave 150: the Q-07 analysis merged (proof only: cited journeys pass unchanged; 11-edit x 2-size export matrix, no export listed Current with out-of-date bytes, 8 safe over-marks; the gap: the priced worksheet CSV stays listed Current after the takeoff under a priced line changes; candidate fix A display-only, not built); stays partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800 / plan-trace",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "traced synthetic plan (Visualise)",
+          "steps": [
+            {
+              "id": "model-is-loaded",
+              "pass": true,
+              "text": "box 454,188-831,366 centre 643,277 in a 1278x480 canvas"
+            },
+            {
+              "id": "canvas-is-reached-by-tab",
+              "pass": true,
+              "text": "34 Tab presses from the top of the page"
+            },
+            {
+              "id": "focused-canvas-shows-an-indicator",
+              "pass": true,
+              "text": "outline auto 1px"
+            },
+            {
+              "id": "canvas-has-a-name-and-a-keyboard-description",
+              "pass": true,
+              "text": "name \"Interactive automatic plan trace. Drag to orbit, Ctrl and scroll to zoom, and select an object to inspect its drawing source.\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits the model.\""
+            },
+            {
+              "id": "arrow-left-pans",
+              "pass": false,
+              "text": "centre x 643 -> 643"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "traced synthetic plan (Visualise): the canvas has keyboard focus",
+      "file": "runs-keyboard-walk-red/desktop-1280x800/plan-trace-01-canvas-focused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 88864,
+      "sha256": "a6d64166742993b11dda0c190ac34d4107f50ba17272cfd5002f883d4a9657de"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800 / plan-trace",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "traced synthetic plan (Visualise)",
+      "steps": [
+        {
+          "id": "model-is-loaded",
+          "pass": true,
+          "text": "box 454,188-831,366 centre 643,277 in a 1278x480 canvas"
+        },
+        {
+          "id": "canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "34 Tab presses from the top of the page"
+        },
+        {
+          "id": "focused-canvas-shows-an-indicator",
+          "pass": true,
+          "text": "outline auto 1px"
+        },
+        {
+          "id": "canvas-has-a-name-and-a-keyboard-description",
+          "pass": true,
+          "text": "name \"Interactive automatic plan trace. Drag to orbit, Ctrl and scroll to zoom, and select an object to inspect its drawing source.\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits the model.\""
+        },
+        {
+          "id": "arrow-left-pans",
+          "pass": false,
+          "text": "centre x 643 -> 643"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800 / plan-trace: arrow-left-pans: centre x 643 -> 643",
+  "finishedAt": "2026-11-10T14:48:24.645Z"
+}

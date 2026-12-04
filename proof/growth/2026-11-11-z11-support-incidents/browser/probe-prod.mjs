@@ -1,0 +1,14 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+const errors = [];
+page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+page.on("console", (m) => { if (m.type() === "error") errors.push("console: " + m.text().slice(0, 300)); });
+page.on("requestfailed", (r) => errors.push("requestfailed: " + r.url() + " " + (r.failure()?.errorText ?? "")));
+page.on("response", (r) => { if (r.status() >= 400) errors.push("http " + r.status() + " " + r.url()); });
+await page.goto("http://127.0.0.1:8143/", { waitUntil: "domcontentloaded", timeout: 120000 });
+await page.waitForTimeout(8000);
+console.log("hydration:", await page.locator("[data-hydration-status]").getAttribute("data-hydration-status").catch(() => "none"));
+console.log("body:", (await page.locator("body").innerText().catch(() => "")).slice(0, 300));
+console.log("errors:"); for (const e of errors.slice(0, 12)) console.log("  " + e);
+await browser.close();

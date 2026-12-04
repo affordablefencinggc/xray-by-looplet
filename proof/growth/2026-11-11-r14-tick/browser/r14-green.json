@@ -1,0 +1,2761 @@
+{
+  "schema": "xray.r14.export-a11y/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "mode": "green",
+  "startedAt": "2026-11-10T14:28:00.668Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "bcc4fc12c4d8732ba795169affd65caa6e1decb9",
+    "subject": "docs(register): wave 150: the Q-07 analysis merged (proof only: cited journeys pass unchanged; 11-edit x 2-size export matrix, no export listed Current with out-of-date bytes, 8 safe over-marks; the gap: the priced worksheet CSV stays listed Current after the takeoff under a priced line changes; candidate fix A display-only, not built); stays partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "A0:empty-says-no-render",
+          "pass": true,
+          "text": "section reads NONE / No AI render in this session"
+        },
+        {
+          "id": "A0:no-download-image-button-when-nothing-rendered",
+          "pass": true,
+          "text": "no Download image button in the page"
+        },
+        {
+          "id": "A0:generate-button-is-disabled-and-explained",
+          "pass": true,
+          "text": "Generate unavailable is disabled with its title"
+        },
+        {
+          "id": "A0:brief-download-is-disabled-until-a-camera-is-recorded",
+          "pass": true,
+          "text": "Download local brief disabled"
+        },
+        {
+          "id": "A1:over:service-was-asked",
+          "pass": true,
+          "text": "1 request(s) reached the image service"
+        },
+        {
+          "id": "A1:over:the-tool-reported-an-error",
+          "pass": true,
+          "text": "tool results: capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:err"
+        },
+        {
+          "id": "A1:over:nothing-is-stored-or-offered",
+          "pass": true,
+          "text": "page still reads NONE with no Download image button"
+        },
+        {
+          "id": "A1:http500:service-was-asked",
+          "pass": true,
+          "text": "1 request(s) reached the image service"
+        },
+        {
+          "id": "A1:http500:the-tool-reported-an-error",
+          "pass": true,
+          "text": "tool results: capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:err"
+        },
+        {
+          "id": "A1:http500:nothing-is-stored-or-offered",
+          "pass": true,
+          "text": "page still reads NONE with no Download image button"
+        },
+        {
+          "id": "png:render-was-made",
+          "pass": true,
+          "text": "service requests 1, tool results capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:ok"
+        },
+        {
+          "id": "png:picture-has-a-text-alternative",
+          "pass": true,
+          "text": "alt \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "png:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 640x480, shown 590px wide, inside the screen true"
+        },
+        {
+          "id": "png:no-horizontal-overflow",
+          "pass": true,
+          "text": "page scroll width within 1280"
+        },
+        {
+          "id": "png:says-what-it-is",
+          "pass": true,
+          "text": "AI VISUALISATION, provenance sentence and 'session memory only' on the page"
+        },
+        {
+          "id": "png:download-is-reached-by-tab",
+          "pass": true,
+          "text": "28 Tab presses from the top of the page"
+        },
+        {
+          "id": "png:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "png:enter-downloads-a-file",
+          "pass": true,
+          "text": "xray-ai-render-sheet-1.png, 8425 bytes in 207 ms"
+        },
+        {
+          "id": "png:file-name-matches-the-image-type",
+          "pass": true,
+          "text": "named xray-ai-render-sheet-1.png, expected xray-ai-render-sheet-1.png for image/png"
+        },
+        {
+          "id": "png:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "sha256 0bcb6b1b42057a6d vs provider 0bcb6b1b42057a6d"
+        },
+        {
+          "id": "png:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "every chunk CRC valid, 640x480"
+        },
+        {
+          "id": "png:scene-is-legible-in-the-pixels",
+          "pass": true,
+          "text": "70.9 percent of pixels unlike the sky, box 640x480 in 640x480"
+        },
+        {
+          "id": "png:pillow-agrees-on-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 640x480"
+        },
+        {
+          "id": "png:download-is-announced",
+          "pass": true,
+          "text": "role=status text: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render image downloaded. It is an illustration, not evidence."
+        },
+        {
+          "id": "jpeg:render-was-made",
+          "pass": true,
+          "text": "service requests 1, tool results capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:ok"
+        },
+        {
+          "id": "jpeg:picture-has-a-text-alternative",
+          "pass": true,
+          "text": "alt \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "jpeg:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 640x480, shown 590px wide, inside the screen true"
+        },
+        {
+          "id": "jpeg:no-horizontal-overflow",
+          "pass": true,
+          "text": "page scroll width within 1280"
+        },
+        {
+          "id": "jpeg:says-what-it-is",
+          "pass": true,
+          "text": "AI VISUALISATION, provenance sentence and 'session memory only' on the page"
+        },
+        {
+          "id": "jpeg:download-is-reached-by-tab",
+          "pass": true,
+          "text": "28 Tab presses from the top of the page"
+        },
+        {
+          "id": "jpeg:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "jpeg:enter-downloads-a-file",
+          "pass": true,
+          "text": "xray-ai-render-sheet-1.jpg, 23160 bytes in 113 ms"
+        },
+        {
+          "id": "jpeg:file-name-matches-the-image-type",
+          "pass": true,
+          "text": "named xray-ai-render-sheet-1.jpg, expected xray-ai-render-sheet-1.jpg for image/jpeg"
+        },
+        {
+          "id": "jpeg:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "sha256 21513df30a9a5f58 vs provider 21513df30a9a5f58"
+        },
+        {
+          "id": "jpeg:pillow-reads-the-file",
+          "pass": true,
+          "text": "Pillow 12.3.0: JPEG 640x480"
+        },
+        {
+          "id": "jpeg:scene-is-legible-in-the-pixels",
+          "pass": true,
+          "text": "214711 pixels unlike the sky, box 0,0,639,479"
+        },
+        {
+          "id": "jpeg:download-is-announced",
+          "pass": true,
+          "text": "role=status text: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render image downloaded. It is an illustration, not evidence."
+        },
+        {
+          "id": "webp:render-was-made",
+          "pass": true,
+          "text": "service requests 1, tool results capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:ok"
+        },
+        {
+          "id": "webp:picture-has-a-text-alternative",
+          "pass": true,
+          "text": "alt \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "webp:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 640x480, shown 590px wide, inside the screen true"
+        },
+        {
+          "id": "webp:no-horizontal-overflow",
+          "pass": true,
+          "text": "page scroll width within 1280"
+        },
+        {
+          "id": "webp:says-what-it-is",
+          "pass": true,
+          "text": "AI VISUALISATION, provenance sentence and 'session memory only' on the page"
+        },
+        {
+          "id": "webp:download-is-reached-by-tab",
+          "pass": true,
+          "text": "28 Tab presses from the top of the page"
+        },
+        {
+          "id": "webp:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "webp:space-downloads-a-file",
+          "pass": true,
+          "text": "xray-ai-render-sheet-1.webp, 8836 bytes in 158 ms"
+        },
+        {
+          "id": "webp:file-name-matches-the-image-type",
+          "pass": true,
+          "text": "named xray-ai-render-sheet-1.webp, expected xray-ai-render-sheet-1.webp for image/webp"
+        },
+        {
+          "id": "webp:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "sha256 f95ec6cb7b179b40 vs provider f95ec6cb7b179b40"
+        },
+        {
+          "id": "webp:pillow-reads-the-file",
+          "pass": true,
+          "text": "Pillow 12.3.0: WEBP 640x480"
+        },
+        {
+          "id": "webp:scene-is-legible-in-the-pixels",
+          "pass": true,
+          "text": "211948 pixels unlike the sky, box 0,0,639,479"
+        },
+        {
+          "id": "webp:download-is-announced",
+          "pass": true,
+          "text": "role=status text: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render image downloaded. It is an illustration, not evidence."
+        },
+        {
+          "id": "large:render-was-made",
+          "pass": true,
+          "text": "service requests 1, tool results capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:ok"
+        },
+        {
+          "id": "large:picture-has-a-text-alternative",
+          "pass": true,
+          "text": "alt \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "large:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 1500x1500, shown 590px wide, inside the screen true"
+        },
+        {
+          "id": "large:no-horizontal-overflow",
+          "pass": true,
+          "text": "page scroll width within 1280"
+        },
+        {
+          "id": "large:says-what-it-is",
+          "pass": true,
+          "text": "AI VISUALISATION, provenance sentence and 'session memory only' on the page"
+        },
+        {
+          "id": "large:download-is-reached-by-tab",
+          "pass": true,
+          "text": "28 Tab presses from the top of the page"
+        },
+        {
+          "id": "large:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "large:enter-downloads-a-file",
+          "pass": true,
+          "text": "xray-ai-render-sheet-1.png, 6753628 bytes in 218 ms"
+        },
+        {
+          "id": "large:file-name-matches-the-image-type",
+          "pass": true,
+          "text": "named xray-ai-render-sheet-1.png, expected xray-ai-render-sheet-1.png for image/png"
+        },
+        {
+          "id": "large:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "sha256 deb5abb2cf760638 vs provider deb5abb2cf760638"
+        },
+        {
+          "id": "large:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "every chunk CRC valid, 1500x1500"
+        },
+        {
+          "id": "large:pillow-agrees-on-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 1500x1500"
+        },
+        {
+          "id": "large:download-is-announced",
+          "pass": true,
+          "text": "role=status text: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render image downloaded. It is an illustration, not evidence."
+        },
+        {
+          "id": "C:renders-scope-found",
+          "pass": true,
+          "text": "144 accessible nodes in the Render page"
+        },
+        {
+          "id": "C:download-image-is-a-named-focusable-button",
+          "pass": true,
+          "text": "{\"role\":\"button\",\"name\":\"Download image\",\"description\":\"Download the AI render image; it is an illustration, not evidence\",\"ignored\":false,\"focusable\":true,\"disabled\":false}"
+        },
+        {
+          "id": "C:discard-is-a-named-focusable-button",
+          "pass": true,
+          "text": "{\"role\":\"button\",\"name\":\"Discard\",\"description\":\"\",\"ignored\":false,\"focusable\":true,\"disabled\":false}"
+        },
+        {
+          "id": "C:render-picture-has-an-accessible-name",
+          "pass": true,
+          "text": "image \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "C:render-region-is-named",
+          "pass": true,
+          "text": "node named Latest AI render: region"
+        },
+        {
+          "id": "C:no-unnamed-interactive-element-on-the-render-page",
+          "pass": true,
+          "text": "22 controls, all named"
+        },
+        {
+          "id": "D:discard-is-reached-by-tab",
+          "pass": true,
+          "text": "29 Tab presses from the top"
+        },
+        {
+          "id": "D:discard-by-keyboard-removes-the-render",
+          "pass": true,
+          "text": "page reads NONE, no Download image button"
+        },
+        {
+          "id": "D:reload-leaves-no-stale-render-or-download",
+          "pass": true,
+          "text": "after a reload the page reads NONE with no Download image button (session memory only)"
+        },
+        {
+          "id": "render:no-browser-console-or-page-errors",
+          "pass": true,
+          "text": "0 errors"
+        },
+        {
+          "id": "plan-trace:canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "34 Tab presses from the top of the page"
+        },
+        {
+          "id": "plan-trace:ax-canvas-has-role-name-and-keyboard-description",
+          "pass": true,
+          "text": "role application; name \"Interactive automatic plan trace. Drag to orbit, Ctrl and scroll to zoom, and select an object to inspect its drawing source.\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits \"; focusable true"
+        },
+        {
+          "id": "plan-trace:ax-export-button-is-a-named-focusable-button",
+          "pass": true,
+          "text": "role button; name \"PNG\"; description \"Downloads this view; a restored recorded view includes its saved note\""
+        },
+        {
+          "id": "plan-trace:export-button-is-reached-by-shift-tab",
+          "pass": true,
+          "text": "1 presses back from the canvas"
+        },
+        {
+          "id": "plan-trace:export-button-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "plan-trace:download-has-the-expected-name",
+          "pass": true,
+          "text": "downloaded as Synthetic-Printed-Scale-Plan-pdf-source-model.png"
+        },
+        {
+          "id": "plan-trace:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "signature, every chunk CRC, IHDR and 1278x480 pixels decode"
+        },
+        {
+          "id": "plan-trace:pillow-agrees-on-format-and-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 1278x480"
+        },
+        {
+          "id": "plan-trace:png-has-the-live-canvas-width",
+          "pass": true,
+          "text": "PNG 1278x480; canvas backing store 1278x480"
+        },
+        {
+          "id": "plan-trace:png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 454,188-831,366; canvas box 454,188-831,366"
+        },
+        {
+          "id": "plan-trace:png-is-legible-not-blank",
+          "pass": true,
+          "text": "3607 model pixels (0.6 percent), model box 378x179"
+        },
+        {
+          "id": "plan-trace:no-footer-expected",
+          "pass": true,
+          "text": "PNG height 480 = canvas height 480"
+        },
+        {
+          "id": "plan-trace:keyboard-panning-away-leaves-a-blank-view",
+          "pass": true,
+          "text": "model box none after 90 ArrowLeft presses"
+        },
+        {
+          "id": "plan-trace:blank-view-saves-no-file-and-says-why",
+          "pass": true,
+          "text": "download refused, sentence \"The 3D view is blank, so there is nothing to save...\" on the page: true"
+        },
+        {
+          "id": "plan-trace-after-fit:export-button-is-reached-by-shift-tab",
+          "pass": true,
+          "text": "1 presses back from the canvas"
+        },
+        {
+          "id": "plan-trace-after-fit:export-button-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "plan-trace-after-fit:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "signature, every chunk CRC, IHDR and 1278x480 pixels decode"
+        },
+        {
+          "id": "plan-trace-after-fit:pillow-agrees-on-format-and-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 1278x480"
+        },
+        {
+          "id": "plan-trace-after-fit:png-has-the-live-canvas-width",
+          "pass": true,
+          "text": "PNG 1278x480; canvas backing store 1278x480"
+        },
+        {
+          "id": "plan-trace-after-fit:png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 454,188-831,366; canvas box 454,188-831,366"
+        },
+        {
+          "id": "plan-trace-after-fit:png-is-legible-not-blank",
+          "pass": true,
+          "text": "3607 model pixels (0.6 percent), model box 378x179"
+        },
+        {
+          "id": "plan-trace-after-fit:no-footer-expected",
+          "pass": true,
+          "text": "PNG height 480 = canvas height 480"
+        },
+        {
+          "id": "plan-trace:fit-brings-the-export-back-unchanged-in-size",
+          "pass": true,
+          "text": "1278x480 vs 1278x480"
+        },
+        {
+          "id": "design-workspace:canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "65 Tab presses from the top of the page"
+        },
+        {
+          "id": "design-workspace:ax-canvas-has-role-name-and-keyboard-description",
+          "pass": true,
+          "text": "role application; name \"Live architectural 3D model\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits \"; focusable true"
+        },
+        {
+          "id": "design-workspace:ax-export-button-is-a-named-focusable-button",
+          "pass": true,
+          "text": "role button; name \"Download design PNG\"; description \"\""
+        },
+        {
+          "id": "design-workspace:export-button-is-reached-by-tab",
+          "pass": true,
+          "text": "4 presses on from the canvas"
+        },
+        {
+          "id": "design-workspace:export-button-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "design-workspace:download-has-the-expected-name",
+          "pass": true,
+          "text": "downloaded as Courtyard-studio-demonstration-3d-view.png"
+        },
+        {
+          "id": "design-workspace:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "signature, every chunk CRC, IHDR and 472x462 pixels decode"
+        },
+        {
+          "id": "design-workspace:pillow-agrees-on-format-and-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 472x462"
+        },
+        {
+          "id": "design-workspace:png-has-the-live-canvas-width",
+          "pass": true,
+          "text": "PNG 472x462; canvas backing store 472x400"
+        },
+        {
+          "id": "design-workspace:png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 74,124-399,331; canvas box 74,124-399,331"
+        },
+        {
+          "id": "design-workspace:png-is-legible-not-blank",
+          "pass": true,
+          "text": "38107 model pixels (20.2 percent), model box 326x208"
+        },
+        {
+          "id": "design-workspace:footer-carries-text",
+          "pass": true,
+          "text": "footer 62px tall with 3231 text pixels"
+        },
+        {
+          "id": "design-workspace:keyboard-panning-away-leaves-a-blank-view",
+          "pass": true,
+          "text": "model box none after 90 ArrowLeft presses"
+        },
+        {
+          "id": "design-workspace:blank-view-saves-no-file-and-says-why",
+          "pass": true,
+          "text": "download refused, sentence \"The 3D view is blank, so there is nothing to save...\" on the page: true"
+        },
+        {
+          "id": "design-workspace-after-fit:export-button-is-reached-by-tab",
+          "pass": true,
+          "text": "4 presses on from the canvas"
+        },
+        {
+          "id": "design-workspace-after-fit:export-button-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "design-workspace-after-fit:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "signature, every chunk CRC, IHDR and 472x462 pixels decode"
+        },
+        {
+          "id": "design-workspace-after-fit:pillow-agrees-on-format-and-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 472x462"
+        },
+        {
+          "id": "design-workspace-after-fit:png-has-the-live-canvas-width",
+          "pass": true,
+          "text": "PNG 472x462; canvas backing store 472x400"
+        },
+        {
+          "id": "design-workspace-after-fit:png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 74,124-399,331; canvas box 74,124-399,331"
+        },
+        {
+          "id": "design-workspace-after-fit:png-is-legible-not-blank",
+          "pass": true,
+          "text": "38107 model pixels (20.2 percent), model box 326x208"
+        },
+        {
+          "id": "design-workspace-after-fit:footer-carries-text",
+          "pass": true,
+          "text": "footer 62px tall with 3231 text pixels"
+        },
+        {
+          "id": "design-workspace:fit-brings-the-export-back-unchanged-in-size",
+          "pass": true,
+          "text": "472x462 vs 472x462"
+        },
+        {
+          "id": "design-workspace-after-reload:export-button-is-reached-by-tab",
+          "pass": true,
+          "text": "4 presses on from the canvas"
+        },
+        {
+          "id": "design-workspace-after-reload:export-button-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "design-workspace-after-reload:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "signature, every chunk CRC, IHDR and 472x462 pixels decode"
+        },
+        {
+          "id": "design-workspace-after-reload:pillow-agrees-on-format-and-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 472x462"
+        },
+        {
+          "id": "design-workspace-after-reload:png-has-the-live-canvas-width",
+          "pass": true,
+          "text": "PNG 472x462; canvas backing store 472x400"
+        },
+        {
+          "id": "design-workspace-after-reload:png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 74,124-399,331; canvas box 74,124-399,331"
+        },
+        {
+          "id": "design-workspace-after-reload:png-is-legible-not-blank",
+          "pass": true,
+          "text": "38107 model pixels (20.2 percent), model box 326x208"
+        },
+        {
+          "id": "design-workspace-after-reload:footer-carries-text",
+          "pass": true,
+          "text": "footer 62px tall with 3231 text pixels"
+        },
+        {
+          "id": "design-workspace:reload-keeps-the-design-and-the-export",
+          "pass": true,
+          "text": "after a reload: PNG 472x462"
+        },
+        {
+          "id": "authored-in-visualise:canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "36 Tab presses from the top of the page"
+        },
+        {
+          "id": "authored-in-visualise:ax-canvas-has-role-name-and-keyboard-description",
+          "pass": true,
+          "text": "role application; name \"Interactive source building model\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits \"; focusable true"
+        },
+        {
+          "id": "authored-in-visualise:ax-export-button-is-a-named-focusable-button",
+          "pass": true,
+          "text": "role button; name \"Download model PNG\"; description \"\""
+        },
+        {
+          "id": "authored-in-visualise:export-button-is-reached-by-tab",
+          "pass": true,
+          "text": "13 presses on from the canvas"
+        },
+        {
+          "id": "authored-in-visualise:export-button-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "authored-in-visualise:download-has-the-expected-name",
+          "pass": true,
+          "text": "downloaded as Designed model (no source drawing)-reconstruction.png"
+        },
+        {
+          "id": "authored-in-visualise:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "signature, every chunk CRC, IHDR and 620x426 pixels decode"
+        },
+        {
+          "id": "authored-in-visualise:pillow-agrees-on-format-and-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 620x426"
+        },
+        {
+          "id": "authored-in-visualise:png-has-the-live-canvas-width",
+          "pass": true,
+          "text": "PNG 620x426; canvas backing store 620x360"
+        },
+        {
+          "id": "authored-in-visualise:png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 137,101-484,323; canvas box 137,101-484,323"
+        },
+        {
+          "id": "authored-in-visualise:png-is-legible-not-blank",
+          "pass": true,
+          "text": "41903 model pixels (18.8 percent), model box 348x223"
+        },
+        {
+          "id": "authored-in-visualise:footer-carries-text",
+          "pass": true,
+          "text": "footer 66px tall with 4336 text pixels"
+        },
+        {
+          "id": "authored-in-visualise:keyboard-panning-away-leaves-a-blank-view",
+          "pass": true,
+          "text": "model box none after 90 ArrowLeft presses"
+        },
+        {
+          "id": "authored-in-visualise:blank-view-saves-no-file-and-says-why",
+          "pass": true,
+          "text": "download refused, sentence \"The 3D view is blank, so there is nothing to save...\" on the page: true"
+        },
+        {
+          "id": "authored-in-visualise-after-fit:export-button-is-reached-by-tab",
+          "pass": true,
+          "text": "13 presses on from the canvas"
+        },
+        {
+          "id": "authored-in-visualise-after-fit:export-button-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "authored-in-visualise-after-fit:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "signature, every chunk CRC, IHDR and 620x426 pixels decode"
+        },
+        {
+          "id": "authored-in-visualise-after-fit:pillow-agrees-on-format-and-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 620x426"
+        },
+        {
+          "id": "authored-in-visualise-after-fit:png-has-the-live-canvas-width",
+          "pass": true,
+          "text": "PNG 620x426; canvas backing store 620x360"
+        },
+        {
+          "id": "authored-in-visualise-after-fit:png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 137,101-484,323; canvas box 137,101-484,323"
+        },
+        {
+          "id": "authored-in-visualise-after-fit:png-is-legible-not-blank",
+          "pass": true,
+          "text": "41903 model pixels (18.8 percent), model box 348x223"
+        },
+        {
+          "id": "authored-in-visualise-after-fit:footer-carries-text",
+          "pass": true,
+          "text": "footer 66px tall with 4336 text pixels"
+        },
+        {
+          "id": "authored-in-visualise:fit-brings-the-export-back-unchanged-in-size",
+          "pass": true,
+          "text": "620x426 vs 620x426"
+        },
+        {
+          "id": "design-workspace-dpr2:export-button-is-reached-by-tab",
+          "pass": true,
+          "text": "4 presses on from the canvas"
+        },
+        {
+          "id": "design-workspace-dpr2:export-button-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "design-workspace-dpr2:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "signature, every chunk CRC, IHDR and 945x924 pixels decode"
+        },
+        {
+          "id": "design-workspace-dpr2:pillow-agrees-on-format-and-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 945x924"
+        },
+        {
+          "id": "design-workspace-dpr2:png-has-the-live-canvas-width",
+          "pass": true,
+          "text": "PNG 945x924; canvas backing store 945x800"
+        },
+        {
+          "id": "design-workspace-dpr2:png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 149,249-799,663; canvas box 149,249-799,663"
+        },
+        {
+          "id": "design-workspace-dpr2:png-is-legible-not-blank",
+          "pass": true,
+          "text": "152253 model pixels (20.1 percent), model box 651x415"
+        },
+        {
+          "id": "design-workspace-dpr2:footer-carries-text",
+          "pass": true,
+          "text": "footer 124px tall with 10171 text pixels"
+        },
+        {
+          "id": "design-workspace-dpr2:canvas-has-more-pixels-than-css-pixels",
+          "pass": true,
+          "text": "canvas 945x800 for 473x400 css pixels at scale 2"
+        },
+        {
+          "id": "design-workspace-dpr2:file-size-is-reasonable",
+          "pass": true,
+          "text": "0.27 MB for 945x924"
+        },
+        {
+          "id": "design-workspace-dpr3:export-button-is-reached-by-tab",
+          "pass": true,
+          "text": "4 presses on from the canvas"
+        },
+        {
+          "id": "design-workspace-dpr3:export-button-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "design-workspace-dpr3:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "signature, every chunk CRC, IHDR and 945x924 pixels decode"
+        },
+        {
+          "id": "design-workspace-dpr3:pillow-agrees-on-format-and-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 945x924"
+        },
+        {
+          "id": "design-workspace-dpr3:png-has-the-live-canvas-width",
+          "pass": true,
+          "text": "PNG 945x924; canvas backing store 945x800"
+        },
+        {
+          "id": "design-workspace-dpr3:png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 149,249-799,663; canvas box 149,249-799,663"
+        },
+        {
+          "id": "design-workspace-dpr3:png-is-legible-not-blank",
+          "pass": true,
+          "text": "152253 model pixels (20.1 percent), model box 651x415"
+        },
+        {
+          "id": "design-workspace-dpr3:footer-carries-text",
+          "pass": true,
+          "text": "footer 124px tall with 10171 text pixels"
+        },
+        {
+          "id": "design-workspace-dpr3:canvas-has-more-pixels-than-css-pixels",
+          "pass": true,
+          "text": "canvas 945x800 for 473x400 css pixels at scale 3"
+        },
+        {
+          "id": "design-workspace-dpr3:file-size-is-reasonable",
+          "pass": true,
+          "text": "0.27 MB for 945x924"
+        },
+        {
+          "id": "empty:visualise-says-what-to-do-and-offers-no-export",
+          "pass": true,
+          "text": "PNG controls on the screen: 0; message present true"
+        },
+        {
+          "id": "empty:design-with-nothing-drawn-saves-no-file-and-says-so",
+          "pass": true,
+          "text": "download started false; sentence on the page true"
+        },
+        {
+          "id": "export3d:no-browser-console-or-page-errors",
+          "pass": true,
+          "text": "0 errors"
+        },
+        {
+          "id": "sheet:ax-export-button-is-a-named-focusable-button",
+          "pass": true,
+          "text": "role button; name \"Export sheet PNG\"; description \"A sheet-sized PNG at up to 144 dpi, capped at 16 megapixels.\""
+        },
+        {
+          "id": "sheet:ax-sheet-has-a-name",
+          "pass": true,
+          "text": "image \"Scaled architectural drawing sheet\""
+        },
+        {
+          "id": "sheet:export-is-reached-by-tab",
+          "pass": true,
+          "text": "55 Tab presses from the top of the page"
+        },
+        {
+          "id": "sheet:export-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "sheet:file-is-named-for-the-sheet",
+          "pass": true,
+          "text": "downloaded as xray-A-101.png"
+        },
+        {
+          "id": "sheet:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "every chunk CRC valid, 2381x1684, 44 chunks"
+        },
+        {
+          "id": "sheet:sheet-size-is-A3-at-about-144-dpi",
+          "pass": true,
+          "text": "2381x1684 (A3 landscape 420 x 297 mm at 144 dpi is 2381 x 1684)"
+        },
+        {
+          "id": "sheet:pillow-agrees-on-size-and-dpi",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 2381x1684, dpi 143.99x143.99"
+        },
+        {
+          "id": "sheet:sheet-has-drawn-ink-across-the-paper",
+          "pass": true,
+          "text": "16166 dark pixels (0.40 percent), ink spans 2291x1412"
+        },
+        {
+          "id": "sheet:paper-is-opaque-not-transparent",
+          "pass": true,
+          "text": "100.0 percent of pixels have alpha above 0"
+        },
+        {
+          "id": "sheet:no-browser-console-or-page-errors",
+          "pass": true,
+          "text": "0 errors"
+        },
+        {
+          "id": "E:site-preview-canvas-is-drawn",
+          "pass": true,
+          "text": "canvas 1226x360"
+        },
+        {
+          "id": "E:site-model-is-in-the-preview",
+          "pass": true,
+          "text": "32192 model pixels, box 449,124-776,318 in 1226x360"
+        },
+        {
+          "id": "E:site-preview-canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "28 Tab presses from the top of the page"
+        },
+        {
+          "id": "E:site-preview-canvas-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "E:ax-site-preview-has-role-name-and-keyboard-description",
+          "pass": true,
+          "text": "role application; name \"Interactive 3D site preview\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home \"; focusable true"
+        },
+        {
+          "id": "E:site-arrow-left-pans",
+          "pass": true,
+          "text": "centre x 613 -> 755"
+        },
+        {
+          "id": "E:site-shift-arrow-orbits",
+          "pass": true,
+          "text": "image hash 679563866 -> 687909859"
+        },
+        {
+          "id": "E:site-home-returns-to-the-opening-view",
+          "pass": true,
+          "text": "image hash 968507285 at opening, 968507285 after Home"
+        },
+        {
+          "id": "E:site-plus-zooms-in",
+          "pass": true,
+          "text": "box area 63960 -> 147204"
+        },
+        {
+          "id": "E:site-minus-zooms-out",
+          "pass": true,
+          "text": "box area 147204 -> 63960"
+        },
+        {
+          "id": "E:site-preview-is-not-a-keyboard-trap",
+          "pass": true,
+          "text": "Tab moves focus on from the canvas"
+        },
+        {
+          "id": "E:site-mouse-drag-still-orbits",
+          "pass": true,
+          "text": "image hash 968507285 -> 703967432 after a real pointer drag"
+        },
+        {
+          "id": "E:png:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 640x480, shown 1226px wide, inside the screen true"
+        },
+        {
+          "id": "E:png:download-visualisation-is-reached-by-tab",
+          "pass": true,
+          "text": "29 Tab presses from the top of the page"
+        },
+        {
+          "id": "E:png:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "E:png:ax-link-is-named-and-focusable",
+          "pass": true,
+          "text": "{\"role\":\"link\",\"name\":\"Download visualisation\",\"description\":\"\",\"ignored\":false,\"focusable\":true,\"disabled\":false}"
+        },
+        {
+          "id": "E:png:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "site-visualisation.png, 8425 bytes, sha256 0bcb6b1b42057a6d vs provider 0bcb6b1b42057a6d"
+        },
+        {
+          "id": "E:png:pillow-reads-the-file",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 640x480"
+        },
+        {
+          "id": "E:png:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "every chunk CRC valid, 640x480"
+        },
+        {
+          "id": "E:png:file-name-matches-the-image-type",
+          "pass": true,
+          "text": "downloaded as site-visualisation.png; the bytes are a PNG file, so the name should end .png"
+        },
+        {
+          "id": "E:jpeg:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 640x480, shown 1226px wide, inside the screen true"
+        },
+        {
+          "id": "E:jpeg:download-visualisation-is-reached-by-tab",
+          "pass": true,
+          "text": "29 Tab presses from the top of the page"
+        },
+        {
+          "id": "E:jpeg:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "E:jpeg:ax-link-is-named-and-focusable",
+          "pass": true,
+          "text": "{\"role\":\"link\",\"name\":\"Download visualisation\",\"description\":\"\",\"ignored\":false,\"focusable\":true,\"disabled\":false}"
+        },
+        {
+          "id": "E:jpeg:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "site-visualisation.jpg, 23160 bytes, sha256 21513df30a9a5f58 vs provider 21513df30a9a5f58"
+        },
+        {
+          "id": "E:jpeg:pillow-reads-the-file",
+          "pass": true,
+          "text": "Pillow 12.3.0: JPEG 640x480"
+        },
+        {
+          "id": "E:jpeg:file-name-matches-the-image-type",
+          "pass": true,
+          "text": "downloaded as site-visualisation.jpg; the bytes are a JPEG file, so the name should end .jpg"
+        },
+        {
+          "id": "site:no-browser-console-or-page-errors",
+          "pass": true,
+          "text": "0 errors"
+        }
+      ],
+      "observations": [
+        {
+          "id": "D:status-after-discard",
+          "value": "announced",
+          "text": "role=status elements after Discard: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render discarded from session memory.. The app sets the sentence 'AI render discarded from session memory.' but RenderStudio.tsx only draws the status span while a camera is recorded or a render exists, so with no recorded camera it is never drawn."
+        },
+        {
+          "id": "D:focus-after-discard",
+          "value": "SECTION Latest AI render",
+          "text": "where keyboard focus is after the focused Discard button is pressed and removed (BODY means the keyboard user is sent back to the top of the page)"
+        },
+        {
+          "id": "empty:blank-sentence-for-an-empty-design",
+          "value": "reads: camera is inside the model or looking away",
+          "text": "the same sentence is shown when the design has nothing drawn at all (Press Fit does not help there); wording only"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "A0:empty-says-no-render",
+          "pass": true,
+          "text": "section reads NONE / No AI render in this session"
+        },
+        {
+          "id": "A0:no-download-image-button-when-nothing-rendered",
+          "pass": true,
+          "text": "no Download image button in the page"
+        },
+        {
+          "id": "A0:generate-button-is-disabled-and-explained",
+          "pass": true,
+          "text": "Generate unavailable is disabled with its title"
+        },
+        {
+          "id": "A0:brief-download-is-disabled-until-a-camera-is-recorded",
+          "pass": true,
+          "text": "Download local brief disabled"
+        },
+        {
+          "id": "A1:over:service-was-asked",
+          "pass": true,
+          "text": "1 request(s) reached the image service"
+        },
+        {
+          "id": "A1:over:the-tool-reported-an-error",
+          "pass": true,
+          "text": "tool results: capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:err"
+        },
+        {
+          "id": "A1:over:nothing-is-stored-or-offered",
+          "pass": true,
+          "text": "page still reads NONE with no Download image button"
+        },
+        {
+          "id": "A1:http500:service-was-asked",
+          "pass": true,
+          "text": "1 request(s) reached the image service"
+        },
+        {
+          "id": "A1:http500:the-tool-reported-an-error",
+          "pass": true,
+          "text": "tool results: capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:err"
+        },
+        {
+          "id": "A1:http500:nothing-is-stored-or-offered",
+          "pass": true,
+          "text": "page still reads NONE with no Download image button"
+        },
+        {
+          "id": "png:render-was-made",
+          "pass": true,
+          "text": "service requests 1, tool results capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:ok"
+        },
+        {
+          "id": "png:picture-has-a-text-alternative",
+          "pass": true,
+          "text": "alt \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "png:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 640x480, shown 367px wide, inside the screen true"
+        },
+        {
+          "id": "png:no-horizontal-overflow",
+          "pass": true,
+          "text": "page scroll width within 834"
+        },
+        {
+          "id": "png:says-what-it-is",
+          "pass": true,
+          "text": "AI VISUALISATION, provenance sentence and 'session memory only' on the page"
+        },
+        {
+          "id": "png:download-is-reached-by-tab",
+          "pass": true,
+          "text": "28 Tab presses from the top of the page"
+        },
+        {
+          "id": "png:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "png:enter-downloads-a-file",
+          "pass": true,
+          "text": "xray-ai-render-sheet-1.png, 8425 bytes in 107 ms"
+        },
+        {
+          "id": "png:file-name-matches-the-image-type",
+          "pass": true,
+          "text": "named xray-ai-render-sheet-1.png, expected xray-ai-render-sheet-1.png for image/png"
+        },
+        {
+          "id": "png:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "sha256 0bcb6b1b42057a6d vs provider 0bcb6b1b42057a6d"
+        },
+        {
+          "id": "png:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "every chunk CRC valid, 640x480"
+        },
+        {
+          "id": "png:scene-is-legible-in-the-pixels",
+          "pass": true,
+          "text": "70.9 percent of pixels unlike the sky, box 640x480 in 640x480"
+        },
+        {
+          "id": "png:pillow-agrees-on-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 640x480"
+        },
+        {
+          "id": "png:download-is-announced",
+          "pass": true,
+          "text": "role=status text: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render image downloaded. It is an illustration, not evidence."
+        },
+        {
+          "id": "jpeg:render-was-made",
+          "pass": true,
+          "text": "service requests 1, tool results capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:ok"
+        },
+        {
+          "id": "jpeg:picture-has-a-text-alternative",
+          "pass": true,
+          "text": "alt \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "jpeg:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 640x480, shown 367px wide, inside the screen true"
+        },
+        {
+          "id": "jpeg:no-horizontal-overflow",
+          "pass": true,
+          "text": "page scroll width within 834"
+        },
+        {
+          "id": "jpeg:says-what-it-is",
+          "pass": true,
+          "text": "AI VISUALISATION, provenance sentence and 'session memory only' on the page"
+        },
+        {
+          "id": "jpeg:download-is-reached-by-tab",
+          "pass": true,
+          "text": "28 Tab presses from the top of the page"
+        },
+        {
+          "id": "jpeg:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "jpeg:enter-downloads-a-file",
+          "pass": true,
+          "text": "xray-ai-render-sheet-1.jpg, 23160 bytes in 101 ms"
+        },
+        {
+          "id": "jpeg:file-name-matches-the-image-type",
+          "pass": true,
+          "text": "named xray-ai-render-sheet-1.jpg, expected xray-ai-render-sheet-1.jpg for image/jpeg"
+        },
+        {
+          "id": "jpeg:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "sha256 21513df30a9a5f58 vs provider 21513df30a9a5f58"
+        },
+        {
+          "id": "jpeg:pillow-reads-the-file",
+          "pass": true,
+          "text": "Pillow 12.3.0: JPEG 640x480"
+        },
+        {
+          "id": "jpeg:scene-is-legible-in-the-pixels",
+          "pass": true,
+          "text": "214711 pixels unlike the sky, box 0,0,639,479"
+        },
+        {
+          "id": "jpeg:download-is-announced",
+          "pass": true,
+          "text": "role=status text: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render image downloaded. It is an illustration, not evidence."
+        },
+        {
+          "id": "webp:render-was-made",
+          "pass": true,
+          "text": "service requests 1, tool results capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:ok"
+        },
+        {
+          "id": "webp:picture-has-a-text-alternative",
+          "pass": true,
+          "text": "alt \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "webp:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 640x480, shown 367px wide, inside the screen true"
+        },
+        {
+          "id": "webp:no-horizontal-overflow",
+          "pass": true,
+          "text": "page scroll width within 834"
+        },
+        {
+          "id": "webp:says-what-it-is",
+          "pass": true,
+          "text": "AI VISUALISATION, provenance sentence and 'session memory only' on the page"
+        },
+        {
+          "id": "webp:download-is-reached-by-tab",
+          "pass": true,
+          "text": "28 Tab presses from the top of the page"
+        },
+        {
+          "id": "webp:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "webp:space-downloads-a-file",
+          "pass": true,
+          "text": "xray-ai-render-sheet-1.webp, 8836 bytes in 106 ms"
+        },
+        {
+          "id": "webp:file-name-matches-the-image-type",
+          "pass": true,
+          "text": "named xray-ai-render-sheet-1.webp, expected xray-ai-render-sheet-1.webp for image/webp"
+        },
+        {
+          "id": "webp:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "sha256 f95ec6cb7b179b40 vs provider f95ec6cb7b179b40"
+        },
+        {
+          "id": "webp:pillow-reads-the-file",
+          "pass": true,
+          "text": "Pillow 12.3.0: WEBP 640x480"
+        },
+        {
+          "id": "webp:scene-is-legible-in-the-pixels",
+          "pass": true,
+          "text": "211948 pixels unlike the sky, box 0,0,639,479"
+        },
+        {
+          "id": "webp:download-is-announced",
+          "pass": true,
+          "text": "role=status text: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render image downloaded. It is an illustration, not evidence."
+        },
+        {
+          "id": "large:render-was-made",
+          "pass": true,
+          "text": "service requests 1, tool results capture_workspace_image:err, read_workflow_route:ok, capture_workspace_image:err, read_project_context:ok, capture_workspace_image:ok, generate_render_visualisation:ok"
+        },
+        {
+          "id": "large:picture-has-a-text-alternative",
+          "pass": true,
+          "text": "alt \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "large:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 1500x1500, shown 367px wide, inside the screen true"
+        },
+        {
+          "id": "large:no-horizontal-overflow",
+          "pass": true,
+          "text": "page scroll width within 834"
+        },
+        {
+          "id": "large:says-what-it-is",
+          "pass": true,
+          "text": "AI VISUALISATION, provenance sentence and 'session memory only' on the page"
+        },
+        {
+          "id": "large:download-is-reached-by-tab",
+          "pass": true,
+          "text": "28 Tab presses from the top of the page"
+        },
+        {
+          "id": "large:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "large:enter-downloads-a-file",
+          "pass": true,
+          "text": "xray-ai-render-sheet-1.png, 6753628 bytes in 215 ms"
+        },
+        {
+          "id": "large:file-name-matches-the-image-type",
+          "pass": true,
+          "text": "named xray-ai-render-sheet-1.png, expected xray-ai-render-sheet-1.png for image/png"
+        },
+        {
+          "id": "large:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "sha256 deb5abb2cf760638 vs provider deb5abb2cf760638"
+        },
+        {
+          "id": "large:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "every chunk CRC valid, 1500x1500"
+        },
+        {
+          "id": "large:pillow-agrees-on-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 1500x1500"
+        },
+        {
+          "id": "large:download-is-announced",
+          "pass": true,
+          "text": "role=status text: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render image downloaded. It is an illustration, not evidence."
+        },
+        {
+          "id": "C:renders-scope-found",
+          "pass": true,
+          "text": "144 accessible nodes in the Render page"
+        },
+        {
+          "id": "C:download-image-is-a-named-focusable-button",
+          "pass": true,
+          "text": "{\"role\":\"button\",\"name\":\"Download image\",\"description\":\"Download the AI render image; it is an illustration, not evidence\",\"ignored\":false,\"focusable\":true,\"disabled\":false}"
+        },
+        {
+          "id": "C:discard-is-a-named-focusable-button",
+          "pass": true,
+          "text": "{\"role\":\"button\",\"name\":\"Discard\",\"description\":\"\",\"ignored\":false,\"focusable\":true,\"disabled\":false}"
+        },
+        {
+          "id": "C:render-picture-has-an-accessible-name",
+          "pass": true,
+          "text": "image \"AI-generated visualisation of the captured 3D view\""
+        },
+        {
+          "id": "C:render-region-is-named",
+          "pass": true,
+          "text": "node named Latest AI render: region"
+        },
+        {
+          "id": "C:no-unnamed-interactive-element-on-the-render-page",
+          "pass": true,
+          "text": "22 controls, all named"
+        },
+        {
+          "id": "D:discard-is-reached-by-tab",
+          "pass": true,
+          "text": "29 Tab presses from the top"
+        },
+        {
+          "id": "D:discard-by-keyboard-removes-the-render",
+          "pass": true,
+          "text": "page reads NONE, no Download image button"
+        },
+        {
+          "id": "D:reload-leaves-no-stale-render-or-download",
+          "pass": true,
+          "text": "after a reload the page reads NONE with no Download image button (session memory only)"
+        },
+        {
+          "id": "render:no-browser-console-or-page-errors",
+          "pass": true,
+          "text": "0 errors"
+        },
+        {
+          "id": "plan-trace:canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "34 Tab presses from the top of the page"
+        },
+        {
+          "id": "plan-trace:ax-canvas-has-role-name-and-keyboard-description",
+          "pass": true,
+          "text": "role application; name \"Interactive automatic plan trace. Drag to orbit, Ctrl and scroll to zoom, and select an object to inspect its drawing source.\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits \"; focusable true"
+        },
+        {
+          "id": "plan-trace:ax-export-button-is-a-named-focusable-button",
+          "pass": true,
+          "text": "role button; name \"PNG\"; description \"Downloads this view; a restored recorded view includes its saved note\""
+        },
+        {
+          "id": "plan-trace:export-button-is-reached-by-shift-tab",
+          "pass": true,
+          "text": "1 presses back from the canvas"
+        },
+        {
+          "id": "plan-trace:export-button-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "plan-trace:download-has-the-expected-name",
+          "pass": true,
+          "text": "downloaded as Synthetic-Printed-Scale-Plan-pdf-source-model.png"
+        },
+        {
+          "id": "plan-trace:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "signature, every chunk CRC, IHDR and 832x667 pixels decode"
+        },
+        {
+          "id": "plan-trace:pillow-agrees-on-format-and-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 832x667"
+        },
+        {
+          "id": "plan-trace:png-has-the-live-canvas-width",
+          "pass": true,
+          "text": "PNG 832x667; canvas backing store 832x667"
+        },
+        {
+          "id": "plan-trace:png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 159,262-686,509; canvas box 159,262-686,509"
+        },
+        {
+          "id": "plan-trace:png-is-legible-not-blank",
+          "pass": true,
+          "text": "4739 model pixels (0.9 percent), model box 528x248"
+        },
+        {
+          "id": "plan-trace:no-footer-expected",
+          "pass": true,
+          "text": "PNG height 667 = canvas height 667"
+        },
+        {
+          "id": "plan-trace:keyboard-panning-away-leaves-a-blank-view",
+          "pass": true,
+          "text": "model box none after 90 ArrowLeft presses"
+        },
+        {
+          "id": "plan-trace:blank-view-saves-no-file-and-says-why",
+          "pass": true,
+          "text": "download refused, sentence \"The 3D view is blank, so there is nothing to save...\" on the page: true"
+        },
+        {
+          "id": "plan-trace-after-fit:export-button-is-reached-by-shift-tab",
+          "pass": true,
+          "text": "1 presses back from the canvas"
+        },
+        {
+          "id": "plan-trace-after-fit:export-button-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "plan-trace-after-fit:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "signature, every chunk CRC, IHDR and 832x667 pixels decode"
+        },
+        {
+          "id": "plan-trace-after-fit:pillow-agrees-on-format-and-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 832x667"
+        },
+        {
+          "id": "plan-trace-after-fit:png-has-the-live-canvas-width",
+          "pass": true,
+          "text": "PNG 832x667; canvas backing store 832x667"
+        },
+        {
+          "id": "plan-trace-after-fit:png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 159,262-686,509; canvas box 159,262-686,509"
+        },
+        {
+          "id": "plan-trace-after-fit:png-is-legible-not-blank",
+          "pass": true,
+          "text": "4739 model pixels (0.9 percent), model box 528x248"
+        },
+        {
+          "id": "plan-trace-after-fit:no-footer-expected",
+          "pass": true,
+          "text": "PNG height 667 = canvas height 667"
+        },
+        {
+          "id": "plan-trace:fit-brings-the-export-back-unchanged-in-size",
+          "pass": true,
+          "text": "832x667 vs 832x667"
+        },
+        {
+          "id": "design-workspace:canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "64 Tab presses from the top of the page"
+        },
+        {
+          "id": "design-workspace:ax-canvas-has-role-name-and-keyboard-description",
+          "pass": true,
+          "text": "role application; name \"Live architectural 3D model\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits \"; focusable true"
+        },
+        {
+          "id": "design-workspace:ax-export-button-is-a-named-focusable-button",
+          "pass": true,
+          "text": "role button; name \"Download design PNG\"; description \"\""
+        },
+        {
+          "id": "design-workspace:export-button-is-reached-by-tab",
+          "pass": true,
+          "text": "4 presses on from the canvas"
+        },
+        {
+          "id": "design-workspace:export-button-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "design-workspace:download-has-the-expected-name",
+          "pass": true,
+          "text": "downloaded as Courtyard-studio-demonstration-3d-view.png"
+        },
+        {
+          "id": "design-workspace:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "signature, every chunk CRC, IHDR and 583x381 pixels decode"
+        },
+        {
+          "id": "design-workspace:pillow-agrees-on-format-and-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 583x381"
+        },
+        {
+          "id": "design-workspace:png-has-the-live-canvas-width",
+          "pass": true,
+          "text": "PNG 583x381; canvas backing store 583x319"
+        },
+        {
+          "id": "design-workspace:png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 136,89-448,289; canvas box 136,89-448,289"
+        },
+        {
+          "id": "design-workspace:png-is-legible-not-blank",
+          "pass": true,
+          "text": "35050 model pixels (18.8 percent), model box 313x201"
+        },
+        {
+          "id": "design-workspace:footer-carries-text",
+          "pass": true,
+          "text": "footer 62px tall with 3231 text pixels"
+        },
+        {
+          "id": "design-workspace:keyboard-panning-away-leaves-a-blank-view",
+          "pass": true,
+          "text": "model box none after 90 ArrowLeft presses"
+        },
+        {
+          "id": "design-workspace:blank-view-saves-no-file-and-says-why",
+          "pass": true,
+          "text": "download refused, sentence \"The 3D view is blank, so there is nothing to save...\" on the page: true"
+        },
+        {
+          "id": "design-workspace-after-fit:export-button-is-reached-by-tab",
+          "pass": true,
+          "text": "4 presses on from the canvas"
+        },
+        {
+          "id": "design-workspace-after-fit:export-button-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "design-workspace-after-fit:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "signature, every chunk CRC, IHDR and 583x381 pixels decode"
+        },
+        {
+          "id": "design-workspace-after-fit:pillow-agrees-on-format-and-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 583x381"
+        },
+        {
+          "id": "design-workspace-after-fit:png-has-the-live-canvas-width",
+          "pass": true,
+          "text": "PNG 583x381; canvas backing store 583x319"
+        },
+        {
+          "id": "design-workspace-after-fit:png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 136,89-448,289; canvas box 136,89-448,289"
+        },
+        {
+          "id": "design-workspace-after-fit:png-is-legible-not-blank",
+          "pass": true,
+          "text": "35050 model pixels (18.8 percent), model box 313x201"
+        },
+        {
+          "id": "design-workspace-after-fit:footer-carries-text",
+          "pass": true,
+          "text": "footer 62px tall with 3231 text pixels"
+        },
+        {
+          "id": "design-workspace:fit-brings-the-export-back-unchanged-in-size",
+          "pass": true,
+          "text": "583x381 vs 583x381"
+        },
+        {
+          "id": "design-workspace-after-reload:export-button-is-reached-by-tab",
+          "pass": true,
+          "text": "4 presses on from the canvas"
+        },
+        {
+          "id": "design-workspace-after-reload:export-button-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "design-workspace-after-reload:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "signature, every chunk CRC, IHDR and 583x381 pixels decode"
+        },
+        {
+          "id": "design-workspace-after-reload:pillow-agrees-on-format-and-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 583x381"
+        },
+        {
+          "id": "design-workspace-after-reload:png-has-the-live-canvas-width",
+          "pass": true,
+          "text": "PNG 583x381; canvas backing store 583x319"
+        },
+        {
+          "id": "design-workspace-after-reload:png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 136,89-448,289; canvas box 136,89-448,289"
+        },
+        {
+          "id": "design-workspace-after-reload:png-is-legible-not-blank",
+          "pass": true,
+          "text": "35050 model pixels (18.8 percent), model box 313x201"
+        },
+        {
+          "id": "design-workspace-after-reload:footer-carries-text",
+          "pass": true,
+          "text": "footer 62px tall with 3231 text pixels"
+        },
+        {
+          "id": "design-workspace:reload-keeps-the-design-and-the-export",
+          "pass": true,
+          "text": "after a reload: PNG 583x381"
+        },
+        {
+          "id": "authored-in-visualise:canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "36 Tab presses from the top of the page"
+        },
+        {
+          "id": "authored-in-visualise:ax-canvas-has-role-name-and-keyboard-description",
+          "pass": true,
+          "text": "role application; name \"Interactive source building model\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits \"; focusable true"
+        },
+        {
+          "id": "authored-in-visualise:ax-export-button-is-a-named-focusable-button",
+          "pass": true,
+          "text": "role button; name \"Download model PNG\"; description \"\""
+        },
+        {
+          "id": "authored-in-visualise:export-button-is-reached-by-tab",
+          "pass": true,
+          "text": "13 presses on from the canvas"
+        },
+        {
+          "id": "authored-in-visualise:export-button-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "authored-in-visualise:download-has-the-expected-name",
+          "pass": true,
+          "text": "downloaded as Designed model (no source drawing)-reconstruction.png"
+        },
+        {
+          "id": "authored-in-visualise:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "signature, every chunk CRC, IHDR and 834x426 pixels decode"
+        },
+        {
+          "id": "authored-in-visualise:pillow-agrees-on-format-and-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 834x426"
+        },
+        {
+          "id": "authored-in-visualise:png-has-the-live-canvas-width",
+          "pass": true,
+          "text": "PNG 834x426; canvas backing store 834x360"
+        },
+        {
+          "id": "authored-in-visualise:png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 244,101-591,323; canvas box 244,101-591,323"
+        },
+        {
+          "id": "authored-in-visualise:png-is-legible-not-blank",
+          "pass": true,
+          "text": "41905 model pixels (14.0 percent), model box 348x223"
+        },
+        {
+          "id": "authored-in-visualise:footer-carries-text",
+          "pass": true,
+          "text": "footer 66px tall with 4337 text pixels"
+        },
+        {
+          "id": "authored-in-visualise:keyboard-panning-away-leaves-a-blank-view",
+          "pass": true,
+          "text": "model box none after 90 ArrowLeft presses"
+        },
+        {
+          "id": "authored-in-visualise:blank-view-saves-no-file-and-says-why",
+          "pass": true,
+          "text": "download refused, sentence \"The 3D view is blank, so there is nothing to save...\" on the page: true"
+        },
+        {
+          "id": "authored-in-visualise-after-fit:export-button-is-reached-by-tab",
+          "pass": true,
+          "text": "13 presses on from the canvas"
+        },
+        {
+          "id": "authored-in-visualise-after-fit:export-button-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "authored-in-visualise-after-fit:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "signature, every chunk CRC, IHDR and 834x426 pixels decode"
+        },
+        {
+          "id": "authored-in-visualise-after-fit:pillow-agrees-on-format-and-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 834x426"
+        },
+        {
+          "id": "authored-in-visualise-after-fit:png-has-the-live-canvas-width",
+          "pass": true,
+          "text": "PNG 834x426; canvas backing store 834x360"
+        },
+        {
+          "id": "authored-in-visualise-after-fit:png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 244,101-591,323; canvas box 244,101-591,323"
+        },
+        {
+          "id": "authored-in-visualise-after-fit:png-is-legible-not-blank",
+          "pass": true,
+          "text": "41905 model pixels (14.0 percent), model box 348x223"
+        },
+        {
+          "id": "authored-in-visualise-after-fit:footer-carries-text",
+          "pass": true,
+          "text": "footer 66px tall with 4337 text pixels"
+        },
+        {
+          "id": "authored-in-visualise:fit-brings-the-export-back-unchanged-in-size",
+          "pass": true,
+          "text": "834x426 vs 834x426"
+        },
+        {
+          "id": "design-workspace-dpr2:export-button-is-reached-by-tab",
+          "pass": true,
+          "text": "4 presses on from the canvas"
+        },
+        {
+          "id": "design-workspace-dpr2:export-button-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "design-workspace-dpr2:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "signature, every chunk CRC, IHDR and 1166x762 pixels decode"
+        },
+        {
+          "id": "design-workspace-dpr2:pillow-agrees-on-format-and-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 1166x762"
+        },
+        {
+          "id": "design-workspace-dpr2:png-has-the-live-canvas-width",
+          "pass": true,
+          "text": "PNG 1166x762; canvas backing store 1166x638"
+        },
+        {
+          "id": "design-workspace-dpr2:png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 272,179-897,580; canvas box 272,179-897,580"
+        },
+        {
+          "id": "design-workspace-dpr2:png-is-legible-not-blank",
+          "pass": true,
+          "text": "139958 model pixels (18.8 percent), model box 626x402"
+        },
+        {
+          "id": "design-workspace-dpr2:footer-carries-text",
+          "pass": true,
+          "text": "footer 124px tall with 10171 text pixels"
+        },
+        {
+          "id": "design-workspace-dpr2:canvas-has-more-pixels-than-css-pixels",
+          "pass": true,
+          "text": "canvas 1166x638 for 583x319 css pixels at scale 2"
+        },
+        {
+          "id": "design-workspace-dpr2:file-size-is-reasonable",
+          "pass": true,
+          "text": "0.26 MB for 1166x762"
+        },
+        {
+          "id": "design-workspace-dpr3:export-button-is-reached-by-tab",
+          "pass": true,
+          "text": "4 presses on from the canvas"
+        },
+        {
+          "id": "design-workspace-dpr3:export-button-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "design-workspace-dpr3:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "signature, every chunk CRC, IHDR and 1166x762 pixels decode"
+        },
+        {
+          "id": "design-workspace-dpr3:pillow-agrees-on-format-and-size",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 1166x762"
+        },
+        {
+          "id": "design-workspace-dpr3:png-has-the-live-canvas-width",
+          "pass": true,
+          "text": "PNG 1166x762; canvas backing store 1166x638"
+        },
+        {
+          "id": "design-workspace-dpr3:png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 272,179-897,580; canvas box 272,179-897,580"
+        },
+        {
+          "id": "design-workspace-dpr3:png-is-legible-not-blank",
+          "pass": true,
+          "text": "139958 model pixels (18.8 percent), model box 626x402"
+        },
+        {
+          "id": "design-workspace-dpr3:footer-carries-text",
+          "pass": true,
+          "text": "footer 124px tall with 10171 text pixels"
+        },
+        {
+          "id": "design-workspace-dpr3:canvas-has-more-pixels-than-css-pixels",
+          "pass": true,
+          "text": "canvas 1166x638 for 583x319 css pixels at scale 3"
+        },
+        {
+          "id": "design-workspace-dpr3:file-size-is-reasonable",
+          "pass": true,
+          "text": "0.26 MB for 1166x762"
+        },
+        {
+          "id": "empty:visualise-says-what-to-do-and-offers-no-export",
+          "pass": true,
+          "text": "PNG controls on the screen: 0; message present true"
+        },
+        {
+          "id": "empty:design-with-nothing-drawn-saves-no-file-and-says-so",
+          "pass": true,
+          "text": "download started false; sentence on the page true"
+        },
+        {
+          "id": "export3d:no-browser-console-or-page-errors",
+          "pass": true,
+          "text": "0 errors"
+        },
+        {
+          "id": "sheet:ax-export-button-is-a-named-focusable-button",
+          "pass": true,
+          "text": "role button; name \"Export sheet PNG\"; description \"A sheet-sized PNG at up to 144 dpi, capped at 16 megapixels.\""
+        },
+        {
+          "id": "sheet:ax-sheet-has-a-name",
+          "pass": true,
+          "text": "image \"Scaled architectural drawing sheet\""
+        },
+        {
+          "id": "sheet:export-is-reached-by-tab",
+          "pass": true,
+          "text": "55 Tab presses from the top of the page"
+        },
+        {
+          "id": "sheet:export-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "sheet:file-is-named-for-the-sheet",
+          "pass": true,
+          "text": "downloaded as xray-A-101.png"
+        },
+        {
+          "id": "sheet:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "every chunk CRC valid, 2381x1684, 44 chunks"
+        },
+        {
+          "id": "sheet:sheet-size-is-A3-at-about-144-dpi",
+          "pass": true,
+          "text": "2381x1684 (A3 landscape 420 x 297 mm at 144 dpi is 2381 x 1684)"
+        },
+        {
+          "id": "sheet:pillow-agrees-on-size-and-dpi",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 2381x1684, dpi 143.99x143.99"
+        },
+        {
+          "id": "sheet:sheet-has-drawn-ink-across-the-paper",
+          "pass": true,
+          "text": "16166 dark pixels (0.40 percent), ink spans 2291x1412"
+        },
+        {
+          "id": "sheet:paper-is-opaque-not-transparent",
+          "pass": true,
+          "text": "100.0 percent of pixels have alpha above 0"
+        },
+        {
+          "id": "sheet:no-browser-console-or-page-errors",
+          "pass": true,
+          "text": "0 errors"
+        },
+        {
+          "id": "E:site-preview-canvas-is-drawn",
+          "pass": true,
+          "text": "canvas 780x360"
+        },
+        {
+          "id": "E:site-model-is-in-the-preview",
+          "pass": true,
+          "text": "32192 model pixels, box 226,124-553,318 in 780x360"
+        },
+        {
+          "id": "E:site-preview-canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "28 Tab presses from the top of the page"
+        },
+        {
+          "id": "E:site-preview-canvas-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "E:ax-site-preview-has-role-name-and-keyboard-description",
+          "pass": true,
+          "text": "role application; name \"Interactive 3D site preview\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home \"; focusable true"
+        },
+        {
+          "id": "E:site-arrow-left-pans",
+          "pass": true,
+          "text": "centre x 390 -> 532"
+        },
+        {
+          "id": "E:site-shift-arrow-orbits",
+          "pass": true,
+          "text": "image hash 469714313 -> 843733195"
+        },
+        {
+          "id": "E:site-home-returns-to-the-opening-view",
+          "pass": true,
+          "text": "image hash 451301278 at opening, 451301278 after Home"
+        },
+        {
+          "id": "E:site-plus-zooms-in",
+          "pass": true,
+          "text": "box area 63960 -> 147204"
+        },
+        {
+          "id": "E:site-minus-zooms-out",
+          "pass": true,
+          "text": "box area 147204 -> 63960"
+        },
+        {
+          "id": "E:site-preview-is-not-a-keyboard-trap",
+          "pass": true,
+          "text": "Tab moves focus on from the canvas"
+        },
+        {
+          "id": "E:site-mouse-drag-still-orbits",
+          "pass": true,
+          "text": "image hash 451301278 -> 212627240 after a real pointer drag"
+        },
+        {
+          "id": "E:png:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 640x480, shown 780px wide, inside the screen true"
+        },
+        {
+          "id": "E:png:download-visualisation-is-reached-by-tab",
+          "pass": true,
+          "text": "29 Tab presses from the top of the page"
+        },
+        {
+          "id": "E:png:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "E:png:ax-link-is-named-and-focusable",
+          "pass": true,
+          "text": "{\"role\":\"link\",\"name\":\"Download visualisation\",\"description\":\"\",\"ignored\":false,\"focusable\":true,\"disabled\":false}"
+        },
+        {
+          "id": "E:png:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "site-visualisation.png, 8425 bytes, sha256 0bcb6b1b42057a6d vs provider 0bcb6b1b42057a6d"
+        },
+        {
+          "id": "E:png:pillow-reads-the-file",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 640x480"
+        },
+        {
+          "id": "E:png:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "every chunk CRC valid, 640x480"
+        },
+        {
+          "id": "E:png:file-name-matches-the-image-type",
+          "pass": true,
+          "text": "downloaded as site-visualisation.png; the bytes are a PNG file, so the name should end .png"
+        },
+        {
+          "id": "E:jpeg:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 640x480, shown 780px wide, inside the screen true"
+        },
+        {
+          "id": "E:jpeg:download-visualisation-is-reached-by-tab",
+          "pass": true,
+          "text": "29 Tab presses from the top of the page"
+        },
+        {
+          "id": "E:jpeg:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "E:jpeg:ax-link-is-named-and-focusable",
+          "pass": true,
+          "text": "{\"role\":\"link\",\"name\":\"Download visualisation\",\"description\":\"\",\"ignored\":false,\"focusable\":true,\"disabled\":false}"
+        },
+        {
+          "id": "E:jpeg:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "site-visualisation.jpg, 23160 bytes, sha256 21513df30a9a5f58 vs provider 21513df30a9a5f58"
+        },
+        {
+          "id": "E:jpeg:pillow-reads-the-file",
+          "pass": true,
+          "text": "Pillow 12.3.0: JPEG 640x480"
+        },
+        {
+          "id": "E:jpeg:file-name-matches-the-image-type",
+          "pass": true,
+          "text": "downloaded as site-visualisation.jpg; the bytes are a JPEG file, so the name should end .jpg"
+        },
+        {
+          "id": "site:no-browser-console-or-page-errors",
+          "pass": true,
+          "text": "0 errors"
+        }
+      ],
+      "observations": [
+        {
+          "id": "D:status-after-discard",
+          "value": "announced",
+          "text": "role=status elements after Discard: Saved on this device | No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see. | AI render discarded from session memory.. The app sets the sentence 'AI render discarded from session memory.' but RenderStudio.tsx only draws the status span while a camera is recorded or a render exists, so with no recorded camera it is never drawn."
+        },
+        {
+          "id": "D:focus-after-discard",
+          "value": "SECTION Latest AI render",
+          "text": "where keyboard focus is after the focused Discard button is pressed and removed (BODY means the keyboard user is sent back to the top of the page)"
+        },
+        {
+          "id": "empty:blank-sentence-for-an-empty-design",
+          "value": "reads: camera is inside the model or looking away",
+          "text": "the same sentence is shown when the design has nothing drawn at all (Press Fit does not help there); wording only"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Visualise > Renders with no AI render",
+      "file": "runs/desktop-1280x800/render-render-empty.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 99200,
+      "sha256": "3b4b6d61aba5f239b4255dd354fcff9b8d76b418f49bc8840be39aa3d439188f"
+    },
+    {
+      "kind": "Renders after a refused (too large) and a failed (500) service answer: still nothing stored",
+      "file": "runs/desktop-1280x800/render-render-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 99154,
+      "sha256": "360deae2605bbdfe264501ac6d0952fc104f87aef5bc3cf59f0f7c4effa4fddf"
+    },
+    {
+      "kind": "Visualise > Renders with an AI render present (png)",
+      "file": "runs/desktop-1280x800/render-render-present-png.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 101418,
+      "sha256": "4fb872b067f7ec57b99fb4ba89487c0feefb61f4f684e80cf6c1012557edf696"
+    },
+    {
+      "kind": "the Download image button has keyboard focus (png)",
+      "file": "runs/desktop-1280x800/render-render-download-focused-png.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 71032,
+      "sha256": "f04ec2b4bbc4d167c62b5792021dda2ac1241d9c622d763df0b8f802adf8a04f"
+    },
+    {
+      "kind": "Visualise > Renders with an AI render present (jpeg)",
+      "file": "runs/desktop-1280x800/render-render-present-jpeg.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 101424,
+      "sha256": "ffa41b5dfb6504cb30999fe19437d32ef47b0f1ce123177ca1e3fc6cc3c5beaf"
+    },
+    {
+      "kind": "the Download image button has keyboard focus (jpeg)",
+      "file": "runs/desktop-1280x800/render-render-download-focused-jpeg.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 75457,
+      "sha256": "14712f51810527f989defe2166f0bb762e49dc4c2a65bbe7b2685613236e46a7"
+    },
+    {
+      "kind": "Visualise > Renders with an AI render present (webp)",
+      "file": "runs/desktop-1280x800/render-render-present-webp.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 101270,
+      "sha256": "60720a1ccf8a1cb7e59c72c470da823312c2cbbc1d8e04a31eb8c356477bc832"
+    },
+    {
+      "kind": "the Download image button has keyboard focus (webp)",
+      "file": "runs/desktop-1280x800/render-render-download-focused-webp.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 76052,
+      "sha256": "66ad4ce6ea49414518ce72bdaa0c8e7aa05a2c8c0b439679b8169bcc3fbfb419"
+    },
+    {
+      "kind": "Visualise > Renders with an AI render present (large)",
+      "file": "runs/desktop-1280x800/render-render-present-large.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 101264,
+      "sha256": "a8eee1b2502e16c070023b2f6993b7fc17b36ad480c8f4af5d4cc39824401cba"
+    },
+    {
+      "kind": "the Download image button has keyboard focus (large)",
+      "file": "runs/desktop-1280x800/render-render-download-focused-large.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 304406,
+      "sha256": "d329b71ef91b99ca76203c78a2730f051703b10311194720045261e3a977dc0a"
+    },
+    {
+      "kind": "after Discard by keyboard",
+      "file": "runs/desktop-1280x800/render-render-discarded.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 78760,
+      "sha256": "f85c2a3a472d04caeda96cff5dd55df0bb6039f04cde8fd4b1de450756649d30"
+    },
+    {
+      "kind": "Renders after a reload",
+      "file": "runs/desktop-1280x800/render-render-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 99237,
+      "sha256": "2b451cb49eaa115c35795989a803f4b5c2545aa434f270f695761a5e2371d84c"
+    },
+    {
+      "kind": "traced synthetic plan (Visualise): canvas has keyboard focus",
+      "file": "runs/desktop-1280x800/export3d-plan-trace-canvas-focused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 88831,
+      "sha256": "6eee73146a4558e5eb4e609f64f0a939635b5e1eff57d6177065ee0fe6c02ffb"
+    },
+    {
+      "kind": "traced synthetic plan (Visualise): blank view refused with a sentence",
+      "file": "runs/desktop-1280x800/export3d-plan-trace-blank-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 59309,
+      "sha256": "4edc93f0698b769da559112acf2ddee0d1285ef45980d8086798405527ae268a"
+    },
+    {
+      "kind": "demonstration design (Design workspace): canvas has keyboard focus",
+      "file": "runs/desktop-1280x800/export3d-design-workspace-canvas-focused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 155159,
+      "sha256": "e465a68f7267af62bff3282da48a4374397db5aeb52a7234852a40cdcfd4a20c"
+    },
+    {
+      "kind": "demonstration design (Design workspace): blank view refused with a sentence",
+      "file": "runs/desktop-1280x800/export3d-design-workspace-blank-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112317,
+      "sha256": "2d2832b9f7d61f7bdf7a521ce88ddb8a2fe6502857c0674c739ba5f7ba3a9bfe"
+    },
+    {
+      "kind": "authored design (Visualise): canvas has keyboard focus",
+      "file": "runs/desktop-1280x800/export3d-authored-in-visualise-canvas-focused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 163150,
+      "sha256": "e9e0d314826b5784ab502b58e81d1657b90cbc1e88a13edcd1bfa772a7671187"
+    },
+    {
+      "kind": "authored design (Visualise): blank view refused with a sentence",
+      "file": "runs/desktop-1280x800/export3d-authored-in-visualise-blank-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129324,
+      "sha256": "ac97b555f64af1845caffac8b2f1652e32e77d098ea3a8ee53de547e5ab32d0f"
+    },
+    {
+      "kind": "Design 3D view canvas at device scale 2 (element capture)",
+      "file": "runs/desktop-1280x800/export3d-design-workspace-dpr2.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 159714,
+      "sha256": "c9538a81bc846a044c282c28ed3b59e1b8208b2d4d4a619f79c454ca17f39eb2"
+    },
+    {
+      "kind": "Design 3D view canvas at device scale 3 (element capture)",
+      "file": "runs/desktop-1280x800/export3d-design-workspace-dpr3.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 316147,
+      "sha256": "98751f5fedae8d743856fd11e04d2cce752167e5ff510501d7640e8e2934b9a8"
+    },
+    {
+      "kind": "Visualise with no drawing",
+      "file": "runs/desktop-1280x800/export3d-empty-visualise.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 48091,
+      "sha256": "1d3a92f3bf146f9ec19a9dea46182694092683625410f0bb413df540f2106c41"
+    },
+    {
+      "kind": "Design workspace with nothing drawn: export refused",
+      "file": "runs/desktop-1280x800/export3d-empty-design.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 100656,
+      "sha256": "c2f59c1233b3598287c61fd908a810de36a0abe01221019a9fcf73d59499c6c3"
+    },
+    {
+      "kind": "Export sheet PNG has keyboard focus",
+      "file": "runs/desktop-1280x800/sheet-export-focused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 71857,
+      "sha256": "d47579478ca77c18dbd9b4f307a66d8d7163b571ce3510c20f8a8a3c5c59a3d2"
+    },
+    {
+      "kind": "the imported synthetic site in its 3D preview",
+      "file": "runs/desktop-1280x800/site-site-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 56806,
+      "sha256": "50b5313f597f8a1c7a5989af2f0ca73bf632f86ae8b0b50f5ee7b993314b9da8"
+    },
+    {
+      "kind": "the site preview canvas has keyboard focus",
+      "file": "runs/desktop-1280x800/site-site-preview-focused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 59881,
+      "sha256": "d43a3f3edea9489a86aae3bec792eda71a72648801ed80b9c6e2a07a833fbdec"
+    },
+    {
+      "kind": "the AI visualisation of the imported site (png)",
+      "file": "runs/desktop-1280x800/site-site-visualisation-png.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 56822,
+      "sha256": "b4ff0f3f8dc43ad25ba76aeed83295e48c9e990b19c16c08b4ba75c9fc1ec3aa"
+    },
+    {
+      "kind": "the AI visualisation of the imported site (jpeg)",
+      "file": "runs/desktop-1280x800/site-site-visualisation-jpeg.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 56875,
+      "sha256": "2a80af3e90048ea4eb55198d8e6a7f24c3f0b3c8a5bf29959cfe33e0d341ca85"
+    },
+    {
+      "kind": "Visualise > Renders with no AI render",
+      "file": "runs/tablet-834x1112/render-render-empty.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120797,
+      "sha256": "239559783c9a815055107d6350dde9191337e1928a82bae4d7e3c1df2a3499b0"
+    },
+    {
+      "kind": "Renders after a refused (too large) and a failed (500) service answer: still nothing stored",
+      "file": "runs/tablet-834x1112/render-render-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120781,
+      "sha256": "a3237f3a391532aa202ac6509f36f17b1b7cb71d8bf6c96515255a53267af250"
+    },
+    {
+      "kind": "Visualise > Renders with an AI render present (png)",
+      "file": "runs/tablet-834x1112/render-render-present-png.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108877,
+      "sha256": "afef6813a4fca8a94fd7e3cb2c9cbdf044aa5aff912911245134555966a99625"
+    },
+    {
+      "kind": "the Download image button has keyboard focus (png)",
+      "file": "runs/tablet-834x1112/render-render-download-focused-png.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 86855,
+      "sha256": "79768db592a43d983b7ded9406fcb8f03b2b693bc98bd6e9cc5058ba5dc93749"
+    },
+    {
+      "kind": "Visualise > Renders with an AI render present (jpeg)",
+      "file": "runs/tablet-834x1112/render-render-present-jpeg.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 132241,
+      "sha256": "2dae0210f637231e43cb46033d3fe8349bb13aa0b4a171480b339619a4894255"
+    },
+    {
+      "kind": "the Download image button has keyboard focus (jpeg)",
+      "file": "runs/tablet-834x1112/render-render-download-focused-jpeg.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 111875,
+      "sha256": "ff298b0c20d9356b2e135bca286c1294f5ca3dde9befb64b83e0a400c47b4ff9"
+    },
+    {
+      "kind": "Visualise > Renders with an AI render present (webp)",
+      "file": "runs/tablet-834x1112/render-render-present-webp.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 125577,
+      "sha256": "be56d9fd3411e999ed0707cb3394822dcc0acaf2b04859d29b914a41d181cf20"
+    },
+    {
+      "kind": "the Download image button has keyboard focus (webp)",
+      "file": "runs/tablet-834x1112/render-render-download-focused-webp.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 104885,
+      "sha256": "b9d0cb45ce2b65502c0eeb550589fc151c277c75a5c60724a5c1031deb15ae2c"
+    },
+    {
+      "kind": "Visualise > Renders with an AI render present (large)",
+      "file": "runs/tablet-834x1112/render-render-present-large.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 293836,
+      "sha256": "20d77215af936579ca3340b73a790393f59b224dc6dc11127bbcb363266e671f"
+    },
+    {
+      "kind": "the Download image button has keyboard focus (large)",
+      "file": "runs/tablet-834x1112/render-render-download-focused-large.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 375794,
+      "sha256": "02606efc0b8de989760932044a2f4bc0185981902daf73c0c9124062128ee92b"
+    },
+    {
+      "kind": "after Discard by keyboard",
+      "file": "runs/tablet-834x1112/render-render-discarded.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120372,
+      "sha256": "256aceb112c4fc67ac87de157ec375e0b3bacfe4d6bf35a74607ece1343a4010"
+    },
+    {
+      "kind": "Renders after a reload",
+      "file": "runs/tablet-834x1112/render-render-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120859,
+      "sha256": "b3889da33c55710dfc3bb61a83a7ea7fe04164181350cacce0e6bd759ae761b3"
+    },
+    {
+      "kind": "traced synthetic plan (Visualise): canvas has keyboard focus",
+      "file": "runs/tablet-834x1112/export3d-plan-trace-canvas-focused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108382,
+      "sha256": "e49ca220c723047b9439868cc71935fad10bd087014d9ea0d2bcc689a11cf169"
+    },
+    {
+      "kind": "traced synthetic plan (Visualise): blank view refused with a sentence",
+      "file": "runs/tablet-834x1112/export3d-plan-trace-blank-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 63481,
+      "sha256": "61825d4105897d790f1363953bca327eb656daf3267843b87559f09dc8ecb3aa"
+    },
+    {
+      "kind": "demonstration design (Design workspace): canvas has keyboard focus",
+      "file": "runs/tablet-834x1112/export3d-design-workspace-canvas-focused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 140105,
+      "sha256": "4966710edb7cedb503eebef7f13f3b6702097e00308db01e8fe8d54cac4405b4"
+    },
+    {
+      "kind": "demonstration design (Design workspace): blank view refused with a sentence",
+      "file": "runs/tablet-834x1112/export3d-design-workspace-blank-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105892,
+      "sha256": "d869a91e7f7a67365abbf8eb96f61fc14a6c7c83fe0cf53aab1eb1f5def02aee"
+    },
+    {
+      "kind": "authored design (Visualise): canvas has keyboard focus",
+      "file": "runs/tablet-834x1112/export3d-authored-in-visualise-canvas-focused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 157205,
+      "sha256": "0938ea1064b5edc36628b259f564e9ba8fcc6e4361318d038a0b015834dacdd4"
+    },
+    {
+      "kind": "authored design (Visualise): blank view refused with a sentence",
+      "file": "runs/tablet-834x1112/export3d-authored-in-visualise-blank-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 116465,
+      "sha256": "c2c765f2625ba08fd7615988b01e17e474fadd09f4598f03bf3acbfa22f272b0"
+    },
+    {
+      "kind": "Design 3D view canvas at device scale 2 (element capture)",
+      "file": "runs/tablet-834x1112/export3d-design-workspace-dpr2.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 159295,
+      "sha256": "55c2ed90b1bd605fee6f81eb6fa9c51d2ead3e7b6421e862fb0775711a753817"
+    },
+    {
+      "kind": "Design 3D view canvas at device scale 3 (element capture)",
+      "file": "runs/tablet-834x1112/export3d-design-workspace-dpr3.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 286829,
+      "sha256": "7606f93d6d322d30d5b87b7f1bc14f6a12bd6b2ae3ac40dd57a6997bc8e3cef1"
+    },
+    {
+      "kind": "Visualise with no drawing",
+      "file": "runs/tablet-834x1112/export3d-empty-visualise.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 46285,
+      "sha256": "350b890879926f581abe085fa13a90ea25610560b66d88a2643eac85ef4e2154"
+    },
+    {
+      "kind": "Design workspace with nothing drawn: export refused",
+      "file": "runs/tablet-834x1112/export3d-empty-design.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 94662,
+      "sha256": "5fb1a6867ad7ab5076964d4287cf0f15a1df59a26443c6ed0dc2940a8982d04d"
+    },
+    {
+      "kind": "Export sheet PNG has keyboard focus",
+      "file": "runs/tablet-834x1112/sheet-export-focused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93892,
+      "sha256": "19373a0d8726489ecb9e2bbb48ae1e237a7a057d3146fa13a709939997540b85"
+    },
+    {
+      "kind": "the imported synthetic site in its 3D preview",
+      "file": "runs/tablet-834x1112/site-site-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 91000,
+      "sha256": "b2f8eafa023a73ee2b4653e2f4e9f126ffe72623f7347df489efb677c2b2ea2f"
+    },
+    {
+      "kind": "the site preview canvas has keyboard focus",
+      "file": "runs/tablet-834x1112/site-site-preview-focused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93759,
+      "sha256": "19770285a863ef5d761051e5cfddf80af2b5819eb25b3a570bd5c333d53fc19d"
+    },
+    {
+      "kind": "the AI visualisation of the imported site (png)",
+      "file": "runs/tablet-834x1112/site-site-visualisation-png.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 68796,
+      "sha256": "dea9ddf61cda25c8b3a129ec87cb955c63b6690ddf05814ebf752351e933223c"
+    },
+    {
+      "kind": "the AI visualisation of the imported site (jpeg)",
+      "file": "runs/tablet-834x1112/site-site-visualisation-jpeg.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 138538,
+      "sha256": "5e0dd690e9887313c503f69f365dfded5045ea366d999c3ddc02eed29e758b51"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "summary": {
+    "total": 426,
+    "failed": 0,
+    "byViewport": {
+      "desktop-1280x800": {
+        "total": 213,
+        "failed": []
+      },
+      "tablet-834x1112": {
+        "total": 213,
+        "failed": []
+      }
+    }
+  },
+  "finishedAt": "2026-11-10T14:40:45.117Z"
+}

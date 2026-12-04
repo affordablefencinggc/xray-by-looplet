@@ -1,0 +1,1139 @@
+{
+  "schema": "xray.d11.review-and-uncertainty/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "red",
+  "startedAt": "2026-11-10T14:54:26.004Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "pdf": {
+      "path": "proof/growth/2026-11-10-d11-review-and-uncertainty/fixtures/synthetic-review-5-page.pdf",
+      "sha256": "1013aed744a286c79dd4d58304e9297a2c985a56d1ce6c2f79b4f80418beb83e"
+    }
+  },
+  "source": {
+    "commit": "2b4867d78f55d4972a79f73b8db75afb79f112c5",
+    "subject": "Merge integration tip into feature/proof-d11-review-1110",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic five-page review set",
+          "steps": [
+            {
+              "id": "five-generic-names-and-no-suggestion-before",
+              "pass": true,
+              "text": "names [\"Sheet 1\",\"Sheet 2\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]; suggestion lines 0"
+            },
+            {
+              "id": "the-summary-counts-each-kind-and-renames-nothing",
+              "pass": false,
+              "text": "status: 4 of 5 pages have a suggested name: 2 from their printed text, 2 read by OCR from a scanned page image. Nothing was renamed. (3.4 s)"
+            },
+            {
+              "id": "names-are-unchanged-after-suggesting",
+              "pass": true,
+              "text": "names [\"Sheet 1\",\"Sheet 2\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]"
+            },
+            {
+              "id": "page-1-page-text-suggestion-labelled-not-confirmed-without-a-confidence",
+              "pass": true,
+              "text": "page 1 reads: Suggested name from the page text (not confirmed): A-101 GROUND FLOOR PLAN Accept Edit first Ignore"
+            },
+            {
+              "id": "page-2-scan-read-by-ocr-labelled-not-confirmed-with-its-confidence",
+              "pass": true,
+              "text": "page 2 reads: Suggested name read by OCR from the page image (not confirmed, OCR confidence 94%): A-102 SITE PLAN Accept Edit first Ignore"
+            },
+            {
+              "id": "page-3-linework-only-says-ocr-found-no-text",
+              "pass": true,
+              "text": "page 3 reads: No suggested name: OCR found no text on the page image."
+            },
+            {
+              "id": "page-4-degraded-scan-unsure-text-is-not-offered-and-the-page-says-so",
+              "pass": false,
+              "text": "page 4 reads: Suggested name read by OCR from the page image (not confirmed, OCR confidence 19%): oe oe ee os ae me jie ee Pe oF a oo Accept Edit first Ignore"
+            },
+            {
+              "id": "page-5-page-text-suggestion-labelled-not-confirmed",
+              "pass": true,
+              "text": "page 5 reads: Suggested name from the page text (not confirmed): A-105 SECTIONS Accept Edit first Ignore"
+            },
+            {
+              "id": "each-suggestion-offers-accept-edit-first-ignore-and-a-page-without-one-offers-nothing",
+              "pass": false,
+              "text": "1:Accept/Edit first/Ignore 2:Accept/Edit first/Ignore 3: 4:Accept/Edit first/Ignore 5:Accept/Edit first/Ignore"
+            },
+            {
+              "id": "every-page-line-is-fully-visible-in-a-viewport-capture",
+              "pass": true,
+              "text": "pages seen: 1, 2, 3, 4, 5 in 3 captures"
+            },
+            {
+              "id": "ignore-drops-the-page-5-suggestion-renames-nothing-and-saves-nothing",
+              "pass": true,
+              "text": "page 5 suggestion lines 0; page 5 name Sheet 5; saved sheet register unchanged true (0 chars before, 0 after); status: 4 of 5 pages have a suggested name: 2 from their printed text, 2 read by OCR from a scanned page image. Nothing was renamed."
+            },
+            {
+              "id": "edit-first-opens-the-rename-form-holding-the-ocr-text",
+              "pass": true,
+              "text": "form opened on page 2 holding \"A-102 SITE PLAN\"; the OCR suggestion read \"A-102 SITE PLAN\"; name still Sheet 2"
+            },
+            {
+              "id": "edit-first-saves-the-persons-own-wording",
+              "pass": true,
+              "text": "page 2 is named \"A-102 SITE PLAN - CHECKED\""
+            },
+            {
+              "id": "accept-renames-page-1-to-its-suggestion",
+              "pass": true,
+              "text": "page 1 is named \"A-101 GROUND FLOOR PLAN\"; its suggestion lines 0; saved sheet register now 811 chars, names [\"A-101 GROUND FLOOR PLAN\",\"A-102 SITE PLAN - CHECKED\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]; status: Sheet organisation saved."
+            },
+            {
+              "id": "names-survive-a-reload-and-suggestions-are-not-kept",
+              "pass": true,
+              "text": "after reload: [\"A-101 GROUND FLOOR PLAN\",\"A-102 SITE PLAN - CHECKED\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]; suggestion lines 0"
+            },
+            {
+              "id": "every-request-while-reading-stays-on-this-app-and-the-ocr-data-is-the-apps-own",
+              "pass": true,
+              "text": "7 requests; to this app: [\"/node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs\",\"/@vite/client\",\"/node_modules/vite/dist/client/env.mjs\",\"/node_modules/.vite/deps/tesseract__js.js\",\"/ocr/worker.min.js\",\"/ocr/tesseract-core-relaxedsimd-lstm.wasm.js\",\"/ocr/eng.traineddata\"]; to other hosts: []"
+            }
+          ],
+          "observations": [
+            {
+              "id": "suggestion-line-after-edit-first-save",
+              "text": "page 2 still shows its suggestion line after the edited name was saved: Suggested name read by OCR from the page image (not confirmed, OCR confidence 94%): A-102 SITE PLAN Accept Edit first Ignore",
+              "lingering": 1
+            }
+          ],
+          "captures": [
+            {
+              "file": "runs-red/floor-off/desktop-1280x800/01-names-before.png",
+              "suggestionLinesFullyVisible": []
+            },
+            {
+              "file": "runs-red/floor-off/desktop-1280x800/02-suggestions-1.png",
+              "suggestionLinesFullyVisible": [
+                1,
+                2
+              ]
+            },
+            {
+              "file": "runs-red/floor-off/desktop-1280x800/02-suggestions-2.png",
+              "suggestionLinesFullyVisible": [
+                3,
+                4
+              ]
+            },
+            {
+              "file": "runs-red/floor-off/desktop-1280x800/02-suggestions-3.png",
+              "suggestionLinesFullyVisible": [
+                4,
+                5
+              ]
+            },
+            {
+              "file": "runs-red/floor-off/desktop-1280x800/03-after-ignore.png",
+              "suggestionLinesFullyVisible": [
+                4
+              ]
+            },
+            {
+              "file": "runs-red/floor-off/desktop-1280x800/04-edit-first-form.png",
+              "suggestionLinesFullyVisible": [
+                2
+              ]
+            },
+            {
+              "file": "runs-red/floor-off/desktop-1280x800/05-after-review.png",
+              "suggestionLinesFullyVisible": [
+                2,
+                3
+              ]
+            },
+            {
+              "file": "runs-red/floor-off/desktop-1280x800/06-after-reload.png",
+              "suggestionLinesFullyVisible": []
+            }
+          ],
+          "suggestionLines": {
+            "1": {
+              "text": "Suggested name from the page text (not confirmed): A-101 GROUND FLOOR PLAN Accept Edit first Ignore",
+              "kind": "suggested",
+              "basis": "page text",
+              "name": "A-101 GROUND FLOOR PLAN",
+              "buttons": [
+                "Accept",
+                "Edit first",
+                "Ignore"
+              ]
+            },
+            "2": {
+              "text": "Suggested name read by OCR from the page image (not confirmed, OCR confidence 94%): A-102 SITE PLAN Accept Edit first Ignore",
+              "kind": "suggested",
+              "basis": "OCR",
+              "name": "A-102 SITE PLAN",
+              "buttons": [
+                "Accept",
+                "Edit first",
+                "Ignore"
+              ]
+            },
+            "3": {
+              "text": "No suggested name: OCR found no text on the page image.",
+              "kind": "none",
+              "basis": null,
+              "name": "",
+              "buttons": []
+            },
+            "4": {
+              "text": "Suggested name read by OCR from the page image (not confirmed, OCR confidence 19%): oe oe ee os ae me jie ee Pe oF a oo Accept Edit first Ignore",
+              "kind": "suggested",
+              "basis": "OCR",
+              "name": "oe oe ee os ae me jie ee Pe oF a oo",
+              "buttons": [
+                "Accept",
+                "Edit first",
+                "Ignore"
+              ]
+            },
+            "5": {
+              "text": "Suggested name from the page text (not confirmed): A-105 SECTIONS Accept Edit first Ignore",
+              "kind": "suggested",
+              "basis": "page text",
+              "name": "A-105 SECTIONS",
+              "buttons": [
+                "Accept",
+                "Edit first",
+                "Ignore"
+              ]
+            }
+          },
+          "page2OcrConfidence": 94,
+          "requestsWhileReading": {
+            "total": 7,
+            "local": [
+              "/node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
+              "/@vite/client",
+              "/node_modules/vite/dist/client/env.mjs",
+              "/node_modules/.vite/deps/tesseract__js.js",
+              "/ocr/worker.min.js",
+              "/ocr/tesseract-core-relaxedsimd-lstm.wasm.js",
+              "/ocr/eng.traineddata"
+            ],
+            "foreign": []
+          },
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "synthetic five-page review set",
+          "steps": [
+            {
+              "id": "five-generic-names-and-no-suggestion-before",
+              "pass": true,
+              "text": "names [\"Sheet 1\",\"Sheet 2\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]; suggestion lines 0"
+            },
+            {
+              "id": "the-summary-counts-each-kind-and-renames-nothing",
+              "pass": false,
+              "text": "status: 4 of 5 pages have a suggested name: 2 from their printed text, 2 read by OCR from a scanned page image. Nothing was renamed. (4 s)"
+            },
+            {
+              "id": "names-are-unchanged-after-suggesting",
+              "pass": true,
+              "text": "names [\"Sheet 1\",\"Sheet 2\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]"
+            },
+            {
+              "id": "page-1-page-text-suggestion-labelled-not-confirmed-without-a-confidence",
+              "pass": true,
+              "text": "page 1 reads: Suggested name from the page text (not confirmed): A-101 GROUND FLOOR PLAN Accept Edit first Ignore"
+            },
+            {
+              "id": "page-2-scan-read-by-ocr-labelled-not-confirmed-with-its-confidence",
+              "pass": true,
+              "text": "page 2 reads: Suggested name read by OCR from the page image (not confirmed, OCR confidence 94%): A-102 SITE PLAN Accept Edit first Ignore"
+            },
+            {
+              "id": "page-3-linework-only-says-ocr-found-no-text",
+              "pass": true,
+              "text": "page 3 reads: No suggested name: OCR found no text on the page image."
+            },
+            {
+              "id": "page-4-degraded-scan-unsure-text-is-not-offered-and-the-page-says-so",
+              "pass": false,
+              "text": "page 4 reads: Suggested name read by OCR from the page image (not confirmed, OCR confidence 19%): oe oe ee os ae me jie ee Pe oF a oo Accept Edit first Ignore"
+            },
+            {
+              "id": "page-5-page-text-suggestion-labelled-not-confirmed",
+              "pass": true,
+              "text": "page 5 reads: Suggested name from the page text (not confirmed): A-105 SECTIONS Accept Edit first Ignore"
+            },
+            {
+              "id": "each-suggestion-offers-accept-edit-first-ignore-and-a-page-without-one-offers-nothing",
+              "pass": false,
+              "text": "1:Accept/Edit first/Ignore 2:Accept/Edit first/Ignore 3: 4:Accept/Edit first/Ignore 5:Accept/Edit first/Ignore"
+            },
+            {
+              "id": "every-page-line-is-fully-visible-in-a-viewport-capture",
+              "pass": true,
+              "text": "pages seen: 1, 2, 3, 4, 5 in 3 captures"
+            },
+            {
+              "id": "ignore-drops-the-page-5-suggestion-renames-nothing-and-saves-nothing",
+              "pass": true,
+              "text": "page 5 suggestion lines 0; page 5 name Sheet 5; saved sheet register unchanged true (0 chars before, 0 after); status: 4 of 5 pages have a suggested name: 2 from their printed text, 2 read by OCR from a scanned page image. Nothing was renamed."
+            },
+            {
+              "id": "edit-first-opens-the-rename-form-holding-the-ocr-text",
+              "pass": true,
+              "text": "form opened on page 2 holding \"A-102 SITE PLAN\"; the OCR suggestion read \"A-102 SITE PLAN\"; name still Sheet 2"
+            },
+            {
+              "id": "edit-first-saves-the-persons-own-wording",
+              "pass": true,
+              "text": "page 2 is named \"A-102 SITE PLAN - CHECKED\""
+            },
+            {
+              "id": "accept-renames-page-1-to-its-suggestion",
+              "pass": true,
+              "text": "page 1 is named \"A-101 GROUND FLOOR PLAN\"; its suggestion lines 0; saved sheet register now 811 chars, names [\"A-101 GROUND FLOOR PLAN\",\"A-102 SITE PLAN - CHECKED\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]; status: Sheet organisation saved."
+            },
+            {
+              "id": "names-survive-a-reload-and-suggestions-are-not-kept",
+              "pass": true,
+              "text": "after reload: [\"A-101 GROUND FLOOR PLAN\",\"A-102 SITE PLAN - CHECKED\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]; suggestion lines 0"
+            },
+            {
+              "id": "every-request-while-reading-stays-on-this-app-and-the-ocr-data-is-the-apps-own",
+              "pass": true,
+              "text": "7 requests; to this app: [\"/node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs\",\"/@vite/client\",\"/node_modules/vite/dist/client/env.mjs\",\"/node_modules/.vite/deps/tesseract__js.js\",\"/ocr/worker.min.js\",\"/ocr/tesseract-core-relaxedsimd-lstm.wasm.js\",\"/ocr/eng.traineddata\"]; to other hosts: []"
+            }
+          ],
+          "observations": [
+            {
+              "id": "suggestion-line-after-edit-first-save",
+              "text": "page 2 still shows its suggestion line after the edited name was saved: Suggested name read by OCR from the page image (not confirmed, OCR confidence 94%): A-102 SITE PLAN Accept Edit first Ignore",
+              "lingering": 1
+            }
+          ],
+          "captures": [
+            {
+              "file": "runs-red/floor-off/tablet-834x1112/01-names-before.png",
+              "suggestionLinesFullyVisible": []
+            },
+            {
+              "file": "runs-red/floor-off/tablet-834x1112/02-suggestions-1.png",
+              "suggestionLinesFullyVisible": [
+                1,
+                2
+              ]
+            },
+            {
+              "file": "runs-red/floor-off/tablet-834x1112/02-suggestions-2.png",
+              "suggestionLinesFullyVisible": [
+                3,
+                4
+              ]
+            },
+            {
+              "file": "runs-red/floor-off/tablet-834x1112/02-suggestions-3.png",
+              "suggestionLinesFullyVisible": [
+                4,
+                5
+              ]
+            },
+            {
+              "file": "runs-red/floor-off/tablet-834x1112/03-after-ignore.png",
+              "suggestionLinesFullyVisible": [
+                4
+              ]
+            },
+            {
+              "file": "runs-red/floor-off/tablet-834x1112/04-edit-first-form.png",
+              "suggestionLinesFullyVisible": [
+                2
+              ]
+            },
+            {
+              "file": "runs-red/floor-off/tablet-834x1112/05-after-review.png",
+              "suggestionLinesFullyVisible": [
+                2
+              ]
+            },
+            {
+              "file": "runs-red/floor-off/tablet-834x1112/06-after-reload.png",
+              "suggestionLinesFullyVisible": []
+            }
+          ],
+          "suggestionLines": {
+            "1": {
+              "text": "Suggested name from the page text (not confirmed): A-101 GROUND FLOOR PLAN Accept Edit first Ignore",
+              "kind": "suggested",
+              "basis": "page text",
+              "name": "A-101 GROUND FLOOR PLAN",
+              "buttons": [
+                "Accept",
+                "Edit first",
+                "Ignore"
+              ]
+            },
+            "2": {
+              "text": "Suggested name read by OCR from the page image (not confirmed, OCR confidence 94%): A-102 SITE PLAN Accept Edit first Ignore",
+              "kind": "suggested",
+              "basis": "OCR",
+              "name": "A-102 SITE PLAN",
+              "buttons": [
+                "Accept",
+                "Edit first",
+                "Ignore"
+              ]
+            },
+            "3": {
+              "text": "No suggested name: OCR found no text on the page image.",
+              "kind": "none",
+              "basis": null,
+              "name": "",
+              "buttons": []
+            },
+            "4": {
+              "text": "Suggested name read by OCR from the page image (not confirmed, OCR confidence 19%): oe oe ee os ae me jie ee Pe oF a oo Accept Edit first Ignore",
+              "kind": "suggested",
+              "basis": "OCR",
+              "name": "oe oe ee os ae me jie ee Pe oF a oo",
+              "buttons": [
+                "Accept",
+                "Edit first",
+                "Ignore"
+              ]
+            },
+            "5": {
+              "text": "Suggested name from the page text (not confirmed): A-105 SECTIONS Accept Edit first Ignore",
+              "kind": "suggested",
+              "basis": "page text",
+              "name": "A-105 SECTIONS",
+              "buttons": [
+                "Accept",
+                "Edit first",
+                "Ignore"
+              ]
+            }
+          },
+          "page2OcrConfidence": 94,
+          "requestsWhileReading": {
+            "total": 7,
+            "local": [
+              "/node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
+              "/@vite/client",
+              "/node_modules/vite/dist/client/env.mjs",
+              "/node_modules/.vite/deps/tesseract__js.js",
+              "/ocr/worker.min.js",
+              "/ocr/tesseract-core-relaxedsimd-lstm.wasm.js",
+              "/ocr/eng.traineddata"
+            ],
+            "foreign": []
+          },
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the five pages carry generic names and no suggestion until asked",
+      "file": "runs-red/floor-off/desktop-1280x800/01-names-before.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 81892,
+      "sha256": "ea1eb5f1cb56b0998d8e4086854afb532d82206135785542ff0c22e98b44a2a6",
+      "suggestionLinesFullyVisible": []
+    },
+    {
+      "kind": "the suggestion lines from the top of the register",
+      "file": "runs-red/floor-off/desktop-1280x800/02-suggestions-1.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 87528,
+      "sha256": "5bd3ab151e9a8b7966ed31f49cc5b6d08a974a0fdd9206def240590e67f4c200",
+      "suggestionLinesFullyVisible": [
+        1,
+        2
+      ]
+    },
+    {
+      "kind": "the register scrolled to page 3's line",
+      "file": "runs-red/floor-off/desktop-1280x800/02-suggestions-2.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 91533,
+      "sha256": "3e559129e2204005e01da5ce2807ee6925a4714567e682f6d6ae2a24e46c11ac",
+      "suggestionLinesFullyVisible": [
+        3,
+        4
+      ]
+    },
+    {
+      "kind": "the register scrolled to page 5's line",
+      "file": "runs-red/floor-off/desktop-1280x800/02-suggestions-3.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 90181,
+      "sha256": "1fb0149a626877df5fe035f7d4ac67231224a34b44766bba52d5b86581e120f7",
+      "suggestionLinesFullyVisible": [
+        4,
+        5
+      ]
+    },
+    {
+      "kind": "page 5's suggestion is gone after Ignore; its name is still Sheet 5",
+      "file": "runs-red/floor-off/desktop-1280x800/03-after-ignore.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 88738,
+      "sha256": "85d1517a53f4cb2c16212ff80307c39a19d826d3721d6ed0a5104229166606e3",
+      "suggestionLinesFullyVisible": [
+        4
+      ]
+    },
+    {
+      "kind": "Edit first on the OCR suggestion opens the rename form holding the OCR text; nothing is renamed yet",
+      "file": "runs-red/floor-off/desktop-1280x800/04-edit-first-form.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 85312,
+      "sha256": "c99044924cf399a6b2abd2bae1b5572190dcdd271720a509a3d50fbc4b18e2cf",
+      "suggestionLinesFullyVisible": [
+        2
+      ]
+    },
+    {
+      "kind": "after Accept on page 1, Edit first on page 2 and Ignore on page 5",
+      "file": "runs-red/floor-off/desktop-1280x800/05-after-review.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92899,
+      "sha256": "edef21ed3daeee4ab2525c3c37e6c74735930970a96f06c772c67c24f272ef4b",
+      "suggestionLinesFullyVisible": [
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "after a reload: page 1 keeps the accepted name, page 2 the edited one, pages 3 to 5 their generic names",
+      "file": "runs-red/floor-off/desktop-1280x800/06-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 86588,
+      "sha256": "c69a105d8a0142377d8f4f531826cb6c3a427a63b569a73062ce756ea9b127db",
+      "suggestionLinesFullyVisible": []
+    },
+    {
+      "kind": "the five pages carry generic names and no suggestion until asked",
+      "file": "runs-red/floor-off/tablet-834x1112/01-names-before.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97522,
+      "sha256": "be2ab8b2e955cb62b475721aae093bfa9cb145948ed27599817d95cea5c3ba69",
+      "suggestionLinesFullyVisible": []
+    },
+    {
+      "kind": "the suggestion lines from the top of the register",
+      "file": "runs-red/floor-off/tablet-834x1112/02-suggestions-1.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 100910,
+      "sha256": "fc2af06b86a528b7ae1b50d0799288746adde7c7e124923dd1e9e8355920470d",
+      "suggestionLinesFullyVisible": [
+        1,
+        2
+      ]
+    },
+    {
+      "kind": "the register scrolled to page 3's line",
+      "file": "runs-red/floor-off/tablet-834x1112/02-suggestions-2.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 101306,
+      "sha256": "41381aea82137154d9d182dc66826008d218861ee1bcea1754f3825c6f9a0bed",
+      "suggestionLinesFullyVisible": [
+        3,
+        4
+      ]
+    },
+    {
+      "kind": "the register scrolled to page 5's line",
+      "file": "runs-red/floor-off/tablet-834x1112/02-suggestions-3.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 104565,
+      "sha256": "5a25e24914204c90bc4f2be303d35162b3fddec72e0203f923bbb8e4bf203e4f",
+      "suggestionLinesFullyVisible": [
+        4,
+        5
+      ]
+    },
+    {
+      "kind": "page 5's suggestion is gone after Ignore; its name is still Sheet 5",
+      "file": "runs-red/floor-off/tablet-834x1112/03-after-ignore.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102878,
+      "sha256": "5fe51ebc5121246c4d0c7820726144ed654ad499fae3593883b03b2c9ce9149b",
+      "suggestionLinesFullyVisible": [
+        4
+      ]
+    },
+    {
+      "kind": "Edit first on the OCR suggestion opens the rename form holding the OCR text; nothing is renamed yet",
+      "file": "runs-red/floor-off/tablet-834x1112/04-edit-first-form.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 101394,
+      "sha256": "7da36274c9ed7fb40b343faaea3cb6af0881f0a6272872b00ccf9e3ffc73cd65",
+      "suggestionLinesFullyVisible": [
+        2
+      ]
+    },
+    {
+      "kind": "after Accept on page 1, Edit first on page 2 and Ignore on page 5",
+      "file": "runs-red/floor-off/tablet-834x1112/05-after-review.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97938,
+      "sha256": "f766d73353df1772dd0323c4824136f6f34c6b5e24767bacc0f63583433b2910",
+      "suggestionLinesFullyVisible": [
+        2
+      ]
+    },
+    {
+      "kind": "after a reload: page 1 keeps the accepted name, page 2 the edited one, pages 3 to 5 their generic names",
+      "file": "runs-red/floor-off/tablet-834x1112/06-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 100047,
+      "sha256": "adaa24ecddab0b85c3d9dead3cd19ac0960337a52fff64cc2b4b8722eadb817a",
+      "suggestionLinesFullyVisible": []
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "harness": "proof/growth/2026-11-10-d11-review-and-uncertainty/browser/d11-review-and-uncertainty.mjs",
+  "outDir": "C:\\repos\\xray-engine-w-plan\\proof\\growth\\2026-11-10-d11-review-and-uncertainty",
+  "break": {
+    "name": "floor-off",
+    "module": "/src/studio/sheetSuggestions.ts",
+    "find": "line.confidence >= OCR_MIN_CONFIDENCE && usable(line.text)",
+    "put": "usable(line.text)",
+    "expect": "page-4-degraded-scan-unsure-text-is-not-offered-and-the-page-says-so",
+    "servedRewritten": {
+      "desktop-1280x800": 2,
+      "tablet-834x1112": 2
+    }
+  },
+  "failedChecks": [
+    "desktop-1280x800: the-summary-counts-each-kind-and-renames-nothing",
+    "desktop-1280x800: page-4-degraded-scan-unsure-text-is-not-offered-and-the-page-says-so",
+    "desktop-1280x800: each-suggestion-offers-accept-edit-first-ignore-and-a-page-without-one-offers-nothing",
+    "tablet-834x1112: the-summary-counts-each-kind-and-renames-nothing",
+    "tablet-834x1112: page-4-degraded-scan-unsure-text-is-not-offered-and-the-page-says-so",
+    "tablet-834x1112: each-suggestion-offers-accept-edit-first-ignore-and-a-page-without-one-offers-nothing"
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic five-page review set",
+      "steps": [
+        {
+          "id": "five-generic-names-and-no-suggestion-before",
+          "pass": true,
+          "text": "names [\"Sheet 1\",\"Sheet 2\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]; suggestion lines 0"
+        },
+        {
+          "id": "the-summary-counts-each-kind-and-renames-nothing",
+          "pass": false,
+          "text": "status: 4 of 5 pages have a suggested name: 2 from their printed text, 2 read by OCR from a scanned page image. Nothing was renamed. (3.4 s)"
+        },
+        {
+          "id": "names-are-unchanged-after-suggesting",
+          "pass": true,
+          "text": "names [\"Sheet 1\",\"Sheet 2\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]"
+        },
+        {
+          "id": "page-1-page-text-suggestion-labelled-not-confirmed-without-a-confidence",
+          "pass": true,
+          "text": "page 1 reads: Suggested name from the page text (not confirmed): A-101 GROUND FLOOR PLAN Accept Edit first Ignore"
+        },
+        {
+          "id": "page-2-scan-read-by-ocr-labelled-not-confirmed-with-its-confidence",
+          "pass": true,
+          "text": "page 2 reads: Suggested name read by OCR from the page image (not confirmed, OCR confidence 94%): A-102 SITE PLAN Accept Edit first Ignore"
+        },
+        {
+          "id": "page-3-linework-only-says-ocr-found-no-text",
+          "pass": true,
+          "text": "page 3 reads: No suggested name: OCR found no text on the page image."
+        },
+        {
+          "id": "page-4-degraded-scan-unsure-text-is-not-offered-and-the-page-says-so",
+          "pass": false,
+          "text": "page 4 reads: Suggested name read by OCR from the page image (not confirmed, OCR confidence 19%): oe oe ee os ae me jie ee Pe oF a oo Accept Edit first Ignore"
+        },
+        {
+          "id": "page-5-page-text-suggestion-labelled-not-confirmed",
+          "pass": true,
+          "text": "page 5 reads: Suggested name from the page text (not confirmed): A-105 SECTIONS Accept Edit first Ignore"
+        },
+        {
+          "id": "each-suggestion-offers-accept-edit-first-ignore-and-a-page-without-one-offers-nothing",
+          "pass": false,
+          "text": "1:Accept/Edit first/Ignore 2:Accept/Edit first/Ignore 3: 4:Accept/Edit first/Ignore 5:Accept/Edit first/Ignore"
+        },
+        {
+          "id": "every-page-line-is-fully-visible-in-a-viewport-capture",
+          "pass": true,
+          "text": "pages seen: 1, 2, 3, 4, 5 in 3 captures"
+        },
+        {
+          "id": "ignore-drops-the-page-5-suggestion-renames-nothing-and-saves-nothing",
+          "pass": true,
+          "text": "page 5 suggestion lines 0; page 5 name Sheet 5; saved sheet register unchanged true (0 chars before, 0 after); status: 4 of 5 pages have a suggested name: 2 from their printed text, 2 read by OCR from a scanned page image. Nothing was renamed."
+        },
+        {
+          "id": "edit-first-opens-the-rename-form-holding-the-ocr-text",
+          "pass": true,
+          "text": "form opened on page 2 holding \"A-102 SITE PLAN\"; the OCR suggestion read \"A-102 SITE PLAN\"; name still Sheet 2"
+        },
+        {
+          "id": "edit-first-saves-the-persons-own-wording",
+          "pass": true,
+          "text": "page 2 is named \"A-102 SITE PLAN - CHECKED\""
+        },
+        {
+          "id": "accept-renames-page-1-to-its-suggestion",
+          "pass": true,
+          "text": "page 1 is named \"A-101 GROUND FLOOR PLAN\"; its suggestion lines 0; saved sheet register now 811 chars, names [\"A-101 GROUND FLOOR PLAN\",\"A-102 SITE PLAN - CHECKED\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]; status: Sheet organisation saved."
+        },
+        {
+          "id": "names-survive-a-reload-and-suggestions-are-not-kept",
+          "pass": true,
+          "text": "after reload: [\"A-101 GROUND FLOOR PLAN\",\"A-102 SITE PLAN - CHECKED\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]; suggestion lines 0"
+        },
+        {
+          "id": "every-request-while-reading-stays-on-this-app-and-the-ocr-data-is-the-apps-own",
+          "pass": true,
+          "text": "7 requests; to this app: [\"/node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs\",\"/@vite/client\",\"/node_modules/vite/dist/client/env.mjs\",\"/node_modules/.vite/deps/tesseract__js.js\",\"/ocr/worker.min.js\",\"/ocr/tesseract-core-relaxedsimd-lstm.wasm.js\",\"/ocr/eng.traineddata\"]; to other hosts: []"
+        }
+      ],
+      "observations": [
+        {
+          "id": "suggestion-line-after-edit-first-save",
+          "text": "page 2 still shows its suggestion line after the edited name was saved: Suggested name read by OCR from the page image (not confirmed, OCR confidence 94%): A-102 SITE PLAN Accept Edit first Ignore",
+          "lingering": 1
+        }
+      ],
+      "captures": [
+        {
+          "file": "runs-red/floor-off/desktop-1280x800/01-names-before.png",
+          "suggestionLinesFullyVisible": []
+        },
+        {
+          "file": "runs-red/floor-off/desktop-1280x800/02-suggestions-1.png",
+          "suggestionLinesFullyVisible": [
+            1,
+            2
+          ]
+        },
+        {
+          "file": "runs-red/floor-off/desktop-1280x800/02-suggestions-2.png",
+          "suggestionLinesFullyVisible": [
+            3,
+            4
+          ]
+        },
+        {
+          "file": "runs-red/floor-off/desktop-1280x800/02-suggestions-3.png",
+          "suggestionLinesFullyVisible": [
+            4,
+            5
+          ]
+        },
+        {
+          "file": "runs-red/floor-off/desktop-1280x800/03-after-ignore.png",
+          "suggestionLinesFullyVisible": [
+            4
+          ]
+        },
+        {
+          "file": "runs-red/floor-off/desktop-1280x800/04-edit-first-form.png",
+          "suggestionLinesFullyVisible": [
+            2
+          ]
+        },
+        {
+          "file": "runs-red/floor-off/desktop-1280x800/05-after-review.png",
+          "suggestionLinesFullyVisible": [
+            2,
+            3
+          ]
+        },
+        {
+          "file": "runs-red/floor-off/desktop-1280x800/06-after-reload.png",
+          "suggestionLinesFullyVisible": []
+        }
+      ],
+      "suggestionLines": {
+        "1": {
+          "text": "Suggested name from the page text (not confirmed): A-101 GROUND FLOOR PLAN Accept Edit first Ignore",
+          "kind": "suggested",
+          "basis": "page text",
+          "name": "A-101 GROUND FLOOR PLAN",
+          "buttons": [
+            "Accept",
+            "Edit first",
+            "Ignore"
+          ]
+        },
+        "2": {
+          "text": "Suggested name read by OCR from the page image (not confirmed, OCR confidence 94%): A-102 SITE PLAN Accept Edit first Ignore",
+          "kind": "suggested",
+          "basis": "OCR",
+          "name": "A-102 SITE PLAN",
+          "buttons": [
+            "Accept",
+            "Edit first",
+            "Ignore"
+          ]
+        },
+        "3": {
+          "text": "No suggested name: OCR found no text on the page image.",
+          "kind": "none",
+          "basis": null,
+          "name": "",
+          "buttons": []
+        },
+        "4": {
+          "text": "Suggested name read by OCR from the page image (not confirmed, OCR confidence 19%): oe oe ee os ae me jie ee Pe oF a oo Accept Edit first Ignore",
+          "kind": "suggested",
+          "basis": "OCR",
+          "name": "oe oe ee os ae me jie ee Pe oF a oo",
+          "buttons": [
+            "Accept",
+            "Edit first",
+            "Ignore"
+          ]
+        },
+        "5": {
+          "text": "Suggested name from the page text (not confirmed): A-105 SECTIONS Accept Edit first Ignore",
+          "kind": "suggested",
+          "basis": "page text",
+          "name": "A-105 SECTIONS",
+          "buttons": [
+            "Accept",
+            "Edit first",
+            "Ignore"
+          ]
+        }
+      },
+      "page2OcrConfidence": 94,
+      "requestsWhileReading": {
+        "total": 7,
+        "local": [
+          "/node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
+          "/@vite/client",
+          "/node_modules/vite/dist/client/env.mjs",
+          "/node_modules/.vite/deps/tesseract__js.js",
+          "/ocr/worker.min.js",
+          "/ocr/tesseract-core-relaxedsimd-lstm.wasm.js",
+          "/ocr/eng.traineddata"
+        ],
+        "foreign": []
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "synthetic five-page review set",
+      "steps": [
+        {
+          "id": "five-generic-names-and-no-suggestion-before",
+          "pass": true,
+          "text": "names [\"Sheet 1\",\"Sheet 2\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]; suggestion lines 0"
+        },
+        {
+          "id": "the-summary-counts-each-kind-and-renames-nothing",
+          "pass": false,
+          "text": "status: 4 of 5 pages have a suggested name: 2 from their printed text, 2 read by OCR from a scanned page image. Nothing was renamed. (4 s)"
+        },
+        {
+          "id": "names-are-unchanged-after-suggesting",
+          "pass": true,
+          "text": "names [\"Sheet 1\",\"Sheet 2\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]"
+        },
+        {
+          "id": "page-1-page-text-suggestion-labelled-not-confirmed-without-a-confidence",
+          "pass": true,
+          "text": "page 1 reads: Suggested name from the page text (not confirmed): A-101 GROUND FLOOR PLAN Accept Edit first Ignore"
+        },
+        {
+          "id": "page-2-scan-read-by-ocr-labelled-not-confirmed-with-its-confidence",
+          "pass": true,
+          "text": "page 2 reads: Suggested name read by OCR from the page image (not confirmed, OCR confidence 94%): A-102 SITE PLAN Accept Edit first Ignore"
+        },
+        {
+          "id": "page-3-linework-only-says-ocr-found-no-text",
+          "pass": true,
+          "text": "page 3 reads: No suggested name: OCR found no text on the page image."
+        },
+        {
+          "id": "page-4-degraded-scan-unsure-text-is-not-offered-and-the-page-says-so",
+          "pass": false,
+          "text": "page 4 reads: Suggested name read by OCR from the page image (not confirmed, OCR confidence 19%): oe oe ee os ae me jie ee Pe oF a oo Accept Edit first Ignore"
+        },
+        {
+          "id": "page-5-page-text-suggestion-labelled-not-confirmed",
+          "pass": true,
+          "text": "page 5 reads: Suggested name from the page text (not confirmed): A-105 SECTIONS Accept Edit first Ignore"
+        },
+        {
+          "id": "each-suggestion-offers-accept-edit-first-ignore-and-a-page-without-one-offers-nothing",
+          "pass": false,
+          "text": "1:Accept/Edit first/Ignore 2:Accept/Edit first/Ignore 3: 4:Accept/Edit first/Ignore 5:Accept/Edit first/Ignore"
+        },
+        {
+          "id": "every-page-line-is-fully-visible-in-a-viewport-capture",
+          "pass": true,
+          "text": "pages seen: 1, 2, 3, 4, 5 in 3 captures"
+        },
+        {
+          "id": "ignore-drops-the-page-5-suggestion-renames-nothing-and-saves-nothing",
+          "pass": true,
+          "text": "page 5 suggestion lines 0; page 5 name Sheet 5; saved sheet register unchanged true (0 chars before, 0 after); status: 4 of 5 pages have a suggested name: 2 from their printed text, 2 read by OCR from a scanned page image. Nothing was renamed."
+        },
+        {
+          "id": "edit-first-opens-the-rename-form-holding-the-ocr-text",
+          "pass": true,
+          "text": "form opened on page 2 holding \"A-102 SITE PLAN\"; the OCR suggestion read \"A-102 SITE PLAN\"; name still Sheet 2"
+        },
+        {
+          "id": "edit-first-saves-the-persons-own-wording",
+          "pass": true,
+          "text": "page 2 is named \"A-102 SITE PLAN - CHECKED\""
+        },
+        {
+          "id": "accept-renames-page-1-to-its-suggestion",
+          "pass": true,
+          "text": "page 1 is named \"A-101 GROUND FLOOR PLAN\"; its suggestion lines 0; saved sheet register now 811 chars, names [\"A-101 GROUND FLOOR PLAN\",\"A-102 SITE PLAN - CHECKED\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]; status: Sheet organisation saved."
+        },
+        {
+          "id": "names-survive-a-reload-and-suggestions-are-not-kept",
+          "pass": true,
+          "text": "after reload: [\"A-101 GROUND FLOOR PLAN\",\"A-102 SITE PLAN - CHECKED\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]; suggestion lines 0"
+        },
+        {
+          "id": "every-request-while-reading-stays-on-this-app-and-the-ocr-data-is-the-apps-own",
+          "pass": true,
+          "text": "7 requests; to this app: [\"/node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs\",\"/@vite/client\",\"/node_modules/vite/dist/client/env.mjs\",\"/node_modules/.vite/deps/tesseract__js.js\",\"/ocr/worker.min.js\",\"/ocr/tesseract-core-relaxedsimd-lstm.wasm.js\",\"/ocr/eng.traineddata\"]; to other hosts: []"
+        }
+      ],
+      "observations": [
+        {
+          "id": "suggestion-line-after-edit-first-save",
+          "text": "page 2 still shows its suggestion line after the edited name was saved: Suggested name read by OCR from the page image (not confirmed, OCR confidence 94%): A-102 SITE PLAN Accept Edit first Ignore",
+          "lingering": 1
+        }
+      ],
+      "captures": [
+        {
+          "file": "runs-red/floor-off/tablet-834x1112/01-names-before.png",
+          "suggestionLinesFullyVisible": []
+        },
+        {
+          "file": "runs-red/floor-off/tablet-834x1112/02-suggestions-1.png",
+          "suggestionLinesFullyVisible": [
+            1,
+            2
+          ]
+        },
+        {
+          "file": "runs-red/floor-off/tablet-834x1112/02-suggestions-2.png",
+          "suggestionLinesFullyVisible": [
+            3,
+            4
+          ]
+        },
+        {
+          "file": "runs-red/floor-off/tablet-834x1112/02-suggestions-3.png",
+          "suggestionLinesFullyVisible": [
+            4,
+            5
+          ]
+        },
+        {
+          "file": "runs-red/floor-off/tablet-834x1112/03-after-ignore.png",
+          "suggestionLinesFullyVisible": [
+            4
+          ]
+        },
+        {
+          "file": "runs-red/floor-off/tablet-834x1112/04-edit-first-form.png",
+          "suggestionLinesFullyVisible": [
+            2
+          ]
+        },
+        {
+          "file": "runs-red/floor-off/tablet-834x1112/05-after-review.png",
+          "suggestionLinesFullyVisible": [
+            2
+          ]
+        },
+        {
+          "file": "runs-red/floor-off/tablet-834x1112/06-after-reload.png",
+          "suggestionLinesFullyVisible": []
+        }
+      ],
+      "suggestionLines": {
+        "1": {
+          "text": "Suggested name from the page text (not confirmed): A-101 GROUND FLOOR PLAN Accept Edit first Ignore",
+          "kind": "suggested",
+          "basis": "page text",
+          "name": "A-101 GROUND FLOOR PLAN",
+          "buttons": [
+            "Accept",
+            "Edit first",
+            "Ignore"
+          ]
+        },
+        "2": {
+          "text": "Suggested name read by OCR from the page image (not confirmed, OCR confidence 94%): A-102 SITE PLAN Accept Edit first Ignore",
+          "kind": "suggested",
+          "basis": "OCR",
+          "name": "A-102 SITE PLAN",
+          "buttons": [
+            "Accept",
+            "Edit first",
+            "Ignore"
+          ]
+        },
+        "3": {
+          "text": "No suggested name: OCR found no text on the page image.",
+          "kind": "none",
+          "basis": null,
+          "name": "",
+          "buttons": []
+        },
+        "4": {
+          "text": "Suggested name read by OCR from the page image (not confirmed, OCR confidence 19%): oe oe ee os ae me jie ee Pe oF a oo Accept Edit first Ignore",
+          "kind": "suggested",
+          "basis": "OCR",
+          "name": "oe oe ee os ae me jie ee Pe oF a oo",
+          "buttons": [
+            "Accept",
+            "Edit first",
+            "Ignore"
+          ]
+        },
+        "5": {
+          "text": "Suggested name from the page text (not confirmed): A-105 SECTIONS Accept Edit first Ignore",
+          "kind": "suggested",
+          "basis": "page text",
+          "name": "A-105 SECTIONS",
+          "buttons": [
+            "Accept",
+            "Edit first",
+            "Ignore"
+          ]
+        }
+      },
+      "page2OcrConfidence": 94,
+      "requestsWhileReading": {
+        "total": 7,
+        "local": [
+          "/node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
+          "/@vite/client",
+          "/node_modules/vite/dist/client/env.mjs",
+          "/node_modules/.vite/deps/tesseract__js.js",
+          "/ocr/worker.min.js",
+          "/ocr/tesseract-core-relaxedsimd-lstm.wasm.js",
+          "/ocr/eng.traineddata"
+        ],
+        "foreign": []
+      },
+      "browserErrors": []
+    }
+  ],
+  "failure": "6 checks failed: desktop-1280x800: the-summary-counts-each-kind-and-renames-nothing | desktop-1280x800: page-4-degraded-scan-unsure-text-is-not-offered-and-the-page-says-so | desktop-1280x800: each-suggestion-offers-accept-edit-first-ignore-and-a-page-without-one-offers-nothing | tablet-834x1112: the-summary-counts-each-kind-and-renames-nothing | tablet-834x1112: page-4-degraded-scan-unsure-text-is-not-offered-and-the-page-says-so | tablet-834x1112: each-suggestion-offers-accept-edit-first-ignore-and-a-page-without-one-offers-nothing",
+  "finishedAt": "2026-11-10T14:57:15.273Z"
+}

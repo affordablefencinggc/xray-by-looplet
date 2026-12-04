@@ -1,0 +1,35 @@
+diff --git a/proof/growth/2026-10-30-support-report/browser/support-report.mjs b/proof/growth/2026-11-11-z11-support-incidents/browser/support-report-identity.mjs
+index ceb3f655f..0a3dbfb3e 100644
+--- a/proof/growth/2026-10-30-support-report/browser/support-report.mjs
++++ b/proof/growth/2026-11-11-z11-support-incidents/browser/support-report-identity.mjs
+@@ -26,5 +26,5 @@ const baseUrl = process.argv.find((a) => a.startsWith("http")) ?? "http://127.0.
+ const red = process.argv.includes("--expect-red");
+ const tag = (process.argv.find((a) => a.startsWith("--tag=")) ?? "").slice(6);
+-const resultPath = join(import.meta.dirname, red ? `support-report-red${tag ? "-" + tag : ""}.json` : "support-report.json");
++const resultPath = join(import.meta.dirname, red ? `support-report-red${tag ? "-" + tag : ""}.json` : (process.env.XRAY_RESULT_FILE ?? "support-report-identity.json"));
+ const evidence = makeEvidence({ schema: "xray.support-report-journey/v1", baseUrl, mode: red ? "red" : "green", repoRoot,
+   sourcePaths: ["src/studio/supportReport.ts", "src/studio/supportTickets.ts", "src/studio/SupportReportPanel.tsx", "src/studio/supportReport.css", "src/studio/WorkspaceDiagnostics.tsx", "src/lib/credentialShapes.ts", "src/studio/diagnosticsBuffer.ts"] });
+@@ -112,4 +112,5 @@ async function journey(browser, vp) {
+     await shot(page, vp.name, "03-report-form-filled.png", "Report a problem: the short form, typed into, with the planted name and key");
+     const stripBuild = await page.locator(".workspace-build-label").getAttribute("data-xray-build");
++    const stripLabel = clean(await page.locator(".workspace-build-label").first().innerText());
+     const requests = [];
+     const onRequest = (r) => requests.push({ method: r.method(), url: r.url(), body: r.postData() ?? "" });
+@@ -123,5 +124,16 @@ async function journey(browser, vp) {
+     note("the-file-is-the-support-report", `${download.suggestedFilename()} ${bytes.length} bytes, schema ${report.schema}`, report.schema === "xray.support-report/v1" && download.suggestedFilename() === `xray-support-${report.ticket.id}.json`);
+     const head12 = (evidence.source.commit ?? "").slice(0, 12);
+-    note("the-build-is-the-one-the-strip-shows-and-the-commit-under-test", `report ${report.build.releaseId} "${report.build.label}", strip ${stripBuild}, HEAD ${head12}`, report.build.releaseId === stripBuild && stripBuild === head12);
++    // The build identity this run must find: the development server's own (commit, no uncommitted changes, development true) or,
++    // for the production preview, what the build record names (XRAY_BUILD_EXPECT is that record's source block plus its release id).
++    const expectBuild = process.env.XRAY_BUILD_EXPECT ? JSON.parse(process.env.XRAY_BUILD_EXPECT) : null;
++    const identityOk = expectBuild
++      ? report.build.commit === expectBuild.commit && report.build.changedFiles === expectBuild.changedFiles
++        && report.build.changesSha256 === expectBuild.changesSha256 && report.build.development === expectBuild.development
++        && report.build.releaseId === expectBuild.releaseId
++      : report.build.commit === (evidence.source.commit ?? "") && report.build.changedFiles === 0
++        && report.build.changesSha256 === null && report.build.development === true && report.build.releaseId === null
++        && stripBuild === "development" && stripLabel === "Development";
++    const labelCommit = expectBuild ? String(expectBuild.commit).slice(0, 12) : head12;
++    note("the-build-is-the-one-the-strip-shows-and-the-commit-under-test", `report commit ${report.build.commit} "${report.build.label}", strip ${stripBuild} "${stripLabel}", HEAD ${head12}`, identityOk && report.build.label.includes(labelCommit) && !report.build.label.includes("the source commit was not recorded"));
+     const lower = text.toLowerCase(), leaked = NEVER.filter((s) => lower.includes(s.toLowerCase()));
+     note("no-planted-key-name-file-name-or-chat-sentence-is-anywhere-in-the-file", leaked.length ? "leaked: " + leaked.join(" | ") : `none of ${NEVER.length} planted texts in ${bytes.length} bytes`, leaked.length === 0);

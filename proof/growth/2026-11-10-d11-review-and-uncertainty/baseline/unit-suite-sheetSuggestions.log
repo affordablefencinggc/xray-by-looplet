@@ -1,0 +1,20 @@
+# command (as scripts/run-src-tests.mjs runs one suite): node --experimental-strip-types --test src/studio/sheetSuggestions.test.ts
+# cwd: the clone root; commit: 2b4867d78f55d4972a79f73b8db75afb79f112c5 (merged tip; integration tip bcc4fc12c); node v24.19.0; started 2026-11-10T14:39:03Z
+✔ the largest usable printed text is suggested, first in reading order on a tie, and carries no confidence score (2.2452ms)
+✔ a page with no text, or only unusable text, yields no suggestion and says why (0.2577ms)
+✔ over-long text is not offered as a name, and a long usable line is cut to the register's limit (0.2451ms)
+✔ the sheet register offers Accept, Edit first and Ignore, and never renames on its own (0.8693ms)
+✔ OCR lines become a suggestion labelled as OCR with its confidence: the tallest line OCR is sure of (0.3534ms)
+✔ text OCR is unsure of is never offered, and a page image with nothing readable says so (0.2079ms)
+✔ tesseract's blocks are flattened to lines with their height in image pixels (0.3915ms)
+✔ OCR is asked only for pages with no text layer, its result is labelled OCR in the register, and it is never mixed into the page text (1.965ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1008.7997
+# exit code: 0
+# git status --porcelain -- src: 0 lines

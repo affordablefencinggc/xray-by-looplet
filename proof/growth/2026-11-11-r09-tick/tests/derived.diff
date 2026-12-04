@@ -1,0 +1,10 @@
+--- r09-plan-trace-baseline.mjs	2026-11-11 00:29:03.387424600 +1000
++++ r09-plan-trace-derived.mjs	2026-11-11 01:11:23.687682600 +1000
+@@ -118,6 +118,7 @@
+     // R-04 replaced the trace-kind toolbar with the shared identity facets.
+     // Use that visible control so the R-09 model proof stays on the current UI.
+     const roofToggle = page.locator('[data-testid="model-visibility"] [data-visibility-facet="kind:roof"]');
++    await page.locator('[data-testid="model-visibility-details"] > summary').click();
+     await roofToggle.waitFor({ state: "visible", timeout: 30000 });
+     await roofToggle.click();
+     await page.waitForTimeout(700);

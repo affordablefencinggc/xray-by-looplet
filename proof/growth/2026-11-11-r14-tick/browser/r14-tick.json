@@ -1,0 +1,1165 @@
+{
+  "schema": "xray.r14.tick/v1",
+  "row": "R-14",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "startedAt": "2026-11-10T14:27:59.795Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "bcc4fc12c4d8732ba795169affd65caa6e1decb9",
+    "subject": "docs(register): wave 150: the Q-07 analysis merged (proof only: cited journeys pass unchanged; 11-edit x 2-size export matrix, no export listed Current with out-of-date bytes, 8 safe over-marks; the gap: the priced worksheet CSV stays listed Current after the takeoff under a priced line changes; candidate fix A display-only, not built); stays partial; 100 of 375 verified",
+    "changes": ""
+  },
+  "journeys": [
+    {
+      "id": "export-a11y",
+      "script": "proof/growth/2026-11-11-r14-tick/browser/r14-export-a11y.mjs",
+      "json": "proof/growth/2026-11-11-r14-tick/browser/r14-green.json",
+      "exit": 0,
+      "result": "PASS",
+      "sourceCommit": "bcc4fc12c4d8732ba795169affd65caa6e1decb9",
+      "sourceChanges": "",
+      "seconds": 765,
+      "perSize": [
+        {
+          "name": "desktop-1280x800",
+          "total": 213,
+          "failed": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "total": 213,
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "keyboard-walk",
+      "script": "proof/growth/2026-11-11-r14-tick/browser/r14-keyboard-walk.mjs",
+      "json": "proof/growth/2026-11-11-r14-tick/browser/r14-keyboard-walk-green.json",
+      "exit": 0,
+      "result": "PASS",
+      "sourceCommit": "bcc4fc12c4d8732ba795169affd65caa6e1decb9",
+      "sourceChanges": "",
+      "seconds": 198,
+      "perSize": [
+        {
+          "name": "desktop-1280x800",
+          "total": 63,
+          "failed": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "total": 63,
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "discard",
+      "script": "proof/growth/2026-11-11-r14-tick/browser/discard-journey.mjs",
+      "json": "proof/growth/2026-11-11-r14-tick/browser/discard-tick.json",
+      "exit": 0,
+      "result": "PASS",
+      "sourceCommit": "bcc4fc12c4d8732ba795169affd65caa6e1decb9",
+      "sourceChanges": "",
+      "seconds": 99,
+      "perSize": [
+        {
+          "name": "desktop-1280x800",
+          "total": 12,
+          "failed": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "total": 12,
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "recorded-exports",
+      "script": "proof/growth/2026-11-11-r14-tick/browser-new/r14-recorded-exports-journey.mjs",
+      "json": "proof/growth/2026-11-11-r14-tick/browser-new/r14-recorded-exports-tick.json",
+      "exit": 0,
+      "result": "PASS",
+      "sourceCommit": "bcc4fc12c4d8732ba795169affd65caa6e1decb9",
+      "sourceChanges": "",
+      "seconds": 117,
+      "perSize": [
+        {
+          "name": "desktop-1280x800",
+          "total": 55,
+          "failed": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "total": 55,
+          "failed": []
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "total": 343,
+      "failed": 0,
+      "parts": [
+        {
+          "journey": "export-a11y",
+          "name": "desktop-1280x800",
+          "total": 213,
+          "failed": []
+        },
+        {
+          "journey": "keyboard-walk",
+          "name": "desktop-1280x800",
+          "total": 63,
+          "failed": []
+        },
+        {
+          "journey": "discard",
+          "name": "desktop-1280x800",
+          "total": 12,
+          "failed": []
+        },
+        {
+          "journey": "recorded-exports",
+          "name": "desktop-1280x800",
+          "total": 55,
+          "failed": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "total": 343,
+      "failed": 0,
+      "parts": [
+        {
+          "journey": "export-a11y",
+          "name": "tablet-834x1112",
+          "total": 213,
+          "failed": []
+        },
+        {
+          "journey": "keyboard-walk",
+          "name": "tablet-834x1112",
+          "total": 63,
+          "failed": []
+        },
+        {
+          "journey": "discard",
+          "name": "tablet-834x1112",
+          "total": 12,
+          "failed": []
+        },
+        {
+          "journey": "recorded-exports",
+          "name": "tablet-834x1112",
+          "total": 55,
+          "failed": []
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "journey": "export-a11y",
+      "kind": "Visualise > Renders with no AI render",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/render-render-empty.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 99200,
+      "sha256": "3b4b6d61aba5f239b4255dd354fcff9b8d76b418f49bc8840be39aa3d439188f"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Renders after a refused (too large) and a failed (500) service answer: still nothing stored",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/render-render-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 99154,
+      "sha256": "360deae2605bbdfe264501ac6d0952fc104f87aef5bc3cf59f0f7c4effa4fddf"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Visualise > Renders with an AI render present (png)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/render-render-present-png.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 101418,
+      "sha256": "4fb872b067f7ec57b99fb4ba89487c0feefb61f4f684e80cf6c1012557edf696"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "the Download image button has keyboard focus (png)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/render-render-download-focused-png.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 71032,
+      "sha256": "f04ec2b4bbc4d167c62b5792021dda2ac1241d9c622d763df0b8f802adf8a04f"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Visualise > Renders with an AI render present (jpeg)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/render-render-present-jpeg.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 101424,
+      "sha256": "ffa41b5dfb6504cb30999fe19437d32ef47b0f1ce123177ca1e3fc6cc3c5beaf"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "the Download image button has keyboard focus (jpeg)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/render-render-download-focused-jpeg.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 75457,
+      "sha256": "14712f51810527f989defe2166f0bb762e49dc4c2a65bbe7b2685613236e46a7"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Visualise > Renders with an AI render present (webp)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/render-render-present-webp.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 101270,
+      "sha256": "60720a1ccf8a1cb7e59c72c470da823312c2cbbc1d8e04a31eb8c356477bc832"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "the Download image button has keyboard focus (webp)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/render-render-download-focused-webp.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 76052,
+      "sha256": "66ad4ce6ea49414518ce72bdaa0c8e7aa05a2c8c0b439679b8169bcc3fbfb419"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Visualise > Renders with an AI render present (large)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/render-render-present-large.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 101264,
+      "sha256": "a8eee1b2502e16c070023b2f6993b7fc17b36ad480c8f4af5d4cc39824401cba"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "the Download image button has keyboard focus (large)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/render-render-download-focused-large.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 304406,
+      "sha256": "d329b71ef91b99ca76203c78a2730f051703b10311194720045261e3a977dc0a"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "after Discard by keyboard",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/render-render-discarded.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 78760,
+      "sha256": "f85c2a3a472d04caeda96cff5dd55df0bb6039f04cde8fd4b1de450756649d30"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Renders after a reload",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/render-render-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 99237,
+      "sha256": "2b451cb49eaa115c35795989a803f4b5c2545aa434f270f695761a5e2371d84c"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "traced synthetic plan (Visualise): canvas has keyboard focus",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/export3d-plan-trace-canvas-focused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 88831,
+      "sha256": "6eee73146a4558e5eb4e609f64f0a939635b5e1eff57d6177065ee0fe6c02ffb"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "traced synthetic plan (Visualise): blank view refused with a sentence",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/export3d-plan-trace-blank-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 59309,
+      "sha256": "4edc93f0698b769da559112acf2ddee0d1285ef45980d8086798405527ae268a"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "demonstration design (Design workspace): canvas has keyboard focus",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/export3d-design-workspace-canvas-focused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 155159,
+      "sha256": "e465a68f7267af62bff3282da48a4374397db5aeb52a7234852a40cdcfd4a20c"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "demonstration design (Design workspace): blank view refused with a sentence",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/export3d-design-workspace-blank-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112317,
+      "sha256": "2d2832b9f7d61f7bdf7a521ce88ddb8a2fe6502857c0674c739ba5f7ba3a9bfe"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "authored design (Visualise): canvas has keyboard focus",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/export3d-authored-in-visualise-canvas-focused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 163150,
+      "sha256": "e9e0d314826b5784ab502b58e81d1657b90cbc1e88a13edcd1bfa772a7671187"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "authored design (Visualise): blank view refused with a sentence",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/export3d-authored-in-visualise-blank-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129324,
+      "sha256": "ac97b555f64af1845caffac8b2f1652e32e77d098ea3a8ee53de547e5ab32d0f"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Design 3D view canvas at device scale 2 (element capture)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/export3d-design-workspace-dpr2.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 159714,
+      "sha256": "c9538a81bc846a044c282c28ed3b59e1b8208b2d4d4a619f79c454ca17f39eb2"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Design 3D view canvas at device scale 3 (element capture)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/export3d-design-workspace-dpr3.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 316147,
+      "sha256": "98751f5fedae8d743856fd11e04d2cce752167e5ff510501d7640e8e2934b9a8"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Visualise with no drawing",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/export3d-empty-visualise.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 48091,
+      "sha256": "1d3a92f3bf146f9ec19a9dea46182694092683625410f0bb413df540f2106c41"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Design workspace with nothing drawn: export refused",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/export3d-empty-design.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 100656,
+      "sha256": "c2f59c1233b3598287c61fd908a810de36a0abe01221019a9fcf73d59499c6c3"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Export sheet PNG has keyboard focus",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/sheet-export-focused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 71857,
+      "sha256": "d47579478ca77c18dbd9b4f307a66d8d7163b571ce3510c20f8a8a3c5c59a3d2"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "the imported synthetic site in its 3D preview",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/site-site-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 56806,
+      "sha256": "50b5313f597f8a1c7a5989af2f0ca73bf632f86ae8b0b50f5ee7b993314b9da8"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "the site preview canvas has keyboard focus",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/site-site-preview-focused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 59881,
+      "sha256": "d43a3f3edea9489a86aae3bec792eda71a72648801ed80b9c6e2a07a833fbdec"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "the AI visualisation of the imported site (png)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/site-site-visualisation-png.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 56822,
+      "sha256": "b4ff0f3f8dc43ad25ba76aeed83295e48c9e990b19c16c08b4ba75c9fc1ec3aa"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "the AI visualisation of the imported site (jpeg)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/site-site-visualisation-jpeg.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 56875,
+      "sha256": "2a80af3e90048ea4eb55198d8e6a7f24c3f0b3c8a5bf29959cfe33e0d341ca85"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Visualise > Renders with no AI render",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/render-render-empty.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120797,
+      "sha256": "239559783c9a815055107d6350dde9191337e1928a82bae4d7e3c1df2a3499b0"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Renders after a refused (too large) and a failed (500) service answer: still nothing stored",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/render-render-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120781,
+      "sha256": "a3237f3a391532aa202ac6509f36f17b1b7cb71d8bf6c96515255a53267af250"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Visualise > Renders with an AI render present (png)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/render-render-present-png.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108877,
+      "sha256": "afef6813a4fca8a94fd7e3cb2c9cbdf044aa5aff912911245134555966a99625"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "the Download image button has keyboard focus (png)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/render-render-download-focused-png.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 86855,
+      "sha256": "79768db592a43d983b7ded9406fcb8f03b2b693bc98bd6e9cc5058ba5dc93749"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Visualise > Renders with an AI render present (jpeg)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/render-render-present-jpeg.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 132241,
+      "sha256": "2dae0210f637231e43cb46033d3fe8349bb13aa0b4a171480b339619a4894255"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "the Download image button has keyboard focus (jpeg)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/render-render-download-focused-jpeg.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 111875,
+      "sha256": "ff298b0c20d9356b2e135bca286c1294f5ca3dde9befb64b83e0a400c47b4ff9"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Visualise > Renders with an AI render present (webp)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/render-render-present-webp.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 125577,
+      "sha256": "be56d9fd3411e999ed0707cb3394822dcc0acaf2b04859d29b914a41d181cf20"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "the Download image button has keyboard focus (webp)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/render-render-download-focused-webp.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 104885,
+      "sha256": "b9d0cb45ce2b65502c0eeb550589fc151c277c75a5c60724a5c1031deb15ae2c"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Visualise > Renders with an AI render present (large)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/render-render-present-large.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 293836,
+      "sha256": "20d77215af936579ca3340b73a790393f59b224dc6dc11127bbcb363266e671f"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "the Download image button has keyboard focus (large)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/render-render-download-focused-large.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 375794,
+      "sha256": "02606efc0b8de989760932044a2f4bc0185981902daf73c0c9124062128ee92b"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "after Discard by keyboard",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/render-render-discarded.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120372,
+      "sha256": "256aceb112c4fc67ac87de157ec375e0b3bacfe4d6bf35a74607ece1343a4010"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Renders after a reload",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/render-render-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120859,
+      "sha256": "b3889da33c55710dfc3bb61a83a7ea7fe04164181350cacce0e6bd759ae761b3"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "traced synthetic plan (Visualise): canvas has keyboard focus",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/export3d-plan-trace-canvas-focused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108382,
+      "sha256": "e49ca220c723047b9439868cc71935fad10bd087014d9ea0d2bcc689a11cf169"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "traced synthetic plan (Visualise): blank view refused with a sentence",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/export3d-plan-trace-blank-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 63481,
+      "sha256": "61825d4105897d790f1363953bca327eb656daf3267843b87559f09dc8ecb3aa"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "demonstration design (Design workspace): canvas has keyboard focus",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/export3d-design-workspace-canvas-focused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 140105,
+      "sha256": "4966710edb7cedb503eebef7f13f3b6702097e00308db01e8fe8d54cac4405b4"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "demonstration design (Design workspace): blank view refused with a sentence",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/export3d-design-workspace-blank-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105892,
+      "sha256": "d869a91e7f7a67365abbf8eb96f61fc14a6c7c83fe0cf53aab1eb1f5def02aee"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "authored design (Visualise): canvas has keyboard focus",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/export3d-authored-in-visualise-canvas-focused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 157205,
+      "sha256": "0938ea1064b5edc36628b259f564e9ba8fcc6e4361318d038a0b015834dacdd4"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "authored design (Visualise): blank view refused with a sentence",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/export3d-authored-in-visualise-blank-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 116465,
+      "sha256": "c2c765f2625ba08fd7615988b01e17e474fadd09f4598f03bf3acbfa22f272b0"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Design 3D view canvas at device scale 2 (element capture)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/export3d-design-workspace-dpr2.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 159295,
+      "sha256": "55c2ed90b1bd605fee6f81eb6fa9c51d2ead3e7b6421e862fb0775711a753817"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Design 3D view canvas at device scale 3 (element capture)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/export3d-design-workspace-dpr3.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 286829,
+      "sha256": "7606f93d6d322d30d5b87b7f1bc14f6a12bd6b2ae3ac40dd57a6997bc8e3cef1"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Visualise with no drawing",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/export3d-empty-visualise.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 46285,
+      "sha256": "350b890879926f581abe085fa13a90ea25610560b66d88a2643eac85ef4e2154"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Design workspace with nothing drawn: export refused",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/export3d-empty-design.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 94662,
+      "sha256": "5fb1a6867ad7ab5076964d4287cf0f15a1df59a26443c6ed0dc2940a8982d04d"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "Export sheet PNG has keyboard focus",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/sheet-export-focused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93892,
+      "sha256": "19373a0d8726489ecb9e2bbb48ae1e237a7a057d3146fa13a709939997540b85"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "the imported synthetic site in its 3D preview",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/site-site-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 91000,
+      "sha256": "b2f8eafa023a73ee2b4653e2f4e9f126ffe72623f7347df489efb677c2b2ea2f"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "the site preview canvas has keyboard focus",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/site-site-preview-focused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93759,
+      "sha256": "19770285a863ef5d761051e5cfddf80af2b5819eb25b3a570bd5c333d53fc19d"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "the AI visualisation of the imported site (png)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/site-site-visualisation-png.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 68796,
+      "sha256": "dea9ddf61cda25c8b3a129ec87cb955c63b6690ddf05814ebf752351e933223c"
+    },
+    {
+      "journey": "export-a11y",
+      "kind": "the AI visualisation of the imported site (jpeg)",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/site-site-visualisation-jpeg.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 138538,
+      "sha256": "5e0dd690e9887313c503f69f365dfded5045ea366d999c3ddc02eed29e758b51"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "traced synthetic plan (Visualise): the canvas has keyboard focus",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/plan-trace-01-canvas-focused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 88853,
+      "sha256": "86adad85e3f0f2816a439fa279f7c352f5778d4f62647bd68fefe9bf69e0bb72"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "traced synthetic plan (Visualise): after keyboard pan, orbit and zoom",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/plan-trace-02-after-keyboard-orbit-pan-zoom.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 68741,
+      "sha256": "fe40ea0d52a8f37622d45cd08c58c841e80a59dda9462b929dd4f4131e7e6968"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "traced synthetic plan (Visualise): panned off the canvas with the arrow keys",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/plan-trace-03-model-panned-away-by-keyboard.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 54353,
+      "sha256": "c602a95ca4e44c16700af31e9e31cf642a0a3a6db3a72abc84a269646eb12f4b"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "traced synthetic plan (Visualise): the Plan button pressed with Space",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/plan-trace-04-plan-view-by-keyboard.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 59902,
+      "sha256": "cbddafb4cfd359c06dc28de99fa429b63b9e0513c09e6fe1f7fb529dfdfd66e5"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "demonstration design (Design workspace): the canvas has keyboard focus",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/design-workspace-01-canvas-focused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 155119,
+      "sha256": "c97532c0da71050dab74d284beac6c72ab13590ad5c10d949a1128fe955f2dc3"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "demonstration design (Design workspace): after keyboard pan, orbit and zoom",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/design-workspace-02-after-keyboard-orbit-pan-zoom.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 125235,
+      "sha256": "e15e3d191e77bda2f528330d39210ed9ef676cfb5fe01f604ba1a9758959ea6e"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "demonstration design (Design workspace): panned off the canvas with the arrow keys",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/design-workspace-03-model-panned-away-by-keyboard.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 111513,
+      "sha256": "ea41aff8f03bbdafe1dd210f91c8bb52e32adf3b28cb35bcb3d1451256971f21"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "demonstration design (Design workspace): Fly started with Enter on its button",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/design-workspace-04-fly-by-keyboard.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 136641,
+      "sha256": "b0b6ec743fc0731803f6fd10c054f80f4af256c7139971037925e77929e2a23d"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "authored design (Visualise): the canvas has keyboard focus",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/authored-in-visualise-01-canvas-focused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 163191,
+      "sha256": "131b85dd69724e558ebe1b9f34eb447d87f0d997f38360180e6ae7904fb7d520"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "authored design (Visualise): after keyboard pan, orbit and zoom",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/authored-in-visualise-02-after-keyboard-orbit-pan-zoom.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 143981,
+      "sha256": "264c0820dd3f522dbf8a4cc4e9b9a6f4a1a8b8d5214fa96c11143b17bdba06a0"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "authored design (Visualise): panned off the canvas with the arrow keys",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/authored-in-visualise-03-model-panned-away-by-keyboard.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130987,
+      "sha256": "411c1e9185256d2ae98eae9e5cc04686c4dd9ff5735e1d964291a14b8158ebdb"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "authored design (Visualise): the Plan button pressed with Space",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/desktop-1280x800/authored-in-visualise-04-plan-view-by-keyboard.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 140752,
+      "sha256": "186018076f19a15c4c58d8ce2ee24e2f283ab824ace52b0fa6c17e4a5421a44b"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "traced synthetic plan (Visualise): the canvas has keyboard focus",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/plan-trace-01-canvas-focused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108468,
+      "sha256": "cfb123e3ef52acb1d16d3fb2080baeef2f3cf34fa657f2c642f7b53c0b8ff18f"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "traced synthetic plan (Visualise): after keyboard pan, orbit and zoom",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/plan-trace-02-after-keyboard-orbit-pan-zoom.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 82469,
+      "sha256": "d136c340b7e6e267873ff8e998e4faa604108dd1b0817a53cc5ed6fc2c48857c"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "traced synthetic plan (Visualise): panned off the canvas with the arrow keys",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/plan-trace-03-model-panned-away-by-keyboard.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 63962,
+      "sha256": "2c964f72eafe42fd838b1e16d5f36c4c2254a7fae3962a27dc6686185cc24134"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "traced synthetic plan (Visualise): the Plan button pressed with Space",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/plan-trace-04-plan-view-by-keyboard.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 64767,
+      "sha256": "842b85336d0a4ee661a4abbe4bff23e06dfd50c8494428fa6e6be8161c23699d"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "demonstration design (Design workspace): the canvas has keyboard focus",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/design-workspace-01-canvas-focused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 140174,
+      "sha256": "e499a8fad2472228ee42b26ea21126cb0c3fe06413318aa09ee4c9099b3b1244"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "demonstration design (Design workspace): after keyboard pan, orbit and zoom",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/design-workspace-02-after-keyboard-orbit-pan-zoom.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 114352,
+      "sha256": "8ae2b0efdd6e7bf6c663127d04ea97730415ae8a7df62181e1c000e85f526d46"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "demonstration design (Design workspace): panned off the canvas with the arrow keys",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/design-workspace-03-model-panned-away-by-keyboard.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 101369,
+      "sha256": "42d25bd8335ff06e76fe99e9ec79a8c9d459c5aef7a73099ae9a40cf2b38c3c2"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "demonstration design (Design workspace): Fly started with Enter on its button",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/design-workspace-04-fly-by-keyboard.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 123408,
+      "sha256": "a39d9311fa80e615c41a4296495d3fc4571d61811764df209470f9d056f1d521"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "authored design (Visualise): the canvas has keyboard focus",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/authored-in-visualise-01-canvas-focused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 157194,
+      "sha256": "8ebc24cbe9b4ea7b749df3cf4915c6f50c0202b28c534ad8bc771a52757c2fa3"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "authored design (Visualise): after keyboard pan, orbit and zoom",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/authored-in-visualise-02-after-keyboard-orbit-pan-zoom.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 138502,
+      "sha256": "80c1341b95780f8879dd46b0fbaac0678b71a54ae7852ace7af967140768ddf2"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "authored design (Visualise): panned off the canvas with the arrow keys",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/authored-in-visualise-03-model-panned-away-by-keyboard.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 126081,
+      "sha256": "3e40a2d22e0672a4dc01a80bf52f2598088e968d1cf135c0de4b9d63d391bc22"
+    },
+    {
+      "journey": "keyboard-walk",
+      "kind": "authored design (Visualise): the Plan button pressed with Space",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tablet-834x1112/authored-in-visualise-04-plan-view-by-keyboard.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 127930,
+      "sha256": "77f5fad2b36cecf24d5b99578f582ed68b0c87271af6575a9be20ad12f3a6842"
+    },
+    {
+      "journey": "discard",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tick/D1-discard-focused-desktop-1280x800.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 71092,
+      "sha256": "1169ed1d302ecc0980b9a6c28b1f20a0427ef028bdab5369ad3222454aaa3066"
+    },
+    {
+      "journey": "discard",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tick/D1-after-discard-desktop-1280x800.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 78825,
+      "sha256": "fb6f7b3632c403d70eb849752e84f83660ec68dcff75a71e2fe83a4f4b983355"
+    },
+    {
+      "journey": "discard",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tick/D1-discard-focused-tablet-834x1112.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 86723,
+      "sha256": "dd59fc575f51d6ebc531e5cbc4a5b852e37a4b273530603e8096ccf4ce84fc65"
+    },
+    {
+      "journey": "discard",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tick/D1-after-discard-tablet-834x1112.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 120383,
+      "sha256": "98d7ce2d6749c198dbc13118d349903b610b70bd3e35bad2b15cb168c1b3cca5"
+    },
+    {
+      "journey": "recorded-exports",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tick/desktop-1280x800-A-after-the-reconstruction-export.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 178286,
+      "sha256": "327631e9d566e13c324ad104df5d946435c4574f7744275e41e85f0b5238d1ce"
+    },
+    {
+      "journey": "recorded-exports",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tick/desktop-1280x800-B-set-hidden-and-camera-moved.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 184959,
+      "sha256": "13c778280d80a402665e6225115afdca3960251e2d1a31751dfc715ba98ea177"
+    },
+    {
+      "journey": "recorded-exports",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tick/desktop-1280x800-B-camera-recorded.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 96818,
+      "sha256": "9a36ab7763ea91d8af862b3ffc0b68b4029d8aa58342963a810f381934fef61c"
+    },
+    {
+      "journey": "recorded-exports",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tick/desktop-1280x800-D-restored-after-reload.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 183768,
+      "sha256": "8c4b40815df2eabd3d7b65bb2ff798d27c4598a2a1a4d84c513a1f055d94ec62"
+    },
+    {
+      "journey": "recorded-exports",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tick/desktop-1280x800-D-after-the-recorded-view-export.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 184429,
+      "sha256": "db021af3aff1f15762dbcd98e0d3bc60dcb5ac0b335b8be4082b804bf35ba8ad"
+    },
+    {
+      "journey": "recorded-exports",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tick/desktop-1280x800-E-render-page.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 95971,
+      "sha256": "02e46ddabdf29ed13720ddbe01803fa2f6fa630c5ef3a92ad90e08cc8e88ea0a"
+    },
+    {
+      "journey": "recorded-exports",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tick/tablet-834x1112-A-after-the-reconstruction-export.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 148909,
+      "sha256": "b82bd92d99ee45262f29225b9c91625b31a187f9251e58440d35db81bd70753c"
+    },
+    {
+      "journey": "recorded-exports",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tick/tablet-834x1112-B-set-hidden-and-camera-moved.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 152333,
+      "sha256": "243183380063db624c80bc65b77ca88c2b3f06578212d630650d6e5a870466f8"
+    },
+    {
+      "journey": "recorded-exports",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tick/tablet-834x1112-B-camera-recorded.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 121089,
+      "sha256": "ffe9fd36acdc7ca8815c20ba46f994401ca2ff025e73750cbc6d4fcdad129c4e"
+    },
+    {
+      "journey": "recorded-exports",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tick/tablet-834x1112-D-restored-after-reload.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 155004,
+      "sha256": "2e2b07b179d526e0dd0ad0abc353e78c66370611497463914eba4b581d40e151"
+    },
+    {
+      "journey": "recorded-exports",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tick/tablet-834x1112-D-after-the-recorded-view-export.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 155541,
+      "sha256": "f9a96cd47b1b86ff496117e549368e28a17e08ef331c6fa6fc203c6c31aaef8d"
+    },
+    {
+      "journey": "recorded-exports",
+      "file": "proof/growth/2026-11-11-r14-tick/runs/tick/tablet-834x1112-E-render-page.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 120265,
+      "sha256": "065f667a62dfd247cf6ef4898eecd4c0ae176e26dc5407b2d98466f9dcf121dc"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "fixtures": {
+    "render-noise-large.png": {
+      "sha256": "deb5abb2cf760638f9c8f091a1faa0a9d4d6a8af9afcbfa7bebde9d8615f6545",
+      "expected": "deb5abb2cf760638f9c8f091a1faa0a9d4d6a8af9afcbfa7bebde9d8615f6545",
+      "generatedNotCommitted": true
+    }
+  },
+  "removedLargeDownloads": [
+    {
+      "file": "proof/growth/2026-11-11-r14-tick/exports/desktop-1280x800/render/xray-ai-render-sheet-1.png",
+      "bytes": 6753628,
+      "sha256": "deb5abb2cf760638f9c8f091a1faa0a9d4d6a8af9afcbfa7bebde9d8615f6545"
+    },
+    {
+      "file": "proof/growth/2026-11-11-r14-tick/exports/tablet-834x1112/render/xray-ai-render-sheet-1.png",
+      "bytes": 6753628,
+      "sha256": "deb5abb2cf760638f9c8f091a1faa0a9d4d6a8af9afcbfa7bebde9d8615f6545"
+    }
+  ],
+  "finishedAt": "2026-11-10T14:47:39.331Z"
+}

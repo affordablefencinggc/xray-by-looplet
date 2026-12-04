@@ -1,0 +1,312 @@
+{
+  "schema": "xray.d11.ocr-scanned-sheets/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "green",
+  "startedAt": "2026-11-10T15:07:20.696Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "pdf": {
+      "path": "proof/growth/2026-10-29-d11-ocr-scanned-sheets/fixtures/synthetic-scanned-3-page.pdf",
+      "sha256": "2bb3a511e9e5736310e5cec5ef0bebe5c8653d855a817f04eda95abdc89e23d9"
+    }
+  },
+  "source": {
+    "commit": "2b4867d78f55d4972a79f73b8db75afb79f112c5",
+    "subject": "Merge integration tip into feature/proof-d11-review-1110",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic scanned three-page set",
+          "steps": [
+            {
+              "id": "three-generic-sheets-before",
+              "pass": true,
+              "text": "Sheet 1, Sheet 2, Sheet 3"
+            },
+            {
+              "id": "page-1-suggestion-is-from-the-page-text",
+              "pass": true,
+              "text": "page 1 reads: Suggested name from the page text (not confirmed): GROUND FLOOR PLAN Accept Edit first Ignore"
+            },
+            {
+              "id": "page-2-scan-is-read-by-ocr-and-labelled-with-its-confidence",
+              "pass": true,
+              "text": "page 2 reads: Suggested name read by OCR from the page image (not confirmed, OCR confidence 95%): SCANNED SITE PLAN Accept Edit first Ignore"
+            },
+            {
+              "id": "page-3-scan-without-lettering-offers-nothing",
+              "pass": true,
+              "text": "page 3 reads: No suggested name: OCR found no text on the page image."
+            },
+            {
+              "id": "the-summary-counts-the-ocr-suggestion-and-renames-nothing",
+              "pass": true,
+              "text": "status: 2 of 3 pages have a suggested name: 1 from their printed text, 1 read by OCR from a scanned page image. Nothing was renamed. (3 s)"
+            },
+            {
+              "id": "names-are-unchanged-after-suggesting",
+              "pass": true,
+              "text": "Sheet 1, Sheet 2, Sheet 3"
+            },
+            {
+              "id": "accept-renames-page-2-to-the-ocr-text",
+              "pass": true,
+              "text": "page 2 is named SCANNED SITE PLAN"
+            },
+            {
+              "id": "the-accepted-name-survives-a-reload-and-suggestions-are-gone",
+              "pass": true,
+              "text": "after reload: [\"Sheet 1\",\"SCANNED SITE PLAN\",\"Sheet 3\"]"
+            },
+            {
+              "id": "the-ocr-loads-only-from-this-app",
+              "pass": true,
+              "text": "OCR requests to this app: [\"/node_modules/.vite/deps/tesseract__js.js?v=88cb0a7d\",\"/ocr/worker.min.js\",\"/ocr/tesseract-core-relaxedsimd-lstm.wasm.js\",\"/ocr/eng.traineddata\"]; to other hosts: []"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "synthetic scanned three-page set",
+          "steps": [
+            {
+              "id": "three-generic-sheets-before",
+              "pass": true,
+              "text": "Sheet 1, Sheet 2, Sheet 3"
+            },
+            {
+              "id": "page-1-suggestion-is-from-the-page-text",
+              "pass": true,
+              "text": "page 1 reads: Suggested name from the page text (not confirmed): GROUND FLOOR PLAN Accept Edit first Ignore"
+            },
+            {
+              "id": "page-2-scan-is-read-by-ocr-and-labelled-with-its-confidence",
+              "pass": true,
+              "text": "page 2 reads: Suggested name read by OCR from the page image (not confirmed, OCR confidence 95%): SCANNED SITE PLAN Accept Edit first Ignore"
+            },
+            {
+              "id": "page-3-scan-without-lettering-offers-nothing",
+              "pass": true,
+              "text": "page 3 reads: No suggested name: OCR found no text on the page image."
+            },
+            {
+              "id": "the-summary-counts-the-ocr-suggestion-and-renames-nothing",
+              "pass": true,
+              "text": "status: 2 of 3 pages have a suggested name: 1 from their printed text, 1 read by OCR from a scanned page image. Nothing was renamed. (2.4 s)"
+            },
+            {
+              "id": "names-are-unchanged-after-suggesting",
+              "pass": true,
+              "text": "Sheet 1, Sheet 2, Sheet 3"
+            },
+            {
+              "id": "accept-renames-page-2-to-the-ocr-text",
+              "pass": true,
+              "text": "page 2 is named SCANNED SITE PLAN"
+            },
+            {
+              "id": "the-accepted-name-survives-a-reload-and-suggestions-are-gone",
+              "pass": true,
+              "text": "after reload: [\"Sheet 1\",\"SCANNED SITE PLAN\",\"Sheet 3\"]"
+            },
+            {
+              "id": "the-ocr-loads-only-from-this-app",
+              "pass": true,
+              "text": "OCR requests to this app: [\"/node_modules/.vite/deps/tesseract__js.js?v=88cb0a7d\",\"/ocr/worker.min.js\",\"/ocr/tesseract-core-relaxedsimd-lstm.wasm.js\",\"/ocr/eng.traineddata\"]; to other hosts: []"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Page 1 from its text, page 2 read by OCR with its confidence, page 3 nothing",
+      "file": "runs/desktop-1280x800/01-suggestions.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 88826,
+      "sha256": "b3cf8bbbe83f80c9aaec6b6b6469421b3190dc0281dbb2f52176fad1cbe70d67"
+    },
+    {
+      "kind": "After a reload: page 2 keeps the accepted OCR name",
+      "file": "runs/desktop-1280x800/02-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 85919,
+      "sha256": "10d34d2c1a8f102db981263fca2f7da9130557c946607ef62ddf57a84f421f95"
+    },
+    {
+      "kind": "Page 1 from its text, page 2 read by OCR with its confidence, page 3 nothing",
+      "file": "runs/tablet-834x1112/01-suggestions.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 104145,
+      "sha256": "88e215088abdebe02e68783a39e1458185adc72a105900c7aba115284aa3de55"
+    },
+    {
+      "kind": "After a reload: page 2 keeps the accepted OCR name",
+      "file": "runs/tablet-834x1112/02-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 94794,
+      "sha256": "8aa41e744a5c84461537fab40eec98931b26091718e3bcb2ef6ac7a8ba43e0a8"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic scanned three-page set",
+      "steps": [
+        {
+          "id": "three-generic-sheets-before",
+          "pass": true,
+          "text": "Sheet 1, Sheet 2, Sheet 3"
+        },
+        {
+          "id": "page-1-suggestion-is-from-the-page-text",
+          "pass": true,
+          "text": "page 1 reads: Suggested name from the page text (not confirmed): GROUND FLOOR PLAN Accept Edit first Ignore"
+        },
+        {
+          "id": "page-2-scan-is-read-by-ocr-and-labelled-with-its-confidence",
+          "pass": true,
+          "text": "page 2 reads: Suggested name read by OCR from the page image (not confirmed, OCR confidence 95%): SCANNED SITE PLAN Accept Edit first Ignore"
+        },
+        {
+          "id": "page-3-scan-without-lettering-offers-nothing",
+          "pass": true,
+          "text": "page 3 reads: No suggested name: OCR found no text on the page image."
+        },
+        {
+          "id": "the-summary-counts-the-ocr-suggestion-and-renames-nothing",
+          "pass": true,
+          "text": "status: 2 of 3 pages have a suggested name: 1 from their printed text, 1 read by OCR from a scanned page image. Nothing was renamed. (3 s)"
+        },
+        {
+          "id": "names-are-unchanged-after-suggesting",
+          "pass": true,
+          "text": "Sheet 1, Sheet 2, Sheet 3"
+        },
+        {
+          "id": "accept-renames-page-2-to-the-ocr-text",
+          "pass": true,
+          "text": "page 2 is named SCANNED SITE PLAN"
+        },
+        {
+          "id": "the-accepted-name-survives-a-reload-and-suggestions-are-gone",
+          "pass": true,
+          "text": "after reload: [\"Sheet 1\",\"SCANNED SITE PLAN\",\"Sheet 3\"]"
+        },
+        {
+          "id": "the-ocr-loads-only-from-this-app",
+          "pass": true,
+          "text": "OCR requests to this app: [\"/node_modules/.vite/deps/tesseract__js.js?v=88cb0a7d\",\"/ocr/worker.min.js\",\"/ocr/tesseract-core-relaxedsimd-lstm.wasm.js\",\"/ocr/eng.traineddata\"]; to other hosts: []"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "synthetic scanned three-page set",
+      "steps": [
+        {
+          "id": "three-generic-sheets-before",
+          "pass": true,
+          "text": "Sheet 1, Sheet 2, Sheet 3"
+        },
+        {
+          "id": "page-1-suggestion-is-from-the-page-text",
+          "pass": true,
+          "text": "page 1 reads: Suggested name from the page text (not confirmed): GROUND FLOOR PLAN Accept Edit first Ignore"
+        },
+        {
+          "id": "page-2-scan-is-read-by-ocr-and-labelled-with-its-confidence",
+          "pass": true,
+          "text": "page 2 reads: Suggested name read by OCR from the page image (not confirmed, OCR confidence 95%): SCANNED SITE PLAN Accept Edit first Ignore"
+        },
+        {
+          "id": "page-3-scan-without-lettering-offers-nothing",
+          "pass": true,
+          "text": "page 3 reads: No suggested name: OCR found no text on the page image."
+        },
+        {
+          "id": "the-summary-counts-the-ocr-suggestion-and-renames-nothing",
+          "pass": true,
+          "text": "status: 2 of 3 pages have a suggested name: 1 from their printed text, 1 read by OCR from a scanned page image. Nothing was renamed. (2.4 s)"
+        },
+        {
+          "id": "names-are-unchanged-after-suggesting",
+          "pass": true,
+          "text": "Sheet 1, Sheet 2, Sheet 3"
+        },
+        {
+          "id": "accept-renames-page-2-to-the-ocr-text",
+          "pass": true,
+          "text": "page 2 is named SCANNED SITE PLAN"
+        },
+        {
+          "id": "the-accepted-name-survives-a-reload-and-suggestions-are-gone",
+          "pass": true,
+          "text": "after reload: [\"Sheet 1\",\"SCANNED SITE PLAN\",\"Sheet 3\"]"
+        },
+        {
+          "id": "the-ocr-loads-only-from-this-app",
+          "pass": true,
+          "text": "OCR requests to this app: [\"/node_modules/.vite/deps/tesseract__js.js?v=88cb0a7d\",\"/ocr/worker.min.js\",\"/ocr/tesseract-core-relaxedsimd-lstm.wasm.js\",\"/ocr/eng.traineddata\"]; to other hosts: []"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-11-10T15:08:03.785Z"
+}

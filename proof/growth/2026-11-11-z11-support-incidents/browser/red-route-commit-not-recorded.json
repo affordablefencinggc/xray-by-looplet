@@ -1,0 +1,19 @@
+{
+  "break": "commit-not-recorded",
+  "module": "/src/studio/supportReport.ts",
+  "from": "const commit = matching(env.VITE_XRAY_SOURCE_COMMIT, /^[0-9a-f]{40}$/)",
+  "to": "const commit = null /* RED MUTANT: the source commit is not read */",
+  "served": {
+    "1280x800": 1,
+    "834x1112": 1
+  },
+  "requests": {
+    "1280x800": [
+      "http://127.0.0.1:8142/src/studio/supportReport.ts"
+    ],
+    "834x1112": [
+      "http://127.0.0.1:8142/src/studio/supportReport.ts"
+    ]
+  },
+  "problems": []
+}

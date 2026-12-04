@@ -1,0 +1,31 @@
+$ node proof/growth/2026-11-11-r14-tick/browser/discard-journey.mjs http://127.0.0.1:8131/ --tag=tick
+exit: 0
+
+--- desktop-1280x800
+  ok   desktop R0 render-is-present: the assistant made a render (1 service request); the Renders page shows it
+  ok   desktop D1 discard-is-reached-by-tab: 29 Tab presses from the top of the page
+  ok   desktop D1 render-is-removed: the page reads NONE / No AI render in this session and Download image is gone
+  ok   desktop D1 focus-stays-on-the-page: focus is on SECTION "Latest AI render" (on screen true); BODY would send the keyboard user back to the top of the page
+  ok   desktop D1 focus-is-on-a-named-element: the focused element is named "Latest AI render"
+  ok   desktop D1 accessibility-tree-names-the-focused-region: role region; name "Latest AI render"; focusable true; element tabindex -1
+  ok   desktop D1 focus-has-a-visible-indicator: outline or shadow drawn on the focused element: true
+  ok   desktop D1 status-says-what-happened: visible role=status texts: Saved on this device | No view can be recorded yet: the model on screen in Model is still loa | AI render discarded from session memory.
+  ok   desktop D2 tab-continues-from-the-region: Tab from the region lands on INPUT "" at 538px, the region starts at 179px: it must come after the region, not at the top of the page
+  ok   desktop D3 new-render-clears-the-sentence: with a new render present the visible status texts are: Saved on this device | No view can be recorded yet: the model on screen in Model is
+  ok   desktop D4 reload-leaves-no-sentence-and-no-render: after a reload the page reads NONE and shows no discard sentence
+  ok   desktop end no-browser-errors: no page errors or console errors
+--- tablet-834x1112
+  ok   tablet R0 render-is-present: the assistant made a render (1 service request); the Renders page shows it
+  ok   tablet D1 discard-is-reached-by-tab: 29 Tab presses from the top of the page
+  ok   tablet D1 render-is-removed: the page reads NONE / No AI render in this session and Download image is gone
+  ok   tablet D1 focus-stays-on-the-page: focus is on SECTION "Latest AI render" (on screen true); BODY would send the keyboard user back to the top of the page
+  ok   tablet D1 focus-is-on-a-named-element: the focused element is named "Latest AI render"
+  ok   tablet D1 accessibility-tree-names-the-focused-region: role region; name "Latest AI render"; focusable true; element tabindex -1
+  ok   tablet D1 focus-has-a-visible-indicator: outline or shadow drawn on the focused element: true
+  ok   tablet D1 status-says-what-happened: visible role=status texts: Saved on this device | No view can be recorded yet: the model on screen in Model is still loa | AI render discarded from session memory.
+  ok   tablet D2 tab-continues-from-the-region: Tab from the region lands on INPUT "" at 800px, the region starts at 441px: it must come after the region, not at the top of the page
+  ok   tablet D3 new-render-clears-the-sentence: with a new render present the visible status texts are: Saved on this device | No view can be recorded yet: the model on screen in Model is
+  ok   tablet D4 reload-leaves-no-sentence-and-no-render: after a reload the page reads NONE and shows no discard sentence
+  ok   tablet end no-browser-errors: no page errors or console errors
+discard tick: PASS; 24/24 checks pass
+

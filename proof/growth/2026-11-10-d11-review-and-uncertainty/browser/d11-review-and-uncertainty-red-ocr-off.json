@@ -1,0 +1,828 @@
+{
+  "schema": "xray.d11.review-and-uncertainty/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "red",
+  "startedAt": "2026-11-10T14:45:56.638Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "pdf": {
+      "path": "proof/growth/2026-11-10-d11-review-and-uncertainty/fixtures/synthetic-review-5-page.pdf",
+      "sha256": "1013aed744a286c79dd4d58304e9297a2c985a56d1ce6c2f79b4f80418beb83e"
+    }
+  },
+  "source": {
+    "commit": "2b4867d78f55d4972a79f73b8db75afb79f112c5",
+    "subject": "Merge integration tip into feature/proof-d11-review-1110",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic five-page review set",
+          "steps": [
+            {
+              "id": "five-generic-names-and-no-suggestion-before",
+              "pass": true,
+              "text": "names [\"Sheet 1\",\"Sheet 2\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]; suggestion lines 0"
+            },
+            {
+              "id": "the-summary-counts-each-kind-and-renames-nothing",
+              "pass": false,
+              "text": "status: 2 of 5 pages have a suggested name: 2 from their printed text, 0 read by OCR from a scanned page image. 3 more pages have no text and were not read by OCR (at most 20 pages are read at a time). Nothing was renamed. (0.9 s)"
+            },
+            {
+              "id": "names-are-unchanged-after-suggesting",
+              "pass": true,
+              "text": "names [\"Sheet 1\",\"Sheet 2\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]"
+            },
+            {
+              "id": "page-1-page-text-suggestion-labelled-not-confirmed-without-a-confidence",
+              "pass": true,
+              "text": "page 1 reads: Suggested name from the page text (not confirmed): A-101 GROUND FLOOR PLAN Accept Edit first Ignore"
+            },
+            {
+              "id": "page-2-scan-read-by-ocr-labelled-not-confirmed-with-its-confidence",
+              "pass": false,
+              "text": "page 2 reads: No suggested name: no text found on this page."
+            },
+            {
+              "id": "page-3-linework-only-says-ocr-found-no-text",
+              "pass": false,
+              "text": "page 3 reads: No suggested name: no text found on this page."
+            },
+            {
+              "id": "page-4-degraded-scan-unsure-text-is-not-offered-and-the-page-says-so",
+              "pass": false,
+              "text": "page 4 reads: No suggested name: no text found on this page."
+            },
+            {
+              "id": "page-5-page-text-suggestion-labelled-not-confirmed",
+              "pass": true,
+              "text": "page 5 reads: Suggested name from the page text (not confirmed): A-105 SECTIONS Accept Edit first Ignore"
+            },
+            {
+              "id": "each-suggestion-offers-accept-edit-first-ignore-and-a-page-without-one-offers-nothing",
+              "pass": false,
+              "text": "1:Accept/Edit first/Ignore 2: 3: 4: 5:Accept/Edit first/Ignore"
+            },
+            {
+              "id": "every-page-line-is-fully-visible-in-a-viewport-capture",
+              "pass": true,
+              "text": "pages seen: 1, 2, 3, 4, 5 in 3 captures"
+            },
+            {
+              "id": "ignore-drops-the-page-5-suggestion-renames-nothing-and-saves-nothing",
+              "pass": true,
+              "text": "page 5 suggestion lines 0; page 5 name Sheet 5; saved sheet register unchanged true (0 chars before, 0 after); status: 2 of 5 pages have a suggested name: 2 from their printed text, 0 read by OCR from a scanned page image. 3 more pages have no text and were not read by OCR (at most 20 pages are read at a time). Nothing was renamed."
+            },
+            {
+              "id": "journey-ran-to-the-end",
+              "pass": false,
+              "text": "stopped: locator.click: Timeout 60000ms exceeded."
+            }
+          ],
+          "observations": [],
+          "captures": [
+            {
+              "file": "runs-red/ocr-off/desktop-1280x800/01-names-before.png",
+              "suggestionLinesFullyVisible": []
+            },
+            {
+              "file": "runs-red/ocr-off/desktop-1280x800/02-suggestions-1.png",
+              "suggestionLinesFullyVisible": [
+                1,
+                2
+              ]
+            },
+            {
+              "file": "runs-red/ocr-off/desktop-1280x800/02-suggestions-2.png",
+              "suggestionLinesFullyVisible": [
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "file": "runs-red/ocr-off/desktop-1280x800/02-suggestions-3.png",
+              "suggestionLinesFullyVisible": [
+                4,
+                5
+              ]
+            },
+            {
+              "file": "runs-red/ocr-off/desktop-1280x800/03-after-ignore.png",
+              "suggestionLinesFullyVisible": [
+                3,
+                4
+              ]
+            }
+          ],
+          "suggestionLines": {
+            "1": {
+              "text": "Suggested name from the page text (not confirmed): A-101 GROUND FLOOR PLAN Accept Edit first Ignore",
+              "kind": "suggested",
+              "basis": "page text",
+              "name": "A-101 GROUND FLOOR PLAN",
+              "buttons": [
+                "Accept",
+                "Edit first",
+                "Ignore"
+              ]
+            },
+            "2": {
+              "text": "No suggested name: no text found on this page.",
+              "kind": "none",
+              "basis": null,
+              "name": "",
+              "buttons": []
+            },
+            "3": {
+              "text": "No suggested name: no text found on this page.",
+              "kind": "none",
+              "basis": null,
+              "name": "",
+              "buttons": []
+            },
+            "4": {
+              "text": "No suggested name: no text found on this page.",
+              "kind": "none",
+              "basis": null,
+              "name": "",
+              "buttons": []
+            },
+            "5": {
+              "text": "Suggested name from the page text (not confirmed): A-105 SECTIONS Accept Edit first Ignore",
+              "kind": "suggested",
+              "basis": "page text",
+              "name": "A-105 SECTIONS",
+              "buttons": [
+                "Accept",
+                "Edit first",
+                "Ignore"
+              ]
+            }
+          },
+          "page2OcrConfidence": null,
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "synthetic five-page review set",
+          "steps": [
+            {
+              "id": "five-generic-names-and-no-suggestion-before",
+              "pass": true,
+              "text": "names [\"Sheet 1\",\"Sheet 2\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]; suggestion lines 0"
+            },
+            {
+              "id": "the-summary-counts-each-kind-and-renames-nothing",
+              "pass": false,
+              "text": "status: 2 of 5 pages have a suggested name: 2 from their printed text, 0 read by OCR from a scanned page image. 3 more pages have no text and were not read by OCR (at most 20 pages are read at a time). Nothing was renamed. (0.9 s)"
+            },
+            {
+              "id": "names-are-unchanged-after-suggesting",
+              "pass": true,
+              "text": "names [\"Sheet 1\",\"Sheet 2\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]"
+            },
+            {
+              "id": "page-1-page-text-suggestion-labelled-not-confirmed-without-a-confidence",
+              "pass": true,
+              "text": "page 1 reads: Suggested name from the page text (not confirmed): A-101 GROUND FLOOR PLAN Accept Edit first Ignore"
+            },
+            {
+              "id": "page-2-scan-read-by-ocr-labelled-not-confirmed-with-its-confidence",
+              "pass": false,
+              "text": "page 2 reads: No suggested name: no text found on this page."
+            },
+            {
+              "id": "page-3-linework-only-says-ocr-found-no-text",
+              "pass": false,
+              "text": "page 3 reads: No suggested name: no text found on this page."
+            },
+            {
+              "id": "page-4-degraded-scan-unsure-text-is-not-offered-and-the-page-says-so",
+              "pass": false,
+              "text": "page 4 reads: No suggested name: no text found on this page."
+            },
+            {
+              "id": "page-5-page-text-suggestion-labelled-not-confirmed",
+              "pass": true,
+              "text": "page 5 reads: Suggested name from the page text (not confirmed): A-105 SECTIONS Accept Edit first Ignore"
+            },
+            {
+              "id": "each-suggestion-offers-accept-edit-first-ignore-and-a-page-without-one-offers-nothing",
+              "pass": false,
+              "text": "1:Accept/Edit first/Ignore 2: 3: 4: 5:Accept/Edit first/Ignore"
+            },
+            {
+              "id": "every-page-line-is-fully-visible-in-a-viewport-capture",
+              "pass": true,
+              "text": "pages seen: 1, 2, 3, 4, 5 in 3 captures"
+            },
+            {
+              "id": "ignore-drops-the-page-5-suggestion-renames-nothing-and-saves-nothing",
+              "pass": true,
+              "text": "page 5 suggestion lines 0; page 5 name Sheet 5; saved sheet register unchanged true (0 chars before, 0 after); status: 2 of 5 pages have a suggested name: 2 from their printed text, 0 read by OCR from a scanned page image. 3 more pages have no text and were not read by OCR (at most 20 pages are read at a time). Nothing was renamed."
+            },
+            {
+              "id": "journey-ran-to-the-end",
+              "pass": false,
+              "text": "stopped: locator.click: Timeout 60000ms exceeded."
+            }
+          ],
+          "observations": [],
+          "captures": [
+            {
+              "file": "runs-red/ocr-off/tablet-834x1112/01-names-before.png",
+              "suggestionLinesFullyVisible": []
+            },
+            {
+              "file": "runs-red/ocr-off/tablet-834x1112/02-suggestions-1.png",
+              "suggestionLinesFullyVisible": [
+                1,
+                2
+              ]
+            },
+            {
+              "file": "runs-red/ocr-off/tablet-834x1112/02-suggestions-2.png",
+              "suggestionLinesFullyVisible": [
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "file": "runs-red/ocr-off/tablet-834x1112/02-suggestions-3.png",
+              "suggestionLinesFullyVisible": [
+                4,
+                5
+              ]
+            },
+            {
+              "file": "runs-red/ocr-off/tablet-834x1112/03-after-ignore.png",
+              "suggestionLinesFullyVisible": [
+                3,
+                4
+              ]
+            }
+          ],
+          "suggestionLines": {
+            "1": {
+              "text": "Suggested name from the page text (not confirmed): A-101 GROUND FLOOR PLAN Accept Edit first Ignore",
+              "kind": "suggested",
+              "basis": "page text",
+              "name": "A-101 GROUND FLOOR PLAN",
+              "buttons": [
+                "Accept",
+                "Edit first",
+                "Ignore"
+              ]
+            },
+            "2": {
+              "text": "No suggested name: no text found on this page.",
+              "kind": "none",
+              "basis": null,
+              "name": "",
+              "buttons": []
+            },
+            "3": {
+              "text": "No suggested name: no text found on this page.",
+              "kind": "none",
+              "basis": null,
+              "name": "",
+              "buttons": []
+            },
+            "4": {
+              "text": "No suggested name: no text found on this page.",
+              "kind": "none",
+              "basis": null,
+              "name": "",
+              "buttons": []
+            },
+            "5": {
+              "text": "Suggested name from the page text (not confirmed): A-105 SECTIONS Accept Edit first Ignore",
+              "kind": "suggested",
+              "basis": "page text",
+              "name": "A-105 SECTIONS",
+              "buttons": [
+                "Accept",
+                "Edit first",
+                "Ignore"
+              ]
+            }
+          },
+          "page2OcrConfidence": null,
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the five pages carry generic names and no suggestion until asked",
+      "file": "runs-red/ocr-off/desktop-1280x800/01-names-before.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 81892,
+      "sha256": "ea1eb5f1cb56b0998d8e4086854afb532d82206135785542ff0c22e98b44a2a6",
+      "suggestionLinesFullyVisible": []
+    },
+    {
+      "kind": "the suggestion lines from the top of the register",
+      "file": "runs-red/ocr-off/desktop-1280x800/02-suggestions-1.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 86147,
+      "sha256": "b2b10b60ddd9c7b90f57503f75040988b3096c82e49fffaa5c18dc3a8b0b5dbb",
+      "suggestionLinesFullyVisible": [
+        1,
+        2
+      ]
+    },
+    {
+      "kind": "the register scrolled to page 3's line",
+      "file": "runs-red/ocr-off/desktop-1280x800/02-suggestions-2.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 80044,
+      "sha256": "9d20e347e16481e056bd639f6acce9d8d5aea8f5d76b6efd06d8a174dfa24d9f",
+      "suggestionLinesFullyVisible": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "kind": "the register scrolled to page 5's line",
+      "file": "runs-red/ocr-off/desktop-1280x800/02-suggestions-3.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 86297,
+      "sha256": "32fa78a13f89dd6e30e752f2c8097693ffa8ac1e73a58b6af02ac4e44233cd32",
+      "suggestionLinesFullyVisible": [
+        4,
+        5
+      ]
+    },
+    {
+      "kind": "page 5's suggestion is gone after Ignore; its name is still Sheet 5",
+      "file": "runs-red/ocr-off/desktop-1280x800/03-after-ignore.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 85927,
+      "sha256": "e45b4d746eb733744128d9b0d6abd28542d0b196a61f307dae7aebb910fb0829",
+      "suggestionLinesFullyVisible": [
+        3,
+        4
+      ]
+    },
+    {
+      "kind": "the five pages carry generic names and no suggestion until asked",
+      "file": "runs-red/ocr-off/tablet-834x1112/01-names-before.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97522,
+      "sha256": "be2ab8b2e955cb62b475721aae093bfa9cb145948ed27599817d95cea5c3ba69",
+      "suggestionLinesFullyVisible": []
+    },
+    {
+      "kind": "the suggestion lines from the top of the register",
+      "file": "runs-red/ocr-off/tablet-834x1112/02-suggestions-1.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102741,
+      "sha256": "fdd94f47845d2497eefa48c2f71290b10dad4cbe5bfc5201670e7d2bfedd5838",
+      "suggestionLinesFullyVisible": [
+        1,
+        2
+      ]
+    },
+    {
+      "kind": "the register scrolled to page 3's line",
+      "file": "runs-red/ocr-off/tablet-834x1112/02-suggestions-2.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 99896,
+      "sha256": "db97f5ca6544ffb1259fa84140cce509a56c6c247e930903210a57743d038551",
+      "suggestionLinesFullyVisible": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "kind": "the register scrolled to page 5's line",
+      "file": "runs-red/ocr-off/tablet-834x1112/02-suggestions-3.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102797,
+      "sha256": "5cb5f6df38aad909952668fb70552edca40ab2179b80febe2d44c010d77aa80a",
+      "suggestionLinesFullyVisible": [
+        4,
+        5
+      ]
+    },
+    {
+      "kind": "page 5's suggestion is gone after Ignore; its name is still Sheet 5",
+      "file": "runs-red/ocr-off/tablet-834x1112/03-after-ignore.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102291,
+      "sha256": "1c926de57df2cd41df278c66d6c98e27088d8251ec03827953ccaa6ea93c0629",
+      "suggestionLinesFullyVisible": [
+        3,
+        4
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "harness": "proof/growth/2026-11-10-d11-review-and-uncertainty/browser/d11-review-and-uncertainty.mjs",
+  "outDir": "C:\\repos\\xray-engine-w-plan\\proof\\growth\\2026-11-10-d11-review-and-uncertainty",
+  "break": {
+    "name": "ocr-off",
+    "module": "/src/studio/sheetSuggestionsPdf.ts",
+    "find": "const read = scanned.slice(0, OCR_PAGE_LIMIT);",
+    "put": "const read = scanned.slice(0, 0);",
+    "expect": "page-2-scan-read-by-ocr-labelled-not-confirmed-with-its-confidence",
+    "servedRewritten": {
+      "desktop-1280x800": 1,
+      "tablet-834x1112": 1
+    }
+  },
+  "failedChecks": [
+    "desktop-1280x800: the-summary-counts-each-kind-and-renames-nothing",
+    "desktop-1280x800: page-2-scan-read-by-ocr-labelled-not-confirmed-with-its-confidence",
+    "desktop-1280x800: page-3-linework-only-says-ocr-found-no-text",
+    "desktop-1280x800: page-4-degraded-scan-unsure-text-is-not-offered-and-the-page-says-so",
+    "desktop-1280x800: each-suggestion-offers-accept-edit-first-ignore-and-a-page-without-one-offers-nothing",
+    "desktop-1280x800: journey-ran-to-the-end",
+    "tablet-834x1112: the-summary-counts-each-kind-and-renames-nothing",
+    "tablet-834x1112: page-2-scan-read-by-ocr-labelled-not-confirmed-with-its-confidence",
+    "tablet-834x1112: page-3-linework-only-says-ocr-found-no-text",
+    "tablet-834x1112: page-4-degraded-scan-unsure-text-is-not-offered-and-the-page-says-so",
+    "tablet-834x1112: each-suggestion-offers-accept-edit-first-ignore-and-a-page-without-one-offers-nothing",
+    "tablet-834x1112: journey-ran-to-the-end"
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic five-page review set",
+      "steps": [
+        {
+          "id": "five-generic-names-and-no-suggestion-before",
+          "pass": true,
+          "text": "names [\"Sheet 1\",\"Sheet 2\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]; suggestion lines 0"
+        },
+        {
+          "id": "the-summary-counts-each-kind-and-renames-nothing",
+          "pass": false,
+          "text": "status: 2 of 5 pages have a suggested name: 2 from their printed text, 0 read by OCR from a scanned page image. 3 more pages have no text and were not read by OCR (at most 20 pages are read at a time). Nothing was renamed. (0.9 s)"
+        },
+        {
+          "id": "names-are-unchanged-after-suggesting",
+          "pass": true,
+          "text": "names [\"Sheet 1\",\"Sheet 2\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]"
+        },
+        {
+          "id": "page-1-page-text-suggestion-labelled-not-confirmed-without-a-confidence",
+          "pass": true,
+          "text": "page 1 reads: Suggested name from the page text (not confirmed): A-101 GROUND FLOOR PLAN Accept Edit first Ignore"
+        },
+        {
+          "id": "page-2-scan-read-by-ocr-labelled-not-confirmed-with-its-confidence",
+          "pass": false,
+          "text": "page 2 reads: No suggested name: no text found on this page."
+        },
+        {
+          "id": "page-3-linework-only-says-ocr-found-no-text",
+          "pass": false,
+          "text": "page 3 reads: No suggested name: no text found on this page."
+        },
+        {
+          "id": "page-4-degraded-scan-unsure-text-is-not-offered-and-the-page-says-so",
+          "pass": false,
+          "text": "page 4 reads: No suggested name: no text found on this page."
+        },
+        {
+          "id": "page-5-page-text-suggestion-labelled-not-confirmed",
+          "pass": true,
+          "text": "page 5 reads: Suggested name from the page text (not confirmed): A-105 SECTIONS Accept Edit first Ignore"
+        },
+        {
+          "id": "each-suggestion-offers-accept-edit-first-ignore-and-a-page-without-one-offers-nothing",
+          "pass": false,
+          "text": "1:Accept/Edit first/Ignore 2: 3: 4: 5:Accept/Edit first/Ignore"
+        },
+        {
+          "id": "every-page-line-is-fully-visible-in-a-viewport-capture",
+          "pass": true,
+          "text": "pages seen: 1, 2, 3, 4, 5 in 3 captures"
+        },
+        {
+          "id": "ignore-drops-the-page-5-suggestion-renames-nothing-and-saves-nothing",
+          "pass": true,
+          "text": "page 5 suggestion lines 0; page 5 name Sheet 5; saved sheet register unchanged true (0 chars before, 0 after); status: 2 of 5 pages have a suggested name: 2 from their printed text, 0 read by OCR from a scanned page image. 3 more pages have no text and were not read by OCR (at most 20 pages are read at a time). Nothing was renamed."
+        },
+        {
+          "id": "journey-ran-to-the-end",
+          "pass": false,
+          "text": "stopped: locator.click: Timeout 60000ms exceeded."
+        }
+      ],
+      "observations": [],
+      "captures": [
+        {
+          "file": "runs-red/ocr-off/desktop-1280x800/01-names-before.png",
+          "suggestionLinesFullyVisible": []
+        },
+        {
+          "file": "runs-red/ocr-off/desktop-1280x800/02-suggestions-1.png",
+          "suggestionLinesFullyVisible": [
+            1,
+            2
+          ]
+        },
+        {
+          "file": "runs-red/ocr-off/desktop-1280x800/02-suggestions-2.png",
+          "suggestionLinesFullyVisible": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "file": "runs-red/ocr-off/desktop-1280x800/02-suggestions-3.png",
+          "suggestionLinesFullyVisible": [
+            4,
+            5
+          ]
+        },
+        {
+          "file": "runs-red/ocr-off/desktop-1280x800/03-after-ignore.png",
+          "suggestionLinesFullyVisible": [
+            3,
+            4
+          ]
+        }
+      ],
+      "suggestionLines": {
+        "1": {
+          "text": "Suggested name from the page text (not confirmed): A-101 GROUND FLOOR PLAN Accept Edit first Ignore",
+          "kind": "suggested",
+          "basis": "page text",
+          "name": "A-101 GROUND FLOOR PLAN",
+          "buttons": [
+            "Accept",
+            "Edit first",
+            "Ignore"
+          ]
+        },
+        "2": {
+          "text": "No suggested name: no text found on this page.",
+          "kind": "none",
+          "basis": null,
+          "name": "",
+          "buttons": []
+        },
+        "3": {
+          "text": "No suggested name: no text found on this page.",
+          "kind": "none",
+          "basis": null,
+          "name": "",
+          "buttons": []
+        },
+        "4": {
+          "text": "No suggested name: no text found on this page.",
+          "kind": "none",
+          "basis": null,
+          "name": "",
+          "buttons": []
+        },
+        "5": {
+          "text": "Suggested name from the page text (not confirmed): A-105 SECTIONS Accept Edit first Ignore",
+          "kind": "suggested",
+          "basis": "page text",
+          "name": "A-105 SECTIONS",
+          "buttons": [
+            "Accept",
+            "Edit first",
+            "Ignore"
+          ]
+        }
+      },
+      "page2OcrConfidence": null,
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "synthetic five-page review set",
+      "steps": [
+        {
+          "id": "five-generic-names-and-no-suggestion-before",
+          "pass": true,
+          "text": "names [\"Sheet 1\",\"Sheet 2\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]; suggestion lines 0"
+        },
+        {
+          "id": "the-summary-counts-each-kind-and-renames-nothing",
+          "pass": false,
+          "text": "status: 2 of 5 pages have a suggested name: 2 from their printed text, 0 read by OCR from a scanned page image. 3 more pages have no text and were not read by OCR (at most 20 pages are read at a time). Nothing was renamed. (0.9 s)"
+        },
+        {
+          "id": "names-are-unchanged-after-suggesting",
+          "pass": true,
+          "text": "names [\"Sheet 1\",\"Sheet 2\",\"Sheet 3\",\"Sheet 4\",\"Sheet 5\"]"
+        },
+        {
+          "id": "page-1-page-text-suggestion-labelled-not-confirmed-without-a-confidence",
+          "pass": true,
+          "text": "page 1 reads: Suggested name from the page text (not confirmed): A-101 GROUND FLOOR PLAN Accept Edit first Ignore"
+        },
+        {
+          "id": "page-2-scan-read-by-ocr-labelled-not-confirmed-with-its-confidence",
+          "pass": false,
+          "text": "page 2 reads: No suggested name: no text found on this page."
+        },
+        {
+          "id": "page-3-linework-only-says-ocr-found-no-text",
+          "pass": false,
+          "text": "page 3 reads: No suggested name: no text found on this page."
+        },
+        {
+          "id": "page-4-degraded-scan-unsure-text-is-not-offered-and-the-page-says-so",
+          "pass": false,
+          "text": "page 4 reads: No suggested name: no text found on this page."
+        },
+        {
+          "id": "page-5-page-text-suggestion-labelled-not-confirmed",
+          "pass": true,
+          "text": "page 5 reads: Suggested name from the page text (not confirmed): A-105 SECTIONS Accept Edit first Ignore"
+        },
+        {
+          "id": "each-suggestion-offers-accept-edit-first-ignore-and-a-page-without-one-offers-nothing",
+          "pass": false,
+          "text": "1:Accept/Edit first/Ignore 2: 3: 4: 5:Accept/Edit first/Ignore"
+        },
+        {
+          "id": "every-page-line-is-fully-visible-in-a-viewport-capture",
+          "pass": true,
+          "text": "pages seen: 1, 2, 3, 4, 5 in 3 captures"
+        },
+        {
+          "id": "ignore-drops-the-page-5-suggestion-renames-nothing-and-saves-nothing",
+          "pass": true,
+          "text": "page 5 suggestion lines 0; page 5 name Sheet 5; saved sheet register unchanged true (0 chars before, 0 after); status: 2 of 5 pages have a suggested name: 2 from their printed text, 0 read by OCR from a scanned page image. 3 more pages have no text and were not read by OCR (at most 20 pages are read at a time). Nothing was renamed."
+        },
+        {
+          "id": "journey-ran-to-the-end",
+          "pass": false,
+          "text": "stopped: locator.click: Timeout 60000ms exceeded."
+        }
+      ],
+      "observations": [],
+      "captures": [
+        {
+          "file": "runs-red/ocr-off/tablet-834x1112/01-names-before.png",
+          "suggestionLinesFullyVisible": []
+        },
+        {
+          "file": "runs-red/ocr-off/tablet-834x1112/02-suggestions-1.png",
+          "suggestionLinesFullyVisible": [
+            1,
+            2
+          ]
+        },
+        {
+          "file": "runs-red/ocr-off/tablet-834x1112/02-suggestions-2.png",
+          "suggestionLinesFullyVisible": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "file": "runs-red/ocr-off/tablet-834x1112/02-suggestions-3.png",
+          "suggestionLinesFullyVisible": [
+            4,
+            5
+          ]
+        },
+        {
+          "file": "runs-red/ocr-off/tablet-834x1112/03-after-ignore.png",
+          "suggestionLinesFullyVisible": [
+            3,
+            4
+          ]
+        }
+      ],
+      "suggestionLines": {
+        "1": {
+          "text": "Suggested name from the page text (not confirmed): A-101 GROUND FLOOR PLAN Accept Edit first Ignore",
+          "kind": "suggested",
+          "basis": "page text",
+          "name": "A-101 GROUND FLOOR PLAN",
+          "buttons": [
+            "Accept",
+            "Edit first",
+            "Ignore"
+          ]
+        },
+        "2": {
+          "text": "No suggested name: no text found on this page.",
+          "kind": "none",
+          "basis": null,
+          "name": "",
+          "buttons": []
+        },
+        "3": {
+          "text": "No suggested name: no text found on this page.",
+          "kind": "none",
+          "basis": null,
+          "name": "",
+          "buttons": []
+        },
+        "4": {
+          "text": "No suggested name: no text found on this page.",
+          "kind": "none",
+          "basis": null,
+          "name": "",
+          "buttons": []
+        },
+        "5": {
+          "text": "Suggested name from the page text (not confirmed): A-105 SECTIONS Accept Edit first Ignore",
+          "kind": "suggested",
+          "basis": "page text",
+          "name": "A-105 SECTIONS",
+          "buttons": [
+            "Accept",
+            "Edit first",
+            "Ignore"
+          ]
+        }
+      },
+      "page2OcrConfidence": null,
+      "browserErrors": []
+    }
+  ],
+  "failure": "12 checks failed: desktop-1280x800: the-summary-counts-each-kind-and-renames-nothing | desktop-1280x800: page-2-scan-read-by-ocr-labelled-not-confirmed-with-its-confidence | desktop-1280x800: page-3-linework-only-says-ocr-found-no-text | desktop-1280x800: page-4-degraded-scan-unsure-text-is-not-offered-and-the-page-says-so | desktop-1280x800: each-suggestion-offers-accept-edit-first-ignore-and-a-page-without-one-offers-nothing | desktop-1280x800: journey-ran-to-the-end | tablet-834x1112: the-summary-counts-each-kind-and-renames-nothing | tablet-834x1112: page-2-scan-read-by-ocr-labelled-not-confirmed-with-its-confidence | tablet-834x1112: page-3-linework-only-says-ocr-found-no-text | tablet-834x1112: page-4-degraded-scan-unsure-text-is-not-offered-and-the-page-says-so | tablet-834x1112: each-suggestion-offers-accept-edit-first-ignore-and-a-page-without-one-offers-nothing | tablet-834x1112: journey-ran-to-the-end",
+  "finishedAt": "2026-11-10T14:54:25.172Z"
+}

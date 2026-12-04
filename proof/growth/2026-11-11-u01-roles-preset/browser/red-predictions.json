@@ -1,0 +1,33 @@
+{
+  "baseUrl": "http://127.0.0.1:8141/",
+  "madeFrom": "the modules the dev server sends",
+  "breaks": {
+    "no-preset-branch": {
+      "module": "/src/studio/Studio.tsx",
+      "from": "\t\t\t\t} else {\n\t\t\t\t\tconst preset = loadRolePreset();\n\t\t\t\t\tif (preset !== \"everyone\") s.setPane(landingPane(preset));\n\t\t\t\t}",
+      "to": "\t\t\t\t} else { /* RED MUTANT: the role preset branch removed */ }",
+      "claim": "the role preset decides the opening screen when the project has no remembered screen",
+      "expectedRed": [
+        "role presets :: after a reload the architect preset opens on Design > Sketch & redesign"
+      ]
+    },
+    "no-clear-last-panes": {
+      "module": "/src/studio/SettingsRail.tsx",
+      "from": "clearLastPanes(localStorage);",
+      "to": "/* RED MUTANT: the remembered screens are not cleared */",
+      "claim": "choosing a preset clears the remembered screen, so the preset decides the next open",
+      "expectedRed": [
+        "role presets :: after a reload the estimator preset opens on Estimate > Costs & pricing"
+      ]
+    },
+    "second-project-record": {
+      "module": "/src/studio/SettingsRail.tsx",
+      "from": "clearLastPanes(localStorage);",
+      "to": "clearLastPanes(localStorage); try { localStorage.setItem(\"xray:fencing-job:v2:copy\", localStorage.getItem(\"xray:fencing-job:v2\") || \"\"); } catch (error) { /* RED MUTANT: a second project record */ }",
+      "claim": "choosing a preset copies nothing: no second project record appears",
+      "expectedRed": [
+        "no separate data copies :: choosing a preset changes nothing else in the browser storage"
+      ]
+    }
+  }
+}
