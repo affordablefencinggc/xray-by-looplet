@@ -47,7 +47,7 @@ elif mode == "--p05":
     browser_folder = base.parent/"2026-12-04-p05-typed-rate-verification"
 commands = {
     "browser": [str(node), *browser_args, str(browser_folder/"browser.mjs"), str(out)],
-    "source": [str(node), str(base/"full-source.mjs")] + ([("--p04" if mode == "--p05" else mode)] if mode in ("--p02", "--p04", "--p05") else []),
+    "source": [str(node), str(base/"full-source.mjs")] + ([mode] if mode in ("--p02", "--p04", "--p05") else []),
     "types": [str(node), "node_modules/typescript/bin/tsc", "--noEmit"],
     "build": [str(node), str(node.parent/"node_modules/npm/bin/npm-cli.js"), "run", "build"],
 }
