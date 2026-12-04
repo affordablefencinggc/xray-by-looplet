@@ -5,6 +5,8 @@ import { readTypedRateDraft, writeTypedRateDraft, type TypedRateDraft } from "./
 import { linkFor, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
 import { offerQuantity, shownQuantity, typedRateToMetric, type TypedRateConversion } from "./typedRateUnits.ts";
 import { useUnitSystem } from "../units.ts";
+import { PRICE_CONDITION_FIELDS } from "./priceBooks.ts";
+import { typedConditionLabels, TYPED_CONDITION_LIMIT } from "../procurement/typedRateConditions.ts";
 
 const UNITS = ["m", "m2", "m3", "each", "hour", "kg", "tonne", "lot"];
 /** U-11: with imperial chosen the list offers ft, sq ft and cu yd first; the line is still saved per m, m2 or m3. */
@@ -23,15 +25,15 @@ export function TypedRateForm({ jobId, disabled, currency = "AUD", initial, offe
 }) {
   const id = useId();
   const [draft, setDraft] = useState<TypedRateDraft>(() => readTypedRateDraft(localStorage, jobId, initial));
-  const { description, quantity, unit, rate, taxBasis, taxPercent } = draft;
+  const { description, quantity, unit, rate, taxBasis, taxPercent, conditions } = draft;
   const [problem, setProblem] = useState(""), [working, setWorking] = useState(false), [fromItem, setFromItem] = useState("");
   const change = (patch: Partial<TypedRateDraft>) => setDraft(current => { const next = { ...current, ...patch }; writeTypedRateDraft(localStorage, jobId, next); return next; });
   // A refusal belongs to what was typed when it was shown; typing again clears it.
-  useEffect(() => { setProblem(""); }, [description, quantity, unit, rate, taxBasis, taxPercent]);
+  useEffect(() => { setProblem(""); }, [description, quantity, unit, rate, taxBasis, taxPercent, conditions]);
   const units = useUnitSystem();
   // U-11: a line typed per ft, sq ft or cu yd is converted to the metric line that is saved; the takeoff link compares the metric quantity.
   const prepared = (): TypedRateConversion => {
-    const converted = typedRateToMetric({ description, quantity, unit, rate, taxBasis, taxPercent, currency });
+    const converted = typedRateToMetric({ description, quantity, unit, rate, taxBasis, taxPercent, currency, conditions });
     return converted.ok ? { ok: true, input: { ...converted.input, takeoff: linkFor(offers.find(o => o.itemId === fromItem), converted.input.quantity) } } : converted;
   };
   return <form className="price-review price-typed" aria-label="Price a line with your own rate" data-typed-rate noValidate onSubmit={async event => {
@@ -44,7 +46,7 @@ export function TypedRateForm({ jobId, disabled, currency = "AUD", initial, offe
     setProblem(""); setWorking(true);
     try {
       const refused = await onAdd(ready.input);
-      if (refused === null) { change({ description: "", quantity: "", rate: "" }); setFromItem(""); } else setProblem(refused);
+      if (refused === null) { change({ description: "", quantity: "", rate: "", conditions: undefined }); setFromItem(""); } else setProblem(refused);
     } finally { setWorking(false); }
   }}>
     <p className="price-help">No supplier price sheet? Type what it is, how much there is and your rate for one unit. The line is saved as your own rate, and it says so on the worksheet and on the quote.</p>
@@ -61,6 +63,14 @@ export function TypedRateForm({ jobId, disabled, currency = "AUD", initial, offe
         <option value="unspecified">Not sure</option><option value="exclusive">No, tax is extra</option><option value="inclusive">Yes, tax is included</option></select></label>
       {taxBasis !== "unspecified" && <label htmlFor={`${id}-pct`}>Tax percent (optional)<input id={`${id}-pct`} inputMode="decimal" value={taxPercent} placeholder="For example: 10" onChange={event => change({ taxPercent: event.target.value })} /></label>}
     </div>
+    <details><summary>Pack, stock and delivery (optional)</summary>
+      <p className="price-help">Enter the supplier terms you have. Leave a field blank if the supplier has not stated it.</p>
+      <div className="price-fields">{PRICE_CONDITION_FIELDS.map(field =>
+        <label className="price-wide" key={field} htmlFor={`${id}-${field}`}>{typedConditionLabels[field]}
+          <textarea id={`${id}-${field}`} data-typed-rate-condition={field} rows={2} maxLength={TYPED_CONDITION_LIMIT} disabled={disabled || working}
+            value={conditions?.[field] ?? ""} onChange={event => change({ conditions: { ...conditions, [field]: event.target.value } })} />
+        </label>)}</div>
+    </details>
     {units === "imperial" && <p className="price-help" data-typed-rate-units>A line typed per ft, sq ft or cu yd is saved per m, m2 or m3, converted exactly; the amount is the same.</p>}
     {problem && <p role="alert" className="price-warning" data-typed-rate-problem>{problem}</p>}
     <div className="price-actions"><button type="submit" className="pill primary" disabled={disabled || working}><Plus size={16} />Add priced line</button></div>
