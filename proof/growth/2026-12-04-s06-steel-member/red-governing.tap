@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: hot-rolled check reproduces three hand ratios, retaining the governing action and source values
+not ok 1 - hot-rolled check reproduces three hand ratios, retaining the governing action and source values
+  ---
+  duration_ms: 6.5173
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\.git\\s06-red-1hb4julb\\steelMemberCheck.test.ts:31:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+    +   'Tie'
+    -   'Major-axis flexure'
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'Major-axis flexure'
+  actual:
+    0: 'Tie'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/.git/s06-red-1hb4julb/steelMemberCheck.test.ts:41:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.start (node:internal/test_runner/test:1242:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: cold-formed reference case retains both governing checks and a zero torsion demand
+not ok 2 - cold-formed reference case retains both governing checks and a zero torsion demand
+  ---
+  duration_ms: 0.8353
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\.git\\s06-red-1hb4julb\\steelMemberCheck.test.ts:55:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+    +   'Torsion'
+    -   'Compression',
+    -   'Shear'
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'Compression'
+    1: 'Shear'
+  actual:
+    0: 'Torsion'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/.git/s06-red-1hb4julb/steelMemberCheck.test.ts:63:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: a magnitude exactly at capacity, equivalent decimal ties and all-zero checks keep their proper rankings
+ok 3 - a magnitude exactly at capacity, equivalent decimal ties and all-zero checks keep their proper rankings
+  ---
+  duration_ms: 1.0716
+  type: 'test'
+  ...
+# Subtest: distinct exact ratios still rank correctly when floating point rounds both to one
+not ok 4 - distinct exact ratios still rank correctly when floating point rounds both to one
+  ---
+  duration_ms: 0.7054
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\.git\\s06-red-1hb4julb\\steelMemberCheck.test.ts:77:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+    +   'At capacity'
+    -   'Above capacity'
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'Above capacity'
+  actual:
+    0: 'At capacity'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/.git/s06-red-1hb4julb/steelMemberCheck.test.ts:84:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: unit mismatches and incompatible actions suppress the complete member result
+ok 5 - unit mismatches and incompatible actions suppress the complete member result
+  ---
+  duration_ms: 1.4478
+  type: 'test'
+  ...
+# Subtest: signed, non-finite, malformed or absent numbers are refused and a zero capacity is never divided
+ok 6 - signed, non-finite, malformed or absent numbers are refused and a zero capacity is never divided
+  ---
+  duration_ms: 1.1969
+  type: 'test'
+  ...
+# Subtest: a named member, load case, method revision and both numerical sources are required
+ok 7 - a named member, load case, method revision and both numerical sources are required
+  ---
+  duration_ms: 0.9752
+  type: 'test'
+  ...
+# Subtest: a partially typed draft persists, while unknown input, extra keys and oversized inputs are rejected
+ok 8 - a partially typed draft persists, while unknown input, extra keys and oversized inputs are rejected
+  ---
+  duration_ms: 3.991
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 5
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 308.7841
