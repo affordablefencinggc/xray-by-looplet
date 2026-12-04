@@ -151,6 +151,13 @@ async function normal(device, width, height, asset = "shear-building") {
     }
     await open();
     for (const item of items) await inspect(page, item, device, "normal Studio after reload");
+    if (milestone) {
+      const reread = await milestone.verifyReopenedDrawing(page);
+      const before = report.observations.find(row => row.mode === "fixture PDF readback" && row.device === device);
+      const { mode: _mode, device: _device, ...expected } = before;
+      assert.deepEqual(reread, expected);
+      report.observations.push({ mode: "reopened PDF readback", device, ...reread });
+    }
     assert.equal(await page.evaluate(key => localStorage.getItem(key), key), raw, "Auditing changed the draft");
     report.observations.push({ mode: "normal Studio", device, storedBytesUnchangedAfterReload: true });
     if (device === "desktop" && asset !== "bridge") {

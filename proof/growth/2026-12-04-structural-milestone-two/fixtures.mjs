@@ -40,8 +40,20 @@ export async function seedProject(page, pdfBytes) {
     const store = createBrowserPlanStore();
     await store.put(initial.id, { ...inspected.binary, documentId: metadata.id, bytes: bytes.buffer });
     const verified = await readVerifiedProjectPlan(initial.id, revision, store);
-    const saved = saveFencingJob({ ...initial, documents: [revision], sourceDrawingRegister: register }, localStorage, { expectedRaw: loadFencingJob(localStorage).raw });
+    const saved = saveFencingJob({ ...initial, documents: [...initial.documents, revision], sourceDrawingRegister: register }, localStorage, { expectedRaw: loadFencingJob(localStorage).raw });
     if (!saved.ok) throw Error(saved.error);
     return { id: initial.id, documentId: revision.id, sha256: verified.binary.sha256, bytes: verified.binary.sizeBytes };
   }, { metadata: document, register: drawingRegister, pdf: Array.from(pdfBytes) });
+}
+
+export async function verifyReopenedDrawing(page) {
+  return page.evaluate(async ({ id, sha256 }) => {
+    const { useStudio } = await import("/src/studio/store.ts");
+    const { readVerifiedProjectPlan } = await import("/src/studio/documents.ts");
+    const { job } = useStudio.getState();
+    const revision = job.documents.find(row => row.id === id);
+    if (!revision || revision.sha256 !== sha256) throw Error("The reopened project has a different drawing");
+    const readback = await readVerifiedProjectPlan(job.id, revision);
+    return { id: job.id, documentId: id, sha256: readback.binary.sha256, bytes: readback.binary.sizeBytes };
+  }, document);
 }
