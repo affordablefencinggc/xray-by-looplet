@@ -1,0 +1,7 @@
+# S-13 initial review
+
+Starting source c841e8dfdc68ac1f2c88c2a9be5aa05c92a8fd74. The register is already partial. The existing schedule validates marks, counts, integer bar diameters and supplied cut lengths in metres, then totals lengths and optional mass by diameter. Its nine tests pass. The 2026-10-24 S-13 proof identified the lack of a drawing comparison. The current structural worksheet has bar rows and no issued-mark transcription or drawing revision comparison.
+
+The new worksheet will compare the existing project bar schedule against a person's transcription of one identified current issue. It must require the active project, operator-confirmed drawing register lineage, document ID, recorded revision and the SHA-256 shared by the registered issue and current project document metadata. It will show the original row locations on both sides. A change to the project or issue must withhold results. A superseded, duplicated or unresolved reference cannot stand in for the selected issue.
+
+One source fixture will have a matching mark, one differing in count, diameter and cut length, a schedule-only mark and a drawing-only mark. Both source totals will be twelve bars. Incorrectly treating equal grand totals or distinct marks as a complete match must be detectable. Omitting the metre-to-millimetre conversion must fail an independent exact 1.005 m = 1005 mm benchmark. Numerical output covers only the typed nominal diameter and cut length. Shape, hooks, bends, fabrication allowances and field verification remain outside this comparison.
