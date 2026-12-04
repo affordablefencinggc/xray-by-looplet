@@ -56,7 +56,12 @@ async function inspect(surface, item, device, mode) {
   if (item.study === "connections") {
     const lines = await result.evaluate(node => {
       const cells = [node.querySelector("thead th"), node.querySelector("tbody td:nth-child(2)")];
-      return cells.map(cell => { const range = document.createRange(); range.selectNodeContents(cell); return range.getClientRects().length; });
+      return cells.map(cell => {
+        const range = document.createRange();
+        range.selectNodeContents(cell);
+        // React renders the force, its separating space and its unit as distinct text nodes.
+        return new Set([...range.getClientRects()].filter(rect => rect.width > 0).map(rect => Math.round(rect.top))).size;
+      });
     });
     assert.deepEqual(lines, [1, 1], "Connection header or signed force and unit wrap");
     measured.connectionLines = lines;
