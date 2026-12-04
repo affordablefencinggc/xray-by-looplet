@@ -4,9 +4,9 @@
 
 The register has **102 of 375 requirements verified**. Of the 227 requirements in the owner's launch categories, **126 remain open**. Windows release sign-off is a separate decision. Its closeout ledger records 18 of 20 steps done and identifies the two pending steps below. The 18 November date came from the September plan. The seven days ending 4 December added zero verified rows, so the countdown gives no current finish date. [Register](PROFESSIONAL-A-Z-CHECKLIST.md) · [Launch scope](scripts/register-status.mjs) · [Closeout ledger](XRAY-PRODUCTION-CLOSEOUT-LEDGER.md) · [September plan](FINISH-LINE.md)
 
-## Where OpenRouter stopped
+## Starting point for the OpenRouter continuation
 
-OpenRouter had committed the first map and a coordination snapshot. It stopped while investigating stale CSV data and the earlier reload and shutdown failures. The scope-freeze export, Windows test runner and written backlog already have September proof. A new comparison found three differences in **what a row must demonstrate**. C-13 differs on plotted output, D-14 on restoring a named view of the original page, and T-10 on visibly highlighting linked geometry and confirming its source revision. All 375 row IDs, titles, states, checkboxes and assessment texts agree. Generating again from the baseline catalogue carries the same three differences into the public report. [September proof](proof/growth/2026-09-24-v1-scope-freeze/README.md) · [Backlog](POST-V1-BACKLOG.md) · [Coverage generator](planning/professional-coverage/generate.mjs)
+The first map is at `c8a5ac2fd` and the coordination snapshot is at `2025f4beb`. The continuation checked the CSV export and the recorded reload and shutdown evidence. The scope-freeze export, Windows test runner and written backlog already have September proof. The CSV comparison found three differences in **what a row must demonstrate**. C-13 differs on plotted output, D-14 on restoring a named view of the original page, and T-10 on visibly highlighting linked geometry and confirming its source revision. All 375 row IDs, titles, states, checkboxes and assessment texts agree. Generating again from the baseline catalogue carries the same three differences into the public report. [September proof](proof/growth/2026-09-24-v1-scope-freeze/README.md) · [Backlog](POST-V1-BACKLOG.md) · [Coverage generator](planning/professional-coverage/generate.mjs)
 
 | Register state | Shared register | If the chief accepts the eight structural updates |
 |---|---:|---:|
@@ -34,7 +34,21 @@ Open **Estimate > Industry worksheets > Structural** and choose a **Structural w
 
 On the integrated product, 6,566 source tests passed and one was skipped. All 144 focused structural tests passed. The seven study results and the bridge refusal reopened on desktop, phone and tablet. The two four-row handoffs contain the remaining scope for each row. [Combined gates and screenshots](proof/growth/2026-12-04-structural-studies/steps/SC-02-integrated.md) | [Proposed register text](proof/growth/2026-12-04-structural-register-audit/REGISTER-TEXT.md)
 
-The next assigned structural rows are **S-02, S-03 and S-13**. Their existing suites passed 30/30. S-02 needs a revisioned material or section selection that keeps the original design unit. S-03 needs applied loads and model masses traced to individual contributions. S-13 needs a comparison of marks and quantities against an issued drawing revision. OpenCode owns S-04. [Structural work order](codex-work/CODEX-HANDOVER-2026-11-09.md) | [Current register](PROFESSIONAL-A-Z-CHECKLIST.md)
+### The three existing partial structural rows
+
+The 11 November work order assigns S-02, S-03 and S-13 after S-05 through S-12. Three workers completed this next increment on the local branch `feature/structural-milestone-two-dec04`. These rows already carry partial status, so their proposals add evidence without changing the counts above. OpenCode owns the remaining structural gap S-04. [Work order](codex-work/CODEX-HANDOVER-2026-11-09.md) | [Three proposed assessments](proof/growth/2026-12-04-structural-milestone-two-register/REGISTER-TEXT.md)
+
+| Row | What changed in the Structural worksheet |
+| --- | --- |
+| S-02 | A catalogue section keeps its original value, design unit, revision and table location. The synthetic 10.000 lb/ft selection reached the existing member schedule as 14.882 kg/m and produced 29.764 kg over 2 m. |
+| S-03 | Each applied force and member weight retains its own source and revision. Case totals of 3 kN and -1 kN gave 2.8 kN with the two supplied factors. |
+| S-13 | The comparison binds manually transcribed marks to an issued drawing and its file hash. The schedule and drawing both counted 12 bars. One mark matched, one differed in count, diameter and length, and two appeared on just one side. |
+
+On the combined milestone-two source, **6,588 tests passed, one was skipped and zero failed**. All 166 focused structural tests passed. Each study reopened on desktop, phone and tablet. Each device read the same issued PDF before and after reopening. [Gates, browser evidence and remaining limitations](proof/growth/2026-12-04-structural-milestone-two/steps/SC-01-integrated.md)
+
+### Next assigned work
+
+**P-02 supplier and regional filters** comes first in procurement. The request and server accept a location, while the form exposes country and supplier. In an offline Brisbane/AU test requesting only supplier A, an injected provider response contained links for suppliers A and B. Both appeared in the returned candidates, even though the summary showed only supplier A as selected. The next product change is to expose location and enforce the chosen supplier on returned links. The four existing pricing and procurement suites passed 54/54. P-04 product matching and P-05 price conditions follow. [Research form](src/studio/pricing/PricingResearchPanel.tsx) | [Candidate filtering](src/lib/pricingResearch.server.ts) | [Offline reproduction](proof/growth/2026-12-04-structural-milestone-two/steps/P-02-next.md)
 
 Q-13, installed-app verification, is the failed row. The other tracked states have zero rows. The older file `finish-line/ACTIONS.csv` records a different process. It contains 20 completed sections and four halted attempts. On the baseline its first record is joined to the header. The separate root recovery ledger covers engine provenance and local tooling. [Action history](finish-line/ACTIONS.csv) · [Recovery ledger](LEDGER.md) · [Recovery scope](FINISH-RECOVERY.md)
 
@@ -79,14 +93,14 @@ The baseline contains **65,228 tracked paths**. Of these, 61,709 are under `proo
 
 The November engineering handover allows up to **three Codex implementation sessions**, each with its own clone, branch and claimed paths. OpenCode has separate assignments. Six earlier claims were still on the shared board at the start of this run. Recheck ownership before scheduling another writer. The chief owns the register and generated coverage, and heavy gates run one at a time. [November work order](codex-work/CODEX-HANDOVER-2026-11-09.md) · [Coordination rules](CLAUDE.md) · [Board tool](scripts/coord/board.mjs)
 
-This continuation used three workers concurrently for the export comparison, action history and reload diagnostic. The coordinator reconciled the map, checked candidate branches and exercised the fencing command. Each workstream committed to a local feature branch before its results were combined.
+The first continuation used three workers concurrently for the export comparison, action history and reload diagnostic. The next two checkpoints combined four structural rows apiece. Three workers then covered S-02, S-03 and S-13 in parallel while the coordinator connected them to Studio. Each workstream committed to private feature branches before integration.
 
 | Independent work | Starting evidence | Next decision or checkpoint |
 |---|---|---|
 | Coverage and history | The read-only export check, the corrected trial, and the repaired action log are available locally above. | Apply the reviewed catalogue correction in the coverage-owner checkout and regenerate. A passing check there closes the export discrepancy. |
 | Development stability | Current-source blank-workspace opens and reloads are measured above. The archived 135-operation scenario seeds local storage and makes saved edits to a populated project. | A separately scoped writable synthetic run can replay that scenario with the timeout measurements. Native close acceptance requires the identified candidate and retained workload evidence. |
 | Chief review of existing proof | Three local branch tips contain six proposed row ticks. Their merge bases and exact tips are listed below. | Re-run the candidate journeys on the intended tree and apply individual register decisions. F-13 has three outstanding browser cases. |
-| Structural and later disciplines | The local structural branch covers S-05 through S-12. OpenCode holds S-04, electrical and selected HVAC, procurement and set-out rows. | Review the two four-row deliveries. S-02, S-03 and S-13 are next for Codex. Subsequent procurement, phasing and later-engine work follows `C:/repos/xray-coordination/CODEX-COMMS.md`, Part 2. |
+| Structural and later disciplines | The local structural branches cover S-05 through S-12 and extend S-02, S-03 and S-13. OpenCode holds S-04, electrical and selected HVAC, procurement and set-out rows. | Review the two four-row deliveries and three existing partials. P-02 starts the next Codex lane. Subsequent procurement, phasing and later-engine work follows `C:/repos/xray-coordination/CODEX-COMMS.md`, Part 2. |
 | Release and business evidence | The build pointer, signing gate and real-job fencing evidence each have a specified owner or input. | Bind an eligible release candidate and its qualification results before signed-install work. Collect authorised price and site inputs for the fence journey. |
 
 | Local proof branch | Tip / common baseline with this integration | Register decision awaiting chief review |
