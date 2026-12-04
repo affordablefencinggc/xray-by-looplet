@@ -1,0 +1,188 @@
+TAP version 13
+# Subtest: manually stated conditions round-trip through the exact quoted CSV bytes and ordinary importer
+not ok 1 - manually stated conditions round-trip through the exact quoted CSV bytes and ordinary importer
+  ---
+  duration_ms: 2.0441
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-t3\\src\\studio\\procurement\\typedRateConditions.test.ts:17:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'Description,Unit,Rate\r\nBrackets,ea,12.50\r\n'
+    - 'Description,Unit,Rate,Pack size,Stock,Delivery\r\n' +
+    -   'Brackets,ea,12.50,"Carton of 6, marked ""bulk""",3 days,Collection only\r\n'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: |-
+    Description,Unit,Rate,Pack size,Stock,Delivery
+    Brackets,ea,12.50,"Carton of 6, marked ""bulk""",3 days,Collection only
+
+  actual: |-
+    Description,Unit,Rate
+    Brackets,ea,12.50
+
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t3/src/studio/procurement/typedRateConditions.test.ts:20:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.start (node:internal/test_runner/test:1242:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: blank and absent terms preserve the historical typed source bytes, digest, mapped fields and draft
+not ok 2 - blank and absent terms preserve the historical typed source bytes, digest, mapped fields and draft
+  ---
+  duration_ms: 16.9725
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-t3\\src\\studio\\procurement\\typedRateConditions.test.ts:30:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + '{"description":"Walls","quantity":"2","unit":"m","rate":"85","taxBasis":"unspecified","taxPercent":"","conditions":{"pack":"","delivery":" "}}'
+    - '{"description":"Walls","quantity":"2","unit":"m","rate":"85","taxBasis":"unspecified","taxPercent":""}'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '{"description":"Walls","quantity":"2","unit":"m","rate":"85","taxBasis":"unspecified","taxPercent":""}'
+  actual: '{"description":"Walls","quantity":"2","unit":"m","rate":"85","taxBasis":"unspecified","taxPercent":"","conditions":{"pack":"","delivery":" "}}'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t3/src/studio/procurement/typedRateConditions.test.ts:45:10)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: terms-only revisions keep each historical line, exact amount and unknowns after normal save and export
+not ok 3 - terms-only revisions keep each historical line, exact amount and unknowns after normal save and export
+  ---
+  duration_ms: 11.2249
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-t3\\src\\studio\\procurement\\typedRateConditions.test.ts:48:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    true !== false
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t3/src/studio/procurement/typedRateConditions.test.ts:54:12)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: each changed wording creates a revision, while repeated wording reuses the same rate
+not ok 4 - each changed wording creates a revision, while repeated wording reuses the same rate
+  ---
+  duration_ms: 3.1133
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-t3\\src\\studio\\procurement\\typedRateConditions.test.ts:75:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    1 !== 2
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t3/src/studio/procurement/typedRateConditions.test.ts:80:12)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: one stated field survives unit conversion and preserves commas, quotes and embedded line breaks
+not ok 5 - one stated field survives unit conversion and preserves commas, quotes and embedded line breaks
+  ---
+  duration_ms: 2.5186
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-t3\\src\\studio\\procurement\\typedRateConditions.test.ts:87:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + undefined
+    - {
+    -   delivery: 'Truck, "tail lift"\nby appointment'
+    - }
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    delivery: |-
+      Truck, "tail lift"
+      by appointment
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t3/src/studio/procurement/typedRateConditions.test.ts:93:10)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: a terms-only draft belongs to its project and can be cleared without recording blank conditions
+not ok 6 - a terms-only draft belongs to its project and can be cleared without recording blank conditions
+  ---
+  duration_ms: 0.468
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-t3\\src\\studio\\procurement\\typedRateConditions.test.ts:100:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      {
+    -   conditions: {
+    -     delivery: 'Pickup after 2 pm'
+    -   },
+        description: '',
+        quantity: '',
+        rate: '',
+        taxBasis: 'unspecified',
+        taxPercent: '',
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    description: ''
+    quantity: ''
+    unit: ''
+    rate: ''
+    taxBasis: 'unspecified'
+    taxPercent: ''
+    conditions:
+      delivery: 'Pickup after 2 pm'
+  actual:
+    description: ''
+    quantity: ''
+    unit: ''
+    rate: ''
+    taxBasis: 'unspecified'
+    taxPercent: ''
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t3/src/studio/procurement/typedRateConditions.test.ts:104:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 0
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 343.1198
