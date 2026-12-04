@@ -1,0 +1,274 @@
+TAP version 13
+# Subtest: CSV handles BOM, quoted commas, escaped quotes and physical multiline provenance
+ok 1 - CSV handles BOM, quoted commas, escaped quotes and physical multiline provenance
+  ---
+  duration_ms: 5.142
+  type: 'test'
+  ...
+# Subtest: separator is explicit; malformed CSV and ambiguous mapping are blocked
+ok 2 - separator is explicit; malformed CSV and ambiguous mapping are blocked
+  ---
+  duration_ms: 1.231
+  type: 'test'
+  ...
+# Subtest: invalid prices, missing units, duplicate SKU and irregular row lengths fail without partial save
+ok 3 - invalid prices, missing units, duplicate SKU and irregular row lengths fail without partial save
+  ---
+  duration_ms: 0.8556
+  type: 'test'
+  ...
+# Subtest: provenance metadata and source mapping are validated, including leap dates
+ok 4 - provenance metadata and source mapping are validated, including leap dates
+  ---
+  duration_ms: 6.0788
+  type: 'test'
+  ...
+# Subtest: revisions preserve original rates and applied worksheet references
+ok 5 - revisions preserve original rates and applied worksheet references
+  ---
+  duration_ms: 6.9425
+  type: 'test'
+  ...
+# Subtest: money calculation uses exact decimal arithmetic and explicit half-up rounding
+ok 6 - money calculation uses exact decimal arithmetic and explicit half-up rounding
+  ---
+  duration_ms: 0.3843
+  type: 'test'
+  ...
+# Subtest: storage is job-scoped, preserves legacy rates and rejects stale writes
+ok 7 - storage is job-scoped, preserves legacy rates and rejects stale writes
+  ---
+  duration_ms: 1.2023
+  type: 'test'
+  ...
+# Subtest: corrupt and quota-failed storage is preserved; no phantom saved revision
+ok 8 - corrupt and quota-failed storage is preserved; no phantom saved revision
+  ---
+  duration_ms: 0.6968
+  type: 'test'
+  ...
+# Subtest: export records provenance and escapes spreadsheet formulas
+ok 9 - export records provenance and escapes spreadsheet formulas
+  ---
+  duration_ms: 0.631
+  type: 'test'
+  ...
+# Subtest: worksheet totals sum rounded lines and keep currencies and tax bases separate
+ok 10 - worksheet totals sum rounded lines and keep currencies and tax bases separate
+  ---
+  duration_ms: 6.3196
+  type: 'test'
+  ...
+# Subtest: E-02: each bad row is reported once by its physical line in plain words, with no schema jargon
+ok 11 - E-02: each bad row is reported once by its physical line in plain words, with no schema jargon
+  ---
+  duration_ms: 0.8005
+  type: 'test'
+  ...
+# Subtest: P-05: pack size, stock and delivery are read in the supplier's own words, and a blank cell stays not stated
+ok 12 - P-05: pack size, stock and delivery are read in the supplier's own words, and a blank cell stays not stated
+  ---
+  duration_ms: 4.1857
+  type: 'test'
+  ...
+# Subtest: P-05: sheets without condition columns import and export exactly as before
+ok 13 - P-05: sheets without condition columns import and export exactly as before
+  ---
+  duration_ms: 0.4606
+  type: 'test'
+  ...
+# Subtest: P-05: conditions are validated and never inferred
+ok 14 - P-05: conditions are validated and never inferred
+  ---
+  duration_ms: 0.8581
+  type: 'test'
+  ...
+# Subtest: a typed rate is saved as a real price book revision with honest provenance
+ok 15 - a typed rate is saved as a real price book revision with honest provenance
+  ---
+  duration_ms: 13.9763
+  type: 'test'
+  ...
+# Subtest: 22.13 m at a typed 85.00 is AUD 1881.05, by hand: 22.13 x 85 = 1881.05
+ok 16 - 22.13 m at a typed 85.00 is AUD 1881.05, by hand: 22.13 x 85 = 1881.05
+  ---
+  duration_ms: 5.5374
+  type: 'test'
+  ...
+# Subtest: the same rate again adds a second line on the saved rate, not a second book
+ok 17 - the same rate again adds a second line on the saved rate, not a second book
+  ---
+  duration_ms: 3.0809
+  type: 'test'
+  ...
+# Subtest: a different rate for the same description is a new revision; the earlier line stays on its old rate and says so
+ok 18 - a different rate for the same description is a new revision; the earlier line stays on its old rate and says so
+  ---
+  duration_ms: 3.0035
+  type: 'test'
+  ...
+# Subtest: a different tax basis is a different rate, so totals never mix tax bases
+ok 19 - a different tax basis is a different rate, so totals never mix tax bases
+  ---
+  duration_ms: 2.9001
+  type: 'test'
+  ...
+# Subtest: a leading dollar sign is dropped, a comma or letter is refused, and a refusal changes nothing
+ok 20 - a leading dollar sign is dropped, a comma or letter is refused, and a refusal changes nothing
+  ---
+  duration_ms: 4.6683
+  type: 'test'
+  ...
+# Subtest: a description with a comma, a quote or a line break survives the CSV round trip
+ok 21 - a description with a comma, a quote or a line break survives the CSV round trip
+  ---
+  duration_ms: 1.0874
+  type: 'test'
+  ...
+# Subtest: the date on a typed rate is the local day, not the UTC day
+ok 22 - the date on a typed rate is the local day, not the UTC day
+  ---
+  duration_ms: 0.2753
+  type: 'test'
+  ...
+# Subtest: a quote made from a typed rate says who typed it, in the quote itself
+ok 23 - a quote made from a typed rate says who typed it, in the quote itself
+  ---
+  duration_ms: 447.3403
+  type: 'test'
+  ...
+# Subtest: each typed line is exactly one library revision, so it saves through the same lock and revision check as every other change
+ok 24 - each typed line is exactly one library revision, so it saves through the same lock and revision check as every other change
+  ---
+  duration_ms: 4.8981
+  type: 'test'
+  ...
+# Subtest: the same description with another unit is another book: a rate per m2 is not a newer price than a rate per m
+ok 25 - the same description with another unit is another book: a rate per m2 is not a newer price than a rate per m
+  ---
+  duration_ms: 1.9247
+  type: 'test'
+  ...
+# Subtest: case and extra spaces do not make a new rate: Walls, walls and '  walls  ' are one saved rate
+ok 26 - case and extra spaces do not make a new rate: Walls, walls and '  walls  ' are one saved rate
+  ---
+  duration_ms: 0.7697
+  type: 'test'
+  ...
+# Subtest: a rate typed before the supplier wording changed is still found as a typed rate
+ok 27 - a rate typed before the supplier wording changed is still found as a typed rate
+  ---
+  duration_ms: 0.9709
+  type: 'test'
+  ...
+# Subtest: a long description gets a book name within 120 characters, and two long descriptions that share their start do not share a book
+ok 28 - a long description gets a book name within 120 characters, and two long descriptions that share their start do not share a book
+  ---
+  duration_ms: 1.8733
+  type: 'test'
+  ...
+# Subtest: a quote with lines taxed differently never calls one group the Total, and says the groups are not added together
+ok 29 - a quote with lines taxed differently never calls one group the Total, and says the groups are not added together
+  ---
+  duration_ms: 65.031
+  type: 'test'
+  ...
+# Subtest: a quote whose lines all have the tax basis not stated still ends in a Total
+ok 30 - a quote whose lines all have the tax basis not stated still ends in a Total
+  ---
+  duration_ms: 55.3561
+  type: 'test'
+  ...
+# Subtest: the quote states where the quantities came from, and dates it by the reader's day
+ok 31 - the quote states where the quantities came from, and dates it by the reader's day
+  ---
+  duration_ms: 110.0874
+  type: 'test'
+  ...
+# Subtest: a description with no spaces is broken inside its column on the quote, not run off the page, and the customer never sees the book fingerprint
+ok 32 - a description with no spaces is broken inside its column on the quote, not run off the page, and the customer never sees the book fingerprint
+  ---
+  duration_ms: 308.6213
+  type: 'test'
+  ...
+# Subtest: a sealed quote over lines taxed differently also labels each total and says the groups are not added together
+ok 33 - a sealed quote over lines taxed differently also labels each total and says the groups are not added together
+  ---
+  duration_ms: 75.9875
+  type: 'test'
+  ...
+# Subtest: the half-typed line is kept per project, restored, and never trusts what it reads
+ok 34 - the half-typed line is kept per project, restored, and never trusts what it reads
+  ---
+  duration_ms: 0.9595
+  type: 'test'
+  ...
+# Subtest: U-11: a line typed per ft, sq ft or cu yd is saved per m, m2 or m3 with the same amount
+ok 35 - U-11: a line typed per ft, sq ft or cu yd is saved per m, m2 or m3 with the same amount
+  ---
+  duration_ms: 1.7717
+  type: 'test'
+  ...
+# Subtest: U-11: other units pass through untouched, metric units are honoured in imperial, and a bad imperial quantity says why
+ok 36 - U-11: other units pass through untouched, metric units are honoured in imperial, and a bad imperial quantity says why
+  ---
+  duration_ms: 0.3525
+  type: 'test'
+  ...
+# Subtest: U-11: a saved metric line is shown per imperial unit when imperial is chosen, and exactly as before in metric
+ok 37 - U-11: a saved metric line is shown per imperial unit when imperial is chosen, and exactly as before in metric
+  ---
+  duration_ms: 0.2875
+  type: 'test'
+  ...
+# Subtest: U-11: the Estimate screens use the conversions: the typed form saves the converted line, the library line saves the metric quantity, the worksheet and takeoff note show the chosen unit
+ok 38 - U-11: the Estimate screens use the conversions: the typed form saves the converted line, the library line saves the metric quantity, the worksheet and takeoff note show the chosen unit
+  ---
+  duration_ms: 1.065
+  type: 'test'
+  ...
+# Subtest: manually stated conditions round-trip through the exact quoted CSV bytes and ordinary importer
+ok 39 - manually stated conditions round-trip through the exact quoted CSV bytes and ordinary importer
+  ---
+  duration_ms: 12.5459
+  type: 'test'
+  ...
+# Subtest: blank and absent terms preserve the historical typed source bytes, digest, mapped fields and draft
+ok 40 - blank and absent terms preserve the historical typed source bytes, digest, mapped fields and draft
+  ---
+  duration_ms: 4.5836
+  type: 'test'
+  ...
+# Subtest: terms-only revisions keep each historical line, exact amount and unknowns after normal save and export
+ok 41 - terms-only revisions keep each historical line, exact amount and unknowns after normal save and export
+  ---
+  duration_ms: 17.5679
+  type: 'test'
+  ...
+# Subtest: each changed wording creates a revision, while repeated wording reuses the same rate
+ok 42 - each changed wording creates a revision, while repeated wording reuses the same rate
+  ---
+  duration_ms: 7.1597
+  type: 'test'
+  ...
+# Subtest: one stated field survives unit conversion and preserves commas, quotes and embedded line breaks
+ok 43 - one stated field survives unit conversion and preserves commas, quotes and embedded line breaks
+  ---
+  duration_ms: 2.7618
+  type: 'test'
+  ...
+# Subtest: a terms-only draft belongs to its project and can be cleared without recording blank conditions
+ok 44 - a terms-only draft belongs to its project and can be cleared without recording blank conditions
+  ---
+  duration_ms: 0.28
+  type: 'test'
+  ...
+1..44
+# tests 44
+# suites 0
+# pass 44
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2652.7153

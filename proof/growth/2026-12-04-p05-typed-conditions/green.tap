@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: manually stated conditions round-trip through the exact quoted CSV bytes and ordinary importer
+ok 1 - manually stated conditions round-trip through the exact quoted CSV bytes and ordinary importer
+  ---
+  duration_ms: 13.5924
+  type: 'test'
+  ...
+# Subtest: blank and absent terms preserve the historical typed source bytes, digest, mapped fields and draft
+ok 2 - blank and absent terms preserve the historical typed source bytes, digest, mapped fields and draft
+  ---
+  duration_ms: 4.5737
+  type: 'test'
+  ...
+# Subtest: terms-only revisions keep each historical line, exact amount and unknowns after normal save and export
+ok 3 - terms-only revisions keep each historical line, exact amount and unknowns after normal save and export
+  ---
+  duration_ms: 17.3864
+  type: 'test'
+  ...
+# Subtest: each changed wording creates a revision, while repeated wording reuses the same rate
+ok 4 - each changed wording creates a revision, while repeated wording reuses the same rate
+  ---
+  duration_ms: 7.5496
+  type: 'test'
+  ...
+# Subtest: one stated field survives unit conversion and preserves commas, quotes and embedded line breaks
+ok 5 - one stated field survives unit conversion and preserves commas, quotes and embedded line breaks
+  ---
+  duration_ms: 2.8801
+  type: 'test'
+  ...
+# Subtest: a terms-only draft belongs to its project and can be cleared without recording blank conditions
+ok 6 - a terms-only draft belongs to its project and can be cleared without recording blank conditions
+  ---
+  duration_ms: 0.3552
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 393.3133
