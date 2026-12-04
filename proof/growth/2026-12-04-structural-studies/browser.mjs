@@ -53,6 +53,15 @@ async function inspect(surface, item, device, mode) {
     if (table.hiddenRight > 8) assert.equal(table.hasCue, true, "A clipped table needs its lateral scroll cue");
     measured.modalTable = table;
   }
+  if (item.study === "connections") {
+    const lines = await result.evaluate(node => {
+      const cells = [node.querySelector("thead th"), node.querySelector("tbody td:nth-child(2)")];
+      return cells.map(cell => { const range = document.createRange(); range.selectNodeContents(cell); return range.getClientRects().length; });
+    });
+    assert.deepEqual(lines, [1, 1], "Connection header or signed force and unit wrap");
+    measured.connectionLines = lines;
+  }
+  if (item.study === "foundation") assert.doesNotMatch(content, /Table Table/i);
   report.observations.push({ mode, device, study: item.study, text: content, ...measured });
   return result;
 }
@@ -114,6 +123,12 @@ async function normal(device, width, height, asset = "shear-building") {
       await inspect(page, item, device, "normal Studio");
       if (asset === "bridge") assert.equal(await page.locator("[data-modal-result]").count(), 0);
       await screenshot(session, device + "-" + (asset === "bridge" ? "refusal" : item.study) + ".png");
+      if (device === "phone" && item.study === "retaining") {
+        const difference = page.locator("[data-retaining-stage-result]").last().locator("p").last();
+        assert.match(await difference.innerText(), /-25 kPa/);
+        await difference.evaluate(node => node.scrollIntoView({ block: "center", behavior: "instant" }));
+        await screenshot(session, "phone-retaining-second-stage.png");
+      }
     }
     await open();
     for (const item of items) await inspect(page, item, device, "normal Studio after reload");
