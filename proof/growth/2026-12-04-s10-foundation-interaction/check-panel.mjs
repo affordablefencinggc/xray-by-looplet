@@ -31,9 +31,12 @@ const render = (value, disabled = false, context = active) => renderToStaticMark
   ...context, value: foundationInteractionDraftSchema.parse(value), disabled, onChange() { throw new Error("Rendering cannot edit the saved fixture."); },
 }));
 const spread = render(bound(both.spread));
+assert.ok(spread.includes("Settlement source location is Table 4 / whole F1."), "Preserve the supplied settlement locator once in the result sentence.");
+assert.ok(!spread.includes("Table Table 4 / whole F1"));
 for (const text of ["data-foundation-interaction", "data-s10-result", "100 kPa", "20 kPa", "10 mm", "2 mm", "SYN-GEO-17 (rev C)", "Table 2 / F1", "Table 4 / whole F1", "Table 5 / F1"]) assert.ok(spread.includes(text), text);
 assert.doesNotMatch(spread, /<form|<details|data-s10-field="pileCount"/);
 console.log("Spread record rendered 100 kPa pressure, 20 kPa margin, 10 mm settlement, 2 mm margin and the source revision and locators.");
+console.log("Settlement source location is Table 4 / whole F1.");
 const piles = render(bound(both.piles), true);
 for (const text of ["<fieldset disabled", "data-s10-result", "100 kN", "10 kN", "10 mm", "SYN-P350 / toe G1", "Table 8 / whole group PG1"]) assert.ok(piles.includes(text), text);
 assert.doesNotMatch(piles, /data-s10-field="areaM2"/);

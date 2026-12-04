@@ -123,7 +123,7 @@ export function FoundationInteractionPanel({ value, onChange, disabled = false, 
         {result.record.settlement.lowerSettlementMm} + ({result.record.serviceLoadKn} − {result.record.settlement.lowerLoadKn}) /
         {" "}({result.record.settlement.upperLoadKn} − {result.record.settlement.lowerLoadKn}) × ({result.record.settlement.upperSettlementMm} − {result.record.settlement.lowerSettlementMm})
         {" "}= {result.record.settlement.actual} mm.</p>}
-      <p className="industry-note">Table {result.record.settlement.tableLocator}. Method is {result.record.settlement.method}. Limit from {result.record.settlement.limitLocator}.</p>
+      <p className="industry-note">Settlement source location is {result.record.settlement.tableLocator}. Method is {result.record.settlement.method}. Limit from {result.record.settlement.limitLocator}.</p>
     </section>}
   </section>;
 }
