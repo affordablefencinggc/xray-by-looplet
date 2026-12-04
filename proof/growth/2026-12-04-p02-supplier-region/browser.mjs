@@ -105,8 +105,8 @@ async function openEstimate(page, session) {
 
 async function edit(panel, { query = "treated pine", country = "AU", location = "Brisbane", domain = scoped, limit = 1 } = {}) {
   await panel.getByLabel("Product query").fill(query);
-  await panel.getByLabel("Country", { exact: true }).selectOption(country);
-  await panel.getByLabel("Max results").selectOption(String(limit));
+  await panel.locator('select[name="country"]').selectOption(country);
+  await panel.locator('select[name="limit"]').selectOption(String(limit));
   if (!red) {
     const field = panel.getByLabel("Location (optional)", { exact: true });
     assert.equal(await field.getAttribute("maxlength"), "120");
