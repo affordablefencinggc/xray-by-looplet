@@ -1,0 +1,7 @@
+# P-05 estimator-entered commercial terms
+
+The November work order assigns P-05 to Codex. The existing P-05 register and October proof record supplier terms on imported rates, open work for manually typed rates, and a separate owner decision on customer quote printing. The typed form already records the estimator as the source. It currently creates a three-column CSV and its rate-reuse check compares the rate, unit, currency and tax. [Register](../../../PROFESSIONAL-A-Z-CHECKLIST.md) / [Existing P-05 proof](../2026-10-29-p05-price-conditions/README.md) / [CX-D handover](../../../codex-work/CODEX-HANDOVER-2026-11-09.md)
+
+Start at `70bd7a1517f4ab1767d2500ea96487de5456d33a`. Reproduce the missing terms in the ordinary typed-rate entry, distinguish two revisions differing only in a supplied term and prove blank inputs produce the old CSV bytes and digest. Exercise the price-book save and reader, the existing exports, CSV quoting, older drafts and clearing after a successful add. The amount calculation remains the existing priced-line calculation. [Typed entry](../../../src/studio/pricing/typedRate.ts) / [Current form](../../../src/studio/pricing/TypedRateForm.tsx)
+
+The typed form, action and draft reader have zero ticked `who-lists` hits. The chief owns the priced-line card in `PriceBookPanel.tsx` (12 ticked register rows and 11 ticked package rows) and the shared price-book schema (14 and 9). Deliver the exact small display hook as a patch for rehearsal. The library rate table and CSV exports already read the shared conditions schema.
