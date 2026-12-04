@@ -2,7 +2,19 @@
 
 Work one requirement at a time. The handoff below records what the team has proved locally. The inventory below it mirrors the [reviewed register](PROFESSIONAL-A-Z-CHECKLIST.md), where each requirement has its full acceptance criteria and evidence.
 
-Each section ends with a result and two scores. **Progress** shows completed handoff steps or verified register requirements on a ten-point scale. **DeepSeek review** records the independent reviewer’s score out of ten, its short finding and the evidence it reviewed. Pending means a score is still due.
+Each handoff and register group ends with a result and two scores. **Progress** shows completed handoff steps or verified register requirements on a ten-point scale. **DeepSeek review** records the independent reviewer’s score out of ten, its short finding and the evidence it reviewed. Pending means a score is still due.
+
+## Overall review · 4 December 2026
+
+**102 of 375 requirements verified (27.2%).** The 273 open rows comprise 107 partial, 146 gap, 19 dependency-blocked and one failed. D and E each have 14 of 15 verified, T has 13 of 15, and H and R each have 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
+
+- **P-09** proved shared credit limits, duplicate-request blocking after restart and preservation of outstanding holds. The repair added 18 suites, bringing registration to 645. Local candidate `f41198539` passed 6,649 tests with zero failures and one skip. Patch delivery was `7c89423e9`. The integration chief’s shared rerun, cross-tenant credit authorization, native credential storage and live billing reconciliation remain open. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json) · [Budget evidence](proof/growth/2026-12-04-p09-provider-budget/steps/P-09.md)
+- **P-10** has three planned diagnostic cases. All three await execution. [Planner handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
+- **Release and access** have distinct outstanding checks. Q-13 is the sole failed row and requires the installed binary and packaged resources to match the tested build. Module A has 10 dependency-blocked rows, two partials and two gaps. Z-06 tenant isolation is dependency-blocked pending accounts and permissions. [Q](#module-q) · [A](#module-a) · [Z](#module-z)
+
+<br>
+
+**Overall review score · 6 / 10** · Supplied by Daniel for checklist revision `61b6ed0e7`. The reviewer credited the quality of the test evidence and the passing local suite. Broad gaps in verified coverage and the outstanding installed-app check limit confidence in release readiness.
 
 ## Current module · P-09 Provider budgets and credentials
 
