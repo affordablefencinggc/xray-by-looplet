@@ -2,6 +2,8 @@
 
 Work one requirement at a time. The handoff below records what the team has proved locally. The inventory below it mirrors the [reviewed register](PROFESSIONAL-A-Z-CHECKLIST.md), where each requirement has its full acceptance criteria and evidence.
 
+Each section ends with a result and two scores. **Progress** shows completed handoff steps or verified register requirements on a ten-point scale. **DeepSeek review** records the independent reviewer’s score out of ten, its short finding and the evidence it reviewed. Pending means a score is still due.
+
 ## Current module · P-09 Provider budgets and credentials
 
 **Partial. The next handoff is to the integration chief.**
@@ -16,6 +18,14 @@ Work one requirement at a time. The handoff below records what the team has prov
 - [ ] Prove storage and retrieval of the provider credential through the native credential store.
 - [ ] Compare charges against a live provider statement and reconcile outstanding credit holds. [Remaining acceptance work](proof/growth/2026-12-04-p09-provider-budget/steps/P-09.md)
 
+**Result** · The local candidate passed 6,649 tests, with one skipped. Shared integration, tenant authorization, native credential storage and live billing reconciliation remain open. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json)
+
+<br>
+
+**Handoff progress** · 5.6 / 10 · 5 of 9 steps complete.
+
+**DeepSeek review** · Pending / 10
+
 ## One module ahead · P-10 Search cancellation and retry
 
 **Partial. The diagnostic is queued for Daniel’s fresh session.** The planner recorded the three cases in t3 at `e46bac129`, in `proof/growth/2026-12-04-p10-response-body-cancel/verify.mjs`.
@@ -27,7 +37,15 @@ Work one requirement at a time. The handoff below records what the team has prov
 - [ ] **Repairer → same checker** — If a case fails, record its expected and actual result, fix it and rerun it with the other two cases.
 - [ ] **Local shipper** — Record the checked revision, command, results and remaining scope in the local commit.
 
-At each handoff, tick the completed step and link its evidence. When the reviewed register changes, run `node scripts/module-todo.mjs` and commit the refreshed inventory with the handoff. Use `node scripts/module-todo.mjs --check` to detect drift.
+**Result** · The planner mapped two cancellation cases and one malformed-response case. All three await execution on the parked revision `e46bac129`. [Planner handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
+
+<br>
+
+**Handoff progress** · 1.7 / 10 · 1 of 6 steps complete.
+
+**DeepSeek review** · Pending / 10
+
+At each handoff, tick the completed step and link its evidence. Record the outcome on a single **Work recorded** line below the relevant group’s result. If the handoff already has a rating, keep it with its dated result and mark the new review pending. Refresh progress with `node scripts/module-todo.mjs`. Enter DeepSeek’s returned score, one-sentence finding and review reference on its line in the same section. Run `node scripts/module-todo.mjs --check` before committing.
 
 ## All requirements by module
 
@@ -49,8 +67,6 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 
 ### A — Administration, accounts and access
 
-0 of 14 checked.
-
 - [ ] **A-01** Organization workspaces — dependency-blocked
 - [ ] **A-02** Individual sign-in and sign-out — dependency-blocked
 - [ ] **A-03** Staff invitations — dependency-blocked
@@ -66,11 +82,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **A-13** Custom fields and classifications — gap
 - [ ] **A-14** Organization templates — gap
 
+**Result** · 0 of 14 verified. 14 open (10 dependency-blocked, 2 gap, 2 partial).
+
+<br>
+
+**Verified coverage** · 0.0 / 10
+
+<!-- deepseek:A:5845b9b2a5e8 -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:A -->
+
 <a id="module-b"></a>
 
 ### B — Backups, saving and project lifecycle
-
-5 of 14 checked.
 
 - [x] **B-01** Create and name projects — verified
 - [ ] **B-02** Automatic save feedback — partial
@@ -87,11 +111,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **B-13** Storage failure recovery — partial
 - [ ] **B-14** Migration and retention — partial
 
+**Result** · 5 of 14 verified. 9 open (1 gap, 8 partial).
+
+<br>
+
+**Verified coverage** · 3.6 / 10
+
+<!-- deepseek:B:5eedca400de3 -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:B -->
+
 <a id="module-c"></a>
 
 ### C — CAD precision and drawing tools
-
-8 of 14 checked.
 
 - [ ] **C-01** Lines, polylines, arcs and circles — partial
 - [ ] **C-02** Splines and curves — partial
@@ -108,11 +140,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **C-13** Hatches, lineweights and plot styles — partial
 - [x] **C-14** Undo, redo and transaction history — verified
 
+**Result** · 8 of 14 verified. 6 open (6 partial).
+
+<br>
+
+**Verified coverage** · 5.7 / 10
+
+<!-- deepseek:C:a5f1ed59362b -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:C -->
+
 <a id="module-d"></a>
 
 ### D — Documents, sheets and drawing registers
-
-14 of 15 checked.
 
 - [x] **D-01** Multi-file and multi-page import — verified
 - [x] **D-02** Sheet names and numbers — verified
@@ -130,11 +170,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [x] **D-14** Bookmarks and saved views — verified
 - [x] **D-15** Visual and vector revision delta — verified
 
+**Result** · 14 of 15 verified. 1 open (1 partial).
+
+<br>
+
+**Verified coverage** · 9.3 / 10
+
+<!-- deepseek:D:84240b175183 -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:D -->
+
 <a id="module-e"></a>
 
 ### E — Estimation, pricing and commercial work
-
-14 of 15 checked.
 
 - [x] **E-01** Pricing workbook import — verified
 - [x] **E-02** Column and worksheet mapping — verified
@@ -152,11 +200,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [x] **E-14** Cost-to-complete and variations — verified
 - [x] **E-15** Preliminaries and site allowances — verified
 
+**Result** · 14 of 15 verified. 1 open (1 partial).
+
+<br>
+
+**Verified coverage** · 9.3 / 10
+
+<!-- deepseek:E:1896ff8dd2ca -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:E -->
+
 <a id="module-f"></a>
 
 ### F — Field work, construction and site delivery
-
-8 of 14 checked.
 
 - [ ] **F-01** Offline field packages — partial
 - [x] **F-02** RFIs — verified
@@ -173,11 +229,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **F-13** Progress quantities and claims — partial
 - [ ] **F-14** Offline synchronization conflicts — partial
 
+**Result** · 8 of 14 verified. 6 open (6 partial).
+
+<br>
+
+**Verified coverage** · 5.7 / 10
+
+<!-- deepseek:F:262be97371dc -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:F -->
+
 <a id="module-g"></a>
 
 ### G — Geospatial, surveying and reality capture
-
-0 of 14 checked.
 
 - [ ] **G-01** CRS, datum and geoid management — gap
 - [ ] **G-02** Survey points and coding — gap
@@ -194,11 +258,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **G-13** Stakeout and machine-control export — gap
 - [ ] **G-14** Change and deformation surveys — gap
 
+**Result** · 0 of 14 verified. 14 open (14 gap).
+
+<br>
+
+**Verified coverage** · 0.0 / 10
+
+<!-- deepseek:G:1e3c9e2d9aaa -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:G -->
+
 <a id="module-h"></a>
 
 ### H — HVAC, hydraulics, plumbing and fire services
-
-10 of 14 checked.
 
 - [x] **H-01** Connected system topology — verified
 - [x] **H-02** Duct routing and fittings — verified
@@ -215,11 +287,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [x] **H-13** Risers, schematics and schedules — verified
 - [x] **H-14** Commissioning and balancing records — verified
 
+**Result** · 10 of 14 verified. 4 open (4 partial).
+
+<br>
+
+**Verified coverage** · 7.1 / 10
+
+<!-- deepseek:H:e85509dd4d15 -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:H -->
+
 <a id="module-i"></a>
 
 ### I — Interoperability, imports and integrations
-
-4 of 14 checked.
 
 - [x] **I-01** DXF import/export — verified
 - [ ] **I-02** Native Windows DWG exchange — partial
@@ -236,11 +316,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **I-13** Import preview and cancellation — partial
 - [ ] **I-14** Compatibility and loss reports — partial
 
+**Result** · 4 of 14 verified. 10 open (1 dependency-blocked, 2 gap, 7 partial).
+
+<br>
+
+**Verified coverage** · 2.9 / 10
+
+<!-- deepseek:I:1e7d0deeb55f -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:I -->
+
 <a id="module-j"></a>
 
 ### J — Jobs, programmes and commercial administration
-
-1 of 14 checked.
 
 - [ ] **J-01** Client, site and contact records — gap
 - [ ] **J-02** Brief and requirements register — gap
@@ -257,11 +345,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **J-13** Portfolio search and reporting — gap
 - [ ] **J-14** Closeout and lessons learned — gap
 
+**Result** · 1 of 14 verified. 13 open (13 gap).
+
+<br>
+
+**Verified coverage** · 0.7 / 10
+
+<!-- deepseek:J:f345bede5cf9 -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:J -->
+
 <a id="module-k"></a>
 
 ### K — Knowledge, libraries and reusable standards
-
-0 of 14 checked.
 
 - [ ] **K-01** Component and assembly libraries — gap
 - [ ] **K-02** Manufacturer product catalogues — gap
@@ -278,11 +374,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **K-13** Training and contextual help — partial
 - [ ] **K-14** Organization template portability — gap
 
+**Result** · 0 of 14 verified. 14 open (13 gap, 1 partial).
+
+<br>
+
+**Verified coverage** · 0.0 / 10
+
+<!-- deepseek:K:8e283a20747a -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:K -->
+
 <a id="module-l"></a>
 
 ### L — Landscape, land development and public realm
-
-0 of 14 checked.
 
 - [ ] **L-01** Site constraints and setbacks — gap
 - [ ] **L-02** Grading and drainage design — gap
@@ -299,11 +403,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **L-13** Habitat and biodiversity schedules — gap
 - [ ] **L-14** Landscape maintenance handover — gap
 
+**Result** · 0 of 14 verified. 14 open (14 gap).
+
+<br>
+
+**Verified coverage** · 0.0 / 10
+
+<!-- deepseek:L:7cf82417a84e -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:L -->
+
 <a id="module-m"></a>
 
 ### M — Manufacturing, mechanical design and fabrication
-
-0 of 14 checked.
 
 - [ ] **M-01** Parametric parts and feature history — gap
 - [ ] **M-02** Assemblies, mates and interference — gap
@@ -320,11 +432,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **M-13** Quality inspection and metrology — gap
 - [ ] **M-14** Engineering change and release — gap
 
+**Result** · 0 of 14 verified. 14 open (14 gap).
+
+<br>
+
+**Verified coverage** · 0.0 / 10
+
+<!-- deepseek:M:4b8d0530265a -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:M -->
+
 <a id="module-n"></a>
 
 ### N — Networks, electrical, controls and communications
-
-0 of 14 checked.
 
 - [ ] **N-01** Single-line and circuit diagrams — partial
 - [ ] **N-02** Electrical load schedules — partial
@@ -341,11 +461,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **N-13** Instrumentation and loop diagrams — partial
 - [ ] **N-14** Testing and electrical handover — partial
 
+**Result** · 0 of 14 verified. 14 open (14 partial).
+
+<br>
+
+**Verified coverage** · 0.0 / 10
+
+<!-- deepseek:N:e8656d362536 -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:N -->
+
 <a id="module-o"></a>
 
 ### O — Operations, facilities and asset management
-
-0 of 14 checked.
 
 - [ ] **O-01** Asset register and location hierarchy — gap
 - [ ] **O-02** O&M manuals and warranties — gap
@@ -362,11 +490,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **O-13** Lifecycle renewal and budgets — gap
 - [ ] **O-14** Decommissioning and disposal — gap
 
+**Result** · 0 of 14 verified. 14 open (14 gap).
+
+<br>
+
+**Verified coverage** · 0.0 / 10
+
+<!-- deepseek:O:f4f27b8e7c27 -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:O -->
+
 <a id="module-p"></a>
 
 ### P — Procurement, products and pricing research
-
-1 of 14 checked.
 
 - [ ] **P-01** User-initiated Firecrawl search — dependency-blocked
 - [ ] **P-02** Supplier and regional filters — partial
@@ -383,11 +519,21 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **P-13** Lead times, alternates and substitutions — partial
 - [ ] **P-14** Receiving, returns and reconciliation — partial
 
+**Result** · 1 of 14 verified. 13 open (2 dependency-blocked, 11 partial).
+
+**Work recorded** · P-09’s local candidate passed 6,649 tests with one skip. P-10’s three diagnostic cases await execution. [P-09 test receipt](proof/growth/2026-12-04-p09-stock-run/result.json) · [P-10 handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
+
+<br>
+
+**Verified coverage** · 0.7 / 10
+
+<!-- deepseek:P:bb21c1bb1b1d -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:P -->
+
 <a id="module-q"></a>
 
 ### Q — Quality, checking, compliance and proof
-
-3 of 14 checked.
 
 - [x] **Q-01** Requirement-to-evidence traceability — verified
 - [ ] **Q-02** Smoke tests per delivered change — partial
@@ -404,11 +550,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **Q-13** Release and installed-app verification — failed
 - [x] **Q-14** Honest capability states — verified
 
+**Result** · 3 of 14 verified. 11 open (1 failed, 2 gap, 8 partial).
+
+<br>
+
+**Verified coverage** · 2.1 / 10
+
+<!-- deepseek:Q:3ce44aa1116e -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:Q -->
+
 <a id="module-r"></a>
 
 ### R — Review, visualization and coordination
-
-10 of 14 checked.
 
 - [x] **R-01** Orbit, pan, zoom and fit — verified
 - [x] **R-02** Walk and fly navigation — verified
@@ -425,11 +579,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [x] **R-13** Client presentations and approval — verified
 - [ ] **R-14** Image/video export and accessibility — partial
 
+**Result** · 10 of 14 verified. 4 open (4 partial).
+
+<br>
+
+**Verified coverage** · 7.1 / 10
+
+<!-- deepseek:R:8707f54ce572 -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:R -->
+
 <a id="module-s"></a>
 
 ### S — Structural and specialist engineering
-
-0 of 14 checked.
 
 - [ ] **S-01** Analytical model and connectivity — partial
 - [ ] **S-02** Materials, sections and member libraries — partial
@@ -446,11 +608,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **S-13** Fabrication detailing and reinforcement schedules — partial
 - [ ] **S-14** Calculation reports and check signatures — partial
 
+**Result** · 0 of 14 verified. 14 open (9 gap, 5 partial).
+
+<br>
+
+**Verified coverage** · 0.0 / 10
+
+<!-- deepseek:S:ca1c9913648b -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:S -->
+
 <a id="module-t"></a>
 
 ### T — Takeoff, measurement and quantities
-
-13 of 15 checked.
 
 - [x] **T-01** Scale calibration per sheet — verified
 - [x] **T-02** Separate axes and distorted scans — verified
@@ -468,11 +638,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [x] **T-14** Bulk edit, undo and recovery — verified
 - [x] **T-15** Cost code and classification binding — verified
 
+**Result** · 13 of 15 verified. 2 open (2 partial).
+
+<br>
+
+**Verified coverage** · 8.7 / 10
+
+<!-- deepseek:T:734961d255b1 -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:T -->
+
 <a id="module-u"></a>
 
 ### U — Usability, performance and everyday flexibility
-
-2 of 14 checked.
 
 - [ ] **U-01** Role-specific workspace presets — partial
 - [ ] **U-02** Search, command palette and shortcuts — partial
@@ -489,11 +667,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **U-13** Onboarding and sample isolation — partial
 - [x] **U-14** Support diagnostics and recovery guidance — verified
 
+**Result** · 2 of 14 verified. 12 open (1 gap, 11 partial).
+
+<br>
+
+**Verified coverage** · 1.4 / 10
+
+<!-- deepseek:U:7edc68360ce7 -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:U -->
+
 <a id="module-v"></a>
 
 ### V — Versioning, collaboration and staff handoff
-
-0 of 14 checked.
 
 - [ ] **V-01** Named project versions — partial
 - [ ] **V-02** Change comparisons — gap
@@ -510,11 +696,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **V-13** External consultant exchanges — gap
 - [ ] **V-14** Organization boundaries and activity logs — dependency-blocked
 
+**Result** · 0 of 14 verified. 14 open (4 dependency-blocked, 7 gap, 3 partial).
+
+<br>
+
+**Verified coverage** · 0.0 / 10
+
+<!-- deepseek:V:fc2489da2d42 -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:V -->
+
 <a id="module-w"></a>
 
 ### W — Whole-life performance, sustainability and risk
-
-0 of 14 checked.
 
 - [ ] **W-01** Energy modeling exchange — gap
 - [ ] **W-02** Thermal and operational simulation — gap
@@ -531,11 +725,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **W-13** Performance targets and dashboards — gap
 - [ ] **W-14** As-designed versus in-use review — gap
 
+**Result** · 0 of 14 verified. 14 open (14 gap).
+
+<br>
+
+**Verified coverage** · 0.0 / 10
+
+<!-- deepseek:W:89e0289f0185 -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:W -->
+
 <a id="module-x"></a>
 
 ### X — Extensibility, automation and AI assistance
-
-7 of 14 checked.
 
 - [ ] **X-01** Plugin and adapter boundaries — gap
 - [x] **X-02** Versioned data schema — verified
@@ -552,11 +754,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [x] **X-13** Automation provenance — verified
 - [x] **X-14** Integration health and retries — verified
 
+**Result** · 7 of 14 verified. 7 open (1 dependency-blocked, 4 gap, 2 partial).
+
+<br>
+
+**Verified coverage** · 5.0 / 10
+
+<!-- deepseek:X:19954fb16604 -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:X -->
+
 <a id="module-y"></a>
 
 ### Y — Yards, infrastructure, industrial and specialist assets
-
-0 of 14 checked.
 
 - [ ] **Y-01** Road alignments and corridors — gap
 - [ ] **Y-02** Intersections and swept paths — gap
@@ -573,11 +783,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **Y-13** Temporary events and modular facilities — gap
 - [ ] **Y-14** Brownfield retrofit and decommissioning — gap
 
+**Result** · 0 of 14 verified. 14 open (14 gap).
+
+<br>
+
+**Verified coverage** · 0.0 / 10
+
+<!-- deepseek:Y:29b9b074096f -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:Y -->
+
 <a id="module-z"></a>
 
 ### Z — Zero-loss delivery, release and business continuity
-
-2 of 14 checked.
 
 - [x] **Z-01** Reproducible build identity — verified
 - [ ] **Z-02** Desktop install and upgrade — gap
@@ -594,11 +812,19 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [x] **Z-13** Release notes and capability contract — verified
 - [ ] **Z-14** Full working-day acceptance — gap
 
+**Result** · 2 of 14 verified. 12 open (1 dependency-blocked, 2 gap, 9 partial).
+
+<br>
+
+**Verified coverage** · 1.4 / 10
+
+<!-- deepseek:Z:e774bbd31d77 -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:Z -->
+
 <a id="module-so"></a>
 
 ### SO — Set-out and discrete optimisation
-
-0 of 5 checked.
 
 - [ ] **SO-01** Modular division and bay set-out — partial
 - [ ] **SO-02** Stock nesting and cut-list packing — gap
@@ -606,14 +832,32 @@ At each handoff, tick the completed step and link its evidence. When the reviewe
 - [ ] **SO-04** True surface geometric development — gap
 - [ ] **SO-05** Slope set-out and clearance solver — gap
 
+**Result** · 0 of 5 verified. 5 open (4 gap, 1 partial).
+
+<br>
+
+**Verified coverage** · 0.0 / 10
+
+<!-- deepseek:SO:dfeef9a8f62c -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:SO -->
+
 <a id="module-ph"></a>
 
 ### PH — Phasing, existing fabric and demolition
 
-0 of 3 checked.
-
 - [ ] **PH-01** Element lifecycle status — partial
 - [ ] **PH-02** Demolition and strip-out scheduling — gap
 - [ ] **PH-03** Existing interface and tie-in matching — gap
+
+**Result** · 0 of 3 verified. 3 open (2 gap, 1 partial).
+
+<br>
+
+**Verified coverage** · 0.0 / 10
+
+<!-- deepseek:PH:f9603d0cfbf3 -->
+**DeepSeek review** · Pending / 10
+<!-- /deepseek:PH -->
 
 <!-- module-register:end -->
