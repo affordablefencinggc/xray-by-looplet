@@ -1,6 +1,6 @@
 import { estimateSearchCredits, type PricingResearchFailureCode } from "../studio/pricing/pricingResearch.ts";
 import { allowPricingResearchRequest, failureHttpStatus, PricingResearchError, pricingResearchStatus } from "./pricingResearch.server.ts";
-import { PricingResearchBudgetError, searchSupplierProductsWithBudget } from "./pricingResearchBudget.server.ts";
+import { PricingResearchBudgetError, searchSupplierProductsWithBudget, type PricingResearchAuthorization } from "./pricingResearchBudget.server.ts";
 import { createPricingResearchBudgetStore } from "./pricingResearchBudgetStore.server.ts";
 
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -11,6 +11,7 @@ type Options = {
   fetcher?: typeof fetch;
   timeoutMs?: number;
   getStore?: () => Promise<ReturnType<typeof createPricingResearchBudgetStore>>;
+  authorize?: (context: { request: Request; projectId: string; requestId: string; signal: AbortSignal }) => Promise<PricingResearchAuthorization> | PricingResearchAuthorization;
 };
 
 function creditLimit(value: string | undefined) {
@@ -86,13 +87,19 @@ export function createPricingResearchHandlers(options: Options = {}) {
         raw += decoder.decode(chunk.value, { stream: true });
       }
       raw += decoder.decode();
+      const authorize = options.authorize
+        ? ({ projectId, requestId, signal }: { projectId: string; requestId: string; signal: AbortSignal }) =>
+            options.authorize!({ request, projectId, requestId, signal })
+        : env.VITE_AUTH_ENABLED === "true"
+          ? () => "forbidden" as const
+          : undefined;
       const result = await searchSupplierProductsWithBudget(raw, {
-        env, getBudget, fetcher: options.fetcher, signal: request.signal, timeoutMs: options.timeoutMs,
+        env, getBudget, authorize, fetcher: options.fetcher, signal: request.signal, timeoutMs: options.timeoutMs,
       });
       return Response.json({ result }, { status: 200, headers: NO_STORE });
     } catch (error) {
       if (error instanceof PricingResearchBudgetError) {
-        const failure = configurationIssue ? { ...error.failure, message: configurationIssue } : error.failure;
+        const failure = error.reason === "unavailable" && configurationIssue ? { ...error.failure, message: configurationIssue } : error.failure;
         return Response.json({ failure }, { status: error.status, headers: NO_STORE });
       }
       if (error instanceof PricingResearchError)

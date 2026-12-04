@@ -8,11 +8,17 @@ export type PricingResearchBudgetStore = {
   settle(requestKey: string, actual: number | null): Promise<void>;
 };
 
+export type PricingResearchAuthorization = "allowed" | "unauthenticated" | "forbidden";
+
 type Options = NonNullable<Parameters<typeof searchSupplierProducts>[1]> & {
   getBudget(): Promise<{ store: PricingResearchBudgetStore; limit: number }>;
+  authorize?: (context: { projectId: string; requestId: string; signal: AbortSignal }) => Promise<PricingResearchAuthorization> | PricingResearchAuthorization;
 };
 
 const failures = {
+  unauthenticated: { status: 401, code: "unauthorized", retryable: false, message: "Sign in to run supplier research for this project. The provider was not called." },
+  forbidden: { status: 403, code: "unauthorized", retryable: false, message: "Your account is not authorized to run supplier research for this project. The provider was not called." },
+  authUnavailable: { status: 503, code: "disabled", retryable: true, message: "Project authorization could not be verified. The provider was not called." },
   duplicate: { status: 409, code: "busy", retryable: false, message: "This supplier research request ID has already been reserved. The provider was not called again." },
   exhausted: { status: 429, code: "rate-limited", retryable: false, message: "The operator's supplier research credit allowance cannot cover this search. The provider was not called." },
   unavailable: { status: 503, code: "disabled", retryable: true, message: "The operator's supplier research credit allowance could not be confirmed. The provider was not called." },
@@ -21,6 +27,7 @@ const failures = {
 
 export class PricingResearchBudgetError extends PricingResearchError {
   readonly status: number;
+  readonly reason: keyof typeof failures;
 
   constructor(reason: keyof typeof failures, requestId: string, startedAt: string, reported?: number | null) {
     const { status, code, retryable, message } = failures[reason];
@@ -30,6 +37,7 @@ export class PricingResearchBudgetError extends PricingResearchError {
     super(pricingResearchFailureSchema.parse({ requestId, code, retryable, message: usage + message, startedAt, finishedAt: new Date().toISOString() }));
     this.name = "PricingResearchBudgetError";
     this.status = status;
+    this.reason = reason;
   }
 }
 
@@ -59,6 +67,23 @@ export async function searchSupplierProductsWithBudget(raw: string, options: Opt
     const estimate = estimateSearchCredits(request.limit);
     const signal = init!.signal!;
     signal.throwIfAborted();
+
+    if (options.authorize) {
+      let authDecision: PricingResearchAuthorization;
+      try {
+        authDecision = await options.authorize({ projectId: request.projectId, requestId: request.requestId, signal });
+      } catch {
+        signal.throwIfAborted();
+        state.refusal = new PricingResearchBudgetError("authUnavailable", request.requestId, startedAt);
+        throw state.refusal;
+      }
+      signal.throwIfAborted();
+      if (authDecision !== "allowed") {
+        const reason = authDecision === "unauthenticated" || authDecision === "forbidden" ? authDecision : "authUnavailable";
+        state.refusal = new PricingResearchBudgetError(reason, request.requestId, startedAt);
+        throw state.refusal;
+      }
+    }
 
     let budget: Awaited<ReturnType<Options["getBudget"]>>;
     let decision: Awaited<ReturnType<PricingResearchBudgetStore["reserve"]>>;

@@ -28,15 +28,15 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 - [x] **Checker** — Run the standard source suite with both patches applied. All 17 batches finished with 6,649 passed, zero failed and one skipped. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json)
 - [x] **Local shipper** — Package both patches in local commit `7c89423e9`. The separate tested revision is `f41198539` on `feature/p09-checked-candidate-dec04`. [Local handoff](proof/growth/2026-12-04-p09-local-integration/README.md) · [Tested revision](proof/growth/2026-12-04-p09-stock-run/result.json)
 - [ ] **Integration chief** — Integrate the checked changes and rerun the standard source suite on the shared revision.
-- [ ] Prove tenant authorization before reserving credits. A cross-tenant request must leave the ledger unchanged and make zero supplier requests.
+- [x] Prove tenant authorization before reserving credits. A cross-tenant request leaves the PGlite SQL ledger unchanged (`0` rows, `accounted_credits = 0`) and makes zero supplier requests; unauthenticated, outage and `VITE_AUTH_ENABLED=true` fail closed. [Tenant auth proof](proof/growth/2026-12-05-p09-tenant-auth/steps/P-09.md)
 - [x] Prove storage and retrieval of the provider credential through the native credential store. On the Windows-hosted pricing server, fresh processes saved, replaced and read a synthetic Firecrawl key in Windows Credential Locker. [Windows proof](proof/growth/2026-12-04-p09-windows-vault/steps/P-09.md)
 - [ ] Compare charges against a live provider statement and reconcile outstanding credit holds. [Remaining acceptance work](proof/growth/2026-12-04-p09-provider-budget/steps/P-09.md)
 
-**Result** · Windows credential storage and retrieval passed against the compiled pricing server. Shared integration, tenant authorization and live billing reconciliation remain open. The packaged Tauri pricing workflow still lacks a native transport. [Windows proof](proof/growth/2026-12-04-p09-windows-vault/steps/P-09.md) · [Earlier full-suite run](proof/growth/2026-12-04-p09-stock-run/result.json)
+**Result** · Windows credential storage/retrieval and pre-reservation tenant authorization passed against the pricing server and PGlite SQL ledger (51/51 focused tests, `tsc --noEmit` exit 0). Shared chief integration and live billing reconciliation remain open. Multi-tenant account storage (Module A / Z-06) and the packaged Tauri pricing transport remain unverified. [Tenant auth proof](proof/growth/2026-12-05-p09-tenant-auth/steps/P-09.md) · [Windows proof](proof/growth/2026-12-04-p09-windows-vault/steps/P-09.md) · [Earlier full-suite run](proof/growth/2026-12-04-p09-stock-run/result.json)
 
 <br>
 
-**Handoff progress** · 6.7 / 10 · 6 of 9 steps complete.
+**Handoff progress** · 7.8 / 10 · 7 of 9 steps complete.
 
 **DeepSeek review** · Pending / 10. The review request for the Windows credential evidence returned HTTP 429.
 

@@ -140,3 +140,88 @@ test("P-09 preserves the supplier and location filters across the budgeted provi
   assert.deepEqual(result.candidates, [{ url: "https://supplier.example/timber" }]);
   assert.equal(dispatched, 1);
 });
+
+test("P-09 rejects cross-tenant requests before reserving credits in the real SQL ledger or calling the supplier", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { PGlite } = await import("@electric-sql/pglite");
+  const { createPricingResearchBudgetStore } = await import("./pricingResearchBudgetStore.server.ts");
+  const db = new PGlite();
+  try {
+    await db.exec(await readFile(new URL("../../migrations/0001_pricing_research_budget.sql", import.meta.url), "utf8"));
+    const store = createPricingResearchBudgetStore({
+      async query<T>(sql: string, params?: unknown[]): Promise<T[]> { return (await db.query<T>(sql, params)).rows; },
+    });
+    const owners = new Map<string, string>([["tenant-a-project", "tenant-a"]]);
+    let storeOpens = 0, providerCalls = 0;
+    const handlers = createPricingResearchHandlers({
+      env: { ...provider, XRAY_PRICING_RESEARCH_CREDIT_LIMIT: "2" },
+      getStore: async () => { storeOpens++; return store; },
+      authorize: ({ request: incoming, projectId }) => {
+        const caller = incoming.headers.get("x-test-tenant");
+        if (!caller) return "unauthenticated";
+        return owners.get(projectId) === caller ? "allowed" : "forbidden";
+      },
+      fetcher: async () => {
+        providerCalls++;
+        return Response.json({ success: true, creditsUsed: 1, data: { web: [{ url: "https://supplier.example/post" }] } });
+      },
+    });
+    const body = JSON.stringify({ query: "Fixture post", country: "AU", limit: 1, projectId: "tenant-a-project", requestId: "shared-tenant-req-1" });
+
+    // Cross-tenant attempt by tenant-b against tenant-a's project
+    const crossTenant = await handlers.post(request(body, { "x-test-tenant": "tenant-b" }));
+    assert.equal(crossTenant.status, 403);
+    assert.equal(crossTenant.headers.get("cache-control"), "no-store");
+    const crossFailure = pricingResearchFailureSchema.parse((await crossTenant.json()).failure);
+    assert.deepEqual([crossFailure.code, crossFailure.retryable, crossFailure.requestId], ["unauthorized", false, "shared-tenant-req-1"]);
+    assert.equal(storeOpens, 0);
+    assert.equal(providerCalls, 0);
+    assert.deepEqual((await db.query("select * from pricing_research_budget_requests")).rows, []);
+    assert.deepEqual((await db.query("select provider, accounted_credits::text as accounted_credits from pricing_research_budget_account")).rows, [{ provider: "firecrawl", accounted_credits: "0" }]);
+
+    // Unauthenticated attempt
+    const unauth = await handlers.post(request(body));
+    assert.equal(unauth.status, 401);
+    const unauthFailure = pricingResearchFailureSchema.parse((await unauth.json()).failure);
+    assert.deepEqual([unauthFailure.code, unauthFailure.retryable, unauthFailure.requestId], ["unauthorized", false, "shared-tenant-req-1"]);
+    assert.equal(storeOpens, 0);
+    assert.equal(providerCalls, 0);
+    assert.deepEqual((await db.query("select * from pricing_research_budget_requests")).rows, []);
+
+    // Authorized owner request using the same requestId succeeds cleanly (not poisoned by the rejected cross-tenant attempt)
+    const authorized = await handlers.post(request(body, { "x-test-tenant": "tenant-a" }));
+    assert.equal(authorized.status, 200);
+    assert.equal(storeOpens, 1);
+    assert.equal(providerCalls, 1);
+    assert.deepEqual((await db.query("select reserved_credits::text as held, actual_credits::text as actual from pricing_research_budget_requests")).rows, [{ held: "2", actual: "1" }]);
+    assert.deepEqual((await db.query("select accounted_credits::text as balance from pricing_research_budget_account")).rows, [{ balance: "1" }]);
+  } finally {
+    await db.close();
+  }
+});
+
+test("P-09 fails closed when project authorization errors or auth is enabled without an authorizer", async () => {
+  const calls = { store: 0, provider: 0 };
+  const failingAuth = createPricingResearchHandlers({
+    env: { ...provider, XRAY_PRICING_RESEARCH_CREDIT_LIMIT: "2" },
+    getStore: async () => { calls.store++; throw new Error("store must not be opened"); },
+    authorize: async () => { throw new Error("internal-auth-db-detail"); },
+    fetcher: async () => { calls.provider++; throw new Error("provider must not be called"); },
+  });
+  const outage = await failingAuth.post(request());
+  assert.equal(outage.status, 503);
+  const outageFailure = pricingResearchFailureSchema.parse((await outage.json()).failure);
+  assert.deepEqual([outageFailure.code, outageFailure.retryable], ["disabled", true]);
+  assert.equal(outageFailure.message.includes("internal-auth-db-detail"), false);
+
+  const authEnabledNoHook = createPricingResearchHandlers({
+    env: { ...provider, VITE_AUTH_ENABLED: "true", XRAY_PRICING_RESEARCH_CREDIT_LIMIT: "2" },
+    getStore: async () => { calls.store++; throw new Error("store must not be opened"); },
+    fetcher: async () => { calls.provider++; throw new Error("provider must not be called"); },
+  });
+  const denied = await authEnabledNoHook.post(request());
+  assert.equal(denied.status, 403);
+  const deniedFailure = pricingResearchFailureSchema.parse((await denied.json()).failure);
+  assert.deepEqual([deniedFailure.code, deniedFailure.retryable], ["unauthorized", false]);
+  assert.deepEqual(calls, { store: 0, provider: 0 });
+});

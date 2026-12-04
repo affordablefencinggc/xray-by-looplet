@@ -5,7 +5,7 @@
 | Measure | At handover |
 | --- | --- |
 | Overall register | 102 of 375 verified (27.2%). Of the 273 open rows, 107 are partial, 146 gap, 19 dependency-blocked and one failed (Q-13, installed-app verification). |
-| P-09 · Provider budgets and credentials | Partial. Six of nine handoff steps checked, 6.7/10. |
+| P-09 · Provider budgets and credentials | Partial. Seven of nine handoff steps checked, 7.8/10. |
 | P-10 · Search cancellation and retry | Partial. One of six handoff steps checked, 1.7/10. The three-case diagnostic awaits its first run. |
 
 Daniel supplied an overall review of 6/10. DeepSeek’s P-09 section rating is pending after HTTP 429. The handoff scores above measure completed steps. [Live checklist](MODULE-TODO.md)
@@ -20,11 +20,10 @@ Daniel supplied an overall review of 6/10. DeepSeek’s P-09 section rating is p
 
 The budget checks also proved that concurrent workers share one allowance, duplicate requests stay blocked after restart, and unknown charges retain their holds. A rejected supplier response reporting seven credits was charged all seven. [Budget evidence](proof/growth/2026-12-04-p09-provider-budget/steps/P-09.md)
 
-## P-09 · Three open checks
+## P-09 · Two open checks
 
-1. **Integration chief** — Bring the cumulative P-09 code, its registered suites, both tested amendments and the Windows launcher changes onto the integration candidate. The 18 added manifest entries depend on suite files from the cumulative branch. Run `node scripts/run-src-tests.mjs` on the resulting shared revision and record its SHA, pass/fail/skip totals and log. The earlier 6,649-pass run belongs to `f41198539`. [Integration package](proof/growth/2026-12-04-p09-local-integration/README.md)
-2. **Implementer and checker** — Prove tenant authorization before credit reservation. A request against another tenant’s project must leave the ledger unchanged and make zero supplier requests.
-3. **Billing checker** — Compare recorded charges with a live provider statement and reconcile outstanding holds. The existing billing fixtures and synthetic Windows key do not provide a live statement.
+1. **Integration chief** — Bring the cumulative P-09 code, its registered suites, both tested amendments, the Windows launcher changes and the pre-reservation tenant authorization guard onto the integration candidate. The 18 added manifest entries depend on suite files from the cumulative branch. Run `node scripts/run-src-tests.mjs` on the resulting shared revision and record its SHA, pass/fail/skip totals and log. The earlier 6,649-pass run belongs to `f41198539`. [Integration package](proof/growth/2026-12-04-p09-local-integration/README.md) · [Tenant auth proof](proof/growth/2026-12-05-p09-tenant-auth/steps/P-09.md)
+2. **Billing checker** — Compare recorded charges with a live provider statement and reconcile outstanding holds. The existing billing fixtures and synthetic Windows key do not provide a live statement.
 
 ## P-10 · Fresh-session starting point
 
