@@ -1,11 +1,11 @@
-# STORE-01 · Project draft writes and recovery
+# STORE-01 Project draft writes and recovery
 
 At `82468d88d`, run `node proof/growth/2026-12-04-structural-project-storage/verify.mjs` from the repository root. Node 24.19.0 exited 0. The production `saveIndustryDraft` and `readIndustryDraftLibrary` functions ran in separate module instances against shared, in-memory Web Storage and FIFO exclusive locks. The executable compares the entire winning forms, the sibling slot, both project keys and the unaffected project's serialized bytes.
 
 | Synthetic project | Library revision | Structural revision | Mass and undamped period | Steel and concrete members |
 | --- | ---: | ---: | --- | --- |
-| synthetic-structural-alpha | 4 | 3 | 4,000 kg and 2π s | ST-24 and A-PC-41 |
-| synthetic-structural-beta | 2 | 2 | 1,000 kg and π s | B-ST-7 and PC-14 |
+| synthetic-structural-alpha | 4 | 3 | 4,000 kg and 2*pi s | ST-24 and A-PC-41 |
+| synthetic-structural-beta | 2 | 2 | 1,000 kg and pi s | B-ST-7 and PC-14 |
 
 Eight exclusive requests led to six adapter writes, four to `xray.industry-drafts.v1:synthetic-structural-alpha` and two to `xray.industry-drafts.v1:synthetic-structural-beta`. All six used localStorage. Session storage received zero writes. At structural revision 1, the first alpha writer won with 4,000 kg and the competing 9,000 kg edit was refused. Beta's independent update and alpha's roofing slot revision 1 survived. Reopening alpha allowed the second session to save A-PC-41 with the winning inputs.
 
