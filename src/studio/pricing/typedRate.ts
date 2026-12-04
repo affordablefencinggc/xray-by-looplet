@@ -1,5 +1,6 @@
-import { addPricedLine, appendPriceBookRevision, parsePriceCsv, priceBookLibrarySchema, priceImportSchema, priceLineAmount, previewPriceRows,
-  type PriceBookLibrary, type PriceImport, type PriceMetadata, type TakeoffLink } from "./priceBooks.ts";
+import { addPricedLine, appendPriceBookRevision, parsePriceCsv, PRICE_CONDITION_FIELDS, priceBookLibrarySchema, priceImportSchema, priceLineAmount, previewPriceRows, suggestPriceMapping,
+  type PriceBookLibrary, type PriceConditions, type PriceImport, type PriceMetadata, type TakeoffLink } from "./priceBooks.ts";
+import { typedConditionLabels, typedRateConditionsSchema, TYPED_CONDITION_LIMIT } from "../procurement/typedRateConditions.ts";
 
 /**
  * Walk 37 B1: a builder with only a plan has no supplier sheet, so they type what the line is, how much there is and their own rate.
@@ -15,6 +16,7 @@ export type TypedTaxBasis = PriceMetadata["taxBasis"];
 export type TypedRateInput = {
   description: string; unit: string; rate: string; quantity: string;
   taxBasis?: TypedTaxBasis; taxPercent?: string; currency?: string;
+  conditions?: PriceConditions;
   /** The takeoff item the quantity was taken from, when it was (see takeoffQuantities.ts); the line then remembers it. */
   takeoff?: TakeoffLink;
 };
@@ -34,8 +36,11 @@ const fnv = (text: string) => { let h = 0x811c9dc5; for (const ch of text) { h ^
 export function localDate(at: Date = new Date()): string {
   return `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, "0")}-${String(at.getDate()).padStart(2, "0")}`;
 }
-export function typedRateCsv(description: string, unit: string, rate: string): string {
-  return `Description,Unit,Rate\r\n${csvCell(description)},${csvCell(unit)},${rate}\r\n`;
+export function typedRateCsv(description: string, unit: string, rate: string, conditions?: PriceConditions): string {
+  const stated = typedRateConditionsSchema.parse(conditions);
+  const headings = stated ? ",Pack size,Stock,Delivery" : "";
+  const values = stated ? "," + PRICE_CONDITION_FIELDS.map(field => csvCell(stated[field] ?? "")).join(",") : "";
+  return `Description,Unit,Rate${headings}\r\n${csvCell(description)},${csvCell(unit)},${rate}${values}\r\n`;
 }
 /** The name of the price book a typed rate lives in: one book per description and unit, so "Walls" per m and "Walls" per m2 never share a rate history. */
 export function typedRateBookName(description: string, unit: string): string {
@@ -66,6 +71,11 @@ export function typedRateProblem(input: TypedRateInput): string | null {
   if (input.taxBasis && input.taxBasis !== "unspecified" && percent && Number(percent) > 100) return "The tax percent must be a number from 0 to 100, for example 10.";
   const currency = (input.currency ?? "AUD").trim().toUpperCase();
   if (!/^[A-Z]{3}$/.test(currency)) return "The currency must be a three-letter code such as AUD.";
+  const conditions = typedRateConditionsSchema.safeParse(input.conditions);
+  if (!conditions.success) {
+    const field = PRICE_CONDITION_FIELDS.find(name => name === conditions.error.issues[0]?.path[0]);
+    return field ? `${typedConditionLabels[field]} must be text of up to ${TYPED_CONDITION_LIMIT} characters.` : "Enter pack, stock and delivery terms as text.";
+  }
   return null;
 }
 /** A leading currency symbol is dropped because it is not part of the number; separators are not guessed. */
@@ -76,9 +86,9 @@ export async function buildTypedRateImport(input: TypedRateInput, options: Typed
   if (problem) throw Error(problem);
   const description = input.description.trim().replace(/\s+/g, " "), unit = input.unit.trim().replace(/\s+/g, " "), rate = normalisedRate(input.rate);
   const today = options.today ?? localDate();
-  const text = typedRateCsv(description, unit, rate);
+  const text = typedRateCsv(description, unit, rate, input.conditions);
   const table = parsePriceCsv(text, ",");
-  const mapping = { stockCode: null, description: 0, unit: 1, rate: 2 };
+  const mapping = suggestPriceMapping(table.headers);
   const preview = previewPriceRows(table, mapping);
   if (preview.errors.length || preview.rows.length !== 1) throw Error(preview.errors[0] ?? "The typed rate could not be read.");
   const basis: TypedTaxBasis = input.taxBasis ?? "unspecified";
@@ -96,7 +106,8 @@ const sameRate = (a: PriceImport, b: PriceImport) => {
   const x = a.rows[0], y = b.rows[0];
   const m = a.metadata, n = b.metadata;
   return key(x.description) === key(y.description) && key(x.unit) === key(y.unit) && x.rate === y.rate
-    && m.currency === n.currency && m.taxBasis === n.taxBasis && m.taxPercent === n.taxPercent;
+    && m.currency === n.currency && m.taxBasis === n.taxBasis && m.taxPercent === n.taxPercent
+    && PRICE_CONDITION_FIELDS.every(field => x.conditions?.[field] === y.conditions?.[field]);
 };
 
 /**
