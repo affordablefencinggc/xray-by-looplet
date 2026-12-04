@@ -36,7 +36,8 @@ export function structuralFingerprint(form: unknown): string {
   const {
     calculated: _calculated, review: _review, modalStudy: _modal,
     steelMemberCheck: _steel, concreteMember: _concrete, materialMethodCheck: _materials,
-    connectionDemand: _connections, foundationInteraction: _foundation, retainingStages: _retaining, ...inputs
+    connectionDemand: _connections, foundationInteraction: _foundation, retainingStages: _retaining,
+    sectionRevisionLibrary: _library, loadContributions: _contributions, barDrawingComparison: _barDrawing, ...inputs
   } = structuralFormSchema.parse(form);
   let hash = 0xcbf29ce484222325n;
   for (const byte of new TextEncoder().encode(canonical(inputs))) { hash ^= BigInt(byte); hash = (hash * 0x100000001b3n) & 0xffffffffffffffffn; }

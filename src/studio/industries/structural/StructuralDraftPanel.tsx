@@ -17,6 +17,12 @@ import { FoundationInteractionPanel } from "./FoundationInteractionPanel.tsx";
 import { createEmptyFoundationInteractionDraft } from "./foundationInteraction.ts";
 import { RetainingStagesPanel } from "./RetainingStagesPanel.tsx";
 import { createEmptyRetainingStagesForm } from "./retainingStages.ts";
+import { StructuralSectionRevisionPanel } from "./StructuralSectionRevisionPanel.tsx";
+import { createEmptySectionRevisionLibrary } from "./sectionRevisionLibrary.ts";
+import { LoadContributionsPanel } from "./LoadContributionsPanel.tsx";
+import { createEmptyLoadContributionForm } from "./loadContributions.ts";
+import { StructuralBarDrawingHost } from "./StructuralBarDrawingHost.tsx";
+import { createEmptyBarDrawingComparisonDraft } from "./barDrawingComparison.ts";
 import "./structuralStudies.css";
 import {
   createEmptyStructuralBar,
@@ -34,7 +40,7 @@ import {
 
 type OperandForm = { value: string; sourceReference: string };
 
-export function StructuralDraftPanel({ value, onChange, disabled, projectId }: IndustryDraftPanelProps<StructuralForm>) {
+export function StructuralDraftPanel({ value, onChange, disabled, projectId, projectRecords, projectSources }: IndustryDraftPanelProps<StructuralForm>) {
   const prefix = useId();
   const [study, setStudy] = useState("schedules");
   // Any edit clears the calculated flag, so a result never stays on screen after its inputs change.
@@ -55,6 +61,9 @@ export function StructuralDraftPanel({ value, onChange, disabled, projectId }: I
     <label className="industry-picker">Structural worksheet
       <select aria-label="Structural worksheet" value={study} onChange={event => setStudy(event.target.value)}>
         <option value="schedules">Schedules and model connectivity</option>
+        <option value="section-revisions">Section revision library</option>
+        <option value="load-contributions">Applied loads and model mass</option>
+        <option value="bar-drawing">Bar schedule and issued drawing</option>
         <option value="modal">Dynamic modal study</option>
         <option value="steel">Steel and cold-formed member checks</option>
         <option value="concrete">Reinforced and prestressed concrete</option>
@@ -64,6 +73,17 @@ export function StructuralDraftPanel({ value, onChange, disabled, projectId }: I
         <option value="retaining">Retaining and excavation stages</option>
       </select>
     </label>
+    {study === "section-revisions" && <StructuralSectionRevisionPanel
+      value={value.sectionRevisionLibrary ?? createEmptySectionRevisionLibrary()} sections={value.sections}
+      onChange={(sectionRevisionLibrary, sections) => sections
+        ? change({ ...value, sectionRevisionLibrary, sections })
+        : onChange({ ...value, sectionRevisionLibrary })}
+      projectId={projectId} disabled={disabled} />}
+    {study === "load-contributions" && <LoadContributionsPanel value={value.loadContributions ?? createEmptyLoadContributionForm()}
+      onChange={loadContributions => onChange({ ...value, loadContributions })} structuralForm={value} projectId={projectId ?? ""} disabled={disabled} />}
+    {study === "bar-drawing" && <StructuralBarDrawingHost value={value.barDrawingComparison ?? createEmptyBarDrawingComparisonDraft()}
+      onChange={barDrawingComparison => onChange({ ...value, barDrawingComparison })} structuralForm={value}
+      projectId={projectId} projectRecords={projectRecords} projectSources={projectSources} disabled={disabled} />}
     {study === "modal" && <StructuralModalStudyPanel value={value.modalStudy ?? createEmptyModalStudyForm()}
       onChange={modalStudy => onChange({ ...value, modalStudy })} disabled={disabled} />}
     {study === "steel" && <SteelMemberCheckPanel value={value.steelMemberCheck ?? createEmptySteelMemberCheckForm()}

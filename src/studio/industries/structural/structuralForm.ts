@@ -10,6 +10,9 @@ import { materialMethodCheckFormSchema } from "./materialMethodCheck.ts";
 import { connectionDemandFormSchema } from "./connectionDemandForm.ts";
 import { foundationInteractionDraftSchema } from "./foundationInteraction.ts";
 import { retainingStagesFormSchema } from "./retainingStages.ts";
+import { sectionRevisionLibrarySchema } from "./sectionRevisionLibrary.ts";
+import { loadContributionFormSchema } from "./loadContributionForm.ts";
+import { barDrawingComparisonDraftSchema } from "./barDrawingComparison.ts";
 
 const text = z.string().max(1000);
 const numericText = z.string().max(80);
@@ -58,6 +61,9 @@ export const structuralFormSchema = z.object({
   connectionDemand: connectionDemandFormSchema.optional(),
   foundationInteraction: foundationInteractionDraftSchema.optional(),
   retainingStages: retainingStagesFormSchema.optional(),
+  sectionRevisionLibrary: sectionRevisionLibrarySchema.optional(),
+  loadContributions: loadContributionFormSchema.optional(),
+  barDrawingComparison: barDrawingComparisonDraftSchema.optional(),
   // S-14: who checked these exact inputs (typed name, not a sign-in), bound by a fingerprint.
   review: z.object({ reviewer: text, reviewedAt: text, fingerprint: text }).strict().nullable().optional(),
   calculated: z.boolean(),

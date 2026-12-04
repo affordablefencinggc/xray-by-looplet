@@ -12,7 +12,8 @@ const folder = "src/studio/industries/structural";
 const additions = readdirSync(folder).filter(name => name.endsWith(".test.ts"))
   .map(name => join(folder, name).replaceAll("\\", "/")).filter(file => !listed.includes(file)).sort();
 const expected = new Set(["modalStudy", "steelMemberCheck", "concreteMemberCheck", "structuralSolverScope",
-  "materialMethodCheck", "connectionDemand", "foundationInteraction", "retainingStages"].map(name => folder + "/" + name + ".test.ts"));
+  "materialMethodCheck", "connectionDemand", "foundationInteraction", "retainingStages",
+  "sectionRevisionLibrary", "loadContributions", "barDrawingComparison"].map(name => folder + "/" + name + ".test.ts"));
 assert.ok(additions.every(file => expected.has(file)), "Unexpected structural test manifest difference");
 console.log("Local manifest additions", JSON.stringify(additions));
 const temporary = Buffer.from(JSON.stringify([...listed, ...additions], null, 2) + "\n");

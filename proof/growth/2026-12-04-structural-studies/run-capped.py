@@ -12,8 +12,8 @@ import time
 
 base = Path(__file__).resolve().parent
 root = base.parents[2]
-if len(sys.argv) != 3:
-    raise SystemExit("Usage: run-capped.py browser|source|types|build output-directory")
+if len(sys.argv) not in (3, 4) or (len(sys.argv) == 4 and sys.argv[3] != "--milestone-two"):
+    raise SystemExit("Usage: run-capped.py browser|source|types|build output-directory [--milestone-two]")
 name, out = sys.argv[1], Path(sys.argv[2]).resolve()
 out.mkdir(parents=True, exist_ok=True)
 head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
@@ -25,6 +25,8 @@ env.update(NPM_CONFIG_USERCONFIG=str(out/"empty.npmrc"), NPM_CONFIG_UPDATE_NOTIF
            NO_COLOR="1")
 if name == "browser":
     env.update(VITE_DEV_HOST="127.0.0.1", VITE_AUTH_ENABLED="false", XRAY_STRUCTURAL_PROOF_CAPPED="1")
+    if len(sys.argv) == 4:
+        env["XRAY_STRUCTURAL_MILESTONE2"] = "1"
 (out/"empty.npmrc").touch(exist_ok=True)
 node = Path(shutil.which("node.exe"))
 commands = {

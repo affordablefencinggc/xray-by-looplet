@@ -13,7 +13,9 @@ import { studyFixture } from "./fixtures.mjs";
 if (process.env.XRAY_STRUCTURAL_PROOF_CAPPED !== "1") throw Error("Use the capped proof runner.");
 const out = path.resolve(process.argv[2]);
 const origin = "http://127.0.0.1:8147";
-const fixtureURL = origin + "/proof/growth/2026-12-04-structural-studies/view.html";
+const milestone = process.env.XRAY_STRUCTURAL_MILESTONE2 ? await import("../2026-12-04-structural-milestone-two/fixtures.mjs") : null;
+const fixtureFolder = milestone ? "2026-12-04-structural-milestone-two" : "2026-12-04-structural-studies";
+const fixtureURL = origin + "/proof/growth/" + fixtureFolder + "/view.html";
 const skill = await readFile(path.join(homedir(), ".agents/skills/multi-view-audit/inject.js"), "utf8");
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 const report = { head: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
@@ -109,7 +111,14 @@ async function normal(device, width, height, asset = "shear-building") {
     await ready(session);
     const project = await page.evaluate(async () => (await import("/src/studio/store.ts")).useStudio.getState().job.id);
     // Initialise an empty private browser context outside the audit, using the production storage envelope.
-    const raw = JSON.stringify(updateIndustryDraft(null, project, "structural", 0, studyFixture(asset, project)));
+    if (milestone) {
+      const bytes = await readFile(new URL("../2026-12-04-s13-bar-drawing/SYN-S13-R2.pdf", import.meta.url));
+      const saved = await milestone.seedProject(page, bytes);
+      assert.equal(saved.id, project);
+      report.observations.push({ mode: "fixture PDF readback", device, ...saved });
+    }
+    const form = milestone ? milestone.studyFixture(project) : studyFixture(asset, project);
+    const raw = JSON.stringify(updateIndustryDraft(null, project, "structural", 0, form));
     const key = industryDraftKey(project);
     await context.addInitScript(({ key, raw }) => {
       if (self !== top || localStorage.getItem(key) !== null) return;
@@ -123,11 +132,16 @@ async function normal(device, width, height, asset = "shear-building") {
       await page.locator('[data-draft-industry="structural"][data-draft-save="saved"]').waitFor();
     };
     await open();
-    const items = asset === "bridge" ? [refusal] : cases;
+    const items = milestone?.cases ?? (asset === "bridge" ? [refusal] : cases);
     for (const item of items) {
       await inspect(page, item, device, "normal Studio");
       if (asset === "bridge") assert.equal(await page.locator("[data-modal-result]").count(), 0);
       await screenshot(session, device + "-" + (asset === "bridge" ? "refusal" : item.study) + ".png");
+      if (device === "phone" && item.study === "bar-drawing") {
+        const detail = page.locator('[data-s13-mark="B02"]');
+        await detail.evaluate(node => node.scrollIntoView({ block: "center", behavior: "instant" }));
+        await screenshot(session, "phone-bar-drawing-detail.png");
+      }
       if (device === "phone" && item.study === "retaining") {
         const difference = page.locator("[data-retaining-stage-result]").last().locator("p").last();
         assert.match(await difference.innerText(), /-25 kPa/);
@@ -165,7 +179,7 @@ async function framed(asset) {
   try {
     await page.goto(fixtureURL + (asset === "bridge" ? "?asset=bridge" : ""));
     await page.getByLabel("Structural worksheet", { exact: true }).waitFor();
-    const items = asset === "bridge" ? [refusal] : cases;
+    const items = milestone?.cases ?? (asset === "bridge" ? [refusal] : cases);
     await session.send("Runtime.evaluate", { expression: skill });
     for (const [device, expected] of [["phone",390], ["tablet",820]]) {
       // The skill documents this option for applications that require real window identity.
@@ -188,7 +202,7 @@ async function framed(asset) {
 
 try {
   const fixturePath = new URL(fixtureURL).pathname;
-  const fixtureHtml = await readFile(new URL("./view.html", import.meta.url), "utf8");
+  const fixtureHtml = await readFile(new URL("../" + fixtureFolder + "/view.html", import.meta.url), "utf8");
   server = await createServer({ plugins: [{ name: "read-only-structural-fixture", enforce: "pre",
     configureServer(vite) {
       vite.middlewares.use(async (req, res, next) => {
@@ -209,10 +223,10 @@ try {
   browser = await chromium.connect(chrome.wsEndpoint());
   for (const device of [["desktop",1280,800], ["phone",390,844], ["tablet",834,1112]]) {
     await normal(...device);
-    await normal(...device, "bridge");
+    if (!milestone) await normal(...device, "bridge");
   }
   await framed("shear-building");
-  await framed("bridge");
+  if (!milestone) await framed("bridge");
   assert.deepEqual(report.errors, []);
 } catch (error) {
   report.failure = error.stack;
