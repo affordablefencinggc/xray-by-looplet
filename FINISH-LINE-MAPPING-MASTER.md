@@ -6,7 +6,7 @@ The register has **102 of 375 requirements verified**. Of the 227 requirements i
 
 ## One-module work queue
 
-Only one module is open for implementation. The planner may map one module ahead.
+Only one module is open for implementation. The planner may map one module ahead. [Open the module checklist and current handoff](MODULE-TODO.md)
 
 | Assignment | What passes to the next person |
 | --- | --- |
