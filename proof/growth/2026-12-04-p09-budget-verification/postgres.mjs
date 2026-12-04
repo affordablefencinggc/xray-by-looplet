@@ -121,11 +121,12 @@ try {
   own("container");
   const policy = docker("inspect","--format","{{.Image}} {{.Config.User}} {{.HostConfig.Privileged}} {{.HostConfig.ReadonlyRootfs}} {{.HostConfig.NanoCpus}} {{.HostConfig.Memory}} {{.HostConfig.PidsLimit}}",container);
   assert.equal(policy, image+" postgres false true 500000000 268435456 80");
-  const published = JSON.parse(docker("inspect","--format","{{json .NetworkSettings.Ports}}",container))["5432/tcp"];
-  assert.equal(published.length,1); assert.equal(published[0].HostIp,"127.0.0.1"); port=Number(published[0].HostPort);
+  const published = JSON.parse(docker("inspect","--format","{{json .NetworkSettings.Ports}}",container))["5432/tcp"] ?? [];
+  assert.ok(published.length <= 1);
+  if (published.length) { assert.equal(published[0].HostIp,"127.0.0.1"); port=Number(published[0].HostPort); }
   await ready();
   let transport="loopback-only published port", admin;
-  try { admin=await connect("p09_observer"); }
+  try { if (!port) throw Error("Internal bridge has no published binding"); admin=await connect("p09_observer"); }
   catch { port=await relayPort(); transport="loopback wire relay through local Docker exec"; admin=await connect("p09_observer"); }
   const version=(await admin.query("select version() as version, current_setting('server_version_num')::int as number, pg_postmaster_start_time() as started")).rows[0];
   assert.equal(Math.floor(version.number/10000),17);
@@ -212,5 +213,9 @@ finally {
     absent(kind);
   }
 }
-if(failure) throw Error(redact(failure.message),{cause:undefined});
+if(failure) {
+  const sanitized=Error(redact(failure.message));
+  sanitized.stack=redact(failure.stack ?? failure.message);
+  throw sanitized;
+}
 console.log(JSON.stringify({...details,cleanup:{containerAbsent:true,networkAbsent:true,volumeAbsent:true,workersExited:true}},null,2));
