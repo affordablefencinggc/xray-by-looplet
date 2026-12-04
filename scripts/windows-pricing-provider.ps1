@@ -1,14 +1,16 @@
 #Requires -Version 5.1
+#Requires -PSEdition Desktop
 <#
 .SYNOPSIS
 Saves the Firecrawl credential in the current Windows user's vault, or starts the compiled X-Ray preview with that credential.
 .DESCRIPTION
-Save prompts securely. Start runs the preview in the foreground and returns its exit code.
+Run this script with Windows PowerShell 5.1 (powershell.exe). Save prompts securely.
+Start runs the preview in the foreground and returns its exit code.
 It inherits the operator's web-access switch, credit limit and database configuration.
 .EXAMPLE
-.\scripts\windows-pricing-provider.ps1 -Action Save -Profile default
+powershell.exe -NoProfile -File .\scripts\windows-pricing-provider.ps1 -Action Save -Profile default
 .EXAMPLE
-.\scripts\windows-pricing-provider.ps1 -Profile default
+powershell.exe -NoProfile -File .\scripts\windows-pricing-provider.ps1 -Action Start -Profile default
 #>
 [CmdletBinding()]
 param(
@@ -92,7 +94,7 @@ $info = [Diagnostics.ProcessStartInfo]::new()
 $info.UseShellExecute = $false
 $info.FileName = $node.Path
 $info.WorkingDirectory = $root
-$info.Arguments = 'scripts/preview-built.mjs'
+$info.Arguments = '--import ./scripts/preview-app-defaults.mjs scripts/preview-built.mjs'
 try {
     $value = $credential.Password
     Assert-SupplierSecret $value
