@@ -11,7 +11,7 @@ import {
   type PricingResearchRequest,
   type PricingResearchResult,
 } from "./pricingResearch.ts";
-import { buildSupplierResearchRequest, supplierLocationMaxLength, supplierResearchFieldsChanged, supplierResearchResultMatches } from "../procurement/supplierResearchFilters.ts";
+import { buildSupplierResearchRequest, prepareSupplierResearchResult, supplierLocationMaxLength, supplierResearchFieldsChanged } from "../procurement/supplierResearchFilters.ts";
 import { safeErrorText } from "../../lib/credentialShapes";
 import "./pricingResearch.css";
 
@@ -24,7 +24,7 @@ type StatusState = { phase: "loading" } | { phase: "ready"; status: ProviderStat
 type RunState =
   | { phase: "idle" }
   | { phase: "running"; request: PricingResearchRequest; startedAt: string }
-  | { phase: "result"; request: PricingResearchRequest; result: PricingResearchResult }
+  | { phase: "result"; request: PricingResearchRequest; result: PricingResearchResult; outsideScope: number }
   | { phase: "failure"; request: PricingResearchRequest; failure: PricingResearchFailure; httpStatus: number | null };
 
 const FAILURE_LABEL: Record<PricingResearchFailure["code"], string> = {
@@ -102,7 +102,10 @@ export function PricingResearchPanel({ projectId }: { projectId: string }) {
       }
       if (response.ok && json.result) {
         const result = pricingResearchResultSchema.safeParse(json.result);
-        if (result.success && supplierResearchResultMatches(request, result.data)) return finish({ phase: "result", request, result: result.data });
+        if (result.success) {
+          const checked = prepareSupplierResearchResult(request, result.data);
+          if (checked) return finish({ phase: "result", request, ...checked });
+        }
       }
       failed("invalid-response", `The supplier research service answered with an unexpected response (HTTP ${response.status}). No links were kept.`, false, response.status);
     } catch {
@@ -150,7 +153,8 @@ export function PricingResearchPanel({ projectId }: { projectId: string }) {
       <p className="price-help" data-research-result-filters>Country {summary.country} · location {summary.location ?? "not specified"} · supplier filter {summary.supplier ?? "none (any supplier)"} · searched {timestamp(summary.timestamp)} · request {run.result.requestId}{run.result.providerJobId ? ` · provider job ${run.result.providerJobId}` : ""}</p>
       <p className="price-help">Nominal credit estimate {summary.nominalCreditEstimate} · reported credits {summary.creditsReported}.</p>
       {run.result.warning && <p role="status">{safeErrorText(run.result.warning, "")}</p>}
-      {summary.count === 0 ? <p>No public supplier links were returned for this query.</p> : <ol className="pricing-research-links">{run.result.candidates.map((candidate, index) => <li key={`${index}-${candidate.url}`}>
+      {run.outsideScope > 0 && <p className="price-notice" data-research-outside-supplier={run.outsideScope}>{run.outsideScope} returned {run.outsideScope === 1 ? "link was" : "links were"} outside the selected supplier filter and hidden. The service may already have limited its response.</p>}
+      {summary.count === 0 ? <p>{run.outsideScope ? "No matching supplier links remain for this search." : "No public supplier links were returned for this query."}</p> : <ol className="pricing-research-links">{run.result.candidates.map((candidate, index) => <li key={`${index}-${candidate.url}`}>
         <a href={candidate.url} target="_blank" rel="noopener noreferrer">{candidate.title || candidate.url}</a>
         <span className="pricing-research-url">{candidate.url}</span>
         {candidate.description && <p className="price-help">{candidate.description}</p>}

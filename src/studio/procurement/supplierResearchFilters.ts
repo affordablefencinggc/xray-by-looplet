@@ -1,4 +1,5 @@
-import { pricingResearchRequestSchema, type PricingResearchRequest } from "../pricing/pricingResearch.ts";
+import { pricingResearchRequestSchema, type PricingResearchRequest, type PricingResearchResult } from "../pricing/pricingResearch.ts";
+import { selectSupplierCandidates } from "./supplierCandidateScope.ts";
 
 export type SupplierResearchFields = {
   query: string;
@@ -43,4 +44,17 @@ export function supplierResearchFieldsChanged(fields: SupplierResearchFields, su
 
 export function supplierResearchResultMatches(submitted: PricingResearchRequest, result: SearchScope & { requestId: string }) {
   return submitted.requestId === result.requestId && sameScope(submitted, result);
+}
+
+export function prepareSupplierResearchResult(submitted: PricingResearchRequest, result: PricingResearchResult) {
+  if (!supplierResearchResultMatches(submitted, result)) return null;
+  if (!submitted.includeDomains?.length && !submitted.excludeDomains?.length) return { result, outsideScope: 0 };
+
+  // An older service can apply its limit before checking suppliers. Count every
+  // out-of-scope link it actually returned, including links after the first match.
+  const selected = selectSupplierCandidates(result.candidates, { ...submitted, limit: result.candidates.length });
+  if (!selected.outsideScope && result.candidates.length <= submitted.limit) return { result, outsideScope: 0 };
+  const keptUrls = new Set(selected.candidates.slice(0, submitted.limit).map(candidate => candidate.url));
+  const candidates = result.candidates.filter(candidate => keptUrls.delete(candidate.url));
+  return { result: { ...result, candidates }, outsideScope: selected.outsideScope };
 }

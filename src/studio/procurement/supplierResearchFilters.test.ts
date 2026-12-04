@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PRICING_RESEARCH_VERSION, type PricingResearchRequest } from "../pricing/pricingResearch.ts";
+import { PRICING_RESEARCH_VERSION, pricingResearchResultSchema, type PricingResearchRequest, type SupplierCandidate } from "../pricing/pricingResearch.ts";
 import {
-  buildSupplierResearchRequest, supplierLocationMaxLength, supplierResearchFieldsChanged,
+  buildSupplierResearchRequest, prepareSupplierResearchResult, supplierLocationMaxLength, supplierResearchFieldsChanged,
   supplierResearchResultMatches, type SupplierResearchFields,
 } from "./supplierResearchFilters.ts";
 
@@ -22,6 +22,71 @@ test("the submitted JSON includes the trimmed regional text, supplied country, s
     schema: PRICING_RESEARCH_VERSION, query: "fixture fastener", country: "AU", location: "North Fixture, Zone 7",
     includeDomains: ["supplier.example.com"], limit: 3, projectId: "synthetic-project", requestId: "test-request-1",
   });
+});
+
+const supplierPage = { url: "https://catalogue.supplier.example.com/parts/A", title: "Fixture A", description: "  Synthetic entry  " };
+const otherPage = { url: "https://supplier.example.com.rival.example.com/parts/B", title: "Different supplier" };
+
+function serviceReply(request: PricingResearchRequest, candidates: SupplierCandidate[]) {
+  return pricingResearchResultSchema.parse({
+    requestId: request.requestId, query: request.query, country: request.country,
+    ...(request.location ? { location: request.location } : {}),
+    ...(request.includeDomains ? { includeDomains: request.includeDomains } : {}),
+    ...(request.excludeDomains ? { excludeDomains: request.excludeDomains } : {}),
+    startedAt: "2026-12-04T01:02:03.000Z", finishedAt: "2026-12-04T01:02:07.000Z",
+    provider: "firecrawl", endpoint: "search", candidates, creditsUsed: 4, nominalCreditEstimate: 2,
+    warning: "Synthetic provider warning", providerJobId: "fixture-job",
+  });
+}
+
+test("older reply with only a similarly named competitor keeps its recorded metadata and shows zero links", () => {
+  const request = submit();
+  const reply = serviceReply(request, [otherPage]);
+  const checked = prepareSupplierResearchResult(request, reply);
+  assert.equal(checked?.outsideScope, 1);
+  assert.deepEqual(checked.result, { ...reply, candidates: [] });
+  assert.deepEqual(reply.candidates, [otherPage]);
+});
+
+test("a mixed reply retains the legitimate supplier link without changing usage, timestamps or provider warning", () => {
+  const request = submit();
+  const reply = serviceReply(request, [otherPage, supplierPage]);
+  const checked = prepareSupplierResearchResult(request, reply);
+  assert.equal(checked?.outsideScope, 1);
+  assert.deepEqual(checked.result, { ...reply, candidates: [supplierPage] });
+});
+
+test("a bounded search counts outside links anywhere in the returned page and never fills beyond the requested limit", () => {
+  const request = submit({ ...fields, limit: 1 });
+  const second = { url: "https://supplier.example.com/parts/C" };
+  const checked = prepareSupplierResearchResult(request, serviceReply(request, [supplierPage, otherPage, second, { url: "https://other.example.org/x" }]));
+  assert.equal(checked?.outsideScope, 2);
+  assert.deepEqual(checked.result.candidates, [supplierPage]);
+});
+
+test("normal scoped, empty and old unrestricted responses pass through unchanged", () => {
+  const scoped = submit();
+  const unrestricted = submit({ ...fields, domain: "", location: "" });
+  for (const [request, reply] of [
+    [scoped, serviceReply(scoped, [supplierPage])],
+    [scoped, serviceReply(scoped, [])],
+    [unrestricted, serviceReply(unrestricted, [otherPage, supplierPage])],
+  ] as const) {
+    const checked = prepareSupplierResearchResult(request, reply);
+    assert.equal(checked?.outsideScope, 0);
+    assert.equal(checked.result, reply);
+  }
+});
+
+test("exclusion is respected and replies from before an edited retry cannot reappear", () => {
+  const before = submit();
+  const retry = submit({ ...fields, location: "Revised fixture" }, "test-request-2");
+  assert.equal(prepareSupplierResearchResult(retry, serviceReply(before, [supplierPage])), null);
+  assert.equal(prepareSupplierResearchResult(retry, { ...serviceReply(before, [supplierPage]), requestId: retry.requestId }), null);
+  const excluded = { ...submit({ ...fields, domain: "" }), excludeDomains: ["supplier.example.com"] };
+  const checked = prepareSupplierResearchResult(excluded, serviceReply(excluded, [supplierPage, otherPage]));
+  assert.equal(checked?.outsideScope, 1);
+  assert.deepEqual(checked.result.candidates, [otherPage]);
 });
 
 test("empty or whitespace-only optional filters are omitted without changing the search country", () => {
