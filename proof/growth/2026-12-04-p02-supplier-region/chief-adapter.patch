@@ -1,6 +1,6 @@
 --- a/src/lib/pricingResearch.server.ts
 +++ b/src/lib/pricingResearch.server.ts
-@@ -1,15 +1,14 @@
+@@ -1,13 +1,12 @@
  import { z } from "zod";
 +import { selectSupplierCandidates } from "../studio/procurement/supplierCandidateScope.ts";
  import { containsSecret } from "./secretBoundary.ts";
@@ -15,8 +15,6 @@
    type PricingResearchResult,
 -  type SupplierCandidate,
  } from "../studio/pricing/pricingResearch.ts";
- 
- /** Fixed upstream. The client never chooses the endpoint, headers or provider options. */
 @@ -200,18 +199,9 @@
      if (payload.success === false) throw fail(requestId, "upstream-error", startedAt, "The supplier research provider reported an unsuccessful search. No links were kept.", false);
      // A successful answer must carry the documented data object; a bare { success: true } is not an empty search.
