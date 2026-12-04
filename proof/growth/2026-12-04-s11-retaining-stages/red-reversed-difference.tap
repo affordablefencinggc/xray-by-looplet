@@ -1,0 +1,210 @@
+TAP version 13
+# Subtest: two sourced stages reproduce positive and reversed groundwater pressure and retain each stage's actual observations
+not ok 1 - two sourced stages reproduce positive and reversed groundwater pressure and retain each stage's actual observations
+  ---
+  duration_ms: 7.3547
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\.git\\s11-red-bqfmpxjw\\retainingStages.test.ts:35:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+        [
+          30,
+          9,
+    +     -21,
+    +     'excavation'
+    -     21,
+    -     'retained'
+        ],
+        [
+          0,
+          25,
+    +     25,
+    +     'retained'
+    -     -25,
+    -     'excavation'
+        ]
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 30
+      1: 9
+      2: 21
+      3: 'retained'
+    1:
+      0: 0
+      1: 25
+      2: -25
+      3: 'excavation'
+  actual:
+    0:
+      0: 30
+      1: 9
+      2: -21
+      3: 'excavation'
+    1:
+      0: 0
+      1: 25
+      2: 25
+      3: 'retained'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/.git/s11-red-bqfmpxjw/retainingStages.test.ts:44:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.start (node:internal/test_runner/test:1242:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: imperial weights produce psf directly, using the independent weights supplied on each side
+not ok 2 - imperial weights produce psf directly, using the independent weights supplied on each side
+  ---
+  duration_ms: 0.9631
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\.git\\s11-red-bqfmpxjw\\retainingStages.test.ts:60:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+        120,
+        25,
+    +   -95
+    -   95
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 120
+    1: 25
+    2: 95
+  actual:
+    0: 120
+    1: 25
+    2: -95
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/.git/s11-red-bqfmpxjw/retainingStages.test.ts:66:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: observed water at or below the point gives zero gauge pressure without a negative suction value
+ok 3 - observed water at or below the point gives zero gauge pressure without a negative suction value
+  ---
+  duration_ms: 1.3651
+  type: 'test'
+  ...
+# Subtest: each observation's stage ID, stage revision, datum, datum revision and units must all match its stage
+ok 4 - each observation's stage ID, stage revision, datum, datum revision and units must all match its stage
+  ---
+  duration_ms: 2.8102
+  type: 'test'
+  ...
+# Subtest: duplicate stage and revision pairs are refused; separately bound revisions remain distinguishable
+not ok 5 - duplicate stage and revision pairs are refused; separately bound revisions remain distinguishable
+  ---
+  duration_ms: 1.0934
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\.git\\s11-red-bqfmpxjw\\retainingStages.test.ts:94:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+        [
+          'R2',
+    +     -31
+    -     31
+        ],
+        [
+          'R1',
+    +     -21
+    -     21
+        ]
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'R2'
+      1: 31
+    1:
+      0: 'R1'
+      1: 21
+  actual:
+    0:
+      0: 'R2'
+      1: -31
+    1:
+      0: 'R1'
+      1: -21
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/.git/s11-red-bqfmpxjw/retainingStages.test.ts:100:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: stage, point, datum and both water and weight sources and revisions are mandatory
+ok 6 - stage, point, datum and both water and weight sources and revisions are mandatory
+  ---
+  duration_ms: 3.082
+  type: 'test'
+  ...
+# Subtest: almost equal large reference elevations retain the measured head and sign of the pressure difference
+not ok 7 - almost equal large reference elevations retain the measured head and sign of the pressure difference
+  ---
+  duration_ms: 3.9592
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\.git\\s11-red-bqfmpxjw\\retainingStages.test.ts:116:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+
+      assert.ok(Math.abs(result.differential + 2e-20) < 1e-35)
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/.git/s11-red-bqfmpxjw/retainingStages.test.ts:125:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: missing fields save as entered; zero or invalid weights, malformed elevations, foreign keys and oversized inputs withhold the result
+ok 8 - missing fields save as entered; zero or invalid weights, malformed elevations, foreign keys and oversized inputs withhold the result
+  ---
+  duration_ms: 7.141
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 4
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 302.5289
