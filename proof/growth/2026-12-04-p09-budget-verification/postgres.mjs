@@ -17,7 +17,8 @@ const created = new Set(), workers = new Set(), clients = new Set(), tunnels = n
 const safeEnv = Object.fromEntries(["SystemRoot","WINDIR","PATH","PATHEXT","COMSPEC","TEMP","TMP","USERPROFILE","APPDATA","LOCALAPPDATA","PROGRAMDATA","PROGRAMFILES"]
   .filter(k => process.env[k]).map(k => [k,process.env[k]]));
 const adminPassword = randomBytes(32).toString("hex"), appPassword = randomBytes(32).toString("hex");
-let container, relay, port, a, b, details, failure;
+let container, relay, port, a, b, details, failure, phase = "creating the fixture";
+const relayStats = { accepted: 0, clientBytes: 0, postgresBytes: 0, lastError: "" };
 const redact = message => String(message).replaceAll(adminPassword, "[fixture credential]").replaceAll(appPassword, "[fixture credential]").replace(/postgres(?:ql)?:\/\/\S+/gi, "[fixture connection]");
 function run(command, args, env = safeEnv) {
   const out = spawnSync(command, args, { cwd: root, env, encoding: "utf8", timeout: 20000, windowsHide: true });
@@ -30,7 +31,7 @@ const dbName = "p09_fixture", names = ["p09_http_alpha","p09_http_beta"];
 const dsn = (user, password, app) => "postgresql://" + user + ":" + password + "@127.0.0.1:" + port + "/" + dbName + "?sslmode=disable&application_name=" + app;
 const adminDsn = app => dsn("p09_owner",adminPassword,app);
 async function connect(app) {
-  const client = new pg.Client({ connectionString: adminDsn(app), connectionTimeoutMillis: 3000 });
+  const client = new pg.Client({ connectionString: adminDsn(app), connectionTimeoutMillis: 9000 });
   try { await client.connect(); } catch (error) { await client.end().catch(() => {}); throw error; }
   clients.add(client); return client;
 }
@@ -59,10 +60,14 @@ async function relayPort() {
   // This fallback pipes the unmodified PostgreSQL wire protocol via local Docker exec.
   relay = createServer(socket => {
     if (socket.remoteAddress !== "127.0.0.1") { socket.destroy(); return; }
+    relayStats.accepted++;
     const shell = 'exec 3<>/dev/tcp/127.0.0.1/5432; cat <&3 & r=$!; trap "kill $r 2>/dev/null || true" EXIT; cat >&3';
     const tunnel = spawn("docker", ["--context",context,"exec","-i",container,"bash","-ceu",shell],
-      { env:safeEnv, stdio:["pipe","pipe","ignore"],windowsHide:true });
+      { env:safeEnv, stdio:["pipe","pipe","pipe"],windowsHide:true });
     tunnels.add(tunnel);
+    socket.on("data", part => { relayStats.clientBytes += part.length; });
+    tunnel.stdout.on("data", part => { relayStats.postgresBytes += part.length; });
+    tunnel.stderr.on("data", part => { relayStats.lastError = redact(String(part).slice(0,300)); });
     tunnel.on("exit", () => { tunnels.delete(tunnel); socket.destroy(); });
     tunnel.on("error", () => socket.destroy());
     tunnel.stdin.on("error", () => socket.destroy());
@@ -75,8 +80,13 @@ async function relayPort() {
   return relay.address().port;
 }
 const schema = "0001_pricing_research_budget.sql";
-function migrate() {
-  return run(process.execPath, ["scripts/migrate.mjs"], { ...safeEnv, DATABASE_URL: adminDsn("p09_migration") });
+async function migrate() {
+  const task = spawn(process.execPath, ["scripts/migrate.mjs"], { cwd:root, env:{...safeEnv,DATABASE_URL:adminDsn("p09_migration")}, stdio:["ignore","pipe","pipe"],windowsHide:true });
+  let output="";
+  task.stdout.on("data", part => { output += part; });
+  task.stderr.on("data", part => { output += part; });
+  try { const [code]=await bounded(once(task,"exit"),15000); if(code!==0) throw Error(redact(output)); return output; }
+  finally { if(task.exitCode===null && task.signalCode===null) task.kill(); }
 }
 async function pair() {
   const out = [];
@@ -124,22 +134,25 @@ try {
   const published = JSON.parse(docker("inspect","--format","{{json .NetworkSettings.Ports}}",container))["5432/tcp"] ?? [];
   assert.ok(published.length <= 1);
   if (published.length) { assert.equal(published[0].HostIp,"127.0.0.1"); port=Number(published[0].HostPort); }
-  await ready();
+  await ready(); phase="connecting to the new database";
   let transport="loopback-only published port", admin;
   try { if (!port) throw Error("Internal bridge has no published binding"); admin=await connect("p09_observer"); }
   catch { port=await relayPort(); transport="loopback wire relay through local Docker exec"; admin=await connect("p09_observer"); }
   const version=(await admin.query("select version() as version, current_setting('server_version_num')::int as number, pg_postmaster_start_time() as started")).rows[0];
   assert.equal(Math.floor(version.number/10000),17);
-  const firstMigration=migrate(), secondMigration=migrate();
+  phase="running the real migrator";
+  const firstMigration=await migrate(), secondMigration=await migrate();
   assert.ok(firstMigration.includes(schema)); assert.match(secondMigration,/up to date/i);
   assert.equal((await admin.query("select count(*)::int as n from _migrations where name=$1",[schema])).rows[0].n,1);
   const statement=(await admin.query("select format('CREATE ROLE p09_worker LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD %L',$1::text) as ddl",[appPassword])).rows[0].ddl;
   await admin.query(statement);
   await admin.query("grant select,insert,update on public.pricing_research_budget_account, public.pricing_research_budget_requests to p09_worker");
   assert.equal((await admin.query("select rolsuper from pg_roles where rolname='p09_worker'")).rows[0].rolsuper,false);
+  phase="starting the production HTTP workers";
   [a,b]=await pair();
   const appPids=await Promise.all([a.call("backend").done,b.call("backend").done]);
   assert.notEqual(appPids[0],appPids[1]);
+  phase="observing both PostgreSQL backends waiting";
   const barrier=await connect("p09_row_lock");
   await barrier.query("begin");
   await barrier.query("select provider from public.pricing_research_budget_account where provider='firecrawl' for update");
@@ -164,12 +177,12 @@ try {
   assert.equal(saved.accounted,2); assert.deepEqual(saved.rows.map(row=>[row.nominal,row.actual]),[[2,null]]);
   const oldWorkerPids=team.map(worker=>worker.pid);
   await Promise.all(team.map(stopWorker)); await closeClient(admin);
-  docker("restart","--timeout","5",own("container")); await ready();
+  phase="restarting the database"; docker("restart","--timeout","5",own("container")); await ready();
   if (!relay) {
     const rebound=JSON.parse(docker("inspect","--format","{{json .NetworkSettings.Ports}}",own("container")))["5432/tcp"];
     assert.equal(rebound.length,1); assert.equal(rebound[0].HostIp,"127.0.0.1"); port=Number(rebound[0].HostPort);
   }
-  admin=await connect("p09_observer");
+  phase="reconnecting to the restarted database"; admin=await connect("p09_observer");
   const restarted=(await admin.query("select pg_postmaster_start_time() as started")).rows[0].started;
   assert.ok(restarted>version.started,"The real PostgreSQL process must have restarted");
   const reopened=await snapshot(admin); assert.deepEqual(reopened,saved);
@@ -215,7 +228,7 @@ finally {
 }
 if(failure) {
   const sanitized=Error(redact(failure.message));
-  sanitized.stack=redact(failure.stack ?? failure.message);
+  sanitized.stack=phase+" "+JSON.stringify(relayStats)+"\n"+redact(failure.stack ?? failure.message);
   throw sanitized;
 }
 console.log(JSON.stringify({...details,cleanup:{containerAbsent:true,networkAbsent:true,volumeAbsent:true,workersExited:true}},null,2));
