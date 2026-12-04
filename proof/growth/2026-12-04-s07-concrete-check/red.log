@@ -1,0 +1,157 @@
+TAP version 13
+# Supplied the predicted reversed maximum margin for S-07.
+# Subtest: S-07 supplied concrete member records
+    # Subtest: retains incomplete drafts but withholds their numerical outputs
+    ok 1 - retains incomplete drafts but withholds their numerical outputs
+      ---
+      duration_ms: 6.6845
+      type: 'test'
+      ...
+    # Subtest: reproduces a reinforced case by hand and binds each operand to the proper revision
+    not ok 2 - reproduces a reinforced case by hand and binds each operand to the proper revision
+      ---
+      duration_ms: 2.7342
+      type: 'test'
+      location: 'C:\\repos\\xray-engine-codex-t3\\src\\studio\\industries\\structural\\concreteMemberCheck.test.ts:39:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+
+          [
+            'Service deflection',
+            'mm',
+            'service',
+            '4.125',
+            '5.125',
+        +   '-1'
+        -   '1'
+          ]
+
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+        0: 'Service deflection'
+        1: 'mm'
+        2: 'service'
+        3: '4.125'
+        4: '5.125'
+        5: '1'
+      actual:
+        0: 'Service deflection'
+        1: 'mm'
+        2: 'service'
+        3: '4.125'
+        4: '5.125'
+        5: '-1'
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t3/src/studio/industries/structural/concreteMemberCheck.test.ts:46:12)
+        Test.runInAsyncScope (node:async_hooks:227:14)
+        Test.run (node:internal/test_runner/test:1382:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+        Test.postRun (node:internal/test_runner/test:1522:19)
+        Test.run (node:internal/test_runner/test:1447:12)
+        async Promise.all (index 0)
+        async Suite.run (node:internal/test_runner/test:1869:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+      ...
+    # Subtest: shows maximum-bound exceedance and keeps crack width separate from deflection
+    not ok 3 - shows maximum-bound exceedance and keeps crack width separate from deflection
+      ---
+      duration_ms: 0.797
+      type: 'test'
+      location: 'C:\\repos\\xray-engine-codex-t3\\src\\studio\\industries\\structural\\concreteMemberCheck.test.ts:54:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+
+          [
+            'Service crack width',
+            'above',
+        +   '0.005'
+        -   '-0.005'
+          ]
+
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+        0: 'Service crack width'
+        1: 'above'
+        2: '-0.005'
+      actual:
+        0: 'Service crack width'
+        1: 'above'
+        2: '0.005'
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t3/src/studio/industries/structural/concreteMemberCheck.test.ts:57:12)
+        Test.runInAsyncScope (node:async_hooks:227:14)
+        Test.run (node:internal/test_runner/test:1382:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+        Test.postRun (node:internal/test_runner/test:1522:19)
+        Test.run (node:internal/test_runner/test:1447:12)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:960:7)
+      ...
+    # Subtest: represents exact equality and an explicit zero observation or limit
+    ok 4 - represents exact equality and an explicit zero observation or limit
+      ---
+      duration_ms: 0.5179
+      type: 'test'
+      ...
+    # Subtest: keeps large count-times-area totals exact even beyond Number safe integer precision
+    ok 5 - keeps large count-times-area totals exact even beyond Number safe integer precision
+      ---
+      duration_ms: 0.3072
+      type: 'test'
+      ...
+    # Subtest: calculates effective force from supplied count and explicit absolute loss and preserves both references
+    ok 6 - calculates effective force from supplied count and explicit absolute loss and preserves both references
+      ---
+      duration_ms: 0.5012
+      type: 'test'
+      ...
+    # Subtest: requires an explicit tendon-only choice and gives hidden inputs no effect
+    ok 7 - requires an explicit tendon-only choice and gives hidden inputs no effect
+      ---
+      duration_ms: 0.8783
+      type: 'test'
+      ...
+    # Subtest: handles zero and complete tendon loss and refuses loss exceeding initial force
+    ok 8 - handles zero and complete tendon loss and refuses loss exceeding initial force
+      ---
+      duration_ms: 0.7571
+      type: 'test'
+      ...
+    # Subtest: requires locations, method, member, case and the revision of every active source
+    ok 9 - requires locations, method, member, case and the revision of every active source
+      ---
+      duration_ms: 1.0187
+      type: 'test'
+      ...
+    # Subtest: rejects unsupported numbers or units and invalid record shapes, with no partial result
+    ok 10 - rejects unsupported numbers or units and invalid record shapes, with no partial result
+      ---
+      duration_ms: 3.3836
+      type: 'test'
+      ...
+    1..10
+not ok 1 - S-07 supplied concrete member records
+  ---
+  duration_ms: 19.4722
+  type: 'suite'
+  location: 'C:\\repos\\xray-engine-codex-t3\\src\\studio\\industries\\structural\\concreteMemberCheck.test.ts:29:1'
+  failureType: 'subtestsFailed'
+  error: '2 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 10
+# suites 1
+# pass 8
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 284.4291
