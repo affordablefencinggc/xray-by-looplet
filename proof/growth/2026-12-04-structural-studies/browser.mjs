@@ -100,6 +100,12 @@ async function normal(device, width, height) {
     for (const item of cases) await inspect(page, item, device, "normal Studio after reload");
     assert.equal(await page.evaluate(key => localStorage.getItem(key), key), raw, "Auditing changed the draft");
     report.observations.push({ mode: "normal Studio", device, storedBytesUnchangedAfterReload: true });
+  } catch (error) {
+    report.diagnostic = await page.locator('[data-draft-industry="structural"]').first().evaluate(element => ({
+      text: element.innerText.slice(0, 1100), selects: [...element.querySelectorAll("select")].map(control => control.outerHTML.slice(0, 180)),
+    })).catch(() => null);
+    await screenshot(session, device + "-diagnostic.png");
+    throw error;
   } finally { await context.close(); }
 }
 

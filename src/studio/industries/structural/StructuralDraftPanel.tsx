@@ -44,7 +44,7 @@ export function StructuralDraftPanel({ value, onChange, disabled }: IndustryDraf
 
   return <div className="industry-form" data-structural-study={study}>
     <label className="industry-picker">Structural worksheet
-      <select value={study} onChange={event => setStudy(event.target.value)}>
+      <select aria-label="Structural worksheet" value={study} onChange={event => setStudy(event.target.value)}>
         <option value="schedules">Schedules and model connectivity</option>
         <option value="modal">Dynamic modal study</option>
         <option value="steel">Steel and cold-formed member checks</option>
