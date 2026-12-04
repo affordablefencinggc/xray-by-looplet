@@ -5,7 +5,6 @@ import { homedir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
 import { createServer } from "vite";
-import { waitForFunctionSource } from "../../../scripts/fast-cdp.mjs";
 import { priceBookKey } from "../../../src/studio/pricing/priceBooks.ts";
 import { emptyTypedRateDraft, typedRateDraftKey, writeTypedRateDraft } from "../../../src/studio/pricing/typedRateDraft.ts";
 import { digest, expected, makeP05Fixture } from "./fixture.mjs";
@@ -132,10 +131,8 @@ async function capture(cdp, name) {
   await writeFile(path.join(output, name + ".png"), bytes);
   report.captures.push({ name: name + ".png", width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20), sha256: digest(bytes) });
 }
-async function hydrated(cdp) {
-  const expression = waitForFunctionSource("!!document.querySelector('[data-hydration-status=ready]')", 75000);
-  const result = await cdp.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
-  if (result.exceptionDetails) throw Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);
+async function hydrated(page) {
+  await page.locator("[data-hydration-status=ready]").first().waitFor({ state: "attached", timeout: 75000 });
 }
 async function unchanged(page, records, label) {
   for (const record of records) assert.equal(await page.evaluate(key => localStorage.getItem(key), record.name), record.value);
@@ -145,7 +142,7 @@ async function normal(name, width, height) {
   const { context, page, cdp } = await contextFor(width, height);
   try {
     await page.goto(origin);
-    await hydrated(cdp);
+    await hydrated(page);
     const job = await page.evaluate(async () => (await import("/src/studio/store.ts")).useStudio.getState().job.id);
     const records = await seedFor(job);
     await page.evaluate(records => {
@@ -157,7 +154,7 @@ async function normal(name, width, height) {
     await watch(context, records, name);
     for (const phase of ["open", "reopen"]) {
       await page.reload();
-      await hydrated(cdp);
+      await hydrated(page);
       await page.getByLabel("Main workflow").getByRole("button", { name: "Estimate", exact: true }).click();
       const form = await openForm(page, name + " " + phase);
       if (phase === "open") { await centre(form); await capture(cdp, name + "-typed-terms"); }
