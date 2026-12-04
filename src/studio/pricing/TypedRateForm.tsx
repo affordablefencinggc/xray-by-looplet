@@ -7,6 +7,7 @@ import { offerQuantity, shownQuantity, typedRateToMetric, type TypedRateConversi
 import { useUnitSystem } from "../units.ts";
 import { PRICE_CONDITION_FIELDS } from "./priceBooks.ts";
 import { typedConditionLabels, TYPED_CONDITION_LIMIT } from "../procurement/typedRateConditions.ts";
+import "../procurement/typedRateConditions.css";
 
 const UNITS = ["m", "m2", "m3", "each", "hour", "kg", "tonne", "lot"];
 /** U-11: with imperial chosen the list offers ft, sq ft and cu yd first; the line is still saved per m, m2 or m3. */
