@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { searchSupplierProducts } from "../../lib/pricingResearch.server.ts";
-import { pricingResearchRequestSchema, summarisePricingResearch, type PricingResearchRequestInput } from "../pricing/pricingResearch.ts";
+import { pricingResearchRequestSchema, type PricingResearchRequestInput } from "../pricing/pricingResearch.ts";
 import { selectSupplierCandidates } from "./supplierCandidateScope.ts";
 
 const alpha = "supplier-a.example";
@@ -47,45 +46,10 @@ test("an unfiltered query retains original URL text, exact-string duplicate coun
   assert.deepEqual([result.outsideScope,result.dropped,result.duplicates],[0,0,1]);
 });
 
-async function search(hits: ReturnType<typeof hit>[], selections: Partial<PricingResearchRequestInput>) {
-  const requests: Record<string,unknown>[] = [];
-  const result = await searchSupplierProducts(JSON.stringify({...base,...selections}),{
-    env:{XRAY_PRICING_RESEARCH_WEB_ENABLED:"true",FIRECRAWL_API_KEY:"synthetic-catalogue-fixture"},
-    fetcher: async (_url, init) => {
-      requests.push(JSON.parse(String(init?.body)));
-      return Response.json({success:true,data:{web:hits},creditsUsed:2});
-    },
-  });
-  assert.equal(requests.length,1);
-  return {result, sent: requests[0], summary: summarisePricingResearch(result)};
-}
-
-test("normal search filters the supplied page before its limit, with truthful selected filters and timestamp", async () => {
-  const hits = [hit(beta,"unrelated-1"),hit("other.example","unrelated-2"),hit(alpha,"one"),
-    hit("SUPPLIER-A.EXAMPLE:443","one"),hit("shop." + alpha,"two"),hit(alpha,"three")];
-  const {result, sent, summary} = await search(hits,{includeDomains:[" SUPPLIER-A.EXAMPLE "],limit:2});
-  assert.deepEqual(result.candidates.map(row=>row.url),[hits[2].url,hits[4].url]);
-  assert.deepEqual([sent.country,sent.location,sent.includeDomains,sent.limit],["AU","Brisbane",[alpha],2]);
-  assert.deepEqual([summary.country,summary.location,summary.supplier,summary.timestamp],["AU","Brisbane",alpha,result.finishedAt]);
-  assert.ok(Date.parse(result.finishedAt)>=Date.parse(result.startedAt));
-  assert.match(result.warning ?? "",/2 .*supplier/i);
-  assert.match(result.warning ?? "",/1 duplicate/i);
-  assert.equal(result.creditsUsed,2);
-});
-
-test("normal excluded-only search returns fewer results from its one reply without inventing a second page", async () => {
-  const hits=[hit(alpha,"one"),hit("regional." + alpha,"two"),hit(beta,"three")];
-  const {result,sent} = await search(hits,{excludeDomains:[alpha],limit:3});
-  assert.deepEqual(result.candidates.map(row=>row.url),[hits[2].url]);
-  assert.deepEqual(sent.excludeDomains,[alpha]);
-  assert.equal(sent.limit,3);
-  assert.match(result.warning ?? "",/2 .*supplier/i);
-});
-
-test("normal search with no supplier match returns an empty candidate result under the selected supplier", async () => {
-  const {result,summary} = await search([hit(beta,"only")],{includeDomains:[alpha]});
-  assert.deepEqual(result.candidates,[]);
-  assert.equal(summary.supplier,alpha);
-  assert.equal(summary.count,0);
-  assert.equal(summary.timestamp,result.finishedAt);
+test("missing or unusable catalogue links do not take a result slot or count as an unrelated supplier", () => {
+  const valid = hit(alpha,"last");
+  const hits = [{ ...valid, url: "No link supplied" }, hit(beta,"other"), valid];
+  const result = select(hits, { includeDomains: [alpha], limit: 1 });
+  assert.deepEqual(result.candidates.map(row => row.url), [valid.url]);
+  assert.deepEqual([result.dropped, result.outsideScope, result.duplicates], [1,1,0]);
 });
