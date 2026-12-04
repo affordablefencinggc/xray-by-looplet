@@ -10,7 +10,7 @@ Work one requirement at a time. The handoff below records what the team has prov
 - [x] **Checker** — Identify the 18 source suites missing from the standard test command. [Missing suites](proof/growth/2026-12-04-p09-provider-budget/suite-registration.json)
 - [x] **Repairer → same checker** — Supply the manifest repair and confirm that all 645 suites on disk are registered exactly once. [Patch verification](proof/growth/2026-12-04-p09-local-integration/receipt.json)
 - [x] **Checker** — Run the standard source suite with both patches applied. All 17 batches finished with 6,649 passed, zero failed and one skipped. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json)
-- [x] **Local shipper** — Record patch delivery `7c89423e9` and tested candidate `f41198539` on `feature/p09-checked-candidate-dec04`. [Local handoff](proof/growth/2026-12-04-p09-local-integration/README.md)
+- [x] **Local shipper** — Package both patches in local commit `7c89423e9`. The separate tested revision is `f41198539` on `feature/p09-checked-candidate-dec04`. [Local handoff](proof/growth/2026-12-04-p09-local-integration/README.md) · [Tested revision](proof/growth/2026-12-04-p09-stock-run/result.json)
 - [ ] **Integration chief** — Integrate the checked changes and rerun the standard source suite on the shared revision.
 - [ ] Prove tenant authorization before reserving credits. A cross-tenant request must leave the ledger unchanged and make zero supplier requests.
 - [ ] Prove storage and retrieval of the provider credential through the native credential store.
