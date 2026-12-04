@@ -9,6 +9,15 @@ import { SteelMemberCheckPanel } from "./SteelMemberCheckPanel.tsx";
 import { createEmptySteelMemberCheckForm } from "./steelMemberCheck.ts";
 import { ConcreteMemberCheckPanel } from "./ConcreteMemberCheckPanel.tsx";
 import { createEmptyConcreteMemberDraft } from "./concreteMemberCheck.ts";
+import { MaterialMethodCheckPanel } from "./MaterialMethodCheckPanel.tsx";
+import { createEmptyMaterialMethodCheckForm } from "./materialMethodCheck.ts";
+import { StructuralConnectionDemandPanel } from "./StructuralConnectionDemandPanel.tsx";
+import { createEmptyConnectionDemandForm } from "./connectionDemandForm.ts";
+import { FoundationInteractionPanel } from "./FoundationInteractionPanel.tsx";
+import { createEmptyFoundationInteractionDraft } from "./foundationInteraction.ts";
+import { RetainingStagesPanel } from "./RetainingStagesPanel.tsx";
+import { createEmptyRetainingStagesForm } from "./retainingStages.ts";
+import "./structuralStudies.css";
 import {
   createEmptyStructuralBar,
   createEmptyStructuralBarLibraryEntry,
@@ -25,7 +34,7 @@ import {
 
 type OperandForm = { value: string; sourceReference: string };
 
-export function StructuralDraftPanel({ value, onChange, disabled }: IndustryDraftPanelProps<StructuralForm>) {
+export function StructuralDraftPanel({ value, onChange, disabled, projectId }: IndustryDraftPanelProps<StructuralForm>) {
   const prefix = useId();
   const [study, setStudy] = useState("schedules");
   // Any edit clears the calculated flag, so a result never stays on screen after its inputs change.
@@ -49,6 +58,10 @@ export function StructuralDraftPanel({ value, onChange, disabled }: IndustryDraf
         <option value="modal">Dynamic modal study</option>
         <option value="steel">Steel and cold-formed member checks</option>
         <option value="concrete">Reinforced and prestressed concrete</option>
+        <option value="materials">Timber, masonry and composite methods</option>
+        <option value="connections">Connections, base plates and anchors</option>
+        <option value="foundation">Foundations and soil interaction</option>
+        <option value="retaining">Retaining and excavation stages</option>
       </select>
     </label>
     {study === "modal" && <StructuralModalStudyPanel value={value.modalStudy ?? createEmptyModalStudyForm()}
@@ -57,6 +70,14 @@ export function StructuralDraftPanel({ value, onChange, disabled }: IndustryDraf
       onChange={steelMemberCheck => onChange({ ...value, steelMemberCheck })} disabled={disabled} />}
     {study === "concrete" && <ConcreteMemberCheckPanel value={value.concreteMember ?? createEmptyConcreteMemberDraft()}
       onChange={concreteMember => onChange({ ...value, concreteMember })} disabled={disabled} />}
+    {study === "materials" && <MaterialMethodCheckPanel value={value.materialMethodCheck ?? createEmptyMaterialMethodCheckForm()}
+      onChange={materialMethodCheck => onChange({ ...value, materialMethodCheck })} disabled={disabled} />}
+    {study === "connections" && <StructuralConnectionDemandPanel value={value.connectionDemand ?? createEmptyConnectionDemandForm()}
+      onChange={connectionDemand => onChange({ ...value, connectionDemand })} structuralForm={value} projectId={projectId} disabled={disabled} />}
+    {study === "foundation" && <FoundationInteractionPanel value={value.foundationInteraction ?? createEmptyFoundationInteractionDraft()}
+      onChange={foundationInteraction => onChange({ ...value, foundationInteraction })} structuralForm={value} projectId={projectId} disabled={disabled} />}
+    {study === "retaining" && <RetainingStagesPanel value={value.retainingStages ?? createEmptyRetainingStagesForm()}
+      onChange={retainingStages => onChange({ ...value, retainingStages })} disabled={disabled} />}
     {study === "schedules" && <form className="industry-form" data-structural-worksheet="true" onSubmit={event => {
     event.preventDefault();
     if (disabled) return;

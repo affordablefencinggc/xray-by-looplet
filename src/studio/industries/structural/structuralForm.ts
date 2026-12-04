@@ -6,6 +6,10 @@ import { calculateMemberScheduleDraft } from "./memberSchedule.ts";
 import { modalStudyFormSchema } from "./modalStudy.ts";
 import { steelMemberCheckFormSchema } from "./steelMemberCheck.ts";
 import { concreteMemberDraftSchema } from "./concreteMemberCheck.ts";
+import { materialMethodCheckFormSchema } from "./materialMethodCheck.ts";
+import { connectionDemandFormSchema } from "./connectionDemandForm.ts";
+import { foundationInteractionDraftSchema } from "./foundationInteraction.ts";
+import { retainingStagesFormSchema } from "./retainingStages.ts";
 
 const text = z.string().max(1000);
 const numericText = z.string().max(80);
@@ -50,6 +54,10 @@ export const structuralFormSchema = z.object({
   modalStudy: modalStudyFormSchema.optional(),
   steelMemberCheck: steelMemberCheckFormSchema.optional(),
   concreteMember: concreteMemberDraftSchema.optional(),
+  materialMethodCheck: materialMethodCheckFormSchema.optional(),
+  connectionDemand: connectionDemandFormSchema.optional(),
+  foundationInteraction: foundationInteractionDraftSchema.optional(),
+  retainingStages: retainingStagesFormSchema.optional(),
   // S-14: who checked these exact inputs (typed name, not a sign-in), bound by a fingerprint.
   review: z.object({ reviewer: text, reviewedAt: text, fingerprint: text }).strict().nullable().optional(),
   calculated: z.boolean(),

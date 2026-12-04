@@ -10,7 +10,7 @@ import { studyFixture } from "./fixtures.mjs";
 const refusal = new URLSearchParams(location.search).get("asset") === "bridge";
 createRoot(document.getElementById("root")!).render(
   <div className="industry-workbench"><div className="industry-workbench-body">
-    <StructuralDraftPanel value={studyFixture(refusal ? "bridge" : "shear-building")}
+    <StructuralDraftPanel projectId="synthetic-structural-audit" value={studyFixture(refusal ? "bridge" : "shear-building")}
       onChange={() => { throw Error("A look-only audit attempted to change fixture data."); }} />
   </div></div>,
 );

@@ -35,7 +35,8 @@ function canonical(value: unknown): string {
 export function structuralFingerprint(form: unknown): string {
   const {
     calculated: _calculated, review: _review, modalStudy: _modal,
-    steelMemberCheck: _steel, concreteMember: _concrete, ...inputs
+    steelMemberCheck: _steel, concreteMember: _concrete, materialMethodCheck: _materials,
+    connectionDemand: _connections, foundationInteraction: _foundation, retainingStages: _retaining, ...inputs
   } = structuralFormSchema.parse(form);
   let hash = 0xcbf29ce484222325n;
   for (const byte of new TextEncoder().encode(canonical(inputs))) { hash ^= BigInt(byte); hash = (hash * 0x100000001b3n) & 0xffffffffffffffffn; }

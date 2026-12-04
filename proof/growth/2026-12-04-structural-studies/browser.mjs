@@ -22,7 +22,12 @@ const cases = [
   { study: "modal", selector: "[data-modal-result]", texts: ["0.3183099", "0.2546479", "One horizontal direction"] },
   { study: "steel", selector: '[aria-label="Steel utilization result"]', texts: ["Bending", "0.75", "0.25", "ST-24"] },
   { study: "concrete", selector: "[data-s07-result]", texts: ["38.25 kN", "PC-14", "300 mm²", "Synthetic detail drawing"] },
+  { study: "materials", selector: "[data-material-method-result]", texts: ["Timber", "TM-2", "R3", "0.66666667", "Applies to this dry assembly"] },
+  { study: "connections", selector: "[data-connection-result]", texts: ["CON-1", "M-1", "L-1", "-3.25 kN", "R6"] },
+  { study: "foundation", selector: "[data-s10-result]", texts: ["SYN-F1", "100 kPa", "20 kPa", "10 mm", "SYN-GEO-17"] },
+  { study: "retaining", selector: '[aria-label="Staged groundwater results"]', texts: ["Cut A", "Cut B", "21 kPa", "-25 kPa", "Synthetic benchmark"] },
 ];
+const refusal = { study: "modal", selector: "[data-modal-error]", texts: ["Bridge", "outside this solver's scope"] };
 let server, chrome, browser;
 
 async function inspect(surface, item, device, mode) {
@@ -36,6 +41,18 @@ async function inspect(surface, item, device, mode) {
     width: innerWidth, height: innerHeight, documentWidth: document.documentElement.scrollWidth,
     left: Math.round(node.getBoundingClientRect().left), right: Math.round(node.getBoundingClientRect().right),
   }));
+  assert.ok(measured.left >= 0 && measured.right <= measured.width + 1, "Result extends outside its viewport");
+  if (item.selector === "[data-modal-result]") {
+    const table = await result.evaluate(node => {
+      const wrap = node.querySelector('[role="region"]');
+      const digits = [...node.querySelectorAll("[data-modal-mode] td")].slice(0,3);
+      return { lines: digits.map(cell => { const range = document.createRange(); range.selectNodeContents(cell); return range.getClientRects().length; }),
+        hiddenRight: wrap.scrollWidth - wrap.clientWidth, hasCue: Boolean(node.querySelector("[data-scroll-hint]")) };
+    });
+    assert.deepEqual(table.lines, [1, 1, 1], "A modal number wraps across lines");
+    if (table.hiddenRight > 8) assert.equal(table.hasCue, true, "A clipped table needs its lateral scroll cue");
+    measured.modalTable = table;
+  }
   report.observations.push({ mode, device, study: item.study, text: content, ...measured });
   return result;
 }
@@ -71,14 +88,14 @@ async function ready(session) {
   if (reply.exceptionDetails) throw Error(reply.exceptionDetails.exception?.description ?? reply.exceptionDetails.text);
 }
 
-async function normal(device, width, height) {
+async function normal(device, width, height, asset = "shear-building") {
   const { context, page, session } = await isolated(width, height);
   try {
     await page.goto(origin);
     await ready(session);
     const project = await page.evaluate(async () => (await import("/src/studio/store.ts")).useStudio.getState().job.id);
     // Initialise an empty private browser context outside the audit, using the production storage envelope.
-    const raw = JSON.stringify(updateIndustryDraft(null, project, "structural", 0, studyFixture()));
+    const raw = JSON.stringify(updateIndustryDraft(null, project, "structural", 0, studyFixture(asset, project)));
     const key = industryDraftKey(project);
     await context.addInitScript(({ key, raw }) => {
       if (self !== top || localStorage.getItem(key) !== null) return;
@@ -92,15 +109,17 @@ async function normal(device, width, height) {
       await page.locator('[data-draft-industry="structural"][data-draft-save="saved"]').waitFor();
     };
     await open();
-    for (const item of cases) {
+    const items = asset === "bridge" ? [refusal] : cases;
+    for (const item of items) {
       await inspect(page, item, device, "normal Studio");
-      await screenshot(session, device + "-" + item.study + ".png");
+      if (asset === "bridge") assert.equal(await page.locator("[data-modal-result]").count(), 0);
+      await screenshot(session, device + "-" + (asset === "bridge" ? "refusal" : item.study) + ".png");
     }
     await open();
-    for (const item of cases) await inspect(page, item, device, "normal Studio after reload");
+    for (const item of items) await inspect(page, item, device, "normal Studio after reload");
     assert.equal(await page.evaluate(key => localStorage.getItem(key), key), raw, "Auditing changed the draft");
     report.observations.push({ mode: "normal Studio", device, storedBytesUnchangedAfterReload: true });
-    if (device === "desktop") {
+    if (device === "desktop" && asset !== "bridge") {
       await page.evaluate(skill + "; window.__mva.topLevel(false);");
       for (const child of ["phone", "tablet"]) {
         await page.evaluate(child => window.__mva[child](), child);
@@ -126,9 +145,7 @@ async function framed(asset) {
   try {
     await page.goto(fixtureURL + (asset === "bridge" ? "?asset=bridge" : ""));
     await page.getByLabel("Structural worksheet", { exact: true }).waitFor();
-    const items = asset === "bridge"
-      ? [{ study: "modal", selector: "[data-modal-error]", texts: ["Bridge", "outside this solver's scope"] }]
-      : cases;
+    const items = asset === "bridge" ? [refusal] : cases;
     await session.send("Runtime.evaluate", { expression: skill });
     for (const [device, expected] of [["phone",390], ["tablet",820]]) {
       // The skill documents this option for applications that require real window identity.
@@ -170,7 +187,10 @@ try {
     args: ["--disable-background-networking", "--disable-sync", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1"] });
   report.chrome = { pid: chrome.process().pid, executable: chrome.process().spawnfile, started: new Date().toISOString() };
   browser = await chromium.connect(chrome.wsEndpoint());
-  for (const device of [["desktop",1280,800], ["phone",390,844], ["tablet",834,1112]]) await normal(...device);
+  for (const device of [["desktop",1280,800], ["phone",390,844], ["tablet",834,1112]]) {
+    await normal(...device);
+    await normal(...device, "bridge");
+  }
   await framed("shear-building");
   await framed("bridge");
   assert.deepEqual(report.errors, []);

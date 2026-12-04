@@ -271,7 +271,8 @@ const reportForm = () => form({ sections: [section()], members: [member(), membe
 test("older structural drafts retain their original schedule fingerprint", () => {
   const legacy = { sections: [], members: [], calculated: false };
   assert.equal(structuralFingerprint(legacy), "3e4378741155504c");
-  for (const field of ["modalStudy", "steelMemberCheck", "concreteMember"]) {
+  for (const field of ["modalStudy", "steelMemberCheck", "concreteMember", "materialMethodCheck",
+    "connectionDemand", "foundationInteraction", "retainingStages"]) {
     assert.equal(Object.hasOwn(structuralFormSchema.parse(legacy), field), false);
   }
 });
