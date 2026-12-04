@@ -1,0 +1,68 @@
+{
+  "request": {
+    "query": "synthetic construction panels",
+    "country": "AU",
+    "location": "Brisbane",
+    "includeDomains": [
+      "supplier-a.example"
+    ],
+    "limit": 2,
+    "projectId": "p02-synthetic",
+    "requestId": "fixture-catalogues"
+  },
+  "provider": {
+    "success": true,
+    "creditsUsed": 2,
+    "data": {
+      "web": [
+        {
+          "url": "https://supplier-b.example/unrelated-1",
+          "title": "B catalogue",
+          "description": "Fixture B"
+        },
+        {
+          "url": "https://other.example/unrelated-2",
+          "title": "Other catalogue",
+          "description": "Fixture C"
+        },
+        {
+          "url": "https://supplier-a.example/one",
+          "title": "Panel one",
+          "description": "Fixture A1"
+        },
+        {
+          "url": "https://SUPPLIER-A.EXAMPLE:443/one",
+          "title": "Duplicate panel one",
+          "description": "Fixture A1 repeated under canonical spelling"
+        },
+        {
+          "url": "https://shop.supplier-a.example/two",
+          "title": "Panel two",
+          "description": "Fixture A2"
+        },
+        {
+          "url": "https://supplier-a.example/three",
+          "title": "Panel three",
+          "description": "Fixture A3 after the local limit"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "include": [
+      "https://supplier-a.example/one",
+      "https://shop.supplier-a.example/two"
+    ],
+    "exclude": [
+      "https://supplier-b.example/unrelated-1",
+      "https://other.example/unrelated-2"
+    ],
+    "country": "AU",
+    "location": "Brisbane",
+    "selectedSupplier": "supplier-a.example",
+    "shownTime": "result.finishedAt",
+    "includeOutsideScope": 2,
+    "includeDuplicates": 1,
+    "providerCalls": 1
+  }
+}
