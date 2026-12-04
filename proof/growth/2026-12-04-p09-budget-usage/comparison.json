@@ -1,0 +1,227 @@
+{
+  "row": "P-09",
+  "source": "Two isolated PGlite runs loaded immutable Git sources. Each provider response and request identifier was synthetic.",
+  "inputArtifacts": [
+    {
+      "file": "C:/repos/xray-p09-evidence-20261204/edge-audit/baseline.json",
+      "sha256": "a4ee1018dacb6065208ce509a196e591a1bd8b3f7be466bb920e738cfeb2dee0"
+    },
+    {
+      "file": "C:/repos/xray-p09-evidence-20261204/edge-audit/corrected-final.json",
+      "sha256": "9450ecbf5231f978454384a8d186c1d8de760728e75c06f8b3aab591fe6dedd4"
+    }
+  ],
+  "matrix": [
+    {
+      "case": "valid nominal overrun",
+      "upstreamHttp": 200,
+      "reported": 7,
+      "searchResult": "success",
+      "returnedCandidates": 0,
+      "originalActual": 7,
+      "originalAccounted": 7,
+      "correctedActual": 7,
+      "correctedAccounted": 7
+    },
+    {
+      "case": "valid confirmed zero",
+      "upstreamHttp": 200,
+      "reported": 0,
+      "searchResult": "success",
+      "returnedCandidates": 0,
+      "originalActual": 0,
+      "originalAccounted": 0,
+      "correctedActual": 0,
+      "correctedAccounted": 0
+    },
+    {
+      "case": "valid fractional usage",
+      "upstreamHttp": 200,
+      "reported": 0.75,
+      "searchResult": "success",
+      "returnedCandidates": 0,
+      "originalActual": 0.75,
+      "originalAccounted": 0.75,
+      "correctedActual": 0.75,
+      "correctedAccounted": 0.75
+    },
+    {
+      "case": "valid missing usage",
+      "upstreamHttp": 200,
+      "reported": null,
+      "searchResult": "success",
+      "returnedCandidates": 0,
+      "originalActual": null,
+      "originalAccounted": 2,
+      "correctedActual": null,
+      "correctedAccounted": 2
+    },
+    {
+      "case": "valid negative usage",
+      "upstreamHttp": 200,
+      "reported": -1,
+      "searchResult": "success",
+      "returnedCandidates": 0,
+      "originalActual": null,
+      "originalAccounted": 2,
+      "correctedActual": null,
+      "correctedAccounted": 2
+    },
+    {
+      "case": "top-level usage with excluded extra fields",
+      "upstreamHttp": 200,
+      "reported": 0.25,
+      "searchResult": "success",
+      "returnedCandidates": 1,
+      "originalActual": 0.25,
+      "originalAccounted": 0.25,
+      "correctedActual": 0.25,
+      "correctedAccounted": 0.25
+    },
+    {
+      "case": "only nested usage reported",
+      "upstreamHttp": 200,
+      "reported": null,
+      "searchResult": "success",
+      "returnedCandidates": 0,
+      "originalActual": null,
+      "originalAccounted": 2,
+      "correctedActual": null,
+      "correctedAccounted": 2
+    },
+    {
+      "case": "all links dropped by URL filtering",
+      "upstreamHttp": 200,
+      "reported": 7,
+      "searchResult": "success",
+      "returnedCandidates": 0,
+      "originalActual": 7,
+      "originalAccounted": 7,
+      "correctedActual": 7,
+      "correctedAccounted": 7
+    },
+    {
+      "case": "provider success false, explicitly seven",
+      "upstreamHttp": 200,
+      "reported": 7,
+      "searchResult": "upstream-error",
+      "returnedCandidates": null,
+      "originalActual": null,
+      "originalAccounted": 2,
+      "correctedActual": 7,
+      "correctedAccounted": 7
+    },
+    {
+      "case": "provider success false, explicitly zero",
+      "upstreamHttp": 200,
+      "reported": 0,
+      "searchResult": "upstream-error",
+      "returnedCandidates": null,
+      "originalActual": null,
+      "originalAccounted": 2,
+      "correctedActual": 0,
+      "correctedAccounted": 0
+    },
+    {
+      "case": "malformed candidate, explicitly seven",
+      "upstreamHttp": 200,
+      "reported": 7,
+      "searchResult": "invalid-response",
+      "returnedCandidates": null,
+      "originalActual": null,
+      "originalAccounted": 2,
+      "correctedActual": 7,
+      "correctedAccounted": 7
+    },
+    {
+      "case": "otherwise valid result rejected by secret boundary",
+      "upstreamHttp": 200,
+      "reported": 7,
+      "searchResult": "invalid-response",
+      "returnedCandidates": null,
+      "originalActual": null,
+      "originalAccounted": 2,
+      "correctedActual": 7,
+      "correctedAccounted": 7
+    },
+    {
+      "case": "HTTP 429 body contains number",
+      "upstreamHttp": 429,
+      "reported": 7,
+      "searchResult": "rate-limited",
+      "returnedCandidates": null,
+      "originalActual": null,
+      "originalAccounted": 2,
+      "correctedActual": 7,
+      "correctedAccounted": 7
+    }
+  ],
+  "requestAndDeadlineControls": [
+    {
+      "tree": "d03a9f7efb254fa8673501f9ff6ea9083707a9f0",
+      "reportedCredits": 7,
+      "limit": 4,
+      "afterRejectedResult": 2,
+      "nextRequestStatus": 200,
+      "nextProviderCalls": 1,
+      "cancelledBeforeDispatchAfterAcknowledgement": {
+        "accounted": 0,
+        "entry": {
+          "hold": 2,
+          "actual": 0
+        }
+      },
+      "cancelledAfterDispatchWithLateReply": {
+        "accounted": 2,
+        "entry": {
+          "hold": 2,
+          "actual": null
+        }
+      },
+      "confirmedAfterDelayedSettlement": {
+        "accounted": 5,
+        "entry": {
+          "hold": 2,
+          "actual": 5
+        }
+      },
+      "sameIdOtherProjectStatus": 409,
+      "newIdAtCeilingStatus": 429,
+      "threeZeroCostCalls": 3,
+      "externalNetworkCalls": 0
+    },
+    {
+      "tree": "51ce1e79f6e6926d551daeefe63dfd40cb443dd9",
+      "reportedCredits": 7,
+      "limit": 4,
+      "afterRejectedResult": 7,
+      "nextRequestStatus": 429,
+      "nextProviderCalls": 0,
+      "cancelledBeforeDispatchAfterAcknowledgement": {
+        "accounted": 0,
+        "entry": {
+          "hold": 2,
+          "actual": 0
+        }
+      },
+      "cancelledAfterDispatchWithLateReply": {
+        "accounted": 2,
+        "entry": {
+          "hold": 2,
+          "actual": null
+        }
+      },
+      "confirmedAfterDelayedSettlement": {
+        "accounted": 5,
+        "entry": {
+          "hold": 2,
+          "actual": 5
+        }
+      },
+      "sameIdOtherProjectStatus": 409,
+      "newIdAtCeilingStatus": 429,
+      "threeZeroCostCalls": 3,
+      "externalNetworkCalls": 0
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "pglite": "0.5.8",
+  "checks": [
+    {
+      "run": "deadline-final-green",
+      "runnerTree": "51ce1e79f6e6926d551daeefe63dfd40cb443dd9",
+      "exit": 0,
+      "capPercent": 20,
+      "memberVerifiedBeforeStart": true,
+      "residual": 0,
+      "startUtc": "2026-12-04T05:01:59.181904+00:00",
+      "endUtc": "2026-12-04T05:02:01.120341+00:00",
+      "command": [
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "src/lib/pricingResearchBudget.test.ts"
+      ],
+      "rawLogSha256": "424a6819084a729951dbee0d5577df9f65e9a3b30497824b9ff4407e011f997f",
+      "rawResourceSha256": "8e030e9a96db64014fed408b640ab533e8c584b06f9347b77c2df947bf17cddc",
+      "canonicalTap": "green.tap",
+      "canonicalTapSha256": "424a6819084a729951dbee0d5577df9f65e9a3b30497824b9ff4407e011f997f",
+      "pass": 19,
+      "fail": 0
+    },
+    {
+      "run": "deadline-red-before",
+      "runnerTree": "51ce1e79f6e6926d551daeefe63dfd40cb443dd9",
+      "exit": 1,
+      "capPercent": 20,
+      "memberVerifiedBeforeStart": true,
+      "residual": 0,
+      "startUtc": "2026-12-04T05:02:01.227309+00:00",
+      "endUtc": "2026-12-04T05:02:04.973932+00:00",
+      "command": [
+        "--no-warnings",
+        "--import",
+        "file:///C:/repos/xray-engine-codex-actionlog/proof/growth/2026-12-04-p09-budget-usage/before.mjs",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "src/lib/pricingResearchBudget.test.ts"
+      ],
+      "rawLogSha256": "d219d874e87a0a1619548734a5e54177b06342036bcd63c80ee090d9dc74a5be",
+      "rawResourceSha256": "32060360f2001478fd6e60c1eaf24aa671d3e23671941d605427660bcb9ced8b",
+      "canonicalTap": "before.tap",
+      "canonicalTapSha256": "a378fe2cc6ec2e0cc211a2f889ebb9645fb5bfab88586a8ab8f96183c3ed3959",
+      "pass": 13,
+      "fail": 6
+    },
+    {
+      "run": "deadline-red-short",
+      "runnerTree": "51ce1e79f6e6926d551daeefe63dfd40cb443dd9",
+      "exit": 1,
+      "capPercent": 20,
+      "memberVerifiedBeforeStart": true,
+      "residual": 0,
+      "startUtc": "2026-12-04T05:02:05.093070+00:00",
+      "endUtc": "2026-12-04T05:02:06.970163+00:00",
+      "command": [
+        "--no-warnings",
+        "--import",
+        "file:///C:/repos/xray-engine-codex-actionlog/proof/growth/2026-12-04-p09-budget-usage/before.mjs?short-window=1",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "src/lib/pricingResearchBudget.test.ts"
+      ],
+      "rawLogSha256": "4c9e914b1cc59d534d0284f0df5a3cbbb9d58ab02a3013dd603662c9a7af59e9",
+      "rawResourceSha256": "5a0f3aedaa5bc5d10af499879a1fabd29add1c3bf6c3c0ac528dfe3f2733beb6",
+      "canonicalTap": "short-window.tap",
+      "canonicalTapSha256": "1ffb22eb20d833d7936bef73e19611f63e0aab245a72eb621f013fee05418c63",
+      "pass": 16,
+      "fail": 3
+    },
+    {
+      "run": "deadline-final-types",
+      "runnerTree": "51ce1e79f6e6926d551daeefe63dfd40cb443dd9",
+      "exit": 0,
+      "capPercent": 20,
+      "memberVerifiedBeforeStart": true,
+      "residual": 0,
+      "startUtc": "2026-12-04T05:02:07.078479+00:00",
+      "endUtc": "2026-12-04T05:02:08.099175+00:00",
+      "command": [
+        "node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--target",
+        "es2022",
+        "--module",
+        "esnext",
+        "--moduleResolution",
+        "bundler",
+        "--allowImportingTsExtensions",
+        "--strict",
+        "--skipLibCheck",
+        "--allowJs",
+        "--checkJs",
+        "--types",
+        "node,vite/client",
+        "src/lib/pricingResearchBudget.test.ts"
+      ],
+      "rawLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawResourceSha256": "9078d937869b13df35b31891a4edf8b3fca9860deac68d1136f60ca7f9fe61aa"
+    },
+    {
+      "run": "baseline",
+      "runnerTree": "6ae68c433d4eb65a391cab323fa947c93484a74d",
+      "exit": 0,
+      "capPercent": 20,
+      "memberVerifiedBeforeStart": true,
+      "residual": 0,
+      "startUtc": "2026-12-04T04:51:02.812343+00:00",
+      "endUtc": "2026-12-04T04:51:06.041541+00:00",
+      "command": [
+        "--no-warnings",
+        "C:\\repos\\xray-p09-evidence-20261204\\edge-audit\\run-edge.mjs",
+        "d03a9f7efb254fa8673501f9ff6ea9083707a9f0",
+        "C:\\repos\\xray-p09-evidence-20261204\\edge-audit\\baseline.json"
+      ],
+      "rawLogSha256": "f455ccde85dff00df814eff6fd9e442fa37bcbed2652118bc5a2d0f981b47bee",
+      "rawResourceSha256": "afb29493c732e2d021dfc30187564110d9622b167105876358fae31b2d650232"
+    },
+    {
+      "run": "corrected-final",
+      "runnerTree": "77090f8d0d9a558e0a423a45d694c9cde0128346",
+      "exit": 0,
+      "capPercent": 20,
+      "memberVerifiedBeforeStart": true,
+      "residual": 0,
+      "startUtc": "2026-12-04T05:02:08.231916+00:00",
+      "endUtc": "2026-12-04T05:02:10.183381+00:00",
+      "command": [
+        "--no-warnings",
+        "C:\\repos\\xray-p09-evidence-20261204\\edge-audit\\run-edge.mjs",
+        "51ce1e79f6e6926d551daeefe63dfd40cb443dd9",
+        "C:\\repos\\xray-p09-evidence-20261204\\edge-audit\\corrected-final.json",
+        "C:/repos/xray-engine-codex-actionlog"
+      ],
+      "rawLogSha256": "183dc106d9e9d42918b2a7ce9fb21d6ab4cb9fa0c30cee54677cff48663ae41c",
+      "rawResourceSha256": "bf59b7b2497c3e3b46e9cb1652cd8ee332f769ea7703fb52f2ba6d81e812dcb9"
+    }
+  ]
+}
