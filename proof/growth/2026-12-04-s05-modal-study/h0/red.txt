@@ -1,0 +1,22 @@
+Local S-05 deliberate breaks; command: node --test --test-reporter=tap src/studio/industries/structural/modalStudy.test.ts
+Original source SHA-256 c5a7b4e34b34f87a03cef86b31c83549789233d4e45be4b556194634e650e003
+
+Omit lower-storey kN/m to N/m conversion -> exit 1
+not ok 1 - one floor reconciles kN/m, kg, angular frequency, period and damped frequency
+not ok 2 - two-storey modes reproduce hand-derived eigenvalues, signed shapes and mass orthogonality
+not ok 3 - unequal floor masses satisfy both independent equilibrium equations
+not ok 4 - supplied spectrum preserves provenance, interpolates its own ordinates and refuses extrapolation
+
+Ignore damping -> exit 1
+not ok 1 - one floor reconciles kN/m, kg, angular frequency, period and damped frequency
+
+Clamp an outside-table period -> exit 1
+not ok 4 - supplied spectrum preserves provenance, interpolates its own ordinates and refuses extrapolation
+
+Ignore spectral damping mismatch -> exit 1
+not ok 5 - spectra require two distinct ordered periods, matching damping, units, source and edition
+
+Restored SHA-256 c5a7b4e34b34f87a03cef86b31c83549789233d4e45be4b556194634e650e003
+# tests 6
+# pass 6
+# fail 0
