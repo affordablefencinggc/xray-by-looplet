@@ -8,14 +8,33 @@ The register has **102 of 375 requirements verified**. Of the 227 requirements i
 
 OpenRouter had committed the first map and a coordination snapshot. It stopped while investigating stale CSV data and the earlier reload and shutdown failures. The scope-freeze export, Windows test runner and written backlog already have September proof. A new comparison found three differences in **what a row must demonstrate**. C-13 differs on plotted output, D-14 on restoring a named view of the original page, and T-10 on visibly highlighting linked geometry and confirming its source revision. All 375 row IDs, titles, states, checkboxes and assessment texts agree. Generating again from the baseline catalogue carries the same three differences into the public report. [September proof](proof/growth/2026-09-24-v1-scope-freeze/README.md) · [Backlog](POST-V1-BACKLOG.md) · [Coverage generator](planning/professional-coverage/generate.mjs)
 
-| Register state | Rows |
-|---|---:|
-| Verified | 102 |
-| Partial | 107 |
-| Gap | 146 |
-| Dependency-blocked | 19 |
-| Failed | 1 |
-| **Total** | **375** |
+| Register state | Shared register | If the chief accepts the eight structural updates |
+|---|---:|---:|
+| Verified | 102 | 102 |
+| Partial | 107 | 115 |
+| Gap | 146 | 138 |
+| Dependency-blocked | 19 | 19 |
+| Failed | 1 | 1 |
+| **Total** | **375** | **375** |
+
+## Structural worksheets on the local feature branch
+
+Open **Estimate > Industry worksheets > Structural** and choose a **Structural worksheet**. Seven study screens address eight register rows. The modal screen also checks the selected asset against the capabilities of its solver. Each row is proposed for partial status. Qualified review and the remaining engineering scope are recorded with each proposal.
+
+| Row | What can now be exercised | Row evidence |
+|---|---|---|
+| S-05 | Inspect the period, natural and damped frequencies and shape of each mode of a one- or two-storey shear building. Trace an optional response-spectrum lookup to a supplied table and damping. | [Modal study](proof/growth/2026-12-04-s05-modal-study/steps/S-05.md) |
+| S-06 | Compare the supplied demand and capacity for a named steel member, load case and method revision. Inspect the governing check and ties for hot-rolled and cold-formed steel. | [Steel benchmarks](proof/growth/2026-12-04-s06-steel-member/steps/S-06.md) |
+| S-07 | Trace reinforced and prestressed member inputs, service and detailing limits, and effective prestress to named records and revisions. | [Concrete records](proof/growth/2026-12-04-s07-concrete-check/steps/S-07.md) |
+| S-08 | Inspect the declared timber, masonry or composite method, issuer, revision, condition and limitations alongside a supplied-capacity comparison. | [Material methods](proof/growth/2026-12-04-s08-material-method/steps/S-08.md) |
+| S-09 | Bind a sourced connection, base-plate or anchor force to one current project member and load case. A change to the reviewed schedule invalidates its link. | [Connection records](proof/growth/2026-12-04-s09-connection-demand/steps/S-09.md) |
+| S-10 | Check spread-footing bearing, equal-share pile loads and whole-foundation settlement against a specified report and the current reviewed project load. | [Foundation records](proof/growth/2026-12-04-s10-foundation-interaction/steps/S-10.md) |
+| S-11 | Compare the water pressure on either side of a named point, stage by stage. Each result retains its datum, groundwater observations, units and revisions. | [Staged pressures](proof/growth/2026-12-04-s11-retaining-stages/steps/S-11.md) |
+| S-12 | See the solver's explicit refusal for a bridge, tank, tower or unrecognised asset before any modal result can be produced. Specialty-asset solvers remain open. | [Asset scope](proof/growth/2026-12-04-structural-studies/steps/S-12.md) |
+
+On the integrated product, 6,566 source tests passed and one was skipped. All 144 focused structural tests passed. The seven study results and the bridge refusal reopened on desktop, phone and tablet. The two four-row handoffs contain the remaining scope for each row. [Combined gates and screenshots](proof/growth/2026-12-04-structural-studies/steps/SC-02-integrated.md) | [Proposed register text](proof/growth/2026-12-04-structural-register-audit/REGISTER-TEXT.md)
+
+The next assigned structural rows are **S-02, S-03 and S-13**. Their existing suites passed 30/30. S-02 needs a revisioned material or section selection that keeps the original design unit. S-03 needs applied loads and model masses traced to individual contributions. S-13 needs a comparison of marks and quantities against an issued drawing revision. OpenCode owns S-04. [Structural work order](codex-work/CODEX-HANDOVER-2026-11-09.md) | [Current register](PROFESSIONAL-A-Z-CHECKLIST.md)
 
 Q-13, installed-app verification, is the failed row. The other tracked states have zero rows. The older file `finish-line/ACTIONS.csv` records a different process. It contains 20 completed sections and four halted attempts. On the baseline its first record is joined to the header. The separate root recovery ledger covers engine provenance and local tooling. [Action history](finish-line/ACTIONS.csv) · [Recovery ledger](LEDGER.md) · [Recovery scope](FINISH-RECOVERY.md)
 
@@ -67,7 +86,7 @@ This continuation used three workers concurrently for the export comparison, act
 | Coverage and history | The read-only export check, the corrected trial, and the repaired action log are available locally above. | Apply the reviewed catalogue correction in the coverage-owner checkout and regenerate. A passing check there closes the export discrepancy. |
 | Development stability | Current-source blank-workspace opens and reloads are measured above. The archived 135-operation scenario seeds local storage and makes saved edits to a populated project. | A separately scoped writable synthetic run can replay that scenario with the timeout measurements. Native close acceptance requires the identified candidate and retained workload evidence. |
 | Chief review of existing proof | Three local branch tips contain six proposed row ticks. Their merge bases and exact tips are listed below. | Re-run the candidate journeys on the intended tree and apply individual register decisions. F-13 has three outstanding browser cases. |
-| New discipline engineering | The 11 November chief order reserves electrical, selected HVAC/structural, procurement and set-out rows for OpenCode. Codex's next independent cluster starts at S-05 through S-12. | Begin with a row-specific review in an unclaimed clone. Subsequent procurement, phasing and later-engine work follows the current order in `C:/repos/xray-coordination/CODEX-COMMS.md`, Part 2. |
+| Structural and later disciplines | The local structural branch covers S-05 through S-12. OpenCode holds S-04, electrical and selected HVAC, procurement and set-out rows. | Review the two four-row deliveries. S-02, S-03 and S-13 are next for Codex. Subsequent procurement, phasing and later-engine work follows `C:/repos/xray-coordination/CODEX-COMMS.md`, Part 2. |
 | Release and business evidence | The build pointer, signing gate and real-job fencing evidence each have a specified owner or input. | Bind an eligible release candidate and its qualification results before signed-install work. Collect authorised price and site inputs for the fence journey. |
 
 | Local proof branch | Tip / common baseline with this integration | Register decision awaiting chief review |
