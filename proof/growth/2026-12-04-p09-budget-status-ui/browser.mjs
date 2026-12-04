@@ -26,23 +26,28 @@ git("diff", "--exit-code", combined, "--", "src", "server", "migrations", "vite.
   "proof/growth/2026-12-04-p02-supplier-region/view.tsx", "proof/growth/2026-12-04-structural-studies/run-capped.py", "scripts/fast-cdp.mjs");
 const report = { sourceCommit: git("rev-parse", "HEAD"), combinedProduct: combined, origin, startedUtc: new Date().toISOString(), skillSha256: sha(audit),
   views: [], captures: [], apiRequests: [], browserStatusGets: [], configuredControlGets: 0, configuredControlStoreOpens: 0,
-  protectedWrites: [], errors: [], blockedExternalHosts: [] };
+  protectedWrites: [], errors: [], blockedExternalHosts: [], offlineFontStylesheets: 0 };
 const knownFetch = globalThis.fetch;
 let server, chrome, browser, responseBody;
 
 function isStatus(request) { return request.method() === "GET" && request.url() === api; }
-async function validateStatus(response, name) {
-  assert.equal(response.status(), 200);
-  assert.equal(response.headers()["cache-control"], "no-store");
-  const data = await response.json();
-  assert.deepEqual(data, responseBody);
-  report.browserStatusGets.push({ name, http: 200, payloadSha256: sha(JSON.stringify(data)) });
-}
-
 async function contextFor(surface, width, height, configuredControl = false) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch: width < 1000, serviceWorkers: "block" });
   await context.exposeBinding("__p09ProtectedWrite", (_sender, detail) => report.protectedWrites.push({ surface, ...detail }));
   await context.addInitScript(() => {
+    // Capture each document's own completed GET, including frames that were navigated through a dev reload.
+    // A copied response body leaves the original Response instance available to the production component.
+    window.__p09StatusReceipts = [];
+    const realFetch = window.fetch;
+    window.fetch = async function (input, init) {
+      const response = await realFetch.call(this, input, init);
+      const url = new URL(input instanceof Request ? input.url : input, location.href);
+      if (url.origin === location.origin && url.pathname === "/api/pricing-research" && (init?.method ?? "GET") === "GET") {
+        const receipt = response.clone().json().then(body => ({ status: response.status, cache: response.headers.get("cache-control"), body }), () => null);
+        window.__p09StatusReceipts.push(receipt);
+      }
+      return response;
+    };
     const isProtected = key => /^xray:(?:price-books|typed-rate-draft|pricing-research|procurement)(?::|$)/.test(key);
     for (const op of ["setItem", "removeItem", "clear"]) {
       const original = Storage.prototype[op];
@@ -59,6 +64,10 @@ async function contextFor(surface, width, height, configuredControl = false) {
     const request = route.request(), url = new URL(request.url());
     if (url.origin !== origin) {
       report.blockedExternalHosts.push(url.hostname);
+      if (url.hostname === "fonts.googleapis.com" && request.resourceType() === "stylesheet") {
+        report.offlineFontStylesheets++;
+        return route.fulfill({ status: 200, contentType: "text/css", body: "/* Offline system-font fallback. */" });
+      }
       return route.abort("blockedbyclient");
     }
     if (!["GET", "HEAD", "OPTIONS"].includes(request.method())) {
@@ -93,6 +102,11 @@ async function observe(surface, name, width, height, expected = responseBody) {
   const status = panel.locator("[data-research-status-message]");
   const state = expected.available ? "available" : "disabled";
   await surface.locator('[data-research-status="' + state + '"]').waitFor();
+  const wire = await panel.evaluate(async () => (await Promise.all(window.__p09StatusReceipts)).filter(Boolean).at(-1));
+  assert.equal(wire?.status, 200, "The current document must have received its own status response");
+  assert.equal(wire.cache, "no-store");
+  assert.deepEqual(wire.body, expected);
+  report.browserStatusGets.push({ name, http: wire.status, payloadSha256: sha(JSON.stringify(wire.body)) });
   assert.equal(await panel.getAttribute("data-research-state"), "idle");
   assert.equal(await status.innerText(), expected.provider + ": " + expected.message);
   const field = panel.getByLabel("Product query"), submit = panel.getByRole("button", { name: "Search supplier products" });
@@ -125,9 +139,7 @@ async function normal(name, width, height) {
   try {
     await page.goto(origin);
     await evaluate(cdp, waitForFunctionSource("!!document.querySelector('[data-hydration-status=ready]')", 75000));
-    const statusGet = page.waitForResponse(r => isStatus(r.request()));
     await page.getByLabel("Main workflow").getByRole("button", { name: "Estimate", exact: true }).click();
-    await validateStatus(await statusGet, name);
     await observe(page, name + " normal Estimate", width, height);
     await capture(cdp, name + "-estimate-status");
     const submit = page.getByRole("region", { name: "Supplier product research" }).getByRole("button", { name: "Search supplier products" });
@@ -148,9 +160,7 @@ async function normal(name, width, height) {
 async function paired() {
   const { context, page, cdp } = await contextFor("paired", 1440, 900);
   try {
-    const outerGet = page.waitForResponse(r => isStatus(r.request()));
     await page.goto(origin + pairedPath);
-    await validateStatus(await outerGet, "paired desktop");
     await observe(page, "paired production component desktop", 1440, 900);
     await evaluate(cdp, audit);
     for (const [device, width, height] of [["phone", 390, 844], ["tablet", 820, 1180]]) {
@@ -168,12 +178,10 @@ async function paired() {
 async function configured() {
   const { context, page, cdp } = await contextFor("configured control", 1280, 800, true);
   try {
-    const answer = page.waitForResponse(r => r.url() === api || r.url() === origin + controlPath);
     await page.goto(origin + pairedPath);
-    const received = await answer;
-    assert.equal(received.status(), 200);
-    assert.equal(received.headers()["cache-control"], "no-store");
-    const body = await received.json();
+    const available = page.locator('[data-research-status="available"]');
+    await available.waitFor();
+    const body = await available.evaluate(async () => (await Promise.all(window.__p09StatusReceipts)).filter(Boolean).at(-1).body);
     assert.ok(body.configured && body.available);
     assert.ok(!JSON.stringify(body).includes(process.env.FIRECRAWL_API_KEY));
     await observe(page, "configured production component control", 1280, 800, body);
