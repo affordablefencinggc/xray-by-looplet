@@ -6,7 +6,7 @@ import { STRUCTURAL_ESTIMATE_LABEL } from "./structuralPolicy.ts";
 type Props = BarDrawingContext & { value: BarDrawingComparisonDraft; onChange: (next: BarDrawingComparisonDraft) => void; disabled?: boolean };
 type Reading = { count: number; diameterMm: number; cutLengthMm: string; locator: string };
 function ReadingLine({ title, reading }: { title: string; reading: Reading | null }) {
-  return reading && <p>{title} has {reading.count} bars, {reading.diameterMm} mm diameter and {reading.cutLengthMm} mm cut length. Source location is {reading.locator}.</p>;
+  return reading && <p>{title} has {reading.count} {reading.count === 1 ? "bar" : "bars"}, {reading.diameterMm} mm diameter and {reading.cutLengthMm} mm cut length. Source location is {reading.locator}.</p>;
 }
 export function BarDrawingComparisonPanel({ value, onChange, disabled = false, ...context }: Props) {
   const [selectionError, setSelectionError] = useState("");
@@ -67,11 +67,12 @@ export function BarDrawingComparisonPanel({ value, onChange, disabled = false, .
     {result?.ok && <section data-s13-result="true" className="industry-result" aria-label="Bar comparison result">
       <h4>{result.record.drawingLabel} / {result.record.issue.revisionLabel}</h4>
       <p>{result.record.allMatch ? "All supplied marks match." : "Differences found in the supplied marks."} Schedule {result.record.scheduleReference}, revision {result.record.scheduleRevision}.</p>
-      <p>{result.record.scheduleQuantity} bars on the schedule and {result.record.drawingQuantity} on the drawing. Differences below use drawing minus schedule.</p>
+      <p>Schedule quantity {result.record.scheduleQuantity}. Drawing quantity {result.record.drawingQuantity}. Differences below use drawing minus schedule.</p>
       <p className="industry-note">Project {result.record.issue.projectId}. Document {result.record.issue.documentId}. SHA-256 <code style={{ overflowWrap: "anywhere" }}>{result.record.issue.sha256}</code>.</p>
       {result.record.rows.map(row => <section data-s13-mark={row.mark} key={row.mark}><h5>{row.mark} / {row.status}</h5>
         <ReadingLine title="Schedule" reading={row.schedule} /><ReadingLine title="Drawing" reading={row.drawing} />
-        {row.changes.length > 0 && <p>{row.changes.map(item => item.field + " " + (item.delta.startsWith("-") ? "" : "+") + item.delta + " " + item.unit).join(", ")}.</p>}
+        {row.changes.length > 0 && <p>{row.changes.map(item => item.field + " " + (item.delta.startsWith("-") ? "" : "+") + item.delta + " " +
+          (item.unit === "bars" && (item.delta === "-1" || item.delta === "1") ? "bar" : item.unit)).join(", ")}.</p>}
       </section>)}
     </section>}
   </section>;
