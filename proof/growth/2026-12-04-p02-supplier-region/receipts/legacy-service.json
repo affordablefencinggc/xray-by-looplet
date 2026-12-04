@@ -1,0 +1,157 @@
+{
+  "mode": "legacy-service",
+  "sourceCommit": "506dafcd63aec1674dc5c83aae47e1e88b544520",
+  "baseline": "27d318a32b291725326c0200c417ef31f90eaf33",
+  "startUtc": "2026-12-04T03:24:45.749Z",
+  "auditSha256": "0abff19b37a45f13964bec83a21c536f66a24df3d2fb82fcbd83baee52cbb77d",
+  "observations": [
+    {
+      "detail": "older service returned an unrelated link first",
+      "sent": {
+        "schema": "xray.pricing-research/v1",
+        "query": "treated pine",
+        "country": "AU",
+        "location": "Brisbane",
+        "includeDomains": [
+          "supplier-a.example"
+        ],
+        "limit": 1,
+        "projectId": "job-88998f06-2224-486e-b355-2278478bbf9c",
+        "requestId": "ab53267e-1232-4e69-8137-71e86e6185d5"
+      },
+      "receipt": {
+        "schema": "xray.pricing-research/v1",
+        "requestId": "ab53267e-1232-4e69-8137-71e86e6185d5",
+        "query": "treated pine",
+        "country": "AU",
+        "location": "Brisbane",
+        "includeDomains": [
+          "supplier-a.example"
+        ],
+        "startedAt": "2026-12-04T03:25:17.736Z",
+        "finishedAt": "2026-12-04T03:25:17.740Z",
+        "provider": "firecrawl",
+        "endpoint": "search",
+        "candidates": [
+          {
+            "url": "https://supplier-b.example/pine",
+            "title": "Supplier B treated pine"
+          }
+        ],
+        "creditsUsed": 0,
+        "nominalCreditEstimate": 2,
+        "providerJobId": "AU-Brisbane"
+      },
+      "links": [],
+      "dimensions": {
+        "width": 1280,
+        "height": 800,
+        "left": 292,
+        "right": 848,
+        "resultWidth": 554,
+        "resultScrollWidth": 554
+      }
+    },
+    {
+      "detail": "older service returned both catalogues",
+      "sent": {
+        "schema": "xray.pricing-research/v1",
+        "query": "treated pine",
+        "country": "AU",
+        "location": "Brisbane",
+        "includeDomains": [
+          "supplier-a.example"
+        ],
+        "limit": 2,
+        "projectId": "job-88998f06-2224-486e-b355-2278478bbf9c",
+        "requestId": "55383ace-f34d-4101-95ab-fe5145831188"
+      },
+      "receipt": {
+        "schema": "xray.pricing-research/v1",
+        "requestId": "55383ace-f34d-4101-95ab-fe5145831188",
+        "query": "treated pine",
+        "country": "AU",
+        "location": "Brisbane",
+        "includeDomains": [
+          "supplier-a.example"
+        ],
+        "startedAt": "2026-12-04T03:25:18.042Z",
+        "finishedAt": "2026-12-04T03:25:18.043Z",
+        "provider": "firecrawl",
+        "endpoint": "search",
+        "candidates": [
+          {
+            "url": "https://supplier-b.example/pine",
+            "title": "Supplier B treated pine"
+          },
+          {
+            "url": "https://shop.supplier-a.example/pine",
+            "title": "Supplier A treated pine"
+          }
+        ],
+        "creditsUsed": 0,
+        "nominalCreditEstimate": 2,
+        "providerJobId": "AU-Brisbane"
+      },
+      "links": [
+        "https://shop.supplier-a.example/pine"
+      ],
+      "dimensions": {
+        "width": 1280,
+        "height": 800,
+        "left": 292,
+        "right": 848,
+        "resultWidth": 554,
+        "resultScrollWidth": 554
+      }
+    }
+  ],
+  "captures": [
+    {
+      "name": "desktop-form.png",
+      "width": 1280,
+      "height": 800,
+      "sha256": "3140cc2566002689c0688f53eca8a7b6593d230daf55cdb6d70cb5020b11fa97"
+    },
+    {
+      "name": "desktop-legacy-wrong-only.png",
+      "width": 1280,
+      "height": 800,
+      "sha256": "033d6642d00e90aaebc2623e553e256b9bf1e0bf7674d0ff9e02c9c66a71051d"
+    },
+    {
+      "name": "desktop-legacy-mixed.png",
+      "width": 1280,
+      "height": 800,
+      "sha256": "8678fbcb374f2df0876b8e609c10b6ff8eed63f2e8fb2bba023352571ee131cc"
+    }
+  ],
+  "errors": [],
+  "blockedExternalHosts": [
+    "fonts.googleapis.com"
+  ],
+  "transforms": [
+    {
+      "path": "src/studio/pricing/PricingResearchPanel.tsx",
+      "sha256": "6a2d871fdd2d4d46fba7ea1097cd080b6de66ede4db5f88d8507c4c43a4a3766"
+    },
+    {
+      "path": "src/studio/pricing/pricingResearch.ts",
+      "sha256": "d155daaa7f3a08e24aa62373fea94ee8b49f8447f4530d0505e223532caec088"
+    },
+    {
+      "path": "src/studio/pricing/PricingResearchPanel.tsx",
+      "sha256": "6a2d871fdd2d4d46fba7ea1097cd080b6de66ede4db5f88d8507c4c43a4a3766"
+    },
+    {
+      "path": "src/studio/pricing/pricingResearch.ts",
+      "sha256": "d155daaa7f3a08e24aa62373fea94ee8b49f8447f4530d0505e223532caec088"
+    },
+    {
+      "path": "src/lib/pricingResearch.server.ts",
+      "sha256": "b8766b552f528ae9ebd5cdb550ae7016f0621c8a50d30196bac83f82ba414c22"
+    }
+  ],
+  "chromePid": 79868,
+  "endUtc": "2026-12-04T03:25:18.440Z"
+}
