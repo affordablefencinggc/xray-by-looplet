@@ -1,0 +1,17 @@
+===================================================================
+--- a/src/studio/pricing/priceBooks.ts
++++ b/src/studio/pricing/priceBooks.ts
+@@ -1,0 +2,1 @@
++import { acceptedMatchPriceIssues, acceptedMatchPriceLinkSchema, assertAcceptedMatchPricesPreserved } from "../procurement/acceptedMatchPriceLink.ts";
+@@ -156,1 +157,1 @@
+-  addedAt: z.string().datetime(), bom: bomLinkSchema.optional(), takeoff: takeoffLinkSchema.optional() }).strict();
++  addedAt: z.string().datetime(), bom: bomLinkSchema.optional(), takeoff: takeoffLinkSchema.optional(), acceptedMatch: acceptedMatchPriceLinkSchema.optional() }).strict();
+@@ -185,0 +187,1 @@
++  for (const message of acceptedMatchPriceIssues(v)) ctx.addIssue({ code: "custom", message });
+@@ -266,0 +269,1 @@
++  assertAcceptedMatchPricesPreserved(session.value, parsed);
+===================================================================
+--- a/src/studio/pricing/priceBookApply.ts
++++ b/src/studio/pricing/priceBookApply.ts
+@@ -37,0 +38,1 @@
++    if (line.acceptedMatch) { entries.push({ ...base, status: "skipped", reason: "Priced from an accepted product match; select a match for the new revision to change this rate." }); continue; }
