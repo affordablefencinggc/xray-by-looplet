@@ -1,16 +1,24 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { registerHooks } from "node:module";
+import { relative, resolve, sep } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
 
 const root = process.cwd();
 const fromRepo = (path) => pathToFileURL(resolve(root, path)).href;
 const structural = "src/studio/industries/structural/";
 const fixtureRoot = "proof/growth/2026-12-04-s10-foundation-interaction/";
-const baseline = "2309e810a4c864991751f39ed9aaf08de7260e0d";
-execFileSync("git", ["diff", "--quiet", baseline, "--", "src/studio/industries/draftStorage.ts", structural,
-  fixtureRoot + "fixtures.json", fixtureRoot + "project-schedule.json"], { cwd: root });
+const originalProduct = "2309e810a4c864991751f39ed9aaf08de7260e0d";
+const finalProduct = "c841e8dfdc68ac1f2c88c2a9be5aa05c92a8fd74";
+const modules = new Set();
+const tracking = registerHooks({ load(url, context, nextLoad) {
+  if (url.startsWith("file:")) {
+    const path = relative(root, fileURLToPath(url)).split(sep).join("/");
+    if (path.startsWith("src/")) modules.add(path);
+  }
+  return nextLoad(url, context);
+} });
 const json = path => JSON.parse(readFileSync(resolve(root, path), "utf8"));
 const { updateIndustryDraft, parseIndustryDraftLibrary } = await import(fromRepo("src/studio/industries/draftStorage.ts"));
 const { structuralFormSchema, calculateStructuralForm } = await import(fromRepo(structural + "structuralForm.ts"));
@@ -19,6 +27,11 @@ const { createEmptyConnectionDemandForm } = await import(fromRepo(structural + "
 const { bindConnectionDemand, evaluateConnectionDemand } = await import(fromRepo(structural + "connectionDemand.ts"));
 const { bindFoundationInteraction, checkProjectFoundationInteraction } = await import(fromRepo(structural + "foundationProjectBinding.ts"));
 const { createEmptyConcreteMemberDraft } = await import(fromRepo(structural + "concreteMemberCheck.ts"));
+tracking.deregister();
+for (const source of ["src/studio/industries/draftStorage.ts", structural + "connectionDemand.ts", structural + "foundationProjectBinding.ts"]) assert.ok(modules.has(source), source);
+const inputs = [...modules, "package-lock.json", fixtureRoot + "fixtures.json", fixtureRoot + "project-schedule.json"].sort();
+execFileSync("git", ["ls-files", "--error-unmatch", "--", ...inputs], { cwd: root });
+for (const commit of [originalProduct, finalProduct]) execFileSync("git", ["diff", "--quiet", commit, "--", ...inputs], { cwd: root });
 const projectId = "SYN-CROSS-A", otherProject = "SYN-CROSS-B";
 const fixture = json(fixtureRoot + "fixtures.json").spread;
 const connection = { ...createEmptyConnectionDemandForm(), detailKind: "base-plate", detailId: "SYN-BP1",
@@ -116,4 +129,5 @@ assert.equal(reviewStatus(restored), "reviewed");
 checkResults(restored);
 assert.deepEqual(structuralFormSchema.parse(complete), restored);
 console.log("06 Reopening the exact original bytes restored both original figures without rebinding or rewriting the original.");
-console.log("Validated schedule fingerprint " + pin + " against pinned product source " + baseline + ".");
+console.log("Validated schedule fingerprint " + pin + " at checkout " + execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim() + ".");
+console.log(modules.size + " imported product modules, both synthetic JSON files and the dependency lock match " + originalProduct + " and " + finalProduct + ".");
