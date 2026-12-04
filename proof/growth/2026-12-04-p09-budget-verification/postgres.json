@@ -1,0 +1,117 @@
+{
+  "image": "sha256:b8faeff7712663c2773a190181e1246e37e364b887611c04658c28b44e2408fe",
+  "postgres": "PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "serverVersionNum": 170011,
+  "transport": "loopback wire relay through local Docker exec",
+  "localDockerEngine": true,
+  "internalBridge": true,
+  "cpu": 0.5,
+  "memoryMiB": 256,
+  "containerUser": "postgres",
+  "workerDatabaseSuperuser": false,
+  "activeProvider": "synthetic callback",
+  "migrationRecordedOnce": true,
+  "pools": [
+    103,
+    106
+  ],
+  "blockedAtReserve": [
+    {
+      "pid": 103,
+      "application_name": "p09_http_alpha",
+      "wait_event_type": "Lock",
+      "wait_event": "transactionid"
+    },
+    {
+      "pid": 106,
+      "application_name": "p09_http_beta",
+      "wait_event_type": "Lock",
+      "wait_event": "tuple"
+    }
+  ],
+  "winner": "pg-alpha",
+  "refused": {
+    "status": 429,
+    "code": "rate-limited",
+    "requestId": "pg-beta",
+    "dispatches": 0
+  },
+  "duplicateWhileHeld": {
+    "status": 409,
+    "code": "busy",
+    "requestId": "pg-alpha",
+    "dispatches": 0
+  },
+  "missing": {
+    "status": 200,
+    "code": "ok",
+    "requestId": "pg-alpha",
+    "dispatches": 1,
+    "actual": null,
+    "nominal": 2
+  },
+  "postgresRestarted": true,
+  "requestWorkersRestarted": true,
+  "reopenedIdenticalLedger": true,
+  "retry": {
+    "status": 409,
+    "code": "busy",
+    "requestId": "pg-alpha",
+    "dispatches": 0
+  },
+  "exhausted": {
+    "status": 429,
+    "code": "rate-limited",
+    "requestId": "pg-beta",
+    "dispatches": 0
+  },
+  "lateSettlementActual": 0,
+  "zero": {
+    "status": 200,
+    "code": "ok",
+    "requestId": "pg-beta",
+    "dispatches": 1,
+    "actual": 0,
+    "nominal": 2
+  },
+  "over": {
+    "status": 200,
+    "code": "ok",
+    "requestId": "pg-over",
+    "dispatches": 1,
+    "actual": 3.5,
+    "nominal": 2
+  },
+  "capped": {
+    "status": 429,
+    "code": "rate-limited",
+    "requestId": "pg-final",
+    "dispatches": 0
+  },
+  "final": {
+    "accounted": 3.5,
+    "rows": [
+      {
+        "key": "050913517c42fe2f6096f8023a5de3a00f237f833bf4287f579f01cc308310a9",
+        "nominal": 2,
+        "actual": 3.5
+      },
+      {
+        "key": "8bb9f9186d390099c66952c04f03581f4c06b2d38e2f90c9bcef98d500a0a95a",
+        "nominal": 2,
+        "actual": 0
+      },
+      {
+        "key": "e29636e7b208b50bcda7439489b20fe58936dad0d8a61c28819b2a5adfd451dd",
+        "nominal": 2,
+        "actual": 0
+      }
+    ]
+  },
+  "cleanup": {
+    "containerAbsent": true,
+    "networkAbsent": true,
+    "volumeAbsent": true,
+    "workersExited": true
+  }
+}

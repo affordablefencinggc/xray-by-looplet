@@ -10,7 +10,9 @@ Run the green Windows Job with a new evidence directory. The runner starts Node 
 python proof/growth/2026-12-04-p09-budget-verification/run-capped.py <new-local-evidence-directory>
 ```
 
-P-09 remains partial. These results cover one shared embedded SQL service and a single cumulative provider account. Hosted PostgreSQL pooling, multiple database connections, real credentials and charges, operator reconciliation tooling and the native client remain outside this checkpoint. [Exact integrated output](http-sql.json)
+An additional local PostgreSQL 17.11 replay observed both production HTTP workers waiting in the actual database reservation function before a two-credit race was released. It used the real deploy migrator, default HTTP factory and production connection pool. The ledger survived a PostgreSQL restart and two fresh request workers. [Distinct-session replay and cleanup](steps/SC-03-postgres.md)
+
+P-09 remains partial. The two SQL checks cover a single cumulative provider account. Hosted services, actual supplier charges, operator reconciliation tooling and the native client remain outside this checkpoint. [Embedded SQL output](http-sql.json) / [Local PostgreSQL output](postgres.json)
 
 The Estimate form blocked submissions after a confirmed unavailable status and after a non-retryable refusal with unchanged inputs. A deliberate manual retry after a retryable failure or a field edit got a fresh ID. Two immediate form events produced one outstanding request. The component check passed five of five expectations. Its product commit preserves all eight HTTP/SQL blobs recorded in the earlier gate. [Before and after component checks](steps/SC-02-estimate.md)
 
