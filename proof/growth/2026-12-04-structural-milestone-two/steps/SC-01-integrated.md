@@ -10,7 +10,7 @@ Open **Estimate > Industry worksheets > Structural** and choose **Section revisi
 
 ## Browser and project storage
 
-The audit set up a separate synthetic browser project for each viewport. It stored and hash-checked the actual 2,131-byte PDF, linked its registration to revision R2, and saved the project. It navigated to each study and reopened the project. The three results and the saved draft bytes were identical after each reload. A second read-only PDF read in each reopened project reproduced the same SHA-256 digest. The hash and the signed discrepancies were visible in the comparison. The Studio preview continued to show the active sample while the comparison used the other registered drawing.
+The audit set up a separate synthetic browser project for each viewport. It stored and hash-checked the actual 2,131-byte PDF, linked its registration to revision R2, and saved the project. It navigated to each study and reopened the project. The three results and the saved draft bytes were identical after each reload. The audit harness called the production read-only PDF reader in each reopened project and reproduced the same SHA-256 digest. The worksheet itself matches the registered issue and the project's document metadata to the saved transcription. The hash and the signed discrepancies were visible in the comparison. The Studio preview continued to show the active sample while the comparison used the other registered drawing.
 
 | View | Direct inspection |
 | --- | --- |

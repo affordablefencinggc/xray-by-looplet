@@ -1,6 +1,6 @@
 # Structural studies on the December continuation
 
-Starting product tree `c7a37e11e5704ef73d882e97471206d68740a714`. The December chief order leaves S-05 to S-12 with Codex. Before this change, the Structural worksheet offered member and bar schedules, load combinations and connectivity. No existing entry in this worksheet performed the modal, steel or concrete checks named by S-05 to S-07 or restricted a modal calculation by the selected specialty asset.
+Starting product tree `c7a37e11e5704ef73d882e97471206d68740a714`. The chief's order dated 11 November leaves S-05 to S-12 with Codex. This work resumed on 4 December. Before this change, the Structural worksheet offered member and bar schedules, load combinations and connectivity. No existing entry in this worksheet performed the modal, steel or concrete checks named by S-05 to S-07 or restricted a modal calculation by the selected specialty asset.
 
 | Row | Evidence to collect |
 |---|---|
