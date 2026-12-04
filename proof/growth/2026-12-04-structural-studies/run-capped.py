@@ -22,7 +22,9 @@ allowed = {"SYSTEMROOT","WINDIR","PATH","PATHEXT","COMSPEC","TEMP","TMP","PROGRA
            "LOCALAPPDATA","APPDATA","USERPROFILE","COMPUTERNAME","NUMBER_OF_PROCESSORS","USERDOMAIN","USERNAME","HOMEDRIVE","HOMEPATH"}
 env = {k: v for k,v in os.environ.items() if k.upper() in allowed}
 env.update(NPM_CONFIG_USERCONFIG=str(out/"empty.npmrc"), NPM_CONFIG_UPDATE_NOTIFIER="false", NPM_CONFIG_OFFLINE="true",
-           VITE_DEV_HOST="127.0.0.1", VITE_AUTH_ENABLED="false", XRAY_STRUCTURAL_PROOF_CAPPED="1", NO_COLOR="1")
+           NO_COLOR="1")
+if name == "browser":
+    env.update(VITE_DEV_HOST="127.0.0.1", VITE_AUTH_ENABLED="false", XRAY_STRUCTURAL_PROOF_CAPPED="1")
 (out/"empty.npmrc").touch(exist_ok=True)
 node = Path(shutil.which("node.exe"))
 commands = {
