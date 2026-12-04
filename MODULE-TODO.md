@@ -1,5 +1,7 @@
 # X-Ray module checklist
 
+[Latest local handover and integration steps](MODULE-HANDOVER.md)
+
 Work one requirement at a time. The handoff below records what the team has proved locally. The inventory below it mirrors the [reviewed register](PROFESSIONAL-A-Z-CHECKLIST.md), where each requirement has its full acceptance criteria and evidence.
 
 Each handoff and register group ends with a result and two scores. **Progress** shows completed handoff steps or verified register requirements on a ten-point scale. **DeepSeek review** records the independent reviewer’s score out of ten, its short finding and the evidence it reviewed. Pending means a score is still due.
