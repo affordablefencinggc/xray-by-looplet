@@ -1,0 +1,177 @@
+TAP version 13
+# S-13 deliberately supplied the scale mutation.
+# Subtest: S-13 issued reinforcement drawing comparison
+    # Subtest: recovers the independently known four mark outcomes from the fingerprinted PDF fixture
+    not ok 1 - recovers the independently known four mark outcomes from the fingerprinted PDF fixture
+      ---
+      duration_ms: 17.63
+      type: 'test'
+      location: 'C:\\repos\\xray-engine-codex-t3\\src\\studio\\industries\\structural\\barDrawingComparison.test.ts:36:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+
+          [
+            [
+              'B01',
+        +     'different'
+        -     'matching'
+            ],
+            [
+              'B02',
+              'different'
+            ],
+
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+        0:
+          0: 'B01'
+          1: 'matching'
+        1:
+          0: 'B02'
+          1: 'different'
+        2:
+          0: 'B03'
+          1: 'schedule only'
+        3:
+          0: 'B04'
+          1: 'drawing only'
+      actual:
+        0:
+          0: 'B01'
+          1: 'different'
+        1:
+          0: 'B02'
+          1: 'different'
+        2:
+          0: 'B03'
+          1: 'schedule only'
+        3:
+          0: 'B04'
+          1: 'drawing only'
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t3/src/studio/industries/structural/barDrawingComparison.test.ts:44:12)
+        Test.runInAsyncScope (node:async_hooks:227:14)
+        Test.run (node:internal/test_runner/test:1382:25)
+        Test.start (node:internal/test_runner/test:1242:17)
+        node:internal/test_runner/test:1867:71
+        node:internal/per_context/primordials:504:82
+        new Promise (<anonymous>)
+        new SafePromise (node:internal/per_context/primordials:478:3)
+        node:internal/per_context/primordials:504:9
+        Array.map (<anonymous>)
+      ...
+    # Subtest: uses exact millimetres, including equal, submillimetre and maximum supported dimensions
+    not ok 2 - uses exact millimetres, including equal, submillimetre and maximum supported dimensions
+      ---
+      duration_ms: 4.9882
+      type: 'test'
+      location: 'C:\\repos\\xray-engine-codex-t3\\src\\studio\\industries\\structural\\barDrawingComparison.test.ts:52:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        The expression evaluated to a falsy value:
+
+          assert.ok(result(draft, context).allMatch)
+
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t3/src/studio/industries/structural/barDrawingComparison.test.ts:56:12)
+        Test.runInAsyncScope (node:async_hooks:227:14)
+        Test.run (node:internal/test_runner/test:1382:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+        Test.postRun (node:internal/test_runner/test:1522:19)
+        Test.run (node:internal/test_runner/test:1447:12)
+        async Promise.all (index 0)
+        async Suite.run (node:internal/test_runner/test:1869:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+      ...
+    # Subtest: compares exact trimmed marks independent of row order, including case-sensitive marks
+    not ok 3 - compares exact trimmed marks independent of row order, including case-sensitive marks
+      ---
+      duration_ms: 1.4271
+      type: 'test'
+      location: 'C:\\repos\\xray-engine-codex-t3\\src\\studio\\industries\\structural\\barDrawingComparison.test.ts:67:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        + actual - expected
+
+        + 'different'
+        - 'matching'
+
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'matching'
+      actual: 'different'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t3/src/studio/industries/structural/barDrawingComparison.test.ts:71:12)
+        Test.runInAsyncScope (node:async_hooks:227:14)
+        Test.run (node:internal/test_runner/test:1382:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+        Test.postRun (node:internal/test_runner/test:1522:19)
+        Test.run (node:internal/test_runner/test:1447:12)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:960:7)
+      ...
+    # Subtest: rejects ambiguous marks on either side and any partly filled row
+    ok 4 - rejects ambiguous marks on either side and any partly filled row
+      ---
+      duration_ms: 3.4142
+      type: 'test'
+      ...
+    # Subtest: refuses missing sources, row evidence and invalid units or ranges without a partial total
+    ok 5 - refuses missing sources, row evidence and invalid units or ranges without a partial total
+      ---
+      duration_ms: 7.6511
+      type: 'test'
+      ...
+    # Subtest: requires the pinned active project, unique document, matching bytes and named current revision
+    ok 6 - requires the pinned active project, unique document, matching bytes and named current revision
+      ---
+      duration_ms: 0.9312
+      type: 'test'
+      ...
+    # Subtest: reselects the same issue and keeps each changed or replacement issue's transcription separate
+    ok 7 - reselects the same issue and keeps each changed or replacement issue's transcription separate
+      ---
+      duration_ms: 1.2239
+      type: 'test'
+      ...
+    # Subtest: reopens complete independent schedule and drawing sources in the normal project slot
+    ok 8 - reopens complete independent schedule and drawing sources in the normal project slot
+      ---
+      duration_ms: 3.7693
+      type: 'test'
+      ...
+    # Subtest: preserves unfinished independent drafts and refuses corrupt selections and foreign pins
+    ok 9 - preserves unfinished independent drafts and refuses corrupt selections and foreign pins
+      ---
+      duration_ms: 1.5311
+      type: 'test'
+      ...
+    1..9
+not ok 1 - S-13 issued reinforcement drawing comparison
+  ---
+  duration_ms: 44.6914
+  type: 'suite'
+  location: 'C:\\repos\\xray-engine-codex-t3\\src\\studio\\industries\\structural\\barDrawingComparison.test.ts:35:1'
+  failureType: 'subtestsFailed'
+  error: '3 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 9
+# suites 1
+# pass 6
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 469.1631

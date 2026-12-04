@@ -1,0 +1,71 @@
+TAP version 13
+# Subtest: S-13 issued reinforcement drawing comparison
+    # Subtest: recovers the independently known four mark outcomes from the fingerprinted PDF fixture
+    ok 1 - recovers the independently known four mark outcomes from the fingerprinted PDF fixture
+      ---
+      duration_ms: 11.9313
+      type: 'test'
+      ...
+    # Subtest: uses exact millimetres, including equal, submillimetre and maximum supported dimensions
+    ok 2 - uses exact millimetres, including equal, submillimetre and maximum supported dimensions
+      ---
+      duration_ms: 1.8979
+      type: 'test'
+      ...
+    # Subtest: compares exact trimmed marks independent of row order, including case-sensitive marks
+    ok 3 - compares exact trimmed marks independent of row order, including case-sensitive marks
+      ---
+      duration_ms: 1.3143
+      type: 'test'
+      ...
+    # Subtest: rejects ambiguous marks on either side and any partly filled row
+    ok 4 - rejects ambiguous marks on either side and any partly filled row
+      ---
+      duration_ms: 2.0999
+      type: 'test'
+      ...
+    # Subtest: refuses missing sources, row evidence and invalid units or ranges without a partial total
+    ok 5 - refuses missing sources, row evidence and invalid units or ranges without a partial total
+      ---
+      duration_ms: 3.1822
+      type: 'test'
+      ...
+    # Subtest: requires the pinned active project, unique document, matching bytes and named current revision
+    ok 6 - requires the pinned active project, unique document, matching bytes and named current revision
+      ---
+      duration_ms: 0.9679
+      type: 'test'
+      ...
+    # Subtest: reselects the same issue and keeps each changed or replacement issue's transcription separate
+    ok 7 - reselects the same issue and keeps each changed or replacement issue's transcription separate
+      ---
+      duration_ms: 1.0233
+      type: 'test'
+      ...
+    # Subtest: reopens complete independent schedule and drawing sources in the normal project slot
+    ok 8 - reopens complete independent schedule and drawing sources in the normal project slot
+      ---
+      duration_ms: 3.2231
+      type: 'test'
+      ...
+    # Subtest: preserves unfinished independent drafts and refuses corrupt selections and foreign pins
+    ok 9 - preserves unfinished independent drafts and refuses corrupt selections and foreign pins
+      ---
+      duration_ms: 2.1256
+      type: 'test'
+      ...
+    1..9
+ok 1 - S-13 issued reinforcement drawing comparison
+  ---
+  duration_ms: 29.9782
+  type: 'suite'
+  ...
+1..1
+# tests 9
+# suites 1
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 363.0665
