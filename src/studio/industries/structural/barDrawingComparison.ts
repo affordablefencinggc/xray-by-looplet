@@ -66,14 +66,14 @@ export function selectBarDrawingIssue(draft: BarDrawingComparisonDraft, document
 }
 
 function whole(raw: string, limit: number, name: string) {
-  const value = raw.trim();
+  const value = raw.trim().replace(/^0+(?=\d)/, "");
   if (!/^\d{1,9}$/.test(value) || Number(value) < 1 || Number(value) > limit) throw Error(name + " must be a positive whole number up to " + limit + ".");
   return Number(value);
 }
 
 // Each length is stored in exact thousandths of a millimetre. No numeric tolerance is assumed.
 function length(raw: string, unit: "m" | "mm", name: string): bigint {
-  const value = raw.trim();
+  const value = raw.trim().replace(/^0+(?=\d)/, "").replace(/(\.\d*?)0+$/, "$1");
   if (!/^(?:\d{1,9}(?:\.\d{0,3})?|\.\d{1,3})$/.test(value)) throw Error("Enter " + name + " in " + unit + " with up to three decimal places.");
   const [integer, fraction = ""] = value.split(".");
   const thousandths = (BigInt(integer || "0") * 1000n + BigInt(fraction.padEnd(3, "0"))) * (unit === "m" ? 1000n : 1n);
@@ -123,6 +123,7 @@ export function compareBarDrawing(input: unknown, context: BarDrawingContext) {
     const scheduleRevision = needed(draft.scheduleRevision, "the schedule revision");
     const selected = draft.activeIndex === null ? null : draft.transcriptions[draft.activeIndex];
     if (!selected) throw Error("Select the current issued drawing to compare.");
+    if (draft.transcriptions.filter(item => sameIssue(item.issue, selected.issue)).length !== 1) throw Error("Multiple transcriptions identify the same drawing issue. Resolve the duplicate before comparing.");
     if (selected.issue.projectId !== context.projectId) throw Error("This transcription belongs to a different project.");
     const live = findCurrent(selected.issue.documentId, context);
     if (!sameIssue(selected.issue, live.issue)) throw Error("The drawing identity, revision or fingerprint has changed. Select the issue and transcribe its rows.");

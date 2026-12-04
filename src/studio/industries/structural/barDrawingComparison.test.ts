@@ -54,6 +54,9 @@ describe("S-13 issued reinforcement drawing comparison", () => {
     context.structuralForm.bars = context.structuralForm.bars.slice(0, 1);
     draft.transcriptions[0].rows = rows.slice(0, 1);
     assert.ok(result(draft, context).allMatch); // 1.005 m is exactly 1005 mm.
+    context.structuralForm.bars[0].count = "000000000004";
+    context.structuralForm.bars[0].cutLength.value = "00000000001.00500";
+    assert.ok(result(draft, context).allMatch);
     rows[0].cutLengthMm = "1005.001";
     assert.deepEqual(result(draft, context).rows[0].changes, [{ field: "cut length", delta: "0.001", unit: "mm" }]);
     context.structuralForm.bars[0].cutLength.value = "100000";
@@ -177,6 +180,7 @@ describe("S-13 issued reinforcement drawing comparison", () => {
     refuses({ ...draft, activeIndex: 10 }, context, /Select/);
     refuses({ ...draft, activeIndex: -1 }, context, /could not be read/);
     refuses({ ...draft, field: "bad" }, context, /could not be read/);
+    refuses({ ...draft, transcriptions: [...draft.transcriptions, ...draft.transcriptions] }, context, /Multiple transcriptions/);
     draft.transcriptions[0].issue.drawingId = "unrelated";
     refuses(draft, context, /identity/);
   });
