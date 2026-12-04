@@ -17,6 +17,11 @@ function observed<T>(operation: () => T) {
 }
 export function StructuralSectionRevisionPanel({ value, sections, projectId, onChange, disabled = false }: Props) {
   const prefix = useId(), [message, setMessage] = useState("");
+  if (value.projectId && value.projectId !== projectId) {
+    return <section data-section-revision-library aria-label="Section revision library">
+      <h3>Section revision library</h3><p role="alert">These section revisions belong to another project.</p>
+    </section>;
+  }
   const selected = value.entries.find(record => sectionRevisionKey(record) === value.selectedKey);
   const preview = selected ? observed(() => previewSectionRevision(selected)) : null;
   const targetId = value.targetSectionId.trim();
@@ -31,7 +36,13 @@ export function StructuralSectionRevisionPanel({ value, sections, projectId, onC
   function apply() {
     const result = observed(() => applySectionRevision(value, sections, projectId));
     setMessage(result.error);
-    if (result.value) onChange(result.value.library, result.value.sections);
+    if (!result.value) return;
+    const before = sections.find(section => section.sectionId.trim() === targetId)?.massKgPerM;
+    const after = result.value.sections.find(section => section.sectionId.trim() === targetId)?.massKgPerM;
+    if (before && (before.value.trim() || before.sourceReference.trim()) &&
+        (before.value !== after?.value || before.sourceReference !== after?.sourceReference) &&
+        !window.confirm("Replace the existing mass and source for section " + targetId + " with this revision?")) return;
+    onChange(result.value.library, result.value.sections);
   }
   return <section className="industry-form" data-section-revision-library aria-label="Section revision library">
     <h3>Section revision library</h3>
