@@ -1,0 +1,5 @@
+# S-12 register proposal
+
+The shared register currently records an unchecked gap. This paragraph is part of the [two-lot handoff](../2026-12-04-structural-register-audit/REGISTER-TEXT.md#s-12).
+
+Update 2026-12-04 (codex-a, CX-A; this row stays partial; Jev review pending; S-12). The modal solver checks asset type before reading numerical inputs. Its supported fixed-base one- or two-storey shear-building model produced modes. The gate refused bridge, tank, tower, other specialty, blank and unknown selections. Widening the gate to every nonempty string failed the expected tests. Specialist solvers, independent validation for those assets and qualified engineering review remain open. Code commit `311161631ed606b7faba98b9299ccf06a9bcdb45`. Code: `src/studio/industries/structural/structuralSolverScope.ts`; `src/studio/industries/structural/structuralSolverScope.test.ts`; `src/studio/industries/structural/modalStudy.ts`; `src/studio/industries/structural/StructuralModalStudyPanel.tsx`. Proof: `proof/growth/2026-12-04-structural-studies/steps/S-12.md`.
