@@ -1,0 +1,194 @@
+TAP version 13
+# Subtest: the submitted JSON includes the trimmed regional text, supplied country, supplier and limit
+ok 1 - the submitted JSON includes the trimmed regional text, supplied country, supplier and limit
+  ---
+  duration_ms: 5.7026
+  type: 'test'
+  ...
+# Subtest: older reply with only a similarly named competitor keeps its recorded metadata and shows zero links
+not ok 2 - older reply with only a similarly named competitor keeps its recorded metadata and shows zero links
+  ---
+  duration_ms: 5.0904
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-coverage-review\\src\\studio\\procurement\\supplierResearchFilters.test.ts:42:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + [
+    +   {
+    +     title: 'Different supplier',
+    +     url: 'https://supplier.example.com.rival.example.com/parts/B'
+    +   }
+    + ]
+    - []
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      url: 'https://supplier.example.com.rival.example.com/parts/B'
+      title: 'Different supplier'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-coverage-review/src/studio/procurement/supplierResearchFilters.test.ts:46:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: a mixed reply retains the legitimate supplier link without changing usage, timestamps or provider warning
+not ok 3 - a mixed reply retains the legitimate supplier link without changing usage, timestamps or provider warning
+  ---
+  duration_ms: 0.9417
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-coverage-review\\src\\studio\\procurement\\supplierResearchFilters.test.ts:52:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+        {
+    +     title: 'Different supplier',
+    +     url: 'https://supplier.example.com.rival.example.com/parts/B'
+    +   },
+    +   {
+          description: '  Synthetic entry  ',
+          title: 'Fixture A',
+          url: 'https://catalogue.supplier.example.com/parts/A'
+        }
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      url: 'https://catalogue.supplier.example.com/parts/A'
+      title: 'Fixture A'
+      description: '  Synthetic entry  '
+  actual:
+    0:
+      url: 'https://supplier.example.com.rival.example.com/parts/B'
+      title: 'Different supplier'
+    1:
+      url: 'https://catalogue.supplier.example.com/parts/A'
+      title: 'Fixture A'
+      description: '  Synthetic entry  '
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-coverage-review/src/studio/procurement/supplierResearchFilters.test.ts:56:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: a bounded search counts outside links anywhere in the returned page and never fills beyond the requested limit
+not ok 4 - a bounded search counts outside links anywhere in the returned page and never fills beyond the requested limit
+  ---
+  duration_ms: 0.6673
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-coverage-review\\src\\studio\\procurement\\supplierResearchFilters.test.ts:61:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    0 !== 2
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-coverage-review/src/studio/procurement/supplierResearchFilters.test.ts:65:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: normal scoped, empty and old unrestricted responses pass through unchanged
+ok 5 - normal scoped, empty and old unrestricted responses pass through unchanged
+  ---
+  duration_ms: 0.682
+  type: 'test'
+  ...
+# Subtest: exclusion is respected and replies from before an edited retry cannot reappear
+not ok 6 - exclusion is respected and replies from before an edited retry cannot reappear
+  ---
+  duration_ms: 0.7548
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-coverage-review\\src\\studio\\procurement\\supplierResearchFilters.test.ts:83:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    0 !== 1
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-coverage-review/src/studio/procurement/supplierResearchFilters.test.ts:90:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: empty or whitespace-only optional filters are omitted without changing the search country
+ok 7 - empty or whitespace-only optional filters are omitted without changing the search country
+  ---
+  duration_ms: 0.3573
+  type: 'test'
+  ...
+# Subtest: location uses the service's 120-character boundary and keeps punctuation and interior spaces
+ok 8 - location uses the service's 120-character boundary and keeps punctuation and interior spaces
+  ---
+  duration_ms: 0.9556
+  type: 'test'
+  ...
+# Subtest: invalid supplier or empty query is rejected before a request can be sent
+ok 9 - invalid supplier or empty query is rejected before a request can be sent
+  ---
+  duration_ms: 0.5027
+  type: 'test'
+  ...
+# Subtest: edits to each effective field are distinguished from the submitted search
+ok 10 - edits to each effective field are distinguished from the submitted search
+  ---
+  duration_ms: 0.4651
+  type: 'test'
+  ...
+# Subtest: a retry captures the current fields under a fresh ID and keeps the earlier attempt intact
+ok 11 - a retry captures the current fields under a fresh ID and keeps the earlier attempt intact
+  ---
+  duration_ms: 0.4822
+  type: 'test'
+  ...
+# Subtest: a successful reply must echo the submitted identity and filters, including a real blank search
+ok 12 - a successful reply must echo the submitted identity and filters, including a real blank search
+  ---
+  duration_ms: 0.3591
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 8
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 354.0241
