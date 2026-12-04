@@ -1,0 +1,84 @@
+{
+  "startedUtc": "2026-12-04T05:11:20.223Z",
+  "origin": "http://127.0.0.1:8154",
+  "checkout": "C:\\repos\\xray-engine-codex-t1",
+  "checks": [
+    {
+      "method": "GET",
+      "path": "/api/pricing-research",
+      "status": 200,
+      "cacheControl": "no-store",
+      "publicStatus": {
+        "provider": "Firecrawl",
+        "configured": false,
+        "available": false,
+        "message": "Supplier research provider not configured. Set FIRECRAWL_API_KEY and XRAY_PRICING_RESEARCH_WEB_ENABLED=true on the server to enable bounded searches."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/pricing-research",
+      "invalidInput": {
+        "requestId": "p09-preview-invalid",
+        "projectId": "synthetic-preview",
+        "query": "fixture bracket",
+        "country": "AU",
+        "limit": 0
+      },
+      "status": 400,
+      "cacheControl": "no-store",
+      "failure": {
+        "schema": "xray.pricing-research/v1",
+        "requestId": "p09-preview-invalid",
+        "code": "invalid-request",
+        "message": "Supplier research request rejected: limit: Too small: expected number to be >=1.",
+        "retryable": false,
+        "startedAt": "2026-12-04T05:11:20.434Z",
+        "finishedAt": "2026-12-04T05:11:20.436Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/favicon.svg",
+      "status": 200,
+      "bytes": 492,
+      "sha256": "7b3b437f4ddbe62b5de9b87c6a1dbf7faa6dda698bdb333184466e7ba3bbf7f7"
+    }
+  ],
+  "checkoutCommit": "18f6edc76752e98565e937ba04acfa53a06c2a0d",
+  "artifact": {
+    "builtUtc": "2026-12-04T05:10:21.551Z",
+    "buildSourceCommit": "18f6edc76752e98565e937ba04acfa53a06c2a0d",
+    "fileSha256": {
+      "scripts/preview-built.mjs": "19728f34587e761ad2f8c5c17a1616f6f487283f9cb9ca06b06608113f10b66d",
+      ".vercel/output/functions/__server.func/index.mjs": "29954e31ac0c487a59b81a9a18c55afcbd3d3d1b597e40fd1342c814de59605d",
+      ".vercel/output/nitro.json": "493634b2590879244948c8fd61e19e13a00b5688ac972ea6b70ea70ec2d4d408",
+      ".vercel/output/functions/__server.func/_ssr/pricingResearch-CVQfKTLN.mjs": "64c07cda5d44cac8b45eb93e9f50cd37b9c17169b8048f904a08a35f422695c0",
+      ".vercel/output/functions/__server.func/_ssr/pricingResearchHttp.server-Bt17cbwX.mjs": "c0850b937d3a08050d5af91d25dacb0fe808f7e1e93d31d6dbcbb4f704280685"
+    },
+    "buildResourceSha256": "af8f4abbdba5f7d9e2d82477ab763fc1320cc67a8c3864012c77bec1947f72ce"
+  },
+  "childEnvironmentNames": [
+    "NODE_ENV",
+    "PREVIEW_HOST",
+    "PREVIEW_PORT",
+    "SystemRoot",
+    "TEMP",
+    "TMP",
+    "TMPDIR",
+    "WINDIR"
+  ],
+  "process": {
+    "pid": 57004,
+    "executable": "C:\\Program Files\\nodejs\\node.exe",
+    "argument": "scripts/preview-built.mjs",
+    "createdUtc": "2026-12-04T05:11:20.281Z",
+    "code": null,
+    "signal": "SIGTERM",
+    "closed": true,
+    "portReleased": true,
+    "endedUtc": "2026-12-04T05:11:20.456Z"
+  },
+  "finishedUtc": "2026-12-04T05:11:20.456Z",
+  "passed": true
+}
