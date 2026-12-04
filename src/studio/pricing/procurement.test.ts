@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { appendPriceBookRevision, emptyPriceBookLibrary, parsePriceBookLibrary, priceBookLibrarySchema, type PriceImport } from "./priceBooks.ts";
 import { checkProductMatch, compareRfqOffers, formatMinor, lineAmountMinor, orderTotalMinor, type Rfq } from "./procurement.ts";
-import { acceptProductMatch, addRequestedItem, addRfqOffer, approveAlternative, approvePurchaseOrder, cleanAttributes, createPurchaseOrder, issuePurchaseOrder, prepareRfq, previewProductMatch, purchaseOrderText, removeProductMatch, removePurchaseOrder, removeRequestedItem, removeRfqOffer, rfqText, setPurchaseOrderQuantities } from "./procurementActions.ts";
+import { acceptProductMatch, addRequestedItem, addRfqOffer, approveAlternative, approvePurchaseOrder, cleanAttributes, createPurchaseOrder, issuePurchaseOrder, prepareRfq, previewProductMatch, purchaseOrderText, rejectAlternative, removeProductMatch, removePurchaseOrder, removeRequestedItem, removeRfqOffer, rfqText, setPurchaseOrderQuantities } from "./procurementActions.ts";
 
 /** Synthetic procurement fixture: invented supplier, products and ids only. */
 const bookId = "00000000-0000-4000-8000-0000000000b1", itemId = "00000000-0000-4000-8000-0000000000c1", matchId = "00000000-0000-4000-8000-0000000000d1";
@@ -270,4 +270,53 @@ test("P-12: quantities cannot exceed what is still to order, and a product that 
   assert.throws(() => draft(library, "Supplier B", "1", "", "00000000-0000-4000-8000-0000000000f3", "po-001"), /own identity and number/);
   assert.throws(() => approvePurchaseOrder(draft(offers()), orderId, " "), /who approved/);
   assert.throws(() => removeRfqOffer(draft(offers()), rfqId, offerId(offers(), "Supplier B")), /offer no longer exists/);
+});
+
+test("P-13 -> P-12: approved alternatives carry original spec and decision into purchase orders, and rejected/removed alternatives are logged", () => {
+  const c350 = { ...POST, grade: "C350" };
+  let library = offers();
+  // Supplier C offers C350 for the C450 post. Without an approved alternative, ordering is refused.
+  assert.throws(() => draft(library, "Supplier C", "24", ""), /does not meet the request, so it cannot be ordered/);
+
+  // Log a rejected alternative first (no match created; decision retained in alternativeDecisions).
+  const rejectId = "00000000-0000-4000-8000-0000000000e1";
+  library = rejectAlternative(library, { itemId, bookId, bookRevision: 1, sourceLine: 3, offered: c350 }, { reason: "Wind zone requires C450", decidedBy: "Structural engineer" }, () => rejectId, now);
+  assert.equal(library.procurement!.matches.length, 0);
+  assert.equal(library.procurement!.alternativeDecisions!.length, 1);
+  assert.deepEqual(
+    [library.procurement!.alternativeDecisions![0].outcome, library.procurement!.alternativeDecisions![0].original.grade, library.procurement!.alternativeDecisions![0].offered.grade],
+    ["rejected", "C450", "C350"],
+  );
+
+  // Approve C350 as an alternative, then carry it explicitly into a purchase order from Supplier C's offer.
+  library = approveAlternative(library, { itemId, bookId, bookRevision: 1, sourceLine: 3, offered: c350 }, { reason: "Engineer approved C350 for sheltered boundary", approvedBy: "Chief engineer" }, "Estimator", () => matchId, now, "3 days");
+  library = createPurchaseOrder(library, {
+    number: "PO-ALT-1",
+    rfqId,
+    offerId: offerId(library, "Supplier C"),
+    createdBy: "Estimator",
+    lines: [{ itemId, quantity: "24", substitutionMatchId: matchId }],
+  }, () => orderId, now);
+  library = approvePurchaseOrder(library, orderId, "Project manager", now);
+  library = issuePurchaseOrder(library, orderId, "Buyer", now);
+
+  const reloaded = parsePriceBookLibrary(JSON.stringify(library), "job-p04");
+  const po = reloaded.procurement!.orders![0];
+  assert.equal(po.lines[0].substitution?.matchId, matchId);
+  assert.equal(po.lines[0].substitution?.original.grade, "C450");
+  assert.equal(po.lines[0].substitution?.offered.grade, "C350");
+  assert.equal(po.lines[0].substitution?.approvedBy, "Chief engineer");
+  const printed = purchaseOrderText(po, "AUD");
+  assert.match(printed, /Approved alternative by Chief engineer: requested Grade C450.*supplied Grade C350.*sheltered boundary/);
+
+  // Referenced approved alternative cannot be deleted while an order cites it.
+  assert.throws(() => removeProductMatch(reloaded, matchId), /referenced by a purchase order/);
+
+  // Removing an unreferenced approved alternative with a reason appends a "removed" decision entry.
+  let unreferenced = approveAlternative(offers(), { itemId, bookId, bookRevision: 1, sourceLine: 3, offered: c350 }, { reason: "Temporary substitute", approvedBy: "Engineer" }, "Estimator", () => matchId, now);
+  const removedLogId = "00000000-0000-4000-8000-0000000000e2";
+  unreferenced = removeProductMatch(unreferenced, matchId, { reason: "C450 back in stock", removedBy: "Buyer" }, () => removedLogId, now);
+  assert.equal(unreferenced.procurement!.matches.length, 0);
+  assert.equal(unreferenced.procurement!.alternativeDecisions!.length, 1);
+  assert.deepEqual([unreferenced.procurement!.alternativeDecisions![0].outcome, unreferenced.procurement!.alternativeDecisions![0].matchId], ["removed", matchId]);
 });

@@ -95,13 +95,31 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 
 **DeepSeek review** · Pending / 10
 
-## One module ahead · P-13 Lead times, alternates and substitutions
+## Current module · P-13 Lead times, alternates and substitutions
 
-**Partial. Mapped one module ahead.** Approved alternatives already retain original spec, reason, approver, date and lead time (`41d0c9612`, `326315199`); the remaining local gaps are carrying approved alternatives into purchase orders (P-12) and logging rejected/removed alternatives.
+**Partial. Approved-alternative PO carry-through and rejected/removed decision log implemented and verified locally (17/17 procurement tests, `tsc --noEmit` exit 0); UI controls and chief register review remain.**
 
 - [x] **Planner** — Map entry point (`src/studio/pricing/procurement.ts`, `procurementActions.ts`, `procurement.test.ts`) and acceptance cases: (1) an approved alternative carries its original spec + substitution record into a purchase order when ordered, (2) an unapproved mismatch is still refused from orders, (3) rejected/removed alternatives are appended to an immutable decision log.
-- [ ] **Implementer** — Add approved-alternative order linkage and rejected/removed alternative decision logging in `procurement.ts` / `procurementActions.ts`.
-- [ ] **Checker** — Run `procurement.test.ts` and `tsc --noEmit` verifying both positive and refusal cases.
+- [x] **Implementer** — Added `orderSubstitutionSchema`, `alternativeDecisionSchema`, `rejectAlternative`, explicit `substitutionMatchId` on `createPurchaseOrder`, PO-reference deletion protection, and substitution details on `purchaseOrderText`.
+- [x] **Checker** — Verified 17/17 tests in `src/studio/pricing/procurement.test.ts` and `tsc --noEmit` (exit 0). [P-13 proof](proof/growth/2026-12-05-p13-alternates-po/steps/P-13.md)
+- [x] **Repairer → same checker** — No failures on first pass; all 17 tests and TypeScript check passed cleanly. [P-13 proof](proof/growth/2026-12-05-p13-alternates-po/steps/P-13.md)
+- [x] **Local shipper** — Committed locally on `feature/p09-local-queue-dec04` with proof record and updated checklist. [P-13 proof](proof/growth/2026-12-05-p13-alternates-po/steps/P-13.md)
+
+**Result** · Approved alternatives carry their original specification, supplied specification, reason and approver into issued purchase orders and survive reload; unapproved mismatches stay refused, and rejected/removed alternatives are logged (17/17 tests, `tsc --noEmit` exit 0). [P-13 proof](proof/growth/2026-12-05-p13-alternates-po/steps/P-13.md)
+
+<br>
+
+**Handoff progress** · 10.0 / 10 · 5 of 5 steps complete.
+
+**DeepSeek review** · Pending / 10
+
+## One module ahead · P-12 Purchase orders and approvals
+
+**Partial. Mapped one module ahead.** Core PO creation, approval withdrawal on quantity edit, and immutable issuance are already proved (`14edad08b`); the remaining local gaps are delivery details and approval spend limits.
+
+- [x] **Planner** — Map entry point (`src/studio/pricing/procurement.ts`, `procurementActions.ts`, `procurement.test.ts`) and acceptance cases: (1) optional delivery details (site address, required-by date, contact/instructions) carried onto issued PO and PO text without breaking existing POs, (2) optional approver spend limit enforced so an approver cannot approve an order whose exact integer-cent total exceeds their stated limit, (3) stored orders re-validate delivery/limit invariants on reload.
+- [ ] **Implementer** — Add optional delivery details and approver spend-limit enforcement to `procurement.ts` / `procurementActions.ts`.
+- [ ] **Checker** — Verify `procurement.test.ts` and `tsc --noEmit` covering delivery persistence, spend-limit refusal, exact-boundary approval, and backward compatibility.
 - [ ] **Repairer → same checker** — Fix any failure and recheck.
 - [ ] **Local shipper** — Commit locally with proof record and refresh `MODULE-TODO.md`.
 
@@ -589,13 +607,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 **Result** · 1 of 14 verified. 13 open (2 dependency-blocked, 11 partial).
 
-**Work recorded** · P-09 Windows credential rotation and pre-reservation tenant auth (51/51 tests), P-10 three-case response-body cancellation/retry fix (14/14 tests), P-06 quoted-only imported/typed price-book rates (86/86 tests), and P-08/P-07 review-before-apply with URL/timestamp/currency provenance (48/48 tests) all passed locally. [P-09](proof/growth/2026-12-05-p09-tenant-auth/steps/P-09.md) · [P-10](proof/growth/2026-12-04-p10-response-body-cancel/steps/P-10.md) · [P-06](proof/growth/2026-12-05-p06-quoted-only-rates/steps/P-06.md) · [P-08](proof/growth/2026-12-05-p08-review-before-apply/steps/P-08.md)
+**Work recorded** · P-09 Windows credential rotation and pre-reservation tenant auth (51/51 tests), P-10 three-case response-body cancellation/retry fix (14/14 tests), P-06 quoted-only imported/typed price-book rates (86/86 tests), P-08/P-07 review-before-apply with URL/timestamp/currency provenance (48/48 tests), and P-13 approved-alternative PO carry-through + rejection log (17/17 tests) all passed locally. [P-09](proof/growth/2026-12-05-p09-tenant-auth/steps/P-09.md) · [P-10](proof/growth/2026-12-04-p10-response-body-cancel/steps/P-10.md) · [P-06](proof/growth/2026-12-05-p06-quoted-only-rates/steps/P-06.md) · [P-08](proof/growth/2026-12-05-p08-review-before-apply/steps/P-08.md) · [P-13](proof/growth/2026-12-05-p13-alternates-po/steps/P-13.md)
 
 <br>
 
 **Verified coverage** · 0.7 / 10
 
-<!-- deepseek:P:019631f30fb4 -->
+<!-- deepseek:P:134f5324b76e -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:P -->
 

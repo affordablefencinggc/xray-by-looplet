@@ -66,10 +66,44 @@ function addMatch(library: PriceBookLibrary, input: MatchInput, matchedBy: strin
   });
 }
 
-export function removeProductMatch(library: PriceBookLibrary, matchId: string): PriceBookLibrary {
+/** P-13: record a rejected alternative without matching it to the item, keeping the original requirement and decision. */
+export function rejectAlternative(library: PriceBookLibrary, input: MatchInput, decision: { reason: string; decidedBy: string }, makeId = () => crypto.randomUUID(), now = new Date().toISOString()): PriceBookLibrary {
+  const check = previewProductMatch(library, input);
+  const refusal = alternativeRefusal(check);
+  if (refusal) throw Error(`${check.rateDescription} cannot be recorded as a rejected alternative for ${check.description}. ${refusal}`);
+  if (!decision.reason.trim()) throw Error("Enter why this alternative was rejected.");
+  if (!decision.decidedBy.trim()) throw Error("Enter who rejected this alternative.");
+  const item = library.procurement!.items.find(i => i.id === input.itemId)!;
+  return withProcurement(library, p => ({
+    ...p,
+    alternativeDecisions: [
+      ...(p.alternativeDecisions ?? []),
+      {
+        id: makeId(), itemId: input.itemId, bookId: input.bookId, bookRevision: input.bookRevision, sourceLine: input.sourceLine,
+        outcome: "rejected" as const, original: item.attributes, offered: procurementAttributesSchema.parse(input.offered),
+        reason: decision.reason.trim(), decidedBy: decision.decidedBy.trim(), decidedAt: now,
+      },
+    ],
+  }));
+}
+
+export function removeProductMatch(library: PriceBookLibrary, matchId: string, removal?: { reason: string; removedBy: string }, makeId = () => crypto.randomUUID(), now = new Date().toISOString()): PriceBookLibrary {
   return withProcurement(library, p => {
-    if (!p.matches.some(m => m.id === matchId)) throw Error("That product match no longer exists.");
-    return { ...p, matches: p.matches.filter(m => m.id !== matchId) };
+    const existing = p.matches.find(m => m.id === matchId);
+    if (!existing) throw Error("That product match no longer exists.");
+    const usedInOrder = (p.orders ?? []).some(o => o.lines.some(l => l.substitution?.matchId === matchId));
+    if (usedInOrder) throw Error("This approved alternative is referenced by a purchase order and cannot be removed.");
+    const nextDecisions = existing.substitution && removal
+      ? [
+          ...(p.alternativeDecisions ?? []),
+          {
+            id: makeId(), itemId: existing.itemId, bookId: existing.bookId, bookRevision: existing.bookRevision, sourceLine: existing.sourceLine,
+            outcome: "removed" as const, original: existing.substitution.original, offered: existing.offered,
+            reason: removal.reason.trim(), decidedBy: removal.removedBy.trim(), decidedAt: now, matchId: existing.id,
+          },
+        ]
+      : p.alternativeDecisions;
+    return { ...p, matches: p.matches.filter(m => m.id !== matchId), ...(nextDecisions ? { alternativeDecisions: nextDecisions } : {}) };
   });
 }
 
@@ -125,19 +159,35 @@ export function rfqText(rfq: Rfq): string {
   ].join(nl);
 }
 
-/** P-12: a draft purchase order from one offer. Each line takes the offer's rate and the RFQ's description and unit; only the
- * quantity is chosen, and it cannot exceed what is still to order. */
-export function createPurchaseOrder(library: PriceBookLibrary, input: { number: string; rfqId: string; offerId: string; lines: { itemId: string; quantity: string }[]; createdBy: string },
+/** P-12 / P-13: a draft purchase order from one offer. Each line takes the offer's rate and the RFQ's description and unit;
+ * an approved alternative can be carried explicitly via substitutionMatchId while preserving the original specification and decision. */
+export function createPurchaseOrder(library: PriceBookLibrary, input: { number: string; rfqId: string; offerId: string; lines: { itemId: string; quantity: string; substitutionMatchId?: string }[]; createdBy: string },
   makeId: () => string = () => crypto.randomUUID(), now = new Date().toISOString()): PriceBookLibrary {
   const rfq = library.procurement?.rfqs?.find(r => r.id === input.rfqId), offer = rfq?.offers.find(o => o.id === input.offerId);
   if (!rfq || !offer) throw Error("Choose an offer to order from.");
   const chosen = input.lines.filter(l => l.quantity.trim());
   if (!chosen.length) throw Error("Enter a quantity for at least one line.");
-  const lines = chosen.map(l => { const asked = rfq.lines.find(a => a.itemId === l.itemId), quoted = offer.lines.find(q => q.itemId === l.itemId);
+  const matches = library.procurement?.matches ?? [];
+  const lines = chosen.map(l => {
+    const asked = rfq.lines.find(a => a.itemId === l.itemId), quoted = offer.lines.find(q => q.itemId === l.itemId);
     if (!asked || !quoted) throw Error("That line was not priced in this offer.");
-    return { itemId: asked.itemId, description: asked.description, quantity: l.quantity.trim(), unit: asked.unit, rate: quoted.rate }; });
+    let substitution: PurchaseOrder["lines"][number]["substitution"];
+    if (l.substitutionMatchId) {
+      const approved = matches.find(m => m.id === l.substitutionMatchId && m.itemId === asked.itemId && m.substitution);
+      if (!approved?.substitution) throw Error("Choose an existing approved alternative for this item.");
+      substitution = {
+        matchId: approved.id,
+        original: approved.substitution.original,
+        offered: approved.offered,
+        reason: approved.substitution.reason,
+        approvedBy: approved.substitution.approvedBy,
+        approvedAt: approved.substitution.approvedAt,
+      };
+    }
+    return { itemId: asked.itemId, description: asked.description, quantity: l.quantity.trim(), unit: asked.unit, rate: quoted.rate, ...(substitution ? { substitution } : {}) };
+  });
   const order = purchaseOrderSchema.parse({ id: makeId(), number: input.number, rfqId: rfq.id, offerId: offer.id, supplier: offer.supplier, lines, createdAt: now, createdBy: input.createdBy });
-  const problems = orderLineProblems(order, library.procurement?.rfqs ?? [], library.procurement?.orders ?? []);
+  const problems = orderLineProblems(order, library.procurement?.rfqs ?? [], library.procurement?.orders ?? [], true, matches);
   if (problems.length) throw Error(problems.join(" "));
   return withProcurement(library, p => ({ ...p, orders: [...(p.orders ?? []), order] }));
 }
@@ -153,7 +203,7 @@ export function setPurchaseOrderQuantities(library: PriceBookLibrary, orderId: s
     const lines = order.lines.map(l => ({ ...l, quantity: (quantities[l.itemId] ?? l.quantity).trim() }));
     const { approval: _approval, ...rest } = order;
     const next = purchaseOrderSchema.parse({ ...rest, lines });
-    const problems = orderLineProblems(next, p.rfqs ?? [], p.orders ?? []);
+    const problems = orderLineProblems(next, p.rfqs ?? [], p.orders ?? [], true, p.matches);
     if (problems.length) throw Error(problems.join(" "));
     return replaceOrder(p, next);
   });
@@ -166,7 +216,7 @@ export function approvePurchaseOrder(library: PriceBookLibrary, orderId: string,
     const order = findOrder(p, orderId);
     if (order.issue) throw Error(`${order.number} is already issued.`);
     if (order.approval) throw Error(`${order.number} is already approved.`);
-    const problems = orderLineProblems(order, p.rfqs ?? [], p.orders ?? []);
+    const problems = orderLineProblems(order, p.rfqs ?? [], p.orders ?? [], true, p.matches);
     if (problems.length) throw Error(problems.join(" "));
     return replaceOrder(p, { ...order, approval: { approvedBy: approvedBy.trim(), approvedAt: now, lines: order.lines } });
   });
@@ -195,6 +245,11 @@ export function removePurchaseOrder(library: PriceBookLibrary, orderId: string):
 export function purchaseOrderText(order: PurchaseOrder, currency: string): string {
   const nl = String.fromCharCode(10), money = (minor: bigint) => formatMinor(minor, false);
   return [`Purchase order ${order.number} to ${order.supplier}`, order.issue ? `Issued by ${order.issue.issuedBy} on ${order.issue.issuedAt.slice(0, 10)}; approved by ${order.approval!.approvedBy}.` : "Draft: not issued.", "",
-    ...order.lines.map((l, i) => `${i + 1}. ${l.description}: ${l.quantity} ${l.unit} at ${l.rate} = ${currency} ${money(lineAmountMinor(l.rate, l.quantity))}`),
+    ...order.lines.map((l, i) => {
+      const base = `${i + 1}. ${l.description}: ${l.quantity} ${l.unit} at ${l.rate} = ${currency} ${money(lineAmountMinor(l.rate, l.quantity))}`;
+      if (!l.substitution) return base;
+      const attrs = (a: ProcurementAttributes) => PROCUREMENT_ATTRIBUTES.filter(k => a[k]).map(k => `${PROCUREMENT_ATTRIBUTE_LABELS[k]} ${a[k]}`).join(", ") || "none stated";
+      return `${base} [Approved alternative by ${l.substitution.approvedBy}: requested ${attrs(l.substitution.original)}; supplied ${attrs(l.substitution.offered)}; reason: ${l.substitution.reason}]`;
+    }),
     `Total ${currency} ${money(orderTotalMinor(order))}`].join(nl);
 }
