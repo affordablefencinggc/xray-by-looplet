@@ -1,0 +1,162 @@
+TAP version 13
+# Subtest: selected supplier branches use exact hostname labels, or descendants of the explicitly selected branch
+not ok 1 - selected supplier branches use exact hostname labels, or descendants of the explicitly selected branch
+  ---
+  duration_ms: 9.6832
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\src\\studio\\procurement\\supplierCandidateScope.test.ts:15:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+    +   'https://supplier-a.example/root',
+        'https://shop.supplier-a.example/shop',
+        'https://north.shop.supplier-a.example/north'
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'https://shop.supplier-a.example/shop'
+    1: 'https://north.shop.supplier-a.example/north'
+  actual:
+    0: 'https://supplier-a.example/root'
+    1: 'https://shop.supplier-a.example/shop'
+    2: 'https://north.shop.supplier-a.example/north'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/src/studio/procurement/supplierCandidateScope.test.ts:18:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.start (node:internal/test_runner/test:1242:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: multiple included suppliers retain provider order and excluded branches leave other suppliers available
+not ok 2 - multiple included suppliers retain provider order and excluded branches leave other suppliers available
+  ---
+  duration_ms: 2.6226
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\src\\studio\\procurement\\supplierCandidateScope.test.ts:23:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+        'https://regional.supplier-b.example/first',
+    +   'https://unrelated.example/other',
+        'https://supplier-a.example/second',
+    -   'https://branch.supplier-a.example/third'
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'https://regional.supplier-b.example/first'
+    1: 'https://supplier-a.example/second'
+    2: 'https://branch.supplier-a.example/third'
+  actual:
+    0: 'https://regional.supplier-b.example/first'
+    1: 'https://unrelated.example/other'
+    2: 'https://supplier-a.example/second'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/src/studio/procurement/supplierCandidateScope.test.ts:25:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: a scoped search deduplicates equivalent HTTPS catalogue URLs but preserves path, query and fragment variants
+not ok 3 - a scoped search deduplicates equivalent HTTPS catalogue URLs but preserves path, query and fragment variants
+  ---
+  duration_ms: 5.0988
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\src\\studio\\procurement\\supplierCandidateScope.test.ts:31:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+        'https://SUPPLIER-A.EXAMPLE:443/panel?colour=red',
+    +   'https://supplier-a.example/panel?colour=red',
+        'https://supplier-a.example/panel?colour=blue',
+        'https://supplier-a.example/panel?colour=blue#long',
+        'https://supplier-a.example/Panel?colour=blue'
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'https://SUPPLIER-A.EXAMPLE:443/panel?colour=red'
+    1: 'https://supplier-a.example/panel?colour=blue'
+    2: 'https://supplier-a.example/panel?colour=blue#long'
+    3: 'https://supplier-a.example/Panel?colour=blue'
+  actual:
+    0: 'https://SUPPLIER-A.EXAMPLE:443/panel?colour=red'
+    1: 'https://supplier-a.example/panel?colour=red'
+    2: 'https://supplier-a.example/panel?colour=blue'
+    3: 'https://supplier-a.example/panel?colour=blue#long'
+    4: 'https://supplier-a.example/Panel?colour=blue'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/src/studio/procurement/supplierCandidateScope.test.ts:36:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: an unfiltered query retains original URL text, exact-string duplicate counting, first title and limits
+ok 4 - an unfiltered query retains original URL text, exact-string duplicate counting, first title and limits
+  ---
+  duration_ms: 1.9588
+  type: 'test'
+  ...
+# Subtest: missing or unusable catalogue links do not take a result slot or count as an unrelated supplier
+not ok 5 - missing or unusable catalogue links do not take a result slot or count as an unrelated supplier
+  ---
+  duration_ms: 3.625
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\src\\studio\\procurement\\supplierCandidateScope.test.ts:49:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+    +   'https://supplier-b.example/other'
+    -   'https://supplier-a.example/last'
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'https://supplier-a.example/last'
+  actual:
+    0: 'https://supplier-b.example/other'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/src/studio/procurement/supplierCandidateScope.test.ts:53:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 1
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 635.1145
