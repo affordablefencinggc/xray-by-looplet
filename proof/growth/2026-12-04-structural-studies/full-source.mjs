@@ -16,12 +16,18 @@ const expected = new Set(["modalStudy", "steelMemberCheck", "concreteMemberCheck
   "sectionRevisionLibrary", "loadContributions", "barDrawingComparison"].map(name => folder + "/" + name + ".test.ts"));
 assert.ok(additions.every(file => expected.has(file)), "Unexpected structural test manifest difference");
 const procurementGate = process.argv[2];
-if (["--p02", "--p04", "--p05"].includes(procurementGate)) {
+if (["--p02", "--p04", "--p05", "--p09"].includes(procurementGate)) {
   const procurement = ["supplierCandidateScope", "supplierResearchFilters"];
   if (procurementGate !== "--p02") procurement.push("acceptedMatchPricing");
-  if (procurementGate === "--p05") procurement.push("typedRateConditions");
+  if (["--p05", "--p09"].includes(procurementGate)) procurement.push("typedRateConditions");
   for (const name of procurement) {
     const file = "src/studio/procurement/" + name + ".test.ts";
+    if (!listed.includes(file)) additions.push(file);
+  }
+}
+if (procurementGate === "--p09") {
+  for (const name of ["pricingResearchBudgetStore", "pricingResearchBudget", "pricingResearchHttp"]) {
+    const file = "src/lib/" + name + ".test.ts";
     if (!listed.includes(file)) additions.push(file);
   }
 }
