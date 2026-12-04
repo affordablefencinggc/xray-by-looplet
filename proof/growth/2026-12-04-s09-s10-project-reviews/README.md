@@ -2,7 +2,9 @@
 
 Two numerical records share one structural schedule review. Existing integration tests cover partially entered specialist drafts and the schedule fingerprint. This check exercises two complete stored bindings together and verifies which figures survive independent edits.
 
-The pinned combined code is `2309e810a4c864991751f39ed9aaf08de7260e0d`. The harness uses the [synthetic project schedule](../2026-12-04-s10-foundation-interaction/project-schedule.json) and [spread footing case](../2026-12-04-s10-foundation-interaction/fixtures.json). It records a named local review, binds a supplied 400 kN connection demand and a 400 kN foundation service load, and serializes the complete structural slot. It reopens each input through `parseIndustryDraftLibrary` and `structuralFormSchema`, the production parser used by the structural draft host.
+The first run used `2309e810a4c864991751f39ed9aaf08de7260e0d`. All seven paths also passed on the final product checkout `c841e8dfdc68ac1f2c88c2a9be5aa05c92a8fd74` after the settlement location and styling changes. The final harness records the actual 19 production modules loaded by Node and checks those files, both synthetic fixtures and the dependency lock against both snapshots. The schedule fingerprint was `2138aa456a9aa743` in both executions. [First run](verification.log) / [Final run](verification-final.log)
+
+The harness records a named local review, binds a supplied 400 kN connection demand and a 400 kN foundation service load, and serializes the complete structural slot. It reopens each input through `parseIndustryDraftLibrary` and `structuralFormSchema`, the production parser used by the structural draft host. [Synthetic project schedule](../2026-12-04-s10-foundation-interaction/project-schedule.json) / [Spread footing case](../2026-12-04-s10-foundation-interaction/fixtures.json)
 
 | Change after both links were stored | Project schedule review | Connection demand | Foundation results |
 | --- | --- | --- | --- |
@@ -14,7 +16,7 @@ The pinned combined code is `2309e810a4c864991751f39ed9aaf08de7260e0d`. The harn
 | Open from another project | Library refuses the original envelope | Runtime refuses the old link | Runtime refuses the old link |
 | Reopen original bytes in the original project | Original review current | Original 400 kN restored | Original 100 kPa and 10 mm restored |
 
-Run the following at the checkout root. [Executed output](verification.log) · [Reproduction script](verify.mjs)
+Run the check at the checkout root. [Reproduction script](verify.mjs)
 
 ```powershell
 node --experimental-strip-types proof/growth/2026-12-04-s09-s10-project-reviews/verify.mjs
