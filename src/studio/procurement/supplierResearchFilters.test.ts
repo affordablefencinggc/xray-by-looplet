@@ -43,6 +43,7 @@ test("older reply with only a similarly named competitor keeps its recorded meta
   const request = submit();
   const reply = serviceReply(request, [otherPage]);
   const checked = prepareSupplierResearchResult(request, reply);
+  assert.deepEqual(checked?.result.candidates, []);
   assert.equal(checked?.outsideScope, 1);
   assert.deepEqual(checked.result, { ...reply, candidates: [] });
   assert.deepEqual(reply.candidates, [otherPage]);
@@ -52,6 +53,7 @@ test("a mixed reply retains the legitimate supplier link without changing usage,
   const request = submit();
   const reply = serviceReply(request, [otherPage, supplierPage]);
   const checked = prepareSupplierResearchResult(request, reply);
+  assert.deepEqual(checked?.result.candidates, [supplierPage]);
   assert.equal(checked?.outsideScope, 1);
   assert.deepEqual(checked.result, { ...reply, candidates: [supplierPage] });
 });

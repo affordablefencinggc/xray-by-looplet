@@ -1,0 +1,154 @@
+TAP version 13
+# Subtest: request schema applies defaults, trims and bounds every field
+ok 1 - request schema applies defaults, trims and bounds every field
+  ---
+  duration_ms: 7.2839
+  type: 'test'
+  ...
+# Subtest: include and exclude domain filters are mutually exclusive
+ok 2 - include and exclude domain filters are mutually exclusive
+  ---
+  duration_ms: 0.922
+  type: 'test'
+  ...
+# Subtest: public HTTPS validator rejects unsafe hosts, schemes, credentials and ports
+ok 3 - public HTTPS validator rejects unsafe hosts, schemes, credentials and ports
+  ---
+  duration_ms: 2.2684
+  type: 'test'
+  ...
+# Subtest: credit estimate is two per started ten results and refuses nonsense limits
+ok 4 - credit estimate is two per started ten results and refuses nonsense limits
+  ---
+  duration_ms: 0.2373
+  type: 'test'
+  ...
+# Subtest: result and failure schemas bound candidates and enumerate failure codes
+ok 5 - result and failure schemas bound candidates and enumerate failure codes
+  ---
+  duration_ms: 5.4846
+  type: 'test'
+  ...
+# Subtest: display summary reports query, country, timestamp, count and reported credits
+ok 6 - display summary reports query, country, timestamp, count and reported credits
+  ---
+  duration_ms: 1.2184
+  type: 'test'
+  ...
+# Subtest: display summary names the supplier filter when the result carries include-only domains
+ok 7 - display summary names the supplier filter when the result carries include-only domains
+  ---
+  duration_ms: 0.621
+  type: 'test'
+  ...
+# Subtest: selected supplier branches use exact hostname labels, or descendants of the explicitly selected branch
+ok 8 - selected supplier branches use exact hostname labels, or descendants of the explicitly selected branch
+  ---
+  duration_ms: 5.3342
+  type: 'test'
+  ...
+# Subtest: multiple included suppliers retain provider order and excluded branches leave other suppliers available
+ok 9 - multiple included suppliers retain provider order and excluded branches leave other suppliers available
+  ---
+  duration_ms: 1.2375
+  type: 'test'
+  ...
+# Subtest: a scoped search deduplicates equivalent HTTPS catalogue URLs but preserves path, query and fragment variants
+ok 10 - a scoped search deduplicates equivalent HTTPS catalogue URLs but preserves path, query and fragment variants
+  ---
+  duration_ms: 0.6753
+  type: 'test'
+  ...
+# Subtest: an unfiltered query retains original URL text, exact-string duplicate counting, first title and limits
+ok 11 - an unfiltered query retains original URL text, exact-string duplicate counting, first title and limits
+  ---
+  duration_ms: 0.7034
+  type: 'test'
+  ...
+# Subtest: missing or unusable catalogue links do not take a result slot or count as an unrelated supplier
+ok 12 - missing or unusable catalogue links do not take a result slot or count as an unrelated supplier
+  ---
+  duration_ms: 0.9458
+  type: 'test'
+  ...
+# Subtest: the submitted JSON includes the trimmed regional text, supplied country, supplier and limit
+ok 13 - the submitted JSON includes the trimmed regional text, supplied country, supplier and limit
+  ---
+  duration_ms: 5.3142
+  type: 'test'
+  ...
+# Subtest: older reply with only a similarly named competitor keeps its recorded metadata and shows zero links
+ok 14 - older reply with only a similarly named competitor keeps its recorded metadata and shows zero links
+  ---
+  duration_ms: 4.2239
+  type: 'test'
+  ...
+# Subtest: a mixed reply retains the legitimate supplier link without changing usage, timestamps or provider warning
+ok 15 - a mixed reply retains the legitimate supplier link without changing usage, timestamps or provider warning
+  ---
+  duration_ms: 0.8423
+  type: 'test'
+  ...
+# Subtest: a bounded search counts outside links anywhere in the returned page and never fills beyond the requested limit
+ok 16 - a bounded search counts outside links anywhere in the returned page and never fills beyond the requested limit
+  ---
+  duration_ms: 0.5552
+  type: 'test'
+  ...
+# Subtest: normal scoped, empty and old unrestricted responses pass through unchanged
+ok 17 - normal scoped, empty and old unrestricted responses pass through unchanged
+  ---
+  duration_ms: 0.6941
+  type: 'test'
+  ...
+# Subtest: exclusion is respected and replies from before an edited retry cannot reappear
+ok 18 - exclusion is respected and replies from before an edited retry cannot reappear
+  ---
+  duration_ms: 0.8637
+  type: 'test'
+  ...
+# Subtest: empty or whitespace-only optional filters are omitted without changing the search country
+ok 19 - empty or whitespace-only optional filters are omitted without changing the search country
+  ---
+  duration_ms: 0.5857
+  type: 'test'
+  ...
+# Subtest: location uses the service's 120-character boundary and keeps punctuation and interior spaces
+ok 20 - location uses the service's 120-character boundary and keeps punctuation and interior spaces
+  ---
+  duration_ms: 1.1231
+  type: 'test'
+  ...
+# Subtest: invalid supplier or empty query is rejected before a request can be sent
+ok 21 - invalid supplier or empty query is rejected before a request can be sent
+  ---
+  duration_ms: 0.7287
+  type: 'test'
+  ...
+# Subtest: edits to each effective field are distinguished from the submitted search
+ok 22 - edits to each effective field are distinguished from the submitted search
+  ---
+  duration_ms: 0.4498
+  type: 'test'
+  ...
+# Subtest: a retry captures the current fields under a fresh ID and keeps the earlier attempt intact
+ok 23 - a retry captures the current fields under a fresh ID and keeps the earlier attempt intact
+  ---
+  duration_ms: 0.2663
+  type: 'test'
+  ...
+# Subtest: a successful reply must echo the submitted identity and filters, including a real blank search
+ok 24 - a successful reply must echo the submitted identity and filters, including a real blank search
+  ---
+  duration_ms: 0.2253
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 358.535
