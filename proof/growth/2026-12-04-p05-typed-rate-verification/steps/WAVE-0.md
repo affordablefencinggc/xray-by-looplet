@@ -1,0 +1,9 @@
+# Independent check of P-05 estimator-typed rate conditions
+
+The chief assigns P-05 to CX-D in Part 2. The register at line 363 records optional conditions on imported rates, with estimator-typed rates still open. The public quote PDF and researched-rate adoption are outside this check.
+
+The clean pre-feature source for this verification is `15c90eee5e380bdc990ba9c2d6c469079864608c`, with the coordinator's capped P-05 dispatch. `typedRate.ts` is Git blob `38dde1080f5040208ec14453d3f24ca57a4dfc47`, `TypedRateForm.tsx` is `21597784a8b0d2b14f9a36b796370e6c0aca6c44`. The typed writer currently hashes three CSV columns, maps just description/unit/rate and reuses a rate when description, unit, rate, currency and tax match. The library and revision exports already have optional condition columns. The stock worksheet card suppresses condition text for typed records.
+
+The independent fixture prices three cleats at AUD 12.50 each, tax extra, for AUD 37.50. The unchanged legacy CSV has 49 UTF-8 bytes and SHA-256 `717efe00ef6b3843cc74851a03b948629d75142ad8e204839f32a61bb8286fd9`. An imported supplier fixture has a pack size and delivery, with stock left unstated. The first typed change adds a comma-bearing pack and collection terms. The second changes only stock to a quoted phrase. The amount must stay 37.50 while the two new source revisions remain independently identifiable.
+
+Predicted failures before implementation are lost supplied typed terms, unchanged source bytes despite those terms, and reuse of the prior revision after a conditions-only change. Blank or absent terms must keep the original CSV bytes, hash and export columns. Fresh storage reads and both CSV exports must agree with the source revision pinned to each line. Browser inspection will open the ordinary Estimate form and stored catalogue row from an isolated seed, with no save clicks or form edits.

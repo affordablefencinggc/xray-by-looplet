@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: P-05 an imported row keeps supplied pack and delivery, missing stock, own tax, and matching source bytes through a fresh store
+ok 1 - P-05 an imported row keeps supplied pack and delivery, missing stock, own tax, and matching source bytes through a fresh store
+  ---
+  duration_ms: 115.7022
+  type: 'test'
+  ...
+# Subtest: P-05 missing, empty and whitespace-only typed terms preserve the historical 49-byte CSV, hash and column map
+ok 2 - P-05 missing, empty and whitespace-only typed terms preserve the historical 49-byte CSV, hash and column map
+  ---
+  duration_ms: 74.9873
+  type: 'test'
+  ...
+# Subtest: P-05 supplied estimator terms have independently predicted quoted source bytes and preserve unstated fields
+ok 3 - P-05 supplied estimator terms have independently predicted quoted source bytes and preserve unstated fields
+  ---
+  duration_ms: 1.8412
+  type: 'test'
+  ...
+# Subtest: P-05 a changed stock phrase alone advances the source revision, an unchanged phrase reuses it, and each price reopens at its original amount
+ok 4 - P-05 a changed stock phrase alone advances the source revision, an unchanged phrase reuses it, and each price reopens at its original amount
+  ---
+  duration_ms: 8.2195
+  type: 'test'
+  ...
+# Subtest: P-05 independent CSV readback and worksheet table retain the actual terms by revision for imported, legacy and newly typed lines
+ok 5 - P-05 independent CSV readback and worksheet table retain the actual terms by revision for imported, legacy and newly typed lines
+  ---
+  duration_ms: 213.5297
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 724.888
