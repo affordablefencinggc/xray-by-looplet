@@ -27,7 +27,7 @@ env.update(NPM_CONFIG_USERCONFIG=str(out/"empty.npmrc"), NPM_CONFIG_UPDATE_NOTIF
 node = Path(shutil.which("node.exe"))
 commands = {
     "browser": [str(node), str(base/"browser.mjs"), str(out)],
-    "source": [str(node), "scripts/run-src-tests.mjs"],
+    "source": [str(node), str(base/"full-source.mjs")],
     "types": [str(node), "node_modules/typescript/bin/tsc", "--noEmit"],
     "build": [str(node), str(node.parent/"node_modules/npm/bin/npm-cli.js"), "run", "build"],
 }

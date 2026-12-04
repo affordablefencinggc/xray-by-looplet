@@ -100,6 +100,18 @@ async function normal(device, width, height) {
     for (const item of cases) await inspect(page, item, device, "normal Studio after reload");
     assert.equal(await page.evaluate(key => localStorage.getItem(key), key), raw, "Auditing changed the draft");
     report.observations.push({ mode: "normal Studio", device, storedBytesUnchangedAfterReload: true });
+    if (device === "desktop") {
+      await page.evaluate(skill + "; window.__mva.topLevel(false);");
+      for (const child of ["phone", "tablet"]) {
+        await page.evaluate(child => window.__mva[child](), child);
+        const frame = page.locator("iframe").last().contentFrame();
+        const notice = frame.getByRole("button", { name: /take over session/i });
+        await notice.waitFor({ state: "visible", timeout: 25000 });
+        report.observations.push({ mode: "simultaneous normal Studio", device: child, secondWindowReadOnly: true });
+        await screenshot(session, "studio-with-" + child + ".png");
+      }
+      await page.evaluate(() => window.__mva.close());
+    }
   } catch (error) {
     report.diagnostic = await page.locator('[data-draft-industry="structural"]').first().evaluate(element => ({
       text: element.innerText.slice(0, 1100), selects: [...element.querySelectorAll("select")].map(control => control.outerHTML.slice(0, 180)),
@@ -138,7 +150,20 @@ async function framed(asset) {
 }
 
 try {
-  server = await createServer({ server: { host: "127.0.0.1", port: 8147, strictPort: true },
+  const fixturePath = new URL(fixtureURL).pathname;
+  const fixtureHtml = await readFile(new URL("./view.html", import.meta.url), "utf8");
+  server = await createServer({ plugins: [{ name: "read-only-structural-fixture", enforce: "pre",
+    configureServer(vite) {
+      vite.middlewares.use(async (req, res, next) => {
+        if (req.url?.split("?")[0] !== fixturePath) return next();
+        try {
+          const html = await vite.transformIndexHtml(fixturePath, fixtureHtml);
+          res.setHeader("Content-Type", "text/html; charset=utf-8");
+          res.end(html);
+        } catch (error) { next(error); }
+      });
+    },
+  }], server: { host: "127.0.0.1", port: 8147, strictPort: true },
     cacheDir: path.resolve("node_modules/.vite-structural-dec04"), clearScreen: false });
   await server.listen();
   chrome = await chromium.launchServer({ channel: "chrome", headless: true,
