@@ -41,12 +41,16 @@ export function acceptedMatchPriceInUse(library: PriceState, itemId: string): bo
 
 /** The host schema checks the match's grade, size, finish and unit against its saved request and source. */
 export function acceptedMatchPriceIssues(library: PriceState): string[] {
-  const linked = retainedLines(library).filter(line => line.acceptedMatch);
+  const retained = retainedLines(library);
+  const linked = retained.filter(line => line.acceptedMatch);
   if (!linked.length) return [];
   const matches = new Map(library.procurement?.matches.map(match => [match.id, match]));
   const items = new Map(library.procurement?.items.map(item => [item.id, item]));
   const pricedItems = new Set<string>();
   const issues: string[] = [];
+  const linkedIds = new Set(linked.map(line => line.id));
+  if (retained.filter(line => linkedIds.has(line.id)).length !== linkedIds.size)
+    issues.push("A matched price needs a unique line identity across the worksheet and its removal history.");
   for (const line of linked) {
     const { itemId, matchId } = line.acceptedMatch!;
     if (pricedItems.has(itemId)) issues.push("A requested item already has a priced or restorable line for its full quantity.");

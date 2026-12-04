@@ -1,0 +1,196 @@
+{
+  "node": "v24.19.0",
+  "productCommit": "cd870794152f52474ee42a4497fb9ffcf723bb65",
+  "checks": [
+    {
+      "label": "Host on disk and adjacent suites",
+      "args": [
+        "--test",
+        "--test-reporter=tap",
+        "src/studio/pricing/procurement.test.ts",
+        "src/studio/pricing/priceBooks.test.ts",
+        "src/studio/pricing/priceBookApply.test.ts",
+        "src/studio/pricing/projectDuplicatePriceBooks.test.ts",
+        "src/studio/procurement/acceptedMatchPricing.test.ts"
+      ],
+      "exit": 0,
+      "tests": 71,
+      "pass": 71,
+      "fail": 0,
+      "skipped": 0,
+      "failedChecks": [],
+      "tapSha256": "c266f45ea12e52e3f080f1acec2bbfb73df36a8f8991fac7fe2e519e14655437"
+    },
+    {
+      "label": "Host on disk and desired storage behaviour",
+      "args": [
+        "--test",
+        "--test-reporter=tap",
+        "./proof/growth/2026-12-04-p04-accepted-match-pricing/worksheet-contract.test.mjs"
+      ],
+      "exit": 1,
+      "tests": 7,
+      "pass": 1,
+      "fail": 6,
+      "skipped": 0,
+      "failedChecks": [
+        "P-04 real store and project copy retain the explicit West and East matches even when request, unit and catalogue amounts coincide",
+        "P-04 refused variants, alternative approval, wrong or duplicate linked quantities cannot enter the ordinary library reader",
+        "P-04 real save keeps an existing line's exact accepted identity and original checker while allowing intentional line removal",
+        "P-04 same-stock revision apply skips the accepted rate, moves an ordinary neighbour and can undo its change",
+        "P-04 bulk remove and historical undo preserve the link and refuse deletion of a still-restorable match",
+        "P-04 decimal midpoint survives the common save and reload path"
+      ],
+      "tapSha256": "c4fb5ef0c3fb29e5748b7edec62568dfbdce2b4b2b8239e51281e1ae00b952e7"
+    },
+    {
+      "label": "Proposed host and ordinary storage contracts plus adjacent suites",
+      "args": [
+        "--import",
+        "./proof/growth/2026-12-04-p04-accepted-match-pricing/register-worksheet.mjs",
+        "--test",
+        "--test-reporter=tap",
+        "src/studio/pricing/procurement.test.ts",
+        "src/studio/pricing/priceBooks.test.ts",
+        "src/studio/pricing/priceBookApply.test.ts",
+        "src/studio/pricing/projectDuplicatePriceBooks.test.ts",
+        "src/studio/procurement/acceptedMatchPricing.test.ts",
+        "./proof/growth/2026-12-04-p04-accepted-match-pricing/worksheet-contract.test.mjs"
+      ],
+      "exit": 0,
+      "tests": 78,
+      "pass": 78,
+      "fail": 0,
+      "skipped": 0,
+      "failedChecks": [],
+      "tapSha256": "409dd7a9bf774a31d587fb8ba599da388090dd753d135d04a9442404d800c272"
+    },
+    {
+      "label": "Deliberate break",
+      "args": [
+        "--import",
+        "./proof/growth/2026-12-04-p04-accepted-match-pricing/register-worksheet.mjs",
+        "--import",
+        "./proof/growth/2026-12-04-p04-accepted-match-pricing/register-break.mjs",
+        "--test",
+        "--test-reporter=tap",
+        "src/studio/procurement/acceptedMatchPricing.test.ts",
+        "./proof/growth/2026-12-04-p04-accepted-match-pricing/worksheet-contract.test.mjs"
+      ],
+      "mutation": "first-match",
+      "exit": 1,
+      "tests": 13,
+      "pass": 6,
+      "fail": 7,
+      "skipped": 0,
+      "failedChecks": [
+        "P-04 real store and project copy retain the explicit West and East matches even when request, unit and catalogue amounts coincide",
+        "P-04 refused variants, alternative approval, wrong or duplicate linked quantities cannot enter the ordinary library reader",
+        "P-04 real save keeps an existing line's exact accepted identity and original checker while allowing intentional line removal",
+        "P-04 same-stock revision apply skips the accepted rate, moves an ordinary neighbour and can undo its change",
+        "P-04 bulk remove and historical undo preserve the link and refuse deletion of a still-restorable match",
+        "P-04 selects the named accepted match among same-source requests and resolves the exact revision",
+        "P-04 admission refuses a missing match, archived book, changed requirement, wrong unit and approved alternative"
+      ],
+      "tapSha256": "8f38e86cf0033c5337ec281366512d8610bb5dcd84f7b47277b89cd6f0c27461"
+    },
+    {
+      "label": "Deliberate break",
+      "args": [
+        "--import",
+        "./proof/growth/2026-12-04-p04-accepted-match-pricing/register-worksheet.mjs",
+        "--import",
+        "./proof/growth/2026-12-04-p04-accepted-match-pricing/register-break.mjs",
+        "--test",
+        "--test-reporter=tap",
+        "src/studio/procurement/acceptedMatchPricing.test.ts",
+        "./proof/growth/2026-12-04-p04-accepted-match-pricing/worksheet-contract.test.mjs"
+      ],
+      "mutation": "omit-identity",
+      "exit": 1,
+      "tests": 13,
+      "pass": 8,
+      "fail": 5,
+      "skipped": 0,
+      "failedChecks": [
+        "P-04 real store and project copy retain the explicit West and East matches even when request, unit and catalogue amounts coincide",
+        "P-04 refused variants, alternative approval, wrong or duplicate linked quantities cannot enter the ordinary library reader",
+        "P-04 real save keeps an existing line's exact accepted identity and original checker while allowing intentional line removal",
+        "P-04 same-stock revision apply skips the accepted rate, moves an ordinary neighbour and can undo its change",
+        "P-04 bulk remove and historical undo preserve the link and refuse deletion of a still-restorable match"
+      ],
+      "tapSha256": "a5e23d35376b7e8854a0b5df49c3aa674c3baf57415125cf47132cc9e2b8ed40"
+    },
+    {
+      "label": "Deliberate break",
+      "args": [
+        "--import",
+        "./proof/growth/2026-12-04-p04-accepted-match-pricing/register-worksheet.mjs",
+        "--import",
+        "./proof/growth/2026-12-04-p04-accepted-match-pricing/register-break.mjs",
+        "--test",
+        "--test-reporter=tap",
+        "src/studio/procurement/acceptedMatchPricing.test.ts",
+        "./proof/growth/2026-12-04-p04-accepted-match-pricing/worksheet-contract.test.mjs"
+      ],
+      "mutation": "skip-relation",
+      "exit": 1,
+      "tests": 13,
+      "pass": 10,
+      "fail": 3,
+      "skipped": 0,
+      "failedChecks": [
+        "P-04 refused variants, alternative approval, wrong or duplicate linked quantities cannot enter the ordinary library reader",
+        "P-04 real save keeps an existing line's exact accepted identity and original checker while allowing intentional line removal",
+        "P-04 bulk remove and historical undo preserve the link and refuse deletion of a still-restorable match"
+      ],
+      "tapSha256": "f1226c2b53f5509331f307dd6c65788f2abfaa596a8adfae4548e09912f7c074"
+    },
+    {
+      "label": "Deliberate break",
+      "args": [
+        "--import",
+        "./proof/growth/2026-12-04-p04-accepted-match-pricing/register-worksheet.mjs",
+        "--import",
+        "./proof/growth/2026-12-04-p04-accepted-match-pricing/register-break.mjs",
+        "--test",
+        "--test-reporter=tap",
+        "src/studio/procurement/acceptedMatchPricing.test.ts",
+        "./proof/growth/2026-12-04-p04-accepted-match-pricing/worksheet-contract.test.mjs"
+      ],
+      "mutation": "allow-reassignment",
+      "exit": 1,
+      "tests": 13,
+      "pass": 12,
+      "fail": 1,
+      "skipped": 0,
+      "failedChecks": [
+        "P-04 real save keeps an existing line's exact accepted identity and original checker while allowing intentional line removal"
+      ],
+      "tapSha256": "af4b9c11681c3e3e7342a5d807043ad757c49c3ed894b1ae324b543754b83e8d"
+    },
+    {
+      "label": "Deliberate break",
+      "args": [
+        "--import",
+        "./proof/growth/2026-12-04-p04-accepted-match-pricing/register-worksheet.mjs",
+        "--import",
+        "./proof/growth/2026-12-04-p04-accepted-match-pricing/register-break.mjs",
+        "--test",
+        "--test-reporter=tap",
+        "src/studio/procurement/acceptedMatchPricing.test.ts",
+        "./proof/growth/2026-12-04-p04-accepted-match-pricing/worksheet-contract.test.mjs"
+      ],
+      "mutation": "reprice-match",
+      "exit": 1,
+      "tests": 13,
+      "pass": 12,
+      "fail": 1,
+      "skipped": 0,
+      "failedChecks": [
+        "P-04 same-stock revision apply skips the accepted rate, moves an ordinary neighbour and can undo its change"
+      ],
+      "tapSha256": "109ebf7dc94cdde45dcee9de76f7497fd78ed864ca08f0f40b68f8a18aa2d249"
+    }
+  ]
+}
