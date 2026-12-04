@@ -7,7 +7,7 @@ const sourceSchema = z.object({ reference: text, revision: text }).strict();
 const loadModel = z.enum(["", "central vertical compression", "equal axial compression", "other"]);
 const pressureBasis = z.enum(["", "gross", "net"]);
 
-export const foundationInteractionDraftSchema = z.object({
+const foundationInputs = z.object({
   family: z.enum(["spread", "pile group"]), unitSystem: z.literal("kN, m², kPa, mm"),
   foundationId: text, memberId: text, loadCase: text, loadSource: sourceSchema, loadChecked: z.boolean(),
   serviceLoadKn: numericText, layoutSource: sourceSchema, groundCondition: text, geotechReport: sourceSchema,
@@ -17,7 +17,14 @@ export const foundationInteractionDraftSchema = z.object({
   settlementLocator: text, settlementLimitLocator: text,
   settlementMethod: z.enum(["", "listed loads only", "linear between listed loads"]),
   lowerLoadKn: numericText, upperLoadKn: numericText, lowerSettlementMm: numericText,
-  upperSettlementMm: numericText, settlementLimitMm: numericText, calculated: z.boolean(),
+  upperSettlementMm: numericText, settlementLimitMm: numericText,
+}).strict();
+const reviewText = z.string().max(1000);
+export const foundationInteractionDraftSchema = foundationInputs.extend({
+  calculated: z.boolean(),
+  // Older supplied-data records can be opened and explicitly linked to a project's reviewed schedule.
+  binding: z.object({ projectId: reviewText, fingerprint: reviewText, reviewer: reviewText, reviewedAt: reviewText,
+    inputs: foundationInputs }).strict().nullable().optional(),
 }).strict();
 
 export type FoundationInteractionDraft = z.infer<typeof foundationInteractionDraftSchema>;
@@ -32,7 +39,7 @@ export function createEmptyFoundationInteractionDraft(): FoundationInteractionDr
     reportFoundationId: "", reportLoadCase: "", loadModel: "", reportModel: "", supportLocator: "",
     loadBasis: "", reportBasis: "", areaM2: "", bearingLimitKpa: "", pileCount: "", layoutPileSpec: "",
     reportPileSpec: "", pileLimitKn: "", settlementLocator: "", settlementLimitLocator: "", settlementMethod: "",
-    lowerLoadKn: "", upperLoadKn: "", lowerSettlementMm: "", upperSettlementMm: "", settlementLimitMm: "", calculated: false,
+    lowerLoadKn: "", upperLoadKn: "", lowerSettlementMm: "", upperSettlementMm: "", settlementLimitMm: "", calculated: false, binding: null,
   };
 }
 

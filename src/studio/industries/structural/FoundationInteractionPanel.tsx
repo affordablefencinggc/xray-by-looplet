@@ -1,8 +1,11 @@
-import { checkFoundationInteraction, type FoundationInteractionDraft } from "./foundationInteraction.ts";
+import type { FoundationInteractionDraft } from "./foundationInteraction.ts";
+import { bindFoundationInteraction, checkProjectFoundationInteraction } from "./foundationProjectBinding.ts";
+import type { StructuralForm } from "./structuralForm.ts";
 import { STRUCTURAL_ESTIMATE_LABEL } from "./structuralPolicy.ts";
 
-type Props = { value: FoundationInteractionDraft; onChange: (next: FoundationInteractionDraft) => void; disabled?: boolean };
-type TextKey = { [K in keyof FoundationInteractionDraft]: string extends FoundationInteractionDraft[K] ? K : never }[keyof FoundationInteractionDraft];
+type Props = { value: FoundationInteractionDraft; onChange: (next: FoundationInteractionDraft) => void; disabled?: boolean;
+  structuralForm: StructuralForm; projectId?: string };
+type TextKey = { [K in keyof FoundationInteractionDraft]-?: string extends FoundationInteractionDraft[K] ? K : never }[keyof FoundationInteractionDraft];
 type ChoiceKey = "family" | "loadModel" | "reportModel" | "loadBasis" | "reportBasis" | "settlementMethod";
 type SourceKey = "loadSource" | "layoutSource" | "geotechReport";
 const models = ["central vertical compression", "equal axial compression", "other"] as const;
@@ -10,12 +13,26 @@ const basis = ["gross", "net"] as const;
 const loadFields: (keyof FoundationInteractionDraft)[] = ["family", "memberId", "foundationId", "loadCase", "serviceLoadKn", "loadSource", "loadModel", "loadBasis"];
 const cite = (source: FoundationInteractionDraft[SourceKey]) => source.reference + " (rev " + source.revision + ")";
 
-export function FoundationInteractionPanel({ value, onChange, disabled = false }: Props) {
-  const result = value.calculated ? checkFoundationInteraction(value) : null;
+export function FoundationInteractionPanel({ value, onChange, disabled = false, projectId, structuralForm }: Props) {
+  const context = { projectId, structuralForm };
+  const result = value.calculated ? checkProjectFoundationInteraction(value, context) : null;
   function edit(patch: Partial<FoundationInteractionDraft>) {
     if (disabled) return;
     const checkAgain = loadFields.some(key => Object.hasOwn(patch, key));
-    onChange({ ...value, ...patch, ...(checkAgain ? { loadChecked: false } : {}), calculated: false });
+    onChange({ ...value, ...patch, ...(checkAgain ? { loadChecked: false } : {}), binding: null, calculated: false });
+  }
+  function bind() {
+    if (disabled) return;
+    const attempt = bindFoundationInteraction(value, context);
+    onChange(attempt.ok ? attempt.value : { ...value, calculated: true, binding: null });
+  }
+  function scheduleField(key: "memberId" | "loadCase", label: string, choices: string[]) {
+    const options = [...new Set(choices.map(entry => entry.trim()).filter(Boolean))];
+    return <label>{label}<select data-s10-field={key} value={value[key]} onChange={event => edit({ [key]: event.target.value })}>
+      <option value="">Select from the project worksheet</option>
+      {value[key] && !options.includes(value[key]) && <option value={value[key]}>{value[key]} (missing from worksheet)</option>}
+      {options.map(entry => <option key={entry} value={entry}>{entry}</option>)}
+    </select></label>;
   }
   function field(key: TextKey, label: string, mode: "text" | "decimal" | "numeric" = "text") {
     return <label>{label}<input value={value[key]} inputMode={mode} maxLength={mode === "text" ? 240 : 32}
@@ -44,11 +61,14 @@ export function FoundationInteractionPanel({ value, onChange, disabled = false }
       <legend>Foundation and checked load</legend>
       <div className="industry-fields">
         {choice("family", "Foundation type", ["spread", "pile group"])}
-        {field("foundationId", "Foundation identifier from load record")}{field("memberId", "Member or support identifier")}
-        {field("loadCase", "Service case from load record")}{field("serviceLoadKn", "Whole-foundation service compression (kN)", "decimal")}
+        {field("foundationId", "Foundation identifier from load record")}
+        {scheduleField("memberId", "Member or support on project schedule", structuralForm.members.map(member => member.memberId))}
+        {scheduleField("loadCase", "Service case on project schedule", structuralForm.loadCases.map(load => load.caseId))}
+        {field("serviceLoadKn", "Whole-foundation service compression (kN)", "decimal")}
         {choice("loadModel", "Load assumption from load record", models)}
       </div>
       {source("loadSource", "Load record")}{source("layoutSource", "Foundation layout")}
+      <p className="industry-note">Use the scheduled force case whose cited record assigns the compression load to this foundation.</p>
       <fieldset>
         <legend>Geotechnical report</legend>
         {source("geotechReport", "Report")}
@@ -80,11 +100,13 @@ export function FoundationInteractionPanel({ value, onChange, disabled = false }
       </fieldset>
       <label><input type="checkbox" checked={value.loadChecked} data-s10-field="loadChecked"
         onChange={event => edit({ loadChecked: event.target.checked })} /> I checked this foundation, member and service load against the cited record.</label>
-      <div className="industry-actions"><button type="button" onClick={() => { if (!disabled) onChange({ ...value, calculated: true }); }}>Check foundation record</button></div>
+      <div className="industry-actions"><button type="button" data-s10-bind onClick={bind}>Check foundation record</button></div>
     </fieldset>
     {result && !result.ok && <p className="industry-error" role="alert">{result.error}</p>}
     {result?.ok && <section className="industry-result" data-s10-result="true" aria-label="Foundation interaction result">
       <h4>{result.record.foundationId} · {result.record.memberId} · {result.record.loadCase}</h4>
+      <p>Project schedule review by {result.link.reviewer} on {result.link.reviewedAt}. Input fingerprint {result.link.fingerprint}.
+        {" "}Member section {result.link.section}. Scheduled load source {result.link.scheduledSource} in {result.link.scheduledUnit}.</p>
       <p>{result.record.label}. Service load from {cite(result.record.loadSource)}. Layout from {cite(result.record.layoutSource)}.</p>
       <p>Geotechnical report {cite(result.record.geotechReport)}. The recorded ground condition is {result.record.groundCondition}.</p>
       <h5>{result.record.support.label}</h5>
