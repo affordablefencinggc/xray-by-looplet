@@ -1,0 +1,56 @@
+{"source":"27d318a32b291725326c0200c417ef31f90eaf33","sourceTree":"63db8a375e9142e5e06f192a99547d96d70d3411","node":"v24.19.0"}
+{"request":"include","country":"NZ","location":"Wellington","included":["north-supply.example"],"excluded":[],"limit":5,"returned":["south-supply.example","north-supply.example"],"kept":["south-supply.example","north-supply.example"],"count":2,"supplier":"north-supply.example","startedAt":"2026-12-04T03:13:24.107Z","finishedAt":"2026-12-04T03:13:24.148Z","summary":"2 source links for \"galvanised angle brackets\" · NZ · Wellington · north-supply.example · 2026-12-04T03:13:24.148Z"}
+FAIL include only one of two ordinary catalogue hosts: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
++   'https://south-supply.example/catalogue/bracket-22',
+    'https://north-supply.example/catalogue/bracket-42'
+  ]
+
+{"request":"before-limit","country":"NZ","location":"Wellington","included":["north-supply.example"],"excluded":[],"limit":1,"returned":["south-supply.example","trade.north-supply.example"],"kept":["south-supply.example"],"count":1,"supplier":"north-supply.example","startedAt":"2026-12-04T03:13:24.154Z","finishedAt":"2026-12-04T03:13:24.164Z","summary":"1 source link for \"galvanised angle brackets\" · NZ · Wellington · north-supply.example · 2026-12-04T03:13:24.164Z"}
+FAIL apply a supplier restriction before truncating to the requested count: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
++   'https://south-supply.example/catalogue/bracket-22'
+-   'https://trade.north-supply.example/catalogue/bracket-19'
+  ]
+
+{"request":"exclude","country":"NZ","location":"Wellington","included":[],"excluded":["south-supply.example"],"limit":5,"returned":["south-supply.example","trade.south-supply.example","trade.north-supply.example","north-supply.example"],"kept":["south-supply.example","trade.south-supply.example","trade.north-supply.example","north-supply.example"],"count":4,"supplier":null,"startedAt":"2026-12-04T03:13:24.165Z","finishedAt":"2026-12-04T03:13:24.179Z","summary":"4 source links for \"galvanised angle brackets\" · NZ · Wellington · 2026-12-04T03:13:24.179Z"}
+FAIL exclude a supplier and its trade subdomain: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
++   'https://south-supply.example/catalogue/bracket-22',
++   'https://trade.south-supply.example/catalogue/bracket-36',
+    'https://trade.north-supply.example/catalogue/bracket-19',
+    'https://north-supply.example/catalogue/bracket-42'
+  ]
+
+{"request":"exclude-summary","country":"NZ","location":"Wellington","included":[],"excluded":["south-supply.example"],"limit":5,"returned":["north-supply.example"],"kept":["north-supply.example"],"count":1,"supplier":null,"startedAt":"2026-12-04T03:13:24.180Z","finishedAt":"2026-12-04T03:13:24.194Z","summary":"1 source link for \"galvanised angle brackets\" · NZ · Wellington · 2026-12-04T03:13:24.194Z"}
+FAIL name the excluded supplier in the completed request summary: Expected values to be strictly equal:
++ actual - expected
+
++ null
+- 'excluding south-supply.example'
+
+{"request":"empty","country":"NZ","location":"Wellington","included":["north-supply.example"],"excluded":[],"limit":5,"returned":["south-supply.example","trade.south-supply.example"],"kept":["south-supply.example","trade.south-supply.example"],"count":2,"supplier":"north-supply.example","startedAt":"2026-12-04T03:13:24.195Z","finishedAt":"2026-12-04T03:13:24.209Z","summary":"2 source links for \"galvanised angle brackets\" · NZ · Wellington · north-supply.example · 2026-12-04T03:13:24.209Z"}
+FAIL keep completed search details when no catalogue matches the supplier: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'https://south-supply.example/catalogue/bracket-22',
++   'https://trade.south-supply.example/catalogue/bracket-36'
++ ]
+- []
+
+{"request":"nz","country":"NZ","location":"Wellington","included":[],"excluded":[],"limit":5,"returned":["south-supply.example","north-supply.example"],"kept":["south-supply.example","north-supply.example"],"count":2,"supplier":null,"startedAt":"2026-12-04T03:13:24.210Z","finishedAt":"2026-12-04T03:13:24.225Z","summary":"2 source links for \"galvanised angle brackets\" · NZ · Wellington · 2026-12-04T03:13:24.225Z"}
+{"request":"au","country":"AU","location":"Hobart","included":[],"excluded":[],"limit":5,"returned":["south-supply.example","north-supply.example"],"kept":["south-supply.example","north-supply.example"],"count":2,"supplier":null,"startedAt":"2026-12-04T03:13:24.226Z","finishedAt":"2026-12-04T03:13:24.241Z","summary":"2 source links for \"galvanised angle brackets\" · AU · Hobart · 2026-12-04T03:13:24.241Z"}
+PASS two different requested regions can return the same two catalogue pages
+{"request":"no-location","country":"NZ","location":null,"included":[],"excluded":[],"limit":5,"returned":["north-supply.example"],"kept":["north-supply.example"],"count":1,"supplier":null,"startedAt":"2026-12-04T03:13:24.242Z","finishedAt":"2026-12-04T03:13:24.256Z","summary":"1 source link for \"galvanised angle brackets\" · NZ · 2026-12-04T03:13:24.256Z"}
+PASS accept an omitted location on an unrestricted search
+PASS read an older completed result with no supplier restriction
+PASS reject an ordinary supplier display name entered in the hostname field
+PASS reject a request that combines include and exclude modes
+{"passed":5,"failed":5,"fixtureCalls":8,"liveAttempts":0}
