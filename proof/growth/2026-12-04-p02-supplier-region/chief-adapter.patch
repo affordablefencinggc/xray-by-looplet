@@ -1,0 +1,48 @@
+--- a/src/lib/pricingResearch.server.ts
++++ b/src/lib/pricingResearch.server.ts
+@@ -1,15 +1,14 @@
+ import { z } from "zod";
++import { selectSupplierCandidates } from "../studio/procurement/supplierCandidateScope.ts";
+ import { containsSecret } from "./secretBoundary.ts";
+ import {
+   estimateSearchCredits,
+-  publicHttpsUrlIssue,
+   pricingResearchFailureSchema,
+   pricingResearchRequestSchema,
+   pricingResearchResultSchema,
+   type PricingResearchFailure,
+   type PricingResearchFailureCode,
+   type PricingResearchResult,
+-  type SupplierCandidate,
+ } from "../studio/pricing/pricingResearch.ts";
+ 
+ /** Fixed upstream. The client never chooses the endpoint, headers or provider options. */
+@@ -200,18 +199,9 @@
+     if (payload.success === false) throw fail(requestId, "upstream-error", startedAt, "The supplier research provider reported an unsuccessful search. No links were kept.", false);
+     // A successful answer must carry the documented data object; a bare { success: true } is not an empty search.
+     if (!payload.data) throw fail(requestId, "invalid-response", startedAt);
+-    const candidates: SupplierCandidate[] = [];
+-    const seen = new Set<string>();
+-    let dropped = 0, duplicates = 0;
+-    for (const hit of payload.data.web ?? []) {
+-      if (candidates.length >= request.limit) break;
+-      if (publicHttpsUrlIssue(hit.url) !== null || hit.url.length > 2048) { dropped++; continue; }
+-      if (seen.has(hit.url)) { duplicates++; continue; }
+-      seen.add(hit.url);
+-      const title = hit.title?.trim().slice(0, 300), description = hit.description?.trim().slice(0, 1000);
+-      candidates.push({ url: hit.url, ...(title ? { title } : {}), ...(description ? { description } : {}) });
+-    }
++    const { candidates, dropped, duplicates, outsideScope } = selectSupplierCandidates(payload.data.web ?? [], request);
+     const warnings = [
++      outsideScope ? `Omitted ${outsideScope} result link${outsideScope === 1 ? "" : "s"} outside the selected supplier filter.` : "",
+       dropped ? `${dropped} result link${dropped === 1 ? " was" : "s were"} dropped because ${dropped === 1 ? "it is" : "they are"} not public HTTPS URLs.` : "",
+       duplicates ? `${duplicates} duplicate link${duplicates === 1 ? " was" : "s were"} collapsed.` : "",
+       payload.warning?.trim() ? `Provider warning: ${payload.warning.trim()}` : "",
+@@ -221,6 +211,7 @@
+       requestId, query: request.query, country: request.country,
+       ...(request.location ? { location: request.location } : {}),
+       ...(request.includeDomains?.length ? { includeDomains: request.includeDomains } : {}),
++      ...(request.excludeDomains?.length ? { excludeDomains: request.excludeDomains } : {}),
+       startedAt, finishedAt, provider: "firecrawl", endpoint: "search", candidates,
+       creditsUsed: typeof payload.creditsUsed === "number" && payload.creditsUsed >= 0 ? payload.creditsUsed : null,
+       nominalCreditEstimate: estimateSearchCredits(request.limit),

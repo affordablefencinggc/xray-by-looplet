@@ -102,6 +102,8 @@ export const pricingResearchResultSchema = z.object({
   location: z.string().max(120).optional(),
   /** The include-only supplier domains the search was restricted to, echoed so a result names its supplier filter. */
   includeDomains: z.array(supplierHostnameSchema).max(PRICING_RESEARCH_MAX_DOMAINS).optional(),
+  /** Omitted by older receipts. An exclude-only search supplies the domains it removed. */
+  excludeDomains: z.array(supplierHostnameSchema).max(PRICING_RESEARCH_MAX_DOMAINS).optional(),
   startedAt: isoTimestamp,
   finishedAt: isoTimestamp,
   provider: z.literal("firecrawl"),
@@ -148,7 +150,8 @@ export type PricingResearchSummary = {
 export function summarisePricingResearch(result: PricingResearchResult): PricingResearchSummary {
   const count = result.candidates.length;
   const creditsReported = result.creditsUsed === null ? "not reported" : `${result.creditsUsed}`;
-  const supplier = result.includeDomains?.length ? result.includeDomains.join(", ") : null;
+  let supplier = result.includeDomains?.join(", ") || null;
+  if (result.excludeDomains?.length) supplier = "excluding " + result.excludeDomains.join(", ");
   return {
     query: result.query, country: result.country, location: result.location ?? null, supplier, timestamp: result.finishedAt, count,
     creditsReported, nominalCreditEstimate: result.nominalCreditEstimate,
