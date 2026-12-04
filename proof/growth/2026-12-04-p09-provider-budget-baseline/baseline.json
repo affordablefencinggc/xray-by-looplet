@@ -1,0 +1,119 @@
+{
+  "product": "4399189a6838e363375cdb4e791fd1b5277ec250",
+  "files": {
+    "src/lib/pricingResearch.server.ts": "eda54419e28e8b5f15c345ba503205d046e4da77",
+    "src/studio/pricing/pricingResearch.ts": "5bcf9c6ea98a0cf9e86ed01e37493b54da41da07",
+    "src/routes/api.pricing-research.ts": "27e5c865bce5c9d84b177c60534f9b2c4a36f580",
+    "src/lib/secretBoundary.ts": "3276f9f27d63dea58a5d3e552709d9ebfac6874f"
+  },
+  "mode": "normal service entry, synthetic fetch injection, independent Node processes",
+  "request": {
+    "projectId": "fixture-p09-duplicate",
+    "requestId": "same-fixture-request",
+    "query": "Fixture catalogue timber",
+    "country": "AU",
+    "limit": 5
+  },
+  "resultAllowance": {
+    "acceptedLimit": 5,
+    "rejectedLimit": 6,
+    "refusal": {
+      "event": "failed",
+      "case": "exceeds-result-limit",
+      "processCalls": 0,
+      "requestId": "same-fixture-request",
+      "failure": "invalid-request",
+      "status": 400,
+      "retryable": false
+    }
+  },
+  "sameProcess": {
+    "first": {
+      "event": "finished",
+      "case": "same-worker-first",
+      "processCalls": 1,
+      "requestId": "same-fixture-request",
+      "query": "Fixture catalogue timber",
+      "providerJobId": "same-worker-first",
+      "creditsUsed": null,
+      "nominalCreditEstimate": 2
+    },
+    "overlappingDuplicate": {
+      "event": "failed",
+      "case": "same-worker-overlap",
+      "processCalls": 1,
+      "requestId": "same-fixture-request",
+      "failure": "busy",
+      "status": 409,
+      "retryable": true
+    },
+    "overlappingDifferentId": {
+      "event": "failed",
+      "case": "same-worker-other-id",
+      "processCalls": 1,
+      "requestId": "different-fixture-request",
+      "failure": "busy",
+      "status": 409,
+      "retryable": true
+    },
+    "exactReplay": {
+      "event": "finished",
+      "case": "same-worker-replay",
+      "processCalls": 2,
+      "requestId": "same-fixture-request",
+      "query": "Fixture catalogue timber",
+      "providerJobId": "same-worker-replay",
+      "creditsUsed": 1,
+      "nominalCreditEstimate": 2
+    },
+    "changedQuery": {
+      "event": "finished",
+      "case": "same-id-different-query",
+      "processCalls": 3,
+      "requestId": "same-fixture-request",
+      "query": "Fixture catalogue fasteners",
+      "providerJobId": "same-id-different-query",
+      "creditsUsed": 0,
+      "nominalCreditEstimate": 2
+    }
+  },
+  "simultaneousProcesses": {
+    "bothDispatchedBeforeEitherReply": true,
+    "a": {
+      "event": "finished",
+      "case": "other-process-a",
+      "processCalls": 4,
+      "requestId": "same-fixture-request",
+      "query": "Fixture catalogue timber",
+      "providerJobId": "other-process-a",
+      "creditsUsed": null,
+      "nominalCreditEstimate": 2
+    },
+    "b": {
+      "event": "finished",
+      "case": "other-process-b",
+      "processCalls": 1,
+      "requestId": "same-fixture-request",
+      "query": "Fixture catalogue timber",
+      "providerJobId": "other-process-b",
+      "creditsUsed": null,
+      "nominalCreditEstimate": 2
+    }
+  },
+  "restartedAfterMissingUsage": {
+    "freshProcess": true,
+    "result": {
+      "event": "finished",
+      "case": "after-process-restart",
+      "processCalls": 1,
+      "requestId": "same-fixture-request",
+      "query": "Fixture catalogue timber",
+      "providerJobId": "after-process-restart",
+      "creditsUsed": 1,
+      "nominalCreditEstimate": 2
+    }
+  },
+  "simulatedProviderAttempts": 6,
+  "realProviderCalls": 0,
+  "allWorkersExited": true
+}
