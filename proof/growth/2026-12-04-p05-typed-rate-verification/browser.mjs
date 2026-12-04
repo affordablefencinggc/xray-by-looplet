@@ -13,9 +13,10 @@ assert.equal(process.env.XRAY_P05_PROOF_CAPPED, "1", "Use the P-05 Windows Job r
 const output = path.resolve(process.argv[2]);
 const origin = "http://127.0.0.1:8150";
 const pairPath = "/proof/growth/2026-12-04-p05-typed-rate-verification/view.html";
+const proposedCard = process.env.XRAY_P05_WORKSHEET_PREVIEW === "1";
 const skill = await readFile(path.join(homedir(), ".agents/skills/multi-view-audit/inject.js"), "utf8");
 const report = { sourceCommit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(), origin,
-  startedUtc: new Date().toISOString(), mode: "normal Estimate and paired production PriceBookPanel, stock host", skillSha256: digest(skill),
+  startedUtc: new Date().toISOString(), mode: proposedCard ? "normal Estimate, proposed typed worksheet display" : "normal Estimate and paired production PriceBookPanel, stock host", skillSha256: digest(skill),
   observations: [], seeds: [], captures: [], protectedWrites: [], errors: [], blockedExternalHosts: [] };
 const draftTerms = { pack: "Draft tray of 6", stock: "Confirm stock Friday", delivery: "Freight by arrangement" };
 const labels = { pack: "Pack size", stock: "Stock or lead time", delivery: "Delivery terms" };
@@ -121,7 +122,38 @@ async function openLibrary(scope, label) {
   }
   await selection.selectOption("3");
   await book.locator("p").filter({ hasText: expected.changedSha256 }).waitFor();
-  report.observations.push({ label, view: "normal library", values });
+  const layout = await row.evaluate(row => {
+    const table = row.closest("table"), wrap = table.parentElement;
+    function lineCount(text, start, end) {
+      const tops = new Set();
+      for (let i = start; i < end; i++) {
+        if (/\s/.test(text.textContent[i])) continue;
+        const range = document.createRange();
+        range.setStart(text, i);
+        range.setEnd(text, i + 1);
+        tops.add(range.getBoundingClientRect().top.toFixed(2));
+      }
+      return tops.size;
+    }
+    function wordsIn(cell) {
+      const text = cell.firstChild;
+      return Array.from(text.textContent.matchAll(/\S+/g), token => ({ text: token[0], lines: lineCount(text, token.index, token.index + token[0].length) }));
+    }
+    const bounds = element => { const rect = element.getBoundingClientRect(); return [rect.left, rect.right]; };
+    const action = row.cells[5].querySelector("button").firstChild;
+    return { viewport: [innerWidth, innerHeight], wrapperBounds: bounds(wrap), tableBounds: bounds(table),
+      wrapperClientWidth: wrap.clientWidth, wrapperScrollWidth: wrap.scrollWidth,
+      unit: wordsIn(row.cells[2]), rate: wordsIn(row.cells[3]), action: { text: action.textContent, lines: lineCount(action, 0, action.length) },
+      headerWords: Array.from(table.tHead.rows[0].cells).flatMap(wordsIn) };
+  });
+  assert.deepEqual(layout.unit, [{ text: "each", lines: 1 }], label + " indivisible unit");
+  assert.deepEqual(layout.rate, [{ text: "12.50", lines: 1 }], label + " indivisible rate");
+  assert.deepEqual(layout.action, { text: "Use rate", lines: 1 }, label + " complete button label");
+  assert.deepEqual(layout.headerWords.map(word => word.text), ["Description", "Code", "Unit", "Rate", "Pack,", "stock", "and", "delivery", "Action"]);
+  assert.ok(layout.headerWords.every(word => word.lines === 1), label + " split header word: " + JSON.stringify(layout));
+  assert.ok(layout.wrapperBounds[0] >= -1 && layout.wrapperBounds[1] <= layout.viewport[0] + 1, label + " catalogue exceeds the viewport");
+  assert.equal(layout.wrapperClientWidth, layout.wrapperScrollWidth, label + " catalogue needs horizontal scrolling");
+  report.observations.push({ label, view: "normal library", values, layout });
   return row.locator("td").nth(4);
 }
 
@@ -137,6 +169,30 @@ async function hydrated(page) {
 async function unchanged(page, records, label) {
   for (const record of records) assert.equal(await page.evaluate(key => localStorage.getItem(key), record.name), record.value);
   report.observations.push({ label, view: "saved library and unsubmitted draft", byteIdentical: true });
+}
+async function proposedWorksheet(page, cdp) {
+  const priced = panelOf(page).getByRole("region", { name: "Priced lines" });
+  const typed = priced.locator("article.price-book-card").filter({ has: page.getByRole("heading", { name: "Fixture cleat", exact: true }) });
+  await typed.first().waitFor();
+  assert.equal(await typed.count(), 4);
+  const result = [];
+  for (const [index, [revision, conditions, amount]] of [
+    [1, undefined, "AUD 37.50"], [2, expected.original, "AUD 37.50"], [3, expected.changed, "AUD 37.50"], [3, expected.changed, "AUD 25.00"],
+  ].entries()) {
+    const card = typed.nth(index);
+    const marker = card.locator("[data-price-conditions]");
+    const terms = conditions ? termText(conditions) : null;
+    if (conditions) assert.equal(await marker.innerText(), terms);
+    else assert.equal(await marker.count(), 0);
+    assert.equal(await card.locator("strong").innerText(), amount);
+    assert.match(await card.innerText(), new RegExp("revision " + revision + "\\b"));
+    result.push({ revision, terms, amount });
+  }
+  const imported = priced.locator("article.price-book-card").filter({ has: page.getByRole("heading", { name: "Fixture supplier cleat", exact: true }) });
+  assert.equal(await imported.locator("[data-price-conditions]").innerText(), termText(expected.imported));
+  report.observations.push({ label: "proposed worksheet card on normal desktop", typed: result, imported: termText(expected.imported) });
+  await centre(typed.nth(2));
+  await capture(cdp, "desktop-proposed-typed-card");
 }
 async function normal(name, width, height) {
   const { context, page, cdp } = await contextFor(width, height);
@@ -156,6 +212,11 @@ async function normal(name, width, height) {
       await page.reload();
       await hydrated(page);
       await page.getByLabel("Main workflow").getByRole("button", { name: "Estimate", exact: true }).click();
+      if (proposedCard) {
+        await proposedWorksheet(page, cdp);
+        await unchanged(page, records, name + " proposed card");
+        break;
+      }
       const form = await openForm(page, name + " " + phase);
       if (phase === "open") { await centre(form); await capture(cdp, name + "-typed-terms"); }
       const cell = await openLibrary(page, name + " " + phase);
@@ -204,8 +265,16 @@ async function paired() {
 
 try {
   const html = await readFile(new URL("./view.html", import.meta.url), "utf8");
+  const display = proposedCard ? await import("../2026-12-04-p05-typed-conditions/worksheet-preview.mjs") : null;
   server = await createServer({ server: { host: "127.0.0.1", port: 8150, strictPort: true }, clearScreen: false,
-    cacheDir: path.resolve(".cache/p05-browser-vite"), plugins: [{ name: "p05-fixture-page", configureServer(vite) {
+    cacheDir: path.resolve(".cache/p05-browser-vite"), plugins: [{ name: "p05-fixture-page", enforce: "pre",
+    transform(code, id) {
+      if (!display || !id.replaceAll("\\", "/").split("?")[0].endsWith("/" + display.worksheetDisplayPath)) return;
+      const transformed = display.patchTypedConditionDisplay(code);
+      report.transform = { path: display.worksheetDisplayPath, originalSha256: digest(code), proposedSha256: digest(transformed) };
+      return { code: transformed, map: null };
+    },
+    configureServer(vite) {
       vite.middlewares.use(async (req, res, next) => {
         if (req.url?.split("?")[0] !== pairPath) return next();
         try { res.setHeader("Content-Type", "text/html; charset=utf-8"); res.end(await vite.transformIndexHtml(pairPath, html)); }
@@ -217,8 +286,14 @@ try {
     "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1"] });
   report.chromePid = chrome.process().pid;
   browser = await chromium.connect(chrome.wsEndpoint());
-  for (const [name, width, height] of [["desktop", 1280, 800], ["phone", 390, 844], ["tablet", 834, 1112]]) await normal(name, width, height);
-  await paired();
+  await normal("desktop", 1280, 800);
+  if (proposedCard) assert.equal(report.transform.path, display.worksheetDisplayPath);
+  else {
+    await normal("phone", 390, 844);
+    await normal("tablet", 834, 1112);
+    await paired();
+    assert.equal(report.transform, undefined);
+  }
   assert.deepEqual(report.protectedWrites, []);
   assert.deepEqual(report.errors, []);
 } catch (error) {
