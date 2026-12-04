@@ -36,9 +36,12 @@ test("normal search filters the supplied page before its limit, with truthful se
 
 test("normal excluded-only search returns fewer results from its one reply without inventing a second page", async () => {
   const hits=[hit(alpha,"one"),hit("regional." + alpha,"two"),hit(beta,"three")];
-  const {result,sent} = await search(hits,{excludeDomains:[alpha],limit:3});
+  const {result,sent,summary} = await search(hits,{excludeDomains:[alpha],limit:3});
   assert.deepEqual(result.candidates.map(row=>row.url),[hits[2].url]);
   assert.deepEqual(sent.excludeDomains,[alpha]);
+  assert.deepEqual(result.excludeDomains,[alpha]);
+  assert.equal(summary.supplier,"excluding " + alpha);
+  assert.equal(summary.timestamp,result.finishedAt);
   assert.equal(sent.limit,3);
   assert.match(result.warning ?? "",/2 .*supplier/i);
 });
