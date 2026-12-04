@@ -1,0 +1,5 @@
+# P-02 split-version search results
+
+Base `636cf1cd7fe4bb5652d361c62933ae3540c4c182`. The current panel checks the result schema, request ID and echoed search filters. A service with the previous candidate selection behavior can echo the correct supplier but return a competitor's candidate link. The result card then presents that link under the selected supplier. A server-side selection patch is staged separately for chief integration.
+
+Use the existing selector on the links actually present in the response. Predict that dropping the compatibility filter will display one competitor in the wrong-only fixture and both suppliers in the mixed fixture. Predict that the positive implementation will clear the former, keep the eligible original link from the latter and preserve the result's finish time, usage, supplier scope and warning. The count must cover out-of-scope returns even if the first eligible link fills the requested limit. An old unrestricted result and a valid scoped result retain their original contents. A reply from a previous request remains ineligible after retry.
