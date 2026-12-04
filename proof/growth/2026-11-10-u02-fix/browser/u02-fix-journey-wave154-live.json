@@ -1,0 +1,418 @@
+{
+  "schema": "xray.u02.fix-journey/v1",
+  "tag": "wave154-live",
+  "baseUrl": "http://127.0.0.1:8158/",
+  "startedAt": "2026-12-04T16:06:48.821Z",
+  "results": [
+    {
+      "viewport": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "J1",
+          "name": "Ctrl+K QWERTY or AZERTY: k on KeyK: taken",
+          "ok": true,
+          "detail": "taken true, list open true"
+        },
+        {
+          "id": "J1",
+          "name": "Ctrl+K Dvorak: the letter k on KeyV: taken",
+          "ok": true,
+          "detail": "taken true, list open true"
+        },
+        {
+          "id": "J1",
+          "name": "Ctrl+K Dvorak: the physical K key types t (Ctrl+T stays the browser's): not taken",
+          "ok": true,
+          "detail": "taken false, list open false"
+        },
+        {
+          "id": "J1",
+          "name": "Ctrl+K Russian: Cyrillic el on KeyK: taken",
+          "ok": true,
+          "detail": "taken true, list open true"
+        },
+        {
+          "id": "J1",
+          "name": "Ctrl+K Hebrew: lamed on KeyK: taken",
+          "ok": true,
+          "detail": "taken true, list open true"
+        },
+        {
+          "id": "J1",
+          "name": "Ctrl+K Greek: kappa on KeyK: taken",
+          "ok": true,
+          "detail": "taken true, list open true"
+        },
+        {
+          "id": "J1",
+          "name": "Ctrl+K Russian with Shift: not taken",
+          "ok": true,
+          "detail": "taken false, list open false"
+        },
+        {
+          "id": "J1",
+          "name": "a real Ctrl+K press opens the list",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "J1",
+          "name": "a trusted Ctrl+K key event, QWERTY (k on KeyK), opens the list",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "J1",
+          "name": "a trusted Ctrl+K key event, Russian (Cyrillic el on KeyK), opens the list",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "J1",
+          "name": "a trusted Ctrl+K key event, Dvorak (the letter k on KeyV), opens the list",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "J1",
+          "name": "a trusted key event, Dvorak physical K (types t), does NOT open the list",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "J2",
+          "name": "after Show keyboard shortcuts focus is on Back to commands",
+          "ok": true,
+          "detail": "{\"tag\":\"button\",\"name\":\"Back to commands\",\"isBody\":false,\"inDialog\":true}"
+        },
+        {
+          "id": "J2",
+          "name": "Enter on Back to commands returns to the list with focus in the search box",
+          "ok": true,
+          "detail": "{\"tag\":\"input\",\"name\":\"Search commands\",\"isBody\":false,\"inDialog\":true}"
+        },
+        {
+          "id": "J2",
+          "name": "Esc closes the list and focus returns to the Takeoff tab",
+          "ok": true,
+          "detail": "{\"tag\":\"button\",\"name\":\"Takeoff\",\"isBody\":false,\"inDialog\":false}"
+        },
+        {
+          "id": "J3",
+          "name": "pointer resting over row 5, Ctrl+K only: the first row is highlighted",
+          "ok": true,
+          "detail": "highlighted row 0"
+        },
+        {
+          "id": "J3",
+          "name": "moving the pointer over row 5 highlights it",
+          "ok": true,
+          "detail": "highlighted row 5"
+        },
+        {
+          "id": "J3",
+          "name": "a click on that row runs it (the screen named by the row)",
+          "ok": true,
+          "detail": "row 5 is \"Visualise: 3D viewer\"; now at {\"main\":\"Visualise\",\"sub\":\"3D viewer\"}"
+        },
+        {
+          "id": "J4",
+          "name": "the shortcut table stays inside the dialog and the window",
+          "ok": true,
+          "detail": "{\"dialog\":[38,1203],\"table\":[63,1153],\"overflowX\":false,\"viewport\":1280}"
+        },
+        {
+          "id": "J4",
+          "name": "the list has the rows for the canvas, 3D and walk keys and the locked-scale words",
+          "ok": true,
+          "detail": "22 rows"
+        },
+        {
+          "id": "J4",
+          "name": "keys 1 to 9 open exactly the screens the list names, in the tab names",
+          "ok": true,
+          "detail": "9 named"
+        },
+        {
+          "id": "J5",
+          "name": "typing count does not offer Open Settings (it matched inside account)",
+          "ok": true,
+          "detail": "Takeoff: Measure"
+        },
+        {
+          "id": "J5",
+          "name": "typing wall offers Design: Sketch & redesign first",
+          "ok": true,
+          "detail": "Design: Sketch & redesign"
+        },
+        {
+          "id": "J5",
+          "name": "typing theme offers Open Settings",
+          "ok": true,
+          "detail": "Open Settings"
+        },
+        {
+          "id": "J5",
+          "name": "typing overview offers Project overview first",
+          "ok": true,
+          "detail": "Project overview"
+        },
+        {
+          "id": "J5",
+          "name": "Enter on it opens the screen key 1 opens",
+          "ok": true,
+          "detail": "{\"main\":null,\"sub\":\"Project overview\"}"
+        },
+        {
+          "id": "J6",
+          "name": "command list, Esc: focus returns to Takeoff",
+          "ok": true,
+          "detail": "{\"tag\":\"button\",\"name\":\"Takeoff\",\"isBody\":false,\"inDialog\":false}"
+        },
+        {
+          "id": "J6",
+          "name": "command list, Close button (clicked): focus returns to Takeoff",
+          "ok": true,
+          "detail": "{\"tag\":\"button\",\"name\":\"Takeoff\",\"isBody\":false,\"inDialog\":false}"
+        },
+        {
+          "id": "J6",
+          "name": "command list, a command run: focus returns to Takeoff",
+          "ok": true,
+          "detail": "{\"tag\":\"button\",\"name\":\"Takeoff\",\"isBody\":false,\"inDialog\":false}"
+        },
+        {
+          "id": "J6",
+          "name": "shortcut view, Esc: focus returns to Takeoff",
+          "ok": true,
+          "detail": "{\"tag\":\"button\",\"name\":\"Takeoff\",\"isBody\":false,\"inDialog\":false}"
+        },
+        {
+          "id": "J6",
+          "name": "Project menu dialog, Esc: focus returns to the Project button",
+          "ok": true,
+          "detail": "dialog opened true; {\"tag\":\"button\",\"name\":\"Project\",\"isBody\":false,\"inDialog\":false}"
+        },
+        {
+          "id": "J0",
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "focusReturns": [
+        "command list, Esc: Takeoff",
+        "command list, Close button (clicked): Takeoff",
+        "command list, a command run: Takeoff",
+        "shortcut view, Esc: Takeoff"
+      ],
+      "browserErrors": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "J1",
+          "name": "Ctrl+K QWERTY or AZERTY: k on KeyK: taken",
+          "ok": true,
+          "detail": "taken true, list open true"
+        },
+        {
+          "id": "J1",
+          "name": "Ctrl+K Dvorak: the letter k on KeyV: taken",
+          "ok": true,
+          "detail": "taken true, list open true"
+        },
+        {
+          "id": "J1",
+          "name": "Ctrl+K Dvorak: the physical K key types t (Ctrl+T stays the browser's): not taken",
+          "ok": true,
+          "detail": "taken false, list open false"
+        },
+        {
+          "id": "J1",
+          "name": "Ctrl+K Russian: Cyrillic el on KeyK: taken",
+          "ok": true,
+          "detail": "taken true, list open true"
+        },
+        {
+          "id": "J1",
+          "name": "Ctrl+K Hebrew: lamed on KeyK: taken",
+          "ok": true,
+          "detail": "taken true, list open true"
+        },
+        {
+          "id": "J1",
+          "name": "Ctrl+K Greek: kappa on KeyK: taken",
+          "ok": true,
+          "detail": "taken true, list open true"
+        },
+        {
+          "id": "J1",
+          "name": "Ctrl+K Russian with Shift: not taken",
+          "ok": true,
+          "detail": "taken false, list open false"
+        },
+        {
+          "id": "J1",
+          "name": "a real Ctrl+K press opens the list",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "J1",
+          "name": "a trusted Ctrl+K key event, QWERTY (k on KeyK), opens the list",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "J1",
+          "name": "a trusted Ctrl+K key event, Russian (Cyrillic el on KeyK), opens the list",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "J1",
+          "name": "a trusted Ctrl+K key event, Dvorak (the letter k on KeyV), opens the list",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "J1",
+          "name": "a trusted key event, Dvorak physical K (types t), does NOT open the list",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "J2",
+          "name": "after Show keyboard shortcuts focus is on Back to commands",
+          "ok": true,
+          "detail": "{\"tag\":\"button\",\"name\":\"Back to commands\",\"isBody\":false,\"inDialog\":true}"
+        },
+        {
+          "id": "J2",
+          "name": "Enter on Back to commands returns to the list with focus in the search box",
+          "ok": true,
+          "detail": "{\"tag\":\"input\",\"name\":\"Search commands\",\"isBody\":false,\"inDialog\":true}"
+        },
+        {
+          "id": "J2",
+          "name": "Esc closes the list and focus returns to the Takeoff tab",
+          "ok": true,
+          "detail": "{\"tag\":\"button\",\"name\":\"Takeoff\",\"isBody\":false,\"inDialog\":false}"
+        },
+        {
+          "id": "J3",
+          "name": "pointer resting over row 5, Ctrl+K only: the first row is highlighted",
+          "ok": true,
+          "detail": "highlighted row 0"
+        },
+        {
+          "id": "J3",
+          "name": "moving the pointer over row 5 highlights it",
+          "ok": true,
+          "detail": "highlighted row 5"
+        },
+        {
+          "id": "J3",
+          "name": "a click on that row runs it (the screen named by the row)",
+          "ok": true,
+          "detail": "row 5 is \"Visualise: 3D viewer\"; now at {\"main\":\"Visualise\",\"sub\":\"3D viewer\"}"
+        },
+        {
+          "id": "J4",
+          "name": "the shortcut table stays inside the dialog and the window",
+          "ok": true,
+          "detail": "{\"dialog\":[17,801],\"table\":[42,751],\"overflowX\":false,\"viewport\":834}"
+        },
+        {
+          "id": "J4",
+          "name": "the list has the rows for the canvas, 3D and walk keys and the locked-scale words",
+          "ok": true,
+          "detail": "22 rows"
+        },
+        {
+          "id": "J4",
+          "name": "keys 1 to 9 open exactly the screens the list names, in the tab names",
+          "ok": true,
+          "detail": "9 named"
+        },
+        {
+          "id": "J5",
+          "name": "typing count does not offer Open Settings (it matched inside account)",
+          "ok": true,
+          "detail": "Takeoff: Measure"
+        },
+        {
+          "id": "J5",
+          "name": "typing wall offers Design: Sketch & redesign first",
+          "ok": true,
+          "detail": "Design: Sketch & redesign"
+        },
+        {
+          "id": "J5",
+          "name": "typing theme offers Open Settings",
+          "ok": true,
+          "detail": "Open Settings"
+        },
+        {
+          "id": "J5",
+          "name": "typing overview offers Project overview first",
+          "ok": true,
+          "detail": "Project overview"
+        },
+        {
+          "id": "J5",
+          "name": "Enter on it opens the screen key 1 opens",
+          "ok": true,
+          "detail": "{\"main\":null,\"sub\":\"Project overview\"}"
+        },
+        {
+          "id": "J6",
+          "name": "command list, Esc: focus returns to Takeoff",
+          "ok": true,
+          "detail": "{\"tag\":\"button\",\"name\":\"Takeoff\",\"isBody\":false,\"inDialog\":false}"
+        },
+        {
+          "id": "J6",
+          "name": "command list, Close button (clicked): focus returns to Takeoff",
+          "ok": true,
+          "detail": "{\"tag\":\"button\",\"name\":\"Takeoff\",\"isBody\":false,\"inDialog\":false}"
+        },
+        {
+          "id": "J6",
+          "name": "command list, a command run: focus returns to Takeoff",
+          "ok": true,
+          "detail": "{\"tag\":\"button\",\"name\":\"Takeoff\",\"isBody\":false,\"inDialog\":false}"
+        },
+        {
+          "id": "J6",
+          "name": "shortcut view, Esc: focus returns to Takeoff",
+          "ok": true,
+          "detail": "{\"tag\":\"button\",\"name\":\"Takeoff\",\"isBody\":false,\"inDialog\":false}"
+        },
+        {
+          "id": "J6",
+          "name": "Project menu dialog, Esc: focus returns to the Project button",
+          "ok": true,
+          "detail": "dialog opened true; {\"tag\":\"button\",\"name\":\"Project\",\"isBody\":false,\"inDialog\":false}"
+        },
+        {
+          "id": "J0",
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "focusReturns": [
+        "command list, Esc: Takeoff",
+        "command list, Close button (clicked): Takeoff",
+        "command list, a command run: Takeoff",
+        "shortcut view, Esc: Takeoff"
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-04T16:08:21.063Z",
+  "failures": 0
+}

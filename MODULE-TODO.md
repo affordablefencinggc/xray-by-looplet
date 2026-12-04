@@ -8,7 +8,7 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 
 ## Overall review · 4 December 2026
 
-**108 of 375 requirements verified (28.8%).** The 267 open rows comprise 101 partial, 146 gap, 19 dependency-blocked and one failed. D now has 15 of 15 verified, E has 14 of 15, T has 13 of 15, R has 12 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
+**110 of 375 requirements verified (29.3%).** The 265 open rows comprise 99 partial, 146 gap, 19 dependency-blocked and one failed. D (15/15) and E (15/15) are 100% verified, T has 13 of 15, R has 12 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
 
 - **P-09** proved shared credit limits, duplicate-request blocking after restart and preservation of outstanding holds. The repair added 18 suites, bringing registration to 645. Local candidate `f41198539` passed 6,649 tests with zero failures and one skip. Patch delivery was `7c89423e9`. The integration chief’s shared rerun, cross-tenant credit authorization, native credential storage and live billing reconciliation remain open. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json) · [Budget evidence](proof/growth/2026-12-04-p09-provider-budget/steps/P-09.md)
 - **P-10** has three planned diagnostic cases. All three await execution. [Planner handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**108 checked · 267 open · 375 requirements across 28 modules.**
+**110 checked · 265 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
 | gap | 146 |
-| partial | 101 |
-| verified | 108 |
+| partial | 99 |
+| verified | 110 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -275,7 +275,7 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **E-03** Named price books and revisions — verified
 - [x] **E-04** Currency, tax and effective dates — verified
 - [x] **E-05** Unit and pack normalization — verified
-- [ ] **E-06** Apply and remove a price book — partial
+- [x] **E-06** Apply and remove a price book — verified
 - [x] **E-07** Supplier quote comparison — verified
 - [x] **E-08** Material, labour and plant build-ups — verified
 - [x] **E-09** Waste, yield and productivity — verified
@@ -286,13 +286,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **E-14** Cost-to-complete and variations — verified
 - [x] **E-15** Preliminaries and site allowances — verified
 
-**Result** · 14 of 15 verified. 1 open (1 partial).
+**Result** · 15 of 15 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 9.3 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:E:1896ff8dd2ca -->
+<!-- deepseek:E:2bdcbc5f93e3 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:E -->
 
@@ -739,7 +739,7 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 ### U — Usability, performance and everyday flexibility
 
 - [x] **U-01** Role-specific workspace presets — verified
-- [ ] **U-02** Search, command palette and shortcuts — partial
+- [x] **U-02** Search, command palette and shortcuts — verified
 - [ ] **U-03** Resizable panels and saved layouts — partial
 - [ ] **U-04** Large plan/model navigation — partial
 - [ ] **U-05** Accessible focus, contrast and labels — partial
@@ -753,13 +753,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **U-13** Onboarding and sample isolation — partial
 - [x] **U-14** Support diagnostics and recovery guidance — verified
 
-**Result** · 3 of 14 verified. 11 open (1 gap, 10 partial).
+**Result** · 4 of 14 verified. 10 open (1 gap, 9 partial).
 
 <br>
 
-**Verified coverage** · 2.1 / 10
+**Verified coverage** · 2.9 / 10
 
-<!-- deepseek:U:fb972ec47cd8 -->
+<!-- deepseek:U:c6728e941a97 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:U -->
 

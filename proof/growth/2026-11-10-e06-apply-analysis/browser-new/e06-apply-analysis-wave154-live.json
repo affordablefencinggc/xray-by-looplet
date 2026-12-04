@@ -1,0 +1,869 @@
+{
+  "schema": "xray.e06-analysis/v1",
+  "baseUrl": "http://127.0.0.1:8158/",
+  "mode": "wave154-live",
+  "startedAt": "2026-12-04T16:02:22.687Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "ad5e291370f4633a91cc3593c798b83357234433",
+    "subject": "docs(register): wave 153: D-11, Q-05, R-09, R-14, U-01 and Z-11 TICKED from verified proof packages (108 of 375 verified)",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "stage": "S1",
+          "id": "six-priced-lines-on-revision-1-and-five-revisions-of-one-book",
+          "pass": true,
+          "detail": "A-POST@r1,A-RAIL@r1,A-PAL@r1,A-CAP@r1,A-GATE@r1,(none)@r1; E06 analysis rates has 5 revisions"
+        },
+        {
+          "stage": "S1",
+          "id": "the-worksheet-subtotal-is-the-arithmetic-of-the-fixture",
+          "pass": true,
+          "detail": "subtotal says \"Worksheet subtotals AUD 710.50 · tax excluded (10%) · 6 lines Subtotals sum roun\"; arithmetic 710.50 (qty x rate: 2x10 + 3x12 + 4x3 + 5x5 + 6x100 + 7x2.5)"
+        },
+        {
+          "stage": "S2",
+          "id": "the-preview-counts-are-three-change-and-three-cannot-be-applied",
+          "pass": true,
+          "detail": "3 will change · 3 cannot be applied · 0 manual · 0 already on revision 2"
+        },
+        {
+          "stage": "S2",
+          "id": "each-changing-line-shows-its-rate-arrow-from-the-fixture",
+          "pass": true,
+          "detail": "A-POST | Will change Rate 10.00 -> 11.50 (+1.5) Keep this line at its  | A-PAL | Will change Rate 3.00 -> 3.00 (+0) Keep this line at its curre | A-GATE | Will change Rate 100.00 -> 120.00 (+20) Keep this line at its"
+        },
+        {
+          "stage": "S2",
+          "id": "each-line-that-cannot-change-says-why-in-its-own-words",
+          "pass": true,
+          "detail": "A-RAIL | Kept (cannot apply) Rate stays 12.00 Unit differs (ea to m); no unit conversion is applied. | A-CAP | Kept (cannot apply) Rate stays 5.00 Stock code is not in the new revision. Keep this line at | No stock code | Kept (cannot apply) Rate stays 2.50 No stock code to match against the new revision."
+        },
+        {
+          "stage": "S3",
+          "id": "revision-3-NZD-nothing-can-be-applied-and-the-reason-is-currency",
+          "pass": true,
+          "detail": "skipped 6; currency reasons 5; apply button disabled"
+        },
+        {
+          "stage": "S3",
+          "id": "revision-4-tax-inclusive-nothing-can-be-applied-and-the-reason-is-tax-basis",
+          "pass": true,
+          "detail": "skipped 6; tax reasons 5; apply button disabled"
+        },
+        {
+          "stage": "S4",
+          "id": "keeping-a-line-moves-it-to-manual-and-the-counts-follow",
+          "pass": true,
+          "detail": "2 will change · 3 cannot be applied · 1 manual · 0 already on revision 2"
+        },
+        {
+          "stage": "S4",
+          "id": "previews-and-kept-lines-change-nothing-stored",
+          "pass": true,
+          "detail": "stored record 6407 characters before and after: identical true"
+        },
+        {
+          "stage": "S5",
+          "id": "the-three-lines-moved-to-revision-2-and-the-others-stayed",
+          "pass": true,
+          "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply {\"revision\":2,\"lines\":3}"
+        },
+        {
+          "stage": "S5",
+          "id": "the-worksheet-subtotal-moved-by-exactly-the-rate-changes",
+          "pass": true,
+          "detail": "subtotal says \"Worksheet subtotals AUD 833.50 · tax excluded (10%) · 6 lines Subtotals sum roun\"; arithmetic 833.50 (was 710.50: +123.00)"
+        },
+        {
+          "stage": "S6",
+          "id": "after-a-reload-the-pins-and-the-undo-record-are-the-same",
+          "pass": true,
+          "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply {\"revision\":2,\"lines\":3}"
+        },
+        {
+          "stage": "S6",
+          "id": "undo-puts-every-pin-back-exactly-and-clears-the-undo-record",
+          "pass": true,
+          "detail": "A-POST@r1,A-RAIL@r1,A-PAL@r1,A-CAP@r1,A-GATE@r1,(none)@r1; lastApply null"
+        },
+        {
+          "stage": "S6",
+          "id": "the-subtotal-is-back-to-the-arithmetic-of-revision-1",
+          "pass": true,
+          "detail": "Worksheet subtotals AUD 710.50 · tax excluded (10%) · 6 lines Subtotals sum roun"
+        },
+        {
+          "stage": "S7",
+          "id": "a-second-tab-opens-read-only-and-offers-take-over",
+          "pass": true,
+          "detail": "tab B says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window. Take Over Session Retry\""
+        },
+        {
+          "stage": "S7",
+          "id": "tab-B-applied-r2-after-taking-over",
+          "pass": true,
+          "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; library revision 14; lastApply {\"revision\":2,\"lines\":3}"
+        },
+        {
+          "stage": "S7",
+          "id": "whatever-tab-A-did-the-stored-pins-are-the-r2-pins-once-and-no-line-is-lost-or-doubled",
+          "pass": true,
+          "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lines 6; lastApply {\"revision\":2,\"lines\":3}"
+        },
+        {
+          "stage": "S8",
+          "id": "applying-r5-on-top-of-r2-moves-the-five-lines-with-a-stock-code-and-replaces-the-undo-record",
+          "pass": true,
+          "detail": "5 will change · 1 cannot be applied · 0 manual · 0 already on revision 5; A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1; lastApply {\"revision\":5,\"lines\":5}"
+        },
+        {
+          "stage": "S8",
+          "id": "undo-goes-back-to-the-state-before-r5-not-before-r2",
+          "pass": true,
+          "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1 (before r5: A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1)"
+        },
+        {
+          "stage": "S8",
+          "id": "no-second-undo-exists-for-the-earlier-apply",
+          "pass": true,
+          "detail": "undo button count 0, lastApply null"
+        },
+        {
+          "stage": "S9",
+          "id": "with-every-line-removed-undo-apply-is-refused-in-words-and-changes-nothing",
+          "pass": true,
+          "detail": "lines left 0; the Undo-apply button is still offered; refusal \"A line changed after the price book was applied (it was removed). Nothing was restored.\"; stored record unchanged true"
+        },
+        {
+          "stage": "S9",
+          "id": "undoing-the-removal-brings-the-six-lines-back-in-their-places-with-the-r5-pins",
+          "pass": true,
+          "detail": "A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1 (before the removal: A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1)"
+        },
+        {
+          "stage": "S9",
+          "id": "and-then-undo-apply-works-and-the-lines-are-back-where-they-were-before-r5",
+          "pass": true,
+          "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply null"
+        },
+        {
+          "stage": "end",
+          "id": "no-browser-errors",
+          "pass": true,
+          "detail": "no page errors or console errors"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "stage": "S1",
+          "id": "six-priced-lines-on-revision-1-and-five-revisions-of-one-book",
+          "pass": true,
+          "detail": "A-POST@r1,A-RAIL@r1,A-PAL@r1,A-CAP@r1,A-GATE@r1,(none)@r1; E06 analysis rates has 5 revisions"
+        },
+        {
+          "stage": "S1",
+          "id": "the-worksheet-subtotal-is-the-arithmetic-of-the-fixture",
+          "pass": true,
+          "detail": "subtotal says \"Worksheet subtotals AUD 710.50 · tax excluded (10%) · 6 lines Subtotals sum roun\"; arithmetic 710.50 (qty x rate: 2x10 + 3x12 + 4x3 + 5x5 + 6x100 + 7x2.5)"
+        },
+        {
+          "stage": "S2",
+          "id": "the-preview-counts-are-three-change-and-three-cannot-be-applied",
+          "pass": true,
+          "detail": "3 will change · 3 cannot be applied · 0 manual · 0 already on revision 2"
+        },
+        {
+          "stage": "S2",
+          "id": "each-changing-line-shows-its-rate-arrow-from-the-fixture",
+          "pass": true,
+          "detail": "A-POST | Will change Rate 10.00 -> 11.50 (+1.5) Keep this line at its  | A-PAL | Will change Rate 3.00 -> 3.00 (+0) Keep this line at its curre | A-GATE | Will change Rate 100.00 -> 120.00 (+20) Keep this line at its"
+        },
+        {
+          "stage": "S2",
+          "id": "each-line-that-cannot-change-says-why-in-its-own-words",
+          "pass": true,
+          "detail": "A-RAIL | Kept (cannot apply) Rate stays 12.00 Unit differs (ea to m); no unit conversion is applied. | A-CAP | Kept (cannot apply) Rate stays 5.00 Stock code is not in the new revision. Keep this line at | No stock code | Kept (cannot apply) Rate stays 2.50 No stock code to match against the new revision."
+        },
+        {
+          "stage": "S3",
+          "id": "revision-3-NZD-nothing-can-be-applied-and-the-reason-is-currency",
+          "pass": true,
+          "detail": "skipped 6; currency reasons 5; apply button disabled"
+        },
+        {
+          "stage": "S3",
+          "id": "revision-4-tax-inclusive-nothing-can-be-applied-and-the-reason-is-tax-basis",
+          "pass": true,
+          "detail": "skipped 6; tax reasons 5; apply button disabled"
+        },
+        {
+          "stage": "S4",
+          "id": "keeping-a-line-moves-it-to-manual-and-the-counts-follow",
+          "pass": true,
+          "detail": "2 will change · 3 cannot be applied · 1 manual · 0 already on revision 2"
+        },
+        {
+          "stage": "S4",
+          "id": "previews-and-kept-lines-change-nothing-stored",
+          "pass": true,
+          "detail": "stored record 6407 characters before and after: identical true"
+        },
+        {
+          "stage": "S5",
+          "id": "the-three-lines-moved-to-revision-2-and-the-others-stayed",
+          "pass": true,
+          "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply {\"revision\":2,\"lines\":3}"
+        },
+        {
+          "stage": "S5",
+          "id": "the-worksheet-subtotal-moved-by-exactly-the-rate-changes",
+          "pass": true,
+          "detail": "subtotal says \"Worksheet subtotals AUD 833.50 · tax excluded (10%) · 6 lines Subtotals sum roun\"; arithmetic 833.50 (was 710.50: +123.00)"
+        },
+        {
+          "stage": "S6",
+          "id": "after-a-reload-the-pins-and-the-undo-record-are-the-same",
+          "pass": true,
+          "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply {\"revision\":2,\"lines\":3}"
+        },
+        {
+          "stage": "S6",
+          "id": "undo-puts-every-pin-back-exactly-and-clears-the-undo-record",
+          "pass": true,
+          "detail": "A-POST@r1,A-RAIL@r1,A-PAL@r1,A-CAP@r1,A-GATE@r1,(none)@r1; lastApply null"
+        },
+        {
+          "stage": "S6",
+          "id": "the-subtotal-is-back-to-the-arithmetic-of-revision-1",
+          "pass": true,
+          "detail": "Worksheet subtotals AUD 710.50 · tax excluded (10%) · 6 lines Subtotals sum roun"
+        },
+        {
+          "stage": "S7",
+          "id": "a-second-tab-opens-read-only-and-offers-take-over",
+          "pass": true,
+          "detail": "tab B says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while 5c8afc88-7438-474e-a709-07\""
+        },
+        {
+          "stage": "S7",
+          "id": "tab-B-applied-r2-after-taking-over",
+          "pass": true,
+          "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; library revision 14; lastApply {\"revision\":2,\"lines\":3}"
+        },
+        {
+          "stage": "S7",
+          "id": "whatever-tab-A-did-the-stored-pins-are-the-r2-pins-once-and-no-line-is-lost-or-doubled",
+          "pass": true,
+          "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lines 6; lastApply {\"revision\":2,\"lines\":3}"
+        },
+        {
+          "stage": "S8",
+          "id": "applying-r5-on-top-of-r2-moves-the-five-lines-with-a-stock-code-and-replaces-the-undo-record",
+          "pass": true,
+          "detail": "5 will change · 1 cannot be applied · 0 manual · 0 already on revision 5; A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1; lastApply {\"revision\":5,\"lines\":5}"
+        },
+        {
+          "stage": "S8",
+          "id": "undo-goes-back-to-the-state-before-r5-not-before-r2",
+          "pass": true,
+          "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1 (before r5: A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1)"
+        },
+        {
+          "stage": "S8",
+          "id": "no-second-undo-exists-for-the-earlier-apply",
+          "pass": true,
+          "detail": "undo button count 0, lastApply null"
+        },
+        {
+          "stage": "S9",
+          "id": "with-every-line-removed-undo-apply-is-refused-in-words-and-changes-nothing",
+          "pass": true,
+          "detail": "lines left 0; the Undo-apply button is still offered; refusal \"A line changed after the price book was applied (it was removed). Nothing was restored.\"; stored record unchanged true"
+        },
+        {
+          "stage": "S9",
+          "id": "undoing-the-removal-brings-the-six-lines-back-in-their-places-with-the-r5-pins",
+          "pass": true,
+          "detail": "A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1 (before the removal: A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1)"
+        },
+        {
+          "stage": "S9",
+          "id": "and-then-undo-apply-works-and-the-lines-are-back-where-they-were-before-r5",
+          "pass": true,
+          "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply null"
+        },
+        {
+          "stage": "end",
+          "id": "no-browser-errors",
+          "pass": true,
+          "detail": "no page errors or console errors"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "file": "runs/wave154-live/desktop-1280x800-S2-preview-of-revision-2.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 125859,
+      "sha256": "1320384687cc37263cf17435b443ff53447bc60d226163f2c73b304988b2d1a5"
+    },
+    {
+      "file": "runs/wave154-live/desktop-1280x800-S5-after-apply.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 137953,
+      "sha256": "d1b608bb2d36174bb73775bf3f9ddf4c3192cbd71bc00430387869e2102b0901"
+    },
+    {
+      "file": "runs/wave154-live/desktop-1280x800-S7-tab-A-after-tab-B-took-over.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 26864,
+      "sha256": "625c09bd59d4d18af5672167842c0c6fd3ce3598209fc01e8cbe5e6f6dce2b81"
+    },
+    {
+      "file": "runs/wave154-live/desktop-1280x800-S7-tab-B-after-apply.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 137953,
+      "sha256": "74b0ec9bf75c2cf645a3850e026cfe6365bd61169af836712a99deefbf40bf39"
+    },
+    {
+      "file": "runs/wave154-live/desktop-1280x800-S9-end-state.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 136937,
+      "sha256": "a402e7d421c1165784953c79f442977e7200d8ccd1488f7070195bcafe88e3c0"
+    },
+    {
+      "file": "runs/wave154-live/tablet-834x1112-S2-preview-of-revision-2.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 81865,
+      "sha256": "296c6b505246c330b012560f9bfc094aee49f650e32f14cb6b89a8a8bd1263ec"
+    },
+    {
+      "file": "runs/wave154-live/tablet-834x1112-S5-after-apply.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 101100,
+      "sha256": "2aac80446df797cff7cd61df8583662199e80e59c862c4f35a704170807515dd"
+    },
+    {
+      "file": "runs/wave154-live/tablet-834x1112-S7-tab-A-after-tab-B-took-over.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 27578,
+      "sha256": "1328c02bfec090d8c132a4b502aa934de228aee54c889330222dd61a9cf01c62"
+    },
+    {
+      "file": "runs/wave154-live/tablet-834x1112-S7-tab-B-after-apply.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 101100,
+      "sha256": "2aac80446df797cff7cd61df8583662199e80e59c862c4f35a704170807515dd"
+    },
+    {
+      "file": "runs/wave154-live/tablet-834x1112-S9-end-state.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 99655,
+      "sha256": "6d697922e84ddae38b285f989ed461b257a814f63ca489d623fac44c4e7723ef"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "six-priced-lines-on-revision-1-and-five-revisions-of-one-book",
+      "pass": true,
+      "detail": "A-POST@r1,A-RAIL@r1,A-PAL@r1,A-CAP@r1,A-GATE@r1,(none)@r1; E06 analysis rates has 5 revisions"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "the-worksheet-subtotal-is-the-arithmetic-of-the-fixture",
+      "pass": true,
+      "detail": "subtotal says \"Worksheet subtotals AUD 710.50 | tax excluded (10%) | 6 lines Subtotals sum roun\"; arithmetic 710.50 (qty x rate: 2x10 + 3x12 + 4x3 + 5x5 + 6x100 + 7x2.5)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S2",
+      "id": "the-preview-counts-are-three-change-and-three-cannot-be-applied",
+      "pass": true,
+      "detail": "3 will change | 3 cannot be applied | 0 manual | 0 already on revision 2"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S2",
+      "id": "each-changing-line-shows-its-rate-arrow-from-the-fixture",
+      "pass": true,
+      "detail": "A-POST | Will change Rate 10.00 -> 11.50 (+1.5) Keep this line at its  | A-PAL | Will change Rate 3.00 -> 3.00 (+0) Keep this line at its curre | A-GATE | Will change Rate 100.00 -> 120.00 (+20) Keep this line at its"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S2",
+      "id": "each-line-that-cannot-change-says-why-in-its-own-words",
+      "pass": true,
+      "detail": "A-RAIL | Kept (cannot apply) Rate stays 12.00 Unit differs (ea to m); no unit conversion is applied. | A-CAP | Kept (cannot apply) Rate stays 5.00 Stock code is not in the new revision. Keep this line at | No stock code | Kept (cannot apply) Rate stays 2.50 No stock code to match against the new revision."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S3",
+      "id": "revision-3-NZD-nothing-can-be-applied-and-the-reason-is-currency",
+      "pass": true,
+      "detail": "skipped 6; currency reasons 5; apply button disabled"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S3",
+      "id": "revision-4-tax-inclusive-nothing-can-be-applied-and-the-reason-is-tax-basis",
+      "pass": true,
+      "detail": "skipped 6; tax reasons 5; apply button disabled"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "keeping-a-line-moves-it-to-manual-and-the-counts-follow",
+      "pass": true,
+      "detail": "2 will change | 3 cannot be applied | 1 manual | 0 already on revision 2"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "previews-and-kept-lines-change-nothing-stored",
+      "pass": true,
+      "detail": "stored record 6407 characters before and after: identical true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S5",
+      "id": "the-three-lines-moved-to-revision-2-and-the-others-stayed",
+      "pass": true,
+      "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply {\"revision\":2,\"lines\":3}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S5",
+      "id": "the-worksheet-subtotal-moved-by-exactly-the-rate-changes",
+      "pass": true,
+      "detail": "subtotal says \"Worksheet subtotals AUD 833.50 | tax excluded (10%) | 6 lines Subtotals sum roun\"; arithmetic 833.50 (was 710.50: +123.00)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S6",
+      "id": "after-a-reload-the-pins-and-the-undo-record-are-the-same",
+      "pass": true,
+      "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply {\"revision\":2,\"lines\":3}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S6",
+      "id": "undo-puts-every-pin-back-exactly-and-clears-the-undo-record",
+      "pass": true,
+      "detail": "A-POST@r1,A-RAIL@r1,A-PAL@r1,A-CAP@r1,A-GATE@r1,(none)@r1; lastApply null"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S6",
+      "id": "the-subtotal-is-back-to-the-arithmetic-of-revision-1",
+      "pass": true,
+      "detail": "Worksheet subtotals AUD 710.50 | tax excluded (10%) | 6 lines Subtotals sum roun"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S7",
+      "id": "a-second-tab-opens-read-only-and-offers-take-over",
+      "pass": true,
+      "detail": "tab B says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window. Take Over Session Retry\""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S7",
+      "id": "tab-B-applied-r2-after-taking-over",
+      "pass": true,
+      "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; library revision 14; lastApply {\"revision\":2,\"lines\":3}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S7",
+      "id": "whatever-tab-A-did-the-stored-pins-are-the-r2-pins-once-and-no-line-is-lost-or-doubled",
+      "pass": true,
+      "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lines 6; lastApply {\"revision\":2,\"lines\":3}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S8",
+      "id": "applying-r5-on-top-of-r2-moves-the-five-lines-with-a-stock-code-and-replaces-the-undo-record",
+      "pass": true,
+      "detail": "5 will change | 1 cannot be applied | 0 manual | 0 already on revision 5; A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1; lastApply {\"revision\":5,\"lines\":5}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S8",
+      "id": "undo-goes-back-to-the-state-before-r5-not-before-r2",
+      "pass": true,
+      "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1 (before r5: A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S8",
+      "id": "no-second-undo-exists-for-the-earlier-apply",
+      "pass": true,
+      "detail": "undo button count 0, lastApply null"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S9",
+      "id": "with-every-line-removed-undo-apply-is-refused-in-words-and-changes-nothing",
+      "pass": true,
+      "detail": "lines left 0; the Undo-apply button is still offered; refusal \"A line changed after the price book was applied (it was removed). Nothing was restored.\"; stored record unchanged true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S9",
+      "id": "undoing-the-removal-brings-the-six-lines-back-in-their-places-with-the-r5-pins",
+      "pass": true,
+      "detail": "A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1 (before the removal: A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S9",
+      "id": "and-then-undo-apply-works-and-the-lines-are-back-where-they-were-before-r5",
+      "pass": true,
+      "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply null"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "six-priced-lines-on-revision-1-and-five-revisions-of-one-book",
+      "pass": true,
+      "detail": "A-POST@r1,A-RAIL@r1,A-PAL@r1,A-CAP@r1,A-GATE@r1,(none)@r1; E06 analysis rates has 5 revisions"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "the-worksheet-subtotal-is-the-arithmetic-of-the-fixture",
+      "pass": true,
+      "detail": "subtotal says \"Worksheet subtotals AUD 710.50 | tax excluded (10%) | 6 lines Subtotals sum roun\"; arithmetic 710.50 (qty x rate: 2x10 + 3x12 + 4x3 + 5x5 + 6x100 + 7x2.5)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S2",
+      "id": "the-preview-counts-are-three-change-and-three-cannot-be-applied",
+      "pass": true,
+      "detail": "3 will change | 3 cannot be applied | 0 manual | 0 already on revision 2"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S2",
+      "id": "each-changing-line-shows-its-rate-arrow-from-the-fixture",
+      "pass": true,
+      "detail": "A-POST | Will change Rate 10.00 -> 11.50 (+1.5) Keep this line at its  | A-PAL | Will change Rate 3.00 -> 3.00 (+0) Keep this line at its curre | A-GATE | Will change Rate 100.00 -> 120.00 (+20) Keep this line at its"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S2",
+      "id": "each-line-that-cannot-change-says-why-in-its-own-words",
+      "pass": true,
+      "detail": "A-RAIL | Kept (cannot apply) Rate stays 12.00 Unit differs (ea to m); no unit conversion is applied. | A-CAP | Kept (cannot apply) Rate stays 5.00 Stock code is not in the new revision. Keep this line at | No stock code | Kept (cannot apply) Rate stays 2.50 No stock code to match against the new revision."
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "revision-3-NZD-nothing-can-be-applied-and-the-reason-is-currency",
+      "pass": true,
+      "detail": "skipped 6; currency reasons 5; apply button disabled"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "revision-4-tax-inclusive-nothing-can-be-applied-and-the-reason-is-tax-basis",
+      "pass": true,
+      "detail": "skipped 6; tax reasons 5; apply button disabled"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "keeping-a-line-moves-it-to-manual-and-the-counts-follow",
+      "pass": true,
+      "detail": "2 will change | 3 cannot be applied | 1 manual | 0 already on revision 2"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "previews-and-kept-lines-change-nothing-stored",
+      "pass": true,
+      "detail": "stored record 6407 characters before and after: identical true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S5",
+      "id": "the-three-lines-moved-to-revision-2-and-the-others-stayed",
+      "pass": true,
+      "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply {\"revision\":2,\"lines\":3}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S5",
+      "id": "the-worksheet-subtotal-moved-by-exactly-the-rate-changes",
+      "pass": true,
+      "detail": "subtotal says \"Worksheet subtotals AUD 833.50 | tax excluded (10%) | 6 lines Subtotals sum roun\"; arithmetic 833.50 (was 710.50: +123.00)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S6",
+      "id": "after-a-reload-the-pins-and-the-undo-record-are-the-same",
+      "pass": true,
+      "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply {\"revision\":2,\"lines\":3}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S6",
+      "id": "undo-puts-every-pin-back-exactly-and-clears-the-undo-record",
+      "pass": true,
+      "detail": "A-POST@r1,A-RAIL@r1,A-PAL@r1,A-CAP@r1,A-GATE@r1,(none)@r1; lastApply null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S6",
+      "id": "the-subtotal-is-back-to-the-arithmetic-of-revision-1",
+      "pass": true,
+      "detail": "Worksheet subtotals AUD 710.50 | tax excluded (10%) | 6 lines Subtotals sum roun"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S7",
+      "id": "a-second-tab-opens-read-only-and-offers-take-over",
+      "pass": true,
+      "detail": "tab B says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while 5c8afc88-7438-474e-a709-07\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S7",
+      "id": "tab-B-applied-r2-after-taking-over",
+      "pass": true,
+      "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; library revision 14; lastApply {\"revision\":2,\"lines\":3}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S7",
+      "id": "whatever-tab-A-did-the-stored-pins-are-the-r2-pins-once-and-no-line-is-lost-or-doubled",
+      "pass": true,
+      "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lines 6; lastApply {\"revision\":2,\"lines\":3}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S8",
+      "id": "applying-r5-on-top-of-r2-moves-the-five-lines-with-a-stock-code-and-replaces-the-undo-record",
+      "pass": true,
+      "detail": "5 will change | 1 cannot be applied | 0 manual | 0 already on revision 5; A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1; lastApply {\"revision\":5,\"lines\":5}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S8",
+      "id": "undo-goes-back-to-the-state-before-r5-not-before-r2",
+      "pass": true,
+      "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1 (before r5: A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S8",
+      "id": "no-second-undo-exists-for-the-earlier-apply",
+      "pass": true,
+      "detail": "undo button count 0, lastApply null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S9",
+      "id": "with-every-line-removed-undo-apply-is-refused-in-words-and-changes-nothing",
+      "pass": true,
+      "detail": "lines left 0; the Undo-apply button is still offered; refusal \"A line changed after the price book was applied (it was removed). Nothing was restored.\"; stored record unchanged true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S9",
+      "id": "undoing-the-removal-brings-the-six-lines-back-in-their-places-with-the-r5-pins",
+      "pass": true,
+      "detail": "A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1 (before the removal: A-POST@r5,A-RAIL@r5,A-PAL@r5,A-CAP@r5,A-GATE@r5,(none)@r1)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S9",
+      "id": "and-then-undo-apply-works-and-the-lines-are-back-where-they-were-before-r5",
+      "pass": true,
+      "detail": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; lastApply null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    }
+  ],
+  "result": "PASS",
+  "observations": [
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S2",
+      "id": "what-the-impact-preview-shows-and-does-not",
+      "data": {
+        "showsAMoneyTotal": false,
+        "changeCountIncludesALineWhoseRateStays": true
+      },
+      "says": "the preview lists rates per unit and counts lines; it shows no amount or total (the +123.00 of the apply appears only in the worksheet subtotals afterwards); the A-PAL line is counted under \"will change\" although its rate stays 3.00 (only its revision pin moves)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S7",
+      "id": "how-many-clicks-on-Take-Over-Session-were-needed",
+      "data": {
+        "clicks": 1,
+        "tookOver": true,
+        "tabA": {
+          "visibility": "visible",
+          "hasFocus": true
+        }
+      },
+      "says": "tab B needed 1 click(s) on Take Over Session before it became the editing window; tab A is visible, focus true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S7",
+      "id": "a-stale-preview-in-the-window-that-lost-the-session",
+      "data": {
+        "previewInA": "3 will change · 3 cannot be applied · 0 manual · 0 already on revision 2",
+        "tabAAfterTakeOver": "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while cba747aa-5dcd-486a-ac0a-ccde72237b84 holds the session. Take Over Session Re",
+        "applyButtonInA": "absent",
+        "aClicked": false,
+        "storedAfterB": {
+          "pins": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1",
+          "revision": 14,
+          "lastApply": {
+            "revision": 2,
+            "lines": 3
+          }
+        },
+        "storedAfterA": {
+          "pins": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1",
+          "revision": 14,
+          "lastApply": {
+            "revision": 2,
+            "lines": 3
+          }
+        },
+        "messageInA": ""
+      },
+      "says": "tab A previewed \"3 will change | 3 cannot be applied | 0 manual | 0 already o\", tab B took the session over and applied r2 (library revision 14); tab A now says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay clos\", its Apply button is absent"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S8",
+      "id": "the-apply-undo-is-one-level",
+      "data": {
+        "undoButtonPresent": false,
+        "lastApply": null,
+        "pinsNow": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1"
+      },
+      "says": "after undoing r5 the lines are on A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; there is NO 'Undo last apply' button: the r2 apply (made earlier) cannot be undone from the app; removals keep 10 undo steps, applies keep 1"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S2",
+      "id": "what-the-impact-preview-shows-and-does-not",
+      "data": {
+        "showsAMoneyTotal": false,
+        "changeCountIncludesALineWhoseRateStays": true
+      },
+      "says": "the preview lists rates per unit and counts lines; it shows no amount or total (the +123.00 of the apply appears only in the worksheet subtotals afterwards); the A-PAL line is counted under \"will change\" although its rate stays 3.00 (only its revision pin moves)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S7",
+      "id": "how-many-clicks-on-Take-Over-Session-were-needed",
+      "data": {
+        "clicks": 1,
+        "tookOver": true,
+        "tabA": {
+          "visibility": "visible",
+          "hasFocus": true
+        }
+      },
+      "says": "tab B needed 1 click(s) on Take Over Session before it became the editing window; tab A is visible, focus true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S7",
+      "id": "a-stale-preview-in-the-window-that-lost-the-session",
+      "data": {
+        "previewInA": "3 will change · 3 cannot be applied · 0 manual · 0 already on revision 2",
+        "tabAAfterTakeOver": "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window while 7ac5d2b4-ea8c-449f-b22b-65fd55719c3b holds the session. Take Over Session Re",
+        "applyButtonInA": "absent",
+        "aClicked": false,
+        "storedAfterB": {
+          "pins": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1",
+          "revision": 14,
+          "lastApply": {
+            "revision": 2,
+            "lines": 3
+          }
+        },
+        "storedAfterA": {
+          "pins": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1",
+          "revision": 14,
+          "lastApply": {
+            "revision": 2,
+            "lines": 3
+          }
+        },
+        "messageInA": ""
+      },
+      "says": "tab A previewed \"3 will change | 3 cannot be applied | 0 manual | 0 already o\", tab B took the session over and applied r2 (library revision 14); tab A now says \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay clos\", its Apply button is absent"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S8",
+      "id": "the-apply-undo-is-one-level",
+      "data": {
+        "undoButtonPresent": false,
+        "lastApply": null,
+        "pinsNow": "A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1"
+      },
+      "says": "after undoing r5 the lines are on A-POST@r2,A-RAIL@r1,A-PAL@r2,A-CAP@r1,A-GATE@r2,(none)@r1; there is NO 'Undo last apply' button: the r2 apply (made earlier) cannot be undone from the app; removals keep 10 undo steps, applies keep 1"
+    }
+  ],
+  "arithmetic": {
+    "before": 710.5,
+    "afterR2": 833.5
+  },
+  "failedIds": {
+    "desktop-1280x800": [],
+    "tablet-834x1112": []
+  },
+  "summary": {
+    "total": 48,
+    "failed": 0,
+    "observations": 8
+  },
+  "finishedAt": "2026-12-04T16:06:48.446Z"
+}
