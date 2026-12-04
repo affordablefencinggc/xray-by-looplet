@@ -1,0 +1,15 @@
+# Shared HTTP allowance across workers, restart and late settlement
+
+Product `d03a9f7efb254fa8673501f9ff6ea9083707a9f0` and harness `1240b7724f99fdbe9d006460c05b8dbd2aa9a0cd` completed seven scenarios. The normal handler received Fetch API requests. The single embedded PostgreSQL engine serialized SQL statements from the independent request processes through IPC. Real tables, the migration, both database functions, the production store and the service dispatch guard were exercised. [Responses and ledger rows](../http-sql.json)
+
+| Scenario | Observed HTTP and stored effect |
+| --- | --- |
+| Before dispatch | With the provider configured and no shared database, the registered GET returned 200 with availability false and the registered POST returned 503. Both had zero provider or network attempts. Invalid input returned 400 and an unavailable injected store returned 503. The ledger contained zero rows and zero credits. |
+| Concurrent calls | Worker A held a synthetic provider reply. Worker B's duplicate got 409 and its distinct ID got 429, with zero dispatches. A's reply omitted usage. The ledger retained a single request with a 2-credit reservation and a null actual charge. |
+| Full restart | Both request workers and the broker exited. Three new processes opened the previous directory without replaying the migration. The complete ledger matched. A retry with the same ID and a changed query got 409, and a distinct request got 429. |
+| Missing versus known zero | Calling the production store with a late confirmed zero released the hold. Repeating the settlement preserved it. The original ID still received 409. The previously refused distinct ID could now run, returned an explicit zero, and left the account at zero with two stored requests. |
+| Upstream failure | A synthetic provider 503 produced HTTP 502 after one dispatch. The original 2-credit hold remained. Its retry received 409. A subsequent confirmed zero released the hold. |
+| Interrupted request | A worker was terminated after its provider callback had been entered and before any reply. Its replacement received 409 for that ID. Another ID received 429. The ledger still held 2 credits until late settlement. |
+| Above-estimate charge | An actual 3.5-credit response against a 2-credit reservation was recorded in full. Repeating the same settlement succeeded, conflicting zero was refused, and the next distinct call received 429 without dispatch. Another broker process reopened the identical five-entry ledger with 3.5 credits accounted. |
+
+The registered route's missing-database case uses its real default handler. The shared SQL success cases inject the embedded store. Late confirmations call the store directly. No hosted database, native client, browser or paid provider was used. The fixture removed its disposable data directory. The capped run exited 0 with zero residual or final active Job processes. SHA-256 of the captured JSON is `97aff41d36617d259bc05a94d2036f1933ec7518cd7b21e3da3af154993b1b44`. [Resource record](../job.json)
