@@ -77,13 +77,31 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 
 **DeepSeek review** · Pending / 10
 
-## One module ahead · P-08 Review before rate application
+## Current module · P-08 Review before rate application
 
-**Partial. Mapped one module ahead.** Currently P-08 is satisfied only by absence (research candidates cannot be applied to rates at all).
+**Partial. Explicit review-before-apply contract and P-07 provenance binding implemented and verified locally (48/48 tests, `tsc --noEmit` exit 0); browser review modal, live retrieval and chief register review remain.**
 
-- [x] **Planner** — Map entry point (`src/studio/pricing/pricingResearch.ts`, `PricingResearchPanel.tsx`, `typedRate.ts` / `priceBooks.ts`) and acceptance cases: (1) unreviewed research candidates never mutate `PriceBookLibrary` or worksheet totals, (2) a candidate must pass explicit review (user enters/confirms description, unit, rate, tax basis, and source URL/timestamp provenance) before becoming a saved rate, (3) cancelling or dismissing review leaves the library byte-identical.
-- [ ] **Implementer** — Build the explicit review-before-apply contract (`prepareReviewedResearchRate` + provenance binding) so research candidates only become rates through explicit user confirmation.
-- [ ] **Checker** — Verify red-before / green-after unit tests proving unreviewed candidates never alter costs and reviewed application preserves full URL + retrieval timestamp provenance (also advancing P-07).
+- [x] **Planner** — Map entry point (`src/studio/pricing/pricingResearchReview.ts`, `pricingResearch.ts`, `priceBooks.ts`) and acceptance cases: unreviewed research never mutates `PriceBookLibrary`, forged URLs are refused, explicit confirmation binds verified source URL + retrieval timestamp + quoted currency into a price-book revision, and quoted-only research never adds `$0.00`.
+- [x] **Implementer** — Built `createResearchRateDraft` (frozen `reviewed: false` draft) and `applyReviewedResearchRate` (explicit `confirmed: true`, `reviewedBy`, candidate URL/timestamp verification, optional worksheet application, quoted-only guard) in `src/studio/pricing/pricingResearchReview.ts`.
+- [x] **Checker** — Verified 48/48 tests across `pricingResearch.test.ts`, `priceBooks.test.ts`, and `typedRate.test.ts` plus `tsc --noEmit` (exit 0). [P-08 proof](proof/growth/2026-12-05-p08-review-before-apply/steps/P-08.md)
+- [x] **Repairer → same checker** — No failures on first pass; all 48 tests and TypeScript check passed cleanly. [P-08 proof](proof/growth/2026-12-05-p08-review-before-apply/steps/P-08.md)
+- [x] **Local shipper** — Committed locally on `feature/p09-local-queue-dec04` with proof record and updated checklist. [P-08 proof](proof/growth/2026-12-05-p08-review-before-apply/steps/P-08.md)
+
+**Result** · Unreviewed supplier research drafts leave `PriceBookLibrary` byte-identical; explicit review writes verified supplier hostname, source URL, retrieval timestamp and quoted currency into a price-book revision (48/48 tests, `tsc --noEmit` exit 0). [P-08 proof](proof/growth/2026-12-05-p08-review-before-apply/steps/P-08.md)
+
+<br>
+
+**Handoff progress** · 10.0 / 10 · 5 of 5 steps complete.
+
+**DeepSeek review** · Pending / 10
+
+## One module ahead · P-13 Lead times, alternates and substitutions
+
+**Partial. Mapped one module ahead.** Approved alternatives already retain original spec, reason, approver, date and lead time (`41d0c9612`, `326315199`); the remaining local gaps are carrying approved alternatives into purchase orders (P-12) and logging rejected/removed alternatives.
+
+- [x] **Planner** — Map entry point (`src/studio/pricing/procurement.ts`, `procurementActions.ts`, `procurement.test.ts`) and acceptance cases: (1) an approved alternative carries its original spec + substitution record into a purchase order when ordered, (2) an unapproved mismatch is still refused from orders, (3) rejected/removed alternatives are appended to an immutable decision log.
+- [ ] **Implementer** — Add approved-alternative order linkage and rejected/removed alternative decision logging in `procurement.ts` / `procurementActions.ts`.
+- [ ] **Checker** — Run `procurement.test.ts` and `tsc --noEmit` verifying both positive and refusal cases.
 - [ ] **Repairer → same checker** — Fix any failure and recheck.
 - [ ] **Local shipper** — Commit locally with proof record and refresh `MODULE-TODO.md`.
 
@@ -571,13 +589,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 **Result** · 1 of 14 verified. 13 open (2 dependency-blocked, 11 partial).
 
-**Work recorded** · P-09 Windows credential rotation and pre-reservation tenant auth (51/51 tests), P-10 three-case response-body cancellation/retry fix (14/14 tests), and P-06 quoted-only imported/typed price-book rates (86/86 tests) all passed locally. [P-09](proof/growth/2026-12-05-p09-tenant-auth/steps/P-09.md) · [P-10](proof/growth/2026-12-04-p10-response-body-cancel/steps/P-10.md) · [P-06](proof/growth/2026-12-05-p06-quoted-only-rates/steps/P-06.md)
+**Work recorded** · P-09 Windows credential rotation and pre-reservation tenant auth (51/51 tests), P-10 three-case response-body cancellation/retry fix (14/14 tests), P-06 quoted-only imported/typed price-book rates (86/86 tests), and P-08/P-07 review-before-apply with URL/timestamp/currency provenance (48/48 tests) all passed locally. [P-09](proof/growth/2026-12-05-p09-tenant-auth/steps/P-09.md) · [P-10](proof/growth/2026-12-04-p10-response-body-cancel/steps/P-10.md) · [P-06](proof/growth/2026-12-05-p06-quoted-only-rates/steps/P-06.md) · [P-08](proof/growth/2026-12-05-p08-review-before-apply/steps/P-08.md)
 
 <br>
 
 **Verified coverage** · 0.7 / 10
 
-<!-- deepseek:P:7d101c70777e -->
+<!-- deepseek:P:019631f30fb4 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:P -->
 
