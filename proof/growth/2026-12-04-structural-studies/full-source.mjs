@@ -15,6 +15,12 @@ const expected = new Set(["modalStudy", "steelMemberCheck", "concreteMemberCheck
   "materialMethodCheck", "connectionDemand", "foundationInteraction", "retainingStages",
   "sectionRevisionLibrary", "loadContributions", "barDrawingComparison"].map(name => folder + "/" + name + ".test.ts"));
 assert.ok(additions.every(file => expected.has(file)), "Unexpected structural test manifest difference");
+if (process.argv.includes("--p02")) {
+  for (const name of ["supplierCandidateScope", "supplierResearchFilters"]) {
+    const file = "src/studio/procurement/" + name + ".test.ts";
+    if (!listed.includes(file)) additions.push(file);
+  }
+}
 console.log("Local manifest additions", JSON.stringify(additions));
 const temporary = Buffer.from(JSON.stringify([...listed, ...additions], null, 2) + "\n");
 try {
