@@ -63,6 +63,8 @@ test("P-04 validates both IDs, the source tuple, requested quantity, duplicate p
   assert.match(acceptedMatchPriceIssues(withLine({ quantity: "2" })).join(" "), /requested quantity/);
   assert.match(acceptedMatchPriceIssues(withLine({ bom: {} })).join(" "), /material register or takeoff/);
   assert.match(acceptedMatchPriceIssues({ ...library, worksheet: [line, { ...line, id: ids.eastLine }] }).join(" "), /already has a priced/);
+  const { acceptedMatch: _removed, ...generic } = line;
+  assert.match(acceptedMatchPriceIssues({ ...library, removals: [{ lines: [{ line: generic }] }] }).join(" "), /unique line identity/);
 });
 
 test("P-04 preserves existing line provenance and protects requested items and accepted records retained in undo history", () => {
