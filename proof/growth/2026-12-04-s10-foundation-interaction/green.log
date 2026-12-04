@@ -1,0 +1,132 @@
+TAP version 13
+# Subtest: S-10 geotechnical record checks
+    # Subtest: preserves incomplete drafts and holds back all output until a case can be checked
+    ok 1 - preserves incomplete drafts and holds back all output until a case can be checked
+      ---
+      duration_ms: 9.4883
+      type: 'test'
+      ...
+    # Subtest: reproduces spread bearing and whole-foundation settlement independently by hand
+    ok 2 - reproduces spread bearing and whole-foundation settlement independently by hand
+      ---
+      duration_ms: 1.7358
+      type: 'test'
+      ...
+    # Subtest: keeps group settlement under total load when equal per-pile load changes
+    ok 3 - keeps group settlement under total load when equal per-pile load changes
+      ---
+      duration_ms: 0.7077
+      type: 'test'
+      ...
+    # Subtest: binds revisions, report scope and locations and refuses mismatched load cases and foundations
+    ok 4 - binds revisions, report scope and locations and refuses mismatched load cases and foundations
+      ---
+      duration_ms: 1.9945
+      type: 'test'
+      ...
+    # Subtest: requires both source records to cover the supported load distribution
+    ok 5 - requires both source records to cover the supported load distribution
+      ---
+      duration_ms: 1.2024
+      type: 'test'
+      ...
+    # Subtest: refuses a missing or mismatched pressure basis, invalid contact area and unrecorded limit
+    ok 6 - refuses a missing or mismatched pressure basis, invalid contact area and unrecorded limit
+      ---
+      duration_ms: 1.6407
+      type: 'test'
+      ...
+    # Subtest: holds pile results back for a different pile condition, unsupported count or missing pile limit
+    ok 7 - holds pile results back for a different pile condition, unsupported count or missing pile limit
+      ---
+      duration_ms: 0.6343
+      type: 'test'
+      ...
+    # Subtest: accepts both listed endpoints and requires explicit interpolation permission between them
+    ok 8 - accepts both listed endpoints and requires explicit interpolation permission between them
+      ---
+      duration_ms: 0.6213
+      type: 'test'
+      ...
+    # Subtest: rejects out-of-range loads, reversed or identical load points and declining settlement magnitudes
+    ok 9 - rejects out-of-range loads, reversed or identical load points and declining settlement magnitudes
+      ---
+      duration_ms: 0.566
+      type: 'test'
+      ...
+    # Subtest: retains exact fractional results on opposite sides of a sub-millimetre limit
+    ok 10 - retains exact fractional results on opposite sides of a sub-millimetre limit
+      ---
+      duration_ms: 0.3398
+      type: 'test'
+      ...
+    # Subtest: uses explicit zero, equality and large ratios without overflow or rounding
+    ok 11 - uses explicit zero, equality and large ratios without overflow or rounding
+      ---
+      duration_ms: 0.3618
+      type: 'test'
+      ...
+    # Subtest: refuses malformed quantities and preserves a complete synthetic draft across JSON storage
+    ok 12 - refuses malformed quantities and preserves a complete synthetic draft across JSON storage
+      ---
+      duration_ms: 0.8326
+      type: 'test'
+      ...
+    1..12
+ok 1 - S-10 geotechnical record checks
+  ---
+  duration_ms: 22.1895
+  type: 'suite'
+  ...
+# Subtest: S-10 actual project schedule binding
+    # Subtest: withholds calculated legacy drafts and unchecked, unreviewed or unscoped project records
+    ok 1 - withholds calculated legacy drafts and unchecked, unreviewed or unscoped project records
+      ---
+      duration_ms: 11.1739
+      type: 'test'
+      ...
+    # Subtest: restores a pin for the same project, checked review, exact source and complete input snapshot
+    ok 2 - restores a pin for the same project, checked review, exact source and complete input snapshot
+      ---
+      duration_ms: 8.2823
+      type: 'test'
+      ...
+    # Subtest: removes stale results when any reviewed schedule input changes and requires a new link after re-review
+    ok 3 - removes stale results when any reviewed schedule input changes and requires a new link after re-review
+      ---
+      duration_ms: 4.7
+      type: 'test'
+      ...
+    # Subtest: rejects unrelated, ambiguous and uncalculable members, load cases and sections
+    ok 4 - rejects unrelated, ambiguous and uncalculable members, load cases and sections
+      ---
+      duration_ms: 6.803
+      type: 'test'
+      ...
+    # Subtest: requires the exact cited case source and compression magnitude and refuses other dimensions
+    ok 5 - requires the exact cited case source and compression magnitude and refuses other dimensions
+      ---
+      duration_ms: 5.9411
+      type: 'test'
+      ...
+    # Subtest: matches exactly equivalent N, kN, MN and supplied mass-gravity force values
+    ok 6 - matches exactly equivalent N, kN, MN and supplied mass-gravity force values
+      ---
+      duration_ms: 5.3564
+      type: 'test'
+      ...
+    1..6
+ok 2 - S-10 actual project schedule binding
+  ---
+  duration_ms: 42.7778
+  type: 'suite'
+  ...
+1..2
+# tests 18
+# suites 2
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 384.6577

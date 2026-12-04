@@ -1,0 +1,276 @@
+TAP version 13
+# S-10 negative control removed the lower settlement from interpolation.
+# Subtest: S-10 geotechnical record checks
+    # Subtest: preserves incomplete drafts and holds back all output until a case can be checked
+    ok 1 - preserves incomplete drafts and holds back all output until a case can be checked
+      ---
+      duration_ms: 6.4408
+      type: 'test'
+      ...
+    # Subtest: reproduces spread bearing and whole-foundation settlement independently by hand
+    not ok 2 - reproduces spread bearing and whole-foundation settlement independently by hand
+      ---
+      duration_ms: 3.5615
+      type: 'test'
+      location: 'C:\\repos\\xray-engine-codex-t3\\src\\studio\\industries\\structural\\foundationInteraction.test.ts:53:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+
+          [
+        +   '5',
+        -   '10',
+            '12',
+        +   '7',
+        -   '2',
+            'mm',
+            'linear interpolation'
+          ]
+
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+        0: '10'
+        1: '12'
+        2: '2'
+        3: 'mm'
+        4: 'linear interpolation'
+      actual:
+        0: '5'
+        1: '12'
+        2: '7'
+        3: 'mm'
+        4: 'linear interpolation'
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t3/src/studio/industries/structural/foundationInteraction.test.ts:58:12)
+        Test.runInAsyncScope (node:async_hooks:227:14)
+        Test.run (node:internal/test_runner/test:1382:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+        Test.postRun (node:internal/test_runner/test:1522:19)
+        Test.run (node:internal/test_runner/test:1447:12)
+        async Promise.all (index 0)
+        async Suite.run (node:internal/test_runner/test:1869:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+      ...
+    # Subtest: keeps group settlement under total load when equal per-pile load changes
+    not ok 3 - keeps group settlement under total load when equal per-pile load changes
+      ---
+      duration_ms: 1.0962
+      type: 'test'
+      location: 'C:\\repos\\xray-engine-codex-t3\\src\\studio\\industries\\structural\\foundationInteraction.test.ts:64:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+
+          [
+        +   '5',
+        +   '5',
+        -   '10',
+        -   '10',
+            'Table 8 / whole group'
+          ]
+
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+        0: '10'
+        1: '10'
+        2: 'Table 8 / whole group'
+      actual:
+        0: '5'
+        1: '5'
+        2: 'Table 8 / whole group'
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t3/src/studio/industries/structural/foundationInteraction.test.ts:72:12)
+        Test.runInAsyncScope (node:async_hooks:227:14)
+        Test.run (node:internal/test_runner/test:1382:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+        Test.postRun (node:internal/test_runner/test:1522:19)
+        Test.run (node:internal/test_runner/test:1447:12)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:960:7)
+      ...
+    # Subtest: binds revisions, report scope and locations and refuses mismatched load cases and foundations
+    ok 4 - binds revisions, report scope and locations and refuses mismatched load cases and foundations
+      ---
+      duration_ms: 1.44
+      type: 'test'
+      ...
+    # Subtest: requires both source records to cover the supported load distribution
+    ok 5 - requires both source records to cover the supported load distribution
+      ---
+      duration_ms: 0.8462
+      type: 'test'
+      ...
+    # Subtest: refuses a missing or mismatched pressure basis, invalid contact area and unrecorded limit
+    ok 6 - refuses a missing or mismatched pressure basis, invalid contact area and unrecorded limit
+      ---
+      duration_ms: 0.8622
+      type: 'test'
+      ...
+    # Subtest: holds pile results back for a different pile condition, unsupported count or missing pile limit
+    ok 7 - holds pile results back for a different pile condition, unsupported count or missing pile limit
+      ---
+      duration_ms: 0.8029
+      type: 'test'
+      ...
+    # Subtest: accepts both listed endpoints and requires explicit interpolation permission between them
+    not ok 8 - accepts both listed endpoints and requires explicit interpolation permission between them
+      ---
+      duration_ms: 0.6469
+      type: 'test'
+      location: 'C:\\repos\\xray-engine-codex-t3\\src\\studio\\industries\\structural\\foundationInteraction.test.ts:119:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+
+          [
+        +   '0',
+        -   '5',
+            'listed load'
+          ]
+
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+        0: '5'
+        1: 'listed load'
+      actual:
+        0: '0'
+        1: 'listed load'
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t3/src/studio/industries/structural/foundationInteraction.test.ts:122:14)
+        Test.runInAsyncScope (node:async_hooks:227:14)
+        Test.run (node:internal/test_runner/test:1382:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+        Test.postRun (node:internal/test_runner/test:1522:19)
+        Test.run (node:internal/test_runner/test:1447:12)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:960:7)
+      ...
+    # Subtest: rejects out-of-range loads, reversed or identical load points and declining settlement magnitudes
+    ok 9 - rejects out-of-range loads, reversed or identical load points and declining settlement magnitudes
+      ---
+      duration_ms: 0.4429
+      type: 'test'
+      ...
+    # Subtest: retains exact fractional results on opposite sides of a sub-millimetre limit
+    ok 10 - retains exact fractional results on opposite sides of a sub-millimetre limit
+      ---
+      duration_ms: 1.9614
+      type: 'test'
+      ...
+    # Subtest: uses explicit zero, equality and large ratios without overflow or rounding
+    not ok 11 - uses explicit zero, equality and large ratios without overflow or rounding
+      ---
+      duration_ms: 0.56
+      type: 'test'
+      location: 'C:\\repos\\xray-engine-codex-t3\\src\\studio\\industries\\structural\\foundationInteraction.test.ts:142:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+
+          [
+            '999999999999',
+            '-999999999879',
+        +   '10',
+        +   '5'
+        -   '15',
+        -   '0'
+          ]
+
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+        0: '999999999999'
+        1: '-999999999879'
+        2: '15'
+        3: '0'
+      actual:
+        0: '999999999999'
+        1: '-999999999879'
+        2: '10'
+        3: '5'
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t3/src/studio/industries/structural/foundationInteraction.test.ts:146:12)
+        Test.runInAsyncScope (node:async_hooks:227:14)
+        Test.run (node:internal/test_runner/test:1382:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+        Test.postRun (node:internal/test_runner/test:1522:19)
+        Test.run (node:internal/test_runner/test:1447:12)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:960:7)
+      ...
+    # Subtest: refuses malformed quantities and preserves a complete synthetic draft across JSON storage
+    ok 12 - refuses malformed quantities and preserves a complete synthetic draft across JSON storage
+      ---
+      duration_ms: 0.8112
+      type: 'test'
+      ...
+    1..12
+not ok 1 - S-10 geotechnical record checks
+  ---
+  duration_ms: 21.7097
+  type: 'suite'
+  location: 'C:\\repos\\xray-engine-codex-t3\\src\\studio\\industries\\structural\\foundationInteraction.test.ts:40:1'
+  failureType: 'subtestsFailed'
+  error: '4 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: S-10 actual project schedule binding
+    # Subtest: withholds calculated legacy drafts and unchecked, unreviewed or unscoped project records
+    ok 1 - withholds calculated legacy drafts and unchecked, unreviewed or unscoped project records
+      ---
+      duration_ms: 10.6851
+      type: 'test'
+      ...
+    # Subtest: restores a pin for the same project, checked review, exact source and complete input snapshot
+    ok 2 - restores a pin for the same project, checked review, exact source and complete input snapshot
+      ---
+      duration_ms: 6.3074
+      type: 'test'
+      ...
+    # Subtest: removes stale results when any reviewed schedule input changes and requires a new link after re-review
+    ok 3 - removes stale results when any reviewed schedule input changes and requires a new link after re-review
+      ---
+      duration_ms: 6.1553
+      type: 'test'
+      ...
+    # Subtest: rejects unrelated, ambiguous and uncalculable members, load cases and sections
+    ok 4 - rejects unrelated, ambiguous and uncalculable members, load cases and sections
+      ---
+      duration_ms: 4.3739
+      type: 'test'
+      ...
+    # Subtest: requires the exact cited case source and compression magnitude and refuses other dimensions
+    ok 5 - requires the exact cited case source and compression magnitude and refuses other dimensions
+      ---
+      duration_ms: 3.8792
+      type: 'test'
+      ...
+    # Subtest: matches exactly equivalent N, kN, MN and supplied mass-gravity force values
+    ok 6 - matches exactly equivalent N, kN, MN and supplied mass-gravity force values
+      ---
+      duration_ms: 5.6742
+      type: 'test'
+      ...
+    1..6
+ok 2 - S-10 actual project schedule binding
+  ---
+  duration_ms: 37.4947
+  type: 'suite'
+  ...
+1..2
+# tests 18
+# suites 2
+# pass 14
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 424.3175

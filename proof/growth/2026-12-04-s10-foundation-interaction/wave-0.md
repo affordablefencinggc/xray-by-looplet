@@ -1,0 +1,9 @@
+# S-10 review before implementation
+
+The base is `c7a37e11e5704ef73d882e97471206d68740a714`. The S-10 acceptance sentence asks for bearing, settlement and pile assumptions that match geotechnical inputs. At this base the structural folder covers model connectivity, members, action combinations and bar schedules. Searching its source for foundation, settlement, geotechnical or pile returned no matches. The model connectivity suite passed all ten tests.
+
+One declared foundation and member service case will retain the checked load record, layout source, geotechnical report revision, site condition and report table locations. A spread footing can reproduce mean central compressive service pressure for an explicitly matching gross or net basis. A declared group of identical piles can reproduce equal axial service load per pile only when the reported load assumption and pile designation agree. Each branch compares the result to the supplied report limit.
+
+A separate pair of total foundation loads and settlement observations from the report may give an exact endpoint. Calculation inside the interval requires the report's declared linear interpolation method. The method will refuse extrapolation, reversed or duplicate load points, conflicting applicability and absent evidence. No new soil values or capacities will be inferred. The prototype will carry exact fractional results through boundary comparisons.
+
+The paired synthetic cases are in [fixtures.json](fixtures.json). Predicted examples are 400 kN / 4 m² = 100 kPa, 400 kN / 4 piles = 100 kN per pile, and 10 mm settlement at 400 kN between the 200 kN/5 mm and 600 kN/15 mm observations. As a negative control, removing the lower settlement from the interpolation will return 5 mm at the midpoint and must fail the independent benchmark.
