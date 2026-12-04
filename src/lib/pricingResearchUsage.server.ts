@@ -1,8 +1,6 @@
 import { FIRECRAWL_SEARCH_URL } from "./pricingResearch.server.ts";
 
 const MAX_BYTES = 1024 * 1024;
-// An HTTP refusal already has its outcome. Allow only a short read of its optional billing receipt.
-const ERROR_BODY_MS = 25;
 
 export type ObservedResearchUsage = { reported: number | null; errorBody?: Promise<void> };
 
@@ -32,21 +30,22 @@ function collector(capacity: number, expectedBytes: number | null, usage: Observ
 
 async function observeErrorBody(body: ReadableStream<Uint8Array>, capture: ReturnType<typeof collector>, signal: AbortSignal) {
   const reader = body.getReader();
-  const end = performance.now() + ERROR_BODY_MS;
-  const stop = AbortSignal.any([signal, AbortSignal.timeout(ERROR_BODY_MS)]);
   const cancel = () => { void reader.cancel().catch(() => undefined); };
-  stop.addEventListener("abort", cancel, { once: true });
+  signal.addEventListener("abort", cancel, { once: true });
   let complete = false;
+  let chunks = 0;
   try {
-    while (!stop.aborted && performance.now() < end) {
+    while (!signal.aborted) {
       const chunk = await reader.read();
-      if (stop.aborted || performance.now() >= end) break;
+      if (signal.aborted) break;
       if (chunk.done) { complete = true; capture.finish(); break; }
       if (!capture.add(chunk.value)) break;
+      // An already-buffered source can produce many tiny chunks without yielding to the request timer.
+      if (++chunks % 64 === 0) await new Promise<void>(resolve => setImmediate(resolve));
     }
   } catch { /* Keep the original HTTP failure. */ }
   finally {
-    stop.removeEventListener("abort", cancel);
+    signal.removeEventListener("abort", cancel);
     if (!complete) cancel();
     reader.releaseLock();
   }
@@ -56,23 +55,27 @@ async function observeErrorBody(body: ReadableStream<Uint8Array>, capture: Retur
 export function observePricingResearchUsage(response: Response, signal: AbortSignal, usage: ObservedResearchUsage): Response {
   if (!response.body || response.status < 200) return response;
   const init = { status: response.status, statusText: response.statusText, headers: response.headers };
+  if (response.bodyUsed || response.body.locked) return response.ok ? response : new Response(null, init);
   const rawLength = response.headers.get("content-length");
   const declared = rawLength === null ? null : Number(rawLength);
   const invalidLength = rawLength !== null && (!/^\d+$/.test(rawLength) || !Number.isSafeInteger(declared) || declared! > MAX_BYTES);
   const type = response.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
   const fromProvider = !response.redirected && (!response.url || response.url === FIRECRAWL_SEARCH_URL);
-  if (signal.aborted || invalidLength || !fromProvider || (type && type !== "application/json" && !type.endsWith("+json") && type !== "text/plain")) {
+  const jsonType = !type || type === "application/json" || type === "text/plain" || /^application\/[a-z0-9!#$&^_.+-]+\+json$/.test(type);
+  const encodings = (response.headers.get("content-encoding") ?? "identity").toLowerCase().split(",").map(item => item.trim());
+  const fullRepresentation = response.status !== 206 && !response.headers.has("content-range")
+    && encodings.every(item => ["identity", "gzip", "x-gzip", "br", "deflate", "zstd"].includes(item));
+  if (signal.aborted || invalidLength || !fromProvider || !jsonType || !fullRepresentation) {
     if (!response.ok || signal.aborted || (declared !== null && declared > MAX_BYTES)) {
       void response.body.cancel().catch(() => undefined);
       return new Response(null, init);
     }
     return response;
   }
-  const encoding = response.headers.get("content-encoding");
-  const expected = !encoding || encoding.toLowerCase() === "identity" ? declared : null;
+  const expected = encodings.every(value => value === "identity") ? declared : null;
   const capture = collector(expected ?? MAX_BYTES, expected, usage);
   if (!response.ok) {
-    usage.errorBody = observeErrorBody(response.body, capture, signal);
+    usage.errorBody = observeErrorBody(response.body, capture, signal).catch(() => undefined);
     return new Response(null, init);
   }
   const stream = response.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({

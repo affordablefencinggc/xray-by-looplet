@@ -302,6 +302,7 @@ test("trusted complete JSON can report zero or fractional charges independently 
     [Response.json({ success: false, billing: { creditsUsed: 7 } }), "upstream-error", null],
     [Response.json({ success: "false", creditsUsed: 7 }), "invalid-response", null],
     [Response.json({ success: false, creditsUsed: -7 }), "upstream-error", null],
+    [new Response('{"success":false,"creditsUsed":1e400}'), "invalid-response", null],
   ];
   for (const [body, code, actual] of cases) {
     const run = fixture(4);
@@ -336,7 +337,64 @@ test("incomplete, oversized, incorrectly framed or foreign responses cannot chan
   }
 });
 
-test("a stalled HTTP error stream is cancelled and its original refusal returns without awaiting upstream cancellation", async () => {
+test("a delayed billed error envelope settles within the original request deadline and keeps the refusal", async () => {
+  const run = fixture(4);
+  const encoded = new TextEncoder();
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(encoded.encode('{"success":false,"creditsUsed":'));
+      setTimeout(() => { controller.enqueue(encoded.encode('7}')); controller.close(); }, 80);
+    },
+  });
+  const error = await failure(searchSupplierProductsWithBudget(search(), { ...run.options, timeoutMs: 1000,
+    fetcher: async () => new Response(stream, { status: 429, headers: { "content-type": "application/json" } }) }));
+  assert.equal(error.failure.code, "rate-limited");
+  assert.deepEqual(run.settlements.map(o => o[1]), [7]);
+  assert.deepEqual([...run.charges.values()], [7]);
+});
+
+test("schema-valid accepted search content keeps its outcome while unusual or untrusted billing framing is distinguished", async () => {
+  const json = JSON.stringify({ success: true, data: { web: [{ url: "https://supplier.example.com/bracket" }] }, creditsUsed: 7 });
+  const foreign = new Response(json);
+  Object.defineProperty(foreign, "url", { value: "https://foreign.example.com/" });
+  const rows: [Response, number | null][] = [
+    [new Response(json), 7],
+    [new Response(json, { headers: { "content-type": "application/vnd.fixture+json; charset=UTF-8" } }), 7],
+    [new Response(json, { headers: { "content-type": "application/json", "content-encoding": "gzip", "content-length": "5" } }), 7],
+    [new Response(json, { headers: { "content-type": "text/html" } }), null],
+    [new Response(json, { headers: { "content-length": String(json.length + 10) } }), null],
+    [new Response(json, { headers: { "content-encoding": "unknown-transfer" } }), null],
+    [new Response(json, { status: 206, headers: { "content-range": `bytes 0-${json.length - 1}/${json.length + 40}` } }), null],
+    [foreign, null],
+  ];
+  for (const [body, actual] of rows) {
+    const run = fixture(4);
+    const result = await searchSupplierProductsWithBudget(search(), { ...run.options, fetcher: async () => body });
+    assert.deepEqual(result.candidates.map(hit => hit.url), ["https://supplier.example.com/bracket"]);
+    assert.equal(result.creditsUsed, actual);
+    assert.deepEqual(run.settlements.map(o => o[1]), [actual]);
+  }
+});
+
+test("aborting a successful HTTP stream before EOF cannot bill a complete-looking JSON prefix", async () => {
+  const run = fixture(4), controller = new AbortController(), reading = deferred<void>();
+  let cancelled = 0;
+  const stream = new ReadableStream<Uint8Array>({
+    start(source) { source.enqueue(new TextEncoder().encode('{"success":false,"creditsUsed":7}')); },
+    pull() { reading.resolve(); },
+    cancel() { cancelled++; },
+  });
+  const result = failure(searchSupplierProductsWithBudget(search(), { ...run.options, signal: controller.signal,
+    fetcher: async () => new Response(stream, { headers: { "content-type": "application/json" } }) }));
+  await reading.promise;
+  controller.abort();
+  assert.equal((await result).failure.code, "cancelled");
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.equal(cancelled, 1);
+  assert.deepEqual(run.settlements.map(o => o[1]), [null]);
+});
+
+test("a stalled HTTP error body retains its hold at the actual request deadline and keeps its original refusal", async () => {
   let cancelled = 0;
   const run = fixture(4), parked = deferred<void>();
   const stream = new ReadableStream<Uint8Array>({
@@ -346,10 +404,11 @@ test("a stalled HTTP error stream is cancelled and its original refusal returns 
   const timeout = setTimeout(() => parked.resolve(), 2000);
   try {
     const started = performance.now();
-    const error = await failure(searchSupplierProductsWithBudget(search(), { ...run.options, timeoutMs: 1500,
+    const error = await failure(searchSupplierProductsWithBudget(search(), { ...run.options, timeoutMs: 80,
       fetcher: async () => new Response(stream, { status: 429, headers: { "content-type": "application/json" } }) }));
     assert.equal(error.failure.code, "rate-limited");
-    assert.ok(performance.now() - started < 1000);
+    const elapsed = performance.now() - started;
+    assert.ok(elapsed >= 50 && elapsed < 1000, `Expected the 80 ms request deadline, observed ${elapsed} ms`);
     assert.equal(cancelled, 1);
     assert.deepEqual(run.settlements.map(o => o[1]), [null]);
   } finally { clearTimeout(timeout); parked.resolve(); }
