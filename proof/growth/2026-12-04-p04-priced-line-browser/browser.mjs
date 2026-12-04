@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
 import { createServer } from "vite";
-import { waitForFunctionSource } from "../../../scripts/fast-cdp.mjs";
 import { priceBookKey } from "../../../src/studio/pricing/priceBooks.ts";
 import { matchPricingFixture, matchPricingIds as id } from "../2026-12-04-p04-match-pricing-ui/fixture.mjs";
 import { patchWorksheetSource, worksheetPatchPaths } from "../2026-12-04-p04-accepted-match-pricing/worksheet-preview.mjs";
@@ -106,10 +106,9 @@ async function capture(cdp, label) {
   report.captures.push({ name, width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20), sha256: digest(bytes) });
 }
 
-async function hydration(cdp) {
-  const expression = waitForFunctionSource("!!document.querySelector('[data-hydration-status=ready]')", 75000);
-  const reply = await cdp.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
-  if (reply.exceptionDetails) throw new Error(reply.exceptionDetails.exception?.description ?? reply.exceptionDetails.text);
+async function hydration(page) {
+  // A first Vite optimisation can reload the document. The locator follows that navigation.
+  await page.locator("[data-hydration-status=ready]").first().waitFor({ state: "attached", timeout: 75000 });
 }
 
 const section = surface => surface.getByRole("region", { name: "Price an accepted match", exact: true });
@@ -164,7 +163,7 @@ async function normal(device, width, height) {
   const { context, page, cdp } = await isolated(width, height);
   try {
     await page.goto(origin);
-    await hydration(cdp);
+    await hydration(page);
     const job = await page.evaluate(async () => (await import("/src/studio/store.ts")).useStudio.getState().job.id);
     const seed = prepared(job);
     // This one-time setup runs before the audited navigation. Reload has no seeding hook.
@@ -175,7 +174,7 @@ async function normal(device, width, height) {
     await watchStorage(context, seed, device);
     for (const step of ["open", "reopen"]) {
       await page.reload();
-      await hydration(cdp);
+      await hydration(page);
       await page.getByLabel("Main workflow").getByRole("button", { name: "Estimate", exact: true }).click();
       const { panel, receipt } = await inspect(page, device + " " + step);
       assert.equal(await page.evaluate(key => localStorage.getItem(key), seed.key), seed.raw);
@@ -219,8 +218,19 @@ async function paired() {
 
 try {
   const html = await readFile(new URL("./view.html", import.meta.url), "utf8");
+  const localRequire = createRequire(import.meta.url);
+  const alias = {};
+  try { localRequire.resolve("@pdf-lib/fontkit"); } catch {
+    // The private clone can share an older installed dependency tree. Reuse the
+    // adjacent coordinator's installed copy of the same PDF dependency.
+    const coordinator = createRequire(path.resolve("..", "xray-engine-codex-t1", "package.json"));
+    const manifest = coordinator.resolve("@pdf-lib/fontkit/package.json");
+    const metadata = JSON.parse(await readFile(manifest, "utf8"));
+    alias["@pdf-lib/fontkit"] = path.join(path.dirname(manifest), metadata.module ?? metadata.main);
+    report.reusedDependency = { name: "@pdf-lib/fontkit", version: metadata.version };
+  }
   server = await createServer({ plugins: [proofPlugin(html)], server: { host: "127.0.0.1", port: 8149, strictPort: true },
-    cacheDir: path.resolve(".cache/p04-browser-vite"), clearScreen: false });
+    resolve: { alias }, cacheDir: path.resolve(".cache/p04-browser-vite"), clearScreen: false });
   await server.listen();
   chrome = await chromium.launchServer({ channel: "chrome", headless: true,
     args: ["--disable-background-networking", "--disable-sync", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1"] });
