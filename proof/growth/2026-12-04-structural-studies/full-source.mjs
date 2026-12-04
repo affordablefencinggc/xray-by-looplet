@@ -15,8 +15,10 @@ const expected = new Set(["modalStudy", "steelMemberCheck", "concreteMemberCheck
   "materialMethodCheck", "connectionDemand", "foundationInteraction", "retainingStages",
   "sectionRevisionLibrary", "loadContributions", "barDrawingComparison"].map(name => folder + "/" + name + ".test.ts"));
 assert.ok(additions.every(file => expected.has(file)), "Unexpected structural test manifest difference");
-if (process.argv.includes("--p02")) {
-  for (const name of ["supplierCandidateScope", "supplierResearchFilters"]) {
+if (process.argv.includes("--p02") || process.argv.includes("--p04")) {
+  const procurement = ["supplierCandidateScope", "supplierResearchFilters"];
+  if (process.argv.includes("--p04")) procurement.push("acceptedMatchPricing");
+  for (const name of procurement) {
     const file = "src/studio/procurement/" + name + ".test.ts";
     if (!listed.includes(file)) additions.push(file);
   }
