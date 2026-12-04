@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { PricingResearchError } from "./pricingResearch.server.ts";
 import { PricingResearchBudgetError, searchSupplierProductsWithBudget, type PricingResearchBudgetStore } from "./pricingResearchBudget.server.ts";
@@ -267,4 +268,148 @@ test("a settlement with a delayed acknowledgement respects the remaining request
     assert.deepEqual([...run.charges.values()], [2]);
     assert.equal(run.calls.provider, 1);
   } finally { write.resolve(); clearTimeout(timer); }
+});
+
+test("the real SQL balance records a billed refusal above the ceiling and refuses a fresh ID", async () => {
+  const { PGlite } = await import("@electric-sql/pglite");
+  const { createPricingResearchBudgetStore } = await import("./pricingResearchBudgetStore.server.ts");
+  const db = new PGlite();
+  try {
+    await db.exec(await readFile(new URL("../../migrations/0001_pricing_research_budget.sql", import.meta.url), "utf8"));
+    const store = createPricingResearchBudgetStore({ async query<T>(sql: string, params?: unknown[]): Promise<T[]> { return (await db.query<T>(sql, params)).rows; } });
+    let calls = 0;
+    const fetcher = async () => { calls++; return Response.json({ success: false, data: { web: [] }, creditsUsed: 7 }); };
+    const error = await failure(searchSupplierProductsWithBudget(search("billed-refusal"), { env, fetcher, getBudget: async () => ({ store, limit: 2 }) }));
+    assert.equal(error.failure.code, "upstream-error");
+    assert.deepEqual((await db.query("select reserved_credits::text as held, actual_credits::text as actual from pricing_research_budget_requests")).rows, [{ held: "2", actual: "7" }]);
+    assert.deepEqual((await db.query("select accounted_credits::text as balance from pricing_research_budget_account")).rows, [{ balance: "7" }]);
+    for (const cap of [2, 4]) {
+      expectBudget(await failure(searchSupplierProductsWithBudget(search("fresh-" + cap), { env, fetcher, getBudget: async () => ({ store, limit: cap }) })), 429, "rate-limited");
+    }
+    assert.equal(calls, 1);
+  } finally { await db.close(); }
+});
+
+test("trusted complete JSON can report zero or fractional charges independently of rejected search content", async () => {
+  const cases: [Response, string, number | null][] = [
+    [Response.json({ success: false, creditsUsed: 0 }), "upstream-error", 0],
+    [Response.json({ success: true, data: { web: [{ url: 42 }] }, creditsUsed: 7 }), "invalid-response", 7],
+    [Response.json({ success: true, data: { web: [] }, warning: env.FIRECRAWL_API_KEY, creditsUsed: 0.75 }), "invalid-response", 0.75],
+    [Response.json({ success: false, diagnostic: "private fixture detail", creditsUsed: 7 }, { status: 429 }), "rate-limited", 7],
+    [Response.json({ success: false, creditsUsed: 0 }, { status: 402 }), "payment-required", 0],
+    [Response.json({ success: false, creditsUsed: null }), "upstream-error", null],
+    [Response.json({ success: false, creditsUsed: "7" }), "invalid-response", null],
+    [Response.json({ success: false, billing: { creditsUsed: 7 } }), "upstream-error", null],
+    [Response.json({ success: "false", creditsUsed: 7 }), "invalid-response", null],
+    [Response.json({ success: false, creditsUsed: -7 }), "upstream-error", null],
+    [new Response('{"success":false,"creditsUsed":1e400}'), "invalid-response", null],
+  ];
+  for (const [body, code, actual] of cases) {
+    const run = fixture(4);
+    const error = await failure(searchSupplierProductsWithBudget(search(), { ...run.options, fetcher: async () => body }));
+    assert.equal(error.failure.code, code);
+    assert.equal(error.failure.message.includes("private fixture detail"), false);
+    assert.equal(error.failure.message.includes(env.FIRECRAWL_API_KEY), false);
+    assert.deepEqual(run.settlements.map(o => o[1]), [actual]);
+  }
+});
+
+test("incomplete, oversized, incorrectly framed or foreign responses cannot change a charge", async () => {
+  const json = '{"success":false,"creditsUsed":7}';
+  const foreign = Response.json({ success: false, creditsUsed: 7 });
+  Object.defineProperty(foreign, "url", { value: "https://foreign.example.com/" });
+  const redirected = Response.json({ success: false, creditsUsed: 7 });
+  Object.defineProperty(redirected, "redirected", { value: true });
+  const rows: [Response, string][] = [
+    [new Response(json.slice(0, -1)), "invalid-response"],
+    [new Response(json, { headers: { "content-length": String(json.length + 10) } }), "upstream-error"],
+    [new Response(json, { headers: { "content-length": String(1024 * 1024 + 1) } }), "too-large"],
+    [new Response(json + " ".repeat(1024 * 1024)), "too-large"],
+    [new Response(json + " ".repeat(1024 * 1024), { status: 429 }), "rate-limited"],
+    [new Response(json, { headers: { "content-type": "text/html" } }), "upstream-error"],
+    [foreign, "upstream-error"], [redirected, "upstream-error"],
+  ];
+  for (const [body, code] of rows) {
+    const run = fixture(4);
+    const error = await failure(searchSupplierProductsWithBudget(search(), { ...run.options, fetcher: async () => body }));
+    assert.equal(error.failure.code, code);
+    assert.deepEqual(run.settlements.map(o => o[1]), [null]);
+  }
+});
+
+test("a delayed billed error envelope settles within the original request deadline and keeps the refusal", async () => {
+  const run = fixture(4);
+  const encoded = new TextEncoder();
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(encoded.encode('{"success":false,"creditsUsed":'));
+      setTimeout(() => { controller.enqueue(encoded.encode('7}')); controller.close(); }, 80);
+    },
+  });
+  const error = await failure(searchSupplierProductsWithBudget(search(), { ...run.options, timeoutMs: 1000,
+    fetcher: async () => new Response(stream, { status: 429, headers: { "content-type": "application/json" } }) }));
+  assert.equal(error.failure.code, "rate-limited");
+  assert.deepEqual(run.settlements.map(o => o[1]), [7]);
+  assert.deepEqual([...run.charges.values()], [7]);
+});
+
+test("schema-valid accepted search content keeps its outcome while unusual or untrusted billing framing is distinguished", async () => {
+  const json = JSON.stringify({ success: true, data: { web: [{ url: "https://supplier.example.com/bracket" }] }, creditsUsed: 7 });
+  const foreign = new Response(json);
+  Object.defineProperty(foreign, "url", { value: "https://foreign.example.com/" });
+  const rows: [Response, number | null][] = [
+    [new Response(json), 7],
+    [new Response(json, { headers: { "content-type": "application/vnd.fixture+json; charset=UTF-8" } }), 7],
+    [new Response(json, { headers: { "content-type": "application/json", "content-encoding": "gzip", "content-length": "5" } }), 7],
+    [new Response(json, { headers: { "content-type": "text/html" } }), null],
+    [new Response(json, { headers: { "content-length": String(json.length + 10) } }), null],
+    [new Response(json, { headers: { "content-encoding": "unknown-transfer" } }), null],
+    [new Response(json, { status: 206, headers: { "content-range": `bytes 0-${json.length - 1}/${json.length + 40}` } }), null],
+    [foreign, null],
+  ];
+  for (const [body, actual] of rows) {
+    const run = fixture(4);
+    const result = await searchSupplierProductsWithBudget(search(), { ...run.options, fetcher: async () => body });
+    assert.deepEqual(result.candidates.map(hit => hit.url), ["https://supplier.example.com/bracket"]);
+    assert.equal(result.creditsUsed, actual);
+    assert.deepEqual(run.settlements.map(o => o[1]), [actual]);
+  }
+});
+
+test("aborting a successful HTTP stream before EOF cannot bill a complete-looking JSON prefix", async () => {
+  const run = fixture(4), controller = new AbortController(), reading = deferred<void>();
+  let cancelled = 0;
+  const stream = new ReadableStream<Uint8Array>({
+    start(source) { source.enqueue(new TextEncoder().encode('{"success":false,"creditsUsed":7}')); },
+    pull() { reading.resolve(); },
+    cancel() { cancelled++; },
+  });
+  const result = failure(searchSupplierProductsWithBudget(search(), { ...run.options, signal: controller.signal,
+    fetcher: async () => new Response(stream, { headers: { "content-type": "application/json" } }) }));
+  await reading.promise;
+  controller.abort();
+  assert.equal((await result).failure.code, "cancelled");
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.equal(cancelled, 1);
+  assert.deepEqual(run.settlements.map(o => o[1]), [null]);
+});
+
+test("a stalled HTTP error body retains its hold at the actual request deadline and keeps its original refusal", async () => {
+  let cancelled = 0;
+  const run = fixture(4), parked = deferred<void>();
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) { controller.enqueue(new TextEncoder().encode('{"success":false,"creditsUsed":7}')); },
+    cancel() { cancelled++; return parked.promise; },
+  });
+  const timeout = setTimeout(() => parked.resolve(), 2000);
+  try {
+    const started = performance.now();
+    const error = await failure(searchSupplierProductsWithBudget(search(), { ...run.options, timeoutMs: 80,
+      fetcher: async () => new Response(stream, { status: 429, headers: { "content-type": "application/json" } }) }));
+    assert.equal(error.failure.code, "rate-limited");
+    const elapsed = performance.now() - started;
+    assert.ok(elapsed >= 50 && elapsed < 1000, `Expected the 80 ms request deadline, observed ${elapsed} ms`);
+    assert.equal(cancelled, 1);
+    assert.deepEqual(run.settlements.map(o => o[1]), [null]);
+  } finally { clearTimeout(timeout); parked.resolve(); }
 });

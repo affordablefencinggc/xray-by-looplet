@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { PricingResearchError, searchSupplierProducts } from "./pricingResearch.server.ts";
 import { estimateSearchCredits, pricingResearchFailureSchema, pricingResearchRequestSchema } from "../studio/pricing/pricingResearch.ts";
+import { observePricingResearchUsage, type ObservedResearchUsage } from "./pricingResearchUsage.server.ts";
 
 export type PricingResearchBudgetStore = {
   reserve(requestKey: string, estimate: number, limit: number): Promise<"reserved" | "duplicate" | "exhausted">;
@@ -32,7 +33,7 @@ export class PricingResearchBudgetError extends PricingResearchError {
   }
 }
 
-type Reservation = { store: PricingResearchBudgetStore; key: string; signal: AbortSignal };
+type Reservation = { store: PricingResearchBudgetStore; key: string; signal: AbortSignal; usage: ObservedResearchUsage };
 
 /** Always observe the write, including an acknowledgement arriving after the request deadline. */
 async function settle({ store, key, signal }: Reservation, actual: number | null): Promise<boolean> {
@@ -77,14 +78,15 @@ export async function searchSupplierProductsWithBudget(raw: string, options: Opt
       state.refusal = new PricingResearchBudgetError(reason, request.requestId, startedAt);
       throw state.refusal;
     }
-    const reservation = { store: budget.store, key, signal };
+    const reservation: Reservation = { store: budget.store, key, signal, usage: { reported: null } };
     if (signal.aborted) {
       // The adapter may have returned its timeout while reserve was still in flight. No dispatch occurred.
       await settle(reservation, 0);
       signal.throwIfAborted();
     }
     state.dispatched = reservation;
-    return (options.fetcher ?? fetch)(url, init);
+    const response = await (options.fetcher ?? fetch)(url, init);
+    return observePricingResearchUsage(response, signal, reservation.usage);
   };
 
   let result: Awaited<ReturnType<typeof searchSupplierProducts>>;
@@ -93,11 +95,16 @@ export async function searchSupplierProductsWithBudget(raw: string, options: Opt
   } catch (error) {
     // The adapter turns fetch exceptions into upstream-error. Restore only our own pre-dispatch refusal.
     if (state.refusal && error instanceof PricingResearchError && error.failure.code === "upstream-error") throw state.refusal;
-    if (state.dispatched) await settle(state.dispatched, null);
+    if (state.dispatched) {
+      await state.dispatched.usage.errorBody;
+      await settle(state.dispatched, state.dispatched.usage.reported);
+    }
     throw error;
   }
-  if (state.dispatched && !(await settle(state.dispatched, result.creditsUsed))) {
-    throw new PricingResearchBudgetError("settlement", result.requestId, startedAt, result.creditsUsed);
+  if (state.dispatched) {
+    const reported = state.dispatched.usage.reported;
+    if (!(await settle(state.dispatched, reported))) throw new PricingResearchBudgetError("settlement", result.requestId, startedAt, reported);
+    if (result.creditsUsed !== reported) result = { ...result, creditsUsed: reported };
   }
   return result;
 }

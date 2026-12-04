@@ -1,0 +1,242 @@
+TAP version 13
+# Subtest: zero or one remaining credit prevents a two-credit dispatch
+ok 1 - zero or one remaining credit prevents a two-credit dispatch
+  ---
+  duration_ms: 5.5759
+  type: 'test'
+  ...
+# Subtest: invalid, unconfigured, disabled, pre-aborted and already-running checks precede the credit store
+ok 2 - invalid, unconfigured, disabled, pre-aborted and already-running checks precede the credit store
+  ---
+  duration_ms: 17.4375
+  type: 'test'
+  ...
+# Subtest: settlement preserves reported zero, fractional, above-estimate and unknown usage
+ok 3 - settlement preserves reported zero, fractional, above-estimate and unknown usage
+  ---
+  duration_ms: 3.8757
+  type: 'test'
+  ...
+# Subtest: another active request and later retries with the same normalized ID cannot dispatch twice
+ok 4 - another active request and later retries with the same normalized ID cannot dispatch twice
+  ---
+  duration_ms: 1.092
+  type: 'test'
+  ...
+# Subtest: opening a credit store after cancellation consumes no reservation
+ok 5 - opening a credit store after cancellation consumes no reservation
+  ---
+  duration_ms: 3.6879
+  type: 'test'
+  ...
+# Subtest: reservation acknowledged after cancelled settles known zero without a late provider call
+ok 6 - reservation acknowledged after cancelled settles known zero without a late provider call
+  ---
+  duration_ms: 1.2567
+  type: 'test'
+  ...
+# Subtest: reservation acknowledged after timeout settles known zero without a late provider call
+ok 7 - reservation acknowledged after timeout settles known zero without a late provider call
+  ---
+  duration_ms: 44.4173
+  type: 'test'
+  ...
+# Subtest: unavailable configuration or store cannot start a provider request
+ok 8 - unavailable configuration or store cannot start a provider request
+  ---
+  duration_ms: 0.8998
+  type: 'test'
+  ...
+# Subtest: upstream rejection, malformed output and transport failure retain the hold and original failure
+ok 9 - upstream rejection, malformed output and transport failure retain the hold and original failure
+  ---
+  duration_ms: 1.3856
+  type: 'test'
+  ...
+# Subtest: cancelling after dispatch retains the nominal hold despite a late provider reply
+ok 10 - cancelling after dispatch retains the nominal hold despite a late provider reply
+  ---
+  duration_ms: 1.3256
+  type: 'test'
+  ...
+# Subtest: a dropped settlement does not release the nominal hold or conceal an upstream failure
+ok 11 - a dropped settlement does not release the nominal hold or conceal an upstream failure
+  ---
+  duration_ms: 2.3994
+  type: 'test'
+  ...
+# Subtest: a settlement with a delayed acknowledgement respects the remaining request deadline
+ok 12 - a settlement with a delayed acknowledgement respects the remaining request deadline
+  ---
+  duration_ms: 53.7574
+  type: 'test'
+  ...
+# Subtest: the real SQL balance records a billed refusal above the ceiling and refuses a fresh ID
+not ok 13 - the real SQL balance records a billed refusal above the ceiling and refuses a fresh ID
+  ---
+  duration_ms: 1264.6644
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\src\\lib\\pricingResearchBudget.test.ts:273:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+        {
+    +     actual: null,
+    -     actual: '7',
+          held: '2'
+        }
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      held: '2'
+      actual: '7'
+  actual:
+    0:
+      held: '2'
+      actual: ~
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/src/lib/pricingResearchBudget.test.ts:284:12)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: trusted complete JSON can report zero or fractional charges independently of rejected search content
+not ok 14 - trusted complete JSON can report zero or fractional charges independently of rejected search content
+  ---
+  duration_ms: 1.7041
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\src\\lib\\pricingResearchBudget.test.ts:293:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+    +   null
+    -   0
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 0
+  actual:
+    0: ~
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/src/lib/pricingResearchBudget.test.ts:313:12)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: incomplete, oversized, incorrectly framed or foreign responses cannot change a charge
+ok 15 - incomplete, oversized, incorrectly framed or foreign responses cannot change a charge
+  ---
+  duration_ms: 5.1393
+  type: 'test'
+  ...
+# Subtest: a delayed billed error envelope settles within the original request deadline and keeps the refusal
+not ok 16 - a delayed billed error envelope settles within the original request deadline and keeps the refusal
+  ---
+  duration_ms: 0.8756
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\src\\lib\\pricingResearchBudget.test.ts:340:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+    +   null
+    -   7
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 7
+  actual:
+    0: ~
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/src/lib/pricingResearchBudget.test.ts:352:10)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: schema-valid accepted search content keeps its outcome while unusual or untrusted billing framing is distinguished
+not ok 17 - schema-valid accepted search content keeps its outcome while unusual or untrusted billing framing is distinguished
+  ---
+  duration_ms: 2.532
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\src\\lib\\pricingResearchBudget.test.ts:356:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    7 !== null
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual: 7
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/src/lib/pricingResearchBudget.test.ts:374:12)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: aborting a successful HTTP stream before EOF cannot bill a complete-looking JSON prefix
+not ok 18 - aborting a successful HTTP stream before EOF cannot bill a complete-looking JSON prefix
+  ---
+  duration_ms: 3.1115
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\src\\lib\\pricingResearchBudget.test.ts:379:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    0 !== 1
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/src/lib/pricingResearchBudget.test.ts:393:10)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: a stalled HTTP error body retains its hold at the actual request deadline and keeps its original refusal
+not ok 19 - a stalled HTTP error body retains its hold at the actual request deadline and keeps its original refusal
+  ---
+  duration_ms: 2013.716
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\src\\lib\\pricingResearchBudget.test.ts:397:1'
+  failureType: 'testCodeFailure'
+  error: 'Expected the 80 ms request deadline, observed 2013.0318999999997 ms'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/src/lib/pricingResearchBudget.test.ts:411:12)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Error: Test "a delayed billed error envelope settles within the original request deadline and keeps the refusal" at src\\lib\\pricingResearchBudget.test.ts:340:1 generated asynchronous activity after the test ended. This activity created the error "TypeError [ERR_INVALID_STATE]: Invalid state: Controller is already closed" and would have caused the test to fail, but instead triggered an uncaughtException event.
+1..19
+# tests 19
+# suites 0
+# pass 13
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3691.5315

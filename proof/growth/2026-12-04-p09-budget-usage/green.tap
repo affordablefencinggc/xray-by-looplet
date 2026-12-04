@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: zero or one remaining credit prevents a two-credit dispatch
+ok 1 - zero or one remaining credit prevents a two-credit dispatch
+  ---
+  duration_ms: 5.5225
+  type: 'test'
+  ...
+# Subtest: invalid, unconfigured, disabled, pre-aborted and already-running checks precede the credit store
+ok 2 - invalid, unconfigured, disabled, pre-aborted and already-running checks precede the credit store
+  ---
+  duration_ms: 21.3803
+  type: 'test'
+  ...
+# Subtest: settlement preserves reported zero, fractional, above-estimate and unknown usage
+ok 3 - settlement preserves reported zero, fractional, above-estimate and unknown usage
+  ---
+  duration_ms: 7.3178
+  type: 'test'
+  ...
+# Subtest: another active request and later retries with the same normalized ID cannot dispatch twice
+ok 4 - another active request and later retries with the same normalized ID cannot dispatch twice
+  ---
+  duration_ms: 1.2528
+  type: 'test'
+  ...
+# Subtest: opening a credit store after cancellation consumes no reservation
+ok 5 - opening a credit store after cancellation consumes no reservation
+  ---
+  duration_ms: 2.494
+  type: 'test'
+  ...
+# Subtest: reservation acknowledged after cancelled settles known zero without a late provider call
+ok 6 - reservation acknowledged after cancelled settles known zero without a late provider call
+  ---
+  duration_ms: 0.6155
+  type: 'test'
+  ...
+# Subtest: reservation acknowledged after timeout settles known zero without a late provider call
+ok 7 - reservation acknowledged after timeout settles known zero without a late provider call
+  ---
+  duration_ms: 30.5494
+  type: 'test'
+  ...
+# Subtest: unavailable configuration or store cannot start a provider request
+ok 8 - unavailable configuration or store cannot start a provider request
+  ---
+  duration_ms: 1.399
+  type: 'test'
+  ...
+# Subtest: upstream rejection, malformed output and transport failure retain the hold and original failure
+ok 9 - upstream rejection, malformed output and transport failure retain the hold and original failure
+  ---
+  duration_ms: 2.0731
+  type: 'test'
+  ...
+# Subtest: cancelling after dispatch retains the nominal hold despite a late provider reply
+ok 10 - cancelling after dispatch retains the nominal hold despite a late provider reply
+  ---
+  duration_ms: 2.0446
+  type: 'test'
+  ...
+# Subtest: a dropped settlement does not release the nominal hold or conceal an upstream failure
+ok 11 - a dropped settlement does not release the nominal hold or conceal an upstream failure
+  ---
+  duration_ms: 3.7042
+  type: 'test'
+  ...
+# Subtest: a settlement with a delayed acknowledgement respects the remaining request deadline
+ok 12 - a settlement with a delayed acknowledgement respects the remaining request deadline
+  ---
+  duration_ms: 51.3338
+  type: 'test'
+  ...
+# Subtest: the real SQL balance records a billed refusal above the ceiling and refuses a fresh ID
+ok 13 - the real SQL balance records a billed refusal above the ceiling and refuses a fresh ID
+  ---
+  duration_ms: 1307.2605
+  type: 'test'
+  ...
+# Subtest: trusted complete JSON can report zero or fractional charges independently of rejected search content
+ok 14 - trusted complete JSON can report zero or fractional charges independently of rejected search content
+  ---
+  duration_ms: 5.9706
+  type: 'test'
+  ...
+# Subtest: incomplete, oversized, incorrectly framed or foreign responses cannot change a charge
+ok 15 - incomplete, oversized, incorrectly framed or foreign responses cannot change a charge
+  ---
+  duration_ms: 4.4647
+  type: 'test'
+  ...
+# Subtest: a delayed billed error envelope settles within the original request deadline and keeps the refusal
+ok 16 - a delayed billed error envelope settles within the original request deadline and keeps the refusal
+  ---
+  duration_ms: 84.5131
+  type: 'test'
+  ...
+# Subtest: schema-valid accepted search content keeps its outcome while unusual or untrusted billing framing is distinguished
+ok 17 - schema-valid accepted search content keeps its outcome while unusual or untrusted billing framing is distinguished
+  ---
+  duration_ms: 4.5936
+  type: 'test'
+  ...
+# Subtest: aborting a successful HTTP stream before EOF cannot bill a complete-looking JSON prefix
+ok 18 - aborting a successful HTTP stream before EOF cannot bill a complete-looking JSON prefix
+  ---
+  duration_ms: 1.3057
+  type: 'test'
+  ...
+# Subtest: a stalled HTTP error body retains its hold at the actual request deadline and keeps its original refusal
+ok 19 - a stalled HTTP error body retains its hold at the actual request deadline and keeps its original refusal
+  ---
+  duration_ms: 86.8887
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1880.0392
