@@ -27,16 +27,16 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 - [x] **Local shipper** — Package both patches in local commit `7c89423e9`. The separate tested revision is `f41198539` on `feature/p09-checked-candidate-dec04`. [Local handoff](proof/growth/2026-12-04-p09-local-integration/README.md) · [Tested revision](proof/growth/2026-12-04-p09-stock-run/result.json)
 - [ ] **Integration chief** — Integrate the checked changes and rerun the standard source suite on the shared revision.
 - [ ] Prove tenant authorization before reserving credits. A cross-tenant request must leave the ledger unchanged and make zero supplier requests.
-- [ ] Prove storage and retrieval of the provider credential through the native credential store.
+- [x] Prove storage and retrieval of the provider credential through the native credential store. On the Windows-hosted pricing server, fresh processes saved, replaced and read a synthetic Firecrawl key in Windows Credential Locker. [Windows proof](proof/growth/2026-12-04-p09-windows-vault/steps/P-09.md)
 - [ ] Compare charges against a live provider statement and reconcile outstanding credit holds. [Remaining acceptance work](proof/growth/2026-12-04-p09-provider-budget/steps/P-09.md)
 
-**Result** · The local candidate passed 6,649 tests, with one skipped. Shared integration, tenant authorization, native credential storage and live billing reconciliation remain open. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json)
+**Result** · Windows credential storage and retrieval passed against the compiled pricing server. Shared integration, tenant authorization and live billing reconciliation remain open. The packaged Tauri pricing workflow still lacks a native transport. [Windows proof](proof/growth/2026-12-04-p09-windows-vault/steps/P-09.md) · [Earlier full-suite run](proof/growth/2026-12-04-p09-stock-run/result.json)
 
 <br>
 
-**Handoff progress** · 5.6 / 10 · 5 of 9 steps complete.
+**Handoff progress** · 6.7 / 10 · 6 of 9 steps complete.
 
-**DeepSeek review** · Pending / 10
+**DeepSeek review** · Pending / 10. The review request for the Windows credential evidence returned HTTP 429.
 
 ## One module ahead · P-10 Search cancellation and retry
 
@@ -533,13 +533,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 **Result** · 1 of 14 verified. 13 open (2 dependency-blocked, 11 partial).
 
-**Work recorded** · P-09’s local candidate passed 6,649 tests with one skip. P-10’s three diagnostic cases await execution. [P-09 test receipt](proof/growth/2026-12-04-p09-stock-run/result.json) · [P-10 handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
+**Work recorded** · P-09’s Windows server retrieved a saved supplier credential and returned HTTP 503 for a search when web access was disabled. P-10’s three diagnostic cases await execution. [P-09 Windows proof](proof/growth/2026-12-04-p09-windows-vault/steps/P-09.md) · [P-10 handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
 
 <br>
 
 **Verified coverage** · 0.7 / 10
 
-<!-- deepseek:P:bb21c1bb1b1d -->
+<!-- deepseek:P:7a8a664578a8 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:P -->
 
