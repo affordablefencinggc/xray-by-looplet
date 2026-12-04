@@ -1,0 +1,156 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { readFile, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
+import path from "node:path";
+import { chromium } from "playwright";
+import { createServer } from "vite";
+import { waitForFunctionSource } from "../../../scripts/fast-cdp.mjs";
+import { industryDraftKey, updateIndustryDraft } from "../../../src/studio/industries/draftStorage.ts";
+import { studyFixture } from "./fixtures.mjs";
+
+if (process.env.XRAY_STRUCTURAL_PROOF_CAPPED !== "1") throw Error("Use the capped proof runner.");
+const out = path.resolve(process.argv[2]);
+const origin = "http://127.0.0.1:8147";
+const fixtureURL = origin + "/proof/growth/2026-12-04-structural-studies/view.html";
+const skill = await readFile(path.join(homedir(), ".agents/skills/multi-view-audit/inject.js"), "utf8");
+const digest = bytes => createHash("sha256").update(bytes).digest("hex");
+const report = { head: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+  start: new Date().toISOString(), auditScriptSha256: digest(skill), observations: [], captures: [], errors: [], external: [] };
+const cases = [
+  { study: "modal", selector: "[data-modal-result]", texts: ["0.3183099", "0.2546479", "One horizontal direction"] },
+  { study: "steel", selector: '[aria-label="Steel utilization result"]', texts: ["Bending", "0.75", "0.25", "ST-24"] },
+  { study: "concrete", selector: "[data-s07-result]", texts: ["38.25 kN", "PC-14", "300 mm²", "Synthetic detail drawing"] },
+];
+let server, chrome, browser;
+
+async function inspect(surface, item, device, mode) {
+  await surface.getByLabel("Structural worksheet", { exact: true }).selectOption(item.study);
+  const result = surface.locator(item.selector);
+  await result.waitFor({ state: "visible", timeout: 25000 });
+  const content = (await result.innerText()).replace(/\s+/g, " ");
+  for (const value of item.texts) assert.ok(content.includes(value), value + " missing in " + content);
+  await result.evaluate(node => node.scrollIntoView({ block: "center", behavior: "instant" }));
+  const measured = await result.evaluate(node => ({
+    width: innerWidth, height: innerHeight, documentWidth: document.documentElement.scrollWidth,
+    left: Math.round(node.getBoundingClientRect().left), right: Math.round(node.getBoundingClientRect().right),
+  }));
+  report.observations.push({ mode, device, study: item.study, text: content, ...measured });
+  return result;
+}
+
+async function screenshot(session, name) {
+  const { data } = await session.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
+  const bytes = Buffer.from(data, "base64");
+  await writeFile(path.join(out, name), bytes);
+  report.captures.push({ name, sha256: digest(bytes), width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) });
+}
+
+async function isolated(width, height) {
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1000, deviceScaleFactor: 1 });
+  await context.route(/^https?:\/\//, route => {
+    const url = new URL(route.request().url());
+    if (url.origin === origin) return route.continue();
+    report.external.push(url.hostname);
+    return route.abort("blockedbyclient");
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(25000);
+  page.on("pageerror", err => report.errors.push(String(err)));
+  page.on("console", msg => {
+    if (msg.type() === "error" && !/ERR_BLOCKED_BY_CLIENT/.test(msg.text())) report.errors.push(msg.text());
+  });
+  const session = await context.newCDPSession(page);
+  return { context, page, session };
+}
+
+async function ready(session) {
+  const expression = waitForFunctionSource("!!document.querySelector('[data-hydration-status=ready]')", 75000);
+  const reply = await session.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+  if (reply.exceptionDetails) throw Error(reply.exceptionDetails.exception?.description ?? reply.exceptionDetails.text);
+}
+
+async function normal(device, width, height) {
+  const { context, page, session } = await isolated(width, height);
+  try {
+    await page.goto(origin);
+    await ready(session);
+    const project = await page.evaluate(async () => (await import("/src/studio/store.ts")).useStudio.getState().job.id);
+    // Initialise an empty private browser context outside the audit, using the production storage envelope.
+    const raw = JSON.stringify(updateIndustryDraft(null, project, "structural", 0, studyFixture()));
+    const key = industryDraftKey(project);
+    await context.addInitScript(({ key, raw }) => {
+      if (self !== top || localStorage.getItem(key) !== null) return;
+      localStorage.setItem(key, raw);
+      localStorage.setItem("xray:industry-worksheet:v1", JSON.stringify({ industry: "structural", open: true }));
+    }, { key, raw });
+    const open = async () => {
+      await page.reload();
+      await ready(session);
+      await page.getByLabel("Main workflow").getByRole("button", { name: "Estimate", exact: true }).click();
+      await page.locator('[data-draft-industry="structural"][data-draft-save="saved"]').waitFor();
+    };
+    await open();
+    for (const item of cases) {
+      await inspect(page, item, device, "normal Studio");
+      await screenshot(session, device + "-" + item.study + ".png");
+    }
+    await open();
+    for (const item of cases) await inspect(page, item, device, "normal Studio after reload");
+    assert.equal(await page.evaluate(key => localStorage.getItem(key), key), raw, "Auditing changed the draft");
+    report.observations.push({ mode: "normal Studio", device, storedBytesUnchangedAfterReload: true });
+  } finally { await context.close(); }
+}
+
+async function framed(asset) {
+  const { context, page, session } = await isolated(1280, 800);
+  try {
+    await page.goto(fixtureURL + (asset === "bridge" ? "?asset=bridge" : ""));
+    await page.getByLabel("Structural worksheet", { exact: true }).waitFor();
+    const items = asset === "bridge"
+      ? [{ study: "modal", selector: "[data-modal-error]", texts: ["Bridge", "outside this solver's scope"] }]
+      : cases;
+    await session.send("Runtime.evaluate", { expression: skill });
+    for (const [device, expected] of [["phone",390], ["tablet",820]]) {
+      // The skill documents this option for applications that require real window identity.
+      await page.evaluate(device => { window.__mva[device](); window.__mva.topLevel(false); }, device);
+      const frameElement = page.locator("iframe").last();
+      await frameElement.waitFor();
+      const frame = frameElement.contentFrame();
+      await frame.getByLabel("Structural worksheet", { exact: true }).waitFor();
+      for (const item of items) {
+        await inspect(page, item, "desktop", "read-only component");
+        const inFrame = await inspect(frame, item, device, "simultaneous component");
+        assert.equal(await inFrame.evaluate(() => innerWidth), expected);
+        if (asset === "bridge") assert.equal(await frame.locator("[data-modal-result]").count(), 0);
+        await screenshot(session, "desktop-with-" + device + "-" + (asset === "bridge" ? "refusal" : item.study) + ".png");
+      }
+    }
+    await page.evaluate(() => window.__mva.close());
+  } finally { await context.close(); }
+}
+
+try {
+  server = await createServer({ server: { host: "127.0.0.1", port: 8147, strictPort: true },
+    cacheDir: path.resolve("node_modules/.vite-structural-dec04"), clearScreen: false });
+  await server.listen();
+  chrome = await chromium.launchServer({ channel: "chrome", headless: true,
+    args: ["--disable-background-networking", "--disable-sync", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1"] });
+  report.chrome = { pid: chrome.process().pid, executable: chrome.process().spawnfile, started: new Date().toISOString() };
+  browser = await chromium.connect(chrome.wsEndpoint());
+  for (const device of [["desktop",1280,800], ["phone",390,844], ["tablet",834,1112]]) await normal(...device);
+  await framed("shear-building");
+  await framed("bridge");
+  assert.deepEqual(report.errors, []);
+} catch (error) {
+  report.failure = error.stack;
+  process.exitCode = 1;
+} finally {
+  await browser?.close();
+  await chrome?.close();
+  await server?.close();
+  report.end = new Date().toISOString();
+  await writeFile(path.join(out, "browser.json"), JSON.stringify(report, null, 2) + "\n");
+  console.log(JSON.stringify({ observations: report.observations.length, captures: report.captures.length, errors: report.errors, failure: report.failure }));
+}

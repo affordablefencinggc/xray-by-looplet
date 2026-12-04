@@ -3,6 +3,9 @@ import { calculateBarScheduleDraft } from "./barSchedule.ts";
 import { checkStructuralModelDraft } from "./modelConnectivity.ts";
 import { combineLoadsDraft } from "./loadCombinations.ts";
 import { calculateMemberScheduleDraft } from "./memberSchedule.ts";
+import { modalStudyFormSchema } from "./modalStudy.ts";
+import { steelMemberCheckFormSchema } from "./steelMemberCheck.ts";
+import { concreteMemberDraftSchema } from "./concreteMemberCheck.ts";
 
 const text = z.string().max(1000);
 const numericText = z.string().max(80);
@@ -43,6 +46,10 @@ export const structuralFormSchema = z.object({
   combinationFactors: z.array(combinationFactorForm).max(2000).default([]),
   modelNodes: z.array(modelNodeForm).max(5000).default([]),
   modelMembers: z.array(modelMemberForm).max(10000).default([]),
+  // Studies appear in saved drafts only after someone enters them.
+  modalStudy: modalStudyFormSchema.optional(),
+  steelMemberCheck: steelMemberCheckFormSchema.optional(),
+  concreteMember: concreteMemberDraftSchema.optional(),
   // S-14: who checked these exact inputs (typed name, not a sign-in), bound by a fingerprint.
   review: z.object({ reviewer: text, reviewedAt: text, fingerprint: text }).strict().nullable().optional(),
   calculated: z.boolean(),

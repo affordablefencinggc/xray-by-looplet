@@ -30,9 +30,13 @@ function canonical(value: unknown): string {
   return JSON.stringify(value);
 }
 
-/** A change fingerprint (FNV-1a, 64 bit) of every input on the worksheet; not a security seal. */
+/** The four schedule and connectivity calculations share this change fingerprint (FNV-1a, 64 bit).
+ * The separate specialist studies have their own results and are outside this review. */
 export function structuralFingerprint(form: unknown): string {
-  const { calculated: _calculated, review: _review, ...inputs } = structuralFormSchema.parse(form);
+  const {
+    calculated: _calculated, review: _review, modalStudy: _modal,
+    steelMemberCheck: _steel, concreteMember: _concrete, ...inputs
+  } = structuralFormSchema.parse(form);
   let hash = 0xcbf29ce484222325n;
   for (const byte of new TextEncoder().encode(canonical(inputs))) { hash ^= BigInt(byte); hash = (hash * 0x100000001b3n) & 0xffffffffffffffffn; }
   return hash.toString(16).padStart(16, "0");

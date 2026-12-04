@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { parseIndustryDraftLibrary, updateIndustryDraft } from "../draftStorage.ts";
+import { createEmptyModalStudyForm } from "./modalStudy.ts";
+import { createEmptySteelMemberCheckForm } from "./steelMemberCheck.ts";
+import { createEmptyConcreteMemberDraft } from "./concreteMemberCheck.ts";
 import {
   calculateStructuralForm,
   createEmptyStructuralBar,
@@ -263,6 +267,32 @@ test("blank model rows are skipped and an older saved draft without model fields
 // and ruleset versions, and a typed reviewer bound to exactly those inputs.
 import { buildStructuralCalculationRecord, recordStructuralReview, structuralFingerprint, structuralReportText, STRUCTURAL_WORKSHEET_VERSION } from "./structuralReport.ts";
 const reportForm = () => form({ sections: [section()], members: [member(), member({ memberId: "M2", length: op("4.8", "Synthetic frame drawing") })] });
+
+test("older structural drafts retain their original schedule fingerprint", () => {
+  const legacy = { sections: [], members: [], calculated: false };
+  assert.equal(structuralFingerprint(legacy), "3e4378741155504c");
+  for (const field of ["modalStudy", "steelMemberCheck", "concreteMember"]) {
+    assert.equal(Object.hasOwn(structuralFormSchema.parse(legacy), field), false);
+  }
+});
+
+test("partially entered studies round-trip through the project slot and stay outside a schedule review", () => {
+  const reviewed = recordStructuralReview(reportForm(), "Synthetic reviewer", "2026-12-04");
+  const edited = { ...reviewed,
+    modalStudy: { ...createEmptyModalStudyForm(), dampingPercent: "0.", assetType: "bridge" },
+    steelMemberCheck: { ...createEmptySteelMemberCheckForm(), section: "SECTION-A" },
+    concreteMember: { ...createEmptyConcreteMemberDraft(), detailMark: "DETAIL-A" },
+  };
+  const project = "synthetic-studies-a";
+  const saved = updateIndustryDraft(null, project, "structural", 0, structuralFormSchema.parse(edited));
+  const raw = JSON.stringify(saved);
+  const restored = structuralFormSchema.parse(parseIndustryDraftLibrary(raw, project).drafts.structural?.form);
+  assert.deepEqual(restored, edited);
+  assert.throws(() => parseIndustryDraftLibrary(raw, "synthetic-studies-b"), /another project/);
+  assert.equal(structuralFingerprint(restored), reviewed.review?.fingerprint);
+  assert.equal(buildStructuralCalculationRecord(restored, calculateStructuralForm(restored)).calculations.length, 1);
+  assert.notEqual(structuralFingerprint({ ...restored, members: [] }), reviewed.review?.fingerprint);
+});
 test("S-14: the record lists the inputs with sources, the equations with units, the versions and the results", () => {
   const f = reportForm();
   const record = buildStructuralCalculationRecord(f, calculateStructuralForm(f));
