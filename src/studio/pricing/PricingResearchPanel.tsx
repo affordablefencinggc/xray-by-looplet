@@ -98,7 +98,8 @@ export function PricingResearchPanel({ projectId }: { projectId: string }) {
         method: "POST", cache: "no-store", signal: abort.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify(request),
       });
       let json: { result?: unknown; failure?: unknown } = {};
-      try { json = await response.json(); } catch { /* handled below as invalid-response */ }
+      try { json = await response.json(); } catch { if (abort.signal.aborted) throw abort.signal.reason; }
+      if (abort.signal.aborted) throw abort.signal.reason;
       if (json.failure) {
         const failure = pricingResearchFailureSchema.safeParse(json.failure);
         if (failure.success && (!failure.data.requestId || failure.data.requestId === requestId)) {

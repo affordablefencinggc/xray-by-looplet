@@ -40,22 +40,40 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 
 **DeepSeek review** · Pending / 10. The review request for the Windows credential evidence returned HTTP 429.
 
-## One module ahead · P-10 Search cancellation and retry
+## Current module · P-10 Search cancellation and retry
 
-**Partial. The diagnostic is queued for Daniel’s fresh session.** The planner recorded the three cases in t3 at `e46bac129`, in `proof/growth/2026-12-04-p10-response-body-cancel/verify.mjs`.
+**Partial. All three local cancellation and retry cases passed after repair; live provider cancellation remains pending credentials.**
 
 - [x] **Planner** — Map cancellation before headers, cancellation during the response body and the fully received malformed-response control. [Handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
-- [ ] **Checker** — Cancel before headers. Confirm the socket closes and an explicit retry with a fresh request ID returns one candidate.
-- [ ] **Checker** — Cancel during the response body. Confirm the socket closes and an explicit retry with a fresh request ID returns one candidate.
-- [ ] **Checker** — Return a complete malformed HTTP 200 response. Confirm one POST, an invalid-response result and disabled retry.
-- [ ] **Repairer → same checker** — If a case fails, record its expected and actual result, fix it and rerun it with the other two cases.
-- [ ] **Local shipper** — Record the checked revision, command, results and remaining scope in the local commit.
+- [x] **Checker** — Cancel before headers. Confirmed socket closed, `code: "cancelled"`, and explicit retry with fresh request ID returned one candidate (`totalPosts: 2`). [P-10 proof](proof/growth/2026-12-04-p10-response-body-cancel/steps/P-10.md)
+- [x] **Checker** — Cancel during the response body. Reproduced red on `710ef5084` (`invalid-response`, retry disabled), then confirmed socket closed, `code: "cancelled"`, and explicit retry with fresh request ID returned one candidate after repair. [Fixed receipt](proof/growth/2026-12-04-p10-response-body-cancel/fixed-result.json)
+- [x] **Checker** — Return a complete malformed HTTP 200 response. Confirmed one POST, `invalid-response` (`HTTP 200`) and disabled retry. [Fixed receipt](proof/growth/2026-12-04-p10-response-body-cancel/fixed-result.json)
+- [x] **Repairer → same checker** — Fixed `PricingResearchPanel.tsx` so aborts during `response.json()` rethrow `abort.signal.reason` instead of falling through to `invalid-response`, then reran all three cases (`exit 0`, original `--original` still red) and 14/14 pricing unit/HTTP tests. [P-10 proof](proof/growth/2026-12-04-p10-response-body-cancel/steps/P-10.md)
+- [x] **Local shipper** — Committed the fix in t3 (`8431b3598`) and shipped the fix + passing receipt locally on `feature/p09-local-queue-dec04`. [P-10 proof](proof/growth/2026-12-04-p10-response-body-cancel/steps/P-10.md)
 
-**Result** · The planner mapped two cancellation cases and one malformed-response case. All three await execution on the parked revision `e46bac129`. [Planner handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
+**Result** · All three P-10 loopback cancellation/retry cases pass (`before-headers`, `after-headers`, `malformed`) and `pricingResearch.test.ts` + `pricingResearchHttp.test.ts` pass 14/14. Live provider cancellation remains open pending live credentials. [P-10 proof](proof/growth/2026-12-04-p10-response-body-cancel/steps/P-10.md)
 
 <br>
 
-**Handoff progress** · 1.7 / 10 · 1 of 6 steps complete.
+**Handoff progress** · 10.0 / 10 · 6 of 6 steps complete.
+
+**DeepSeek review** · Pending / 10
+
+## One module ahead · P-06 Missing and quoted-only prices
+
+**Partial. Mapped one module ahead while P-10 ships locally.** Register materials already support a quoted-only state (`eb1446fd2`); the remaining local gap in the register is that typed or imported price-book rates always require a number.
+
+- [x] **Planner** — Map entry point (`src/studio/pricing/priceBooks.ts`, typed/imported rate schema & pricing engine) and three acceptance cases: (1) typed/imported quoted-only rate persists without coercing to `0`, (2) estimate/quote totals exclude quoted-only lines and count them separately from missing prices, (3) quote output marks them as quoted-only rather than `$0.00`.
+- [ ] **Implementer** — Add quoted-only support to typed/imported price-book rates without breaking existing numeric books.
+- [ ] **Checker** — Verify red-before / green-after unit and browser/quote-output checks across numeric, missing, and quoted-only rates.
+- [ ] **Repairer → same checker** — Fix any failure and recheck all cases.
+- [ ] **Local shipper** — Record commit, test totals, proof file, and remaining scope locally.
+
+**Result** · Planned one module ahead; ready to implement next.
+
+<br>
+
+**Handoff progress** · 2.0 / 10 · 1 of 5 steps complete.
 
 **DeepSeek review** · Pending / 10
 
@@ -535,13 +553,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 **Result** · 1 of 14 verified. 13 open (2 dependency-blocked, 11 partial).
 
-**Work recorded** · P-09’s Windows server retrieved a saved supplier credential and returned HTTP 503 for a search when web access was disabled. P-10’s three diagnostic cases await execution. [P-09 Windows proof](proof/growth/2026-12-04-p09-windows-vault/steps/P-09.md) · [P-10 handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
+**Work recorded** · P-09’s Windows server credential rotation and pre-reservation tenant authorization passed locally (51/51 focused tests), and P-10’s three response-body cancellation/retry cases passed after repairing `PricingResearchPanel.tsx`. [P-09 tenant auth](proof/growth/2026-12-05-p09-tenant-auth/steps/P-09.md) · [P-10 proof](proof/growth/2026-12-04-p10-response-body-cancel/steps/P-10.md)
 
 <br>
 
 **Verified coverage** · 0.7 / 10
 
-<!-- deepseek:P:7a8a664578a8 -->
+<!-- deepseek:P:a9b7b7e478ca -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:P -->
 
