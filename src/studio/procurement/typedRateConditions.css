@@ -14,8 +14,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+.price-book-card tr[data-price-conditions] .pill {
+  white-space: nowrap;
+}
+
 @container supplier-catalogue (max-width: 36rem) {
   .price-book-card table:has(tr[data-price-conditions]) :is(th, td) {
     padding-inline: 4px;
+  }
+
+  .price-book-card tr[data-price-conditions] .pill {
+    padding-inline: 6px;
   }
 }
