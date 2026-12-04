@@ -8,7 +8,7 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 
 ## Overall review · 4 December 2026
 
-**110 of 375 requirements verified (29.3%).** The 265 open rows comprise 99 partial, 146 gap, 19 dependency-blocked and one failed. D (15/15) and E (15/15) are 100% verified, T has 13 of 15, R has 12 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
+**113 of 375 requirements verified (30.1%).** The 262 open rows comprise 96 partial, 146 gap, 19 dependency-blocked and one failed. D (15/15) and E (15/15) are 100% verified, T has 13 of 15, R has 12 of 14, and C and H each have 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
 
 - **P-09** proved shared credit limits, duplicate-request blocking after restart and preservation of outstanding holds. The repair added 18 suites, bringing registration to 645. Local candidate `f41198539` passed 6,649 tests with zero failures and one skip. Patch delivery was `7c89423e9`. The integration chief’s shared rerun, cross-tenant credit authorization, native credential storage and live billing reconciliation remain open. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json) · [Budget evidence](proof/growth/2026-12-04-p09-provider-budget/steps/P-09.md)
 - **P-10** has three planned diagnostic cases. All three await execution. [Planner handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**110 checked · 265 open · 375 requirements across 28 modules.**
+**113 checked · 262 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
 | gap | 146 |
-| partial | 99 |
-| verified | 110 |
+| partial | 96 |
+| verified | 113 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -189,7 +189,7 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **B-05** Offline local storage — partial
 - [ ] **B-06** Cross-device project storage — gap
 - [x] **B-07** Archive and restore projects — verified
-- [ ] **B-08** Recycle bin — partial
+- [x] **B-08** Recycle bin — verified
 - [ ] **B-09** Portable complete backup — partial
 - [x] **B-10** Backup integrity preview — verified
 - [ ] **B-11** Crash and interrupted-write recovery — partial
@@ -197,13 +197,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **B-13** Storage failure recovery — partial
 - [ ] **B-14** Migration and retention — partial
 
-**Result** · 5 of 14 verified. 9 open (1 gap, 8 partial).
+**Result** · 6 of 14 verified. 8 open (1 gap, 7 partial).
 
 <br>
 
-**Verified coverage** · 3.6 / 10
+**Verified coverage** · 4.3 / 10
 
-<!-- deepseek:B:5eedca400de3 -->
+<!-- deepseek:B:0f274fd4839d -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:B -->
 
@@ -211,8 +211,8 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 ### C — CAD precision and drawing tools
 
-- [ ] **C-01** Lines, polylines, arcs and circles — partial
-- [ ] **C-02** Splines and curves — partial
+- [x] **C-01** Lines, polylines, arcs and circles — verified
+- [x] **C-02** Splines and curves — verified
 - [x] **C-03** Object snaps and tracking — verified
 - [x] **C-04** Numeric and relative entry — verified
 - [x] **C-05** Coordinate systems and origins — verified
@@ -226,13 +226,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **C-13** Hatches, lineweights and plot styles — partial
 - [x] **C-14** Undo, redo and transaction history — verified
 
-**Result** · 8 of 14 verified. 6 open (6 partial).
+**Result** · 10 of 14 verified. 4 open (4 partial).
 
 <br>
 
-**Verified coverage** · 5.7 / 10
+**Verified coverage** · 7.1 / 10
 
-<!-- deepseek:C:a5f1ed59362b -->
+<!-- deepseek:C:9481cab98048 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:C -->
 

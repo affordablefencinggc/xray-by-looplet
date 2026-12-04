@@ -1,14 +1,14 @@
 {
   "schema": "xray.c01-c02-polyline-spline.v1",
-  "baseUrl": "http://127.0.0.1:8127/",
+  "baseUrl": "http://127.0.0.1:8159/",
   "mode": "green",
-  "startedAt": "2026-11-07T08:43:28.992Z",
+  "startedAt": "2026-12-04T16:48:02.061Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "43c5ee614cafb876e5bceca7e46d6404b7a9cb8d",
-    "subject": "proof(B-03): pin-verify 11 of 11 pinned to H0 28a55fbc and R4",
+    "commit": "8aa996810efd007079c27ba707d4cd7529f3c397",
+    "subject": "docs(register): wave 154: E-06 and U-02 TICKED after live desktop+tablet browser verification (110 of 375 verified; Module E 15/15)",
     "changes": ""
   },
   "runs": [
@@ -19,6 +19,543 @@
         "height": 800
       },
       "walks": [
+        {
+          "name": "desktop-1280x800/polyline",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "polyline",
+          "checks": [
+            {
+              "name": "four clicks and Close polyline make one polyline of four points, closed, selected",
+              "ok": true,
+              "detail": {
+                "points": 4,
+                "selection": "Selected: 1 polyline"
+              }
+            },
+            {
+              "name": "its points are where the clicks were, to the pixel the plan is drawn at (within 20 mm)",
+              "ok": true,
+              "detail": [
+                [
+                  500,
+                  -1100
+                ],
+                [
+                  3500,
+                  -1100
+                ],
+                [
+                  3500,
+                  -400
+                ],
+                [
+                  500,
+                  -400
+                ]
+              ]
+            },
+            {
+              "name": "the inspector names it and its length",
+              "ok": true,
+              "detail": {
+                "text": "4 points · 7,400 mm long · closed Closed (the last point joins the first) Point ",
+                "headings": 1
+              }
+            },
+            {
+              "name": "typed into the inspector, every point is stored to the digit: 500.5, -1100.25 / 3500, -1100.25 / 3500, -400.5 / 500.5, -400.5",
+              "ok": true,
+              "detail": [
+                [
+                  500.5,
+                  -1100.25
+                ],
+                [
+                  3500,
+                  -1100.25
+                ],
+                [
+                  3500,
+                  -400.5
+                ],
+                [
+                  500.5,
+                  -400.5
+                ]
+              ]
+            },
+            {
+              "name": "the length reads 7,398.5 mm, the perimeter of that rectangle",
+              "ok": true,
+              "detail": "4 points · 7,398.5 mm long · closed Closed (the last point joins the first) Point 1 X mm Y"
+            },
+            {
+              "name": "Add after Point 2 puts a fifth point halfway along that edge, and the length does not change",
+              "ok": true,
+              "detail": [
+                3500,
+                -750.375
+              ]
+            },
+            {
+              "name": "Remove Point 3 takes it out again: the four points are as they were",
+              "ok": true,
+              "detail": 4
+            },
+            {
+              "name": "a closed polyline cannot go below three points: the sentence says so and the polyline keeps its three",
+              "ok": true,
+              "detail": "A closed polyline needs at least 3 points. Delete the polyline instead."
+            },
+            {
+              "name": "an Undo takes the refusal away: it was made against a design that is not the one shown now",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "and a Redo brings the triangle back, with no refusal",
+              "ok": true,
+              "detail": 3
+            },
+            {
+              "name": "a point added and the last two typed make the rectangle again, closed",
+              "ok": true,
+              "detail": [
+                [
+                  500.5,
+                  -1100.25
+                ],
+                [
+                  3500,
+                  -1100.25
+                ],
+                [
+                  3500,
+                  -400.5
+                ],
+                [
+                  500.5,
+                  -400.5
+                ]
+              ]
+            },
+            {
+              "name": "Closed unticked makes it open: the closing edge goes and the length is 6,698.8 mm (2999.5 + 699.75 + 2999.5, rounded)",
+              "ok": true,
+              "detail": "4 points · 6,698.8 mm long · open Closed (the last point joins the first) Point 1 X mm Y mm Add after Remove Point 2 X mm Y mm Add after Remove Point 3 X mm Y mm Add after Remove Point 4 X mm Y mm Add after Remove"
+            },
+            {
+              "name": "ticked again it is closed and 7,398.5 mm",
+              "ok": true
+            },
+            {
+              "name": "a window drag round it takes it whole",
+              "ok": true,
+              "detail": "Selected: 1 polyline"
+            },
+            {
+              "name": "a crossing drag, right to left, that only touches its east edge takes it too",
+              "ok": true,
+              "detail": "Selected: 1 polyline"
+            },
+            {
+              "name": "a line started a few pixels from the corner (3500, -400.5) of the polyline starts exactly on it: the polyline's corners snap",
+              "ok": true,
+              "detail": [
+                3500,
+                -400.5
+              ]
+            },
+            {
+              "name": "and one started near the middle of the top edge starts exactly on its middle, (2000.25, -1100.25)",
+              "ok": true,
+              "detail": [
+                2000.25,
+                -1100.25
+              ]
+            },
+            {
+              "name": "Move by 1000,-500 moves every point by exactly that",
+              "ok": true,
+              "detail": [
+                [
+                  1500.5,
+                  -1600.25
+                ],
+                [
+                  4500,
+                  -1600.25
+                ],
+                [
+                  4500,
+                  -900.5
+                ],
+                [
+                  1500.5,
+                  -900.5
+                ]
+              ]
+            },
+            {
+              "name": "one Undo puts it back",
+              "ok": true,
+              "detail": "Undo: edit polyline"
+            },
+            {
+              "name": "the polyline is on the layer Drafting, like any object",
+              "ok": true
+            },
+            {
+              "name": "hiding it takes its four segments off the plan and it is no longer selected",
+              "ok": true,
+              "detail": 0
+            },
+            {
+              "name": "showing it puts the four segments back",
+              "ok": true,
+              "detail": 4
+            },
+            {
+              "name": "Copy by 6000,0 makes a second polyline with its own id, on the same layer, 6000 mm to the east",
+              "ok": true,
+              "detail": [
+                [
+                  500.5,
+                  -1100.25
+                ],
+                [
+                  6500.5,
+                  -1100.25
+                ]
+              ]
+            },
+            {
+              "name": "Delete takes the selected polyline and only it",
+              "ok": true,
+              "detail": 1
+            },
+            {
+              "name": "Undo brings it back and says what it was",
+              "ok": true,
+              "detail": "Undo: remove polyline"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/spline",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "spline",
+          "checks": [
+            {
+              "name": "six clicks and Enter make one spline of six control points, selected",
+              "ok": true,
+              "detail": {
+                "n": 6,
+                "selection": "Selected: 1 spline"
+              }
+            },
+            {
+              "name": "the inspector says cubic, within 1 mm",
+              "ok": true,
+              "detail": {
+                "text": "6 control points · 6,557.9 mm long · cubic, within 1 mm Tolerance mm (0.01 to 100) Set tol",
+                "headings": 1
+              }
+            },
+            {
+              "name": "typed into the inspector, every control point is stored to the digit",
+              "ok": true,
+              "detail": [
+                [
+                  12000,
+                  2500
+                ],
+                [
+                  13000,
+                  1700
+                ],
+                [
+                  14300,
+                  2900
+                ],
+                [
+                  15700,
+                  1800
+                ],
+                [
+                  17100,
+                  2800
+                ],
+                [
+                  18500,
+                  2000
+                ]
+              ]
+            },
+            {
+              "name": "at the default 1 mm the plan draws the curve as straight pieces whose ends are on the true curve and whose middles are within 1 mm of it",
+              "ok": true,
+              "detail": {
+                "pieces": 77,
+                "worstVertex": 3.6662903532026344e-12,
+                "worstChord": 0.7050149869530183,
+                "first": [
+                  12000,
+                  2500
+                ],
+                "last": [
+                  18500,
+                  2000
+                ],
+                "ok": true
+              }
+            },
+            {
+              "name": "the curve starts at the first control point and ends at the last",
+              "ok": true,
+              "detail": [
+                [
+                  12000,
+                  2500
+                ],
+                [
+                  18500,
+                  2000
+                ]
+              ]
+            },
+            {
+              "name": "at 0.05 mm the same curve is drawn in more pieces, still on the curve, and the middles are within 0.05 mm",
+              "ok": true,
+              "detail": {
+                "coarse": 77,
+                "fine": 358,
+                "worst": 0.041562285378094505
+              }
+            },
+            {
+              "name": "the tolerance is saved as typed",
+              "ok": true
+            },
+            {
+              "name": "a tolerance below 0.01 mm is refused with the limits",
+              "ok": true,
+              "detail": "The spline tolerance must be between 0.01 and 100 mm."
+            },
+            {
+              "name": "Add after Control point 3 puts a seventh halfway between 3 and 4",
+              "ok": true,
+              "detail": [
+                15000,
+                2350
+              ]
+            },
+            {
+              "name": "Remove takes it out again: the six are as they were",
+              "ok": true
+            },
+            {
+              "name": "down to four control points",
+              "ok": true,
+              "detail": 4
+            },
+            {
+              "name": "a spline cannot go below four control points: the sentence says so and the spline keeps its four",
+              "ok": true,
+              "detail": "A spline needs at least 4 control points. Delete the spline instead."
+            },
+            {
+              "name": "a line started a few pixels from the spline's first control point starts exactly on it",
+              "ok": true,
+              "detail": [
+                12000,
+                2500
+              ]
+            },
+            {
+              "name": "one started near an inner control point is not snapped to it: it is not on the curve",
+              "ok": true,
+              "detail": [
+                14312,
+                2908
+              ]
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/exchange",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "exchange",
+          "checks": [
+            {
+              "name": "the design holds one polyline of four exact points and one spline of six exact control points with tolerance 0.25",
+              "ok": true
+            },
+            {
+              "name": "the polyline is one LWPOLYLINE of four vertices, closed, and the spline one SPLINE: no LINE was written for either",
+              "ok": true,
+              "detail": {
+                "LWPOLYLINE": 16,
+                "TEXT": 20,
+                "LINE": 186,
+                "ARC": 2,
+                "CIRCLE": 4,
+                "SPLINE": 1
+              }
+            },
+            {
+              "name": "the polyline's vertices are exact, x then y (north up): x 500.5, 3500, 3500, 500.5 and y 1100.25, 1100.25, 400.5, 400.5 (the design's y of -1100.25 is 1100.25 north)",
+              "ok": true,
+              "detail": [
+                "500.5",
+                "3500",
+                "3500",
+                "500.5"
+              ]
+            },
+            {
+              "name": "the spline is degree 3 with 10 knots and 6 control points and its tolerance 0.25 as the fit tolerance",
+              "ok": true,
+              "detail": [
+                [
+                  "3"
+                ],
+                [
+                  "10"
+                ],
+                [
+                  "6"
+                ],
+                [
+                  "0.25"
+                ]
+              ]
+            },
+            {
+              "name": "its knots are the clamped uniform vector 0 0 0 0 1 2 3 3 3 3 and its control points are exact",
+              "ok": true,
+              "detail": [
+                "0",
+                "0",
+                "0",
+                "0",
+                "1",
+                "2",
+                "3",
+                "3",
+                "3",
+                "3"
+              ]
+            },
+            {
+              "name": "the unchanged file restores the polyline and the spline as they were, bit for bit",
+              "ok": true,
+              "detail": 0.25
+            },
+            {
+              "name": "a changed drawing brings X-Ray's own polyline and spline back as ONE polyline object and ONE spline object, and the rest (the design's outlines, the added line) as lines",
+              "ok": true,
+              "detail": {
+                "polylines": 1,
+                "splines": 1,
+                "lines": 247
+              }
+            },
+            {
+              "name": "the polyline came back as ONE closed polyline of its four exact points, and its four edges are not among the lines",
+              "ok": true,
+              "detail": {
+                "id": "d9f8cb80-5809-4c99-bb42-23665b39556d",
+                "revision": 1,
+                "levelId": "542adf2d-84f5-45ef-abe0-ea82e3d8f8c1",
+                "points": [
+                  [
+                    500.5,
+                    -1100.25
+                  ],
+                  [
+                    3500,
+                    -1100.25
+                  ],
+                  [
+                    3500,
+                    -400.5
+                  ],
+                  [
+                    500.5,
+                    -400.5
+                  ]
+                ],
+                "closed": true
+              }
+            },
+            {
+              "name": "the spline came back as ONE spline of its six exact control points with tolerance 0.25, and no straight pieces of it are among the lines",
+              "ok": true,
+              "detail": {
+                "spline": {
+                  "id": "80c68320-50f7-4850-87a8-6cc6715121be",
+                  "revision": 1,
+                  "levelId": "542adf2d-84f5-45ef-abe0-ea82e3d8f8c1",
+                  "controlPoints": [
+                    [
+                      12000,
+                      2500
+                    ],
+                    [
+                      13000,
+                      1700
+                    ],
+                    [
+                      14300,
+                      2900
+                    ],
+                    [
+                      15700,
+                      1800
+                    ],
+                    [
+                      17100,
+                      2800
+                    ],
+                    [
+                      18500,
+                      2000
+                    ]
+                  ],
+                  "tolerance": 0.25
+                },
+                "pieces": 0,
+                "worst": 0
+              }
+            },
+            {
+              "name": "and the import says so: the polylines X-Ray marked and the splines in X-Ray's own form were read as objects, and it does not say 'straight segments' (that sentence is only for other splines)",
+              "ok": true,
+              "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Polylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines. Splines in X-Ray's own form (a cubic with clamped uniform k"
+            },
+            {
+              "name": "the IFC export says it does not carry them: 2 drafted lines, circles, arcs, polylines and splines",
+              "ok": true,
+              "detail": "Exported architect-design.ifc. IFC export does not carry: the editable X-Ray design, 2 room tags, 4 dimensions, 4 grid lines, 2 drafted lines, circles, arcs, polylines and splines, hinge side and swin"
+            }
+          ],
+          "browserErrors": []
+        },
         {
           "name": "desktop-1280x800/persistence",
           "viewport": {
@@ -207,6 +744,543 @@
       },
       "walks": [
         {
+          "name": "tablet-834x1112/polyline",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "polyline",
+          "checks": [
+            {
+              "name": "four clicks and Close polyline make one polyline of four points, closed, selected",
+              "ok": true,
+              "detail": {
+                "points": 4,
+                "selection": "Selected: 1 polyline"
+              }
+            },
+            {
+              "name": "its points are where the clicks were, to the pixel the plan is drawn at (within 20 mm)",
+              "ok": true,
+              "detail": [
+                [
+                  500,
+                  -1100
+                ],
+                [
+                  3500,
+                  -1100
+                ],
+                [
+                  3500,
+                  -400
+                ],
+                [
+                  500,
+                  -400
+                ]
+              ]
+            },
+            {
+              "name": "the inspector names it and its length",
+              "ok": true,
+              "detail": {
+                "text": "4 points · 7,400 mm long · closed Closed (the last point joins the first) Point ",
+                "headings": 1
+              }
+            },
+            {
+              "name": "typed into the inspector, every point is stored to the digit: 500.5, -1100.25 / 3500, -1100.25 / 3500, -400.5 / 500.5, -400.5",
+              "ok": true,
+              "detail": [
+                [
+                  500.5,
+                  -1100.25
+                ],
+                [
+                  3500,
+                  -1100.25
+                ],
+                [
+                  3500,
+                  -400.5
+                ],
+                [
+                  500.5,
+                  -400.5
+                ]
+              ]
+            },
+            {
+              "name": "the length reads 7,398.5 mm, the perimeter of that rectangle",
+              "ok": true,
+              "detail": "4 points · 7,398.5 mm long · closed Closed (the last point joins the first) Point 1 X mm Y"
+            },
+            {
+              "name": "Add after Point 2 puts a fifth point halfway along that edge, and the length does not change",
+              "ok": true,
+              "detail": [
+                3500,
+                -750.375
+              ]
+            },
+            {
+              "name": "Remove Point 3 takes it out again: the four points are as they were",
+              "ok": true,
+              "detail": 4
+            },
+            {
+              "name": "a closed polyline cannot go below three points: the sentence says so and the polyline keeps its three",
+              "ok": true,
+              "detail": "A closed polyline needs at least 3 points. Delete the polyline instead."
+            },
+            {
+              "name": "an Undo takes the refusal away: it was made against a design that is not the one shown now",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "and a Redo brings the triangle back, with no refusal",
+              "ok": true,
+              "detail": 3
+            },
+            {
+              "name": "a point added and the last two typed make the rectangle again, closed",
+              "ok": true,
+              "detail": [
+                [
+                  500.5,
+                  -1100.25
+                ],
+                [
+                  3500,
+                  -1100.25
+                ],
+                [
+                  3500,
+                  -400.5
+                ],
+                [
+                  500.5,
+                  -400.5
+                ]
+              ]
+            },
+            {
+              "name": "Closed unticked makes it open: the closing edge goes and the length is 6,698.8 mm (2999.5 + 699.75 + 2999.5, rounded)",
+              "ok": true,
+              "detail": "4 points · 6,698.8 mm long · open Closed (the last point joins the first) Point 1 X mm Y mm Add after Remove Point 2 X mm Y mm Add after Remove Point 3 X mm Y mm Add after Remove Point 4 X mm Y mm Add after Remove"
+            },
+            {
+              "name": "ticked again it is closed and 7,398.5 mm",
+              "ok": true
+            },
+            {
+              "name": "a window drag round it takes it whole",
+              "ok": true,
+              "detail": "Selected: 1 polyline"
+            },
+            {
+              "name": "a crossing drag, right to left, that only touches its east edge takes it too",
+              "ok": true,
+              "detail": "Selected: 1 polyline"
+            },
+            {
+              "name": "a line started a few pixels from the corner (3500, -400.5) of the polyline starts exactly on it: the polyline's corners snap",
+              "ok": true,
+              "detail": [
+                3500,
+                -400.5
+              ]
+            },
+            {
+              "name": "and one started near the middle of the top edge starts exactly on its middle, (2000.25, -1100.25)",
+              "ok": true,
+              "detail": [
+                2000.25,
+                -1100.25
+              ]
+            },
+            {
+              "name": "Move by 1000,-500 moves every point by exactly that",
+              "ok": true,
+              "detail": [
+                [
+                  1500.5,
+                  -1600.25
+                ],
+                [
+                  4500,
+                  -1600.25
+                ],
+                [
+                  4500,
+                  -900.5
+                ],
+                [
+                  1500.5,
+                  -900.5
+                ]
+              ]
+            },
+            {
+              "name": "one Undo puts it back",
+              "ok": true,
+              "detail": "Undo: edit polyline"
+            },
+            {
+              "name": "the polyline is on the layer Drafting, like any object",
+              "ok": true
+            },
+            {
+              "name": "hiding it takes its four segments off the plan and it is no longer selected",
+              "ok": true,
+              "detail": 0
+            },
+            {
+              "name": "showing it puts the four segments back",
+              "ok": true,
+              "detail": 4
+            },
+            {
+              "name": "Copy by 6000,0 makes a second polyline with its own id, on the same layer, 6000 mm to the east",
+              "ok": true,
+              "detail": [
+                [
+                  500.5,
+                  -1100.25
+                ],
+                [
+                  6500.5,
+                  -1100.25
+                ]
+              ]
+            },
+            {
+              "name": "Delete takes the selected polyline and only it",
+              "ok": true,
+              "detail": 1
+            },
+            {
+              "name": "Undo brings it back and says what it was",
+              "ok": true,
+              "detail": "Undo: remove polyline"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/spline",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "spline",
+          "checks": [
+            {
+              "name": "six clicks and Enter make one spline of six control points, selected",
+              "ok": true,
+              "detail": {
+                "n": 6,
+                "selection": "Selected: 1 spline"
+              }
+            },
+            {
+              "name": "the inspector says cubic, within 1 mm",
+              "ok": true,
+              "detail": {
+                "text": "6 control points · 6,557.9 mm long · cubic, within 1 mm Tolerance mm (0.01 to 100) Set tol",
+                "headings": 1
+              }
+            },
+            {
+              "name": "typed into the inspector, every control point is stored to the digit",
+              "ok": true,
+              "detail": [
+                [
+                  12000,
+                  2500
+                ],
+                [
+                  13000,
+                  1700
+                ],
+                [
+                  14300,
+                  2900
+                ],
+                [
+                  15700,
+                  1800
+                ],
+                [
+                  17100,
+                  2800
+                ],
+                [
+                  18500,
+                  2000
+                ]
+              ]
+            },
+            {
+              "name": "at the default 1 mm the plan draws the curve as straight pieces whose ends are on the true curve and whose middles are within 1 mm of it",
+              "ok": true,
+              "detail": {
+                "pieces": 77,
+                "worstVertex": 3.6662903532026344e-12,
+                "worstChord": 0.7050149869530183,
+                "first": [
+                  12000,
+                  2500
+                ],
+                "last": [
+                  18500,
+                  2000
+                ],
+                "ok": true
+              }
+            },
+            {
+              "name": "the curve starts at the first control point and ends at the last",
+              "ok": true,
+              "detail": [
+                [
+                  12000,
+                  2500
+                ],
+                [
+                  18500,
+                  2000
+                ]
+              ]
+            },
+            {
+              "name": "at 0.05 mm the same curve is drawn in more pieces, still on the curve, and the middles are within 0.05 mm",
+              "ok": true,
+              "detail": {
+                "coarse": 77,
+                "fine": 358,
+                "worst": 0.041562285378094505
+              }
+            },
+            {
+              "name": "the tolerance is saved as typed",
+              "ok": true
+            },
+            {
+              "name": "a tolerance below 0.01 mm is refused with the limits",
+              "ok": true,
+              "detail": "The spline tolerance must be between 0.01 and 100 mm."
+            },
+            {
+              "name": "Add after Control point 3 puts a seventh halfway between 3 and 4",
+              "ok": true,
+              "detail": [
+                15000,
+                2350
+              ]
+            },
+            {
+              "name": "Remove takes it out again: the six are as they were",
+              "ok": true
+            },
+            {
+              "name": "down to four control points",
+              "ok": true,
+              "detail": 4
+            },
+            {
+              "name": "a spline cannot go below four control points: the sentence says so and the spline keeps its four",
+              "ok": true,
+              "detail": "A spline needs at least 4 control points. Delete the spline instead."
+            },
+            {
+              "name": "a line started a few pixels from the spline's first control point starts exactly on it",
+              "ok": true,
+              "detail": [
+                12000,
+                2500
+              ]
+            },
+            {
+              "name": "one started near an inner control point is not snapped to it: it is not on the curve",
+              "ok": true,
+              "detail": [
+                14312,
+                2907.999
+              ]
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/exchange",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "exchange",
+          "checks": [
+            {
+              "name": "the design holds one polyline of four exact points and one spline of six exact control points with tolerance 0.25",
+              "ok": true
+            },
+            {
+              "name": "the polyline is one LWPOLYLINE of four vertices, closed, and the spline one SPLINE: no LINE was written for either",
+              "ok": true,
+              "detail": {
+                "LWPOLYLINE": 16,
+                "TEXT": 20,
+                "LINE": 186,
+                "ARC": 2,
+                "CIRCLE": 4,
+                "SPLINE": 1
+              }
+            },
+            {
+              "name": "the polyline's vertices are exact, x then y (north up): x 500.5, 3500, 3500, 500.5 and y 1100.25, 1100.25, 400.5, 400.5 (the design's y of -1100.25 is 1100.25 north)",
+              "ok": true,
+              "detail": [
+                "500.5",
+                "3500",
+                "3500",
+                "500.5"
+              ]
+            },
+            {
+              "name": "the spline is degree 3 with 10 knots and 6 control points and its tolerance 0.25 as the fit tolerance",
+              "ok": true,
+              "detail": [
+                [
+                  "3"
+                ],
+                [
+                  "10"
+                ],
+                [
+                  "6"
+                ],
+                [
+                  "0.25"
+                ]
+              ]
+            },
+            {
+              "name": "its knots are the clamped uniform vector 0 0 0 0 1 2 3 3 3 3 and its control points are exact",
+              "ok": true,
+              "detail": [
+                "0",
+                "0",
+                "0",
+                "0",
+                "1",
+                "2",
+                "3",
+                "3",
+                "3",
+                "3"
+              ]
+            },
+            {
+              "name": "the unchanged file restores the polyline and the spline as they were, bit for bit",
+              "ok": true,
+              "detail": 0.25
+            },
+            {
+              "name": "a changed drawing brings X-Ray's own polyline and spline back as ONE polyline object and ONE spline object, and the rest (the design's outlines, the added line) as lines",
+              "ok": true,
+              "detail": {
+                "polylines": 1,
+                "splines": 1,
+                "lines": 247
+              }
+            },
+            {
+              "name": "the polyline came back as ONE closed polyline of its four exact points, and its four edges are not among the lines",
+              "ok": true,
+              "detail": {
+                "id": "a248d2eb-ad37-4569-9c16-d680955089ab",
+                "revision": 1,
+                "levelId": "dc39a0ec-cd04-4f9d-98d3-251e2ce94edc",
+                "points": [
+                  [
+                    500.5,
+                    -1100.25
+                  ],
+                  [
+                    3500,
+                    -1100.25
+                  ],
+                  [
+                    3500,
+                    -400.5
+                  ],
+                  [
+                    500.5,
+                    -400.5
+                  ]
+                ],
+                "closed": true
+              }
+            },
+            {
+              "name": "the spline came back as ONE spline of its six exact control points with tolerance 0.25, and no straight pieces of it are among the lines",
+              "ok": true,
+              "detail": {
+                "spline": {
+                  "id": "a4963aa2-88e0-4818-bb88-19f39af77510",
+                  "revision": 1,
+                  "levelId": "dc39a0ec-cd04-4f9d-98d3-251e2ce94edc",
+                  "controlPoints": [
+                    [
+                      12000,
+                      2500
+                    ],
+                    [
+                      13000,
+                      1700
+                    ],
+                    [
+                      14300,
+                      2900
+                    ],
+                    [
+                      15700,
+                      1800
+                    ],
+                    [
+                      17100,
+                      2800
+                    ],
+                    [
+                      18500,
+                      2000
+                    ]
+                  ],
+                  "tolerance": 0.25
+                },
+                "pieces": 0,
+                "worst": 0
+              }
+            },
+            {
+              "name": "and the import says so: the polylines X-Ray marked and the splines in X-Ray's own form were read as objects, and it does not say 'straight segments' (that sentence is only for other splines)",
+              "ok": true,
+              "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Polylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines. Splines in X-Ray's own form (a cubic with clamped uniform k"
+            },
+            {
+              "name": "the IFC export says it does not carry them: 2 drafted lines, circles, arcs, polylines and splines",
+              "ok": true,
+              "detail": "Exported architect-design.ifc. IFC export does not carry: the editable X-Ray design, 2 room tags, 4 dimensions, 4 grid lines, 2 drafted lines, circles, arcs, polylines and splines, hinge side and swin"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
           "name": "tablet-834x1112/persistence",
           "viewport": {
             "name": "tablet-834x1112",
@@ -387,8 +1461,99 @@
       ]
     }
   ],
-  "exports": [],
+  "exports": [
+    {
+      "file": "runs/desktop-1280x800/architect-design-curves.dxf",
+      "bytes": 32085,
+      "what": "the DXF of the demonstration design with one closed polyline and one spline"
+    },
+    {
+      "file": "runs/tablet-834x1112/architect-design-curves.dxf",
+      "bytes": 32085,
+      "what": "the DXF of the demonstration design with one closed polyline and one spline"
+    }
+  ],
   "screenshots": [
+    {
+      "kind": "the polyline on the plan, selected, above the building",
+      "file": "runs/desktop-1280x800/01-polyline-drawn.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 158001,
+      "sha256": "e3d58e1480f1b980c5dd34721017de48d5d30f0328368d25d18f74a3c8fe07cb"
+    },
+    {
+      "kind": "the polyline and its copy 6000 mm east on the plan",
+      "file": "runs/desktop-1280x800/02-polylines-after-copy.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 152936,
+      "sha256": "eb0a201e7e5abfb8ba0a9d23e026fb2780a1831322721a2f02c83c0ddc87bfe1"
+    },
+    {
+      "kind": "the polyline on the plan, selected, above the building",
+      "file": "runs/tablet-834x1112/01-polyline-drawn.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 156693,
+      "sha256": "40d0d45de245ff05de5e47162fb05a6bfa51d595560c16faeaeaf63226be9172"
+    },
+    {
+      "kind": "the polyline and its copy 6000 mm east on the plan",
+      "file": "runs/tablet-834x1112/02-polylines-after-copy.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 153440,
+      "sha256": "73ab13caee0e90983f3f396dfb2537932d971ee9b509619fac48e42a9692788f"
+    },
+    {
+      "kind": "the spline on the plan, selected: a smooth curve through the control point area",
+      "file": "runs/desktop-1280x800/03-spline-drawn.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 140079,
+      "sha256": "a3d9aea2ba8964abf25547a6379ae1b02fae22cbc9b8508fe28d4169efd15297"
+    },
+    {
+      "kind": "the spline on the plan, selected: a smooth curve through the control point area",
+      "file": "runs/tablet-834x1112/03-spline-drawn.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 154662,
+      "sha256": "c39b8298626ebe36fa2388b0d509d83676d3954fa0b8e402f3c2bdcb4d2140a0"
+    },
+    {
+      "kind": "the notice after an IFC export: what the file does not carry, counting the polyline and the spline",
+      "file": "runs/desktop-1280x800/04-ifc-notice.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 93440,
+      "sha256": "bd44f6c4384458a711036f45c4e8f6f1d4034ed818e1b319a4fd7a8096f65852"
+    },
+    {
+      "kind": "the notice after an IFC export: what the file does not carry, counting the polyline and the spline",
+      "file": "runs/tablet-834x1112/04-ifc-notice.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 154936,
+      "sha256": "e521237369c50a77040f5f7e5775a6ad9f1489c92cdc84141b7a9e399a10b513"
+    },
     {
       "kind": "the design after a page reload: the polyline, the spline, the line, the circle and the arc are drawn",
       "file": "runs/desktop-1280x800/05-after-reload.png",
@@ -396,8 +1561,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 129997,
-      "sha256": "e9dff1ceb110b7e99d548b6fb3e95dca3d338e070e2f807f3be5a9c4fca76a97"
+      "bytes": 131025,
+      "sha256": "6afab0b174512ee4ff2fbd7d07259e051c21c8aeb287b9d86aaa4f25736cc07b"
     },
     {
       "kind": "the restore impact review of the backup, before the restore",
@@ -406,8 +1571,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 116119,
-      "sha256": "d528fc8ce496d3bcefd22c9a3d408e24f9a1799e10b9505ef631429dc8f6d6ae"
+      "bytes": 116515,
+      "sha256": "c905c63f32d26446c37cae886895db38ded0249b016e5fc0f94574394034a88f"
     },
     {
       "kind": "the design after the restore: the objects are drawn again",
@@ -416,8 +1581,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 129549,
-      "sha256": "1c7eac068b9c84c909166fc0a1739b9bb7b5c9e57be59be2e842df5ee7467f64"
+      "bytes": 130573,
+      "sha256": "371d1af298d0ddb4da5f59660461c3de5e961d978d1d0a66ddd909a4b704b5a6"
     },
     {
       "kind": "the design after a page reload: the polyline, the spline, the line, the circle and the arc are drawn",
@@ -426,8 +1591,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 129035,
-      "sha256": "ce64a5f114d78b67d9c2df880161f25cbcf0f79bb4284531d1e600162af2a933"
+      "bytes": 129255,
+      "sha256": "db34023dc079cfa90b2abaa0545e391a28f045a341ee4850b968776ea92c3541"
     },
     {
       "kind": "the restore impact review of the backup, before the restore",
@@ -436,8 +1601,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 96097,
-      "sha256": "499e3537624f26be3713b26939398a9a683841f5b279605795ca335f3b6c7407"
+      "bytes": 95988,
+      "sha256": "55ba0ba77edb573b1d0d7ca8267d6b80d748d7cd7b637ab0aaba94252270a24a"
     },
     {
       "kind": "the design after the restore: the objects are drawn again",
@@ -446,12 +1611,1114 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 128753,
-      "sha256": "02fd25e63467f3ec961c2b6a0664fb478acf07fcee7b2635a9880153c2126c23"
+      "bytes": 128794,
+      "sha256": "c3a34bff1be6412170924d86c942558e27572d1ee618757b8bb6db40db8f18dc"
     }
   ],
   "browserErrors": [],
   "checks": [
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "four clicks and Close polyline make one polyline of four points, closed, selected",
+      "ok": true,
+      "detail": {
+        "points": 4,
+        "selection": "Selected: 1 polyline"
+      }
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "its points are where the clicks were, to the pixel the plan is drawn at (within 20 mm)",
+      "ok": true,
+      "detail": [
+        [
+          500,
+          -1100
+        ],
+        [
+          3500,
+          -1100
+        ],
+        [
+          3500,
+          -400
+        ],
+        [
+          500,
+          -400
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "the inspector names it and its length",
+      "ok": true,
+      "detail": {
+        "text": "4 points · 7,400 mm long · closed Closed (the last point joins the first) Point ",
+        "headings": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "typed into the inspector, every point is stored to the digit: 500.5, -1100.25 / 3500, -1100.25 / 3500, -400.5 / 500.5, -400.5",
+      "ok": true,
+      "detail": [
+        [
+          500.5,
+          -1100.25
+        ],
+        [
+          3500,
+          -1100.25
+        ],
+        [
+          3500,
+          -400.5
+        ],
+        [
+          500.5,
+          -400.5
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "the length reads 7,398.5 mm, the perimeter of that rectangle",
+      "ok": true,
+      "detail": "4 points · 7,398.5 mm long · closed Closed (the last point joins the first) Point 1 X mm Y"
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "Add after Point 2 puts a fifth point halfway along that edge, and the length does not change",
+      "ok": true,
+      "detail": [
+        3500,
+        -750.375
+      ]
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "Remove Point 3 takes it out again: the four points are as they were",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "a closed polyline cannot go below three points: the sentence says so and the polyline keeps its three",
+      "ok": true,
+      "detail": "A closed polyline needs at least 3 points. Delete the polyline instead."
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "an Undo takes the refusal away: it was made against a design that is not the one shown now",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "and a Redo brings the triangle back, with no refusal",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "a point added and the last two typed make the rectangle again, closed",
+      "ok": true,
+      "detail": [
+        [
+          500.5,
+          -1100.25
+        ],
+        [
+          3500,
+          -1100.25
+        ],
+        [
+          3500,
+          -400.5
+        ],
+        [
+          500.5,
+          -400.5
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "Closed unticked makes it open: the closing edge goes and the length is 6,698.8 mm (2999.5 + 699.75 + 2999.5, rounded)",
+      "ok": true,
+      "detail": "4 points · 6,698.8 mm long · open Closed (the last point joins the first) Point 1 X mm Y mm Add after Remove Point 2 X mm Y mm Add after Remove Point 3 X mm Y mm Add after Remove Point 4 X mm Y mm Add after Remove"
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "ticked again it is closed and 7,398.5 mm",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "a window drag round it takes it whole",
+      "ok": true,
+      "detail": "Selected: 1 polyline"
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "a crossing drag, right to left, that only touches its east edge takes it too",
+      "ok": true,
+      "detail": "Selected: 1 polyline"
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "a line started a few pixels from the corner (3500, -400.5) of the polyline starts exactly on it: the polyline's corners snap",
+      "ok": true,
+      "detail": [
+        3500,
+        -400.5
+      ]
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "and one started near the middle of the top edge starts exactly on its middle, (2000.25, -1100.25)",
+      "ok": true,
+      "detail": [
+        2000.25,
+        -1100.25
+      ]
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "Move by 1000,-500 moves every point by exactly that",
+      "ok": true,
+      "detail": [
+        [
+          1500.5,
+          -1600.25
+        ],
+        [
+          4500,
+          -1600.25
+        ],
+        [
+          4500,
+          -900.5
+        ],
+        [
+          1500.5,
+          -900.5
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "one Undo puts it back",
+      "ok": true,
+      "detail": "Undo: edit polyline"
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "the polyline is on the layer Drafting, like any object",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "hiding it takes its four segments off the plan and it is no longer selected",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "showing it puts the four segments back",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "Copy by 6000,0 makes a second polyline with its own id, on the same layer, 6000 mm to the east",
+      "ok": true,
+      "detail": [
+        [
+          500.5,
+          -1100.25
+        ],
+        [
+          6500.5,
+          -1100.25
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "Delete takes the selected polyline and only it",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "Undo brings it back and says what it was",
+      "ok": true,
+      "detail": "Undo: remove polyline"
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "four clicks and Close polyline make one polyline of four points, closed, selected",
+      "ok": true,
+      "detail": {
+        "points": 4,
+        "selection": "Selected: 1 polyline"
+      }
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "its points are where the clicks were, to the pixel the plan is drawn at (within 20 mm)",
+      "ok": true,
+      "detail": [
+        [
+          500,
+          -1100
+        ],
+        [
+          3500,
+          -1100
+        ],
+        [
+          3500,
+          -400
+        ],
+        [
+          500,
+          -400
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "the inspector names it and its length",
+      "ok": true,
+      "detail": {
+        "text": "4 points · 7,400 mm long · closed Closed (the last point joins the first) Point ",
+        "headings": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "typed into the inspector, every point is stored to the digit: 500.5, -1100.25 / 3500, -1100.25 / 3500, -400.5 / 500.5, -400.5",
+      "ok": true,
+      "detail": [
+        [
+          500.5,
+          -1100.25
+        ],
+        [
+          3500,
+          -1100.25
+        ],
+        [
+          3500,
+          -400.5
+        ],
+        [
+          500.5,
+          -400.5
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "the length reads 7,398.5 mm, the perimeter of that rectangle",
+      "ok": true,
+      "detail": "4 points · 7,398.5 mm long · closed Closed (the last point joins the first) Point 1 X mm Y"
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "Add after Point 2 puts a fifth point halfway along that edge, and the length does not change",
+      "ok": true,
+      "detail": [
+        3500,
+        -750.375
+      ]
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "Remove Point 3 takes it out again: the four points are as they were",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "a closed polyline cannot go below three points: the sentence says so and the polyline keeps its three",
+      "ok": true,
+      "detail": "A closed polyline needs at least 3 points. Delete the polyline instead."
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "an Undo takes the refusal away: it was made against a design that is not the one shown now",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "and a Redo brings the triangle back, with no refusal",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "a point added and the last two typed make the rectangle again, closed",
+      "ok": true,
+      "detail": [
+        [
+          500.5,
+          -1100.25
+        ],
+        [
+          3500,
+          -1100.25
+        ],
+        [
+          3500,
+          -400.5
+        ],
+        [
+          500.5,
+          -400.5
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "Closed unticked makes it open: the closing edge goes and the length is 6,698.8 mm (2999.5 + 699.75 + 2999.5, rounded)",
+      "ok": true,
+      "detail": "4 points · 6,698.8 mm long · open Closed (the last point joins the first) Point 1 X mm Y mm Add after Remove Point 2 X mm Y mm Add after Remove Point 3 X mm Y mm Add after Remove Point 4 X mm Y mm Add after Remove"
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "ticked again it is closed and 7,398.5 mm",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "a window drag round it takes it whole",
+      "ok": true,
+      "detail": "Selected: 1 polyline"
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "a crossing drag, right to left, that only touches its east edge takes it too",
+      "ok": true,
+      "detail": "Selected: 1 polyline"
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "a line started a few pixels from the corner (3500, -400.5) of the polyline starts exactly on it: the polyline's corners snap",
+      "ok": true,
+      "detail": [
+        3500,
+        -400.5
+      ]
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "and one started near the middle of the top edge starts exactly on its middle, (2000.25, -1100.25)",
+      "ok": true,
+      "detail": [
+        2000.25,
+        -1100.25
+      ]
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "Move by 1000,-500 moves every point by exactly that",
+      "ok": true,
+      "detail": [
+        [
+          1500.5,
+          -1600.25
+        ],
+        [
+          4500,
+          -1600.25
+        ],
+        [
+          4500,
+          -900.5
+        ],
+        [
+          1500.5,
+          -900.5
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "one Undo puts it back",
+      "ok": true,
+      "detail": "Undo: edit polyline"
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "the polyline is on the layer Drafting, like any object",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "hiding it takes its four segments off the plan and it is no longer selected",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "showing it puts the four segments back",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "Copy by 6000,0 makes a second polyline with its own id, on the same layer, 6000 mm to the east",
+      "ok": true,
+      "detail": [
+        [
+          500.5,
+          -1100.25
+        ],
+        [
+          6500.5,
+          -1100.25
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "Delete takes the selected polyline and only it",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "Undo brings it back and says what it was",
+      "ok": true,
+      "detail": "Undo: remove polyline"
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "six clicks and Enter make one spline of six control points, selected",
+      "ok": true,
+      "detail": {
+        "n": 6,
+        "selection": "Selected: 1 spline"
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "the inspector says cubic, within 1 mm",
+      "ok": true,
+      "detail": {
+        "text": "6 control points · 6,557.9 mm long · cubic, within 1 mm Tolerance mm (0.01 to 100) Set tol",
+        "headings": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "typed into the inspector, every control point is stored to the digit",
+      "ok": true,
+      "detail": [
+        [
+          12000,
+          2500
+        ],
+        [
+          13000,
+          1700
+        ],
+        [
+          14300,
+          2900
+        ],
+        [
+          15700,
+          1800
+        ],
+        [
+          17100,
+          2800
+        ],
+        [
+          18500,
+          2000
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "at the default 1 mm the plan draws the curve as straight pieces whose ends are on the true curve and whose middles are within 1 mm of it",
+      "ok": true,
+      "detail": {
+        "pieces": 77,
+        "worstVertex": 3.6662903532026344e-12,
+        "worstChord": 0.7050149869530183,
+        "first": [
+          12000,
+          2500
+        ],
+        "last": [
+          18500,
+          2000
+        ],
+        "ok": true
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "the curve starts at the first control point and ends at the last",
+      "ok": true,
+      "detail": [
+        [
+          12000,
+          2500
+        ],
+        [
+          18500,
+          2000
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "at 0.05 mm the same curve is drawn in more pieces, still on the curve, and the middles are within 0.05 mm",
+      "ok": true,
+      "detail": {
+        "coarse": 77,
+        "fine": 358,
+        "worst": 0.041562285378094505
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "the tolerance is saved as typed",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "a tolerance below 0.01 mm is refused with the limits",
+      "ok": true,
+      "detail": "The spline tolerance must be between 0.01 and 100 mm."
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "Add after Control point 3 puts a seventh halfway between 3 and 4",
+      "ok": true,
+      "detail": [
+        15000,
+        2350
+      ]
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "Remove takes it out again: the six are as they were",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "down to four control points",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "a spline cannot go below four control points: the sentence says so and the spline keeps its four",
+      "ok": true,
+      "detail": "A spline needs at least 4 control points. Delete the spline instead."
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "a line started a few pixels from the spline's first control point starts exactly on it",
+      "ok": true,
+      "detail": [
+        12000,
+        2500
+      ]
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "one started near an inner control point is not snapped to it: it is not on the curve",
+      "ok": true,
+      "detail": [
+        14312,
+        2908
+      ]
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "six clicks and Enter make one spline of six control points, selected",
+      "ok": true,
+      "detail": {
+        "n": 6,
+        "selection": "Selected: 1 spline"
+      }
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "the inspector says cubic, within 1 mm",
+      "ok": true,
+      "detail": {
+        "text": "6 control points · 6,557.9 mm long · cubic, within 1 mm Tolerance mm (0.01 to 100) Set tol",
+        "headings": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "typed into the inspector, every control point is stored to the digit",
+      "ok": true,
+      "detail": [
+        [
+          12000,
+          2500
+        ],
+        [
+          13000,
+          1700
+        ],
+        [
+          14300,
+          2900
+        ],
+        [
+          15700,
+          1800
+        ],
+        [
+          17100,
+          2800
+        ],
+        [
+          18500,
+          2000
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "at the default 1 mm the plan draws the curve as straight pieces whose ends are on the true curve and whose middles are within 1 mm of it",
+      "ok": true,
+      "detail": {
+        "pieces": 77,
+        "worstVertex": 3.6662903532026344e-12,
+        "worstChord": 0.7050149869530183,
+        "first": [
+          12000,
+          2500
+        ],
+        "last": [
+          18500,
+          2000
+        ],
+        "ok": true
+      }
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "the curve starts at the first control point and ends at the last",
+      "ok": true,
+      "detail": [
+        [
+          12000,
+          2500
+        ],
+        [
+          18500,
+          2000
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "at 0.05 mm the same curve is drawn in more pieces, still on the curve, and the middles are within 0.05 mm",
+      "ok": true,
+      "detail": {
+        "coarse": 77,
+        "fine": 358,
+        "worst": 0.041562285378094505
+      }
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "the tolerance is saved as typed",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "a tolerance below 0.01 mm is refused with the limits",
+      "ok": true,
+      "detail": "The spline tolerance must be between 0.01 and 100 mm."
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "Add after Control point 3 puts a seventh halfway between 3 and 4",
+      "ok": true,
+      "detail": [
+        15000,
+        2350
+      ]
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "Remove takes it out again: the six are as they were",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "down to four control points",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "a spline cannot go below four control points: the sentence says so and the spline keeps its four",
+      "ok": true,
+      "detail": "A spline needs at least 4 control points. Delete the spline instead."
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "a line started a few pixels from the spline's first control point starts exactly on it",
+      "ok": true,
+      "detail": [
+        12000,
+        2500
+      ]
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "one started near an inner control point is not snapped to it: it is not on the curve",
+      "ok": true,
+      "detail": [
+        14312,
+        2907.999
+      ]
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "the design holds one polyline of four exact points and one spline of six exact control points with tolerance 0.25",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "the polyline is one LWPOLYLINE of four vertices, closed, and the spline one SPLINE: no LINE was written for either",
+      "ok": true,
+      "detail": {
+        "LWPOLYLINE": 16,
+        "TEXT": 20,
+        "LINE": 186,
+        "ARC": 2,
+        "CIRCLE": 4,
+        "SPLINE": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "the polyline's vertices are exact, x then y (north up): x 500.5, 3500, 3500, 500.5 and y 1100.25, 1100.25, 400.5, 400.5 (the design's y of -1100.25 is 1100.25 north)",
+      "ok": true,
+      "detail": [
+        "500.5",
+        "3500",
+        "3500",
+        "500.5"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "the spline is degree 3 with 10 knots and 6 control points and its tolerance 0.25 as the fit tolerance",
+      "ok": true,
+      "detail": [
+        [
+          "3"
+        ],
+        [
+          "10"
+        ],
+        [
+          "6"
+        ],
+        [
+          "0.25"
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "its knots are the clamped uniform vector 0 0 0 0 1 2 3 3 3 3 and its control points are exact",
+      "ok": true,
+      "detail": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "2",
+        "3",
+        "3",
+        "3",
+        "3"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "the unchanged file restores the polyline and the spline as they were, bit for bit",
+      "ok": true,
+      "detail": 0.25
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "a changed drawing brings X-Ray's own polyline and spline back as ONE polyline object and ONE spline object, and the rest (the design's outlines, the added line) as lines",
+      "ok": true,
+      "detail": {
+        "polylines": 1,
+        "splines": 1,
+        "lines": 247
+      }
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "the polyline came back as ONE closed polyline of its four exact points, and its four edges are not among the lines",
+      "ok": true,
+      "detail": {
+        "id": "d9f8cb80-5809-4c99-bb42-23665b39556d",
+        "revision": 1,
+        "levelId": "542adf2d-84f5-45ef-abe0-ea82e3d8f8c1",
+        "points": [
+          [
+            500.5,
+            -1100.25
+          ],
+          [
+            3500,
+            -1100.25
+          ],
+          [
+            3500,
+            -400.5
+          ],
+          [
+            500.5,
+            -400.5
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "the spline came back as ONE spline of its six exact control points with tolerance 0.25, and no straight pieces of it are among the lines",
+      "ok": true,
+      "detail": {
+        "spline": {
+          "id": "80c68320-50f7-4850-87a8-6cc6715121be",
+          "revision": 1,
+          "levelId": "542adf2d-84f5-45ef-abe0-ea82e3d8f8c1",
+          "controlPoints": [
+            [
+              12000,
+              2500
+            ],
+            [
+              13000,
+              1700
+            ],
+            [
+              14300,
+              2900
+            ],
+            [
+              15700,
+              1800
+            ],
+            [
+              17100,
+              2800
+            ],
+            [
+              18500,
+              2000
+            ]
+          ],
+          "tolerance": 0.25
+        },
+        "pieces": 0,
+        "worst": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "and the import says so: the polylines X-Ray marked and the splines in X-Ray's own form were read as objects, and it does not say 'straight segments' (that sentence is only for other splines)",
+      "ok": true,
+      "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Polylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines. Splines in X-Ray's own form (a cubic with clamped uniform k"
+    },
+    {
+      "run": "desktop-1280x800/exchange",
+      "name": "the IFC export says it does not carry them: 2 drafted lines, circles, arcs, polylines and splines",
+      "ok": true,
+      "detail": "Exported architect-design.ifc. IFC export does not carry: the editable X-Ray design, 2 room tags, 4 dimensions, 4 grid lines, 2 drafted lines, circles, arcs, polylines and splines, hinge side and swin"
+    },
+    {
+      "run": "tablet-834x1112/exchange",
+      "name": "the design holds one polyline of four exact points and one spline of six exact control points with tolerance 0.25",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/exchange",
+      "name": "the polyline is one LWPOLYLINE of four vertices, closed, and the spline one SPLINE: no LINE was written for either",
+      "ok": true,
+      "detail": {
+        "LWPOLYLINE": 16,
+        "TEXT": 20,
+        "LINE": 186,
+        "ARC": 2,
+        "CIRCLE": 4,
+        "SPLINE": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/exchange",
+      "name": "the polyline's vertices are exact, x then y (north up): x 500.5, 3500, 3500, 500.5 and y 1100.25, 1100.25, 400.5, 400.5 (the design's y of -1100.25 is 1100.25 north)",
+      "ok": true,
+      "detail": [
+        "500.5",
+        "3500",
+        "3500",
+        "500.5"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/exchange",
+      "name": "the spline is degree 3 with 10 knots and 6 control points and its tolerance 0.25 as the fit tolerance",
+      "ok": true,
+      "detail": [
+        [
+          "3"
+        ],
+        [
+          "10"
+        ],
+        [
+          "6"
+        ],
+        [
+          "0.25"
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/exchange",
+      "name": "its knots are the clamped uniform vector 0 0 0 0 1 2 3 3 3 3 and its control points are exact",
+      "ok": true,
+      "detail": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "2",
+        "3",
+        "3",
+        "3",
+        "3"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/exchange",
+      "name": "the unchanged file restores the polyline and the spline as they were, bit for bit",
+      "ok": true,
+      "detail": 0.25
+    },
+    {
+      "run": "tablet-834x1112/exchange",
+      "name": "a changed drawing brings X-Ray's own polyline and spline back as ONE polyline object and ONE spline object, and the rest (the design's outlines, the added line) as lines",
+      "ok": true,
+      "detail": {
+        "polylines": 1,
+        "splines": 1,
+        "lines": 247
+      }
+    },
+    {
+      "run": "tablet-834x1112/exchange",
+      "name": "the polyline came back as ONE closed polyline of its four exact points, and its four edges are not among the lines",
+      "ok": true,
+      "detail": {
+        "id": "a248d2eb-ad37-4569-9c16-d680955089ab",
+        "revision": 1,
+        "levelId": "dc39a0ec-cd04-4f9d-98d3-251e2ce94edc",
+        "points": [
+          [
+            500.5,
+            -1100.25
+          ],
+          [
+            3500,
+            -1100.25
+          ],
+          [
+            3500,
+            -400.5
+          ],
+          [
+            500.5,
+            -400.5
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "run": "tablet-834x1112/exchange",
+      "name": "the spline came back as ONE spline of its six exact control points with tolerance 0.25, and no straight pieces of it are among the lines",
+      "ok": true,
+      "detail": {
+        "spline": {
+          "id": "a4963aa2-88e0-4818-bb88-19f39af77510",
+          "revision": 1,
+          "levelId": "dc39a0ec-cd04-4f9d-98d3-251e2ce94edc",
+          "controlPoints": [
+            [
+              12000,
+              2500
+            ],
+            [
+              13000,
+              1700
+            ],
+            [
+              14300,
+              2900
+            ],
+            [
+              15700,
+              1800
+            ],
+            [
+              17100,
+              2800
+            ],
+            [
+              18500,
+              2000
+            ]
+          ],
+          "tolerance": 0.25
+        },
+        "pieces": 0,
+        "worst": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/exchange",
+      "name": "and the import says so: the polylines X-Ray marked and the splines in X-Ray's own form were read as objects, and it does not say 'straight segments' (that sentence is only for other splines)",
+      "ok": true,
+      "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Polylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines. Splines in X-Ray's own form (a cubic with clamped uniform k"
+    },
+    {
+      "run": "tablet-834x1112/exchange",
+      "name": "the IFC export says it does not carry them: 2 drafted lines, circles, arcs, polylines and splines",
+      "ok": true,
+      "detail": "Exported architect-design.ifc. IFC export does not carry: the editable X-Ray design, 2 room tags, 4 dimensions, 4 grid lines, 2 drafted lines, circles, arcs, polylines and splines, hinge side and swin"
+    },
     {
       "run": "desktop-1280x800/persistence",
       "name": "units, millimetres (factor 1): a changed drawing in millimetres comes in as one line, one circle, one arc, one polyline (X-Ray's own, marked) and one spline (X-Ray's own form)",
@@ -826,6 +3093,1080 @@
   "result": "PASS",
   "walks": [
     {
+      "name": "desktop-1280x800/polyline",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "polyline",
+      "checks": [
+        {
+          "name": "four clicks and Close polyline make one polyline of four points, closed, selected",
+          "ok": true,
+          "detail": {
+            "points": 4,
+            "selection": "Selected: 1 polyline"
+          }
+        },
+        {
+          "name": "its points are where the clicks were, to the pixel the plan is drawn at (within 20 mm)",
+          "ok": true,
+          "detail": [
+            [
+              500,
+              -1100
+            ],
+            [
+              3500,
+              -1100
+            ],
+            [
+              3500,
+              -400
+            ],
+            [
+              500,
+              -400
+            ]
+          ]
+        },
+        {
+          "name": "the inspector names it and its length",
+          "ok": true,
+          "detail": {
+            "text": "4 points · 7,400 mm long · closed Closed (the last point joins the first) Point ",
+            "headings": 1
+          }
+        },
+        {
+          "name": "typed into the inspector, every point is stored to the digit: 500.5, -1100.25 / 3500, -1100.25 / 3500, -400.5 / 500.5, -400.5",
+          "ok": true,
+          "detail": [
+            [
+              500.5,
+              -1100.25
+            ],
+            [
+              3500,
+              -1100.25
+            ],
+            [
+              3500,
+              -400.5
+            ],
+            [
+              500.5,
+              -400.5
+            ]
+          ]
+        },
+        {
+          "name": "the length reads 7,398.5 mm, the perimeter of that rectangle",
+          "ok": true,
+          "detail": "4 points · 7,398.5 mm long · closed Closed (the last point joins the first) Point 1 X mm Y"
+        },
+        {
+          "name": "Add after Point 2 puts a fifth point halfway along that edge, and the length does not change",
+          "ok": true,
+          "detail": [
+            3500,
+            -750.375
+          ]
+        },
+        {
+          "name": "Remove Point 3 takes it out again: the four points are as they were",
+          "ok": true,
+          "detail": 4
+        },
+        {
+          "name": "a closed polyline cannot go below three points: the sentence says so and the polyline keeps its three",
+          "ok": true,
+          "detail": "A closed polyline needs at least 3 points. Delete the polyline instead."
+        },
+        {
+          "name": "an Undo takes the refusal away: it was made against a design that is not the one shown now",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "and a Redo brings the triangle back, with no refusal",
+          "ok": true,
+          "detail": 3
+        },
+        {
+          "name": "a point added and the last two typed make the rectangle again, closed",
+          "ok": true,
+          "detail": [
+            [
+              500.5,
+              -1100.25
+            ],
+            [
+              3500,
+              -1100.25
+            ],
+            [
+              3500,
+              -400.5
+            ],
+            [
+              500.5,
+              -400.5
+            ]
+          ]
+        },
+        {
+          "name": "Closed unticked makes it open: the closing edge goes and the length is 6,698.8 mm (2999.5 + 699.75 + 2999.5, rounded)",
+          "ok": true,
+          "detail": "4 points · 6,698.8 mm long · open Closed (the last point joins the first) Point 1 X mm Y mm Add after Remove Point 2 X mm Y mm Add after Remove Point 3 X mm Y mm Add after Remove Point 4 X mm Y mm Add after Remove"
+        },
+        {
+          "name": "ticked again it is closed and 7,398.5 mm",
+          "ok": true
+        },
+        {
+          "name": "a window drag round it takes it whole",
+          "ok": true,
+          "detail": "Selected: 1 polyline"
+        },
+        {
+          "name": "a crossing drag, right to left, that only touches its east edge takes it too",
+          "ok": true,
+          "detail": "Selected: 1 polyline"
+        },
+        {
+          "name": "a line started a few pixels from the corner (3500, -400.5) of the polyline starts exactly on it: the polyline's corners snap",
+          "ok": true,
+          "detail": [
+            3500,
+            -400.5
+          ]
+        },
+        {
+          "name": "and one started near the middle of the top edge starts exactly on its middle, (2000.25, -1100.25)",
+          "ok": true,
+          "detail": [
+            2000.25,
+            -1100.25
+          ]
+        },
+        {
+          "name": "Move by 1000,-500 moves every point by exactly that",
+          "ok": true,
+          "detail": [
+            [
+              1500.5,
+              -1600.25
+            ],
+            [
+              4500,
+              -1600.25
+            ],
+            [
+              4500,
+              -900.5
+            ],
+            [
+              1500.5,
+              -900.5
+            ]
+          ]
+        },
+        {
+          "name": "one Undo puts it back",
+          "ok": true,
+          "detail": "Undo: edit polyline"
+        },
+        {
+          "name": "the polyline is on the layer Drafting, like any object",
+          "ok": true
+        },
+        {
+          "name": "hiding it takes its four segments off the plan and it is no longer selected",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "showing it puts the four segments back",
+          "ok": true,
+          "detail": 4
+        },
+        {
+          "name": "Copy by 6000,0 makes a second polyline with its own id, on the same layer, 6000 mm to the east",
+          "ok": true,
+          "detail": [
+            [
+              500.5,
+              -1100.25
+            ],
+            [
+              6500.5,
+              -1100.25
+            ]
+          ]
+        },
+        {
+          "name": "Delete takes the selected polyline and only it",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "Undo brings it back and says what it was",
+          "ok": true,
+          "detail": "Undo: remove polyline"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/polyline",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "polyline",
+      "checks": [
+        {
+          "name": "four clicks and Close polyline make one polyline of four points, closed, selected",
+          "ok": true,
+          "detail": {
+            "points": 4,
+            "selection": "Selected: 1 polyline"
+          }
+        },
+        {
+          "name": "its points are where the clicks were, to the pixel the plan is drawn at (within 20 mm)",
+          "ok": true,
+          "detail": [
+            [
+              500,
+              -1100
+            ],
+            [
+              3500,
+              -1100
+            ],
+            [
+              3500,
+              -400
+            ],
+            [
+              500,
+              -400
+            ]
+          ]
+        },
+        {
+          "name": "the inspector names it and its length",
+          "ok": true,
+          "detail": {
+            "text": "4 points · 7,400 mm long · closed Closed (the last point joins the first) Point ",
+            "headings": 1
+          }
+        },
+        {
+          "name": "typed into the inspector, every point is stored to the digit: 500.5, -1100.25 / 3500, -1100.25 / 3500, -400.5 / 500.5, -400.5",
+          "ok": true,
+          "detail": [
+            [
+              500.5,
+              -1100.25
+            ],
+            [
+              3500,
+              -1100.25
+            ],
+            [
+              3500,
+              -400.5
+            ],
+            [
+              500.5,
+              -400.5
+            ]
+          ]
+        },
+        {
+          "name": "the length reads 7,398.5 mm, the perimeter of that rectangle",
+          "ok": true,
+          "detail": "4 points · 7,398.5 mm long · closed Closed (the last point joins the first) Point 1 X mm Y"
+        },
+        {
+          "name": "Add after Point 2 puts a fifth point halfway along that edge, and the length does not change",
+          "ok": true,
+          "detail": [
+            3500,
+            -750.375
+          ]
+        },
+        {
+          "name": "Remove Point 3 takes it out again: the four points are as they were",
+          "ok": true,
+          "detail": 4
+        },
+        {
+          "name": "a closed polyline cannot go below three points: the sentence says so and the polyline keeps its three",
+          "ok": true,
+          "detail": "A closed polyline needs at least 3 points. Delete the polyline instead."
+        },
+        {
+          "name": "an Undo takes the refusal away: it was made against a design that is not the one shown now",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "and a Redo brings the triangle back, with no refusal",
+          "ok": true,
+          "detail": 3
+        },
+        {
+          "name": "a point added and the last two typed make the rectangle again, closed",
+          "ok": true,
+          "detail": [
+            [
+              500.5,
+              -1100.25
+            ],
+            [
+              3500,
+              -1100.25
+            ],
+            [
+              3500,
+              -400.5
+            ],
+            [
+              500.5,
+              -400.5
+            ]
+          ]
+        },
+        {
+          "name": "Closed unticked makes it open: the closing edge goes and the length is 6,698.8 mm (2999.5 + 699.75 + 2999.5, rounded)",
+          "ok": true,
+          "detail": "4 points · 6,698.8 mm long · open Closed (the last point joins the first) Point 1 X mm Y mm Add after Remove Point 2 X mm Y mm Add after Remove Point 3 X mm Y mm Add after Remove Point 4 X mm Y mm Add after Remove"
+        },
+        {
+          "name": "ticked again it is closed and 7,398.5 mm",
+          "ok": true
+        },
+        {
+          "name": "a window drag round it takes it whole",
+          "ok": true,
+          "detail": "Selected: 1 polyline"
+        },
+        {
+          "name": "a crossing drag, right to left, that only touches its east edge takes it too",
+          "ok": true,
+          "detail": "Selected: 1 polyline"
+        },
+        {
+          "name": "a line started a few pixels from the corner (3500, -400.5) of the polyline starts exactly on it: the polyline's corners snap",
+          "ok": true,
+          "detail": [
+            3500,
+            -400.5
+          ]
+        },
+        {
+          "name": "and one started near the middle of the top edge starts exactly on its middle, (2000.25, -1100.25)",
+          "ok": true,
+          "detail": [
+            2000.25,
+            -1100.25
+          ]
+        },
+        {
+          "name": "Move by 1000,-500 moves every point by exactly that",
+          "ok": true,
+          "detail": [
+            [
+              1500.5,
+              -1600.25
+            ],
+            [
+              4500,
+              -1600.25
+            ],
+            [
+              4500,
+              -900.5
+            ],
+            [
+              1500.5,
+              -900.5
+            ]
+          ]
+        },
+        {
+          "name": "one Undo puts it back",
+          "ok": true,
+          "detail": "Undo: edit polyline"
+        },
+        {
+          "name": "the polyline is on the layer Drafting, like any object",
+          "ok": true
+        },
+        {
+          "name": "hiding it takes its four segments off the plan and it is no longer selected",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "showing it puts the four segments back",
+          "ok": true,
+          "detail": 4
+        },
+        {
+          "name": "Copy by 6000,0 makes a second polyline with its own id, on the same layer, 6000 mm to the east",
+          "ok": true,
+          "detail": [
+            [
+              500.5,
+              -1100.25
+            ],
+            [
+              6500.5,
+              -1100.25
+            ]
+          ]
+        },
+        {
+          "name": "Delete takes the selected polyline and only it",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "Undo brings it back and says what it was",
+          "ok": true,
+          "detail": "Undo: remove polyline"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/spline",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "spline",
+      "checks": [
+        {
+          "name": "six clicks and Enter make one spline of six control points, selected",
+          "ok": true,
+          "detail": {
+            "n": 6,
+            "selection": "Selected: 1 spline"
+          }
+        },
+        {
+          "name": "the inspector says cubic, within 1 mm",
+          "ok": true,
+          "detail": {
+            "text": "6 control points · 6,557.9 mm long · cubic, within 1 mm Tolerance mm (0.01 to 100) Set tol",
+            "headings": 1
+          }
+        },
+        {
+          "name": "typed into the inspector, every control point is stored to the digit",
+          "ok": true,
+          "detail": [
+            [
+              12000,
+              2500
+            ],
+            [
+              13000,
+              1700
+            ],
+            [
+              14300,
+              2900
+            ],
+            [
+              15700,
+              1800
+            ],
+            [
+              17100,
+              2800
+            ],
+            [
+              18500,
+              2000
+            ]
+          ]
+        },
+        {
+          "name": "at the default 1 mm the plan draws the curve as straight pieces whose ends are on the true curve and whose middles are within 1 mm of it",
+          "ok": true,
+          "detail": {
+            "pieces": 77,
+            "worstVertex": 3.6662903532026344e-12,
+            "worstChord": 0.7050149869530183,
+            "first": [
+              12000,
+              2500
+            ],
+            "last": [
+              18500,
+              2000
+            ],
+            "ok": true
+          }
+        },
+        {
+          "name": "the curve starts at the first control point and ends at the last",
+          "ok": true,
+          "detail": [
+            [
+              12000,
+              2500
+            ],
+            [
+              18500,
+              2000
+            ]
+          ]
+        },
+        {
+          "name": "at 0.05 mm the same curve is drawn in more pieces, still on the curve, and the middles are within 0.05 mm",
+          "ok": true,
+          "detail": {
+            "coarse": 77,
+            "fine": 358,
+            "worst": 0.041562285378094505
+          }
+        },
+        {
+          "name": "the tolerance is saved as typed",
+          "ok": true
+        },
+        {
+          "name": "a tolerance below 0.01 mm is refused with the limits",
+          "ok": true,
+          "detail": "The spline tolerance must be between 0.01 and 100 mm."
+        },
+        {
+          "name": "Add after Control point 3 puts a seventh halfway between 3 and 4",
+          "ok": true,
+          "detail": [
+            15000,
+            2350
+          ]
+        },
+        {
+          "name": "Remove takes it out again: the six are as they were",
+          "ok": true
+        },
+        {
+          "name": "down to four control points",
+          "ok": true,
+          "detail": 4
+        },
+        {
+          "name": "a spline cannot go below four control points: the sentence says so and the spline keeps its four",
+          "ok": true,
+          "detail": "A spline needs at least 4 control points. Delete the spline instead."
+        },
+        {
+          "name": "a line started a few pixels from the spline's first control point starts exactly on it",
+          "ok": true,
+          "detail": [
+            12000,
+            2500
+          ]
+        },
+        {
+          "name": "one started near an inner control point is not snapped to it: it is not on the curve",
+          "ok": true,
+          "detail": [
+            14312,
+            2908
+          ]
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/spline",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "spline",
+      "checks": [
+        {
+          "name": "six clicks and Enter make one spline of six control points, selected",
+          "ok": true,
+          "detail": {
+            "n": 6,
+            "selection": "Selected: 1 spline"
+          }
+        },
+        {
+          "name": "the inspector says cubic, within 1 mm",
+          "ok": true,
+          "detail": {
+            "text": "6 control points · 6,557.9 mm long · cubic, within 1 mm Tolerance mm (0.01 to 100) Set tol",
+            "headings": 1
+          }
+        },
+        {
+          "name": "typed into the inspector, every control point is stored to the digit",
+          "ok": true,
+          "detail": [
+            [
+              12000,
+              2500
+            ],
+            [
+              13000,
+              1700
+            ],
+            [
+              14300,
+              2900
+            ],
+            [
+              15700,
+              1800
+            ],
+            [
+              17100,
+              2800
+            ],
+            [
+              18500,
+              2000
+            ]
+          ]
+        },
+        {
+          "name": "at the default 1 mm the plan draws the curve as straight pieces whose ends are on the true curve and whose middles are within 1 mm of it",
+          "ok": true,
+          "detail": {
+            "pieces": 77,
+            "worstVertex": 3.6662903532026344e-12,
+            "worstChord": 0.7050149869530183,
+            "first": [
+              12000,
+              2500
+            ],
+            "last": [
+              18500,
+              2000
+            ],
+            "ok": true
+          }
+        },
+        {
+          "name": "the curve starts at the first control point and ends at the last",
+          "ok": true,
+          "detail": [
+            [
+              12000,
+              2500
+            ],
+            [
+              18500,
+              2000
+            ]
+          ]
+        },
+        {
+          "name": "at 0.05 mm the same curve is drawn in more pieces, still on the curve, and the middles are within 0.05 mm",
+          "ok": true,
+          "detail": {
+            "coarse": 77,
+            "fine": 358,
+            "worst": 0.041562285378094505
+          }
+        },
+        {
+          "name": "the tolerance is saved as typed",
+          "ok": true
+        },
+        {
+          "name": "a tolerance below 0.01 mm is refused with the limits",
+          "ok": true,
+          "detail": "The spline tolerance must be between 0.01 and 100 mm."
+        },
+        {
+          "name": "Add after Control point 3 puts a seventh halfway between 3 and 4",
+          "ok": true,
+          "detail": [
+            15000,
+            2350
+          ]
+        },
+        {
+          "name": "Remove takes it out again: the six are as they were",
+          "ok": true
+        },
+        {
+          "name": "down to four control points",
+          "ok": true,
+          "detail": 4
+        },
+        {
+          "name": "a spline cannot go below four control points: the sentence says so and the spline keeps its four",
+          "ok": true,
+          "detail": "A spline needs at least 4 control points. Delete the spline instead."
+        },
+        {
+          "name": "a line started a few pixels from the spline's first control point starts exactly on it",
+          "ok": true,
+          "detail": [
+            12000,
+            2500
+          ]
+        },
+        {
+          "name": "one started near an inner control point is not snapped to it: it is not on the curve",
+          "ok": true,
+          "detail": [
+            14312,
+            2907.999
+          ]
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/exchange",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "exchange",
+      "checks": [
+        {
+          "name": "the design holds one polyline of four exact points and one spline of six exact control points with tolerance 0.25",
+          "ok": true
+        },
+        {
+          "name": "the polyline is one LWPOLYLINE of four vertices, closed, and the spline one SPLINE: no LINE was written for either",
+          "ok": true,
+          "detail": {
+            "LWPOLYLINE": 16,
+            "TEXT": 20,
+            "LINE": 186,
+            "ARC": 2,
+            "CIRCLE": 4,
+            "SPLINE": 1
+          }
+        },
+        {
+          "name": "the polyline's vertices are exact, x then y (north up): x 500.5, 3500, 3500, 500.5 and y 1100.25, 1100.25, 400.5, 400.5 (the design's y of -1100.25 is 1100.25 north)",
+          "ok": true,
+          "detail": [
+            "500.5",
+            "3500",
+            "3500",
+            "500.5"
+          ]
+        },
+        {
+          "name": "the spline is degree 3 with 10 knots and 6 control points and its tolerance 0.25 as the fit tolerance",
+          "ok": true,
+          "detail": [
+            [
+              "3"
+            ],
+            [
+              "10"
+            ],
+            [
+              "6"
+            ],
+            [
+              "0.25"
+            ]
+          ]
+        },
+        {
+          "name": "its knots are the clamped uniform vector 0 0 0 0 1 2 3 3 3 3 and its control points are exact",
+          "ok": true,
+          "detail": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "1",
+            "2",
+            "3",
+            "3",
+            "3",
+            "3"
+          ]
+        },
+        {
+          "name": "the unchanged file restores the polyline and the spline as they were, bit for bit",
+          "ok": true,
+          "detail": 0.25
+        },
+        {
+          "name": "a changed drawing brings X-Ray's own polyline and spline back as ONE polyline object and ONE spline object, and the rest (the design's outlines, the added line) as lines",
+          "ok": true,
+          "detail": {
+            "polylines": 1,
+            "splines": 1,
+            "lines": 247
+          }
+        },
+        {
+          "name": "the polyline came back as ONE closed polyline of its four exact points, and its four edges are not among the lines",
+          "ok": true,
+          "detail": {
+            "id": "d9f8cb80-5809-4c99-bb42-23665b39556d",
+            "revision": 1,
+            "levelId": "542adf2d-84f5-45ef-abe0-ea82e3d8f8c1",
+            "points": [
+              [
+                500.5,
+                -1100.25
+              ],
+              [
+                3500,
+                -1100.25
+              ],
+              [
+                3500,
+                -400.5
+              ],
+              [
+                500.5,
+                -400.5
+              ]
+            ],
+            "closed": true
+          }
+        },
+        {
+          "name": "the spline came back as ONE spline of its six exact control points with tolerance 0.25, and no straight pieces of it are among the lines",
+          "ok": true,
+          "detail": {
+            "spline": {
+              "id": "80c68320-50f7-4850-87a8-6cc6715121be",
+              "revision": 1,
+              "levelId": "542adf2d-84f5-45ef-abe0-ea82e3d8f8c1",
+              "controlPoints": [
+                [
+                  12000,
+                  2500
+                ],
+                [
+                  13000,
+                  1700
+                ],
+                [
+                  14300,
+                  2900
+                ],
+                [
+                  15700,
+                  1800
+                ],
+                [
+                  17100,
+                  2800
+                ],
+                [
+                  18500,
+                  2000
+                ]
+              ],
+              "tolerance": 0.25
+            },
+            "pieces": 0,
+            "worst": 0
+          }
+        },
+        {
+          "name": "and the import says so: the polylines X-Ray marked and the splines in X-Ray's own form were read as objects, and it does not say 'straight segments' (that sentence is only for other splines)",
+          "ok": true,
+          "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Polylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines. Splines in X-Ray's own form (a cubic with clamped uniform k"
+        },
+        {
+          "name": "the IFC export says it does not carry them: 2 drafted lines, circles, arcs, polylines and splines",
+          "ok": true,
+          "detail": "Exported architect-design.ifc. IFC export does not carry: the editable X-Ray design, 2 room tags, 4 dimensions, 4 grid lines, 2 drafted lines, circles, arcs, polylines and splines, hinge side and swin"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/exchange",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "exchange",
+      "checks": [
+        {
+          "name": "the design holds one polyline of four exact points and one spline of six exact control points with tolerance 0.25",
+          "ok": true
+        },
+        {
+          "name": "the polyline is one LWPOLYLINE of four vertices, closed, and the spline one SPLINE: no LINE was written for either",
+          "ok": true,
+          "detail": {
+            "LWPOLYLINE": 16,
+            "TEXT": 20,
+            "LINE": 186,
+            "ARC": 2,
+            "CIRCLE": 4,
+            "SPLINE": 1
+          }
+        },
+        {
+          "name": "the polyline's vertices are exact, x then y (north up): x 500.5, 3500, 3500, 500.5 and y 1100.25, 1100.25, 400.5, 400.5 (the design's y of -1100.25 is 1100.25 north)",
+          "ok": true,
+          "detail": [
+            "500.5",
+            "3500",
+            "3500",
+            "500.5"
+          ]
+        },
+        {
+          "name": "the spline is degree 3 with 10 knots and 6 control points and its tolerance 0.25 as the fit tolerance",
+          "ok": true,
+          "detail": [
+            [
+              "3"
+            ],
+            [
+              "10"
+            ],
+            [
+              "6"
+            ],
+            [
+              "0.25"
+            ]
+          ]
+        },
+        {
+          "name": "its knots are the clamped uniform vector 0 0 0 0 1 2 3 3 3 3 and its control points are exact",
+          "ok": true,
+          "detail": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "1",
+            "2",
+            "3",
+            "3",
+            "3",
+            "3"
+          ]
+        },
+        {
+          "name": "the unchanged file restores the polyline and the spline as they were, bit for bit",
+          "ok": true,
+          "detail": 0.25
+        },
+        {
+          "name": "a changed drawing brings X-Ray's own polyline and spline back as ONE polyline object and ONE spline object, and the rest (the design's outlines, the added line) as lines",
+          "ok": true,
+          "detail": {
+            "polylines": 1,
+            "splines": 1,
+            "lines": 247
+          }
+        },
+        {
+          "name": "the polyline came back as ONE closed polyline of its four exact points, and its four edges are not among the lines",
+          "ok": true,
+          "detail": {
+            "id": "a248d2eb-ad37-4569-9c16-d680955089ab",
+            "revision": 1,
+            "levelId": "dc39a0ec-cd04-4f9d-98d3-251e2ce94edc",
+            "points": [
+              [
+                500.5,
+                -1100.25
+              ],
+              [
+                3500,
+                -1100.25
+              ],
+              [
+                3500,
+                -400.5
+              ],
+              [
+                500.5,
+                -400.5
+              ]
+            ],
+            "closed": true
+          }
+        },
+        {
+          "name": "the spline came back as ONE spline of its six exact control points with tolerance 0.25, and no straight pieces of it are among the lines",
+          "ok": true,
+          "detail": {
+            "spline": {
+              "id": "a4963aa2-88e0-4818-bb88-19f39af77510",
+              "revision": 1,
+              "levelId": "dc39a0ec-cd04-4f9d-98d3-251e2ce94edc",
+              "controlPoints": [
+                [
+                  12000,
+                  2500
+                ],
+                [
+                  13000,
+                  1700
+                ],
+                [
+                  14300,
+                  2900
+                ],
+                [
+                  15700,
+                  1800
+                ],
+                [
+                  17100,
+                  2800
+                ],
+                [
+                  18500,
+                  2000
+                ]
+              ],
+              "tolerance": 0.25
+            },
+            "pieces": 0,
+            "worst": 0
+          }
+        },
+        {
+          "name": "and the import says so: the polylines X-Ray marked and the splines in X-Ray's own form were read as objects, and it does not say 'straight segments' (that sentence is only for other splines)",
+          "ok": true,
+          "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Polylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines. Splines in X-Ray's own form (a cubic with clamped uniform k"
+        },
+        {
+          "name": "the IFC export says it does not carry them: 2 drafted lines, circles, arcs, polylines and splines",
+          "ok": true,
+          "detail": "Exported architect-design.ifc. IFC export does not carry: the editable X-Ray design, 2 room tags, 4 dimensions, 4 grid lines, 2 drafted lines, circles, arcs, polylines and splines, hinge side and swin"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
       "name": "desktop-1280x800/persistence",
       "viewport": {
         "name": "desktop-1280x800",
@@ -1182,5 +4523,5 @@
       "browserErrors": []
     }
   ],
-  "finishedAt": "2026-11-07T08:46:04.747Z"
+  "finishedAt": "2026-12-04T16:56:19.603Z"
 }
