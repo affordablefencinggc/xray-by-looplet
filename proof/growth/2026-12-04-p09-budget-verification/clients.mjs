@@ -36,6 +36,9 @@ export async function start(file, args, broker) {
     pid: child.pid,
     call(kind, data = {}) {
       const id = ++sequence, done = Promise.withResolvers(), dispatched = Promise.withResolvers();
+      // A held request can lose its worker during cleanup. Its original promise
+      // still rejects for the caller, even when nobody awaited it before exit.
+      done.promise.catch(() => {});
       pending.set(id, { done, dispatched });
       child.send({ kind, id, data });
       return { done: done.promise,
