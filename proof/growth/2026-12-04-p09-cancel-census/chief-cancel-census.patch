@@ -1,0 +1,14 @@
+diff --git a/src/studio/persistence/adversarialCancelFiles.test.ts b/src/studio/persistence/adversarialCancelFiles.test.ts
+index 28861c2f32b6a19d089a5133e231efcb459bed0d..f51e063c195ba2e8e802008add5d94154d0c94ca 100644
+--- a/src/studio/persistence/adversarialCancelFiles.test.ts
++++ b/src/studio/persistence/adversarialCancelFiles.test.ts
+@@ -55,5 +55,8 @@
+     safeBy: "the operation's scope and signal are checked immediately before the design is replaced", tests: ["studio/architect/ArchitectCadExchange.scope.test.ts", "studio/persistence/adversarialCancelFiles.test.ts"] },
+   { id: "price-import", operation: "import a supplier price sheet", files: ["studio/pricing/PriceBookPanel.tsx", "studio/pricing/priceWorkbookClient.ts"], writes: "nothing until the explicit save in the review step", safeBy: "reading is cancelled by ending the worker; saving is a separate click", tests: [] },
+-  { id: "pricing-research", operation: "search supplier products", files: ["studio/pricing/PricingResearchPanel.tsx", "lib/pricingResearch.server.ts"], writes: "nothing stored", safeBy: "results are shown on screen only", tests: ["lib/pricingResearch.server.test.ts"] },
++  { id: "pricing-research", operation: "search supplier products", files: ["studio/pricing/PricingResearchPanel.tsx", "lib/pricingResearch.server.ts", "lib/pricingResearchBudget.server.ts", "lib/pricingResearchUsage.server.ts"],
++    writes: "the SQL credit ledger records the SHA-256 request ID hash, nominal hold and reported usage. Candidate links stay on screen.",
++    safeBy: "cancelling before dispatch sends no provider request and settles any acquired hold at zero. After dispatch, cancellation drops late candidates and keeps the hold until reported usage is confirmed.",
++    tests: ["lib/pricingResearch.server.test.ts", "lib/pricingResearchBudget.test.ts"] },
+   { id: "plan-trace", operation: "trace a plan into walls and outlines", files: ["studio/LiveWireframeViewer.tsx", "studio/ProjectFloorLab.tsx", "studio/planTrace.ts", "studio/liveWireframe.ts", "studio/assistant/sourceGeometry.ts", "lib/planTrace.server.ts", "lib/sourceGeometry.server.ts"], writes: "nothing stored (the trace is a session cache)", safeBy: "a late result for a previous drawing is dropped", tests: ["studio/liveWireframe.test.ts"] },
+   { id: "render-image", operation: "render an image of the site or model", files: ["studio/SiteImport.tsx", "studio/assistant/renderTool.ts", "lib/renderAi.server.ts"], writes: "nothing stored (session memory)", safeBy: "the image is shown on screen only; saving a site is a separate, atomic click", tests: ["lib/renderAi.server.test.ts", "studio/assistant/renderTool.test.ts"] },
