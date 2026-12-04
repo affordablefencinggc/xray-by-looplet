@@ -207,6 +207,9 @@ async function paired() {
       const { panel } = await inspect(frame, "paired component " + kind);
       assert.equal(await panel.evaluate(() => innerWidth), expectedWidth);
       await scrollTo(panel.locator("[data-accepted-match-preview]"));
+      const headingTop = await panel.getByRole("heading", { level: 3 }).evaluate(node => node.getBoundingClientRect().top);
+      assert.ok(headingTop >= (kind === "phone" ? 50 : 24), "Component heading overlaps the simulated device status bar");
+      report.observations.at(-1).headingTopCssPx = headingTop;
       await capture(cdp, "desktop-with-" + kind);
     }
     await page.evaluate(() => window.__mva.close());
