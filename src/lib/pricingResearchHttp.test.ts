@@ -109,3 +109,34 @@ test("P-09 rejects ordinary transport and request-shape failures before budget o
   }
   assert.deepEqual(calls, { store: 0, reserve: [], settle: [], provider: 0 });
 });
+
+test("P-09 preserves the supplier and location filters across the budgeted provider handoff", async () => {
+  const reserved: string[] = [];
+  let dispatched = 0;
+  const handlers = createPricingResearchHandlers({
+    env: { ...provider, XRAY_PRICING_RESEARCH_CREDIT_LIMIT: "2" },
+    getStore: async () => ({
+      async reserve(key, estimate, limit) {
+        assert.match(key, /^[0-9a-f]{64}$/);
+        assert.deepEqual([estimate, limit], [2, 2]);
+        reserved.push(key);
+        return "reserved";
+      },
+      async settle(key, actual) { assert.deepEqual([key, actual], [reserved[0], 0]); },
+    }),
+    fetcher: async (_endpoint, init) => {
+      dispatched++;
+      const payload = JSON.parse(String(init?.body));
+      assert.deepEqual([payload.location, payload.includeDomains, payload.limit], ["Brisbane", ["supplier.example"], 1]);
+      return Response.json({ success: true, creditsUsed: 0, data: { web: [{ url: "https://supplier.example/timber" }] } });
+    },
+  });
+  const body = { ...JSON.parse(raw), location: "Brisbane", includeDomains: ["supplier.example"] };
+  const response = await handlers.post(request(JSON.stringify(body)));
+  assert.equal(response.status, 200);
+  const { result } = await response.json();
+  assert.deepEqual([result.requestId, result.location, result.includeDomains, result.creditsUsed],
+    ["fixture-http-request", "Brisbane", ["supplier.example"], 0]);
+  assert.deepEqual(result.candidates, [{ url: "https://supplier.example/timber" }]);
+  assert.equal(dispatched, 1);
+});

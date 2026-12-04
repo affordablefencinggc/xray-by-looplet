@@ -2,33 +2,39 @@ TAP version 13
 # Subtest: P-09 status keeps the original provider gates and reports the required persistent budget configuration
 ok 1 - P-09 status keeps the original provider gates and reports the required persistent budget configuration
   ---
-  duration_ms: 40.294
+  duration_ms: 44.0186
   type: 'test'
   ...
 # Subtest: P-09 refuses missing, fractional, negative and imprecise operator limits before looking up a store
 ok 2 - P-09 refuses missing, fractional, negative and imprecise operator limits before looking up a store
   ---
-  duration_ms: 12.5894
+  duration_ms: 16.4615
   type: 'test'
   ...
 # Subtest: P-09 enforces the server allowance while keeping the existing public response shape
 ok 3 - P-09 enforces the server allowance while keeping the existing public response shape
   ---
-  duration_ms: 16.364
+  duration_ms: 14.5793
   type: 'test'
   ...
 # Subtest: P-09 rejects ordinary transport and request-shape failures before budget or provider work
 ok 4 - P-09 rejects ordinary transport and request-shape failures before budget or provider work
   ---
-  duration_ms: 2.8483
+  duration_ms: 3.1518
   type: 'test'
   ...
-1..4
-# tests 4
+# Subtest: P-09 preserves the supplier and location filters across the budgeted provider handoff
+ok 5 - P-09 preserves the supplier and location filters across the budgeted provider handoff
+  ---
+  duration_ms: 4.286
+  type: 'test'
+  ...
+1..5
+# tests 5
 # suites 0
-# pass 4
+# pass 5
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 595.5477
+# duration_ms 540.518
