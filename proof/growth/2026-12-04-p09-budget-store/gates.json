@@ -1,0 +1,113 @@
+{
+  "row": "P-09",
+  "portion": "PostgreSQL shared provider accounting",
+  "pgliteVersion": "0.5.8",
+  "oneRequestKey": "SHA-256 lowercase hex; bytes only identify the caller-hashed request ID",
+  "checks": [
+    {
+      "run": "p09-store-red",
+      "sourceCommit": "26872dea642d3c683e6043b17beba7c2dc3c6a16",
+      "startUtc": "2026-12-04T04:41:16.536795+00:00",
+      "endUtc": "2026-12-04T04:41:17.123221+00:00",
+      "command": [
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "src/lib/pricingResearchBudgetStore.test.ts"
+      ],
+      "exit": 1,
+      "capPercent": 20,
+      "jobVerifiedBeforeResume": true,
+      "residualProcesses": 0,
+      "rawLogSha256": "08cf6498b2d6620068f1d27b1a20216f23d016b8e9bff36297e0f8072b94e8eb",
+      "rawResourcesSha256": "42c14f7765f8891009554a31c4d1dde8503409852becbae3362c9a32dcb52de3",
+      "originalDirectory": "C:/repos/xray-p05-evidence-20261204/governance/p09-store-red",
+      "tap": "before.tap",
+      "tapSha256": "08cf6498b2d6620068f1d27b1a20216f23d016b8e9bff36297e0f8072b94e8eb",
+      "tests": 1,
+      "passed": 0,
+      "failed": 1
+    },
+    {
+      "run": "p09-store-green-final",
+      "sourceCommit": "bdc5c9dbd44f32ddc6fd2813720a31ace84762c4",
+      "startUtc": "2026-12-04T04:44:08.496778+00:00",
+      "endUtc": "2026-12-04T04:44:20.867342+00:00",
+      "command": [
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "src/lib/pricingResearchBudgetStore.test.ts"
+      ],
+      "exit": 0,
+      "capPercent": 20,
+      "jobVerifiedBeforeResume": true,
+      "residualProcesses": 0,
+      "rawLogSha256": "ec71fb16b4097b7c348d4703eb76068550f474fe755b4e44d6e3e7679b79c1dd",
+      "rawResourcesSha256": "3759a229d41b87ddd7eaa0aa5f5f9b5816b42e513de9dec04175dff4846b27a6",
+      "originalDirectory": "C:/repos/xray-p05-evidence-20261204/governance/p09-store-green-final",
+      "tap": "green.tap",
+      "tapSha256": "ec71fb16b4097b7c348d4703eb76068550f474fe755b4e44d6e3e7679b79c1dd",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "run": "p09-store-mutant",
+      "sourceCommit": "bdc5c9dbd44f32ddc6fd2813720a31ace84762c4",
+      "startUtc": "2026-12-04T04:44:21.112606+00:00",
+      "endUtc": "2026-12-04T04:44:35.320457+00:00",
+      "command": [
+        "--import",
+        "file:///C:/repos/xray-engine-codex-actionlog/proof/growth/2026-12-04-p09-budget-store/mutant.mjs",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "src/lib/pricingResearchBudgetStore.test.ts"
+      ],
+      "exit": 1,
+      "capPercent": 20,
+      "jobVerifiedBeforeResume": true,
+      "residualProcesses": 0,
+      "rawLogSha256": "235f4b332c90fdf3ab491cbae88e80e20afa1cf23bb845cd009c4af627d258a0",
+      "rawResourcesSha256": "e1addb829ff1f3329157590e3f999b0af13060a1684aa2a233dbe30f03545769",
+      "originalDirectory": "C:/repos/xray-p05-evidence-20261204/governance/p09-store-mutant",
+      "tap": "mutation.tap",
+      "tapSha256": "3b5bb431b88f514fb94480b9af1b797292ac4c1c454102ca8095aa677a2f5489",
+      "tests": 8,
+      "passed": 3,
+      "failed": 5
+    },
+    {
+      "run": "p09-store-types",
+      "sourceCommit": "bdc5c9dbd44f32ddc6fd2813720a31ace84762c4",
+      "startUtc": "2026-12-04T04:44:35.547601+00:00",
+      "endUtc": "2026-12-04T04:44:39.393399+00:00",
+      "command": [
+        "node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--target",
+        "es2022",
+        "--module",
+        "esnext",
+        "--moduleResolution",
+        "bundler",
+        "--allowImportingTsExtensions",
+        "--strict",
+        "--skipLibCheck",
+        "--allowJs",
+        "--checkJs",
+        "--types",
+        "node,vite/client",
+        "src/lib/pricingResearchBudgetStore.test.ts"
+      ],
+      "exit": 0,
+      "capPercent": 20,
+      "jobVerifiedBeforeResume": true,
+      "residualProcesses": 0,
+      "rawLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawResourcesSha256": "9e11a37a2bd56557cddc89099159f84dd5e70d0498aa44a4a704246bb9d04a56",
+      "originalDirectory": "C:/repos/xray-p05-evidence-20261204/governance/p09-store-types"
+    }
+  ]
+}

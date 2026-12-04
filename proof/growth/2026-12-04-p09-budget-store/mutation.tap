@@ -1,0 +1,133 @@
+TAP version 13
+# Subtest: two clients compete for one allowance and an exhausted key can be admitted later
+not ok 1 - two clients compete for one allowance and an exhausted key can be admitted later
+  ---
+  duration_ms: 5036.2559
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\src\\lib\\pricingResearchBudgetStore.test.ts:34:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    '2' !== '0'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '0'
+  actual: '2'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/src/lib/pricingResearchBudgetStore.test.ts:42:10)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: concurrent retries with one digest admit once and retain the original estimate
+ok 2 - concurrent retries with one digest admit once and retain the original estimate
+  ---
+  duration_ms: 42.749
+  type: 'test'
+  ...
+# Subtest: unreported usage stays held, equal factual settlement is idempotent and conflicts are refused
+not ok 3 - unreported usage stays held, equal factual settlement is idempotent and conflicts are refused
+  ---
+  duration_ms: 184.5607
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\src\\lib\\pricingResearchBudgetStore.test.ts:56:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    '4' !== '5.00'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '5.00'
+  actual: '4'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/src/lib/pricingResearchBudgetStore.test.ts:70:10)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: competing contradictory actual charges commit only the first accepted charge
+not ok 4 - competing contradictory actual charges commit only the first accepted charge
+  ---
+  duration_ms: 75.7905
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\src\\lib\\pricingResearchBudgetStore.test.ts:75:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    2 !== 0.1
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0.1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/src/lib/pricingResearchBudgetStore.test.ts:81:10)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: decimal headroom stays exact and malformed parameters cannot allocate or alter credit
+ok 5 - decimal headroom stays exact and malformed parameters cannot allocate or alter credit
+  ---
+  duration_ms: 130.3628
+  type: 'test'
+  ...
+# Subtest: a failing balance update rolls back the request insert or its proposed settlement
+not ok 6 - a failing balance update rolls back the request insert or its proposed settlement
+  ---
+  duration_ms: 297.0461
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\src\\lib\\pricingResearchBudgetStore.test.ts:104:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected rejection.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/src/lib/pricingResearchBudgetStore.test.ts:112:5)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: the SQL boundary also refuses malformed digests and nonfinite or negative numeric input
+ok 7 - the SQL boundary also refuses malformed digests and nonfinite or negative numeric input
+  ---
+  duration_ms: 203.6485
+  type: 'test'
+  ...
+# Subtest: reopening a private database retains unresolved and settled keys and stores only budget fields
+not ok 8 - reopening a private database retains unresolved and settled keys and stores only budget fields
+  ---
+  duration_ms: 7313.8151
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-actionlog\\src\\lib\\pricingResearchBudgetStore.test.ts:135:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    '4' !== '1.25'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '1.25'
+  actual: '4'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-actionlog/src/lib/pricingResearchBudgetStore.test.ts:160:12)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 3
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13921.9976
