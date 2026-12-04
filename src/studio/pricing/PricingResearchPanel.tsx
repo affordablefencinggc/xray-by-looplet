@@ -4,14 +4,14 @@ import {
   PRICING_RESEARCH_MAX_RESULTS,
   PRICING_RESEARCH_VERSION,
   estimateSearchCredits,
-  isSupplierHostname,
   pricingResearchFailureSchema,
   pricingResearchResultSchema,
   summarisePricingResearch,
   type PricingResearchFailure,
-  type PricingResearchRequestInput,
+  type PricingResearchRequest,
   type PricingResearchResult,
 } from "./pricingResearch.ts";
+import { buildSupplierResearchRequest, supplierLocationMaxLength, supplierResearchFieldsChanged, supplierResearchResultMatches } from "../procurement/supplierResearchFilters.ts";
 import { safeErrorText } from "../../lib/credentialShapes";
 import "./pricingResearch.css";
 
@@ -23,9 +23,9 @@ type ProviderStatus = { provider: string; configured: boolean; available: boolea
 type StatusState = { phase: "loading" } | { phase: "ready"; status: ProviderStatus } | { phase: "unavailable"; message: string };
 type RunState =
   | { phase: "idle" }
-  | { phase: "running"; startedAt: string }
-  | { phase: "result"; result: PricingResearchResult }
-  | { phase: "failure"; failure: PricingResearchFailure; httpStatus: number | null };
+  | { phase: "running"; request: PricingResearchRequest; startedAt: string }
+  | { phase: "result"; request: PricingResearchRequest; result: PricingResearchResult }
+  | { phase: "failure"; request: PricingResearchRequest; failure: PricingResearchFailure; httpStatus: number | null };
 
 const FAILURE_LABEL: Record<PricingResearchFailure["code"], string> = {
   "not-configured": "Provider not configured", disabled: "Disabled by the operator", unauthorized: "Credential rejected",
@@ -49,6 +49,8 @@ export function PricingResearchPanel({ projectId }: { projectId: string }) {
   const [status, setStatus] = useState<StatusState>({ phase: "loading" });
   const [run, setRun] = useState<RunState>({ phase: "idle" });
   const [query, setQuery] = useState(""), [country, setCountry] = useState("AU"), [domain, setDomain] = useState(""), [limit, setLimit] = useState(PRICING_RESEARCH_MAX_RESULTS);
+  const [location, setLocation] = useState("");
+  const fields = { query, country, domain, location, limit };
   const [formError, setFormError] = useState("");
   const controller = useRef<AbortController | null>(null);
   useEffect(() => {
@@ -67,34 +69,40 @@ export function PricingResearchPanel({ projectId }: { projectId: string }) {
 
   async function startSearch() {
     if (run.phase === "running" || !query.trim()) return;
-    const hostname = domain.trim().toLowerCase();
-    if (hostname && !isSupplierHostname(hostname)) { setFormError("Enter one public supplier hostname, for example www.bunnings.com.au, or leave it blank."); return; }
+    const requestId = newRequestId();
+    const built = buildSupplierResearchRequest(fields, projectId, requestId);
+    if (!built.success) {
+      const issue = built.error.issues[0];
+      const message = issue?.path[0] === "includeDomains" ? "Enter one public supplier hostname, for example www.bunnings.com.au, or leave it blank."
+        : issue?.path[0] === "location" ? `Enter a location of ${supplierLocationMaxLength} characters or fewer.` : issue?.message;
+      setFormError(message ?? "Check the search fields.");
+      return;
+    }
     setFormError("");
-    const requestId = newRequestId(), startedAt = new Date().toISOString();
-    const body: PricingResearchRequestInput = {
-      schema: PRICING_RESEARCH_VERSION, query: query.trim().slice(0, 200), country, limit, projectId, requestId,
-      ...(hostname ? { includeDomains: [hostname] } : {}),
-    };
+    const request = built.data;
+    const startedAt = new Date().toISOString();
     const abort = new AbortController();
     controller.current?.abort();
     controller.current = abort;
-    setRun({ phase: "running", startedAt });
+    setRun({ phase: "running", request, startedAt });
     const finish = (next: RunState) => { if (controller.current === abort) { controller.current = null; setRun(next); } };
     const failed = (code: PricingResearchFailure["code"], message: string, retryable: boolean, httpStatus: number | null) =>
-      finish({ phase: "failure", httpStatus, failure: { schema: PRICING_RESEARCH_VERSION, requestId, code, message, retryable, startedAt, finishedAt: new Date().toISOString() } });
+      finish({ phase: "failure", request, httpStatus, failure: { schema: PRICING_RESEARCH_VERSION, requestId, code, message, retryable, startedAt, finishedAt: new Date().toISOString() } });
     try {
       const response = await fetch(ROUTE, {
-        method: "POST", cache: "no-store", signal: abort.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+        method: "POST", cache: "no-store", signal: abort.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify(request),
       });
       let json: { result?: unknown; failure?: unknown } = {};
       try { json = await response.json(); } catch { /* handled below as invalid-response */ }
       if (json.failure) {
         const failure = pricingResearchFailureSchema.safeParse(json.failure);
-        if (failure.success) return finish({ phase: "failure", failure: failure.data, httpStatus: response.status });
+        if (failure.success && (!failure.data.requestId || failure.data.requestId === requestId)) {
+          return finish({ phase: "failure", request, failure: failure.data, httpStatus: response.status });
+        }
       }
       if (response.ok && json.result) {
         const result = pricingResearchResultSchema.safeParse(json.result);
-        if (result.success && result.data.requestId === requestId) return finish({ phase: "result", result: result.data });
+        if (result.success && supplierResearchResultMatches(request, result.data)) return finish({ phase: "result", request, result: result.data });
       }
       failed("invalid-response", `The supplier research service answered with an unexpected response (HTTP ${response.status}). No links were kept.`, false, response.status);
     } catch {
@@ -118,6 +126,7 @@ export function PricingResearchPanel({ projectId }: { projectId: string }) {
         <label className="price-wide">Product query<input id="pricing-research-query" name="query" maxLength={200} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="90x45 MGP10 treated pine" autoComplete="off" /></label>
         <label>Country<select name="country" value={country} onChange={(e) => setCountry(e.target.value)}>{COUNTRIES.map(([code, name]) => <option key={code} value={code}>{name} ({code})</option>)}</select></label>
         <label>Max results<select name="limit" value={limit} onChange={(e) => setLimit(Number(e.target.value))}>{Array.from({ length: PRICING_RESEARCH_MAX_RESULTS }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
+        <label className="price-wide">Location (optional)<input name="location" maxLength={supplierLocationMaxLength} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Town, city or region" autoComplete="off" /></label>
         <label className="price-wide">Supplier domain (optional, include only)<input name="domain" maxLength={253} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="www.bunnings.com.au" autoComplete="off" inputMode="url" /></label>
       </div>
       {formError && <p className="price-notice" role="alert">{formError}</p>}
@@ -127,16 +136,18 @@ export function PricingResearchPanel({ projectId }: { projectId: string }) {
         {running && <button type="button" className="pill" onClick={cancelSearch}><X size={16} />Cancel search</button>}
       </div>
     </form>
-    {running && <p className="price-notice" role="status">Searching {country} for “{query.trim()}”… started {timestamp(run.startedAt)}.</p>}
+    {run.phase !== "idle" && supplierResearchFieldsChanged(fields, run.request) && <p className="price-help" role="status" data-research-filters-changed>The current form differs from the submitted search.</p>}
+    {run.phase === "running" && <p className="price-notice" role="status" data-research-submitted>Searching {run.request.country} for “{run.request.query}” · location {run.request.location ?? "not specified"} · supplier filter {run.request.includeDomains?.join(", ") ?? "none (any supplier)"} · started {timestamp(run.startedAt)}.</p>}
     {run.phase === "failure" && <div className="price-notice pricing-research-failure" role="alert" data-failure-code={run.failure.code} data-failure-http={run.httpStatus ?? ""}>
       <strong>{FAILURE_LABEL[run.failure.code]} ({run.failure.code}{run.httpStatus ? `, HTTP ${run.httpStatus}` : ""})</strong>
       <p>{safeErrorText(run.failure.message, "The supplier research request failed.")}</p>
       <p className="price-help">Request {run.failure.requestId || "not sent"} · finished {timestamp(run.failure.finishedAt)} · {run.failure.retryable ? "You may try again; nothing retries automatically." : "Retrying will not help until the cause is fixed."} Existing price books are unchanged.</p>
+      <p className="price-help">Try again uses the current form fields.</p>
       <div className="price-actions"><button type="button" className="pill" disabled={!query.trim()} onClick={() => void startSearch()}>Try again</button></div>
     </div>}
     {run.phase === "result" && summary && <div className="price-review pricing-research-result" role="status" data-candidate-count={summary.count}>
       <h3>{summary.headline}</h3>
-      <p className="price-help">Country {summary.country}{summary.location ? ` · ${summary.location}` : ""} · supplier filter {summary.supplier ?? "none (any supplier)"} · searched {timestamp(summary.timestamp)} · request {run.result.requestId}{run.result.providerJobId ? ` · provider job ${run.result.providerJobId}` : ""}</p>
+      <p className="price-help" data-research-result-filters>Country {summary.country} · location {summary.location ?? "not specified"} · supplier filter {summary.supplier ?? "none (any supplier)"} · searched {timestamp(summary.timestamp)} · request {run.result.requestId}{run.result.providerJobId ? ` · provider job ${run.result.providerJobId}` : ""}</p>
       <p className="price-help">Nominal credit estimate {summary.nominalCreditEstimate} · reported credits {summary.creditsReported}.</p>
       {run.result.warning && <p role="status">{safeErrorText(run.result.warning, "")}</p>}
       {summary.count === 0 ? <p>No public supplier links were returned for this query.</p> : <ol className="pricing-research-links">{run.result.candidates.map((candidate, index) => <li key={`${index}-${candidate.url}`}>
