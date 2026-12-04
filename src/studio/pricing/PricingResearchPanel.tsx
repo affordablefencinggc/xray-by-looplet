@@ -43,7 +43,7 @@ const timestamp = (iso: string) => { const date = new Date(iso); return Number.i
 
 /**
  * Bounded, user-initiated supplier link search. Collects evidence links only:
- * nothing here is stored, and no price book rate or project cost changes.
+ * links stay in this view. The server accounts for each dispatched search.
  */
 export function PricingResearchPanel({ projectId }: { projectId: string }) {
   const [status, setStatus] = useState<StatusState>({ phase: "loading" });
@@ -67,8 +67,14 @@ export function PricingResearchPanel({ projectId }: { projectId: string }) {
     return () => { probe.abort(); controller.current?.abort(); };
   }, []);
 
+  const running = run.phase === "running";
+  const fieldsChanged = run.phase !== "idle" && supplierResearchFieldsChanged(fields, run.request);
+  const providerDisabled = status.phase === "ready" && !status.status.available;
+  const sameRefusedSearch = run.phase === "failure" && !run.failure.retryable && !fieldsChanged;
+  const canStart = Boolean(query.trim()) && !running && !providerDisabled && !sameRefusedSearch;
+
   async function startSearch() {
-    if (run.phase === "running" || !query.trim()) return;
+    if (!canStart || controller.current) return;
     const requestId = newRequestId();
     const built = buildSupplierResearchRequest(fields, projectId, requestId);
     if (!built.success) {
@@ -82,7 +88,6 @@ export function PricingResearchPanel({ projectId }: { projectId: string }) {
     const request = built.data;
     const startedAt = new Date().toISOString();
     const abort = new AbortController();
-    controller.current?.abort();
     controller.current = abort;
     setRun({ phase: "running", request, startedAt });
     const finish = (next: RunState) => { if (controller.current === abort) { controller.current = null; setRun(next); } };
@@ -118,11 +123,10 @@ export function PricingResearchPanel({ projectId }: { projectId: string }) {
   }
 
   const providerState = statusOf(status);
-  const running = run.phase === "running";
   const statusMessage = status.phase === "loading" ? "Checking supplier research availability…" : status.phase === "unavailable" ? status.message : status.status.message;
   const summary = run.phase === "result" ? summarisePricingResearch(run.result) : null;
   return <section className="pricing-research" aria-label="Supplier product research" data-research-status={providerState} data-research-state={run.phase}>
-    <header><div><h2>Supplier product research</h2><p>Search the web for supplier product pages to use as pricing evidence. Results are links only: nothing is saved and no rate or project cost changes.</p></div></header>
+    <header><div><h2>Supplier product research</h2><p>Find supplier product pages for pricing evidence. The server records a hashed request ID and its credit reservation. Applying a reviewed rate is a separate step.</p></div></header>
     <p className="price-notice pricing-research-status" role="status" data-research-status-message>{status.phase === "ready" ? `${status.status.provider}: ` : ""}{statusMessage}</p>
     <form className="pricing-research-form" onSubmit={(event) => { event.preventDefault(); void startSearch(); }}>
       <div className="price-fields">
@@ -135,18 +139,18 @@ export function PricingResearchPanel({ projectId }: { projectId: string }) {
       {formError && <p className="price-notice" role="alert">{formError}</p>}
       <p className="price-help">Nominal cost {estimateSearchCredits(limit)} provider credits for up to {limit} web link{limit === 1 ? "" : "s"} (documented estimate, not a provider maximum). Reported usage is shown with each result.</p>
       <div className="price-actions">
-        <button type="submit" className="pill primary" disabled={running || !query.trim()}><Search size={16} />Search supplier products</button>
+        <button type="submit" className="pill primary" disabled={!canStart}><Search size={16} />Search supplier products</button>
         {running && <button type="button" className="pill" onClick={cancelSearch}><X size={16} />Cancel search</button>}
       </div>
     </form>
-    {run.phase !== "idle" && supplierResearchFieldsChanged(fields, run.request) && <p className="price-help" role="status" data-research-filters-changed>The current form differs from the submitted search.</p>}
+    {fieldsChanged && <p className="price-help" role="status" data-research-filters-changed>The current form differs from the submitted search.</p>}
     {run.phase === "running" && <p className="price-notice" role="status" data-research-submitted>Searching {run.request.country} for “{run.request.query}” · location {run.request.location ?? "not specified"} · supplier filter {run.request.includeDomains?.join(", ") ?? "none (any supplier)"} · started {timestamp(run.startedAt)}.</p>}
     {run.phase === "failure" && <div className="price-notice pricing-research-failure" role="alert" data-failure-code={run.failure.code} data-failure-http={run.httpStatus ?? ""}>
       <strong>{FAILURE_LABEL[run.failure.code]} ({run.failure.code}{run.httpStatus ? `, HTTP ${run.httpStatus}` : ""})</strong>
       <p>{safeErrorText(run.failure.message, "The supplier research request failed.")}</p>
       <p className="price-help">Request {run.failure.requestId || "not sent"} · finished {timestamp(run.failure.finishedAt)} · {run.failure.retryable ? "You may try again; nothing retries automatically." : "Retrying will not help until the cause is fixed."} Existing price books are unchanged.</p>
-      <p className="price-help">Try again uses the current form fields.</p>
-      <div className="price-actions"><button type="button" className="pill" disabled={!query.trim()} onClick={() => void startSearch()}>Try again</button></div>
+      <p className="price-help">{run.failure.retryable ? "Try again uses the current form fields." : "Change the search, or reopen this panel after the cause is fixed."}</p>
+      <div className="price-actions"><button type="button" className="pill" disabled={!canStart} onClick={() => void startSearch()}>Try again</button></div>
     </div>}
     {run.phase === "result" && summary && <div className="price-review pricing-research-result" role="status" data-candidate-count={summary.count}>
       <h3>{summary.headline}</h3>
