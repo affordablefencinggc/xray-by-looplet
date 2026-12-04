@@ -101,6 +101,37 @@ test("decimal headroom stays exact and malformed parameters cannot allocate or a
   assert.equal(await balance(db), "0.3");
 });
 
+test("a failing balance update rolls back the request insert or its proposed settlement", async () => {
+  const store = client(db);
+  await db.exec("alter table pricing_research_budget_account add constraint fixture_balance_failure check (accounted_credits <> 1.25)");
+  try {
+    await assert.rejects(store.reserve(a, 1.25, 4), /fixture_balance_failure/);
+    assert.equal(await balance(db), "0");
+    assert.deepEqual((await db.query("select * from pricing_research_budget_requests")).rows, []);
+    assert.equal(await store.reserve(a, 2, 4), "reserved");
+    await assert.rejects(store.settle(a, 1.25), /fixture_balance_failure/);
+    assert.equal(await balance(db), "2");
+    assert.deepEqual((await db.query("select actual_credits from pricing_research_budget_requests")).rows, [{ actual_credits: null }]);
+  } finally {
+    await db.exec("alter table pricing_research_budget_account drop constraint fixture_balance_failure");
+  }
+  await store.settle(a, 1.25);
+  assert.equal(await balance(db), "1.25");
+});
+
+test("the SQL boundary also refuses malformed digests and nonfinite or negative numeric input", async () => {
+  await assert.rejects(db.query("select public.pricing_research_reserve($1, 2, 4)", ["raw request"]));
+  for (const invalid of ["NaN", "Infinity", "-Infinity", "-0.5"]) {
+    await assert.rejects(db.query("select public.pricing_research_reserve($1, $2, 4)", [a, invalid]));
+    await assert.rejects(db.query("select public.pricing_research_reserve($1, 2, $2)", [a, invalid]));
+  }
+  assert.equal(await client(db).reserve(a, 2, 4), "reserved");
+  for (const invalid of ["NaN", "Infinity", "-Infinity", "-0.5"]) {
+    await assert.rejects(db.query("select public.pricing_research_settle($1, $2)", [a, invalid]));
+  }
+  assert.equal(await balance(db), "2");
+});
+
 test("reopening a private database retains unresolved and settled keys and stores only budget fields", async () => {
   const temp = await realpath(tmpdir());
   const directory = await mkdtemp(join(temp, "xray-p09-store-"));
