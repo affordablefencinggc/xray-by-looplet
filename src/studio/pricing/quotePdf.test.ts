@@ -75,7 +75,7 @@ test("an issued snapshot survives new rates, changed quantities and save/reload 
   assert.equal(snapshot.issue.issuedAt, now); assert.equal(snapshot.pricingBasis.libraryRevision, original.revision);
   assert.throws(() => issueQuote(library, { ...details, reference: "q-test-1" }, register), /already issued/);
   assert.throws(() => issueQuote(library, { ...details, reference: "Q-2" }, { ...register, current: false }), /materials changed/);
-  library = appendPriceBookRevision(library, { ...rates, rows: rates.rows.map(r => ({ ...r, rate: r.rate * 2 })) }, "AFGC", bookId, makeId, now);
+  library = appendPriceBookRevision(library, { ...rates, rows: rates.rows.map(r => ({ ...r, rate: r.rate === null ? null : r.rate * 2 })) }, "AFGC", bookId, makeId, now);
   library = syncBomPricedLines(library, { commitRevision: 4, lines: [{ key: "TP-PALING", description: "Timber palings", quantity: "1000", unit: "ea" }] }, makeId, now).library;
   library = issueQuote(library, { ...details, reference: "Q-TEST-1-R2" }, { commitRevision: 4, current: true }, new Date(now), makeId);
   const restored = parsePriceBookLibrary(JSON.stringify(library), library.jobId);

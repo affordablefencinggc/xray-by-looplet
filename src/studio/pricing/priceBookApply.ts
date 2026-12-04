@@ -31,6 +31,7 @@ export function planPriceBookApply(library: PriceBookLibrary, input: { bookId: s
     if (line.bookId !== book.id) continue;
     const from = book.revisions.find(r => r.revision === line.bookRevision)!;
     const fromRow = from.rows.find(r => r.sourceLine === line.sourceLine)!;
+    if (fromRow.rate === null) continue;
     const base = { lineId: line.id, stockCode: fromRow.stockCode, fromRevision: line.bookRevision, fromSourceLine: line.sourceLine, fromRate: fromRow.rate };
     if (manual.has(line.id)) { entries.push({ ...base, status: "kept-manual", reason: "Manual override kept; its rate is not replaced." }); continue; }
     if (line.bom) { entries.push({ ...base, status: "skipped", reason: "Priced from the material register mapping; change that mapping to use the new revision." }); continue; }
@@ -41,6 +42,7 @@ export function planPriceBookApply(library: PriceBookLibrary, input: { bookId: s
     if (from.metadata.taxBasis !== target.metadata.taxBasis || from.metadata.taxPercent !== target.metadata.taxPercent) { skip("Tax basis differs between revisions."); continue; }
     const match = target.rows.find(r => r.stockCode.toLocaleLowerCase() === fromRow.stockCode.toLocaleLowerCase());
     if (!match) { skip("Stock code is not in the new revision."); continue; }
+    if (match.rate === null) { skip("The new revision marks this item quoted-only (price on supplier quote); review instead of replacing with zero."); continue; }
     if (match.unit.trim().toLocaleLowerCase() !== fromRow.unit.trim().toLocaleLowerCase()) { skip(`Unit differs (${fromRow.unit} to ${match.unit}); no unit conversion is applied.`); continue; }
     entries.push({ ...base, status: "change", toSourceLine: match.sourceLine, toRate: match.rate, delta: deltaText(fromRow.rate, match.rate) });
   }
@@ -113,6 +115,7 @@ export function planPriceBookRemoval(library: PriceBookLibrary, input: { bookId:
   const kept = new Set(input.keptLineIds ?? []);
   const entries: RemovalEntry[] = current.worksheet.filter(line => line.bookId === book.id).map(line => {
     const row = book.revisions.find(r => r.revision === line.bookRevision)!.rows.find(r => r.sourceLine === line.sourceLine)!;
+    if (row.rate === null) throw Error("A priced worksheet line references a quoted-only rate.");
     const base = { lineId: line.id, stockCode: row.stockCode, rate: row.rate, quantity: line.quantity };
     if (line.bom) return { ...base, status: "skipped" as const, reason: "Priced from the material register mapping; change that mapping instead." };
     if (kept.has(line.id)) return { ...base, status: "kept-manual" as const, reason: "Kept at its current rate." };

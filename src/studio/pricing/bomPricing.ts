@@ -42,8 +42,9 @@ export function derivedQuantity(bomQuantity: string, factor: string, rounding: B
 export function setBomMapping(library: PriceBookLibrary, mapping: BomMapping): PriceBookLibrary {
   const current = priceBookLibrarySchema.parse(library);
   const book = current.books.find(b => b.id === mapping.bookId);
-  if (!book || book.archived || !book.revisions.find(r => r.revision === mapping.bookRevision)?.rows.some(r => r.sourceLine === mapping.sourceLine))
-    throw Error("Choose an active saved rate for this material.");
+  const row = book && !book.archived ? book.revisions.find(r => r.revision === mapping.bookRevision)?.rows.find(r => r.sourceLine === mapping.sourceLine) : undefined;
+  if (!row) throw Error("Choose an active saved rate for this material.");
+  if (row.rate === null) throw Error("This rate is quoted-only and cannot price a material line. Record the material as quoted-only instead.");
   const mappings = [...(current.bomMappings ?? []).filter(m => m.key !== mapping.key), mapping];
   return priceBookLibrarySchema.parse({ ...current, revision: current.revision + 1, bomMappings: mappings,
     ...(current.bomNoRates ? { bomNoRates: current.bomNoRates.filter(n => n.key !== mapping.key) } : {}) });
@@ -134,6 +135,7 @@ export function syncBomPricedLines(library: PriceBookLibrary, source: BomPricing
     const revision = current.books.find(b => b.id === line.bookId)?.revisions.find(r => r.revision === line.bookRevision);
     const row = revision?.rows.find(r => r.sourceLine === line.sourceLine);
     if (!revision || !row) throw Error("A mapped rate is missing from its price book.");
+    if (row.rate === null) throw Error("A mapped rate is quoted-only and cannot price a material line.");
     priceLineAmount(row.rate, line.quantity, revision.metadata.amountDecimals);
   }
   return { library: priceBookLibrarySchema.parse({ ...current, revision: current.revision + 1, worksheet }), changes };

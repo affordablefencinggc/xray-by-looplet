@@ -1,4 +1,4 @@
-import { addPricedLine, appendPriceBookRevision, parsePriceCsv, PRICE_CONDITION_FIELDS, priceBookLibrarySchema, priceImportSchema, priceLineAmount, previewPriceRows, suggestPriceMapping,
+import { addPricedLine, appendPriceBookRevision, parsePriceCsv, PRICE_CONDITION_FIELDS, priceBookLibrarySchema, priceImportSchema, priceLineAmount, previewPriceRows, QUOTED_ONLY_LABEL, suggestPriceMapping,
   type PriceBookLibrary, type PriceConditions, type PriceImport, type PriceMetadata, type TakeoffLink } from "./priceBooks.ts";
 import { typedConditionLabels, typedRateConditionsSchema, TYPED_CONDITION_LIMIT } from "../procurement/typedRateConditions.ts";
 
@@ -15,6 +15,7 @@ export const TYPED_RATE_BOOK_PREFIX = "Typed rate: ";
 export type TypedTaxBasis = PriceMetadata["taxBasis"];
 export type TypedRateInput = {
   description: string; unit: string; rate: string; quantity: string;
+  quotedOnly?: boolean;
   taxBasis?: TypedTaxBasis; taxPercent?: string; currency?: string;
   conditions?: PriceConditions;
   /** The takeoff item the quantity was taken from, when it was (see takeoffQuantities.ts); the line then remembers it. */
@@ -58,14 +59,20 @@ export function typedRateProblem(input: TypedRateInput): string | null {
   if (description.length > 300) return `The description is ${description.length} characters; the most is 300. Shorten it.`;
   if (!unit) return "Type the unit the rate is for, for example m, m2, each or hour.";
   if (unit.length > 40) return `The unit is ${unit.length} characters; the most is 40. Shorten it.`;
-  if (!rate) return "Type your rate for one unit, for example 85.50.";
-  if (!RATE_PATTERN.test(rate)) return "The rate must be a plain number such as 85.50, with no thousands separator or letters.";
-  if (Number(rate) === 0) return "The rate is 0, which would price this line at nothing. Type your rate for one unit, for example 85.50.";
-  if (Number(rate) > 1e9) return "The rate is too large.";
-  if (!quantity) return "Type the quantity, for example 22.13.";
-  if (!/^\d{1,10}(?:\.\d{1,6})?$/.test(quantity)) return "The quantity must be a plain number such as 22.13 (up to 6 decimal places).";
-  if (Number(quantity) === 0) return "The quantity is 0, which would price nothing. Type how much there is, for example 22.13.";
-  if (Number(quantity) > 1e9) return "The quantity is too large.";
+  if (input.quotedOnly) {
+    if (rate) return "Clear the numeric rate when marking a rate as quoted-only.";
+  } else {
+    if (!rate) return "Type your rate for one unit, for example 85.50.";
+    if (!RATE_PATTERN.test(rate)) return "The rate must be a plain number such as 85.50, with no thousands separator or letters.";
+    if (Number(rate) === 0) return "The rate is 0, which would price this line at nothing. Type your rate for one unit, for example 85.50.";
+    if (Number(rate) > 1e9) return "The rate is too large.";
+  }
+  if (!input.quotedOnly || quantity) {
+    if (!quantity) return "Type the quantity, for example 22.13.";
+    if (!/^\d{1,10}(?:\.\d{1,6})?$/.test(quantity)) return "The quantity must be a plain number such as 22.13 (up to 6 decimal places).";
+    if (Number(quantity) === 0) return "The quantity is 0, which would price nothing. Type how much there is, for example 22.13.";
+    if (Number(quantity) > 1e9) return "The quantity is too large.";
+  }
   const percent = input.taxPercent?.trim();
   if (input.taxBasis && input.taxBasis !== "unspecified" && percent && !/^\d{1,3}(?:\.\d{1,6})?$/.test(percent)) return "The tax percent must be a number from 0 to 100, for example 10.";
   if (input.taxBasis && input.taxBasis !== "unspecified" && percent && Number(percent) > 100) return "The tax percent must be a number from 0 to 100, for example 10.";
@@ -84,7 +91,7 @@ function normalisedRate(rate: string) { return rate.trim().replace(/^\$\s*/, "")
 export async function buildTypedRateImport(input: TypedRateInput, options: TypedRateOptions = {}): Promise<PriceImport> {
   const problem = typedRateProblem(input);
   if (problem) throw Error(problem);
-  const description = input.description.trim().replace(/\s+/g, " "), unit = input.unit.trim().replace(/\s+/g, " "), rate = normalisedRate(input.rate);
+  const description = input.description.trim().replace(/\s+/g, " "), unit = input.unit.trim().replace(/\s+/g, " "), rate = input.quotedOnly ? QUOTED_ONLY_LABEL : normalisedRate(input.rate);
   const today = options.today ?? localDate();
   const text = typedRateCsv(description, unit, rate, input.conditions);
   const table = parsePriceCsv(text, ",");
@@ -105,7 +112,7 @@ export async function buildTypedRateImport(input: TypedRateInput, options: Typed
 const sameRate = (a: PriceImport, b: PriceImport) => {
   const x = a.rows[0], y = b.rows[0];
   const m = a.metadata, n = b.metadata;
-  return key(x.description) === key(y.description) && key(x.unit) === key(y.unit) && x.rate === y.rate
+  return key(x.description) === key(y.description) && key(x.unit) === key(y.unit) && x.rate === y.rate && x.pricingBasis === y.pricingBasis
     && m.currency === n.currency && m.taxBasis === n.taxBasis && m.taxPercent === n.taxPercent
     && PRICE_CONDITION_FIELDS.every(field => x.conditions?.[field] === y.conditions?.[field]);
 };
@@ -116,6 +123,7 @@ const sameRate = (a: PriceImport, b: PriceImport) => {
  * The same description with another unit is another book: a rate per m2 is not a newer price than a rate per m.
  */
 export async function addTypedPricedLine(library: PriceBookLibrary, input: TypedRateInput, options: TypedRateOptions = {}): Promise<TypedRateResult> {
+  if (input.quotedOnly) throw Error("Quoted-only rates cannot be added as numeric worksheet lines. Use addTypedQuotedOnlyRate to save the quoted-only rate without pricing it at 0.");
   const incoming = await buildTypedRateImport(input, options);
   const description = incoming.rows[0].description, unit = incoming.rows[0].unit;
   const name = typedRateBookName(description, unit);
@@ -135,7 +143,29 @@ export async function addTypedPricedLine(library: PriceBookLibrary, input: Typed
   next = addPricedLine(next, bookId, revision, SOURCE_LINE, input.quantity.trim(), makeId, options.now, input.takeoff);
   // Saving expects exactly one library revision per change; the rate and the line are one change.
   next = priceBookLibrarySchema.parse({ ...next, revision: library.revision + 1 });
-  const amount = priceLineAmount(incoming.rows[0].rate, input.quantity.trim(), 2);
+  const amount = priceLineAmount(incoming.rows[0].rate!, input.quantity.trim(), 2);
   return { library: next, bookId, revision, sourceLine: SOURCE_LINE, reusedRate: reused,
     message: `Added ${input.quantity.trim()} ${unit} of ${description} at ${incoming.metadata.currency} ${incoming.rows[0].rate} = ${incoming.metadata.currency} ${amount}. The rate is saved as your own rate, not a supplier price.` };
+}
+
+/** P-06: saves a typed rate marked quoted-only in the price-book library without adding a $0.00 numeric worksheet line. */
+export async function addTypedQuotedOnlyRate(library: PriceBookLibrary, input: Omit<TypedRateInput, "rate" | "quantity" | "quotedOnly"> & { rate?: string; quantity?: string }, options: TypedRateOptions = {}): Promise<TypedRateResult> {
+  const incoming = await buildTypedRateImport({ ...input, rate: input.rate ?? "", quantity: input.quantity ?? "", quotedOnly: true }, options);
+  const description = incoming.rows[0].description, unit = incoming.rows[0].unit;
+  const name = typedRateBookName(description, unit);
+  const makeId = options.makeId ?? (() => crypto.randomUUID());
+  const book = library.books.find(b => !b.archived && key(b.name) === key(name) && isTypedRateSupplier(b.revisions.at(-1)?.metadata.supplier ?? ""));
+  const latest = book?.revisions.at(-1);
+  const reused = !!book && !!latest && sameRate(incoming, latest);
+  let next = library, bookId: string, revision: number;
+  if (reused && book && latest) { bookId = book.id; revision = latest.revision; }
+  else {
+    if (book && book.revisions.length >= 50) throw Error("This typed rate has been changed 50 times. Use a differently worded description for the new rate.");
+    const bookKey = (book?.id ?? makeId()) as Uuid;
+    next = appendPriceBookRevision(library, incoming, name, book ? book.id : null, () => bookKey, options.now);
+    bookId = book?.id ?? bookKey;
+    revision = (book?.revisions.length ?? 0) + 1;
+  }
+  return { library: next, bookId, revision, sourceLine: SOURCE_LINE, reusedRate: reused,
+    message: `Saved ${description} (${unit}) as quoted-only (price on supplier quote). No numeric amount was added to the estimate.` };
 }

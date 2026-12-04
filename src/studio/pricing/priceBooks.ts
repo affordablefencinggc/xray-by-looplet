@@ -22,15 +22,28 @@ export const priceMetadataSchema = z.object({
   sourceReference: z.string().trim().min(1).max(2000),
 }).strict().refine(v => v.taxBasis !== "unspecified" || v.taxPercent === null, "Unknown tax basis cannot have an assumed tax percentage.");
 export type PriceMetadata = z.infer<typeof priceMetadataSchema>;
+const numericRate = z.number().finite().nonnegative().max(1e9).refine(v => Number(v.toFixed(6)) === v, "Rate supports up to six decimal places.");
+export const QUOTED_ONLY_LABEL = "Quoted only";
+const QUOTED_ONLY_PATTERN = /^(?:poa|p\.o\.a\.|quoted[- ]only|quote[- ]only|by quote|price on application|price on supplier quote)$/i;
+export const isQuotedOnlyRateText = (value: string) => QUOTED_ONLY_PATTERN.test(value.trim());
 export const priceRowSchema = z.object({
   sourceLine: z.number().int().positive(),
   stockCode: z.string().trim().max(100), description: z.string().trim().min(1).max(300),
-  unit: z.string().max(40).refine(value => value.trim().length > 0, "Supplier unit is required."), rate: z.number().finite().nonnegative().max(1e9).refine(v => Number(v.toFixed(6)) === v, "Rate supports up to six decimal places."),
+  unit: z.string().max(40).refine(value => value.trim().length > 0, "Supplier unit is required."), rate: numericRate.nullable(),
+  /** P-06: an imported or typed rate marked quoted-only carries no number and is never coerced to 0. Absent means a numeric rate. */
+  pricingBasis: z.literal("quoted-only").optional(),
   /** P-05: the supplier's own words for pack size, stock or lead time, and delivery, kept as written. Absent means the supplier did not state it; nothing is inferred. */
   conditions: z.object({ pack: shortText.optional(), stock: shortText.optional(), delivery: shortText.optional() }).strict()
     .refine(v => v.pack !== undefined || v.stock !== undefined || v.delivery !== undefined, "Leave conditions out when the supplier states none.").optional(),
-}).strict();
+}).strict().superRefine((row, ctx) => {
+  if (row.pricingBasis === "quoted-only") {
+    if (row.rate !== null) ctx.addIssue({ code: "custom", message: "A quoted-only rate cannot carry a numeric amount." });
+  } else if (row.rate === null) {
+    ctx.addIssue({ code: "custom", message: "Rate needs a non-negative decimal, or mark the row quoted-only." });
+  }
+});
 export type PriceRow = z.infer<typeof priceRowSchema>;
+export const isQuotedOnlyRow = (row: Pick<PriceRow, "rate" | "pricingBasis">): boolean => row.pricingBasis === "quoted-only" || row.rate === null;
 export type PriceConditions = NonNullable<PriceRow["conditions"]>;
 export const PRICE_CONDITION_FIELDS = ["pack", "stock", "delivery"] as const;
 const column = z.number().int().min(0).max(39);
@@ -191,12 +204,19 @@ export const priceBookLibrarySchema = z.object({
   if (v.books.reduce((n, b) => n + b.revisions.reduce((s, r) => s + r.rows.length, 0), 0) > 25000)
     ctx.addIssue({ code: "custom", message: "This project library supports up to 25,000 rate records across all revisions." });
   if (new Set(v.worksheet.map(line => line.id)).size !== v.worksheet.length) ctx.addIssue({ code: "custom", message: "Duplicate priced line identity." });
-  for (const line of v.worksheet) if (!v.books.find(b => b.id === line.bookId)?.revisions.find(r => r.revision === line.bookRevision)?.rows.some(row => row.sourceLine === line.sourceLine))
-    ctx.addIssue({ code: "custom", message: "A priced line references a missing source rate." });
-  const rateExists = (bookId: string, bookRevision: number, sourceLine: number) => v.books.find(b => b.id === bookId)?.revisions.find(r => r.revision === bookRevision)?.rows.some(row => row.sourceLine === sourceLine);
+  const findRate = (bookId: string, bookRevision: number, sourceLine: number) => v.books.find(b => b.id === bookId)?.revisions.find(r => r.revision === bookRevision)?.rows.find(row => row.sourceLine === sourceLine);
+  for (const line of v.worksheet) {
+    const row = findRate(line.bookId, line.bookRevision, line.sourceLine);
+    if (!row) ctx.addIssue({ code: "custom", message: "A priced line references a missing source rate." });
+    else if (isQuotedOnlyRow(row)) ctx.addIssue({ code: "custom", message: "A priced line cannot reference a quoted-only rate." });
+  }
   const mappings = v.bomMappings ?? [];
   if (new Set(mappings.map(m => m.key)).size !== mappings.length) ctx.addIssue({ code: "custom", message: "Each material register item can be mapped to one rate." });
-  for (const m of mappings) if (!rateExists(m.bookId, m.bookRevision, m.sourceLine)) ctx.addIssue({ code: "custom", message: `Material mapping ${m.key} references a missing source rate.` });
+  for (const m of mappings) {
+    const row = findRate(m.bookId, m.bookRevision, m.sourceLine);
+    if (!row) ctx.addIssue({ code: "custom", message: `Material mapping ${m.key} references a missing source rate.` });
+    else if (isQuotedOnlyRow(row)) ctx.addIssue({ code: "custom", message: `Material mapping ${m.key} cannot reference a quoted-only rate.` });
+  }
   const noRates = v.bomNoRates ?? [];
   if (new Set(noRates.map(n => n.key)).size !== noRates.length || noRates.some(n => mappings.some(m => m.key === n.key)))
     ctx.addIssue({ code: "custom", message: "A material needs either one rate mapping or one no-rate reason." });
@@ -206,8 +226,11 @@ export const priceBookLibrarySchema = z.object({
   if (new Set(issues.map(q => q.issue.id)).size !== issues.length || new Set(issues.map(q => q.reference.toLowerCase())).size !== issues.length)
     ctx.addIssue({ code: "custom", message: "Each issued quote needs its own identity and reference. Use a new reference for a revision." });
   if (new Set((v.preliminaries ?? []).map(p => p.id)).size !== (v.preliminaries ?? []).length) ctx.addIssue({ code: "custom", message: "Duplicate preliminary item identity." });
-  for (const scenario of v.scenarios ?? []) for (const add of scenario.adds) if (!rateExists(add.bookId, add.bookRevision, add.sourceLine))
-    ctx.addIssue({ code: "custom", message: `Scenario ${scenario.name} references a missing source rate.` });
+  for (const scenario of v.scenarios ?? []) for (const add of scenario.adds) {
+    const row = findRate(add.bookId, add.bookRevision, add.sourceLine);
+    if (!row) ctx.addIssue({ code: "custom", message: `Scenario ${scenario.name} references a missing source rate.` });
+    else if (isQuotedOnlyRow(row)) ctx.addIssue({ code: "custom", message: `Scenario ${scenario.name} cannot reference a quoted-only rate.` });
+  }
   if (new Set((v.scenarios ?? []).map(sc => sc.id)).size !== (v.scenarios ?? []).length) ctx.addIssue({ code: "custom", message: "Duplicate scenario identity." });
   const proposed = new Map<string, string>(), decided = new Set<string>();
   for (const event of v.costControl ?? []) {
@@ -361,9 +384,11 @@ export function previewPriceRows(table: CsvTable, mapping: PriceMapping): { rows
       const mappedError = Object.values(mapping).filter((n): n is number => typeof n === "number").map(n => record.cellErrors?.[n]).find(Boolean);
       if (mappedError) throw Error(mappedError);
       const rate = (record.numericValues?.[mapping.rate] ?? record.cells[mapping.rate]).trim();
-      if (!/^(?:\d+(?:\.\d{1,6})?|\.\d{1,6})$/.test(rate)) throw Error("Rate needs a non-negative decimal (up to 6 decimal places), with no currency symbol or thousands separators.");
+      const quotedOnly = isQuotedOnlyRateText(rate);
+      if (!quotedOnly && !/^(?:\d+(?:\.\d{1,6})?|\.\d{1,6})$/.test(rate)) throw Error("Rate needs a non-negative decimal (up to 6 decimal places), with no currency symbol or thousands separators, or POA / Quoted only.");
       const row = priceRowSchema.parse({ sourceLine: record.line, stockCode: mapping.stockCode === null ? "" : record.cells[mapping.stockCode],
-        description: record.cells[mapping.description], unit: record.cells[mapping.unit], rate: Number(rate),
+        description: record.cells[mapping.description], unit: record.cells[mapping.unit], rate: quotedOnly ? null : Number(rate),
+        ...(quotedOnly ? { pricingBasis: "quoted-only" as const } : {}),
         ...(rowConditions(record.cells, mapping) ? { conditions: rowConditions(record.cells, mapping) } : {}) });
       const code = row.stockCode.toLocaleLowerCase();
       if (code && codes.has(code)) throw Error(`Duplicate stock code ${row.stockCode}; distinguish variants before importing.`);
@@ -376,7 +401,7 @@ export function previewPriceRows(table: CsvTable, mapping: PriceMapping): { rows
 export const priceCsvTemplate = () => "Stock code,Description,Unit,Rate\r\n";
 // Decimal arithmetic, including half-up rounding, never uses binary floating point multiplication.
 export function priceLineAmount(rate: number, quantity: string, decimals: number): string {
-  priceRowSchema.shape.rate.parse(rate);
+  numericRate.parse(rate);
   if (!/^\d{1,10}(?:\.\d{1,6})?$/.test(quantity) || Number(quantity) > 1e9) throw Error("Enter a quantity from 0 to 1,000,000,000 with up to 6 decimal places.");
   if (!Number.isInteger(decimals) || decimals < 0 || decimals > 4) throw Error("Choose an amount precision from 0 to 4 decimal places.");
   const scaled = (value: string) => { const [whole, fraction = ""] = value.split("."); return BigInt(whole) * 1000000n + BigInt(fraction.padEnd(6, "0")); };
@@ -388,6 +413,7 @@ export function priceLineAmount(rate: number, quantity: string, decimals: number
 export function addPricedLine(library: PriceBookLibrary, bookId: string, bookRevision: number, sourceLine: number, quantity: string, makeId = () => crypto.randomUUID(), now = new Date().toISOString(), takeoff?: TakeoffLink): PriceBookLibrary {
   const current = priceBookLibrarySchema.parse(library), book = current.books.find(b => b.id === bookId), revision = book?.revisions.find(r => r.revision === bookRevision), row = revision?.rows.find(r => r.sourceLine === sourceLine);
   if (!book || book.archived || !revision || !row) throw Error("Choose an active saved source rate.");
+  if (row.rate === null || isQuotedOnlyRow(row)) throw Error("This rate is quoted-only (price on supplier quote) and cannot be priced as a numeric line.");
   priceLineAmount(row.rate, quantity, revision.metadata.amountDecimals);
   return priceBookLibrarySchema.parse({ ...current, revision: current.revision + 1,
     worksheet: [...current.worksheet, { id: makeId(), bookId, bookRevision, sourceLine, quantity, addedAt: now, ...(takeoff ? { takeoff } : {}) }] });
@@ -399,7 +425,9 @@ export function removePricedLine(library: PriceBookLibrary, id: string): PriceBo
 export function resolvePricedLine(library: PriceBookLibrary, line: PriceBookLibrary["worksheet"][number]) {
   const book = library.books.find(b => b.id === line.bookId), revision = book?.revisions.find(r => r.revision === line.bookRevision), row = revision?.rows.find(r => r.sourceLine === line.sourceLine);
   if (!book || !revision || !row) throw Error("The priced line's source rate could not be found.");
-  return { book, revision, row, outdated: book.revisions.length > line.bookRevision, amount: priceLineAmount(row.rate, line.quantity, revision.metadata.amountDecimals) };
+  if (row.rate === null || isQuotedOnlyRow(row)) throw Error("The priced line references a quoted-only rate.");
+  const numericRow = { ...row, rate: row.rate };
+  return { book, revision, row: numericRow, outdated: book.revisions.length > line.bookRevision, amount: priceLineAmount(numericRow.rate, line.quantity, revision.metadata.amountDecimals) };
 }
 export function pricedWorksheetTotals(library: PriceBookLibrary) {
   const groups = new Map<string, { currency: string; taxBasis: PriceMetadata["taxBasis"]; taxPercent: number | null; decimals: number; count: number; minor: bigint }>();
@@ -467,7 +495,7 @@ export function priceRevisionCsv(book: PriceBook, revisionNumber: number) {
   const conditions = r.rows.some(row => row.conditions);
   return "\uFEFF" + [["Stock code", "Description", "Unit", "Rate", "Currency", "Tax basis", "Tax percent", "Supplier", "Effective date", "Source reference", "Source file", "Source SHA-256", "Source line", "Book", "Revision", "Imported at", "Source worksheet", "Header row",
     ...(conditions ? ["Pack size", "Stock or lead time", "Delivery"] : [])],
-    ...r.rows.map(row => [row.stockCode, row.description, row.unit, quoteRate(row.rate), r.metadata.currency, r.metadata.taxBasis, r.metadata.taxPercent, r.metadata.supplier,
+    ...r.rows.map(row => [row.stockCode, row.description, row.unit, row.rate === null ? QUOTED_ONLY_LABEL : quoteRate(row.rate), r.metadata.currency, r.metadata.taxBasis, r.metadata.taxPercent, r.metadata.supplier,
       r.metadata.effectiveDate, r.metadata.sourceReference, r.source.fileName, r.source.sha256, row.sourceLine, book.name, r.revision, r.importedAt, r.source.worksheet ?? "", r.source.headerRow ?? "",
       ...(conditions ? PRICE_CONDITION_FIELDS.map(field => row.conditions?.[field] ?? "not stated") : [])])].map(row => row.map(cell).join(",")).join("\r\n") + "\r\n";
 }

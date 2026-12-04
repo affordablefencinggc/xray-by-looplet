@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { emptyPriceBookLibrary, parsePriceBookLibrary, priceBookLibrarySchema, parsePriceCsv, persistPriceBooks, previewPriceRows, priceImportSchema, pricedWorksheetTotals, readPriceBooks, resolvePricedLine } from "./priceBooks.ts";
 import { buildQuoteDraft, issueQuote, quoteDraftPdf } from "./quotePdf.ts";
 import { emptyTypedRateDraft, readTypedRateDraft, typedRateDraftKey, writeTypedRateDraft } from "./typedRateDraft.ts";
-import { addTypedPricedLine, buildTypedRateImport, isTypedRateSupplier, localDate, typedRateBookName, typedRateCsv, typedRateProblem, TYPED_RATE_SUPPLIER } from "./typedRate.ts";
+import { addTypedPricedLine, addTypedQuotedOnlyRate, buildTypedRateImport, isTypedRateSupplier, localDate, typedRateBookName, typedRateCsv, typedRateProblem, TYPED_RATE_SUPPLIER } from "./typedRate.ts";
 
 const ids = () => { let n = 0; return () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}` as ReturnType<typeof crypto.randomUUID>; };
 const opts = (today = "2026-10-26") => ({ today, now: `${today}T01:00:00.000Z`, makeId: ids() });
@@ -353,4 +353,19 @@ test("U-11: the Estimate screens use the conversions: the typed form saves the c
   assert.match(panel, /shownQuantityRate\(line\.quantity, resolved\.row\.unit, resolved\.row\.rate, units\)/, "the worksheet shows the chosen unit");
   assert.match(panel, /now says \{shownQuantity\(state\.now, state\.unit, units\)\}/, "the takeoff note shows the chosen unit");
   assert.match(panel, /The quote lists quantities and rates as saved, in metric/, "the quote says it stays metric");
+});
+
+test("P-06: typed rates can be saved as quoted-only without adding a zero-dollar worksheet line", async () => {
+  const o = opts();
+  assert.equal(typedRateProblem({ description: "Custom steel stair", unit: "each", rate: "", quantity: "", quotedOnly: true }), null);
+  assert.match(typedRateProblem({ description: "Custom steel stair", unit: "each", rate: "500", quantity: "", quotedOnly: true }) ?? "", /clear the numeric rate/i);
+  await assert.rejects(() => addTypedPricedLine(emptyPriceBookLibrary("job"), { description: "Custom steel stair", unit: "each", rate: "", quantity: "1", quotedOnly: true }, o), /quoted-only/i);
+
+  const saved = await addTypedQuotedOnlyRate(emptyPriceBookLibrary("job"), { description: "Custom steel stair", unit: "each" }, o);
+  assert.equal(saved.library.books.length, 1);
+  assert.equal(saved.library.books[0].revisions[0].rows[0].rate, null);
+  assert.equal(saved.library.books[0].revisions[0].rows[0].pricingBasis, "quoted-only");
+  assert.equal(saved.library.worksheet.length, 0, "quoted-only typed rate never adds a $0.00 line to the worksheet");
+  assert.deepEqual(pricedWorksheetTotals(saved.library), []);
+  assert.match(saved.message, /quoted-only/i);
 });

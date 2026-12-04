@@ -250,6 +250,7 @@ function resolveSource(library: PriceBookLibrary, pin: QsRatePin, expectedUnit: 
   // The pre-existing import contract stores up to six decimal places as numbers.
   // Its canonical decimal representation is recovered once at this boundary;
   // monetary multiplication, normalization and rounding below use only BigInt.
+  if (row.rate === null) throw new CostFailure("missing-rate", "Supplier rate is marked quoted-only (price on supplier quote) and has no numeric rate.");
   const rate = qsDecimalSchema.parse(row.rate.toFixed(6));
   const parsedTax = qsDecimalSchema.safeParse(String(metadata.taxPercent));
   if (!parsedTax.success) throw new CostFailure("tax", "Supplier tax percentage exceeds the supported exact decimal precision.");

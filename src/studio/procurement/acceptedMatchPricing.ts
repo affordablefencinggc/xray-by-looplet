@@ -18,6 +18,7 @@ export function previewAcceptedMatchPrice(library: PriceBookLibrary, matchId: st
   if (book.archived) throw Error("Restore the archived supplier book before pricing this match.");
   const revision = book.revisions.find(candidate => candidate.revision === match.bookRevision)!;
   const row = revision.rows.find(candidate => candidate.sourceLine === match.sourceLine)!;
+  if (row.rate === null) throw Error("This supplier product is quoted-only (price on supplier quote) and cannot be priced as a numeric line.");
   const amount = priceLineAmount(row.rate, item.quantity, revision.metadata.amountDecimals);
   return { match, item, book, revision, row, amount };
 }

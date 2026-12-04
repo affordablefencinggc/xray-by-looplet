@@ -59,15 +59,33 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 
 **DeepSeek review** · Pending / 10
 
-## One module ahead · P-06 Missing and quoted-only prices
+## Current module · P-06 Missing and quoted-only prices
 
-**Partial. Mapped one module ahead while P-10 ships locally.** Register materials already support a quoted-only state (`eb1446fd2`); the remaining local gap in the register is that typed or imported price-book rates always require a number.
+**Partial. Imported and typed price-book quoted-only rates are implemented and verified locally (86/86 pricing tests, `tsc --noEmit` exit 0); browser form toggle and chief register review remain.**
 
-- [x] **Planner** — Map entry point (`src/studio/pricing/priceBooks.ts`, typed/imported rate schema & pricing engine) and three acceptance cases: (1) typed/imported quoted-only rate persists without coercing to `0`, (2) estimate/quote totals exclude quoted-only lines and count them separately from missing prices, (3) quote output marks them as quoted-only rather than `$0.00`.
-- [ ] **Implementer** — Add quoted-only support to typed/imported price-book rates without breaking existing numeric books.
-- [ ] **Checker** — Verify red-before / green-after unit and browser/quote-output checks across numeric, missing, and quoted-only rates.
-- [ ] **Repairer → same checker** — Fix any failure and recheck all cases.
-- [ ] **Local shipper** — Record commit, test totals, proof file, and remaining scope locally.
+- [x] **Planner** — Map entry point (`src/studio/pricing/priceBooks.ts`, `typedRate.ts`, `bomPricing.ts`, `priceBookApply.ts`, `PriceBookPanel.tsx`) and acceptance cases: imported POA/quoted-only persists without coercing to `0`, blank rates stay distinct and rejected, quoted-only rows cannot enter numeric worksheet/BOM/apply/QS totals, and typed quoted-only rates save without adding a `$0.00` line.
+- [x] **Implementer** — Added `rate: null` + `pricingBasis: "quoted-only"` support across `priceBooks.ts`, `typedRate.ts` (`addTypedQuotedOnlyRate`), `bomPricing.ts`, `priceBookApply.ts`, `acceptedMatchPricing.ts`, `qsRateBook.ts`, and `PriceBookPanel.tsx`.
+- [x] **Checker** — Verified 86/86 tests across 7 pricing suites (`priceBooks`, `typedRate`, `bomPricing`, `priceBookApply`, `quotePdf`, `priceBookRevision`, `priceWorkbook`) and `tsc --noEmit` (exit 0). [P-06 proof](proof/growth/2026-12-05-p06-quoted-only-rates/steps/P-06.md)
+- [x] **Repairer → same checker** — Added all 5 null-rate guards flagged by `tsc --noEmit` across QS, BOM, apply, accepted-match, and quote PDF tests, then rechecked cleanly. [P-06 proof](proof/growth/2026-12-05-p06-quoted-only-rates/steps/P-06.md)
+- [x] **Local shipper** — Committed locally on `feature/p09-local-queue-dec04` with proof record and updated checklist. [P-06 proof](proof/growth/2026-12-05-p06-quoted-only-rates/steps/P-06.md)
+
+**Result** · Both imported supplier sheets (`POA` / `Quoted only`) and typed rates (`addTypedQuotedOnlyRate`) now preserve a distinct quoted-only state (`rate: null, pricingBasis: "quoted-only"`) and are blocked from numeric totals across all 7 pricing suites (86/86 pass, `tsc --noEmit` exit 0). [P-06 proof](proof/growth/2026-12-05-p06-quoted-only-rates/steps/P-06.md)
+
+<br>
+
+**Handoff progress** · 10.0 / 10 · 5 of 5 steps complete.
+
+**DeepSeek review** · Pending / 10
+
+## One module ahead · P-08 Review before rate application
+
+**Partial. Mapped one module ahead.** Currently P-08 is satisfied only by absence (research candidates cannot be applied to rates at all).
+
+- [x] **Planner** — Map entry point (`src/studio/pricing/pricingResearch.ts`, `PricingResearchPanel.tsx`, `typedRate.ts` / `priceBooks.ts`) and acceptance cases: (1) unreviewed research candidates never mutate `PriceBookLibrary` or worksheet totals, (2) a candidate must pass explicit review (user enters/confirms description, unit, rate, tax basis, and source URL/timestamp provenance) before becoming a saved rate, (3) cancelling or dismissing review leaves the library byte-identical.
+- [ ] **Implementer** — Build the explicit review-before-apply contract (`prepareReviewedResearchRate` + provenance binding) so research candidates only become rates through explicit user confirmation.
+- [ ] **Checker** — Verify red-before / green-after unit tests proving unreviewed candidates never alter costs and reviewed application preserves full URL + retrieval timestamp provenance (also advancing P-07).
+- [ ] **Repairer → same checker** — Fix any failure and recheck.
+- [ ] **Local shipper** — Commit locally with proof record and refresh `MODULE-TODO.md`.
 
 **Result** · Planned one module ahead; ready to implement next.
 
@@ -553,13 +571,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 **Result** · 1 of 14 verified. 13 open (2 dependency-blocked, 11 partial).
 
-**Work recorded** · P-09’s Windows server credential rotation and pre-reservation tenant authorization passed locally (51/51 focused tests), and P-10’s three response-body cancellation/retry cases passed after repairing `PricingResearchPanel.tsx`. [P-09 tenant auth](proof/growth/2026-12-05-p09-tenant-auth/steps/P-09.md) · [P-10 proof](proof/growth/2026-12-04-p10-response-body-cancel/steps/P-10.md)
+**Work recorded** · P-09 Windows credential rotation and pre-reservation tenant auth (51/51 tests), P-10 three-case response-body cancellation/retry fix (14/14 tests), and P-06 quoted-only imported/typed price-book rates (86/86 tests) all passed locally. [P-09](proof/growth/2026-12-05-p09-tenant-auth/steps/P-09.md) · [P-10](proof/growth/2026-12-04-p10-response-body-cancel/steps/P-10.md) · [P-06](proof/growth/2026-12-05-p06-quoted-only-rates/steps/P-06.md)
 
 <br>
 
 **Verified coverage** · 0.7 / 10
 
-<!-- deepseek:P:a9b7b7e478ca -->
+<!-- deepseek:P:7d101c70777e -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:P -->
 

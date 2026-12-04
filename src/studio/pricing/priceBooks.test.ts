@@ -164,3 +164,33 @@ test("P-05: conditions are validated and never inferred", () => {
   // A heading already taken by a required field (here the description fallback) is never also suggested as a condition.
   assert.deepEqual(suggestPriceMapping(["Stock", "Unit", "Rate"]), { stockCode: null, description: 0, unit: 1, rate: 2 });
 });
+
+test("P-06: imported sheets keep quoted-only (POA) rates distinct from missing rates and never coerce them to zero", () => {
+  const csv = "Code,Description,Unit,Rate\r\nP-1,Standard post,ea,25.50\r\nP-2,Custom architectural gate,ea,POA\r\nP-3,Acoustic panel,m2,Quoted only\r\n";
+  const table = parsePriceCsv(csv);
+  const mapping = suggestPriceMapping(table.headers);
+  const preview = previewPriceRows(table, mapping);
+  assert.deepEqual(preview.errors, []);
+  assert.equal(preview.rows.length, 3);
+  assert.deepEqual(preview.rows[0], { sourceLine: 2, stockCode: "P-1", description: "Standard post", unit: "ea", rate: 25.5 });
+  assert.deepEqual(preview.rows[1], { sourceLine: 3, stockCode: "P-2", description: "Custom architectural gate", unit: "ea", rate: null, pricingBasis: "quoted-only" });
+  assert.deepEqual(preview.rows[2], { sourceLine: 4, stockCode: "P-3", description: "Acoustic panel", unit: "m2", rate: null, pricingBasis: "quoted-only" });
+
+  // Blank/missing rate is still rejected (not silently treated as quoted-only or 0).
+  const blank = previewPriceRows(parsePriceCsv("Code,Description,Unit,Rate\r\nP-4,Missing price,ea,\r\n"), mapping);
+  assert.equal(blank.rows.length, 0);
+  assert.equal(blank.errors.length, 1);
+
+  // Saving the book preserves quoted-only rows; adding a quoted-only row to numeric worksheet lines is refused.
+  let library = appendPriceBookRevision(
+    emptyPriceBookLibrary("job-p06"),
+    priceImportSchema.parse({ ...source, source: { ...source.source, headers: table.headers, mapping }, rows: preview.rows }),
+    "Supplier sheet", null, () => bookId, now,
+  );
+  assert.throws(() => addPricedLine(library, bookId, 1, 3, "2", () => lineId, now), /quoted-only/i);
+  library = addPricedLine(library, bookId, 1, 2, "2", () => lineId, now);
+  assert.deepEqual(pricedWorksheetTotals(library).map(t => [t.currency, t.amount, t.count]), [["AUD", "51.00", 1]]);
+  const exported = priceRevisionCsv(library.books[0], 1).split("\r\n");
+  assert.ok(exported[2].includes('"Quoted only"'));
+  assert.equal(exported[2].includes('"0.00"'), false);
+});
