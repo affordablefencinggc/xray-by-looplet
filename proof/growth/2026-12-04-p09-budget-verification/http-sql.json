@@ -1,0 +1,228 @@
+{
+  "files": {
+    "src/routes/api.pricing-research.ts": "774a7e635c5753f3637715e14dd8d203fa37f24f",
+    "src/lib/pricingResearchHttp.server.ts": "da50f8810db83a610620e1bbb9e8ff4c7d9e72ba",
+    "src/lib/pricingResearchBudget.server.ts": "aedaff5f60746b66be3abdac93fd0c58541e7be4",
+    "src/lib/pricingResearchBudgetStore.server.ts": "e823f286e45eb9c12c613b8405a12c38d6fffbfd",
+    "src/lib/pricingResearch.server.ts": "eda54419e28e8b5f15c345ba503205d046e4da77",
+    "src/studio/pricing/pricingResearch.ts": "5bcf9c6ea98a0cf9e86ed01e37493b54da41da07",
+    "src/lib/secretBoundary.ts": "3276f9f27d63dea58a5d3e552709d9ebfac6874f",
+    "migrations/0001_pricing_research_budget.sql": "a3c944a147988ccf21510d2f839ba48085a0199f"
+  },
+  "configuredCredits": 2,
+  "receipts": [
+    {
+      "name": "refusals before dispatch",
+      "registeredRouteWithoutSharedDatabase": {
+        "get": 200,
+        "configured": true,
+        "available": false,
+        "post": 503,
+        "code": "disabled",
+        "dispatches": 0,
+        "networkAttempts": 0
+      },
+      "invalid": {
+        "status": 400,
+        "code": "invalid-request",
+        "requestId": "fixture-invalid",
+        "dispatches": 0
+      },
+      "unavailable": {
+        "status": 503,
+        "code": "disabled",
+        "requestId": "fixture-unavailable",
+        "dispatches": 0
+      },
+      "ledger": {
+        "credits": 0,
+        "entries": []
+      }
+    },
+    {
+      "name": "held request across independent workers",
+      "duplicate": {
+        "status": 409,
+        "code": "busy",
+        "requestId": "fixture-missing-use",
+        "dispatches": 0
+      },
+      "exhausted": {
+        "status": 429,
+        "code": "rate-limited",
+        "requestId": "fixture-explicit-zero",
+        "dispatches": 0
+      },
+      "missing": {
+        "status": 200,
+        "code": "ok",
+        "requestId": "fixture-missing-use",
+        "dispatches": 1,
+        "actual": null,
+        "nominal": 2
+      },
+      "ledger": {
+        "credits": 2,
+        "entries": [
+          {
+            "key": "f7aee7d95ea92c6d34e36197554cbee878c163a3ade3b4851a0d9bef1b956d1e",
+            "nominal": 2,
+            "actual": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "reopened data directory and replaced every process",
+      "distinctProcessIds": true,
+      "retry": {
+        "status": 409,
+        "code": "busy",
+        "requestId": "fixture-missing-use",
+        "dispatches": 0
+      },
+      "recapped": {
+        "status": 429,
+        "code": "rate-limited",
+        "requestId": "fixture-explicit-zero",
+        "dispatches": 0
+      },
+      "sameLedger": true
+    },
+    {
+      "name": "late zero and a new explicitly zero reply",
+      "refusedAfterZero": {
+        "status": 409,
+        "code": "busy",
+        "requestId": "fixture-missing-use",
+        "dispatches": 0
+      },
+      "knownZero": {
+        "status": 200,
+        "code": "ok",
+        "requestId": "fixture-explicit-zero",
+        "dispatches": 1,
+        "actual": 0,
+        "nominal": 2
+      },
+      "ledger": {
+        "credits": 0,
+        "entries": [
+          {
+            "key": "7c04a593725872f01de894cfe0b3ed4002493b03403e9566e5232446c9e9f9be",
+            "nominal": 2,
+            "actual": 0
+          },
+          {
+            "key": "f7aee7d95ea92c6d34e36197554cbee878c163a3ade3b4851a0d9bef1b956d1e",
+            "nominal": 2,
+            "actual": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "failed provider attempt retains its hold",
+      "failed": {
+        "status": 502,
+        "code": "upstream-error",
+        "requestId": "fixture-provider-failure",
+        "dispatches": 1
+      },
+      "duplicateFailure": {
+        "status": 409,
+        "code": "busy",
+        "requestId": "fixture-provider-failure",
+        "dispatches": 0
+      },
+      "ledger": {
+        "credits": 2,
+        "entries": [
+          {
+            "key": "7c04a593725872f01de894cfe0b3ed4002493b03403e9566e5232446c9e9f9be",
+            "nominal": 2,
+            "actual": 0
+          },
+          {
+            "key": "ef87c33b0024d420ccddd19a71a095488bbfcea13195c053081a201f62bbb807",
+            "nominal": 2,
+            "actual": null
+          },
+          {
+            "key": "f7aee7d95ea92c6d34e36197554cbee878c163a3ade3b4851a0d9bef1b956d1e",
+            "nominal": 2,
+            "actual": 0
+          }
+        ]
+      },
+      "afterLateZero": 0
+    },
+    {
+      "name": "worker terminated after dispatch and before a reply",
+      "crashRetry": {
+        "status": 409,
+        "code": "busy",
+        "requestId": "fixture-worker-crash",
+        "dispatches": 0
+      },
+      "competingRequest": {
+        "status": 429,
+        "code": "rate-limited",
+        "requestId": "fixture-above-hold",
+        "dispatches": 0
+      },
+      "protectedCredits": 2,
+      "lateSettledCredits": 0
+    },
+    {
+      "name": "provider reports above the original reservation",
+      "above": {
+        "status": 200,
+        "code": "ok",
+        "requestId": "fixture-above-hold",
+        "dispatches": 1,
+        "actual": 3.5,
+        "nominal": 2
+      },
+      "capAfter": {
+        "status": 429,
+        "code": "rate-limited",
+        "requestId": "fixture-after-overshoot",
+        "dispatches": 0
+      },
+      "conflictingSettlementRejected": true,
+      "ledger": {
+        "credits": 3.5,
+        "entries": [
+          {
+            "key": "7c04a593725872f01de894cfe0b3ed4002493b03403e9566e5232446c9e9f9be",
+            "nominal": 2,
+            "actual": 0
+          },
+          {
+            "key": "84d33149a4237ad7a810d4d9089fd06e637b08f9eefbd70f56380df3ac5db1bd",
+            "nominal": 2,
+            "actual": 3.5
+          },
+          {
+            "key": "b59cadd1093def122167301d49245bcfb41c6fe11867b8b029781e342312e1b9",
+            "nominal": 2,
+            "actual": 0
+          },
+          {
+            "key": "ef87c33b0024d420ccddd19a71a095488bbfcea13195c053081a201f62bbb807",
+            "nominal": 2,
+            "actual": 0
+          },
+          {
+            "key": "f7aee7d95ea92c6d34e36197554cbee878c163a3ade3b4851a0d9bef1b956d1e",
+            "nominal": 2,
+            "actual": 0
+          }
+        ]
+      }
+    }
+  ],
+  "finalDiskReopenSameLedger": true,
+  "allProcessesExited": true
+}

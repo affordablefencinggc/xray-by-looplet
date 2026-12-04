@@ -1,0 +1,73 @@
+{
+  "blob": "d1576229417b3fbe692bdade456885a5fa3e793b",
+  "cases": [
+    {
+      "name": "completed form after a confirmed disabled status",
+      "result": {
+        "posts": 0
+      },
+      "expected": {
+        "posts": 0
+      },
+      "passed": true
+    },
+    {
+      "name": "unchanged non-retryable 503, direct form submit and retry handlers",
+      "result": {
+        "afterSubmit": 1,
+        "afterRetry": 1
+      },
+      "expected": {
+        "afterSubmit": 1,
+        "afterRetry": 1
+      },
+      "passed": true
+    },
+    {
+      "name": "unchanged retryable failure",
+      "result": {
+        "beforeManual": 1,
+        "afterManual": 2,
+        "freshId": true,
+        "submittedLocation": "Brisbane"
+      },
+      "expected": {
+        "beforeManual": 1,
+        "afterManual": 2,
+        "freshId": true,
+        "submittedLocation": "Brisbane"
+      },
+      "passed": true
+    },
+    {
+      "name": "edited non-retryable failure",
+      "result": {
+        "beforeManual": 1,
+        "afterManual": 2,
+        "freshId": true,
+        "submittedLocation": "Gold Coast"
+      },
+      "expected": {
+        "beforeManual": 1,
+        "afterManual": 2,
+        "freshId": true,
+        "submittedLocation": "Gold Coast"
+      },
+      "passed": true
+    },
+    {
+      "name": "two synchronous invocations of the same submit closure",
+      "result": {
+        "posts": 1,
+        "firstAborted": false
+      },
+      "expected": {
+        "posts": 1,
+        "firstAborted": false
+      },
+      "passed": true
+    }
+  ],
+  "passed": 5,
+  "total": 5
+}
