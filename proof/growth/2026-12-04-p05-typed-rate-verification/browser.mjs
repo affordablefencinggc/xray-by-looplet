@@ -124,29 +124,35 @@ async function openLibrary(scope, label) {
   await book.locator("p").filter({ hasText: expected.changedSha256 }).waitFor();
   const layout = await row.evaluate(row => {
     const table = row.closest("table"), wrap = table.parentElement;
+    function lineCount(text, start, end) {
+      const tops = new Set();
+      for (let i = start; i < end; i++) {
+        if (/\s/.test(text.textContent[i])) continue;
+        const range = document.createRange();
+        range.setStart(text, i);
+        range.setEnd(text, i + 1);
+        tops.add(range.getBoundingClientRect().top.toFixed(2));
+      }
+      return tops.size;
+    }
     function wordsIn(cell) {
       const text = cell.firstChild;
-      return Array.from(text.textContent.matchAll(/\S+/g), token => {
-        const tops = new Set();
-        for (let i = token.index; i < token.index + token[0].length; i++) {
-          const range = document.createRange();
-          range.setStart(text, i);
-          range.setEnd(text, i + 1);
-          tops.add(range.getBoundingClientRect().top.toFixed(2));
-        }
-        return { text: token[0], lines: tops.size };
-      });
+      return Array.from(text.textContent.matchAll(/\S+/g), token => ({ text: token[0], lines: lineCount(text, token.index, token.index + token[0].length) }));
     }
     const bounds = element => { const rect = element.getBoundingClientRect(); return [rect.left, rect.right]; };
+    const action = row.cells[5].querySelector("button").firstChild;
     return { viewport: [innerWidth, innerHeight], wrapperBounds: bounds(wrap), tableBounds: bounds(table),
       wrapperClientWidth: wrap.clientWidth, wrapperScrollWidth: wrap.scrollWidth,
-      unit: wordsIn(row.cells[2]), rate: wordsIn(row.cells[3]), headerWords: Array.from(table.tHead.rows[0].cells).flatMap(wordsIn) };
+      unit: wordsIn(row.cells[2]), rate: wordsIn(row.cells[3]), action: { text: action.textContent, lines: lineCount(action, 0, action.length) },
+      headerWords: Array.from(table.tHead.rows[0].cells).flatMap(wordsIn) };
   });
   assert.deepEqual(layout.unit, [{ text: "each", lines: 1 }], label + " indivisible unit");
   assert.deepEqual(layout.rate, [{ text: "12.50", lines: 1 }], label + " indivisible rate");
+  assert.deepEqual(layout.action, { text: "Use rate", lines: 1 }, label + " complete button label");
   assert.deepEqual(layout.headerWords.map(word => word.text), ["Description", "Code", "Unit", "Rate", "Pack,", "stock", "and", "delivery", "Action"]);
   assert.ok(layout.headerWords.every(word => word.lines === 1), label + " split header word: " + JSON.stringify(layout));
   assert.ok(layout.wrapperBounds[0] >= -1 && layout.wrapperBounds[1] <= layout.viewport[0] + 1, label + " catalogue exceeds the viewport");
+  assert.equal(layout.wrapperClientWidth, layout.wrapperScrollWidth, label + " catalogue needs horizontal scrolling");
   report.observations.push({ label, view: "normal library", values, layout });
   return row.locator("td").nth(4);
 }
