@@ -1,9 +1,14 @@
 import { fork } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-export async function start(file, args, broker) {
+export async function start(file, args, broker, databaseUrl) {
   const path = fileURLToPath(new URL(file, import.meta.url));
   const env = Object.fromEntries(["SystemRoot", "WINDIR", "PATH", "TMPDIR", "TEMP", "TMP"].filter(name => process.env[name]).map(name => [name, process.env[name]]));
+  if (databaseUrl) {
+    const target = new URL(databaseUrl);
+    if (target.hostname !== "127.0.0.1" || target.pathname !== "/p09_fixture") throw Error("Expected the disposable loopback database");
+    env.DATABASE_URL = databaseUrl;
+  }
   const child = fork(path, args, { execArgv: [], stdio: ["ignore", "ignore", "inherit", "ipc"], env });
   const ready = Promise.withResolvers(), exit = Promise.withResolvers(), pending = new Map();
   let sequence = 0;

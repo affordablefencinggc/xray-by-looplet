@@ -8,6 +8,7 @@ const root = new URL("../../../", import.meta.url);
 const source = new URL("src/", root);
 const stockPin = "4399189a6838e363375cdb4e791fd1b5277ec250";
 const stock = process.argv[2] === "stock";
+const postgres = process.argv[2] === "postgres";
 const contexts = new AsyncLocalStorage();
 const env = { FIRECRAWL_API_KEY: "fixture-p09-test-transport-only-12345678", XRAY_PRICING_RESEARCH_WEB_ENABLED: "true",
   XRAY_PRICING_RESEARCH_CREDIT_LIMIT: "2" };
@@ -48,12 +49,20 @@ const provider = async () => {
   return Response.json({ success: true, data: { web: [] }, id: "fixture-job-" + data.id,
     ...(Object.hasOwn(data, "usage") ? { creditsUsed: data.usage } : {}) });
 };
-let post, store;
+let post, store, productionSql;
 Object.assign(process.env, env);
-if (stock) {
+if (stock || postgres) {
   globalThis.fetch = provider;
   const { Route } = await import("../../../src/routes/api.pricing-research.ts");
   post = request => Route.options.server.handlers.POST({ request });
+  if (postgres) {
+    assert.equal(new URL(process.env.DATABASE_URL).hostname, "127.0.0.1");
+    const { dbSource, getSql } = await import("../../../src/lib/db.ts");
+    assert.equal(dbSource, "neon");
+    productionSql = await getSql();
+    const { createPricingResearchBudgetStore } = await import("../../../src/lib/pricingResearchBudgetStore.server.ts");
+    store = createPricingResearchBudgetStore(productionSql);
+  }
 } else {
   globalThis.fetch = () => { networkAttempts++; throw Error("Outbound networking is disabled in this fixture"); };
   const { createPricingResearchBudgetStore } = await import("../../../src/lib/pricingResearchBudgetStore.server.ts");
@@ -73,7 +82,12 @@ async function handle({ kind, id, data }) {
     return;
   }
   if (kind === "release") { releases.get(id).resolve(); return; }
-  if (kind === "stop") { process.disconnect(); return; }
+  if (kind === "stop") { process.disconnect(); if (postgres) process.exit(0); return; }
+  if (kind === "backend") {
+    const [row] = await productionSql.query("select pg_backend_pid() as pid");
+    process.send({ kind: "done", id, value: row.pid });
+    return;
+  }
   if (kind === "settle") {
     await store.settle(data.key, data.actual);
     process.send({ kind: "done", id, value: true });
