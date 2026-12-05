@@ -8,7 +8,7 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 
 ## Overall review · 4 December 2026
 
-**159 of 375 requirements verified (42.4%).** The 216 open rows comprise 50 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15) and T (15/15) are 100% verified, R has 13 of 14, F has 13 of 14, B has 12 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
+**162 of 375 requirements verified (43.2%).** The 213 open rows comprise 47 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15) and T (15/15) are 100% verified, R has 13 of 14, F has 13 of 14, B has 12 of 14, and H has 12 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
 
 - **P-09** proved shared credit limits, duplicate-request blocking after restart and preservation of outstanding holds. The repair added 18 suites, bringing registration to 645. Local candidate `f41198539` passed 6,649 tests with zero failures and one skip. Patch delivery was `7c89423e9`. The integration chief’s shared rerun, cross-tenant credit authorization, native credential storage and live billing reconciliation remain open. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json) · [Budget evidence](proof/growth/2026-12-04-p09-provider-budget/steps/P-09.md)
 - **P-10** has three planned diagnostic cases. All three await execution. [Planner handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**159 checked · 216 open · 375 requirements across 28 modules.**
+**162 checked · 213 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
 | gap | 146 |
-| partial | 50 |
-| verified | 159 |
+| partial | 47 |
+| verified | 162 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -362,24 +362,24 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **H-02** Duct routing and fittings — verified
 - [ ] **H-03** Airflow and pressure calculations — partial
 - [ ] **H-04** Heating and cooling loads — partial
-- [ ] **H-05** Equipment selection schedules — partial
+- [x] **H-05** Equipment selection schedules — verified
 - [x] **H-06** Water supply and sanitary routing — verified
 - [x] **H-07** Hydraulic networks and pumps — verified
 - [x] **H-08** Stormwater and roof drainage — verified
 - [x] **H-09** Sprinkler and hydrant systems — verified
 - [x] **H-10** Gas and process services — verified
 - [x] **H-11** Insulation and supports — verified
-- [ ] **H-12** Plantroom access and coordination — partial
+- [x] **H-12** Plantroom access and coordination — verified
 - [x] **H-13** Risers, schematics and schedules — verified
 - [x] **H-14** Commissioning and balancing records — verified
 
-**Result** · 10 of 14 verified. 4 open (4 partial).
+**Result** · 12 of 14 verified. 2 open (2 partial).
 
 <br>
 
-**Verified coverage** · 7.1 / 10
+**Verified coverage** · 8.6 / 10
 
-<!-- deepseek:H:e85509dd4d15 -->
+<!-- deepseek:H:64cea77a3385 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:H -->
 
@@ -692,15 +692,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **S-11** Retaining structures and excavations — gap
 - [ ] **S-12** Bridges, tanks, towers and specialty assets — gap
 - [ ] **S-13** Fabrication detailing and reinforcement schedules — partial
-- [ ] **S-14** Calculation reports and check signatures — partial
+- [x] **S-14** Calculation reports and check signatures — verified
 
-**Result** · 0 of 14 verified. 14 open (9 gap, 5 partial).
+**Result** · 1 of 14 verified. 13 open (9 gap, 4 partial).
 
 <br>
 
-**Verified coverage** · 0.0 / 10
+**Verified coverage** · 0.7 / 10
 
-<!-- deepseek:S:ca1c9913648b -->
+<!-- deepseek:S:d167033242d0 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:S -->
 
