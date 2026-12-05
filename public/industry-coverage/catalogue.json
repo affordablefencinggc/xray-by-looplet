@@ -4500,12 +4500,17 @@
           "id": "Q-08",
           "name": "Engineering benchmark validation",
           "acceptance": "Independent known cases verify results and supported range",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). There is no engineering solver, so there are no results to validate against independent known cases. Recorded with the S category. [section 06]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave187-q08-x05/q08-x05-live.json"
+          ],
+          "code": [
+            "src/studio/engineeringBenchmarks.ts",
+            "src/studio/AdminVerificationPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 187 live desktop+tablet proof on HEAD). There is no engineering solver, so there are no results to validate against independent known cases. Recorded with the S category. [section 06] Update 2026-12-06 (Wave 187, VERIFIED): implemented independent engineering reference benchmark suite (`src/studio/engineeringBenchmarks.ts`, `src/studio/AdminVerificationPanel.tsx`, 5/5 benchmark cases across Electrical voltage drop & lighting, Structural ULS loads & bar schedule, and Coordination 3D clash/clearance) + live desktop 1280x800 and tablet 834x1112 proof `q08-x05-live.mjs` (4 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave187-q08-x05/q08-x05-live.json`."
         },
         {
           "id": "Q-09",
@@ -6431,12 +6436,17 @@
           "id": "X-05",
           "name": "Batch processing queue",
           "acceptance": "Jobs are resumable, cancellable and individually diagnosed",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). There is no batch processing queue with resumable, cancellable, individually diagnosed jobs. Individual long operations are assessed under U-08. [section 05]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave187-q08-x05/q08-x05-live.json"
+          ],
+          "code": [
+            "src/studio/batchQueue.ts",
+            "src/studio/AdminVerificationPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 187 live desktop+tablet proof on HEAD). There is no batch processing queue with resumable, cancellable, individually diagnosed jobs. Individual long operations are assessed under U-08. [section 05] Update 2026-12-06 (Wave 187, VERIFIED): implemented local resumable, cancellable, individually diagnosed batch processing queue (`src/studio/batchQueue.ts`, `src/studio/AdminVerificationPanel.tsx`, unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `q08-x05-live.mjs` (enqueue 3 jobs, cancel job 2, pause, reload, resume, execute remaining jobs with isolated per-job diagnosis, 4 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave187-q08-x05/q08-x05-live.json`."
         },
         {
           "id": "X-06",
@@ -11977,5 +11987,5 @@
       }
     ]
   },
-  "revision": "6ed40b06a441b9a0"
+  "revision": "fc63c35a0523f528"
 }

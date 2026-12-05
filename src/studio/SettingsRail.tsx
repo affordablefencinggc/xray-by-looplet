@@ -8,6 +8,7 @@ import { getDiscipline, listDisciplines } from "../lib/disciplines";
 import { FramingSettingsSection } from "./FramingSettings";
 import { UnitChoice } from "./UnitChoice";
 import { AboutBuildSection } from "./AboutBuildSection";
+import { AdminVerificationPanel } from "./AdminVerificationPanel";
 import { ROLE_PRESETS, loadRolePreset, saveRolePreset, type RolePreset } from "./rolePreset";
 import {
   TERMINOLOGY_KEYS,
@@ -338,6 +339,7 @@ export function SettingsRail({
             <p>
               Saved work: {s.hydrationStatus}. Source: {s.activePlanBinary?.name ?? "No plan open"}.
             </p>
+            <AdminVerificationPanel />
             <div className="settings-actions">
               <button className="pill" onClick={onOpenPlan}>
                 Open plan

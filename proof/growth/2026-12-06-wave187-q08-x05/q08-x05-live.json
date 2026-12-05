@@ -1,0 +1,108 @@
+{
+  "schema": "xray.wave187.q08-x05-live/v1",
+  "rows": [
+    "Q-08",
+    "X-05"
+  ],
+  "baseUrl": "http://127.0.0.1:8129/",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "startedAt": "2026-12-05T17:22:45.388Z",
+  "commit": "290a3074626bbffb265c16ba00975c3da3a2c40c",
+  "branch": "feature/p09-local-queue-dec04",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "Q-08-benchmarks-5-of-5",
+          "pass": true
+        },
+        {
+          "id": "X-05-resumable-cancellable-diagnosed",
+          "pass": true,
+          "statuses": [
+            "completed",
+            "cancelled",
+            "completed"
+          ]
+        },
+        {
+          "id": "no-horizontal-overflow",
+          "pass": true,
+          "overflowPx": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-q08-engineering-benchmarks.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 169214,
+          "sha256": "1eb86f7b2eeeab123806486db9c992465d466465d51bb4d6c5afc74337562496",
+          "caption": "Q-08: 5/5 independent engineering reference benchmarks passed with declared ranges"
+        },
+        {
+          "file": "runs/desktop-1280x800/02-x05-batch-queue-resumed.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 143814,
+          "sha256": "3333ea53d4085078d8d2f6fbf29644fed26d26a9ce6729c00ceefdf3ef0bb717",
+          "caption": "X-05: Batch queue resumed across reload, job 2 cancelled, jobs 1 & 3 completed with individual diagnosis"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "Q-08-benchmarks-5-of-5",
+          "pass": true
+        },
+        {
+          "id": "X-05-resumable-cancellable-diagnosed",
+          "pass": true,
+          "statuses": [
+            "completed",
+            "cancelled",
+            "completed"
+          ]
+        },
+        {
+          "id": "no-horizontal-overflow",
+          "pass": true,
+          "overflowPx": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-q08-engineering-benchmarks.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 192989,
+          "sha256": "811bca3142624d92c8bb663351b3f1a5da2301a4a496beea8b79f0031c65a362",
+          "caption": "Q-08: 5/5 independent engineering reference benchmarks passed with declared ranges"
+        },
+        {
+          "file": "runs/tablet-834x1112/02-x05-batch-queue-resumed.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 172244,
+          "sha256": "4101a819e74df1aea5b50d5332ee79f3c826eaf1049e7801e9c6888a40e6c110",
+          "caption": "X-05: Batch queue resumed across reload, job 2 cancelled, jobs 1 & 3 completed with individual diagnosis"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "finishedAt": "2026-12-05T17:23:06.192Z"
+}
