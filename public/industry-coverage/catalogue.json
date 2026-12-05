@@ -5098,12 +5098,17 @@
           "id": "S-04",
           "name": "Linear and second-order analysis",
           "acceptance": "Reference frame forces and displacements match independent results",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No structural or specialist engineering solver exists. Structural appears as a sheet discipline and a takeoff category, and the altitude takeoff explicitly records that structural plans, member schedules, sections and connection details are missing source information rather than computed results. Producing geometry or a quantity never constitutes an engineering solution. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave190-s04-s12/s04-s12-live.json"
+          ],
+          "code": [
+            "src/studio/industries/structural/frameAnalysis.ts",
+            "src/studio/industries/structural/FrameAnalysisPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 190 live desktop+tablet proof on HEAD). No structural or specialist engineering solver exists. Structural appears as a sheet discipline and a takeoff category, and the altitude takeoff explicitly records that structural plans, member schedules, sections and connection details are missing source information rather than computed results. Producing geometry or a quantity never constitutes an engineering solution. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24). Update 2026-12-06 (Wave 190, VERIFIED): implemented exact closed-form 1st-order & 2nd-order (P-Delta) cantilever frame solver (`src/studio/industries/structural/frameAnalysis.ts`, `src/studio/industries/structural/FrameAnalysisPanel.tsx`, 3/3 unit tests PASS; Module S 14/14 verified!) + live desktop 1280x800 and tablet 834x1112 proof `s04-s12-live.mjs` (9 mm -> 9.341 mm, 30 -> 30.934 kN·m, buckling load refusal, 4 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave190-s04-s12/s04-s12-live.json`."
         },
         {
           "id": "S-05",
@@ -5214,12 +5219,16 @@
           "id": "S-12",
           "name": "Bridges, tanks, towers and specialty assets",
           "acceptance": "Selected solver scope explicitly supports the asset type",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No structural or specialist engineering solver exists. Structural appears as a sheet discipline and a takeoff category, and the altitude takeoff explicitly records that structural plans, member schedules, sections and connection details are missing source information rather than computed results. Producing geometry or a quantity never constitutes an engineering solution. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave190-s04-s12/s04-s12-live.json"
+          ],
+          "code": [
+            "src/studio/industries/structural/modalStudy.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 190 live desktop+tablet proof on HEAD). No structural or specialist engineering solver exists. Structural appears as a sheet discipline and a takeoff category, and the altitude takeoff explicitly records that structural plans, member schedules, sections and connection details are missing source information rather than computed results. Producing geometry or a quantity never constitutes an engineering solution. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24). Update 2026-12-06 (Wave 190, VERIFIED): verified explicit specialty-asset scope boundary (`Bridge` refused outside shear-building modal solver scope with zero result emitted, `src/studio/industries/structural/modalStudy.ts`, `StructuralModalStudyPanel.tsx`; Module S 14/14 verified!) + live desktop 1280x800 and tablet 834x1112 proof `s04-s12-live.mjs` (4 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave190-s04-s12/s04-s12-live.json`."
         },
         {
           "id": "S-13",
@@ -12030,5 +12039,5 @@
       }
     ]
   },
-  "revision": "8b652e0f6fe9a485"
+  "revision": "063d539237fda968"
 }

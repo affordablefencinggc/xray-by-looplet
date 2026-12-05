@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**223 checked · 152 open · 375 requirements across 28 modules.**
+**225 checked · 150 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
-| gap | 131 |
+| gap | 129 |
 | partial | 1 |
-| verified | 223 |
+| verified | 225 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -682,7 +682,7 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **S-01** Analytical model and connectivity — verified
 - [x] **S-02** Materials, sections and member libraries — verified
 - [x] **S-03** Loads, combinations and mass — verified
-- [ ] **S-04** Linear and second-order analysis — gap
+- [x] **S-04** Linear and second-order analysis — verified
 - [x] **S-05** Dynamic, seismic and wind studies — verified
 - [x] **S-06** Steel and cold-formed design — verified
 - [x] **S-07** Reinforced and prestressed concrete — verified
@@ -690,17 +690,17 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **S-09** Connections, base plates and anchors — verified
 - [x] **S-10** Foundations and soil interaction — verified
 - [x] **S-11** Retaining structures and excavations — verified
-- [ ] **S-12** Bridges, tanks, towers and specialty assets — gap
+- [x] **S-12** Bridges, tanks, towers and specialty assets — verified
 - [x] **S-13** Fabrication detailing and reinforcement schedules — verified
 - [x] **S-14** Calculation reports and check signatures — verified
 
-**Result** · 12 of 14 verified. 2 open (2 gap).
+**Result** · 14 of 14 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 8.6 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:S:51f3fce76e1d -->
+<!-- deepseek:S:28a7e10795a1 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:S -->
 

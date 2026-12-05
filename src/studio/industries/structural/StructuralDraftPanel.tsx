@@ -4,6 +4,7 @@ import { STRUCTURAL_SCOPE_RULE } from "./structuralPolicy.ts";
 import { StructuralDraftResult } from "./StructuralDraftResult.tsx";
 import { StructuralCalculationRecord, StructuralCheckBox } from "./StructuralCalculationRecord.tsx";
 import { StructuralModalStudyPanel } from "./StructuralModalStudyPanel.tsx";
+import { FrameAnalysisPanel } from "./FrameAnalysisPanel.tsx";
 import { createEmptyModalStudyForm } from "./modalStudy.ts";
 import { SteelMemberCheckPanel } from "./SteelMemberCheckPanel.tsx";
 import { createEmptySteelMemberCheckForm } from "./steelMemberCheck.ts";
@@ -65,6 +66,7 @@ export function StructuralDraftPanel({ value, onChange, disabled, projectId, pro
         <option value="load-contributions">Applied loads and model mass</option>
         <option value="bar-drawing">Bar schedule and issued drawing</option>
         <option value="modal">Dynamic modal study</option>
+        <option value="frame-analysis">Linear and second-order frame analysis</option>
         <option value="steel">Steel and cold-formed member checks</option>
         <option value="concrete">Reinforced and prestressed concrete</option>
         <option value="materials">Timber, masonry and composite methods</option>
@@ -86,6 +88,7 @@ export function StructuralDraftPanel({ value, onChange, disabled, projectId, pro
       projectId={projectId} projectRecords={projectRecords} projectSources={projectSources} disabled={disabled} />}
     {study === "modal" && <StructuralModalStudyPanel value={value.modalStudy ?? createEmptyModalStudyForm()}
       onChange={modalStudy => onChange({ ...value, modalStudy })} disabled={disabled} />}
+    {study === "frame-analysis" && <FrameAnalysisPanel disabled={disabled} />}
     {study === "steel" && <SteelMemberCheckPanel value={value.steelMemberCheck ?? createEmptySteelMemberCheckForm()}
       onChange={steelMemberCheck => onChange({ ...value, steelMemberCheck })} disabled={disabled} />}
     {study === "concrete" && <ConcreteMemberCheckPanel value={value.concreteMember ?? createEmptyConcreteMemberDraft()}

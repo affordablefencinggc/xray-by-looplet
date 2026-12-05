@@ -1,0 +1,106 @@
+{
+  "schema": "xray.wave190.s04-s12-live/v1",
+  "rows": [
+    "S-04",
+    "S-12"
+  ],
+  "baseUrl": "http://127.0.0.1:8129/",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "startedAt": "2026-12-05T17:52:45.105Z",
+  "commit": "22d5670ccea7aedda5d4ba4494fd341143e43ab6",
+  "branch": "feature/p09-local-queue-dec04",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "S-04-exact-p-delta-results",
+          "pass": true
+        },
+        {
+          "id": "S-04-buckling-refusal",
+          "pass": true
+        },
+        {
+          "id": "S-12-bridge-explicitly-refused",
+          "pass": true
+        },
+        {
+          "id": "no-horizontal-overflow",
+          "pass": true,
+          "overflowPx": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-s04-frame-analysis.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 116276,
+          "sha256": "43c4d640fec099d9a99660508c502ac613c8d9d7bc413bc55bea9bc479504065",
+          "caption": "S-04: 1st-order & 2nd-order P-Delta frame results (9 mm -> 9.341 mm, 30 -> 30.934 kN·m)"
+        },
+        {
+          "file": "runs/desktop-1280x800/02-s12-specialty-asset-scope-refusal.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 111590,
+          "sha256": "87806d59fe2d9120dc74035e6410bf1350f89995522cf6df834b389ccdcb50ef",
+          "caption": "S-12: Specialty asset Bridge explicitly refused outside solver scope"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "S-04-exact-p-delta-results",
+          "pass": true
+        },
+        {
+          "id": "S-04-buckling-refusal",
+          "pass": true
+        },
+        {
+          "id": "S-12-bridge-explicitly-refused",
+          "pass": true
+        },
+        {
+          "id": "no-horizontal-overflow",
+          "pass": true,
+          "overflowPx": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-s04-frame-analysis.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 67720,
+          "sha256": "14e759324ba4f53f0de5e7738c3f32613ec0e656e8b9c8156205afd92f142984",
+          "caption": "S-04: 1st-order & 2nd-order P-Delta frame results (9 mm -> 9.341 mm, 30 -> 30.934 kN·m)"
+        },
+        {
+          "file": "runs/tablet-834x1112/02-s12-specialty-asset-scope-refusal.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 56620,
+          "sha256": "ace4c50abe9dc866fece489a23d6893f808a4273e03d4c414503774d01570715",
+          "caption": "S-12: Specialty asset Bridge explicitly refused outside solver scope"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "finishedAt": "2026-12-05T17:53:09.409Z"
+}
