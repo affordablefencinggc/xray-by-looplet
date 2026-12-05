@@ -8,7 +8,7 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 
 ## Overall review · 4 December 2026
 
-**117 of 375 requirements verified (31.2%).** The 258 open rows comprise 92 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15) and E (15/15) are 100% verified, T has 13 of 15, R has 12 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
+**119 of 375 requirements verified (31.7%).** The 256 open rows comprise 90 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15) and E (15/15) are 100% verified, R has 13 of 14, T has 13 of 15, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
 
 - **P-09** proved shared credit limits, duplicate-request blocking after restart and preservation of outstanding holds. The repair added 18 suites, bringing registration to 645. Local candidate `f41198539` passed 6,649 tests with zero failures and one skip. Patch delivery was `7c89423e9`. The integration chief’s shared rerun, cross-tenant credit authorization, native credential storage and live billing reconciliation remain open. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json) · [Budget evidence](proof/growth/2026-12-04-p09-provider-budget/steps/P-09.md)
 - **P-10** has three planned diagnostic cases. All three await execution. [Planner handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**117 checked · 258 open · 375 requirements across 28 modules.**
+**119 checked · 256 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
 | gap | 146 |
-| partial | 92 |
-| verified | 117 |
+| partial | 90 |
+| verified | 119 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -305,7 +305,7 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **F-03** Submittals and shop drawing review — verified
 - [x] **F-04** Daily site reports — verified
 - [x] **F-05** Tasks and punch lists — verified
-- [ ] **F-06** Inspection and test plans — partial
+- [x] **F-06** Inspection and test plans — verified
 - [ ] **F-07** Photos, videos and geolocation — partial
 - [x] **F-08** Field markups and as-built capture — verified
 - [x] **F-09** Delivery docket and receiving — verified
@@ -315,13 +315,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **F-13** Progress quantities and claims — partial
 - [ ] **F-14** Offline synchronization conflicts — partial
 
-**Result** · 8 of 14 verified. 6 open (6 partial).
+**Result** · 9 of 14 verified. 5 open (5 partial).
 
 <br>
 
-**Verified coverage** · 5.7 / 10
+**Verified coverage** · 6.4 / 10
 
-<!-- deepseek:F:262be97371dc -->
+<!-- deepseek:F:9a6d631b0d77 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:F -->
 
@@ -660,18 +660,18 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **R-08** Viewpoint snapshots — verified
 - [x] **R-09** Measurement in 3D — verified
 - [x] **R-10** Markups and threaded issues — verified
-- [ ] **R-11** Design options and comparisons — partial
+- [x] **R-11** Design options and comparisons — verified
 - [x] **R-12** Federated model coordination — verified
 - [x] **R-13** Client presentations and approval — verified
 - [x] **R-14** Image/video export and accessibility — verified
 
-**Result** · 12 of 14 verified. 2 open (2 partial).
+**Result** · 13 of 14 verified. 1 open (1 partial).
 
 <br>
 
-**Verified coverage** · 8.6 / 10
+**Verified coverage** · 9.3 / 10
 
-<!-- deepseek:R:61b82fddaca4 -->
+<!-- deepseek:R:d72ca6f4c877 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:R -->
 
