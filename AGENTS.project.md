@@ -58,3 +58,11 @@ Local product tests, browser proof and app execution are authorized while DANS1 
 - Never package a customer's uploaded plan, identifiable address/site data, or derived model as an app demo/sample, public asset, public coverage catalogue, or investor screenshot.
 - Keep project-selected plans and derived geometry bound to that project. Never display a different project's saved model as a fallback when the active project has no model.
 - Use synthetic or explicitly approved public fixtures for demos and regression tests. Keep private QA evidence out of public/browser-served folders.
+
+## Standing security order: malware, GitHub pushes, and zero unapproved package downloads (Daniel, 2026-12-05)
+
+Supersedes any earlier clause allowing automatic `git push` (including the 2026-09-20 staged-checkpoint push rule above) or unapproved `npm ci`. Full reference: `C:/repos/xray-coordination/SECURITY-HANDOVER-2026-12-05.md` and `CLAUDE.md`.
+
+1. **NO package downloads or installs without Daniel's explicit approval:** Never run `npm install`/`i`/`ci`/`add`/`update`, `pnpm`/`yarn`/`bun` installs, bare `npx` (use local `./node_modules/.bin/<tool>` or `npx --no-install` only), `pip install`/`download`, `uv`/`uvx`, `cargo install`/`fetch`/`update`, `go install`, `deno cache`, `playwright install`, browser binary downloads, or `curl | sh` / `irm | iex`, and never edit `package.json`, `package-lock.json`, `engine/python/requirements.txt`, or `Cargo.*` to add/bump dependencies without Daniel's explicit yes.
+2. **NO `git push` to GitHub without Daniel's explicit word `push` + pre-push audit:** Commit locally on feature branches only. Before pushing to GitHub, run `node scripts/check-banned-dependencies.mjs`, `node scripts/check-build-bootstrap-integrity.mjs`, inspect the full diff of touched config/lockfile/script/workflow files, and confirm zero `.env*`, secrets, `node_modules/`, or unexpected binaries.
+3. **Explicit staging only:** Never `git add -A` or `git add .`; stage explicit reviewed paths only.
