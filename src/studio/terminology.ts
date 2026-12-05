@@ -1,5 +1,5 @@
 export const TERMINOLOGY_STORAGE_KEY = "xray.terminology.v1";
-export const TERMINOLOGY_CHANGED_EVENT = "xray:terminology";
+export const TERMINOLOGY_CHANGED_EVENT = "xray.terminology.changed";
 
 export type TerminologyProfileId =
   | "standard"
