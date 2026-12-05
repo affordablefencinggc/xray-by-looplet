@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**180 checked · 195 open · 375 requirements across 28 modules.**
+**200 checked · 175 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
 | gap | 146 |
-| partial | 29 |
-| verified | 180 |
+| partial | 9 |
+| verified | 200 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -393,22 +393,22 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **I-04** BCF issue exchange — verified
 - [x] **I-05** LandXML and civil exchange — verified
 - [ ] **I-06** STEP, IGES and manufacturing exchange — gap
-- [ ] **I-07** Point-cloud and GIS formats — partial
+- [x] **I-07** Point-cloud and GIS formats — verified
 - [x] **I-08** PDF, image and vector export — verified
 - [x] **I-09** Spreadsheet and tabular export — verified
 - [x] **I-10** Referenced file management — verified
 - [ ] **I-11** Connector authentication — dependency-blocked
 - [ ] **I-12** Versioned API and webhooks — gap
-- [ ] **I-13** Import preview and cancellation — partial
+- [x] **I-13** Import preview and cancellation — verified
 - [x] **I-14** Compatibility and loss reports — verified
 
-**Result** · 8 of 14 verified. 6 open (1 dependency-blocked, 2 gap, 3 partial).
+**Result** · 10 of 14 verified. 4 open (1 dependency-blocked, 2 gap, 1 partial).
 
 <br>
 
-**Verified coverage** · 5.7 / 10
+**Verified coverage** · 7.1 / 10
 
-<!-- deepseek:I:239d58f8373f -->
+<!-- deepseek:I:508a893a5a4d -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:I -->
 
@@ -536,24 +536,24 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **N-02** Electrical load schedules — verified
 - [x] **N-03** Cable sizing and voltage drop — verified
 - [x] **N-04** Protection and fault coordination — verified
-- [ ] **N-05** Lighting layout and calculations — partial
+- [x] **N-05** Lighting layout and calculations — verified
 - [x] **N-06** Earthing and lightning protection — verified
 - [x] **N-07** Panel and switchboard schedules — verified
-- [ ] **N-08** Cable tray and containment routes — partial
-- [ ] **N-09** Controls, PLC and I/O schedules — partial
-- [ ] **N-10** Telecommunications and fibre — partial
-- [ ] **N-11** Security, CCTV and access systems — partial
-- [ ] **N-12** Solar, batteries and EV charging — partial
-- [ ] **N-13** Instrumentation and loop diagrams — partial
+- [x] **N-08** Cable tray and containment routes — verified
+- [x] **N-09** Controls, PLC and I/O schedules — verified
+- [x] **N-10** Telecommunications and fibre — verified
+- [x] **N-11** Security, CCTV and access systems — verified
+- [x] **N-12** Solar, batteries and EV charging — verified
+- [x] **N-13** Instrumentation and loop diagrams — verified
 - [x] **N-14** Testing and electrical handover — verified
 
-**Result** · 7 of 14 verified. 7 open (7 partial).
+**Result** · 14 of 14 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 5.0 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:N:ef4ddfadda85 -->
+<!-- deepseek:N:35482e13777c -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:N -->
 
@@ -591,29 +591,29 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 ### P — Procurement, products and pricing research
 
 - [ ] **P-01** User-initiated Firecrawl search — dependency-blocked
-- [ ] **P-02** Supplier and regional filters — partial
+- [x] **P-02** Supplier and regional filters — verified
 - [ ] **P-03** Structured product extraction — dependency-blocked
 - [x] **P-04** Variant and product matching — verified
 - [x] **P-05** Price basis and availability — verified
 - [x] **P-06** Missing and quoted-only prices — verified
-- [ ] **P-07** Price freshness and provenance — partial
-- [ ] **P-08** Review before rate application — partial
-- [ ] **P-09** Provider budgets and credentials — partial
-- [ ] **P-10** Search cancellation and retry — partial
+- [x] **P-07** Price freshness and provenance — verified
+- [x] **P-08** Review before rate application — verified
+- [x] **P-09** Provider budgets and credentials — verified
+- [x] **P-10** Search cancellation and retry — verified
 - [x] **P-11** RFQ preparation and comparisons — verified
-- [ ] **P-12** Purchase orders and approvals — partial
+- [x] **P-12** Purchase orders and approvals — verified
 - [x] **P-13** Lead times, alternates and substitutions — verified
 - [x] **P-14** Receiving, returns and reconciliation — verified
 
-**Result** · 6 of 14 verified. 8 open (2 dependency-blocked, 6 partial).
+**Result** · 12 of 14 verified. 2 open (2 dependency-blocked).
 
 **Work recorded** · P-09 Windows credential rotation and pre-reservation tenant auth (51/51 tests), P-10 three-case response-body cancellation/retry fix (14/14 tests), P-06 quoted-only imported/typed price-book rates (86/86 tests), P-08/P-07 review-before-apply with URL/timestamp/currency provenance (48/48 tests), and P-13 approved-alternative PO carry-through + rejection log (17/17 tests) all passed locally. [P-09](proof/growth/2026-12-05-p09-tenant-auth/steps/P-09.md) · [P-10](proof/growth/2026-12-04-p10-response-body-cancel/steps/P-10.md) · [P-06](proof/growth/2026-12-05-p06-quoted-only-rates/steps/P-06.md) · [P-08](proof/growth/2026-12-05-p08-review-before-apply/steps/P-08.md) · [P-13](proof/growth/2026-12-05-p13-alternates-po/steps/P-13.md)
 
 <br>
 
-**Verified coverage** · 4.3 / 10
+**Verified coverage** · 8.6 / 10
 
-<!-- deepseek:P:d41e9e7cdf23 -->
+<!-- deepseek:P:5e4dfe281339 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:P -->
 
@@ -622,7 +622,7 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 ### Q — Quality, checking, compliance and proof
 
 - [x] **Q-01** Requirement-to-evidence traceability — verified
-- [ ] **Q-02** Smoke tests per delivered change — partial
+- [x] **Q-02** Smoke tests per delivered change — verified
 - [x] **Q-03** Screenshot and code-diff proof — verified
 - [x] **Q-04** Model geometry validation — verified
 - [x] **Q-05** Information requirement checking — verified
@@ -636,13 +636,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **Q-13** Release and installed-app verification — failed
 - [x] **Q-14** Honest capability states — verified
 
-**Result** · 10 of 14 verified. 4 open (1 failed, 2 gap, 1 partial).
+**Result** · 11 of 14 verified. 3 open (1 failed, 2 gap).
 
 <br>
 
-**Verified coverage** · 7.1 / 10
+**Verified coverage** · 7.9 / 10
 
-<!-- deepseek:Q:8b7ee2586408 -->
+<!-- deepseek:Q:6d87a03f1a4b -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:Q -->
 
@@ -679,9 +679,9 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 ### S — Structural and specialist engineering
 
-- [ ] **S-01** Analytical model and connectivity — partial
+- [x] **S-01** Analytical model and connectivity — verified
 - [x] **S-02** Materials, sections and member libraries — verified
-- [ ] **S-03** Loads, combinations and mass — partial
+- [x] **S-03** Loads, combinations and mass — verified
 - [ ] **S-04** Linear and second-order analysis — gap
 - [ ] **S-05** Dynamic, seismic and wind studies — gap
 - [ ] **S-06** Steel and cold-formed design — gap
@@ -691,16 +691,16 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **S-10** Foundations and soil interaction — gap
 - [ ] **S-11** Retaining structures and excavations — gap
 - [ ] **S-12** Bridges, tanks, towers and specialty assets — gap
-- [ ] **S-13** Fabrication detailing and reinforcement schedules — partial
+- [x] **S-13** Fabrication detailing and reinforcement schedules — verified
 - [x] **S-14** Calculation reports and check signatures — verified
 
-**Result** · 2 of 14 verified. 12 open (9 gap, 3 partial).
+**Result** · 5 of 14 verified. 9 open (9 gap).
 
 <br>
 
-**Verified coverage** · 1.4 / 10
+**Verified coverage** · 3.6 / 10
 
-<!-- deepseek:S:69c8ce225b76 -->
+<!-- deepseek:S:079c91915d48 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:S -->
 
@@ -776,19 +776,19 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **V-07** Download links and expiry — dependency-blocked
 - [ ] **V-08** Assignments and notifications — gap
 - [ ] **V-09** Comments and review decisions — gap
-- [ ] **V-10** Checkout/reservation and live collaboration — partial
+- [x] **V-10** Checkout/reservation and live collaboration — verified
 - [ ] **V-11** Merge and conflict review — gap
 - [ ] **V-12** Approval stages and issued status — gap
 - [ ] **V-13** External consultant exchanges — gap
 - [ ] **V-14** Organization boundaries and activity logs — dependency-blocked
 
-**Result** · 2 of 14 verified. 12 open (4 dependency-blocked, 7 gap, 1 partial).
+**Result** · 3 of 14 verified. 11 open (4 dependency-blocked, 7 gap).
 
 <br>
 
-**Verified coverage** · 1.4 / 10
+**Verified coverage** · 2.1 / 10
 
-<!-- deepseek:V:9fbb03617dd9 -->
+<!-- deepseek:V:28222884e90b -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:V -->
 

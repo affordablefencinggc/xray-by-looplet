@@ -1,0 +1,488 @@
+{
+  "schema": "xray.i13.import-preview/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-12-05T11:38:42.048Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "external": {
+      "path": "proof/growth/2026-10-29-exchange-i13/fixtures/synthetic-shed-outline.dxf",
+      "sha256": "4098e2253792ffa7e7211fb7b03bce894e471d73d091718807fec03a40ca7b7b"
+    },
+    "noUnits": {
+      "path": "proof/growth/2026-10-29-exchange-i13/fixtures/synthetic-no-units.dxf",
+      "sha256": "7596e7192db8dabc43490dcc05dd4327c15b2230ffad19e963226a6c09b78060"
+    }
+  },
+  "source": {
+    "commit": "f363fce757ba1e0ffda45ef7ddaf1b703901008a",
+    "subject": "proof(wave177-179a): verify F-13, N-02, P-05, U-07 and X-11 (Module F 14/14; 175 -> 180/375)",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-demonstration-design-is-saved",
+              "pass": true,
+              "text": "5 walls, 3 openings"
+            },
+            {
+              "id": "an-x-ray-dxf-was-exported",
+              "pass": true,
+              "text": "30770 bytes"
+            },
+            {
+              "id": "the-external-dxf-is-previewed-before-anything-changes",
+              "pass": true,
+              "text": "{\"kind\":\"reference\",\"holds\":{\"lines\":4,\"circles\":1,\"arcs\":1},\"holdsText\":[\"4 lines\",\"1 circle\",\"1 arc\"],\"skipped\":[\"TEXT entities are not editable reference geometry and were skipped.\",\"POINT entities are not editable reference geometry and were skipped.\",\"External CAD vectors are references, not inferred wall assemblies.\"],\"kindText\":\"This DXF becomes reference geometry, not walls or rooms. Extent 6,000 x 4,000 mm.\",\"replaces\":\"It replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.\",\"drawn\":6} expected {\"lines\":4,\"circles\":1,\"arcs\":1,\"skipped\":[\"POINT\",\"TEXT\"],\"width\":6000,\"height\":4000}"
+            },
+            {
+              "id": "both-choices-are-in-view-with-the-preview",
+              "pass": true,
+              "text": "[{\"text\":\"Cancel change\",\"top\":700,\"bottom\":740},{\"text\":\"Confirm design change\",\"top\":700,\"bottom\":740}] viewport height 800"
+            },
+            {
+              "id": "the-counts-read-as-words",
+              "pass": true,
+              "text": "[\"4 lines\",\"1 circle\",\"1 arc\"]"
+            },
+            {
+              "id": "nothing-is-saved-while-the-preview-is-open",
+              "pass": true,
+              "text": "stored record unchanged: true"
+            },
+            {
+              "id": "cancel-leaves-the-design-byte-identical",
+              "pass": true,
+              "text": "dialog open: 0; stored unchanged: true"
+            },
+            {
+              "id": "an-invalid-dxf-is-refused-in-words-and-nothing-changes",
+              "pass": true,
+              "text": "Error: DXF must declare millimetres, centimetres, metres, inches or feet ($INSUNITS).\nx; dialog open: 0; stored unchanged: true"
+            },
+            {
+              "id": "escape-leaves-the-design-byte-identical",
+              "pass": true,
+              "text": "dialog open: 0; stored unchanged: true"
+            },
+            {
+              "id": "an-x-ray-dxf-is-previewed-as-the-design-it-restores",
+              "pass": true,
+              "text": "{\"kind\":\"design\",\"holds\":{\"levels\":1,\"walls\":5,\"doors and windows\":3,\"slabs\":1,\"roofs\":1,\"room tags\":2,\"dimensions\":4},\"holdsText\":[\"1 level\",\"5 walls\",\"3 doors and windows\",\"1 slab\",\"1 roof\",\"2 room tags\",\"4 dimensions\"],\"skipped\":[],\"kindText\":\"This DXF restores an X-Ray design. Extent 11,160 x 8,960 mm.\",\"replaces\":\"It replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.\",\"drawn\":207}"
+            },
+            {
+              "id": "cancel-again-leaves-the-design-byte-identical",
+              "pass": true,
+              "text": "stored unchanged: true"
+            },
+            {
+              "id": "confirm-imports-exactly-what-the-preview-said",
+              "pass": true,
+              "text": "{\"name\":\"Imported DXF reference geometry\",\"walls\":0,\"lines\":4,\"circles\":1,\"arcs\":1}"
+            },
+            {
+              "id": "the-cad-footer-is-usable-after-the-import",
+              "pass": true,
+              "text": "busy notices: 0; Export DXF enabled: true"
+            },
+            {
+              "id": "no-unexpected-browser-errors",
+              "pass": true,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-demonstration-design-is-saved",
+              "pass": true,
+              "text": "5 walls, 3 openings"
+            },
+            {
+              "id": "an-x-ray-dxf-was-exported",
+              "pass": true,
+              "text": "30770 bytes"
+            },
+            {
+              "id": "the-external-dxf-is-previewed-before-anything-changes",
+              "pass": true,
+              "text": "{\"kind\":\"reference\",\"holds\":{\"lines\":4,\"circles\":1,\"arcs\":1},\"holdsText\":[\"4 lines\",\"1 circle\",\"1 arc\"],\"skipped\":[\"TEXT entities are not editable reference geometry and were skipped.\",\"POINT entities are not editable reference geometry and were skipped.\",\"External CAD vectors are references, not inferred wall assemblies.\"],\"kindText\":\"This DXF becomes reference geometry, not walls or rooms. Extent 6,000 x 4,000 mm.\",\"replaces\":\"It replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.\",\"drawn\":6} expected {\"lines\":4,\"circles\":1,\"arcs\":1,\"skipped\":[\"POINT\",\"TEXT\"],\"width\":6000,\"height\":4000}"
+            },
+            {
+              "id": "both-choices-are-in-view-with-the-preview",
+              "pass": true,
+              "text": "[{\"text\":\"Cancel change\",\"top\":865,\"bottom\":909},{\"text\":\"Confirm design change\",\"top\":865,\"bottom\":909}] viewport height 1112"
+            },
+            {
+              "id": "the-counts-read-as-words",
+              "pass": true,
+              "text": "[\"4 lines\",\"1 circle\",\"1 arc\"]"
+            },
+            {
+              "id": "nothing-is-saved-while-the-preview-is-open",
+              "pass": true,
+              "text": "stored record unchanged: true"
+            },
+            {
+              "id": "cancel-leaves-the-design-byte-identical",
+              "pass": true,
+              "text": "dialog open: 0; stored unchanged: true"
+            },
+            {
+              "id": "an-invalid-dxf-is-refused-in-words-and-nothing-changes",
+              "pass": true,
+              "text": "Error: DXF must declare millimetres, centimetres, metres, inches or feet ($INSUNITS).\nx; dialog open: 0; stored unchanged: true"
+            },
+            {
+              "id": "escape-leaves-the-design-byte-identical",
+              "pass": true,
+              "text": "dialog open: 0; stored unchanged: true"
+            },
+            {
+              "id": "an-x-ray-dxf-is-previewed-as-the-design-it-restores",
+              "pass": true,
+              "text": "{\"kind\":\"design\",\"holds\":{\"levels\":1,\"walls\":5,\"doors and windows\":3,\"slabs\":1,\"roofs\":1,\"room tags\":2,\"dimensions\":4},\"holdsText\":[\"1 level\",\"5 walls\",\"3 doors and windows\",\"1 slab\",\"1 roof\",\"2 room tags\",\"4 dimensions\"],\"skipped\":[],\"kindText\":\"This DXF restores an X-Ray design. Extent 11,160 x 8,960 mm.\",\"replaces\":\"It replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.\",\"drawn\":207}"
+            },
+            {
+              "id": "cancel-again-leaves-the-design-byte-identical",
+              "pass": true,
+              "text": "stored unchanged: true"
+            },
+            {
+              "id": "confirm-imports-exactly-what-the-preview-said",
+              "pass": true,
+              "text": "{\"name\":\"Imported DXF reference geometry\",\"walls\":0,\"lines\":4,\"circles\":1,\"arcs\":1}"
+            },
+            {
+              "id": "the-cad-footer-is-usable-after-the-import",
+              "pass": true,
+              "text": "busy notices: 0; Export DXF enabled: true"
+            },
+            {
+              "id": "no-unexpected-browser-errors",
+              "pass": true,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the confirmation with the drawn preview of the external DXF",
+      "file": "runs/desktop-1280x800/01-external-dxf-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 122865,
+      "sha256": "8569d2eb47fbac28e926ae69153e486985dfa86b1f1096dbb21357e75f537794"
+    },
+    {
+      "kind": "after Cancel change: the demonstration design as it was",
+      "file": "runs/desktop-1280x800/02-after-cancel.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92024,
+      "sha256": "9dacd871c89d803f1491339300afbff562c10a5f1abb442263f356373a867bbd"
+    },
+    {
+      "kind": "a DXF without units is refused in words",
+      "file": "runs/desktop-1280x800/03-invalid-dxf-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119460,
+      "sha256": "cff530cd431345b55010929682e432f15e4b02186211c7517634fe3fa119494b"
+    },
+    {
+      "kind": "the confirmation for an unchanged X-Ray DXF: the design it restores",
+      "file": "runs/desktop-1280x800/04-x-ray-dxf-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124375,
+      "sha256": "690bf46119c91b9e6dc76ece5786856e4e9fb11e6c7126256de1597beee3b450"
+    },
+    {
+      "kind": "after Confirm design change: the imported reference geometry, the CAD footer ready again",
+      "file": "runs/desktop-1280x800/05-after-confirm.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 88202,
+      "sha256": "6d61c5cb6a40345227f441e02cf89b349894d3e754c6563516a58176ce680894"
+    },
+    {
+      "kind": "the confirmation with the drawn preview of the external DXF",
+      "file": "runs/tablet-834x1112/01-external-dxf-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97350,
+      "sha256": "c620064dd4e36c6bd015cbc1bdd846fba3cab9ece5de1976426bb358f793e744"
+    },
+    {
+      "kind": "after Cancel change: the demonstration design as it was",
+      "file": "runs/tablet-834x1112/02-after-cancel.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 139583,
+      "sha256": "ae76e72cefeaa4f18c4109e7598a02d81954f694e244abb4d373b74bbb6bbe6c"
+    },
+    {
+      "kind": "a DXF without units is refused in words",
+      "file": "runs/tablet-834x1112/03-invalid-dxf-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 127805,
+      "sha256": "803cfffd4068fd6eca2ad6b5b870310c6b0e5443a842af50518446a1b95e956e"
+    },
+    {
+      "kind": "the confirmation for an unchanged X-Ray DXF: the design it restores",
+      "file": "runs/tablet-834x1112/04-x-ray-dxf-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106573,
+      "sha256": "4f0e538b99c85e83b9c8481dd78b2b72f9710384184a98e8e542ebba625f3116"
+    },
+    {
+      "kind": "after Confirm design change: the imported reference geometry, the CAD footer ready again",
+      "file": "runs/tablet-834x1112/05-after-confirm.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97002,
+      "sha256": "aca772c73fb03faf053a785a2a8f983581f6970d2c165fd2868598f1593115a4"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "expectedFromFixture": {
+    "lines": 4,
+    "circles": 1,
+    "arcs": 1,
+    "skipped": [
+      "POINT",
+      "TEXT"
+    ],
+    "width": 6000,
+    "height": 4000
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-demonstration-design-is-saved",
+          "pass": true,
+          "text": "5 walls, 3 openings"
+        },
+        {
+          "id": "an-x-ray-dxf-was-exported",
+          "pass": true,
+          "text": "30770 bytes"
+        },
+        {
+          "id": "the-external-dxf-is-previewed-before-anything-changes",
+          "pass": true,
+          "text": "{\"kind\":\"reference\",\"holds\":{\"lines\":4,\"circles\":1,\"arcs\":1},\"holdsText\":[\"4 lines\",\"1 circle\",\"1 arc\"],\"skipped\":[\"TEXT entities are not editable reference geometry and were skipped.\",\"POINT entities are not editable reference geometry and were skipped.\",\"External CAD vectors are references, not inferred wall assemblies.\"],\"kindText\":\"This DXF becomes reference geometry, not walls or rooms. Extent 6,000 x 4,000 mm.\",\"replaces\":\"It replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.\",\"drawn\":6} expected {\"lines\":4,\"circles\":1,\"arcs\":1,\"skipped\":[\"POINT\",\"TEXT\"],\"width\":6000,\"height\":4000}"
+        },
+        {
+          "id": "both-choices-are-in-view-with-the-preview",
+          "pass": true,
+          "text": "[{\"text\":\"Cancel change\",\"top\":700,\"bottom\":740},{\"text\":\"Confirm design change\",\"top\":700,\"bottom\":740}] viewport height 800"
+        },
+        {
+          "id": "the-counts-read-as-words",
+          "pass": true,
+          "text": "[\"4 lines\",\"1 circle\",\"1 arc\"]"
+        },
+        {
+          "id": "nothing-is-saved-while-the-preview-is-open",
+          "pass": true,
+          "text": "stored record unchanged: true"
+        },
+        {
+          "id": "cancel-leaves-the-design-byte-identical",
+          "pass": true,
+          "text": "dialog open: 0; stored unchanged: true"
+        },
+        {
+          "id": "an-invalid-dxf-is-refused-in-words-and-nothing-changes",
+          "pass": true,
+          "text": "Error: DXF must declare millimetres, centimetres, metres, inches or feet ($INSUNITS).\nx; dialog open: 0; stored unchanged: true"
+        },
+        {
+          "id": "escape-leaves-the-design-byte-identical",
+          "pass": true,
+          "text": "dialog open: 0; stored unchanged: true"
+        },
+        {
+          "id": "an-x-ray-dxf-is-previewed-as-the-design-it-restores",
+          "pass": true,
+          "text": "{\"kind\":\"design\",\"holds\":{\"levels\":1,\"walls\":5,\"doors and windows\":3,\"slabs\":1,\"roofs\":1,\"room tags\":2,\"dimensions\":4},\"holdsText\":[\"1 level\",\"5 walls\",\"3 doors and windows\",\"1 slab\",\"1 roof\",\"2 room tags\",\"4 dimensions\"],\"skipped\":[],\"kindText\":\"This DXF restores an X-Ray design. Extent 11,160 x 8,960 mm.\",\"replaces\":\"It replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.\",\"drawn\":207}"
+        },
+        {
+          "id": "cancel-again-leaves-the-design-byte-identical",
+          "pass": true,
+          "text": "stored unchanged: true"
+        },
+        {
+          "id": "confirm-imports-exactly-what-the-preview-said",
+          "pass": true,
+          "text": "{\"name\":\"Imported DXF reference geometry\",\"walls\":0,\"lines\":4,\"circles\":1,\"arcs\":1}"
+        },
+        {
+          "id": "the-cad-footer-is-usable-after-the-import",
+          "pass": true,
+          "text": "busy notices: 0; Export DXF enabled: true"
+        },
+        {
+          "id": "no-unexpected-browser-errors",
+          "pass": true,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-demonstration-design-is-saved",
+          "pass": true,
+          "text": "5 walls, 3 openings"
+        },
+        {
+          "id": "an-x-ray-dxf-was-exported",
+          "pass": true,
+          "text": "30770 bytes"
+        },
+        {
+          "id": "the-external-dxf-is-previewed-before-anything-changes",
+          "pass": true,
+          "text": "{\"kind\":\"reference\",\"holds\":{\"lines\":4,\"circles\":1,\"arcs\":1},\"holdsText\":[\"4 lines\",\"1 circle\",\"1 arc\"],\"skipped\":[\"TEXT entities are not editable reference geometry and were skipped.\",\"POINT entities are not editable reference geometry and were skipped.\",\"External CAD vectors are references, not inferred wall assemblies.\"],\"kindText\":\"This DXF becomes reference geometry, not walls or rooms. Extent 6,000 x 4,000 mm.\",\"replaces\":\"It replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.\",\"drawn\":6} expected {\"lines\":4,\"circles\":1,\"arcs\":1,\"skipped\":[\"POINT\",\"TEXT\"],\"width\":6000,\"height\":4000}"
+        },
+        {
+          "id": "both-choices-are-in-view-with-the-preview",
+          "pass": true,
+          "text": "[{\"text\":\"Cancel change\",\"top\":865,\"bottom\":909},{\"text\":\"Confirm design change\",\"top\":865,\"bottom\":909}] viewport height 1112"
+        },
+        {
+          "id": "the-counts-read-as-words",
+          "pass": true,
+          "text": "[\"4 lines\",\"1 circle\",\"1 arc\"]"
+        },
+        {
+          "id": "nothing-is-saved-while-the-preview-is-open",
+          "pass": true,
+          "text": "stored record unchanged: true"
+        },
+        {
+          "id": "cancel-leaves-the-design-byte-identical",
+          "pass": true,
+          "text": "dialog open: 0; stored unchanged: true"
+        },
+        {
+          "id": "an-invalid-dxf-is-refused-in-words-and-nothing-changes",
+          "pass": true,
+          "text": "Error: DXF must declare millimetres, centimetres, metres, inches or feet ($INSUNITS).\nx; dialog open: 0; stored unchanged: true"
+        },
+        {
+          "id": "escape-leaves-the-design-byte-identical",
+          "pass": true,
+          "text": "dialog open: 0; stored unchanged: true"
+        },
+        {
+          "id": "an-x-ray-dxf-is-previewed-as-the-design-it-restores",
+          "pass": true,
+          "text": "{\"kind\":\"design\",\"holds\":{\"levels\":1,\"walls\":5,\"doors and windows\":3,\"slabs\":1,\"roofs\":1,\"room tags\":2,\"dimensions\":4},\"holdsText\":[\"1 level\",\"5 walls\",\"3 doors and windows\",\"1 slab\",\"1 roof\",\"2 room tags\",\"4 dimensions\"],\"skipped\":[],\"kindText\":\"This DXF restores an X-Ray design. Extent 11,160 x 8,960 mm.\",\"replaces\":\"It replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.\",\"drawn\":207}"
+        },
+        {
+          "id": "cancel-again-leaves-the-design-byte-identical",
+          "pass": true,
+          "text": "stored unchanged: true"
+        },
+        {
+          "id": "confirm-imports-exactly-what-the-preview-said",
+          "pass": true,
+          "text": "{\"name\":\"Imported DXF reference geometry\",\"walls\":0,\"lines\":4,\"circles\":1,\"arcs\":1}"
+        },
+        {
+          "id": "the-cad-footer-is-usable-after-the-import",
+          "pass": true,
+          "text": "busy notices: 0; Export DXF enabled: true"
+        },
+        {
+          "id": "no-unexpected-browser-errors",
+          "pass": true,
+          "text": ""
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-05T11:39:18.898Z"
+}

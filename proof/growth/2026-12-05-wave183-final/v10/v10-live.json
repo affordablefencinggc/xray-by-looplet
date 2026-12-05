@@ -1,0 +1,95 @@
+{
+  "schema": "xray.wave183.v10-concurrent-lock/v1",
+  "row": "V-10",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "startedAt": "2026-12-05T11:55:22.617Z",
+  "commit": "f363fce757ba1e0ffda45ef7ddaf1b703901008a",
+  "branch": "feature/p09-local-queue-dec04",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "tab1-holds-editor-lock",
+          "pass": true
+        },
+        {
+          "id": "tab2-blocked-in-read-only-mode",
+          "pass": true
+        },
+        {
+          "id": "no-horizontal-overflow",
+          "pass": true,
+          "overflowPx": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "v10/runs/desktop-1280x800/01-tab1-active-editor.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 117823,
+          "sha256": "d1bca6efa8aa67d61014938bf28804e293c15c067b7c2ec8e83f8863e94f531d",
+          "caption": "V-10 Tab 1 holds the active project editing lock"
+        },
+        {
+          "file": "v10/runs/desktop-1280x800/02-tab2-read-only-lock.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 23759,
+          "sha256": "f3f5f70ad4cf37237b411c1f517f5431909ee18ef70df1c8620c08fad0c7e713",
+          "caption": "V-10 Tab 2 cleanly enters Read-Only Mode, preventing silent last-writer loss"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "tab1-holds-editor-lock",
+          "pass": true
+        },
+        {
+          "id": "tab2-blocked-in-read-only-mode",
+          "pass": true
+        },
+        {
+          "id": "no-horizontal-overflow",
+          "pass": true,
+          "overflowPx": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "v10/runs/tablet-834x1112/01-tab1-active-editor.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 113708,
+          "sha256": "677bdb1f044a4a6bdcdb0e55fa3d4132d74fcfb7c56871981ec52c51671737ac",
+          "caption": "V-10 Tab 1 holds the active project editing lock"
+        },
+        {
+          "file": "v10/runs/tablet-834x1112/02-tab2-read-only-lock.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 24176,
+          "sha256": "c404aab1047b2b6179fa4dc2b34a46ae7de076ead81c136f6c845a383188ba07",
+          "caption": "V-10 Tab 2 cleanly enters Read-Only Mode, preventing silent last-writer loss"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "finishedAt": "2026-12-05T11:55:39.181Z"
+}

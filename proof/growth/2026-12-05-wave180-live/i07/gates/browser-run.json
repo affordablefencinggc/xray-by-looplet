@@ -1,0 +1,101 @@
+{
+  "ok": true,
+  "url": "http://127.0.0.1:8125/",
+  "browser": "headless Chromium",
+  "viewportRuns": [
+    "1280x800",
+    "834x1112",
+    "390x844"
+  ],
+  "pointerEvents": [
+    "Design navigation",
+    "GeoJSON details",
+    "file chooser",
+    "GeoJSON export"
+  ],
+  "keyboardEvents": [
+    "anchor and insertion values",
+    "review confirmation via Tab and Enter"
+  ],
+  "checks": [
+    {
+      "name": "expected-red: unanchored GeoJSON rejected before confirmation or write",
+      "result": "PASS",
+      "observedError": "Error: GeoJSON needs an explicit X-Ray WGS84 anchor. ×",
+      "objectsAfterRefusal": 0
+    },
+    {
+      "name": "green: pointer file selection, additive preview, keyboard confirmation, one reference line",
+      "result": "PASS",
+      "reviewText": "X-RAY WORKSPACE Review design change Close Add 1 GeoJSON reference line to the current design? Existing project content will be kept. Cancel change Confirm design change",
+      "focusBeforeEnter": "Confirm design change",
+      "importedObjectLabel": "Reference line geojso"
+    },
+    {
+      "name": "saved reference line remains after a full-page reload",
+      "result": "PASS"
+    },
+    {
+      "name": "exported GeoJSON independently reads back to the target-origin millimetre coordinates and is revision logged",
+      "result": "PASS",
+      "localAmm": [
+        499.9999652750331,
+        -250.00005343916533
+      ],
+      "localBmm": [
+        1499.9999852462315,
+        1750.0000422701617
+      ],
+      "exportRevision": 2,
+      "sha256": "40f3d7bb7ecdfcb21306c2e46eefaa1814df67e689f25b029f3b0041df622f43",
+      "bytes": 1046
+    },
+    {
+      "name": "GeoJSON controls fit in desktop, tablet and phone viewports",
+      "result": "PASS",
+      "responsive": [
+        {
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "geometry": {
+            "left": 693,
+            "right": 1253,
+            "width": 560,
+            "viewportWidth": 1280
+          },
+          "capture": "04-ui-1280x800.png"
+        },
+        {
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "geometry": {
+            "left": 247,
+            "right": 807,
+            "width": 560,
+            "viewportWidth": 834
+          },
+          "capture": "04-ui-834x1112.png"
+        },
+        {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "geometry": {
+            "left": 23,
+            "right": 367,
+            "width": 344,
+            "viewportWidth": 390
+          },
+          "capture": "04-ui-390x844.png"
+        }
+      ]
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": []
+}

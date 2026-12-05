@@ -1,0 +1,133 @@
+{
+  "schema": "xray.wave182.pricing-p02-p07-p08-p09-p10/v1",
+  "rows": [
+    "P-02",
+    "P-07",
+    "P-08",
+    "P-09",
+    "P-10"
+  ],
+  "baseUrl": "http://127.0.0.1:8125/",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "startedAt": "2026-12-05T11:48:49.208Z",
+  "commit": "f363fce757ba1e0ffda45ef7ddaf1b703901008a",
+  "branch": "feature/p09-local-queue-dec04",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "P-02-supplier-region-scoping",
+          "pass": true
+        },
+        {
+          "id": "P-07-p08-provenance-and-review-boundary",
+          "pass": true
+        },
+        {
+          "id": "P-09-budget-cap-ui-refusal",
+          "pass": true
+        },
+        {
+          "id": "P-10-cancel-in-flight",
+          "pass": true
+        },
+        {
+          "id": "no-horizontal-overflow",
+          "pass": true,
+          "overflowPx": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-p02-p07-p08-scoped-provenance.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 141026,
+          "sha256": "0cce47e571df4325128790097ff5dc795427139f1686e2bbc7e6dd323d33a9cc",
+          "caption": "P-02/P-07/P-08: AU + Gold Coast + www.bunnings.com.au scoped, 1 off-domain link hidden, price books unchanged"
+        },
+        {
+          "file": "runs/desktop-1280x800/02-p09-budget-refusal.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 122599,
+          "sha256": "ae6fb03b267202b5c76fb16075d23dc2c668eca21ff89c4f7c11704b1e008618",
+          "caption": "P-09: Budget exhausted (HTTP 402 payment-required) cleanly stops without retrying"
+        },
+        {
+          "file": "runs/desktop-1280x800/03-p10-cancel-in-flight.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 121250,
+          "sha256": "0f30ad522d9a75d02eea725d21f9a2e7d088eb1822eeeaebf993e1efce20f73e",
+          "caption": "P-10: Cancelling an in-flight search immediately aborts and discards late responses"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "P-02-supplier-region-scoping",
+          "pass": true
+        },
+        {
+          "id": "P-07-p08-provenance-and-review-boundary",
+          "pass": true
+        },
+        {
+          "id": "P-09-budget-cap-ui-refusal",
+          "pass": true
+        },
+        {
+          "id": "P-10-cancel-in-flight",
+          "pass": true
+        },
+        {
+          "id": "no-horizontal-overflow",
+          "pass": true,
+          "overflowPx": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-p02-p07-p08-scoped-provenance.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 95867,
+          "sha256": "7b6b57886f6b63876da7a74542ce946dbbc1fe37bc2b73bb750f750d9504a31e",
+          "caption": "P-02/P-07/P-08: AU + Gold Coast + www.bunnings.com.au scoped, 1 off-domain link hidden, price books unchanged"
+        },
+        {
+          "file": "runs/tablet-834x1112/02-p09-budget-refusal.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 85446,
+          "sha256": "a1a8d006f82091c40e4a320aa2c7e07e74b765bb1b28709893ab98811aedc3e0",
+          "caption": "P-09: Budget exhausted (HTTP 402 payment-required) cleanly stops without retrying"
+        },
+        {
+          "file": "runs/tablet-834x1112/03-p10-cancel-in-flight.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 84091,
+          "sha256": "97afd2870e9cb8f04c6799ee7ffa1a6464380998a005621578ae6fdf489611e7",
+          "caption": "P-10: Cancelling an in-flight search immediately aborts and discards late responses"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "finishedAt": "2026-12-05T11:49:28.218Z"
+}
