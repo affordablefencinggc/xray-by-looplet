@@ -3,6 +3,8 @@ import { runEngineeringBenchmarks, type BenchmarkSuiteReport } from "./engineeri
 import { ExtensionsPanel } from "./ExtensionsPanel";
 import { ChangeControlPanel } from "./ChangeControlPanel";
 import { KnowledgeLibraryPanel } from "./KnowledgeLibraryPanel";
+import { PhasingLifecyclePanel } from "./PhasingLifecyclePanel";
+import { SetOutSolversPanel } from "./SetOutSolversPanel";
 import {
   cancelBatchJob,
   createEmptyBatchQueue,
@@ -135,6 +137,8 @@ export function AdminVerificationPanel() {
       <ExtensionsPanel />
       <ChangeControlPanel />
       <KnowledgeLibraryPanel />
+      <PhasingLifecyclePanel />
+      <SetOutSolversPanel />
     </div>
   );
 }

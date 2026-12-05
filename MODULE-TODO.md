@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**243 checked · 132 open · 375 requirements across 28 modules.**
+**249 checked · 126 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
-| gap | 111 |
+| gap | 105 |
 | partial | 1 |
-| verified | 243 |
+| verified | 249 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -913,18 +913,18 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 ### SO — Set-out and discrete optimisation
 
 - [x] **SO-01** Modular division and bay set-out — verified
-- [ ] **SO-02** Stock nesting and cut-list packing — gap
-- [ ] **SO-03** Sheet, panel and roll layout — gap
-- [ ] **SO-04** True surface geometric development — gap
-- [ ] **SO-05** Slope set-out and clearance solver — gap
+- [x] **SO-02** Stock nesting and cut-list packing — verified
+- [x] **SO-03** Sheet, panel and roll layout — verified
+- [x] **SO-04** True surface geometric development — verified
+- [x] **SO-05** Slope set-out and clearance solver — verified
 
-**Result** · 1 of 5 verified. 4 open (4 gap).
+**Result** · 5 of 5 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 2.0 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:SO:4f83519dd42c -->
+<!-- deepseek:SO:29eb54dff2f8 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:SO -->
 
@@ -933,16 +933,16 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 ### PH — Phasing, existing fabric and demolition
 
 - [x] **PH-01** Element lifecycle status — verified
-- [ ] **PH-02** Demolition and strip-out scheduling — gap
-- [ ] **PH-03** Existing interface and tie-in matching — gap
+- [x] **PH-02** Demolition and strip-out scheduling — verified
+- [x] **PH-03** Existing interface and tie-in matching — verified
 
-**Result** · 1 of 3 verified. 2 open (2 gap).
+**Result** · 3 of 3 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 3.3 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:PH:8f5f6d5de73a -->
+<!-- deepseek:PH:c495144bccc6 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:PH -->
 

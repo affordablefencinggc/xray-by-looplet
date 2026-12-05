@@ -7273,45 +7273,65 @@
           "id": "SO-02",
           "name": "Stock nesting and cut-list packing",
           "acceptance": "Required lengths pack into orderable stock with reported offcuts and no silent rounding",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-11). No 1D packing solver exists. T-11 stock lengths, packs and wastage is partial and records stock quantities, but does not pack required cuts into orderable increments. Blocks roofing T-2 and fencing material ordering. [section 02]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave194-ph-so/ph-so-live.json"
+          ],
+          "code": [
+            "src/studio/setOutSolvers.ts",
+            "src/studio/SetOutSolversPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 194 live desktop+tablet proof on HEAD). No 1D packing solver exists. T-11 stock lengths, packs and wastage is partial and records stock quantities, but does not pack required cuts into orderable increments. Blocks roofing T-2 and fencing material ordering. [section 02] Update 2026-12-06 (Wave 194, VERIFIED): implemented in `src/studio/setOutSolvers.ts` & `src/studio/SetOutSolversPanel.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `ph-so-live.mjs` (solveStockCutNesting wraps roofing stockNesting, enforces conservation invariant, and rejects >4 decimals or >12.0 m cuts without silent rounding, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave194-ph-so/ph-so-live.json`."
         },
         {
           "id": "SO-03",
           "name": "Sheet, panel and roll layout",
           "acceptance": "Surface elements set out for cover width, laps and staggered joints with cut waste reported",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-11). No 2D layout solver exists. Blocks roofing T-2 and any cladding, flooring or lining layout. [section 02]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave194-ph-so/ph-so-live.json"
+          ],
+          "code": [
+            "src/studio/setOutSolvers.ts",
+            "src/studio/SetOutSolversPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 194 live desktop+tablet proof on HEAD). No 2D layout solver exists. Blocks roofing T-2 and any cladding, flooring or lining layout. [section 02] Update 2026-12-06 (Wave 194, VERIFIED): implemented in `src/studio/setOutSolvers.ts` & `src/studio/SetOutSolversPanel.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `ph-so-live.mjs` (solve2DSheetLayout uses BigInt 9-decimal boundary math, staggered odd-column starter cuts, and separates lap overlap from offcut trim waste, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave194-ph-so/ph-so-live.json`."
         },
         {
           "id": "SO-04",
           "name": "True surface geometric development",
           "acceptance": "Plan projections develop to true lengths and areas for a stated pitch, including unequal-pitch intersections",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-11). Plan-to-true-area development is not implemented. Unequal-pitch hip and valley true lengths are the specific case the roofing specification identified as the common error source. Blocks roofing T-1's development step. [section 02]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave194-ph-so/ph-so-live.json"
+          ],
+          "code": [
+            "src/studio/setOutSolvers.ts",
+            "src/studio/SetOutSolversPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 194 live desktop+tablet proof on HEAD). Plan-to-true-area development is not implemented. Unequal-pitch hip and valley true lengths are the specific case the roofing specification identified as the common error source. Blocks roofing T-1's development step. [section 02] Update 2026-12-06 (Wave 194, VERIFIED): implemented in `src/studio/setOutSolvers.ts` & `src/studio/SetOutSolversPanel.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `ph-so-live.mjs` (solveTrueSurfaceDevelopment computes true pitch area, delegates 90 deg unequal-pitch valleys to roofGeometry, and solves oblique plan-angle intersections, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave194-ph-so/ph-so-live.json`."
         },
         {
           "id": "SO-05",
           "name": "Slope set-out and clearance solver",
           "acceptance": "Stepping or raking is chosen against a stated threshold and resulting ground gaps are reported",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-11). T-05 volumes, slopes and elevations is partial and treats slope as a measurement, not as a set-out input. No ground-line model, raking limit or clearance computation exists. Blocks fencing T-3. [section 02]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave194-ph-so/ph-so-live.json"
+          ],
+          "code": [
+            "src/studio/setOutSolvers.ts",
+            "src/studio/SetOutSolversPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 194 live desktop+tablet proof on HEAD). T-05 volumes, slopes and elevations is partial and treats slope as a measurement, not as a set-out input. No ground-line model, raking limit or clearance computation exists. Blocks fencing T-3. [section 02] Update 2026-12-06 (Wave 194, VERIFIED): implemented in `src/studio/setOutSolvers.ts` & `src/studio/SetOutSolversPanel.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `ph-so-live.mjs` (solveSlopeSetOut evaluates unrounded slope angle against threshold before display rounding and reports stepping ground gaps vs raking clearance, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave194-ph-so/ph-so-live.json`."
         }
       ]
     },
@@ -7367,23 +7387,33 @@
           "id": "PH-02",
           "name": "Demolition and strip-out scheduling",
           "acceptance": "Removed work reports disposal, salvage and hazardous allowances separately from new work",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-11). No demolition scope, disposal quantity or hazardous-material allowance exists. Blocks roofing T-4 re-roof pricing, where strip and disposal are a major cost line. [section 02]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave194-ph-so/ph-so-live.json"
+          ],
+          "code": [
+            "src/studio/phasingLifecycle.ts",
+            "src/studio/PhasingLifecyclePanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 194 live desktop+tablet proof on HEAD). No demolition scope, disposal quantity or hazardous-material allowance exists. Blocks roofing T-4 re-roof pricing, where strip and disposal are a major cost line. [section 02] Update 2026-12-06 (Wave 194, VERIFIED): implemented in `src/studio/phasingLifecycle.ts` & `src/studio/PhasingLifecyclePanel.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `ph-so-live.mjs` (buildDemolitionStripOutSchedule enforces hazmat & workStream boundaries, computes unit-keyed disposal/salvage/hazardous subtotals, and isolates demolition from new-work totals, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave194-ph-so/ph-so-live.json`."
         },
         {
           "id": "PH-03",
           "name": "Existing interface and tie-in matching",
           "acceptance": "Legacy profiles and tie-in points are recorded with any substitution mismatch disclosed",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-11). No means of recording an existing product identity so a later repair can match it, and no substitution-mismatch disclosure. Blocks fencing T-2, where the existing product is frequently discontinued. [section 02]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave194-ph-so/ph-so-live.json"
+          ],
+          "code": [
+            "src/studio/phasingLifecycle.ts",
+            "src/studio/PhasingLifecyclePanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 194 live desktop+tablet proof on HEAD). No means of recording an existing product identity so a later repair can match it, and no substitution-mismatch disclosure. Blocks fencing T-2, where the existing product is frequently discontinued. [section 02] Update 2026-12-06 (Wave 194, VERIFIED): implemented in `src/studio/phasingLifecycle.ts` & `src/studio/PhasingLifecyclePanel.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `ph-so-live.mjs` (matchExistingInterface distinguishes active exact matches from discontinued or mismatched replacements with explicit mismatch & adaptor disclosure, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave194-ph-so/ph-so-live.json`."
         }
       ]
     }
@@ -12129,5 +12159,5 @@
       }
     ]
   },
-  "revision": "988f991dc109c07a"
+  "revision": "04b1b7deacb39451"
 }
