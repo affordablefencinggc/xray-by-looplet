@@ -159,23 +159,33 @@
           "id": "A-13",
           "name": "Custom fields and classifications",
           "acceptance": "Required fields validate and survive export/import",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). There are no user-defined custom fields or classifications, so validation and survival through export and import cannot be assessed. [section 06]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave195-a-v-i/avi-live.json"
+          ],
+          "code": [
+            "src/studio/orgGovernance.ts",
+            "src/studio/OrgGovernancePanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 195 live desktop+tablet proof on HEAD). There are no user-defined custom fields or classifications, so validation and survival through export and import cannot be assessed. [section 06] Update 2026-12-06 (Wave 195, VERIFIED): implemented in `src/studio/orgGovernance.ts` & `src/studio/OrgGovernancePanel.tsx` (unit & regression tests PASS) + live desktop 1280x800 and tablet 834x1112 proof `avi-live.mjs` (validateCustomFieldRecord, exportCustomFieldBundle & importCustomFieldBundle enforce required/enum/number/classification rules and duplicate-ID guards across JSON round-trip, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave195-a-v-i/avi-live.json`."
         },
         {
           "id": "A-14",
           "name": "Organization templates",
           "acceptance": "Template revisions do not silently alter existing projects",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). There are no organisation templates, so no template revision can alter an existing project. This is blocked behind the same missing account and organisation model as the rest of category A. [section 06]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave195-a-v-i/avi-live.json"
+          ],
+          "code": [
+            "src/studio/orgGovernance.ts",
+            "src/studio/OrgGovernancePanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 195 live desktop+tablet proof on HEAD). There are no organisation templates, so no template revision can alter an existing project. This is blocked behind the same missing account and organisation model as the rest of category A. [section 06] Update 2026-12-06 (Wave 195, VERIFIED): implemented in `src/studio/orgGovernance.ts` & `src/studio/OrgGovernancePanel.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `avi-live.mjs` (publishOrgTemplateRevision leaves existing ProjectTemplatePin untouched until previewTemplateUpgrade & explicit applyTemplateUpgrade, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave195-a-v-i/avi-live.json`."
         }
       ]
     },
@@ -2683,12 +2693,17 @@
           "id": "I-06",
           "name": "STEP, IGES and manufacturing exchange",
           "acceptance": "Declared solids and tolerances survive a second kernel",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). STEP, IGES and manufacturing exchange are not implemented. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave195-a-v-i/avi-live.json"
+          ],
+          "code": [
+            "src/studio/exchangeInterchange.ts",
+            "src/studio/ExchangeInterchangePanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 195 live desktop+tablet proof on HEAD). STEP, IGES and manufacturing exchange are not implemented. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24). Update 2026-12-06 (Wave 195, VERIFIED): implemented in `src/studio/exchangeInterchange.ts` & `src/studio/ExchangeInterchangePanel.tsx` (unit & regression tests PASS) + live desktop 1280x800 and tablet 834x1112 proof `avi-live.mjs` (exportStepAp214Solid emits ISO 10303-21:2016 AP214 ASCII B-rep solid & independent parser parseAndVerifyStepAp214 verifies 6 unique faces, 8 box corners within toleranceMm, SI_UNIT(.MILLI.,.METRE.), and rejects tampering/corrupted units, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave195-a-v-i/avi-live.json`."
         },
         {
           "id": "I-07",
@@ -2800,12 +2815,17 @@
           "id": "I-12",
           "name": "Versioned API and webhooks",
           "acceptance": "Retries use idempotency and durable acknowledgement",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). There is no versioned public interface or webhook delivery, so idempotency and durable acknowledgement cannot be assessed. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave195-a-v-i/avi-live.json"
+          ],
+          "code": [
+            "src/studio/exchangeInterchange.ts",
+            "src/studio/ExchangeInterchangePanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 195 live desktop+tablet proof on HEAD). There is no versioned public interface or webhook delivery, so idempotency and durable acknowledgement cannot be assessed. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24). Update 2026-12-06 (Wave 195, VERIFIED): implemented in `src/studio/exchangeInterchange.ts` & `src/studio/ExchangeInterchangePanel.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `avi-live.mjs` (API_VERSION 2026-12-01 dispatchWebhookEvent uses deterministic SHA-256 idempotency keys, exponential backoff on 503, and durable localStorage ack deduplication surviving reload, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave195-a-v-i/avi-live.json`."
         },
         {
           "id": "I-13",
@@ -6238,12 +6258,17 @@
           "id": "V-08",
           "name": "Assignments and notifications",
           "acceptance": "Task owner receives only relevant authorized information",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). Assignments and notifications are not implemented. [section 04]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave195-a-v-i/avi-live.json"
+          ],
+          "code": [
+            "src/studio/orgGovernance.ts",
+            "src/studio/OrgGovernancePanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 195 live desktop+tablet proof on HEAD). Assignments and notifications are not implemented. [section 04] Update 2026-12-06 (Wave 195, VERIFIED): implemented in `src/studio/orgGovernance.ts` & `src/studio/OrgGovernancePanel.tsx` (unit & regression tests PASS) + live desktop 1280x800 and tablet 834x1112 proof `avi-live.mjs` (buildAuthorizedNotification restricts task-owner-installer to matching assigneeId with margin/audit notes redacted, allows estimator margin only, and fails closed on guest/unknown roles, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave195-a-v-i/avi-live.json`."
         },
         {
           "id": "V-09",
@@ -6313,12 +6338,17 @@
           "id": "V-13",
           "name": "External consultant exchanges",
           "acceptance": "Returned package reconciles identity and reported differences",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). External consultant exchange and reconciliation are not implemented. [section 04]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave195-a-v-i/avi-live.json"
+          ],
+          "code": [
+            "src/studio/exchangeInterchange.ts",
+            "src/studio/ExchangeInterchangePanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 195 live desktop+tablet proof on HEAD). External consultant exchange and reconciliation are not implemented. [section 04] Update 2026-12-06 (Wave 195, VERIFIED): implemented in `src/studio/exchangeInterchange.ts` & `src/studio/ExchangeInterchangePanel.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `avi-live.mjs` (reconcileConsultantReturn checks packageId, baseRevision, duplicate IDs, classifies added/removed/modified diffs & flags staleBaseConflict without mutating issued package, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave195-a-v-i/avi-live.json`."
         },
         {
           "id": "V-14",
@@ -12159,5 +12189,5 @@
       }
     ]
   },
-  "revision": "04b1b7deacb39451"
+  "revision": "6c7d18778ea15c0c"
 }

@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**249 checked · 126 open · 375 requirements across 28 modules.**
+**255 checked · 120 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
-| gap | 105 |
+| gap | 99 |
 | partial | 1 |
-| verified | 249 |
+| verified | 255 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -165,16 +165,16 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **A-10** Audit trail — verified
 - [ ] **A-11** Account recovery and offboarding — dependency-blocked
 - [x] **A-12** Regional settings — verified
-- [ ] **A-13** Custom fields and classifications — gap
-- [ ] **A-14** Organization templates — gap
+- [x] **A-13** Custom fields and classifications — verified
+- [x] **A-14** Organization templates — verified
 
-**Result** · 2 of 14 verified. 12 open (10 dependency-blocked, 2 gap).
+**Result** · 4 of 14 verified. 10 open (10 dependency-blocked).
 
 <br>
 
-**Verified coverage** · 1.4 / 10
+**Verified coverage** · 2.9 / 10
 
-<!-- deepseek:A:d53315b3ee34 -->
+<!-- deepseek:A:497cfc9f04c3 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:A -->
 
@@ -392,23 +392,23 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **I-03** IFC geometry and property exchange — verified
 - [x] **I-04** BCF issue exchange — verified
 - [x] **I-05** LandXML and civil exchange — verified
-- [ ] **I-06** STEP, IGES and manufacturing exchange — gap
+- [x] **I-06** STEP, IGES and manufacturing exchange — verified
 - [x] **I-07** Point-cloud and GIS formats — verified
 - [x] **I-08** PDF, image and vector export — verified
 - [x] **I-09** Spreadsheet and tabular export — verified
 - [x] **I-10** Referenced file management — verified
 - [ ] **I-11** Connector authentication — dependency-blocked
-- [ ] **I-12** Versioned API and webhooks — gap
+- [x] **I-12** Versioned API and webhooks — verified
 - [x] **I-13** Import preview and cancellation — verified
 - [x] **I-14** Compatibility and loss reports — verified
 
-**Result** · 10 of 14 verified. 4 open (1 dependency-blocked, 2 gap, 1 partial).
+**Result** · 12 of 14 verified. 2 open (1 dependency-blocked, 1 partial).
 
 <br>
 
-**Verified coverage** · 7.1 / 10
+**Verified coverage** · 8.6 / 10
 
-<!-- deepseek:I:508a893a5a4d -->
+<!-- deepseek:I:ab30b635a5ea -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:I -->
 
@@ -774,21 +774,21 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **V-05** Recipient and distribution list — dependency-blocked
 - [ ] **V-06** Transmittals and receipts — dependency-blocked
 - [ ] **V-07** Download links and expiry — dependency-blocked
-- [ ] **V-08** Assignments and notifications — gap
+- [x] **V-08** Assignments and notifications — verified
 - [x] **V-09** Comments and review decisions — verified
 - [x] **V-10** Checkout/reservation and live collaboration — verified
 - [x] **V-11** Merge and conflict review — verified
 - [x] **V-12** Approval stages and issued status — verified
-- [ ] **V-13** External consultant exchanges — gap
+- [x] **V-13** External consultant exchanges — verified
 - [ ] **V-14** Organization boundaries and activity logs — dependency-blocked
 
-**Result** · 8 of 14 verified. 6 open (4 dependency-blocked, 2 gap).
+**Result** · 10 of 14 verified. 4 open (4 dependency-blocked).
 
 <br>
 
-**Verified coverage** · 5.7 / 10
+**Verified coverage** · 7.1 / 10
 
-<!-- deepseek:V:eda3bf0ee698 -->
+<!-- deepseek:V:b022d4f78f6d -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:V -->
 
