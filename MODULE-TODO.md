@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**282 checked · 93 open · 375 requirements across 28 modules.**
+**296 checked · 79 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
-| gap | 72 |
+| gap | 58 |
 | partial | 1 |
-| verified | 282 |
+| verified | 296 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -561,28 +561,28 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 ### O — Operations, facilities and asset management
 
-- [ ] **O-01** Asset register and location hierarchy — gap
-- [ ] **O-02** O&M manuals and warranties — gap
-- [ ] **O-03** Commissioning and practical completion — gap
-- [ ] **O-04** Preventive maintenance plans — gap
-- [ ] **O-05** Reactive work orders — gap
-- [ ] **O-06** Condition inspection and history — gap
-- [ ] **O-07** Spare parts and maintenance inventory — gap
-- [ ] **O-08** QR/barcode field lookup — gap
-- [ ] **O-09** Space and occupancy management — gap
-- [ ] **O-10** Metering and performance trends — gap
-- [ ] **O-11** Sensor/BMS integrations — gap
-- [ ] **O-12** Service contractors and SLAs — gap
-- [ ] **O-13** Lifecycle renewal and budgets — gap
-- [ ] **O-14** Decommissioning and disposal — gap
+- [x] **O-01** Asset register and location hierarchy — verified
+- [x] **O-02** O&M manuals and warranties — verified
+- [x] **O-03** Commissioning and practical completion — verified
+- [x] **O-04** Preventive maintenance plans — verified
+- [x] **O-05** Reactive work orders — verified
+- [x] **O-06** Condition inspection and history — verified
+- [x] **O-07** Spare parts and maintenance inventory — verified
+- [x] **O-08** QR/barcode field lookup — verified
+- [x] **O-09** Space and occupancy management — verified
+- [x] **O-10** Metering and performance trends — verified
+- [x] **O-11** Sensor/BMS integrations — verified
+- [x] **O-12** Service contractors and SLAs — verified
+- [x] **O-13** Lifecycle renewal and budgets — verified
+- [x] **O-14** Decommissioning and disposal — verified
 
-**Result** · 0 of 14 verified. 14 open (14 gap).
+**Result** · 14 of 14 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 0.0 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:O:f4f27b8e7c27 -->
+<!-- deepseek:O:4ef22ddc83d7 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:O -->
 
