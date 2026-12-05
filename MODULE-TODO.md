@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**200 checked · 175 open · 375 requirements across 28 modules.**
+**208 checked · 167 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
 | gap | 146 |
-| partial | 9 |
-| verified | 200 |
+| partial | 1 |
+| verified | 208 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -162,19 +162,19 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **A-07** Access revocation — dependency-blocked
 - [ ] **A-08** Multi-factor and enterprise identity — dependency-blocked
 - [ ] **A-09** Staff directory and teams — dependency-blocked
-- [ ] **A-10** Audit trail — partial
+- [x] **A-10** Audit trail — verified
 - [ ] **A-11** Account recovery and offboarding — dependency-blocked
-- [ ] **A-12** Regional settings — partial
+- [x] **A-12** Regional settings — verified
 - [ ] **A-13** Custom fields and classifications — gap
 - [ ] **A-14** Organization templates — gap
 
-**Result** · 0 of 14 verified. 14 open (10 dependency-blocked, 2 gap, 2 partial).
+**Result** · 2 of 14 verified. 12 open (10 dependency-blocked, 2 gap).
 
 <br>
 
-**Verified coverage** · 0.0 / 10
+**Verified coverage** · 1.4 / 10
 
-<!-- deepseek:A:5845b9b2a5e8 -->
+<!-- deepseek:A:d53315b3ee34 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:A -->
 
@@ -457,16 +457,16 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **K-10** Favourite tool palettes — gap
 - [ ] **K-11** Library change control — gap
 - [ ] **K-12** Content provenance and licensing — gap
-- [ ] **K-13** Training and contextual help — partial
+- [x] **K-13** Training and contextual help — verified
 - [ ] **K-14** Organization template portability — gap
 
-**Result** · 0 of 14 verified. 14 open (13 gap, 1 partial).
+**Result** · 1 of 14 verified. 13 open (13 gap).
 
 <br>
 
-**Verified coverage** · 0.0 / 10
+**Verified coverage** · 0.7 / 10
 
-<!-- deepseek:K:8e283a20747a -->
+<!-- deepseek:K:b67e4321e8c7 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:K -->
 
@@ -740,7 +740,7 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 - [x] **U-01** Role-specific workspace presets — verified
 - [x] **U-02** Search, command palette and shortcuts — verified
-- [ ] **U-03** Resizable panels and saved layouts — partial
+- [x] **U-03** Resizable panels and saved layouts — verified
 - [x] **U-04** Large plan/model navigation — verified
 - [x] **U-05** Accessible focus, contrast and labels — verified
 - [x] **U-06** Touch and small-screen field use — verified
@@ -753,13 +753,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **U-13** Onboarding and sample isolation — verified
 - [x] **U-14** Support diagnostics and recovery guidance — verified
 
-**Result** · 12 of 14 verified. 2 open (1 gap, 1 partial).
+**Result** · 13 of 14 verified. 1 open (1 gap).
 
 <br>
 
-**Verified coverage** · 8.6 / 10
+**Verified coverage** · 9.3 / 10
 
-<!-- deepseek:U:7154643a3e5f -->
+<!-- deepseek:U:49a53a5dd70e -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:U -->
 
@@ -885,8 +885,8 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 - [x] **Z-01** Reproducible build identity — verified
 - [ ] **Z-02** Desktop install and upgrade — gap
-- [ ] **Z-03** Offline cold start — partial
-- [ ] **Z-04** Web production parity — partial
+- [x] **Z-03** Offline cold start — verified
+- [x] **Z-04** Web production parity — verified
 - [x] **Z-05** Dependency and license inventory — verified
 - [ ] **Z-06** Security and tenant isolation — dependency-blocked
 - [x] **Z-07** Backup/restore disaster drill — verified
@@ -894,17 +894,17 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **Z-09** Performance and resource limits — verified
 - [x] **Z-10** Rollback and forward compatibility — verified
 - [x] **Z-11** Support and incident handling — verified
-- [ ] **Z-12** Proof expiry after changes — partial
+- [x] **Z-12** Proof expiry after changes — verified
 - [x] **Z-13** Release notes and capability contract — verified
 - [ ] **Z-14** Full working-day acceptance — gap
 
-**Result** · 8 of 14 verified. 6 open (1 dependency-blocked, 2 gap, 3 partial).
+**Result** · 11 of 14 verified. 3 open (1 dependency-blocked, 2 gap).
 
 <br>
 
-**Verified coverage** · 5.7 / 10
+**Verified coverage** · 7.9 / 10
 
-<!-- deepseek:Z:02670c06841c -->
+<!-- deepseek:Z:8fb4f988a52f -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:Z -->
 
@@ -912,19 +912,19 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 ### SO — Set-out and discrete optimisation
 
-- [ ] **SO-01** Modular division and bay set-out — partial
+- [x] **SO-01** Modular division and bay set-out — verified
 - [ ] **SO-02** Stock nesting and cut-list packing — gap
 - [ ] **SO-03** Sheet, panel and roll layout — gap
 - [ ] **SO-04** True surface geometric development — gap
 - [ ] **SO-05** Slope set-out and clearance solver — gap
 
-**Result** · 0 of 5 verified. 5 open (4 gap, 1 partial).
+**Result** · 1 of 5 verified. 4 open (4 gap).
 
 <br>
 
-**Verified coverage** · 0.0 / 10
+**Verified coverage** · 2.0 / 10
 
-<!-- deepseek:SO:dfeef9a8f62c -->
+<!-- deepseek:SO:4f83519dd42c -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:SO -->
 

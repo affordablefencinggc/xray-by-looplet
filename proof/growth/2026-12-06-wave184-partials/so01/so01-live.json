@@ -1,0 +1,109 @@
+{
+  "schema": "xray.wave184.so01-bay-setout/v1",
+  "row": "SO-01",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "startedAt": "2026-12-05T14:23:45.113Z",
+  "commit": "a8f050debaaad491cfe7cffb9df548a1da0cdd16",
+  "branch": "feature/p09-local-queue-dec04",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "disabled-without-estimator",
+          "pass": true
+        },
+        {
+          "id": "bay-layout-switched",
+          "pass": true,
+          "from": "full-bays-terminal-cut",
+          "to": "equal"
+        },
+        {
+          "id": "bay-layout-persists-after-reload",
+          "pass": true,
+          "value": "equal"
+        },
+        {
+          "id": "no-horizontal-overflow",
+          "pass": true,
+          "overflowPx": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "so01/runs/desktop-1280x800/01-so01-bay-layout-toggled.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 124695,
+          "sha256": "ebd4b892e709fe81bdc1fa39a40f130662ef689b444745310c81a5086ae2df2a",
+          "caption": "SO-01 bay division switched from full-bays-terminal-cut to equal"
+        },
+        {
+          "file": "so01/runs/desktop-1280x800/02-so01-bay-layout-after-reload.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 118206,
+          "sha256": "4553b34dc4a477e0750da33d5d9c3de9f2eb07d272851d27b6d782136cda87e7",
+          "caption": "SO-01 bay division equal persisted across reload"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "disabled-without-estimator",
+          "pass": true
+        },
+        {
+          "id": "bay-layout-switched",
+          "pass": true,
+          "from": "full-bays-terminal-cut",
+          "to": "equal"
+        },
+        {
+          "id": "bay-layout-persists-after-reload",
+          "pass": true,
+          "value": "equal"
+        },
+        {
+          "id": "no-horizontal-overflow",
+          "pass": true,
+          "overflowPx": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "so01/runs/tablet-834x1112/01-so01-bay-layout-toggled.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 99285,
+          "sha256": "35a884d758eed0386ee249566f3ce33a74824dcb746ce8a2f63ca097eef2fe9b",
+          "caption": "SO-01 bay division switched from full-bays-terminal-cut to equal"
+        },
+        {
+          "file": "so01/runs/tablet-834x1112/02-so01-bay-layout-after-reload.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 93530,
+          "sha256": "43bf4e9b11a697e9130f5e52d284b3feb3a54be04422316a0c2dfdb5e65ffcf8",
+          "caption": "SO-01 bay division equal persisted across reload"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "finishedAt": "2026-12-05T14:24:19.019Z"
+}

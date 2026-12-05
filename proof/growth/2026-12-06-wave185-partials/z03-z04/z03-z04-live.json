@@ -1,0 +1,128 @@
+{
+  "schema": "xray.wave185.z03-z04-prod-offline/v1",
+  "rows": [
+    "Z-03",
+    "Z-04"
+  ],
+  "baseUrl": "http://127.0.0.1:8081/",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "startedAt": "2026-12-05T14:21:26.049Z",
+  "commit": "a8f050debaaad491cfe7cffb9df548a1da0cdd16",
+  "branch": "feature/p09-local-queue-dec04",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "prod-offline-cold-start",
+          "pass": true
+        },
+        {
+          "id": "prod-offline-drawing-renders",
+          "pass": true
+        },
+        {
+          "id": "prod-all-main-tabs-render",
+          "pass": true
+        },
+        {
+          "id": "prod-offline-reload-and-no-overflow",
+          "pass": true,
+          "overflowPx": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "z03-z04/runs/desktop-1280x800/01-prod-offline-cold-start.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 92371,
+          "sha256": "b4e0a6e195e30eedafe309c8f9e7120a9b0e0ae107ebcd37c5d037c1a6c592f7",
+          "caption": "Z-03/Z-04: Production build cold-starts cleanly offline"
+        },
+        {
+          "file": "z03-z04/runs/desktop-1280x800/02-prod-offline-drawing-ready.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 114447,
+          "sha256": "25be64515e0fa54ec6fa453136274c86322eb78d0aaa35cd139a14c0f3c6e4c0",
+          "caption": "Z-03/Z-04: PDF source opens and renders offline in built production app"
+        },
+        {
+          "file": "z03-z04/runs/desktop-1280x800/03-prod-all-tabs-parity.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 94896,
+          "sha256": "a223f6fe6b4535518423d79e5737f37e19538554748605025a01b533f3f32df0",
+          "caption": "Z-04: All main workflow tabs render cleanly in built production output"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "prod-offline-cold-start",
+          "pass": true
+        },
+        {
+          "id": "prod-offline-drawing-renders",
+          "pass": true
+        },
+        {
+          "id": "prod-all-main-tabs-render",
+          "pass": true
+        },
+        {
+          "id": "prod-offline-reload-and-no-overflow",
+          "pass": true,
+          "overflowPx": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "z03-z04/runs/tablet-834x1112/01-prod-offline-cold-start.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 89669,
+          "sha256": "71996e699863c2ee2f3ecf66ba2f16a53ebaafba942e4f7aa67c04351b780545",
+          "caption": "Z-03/Z-04: Production build cold-starts cleanly offline"
+        },
+        {
+          "file": "z03-z04/runs/tablet-834x1112/02-prod-offline-drawing-ready.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 77172,
+          "sha256": "044073ce725cf81eb54b61762cf0725deeead45f23cb511f917064b23a604e1e",
+          "caption": "Z-03/Z-04: PDF source opens and renders offline in built production app"
+        },
+        {
+          "file": "z03-z04/runs/tablet-834x1112/03-prod-all-tabs-parity.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 58708,
+          "sha256": "44f90bd1fcead0339a1970240faa5be3711b03a0cd9a1301d31848e6e85a1dfb",
+          "caption": "Z-04: All main workflow tabs render cleanly in built production output"
+        }
+      ]
+    }
+  ],
+  "blockedExternalHosts": [
+    "fonts.googleapis.com",
+    "fonts.googleapis.com",
+    "fonts.googleapis.com",
+    "fonts.googleapis.com"
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "finishedAt": "2026-12-05T14:21:37.356Z"
+}

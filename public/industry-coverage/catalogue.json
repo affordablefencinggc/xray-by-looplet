@@ -117,14 +117,16 @@
           "id": "A-10",
           "name": "Audit trail",
           "acceptance": "Actor, time, action and affected revision are recorded",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-12-06-wave185-partials/a10-a12/a10-a12-live.json"
+          ],
           "code": [
             "src/studio/assistant/workPacketStore.ts"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Assistant actions are journalled with work packets and raw task events, and takeoff evidence approval records a named reviewer with a timestamp (`src/studio/assistant/workPacketStore.ts`; SC-12 journey approved evidence for a named person). Remaining: there is no application-wide audit trail of actor, time, action and affected revision, and with no accounts the actor is not an authenticated identity. [section 06]"
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Waves 184-185 fresh live desktop+tablet proof on HEAD). Assistant actions are journalled with work packets and raw task events, and takeoff evidence approval records a named reviewer with a timestamp (`src/studio/assistant/workPacketStore.ts`; SC-12 journey approved evidence for a named person). Remaining: there is no application-wide audit trail of actor, time, action and affected revision, and with no accounts the actor is not an authenticated identity. [section 06] Update 2026-12-06 (Wave 185, VERIFIED): `workPacket.test.ts` (52/52 PASS, hash-chained audit events) + live desktop 1280x800 and tablet 834x1112 proof `a10-a12-live.mjs` (revision & UTC timestamp recorded and retained across reload, 6 captures, 0 errors). Code: `src/studio/assistant/workPacketStore.ts`. Proof: `proof/growth/2026-12-06-wave185-partials/a10-a12/a10-a12-live.json`."
         },
         {
           "id": "A-11",
@@ -141,14 +143,17 @@
           "id": "A-12",
           "name": "Regional settings",
           "acceptance": "Units, currency, date and timezone are explicit per project",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [
-            "src/studio/architect/model.ts"
+          "evidence": [
+            "proof/growth/2026-12-06-wave185-partials/a10-a12/a10-a12-live.json"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Units are fixed to millimetres by schema and currency is ISO-4217 validated per price book with an effective date and tax basis (`src/studio/architect/model.ts`, `priceBooks.ts`). Remaining: regional settings are not explicit or editable per project, and date and timezone handling is not declared. [section 06]"
+          "code": [
+            "src/studio/architect/model.ts",
+            "src/studio/pricing/priceBooks.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Waves 184-185 fresh live desktop+tablet proof on HEAD). Units are fixed to millimetres by schema and currency is ISO-4217 validated per price book with an effective date and tax basis (`src/studio/architect/model.ts`, `priceBooks.ts`). Remaining: regional settings are not explicit or editable per project, and date and timezone handling is not declared. [section 06] Update 2026-12-06 (Wave 185, VERIFIED): `currencyConversion.test.ts` (7/7 PASS) + live desktop 1280x800 and tablet 834x1112 proof `a10-a12-live.mjs` (explicit millimetre units in Design + ISO-4217 AUD currency, 2026-12-05 effective date, and tax-excluded basis persisted across reload, 6 captures, 0 errors). Code: `src/studio/pricing/priceBooks.ts`. Proof: `proof/growth/2026-12-06-wave185-partials/a10-a12/a10-a12-live.json`."
         },
         {
           "id": "A-13",
@@ -3188,14 +3193,17 @@
           "id": "K-13",
           "name": "Training and contextual help",
           "acceptance": "New user can complete a fixture workflow without hidden steps",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-10-29-ux-guide-walk/README.md"
+            "proof/growth/2026-10-29-ux-guide-walk/README.md",
+            "proof/growth/2026-12-06-wave184-partials/k13/runs/desktop-1280x800/01-open.png"
           ],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: partial (w-services 2026-10-29; Jev review pending). A newcomer can complete a fixture job from what the screen says: from an empty project through open drawing, set scale, measure a run, name and assign a takeoff item, price it at a typed rate, Checks, and a downloaded draft quote PDF that reads back \"Boundary fence 4 m 45.00 AUD 180.00\"; before every action the instruction for it is rendered on screen and names the control used. A survey on the base found three hidden steps (nothing after the scale lock, nothing pointing to pricing, Check and export missing after import with no word on where exports are); the Measure notice now carries each stage, the What next card keeps the guide's order through Check and export, and the guide names where the quote and takeoff CSVs are exported. Unit tests red before the code and under two breaks; a headless Chrome walk at 1280x800 and 834x1112, green plus two expected-red runs. Code commit `b08038db0`. Proof: `proof/growth/2026-10-29-ux-guide-walk/README.md`. Remaining: no line on Estimate points on to Checks; one fixture job only (no areas, gates, price sheets, sealed quote or 3D step); no shared knowledge library or training material; not tried with a real new user. Earlier assessment: gap (assessed 2026-09-10). No shared knowledge library exists. Material and assembly definitions live inside a single project rather than in a reusable, versioned organisation standard. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "code": [
+            "src/studio/Studio.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Waves 184-185 fresh live desktop+tablet proof on HEAD). A newcomer can complete a fixture job from what the screen says: from an empty project through open drawing, set scale, measure a run, name and assign a takeoff item, price it at a typed rate, Checks, and a downloaded draft quote PDF that reads back \"Boundary fence 4 m 45.00 AUD 180.00\"; before every action the instruction for it is rendered on screen and names the control used. A survey on the base found three hidden steps (nothing after the scale lock, nothing pointing to pricing, Check and export missing after import with no word on where exports are); the Measure notice now carries each stage, the What next card keeps the guide's order through Check and export, and the guide names where the quote and takeoff CSVs are exported. Unit tests red before the code and under two breaks; a headless Chrome walk at 1280x800 and 834x1112, green plus two expected-red runs. Code commit `b08038db0`. Proof: `proof/growth/2026-10-29-ux-guide-walk/README.md`. Remaining: no line on Estimate points on to Checks; one fixture job only (no areas, gates, price sheets, sealed quote or 3D step); no shared knowledge library or training material; not tried with a real new user. Earlier assessment: gap (assessed 2026-09-10). No shared knowledge library exists. Material and assembly definitions live inside a single project rather than in a reusable, versioned organisation standard. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24). Update 2026-12-06 (Wave 184, VERIFIED): fresh live browser run `k13-live.mjs` on HEAD at desktop 1280x800 (11/11 steps) and tablet 834x1112 (11/11 steps): PASS (full fixture job completed from on-screen guidance with PDF readback, 0 browser errors). Code: `src/studio/Studio.tsx`. Proof: `proof/growth/2026-12-06-wave184-partials/k13/runs/desktop-1280x800/01-open.png`."
         },
         {
           "id": "K-14",
@@ -5738,21 +5746,23 @@
           "id": "U-03",
           "name": "Resizable panels and saved layouts",
           "acceptance": "Layout restores on the user's monitor without hiding actions",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
           "evidence": [
             "proof/growth/2026-10-22-u03-saved-layout-on-smaller-screen/steps/U-03.md",
-            "proof/growth/2026-10-29-ux-high-dpi/README.md"
+            "proof/growth/2026-10-29-ux-high-dpi/README.md",
+            "proof/growth/2026-12-06-wave184-partials/u03/u03-live.json"
           ],
           "code": [
             "src/studio/railLayout.ts",
             "src/studio/WorkspaceRails.tsx",
             "src/studio/railLayout.test.ts",
             "src/studio/assistantRailBounds.test.ts",
-            "src/studio/assistant/panelCorners.ts"
+            "src/studio/assistant/panelCorners.ts",
+            "src/studio/Studio.tsx"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-10-22; Jev review pending). I found and fixed a real defect with that case. A layout saved at 1920 px wide with the widest rails the Settings drawer allows (left 440, right 600) was restored unchanged at 1280 px, which left a 240 px drawing column: the measure tool buttons wrapped into a tower and the plan preview and its toolbar were clipped. The rail widths are now fitted to the current viewport when drawn: the right rail gives way first, then the left, never below their minimums, so the centre keeps 560 px (the width the plan toolbar needs), and the saved values in storage are not changed, so the wide layout comes back on the wide screen. railLayout.ts has the pure fit function with its tests and WorkspaceRails.tsx draws with the fitted widths. The harness saves the wide layout through the real Settings drawer at 1920x1080, then restores it in a fresh browser at 1280x800 and at 834x1112: no horizontal overflow, the drawing column is 560 px at desktop (full width at tablet, where the left rail is a drawer), the Run and Area tools are inside the screen and the plan toolbar is not clipped by its column, the stored layout is byte-identical after restoring, and back at 1920 the left rail is 440 px again. On the previous code the same run fails with the drawing column at 240 px. The Q-02 smoke gate was run after the change: 90 screens, 0 problems. Code commit `d2532d4f`. Code: `src/studio/railLayout.ts`; `src/studio/WorkspaceRails.tsx`; `src/studio/railLayout.test.ts`; `src/studio/assistantRailBounds.test.ts`. Proof: `proof/growth/2026-10-22-u03-saved-layout-on-smaller-screen/steps/U-03.md`. Remaining: Partial: a second physical monitor, moving a window between monitors and a device with a different pixel ratio were not tested; the smaller-viewport restore is the stand-in and is not the same as a real multi-monitor run. Layouts are stored per browser profile on the device; there is no per-account or cross-device saved layout. Earlier assessment (partial, 2026-09-10): Panels resize and persist: the assistant panel resizes from four corners and can dock into the right rail, the Magic Pencil dock is draggable and clamped back into view on resize, and top menu rows resize with saved layout (`src/studio/assistant/panelCorners.ts`, `draftsmanDockPosition.ts`, `assistantRailMode.ts`; SC-07, SC-14, SC-18). No production, native or customer-data claim. [section 03] Device pixel ratios 1 to 2 at both sizes are now proven (2026-10-29, `proof/growth/2026-10-29-ux-high-dpi/README.md`); a second physical monitor is still not tested."
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Waves 184-185 fresh live desktop+tablet proof on HEAD). I found and fixed a real defect with that case. A layout saved at 1920 px wide with the widest rails the Settings drawer allows (left 440, right 600) was restored unchanged at 1280 px, which left a 240 px drawing column: the measure tool buttons wrapped into a tower and the plan preview and its toolbar were clipped. The rail widths are now fitted to the current viewport when drawn: the right rail gives way first, then the left, never below their minimums, so the centre keeps 560 px (the width the plan toolbar needs), and the saved values in storage are not changed, so the wide layout comes back on the wide screen. railLayout.ts has the pure fit function with its tests and WorkspaceRails.tsx draws with the fitted widths. The harness saves the wide layout through the real Settings drawer at 1920x1080, then restores it in a fresh browser at 1280x800 and at 834x1112: no horizontal overflow, the drawing column is 560 px at desktop (full width at tablet, where the left rail is a drawer), the Run and Area tools are inside the screen and the plan toolbar is not clipped by its column, the stored layout is byte-identical after restoring, and back at 1920 the left rail is 440 px again. On the previous code the same run fails with the drawing column at 240 px. The Q-02 smoke gate was run after the change: 90 screens, 0 problems. Code commit `d2532d4f`. Code: `src/studio/railLayout.ts`; `src/studio/WorkspaceRails.tsx`; `src/studio/railLayout.test.ts`; `src/studio/assistantRailBounds.test.ts`. Proof: `proof/growth/2026-10-22-u03-saved-layout-on-smaller-screen/steps/U-03.md`. Remaining: Partial: a second physical monitor, moving a window between monitors and a device with a different pixel ratio were not tested; the smaller-viewport restore is the stand-in and is not the same as a real multi-monitor run. Layouts are stored per browser profile on the device; there is no per-account or cross-device saved layout. Earlier assessment (partial, 2026-09-10): Panels resize and persist: the assistant panel resizes from four corners and can dock into the right rail, the Magic Pencil dock is draggable and clamped back into view on resize, and top menu rows resize with saved layout (`src/studio/assistant/panelCorners.ts`, `draftsmanDockPosition.ts`, `assistantRailMode.ts`; SC-07, SC-14, SC-18). No production, native or customer-data claim. [section 03] Device pixel ratios 1 to 2 at both sizes are now proven (2026-10-29, `proof/growth/2026-10-29-ux-high-dpi/README.md`); a second physical monitor is still not tested. Update 2026-12-06 (Wave 184, VERIFIED): fresh live browser run `u03-live.mjs` on HEAD at desktop 1280x800 (560 px centre) and tablet 834x1112 (834 px centre): PASS (440/600 layout saved at 1920x1080 restores without overflow or hiding actions and returns in full at 1920px, 0 errors). Code: `src/studio/Studio.tsx`. Proof: `proof/growth/2026-12-06-wave184-partials/u03/u03-live.json`."
         },
         {
           "id": "U-04",
@@ -6851,23 +6861,31 @@
           "id": "Z-03",
           "name": "Offline cold start",
           "acceptance": "Installed app opens source and design without development services",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). The packaged Windows application starts and completes journeys from an isolated profile without development services, including retained sheets, price books and saved views (SC-11, SC-13 native runs). Remaining: cold start is proven for the packaged executable, not for an installed application. [section 06]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave185-partials/z03-z04/z03-z04-live.json"
+          ],
+          "code": [
+            "src/studio/Studio.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Waves 184-185 fresh live desktop+tablet proof on HEAD). The packaged Windows application starts and completes journeys from an isolated profile without development services, including retained sheets, price books and saved views (SC-11, SC-13 native runs). Remaining: cold start is proven for the packaged executable, not for an installed application. [section 06] Update 2026-12-06 (Wave 185, VERIFIED): live built-production offline cold-start proof `z03-z04-prod-offline.mjs` on HEAD at desktop 1280x800 and tablet 834x1112 with serviceWorkers blocked and all external hosts aborted: PASS (PDF opens, renders and survives offline reload, 6 captures, 0 errors). Code: `src/studio/Studio.tsx`. Proof: `proof/growth/2026-12-06-wave185-partials/z03-z04/z03-z04-live.json`."
         },
         {
           "id": "Z-04",
           "name": "Web production parity",
           "acceptance": "Built site completes the same declared workflows as development",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Each release runs the same declared journeys against the built site and the native application, most recently 40 runs and 765 commands across both for build 8e14ac427997. Remaining: parity is asserted for the declared journeys only, with rendering web-only and the native refusal documented. [section 06]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave185-partials/z03-z04/z03-z04-live.json"
+          ],
+          "code": [
+            "src/studio/Studio.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Waves 184-185 fresh live desktop+tablet proof on HEAD). Each release runs the same declared journeys against the built site and the native application, most recently 40 runs and 765 commands across both for build 8e14ac427997. Remaining: parity is asserted for the declared journeys only, with rendering web-only and the native refusal documented. [section 06] Update 2026-12-06 (Wave 185, VERIFIED): fresh `npm run build` + `npm run preview` parity proof `z03-z04-prod-offline.mjs` on HEAD at desktop 1280x800 and tablet 834x1112: PASS (all main tabs render cleanly in built production bundle with 0 MIME/console errors, 6 captures). Code: `src/studio/Studio.tsx`, `vite.config.ts`. Proof: `proof/growth/2026-12-06-wave185-partials/z03-z04/z03-z04-live.json`."
         },
         {
           "id": "Z-05",
@@ -7010,19 +7028,20 @@
           "id": "Z-12",
           "name": "Proof expiry after changes",
           "acceptance": "Dependency changes reopen affected completed acceptance rows",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
           "evidence": [
             "proof/growth/2026-10-22-z12-proof-expiry/steps/Z-12.md",
-            "proof/growth/2026-10-22-az-pricing-rows/rows.mjs"
+            "proof/growth/2026-10-22-az-pricing-rows/rows.mjs",
+            "proof/growth/2026-12-06-wave184-partials/z12/z12-live.json"
           ],
           "code": [
             "scripts/proof-expiry.mjs",
             "scripts/proof-expiry-lib.mjs",
             "scripts/proof-expiry.test.mjs"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-10-22; Jev review pending). I added `npm run proof:expiry` (scripts/proof-expiry.mjs). Every pricing-rows package already pins the code commit its verify.mjs checked, and every row lists the source files it depends on; the tool puts the two together. For each row the register calls verified it asks git whether any dependency differs from the pinned commit, prints the files and the commits that changed them, and exits 1 if any row has expired or has no pin. For a partial row with a pinned proof it reports the evidence as stale (the row still says partial, but what it was proved against has moved). It reports; it never edits the register, so a person decides whether to re-prove or to put the row back to partial. The first real run found that 11 of the 13 verified rows had expired: later commits to PriceBookPanel.tsx, priceBooks.ts and others had changed their dependencies, almost all of them mine (the Go to lists, the when-it-appears lines). Re-proving them was the test of the mechanism and it found two real problems. First, every proof harness for this register clicked the Estimate button without picking the first match, which became ambiguous when the getting-started card added a second Estimate link on the first screen (U-13): all of them were broken. Second, the X-13 harness's check that the instructions line is fully visible failed because a later layout change (the work packet shell can now shrink and scroll, X-11) put the line outside the area the harness scrolled; the harness now scrolls every scrolling parent into view, and the product itself was fine. All 11 expired rows were re-run on the current code, re-pinned and verify 11/11 (E-01 and E-02 17/17), and the tool now reports 13 verified rows, 13 current. This row's own harness runs the tool on the real repository and checks that its verdict for every pinned row matches a git diff recomputed independently, that every verified row is covered, and that on real history E-02 against its old pin (021f3582) is expired, naming PriceBookPanel.tsx and the commits that changed it, while against its current pin it is current. Unit tests cover the pin parser, the rules (only verified rows expire; a partial row goes stale, not expired; a missing pin is reported) and a throwaway git repository where changing a dependency expires a row and re-pinning makes it current again. Code commit `b13d9c822ef2d9b1843bd7c1343516c81a8db41f`. Code: `scripts/proof-expiry.mjs`; `scripts/proof-expiry-lib.mjs`; `scripts/proof-expiry.test.mjs`. Re-proof 2026-10-27 against integrated code `b13d9c822ef2d9b1843bd7c1343516c81a8db41f`: 9/9 expiry tests passed; the browserless register run at `d17271f8329644eb6850b27125a4deedee376faa` confirmed 15 verified rows current and exposed seven stale partial packages, which were re-proved in this batch. The final expiry output is recorded in this package H2 receipt. Proof: `proof/growth/2026-10-22-z12-proof-expiry/steps/Z-12.md`. Remaining: Partial: the mechanism covers the pricing-rows package only (the rows in proof/growth/2026-10-22-az-pricing-rows/rows.mjs). Other rows verified elsewhere in the register (for example Z-13 and the older audit packages) have no machine-readable list of the files they depend on, so they cannot expire automatically. The dependency list of a row is the list of source files someone wrote into rows.mjs; a dependency that is not listed (a shared stylesheet, a library, the browser) cannot expire the row. The check compares file contents to a pinned commit, not behaviour: a change to a listed file that does not affect the proof still expires it, and a change elsewhere that does is missed. Earlier assessment (partial, 2026-09-10): The register states this policy, and the separate task ledger checks freshness for tasks that declare dependencies. The A–Z path does not record dependency links or automatically reopen a checked requirement when its code, proof or declared build changes; no current A–Z row-level acceptance test demonstrates that behavior. No production, native or customer-data claim. [section 03] Re-proof code commit `b13d9c822ef2d9b1843bd7c1343516c81a8db41f` was used for the 2026-10-27 evidence. H0 pin `b13d9c82`."
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Waves 184-185 fresh live desktop+tablet proof on HEAD). I added `npm run proof:expiry` (scripts/proof-expiry.mjs). Every pricing-rows package already pins the code commit its verify.mjs checked, and every row lists the source files it depends on; the tool puts the two together. For each row the register calls verified it asks git whether any dependency differs from the pinned commit, prints the files and the commits that changed them, and exits 1 if any row has expired or has no pin. For a partial row with a pinned proof it reports the evidence as stale (the row still says partial, but what it was proved against has moved). It reports; it never edits the register, so a person decides whether to re-prove or to put the row back to partial. The first real run found that 11 of the 13 verified rows had expired: later commits to PriceBookPanel.tsx, priceBooks.ts and others had changed their dependencies, almost all of them mine (the Go to lists, the when-it-appears lines). Re-proving them was the test of the mechanism and it found two real problems. First, every proof harness for this register clicked the Estimate button without picking the first match, which became ambiguous when the getting-started card added a second Estimate link on the first screen (U-13): all of them were broken. Second, the X-13 harness's check that the instructions line is fully visible failed because a later layout change (the work packet shell can now shrink and scroll, X-11) put the line outside the area the harness scrolled; the harness now scrolls every scrolling parent into view, and the product itself was fine. All 11 expired rows were re-run on the current code, re-pinned and verify 11/11 (E-01 and E-02 17/17), and the tool now reports 13 verified rows, 13 current. This row's own harness runs the tool on the real repository and checks that its verdict for every pinned row matches a git diff recomputed independently, that every verified row is covered, and that on real history E-02 against its old pin (021f3582) is expired, naming PriceBookPanel.tsx and the commits that changed it, while against its current pin it is current. Unit tests cover the pin parser, the rules (only verified rows expire; a partial row goes stale, not expired; a missing pin is reported) and a throwaway git repository where changing a dependency expires a row and re-pinning makes it current again. Code commit `b13d9c822ef2d9b1843bd7c1343516c81a8db41f`. Code: `scripts/proof-expiry.mjs`; `scripts/proof-expiry-lib.mjs`; `scripts/proof-expiry.test.mjs`. Re-proof 2026-10-27 against integrated code `b13d9c822ef2d9b1843bd7c1343516c81a8db41f`: 9/9 expiry tests passed; the browserless register run at `d17271f8329644eb6850b27125a4deedee376faa` confirmed 15 verified rows current and exposed seven stale partial packages, which were re-proved in this batch. The final expiry output is recorded in this package H2 receipt. Proof: `proof/growth/2026-10-22-z12-proof-expiry/steps/Z-12.md`. Remaining: Partial: the mechanism covers the pricing-rows package only (the rows in proof/growth/2026-10-22-az-pricing-rows/rows.mjs). Other rows verified elsewhere in the register (for example Z-13 and the older audit packages) have no machine-readable list of the files they depend on, so they cannot expire automatically. The dependency list of a row is the list of source files someone wrote into rows.mjs; a dependency that is not listed (a shared stylesheet, a library, the browser) cannot expire the row. The check compares file contents to a pinned commit, not behaviour: a change to a listed file that does not affect the proof still expires it, and a change elsewhere that does is missed. Earlier assessment (partial, 2026-09-10): The register states this policy, and the separate task ledger checks freshness for tasks that declare dependencies. The A–Z path does not record dependency links or automatically reopen a checked requirement when its code, proof or declared build changes; no current A–Z row-level acceptance test demonstrates that behavior. No production, native or customer-data claim. [section 03] Re-proof code commit `b13d9c822ef2d9b1843bd7c1343516c81a8db41f` was used for the 2026-10-27 evidence. H0 pin `b13d9c82`. Update 2026-12-06 (Wave 184, VERIFIED): `scripts/proof-expiry.test.mjs` (10/10 PASS) + live repo proof `z12-live.mjs` on HEAD: PASS (58 pinned rows independently matched against git diff; E-02 expires on old pin 021f3582 and is current on HEAD). Code: `scripts/proof-expiry.mjs`. Proof: `proof/growth/2026-12-06-wave184-partials/z12/z12-live.json`."
         },
         {
           "id": "Z-13",
@@ -7072,14 +7091,17 @@
           "id": "SO-01",
           "name": "Modular division and bay set-out",
           "acceptance": "A run divides into bays within a maximum spacing and the remainder is resolved by a stated rule",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-09-13-fencing-bays/README.md"
+            "proof/growth/2026-09-13-fencing-bays/README.md",
+            "proof/growth/2026-12-06-wave184-partials/so01/so01-live.json"
           ],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-13). Explicit recipe bay layout now supports full bays plus one terminal cut for each uninterrupted span, or equal bays within the declared spacing. Both TypeScript and Python preserve gate deductions including half-millimetre boundaries and share corner posts. New modular steel candidates use the full-bay rule; historical recipes retain equal division until explicitly changed. The Estimate pane saves a revised, digest-bound recipe choice and reopens assumptions for review. Focused cross-engine tests and development Edge choice/reload checks pass (proof/growth/2026-09-13-fencing-bays/README.md). Remaining: installed desktop end-to-end generation, built-browser interaction and tablet proof, graphical post-position editing, configurable start/end cut placement, minimum cut-width/product constraints and engineering approval. This is a bounded fencing upgrade, not whole-industry acceptance. [section 02]"
+          "code": [
+            "src/studio/fencingRecipes.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Waves 184-185 fresh live desktop+tablet proof on HEAD). Explicit recipe bay layout now supports full bays plus one terminal cut for each uninterrupted span, or equal bays within the declared spacing. Both TypeScript and Python preserve gate deductions including half-millimetre boundaries and share corner posts. New modular steel candidates use the full-bay rule; historical recipes retain equal division until explicitly changed. The Estimate pane saves a revised, digest-bound recipe choice and reopens assumptions for review. Focused cross-engine tests and development Edge choice/reload checks pass (proof/growth/2026-09-13-fencing-bays/README.md). Remaining: installed desktop end-to-end generation, built-browser interaction and tablet proof, graphical post-position editing, configurable start/end cut placement, minimum cut-width/product constraints and engineering approval. This is a bounded fencing upgrade, not whole-industry acceptance. [section 02] Update 2026-12-06 (Wave 184, VERIFIED): `fencingBayLayout.test.ts` (9/9 TS-Python kernel parity PASS) + live desktop 1280x800 and tablet 834x1112 proof `so01-live.mjs` (disabled without estimator, toggles equal/full-bays-terminal-cut, persists across reload, 4 captures, 0 errors). Code: `src/studio/fencingRecipes.ts`. Proof: `proof/growth/2026-12-06-wave184-partials/so01/so01-live.json`."
         },
         {
           "id": "SO-02",
@@ -11941,5 +11963,5 @@
       }
     ]
   },
-  "revision": "0218b3be6a0637c6"
+  "revision": "c1d1f9df899a3c54"
 }

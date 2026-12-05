@@ -1,0 +1,633 @@
+{
+  "schema": "xray.ux.guide-walk/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "expectRed": false,
+  "startedAt": "2026-12-05T14:16:10.561Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-18-audit-to-az/fixtures/rotation-calibration-two-sheet-synthetic.pdf",
+    "bytes": 2594,
+    "sha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2"
+  },
+  "source": {
+    "commit": "a8f050debaaad491cfe7cffb9df548a1da0cdd16",
+    "subject": "proof(waves180-183): verify 20 rows (I-07, I-13, N-05, N-08..N-13, P-02, P-07..P-10, P-12, Q-02, S-01, S-03, S-13, V-10) — Module N 14/14; 180 -> 200/375 (53.3%!)",
+    "srcChanges": ""
+  },
+  "input": "real file chooser, Playwright locator clicks, page.mouse picks on the drawing canvas, keyboard typing; headless installed Chrome; fresh on-disk profile per viewport",
+  "scrolling": "the walker scrolls the panels that hold an instruction or the drawing, never the page itself",
+  "rule": "before each action the instruction for it is rendered on screen and names the control used",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "step": "open",
+          "does": "open a drawing",
+          "instruction": "Open a drawing PDF, DXF or SVG. It is stored with this project. No plan file? Draw it yourself in Design.",
+          "box": [
+            671,
+            292,
+            568,
+            38
+          ]
+        },
+        {
+          "step": "what-next",
+          "does": "go to measuring",
+          "instruction": "Takeoff",
+          "box": [
+            466,
+            77,
+            95,
+            44
+          ]
+        },
+        {
+          "step": "set-scale",
+          "does": "set the scale",
+          "instruction": "In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale (or apply the scale printed on the PDF). Run and Area will become available. Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet.",
+          "box": [
+            353,
+            259,
+            353,
+            87
+          ]
+        },
+        {
+          "step": "measure",
+          "does": "measure a run and finish it",
+          "instruction": "Choose Run (or Area, Gate or Marker), click each point along it on the plan, then press Finish trace or Enter. Name what you are taking off in Takeoff items below.",
+          "box": [
+            366,
+            317,
+            490,
+            35
+          ]
+        },
+        {
+          "step": "name-item",
+          "does": "name a takeoff item",
+          "instruction": "Name what you are taking off, then assign measurements to it. Totals are for synthetic-two-sheet.pdf.",
+          "box": [
+            288,
+            442,
+            564,
+            38
+          ]
+        },
+        {
+          "step": "assign",
+          "does": "assign the run to the item",
+          "instruction": "1 measurement is not assigned to an item yet.",
+          "box": [
+            288,
+            545,
+            564,
+            19
+          ]
+        },
+        {
+          "step": "to-price",
+          "does": "go to pricing",
+          "instruction": "Measured. Next: price it Price it in Estimate > Costs & pricing: choose the item under Start from the takeoff and type your rate. The draft quote PDF is made there too.",
+          "box": [
+            272,
+            307,
+            596,
+            55
+          ]
+        },
+        {
+          "step": "price-line",
+          "does": "price a line with a typed rate",
+          "instruction": "No supplier price sheet? Type what it is, how much there is and your rate for one unit. The line is saved as your own rate, and it says so on the worksheet and on the quote.",
+          "box": [
+            309,
+            449,
+            522,
+            36
+          ]
+        },
+        {
+          "step": "priced",
+          "does": "see the priced line",
+          "instruction": "Priced worksheet (1)",
+          "box": [
+            534,
+            374,
+            136,
+            44
+          ]
+        },
+        {
+          "step": "what-next-check",
+          "does": "check, then export the quote",
+          "instruction": "Check and export Checks lists what is still open. The draft quote PDF is made in Estimate > Costs & pricing.",
+          "box": [
+            1022,
+            308,
+            231,
+            84
+          ]
+        },
+        {
+          "step": "export",
+          "does": "open the draft quote",
+          "instruction": "Prepare a draft quote PDF",
+          "box": [
+            292,
+            424,
+            556,
+            86
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-open.png",
+          "label": "Instruction for: open a drawing",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 118486,
+          "sha256": "e84e6612be42ef389c9d743906b015ef7c4132c8fd57004962b3923505077bd8",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-what-next.png",
+          "label": "Instruction for: go to measuring",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 76081,
+          "sha256": "9367ca26b109ce092233ed4496624ef5fba9c4ec96a00a284f7d7df85e33f795",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-set-scale.png",
+          "label": "Instruction for: set the scale",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 131296,
+          "sha256": "f167ef1719627f4eacd74958c3a094ef27ba20c0ef29d42b68c9dfe27f95ee5e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-measure.png",
+          "label": "Instruction for: measure a run and finish it",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 124258,
+          "sha256": "133e84577bc7f8f9532e238252a4ec33b2aadc108e36ab016caab6c63a2b3dd3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-name-item.png",
+          "label": "Instruction for: name a takeoff item",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 132095,
+          "sha256": "3d4feefff70fc1d136ba89ae056f7cfce14648116df6f417c4e5d4dbd97ffde0",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/06-assign.png",
+          "label": "Instruction for: assign the run to the item",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 138682,
+          "sha256": "42d8a1227b07138cc7b5844104b33219166e6ae202a5355923d593e7c6b22d25",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/07-to-price.png",
+          "label": "Instruction for: go to pricing",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 123576,
+          "sha256": "b81629e16dbc6dfb21c59934a60ade4d06b96a1e201156408030bfaf96af4bbf",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/08-price-line.png",
+          "label": "Instruction for: price a line with a typed rate",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 116567,
+          "sha256": "9ba3aad84e1891494976beac5721e922688f48d8b9e9ec73e78af03f7747949c",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/09-priced.png",
+          "label": "Instruction for: see the priced line",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 129292,
+          "sha256": "b11766e08205ed3de5bfe867bad3daabf3dc63eff93a4e0284acbf4e648af4e5",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/10-what-next-check.png",
+          "label": "Instruction for: check, then export the quote",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 76062,
+          "sha256": "6a90b8354085a4301d99d89e2d9e6576acf0192e7ef10b6aa59c1f78fd97afe8",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/11-checks.png",
+          "label": "Checks: what is still open",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 109334,
+          "sha256": "24d707147f7d8bfcd2e59fad3cb57c149127104bf70eab262de8acf18afad3d3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/12-export.png",
+          "label": "Instruction for: open the draft quote",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 153049,
+          "sha256": "91f54fc4fcf12aef1166e4c9c73f40ac98f3bde23250228d821fa8a9480c8767",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/13-quote-downloaded.png",
+          "label": "Draft quote PDF downloaded",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 132683,
+          "sha256": "4cde2037ec0cf029c2e5cabaa55f4b83e71eff48e39d2206f5bcd044e9346f42",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "priceOffers": [
+        "Type it myself",
+        "Boundary fence: 4 m"
+      ],
+      "afterAdd": "Industry worksheets Roofing, duct material, quantity classification, residential building stages, plumbing, electrical, structural, construction and fire Price books Import supplier sheets, preserve revisions and apply chosen rates to a priced worksheet. Reload library Library (1) Import price sheet Priced worksheet (1) Price a line with your own rate 1 priced line AUD 180.00 · tax excluded Go to sections Boundary fence 4 m × 45.00 = AUD 180.00 · tax excluded Typed rate: Boundary fence (m) · revision 1 · Entered by the estimator · effective 2026-12-06 Typed in X-Ray on 2026-12-06; not from a s",
+      "checksText": "Design model check No architectural design is saved for this project yet, so there is nothing to check. Open Design, then Architectural workspace, to draw one. CANONICAL READINESS 2 blockers BLOCKED Every issue below comes from the saved job plus runtime verification of the original document and photo bytes. RUN-SPECIFICATION Run 01 needs trade / work package, quantity source reference. REVIEW Run 01 has not been approved. ENTITY DECISIONS Takeoff runs and openings Reviewer Decision note Run 01 Rev 1 · draft Approve Reject",
+      "quote": {
+        "file": "runs/desktop-1280x800/draft-quote.pdf",
+        "suggestedName": "Q-20261206-draft-quote.pdf",
+        "bytes": 26171,
+        "sha256": "9587ee9a4bb478074c8dd7762111982fe1d5f1207d466b8a13c590b97c83d9ba",
+        "pages": 1,
+        "text": "DRAFT QUOTE For review - not sent to the customer Synthetic Fencing Co Customer: Synthetic customer Site: Not recorded Reference: Q-20261206 Prepared: 2026-12-06 Valid for: 30 days from the prepared date Description Qty Unit Rate Amount Boundary fence 4 m 45.00 AUD 180.00 Estimate - draft, not yet approved Subtotal AUD 180.00 Total AUD 180.00 Basis of this draft Price library revision: 1 - Typed rate: Boundary fence (m) revision 1 · rate entered by the estimator, effective 2026-12-06; not from a supplier price sheet - All quantities entered by the estimator. - No waste, delivery, labour, margin or site conditions are added unless listed above. Quantities require site verification. This quote is not an engineering or compliance approval. Draft quote Q-20261206 - page 1 of 1 "
+      },
+      "result": "completed"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "step": "open",
+          "does": "open a drawing",
+          "instruction": "Open a drawing PDF, DXF or SVG. It is stored with this project. No plan file? Draw it yourself in Design.",
+          "box": [
+            98,
+            632,
+            638,
+            38
+          ]
+        },
+        {
+          "step": "what-next",
+          "does": "go to measuring",
+          "instruction": "Takeoff",
+          "box": [
+            243,
+            77,
+            95,
+            44
+          ]
+        },
+        {
+          "step": "set-scale",
+          "does": "set the scale",
+          "instruction": "In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale (or apply the scale printed on the PDF). Run and Area will become available. Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet.",
+          "box": [
+            102,
+            259,
+            550,
+            52
+          ]
+        },
+        {
+          "step": "measure",
+          "does": "measure a run and finish it",
+          "instruction": "Choose Run (or Area, Gate or Marker), click each point along it on the plan, then press Finish trace or Enter. Name what you are taking off in Takeoff items below.",
+          "box": [
+            133,
+            305,
+            677,
+            35
+          ]
+        },
+        {
+          "step": "name-item",
+          "does": "name a takeoff item",
+          "instruction": "Name what you are taking off, then assign measurements to it. Totals are for synthetic-two-sheet.pdf.",
+          "box": [
+            28,
+            630,
+            778,
+            19
+          ]
+        },
+        {
+          "step": "assign",
+          "does": "assign the run to the item",
+          "instruction": "1 measurement is not assigned to an item yet.",
+          "box": [
+            28,
+            630,
+            778,
+            19
+          ]
+        },
+        {
+          "step": "to-price",
+          "does": "go to pricing",
+          "instruction": "Measured. Next: price it Price it in Estimate > Costs & pricing: choose the item under Start from the takeoff and type your rate. The draft quote PDF is made there too.",
+          "box": [
+            12,
+            295,
+            810,
+            55
+          ]
+        },
+        {
+          "step": "price-line",
+          "does": "price a line with a typed rate",
+          "instruction": "No supplier price sheet? Type what it is, how much there is and your rate for one unit. The line is saved as your own rate, and it says so on the worksheet and on the quote.",
+          "box": [
+            49,
+            499,
+            736,
+            36
+          ]
+        },
+        {
+          "step": "priced",
+          "does": "see the priced line",
+          "instruction": "Priced worksheet (1)",
+          "box": [
+            274,
+            362,
+            136,
+            44
+          ]
+        },
+        {
+          "step": "what-next-check",
+          "does": "check, then export the quote",
+          "instruction": "Check and export Checks lists what is still open. The draft quote PDF is made in Estimate > Costs & pricing.",
+          "box": [
+            27,
+            365,
+            251,
+            67
+          ]
+        },
+        {
+          "step": "export",
+          "does": "open the draft quote",
+          "instruction": "Prepare a draft quote PDF",
+          "box": [
+            32,
+            580,
+            770,
+            86
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-open.png",
+          "label": "Instruction for: open a drawing",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 114337,
+          "sha256": "9eb5c9675bf67f85a1fa0729a694e4b30c9213fab7070b919e9c6c43cb9e6053",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-what-next.png",
+          "label": "Instruction for: go to measuring",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 71438,
+          "sha256": "1cfb9bf15e2f8716d1230ee008521395cdc4385dfc249698fcd4e9cb78c24814",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-set-scale.png",
+          "label": "Instruction for: set the scale",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 83732,
+          "sha256": "b712fa2edc874802e189296bcf1fd6848f41b489132992d825135b4e65ddccb5",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-measure.png",
+          "label": "Instruction for: measure a run and finish it",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 79836,
+          "sha256": "325c74e32cad948ec97a9f0dbd80128690436440052a54846c5189d6951a849a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-name-item.png",
+          "label": "Instruction for: name a takeoff item",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 88352,
+          "sha256": "565ba16a9f047be431812e4bafb2ae0f2d9e11e12a6cf50d52907c8d25929b5c",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/06-assign.png",
+          "label": "Instruction for: assign the run to the item",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 117682,
+          "sha256": "7a09b2fd28053ed604ae8176df072ca46d4904838fe0c4618121fc6dd091b4bb",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/07-to-price.png",
+          "label": "Instruction for: go to pricing",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 78483,
+          "sha256": "b95c91abebaa010aff8407ec9e5404ba39f55e33272efef980f9313830060d5d",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/08-price-line.png",
+          "label": "Instruction for: price a line with a typed rate",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 80848,
+          "sha256": "fe1bdb07b8e604e1812d0a3507fb741847451aa9e98fcc6438cfe01edd4d9422",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/09-priced.png",
+          "label": "Instruction for: see the priced line",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 97513,
+          "sha256": "95793a7fdfe497a990950ac22aa83124a239a744a4aefddda8b1463df3e6fa28",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/10-what-next-check.png",
+          "label": "Instruction for: check, then export the quote",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 71455,
+          "sha256": "1c3243617f213c5d410281c1d8087fa5390d149e212def5d3630c5cc0adedf03",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/11-checks.png",
+          "label": "Checks: what is still open",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 65893,
+          "sha256": "297dc6ff96ecebfa4d47941e92cf60f93d274b1b854b0688ba966ddfe2f84591",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/12-export.png",
+          "label": "Instruction for: open the draft quote",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 111382,
+          "sha256": "3d2379b527f15219737c3b0871ac17351ae75976233e15204a28695bffae8042",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/13-quote-downloaded.png",
+          "label": "Draft quote PDF downloaded",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 114248,
+          "sha256": "3459d908895ae7313c6d0f1e5e4397b4ed6d5fb2652a2e5cfd4438bd56c9e1f3",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "priceOffers": [
+        "Type it myself",
+        "Boundary fence: 4 m"
+      ],
+      "afterAdd": "Industry worksheets Roofing, duct material, quantity classification, residential building stages, plumbing, electrical, structural, construction and fire Price books Import supplier sheets, preserve revisions and apply chosen rates to a priced worksheet. Reload library Library (1) Import price sheet Priced worksheet (1) Price a line with your own rate 1 priced line AUD 180.00 · tax excluded Go to sections Boundary fence 4 m × 45.00 = AUD 180.00 · tax excluded Typed rate: Boundary fence (m) · revision 1 · Entered by the estimator · effective 2026-12-06 Typed in X-Ray on 2026-12-06; not from a s",
+      "checksText": "Design model check No architectural design is saved for this project yet, so there is nothing to check. Open Design, then Architectural workspace, to draw one. CANONICAL READINESS 2 blockers BLOCKED Every issue below comes from the saved job plus runtime verification of the original document and photo bytes. RUN-SPECIFICATION Run 01 needs trade / work package, quantity source reference. REVIEW Run 01 has not been approved. ENTITY DECISIONS Takeoff runs and openings Reviewer Decision note Run 01 Rev 1 · draft Approve Reject",
+      "quote": {
+        "file": "runs/tablet-834x1112/draft-quote.pdf",
+        "suggestedName": "Q-20261206-draft-quote.pdf",
+        "bytes": 26170,
+        "sha256": "cd6921d1d7bdd82d94d989c3ae00615fe45cd790ea044ff4b765a0bf14ed4d2e",
+        "pages": 1,
+        "text": "DRAFT QUOTE For review - not sent to the customer Synthetic Fencing Co Customer: Synthetic customer Site: Not recorded Reference: Q-20261206 Prepared: 2026-12-06 Valid for: 30 days from the prepared date Description Qty Unit Rate Amount Boundary fence 4 m 45.00 AUD 180.00 Estimate - draft, not yet approved Subtotal AUD 180.00 Total AUD 180.00 Basis of this draft Price library revision: 1 - Typed rate: Boundary fence (m) revision 1 · rate entered by the estimator, effective 2026-12-06; not from a supplier price sheet - All quantities entered by the estimator. - No waste, delivery, labour, margin or site conditions are added unless listed above. Quantities require site verification. This quote is not an engineering or compliance approval. Draft quote Q-20261206 - page 1 of 1 "
+      },
+      "result": "completed"
+    }
+  ],
+  "browserErrors": [],
+  "failures": [],
+  "finishedAt": "2026-12-05T14:17:04.987Z",
+  "result": "PASS"
+}
