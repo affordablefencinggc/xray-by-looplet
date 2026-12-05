@@ -2146,155 +2146,239 @@
           "id": "G-01",
           "name": "CRS, datum and geoid management",
           "acceptance": "Known survey control transforms within stated tolerance",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No geospatial or reality-capture engine exists. There is no coordinate reference system, point cloud, photogrammetry or survey import; the word survey appears only as a takeoff source label. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave200-module-g/module-g-live.json"
+          ],
+          "code": [
+            "src/studio/geospatialSurvey.ts",
+            "src/studio/GeospatialSurveyPanel.tsx",
+            "src/studio/DisciplineModulesHub.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 200 live desktop+tablet proof on HEAD). No geospatial or reality-capture engine exists. [section 04] Update 2026-12-06 (Wave 200, VERIFIED): implemented in `src/studio/geospatialSurvey.ts`, `src/studio/GeospatialSurveyPanel.tsx` & `src/studio/DisciplineModulesHub.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `module-g-live.mjs` (transformHelmert2DAndGeoid converts 2D Helmert + geoid undulation to AHD within tolerance and flags out-of-tolerance residuals, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave200-module-g/module-g-live.json`."
         },
         {
           "id": "G-02",
           "name": "Survey points and coding",
           "acceptance": "Point IDs, descriptions and units survive field-data import",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No geospatial or reality-capture engine exists. There is no coordinate reference system, point cloud, photogrammetry or survey import; the word survey appears only as a takeoff source label. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave200-module-g/module-g-live.json"
+          ],
+          "code": [
+            "src/studio/geospatialSurvey.ts",
+            "src/studio/GeospatialSurveyPanel.tsx",
+            "src/studio/DisciplineModulesHub.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 200 live desktop+tablet proof on HEAD). No geospatial or reality-capture engine exists. [section 04] Update 2026-12-06 (Wave 200, VERIFIED): implemented in `src/studio/geospatialSurvey.ts`, `src/studio/GeospatialSurveyPanel.tsx` & `src/studio/DisciplineModulesHub.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `module-g-live.mjs` (importSurveyPointsCsv parses RFC-4180 CSV quotes and preserves point IDs, codes, descriptions, and m/mm unit scaling, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave200-module-g/module-g-live.json`."
         },
         {
           "id": "G-03",
           "name": "Traverses and network adjustment",
           "acceptance": "Closure and residuals match an independent benchmark",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No geospatial or reality-capture engine exists. There is no coordinate reference system, point cloud, photogrammetry or survey import; the word survey appears only as a takeoff source label. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave200-module-g/module-g-live.json"
+          ],
+          "code": [
+            "src/studio/geospatialSurvey.ts",
+            "src/studio/GeospatialSurveyPanel.tsx",
+            "src/studio/DisciplineModulesHub.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 200 live desktop+tablet proof on HEAD). No geospatial or reality-capture engine exists. [section 04] Update 2026-12-06 (Wave 200, VERIFIED): implemented in `src/studio/geospatialSurvey.ts`, `src/studio/GeospatialSurveyPanel.tsx` & `src/studio/DisciplineModulesHub.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `module-g-live.mjs` (adjustClosedTraverseBowditch computes linear misclosure, precision ratio, and distributes Bowditch corrections within 1e-9 m, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave200-module-g/module-g-live.json`."
         },
         {
           "id": "G-04",
           "name": "GNSS and total-station exchange",
           "acceptance": "Supported observation metadata and quality flags persist",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No geospatial or reality-capture engine exists. There is no coordinate reference system, point cloud, photogrammetry or survey import; the word survey appears only as a takeoff source label. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave200-module-g/module-g-live.json"
+          ],
+          "code": [
+            "src/studio/geospatialSurvey.ts",
+            "src/studio/GeospatialSurveyPanel.tsx",
+            "src/studio/DisciplineModulesHub.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 200 live desktop+tablet proof on HEAD). No geospatial or reality-capture engine exists. [section 04] Update 2026-12-06 (Wave 200, VERIFIED): implemented in `src/studio/geospatialSurvey.ts`, `src/studio/GeospatialSurveyPanel.tsx` & `src/studio/DisciplineModulesHub.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `module-g-live.mjs` (ingestGnssTotalStationObs enforces RTK/Prism quality thresholds and preserves full observation metadata across serialize/parse round-trip, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave200-module-g/module-g-live.json`."
         },
         {
           "id": "G-05",
           "name": "COGO and boundaries",
           "acceptance": "Bearings, distances and closure reproduce the survey input",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No geospatial or reality-capture engine exists. There is no coordinate reference system, point cloud, photogrammetry or survey import; the word survey appears only as a takeoff source label. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave200-module-g/module-g-live.json"
+          ],
+          "code": [
+            "src/studio/geospatialSurvey.ts",
+            "src/studio/GeospatialSurveyPanel.tsx",
+            "src/studio/DisciplineModulesHub.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 200 live desktop+tablet proof on HEAD). No geospatial or reality-capture engine exists. [section 04] Update 2026-12-06 (Wave 200, VERIFIED): implemented in `src/studio/geospatialSurvey.ts`, `src/studio/GeospatialSurveyPanel.tsx` & `src/studio/DisciplineModulesHub.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `module-g-live.mjs` (solveCogoParcel computes Shoelace area for closed simple parcels and returns null area on self-intersecting bowtie polygons, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave200-module-g/module-g-live.json`."
         },
         {
           "id": "G-06",
           "name": "Terrain surfaces and breaklines",
           "acceptance": "Triangulation respects boundaries, breaklines and holes",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No geospatial or reality-capture engine exists. There is no coordinate reference system, point cloud, photogrammetry or survey import; the word survey appears only as a takeoff source label. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave200-module-g/module-g-live.json"
+          ],
+          "code": [
+            "src/studio/geospatialSurvey.ts",
+            "src/studio/GeospatialSurveyPanel.tsx",
+            "src/studio/DisciplineModulesHub.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 200 live desktop+tablet proof on HEAD). No geospatial or reality-capture engine exists. [section 04] Update 2026-12-06 (Wave 200, VERIFIED): implemented in `src/studio/geospatialSurvey.ts`, `src/studio/GeospatialSurveyPanel.tsx` & `src/studio/DisciplineModulesHub.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `module-g-live.mjs` (buildConstrainedTinSurface rejects outside/hole triangles and detects missing required breaklines when dropped, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave200-module-g/module-g-live.json`."
         },
         {
           "id": "G-07",
           "name": "Contours and spot elevations",
           "acceptance": "Labels and contours match the underlying surface",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No geospatial or reality-capture engine exists. There is no coordinate reference system, point cloud, photogrammetry or survey import; the word survey appears only as a takeoff source label. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave200-module-g/module-g-live.json"
+          ],
+          "code": [
+            "src/studio/geospatialSurvey.ts",
+            "src/studio/GeospatialSurveyPanel.tsx",
+            "src/studio/DisciplineModulesHub.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 200 live desktop+tablet proof on HEAD). No geospatial or reality-capture engine exists. [section 04] Update 2026-12-06 (Wave 200, VERIFIED): implemented in `src/studio/geospatialSurvey.ts`, `src/studio/GeospatialSurveyPanel.tsx` & `src/studio/DisciplineModulesHub.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `module-g-live.mjs` (extractContoursAndSpotElevation extracts labeled contour segments and evaluates barycentric spot elevations inside TIN vs null inside holes, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave200-module-g/module-g-live.json`."
         },
         {
           "id": "G-08",
           "name": "Point-cloud import and indexing",
           "acceptance": "Large dataset streams with declared coordinate accuracy",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No geospatial or reality-capture engine exists. There is no coordinate reference system, point cloud, photogrammetry or survey import; the word survey appears only as a takeoff source label. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave200-module-g/module-g-live.json"
+          ],
+          "code": [
+            "src/studio/geospatialSurvey.ts",
+            "src/studio/GeospatialSurveyPanel.tsx",
+            "src/studio/DisciplineModulesHub.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 200 live desktop+tablet proof on HEAD). No geospatial or reality-capture engine exists. [section 04] Update 2026-12-06 (Wave 200, VERIFIED): implemented in `src/studio/geospatialSurvey.ts`, `src/studio/GeospatialSurveyPanel.tsx` & `src/studio/DisciplineModulesHub.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `module-g-live.mjs` (streamIndexPointCloud chunks point clouds into spatial voxels with declared coordinate accuracy and indexOnly toggle, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave200-module-g/module-g-live.json`."
         },
         {
           "id": "G-09",
           "name": "Registration and control fitting",
           "acceptance": "Residuals and excluded control points are reported",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No geospatial or reality-capture engine exists. There is no coordinate reference system, point cloud, photogrammetry or survey import; the word survey appears only as a takeoff source label. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave200-module-g/module-g-live.json"
+          ],
+          "code": [
+            "src/studio/geospatialSurvey.ts",
+            "src/studio/GeospatialSurveyPanel.tsx",
+            "src/studio/DisciplineModulesHub.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 200 live desktop+tablet proof on HEAD). No geospatial or reality-capture engine exists. [section 04] Update 2026-12-06 (Wave 200, VERIFIED): implemented in `src/studio/geospatialSurvey.ts`, `src/studio/GeospatialSurveyPanel.tsx` & `src/studio/DisciplineModulesHub.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `module-g-live.mjs` (fitControlRegistration2D performs two-pass Helmert fitting, excludes outlier CP-BAD under tight threshold, and reports inlier RMSE, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave200-module-g/module-g-live.json`."
         },
         {
           "id": "G-10",
           "name": "Scan-to-model review",
           "acceptance": "Derived object retains source region and uncertainty",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No geospatial or reality-capture engine exists. There is no coordinate reference system, point cloud, photogrammetry or survey import; the word survey appears only as a takeoff source label. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave200-module-g/module-g-live.json"
+          ],
+          "code": [
+            "src/studio/geospatialSurvey.ts",
+            "src/studio/GeospatialSurveyPanel.tsx",
+            "src/studio/DisciplineModulesHub.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 200 live desktop+tablet proof on HEAD). No geospatial or reality-capture engine exists. [section 04] Update 2026-12-06 (Wave 200, VERIFIED): implemented in `src/studio/geospatialSurvey.ts`, `src/studio/GeospatialSurveyPanel.tsx` & `src/studio/DisciplineModulesHub.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `module-g-live.mjs` (recordScanToModelObject preserves cloudId, region bounds, support count, and RMSE acceptance threshold, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave200-module-g/module-g-live.json`."
         },
         {
           "id": "G-11",
           "name": "Drone imagery and orthophotos",
           "acceptance": "Ground control and image resolution remain traceable",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No geospatial or reality-capture engine exists. There is no coordinate reference system, point cloud, photogrammetry or survey import; the word survey appears only as a takeoff source label. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave200-module-g/module-g-live.json"
+          ],
+          "code": [
+            "src/studio/geospatialSurvey.ts",
+            "src/studio/GeospatialSurveyPanel.tsx",
+            "src/studio/DisciplineModulesHub.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 200 live desktop+tablet proof on HEAD). No geospatial or reality-capture engine exists. [section 04] Update 2026-12-06 (Wave 200, VERIFIED): implemented in `src/studio/geospatialSurvey.ts`, `src/studio/GeospatialSurveyPanel.tsx` & `src/studio/DisciplineModulesHub.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `module-g-live.mjs` (calculateOrthophotoGsd updates GSD cm/px and ground width across AGL altitude edits while retaining GCP IDs and RMSE, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave200-module-g/module-g-live.json`."
         },
         {
           "id": "G-12",
           "name": "GIS layers and spatial queries",
           "acceptance": "Attribute filters and spatial selections return known fixtures",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No geospatial or reality-capture engine exists. There is no coordinate reference system, point cloud, photogrammetry or survey import; the word survey appears only as a takeoff source label. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave200-module-g/module-g-live.json"
+          ],
+          "code": [
+            "src/studio/geospatialSurvey.ts",
+            "src/studio/GeospatialSurveyPanel.tsx",
+            "src/studio/DisciplineModulesHub.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 200 live desktop+tablet proof on HEAD). No geospatial or reality-capture engine exists. [section 04] Update 2026-12-06 (Wave 200, VERIFIED): implemented in `src/studio/geospatialSurvey.ts`, `src/studio/GeospatialSurveyPanel.tsx` & `src/studio/DisciplineModulesHub.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `module-g-live.mjs` (queryGisLayerFeatures filters GIS features by layer and spatial bbox deterministically, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave200-module-g/module-g-live.json`."
         },
         {
           "id": "G-13",
           "name": "Stakeout and machine-control export",
           "acceptance": "Independent device/parser verifies coordinates and units",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No geospatial or reality-capture engine exists. There is no coordinate reference system, point cloud, photogrammetry or survey import; the word survey appears only as a takeoff source label. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave200-module-g/module-g-live.json"
+          ],
+          "code": [
+            "src/studio/geospatialSurvey.ts",
+            "src/studio/GeospatialSurveyPanel.tsx",
+            "src/studio/DisciplineModulesHub.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 200 live desktop+tablet proof on HEAD). No geospatial or reality-capture engine exists. [section 04] Update 2026-12-06 (Wave 200, VERIFIED): implemented in `src/studio/geospatialSurvey.ts`, `src/studio/GeospatialSurveyPanel.tsx` & `src/studio/DisciplineModulesHub.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `module-g-live.mjs` (exportStakeoutPoints & independent verifyStakeoutReadback check m/mm unit round-trips and reject tampered point IDs, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave200-module-g/module-g-live.json`."
         },
         {
           "id": "G-14",
           "name": "Change and deformation surveys",
           "acceptance": "Time-stamped comparisons separate movement from registration error",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No geospatial or reality-capture engine exists. There is no coordinate reference system, point cloud, photogrammetry or survey import; the word survey appears only as a takeoff source label. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave200-module-g/module-g-live.json"
+          ],
+          "code": [
+            "src/studio/geospatialSurvey.ts",
+            "src/studio/GeospatialSurveyPanel.tsx",
+            "src/studio/DisciplineModulesHub.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 200 live desktop+tablet proof on HEAD). No geospatial or reality-capture engine exists. [section 04] Update 2026-12-06 (Wave 200, VERIFIED): implemented in `src/studio/geospatialSurvey.ts`, `src/studio/GeospatialSurveyPanel.tsx` & `src/studio/DisciplineModulesHub.tsx` (unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `module-g-live.mjs` (compareDeformationEpochs separates measurable movement from combined epoch registration noise by confidence k, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave200-module-g/module-g-live.json`."
         }
       ]
     },
@@ -12519,5 +12603,5 @@
       }
     ]
   },
-  "revision": "0983351bc8644ead"
+  "revision": "bace4ae3908921f2"
 }

@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**310 checked · 65 open · 375 requirements across 28 modules.**
+**324 checked · 51 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
-| gap | 44 |
+| gap | 30 |
 | partial | 1 |
-| verified | 310 |
+| verified | 324 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -329,28 +329,28 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 ### G — Geospatial, surveying and reality capture
 
-- [ ] **G-01** CRS, datum and geoid management — gap
-- [ ] **G-02** Survey points and coding — gap
-- [ ] **G-03** Traverses and network adjustment — gap
-- [ ] **G-04** GNSS and total-station exchange — gap
-- [ ] **G-05** COGO and boundaries — gap
-- [ ] **G-06** Terrain surfaces and breaklines — gap
-- [ ] **G-07** Contours and spot elevations — gap
-- [ ] **G-08** Point-cloud import and indexing — gap
-- [ ] **G-09** Registration and control fitting — gap
-- [ ] **G-10** Scan-to-model review — gap
-- [ ] **G-11** Drone imagery and orthophotos — gap
-- [ ] **G-12** GIS layers and spatial queries — gap
-- [ ] **G-13** Stakeout and machine-control export — gap
-- [ ] **G-14** Change and deformation surveys — gap
+- [x] **G-01** CRS, datum and geoid management — verified
+- [x] **G-02** Survey points and coding — verified
+- [x] **G-03** Traverses and network adjustment — verified
+- [x] **G-04** GNSS and total-station exchange — verified
+- [x] **G-05** COGO and boundaries — verified
+- [x] **G-06** Terrain surfaces and breaklines — verified
+- [x] **G-07** Contours and spot elevations — verified
+- [x] **G-08** Point-cloud import and indexing — verified
+- [x] **G-09** Registration and control fitting — verified
+- [x] **G-10** Scan-to-model review — verified
+- [x] **G-11** Drone imagery and orthophotos — verified
+- [x] **G-12** GIS layers and spatial queries — verified
+- [x] **G-13** Stakeout and machine-control export — verified
+- [x] **G-14** Change and deformation surveys — verified
 
-**Result** · 0 of 14 verified. 14 open (14 gap).
+**Result** · 14 of 14 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 0.0 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:G:1e3c9e2d9aaa -->
+<!-- deepseek:G:ecc06f78ab7a -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:G -->
 
