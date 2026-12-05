@@ -1,19 +1,19 @@
 {
   "schema": "xray.p04.product-matching/v1",
-  "baseUrl": "http://127.0.0.1:8125/",
+  "baseUrl": "http://127.0.0.1:8170/",
   "mode": "green",
-  "startedAt": "2026-10-29T04:51:34.239Z",
+  "startedAt": "2026-12-05T02:00:34.022Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {
     "csv": {
       "path": "proof/growth/2026-10-29-p04-product-matching/fixture/p04-synthetic-steel.csv",
-      "sha256": "32acab3d9f5e3def9455106460982b58c9cc48a6742e56e79239a61454023dee"
+      "sha256": "8cd186853bfd449d493db5f906affc28b63dfdbf3f5903afa1ab285d31c155a4"
     }
   },
   "source": {
-    "commit": "8a9f47f9958b496be3b9905dbd3d6c7f22cb57f0",
-    "subject": "feat(p04): requested items state grade, size and finish; a supplier product is matched only when the supplier states the same values, never silently substituted",
+    "commit": "fccbda363aab3408628b687bfbdf5670e0b06151",
+    "subject": "proof(wave163): verify I-14, U-05 and X-10 on HEAD (132 -> 135/375)",
     "changes": ""
   },
   "runs": [
@@ -45,12 +45,12 @@
             {
               "id": "a-different-grade-is-refused",
               "pass": true,
-              "text": "Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement. | accept enabled: false | grade row: differs"
+              "text": "Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement, or record a named approval below. | accept enabled: false | grade row: differs"
             },
             {
               "id": "a-requirement-the-supplier-does-not-state-is-refused",
               "pass": true,
-              "text": "Not a match. Finish Galvanised is required but the supplier does not state it. Choose a product that meets every requirement. | accept enabled: false"
+              "text": "Not a match. Finish Galvanised is required but the supplier does not state it. Choose a product that meets every requirement, or record a named approval below. | accept enabled: false"
             },
             {
               "id": "the-exact-product-checks-as-a-match",
@@ -60,12 +60,12 @@
             {
               "id": "the-match-is-recorded-on-the-item",
               "pass": true,
-              "text": "Matched: SHS post 65x65x2.5 C450 galvanised | checked by QA estimator | Grade: C450 | Size: 65x65x2.5 | Finish: galvanisedRemove match"
+              "text": "Matched: SHS post 65x65x2.5 C450 galvanised | checked by QA estimator | Grade: C450 | Size: 65x65x2.5 | Finish: galvanised | lead time: not statedRemove match"
             },
             {
               "id": "after-a-reload-the-match-is-kept",
               "pass": true,
-              "text": "Matched: SHS post 65x65x2.5 C450 galvanised | checked by QA estimator | Grade: C450 | Size: 65x65x2.5 | Finish: galvanisedRemove match"
+              "text": "Matched: SHS post 65x65x2.5 C450 galvanised | checked by QA estimator | Grade: C450 | Size: 65x65x2.5 | Finish: galvanised | lead time: not statedRemove match"
             }
           ]
         }
@@ -99,12 +99,12 @@
             {
               "id": "a-different-grade-is-refused",
               "pass": true,
-              "text": "Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement. | accept enabled: false | grade row: differs"
+              "text": "Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement, or record a named approval below. | accept enabled: false | grade row: differs"
             },
             {
               "id": "a-requirement-the-supplier-does-not-state-is-refused",
               "pass": true,
-              "text": "Not a match. Finish Galvanised is required but the supplier does not state it. Choose a product that meets every requirement. | accept enabled: false"
+              "text": "Not a match. Finish Galvanised is required but the supplier does not state it. Choose a product that meets every requirement, or record a named approval below. | accept enabled: false"
             },
             {
               "id": "the-exact-product-checks-as-a-match",
@@ -114,12 +114,12 @@
             {
               "id": "the-match-is-recorded-on-the-item",
               "pass": true,
-              "text": "Matched: SHS post 65x65x2.5 C450 galvanised | checked by QA estimator | Grade: C450 | Size: 65x65x2.5 | Finish: galvanisedRemove match"
+              "text": "Matched: SHS post 65x65x2.5 C450 galvanised | checked by QA estimator | Grade: C450 | Size: 65x65x2.5 | Finish: galvanised | lead time: not statedRemove match"
             },
             {
               "id": "after-a-reload-the-match-is-kept",
               "pass": true,
-              "text": "Matched: SHS post 65x65x2.5 C450 galvanised | checked by QA estimator | Grade: C450 | Size: 65x65x2.5 | Finish: galvanisedRemove match"
+              "text": "Matched: SHS post 65x65x2.5 C450 galvanised | checked by QA estimator | Grade: C450 | Size: 65x65x2.5 | Finish: galvanised | lead time: not statedRemove match"
             }
           ]
         }
@@ -135,8 +135,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 119460,
-      "sha256": "dfb480624b40917c2e0e3d04bfe8ad15d4cf3f607c68f9bd014f9b1713262be5"
+      "bytes": 124066,
+      "sha256": "cad21e735957327b9afebdf81bde77be4bd8621ed76104a7e420a22d6c9db91d"
     },
     {
       "kind": "the C450 galvanised post: every requirement matches, Accept match enabled",
@@ -145,8 +145,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 114494,
-      "sha256": "9049a9222b858d562dd32bb96f63d8fddb1c66d7e54c18401e0224d66de55b3f"
+      "bytes": 119390,
+      "sha256": "15f2818dec710e002cc1a6a83f4ff209a664d88577dc2720e0c12b2ab4d67e81"
     },
     {
       "kind": "Fence post with its matched C450 product and who checked it",
@@ -155,8 +155,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 117144,
-      "sha256": "a577d3575be1b5f34665ac161453614b107c418c1ee77540fe1a3d9fd471df6a"
+      "bytes": 119151,
+      "sha256": "d06c50ccbf18d870d449ae085f2c6e0e8596b6fa8b81b3937dbf271b7bea17a8"
     },
     {
       "kind": "the C350 post checked against a C450 requirement: Grade differs, Accept match disabled",
@@ -165,8 +165,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 96423,
-      "sha256": "f25a8b7c1d52c9b480abb302ea2bd6e15b40461cb121229452e345ce2ca48d6e"
+      "bytes": 79476,
+      "sha256": "f1b118ff0962da5205fff2f900618a10200866334d59d0529b75e7fc42c50ccd"
     },
     {
       "kind": "the C450 galvanised post: every requirement matches, Accept match enabled",
@@ -175,8 +175,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 92331,
-      "sha256": "cd6374891134db6c7862d670b62ea6baa003c14e29bc281b04a96a91d1912238"
+      "bytes": 78025,
+      "sha256": "ad9ccb5a614fee04113618e38e09c949624255d2b0acd3a94e808a181116c0b8"
     },
     {
       "kind": "Fence post with its matched C450 product and who checked it",
@@ -185,8 +185,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 66255,
-      "sha256": "17fdd1d6d68c28ab6e6bd0d952422595f2c53546836133a6d554b3144a881b4a"
+      "bytes": 68378,
+      "sha256": "57766f62e6757e738451755071ac5845676936301490c9ff4da599ebeddf90d8"
     }
   ],
   "browserErrors": [],
@@ -214,12 +214,12 @@
         {
           "id": "a-different-grade-is-refused",
           "pass": true,
-          "text": "Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement. | accept enabled: false | grade row: differs"
+          "text": "Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement, or record a named approval below. | accept enabled: false | grade row: differs"
         },
         {
           "id": "a-requirement-the-supplier-does-not-state-is-refused",
           "pass": true,
-          "text": "Not a match. Finish Galvanised is required but the supplier does not state it. Choose a product that meets every requirement. | accept enabled: false"
+          "text": "Not a match. Finish Galvanised is required but the supplier does not state it. Choose a product that meets every requirement, or record a named approval below. | accept enabled: false"
         },
         {
           "id": "the-exact-product-checks-as-a-match",
@@ -229,12 +229,12 @@
         {
           "id": "the-match-is-recorded-on-the-item",
           "pass": true,
-          "text": "Matched: SHS post 65x65x2.5 C450 galvanised | checked by QA estimator | Grade: C450 | Size: 65x65x2.5 | Finish: galvanisedRemove match"
+          "text": "Matched: SHS post 65x65x2.5 C450 galvanised | checked by QA estimator | Grade: C450 | Size: 65x65x2.5 | Finish: galvanised | lead time: not statedRemove match"
         },
         {
           "id": "after-a-reload-the-match-is-kept",
           "pass": true,
-          "text": "Matched: SHS post 65x65x2.5 C450 galvanised | checked by QA estimator | Grade: C450 | Size: 65x65x2.5 | Finish: galvanisedRemove match"
+          "text": "Matched: SHS post 65x65x2.5 C450 galvanised | checked by QA estimator | Grade: C450 | Size: 65x65x2.5 | Finish: galvanised | lead time: not statedRemove match"
         }
       ]
     },
@@ -259,12 +259,12 @@
         {
           "id": "a-different-grade-is-refused",
           "pass": true,
-          "text": "Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement. | accept enabled: false | grade row: differs"
+          "text": "Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement, or record a named approval below. | accept enabled: false | grade row: differs"
         },
         {
           "id": "a-requirement-the-supplier-does-not-state-is-refused",
           "pass": true,
-          "text": "Not a match. Finish Galvanised is required but the supplier does not state it. Choose a product that meets every requirement. | accept enabled: false"
+          "text": "Not a match. Finish Galvanised is required but the supplier does not state it. Choose a product that meets every requirement, or record a named approval below. | accept enabled: false"
         },
         {
           "id": "the-exact-product-checks-as-a-match",
@@ -274,15 +274,15 @@
         {
           "id": "the-match-is-recorded-on-the-item",
           "pass": true,
-          "text": "Matched: SHS post 65x65x2.5 C450 galvanised | checked by QA estimator | Grade: C450 | Size: 65x65x2.5 | Finish: galvanisedRemove match"
+          "text": "Matched: SHS post 65x65x2.5 C450 galvanised | checked by QA estimator | Grade: C450 | Size: 65x65x2.5 | Finish: galvanised | lead time: not statedRemove match"
         },
         {
           "id": "after-a-reload-the-match-is-kept",
           "pass": true,
-          "text": "Matched: SHS post 65x65x2.5 C450 galvanised | checked by QA estimator | Grade: C450 | Size: 65x65x2.5 | Finish: galvanisedRemove match"
+          "text": "Matched: SHS post 65x65x2.5 C450 galvanised | checked by QA estimator | Grade: C450 | Size: 65x65x2.5 | Finish: galvanised | lead time: not statedRemove match"
         }
       ]
     }
   ],
-  "finishedAt": "2026-10-29T04:52:14.379Z"
+  "finishedAt": "2026-12-05T02:01:17.313Z"
 }

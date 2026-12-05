@@ -1,14 +1,14 @@
 {
   "schema": "xray.z05.notices/v1",
-  "baseUrl": "http://127.0.0.1:8126/",
+  "baseUrl": "http://127.0.0.1:8170/",
   "mode": "green",
-  "startedAt": "2026-10-30T01:29:05.177Z",
+  "startedAt": "2026-12-05T02:04:44.725Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "94e1c80e7d1e941b618fe965b60c8f3b1f644ca0",
-    "subject": "fix(z05): only a platform package (one the lockfile marks for some systems with os or cpu, or one bundled inside such a package) is described from the lockfile through the package that installs it; an optional package that installs everywhere (@napi-rs/canvas, pg-cloudflare) is read from node_modules and carries its own licence file. Before, both were called \"Platform binary installed by pdfjs-dist / pg; its licence and notice are that package's\", which was false for @napi-rs/canvas (MIT, under Apache-2.0 pdfjs-dist). A platform package now says its lockfile licence and whether it is the same as its parent's; one that differs is listed under Needs review (none in this lockfile: all 67 match). Notices regenerated: 462 packages, 67 platform, 393 read from node_modules. Test first: red, green, red again with the old rule",
+    "commit": "3562d1b3ee4f6bf828120c85bb66a9a24ae58fc1",
+    "subject": "proof(wave165): verify N-01, N-07, N-14 and U-06 on HEAD (135 -> 139/375)",
     "changes": ""
   },
   "runs": [
@@ -79,8 +79,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 142750,
-      "sha256": "c2bfab880cbfe9375335a16a277343d7003711ee51e9124d7a583a2323af5855"
+      "bytes": 144397,
+      "sha256": "e33bc46c305b1747aeedf63726d724a10a7711c50f72a80d8de04556c07844a4"
     },
     {
       "kind": "the notices file opened from the link, in a new tab",
@@ -99,8 +99,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 175871,
-      "sha256": "7535ccbf68ff1483ae757b64cf09ca655fe5623fe99ffba2240912ed870e5285"
+      "bytes": 177594,
+      "sha256": "4f369a7d4075af4ba80bd06b8e39eee6e57ea8c29b76e7a4d96a6bfa84ed1334"
     },
     {
       "kind": "the notices file opened from the link, in a new tab",
@@ -127,5 +127,5 @@
     "headless": true,
     "version": "151.0.7922.34"
   },
-  "finishedAt": "2026-10-30T01:29:22.288Z"
+  "finishedAt": "2026-12-05T02:05:00.382Z"
 }

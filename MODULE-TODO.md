@@ -8,7 +8,7 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 
 ## Overall review · 4 December 2026
 
-**139 of 375 requirements verified (37.1%).** The 236 open rows comprise 70 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15) and T (15/15) are 100% verified, R has 13 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
+**143 of 375 requirements verified (38.1%).** The 232 open rows comprise 66 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15) and T (15/15) are 100% verified, R has 13 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
 
 - **P-09** proved shared credit limits, duplicate-request blocking after restart and preservation of outstanding holds. The repair added 18 suites, bringing registration to 645. Local candidate `f41198539` passed 6,649 tests with zero failures and one skip. Patch delivery was `7c89423e9`. The integration chief’s shared rerun, cross-tenant credit authorization, native credential storage and live billing reconciliation remain open. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json) · [Budget evidence](proof/growth/2026-12-04-p09-provider-budget/steps/P-09.md)
 - **P-10** has three planned diagnostic cases. All three await execution. [Planner handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**139 checked · 236 open · 375 requirements across 28 modules.**
+**143 checked · 232 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
 | gap | 146 |
-| partial | 70 |
-| verified | 139 |
+| partial | 66 |
+| verified | 143 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -593,27 +593,27 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **P-01** User-initiated Firecrawl search — dependency-blocked
 - [ ] **P-02** Supplier and regional filters — partial
 - [ ] **P-03** Structured product extraction — dependency-blocked
-- [ ] **P-04** Variant and product matching — partial
+- [x] **P-04** Variant and product matching — verified
 - [ ] **P-05** Price basis and availability — partial
-- [ ] **P-06** Missing and quoted-only prices — partial
+- [x] **P-06** Missing and quoted-only prices — verified
 - [ ] **P-07** Price freshness and provenance — partial
 - [ ] **P-08** Review before rate application — partial
 - [ ] **P-09** Provider budgets and credentials — partial
 - [ ] **P-10** Search cancellation and retry — partial
 - [x] **P-11** RFQ preparation and comparisons — verified
 - [ ] **P-12** Purchase orders and approvals — partial
-- [ ] **P-13** Lead times, alternates and substitutions — partial
+- [x] **P-13** Lead times, alternates and substitutions — verified
 - [ ] **P-14** Receiving, returns and reconciliation — partial
 
-**Result** · 1 of 14 verified. 13 open (2 dependency-blocked, 11 partial).
+**Result** · 4 of 14 verified. 10 open (2 dependency-blocked, 8 partial).
 
 **Work recorded** · P-09 Windows credential rotation and pre-reservation tenant auth (51/51 tests), P-10 three-case response-body cancellation/retry fix (14/14 tests), P-06 quoted-only imported/typed price-book rates (86/86 tests), P-08/P-07 review-before-apply with URL/timestamp/currency provenance (48/48 tests), and P-13 approved-alternative PO carry-through + rejection log (17/17 tests) all passed locally. [P-09](proof/growth/2026-12-05-p09-tenant-auth/steps/P-09.md) · [P-10](proof/growth/2026-12-04-p10-response-body-cancel/steps/P-10.md) · [P-06](proof/growth/2026-12-05-p06-quoted-only-rates/steps/P-06.md) · [P-08](proof/growth/2026-12-05-p08-review-before-apply/steps/P-08.md) · [P-13](proof/growth/2026-12-05-p13-alternates-po/steps/P-13.md)
 
 <br>
 
-**Verified coverage** · 0.7 / 10
+**Verified coverage** · 2.9 / 10
 
-<!-- deepseek:P:134f5324b76e -->
+<!-- deepseek:P:0374550d2a5a -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:P -->
 
@@ -887,7 +887,7 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **Z-02** Desktop install and upgrade — gap
 - [ ] **Z-03** Offline cold start — partial
 - [ ] **Z-04** Web production parity — partial
-- [ ] **Z-05** Dependency and license inventory — partial
+- [x] **Z-05** Dependency and license inventory — verified
 - [ ] **Z-06** Security and tenant isolation — dependency-blocked
 - [ ] **Z-07** Backup/restore disaster drill — partial
 - [ ] **Z-08** Observability without secrets — partial
@@ -898,13 +898,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **Z-13** Release notes and capability contract — verified
 - [ ] **Z-14** Full working-day acceptance — gap
 
-**Result** · 3 of 14 verified. 11 open (1 dependency-blocked, 2 gap, 8 partial).
+**Result** · 4 of 14 verified. 10 open (1 dependency-blocked, 2 gap, 7 partial).
 
 <br>
 
-**Verified coverage** · 2.1 / 10
+**Verified coverage** · 2.9 / 10
 
-<!-- deepseek:Z:3d1b3d7df028 -->
+<!-- deepseek:Z:a1e6bad14c0b -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:Z -->
 

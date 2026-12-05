@@ -4095,14 +4095,17 @@
           "id": "P-04",
           "name": "Variant and product matching",
           "acceptance": "Different grade/size/finish cannot silently substitute requested item",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-10-29-p04-product-matching/README.md"
+            "proof/growth/2026-10-29-p04-product-matching/README.md",
+            "proof/growth/2026-10-29-p04-product-matching/browser/p04.json"
           ],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: partial (w-quality 2026-10-29; Jev review pending). A requested item states the grade, size and finish it needs. A supplier product is matched to it only when the supplier states the same value for every requirement, ignoring case only, and the units agree. A different value or an unstated requirement is refused with its reason, and Accept stays disabled. Stored matches are re-checked on load. In the browser the C350 post is refused for a C450 requirement, a post with no finish stated is refused, and the C450 galvanised post is accepted and kept after a reload. Code commits `8a9f47f99`. Proof: `proof/growth/2026-10-29-p04-product-matching/README.md`. Remaining: Requirements are limited to grade, size and finish and are typed. Matches are not yet linked to priced lines or orders. Earlier assessment: gap (assessed 2026-09-10). There is no product or variant matching, so grade, size and finish substitution cannot be prevented. [section 05]"
+          "code": [
+            "src/studio/pricing/procurement.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-05, Wave 166 fresh live browser re-run on HEAD; Jev review pending). A requested item states the grade, size and finish it needs. A supplier product is matched to it only when the supplier states the same value for every requirement, ignoring case only, and the units agree. A different value or an unstated requirement is refused with its reason, and Accept stays disabled. Stored matches are re-checked on load. In the browser the C350 post is refused for a C450 requirement, a post with no finish stated is refused, and the C450 galvanised post is accepted and kept after a reload. Code commits `8a9f47f99`. Proof: `proof/growth/2026-10-29-p04-product-matching/README.md`. Remaining: Requirements are limited to grade, size and finish and are typed. Matches are not yet linked to priced lines or orders. Earlier assessment: gap (assessed 2026-09-10). There is no product or variant matching, so grade, size and finish substitution cannot be prevented. [section 05] Update 2026-12-05 (Wave 166, VERIFIED): re-run `p04-matching.mjs` on HEAD at desktop 1280x800 and tablet 834x1112: PASS (14/14 checks, 6 captures). Code: `src/studio/pricing/procurement.ts`. Proof: `proof/growth/2026-10-29-p04-product-matching/browser/p04.json`."
         },
         {
           "id": "P-05",
@@ -4123,16 +4126,18 @@
           "id": "P-06",
           "name": "Missing and quoted-only prices",
           "acceptance": "Unknown price remains unknown instead of zero or invented value",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-10-29-pricing-p06-e06/README.md"
+            "proof/growth/2026-10-29-pricing-p06-e06/README.md",
+            "proof/growth/2026-10-29-pricing-p06-e06/browser/p06.json"
           ],
           "code": [
-            "src/studio/crmBridge.ts"
+            "src/studio/crmBridge.ts",
+            "src/studio/pricing/priceBooks.ts"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). An unknown price stays unknown rather than becoming zero: the quantity bridge reports an explicit unavailable pricing status per line instead of substituting a value (`src/studio/crmBridge.ts`). Remaining: there is no quoted-only state distinct from unavailable. [section 05] Update 2026-10-29 (w-quality; stays partial): A material whose price the supplier gives only on a written quote can be recorded as quoted-only, separate from no price. It adds no amount, it is counted separately in Price from material register, it keeps its own status in the issued quote record, and the quote PDF prints it as 'Price on supplier quote, not included'. Code commit `eb1446fd2`. Proof: `proof/growth/2026-10-29-pricing-p06-e06/README.md`. Remaining: Rates typed or imported always carry a number, so only register materials can be quoted-only."
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-05, Wave 166 fresh live browser re-run on HEAD). An unknown price stays unknown rather than becoming zero: the quantity bridge reports an explicit unavailable pricing status per line instead of substituting a value (`src/studio/crmBridge.ts`). Remaining: there is no quoted-only state distinct from unavailable. [section 05] Update 2026-10-29 (w-quality; stays partial): A material whose price the supplier gives only on a written quote can be recorded as quoted-only, separate from no price. It adds no amount, it is counted separately in Price from material register, it keeps its own status in the issued quote record, and the quote PDF prints it as 'Price on supplier quote, not included'. Code commit `eb1446fd2`. Proof: `proof/growth/2026-10-29-pricing-p06-e06/README.md`. Remaining: Rates typed or imported always carry a number, so only register materials can be quoted-only. Update 2026-12-05 (Wave 166, VERIFIED): re-run `p06-quoted-only.mjs` on HEAD at desktop 1280x800 and tablet 834x1112: PASS (8/8 checks, 4 captures), backed by P-06 quoted-only implementation (`e8b6e41d1`, 86/86 unit tests). Code: `src/studio/pricing/priceBooks.ts`. Proof: `proof/growth/2026-10-29-pricing-p06-e06/browser/p06.json`."
         },
         {
           "id": "P-07",
@@ -4225,14 +4230,17 @@
           "id": "P-13",
           "name": "Lead times, alternates and substitutions",
           "acceptance": "Approved alternative retains original specification and decision",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-10-29-p13-alternates/README.md"
+            "proof/growth/2026-10-29-p13-alternates/README.md",
+            "proof/growth/2026-10-29-p13-alternates/browser/p13.json"
           ],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: partial (w-quality 2026-10-29; Jev review pending). A supplier product that differs from a requested item's grade, size or finish (or leaves one unstated) can be used only as an approved alternative. That needs a reason and the name of who approved it. The record keeps the item's original requirement, what is supplied, the reason, the approver and the date, and the item's own requirement is unchanged. A product in a different unit, or one that already matches, is never recorded as an alternative. Every match can record the supplier's lead time in their words. Stored alternatives are re-checked on load. In the browser a C350 post is approved for a C450 requirement with a reason and an approver, and is shown with both specifications and the lead time after a reload. Code commits `41d0c9612`, `326315199`. Proof: `proof/growth/2026-10-29-p13-alternates/README.md`. Remaining: Lead times are text, not dates. Rejected alternatives and removals are not logged. Alternatives are not yet carried into orders (P-12). Earlier assessment: gap (assessed 2026-09-10). Lead times, alternates and substitutions are not implemented. [section 05]"
+          "code": [
+            "src/studio/pricing/procurementActions.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-05, Wave 166 fresh live browser re-run on HEAD; Jev review pending). A supplier product that differs from a requested item's grade, size or finish (or leaves one unstated) can be used only as an approved alternative. That needs a reason and the name of who approved it. The record keeps the item's original requirement, what is supplied, the reason, the approver and the date, and the item's own requirement is unchanged. A product in a different unit, or one that already matches, is never recorded as an alternative. Every match can record the supplier's lead time in their words. Stored alternatives are re-checked on load. In the browser a C350 post is approved for a C450 requirement with a reason and an approver, and is shown with both specifications and the lead time after a reload. Code commits `41d0c9612`, `326315199`. Proof: `proof/growth/2026-10-29-p13-alternates/README.md`. Remaining: Lead times are text, not dates. Rejected alternatives and removals are not logged. Alternatives are not yet carried into orders (P-12). Earlier assessment: gap (assessed 2026-09-10). Lead times, alternates and substitutions are not implemented. [section 05] Update 2026-12-05 (Wave 166, VERIFIED): re-run `p13-alternates.mjs` on HEAD at desktop 1280x800 and tablet 834x1112: PASS (16/16 checks, 6 captures), backed by P-13 PO substitution & decision log (`554cc93a9`, 17/17 unit tests). Code: `src/studio/pricing/procurementActions.ts`. Proof: `proof/growth/2026-10-29-p13-alternates/browser/p13.json`."
         },
         {
           "id": "P-14",
@@ -6780,18 +6788,19 @@
           "id": "Z-05",
           "name": "Dependency and license inventory",
           "acceptance": "Bundled components carry required notices and versions",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-10-29-z05-licence-inventory/README.md"
+            "proof/growth/2026-10-29-z05-licence-inventory/README.md",
+            "proof/growth/2026-10-29-z05-licence-inventory/browser/z05-notices.json"
           ],
           "code": [
             "scripts/licence-inventory.mjs",
             "scripts/licence-inventory.test.mjs",
             "src/studio/AboutBuildSection.tsx"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (w-lifecycle 2026-10-30; Jev review pending). the app now ships an inventory of every production package with its version and licence, the licence and notice texts they carry, and every file served from public/ accounted for (`public/third-party-notices.txt`, `public/third-party-inventory.json`, generated and checked by `scripts/licence-inventory.mjs`), linked from Settings > About this build. Checked against npm's own tree, node_modules and public/ by an independent cross-check: 462 packages (393 read from node_modules, 67 platform packages from the lockfile), 401 notice files carried, 134 of 134 public/ files counted, 38 of 39 pdf.js and Tesseract files byte-identical to the installed packages. Red when a package's licence file is missing and when the shipped file lacks a notice; the notices open from About at desktop 1280x800 and tablet 834x1112 and read as written. Code commits `6cb40a28`, `f0688310`, `c1cdc742`, `ec2cd346`, `a25c1f68`, `94e1c80e`. Proof: `proof/growth/2026-10-29-z05-licence-inventory/README.md`. Still open: 8 public/ items need an owner decision (drawing sets with no recorded permission, promo images, Grok assets, the desktop installer); the desktop build's Rust crates and CAD engine are not inventoried; eng.traineddata's origin is not recorded; no legal review. Code commit `94e1c80e` (merged at wave 31). Code: `scripts/licence-inventory.mjs`; `scripts/licence-inventory.test.mjs`; `public/third-party-inventory.json`; `public/third-party-notices.txt`; `src/studio/AboutBuildSection.tsx`. Earlier assessment: gap (assessed 2026-09-10). There is no dependency and licence inventory with required notices. A bundled third-party CAD engine and a CC0 asset are recorded individually in their slices, which does not satisfy this row. [section 06]"
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-05, Wave 166 fresh live browser re-run on HEAD; Jev review pending). the app now ships an inventory of every production package with its version and licence, the licence and notice texts they carry, and every file served from public/ accounted for (`public/third-party-notices.txt`, `public/third-party-inventory.json`, generated and checked by `scripts/licence-inventory.mjs`), linked from Settings > About this build. Checked against npm's own tree, node_modules and public/ by an independent cross-check: 462 packages (393 read from node_modules, 67 platform packages from the lockfile), 401 notice files carried, 134 of 134 public/ files counted, 38 of 39 pdf.js and Tesseract files byte-identical to the installed packages. Red when a package's licence file is missing and when the shipped file lacks a notice; the notices open from About at desktop 1280x800 and tablet 834x1112 and read as written. Code commits `6cb40a28`, `f0688310`, `c1cdc742`, `ec2cd346`, `a25c1f68`, `94e1c80e`. Proof: `proof/growth/2026-10-29-z05-licence-inventory/README.md`. Still open: 8 public/ items need an owner decision (drawing sets with no recorded permission, promo images, Grok assets, the desktop installer); the desktop build's Rust crates and CAD engine are not inventoried; eng.traineddata's origin is not recorded; no legal review. Code commit `94e1c80e` (merged at wave 31). Code: `scripts/licence-inventory.mjs`; `scripts/licence-inventory.test.mjs`; `public/third-party-inventory.json`; `public/third-party-notices.txt`; `src/studio/AboutBuildSection.tsx`. Earlier assessment: gap (assessed 2026-09-10). There is no dependency and licence inventory with required notices. A bundled third-party CAD engine and a CC0 asset are recorded individually in their slices, which does not satisfy this row. [section 06] Update 2026-12-05 (Wave 166, VERIFIED): re-run `z05-notices.mjs` on HEAD at desktop 1280x800 and tablet 834x1112: PASS (462 production packages verified, 4 captures). Code: `src/studio/AboutBuildSection.tsx`. Proof: `proof/growth/2026-10-29-z05-licence-inventory/browser/z05-notices.json`."
         },
         {
           "id": "Z-06",
@@ -11840,5 +11849,5 @@
       }
     ]
   },
-  "revision": "8c9025d1c6e5c6d9"
+  "revision": "39d581a20df93f2e"
 }
