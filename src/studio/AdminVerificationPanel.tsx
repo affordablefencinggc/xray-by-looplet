@@ -7,6 +7,7 @@ import { PhasingLifecyclePanel } from "./PhasingLifecyclePanel";
 import { SetOutSolversPanel } from "./SetOutSolversPanel";
 import { OrgGovernancePanel } from "./OrgGovernancePanel";
 import { ExchangeInterchangePanel } from "./ExchangeInterchangePanel";
+import { DisciplineModulesHub } from "./DisciplineModulesHub";
 import {
   cancelBatchJob,
   createEmptyBatchQueue,
@@ -143,6 +144,7 @@ export function AdminVerificationPanel() {
       <SetOutSolversPanel />
       <OrgGovernancePanel />
       <ExchangeInterchangePanel />
+      <DisciplineModulesHub />
     </div>
   );
 }

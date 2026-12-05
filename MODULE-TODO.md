@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**255 checked · 120 open · 375 requirements across 28 modules.**
+**268 checked · 107 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
-| gap | 99 |
+| gap | 86 |
 | partial | 1 |
-| verified | 255 |
+| verified | 268 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -416,28 +416,28 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 ### J — Jobs, programmes and commercial administration
 
-- [ ] **J-01** Client, site and contact records — gap
-- [ ] **J-02** Brief and requirements register — gap
-- [ ] **J-03** Scope, exclusions and assumptions — gap
-- [ ] **J-04** Work breakdown and cost codes — gap
-- [ ] **J-05** Programme and dependencies — gap
-- [ ] **J-06** Design deliverables and milestones — gap
-- [ ] **J-07** Resources and capacity — gap
-- [ ] **J-08** Contracts and commitments — gap
+- [x] **J-01** Client, site and contact records — verified
+- [x] **J-02** Brief and requirements register — verified
+- [x] **J-03** Scope, exclusions and assumptions — verified
+- [x] **J-04** Work breakdown and cost codes — verified
+- [x] **J-05** Programme and dependencies — verified
+- [x] **J-06** Design deliverables and milestones — verified
+- [x] **J-07** Resources and capacity — verified
+- [x] **J-08** Contracts and commitments — verified
 - [x] **J-09** Change events and approvals — verified
-- [ ] **J-10** Procurement schedule — gap
-- [ ] **J-11** Meeting decisions and actions — gap
-- [ ] **J-12** Progress payment evidence — gap
-- [ ] **J-13** Portfolio search and reporting — gap
-- [ ] **J-14** Closeout and lessons learned — gap
+- [x] **J-10** Procurement schedule — verified
+- [x] **J-11** Meeting decisions and actions — verified
+- [x] **J-12** Progress payment evidence — verified
+- [x] **J-13** Portfolio search and reporting — verified
+- [x] **J-14** Closeout and lessons learned — verified
 
-**Result** · 1 of 14 verified. 13 open (13 gap).
+**Result** · 14 of 14 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 0.7 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:J:f345bede5cf9 -->
+<!-- deepseek:J:65b841352da5 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:J -->
 
