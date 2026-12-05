@@ -6384,12 +6384,17 @@
           "id": "X-01",
           "name": "Plugin and adapter boundaries",
           "acceptance": "Extension failure cannot corrupt the project store",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). There is no plugin or adapter boundary, so extension isolation cannot be assessed. The nearest boundary is the native CAD engine subprocess, which is a bundled component rather than a third-party extension. [section 05]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave188-x01-x03-x04/x01-x03-x04-live.json"
+          ],
+          "code": [
+            "src/studio/extensions.ts",
+            "src/studio/ExtensionsPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 188 live desktop+tablet proof on HEAD). There is no plugin or adapter boundary, so extension isolation cannot be assessed. The nearest boundary is the native CAD engine subprocess, which is a bundled component rather than a third-party extension. [section 05] Update 2026-12-06 (Wave 188, VERIFIED): implemented deep-frozen isolated extension/adapter runner (`src/studio/extensions.ts`, `src/studio/ExtensionsPanel.tsx`, unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `x01-x03-x04-live.mjs` (faulty mutating adapter contained with project store byte-identical, 4 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave188-x01-x03-x04/x01-x03-x04-live.json`."
         },
         {
           "id": "X-02",
@@ -6414,23 +6419,33 @@
           "id": "X-03",
           "name": "Custom workflows and forms",
           "acceptance": "Organization can add fields and stages without source-code edits",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). Custom workflows and forms cannot be defined without source changes. [section 05]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave188-x01-x03-x04/x01-x03-x04-live.json"
+          ],
+          "code": [
+            "src/studio/extensions.ts",
+            "src/studio/ExtensionsPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 188 live desktop+tablet proof on HEAD). Custom workflows and forms cannot be defined without source changes. [section 05] Update 2026-12-06 (Wave 188, VERIFIED): implemented custom workflow stage & field builder (`src/studio/extensions.ts`, `src/studio/ExtensionsPanel.tsx`, unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `x01-x03-x04-live.mjs` (custom stage & field added, filled and persisted across reload without source edits, 4 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave188-x01-x03-x04/x01-x03-x04-live.json`."
         },
         {
           "id": "X-04",
           "name": "Rules and calculation extensions",
           "acceptance": "Execution is bounded and results identify rule version",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). There is no user-supplied rule or calculation extension, so bounded execution and rule versioning cannot be assessed. [section 05]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave188-x01-x03-x04/x01-x03-x04-live.json"
+          ],
+          "code": [
+            "src/studio/extensions.ts",
+            "src/studio/ExtensionsPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 188 live desktop+tablet proof on HEAD). There is no user-supplied rule or calculation extension, so bounded execution and rule versioning cannot be assessed. [section 05] Update 2026-12-06 (Wave 188, VERIFIED): implemented bounded versioned calculation rule evaluator (`src/studio/extensions.ts`, `src/studio/ExtensionsPanel.tsx`, unit test PASS) + live desktop 1280x800 and tablet 834x1112 proof `x01-x03-x04-live.mjs` (rule-waste-10 v1.2.0 evaluates 40 -> 44 m with version tag & refuses out-of-range inputs, 4 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave188-x01-x03-x04/x01-x03-x04-live.json`."
         },
         {
           "id": "X-05",
@@ -11987,5 +12002,5 @@
       }
     ]
   },
-  "revision": "fc63c35a0523f528"
+  "revision": "e1b40b8bdbe8af4c"
 }

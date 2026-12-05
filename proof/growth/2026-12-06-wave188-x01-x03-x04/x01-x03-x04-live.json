@@ -1,0 +1,107 @@
+{
+  "schema": "xray.wave188.x01-x03-x04-live/v1",
+  "rows": [
+    "X-01",
+    "X-03",
+    "X-04"
+  ],
+  "baseUrl": "http://127.0.0.1:8129/",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "startedAt": "2026-12-05T17:25:41.773Z",
+  "commit": "f08f0120318f3b773da5ad03ea59c563ad8d19c8",
+  "branch": "feature/p09-local-queue-dec04",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "X-01-adapter-failure-contained",
+          "pass": true
+        },
+        {
+          "id": "X-04-bounded-versioned-rule",
+          "pass": true
+        },
+        {
+          "id": "X-03-custom-workflow-persists-reload",
+          "pass": true
+        },
+        {
+          "id": "no-horizontal-overflow",
+          "pass": true,
+          "overflowPx": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-x01-adapter-contained.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 150408,
+          "sha256": "167b75d6520a2c1bac4eb3712fa1c01fc0c2d4600873241e442441c1a80cb2c4",
+          "caption": "X-01: Faulty adapter contained; project store byte-identical"
+        },
+        {
+          "file": "runs/desktop-1280x800/02-x03-x04-custom-workflow-and-rule.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 138003,
+          "sha256": "488a9d660e8c4ccccfee92ee486e050ca7d31239e0e5dda1625dbe0fa205f741",
+          "caption": "X-03/X-04: Custom stage & field + bounded versioned rule v1.2.0 (40 -> 44 m)"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "X-01-adapter-failure-contained",
+          "pass": true
+        },
+        {
+          "id": "X-04-bounded-versioned-rule",
+          "pass": true
+        },
+        {
+          "id": "X-03-custom-workflow-persists-reload",
+          "pass": true
+        },
+        {
+          "id": "no-horizontal-overflow",
+          "pass": true,
+          "overflowPx": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-x01-adapter-contained.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 179269,
+          "sha256": "ea50fac9a6c6fea791992b615926d810b0f934ded5fea9a551881f114b3c47ed",
+          "caption": "X-01: Faulty adapter contained; project store byte-identical"
+        },
+        {
+          "file": "runs/tablet-834x1112/02-x03-x04-custom-workflow-and-rule.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 173374,
+          "sha256": "1da4844eaef1e62197862b8ab401ea38a2a935c21203f43cc54f69e7be7376b4",
+          "caption": "X-03/X-04: Custom stage & field + bounded versioned rule v1.2.0 (40 -> 44 m)"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "finishedAt": "2026-12-05T17:26:03.271Z"
+}

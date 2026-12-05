@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { runEngineeringBenchmarks, type BenchmarkSuiteReport } from "./engineeringBenchmarks";
+import { ExtensionsPanel } from "./ExtensionsPanel";
 import {
   cancelBatchJob,
   createEmptyBatchQueue,
@@ -129,6 +130,7 @@ export function AdminVerificationPanel() {
           </ul>
         )}
       </div>
+      <ExtensionsPanel />
     </div>
   );
 }

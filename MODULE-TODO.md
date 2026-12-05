@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**213 checked · 162 open · 375 requirements across 28 modules.**
+**216 checked · 159 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
-| gap | 141 |
+| gap | 138 |
 | partial | 1 |
-| verified | 213 |
+| verified | 216 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -825,10 +825,10 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 ### X — Extensibility, automation and AI assistance
 
-- [ ] **X-01** Plugin and adapter boundaries — gap
+- [x] **X-01** Plugin and adapter boundaries — verified
 - [x] **X-02** Versioned data schema — verified
-- [ ] **X-03** Custom workflows and forms — gap
-- [ ] **X-04** Rules and calculation extensions — gap
+- [x] **X-03** Custom workflows and forms — verified
+- [x] **X-04** Rules and calculation extensions — verified
 - [x] **X-05** Batch processing queue — verified
 - [x] **X-06** AI extraction from source plans — verified
 - [x] **X-07** AI layout/design proposals — verified
@@ -840,13 +840,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **X-13** Automation provenance — verified
 - [x] **X-14** Integration health and retries — verified
 
-**Result** · 10 of 14 verified. 4 open (1 dependency-blocked, 3 gap).
+**Result** · 13 of 14 verified. 1 open (1 dependency-blocked).
 
 <br>
 
-**Verified coverage** · 7.1 / 10
+**Verified coverage** · 9.3 / 10
 
-<!-- deepseek:X:e2ec961ae2db -->
+<!-- deepseek:X:30fd9624e2cd -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:X -->
 
