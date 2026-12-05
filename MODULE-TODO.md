@@ -8,7 +8,7 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 
 ## Overall review · 4 December 2026
 
-**119 of 375 requirements verified (31.7%).** The 256 open rows comprise 90 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15) and E (15/15) are 100% verified, R has 13 of 14, T has 13 of 15, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
+**121 of 375 requirements verified (32.3%).** The 254 open rows comprise 88 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15) and T (15/15) are 100% verified, R has 13 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
 
 - **P-09** proved shared credit limits, duplicate-request blocking after restart and preservation of outstanding holds. The repair added 18 suites, bringing registration to 645. Local candidate `f41198539` passed 6,649 tests with zero failures and one skip. Patch delivery was `7c89423e9`. The integration chief’s shared rerun, cross-tenant credit authorization, native credential storage and live billing reconciliation remain open. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json) · [Budget evidence](proof/growth/2026-12-04-p09-provider-budget/steps/P-09.md)
 - **P-10** has three planned diagnostic cases. All three await execution. [Planner handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**119 checked · 256 open · 375 requirements across 28 modules.**
+**121 checked · 254 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
 | gap | 146 |
-| partial | 90 |
-| verified | 119 |
+| partial | 88 |
+| verified | 121 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -712,10 +712,10 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **T-02** Separate axes and distorted scans — verified
 - [x] **T-03** Lengths, perimeters and counts — verified
 - [x] **T-04** Areas, holes and net deductions — verified
-- [ ] **T-05** Volumes, slopes and elevations — partial
+- [x] **T-05** Volumes, slopes and elevations — verified
 - [x] **T-06** Trade and work-package classification — verified
 - [x] **T-07** Assembly breakdowns — verified
-- [ ] **T-08** Duplicate detection and exclusions — partial
+- [x] **T-08** Duplicate detection and exclusions — verified
 - [x] **T-09** Revision quantity comparison — verified
 - [x] **T-10** Measurement source links — verified
 - [x] **T-11** Stock lengths, packs and wastage — verified
@@ -724,13 +724,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **T-14** Bulk edit, undo and recovery — verified
 - [x] **T-15** Cost code and classification binding — verified
 
-**Result** · 13 of 15 verified. 2 open (2 partial).
+**Result** · 15 of 15 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 8.7 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:T:734961d255b1 -->
+<!-- deepseek:T:e6881576d044 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:T -->
 
