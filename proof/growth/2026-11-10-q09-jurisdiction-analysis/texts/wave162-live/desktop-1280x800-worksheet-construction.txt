@@ -1,0 +1,136 @@
+Industry worksheets Roofing, duct material, quantity classification, residential building stages, plumbing, electrical, structural, construction and fire
+Worksheet
+Roofing areas
+HVAC duct material
+Quantity classification
+Residential building - site, survey, excavation and underground services (RBL.TOP.002 / RBL.TOP.003 / RBL.TOP.004 | RBL.STG.009)
+Plumbing and drainage - schedule, demand, velocity, falls, stormwater and gas
+Construction - RFIs, submittals, inspections, as-built, deliveries, timesheets, permits, claims, temporary works, offline package, sync, daily reports and punch list
+Fire - sprinkler and hydrant schedule
+Structural - member schedule
+Electrical - voltage drop, load schedule, board ways and spares, lighting, protection, earthing, test records, solar and charging
+
+Construction draft. Enter your records as they stand. Nothing here approves a response, releases work or replaces the project's own register.
+
+This project's drawing register is empty, so RFIs name their drawing and revision as typed. Register drawings under Project to link them. Dates are YYYY-MM-DD.
+
+RFI register
+
+Link each RFI to the drawing issue it is about in the project's drawing register, or type the drawing and revision. For a typed drawing that is not in the register, list its current revision here. The check flags a question on a superseded revision, dates out of order and open questions past their due date.
+
+RFI as-of date
+Add current drawing
+Add RFI
+Submittal register
+
+Add submitted files under Project, Supporting documents, to compare submissions by the files themselves; otherwise type each file's SHA-256.
+
+List each submittal with its review route in order (names separated by commas), then each submission with its revision number (0 for the first) and the SHA-256 fingerprint of the file, then each review. The check flags a resubmission with an unchanged file, reviews out of order and reviews dated before the submission.
+
+Submittal as-of date
+Add submittal
+Add submission
+Add review
+Inspection test plan
+
+Give the plan, the people allowed to release a hold point (separated by commas), then each step in order. A hold point blocks every later step until it is completed and released by one of those people. Times need their time zone, like 2026-10-20T09:30:00+10:00.
+
+A hold point's release can rest on an inspection record in this project's supporting documents. It then counts only while that record is confirmed current there and its file is unchanged; otherwise later work is held.
+
+Inspection plan
+People who may release a hold
+Add step
+As-built redlines
+
+This project's drawing register is empty, so redlines name their drawing, objects and positions as typed. Register drawings under Project to link them.
+
+For a typed redline, list each drawing with its current revision and the objects in it (separated by commas), then each redline with the exact drawing revision it marks up. An add needs a position, a move needs from and to, a remove names the object and has no positions. Two redlines on one object are reported as conflicting. Times need their time zone.
+
+Add as-built drawing
+Add redline
+Delivery receiving
+
+List each order with its lines, then each delivery docket with its lines. Quantities have at most three decimals. Enter 0 for a rejected quantity when nothing was rejected, and say why when something was. Then any returns to the supplier and any supplier invoices or credit notes, each with its lines. The check compares every document with the order it names, in the unit the order uses.
+
+Add order
+Add order line
+Add docket
+Add docket line
+Add return
+Add return line
+Add invoice or credit note
+Add invoice line
+Crew timesheets
+
+List each entry with the worker, date, cost code and hours (up to two decimals, no more than 24 in one entry), and who approved the hours and when. Only hours approved by someone other than the worker, on or after the day worked, count towards productivity; the rest are shown as not approved. Then, for each cost code you want productivity for, link the takeoff item that measures the installed work, or type the unit and installed quantity. Without an installed quantity or approved hours, productivity shows Unknown, not zero.
+
+This project has no takeoff items yet, so installed quantities are typed.
+
+Add timesheet entry
+Add output
+Permits and safety observations
+
+List each permit with its dates, its conditions and the conditions acknowledged (each list separated by semicolons), then each piece of work with the permit types it needs (separated by semicolons), then each safety observation. To close an observation, give the date, who closed it and the SHA-256 fingerprint of the evidence file. Permit types and condition names are matched exactly as typed.
+
+Site safety as-of date
+Add permit
+Add work
+Add observation
+Progress claims
+
+List each contract item with its unit, contract quantity and rate (in whole currency units, at most two decimals, like 12.50). Then each claim with its number (1, 2, 3 in order) and period end, and for each claim the cumulative quantity complete to that date for each item. An item left out of a later claim is carried at its previous figure and flagged, not treated as zero.
+
+This project has no takeoff items yet, so claims are not checked against a measurement. Name items under Takeoff and assign measurements to them to link them here.
+
+Add contract item
+Add claim
+Add claim line
+Temporary works and crane lifts
+
+This project has no supporting documents yet. Add the calculation package under Project, Supporting documents, to link it here.
+
+List each temporary works item with who designed, checked and approved it and when it is first relied on; leave the checker and approval blank if there is none. Then each crane with the points of its load chart (radius and capacity in kilograms, as the manufacturer gives them), then each lift with the crane, radius, load, rigging and hook block masses. Masses have at most three decimals; enter 0 for rigging or hook block if there is none.
+
+Add temporary works item
+Add crane
+Add chart point
+Add lift
+Offline field package
+Take this project's current drawings and confirmed documents offline
+
+List what the field crew must be able to open without a connection, then what was actually bundled with its SHA-256 fingerprint and size in bytes, then the fingerprint each item had when the package was assembled. The check finds missing items, the wrong revision, files changed since assembly and extras.
+
+Add required item
+Add bundled item
+Add assembly fingerprint
+Offline synchronisation
+
+Take this worksheet to another device as a file: save a field copy here, open it on the other device, and bring its return back here. Each section is compared with the version the copy was taken from: a section changed on one device only is taken from it, and a section changed differently on both is kept twice until you choose. There is no live sync and no team storage: copies travel as files you move.
+
+This device's name
+Save a field copy
+Open a copy from another device
+
+Or, typed: list each shared record as the server holds it now (its version number and SHA-256 fingerprint), then each push an offline device wants to send back: the device, the record, the version it edited from, the fingerprint of what it now holds and when it edited (with its time zone). The check never merges and never chooses a winner.
+
+Add server record
+Add push
+Daily site reports
+
+List each report with its site, date, author and the time it was created (with its time zone), and the weather if the author stated it. Then, for each report, its labour (trade, workers, hours each), plant (item, hours), work records and attachments with their SHA-256 fingerprints. Hours have at most two decimals. Leave the weather hours lost blank if it was not stated: it then shows as Unknown, not zero.
+
+Add report
+Add labour line
+Add plant line
+Add work record
+Add attachment
+Punch list
+
+List each task with its area, where it is (a mark drawn on one of the project's drawing issues in Measure, or a typed plan point), who it is assigned to, its due date and its status. To close a task, set the status to closed, say who closed it and when (with the time zone), and add at least one piece of evidence: a photo stored in the project (Checks, Evidence and exports) or a typed SHA-256 fingerprint. A task due today is not overdue.
+
+Punch list as-of date
+Add task
+Add evidence
+Calculate construction draft
+
+Inputs will be saved on this device for this project.
