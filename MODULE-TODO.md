@@ -8,7 +8,7 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 
 ## Overall review · 4 December 2026
 
-**132 of 375 requirements verified (35.2%).** The 243 open rows comprise 77 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15) and T (15/15) are 100% verified, R has 13 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
+**135 of 375 requirements verified (36.0%).** The 240 open rows comprise 74 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15) and T (15/15) are 100% verified, R has 13 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
 
 - **P-09** proved shared credit limits, duplicate-request blocking after restart and preservation of outstanding holds. The repair added 18 suites, bringing registration to 645. Local candidate `f41198539` passed 6,649 tests with zero failures and one skip. Patch delivery was `7c89423e9`. The integration chief’s shared rerun, cross-tenant credit authorization, native credential storage and live billing reconciliation remain open. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json) · [Budget evidence](proof/growth/2026-12-04-p09-provider-budget/steps/P-09.md)
 - **P-10** has three planned diagnostic cases. All three await execution. [Planner handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**132 checked · 243 open · 375 requirements across 28 modules.**
+**135 checked · 240 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
 | gap | 146 |
-| partial | 77 |
-| verified | 132 |
+| partial | 74 |
+| verified | 135 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -400,15 +400,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **I-11** Connector authentication — dependency-blocked
 - [ ] **I-12** Versioned API and webhooks — gap
 - [ ] **I-13** Import preview and cancellation — partial
-- [ ] **I-14** Compatibility and loss reports — partial
+- [x] **I-14** Compatibility and loss reports — verified
 
-**Result** · 6 of 14 verified. 8 open (1 dependency-blocked, 2 gap, 5 partial).
+**Result** · 7 of 14 verified. 7 open (1 dependency-blocked, 2 gap, 4 partial).
 
 <br>
 
-**Verified coverage** · 4.3 / 10
+**Verified coverage** · 5.0 / 10
 
-<!-- deepseek:I:0318cbe6fc5e -->
+<!-- deepseek:I:1e7c84c5f97c -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:I -->
 
@@ -742,7 +742,7 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **U-02** Search, command palette and shortcuts — verified
 - [ ] **U-03** Resizable panels and saved layouts — partial
 - [ ] **U-04** Large plan/model navigation — partial
-- [ ] **U-05** Accessible focus, contrast and labels — partial
+- [x] **U-05** Accessible focus, contrast and labels — verified
 - [ ] **U-06** Touch and small-screen field use — partial
 - [ ] **U-07** Multi-monitor and high-DPI desktop — partial
 - [ ] **U-08** Progress, cancellation and background jobs — partial
@@ -753,13 +753,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **U-13** Onboarding and sample isolation — partial
 - [x] **U-14** Support diagnostics and recovery guidance — verified
 
-**Result** · 5 of 14 verified. 9 open (1 gap, 8 partial).
+**Result** · 6 of 14 verified. 8 open (1 gap, 7 partial).
 
 <br>
 
-**Verified coverage** · 3.6 / 10
+**Verified coverage** · 4.3 / 10
 
-<!-- deepseek:U:1b66b2a29bd8 -->
+<!-- deepseek:U:35267dee5d12 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:U -->
 
@@ -834,19 +834,19 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **X-07** AI layout/design proposals — verified
 - [x] **X-08** Voice and natural-language actions — verified
 - [ ] **X-09** AI pricing research assistant — dependency-blocked
-- [ ] **X-10** Tool permission and secret boundaries — partial
+- [x] **X-10** Tool permission and secret boundaries — verified
 - [ ] **X-11** Usage limits and cost reporting — partial
 - [x] **X-12** Human review and rejection — verified
 - [x] **X-13** Automation provenance — verified
 - [x] **X-14** Integration health and retries — verified
 
-**Result** · 7 of 14 verified. 7 open (1 dependency-blocked, 4 gap, 2 partial).
+**Result** · 8 of 14 verified. 6 open (1 dependency-blocked, 4 gap, 1 partial).
 
 <br>
 
-**Verified coverage** · 5.0 / 10
+**Verified coverage** · 5.7 / 10
 
-<!-- deepseek:X:19954fb16604 -->
+<!-- deepseek:X:88670fdefc26 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:X -->
 
