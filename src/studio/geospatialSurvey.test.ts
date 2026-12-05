@@ -571,7 +571,7 @@ test("G-03 regression: adjustClosedTraverseBowditch closes multi-leg traverse on
 
 test("G-04 regression: parseObsExchange rejects non-numeric/non-string coerced JSON fields", () => {
   const malformedPayload = JSON.stringify({
-    schema: "xray-gnss-ts-exchange-v1",
+    schema: "xray.gnss-ts-exchange/v1",
     limits: { maxPdop: true, maxHrmsM: "0.02" },
     observations: [
       {

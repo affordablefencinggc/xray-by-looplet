@@ -587,7 +587,7 @@ export function ingestGnssTotalStationObs(
 
 export function serializeObsExchange(report: GnssTotalStationExchangeReport): string {
   return JSON.stringify({
-    schema: "xray-gnss-ts-exchange-v1",
+    schema: "xray.gnss-ts-exchange/v1",
     limits: report.limits,
     observations: report.observations,
   });
@@ -599,7 +599,7 @@ export function parseObsExchange(payload: string): GnssTotalStationExchangeRepor
     throw new Error("Invalid observation exchange payload.");
   }
   const obj = parsed as Record<string, unknown>;
-  if (obj.schema !== "xray-gnss-ts-exchange-v1") {
+  if (obj.schema !== "xray.gnss-ts-exchange/v1") {
     throw new Error("Unsupported observation exchange schema.");
   }
   const limitsRaw = obj.limits as Record<string, unknown> | undefined;
