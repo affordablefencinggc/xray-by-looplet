@@ -216,3 +216,309 @@ export function saveFavouritePalette(tools: readonly string[], storage?: Pick<St
     return false;
   }
 }
+
+// --- K-11: Library Change Control ---
+export type LibraryPayloadValue = string | number | boolean;
+
+export interface MasterLibraryRecord {
+  readonly id: string;
+  readonly name: string;
+  readonly unit: AssemblyLibraryItem["unit"];
+  readonly revision: string;
+  readonly payload: Readonly<Record<string, LibraryPayloadValue>>;
+}
+
+export interface LibraryInstanceRecord {
+  readonly instanceId: string;
+  readonly masterId: string;
+  readonly pinnedRevision: string;
+  readonly snapshot: Readonly<Record<string, LibraryPayloadValue>>;
+  readonly status: "current" | "pending-review" | "pinned";
+}
+
+export interface FieldDiff {
+  readonly field: string;
+  readonly before: LibraryPayloadValue | null;
+  readonly after: LibraryPayloadValue | null;
+}
+
+export interface StagedMasterUpdate {
+  readonly masterId: string;
+  readonly fromRevision: string;
+  readonly toRevision: string;
+  readonly diffs: readonly FieldDiff[];
+  readonly affectedInstances: readonly LibraryInstanceRecord[];
+}
+
+export function stageMasterLibraryUpdate(
+  previousMaster: MasterLibraryRecord,
+  nextMaster: MasterLibraryRecord,
+  instances: readonly LibraryInstanceRecord[],
+): StagedMasterUpdate {
+  if (previousMaster.id !== nextMaster.id) {
+    throw new Error(
+      `Cannot stage master library update across mismatched master IDs ("${previousMaster.id}" vs "${nextMaster.id}").`,
+    );
+  }
+  if (!nextMaster.revision.trim() || nextMaster.revision === previousMaster.revision) {
+    throw new Error(
+      `Master "${nextMaster.id}" next revision ("${nextMaster.revision}") must be non-empty and differ from "${previousMaster.revision}".`,
+    );
+  }
+
+  const diffs: FieldDiff[] = [];
+  if (previousMaster.unit !== nextMaster.unit) {
+    diffs.push({
+      field: "unit",
+      before: previousMaster.unit,
+      after: nextMaster.unit,
+    });
+  }
+
+  const payloadKeys = new Set([
+    ...Object.keys(previousMaster.payload),
+    ...Object.keys(nextMaster.payload),
+  ]);
+  for (const key of payloadKeys) {
+    const hasBefore = Object.prototype.hasOwnProperty.call(previousMaster.payload, key);
+    const hasAfter = Object.prototype.hasOwnProperty.call(nextMaster.payload, key);
+    const before = hasBefore ? previousMaster.payload[key] : null;
+    const after = hasAfter ? nextMaster.payload[key] : null;
+    if (!Object.is(before, after)) {
+      diffs.push({ field: key, before, after });
+    }
+  }
+  diffs.sort((a, b) => (a.field < b.field ? -1 : a.field > b.field ? 1 : 0));
+
+  const affectedInstances: LibraryInstanceRecord[] = instances
+    .filter((inst) => inst.masterId === nextMaster.id && inst.pinnedRevision !== nextMaster.revision)
+    .map((inst) => ({
+      instanceId: inst.instanceId,
+      masterId: inst.masterId,
+      pinnedRevision: inst.pinnedRevision,
+      snapshot: structuredClone(inst.snapshot),
+      status: "pending-review" as const,
+    }));
+
+  return {
+    masterId: nextMaster.id,
+    fromRevision: previousMaster.revision,
+    toRevision: nextMaster.revision,
+    diffs,
+    affectedInstances,
+  };
+}
+
+export function applyMasterUpdateDecision(
+  instances: readonly LibraryInstanceRecord[],
+  staged: StagedMasterUpdate,
+  decisions: Readonly<Record<string, "accept" | "keep-pinned">>,
+  nextMaster: MasterLibraryRecord,
+): readonly LibraryInstanceRecord[] {
+  if (staged.masterId !== nextMaster.id) {
+    throw new Error(
+      `Staged update masterId "${staged.masterId}" does not match nextMaster id "${nextMaster.id}".`,
+    );
+  }
+  if (staged.toRevision !== nextMaster.revision) {
+    throw new Error(
+      `Staged update toRevision "${staged.toRevision}" does not match nextMaster revision "${nextMaster.revision}".`,
+    );
+  }
+
+  return instances.map((inst) => {
+    if (inst.masterId !== staged.masterId || inst.pinnedRevision === nextMaster.revision) {
+      return {
+        ...inst,
+        snapshot: structuredClone(inst.snapshot),
+      };
+    }
+    const decision = decisions[inst.instanceId];
+    if (decision === "accept") {
+      return {
+        instanceId: inst.instanceId,
+        masterId: inst.masterId,
+        pinnedRevision: nextMaster.revision,
+        snapshot: structuredClone(nextMaster.payload),
+        status: "current" as const,
+      };
+    }
+    return {
+      instanceId: inst.instanceId,
+      masterId: inst.masterId,
+      pinnedRevision: inst.pinnedRevision,
+      snapshot: structuredClone(inst.snapshot),
+      status: "pinned" as const,
+    };
+  });
+}
+
+// --- K-12: Content Provenance & Licensing ---
+export type LicenseClass = "open" | "internal-only" | "licensed-restricted";
+
+export interface LicensedLibraryItem {
+  readonly id: string;
+  readonly title: string;
+  readonly licenseClass: LicenseClass;
+  readonly attribution: string;
+  readonly originUri: string;
+}
+
+export interface RedistributionResult {
+  readonly ok: boolean;
+  readonly exported: readonly LicensedLibraryItem[];
+  readonly refused: readonly (LicensedLibraryItem & { readonly reason: string })[];
+  readonly error: string | null;
+}
+
+export function evaluateRedistributionPackage(
+  items: readonly LicensedLibraryItem[],
+  options?: {
+    readonly excludeRestricted?: boolean;
+    readonly explicitPermitIds?: readonly string[];
+  },
+): RedistributionResult {
+  const permitSet = new Set(options?.explicitPermitIds ?? []);
+  const excludeRestricted = options?.excludeRestricted === true;
+
+  const exported: LicensedLibraryItem[] = [];
+  const refused: (LicensedLibraryItem & { readonly reason: string })[] = [];
+
+  for (const item of items) {
+    const isPermitted = item.licenseClass === "open" || permitSet.has(item.id);
+    if (isPermitted) {
+      exported.push(item);
+    } else {
+      refused.push({
+        ...item,
+        reason: `License class "${item.licenseClass}" prohibits external redistribution without explicit permit (attribution: ${item.attribution}; origin: ${item.originUri}).`,
+      });
+    }
+  }
+
+  if (refused.length > 0 && !excludeRestricted) {
+    const summary = refused
+      .map(
+        (r) =>
+          `${r.id} (${r.licenseClass}; attribution: ${r.attribution}; origin: ${r.originUri})`,
+      )
+      .join("; ");
+    return {
+      ok: false,
+      exported: [],
+      refused,
+      error: `Redistribution blocked: ${summary}.`,
+    };
+  }
+
+  return {
+    ok: true,
+    exported,
+    refused,
+    error: null,
+  };
+}
+
+// --- K-14: Organization Template Portability ---
+export interface TemplateDependency {
+  readonly kind: "classification" | "property-set" | "assembly";
+  readonly id: string;
+  readonly requiredRevision?: string;
+}
+
+export interface AvailableDependency {
+  readonly kind: TemplateDependency["kind"];
+  readonly id: string;
+  readonly revision: string;
+}
+
+export interface OrgTemplateBundle {
+  readonly schema: "xray.org-template-bundle/v1";
+  readonly templateId: string;
+  readonly templateName: string;
+  readonly revision: string;
+  readonly dependencies: readonly TemplateDependency[];
+  readonly entryIds: readonly string[];
+}
+
+export interface TemplateImportReport {
+  readonly ok: boolean;
+  readonly missingDependencies: readonly (TemplateDependency & { readonly reason: string })[];
+  readonly conflictingIds: readonly string[];
+  readonly importedCount: number;
+  readonly error: string | null;
+}
+
+export function validateAndImportTemplateBundle(
+  bundle: OrgTemplateBundle,
+  existingIds: Iterable<string>,
+  availableDependencies: readonly AvailableDependency[],
+  options?: { readonly allowOverwriteIds?: readonly string[] },
+): TemplateImportReport {
+  if (bundle.schema !== "xray.org-template-bundle/v1") {
+    return {
+      ok: false,
+      missingDependencies: [],
+      conflictingIds: [],
+      importedCount: 0,
+      error: `Unsupported bundle schema "${String((bundle as { schema?: unknown }).schema)}". Expected "xray.org-template-bundle/v1".`,
+    };
+  }
+
+  const availableMap = new Map<string, AvailableDependency>();
+  for (const dep of availableDependencies) {
+    availableMap.set(`${dep.kind}::${dep.id}`, dep);
+  }
+
+  const missingDependencies: (TemplateDependency & { readonly reason: string })[] = [];
+  for (const dep of bundle.dependencies) {
+    const match = availableMap.get(`${dep.kind}::${dep.id}`);
+    if (!match) {
+      missingDependencies.push({
+        ...dep,
+        reason: "Missing dependency",
+      });
+    } else if (dep.requiredRevision !== undefined && match.revision !== dep.requiredRevision) {
+      missingDependencies.push({
+        ...dep,
+        reason: `Revision mismatch (required ${dep.requiredRevision}, available ${match.revision})`,
+      });
+    }
+  }
+
+  const existingSet = new Set(existingIds);
+  const overwriteSet = new Set(options?.allowOverwriteIds ?? []);
+  const conflictingIds: string[] = [];
+  for (const id of bundle.entryIds) {
+    if (existingSet.has(id) && !overwriteSet.has(id)) {
+      conflictingIds.push(id);
+    }
+  }
+
+  if (missingDependencies.length > 0 || conflictingIds.length > 0) {
+    const parts: string[] = [];
+    if (missingDependencies.length > 0) {
+      parts.push(
+        `dependencies failed (${missingDependencies.map((d) => `${d.kind}:${d.id} - ${d.reason}`).join("; ")})`,
+      );
+    }
+    if (conflictingIds.length > 0) {
+      parts.push(`conflicting IDs already exist (${conflictingIds.join(", ")})`);
+    }
+    return {
+      ok: false,
+      missingDependencies,
+      conflictingIds,
+      importedCount: 0,
+      error: `Template bundle import blocked: ${parts.join("; ")}.`,
+    };
+  }
+
+  return {
+    ok: true,
+    missingDependencies: [],
+    conflictingIds: [],
+    importedCount: bundle.entryIds.length,
+    error: null,
+  };
+}

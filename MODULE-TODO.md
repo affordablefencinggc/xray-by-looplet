@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**240 checked · 135 open · 375 requirements across 28 modules.**
+**243 checked · 132 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
-| gap | 114 |
+| gap | 111 |
 | partial | 1 |
-| verified | 240 |
+| verified | 243 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -455,18 +455,18 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **K-08** Custom property sets — verified
 - [x] **K-09** Search and tags — verified
 - [x] **K-10** Favourite tool palettes — verified
-- [ ] **K-11** Library change control — gap
-- [ ] **K-12** Content provenance and licensing — gap
+- [x] **K-11** Library change control — verified
+- [x] **K-12** Content provenance and licensing — verified
 - [x] **K-13** Training and contextual help — verified
-- [ ] **K-14** Organization template portability — gap
+- [x] **K-14** Organization template portability — verified
 
-**Result** · 11 of 14 verified. 3 open (3 gap).
+**Result** · 14 of 14 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 7.9 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:K:b0ee9aab38f8 -->
+<!-- deepseek:K:197467627b76 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:K -->
 
