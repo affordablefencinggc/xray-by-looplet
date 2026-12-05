@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**296 checked · 79 open · 375 requirements across 28 modules.**
+**310 checked · 65 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
-| gap | 58 |
+| gap | 44 |
 | partial | 1 |
-| verified | 296 |
+| verified | 310 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -474,28 +474,28 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 ### L — Landscape, land development and public realm
 
-- [ ] **L-01** Site constraints and setbacks — gap
-- [ ] **L-02** Grading and drainage design — gap
-- [ ] **L-03** Cut/fill and earthworks — gap
-- [ ] **L-04** Planting and species schedules — gap
-- [ ] **L-05** Irrigation networks — gap
-- [ ] **L-06** Hardscape and paving patterns — gap
-- [ ] **L-07** Retaining walls and terraces — gap
-- [ ] **L-08** Accessible paths and ramps — gap
-- [ ] **L-09** Street furniture and lighting — gap
-- [ ] **L-10** Arboriculture and tree protection — gap
-- [ ] **L-11** Erosion, sediment and water-sensitive design — gap
-- [ ] **L-12** Playgrounds, parks and sports facilities — gap
-- [ ] **L-13** Habitat and biodiversity schedules — gap
-- [ ] **L-14** Landscape maintenance handover — gap
+- [x] **L-01** Site constraints and setbacks — verified
+- [x] **L-02** Grading and drainage design — verified
+- [x] **L-03** Cut/fill and earthworks — verified
+- [x] **L-04** Planting and species schedules — verified
+- [x] **L-05** Irrigation networks — verified
+- [x] **L-06** Hardscape and paving patterns — verified
+- [x] **L-07** Retaining walls and terraces — verified
+- [x] **L-08** Accessible paths and ramps — verified
+- [x] **L-09** Street furniture and lighting — verified
+- [x] **L-10** Arboriculture and tree protection — verified
+- [x] **L-11** Erosion, sediment and water-sensitive design — verified
+- [x] **L-12** Playgrounds, parks and sports facilities — verified
+- [x] **L-13** Habitat and biodiversity schedules — verified
+- [x] **L-14** Landscape maintenance handover — verified
 
-**Result** · 0 of 14 verified. 14 open (14 gap).
+**Result** · 14 of 14 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 0.0 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:L:7cf82417a84e -->
+<!-- deepseek:L:070df9282c36 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:L -->
 

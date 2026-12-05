@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ProgrammeCommercialPanel } from "./ProgrammeCommercialPanel";
 import { WholeLifeSustainabilityPanel } from "./WholeLifeSustainabilityPanel";
 import { OperationsFmPanel } from "./OperationsFmPanel";
+import { LandscapeDesignPanel } from "./LandscapeDesignPanel";
 
 export type DisciplineTabId = "J" | "W" | "O" | "L" | "G" | "M" | "Y";
 
@@ -14,6 +15,7 @@ const DISCIPLINE_TABS: readonly DisciplineTabDef[] = [
   { id: "J", label: "Module J · Programme & Commercial" },
   { id: "W", label: "W — Whole-life & Sustainability" },
   { id: "O", label: "O — Operations & FM" },
+  { id: "L", label: "L — Landscape & Site" },
 ];
 
 export function DisciplineModulesHub() {
@@ -51,6 +53,7 @@ export function DisciplineModulesHub() {
         {activeTab === "J" && <ProgrammeCommercialPanel />}
         {activeTab === "W" && <WholeLifeSustainabilityPanel />}
         {activeTab === "O" && <OperationsFmPanel />}
+        {activeTab === "L" && <LandscapeDesignPanel />}
       </div>
     </div>
   );
