@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**324 checked · 51 open · 375 requirements across 28 modules.**
+**338 checked · 37 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
-| gap | 30 |
+| gap | 16 |
 | partial | 1 |
-| verified | 324 |
+| verified | 338 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -503,28 +503,28 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 ### M — Manufacturing, mechanical design and fabrication
 
-- [ ] **M-01** Parametric parts and feature history — gap
-- [ ] **M-02** Assemblies, mates and interference — gap
-- [ ] **M-03** Tolerances and GD&T — gap
-- [ ] **M-04** Sheet metal and flat patterns — gap
-- [ ] **M-05** Weldments and structural frames — gap
-- [ ] **M-06** Joinery and cabinet manufacture — gap
-- [ ] **M-07** Part numbers, BOM and configurations — gap
-- [ ] **M-08** Nesting and stock optimization — gap
-- [ ] **M-09** CAM toolpaths and posts — gap
-- [ ] **M-10** Additive manufacturing preparation — gap
-- [ ] **M-11** Tooling, jigs and fixtures — gap
-- [ ] **M-12** Weld maps and traceability — gap
-- [ ] **M-13** Quality inspection and metrology — gap
-- [ ] **M-14** Engineering change and release — gap
+- [x] **M-01** Parametric parts and feature history — verified
+- [x] **M-02** Assemblies, mates and interference — verified
+- [x] **M-03** Tolerances and GD&T — verified
+- [x] **M-04** Sheet metal and flat patterns — verified
+- [x] **M-05** Weldments and structural frames — verified
+- [x] **M-06** Joinery and cabinet manufacture — verified
+- [x] **M-07** Part numbers, BOM and configurations — verified
+- [x] **M-08** Nesting and stock optimization — verified
+- [x] **M-09** CAM toolpaths and posts — verified
+- [x] **M-10** Additive manufacturing preparation — verified
+- [x] **M-11** Tooling, jigs and fixtures — verified
+- [x] **M-12** Weld maps and traceability — verified
+- [x] **M-13** Quality inspection and metrology — verified
+- [x] **M-14** Engineering change and release — verified
 
-**Result** · 0 of 14 verified. 14 open (14 gap).
+**Result** · 14 of 14 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 0.0 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:M:4b8d0530265a -->
+<!-- deepseek:M:2923a18e0749 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:M -->
 

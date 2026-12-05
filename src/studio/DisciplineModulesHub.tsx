@@ -4,6 +4,7 @@ import { WholeLifeSustainabilityPanel } from "./WholeLifeSustainabilityPanel";
 import { OperationsFmPanel } from "./OperationsFmPanel";
 import { LandscapeDesignPanel } from "./LandscapeDesignPanel";
 import { GeospatialSurveyPanel } from "./GeospatialSurveyPanel";
+import { ManufacturingCadPanel } from "./ManufacturingCadPanel";
 
 export type DisciplineTabId = "J" | "W" | "O" | "L" | "G" | "M" | "Y";
 
@@ -18,6 +19,7 @@ const DISCIPLINE_TABS: readonly DisciplineTabDef[] = [
   { id: "O", label: "O — Operations & FM" },
   { id: "L", label: "L — Landscape & Site" },
   { id: "G", label: "G — Geospatial & Survey" },
+  { id: "M", label: "M — Manufacturing & CAM" },
 ];
 
 export function DisciplineModulesHub() {
@@ -57,6 +59,7 @@ export function DisciplineModulesHub() {
         {activeTab === "O" && <OperationsFmPanel />}
         {activeTab === "L" && <LandscapeDesignPanel />}
         {activeTab === "G" && <GeospatialSurveyPanel />}
+        {activeTab === "M" && <ManufacturingCadPanel />}
       </div>
     </div>
   );
