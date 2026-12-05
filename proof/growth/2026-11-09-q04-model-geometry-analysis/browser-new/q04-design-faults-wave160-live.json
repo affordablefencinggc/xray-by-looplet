@@ -1,0 +1,598 @@
+{
+  "schema": "xray.q04-design-faults/v1",
+  "baseUrl": "http://127.0.0.1:8164/",
+  "mode": "wave160-live",
+  "startedAt": "2026-12-05T01:32:30.324Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "sound": {
+      "path": "proof/growth/2026-11-09-q04-model-geometry-analysis/fixture/q04-sound.json",
+      "sha256": "eea28c21d3e17e15cbbb9891ea4b8e3a4f83cf6709e2035ffdae2faa07d5c3fd"
+    },
+    "damaged": {
+      "path": "proof/growth/2026-11-09-q04-model-geometry-analysis/fixture/q04-damaged.json",
+      "sha256": "a4abf8f77638d3ce6fc1dde93766f54e9fa42009cc4e1e971fdd403d12dd10b4"
+    },
+    "offset": {
+      "path": "proof/growth/2026-11-09-q04-model-geometry-analysis/fixture/q04-offset-overlap.json",
+      "sha256": "0ebc50e84202ce3563cc6862c9a0c4ed1082c0adb83d0dcee56185d7dff36fa4"
+    }
+  },
+  "source": {
+    "commit": "3e367f593efb048d601ef63e902a26d33c29237e",
+    "subject": "docs(register): wave 158: T-05 and T-08 TICKED after live desktop+tablet browser verification (121 of 375 verified; Module T 15/15)",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "stage": "S1",
+          "id": "a-sound-design-reports-no-problems",
+          "pass": true,
+          "detail": "the panel says \"No problems found in 4 walls and 1 rooms. Also checked: 1 slab and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance.\" with 0 findings"
+        },
+        {
+          "stage": "S2",
+          "id": "the-faulty-design-is-the-one-in-the-app",
+          "pass": true,
+          "detail": "the Design header names Q-04 damaged (synthetic) and 6 walls"
+        },
+        {
+          "stage": "S3",
+          "id": "count-line-says-four-problems",
+          "pass": true,
+          "detail": "the panel says \"4 problems found in 6 walls and 1 rooms. Also checked: 2 slabs and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance.\""
+        },
+        {
+          "stage": "S3",
+          "id": "the-four-kinds-are-listed",
+          "pass": true,
+          "detail": "findings: duplicate-wall, overlapping-walls, room-not-enclosed, overlapping-slabs"
+        },
+        {
+          "stage": "S3",
+          "id": "duplicate-names-both-walls-and-says-what-to-do",
+          "pass": true,
+          "detail": "names [\"East wall\",\"East wall copy\"]; \"Walls \"East wall\" and \"East wall copy\" on level Ground are drawn between the same two points, so the model has...\""
+        },
+        {
+          "stage": "S3",
+          "id": "duplicate-numbers-equal-the-arithmetic",
+          "pass": true,
+          "detail": "arithmetic: 21.60 m2 listed, 10.80 m2 drawn (overlap 4000 mm)"
+        },
+        {
+          "stage": "S3",
+          "id": "overlap-names-both-walls-and-the-length",
+          "pass": true,
+          "detail": "names [\"North wall\",\"North extra\"], overlap 2500 mm"
+        },
+        {
+          "stage": "S3",
+          "id": "overlap-numbers-equal-the-arithmetic",
+          "pass": true,
+          "detail": "arithmetic: 22.95 m2 listed, 16.20 m2 drawn"
+        },
+        {
+          "stage": "S3",
+          "id": "open-room-names-the-room-the-break-and-the-gap",
+          "pass": true,
+          "detail": "gap 250 mm, clear 150 mm (250 less half of the 200 mm wall)"
+        },
+        {
+          "stage": "S3",
+          "id": "slab-overlap-names-both-slabs-and-the-areas",
+          "pass": true,
+          "detail": "overlap 8.00 m2, listed 24.00 and 16.00, covered 32.00"
+        },
+        {
+          "stage": "S3",
+          "id": "every-finding-says-what-to-do",
+          "pass": true,
+          "detail": "every one of the 4 messages carries an instruction (Delete one, Shorten one, Join them, Trim one)"
+        },
+        {
+          "stage": "S5",
+          "id": "after-the-repair-and-a-reload-the-panel-is-quiet",
+          "pass": true,
+          "detail": "the panel says \"No problems found in 4 walls and 1 rooms. Also checked: 1 slab and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance.\" with 0 findings"
+        },
+        {
+          "stage": "S6",
+          "id": "the-arithmetic-finds-the-shared-volume-the-observation-rests-on",
+          "pass": true,
+          "detail": "2 pairs with shared strips in plan: 0.60 m2, 0.59 m2"
+        },
+        {
+          "stage": "end",
+          "id": "no-browser-errors",
+          "pass": true,
+          "detail": "no page errors or console errors"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "stage": "S1",
+          "id": "a-sound-design-reports-no-problems",
+          "pass": true,
+          "detail": "the panel says \"No problems found in 4 walls and 1 rooms. Also checked: 1 slab and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance.\" with 0 findings"
+        },
+        {
+          "stage": "S2",
+          "id": "the-faulty-design-is-the-one-in-the-app",
+          "pass": true,
+          "detail": "the Design header names Q-04 damaged (synthetic) and 6 walls"
+        },
+        {
+          "stage": "S3",
+          "id": "count-line-says-four-problems",
+          "pass": true,
+          "detail": "the panel says \"4 problems found in 6 walls and 1 rooms. Also checked: 2 slabs and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance.\""
+        },
+        {
+          "stage": "S3",
+          "id": "the-four-kinds-are-listed",
+          "pass": true,
+          "detail": "findings: duplicate-wall, overlapping-walls, room-not-enclosed, overlapping-slabs"
+        },
+        {
+          "stage": "S3",
+          "id": "duplicate-names-both-walls-and-says-what-to-do",
+          "pass": true,
+          "detail": "names [\"East wall\",\"East wall copy\"]; \"Walls \"East wall\" and \"East wall copy\" on level Ground are drawn between the same two points, so the model has...\""
+        },
+        {
+          "stage": "S3",
+          "id": "duplicate-numbers-equal-the-arithmetic",
+          "pass": true,
+          "detail": "arithmetic: 21.60 m2 listed, 10.80 m2 drawn (overlap 4000 mm)"
+        },
+        {
+          "stage": "S3",
+          "id": "overlap-names-both-walls-and-the-length",
+          "pass": true,
+          "detail": "names [\"North wall\",\"North extra\"], overlap 2500 mm"
+        },
+        {
+          "stage": "S3",
+          "id": "overlap-numbers-equal-the-arithmetic",
+          "pass": true,
+          "detail": "arithmetic: 22.95 m2 listed, 16.20 m2 drawn"
+        },
+        {
+          "stage": "S3",
+          "id": "open-room-names-the-room-the-break-and-the-gap",
+          "pass": true,
+          "detail": "gap 250 mm, clear 150 mm (250 less half of the 200 mm wall)"
+        },
+        {
+          "stage": "S3",
+          "id": "slab-overlap-names-both-slabs-and-the-areas",
+          "pass": true,
+          "detail": "overlap 8.00 m2, listed 24.00 and 16.00, covered 32.00"
+        },
+        {
+          "stage": "S3",
+          "id": "every-finding-says-what-to-do",
+          "pass": true,
+          "detail": "every one of the 4 messages carries an instruction (Delete one, Shorten one, Join them, Trim one)"
+        },
+        {
+          "stage": "S5",
+          "id": "after-the-repair-and-a-reload-the-panel-is-quiet",
+          "pass": true,
+          "detail": "the panel says \"No problems found in 4 walls and 1 rooms. Also checked: 1 slab and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance.\" with 0 findings"
+        },
+        {
+          "stage": "S6",
+          "id": "the-arithmetic-finds-the-shared-volume-the-observation-rests-on",
+          "pass": true,
+          "detail": "2 pairs with shared strips in plan: 0.60 m2, 0.59 m2"
+        },
+        {
+          "stage": "end",
+          "id": "no-browser-errors",
+          "pass": true,
+          "detail": "no page errors or console errors"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "file": "runs/wave160-live/desktop-1280x800-S1-sound-design.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 122992,
+      "sha256": "6863a1b559e1b6c1cc4a6b692f69f4fb7903db36d43b857a35c4543664dd55b8"
+    },
+    {
+      "file": "runs/wave160-live/desktop-1280x800-S3-faults-listed-after-reload.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 149521,
+      "sha256": "89de2bfec35c13477dd4d870c1c2fda89d2caa49d705537e65a9828025fe4f98"
+    },
+    {
+      "file": "runs/wave160-live/desktop-1280x800-S4-mesh-check-on-the-faulty-design.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 149822,
+      "sha256": "b82f4f50a391f7d8b2cad9b52349fed2aeb382c79d01b68a8b9ddbe5ab836c3d"
+    },
+    {
+      "file": "runs/wave160-live/desktop-1280x800-S5-repaired.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 122968,
+      "sha256": "aebf6f5eda9256bebe82ab05e5ed0d1e7e5382bd888ed2ab1b37225883347917"
+    },
+    {
+      "file": "runs/wave160-live/desktop-1280x800-S6-offset-overlaps-not-reported.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 131251,
+      "sha256": "fa6b6ccb7d5e12378ca1adc65bdb743b30cef0a949375d145b93f531ce40ce80"
+    },
+    {
+      "file": "runs/wave160-live/tablet-834x1112-S1-sound-design.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 78436,
+      "sha256": "45ef64f3064809bdcb80a41541c4af71ce34443d8fda10836106ed48e06723dd"
+    },
+    {
+      "file": "runs/wave160-live/tablet-834x1112-S3-faults-listed-after-reload.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 126078,
+      "sha256": "8eda6c6d8425290687f911627c8471351d19f2a25841e1683135298a827cfeb1"
+    },
+    {
+      "file": "runs/wave160-live/tablet-834x1112-S4-mesh-check-on-the-faulty-design.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 126376,
+      "sha256": "89ffce663422fbcef712f16b51ceacd352aac6aad6f7bb2e1b3870859acf3075"
+    },
+    {
+      "file": "runs/wave160-live/tablet-834x1112-S5-repaired.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 78436,
+      "sha256": "45ef64f3064809bdcb80a41541c4af71ce34443d8fda10836106ed48e06723dd"
+    },
+    {
+      "file": "runs/wave160-live/tablet-834x1112-S6-offset-overlaps-not-reported.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 106692,
+      "sha256": "16cb6a1281b3ca99713099374eaf7be4c37bf052ffb4561128791239f6032773"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S1",
+      "id": "a-sound-design-reports-no-problems",
+      "pass": true,
+      "detail": "the panel says \"No problems found in 4 walls and 1 rooms. Also checked: 1 slab and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance.\" with 0 findings"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S2",
+      "id": "the-faulty-design-is-the-one-in-the-app",
+      "pass": true,
+      "detail": "the Design header names Q-04 damaged (synthetic) and 6 walls"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S3",
+      "id": "count-line-says-four-problems",
+      "pass": true,
+      "detail": "the panel says \"4 problems found in 6 walls and 1 rooms. Also checked: 2 slabs and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance.\""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S3",
+      "id": "the-four-kinds-are-listed",
+      "pass": true,
+      "detail": "findings: duplicate-wall, overlapping-walls, room-not-enclosed, overlapping-slabs"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S3",
+      "id": "duplicate-names-both-walls-and-says-what-to-do",
+      "pass": true,
+      "detail": "names [\"East wall\",\"East wall copy\"]; \"Walls \"East wall\" and \"East wall copy\" on level Ground are drawn between the same two points, so the model has...\""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S3",
+      "id": "duplicate-numbers-equal-the-arithmetic",
+      "pass": true,
+      "detail": "arithmetic: 21.60 m2 listed, 10.80 m2 drawn (overlap 4000 mm)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S3",
+      "id": "overlap-names-both-walls-and-the-length",
+      "pass": true,
+      "detail": "names [\"North wall\",\"North extra\"], overlap 2500 mm"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S3",
+      "id": "overlap-numbers-equal-the-arithmetic",
+      "pass": true,
+      "detail": "arithmetic: 22.95 m2 listed, 16.20 m2 drawn"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S3",
+      "id": "open-room-names-the-room-the-break-and-the-gap",
+      "pass": true,
+      "detail": "gap 250 mm, clear 150 mm (250 less half of the 200 mm wall)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S3",
+      "id": "slab-overlap-names-both-slabs-and-the-areas",
+      "pass": true,
+      "detail": "overlap 8.00 m2, listed 24.00 and 16.00, covered 32.00"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S3",
+      "id": "every-finding-says-what-to-do",
+      "pass": true,
+      "detail": "every one of the 4 messages carries an instruction (Delete one, Shorten one, Join them, Trim one)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S5",
+      "id": "after-the-repair-and-a-reload-the-panel-is-quiet",
+      "pass": true,
+      "detail": "the panel says \"No problems found in 4 walls and 1 rooms. Also checked: 1 slab and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance.\" with 0 findings"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S6",
+      "id": "the-arithmetic-finds-the-shared-volume-the-observation-rests-on",
+      "pass": true,
+      "detail": "2 pairs with shared strips in plan: 0.60 m2, 0.59 m2"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S1",
+      "id": "a-sound-design-reports-no-problems",
+      "pass": true,
+      "detail": "the panel says \"No problems found in 4 walls and 1 rooms. Also checked: 1 slab and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance.\" with 0 findings"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S2",
+      "id": "the-faulty-design-is-the-one-in-the-app",
+      "pass": true,
+      "detail": "the Design header names Q-04 damaged (synthetic) and 6 walls"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "count-line-says-four-problems",
+      "pass": true,
+      "detail": "the panel says \"4 problems found in 6 walls and 1 rooms. Also checked: 2 slabs and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance.\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "the-four-kinds-are-listed",
+      "pass": true,
+      "detail": "findings: duplicate-wall, overlapping-walls, room-not-enclosed, overlapping-slabs"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "duplicate-names-both-walls-and-says-what-to-do",
+      "pass": true,
+      "detail": "names [\"East wall\",\"East wall copy\"]; \"Walls \"East wall\" and \"East wall copy\" on level Ground are drawn between the same two points, so the model has...\""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "duplicate-numbers-equal-the-arithmetic",
+      "pass": true,
+      "detail": "arithmetic: 21.60 m2 listed, 10.80 m2 drawn (overlap 4000 mm)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "overlap-names-both-walls-and-the-length",
+      "pass": true,
+      "detail": "names [\"North wall\",\"North extra\"], overlap 2500 mm"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "overlap-numbers-equal-the-arithmetic",
+      "pass": true,
+      "detail": "arithmetic: 22.95 m2 listed, 16.20 m2 drawn"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "open-room-names-the-room-the-break-and-the-gap",
+      "pass": true,
+      "detail": "gap 250 mm, clear 150 mm (250 less half of the 200 mm wall)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "slab-overlap-names-both-slabs-and-the-areas",
+      "pass": true,
+      "detail": "overlap 8.00 m2, listed 24.00 and 16.00, covered 32.00"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S3",
+      "id": "every-finding-says-what-to-do",
+      "pass": true,
+      "detail": "every one of the 4 messages carries an instruction (Delete one, Shorten one, Join them, Trim one)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S5",
+      "id": "after-the-repair-and-a-reload-the-panel-is-quiet",
+      "pass": true,
+      "detail": "the panel says \"No problems found in 4 walls and 1 rooms. Also checked: 1 slab and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance.\" with 0 findings"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S6",
+      "id": "the-arithmetic-finds-the-shared-volume-the-observation-rests-on",
+      "pass": true,
+      "detail": "2 pairs with shared strips in plan: 0.60 m2, 0.59 m2"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    }
+  ],
+  "result": "PASS",
+  "observations": [
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S4",
+      "id": "mesh-check-on-the-faulty-design",
+      "data": {
+        "status": [
+          "Checked 372 faces; skipped 0 degenerate or invalid faces. Tolerance: 0.001 m."
+        ],
+        "findings": [
+          {
+            "kind": "duplicate-surface",
+            "text": "Same-facing coplanar triangle faces in North extra — Brickwork, face 10, and Window W1 frame, face 18, have matching corners within 0.001 model units. Isolate both affected parts and review the model."
+          },
+          {
+            "kind": "duplicate-surface",
+            "text": "Same-facing coplanar triangle faces in North extra — Brickwork, face 11, and Window W1 frame, face 19, have matching corners within 0.001 model units. Isolate both affected parts and review the model."
+          }
+        ]
+      },
+      "says": "Check mesh on the faulty design in the Model viewer: 2 findings (duplicate-surface, duplicate-surface); Checked 372 faces; skipped 0 degenerate or invalid faces. Tolerance: 0.001 m."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "S6",
+      "id": "solids-share-volume-but-the-check-says-nothing",
+      "data": {
+        "panel": "2 problems found in 6 walls and 1 rooms. Also checked: 1 slab and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance.",
+        "findings": [
+          "overlapping-wall-solids",
+          "overlapping-wall-solids"
+        ],
+        "arithmetic": [
+          {
+            "names": [
+              "South wall",
+              "South parallel"
+            ],
+            "sharedWidthMm": 100,
+            "lengthMm": 6000,
+            "sharedM2InPlan": 0.6
+          },
+          {
+            "names": [
+              "East wall",
+              "East near"
+            ],
+            "sharedWidthMm": 198,
+            "lengthMm": 3000,
+            "sharedM2InPlan": 0.594
+          }
+        ]
+      },
+      "says": "the design has 2 pairs of walls whose 200 mm thick solids share volume (South wall / South parallel: a 100 mm wide strip over 6000 mm = 0.60 m2 in plan; East wall / East near: a 198 mm wide strip over 3000 mm = 0.59 m2 in plan); the panel says \"2 problems found in 6 walls and 1 rooms. Also checked: 1 slab and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance.\" with 2 findings"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S4",
+      "id": "mesh-check-on-the-faulty-design",
+      "data": {
+        "status": [
+          "Checked 372 faces; skipped 0 degenerate or invalid faces. Tolerance: 0.001 m."
+        ],
+        "findings": [
+          {
+            "kind": "duplicate-surface",
+            "text": "Same-facing coplanar triangle faces in North extra — Brickwork, face 10, and Window W1 frame, face 18, have matching corners within 0.001 model units. Isolate both affected parts and review the model."
+          },
+          {
+            "kind": "duplicate-surface",
+            "text": "Same-facing coplanar triangle faces in North extra — Brickwork, face 11, and Window W1 frame, face 19, have matching corners within 0.001 model units. Isolate both affected parts and review the model."
+          }
+        ]
+      },
+      "says": "Check mesh on the faulty design in the Model viewer: 2 findings (duplicate-surface, duplicate-surface); Checked 372 faces; skipped 0 degenerate or invalid faces. Tolerance: 0.001 m."
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "S6",
+      "id": "solids-share-volume-but-the-check-says-nothing",
+      "data": {
+        "panel": "2 problems found in 6 walls and 1 rooms. Also checked: 1 slab and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance.",
+        "findings": [
+          "overlapping-wall-solids",
+          "overlapping-wall-solids"
+        ],
+        "arithmetic": [
+          {
+            "names": [
+              "South wall",
+              "South parallel"
+            ],
+            "sharedWidthMm": 100,
+            "lengthMm": 6000,
+            "sharedM2InPlan": 0.6
+          },
+          {
+            "names": [
+              "East wall",
+              "East near"
+            ],
+            "sharedWidthMm": 198,
+            "lengthMm": 3000,
+            "sharedM2InPlan": 0.594
+          }
+        ]
+      },
+      "says": "the design has 2 pairs of walls whose 200 mm thick solids share volume (South wall / South parallel: a 100 mm wide strip over 6000 mm = 0.60 m2 in plan; East wall / East near: a 198 mm wide strip over 3000 mm = 0.59 m2 in plan); the panel says \"2 problems found in 6 walls and 1 rooms. Also checked: 1 slab and 0 roofs. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance.\" with 2 findings"
+    }
+  ],
+  "failedIds": {
+    "desktop-1280x800": [],
+    "tablet-834x1112": []
+  },
+  "summary": {
+    "total": 28,
+    "failed": 0,
+    "observations": 4
+  },
+  "finishedAt": "2026-12-05T01:34:42.509Z"
+}

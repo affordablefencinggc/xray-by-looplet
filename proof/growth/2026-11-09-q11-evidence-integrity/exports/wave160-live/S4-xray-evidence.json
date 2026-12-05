@@ -1,0 +1,153 @@
+{
+  "schema": "xray-evidence-manifest/v1",
+  "product": "xray-by-looplet",
+  "exportedAt": "2026-12-05T01:36:19.797Z",
+  "job": {
+    "schemaVersion": 2,
+    "id": "job-2db626c3-512f-4790-8274-dae87498eef5",
+    "revision": 2,
+    "name": "New project",
+    "trade": "general",
+    "status": "draft",
+    "createdAt": "2026-12-05T01:36:03.313Z",
+    "updatedAt": "2026-12-05T01:36:06.259Z",
+    "disciplineId": "auto",
+    "site": {
+      "address": "",
+      "estimator": "",
+      "inspectionDate": "",
+      "notes": ""
+    },
+    "documents": [
+      {
+        "id": "doc-sample",
+        "name": "No source plan",
+        "kind": "pdf",
+        "importedAt": "2026-12-05T01:36:03.313Z",
+        "pageCount": 1,
+        "sha256": null,
+        "source": "sample"
+      },
+      {
+        "id": "document-e6cb6b09-f722-4476-90ad-932be5d735c4",
+        "name": "Synthetic-Printed-Scale-Plan.pdf",
+        "kind": "pdf",
+        "importedAt": "2026-12-05T01:36:06.253Z",
+        "pageCount": 1,
+        "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198",
+        "source": "web"
+      }
+    ],
+    "activeDocumentId": "document-e6cb6b09-f722-4476-90ad-932be5d735c4",
+    "calibrations": [
+      {
+        "sheet": 0,
+        "pageRotationDeg": 0,
+        "metresPerUnit": 1,
+        "source": "unverified",
+        "confidence": 0,
+        "locked": false,
+        "knownDistanceM": null,
+        "points": null,
+        "transform": {
+          "a": 1,
+          "b": 0,
+          "c": 0,
+          "d": 1,
+          "e": 0,
+          "f": 0
+        },
+        "inputDistance": null,
+        "candidates": [],
+        "selectedCandidateId": null,
+        "conflict": null
+      }
+    ],
+    "runs": [],
+    "gates": [],
+    "photos": [],
+    "bom": [],
+    "quoteDraft": null,
+    "revisionHistory": [
+      {
+        "id": "revision-2-job-job-2db626c3-512f-4790-8274-dae87498eef5-update",
+        "sequence": 2,
+        "occurredAt": "2026-12-05T01:36:06.259Z",
+        "entityType": "job",
+        "entityId": "job-2db626c3-512f-4790-8274-dae87498eef5",
+        "action": "update",
+        "summary": "Imported plan Synthetic-Printed-Scale-Plan.pdf."
+      }
+    ],
+    "annotations": [],
+    "documentWorkspaces": {
+      "doc-sample": {
+        "documentId": "doc-sample",
+        "sourceSha256": null,
+        "sheet": 0,
+        "calibrations": [
+          {
+            "sheet": 0,
+            "pageRotationDeg": 0,
+            "metresPerUnit": 1,
+            "source": "unverified",
+            "confidence": 0,
+            "locked": false,
+            "knownDistanceM": null,
+            "points": null,
+            "transform": {
+              "a": 1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 0,
+              "f": 0
+            },
+            "inputDistance": null,
+            "candidates": [],
+            "selectedCandidateId": null,
+            "conflict": null
+          }
+        ],
+        "runs": [],
+        "gates": [],
+        "annotations": [],
+        "photos": [],
+        "bom": [],
+        "quoteDraft": null,
+        "status": "draft",
+        "revisionHistory": []
+      }
+    },
+    "activeSheet": 0
+  },
+  "assetReadiness": {
+    "document": {
+      "state": "ready",
+      "message": null
+    },
+    "photos": {}
+  },
+  "readiness": {
+    "ready": false,
+    "blockers": [
+      {
+        "code": "calibration",
+        "message": "Sheet 1 calibration does not match its selected source evidence. Recalibrate that sheet before using its quantities."
+      },
+      {
+        "code": "runs",
+        "message": "Trace at least one takeoff run."
+      }
+    ]
+  },
+  "handover": {
+    "electrical": {
+      "status": "not-saved",
+      "draftRevision": null,
+      "summary": null,
+      "note": "No electrical worksheet has been saved for this project."
+    }
+  },
+  "note": "This manifest records canonical evidence and current blockers. It is not a priced quote."
+}
