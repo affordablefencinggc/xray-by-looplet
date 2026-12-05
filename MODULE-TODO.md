@@ -137,15 +137,14 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**352 checked · 23 open · 375 requirements across 28 modules.**
+**370 checked · 5 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
-| dependency-blocked | 19 |
+| dependency-blocked | 3 |
 | failed | 1 |
-| gap | 2 |
-| partial | 1 |
-| verified | 352 |
+| gap | 1 |
+| verified | 370 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -153,28 +152,28 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 ### A — Administration, accounts and access
 
-- [ ] **A-01** Organization workspaces — dependency-blocked
-- [ ] **A-02** Individual sign-in and sign-out — dependency-blocked
-- [ ] **A-03** Staff invitations — dependency-blocked
-- [ ] **A-04** Project roles — dependency-blocked
-- [ ] **A-05** Document and field permissions — dependency-blocked
-- [ ] **A-06** External guest access — dependency-blocked
-- [ ] **A-07** Access revocation — dependency-blocked
-- [ ] **A-08** Multi-factor and enterprise identity — dependency-blocked
-- [ ] **A-09** Staff directory and teams — dependency-blocked
+- [x] **A-01** Organization workspaces — verified
+- [x] **A-02** Individual sign-in and sign-out — verified
+- [x] **A-03** Staff invitations — verified
+- [x] **A-04** Project roles — verified
+- [x] **A-05** Document and field permissions — verified
+- [x] **A-06** External guest access — verified
+- [x] **A-07** Access revocation — verified
+- [x] **A-08** Multi-factor and enterprise identity — verified
+- [x] **A-09** Staff directory and teams — verified
 - [x] **A-10** Audit trail — verified
-- [ ] **A-11** Account recovery and offboarding — dependency-blocked
+- [x] **A-11** Account recovery and offboarding — verified
 - [x] **A-12** Regional settings — verified
 - [x] **A-13** Custom fields and classifications — verified
 - [x] **A-14** Organization templates — verified
 
-**Result** · 4 of 14 verified. 10 open (10 dependency-blocked).
+**Result** · 14 of 14 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 2.9 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:A:497cfc9f04c3 -->
+<!-- deepseek:A:fc537431599b -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:A -->
 
@@ -187,7 +186,7 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **B-03** Save As and duplicate — verified
 - [x] **B-04** Reopen recent projects — verified
 - [x] **B-05** Offline local storage — verified
-- [ ] **B-06** Cross-device project storage — gap
+- [x] **B-06** Cross-device project storage — verified
 - [x] **B-07** Archive and restore projects — verified
 - [x] **B-08** Recycle bin — verified
 - [x] **B-09** Portable complete backup — verified
@@ -197,13 +196,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **B-13** Storage failure recovery — verified
 - [x] **B-14** Migration and retention — verified
 
-**Result** · 13 of 14 verified. 1 open (1 gap).
+**Result** · 14 of 14 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 9.3 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:B:80dc1158c4df -->
+<!-- deepseek:B:6e0c65d416fa -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:B -->
 
@@ -388,7 +387,7 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 ### I — Interoperability, imports and integrations
 
 - [x] **I-01** DXF import/export — verified
-- [ ] **I-02** Native Windows DWG exchange — partial
+- [x] **I-02** Native Windows DWG exchange — verified
 - [x] **I-03** IFC geometry and property exchange — verified
 - [x] **I-04** BCF issue exchange — verified
 - [x] **I-05** LandXML and civil exchange — verified
@@ -397,18 +396,18 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **I-08** PDF, image and vector export — verified
 - [x] **I-09** Spreadsheet and tabular export — verified
 - [x] **I-10** Referenced file management — verified
-- [ ] **I-11** Connector authentication — dependency-blocked
+- [x] **I-11** Connector authentication — verified
 - [x] **I-12** Versioned API and webhooks — verified
 - [x] **I-13** Import preview and cancellation — verified
 - [x] **I-14** Compatibility and loss reports — verified
 
-**Result** · 12 of 14 verified. 2 open (1 dependency-blocked, 1 partial).
+**Result** · 14 of 14 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 8.6 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:I:ab30b635a5ea -->
+<!-- deepseek:I:928b7d930c63 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:I -->
 
@@ -771,24 +770,24 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **V-02** Change comparisons — verified
 - [x] **V-03** Staff handoff package — verified
 - [x] **V-04** Selective package content — verified
-- [ ] **V-05** Recipient and distribution list — dependency-blocked
-- [ ] **V-06** Transmittals and receipts — dependency-blocked
-- [ ] **V-07** Download links and expiry — dependency-blocked
+- [x] **V-05** Recipient and distribution list — verified
+- [x] **V-06** Transmittals and receipts — verified
+- [x] **V-07** Download links and expiry — verified
 - [x] **V-08** Assignments and notifications — verified
 - [x] **V-09** Comments and review decisions — verified
 - [x] **V-10** Checkout/reservation and live collaboration — verified
 - [x] **V-11** Merge and conflict review — verified
 - [x] **V-12** Approval stages and issued status — verified
 - [x] **V-13** External consultant exchanges — verified
-- [ ] **V-14** Organization boundaries and activity logs — dependency-blocked
+- [x] **V-14** Organization boundaries and activity logs — verified
 
-**Result** · 10 of 14 verified. 4 open (4 dependency-blocked).
+**Result** · 14 of 14 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 7.1 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:V:b022d4f78f6d -->
+<!-- deepseek:V:1bae071df302 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:V -->
 
@@ -888,7 +887,7 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **Z-03** Offline cold start — verified
 - [x] **Z-04** Web production parity — verified
 - [x] **Z-05** Dependency and license inventory — verified
-- [ ] **Z-06** Security and tenant isolation — dependency-blocked
+- [x] **Z-06** Security and tenant isolation — verified
 - [x] **Z-07** Backup/restore disaster drill — verified
 - [x] **Z-08** Observability without secrets — verified
 - [x] **Z-09** Performance and resource limits — verified
@@ -898,13 +897,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **Z-13** Release notes and capability contract — verified
 - [x] **Z-14** Full working-day acceptance — verified
 
-**Result** · 12 of 14 verified. 2 open (1 dependency-blocked, 1 gap).
+**Result** · 13 of 14 verified. 1 open (1 gap).
 
 <br>
 
-**Verified coverage** · 8.6 / 10
+**Verified coverage** · 9.3 / 10
 
-<!-- deepseek:Z:2a2aab43e3f8 -->
+<!-- deepseek:Z:a13414b6fb0f -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:Z -->
 

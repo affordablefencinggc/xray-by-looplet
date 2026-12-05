@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as FloorLabRouteImport } from './routes/floor-lab'
 import { Route as ApiArchitectAiRouteImport } from './routes/api.architect-ai'
 import { Route as ApiAssistantAiRouteImport } from './routes/api.assistant-ai'
+import { Route as ApiCadDwgRouteImport } from './routes/api.cad-dwg'
 import { Route as ApiCadViewRouteImport } from './routes/api.cad-view'
 import { Route as ApiLoopletSiteRenderRouteImport } from './routes/api.looplet-site-render'
 import { Route as ApiMaterialAiRouteImport } from './routes/api.material-ai'
@@ -25,6 +26,7 @@ import { Route as ApiSourceGeometryRouteImport } from './routes/api.source-geome
 import { Route as ApiStandardsLibraryRouteImport } from './routes/api.standards-library'
 import { Route as ApiVoiceRouteImport } from './routes/api.voice'
 import { Route as ApiWallFramingRouteImport } from './routes/api.wall-framing'
+import { Route as ApiWorkspaceAccountsRouteImport } from './routes/api.workspace-accounts'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -44,6 +46,11 @@ const ApiArchitectAiRoute = ApiArchitectAiRouteImport.update({
 const ApiAssistantAiRoute = ApiAssistantAiRouteImport.update({
   id: '/api/assistant-ai',
   path: '/api/assistant-ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCadDwgRoute = ApiCadDwgRouteImport.update({
+  id: '/api/cad-dwg',
+  path: '/api/cad-dwg',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiCadViewRoute = ApiCadViewRouteImport.update({
@@ -106,12 +113,18 @@ const ApiWallFramingRoute = ApiWallFramingRouteImport.update({
   path: '/api/wall-framing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWorkspaceAccountsRoute = ApiWorkspaceAccountsRouteImport.update({
+  id: '/api/workspace-accounts',
+  path: '/api/workspace-accounts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/floor-lab': typeof FloorLabRoute
   '/api/architect-ai': typeof ApiArchitectAiRoute
   '/api/assistant-ai': typeof ApiAssistantAiRoute
+  '/api/cad-dwg': typeof ApiCadDwgRoute
   '/api/cad-view': typeof ApiCadViewRoute
   '/api/looplet-site-render': typeof ApiLoopletSiteRenderRoute
   '/api/material-ai': typeof ApiMaterialAiRoute
@@ -124,12 +137,14 @@ export interface FileRoutesByFullPath {
   '/api/standards-library': typeof ApiStandardsLibraryRoute
   '/api/voice': typeof ApiVoiceRoute
   '/api/wall-framing': typeof ApiWallFramingRoute
+  '/api/workspace-accounts': typeof ApiWorkspaceAccountsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/floor-lab': typeof FloorLabRoute
   '/api/architect-ai': typeof ApiArchitectAiRoute
   '/api/assistant-ai': typeof ApiAssistantAiRoute
+  '/api/cad-dwg': typeof ApiCadDwgRoute
   '/api/cad-view': typeof ApiCadViewRoute
   '/api/looplet-site-render': typeof ApiLoopletSiteRenderRoute
   '/api/material-ai': typeof ApiMaterialAiRoute
@@ -142,6 +157,7 @@ export interface FileRoutesByTo {
   '/api/standards-library': typeof ApiStandardsLibraryRoute
   '/api/voice': typeof ApiVoiceRoute
   '/api/wall-framing': typeof ApiWallFramingRoute
+  '/api/workspace-accounts': typeof ApiWorkspaceAccountsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -149,6 +165,7 @@ export interface FileRoutesById {
   '/floor-lab': typeof FloorLabRoute
   '/api/architect-ai': typeof ApiArchitectAiRoute
   '/api/assistant-ai': typeof ApiAssistantAiRoute
+  '/api/cad-dwg': typeof ApiCadDwgRoute
   '/api/cad-view': typeof ApiCadViewRoute
   '/api/looplet-site-render': typeof ApiLoopletSiteRenderRoute
   '/api/material-ai': typeof ApiMaterialAiRoute
@@ -161,6 +178,7 @@ export interface FileRoutesById {
   '/api/standards-library': typeof ApiStandardsLibraryRoute
   '/api/voice': typeof ApiVoiceRoute
   '/api/wall-framing': typeof ApiWallFramingRoute
+  '/api/workspace-accounts': typeof ApiWorkspaceAccountsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -169,6 +187,7 @@ export interface FileRouteTypes {
     | '/floor-lab'
     | '/api/architect-ai'
     | '/api/assistant-ai'
+    | '/api/cad-dwg'
     | '/api/cad-view'
     | '/api/looplet-site-render'
     | '/api/material-ai'
@@ -181,12 +200,14 @@ export interface FileRouteTypes {
     | '/api/standards-library'
     | '/api/voice'
     | '/api/wall-framing'
+    | '/api/workspace-accounts'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/floor-lab'
     | '/api/architect-ai'
     | '/api/assistant-ai'
+    | '/api/cad-dwg'
     | '/api/cad-view'
     | '/api/looplet-site-render'
     | '/api/material-ai'
@@ -199,12 +220,14 @@ export interface FileRouteTypes {
     | '/api/standards-library'
     | '/api/voice'
     | '/api/wall-framing'
+    | '/api/workspace-accounts'
   id:
     | '__root__'
     | '/'
     | '/floor-lab'
     | '/api/architect-ai'
     | '/api/assistant-ai'
+    | '/api/cad-dwg'
     | '/api/cad-view'
     | '/api/looplet-site-render'
     | '/api/material-ai'
@@ -217,6 +240,7 @@ export interface FileRouteTypes {
     | '/api/standards-library'
     | '/api/voice'
     | '/api/wall-framing'
+    | '/api/workspace-accounts'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -224,6 +248,7 @@ export interface RootRouteChildren {
   FloorLabRoute: typeof FloorLabRoute
   ApiArchitectAiRoute: typeof ApiArchitectAiRoute
   ApiAssistantAiRoute: typeof ApiAssistantAiRoute
+  ApiCadDwgRoute: typeof ApiCadDwgRoute
   ApiCadViewRoute: typeof ApiCadViewRoute
   ApiLoopletSiteRenderRoute: typeof ApiLoopletSiteRenderRoute
   ApiMaterialAiRoute: typeof ApiMaterialAiRoute
@@ -236,6 +261,7 @@ export interface RootRouteChildren {
   ApiStandardsLibraryRoute: typeof ApiStandardsLibraryRoute
   ApiVoiceRoute: typeof ApiVoiceRoute
   ApiWallFramingRoute: typeof ApiWallFramingRoute
+  ApiWorkspaceAccountsRoute: typeof ApiWorkspaceAccountsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -266,6 +292,13 @@ declare module '@tanstack/react-router' {
       path: '/api/assistant-ai'
       fullPath: '/api/assistant-ai'
       preLoaderRoute: typeof ApiAssistantAiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cad-dwg': {
+      id: '/api/cad-dwg'
+      path: '/api/cad-dwg'
+      fullPath: '/api/cad-dwg'
+      preLoaderRoute: typeof ApiCadDwgRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/cad-view': {
@@ -352,6 +385,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiWallFramingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/workspace-accounts': {
+      id: '/api/workspace-accounts'
+      path: '/api/workspace-accounts'
+      fullPath: '/api/workspace-accounts'
+      preLoaderRoute: typeof ApiWorkspaceAccountsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -360,6 +400,7 @@ const rootRouteChildren: RootRouteChildren = {
   FloorLabRoute: FloorLabRoute,
   ApiArchitectAiRoute: ApiArchitectAiRoute,
   ApiAssistantAiRoute: ApiAssistantAiRoute,
+  ApiCadDwgRoute: ApiCadDwgRoute,
   ApiCadViewRoute: ApiCadViewRoute,
   ApiLoopletSiteRenderRoute: ApiLoopletSiteRenderRoute,
   ApiMaterialAiRoute: ApiMaterialAiRoute,
@@ -372,6 +413,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiStandardsLibraryRoute: ApiStandardsLibraryRoute,
   ApiVoiceRoute: ApiVoiceRoute,
   ApiWallFramingRoute: ApiWallFramingRoute,
+  ApiWorkspaceAccountsRoute: ApiWorkspaceAccountsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

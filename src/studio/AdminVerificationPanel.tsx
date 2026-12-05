@@ -8,6 +8,8 @@ import { SetOutSolversPanel } from "./SetOutSolversPanel";
 import { OrgGovernancePanel } from "./OrgGovernancePanel";
 import { ExchangeInterchangePanel } from "./ExchangeInterchangePanel";
 import { DisciplineModulesHub } from "./DisciplineModulesHub";
+import { WorkspaceAccountsPanel } from "./WorkspaceAccountsPanel";
+import { NativeDwgExchangePanel } from "./NativeDwgExchangePanel";
 import {
   cancelBatchJob,
   createEmptyBatchQueue,
@@ -145,6 +147,8 @@ export function AdminVerificationPanel() {
       <OrgGovernancePanel />
       <ExchangeInterchangePanel />
       <DisciplineModulesHub />
+      <WorkspaceAccountsPanel />
+      <NativeDwgExchangePanel />
     </div>
   );
 }
