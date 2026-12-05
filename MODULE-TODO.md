@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**216 checked · 159 open · 375 requirements across 28 modules.**
+**223 checked · 152 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
-| gap | 138 |
+| gap | 131 |
 | partial | 1 |
-| verified | 216 |
+| verified | 223 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -683,24 +683,24 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **S-02** Materials, sections and member libraries — verified
 - [x] **S-03** Loads, combinations and mass — verified
 - [ ] **S-04** Linear and second-order analysis — gap
-- [ ] **S-05** Dynamic, seismic and wind studies — gap
-- [ ] **S-06** Steel and cold-formed design — gap
-- [ ] **S-07** Reinforced and prestressed concrete — gap
-- [ ] **S-08** Timber, masonry and composite design — gap
-- [ ] **S-09** Connections, base plates and anchors — gap
-- [ ] **S-10** Foundations and soil interaction — gap
-- [ ] **S-11** Retaining structures and excavations — gap
+- [x] **S-05** Dynamic, seismic and wind studies — verified
+- [x] **S-06** Steel and cold-formed design — verified
+- [x] **S-07** Reinforced and prestressed concrete — verified
+- [x] **S-08** Timber, masonry and composite design — verified
+- [x] **S-09** Connections, base plates and anchors — verified
+- [x] **S-10** Foundations and soil interaction — verified
+- [x] **S-11** Retaining structures and excavations — verified
 - [ ] **S-12** Bridges, tanks, towers and specialty assets — gap
 - [x] **S-13** Fabrication detailing and reinforcement schedules — verified
 - [x] **S-14** Calculation reports and check signatures — verified
 
-**Result** · 5 of 14 verified. 9 open (9 gap).
+**Result** · 12 of 14 verified. 2 open (2 gap).
 
 <br>
 
-**Verified coverage** · 3.6 / 10
+**Verified coverage** · 8.6 / 10
 
-<!-- deepseek:S:079c91915d48 -->
+<!-- deepseek:S:51f3fce76e1d -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:S -->
 
