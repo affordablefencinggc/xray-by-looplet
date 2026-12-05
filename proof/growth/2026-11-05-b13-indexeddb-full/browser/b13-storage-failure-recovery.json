@@ -1,0 +1,101 @@
+{
+  "schema": "xray.b13.storage-failure-recovery/v1",
+  "baseUrl": "http://127.0.0.1:8179/",
+  "startedAt": "2026-12-05T11:22:23.058Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e14-cost-control/fixtures/e14-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "storage full: the price book save is refused in words, nothing is stored, Retry save is offered",
+      "file": "runs/desktop-1280x800/01-price-book-save-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 144651,
+      "sha256": "e2dbc853bacff71baebcad9c217acccff9e3321858cdd5a89cb8ee5759b419dd"
+    },
+    {
+      "kind": "storage full: the project save is refused in words, the item stays in the open project, Retry saving project is offered",
+      "file": "runs/desktop-1280x800/02-project-save-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 137294,
+      "sha256": "69e57acba666c6cff427d49a6e967bd7d53ad8e6b10f19f2f1091d3097ad13f7"
+    },
+    {
+      "kind": "storage full: the price book save is refused in words, nothing is stored, Retry save is offered",
+      "file": "runs/tablet-834x1112/01-price-book-save-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 117165,
+      "sha256": "7ca4d9698fe1b196abbf40240c6f33f29c0c3352a7754b726f70e50065d22d35"
+    },
+    {
+      "kind": "storage full: the project save is refused in words, the item stays in the open project, Retry saving project is offered",
+      "file": "runs/tablet-834x1112/02-project-save-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 79148,
+      "sha256": "359d995c6ff14bbe127a122f69fe687d383417885923b32d5a19dfe62d4097ba"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "212df0b73e2f2d6cf2efea6ce53e26148ac04c8e",
+    "subject": "proof(wave172): verify I-04, Q-07, U-09 and U-13 on HEAD (162 -> 166/375)",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "price book save": "refused in words; no record written; Retry save offered",
+        "price book retry": "Retry stored the book; Library (1)",
+        "project record save": "refused in words; stored record byte-identical; the item is kept in the open project",
+        "project record retry": "Retry stored the item and it survives a reload"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "price book save": "refused in words; no record written; Retry save offered",
+        "price book retry": "Retry stored the book; Library (1)",
+        "project record save": "refused in words; stored record byte-identical; the item is kept in the open project",
+        "project record retry": "Retry stored the item and it survives a reload"
+      }
+    }
+  ],
+  "finishedAt": "2026-12-05T11:23:01.463Z"
+}
