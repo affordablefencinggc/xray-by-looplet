@@ -8,7 +8,7 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 
 ## Overall review · 4 December 2026
 
-**130 of 375 requirements verified (34.7%).** The 245 open rows comprise 79 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15) and T (15/15) are 100% verified, R has 13 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
+**132 of 375 requirements verified (35.2%).** The 243 open rows comprise 77 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15) and T (15/15) are 100% verified, R has 13 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
 
 - **P-09** proved shared credit limits, duplicate-request blocking after restart and preservation of outstanding holds. The repair added 18 suites, bringing registration to 645. Local candidate `f41198539` passed 6,649 tests with zero failures and one skip. Patch delivery was `7c89423e9`. The integration chief’s shared rerun, cross-tenant credit authorization, native credential storage and live billing reconciliation remain open. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json) · [Budget evidence](proof/growth/2026-12-04-p09-provider-budget/steps/P-09.md)
 - **P-10** has three planned diagnostic cases. All three await execution. [Planner handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**130 checked · 245 open · 375 requirements across 28 modules.**
+**132 checked · 243 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
 | gap | 146 |
-| partial | 79 |
-| verified | 130 |
+| partial | 77 |
+| verified | 132 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -186,24 +186,24 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **B-02** Automatic save feedback — partial
 - [x] **B-03** Save As and duplicate — verified
 - [x] **B-04** Reopen recent projects — verified
-- [ ] **B-05** Offline local storage — partial
+- [x] **B-05** Offline local storage — verified
 - [ ] **B-06** Cross-device project storage — gap
 - [x] **B-07** Archive and restore projects — verified
 - [x] **B-08** Recycle bin — verified
-- [ ] **B-09** Portable complete backup — partial
+- [x] **B-09** Portable complete backup — verified
 - [x] **B-10** Backup integrity preview — verified
 - [ ] **B-11** Crash and interrupted-write recovery — partial
 - [x] **B-12** Concurrent edit protection — verified
 - [ ] **B-13** Storage failure recovery — partial
 - [x] **B-14** Migration and retention — verified
 
-**Result** · 8 of 14 verified. 6 open (1 gap, 5 partial).
+**Result** · 10 of 14 verified. 4 open (1 gap, 3 partial).
 
 <br>
 
-**Verified coverage** · 5.7 / 10
+**Verified coverage** · 7.1 / 10
 
-<!-- deepseek:B:158726df9164 -->
+<!-- deepseek:B:ee7560991b39 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:B -->
 

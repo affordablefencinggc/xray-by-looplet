@@ -1,8 +1,8 @@
 {
   "schema": "xray.b05.offline-restart/v1",
-  "baseUrl": "http://127.0.0.1:8128/",
+  "baseUrl": "http://127.0.0.1:8178/",
   "mode": "green",
-  "startedAt": "2026-10-29T09:34:41.412Z",
+  "startedAt": "2026-12-05T01:54:12.492Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {
@@ -12,8 +12,8 @@
     }
   },
   "source": {
-    "commit": "0b4a7602e8c6a84f435d5e0e704932ef9b1aa112",
-    "subject": "fix(b05): a connection that hangs instead of failing costs one wait: after 8 s the kept copy answers and, for 30 s, answers first while the network is retried in the background # checkpoint: b05-h0b",
+    "commit": "73fcd3c0c03cb0b83527b4893f7bc55cdb964dcc",
+    "subject": "proof(wave161): verify B-14, I-03 and U-11 on HEAD (125 -> 128/375)",
     "changes": ""
   },
   "runs": [
@@ -22,7 +22,7 @@
       "found": {
         "webdriver": true,
         "before": {
-          "jobId": "job-68f912aa-9b24-4acf-9d10-69360914a90a",
+          "jobId": "job-c39b56f1-4c81-484c-89f5-fc86bcc783ab",
           "jobName": "New project",
           "revision": 3,
           "savedRevision": 3,
@@ -44,147 +44,17 @@
           "onLine": true,
           "controlled": true,
           "offlineShell": "ready",
-          "keptFiles": 962
+          "keptFiles": 1160
         },
         "addressRefusesConnections": true,
-        "httpCacheBytesDeleted": 65021392,
-        "serviceWorkerFolderBytes": 62344882,
+        "httpCacheBytesDeleted": 78516549,
+        "serviceWorkerFolderBytes": 72144688,
         "offlineConsole": [
           "debug: [vite] connecting...",
-          "error: WebSocket connection to 'ws://127.0.0.1:8128/?token=gFrQuVR-pYpa' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED",
-          "error: WebSocket connection to 'ws://127.0.0.1:8126/?token=gFrQuVR-pYpa' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED",
-          "error: [vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:8128/ <--[HTTP]--> 127.0.0.1:8126/ (server)\n  (browser) 127.0.0.1:8128/ <--[WebSocket (failing)]--> 127.0.0.1:8126/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#se",
-          "error: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Obje",
-          "info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
-          "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-          "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-          "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-          "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-          "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-          "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-          "debug: [vite] connecting...",
-          "debug: [vite] connecting...",
-          "debug: [vite] connecting...",
-          "debug: [vite] connecting...",
-          "debug: [vite] connecting...",
-          "debug: [vite] connecting...",
-          "error: [vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:8128/ <--[HTTP]--> 127.0.0.1:8126/ (server)\n  (browser) 127.0.0.1:8128/ <--[WebSocket (failing)]--> 127.0.0.1:8126/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#se",
-          "error: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Obje",
-          "error: [vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:8128/ <--[HTTP]--> 127.0.0.1:8126/ (server)\n  (browser) 127.0.0.1:8128/ <--[WebSocket (failing)]--> 127.0.0.1:8126/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#se",
-          "error: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Obje",
-          "error: [vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:8128/ <--[HTTP]--> 127.0.0.1:8126/ (server)\n  (browser) 127.0.0.1:8128/ <--[WebSocket (failing)]--> 127.0.0.1:8126/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#se",
-          "error: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Obje",
-          "error: [vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:8128/ <--[HTTP]--> 127.0.0.1:8126/ (server)\n  (browser) 127.0.0.1:8128/ <--[WebSocket (failing)]--> 127.0.0.1:8126/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#se",
-          "error: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Obje",
-          "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-          "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
-        ],
-        "offlineFailed": [
-          "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap net::ERR_INTERNET_DISCONNECTED",
-          "http://127.0.0.1:8128/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
-          "http://127.0.0.1:8128/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
-          "http://127.0.0.1:8128/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
-          "http://127.0.0.1:8128/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
-          "http://127.0.0.1:8128/api/auth/get-session net::ERR_INTERNET_DISCONNECTED",
-          "http://127.0.0.1:8128/api/auth/get-session net::ERR_INTERNET_DISCONNECTED",
-          "http://127.0.0.1:8126/@vite/client net::ERR_INTERNET_DISCONNECTED"
-        ],
-        "offlineAnswered": {
-          "fromServiceWorker": 980,
-          "fromNetwork": [],
-          "local": 2
-        },
-        "offlineOpen": "loaded",
-        "after": {
-          "jobId": "job-68f912aa-9b24-4acf-9d10-69360914a90a",
-          "jobName": "New project",
-          "revision": 3,
-          "savedRevision": 3,
-          "documentName": "Synthetic-Printed-Scale-Plan.pdf",
-          "planSha": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198",
-          "photoRecords": [
-            {
-              "name": "gate-post.png",
-              "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
-            }
-          ],
-          "photoBytes": [
-            {
-              "name": "gate-post.png",
-              "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
-            }
-          ],
-          "previewLoaded": true,
-          "onLine": true,
-          "controlled": true,
-          "offlineShell": "ready"
-        },
-        "networkProbe": {
-          "serverCall": "failed: Failed to fetch",
-          "devServerDirect": "failed: Failed to fetch"
-        },
-        "photoShownOffline": true,
-        "photoView": {
-          "shown": true,
-          "alt": "gate-post.png",
-          "caption": "gate-post.pngRev 170 B | web | SHA 497790947d...SHA-256 497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581CaptionLink to runsNo runs available yet.L"
-        },
-        "answeredFromDevice": 980,
-        "answeredByNetwork": [],
-        "answeredInMemory": 2,
-        "failedRequests": [
-          "https://fonts.googleapis.com/css2",
-          "http://127.0.0.1:8128/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
-          "http://127.0.0.1:8128/api/auth/get-session net::ERR_INTERNET_DISCONNECTED",
-          "http://127.0.0.1:8126/@vite/client net::ERR_INTERNET_DISCONNECTED"
-        ]
-      },
-      "errors": [
-        "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8128/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8128/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8128/@vite/client:522:11)",
-        "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8128/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8128/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8128/@vite/client:522:11)",
-        "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8128/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8128/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8128/@vite/client:522:11)",
-        "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8128/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8128/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8128/@vite/client:522:11)",
-        "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8128/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8128/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8128/@vite/client:522:11)"
-      ]
-    },
-    {
-      "viewport": "tablet-834x1112",
-      "found": {
-        "webdriver": true,
-        "before": {
-          "jobId": "job-ac3b527c-6988-4812-b010-69fc7aa567d3",
-          "jobName": "New project",
-          "revision": 3,
-          "savedRevision": 3,
-          "documentName": "Synthetic-Printed-Scale-Plan.pdf",
-          "planSha": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198",
-          "photoRecords": [
-            {
-              "name": "gate-post.png",
-              "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
-            }
-          ],
-          "photoBytes": [
-            {
-              "name": "gate-post.png",
-              "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
-            }
-          ],
-          "previewLoaded": true,
-          "onLine": true,
-          "controlled": true,
-          "offlineShell": "ready",
-          "keptFiles": 961
-        },
-        "addressRefusesConnections": true,
-        "httpCacheBytesDeleted": 65021392,
-        "serviceWorkerFolderBytes": 62141609,
-        "offlineConsole": [
-          "debug: [vite] connecting...",
-          "error: WebSocket connection to 'ws://127.0.0.1:8128/?token=gFrQuVR-pYpa' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED",
-          "error: WebSocket connection to 'ws://127.0.0.1:8126/?token=gFrQuVR-pYpa' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED",
-          "error: [vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:8128/ <--[HTTP]--> 127.0.0.1:8126/ (server)\n  (browser) 127.0.0.1:8128/ <--[WebSocket (failing)]--> 127.0.0.1:8126/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#se",
-          "error: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Obje",
+          "error: WebSocket connection to 'ws://127.0.0.1:8178/?token=dEMeHuBPu_sT' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED",
+          "error: WebSocket connection to 'ws://127.0.0.1:8168/?token=dEMeHuBPu_sT' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED",
+          "error: [vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:8178/ <--[HTTP]--> 127.0.0.1:8168/ (server)\n  (browser) 127.0.0.1:8178/ <--[WebSocket (failing)]--> 127.0.0.1:8168/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#se",
+          "error: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Obje",
           "info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
           "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
           "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
@@ -193,38 +63,36 @@
           "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
           "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
           "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-          "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
           "debug: [vite] connecting...",
           "debug: [vite] connecting...",
           "debug: [vite] connecting...",
           "debug: [vite] connecting...",
           "debug: [vite] connecting...",
           "debug: [vite] connecting...",
-          "error: [vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:8128/ <--[HTTP]--> 127.0.0.1:8126/ (server)\n  (browser) 127.0.0.1:8128/ <--[WebSocket (failing)]--> 127.0.0.1:8126/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#se",
-          "error: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Obje",
-          "error: [vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:8128/ <--[HTTP]--> 127.0.0.1:8126/ (server)\n  (browser) 127.0.0.1:8128/ <--[WebSocket (failing)]--> 127.0.0.1:8126/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#se",
-          "error: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Obje",
-          "error: [vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:8128/ <--[HTTP]--> 127.0.0.1:8126/ (server)\n  (browser) 127.0.0.1:8128/ <--[WebSocket (failing)]--> 127.0.0.1:8126/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#se",
-          "error: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Obje"
+          "error: [vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:8178/ <--[HTTP]--> 127.0.0.1:8168/ (server)\n  (browser) 127.0.0.1:8178/ <--[WebSocket (failing)]--> 127.0.0.1:8168/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#se",
+          "error: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Obje",
+          "error: [vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:8178/ <--[HTTP]--> 127.0.0.1:8168/ (server)\n  (browser) 127.0.0.1:8178/ <--[WebSocket (failing)]--> 127.0.0.1:8168/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#se",
+          "error: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Obje",
+          "error: [vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:8178/ <--[HTTP]--> 127.0.0.1:8168/ (server)\n  (browser) 127.0.0.1:8178/ <--[WebSocket (failing)]--> 127.0.0.1:8168/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#se",
+          "error: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Obje"
         ],
         "offlineFailed": [
           "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap net::ERR_INTERNET_DISCONNECTED",
-          "http://127.0.0.1:8128/api/auth/get-session net::ERR_INTERNET_DISCONNECTED",
-          "http://127.0.0.1:8128/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
-          "http://127.0.0.1:8128/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
-          "http://127.0.0.1:8128/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
-          "http://127.0.0.1:8128/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
-          "http://127.0.0.1:8128/api/auth/get-session net::ERR_INTERNET_DISCONNECTED",
-          "http://127.0.0.1:8126/@vite/client net::ERR_INTERNET_DISCONNECTED"
+          "http://127.0.0.1:8178/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
+          "http://127.0.0.1:8178/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
+          "http://127.0.0.1:8178/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
+          "http://127.0.0.1:8178/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
+          "http://127.0.0.1:8178/api/auth/get-session net::ERR_INTERNET_DISCONNECTED",
+          "http://127.0.0.1:8168/@vite/client net::ERR_INTERNET_DISCONNECTED"
         ],
         "offlineAnswered": {
-          "fromServiceWorker": 965,
+          "fromServiceWorker": 1178,
           "fromNetwork": [],
           "local": 2
         },
         "offlineOpen": "loaded",
         "after": {
-          "jobId": "job-ac3b527c-6988-4812-b010-69fc7aa567d3",
+          "jobId": "job-c39b56f1-4c81-484c-89f5-fc86bcc783ab",
           "jobName": "New project",
           "revision": 3,
           "savedRevision": 3,
@@ -257,21 +125,149 @@
           "alt": "gate-post.png",
           "caption": "gate-post.pngRev 170 B | web | SHA 497790947d...SHA-256 497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581CaptionLink to runsNo runs available yet.L"
         },
-        "answeredFromDevice": 965,
+        "answeredFromDevice": 1178,
         "answeredByNetwork": [],
         "answeredInMemory": 2,
         "failedRequests": [
           "https://fonts.googleapis.com/css2",
-          "http://127.0.0.1:8128/api/auth/get-session net::ERR_INTERNET_DISCONNECTED",
-          "http://127.0.0.1:8128/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
-          "http://127.0.0.1:8126/@vite/client net::ERR_INTERNET_DISCONNECTED"
+          "http://127.0.0.1:8178/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
+          "http://127.0.0.1:8178/api/auth/get-session net::ERR_INTERNET_DISCONNECTED",
+          "http://127.0.0.1:8168/@vite/client net::ERR_INTERNET_DISCONNECTED"
         ]
       },
       "errors": [
-        "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8128/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8128/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8128/@vite/client:522:11)",
-        "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8128/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8128/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8128/@vite/client:522:11)",
-        "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8128/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8128/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8128/@vite/client:522:11)",
-        "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8128/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8128/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8128/@vite/client:522:11)"
+        "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8178/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8178/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8178/@vite/client:522:11)",
+        "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8178/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8178/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8178/@vite/client:522:11)",
+        "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8178/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8178/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8178/@vite/client:522:11)",
+        "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8178/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8178/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8178/@vite/client:522:11)"
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "webdriver": true,
+        "before": {
+          "jobId": "job-e7b06e99-59ce-461f-922c-e05524a6f798",
+          "jobName": "New project",
+          "revision": 3,
+          "savedRevision": 3,
+          "documentName": "Synthetic-Printed-Scale-Plan.pdf",
+          "planSha": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198",
+          "photoRecords": [
+            {
+              "name": "gate-post.png",
+              "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
+            }
+          ],
+          "photoBytes": [
+            {
+              "name": "gate-post.png",
+              "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
+            }
+          ],
+          "previewLoaded": true,
+          "onLine": true,
+          "controlled": true,
+          "offlineShell": "ready",
+          "keptFiles": 1160
+        },
+        "addressRefusesConnections": true,
+        "httpCacheBytesDeleted": 78517307,
+        "serviceWorkerFolderBytes": 72145494,
+        "offlineConsole": [
+          "debug: [vite] connecting...",
+          "error: WebSocket connection to 'ws://127.0.0.1:8178/?token=dEMeHuBPu_sT' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED",
+          "error: WebSocket connection to 'ws://127.0.0.1:8168/?token=dEMeHuBPu_sT' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED",
+          "error: [vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:8178/ <--[HTTP]--> 127.0.0.1:8168/ (server)\n  (browser) 127.0.0.1:8178/ <--[WebSocket (failing)]--> 127.0.0.1:8168/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#se",
+          "error: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Obje",
+          "info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+          "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+          "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+          "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+          "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+          "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+          "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+          "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+          "debug: [vite] connecting...",
+          "debug: [vite] connecting...",
+          "debug: [vite] connecting...",
+          "debug: [vite] connecting...",
+          "debug: [vite] connecting...",
+          "debug: [vite] connecting...",
+          "error: [vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:8178/ <--[HTTP]--> 127.0.0.1:8168/ (server)\n  (browser) 127.0.0.1:8178/ <--[WebSocket (failing)]--> 127.0.0.1:8168/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#se",
+          "error: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Obje",
+          "error: [vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:8178/ <--[HTTP]--> 127.0.0.1:8168/ (server)\n  (browser) 127.0.0.1:8178/ <--[WebSocket (failing)]--> 127.0.0.1:8168/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#se",
+          "error: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Obje",
+          "error: [vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:8178/ <--[HTTP]--> 127.0.0.1:8168/ (server)\n  (browser) 127.0.0.1:8178/ <--[WebSocket (failing)]--> 127.0.0.1:8168/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#se",
+          "error: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Obje",
+          "error: [vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:8178/ <--[HTTP]--> 127.0.0.1:8168/ (server)\n  (browser) 127.0.0.1:8178/ <--[WebSocket (failing)]--> 127.0.0.1:8168/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#se",
+          "error: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Obje"
+        ],
+        "offlineFailed": [
+          "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap net::ERR_INTERNET_DISCONNECTED",
+          "http://127.0.0.1:8178/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
+          "http://127.0.0.1:8178/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
+          "http://127.0.0.1:8178/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
+          "http://127.0.0.1:8178/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
+          "http://127.0.0.1:8178/api/auth/get-session net::ERR_INTERNET_DISCONNECTED",
+          "http://127.0.0.1:8168/@vite/client net::ERR_INTERNET_DISCONNECTED"
+        ],
+        "offlineAnswered": {
+          "fromServiceWorker": 1178,
+          "fromNetwork": [],
+          "local": 2
+        },
+        "offlineOpen": "loaded",
+        "after": {
+          "jobId": "job-e7b06e99-59ce-461f-922c-e05524a6f798",
+          "jobName": "New project",
+          "revision": 3,
+          "savedRevision": 3,
+          "documentName": "Synthetic-Printed-Scale-Plan.pdf",
+          "planSha": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198",
+          "photoRecords": [
+            {
+              "name": "gate-post.png",
+              "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
+            }
+          ],
+          "photoBytes": [
+            {
+              "name": "gate-post.png",
+              "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
+            }
+          ],
+          "previewLoaded": true,
+          "onLine": true,
+          "controlled": true,
+          "offlineShell": null
+        },
+        "networkProbe": {
+          "serverCall": "failed: Failed to fetch",
+          "devServerDirect": "failed: Failed to fetch"
+        },
+        "photoShownOffline": true,
+        "photoView": {
+          "shown": true,
+          "alt": "gate-post.png",
+          "caption": "gate-post.pngRev 170 B | web | SHA 497790947d...SHA-256 497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581CaptionLink to runsNo runs available yet.L"
+        },
+        "answeredFromDevice": 1178,
+        "answeredByNetwork": [],
+        "answeredInMemory": 2,
+        "failedRequests": [
+          "https://fonts.googleapis.com/css2",
+          "http://127.0.0.1:8178/api/minimax-ai net::ERR_INTERNET_DISCONNECTED",
+          "http://127.0.0.1:8178/api/auth/get-session net::ERR_INTERNET_DISCONNECTED",
+          "http://127.0.0.1:8168/@vite/client net::ERR_INTERNET_DISCONNECTED"
+        ]
+      },
+      "errors": [
+        "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8178/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8178/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8178/@vite/client:522:11)",
+        "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8178/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8178/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8178/@vite/client:522:11)",
+        "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8178/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8178/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8178/@vite/client:522:11)",
+        "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8178/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8178/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8178/@vite/client:522:11)",
+        "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8178/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8178/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8178/@vite/client:522:11)"
       ]
     }
   ],
@@ -283,8 +279,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 131378,
-      "sha256": "6dcaa37d2d6b73897c317617253f9052926a83c8b5d951a8bf871ed9938aba58"
+      "bytes": 132166,
+      "sha256": "7850529fa2e989118c9584cc6f8891c3291ad367915e30e671f8aa80876940f7"
     },
     {
       "kind": "offline restart: the same drawing shown in Takeoff, no network",
@@ -293,8 +289,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 112776,
-      "sha256": "be858cd1c32da11318c1d48025f58c5904fbb46ce08519b2f9223f6213881e50"
+      "bytes": 113407,
+      "sha256": "bb9751d043bbffd2767351e886dfbf682a6e47f8b00474748bcfb701077e98c1"
     },
     {
       "kind": "offline restart: Checks shows the evidence photo, read from this device",
@@ -303,8 +299,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 75008,
-      "sha256": "63d250c46057c0fbdb908ee20183da38146f9855b6d16dba104a23e697194c4a"
+      "bytes": 75048,
+      "sha256": "20ef1bfce4b0bdcf6bacd7ead4de19dddef9b770b388f09853ae2779584a5994"
     },
     {
       "kind": "online: the drawing open in Takeoff, saved on this device, before the browser is closed",
@@ -313,8 +309,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 79411,
-      "sha256": "c7ef1e5d3ac730c5c2c2c517a9589746727ad9ee6d5bd2b0bd31cc39f2081f54"
+      "bytes": 79443,
+      "sha256": "588b65d5f49ee54acd749aa14bfb20d6872c1a4e0004b036d0cc18e9842f53f4"
     },
     {
       "kind": "offline restart: the same drawing shown in Takeoff, no network",
@@ -323,8 +319,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 71959,
-      "sha256": "b1c99f2c72512b9a1b941a91b1e8cfe5a96a22f0df26d47ba616a5adb586d84f"
+      "bytes": 72419,
+      "sha256": "1c766a0c2038cce0c39b6101c03c20d74a6a27344bc4ef69a08bade4b4862206"
     },
     {
       "kind": "offline restart: Checks shows the evidence photo, read from this device",
@@ -333,24 +329,24 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 51572,
-      "sha256": "a07c59292721607e953173a9c90a07004ab8f86714ab747b2b1e9cb3245b4c65"
+      "bytes": 51856,
+      "sha256": "3e8560124d55a4280e04f395b386e9920fb4723304cbca2b043d8dba0a123fdc"
     }
   ],
   "browserErrors": [
-    "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8128/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8128/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8128/@vite/client:522:11)",
-    "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8128/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8128/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8128/@vite/client:522:11)",
-    "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8128/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8128/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8128/@vite/client:522:11)",
-    "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8128/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8128/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8128/@vite/client:522:11)",
-    "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8128/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8128/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8128/@vite/client:522:11)",
-    "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8128/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8128/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8128/@vite/client:522:11)",
-    "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8128/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8128/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8128/@vite/client:522:11)",
-    "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8128/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8128/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8128/@vite/client:522:11)",
-    "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8128/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8128/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8128/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8128/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8128/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8128/@vite/client:522:11)"
+    "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8178/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8178/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8178/@vite/client:522:11)",
+    "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8178/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8178/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8178/@vite/client:522:11)",
+    "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8178/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8178/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8178/@vite/client:522:11)",
+    "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8178/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8178/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8178/@vite/client:522:11)",
+    "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8178/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8178/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8178/@vite/client:522:11)",
+    "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8178/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8178/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8178/@vite/client:522:11)",
+    "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8178/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8178/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8178/@vite/client:522:11)",
+    "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8178/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8178/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8178/@vite/client:522:11)",
+    "console: Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:8178/@vite/client:452:7)\n    at Object.send (http://127.0.0.1:8178/@vite/client:907:16)\n    at Object.send (http://127.0.0.1:8178/@vite/client:311:21)\n    at Object.send (http://127.0.0.1:8178/@vite/client:391:30)\n    at sendError (http://127.0.0.1:8178/@vite/client:494:19)\n    at sendLog (http://127.0.0.1:8178/@vite/client:522:11)"
   ],
   "checks": [],
   "result": "PASS",
-  "devServer": "http://127.0.0.1:8126/",
+  "devServer": "http://127.0.0.1:8168/",
   "photoFixture": {
     "name": "gate-post.png",
     "bytes": 70,
@@ -363,5 +359,5 @@
     "headless": true,
     "version": "151.0.7922.34"
   },
-  "finishedAt": "2026-10-29T09:35:56.082Z"
+  "finishedAt": "2026-12-05T01:54:46.538Z"
 }
