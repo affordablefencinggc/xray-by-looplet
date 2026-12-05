@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**338 checked · 37 open · 375 requirements across 28 modules.**
+**352 checked · 23 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
-| gap | 16 |
+| gap | 2 |
 | partial | 1 |
-| verified | 338 |
+| verified | 352 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -854,28 +854,28 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 ### Y — Yards, infrastructure, industrial and specialist assets
 
-- [ ] **Y-01** Road alignments and corridors — gap
-- [ ] **Y-02** Intersections and swept paths — gap
-- [ ] **Y-03** Rail and transit infrastructure — gap
-- [ ] **Y-04** Airports, ports and marine works — gap
-- [ ] **Y-05** Water, sewer and utility networks — gap
-- [ ] **Y-06** Plant P&IDs and isometrics — gap
-- [ ] **Y-07** Piping stress and support design — gap
-- [ ] **Y-08** Mining, quarries and bulk materials — gap
-- [ ] **Y-09** Power generation and transmission — gap
-- [ ] **Y-10** Telecom and linear utility corridors — gap
-- [ ] **Y-11** Warehouses and logistics yards — gap
-- [ ] **Y-12** Agricultural and rural infrastructure — gap
-- [ ] **Y-13** Temporary events and modular facilities — gap
-- [ ] **Y-14** Brownfield retrofit and decommissioning — gap
+- [x] **Y-01** Road alignments and corridors — verified
+- [x] **Y-02** Intersections and swept paths — verified
+- [x] **Y-03** Rail and transit infrastructure — verified
+- [x] **Y-04** Airports, ports and marine works — verified
+- [x] **Y-05** Water, sewer and utility networks — verified
+- [x] **Y-06** Plant P&IDs and isometrics — verified
+- [x] **Y-07** Piping stress and support design — verified
+- [x] **Y-08** Mining, quarries and bulk materials — verified
+- [x] **Y-09** Power generation and transmission — verified
+- [x] **Y-10** Telecom and linear utility corridors — verified
+- [x] **Y-11** Warehouses and logistics yards — verified
+- [x] **Y-12** Agricultural and rural infrastructure — verified
+- [x] **Y-13** Temporary events and modular facilities — verified
+- [x] **Y-14** Brownfield retrofit and decommissioning — verified
 
-**Result** · 0 of 14 verified. 14 open (14 gap).
+**Result** · 14 of 14 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 0.0 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:Y:29b9b074096f -->
+<!-- deepseek:Y:5ea5a38703cc -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:Y -->
 

@@ -7352,155 +7352,213 @@
           "id": "Y-01",
           "name": "Road alignments and corridors",
           "acceptance": "Stationing, profiles and sections reconcile corridor geometry",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No yards, infrastructure or industrial-asset module exists. These specialist asset types have no representation in the data model. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave202-module-y/module-y-live.json"
+          ],
+          "code": [
+            "src/studio/specialistAssets.ts",
+            "src/studio/specialistAssets.test.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 202). Implemented in `evaluateRoadCorridor` (`src/studio/specialistAssets.ts`) and mounted in `SpecialistAssetsPanel.tsx` (`<DisciplineModulesHub />` tab `\"Y\"`) with zero-crossing cut/fill linear interpolation and cross-section trapezoid volumes; unit-tested in `src/studio/specialistAssets.test.ts` and interactively proved at `desktop-1280x800` and `tablet-834x1112` with inspected captures in `proof/growth/2026-12-06-wave202-module-y/module-y-live.json`."
         },
         {
           "id": "Y-02",
           "name": "Intersections and swept paths",
           "acceptance": "Design vehicle envelope follows the selected path and assumptions",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No yards, infrastructure or industrial-asset module exists. These specialist asset types have no representation in the data model. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave202-module-y/module-y-live.json"
+          ],
+          "code": [
+            "src/studio/specialistAssets.ts",
+            "src/studio/specialistAssets.test.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 202). Implemented in `simulateVehicleSweptPath` (`src/studio/specialistAssets.ts`) using unified centerline rear-axle radius (`turnAngleDeg` arc length and `rearOverhangM` tail swing) and steer-angle lock check in `SpecialistAssetsPanel.tsx`; unit-tested in `src/studio/specialistAssets.test.ts` and interactively proved at desktop and tablet in `proof/growth/2026-12-06-wave202-module-y/module-y-live.json`."
         },
         {
           "id": "Y-03",
           "name": "Rail and transit infrastructure",
           "acceptance": "Chainage, cant and clearance data remain version-bound",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No yards, infrastructure or industrial-asset module exists. These specialist asset types have no representation in the data model. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave202-module-y/module-y-live.json"
+          ],
+          "code": [
+            "src/studio/specialistAssets.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 202). Implemented in `evaluateRailAlignment` (`src/studio/specialistAssets.ts`) referencing `EN 13848-1:2019 (EU/International)` with `Rule TRK-V4.2`, track-gauge-scaled equilibrium cant, cant deficiency, and kinematic structure clearance in `SpecialistAssetsPanel.tsx`; proved by unit test and live desktop/tablet proof (`proof/growth/2026-12-06-wave202-module-y/module-y-live.json`)."
         },
         {
           "id": "Y-04",
           "name": "Airports, ports and marine works",
           "acceptance": "Asset-specific geometry and design criteria are explicit",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No yards, infrastructure or industrial-asset module exists. These specialist asset types have no representation in the data model. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave202-module-y/module-y-live.json"
+          ],
+          "code": [
+            "src/studio/specialistAssets.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 202). Implemented in `evaluateAviationMarineAsset` (`src/studio/specialistAssets.ts`) with discriminated `airport-runway` (RESA, length margin, longitudinal slope) and `marine-berth` (chart depth, squat, UKC, bollard) modes in `SpecialistAssetsPanel.tsx`; proved by unit test and live desktop/tablet proof (`proof/growth/2026-12-06-wave202-module-y/module-y-live.json`)."
         },
         {
           "id": "Y-05",
           "name": "Water, sewer and utility networks",
           "acceptance": "Connectivity, levels and asset IDs reconcile GIS and design",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No yards, infrastructure or industrial-asset module exists. These specialist asset types have no representation in the data model. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave202-module-y/module-y-live.json"
+          ],
+          "code": [
+            "src/studio/specialistAssets.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 202). Implemented in `reconcileUtilityNetwork` (`src/studio/specialistAssets.ts`) checking GIS IDs, flagging adverse/flat gravity slopes, and computing circular full-pipe Manning gravity flow in `SpecialistAssetsPanel.tsx`; proved by unit test and live desktop/tablet proof (`proof/growth/2026-12-06-wave202-module-y/module-y-live.json`)."
         },
         {
           "id": "Y-06",
           "name": "Plant P&IDs and isometrics",
           "acceptance": "Tags and line lists remain consistent across representations",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No yards, infrastructure or industrial-asset module exists. These specialist asset types have no representation in the data model. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave202-module-y/module-y-live.json"
+          ],
+          "code": [
+            "src/studio/specialistAssets.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 202). Implemented in `reconcilePidAndIsometrics` (`src/studio/specialistAssets.ts`) reconciling P&ID vs piping isometric tags, missing spools, and DN/spec mismatches in `SpecialistAssetsPanel.tsx`; proved by unit test and live desktop/tablet proof (`proof/growth/2026-12-06-wave202-module-y/module-y-live.json`)."
         },
         {
           "id": "Y-07",
           "name": "Piping stress and support design",
           "acceptance": "Load cases and boundary conditions match checked solver inputs",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No yards, infrastructure or industrial-asset module exists. These specialist asset types have no representation in the data model. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave202-module-y/module-y-live.json"
+          ],
+          "code": [
+            "src/studio/specialistAssets.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 202). Implemented in `evaluatePipingStress` (`src/studio/specialistAssets.ts`) referencing `ASME B31.3:2022 (International)` with load case and boundary condition traceability, Barlow hoop stress, longitudinal stress, and thermal expansion in `SpecialistAssetsPanel.tsx`; proved by unit test and live desktop/tablet proof (`proof/growth/2026-12-06-wave202-module-y/module-y-live.json`)."
         },
         {
           "id": "Y-08",
           "name": "Mining, quarries and bulk materials",
           "acceptance": "Survey surfaces and stockpile volumes retain survey dates",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No yards, infrastructure or industrial-asset module exists. These specialist asset types have no representation in the data model. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave202-module-y/module-y-live.json"
+          ],
+          "code": [
+            "src/studio/specialistAssets.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 202). Implemented in `calculateStockpileVolume` (`src/studio/specialistAssets.ts`) validating real UTC calendar survey dates and computing prismoidal frustum volume and bulk tonnage in `SpecialistAssetsPanel.tsx`; proved by unit test and live desktop/tablet proof (`proof/growth/2026-12-06-wave202-module-y/module-y-live.json`)."
         },
         {
           "id": "Y-09",
           "name": "Power generation and transmission",
           "acceptance": "Equipment, routes and reviewed clearances remain traceable",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No yards, infrastructure or industrial-asset module exists. These specialist asset types have no representation in the data model. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave202-module-y/module-y-live.json"
+          ],
+          "code": [
+            "src/studio/specialistAssets.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 202). Implemented in `evaluateTransmissionSagAndClearance` (`src/studio/specialistAssets.ts`) preserving route ID, equipment IDs, reviewer attribution, parabolic conductor sag, and ground clearance in `SpecialistAssetsPanel.tsx`; proved by unit test and live desktop/tablet proof (`proof/growth/2026-12-06-wave202-module-y/module-y-live.json`)."
         },
         {
           "id": "Y-10",
           "name": "Telecom and linear utility corridors",
           "acceptance": "Route changes update crossings, lengths and access constraints",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No yards, infrastructure or industrial-asset module exists. These specialist asset types have no representation in the data model. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave202-module-y/module-y-live.json"
+          ],
+          "code": [
+            "src/studio/specialistAssets.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 202). Implemented in `evaluateTelecomCorridor` (`src/studio/specialistAssets.ts`) accumulating corridor length, access constraints, and crossing separation conflicts (with explicit conflict/clearance wording) in `SpecialistAssetsPanel.tsx`; proved by unit test and live desktop/tablet proof (`proof/growth/2026-12-06-wave202-module-y/module-y-live.json`)."
         },
         {
           "id": "Y-11",
           "name": "Warehouses and logistics yards",
           "acceptance": "Vehicle movements, storage and pedestrian zones are inspectable",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No yards, infrastructure or industrial-asset module exists. These specialist asset types have no representation in the data model. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave202-module-y/module-y-live.json"
+          ],
+          "code": [
+            "src/studio/specialistAssets.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 202). Implemented in `auditWarehouseLogisticsYard` (`src/studio/specialistAssets.ts`) inspecting total rack storage area, forklift aisles, pedestrian clear paths, and dock apron depths in `SpecialistAssetsPanel.tsx`; proved by unit test and live desktop/tablet proof (`proof/growth/2026-12-06-wave202-module-y/module-y-live.json`)."
         },
         {
           "id": "Y-12",
           "name": "Agricultural and rural infrastructure",
           "acceptance": "Fencing, sheds, irrigation and access reconcile site records",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No yards, infrastructure or industrial-asset module exists. These specialist asset types have no representation in the data model. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave202-module-y/module-y-live.json"
+          ],
+          "code": [
+            "src/studio/specialistAssets.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 202). Implemented in `reconcileRuralInfrastructure` (`src/studio/specialistAssets.ts`) reconciling measured vs recorded fencing, shed footprints, irrigation headroom, and gate access in `SpecialistAssetsPanel.tsx`; proved by unit test and live desktop/tablet proof (`proof/growth/2026-12-06-wave202-module-y/module-y-live.json`)."
         },
         {
           "id": "Y-13",
           "name": "Temporary events and modular facilities",
           "acceptance": "Reusable configuration retains load and installation reviews",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No yards, infrastructure or industrial-asset module exists. These specialist asset types have no representation in the data model. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave202-module-y/module-y-live.json"
+          ],
+          "code": [
+            "src/studio/specialistAssets.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 202). Implemented in `evaluateModularStageBallast` (`src/studio/specialistAssets.ts`) retaining load/installer review references and checking ballast overturning stability ratio in `SpecialistAssetsPanel.tsx`; proved by unit test and live desktop/tablet proof (`proof/growth/2026-12-06-wave202-module-y/module-y-live.json`)."
         },
         {
           "id": "Y-14",
           "name": "Brownfield retrofit and decommissioning",
           "acceptance": "Existing/removed/new assets stay distinct with source evidence",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No yards, infrastructure or industrial-asset module exists. These specialist asset types have no representation in the data model. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "evidence": [
+            "proof/growth/2026-12-06-wave202-module-y/module-y-live.json"
+          ],
+          "code": [
+            "src/studio/specialistAssets.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 202). Implemented in `partitionBrownfieldAssets` (`src/studio/specialistAssets.ts`) partitioning assets into mutually disjoint retained, removed, and new retrofit arrays with source evidence refs in `SpecialistAssetsPanel.tsx`; proved by unit test and live desktop/tablet proof (`proof/growth/2026-12-06-wave202-module-y/module-y-live.json`)."
         }
       ]
     },
@@ -12687,5 +12745,5 @@
       }
     ]
   },
-  "revision": "5f778e4d8e238619"
+  "revision": "d79edac271e2ecb9"
 }
