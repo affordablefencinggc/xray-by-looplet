@@ -8,7 +8,7 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 
 ## Overall review · 4 December 2026
 
-**153 of 375 requirements verified (40.8%).** The 222 open rows comprise 56 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15) and T (15/15) are 100% verified, R has 13 of 14, F has 12 of 14, B has 12 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
+**155 of 375 requirements verified (41.3%).** The 220 open rows comprise 54 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15) and T (15/15) are 100% verified, R has 13 of 14, F has 12 of 14, B has 12 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
 
 - **P-09** proved shared credit limits, duplicate-request blocking after restart and preservation of outstanding holds. The repair added 18 suites, bringing registration to 645. Local candidate `f41198539` passed 6,649 tests with zero failures and one skip. Patch delivery was `7c89423e9`. The integration chief’s shared rerun, cross-tenant credit authorization, native credential storage and live billing reconciliation remain open. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json) · [Budget evidence](proof/growth/2026-12-04-p09-provider-budget/steps/P-09.md)
 - **P-10** has three planned diagnostic cases. All three await execution. [Planner handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**153 checked · 222 open · 375 requirements across 28 modules.**
+**155 checked · 220 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
 | gap | 146 |
-| partial | 56 |
-| verified | 153 |
+| partial | 54 |
+| verified | 155 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -534,7 +534,7 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 - [x] **N-01** Single-line and circuit diagrams — verified
 - [ ] **N-02** Electrical load schedules — partial
-- [ ] **N-03** Cable sizing and voltage drop — partial
+- [x] **N-03** Cable sizing and voltage drop — verified
 - [ ] **N-04** Protection and fault coordination — partial
 - [ ] **N-05** Lighting layout and calculations — partial
 - [ ] **N-06** Earthing and lightning protection — partial
@@ -547,13 +547,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **N-13** Instrumentation and loop diagrams — partial
 - [x] **N-14** Testing and electrical handover — verified
 
-**Result** · 3 of 14 verified. 11 open (11 partial).
+**Result** · 4 of 14 verified. 10 open (10 partial).
 
 <br>
 
-**Verified coverage** · 2.1 / 10
+**Verified coverage** · 2.9 / 10
 
-<!-- deepseek:N:70a81a982f6a -->
+<!-- deepseek:N:be05fedb5d25 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:N -->
 
@@ -891,20 +891,20 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **Z-06** Security and tenant isolation — dependency-blocked
 - [ ] **Z-07** Backup/restore disaster drill — partial
 - [x] **Z-08** Observability without secrets — verified
-- [ ] **Z-09** Performance and resource limits — partial
+- [x] **Z-09** Performance and resource limits — verified
 - [x] **Z-10** Rollback and forward compatibility — verified
 - [x] **Z-11** Support and incident handling — verified
 - [ ] **Z-12** Proof expiry after changes — partial
 - [x] **Z-13** Release notes and capability contract — verified
 - [ ] **Z-14** Full working-day acceptance — gap
 
-**Result** · 6 of 14 verified. 8 open (1 dependency-blocked, 2 gap, 5 partial).
+**Result** · 7 of 14 verified. 7 open (1 dependency-blocked, 2 gap, 4 partial).
 
 <br>
 
-**Verified coverage** · 4.3 / 10
+**Verified coverage** · 5.0 / 10
 
-<!-- deepseek:Z:2661a2f974da -->
+<!-- deepseek:Z:16774406f077 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:Z -->
 
