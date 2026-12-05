@@ -8,7 +8,7 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 
 ## Overall review · 4 December 2026
 
-**152 of 375 requirements verified (40.5%).** The 223 open rows comprise 57 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15) and T (15/15) are 100% verified, R has 13 of 14, F has 12 of 14, B has 12 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
+**153 of 375 requirements verified (40.8%).** The 222 open rows comprise 56 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15) and T (15/15) are 100% verified, R has 13 of 14, F has 12 of 14, B has 12 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
 
 - **P-09** proved shared credit limits, duplicate-request blocking after restart and preservation of outstanding holds. The repair added 18 suites, bringing registration to 645. Local candidate `f41198539` passed 6,649 tests with zero failures and one skip. Patch delivery was `7c89423e9`. The integration chief’s shared rerun, cross-tenant credit authorization, native credential storage and live billing reconciliation remain open. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json) · [Budget evidence](proof/growth/2026-12-04-p09-provider-budget/steps/P-09.md)
 - **P-10** has three planned diagnostic cases. All three await execution. [Planner handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**152 checked · 223 open · 375 requirements across 28 modules.**
+**153 checked · 222 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
 | gap | 146 |
-| partial | 57 |
-| verified | 152 |
+| partial | 56 |
+| verified | 153 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -932,17 +932,17 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 ### PH — Phasing, existing fabric and demolition
 
-- [ ] **PH-01** Element lifecycle status — partial
+- [x] **PH-01** Element lifecycle status — verified
 - [ ] **PH-02** Demolition and strip-out scheduling — gap
 - [ ] **PH-03** Existing interface and tie-in matching — gap
 
-**Result** · 0 of 3 verified. 3 open (2 gap, 1 partial).
+**Result** · 1 of 3 verified. 2 open (2 gap).
 
 <br>
 
-**Verified coverage** · 0.0 / 10
+**Verified coverage** · 3.3 / 10
 
-<!-- deepseek:PH:f9603d0cfbf3 -->
+<!-- deepseek:PH:8f5f6d5de73a -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:PH -->
 
