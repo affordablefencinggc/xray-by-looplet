@@ -8,7 +8,7 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 
 ## Overall review · 4 December 2026
 
-**166 of 375 requirements verified (44.3%).** The 209 open rows comprise 43 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15) and T (15/15) are 100% verified, R has 13 of 14, F has 13 of 14, B has 12 of 14, H has 12 of 14, and U has 11 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
+**168 of 375 requirements verified (44.8%).** The 207 open rows comprise 41 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15), R (14/14) and T (15/15) are 100% verified, F has 13 of 14, H has 13 of 14, B has 12 of 14, and U has 11 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
 
 - **P-09** proved shared credit limits, duplicate-request blocking after restart and preservation of outstanding holds. The repair added 18 suites, bringing registration to 645. Local candidate `f41198539` passed 6,649 tests with zero failures and one skip. Patch delivery was `7c89423e9`. The integration chief’s shared rerun, cross-tenant credit authorization, native credential storage and live billing reconciliation remain open. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json) · [Budget evidence](proof/growth/2026-12-04-p09-provider-budget/steps/P-09.md)
 - **P-10** has three planned diagnostic cases. All three await execution. [Planner handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**166 checked · 209 open · 375 requirements across 28 modules.**
+**168 checked · 207 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
 | gap | 146 |
-| partial | 43 |
-| verified | 166 |
+| partial | 41 |
+| verified | 168 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -360,7 +360,7 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 - [x] **H-01** Connected system topology — verified
 - [x] **H-02** Duct routing and fittings — verified
-- [ ] **H-03** Airflow and pressure calculations — partial
+- [x] **H-03** Airflow and pressure calculations — verified
 - [ ] **H-04** Heating and cooling loads — partial
 - [x] **H-05** Equipment selection schedules — verified
 - [x] **H-06** Water supply and sanitary routing — verified
@@ -373,13 +373,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **H-13** Risers, schematics and schedules — verified
 - [x] **H-14** Commissioning and balancing records — verified
 
-**Result** · 12 of 14 verified. 2 open (2 partial).
+**Result** · 13 of 14 verified. 1 open (1 partial).
 
 <br>
 
-**Verified coverage** · 8.6 / 10
+**Verified coverage** · 9.3 / 10
 
-<!-- deepseek:H:64cea77a3385 -->
+<!-- deepseek:H:3f71830d3fae -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:H -->
 
@@ -653,7 +653,7 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **R-01** Orbit, pan, zoom and fit — verified
 - [x] **R-02** Walk and fly navigation — verified
 - [x] **R-03** Section boxes and clipping — verified
-- [ ] **R-04** Visibility by discipline and phase — partial
+- [x] **R-04** Visibility by discipline and phase — verified
 - [x] **R-05** Source-linked 3D inspection — verified
 - [x] **R-06** Roof and facade integrity — verified
 - [x] **R-07** Materials, lighting and render views — verified
@@ -665,13 +665,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **R-13** Client presentations and approval — verified
 - [x] **R-14** Image/video export and accessibility — verified
 
-**Result** · 13 of 14 verified. 1 open (1 partial).
+**Result** · 14 of 14 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 9.3 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:R:d72ca6f4c877 -->
+<!-- deepseek:R:21cd1dc9f2d5 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:R -->
 
