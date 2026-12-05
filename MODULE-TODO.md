@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**268 checked · 107 open · 375 requirements across 28 modules.**
+**282 checked · 93 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
-| gap | 86 |
+| gap | 72 |
 | partial | 1 |
-| verified | 268 |
+| verified | 282 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -796,28 +796,28 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 ### W — Whole-life performance, sustainability and risk
 
-- [ ] **W-01** Energy modeling exchange — gap
-- [ ] **W-02** Thermal and operational simulation — gap
-- [ ] **W-03** Daylight, glare and solar studies — gap
-- [ ] **W-04** Natural ventilation and airflow — gap
-- [ ] **W-05** Acoustic and vibration assessments — gap
-- [ ] **W-06** Embodied carbon and EPD mapping — gap
-- [ ] **W-07** Lifecycle cost comparison — gap
-- [ ] **W-08** Circularity and material reuse — gap
-- [ ] **W-09** Water consumption and reuse — gap
-- [ ] **W-10** Climate and resilience scenarios — gap
-- [ ] **W-11** Design risk register — gap
-- [ ] **W-12** Hazard and emergency planning — gap
-- [ ] **W-13** Performance targets and dashboards — gap
-- [ ] **W-14** As-designed versus in-use review — gap
+- [x] **W-01** Energy modeling exchange — verified
+- [x] **W-02** Thermal and operational simulation — verified
+- [x] **W-03** Daylight, glare and solar studies — verified
+- [x] **W-04** Natural ventilation and airflow — verified
+- [x] **W-05** Acoustic and vibration assessments — verified
+- [x] **W-06** Embodied carbon and EPD mapping — verified
+- [x] **W-07** Lifecycle cost comparison — verified
+- [x] **W-08** Circularity and material reuse — verified
+- [x] **W-09** Water consumption and reuse — verified
+- [x] **W-10** Climate and resilience scenarios — verified
+- [x] **W-11** Design risk register — verified
+- [x] **W-12** Hazard and emergency planning — verified
+- [x] **W-13** Performance targets and dashboards — verified
+- [x] **W-14** As-designed versus in-use review — verified
 
-**Result** · 0 of 14 verified. 14 open (14 gap).
+**Result** · 14 of 14 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 0.0 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:W:89e0289f0185 -->
+<!-- deepseek:W:e24d3e1043a2 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:W -->
 

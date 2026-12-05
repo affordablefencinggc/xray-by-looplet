@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ProgrammeCommercialPanel } from "./ProgrammeCommercialPanel";
+import { WholeLifeSustainabilityPanel } from "./WholeLifeSustainabilityPanel";
 
 export type DisciplineTabId = "J" | "W" | "O" | "L" | "G" | "M" | "Y";
 
@@ -10,6 +11,7 @@ interface DisciplineTabDef {
 
 const DISCIPLINE_TABS: readonly DisciplineTabDef[] = [
   { id: "J", label: "Module J · Programme & Commercial" },
+  { id: "W", label: "W — Whole-life & Sustainability" },
 ];
 
 export function DisciplineModulesHub() {
@@ -45,6 +47,7 @@ export function DisciplineModulesHub() {
       </div>
       <div role="tabpanel" style={{ marginTop: "10px", maxWidth: "100%" }}>
         {activeTab === "J" && <ProgrammeCommercialPanel />}
+        {activeTab === "W" && <WholeLifeSustainabilityPanel />}
       </div>
     </div>
   );
