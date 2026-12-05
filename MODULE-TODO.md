@@ -8,7 +8,7 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 
 ## Overall review · 4 December 2026
 
-**121 of 375 requirements verified (32.3%).** The 254 open rows comprise 88 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15) and T (15/15) are 100% verified, R has 13 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
+**123 of 375 requirements verified (32.8%).** The 252 open rows comprise 86 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15) and T (15/15) are 100% verified, R has 13 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
 
 - **P-09** proved shared credit limits, duplicate-request blocking after restart and preservation of outstanding holds. The repair added 18 suites, bringing registration to 645. Local candidate `f41198539` passed 6,649 tests with zero failures and one skip. Patch delivery was `7c89423e9`. The integration chief’s shared rerun, cross-tenant credit authorization, native credential storage and live billing reconciliation remain open. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json) · [Budget evidence](proof/growth/2026-12-04-p09-provider-budget/steps/P-09.md)
 - **P-10** has three planned diagnostic cases. All three await execution. [Planner handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**121 checked · 254 open · 375 requirements across 28 modules.**
+**123 checked · 252 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
 | gap | 146 |
-| partial | 88 |
-| verified | 121 |
+| partial | 86 |
+| verified | 123 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -193,17 +193,17 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **B-09** Portable complete backup — partial
 - [x] **B-10** Backup integrity preview — verified
 - [ ] **B-11** Crash and interrupted-write recovery — partial
-- [ ] **B-12** Concurrent edit protection — partial
+- [x] **B-12** Concurrent edit protection — verified
 - [ ] **B-13** Storage failure recovery — partial
 - [ ] **B-14** Migration and retention — partial
 
-**Result** · 6 of 14 verified. 8 open (1 gap, 7 partial).
+**Result** · 7 of 14 verified. 7 open (1 gap, 6 partial).
 
 <br>
 
-**Verified coverage** · 4.3 / 10
+**Verified coverage** · 5.0 / 10
 
-<!-- deepseek:B:0f274fd4839d -->
+<!-- deepseek:B:a3204ef1fd1f -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:B -->
 
@@ -391,7 +391,7 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **I-02** Native Windows DWG exchange — partial
 - [ ] **I-03** IFC geometry and property exchange — partial
 - [ ] **I-04** BCF issue exchange — partial
-- [ ] **I-05** LandXML and civil exchange — partial
+- [x] **I-05** LandXML and civil exchange — verified
 - [ ] **I-06** STEP, IGES and manufacturing exchange — gap
 - [ ] **I-07** Point-cloud and GIS formats — partial
 - [x] **I-08** PDF, image and vector export — verified
@@ -402,13 +402,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **I-13** Import preview and cancellation — partial
 - [ ] **I-14** Compatibility and loss reports — partial
 
-**Result** · 4 of 14 verified. 10 open (1 dependency-blocked, 2 gap, 7 partial).
+**Result** · 5 of 14 verified. 9 open (1 dependency-blocked, 2 gap, 6 partial).
 
 <br>
 
-**Verified coverage** · 2.9 / 10
+**Verified coverage** · 3.6 / 10
 
-<!-- deepseek:I:1e7d0deeb55f -->
+<!-- deepseek:I:4ba28d07ec99 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:I -->
 
