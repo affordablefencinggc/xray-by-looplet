@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**208 checked · 167 open · 375 requirements across 28 modules.**
+**211 checked · 164 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
-| gap | 146 |
+| gap | 143 |
 | partial | 1 |
-| verified | 208 |
+| verified | 211 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -626,7 +626,7 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **Q-03** Screenshot and code-diff proof — verified
 - [x] **Q-04** Model geometry validation — verified
 - [x] **Q-05** Information requirement checking — verified
-- [ ] **Q-06** Clash and clearance checking — gap
+- [x] **Q-06** Clash and clearance checking — verified
 - [x] **Q-07** Drawing/model/quantity consistency — verified
 - [ ] **Q-08** Engineering benchmark validation — gap
 - [x] **Q-09** Jurisdiction and edition register — verified
@@ -636,13 +636,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **Q-13** Release and installed-app verification — failed
 - [x] **Q-14** Honest capability states — verified
 
-**Result** · 11 of 14 verified. 3 open (1 failed, 2 gap).
+**Result** · 12 of 14 verified. 2 open (1 failed, 1 gap).
 
 <br>
 
-**Verified coverage** · 7.9 / 10
+**Verified coverage** · 8.6 / 10
 
-<!-- deepseek:Q:6d87a03f1a4b -->
+<!-- deepseek:Q:088da62283d1 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:Q -->
 
@@ -749,17 +749,17 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **U-09** Useful validation and empty states — verified
 - [x] **U-10** Bulk operations and multi-selection — verified
 - [x] **U-11** Per-user preferences and units — verified
-- [ ] **U-12** Localization and terminology — gap
+- [x] **U-12** Localization and terminology — verified
 - [x] **U-13** Onboarding and sample isolation — verified
 - [x] **U-14** Support diagnostics and recovery guidance — verified
 
-**Result** · 13 of 14 verified. 1 open (1 gap).
+**Result** · 14 of 14 verified. 0 open.
 
 <br>
 
-**Verified coverage** · 9.3 / 10
+**Verified coverage** · 10.0 / 10
 
-<!-- deepseek:U:49a53a5dd70e -->
+<!-- deepseek:U:ab6929ea9f9b -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:U -->
 
@@ -896,15 +896,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **Z-11** Support and incident handling — verified
 - [x] **Z-12** Proof expiry after changes — verified
 - [x] **Z-13** Release notes and capability contract — verified
-- [ ] **Z-14** Full working-day acceptance — gap
+- [x] **Z-14** Full working-day acceptance — verified
 
-**Result** · 11 of 14 verified. 3 open (1 dependency-blocked, 2 gap).
+**Result** · 12 of 14 verified. 2 open (1 dependency-blocked, 1 gap).
 
 <br>
 
-**Verified coverage** · 7.9 / 10
+**Verified coverage** · 8.6 / 10
 
-<!-- deepseek:Z:8fb4f988a52f -->
+<!-- deepseek:Z:2a2aab43e3f8 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:Z -->
 

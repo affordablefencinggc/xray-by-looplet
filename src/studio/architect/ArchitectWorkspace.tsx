@@ -10,6 +10,7 @@ import { BcfIssuesPanel } from "./BcfIssuesPanel";
 import { tableCsv, type Table } from "../tabular";
 import { designQuantitiesTable, openingScheduleTable } from "./designTables";
 import { ArchitectCadExchange } from "./ArchitectCadExchange";
+import { ClashCheckPanel } from "./ClashCheckPanel";
 import { designBackupPreview } from "./importPreview.ts";
 import {
   useEffect,
@@ -1834,6 +1835,7 @@ export function ArchitectWorkspace() {
       {panel === "ai" && <ArchitectAi project={p} levelId={levelId} onChange={commit} />}
       {panel === "sheets" && <ArchitectSheets project={p} onChange={commit} onError={setError} disabled={!ready || session.blocked} />}
       {panel === "bcf" && <BcfIssuesPanel project={p} selectedElementIds={selection} />}
+      <ClashCheckPanel project={p} />
       <ArchitectCadExchange
         project={p}
         confirm={confirmDesign}

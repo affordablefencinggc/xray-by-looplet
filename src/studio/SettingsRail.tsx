@@ -9,6 +9,14 @@ import { FramingSettingsSection } from "./FramingSettings";
 import { UnitChoice } from "./UnitChoice";
 import { AboutBuildSection } from "./AboutBuildSection";
 import { ROLE_PRESETS, loadRolePreset, saveRolePreset, type RolePreset } from "./rolePreset";
+import {
+  TERMINOLOGY_KEYS,
+  TERMINOLOGY_PROFILES,
+  getTerminologyProfile,
+  loadTerminologyProfile,
+  saveTerminologyProfile,
+  type TerminologyProfileId,
+} from "./terminology";
 import { clearLastPanes } from "./lastPane";
 import { checkReferenceRows, type ReferenceRowProblem } from "./formChecks";
 import { FormProblems } from "./FormProblems";
@@ -66,6 +74,8 @@ export function SettingsRail({
   const [rolePreset, setRolePreset] = useState<RolePreset>(() => loadRolePreset());
   /** False when the browser would not keep the last "where the app opens" choice: it holds for this visit only. */
   const [roleKept, setRoleKept] = useState(true);
+  const [terminology, setTerminology] = useState<TerminologyProfileId>(() => loadTerminologyProfile());
+  const [terminologyKept, setTerminologyKept] = useState(true);
   useEffect(() => {
     try { setWidths(readRailWidths(localStorage.getItem(RAIL_LAYOUT_KEY))); } catch { /* defaults */ }
     const update = (event: Event) => setWidths(readRailWidths(JSON.stringify((event as CustomEvent).detail)));
@@ -287,6 +297,38 @@ export function SettingsRail({
               ))}
             </div>
             <p className="settings-discipline-summary"><strong>{discipline.audience}</strong><br />{discipline.blurb}</p>
+            <h3>Terminology &amp; localization</h3>
+            <p>Choose regional or trade display labels. Display labels only: stored project data, schema keys, quantities and exports remain identical.</p>
+            <div className="settings-discipline-options" role="group" aria-label="Terminology dialect" data-terminology-profile={terminology}>
+              {TERMINOLOGY_PROFILES.map((profile) => (
+                <button
+                  key={profile.id}
+                  type="button"
+                  className="pill"
+                  aria-pressed={terminology === profile.id}
+                  title={`${profile.region} — ${profile.detail}`}
+                  onClick={() => {
+                    setTerminology(profile.id);
+                    const saved = saveTerminologyProfile(profile.id);
+                    setTerminologyKept(saved && loadTerminologyProfile() === profile.id);
+                  }}
+                >
+                  {profile.label}
+                </button>
+              ))}
+            </div>
+            <p role="status" data-terminology-status>
+              <strong>{getTerminologyProfile(terminology).region}</strong>: {getTerminologyProfile(terminology).detail}{" "}
+              {terminologyKept ? "Saved on this device; project data unchanged." : "Could not persist in browser storage."}
+            </p>
+            <dl className="settings-terminology-preview" data-terminology-preview={terminology}>
+              {TERMINOLOGY_KEYS.map((key) => (
+                <div key={key}>
+                  <dt>{getTerminologyProfile("standard").terms[key]}</dt>
+                  <dd>{getTerminologyProfile(terminology).terms[key]}</dd>
+                </div>
+              ))}
+            </dl>
           </>
         )}
         {section === "Price sheets" && <PriceSheets projectId={s.job.id} />}

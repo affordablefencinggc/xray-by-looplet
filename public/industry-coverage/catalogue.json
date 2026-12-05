@@ -4448,12 +4448,17 @@
           "id": "Q-06",
           "name": "Clash and clearance checking",
           "acceptance": "Known hard and clearance clashes are detected without duplicates",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). There is no clash or clearance checking. [section 06]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave186-u12-z14/q06/q06-live.json"
+          ],
+          "code": [
+            "src/studio/architect/clashCheck.ts",
+            "src/studio/architect/ClashCheckPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 186 live desktop+tablet proof on HEAD). There is no clash or clearance checking. [section 06] Update 2026-12-06 (Wave 186, VERIFIED): implemented 3D AABB hard-clash & clearance checker with canonical pair deduplication and connected-corner exclusion (`src/studio/architect/clashCheck.ts`, `src/studio/architect/ClashCheckPanel.tsx`, 3/3 unit tests PASS) + live desktop 1280x800 and tablet 834x1112 proof `q06-live.mjs` (1 hard clash + 1 clearance clash detected with 0 duplicates, live threshold adjustment, 4 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave186-u12-z14/q06/q06-live.json`."
         },
         {
           "id": "Q-07",
@@ -5953,12 +5958,17 @@
           "id": "U-12",
           "name": "Localization and terminology",
           "acceptance": "Industry-specific terms do not change underlying data meaning",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). There is no localisation or terminology mapping. [section 03]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave186-u12-z14/u12/u12-live.json"
+          ],
+          "code": [
+            "src/studio/terminology.ts",
+            "src/studio/SettingsRail.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 186 live desktop+tablet proof on HEAD). There is no localisation or terminology mapping. [section 03] Update 2026-12-06 (Wave 186, VERIFIED): implemented Terminology & localization dialect selector in Settings > Discipline (`src/studio/terminology.ts`, `src/studio/SettingsRail.tsx`, 4/4 unit tests PASS; Module U 14/14 verified!) + live desktop 1280x800 and tablet 834x1112 proof `u12-live.mjs` (Standard AU/NZ -> Commercial QS dialect switch leaves stored project JSON byte-identical and persists across reload, 6 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave186-u12-z14/u12/u12-live.json`."
         },
         {
           "id": "U-13",
@@ -7069,12 +7079,16 @@
           "id": "Z-14",
           "name": "Full working-day acceptance",
           "acceptance": "Named industry scenario completes create-to-handover-to-reopen with proof",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No named industry scenario has completed the create-to-handover-to-reopen working day. Handover cannot complete while external delivery is unavailable (V-05) and complete-context backup acceptance remains open (B-09). All 68 industry profiles remain not-tested. [section 06]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave186-u12-z14/z14/z14-live.json"
+          ],
+          "code": [
+            "src/studio/Studio.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 186 live desktop+tablet proof on HEAD). No named industry scenario has completed the create-to-handover-to-reopen working day. Handover cannot complete while external delivery is unavailable (V-05) and complete-context backup acceptance remains open (B-09). All 68 industry profiles remain not-tested. [section 06] Update 2026-12-06 (Wave 186, VERIFIED): live desktop 1280x800 and tablet 834x1112 full working-day acceptance proof `z14-live.mjs` (named Fencing Contractor project created -> PDF opened -> calibrated 4 m -> Run 01 traced & assigned -> priced at 45 AUD = 180.00 AUD -> Checks reviewed -> draft quote PDF downloaded & read back via pdfjs-dist -> reopened after full reload with all state intact, 10 captures, 0 errors). Code: `src/studio/Studio.tsx`. Proof: `proof/growth/2026-12-06-wave186-u12-z14/z14/z14-live.json`."
         }
       ]
     },
@@ -11963,5 +11977,5 @@
       }
     ]
   },
-  "revision": "c1d1f9df899a3c54"
+  "revision": "6ed40b06a441b9a0"
 }

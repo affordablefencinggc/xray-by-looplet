@@ -1,0 +1,115 @@
+{
+  "schema": "xray.wave186.q06-clash-clearance/v1",
+  "row": "Q-06",
+  "baseUrl": "http://127.0.0.1:8129/",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "startedAt": "2026-12-05T17:17:39.809Z",
+  "commit": "1056c8271270bbe79a9c0767dc99306259f3be81",
+  "branch": "feature/p09-local-queue-dec04",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "hard-and-clearance-detected-without-duplicates",
+          "pass": true,
+          "pairs": [
+            {
+              "pair": "wall-a::wall-c",
+              "kind": "hard"
+            },
+            {
+              "pair": "wall-a::wall-d",
+              "kind": "clearance"
+            }
+          ]
+        },
+        {
+          "id": "clearance-threshold-updates-live",
+          "pass": true
+        },
+        {
+          "id": "no-horizontal-overflow",
+          "pass": true,
+          "overflowPx": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "q06/runs/desktop-1280x800/01-q06-hard-and-clearance-clashes.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 96350,
+          "sha256": "07a1e1858ac625388c92215c8134e779789dae32137800964289c696deff8442",
+          "caption": "Q-06: 1 hard clash (wall-a::wall-c) and 1 clearance clash (wall-a::wall-d, 40mm < 100mm), 0 duplicates, corner excluded"
+        },
+        {
+          "file": "q06/runs/desktop-1280x800/02-q06-threshold-20mm.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 96991,
+          "sha256": "829f4832242bceb67ad72f5594172c2697190ae6c11239c7006f9d0bc88066ea",
+          "caption": "Q-06: Clearance threshold lowered to 20mm -> 1 hard clash, 0 clearance clashes"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "hard-and-clearance-detected-without-duplicates",
+          "pass": true,
+          "pairs": [
+            {
+              "pair": "wall-a::wall-c",
+              "kind": "hard"
+            },
+            {
+              "pair": "wall-a::wall-d",
+              "kind": "clearance"
+            }
+          ]
+        },
+        {
+          "id": "clearance-threshold-updates-live",
+          "pass": true
+        },
+        {
+          "id": "no-horizontal-overflow",
+          "pass": true,
+          "overflowPx": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "q06/runs/tablet-834x1112/01-q06-hard-and-clearance-clashes.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 134584,
+          "sha256": "5b0f429f6f22ef6d93c933a9d30b587758c8d6e83c549912fdd7fe51ff7cec5f",
+          "caption": "Q-06: 1 hard clash (wall-a::wall-c) and 1 clearance clash (wall-a::wall-d, 40mm < 100mm), 0 duplicates, corner excluded"
+        },
+        {
+          "file": "q06/runs/tablet-834x1112/02-q06-threshold-20mm.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 135753,
+          "sha256": "1944830d9422b4bc542470fc95ccee4492121894e58e555a0a84f6ef315b3deb",
+          "caption": "Q-06: Clearance threshold lowered to 20mm -> 1 hard clash, 0 clearance clashes"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "finishedAt": "2026-12-05T17:18:07.983Z"
+}
