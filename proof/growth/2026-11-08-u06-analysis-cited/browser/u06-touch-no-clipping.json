@@ -1,7 +1,7 @@
 {
   "schema": "xray.u06.touch-no-clipping/v1",
-  "baseUrl": "http://127.0.0.1:8127/",
-  "startedAt": "2026-11-08T10:49:09.167Z",
+  "baseUrl": "http://127.0.0.1:8169/",
+  "startedAt": "2026-12-05T01:59:15.984Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {
@@ -10,7 +10,24 @@
       "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
     }
   },
-  "runs": [],
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
   "screenshots": [
     {
       "kind": "a drawing calibrated and a run traced with pointer input: about 20 m",
@@ -19,18 +36,184 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 100738,
-      "sha256": "3cd4abd05ed5172ee59335747cca2547f4eb98a295c29a32862281caa97a7bfc"
+      "bytes": 100868,
+      "sha256": "5bd996a1688337c5fa4b4e8835dac91e784d71c82f567633cf7ddb7a135c3128"
+    },
+    {
+      "kind": "Estimate after the price sheet was imported with pointer input",
+      "file": "runs/desktop-1280x800/02-estimate-after-pointer-import.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 128377,
+      "sha256": "a0eedf6e8ef85e33b642ca9f375e9dc0868be669f728e5b21428e48b4a8ee145"
+    },
+    {
+      "kind": "a drawing calibrated and a run traced with pointer input: about 20 m",
+      "file": "runs/tablet-834x1112/01-measured-by-pointer.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 66194,
+      "sha256": "d4bf309ed3286260b5246faed16defb343bccd85c3f2c18a16872654b103e798"
+    },
+    {
+      "kind": "Estimate after the price sheet was imported with pointer input",
+      "file": "runs/tablet-834x1112/02-estimate-after-pointer-import.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98431,
+      "sha256": "402327bb0e8c1517c4e1ad6263e766ebec831d05775cbbdf09457b05cf27314d"
     }
   ],
   "browserErrors": [],
-  "result": "FAIL",
+  "result": "PASS",
   "source": {
-    "commit": "b4b4a170015a6a13cffd16bd0be31a235dafddf6",
-    "subject": "docs(register): wave 121: N-14 wording fixes (the same-day retest rule is said on the page and the set-aside result named; a case-only or invisible-character look-alike is named; no verdict changes; test first, fourteen breaks caught); stays partial; 100 of 375 verified",
+    "commit": "0320ef41c12479f2777403245b46d1ea11b7d103",
+    "subject": "proof(wave164): verify B-05 and B-09 on HEAD (130 -> 132/375)",
     "changes": ""
   },
-  "checks": [],
-  "failure": "Takeoff: every touch target is at least 24 x 24 px\n+ actual - expected\n\n+ [\n+   'Choose Run 01 18x18'\n+ ]\n- []\n",
-  "finishedAt": "2026-11-08T10:49:35.886Z"
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "measure by pointer": "scale locked and a 20 m run traced with pointer input",
+        "price sheet by pointer": "import, review and save with pointer input; Library (1)",
+        "no clipping, targets >= 24px": "9 screens clean"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "measure by pointer": "scale locked and a 20.000000706062224 m run traced with pointer input",
+        "price sheet by pointer": "import, review and save with pointer input; Library (1)",
+        "no clipping, targets >= 24px": "9 screens clean"
+      }
+    }
+  ],
+  "scan": [
+    {
+      "viewport": "desktop-1280x800",
+      "screens": [
+        {
+          "path": "Drawings",
+          "overflow": 0,
+          "clipped": [],
+          "small": []
+        },
+        {
+          "path": "Takeoff",
+          "overflow": 0,
+          "clipped": [],
+          "small": []
+        },
+        {
+          "path": "Takeoff > Quantities & components",
+          "overflow": 0,
+          "clipped": [],
+          "small": []
+        },
+        {
+          "path": "Design",
+          "overflow": 0,
+          "clipped": [],
+          "small": []
+        },
+        {
+          "path": "Design > Architectural workspace",
+          "overflow": 0,
+          "clipped": [],
+          "small": []
+        },
+        {
+          "path": "Visualise",
+          "overflow": 0,
+          "clipped": [],
+          "small": []
+        },
+        {
+          "path": "Estimate",
+          "overflow": 0,
+          "clipped": [],
+          "small": []
+        },
+        {
+          "path": "Checks",
+          "overflow": 0,
+          "clipped": [],
+          "small": []
+        },
+        {
+          "path": "Settings",
+          "overflow": 0,
+          "clipped": [],
+          "small": []
+        }
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "screens": [
+        {
+          "path": "Drawings",
+          "overflow": 0,
+          "clipped": [],
+          "small": []
+        },
+        {
+          "path": "Takeoff",
+          "overflow": 0,
+          "clipped": [],
+          "small": []
+        },
+        {
+          "path": "Takeoff > Quantities & components",
+          "overflow": 0,
+          "clipped": [],
+          "small": []
+        },
+        {
+          "path": "Design",
+          "overflow": 0,
+          "clipped": [],
+          "small": []
+        },
+        {
+          "path": "Design > Architectural workspace",
+          "overflow": 0,
+          "clipped": [],
+          "small": []
+        },
+        {
+          "path": "Visualise",
+          "overflow": 0,
+          "clipped": [],
+          "small": []
+        },
+        {
+          "path": "Estimate",
+          "overflow": 0,
+          "clipped": [],
+          "small": []
+        },
+        {
+          "path": "Checks",
+          "overflow": 0,
+          "clipped": [],
+          "small": []
+        },
+        {
+          "path": "Settings",
+          "overflow": 0,
+          "clipped": [],
+          "small": []
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-05T02:00:07.435Z"
 }

@@ -8,7 +8,7 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 
 ## Overall review · 4 December 2026
 
-**135 of 375 requirements verified (36.0%).** The 240 open rows comprise 74 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15) and T (15/15) are 100% verified, R has 13 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
+**139 of 375 requirements verified (37.1%).** The 236 open rows comprise 70 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15) and T (15/15) are 100% verified, R has 13 of 14, and H has 10 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
 
 - **P-09** proved shared credit limits, duplicate-request blocking after restart and preservation of outstanding holds. The repair added 18 suites, bringing registration to 645. Local candidate `f41198539` passed 6,649 tests with zero failures and one skip. Patch delivery was `7c89423e9`. The integration chief’s shared rerun, cross-tenant credit authorization, native credential storage and live billing reconciliation remain open. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json) · [Budget evidence](proof/growth/2026-12-04-p09-provider-budget/steps/P-09.md)
 - **P-10** has three planned diagnostic cases. All three await execution. [Planner handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**135 checked · 240 open · 375 requirements across 28 modules.**
+**139 checked · 236 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
 | gap | 146 |
-| partial | 74 |
-| verified | 135 |
+| partial | 70 |
+| verified | 139 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -532,28 +532,28 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 ### N — Networks, electrical, controls and communications
 
-- [ ] **N-01** Single-line and circuit diagrams — partial
+- [x] **N-01** Single-line and circuit diagrams — verified
 - [ ] **N-02** Electrical load schedules — partial
 - [ ] **N-03** Cable sizing and voltage drop — partial
 - [ ] **N-04** Protection and fault coordination — partial
 - [ ] **N-05** Lighting layout and calculations — partial
 - [ ] **N-06** Earthing and lightning protection — partial
-- [ ] **N-07** Panel and switchboard schedules — partial
+- [x] **N-07** Panel and switchboard schedules — verified
 - [ ] **N-08** Cable tray and containment routes — partial
 - [ ] **N-09** Controls, PLC and I/O schedules — partial
 - [ ] **N-10** Telecommunications and fibre — partial
 - [ ] **N-11** Security, CCTV and access systems — partial
 - [ ] **N-12** Solar, batteries and EV charging — partial
 - [ ] **N-13** Instrumentation and loop diagrams — partial
-- [ ] **N-14** Testing and electrical handover — partial
+- [x] **N-14** Testing and electrical handover — verified
 
-**Result** · 0 of 14 verified. 14 open (14 partial).
+**Result** · 3 of 14 verified. 11 open (11 partial).
 
 <br>
 
-**Verified coverage** · 0.0 / 10
+**Verified coverage** · 2.1 / 10
 
-<!-- deepseek:N:e8656d362536 -->
+<!-- deepseek:N:70a81a982f6a -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:N -->
 
@@ -743,7 +743,7 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **U-03** Resizable panels and saved layouts — partial
 - [ ] **U-04** Large plan/model navigation — partial
 - [x] **U-05** Accessible focus, contrast and labels — verified
-- [ ] **U-06** Touch and small-screen field use — partial
+- [x] **U-06** Touch and small-screen field use — verified
 - [ ] **U-07** Multi-monitor and high-DPI desktop — partial
 - [ ] **U-08** Progress, cancellation and background jobs — partial
 - [ ] **U-09** Useful validation and empty states — partial
@@ -753,13 +753,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **U-13** Onboarding and sample isolation — partial
 - [x] **U-14** Support diagnostics and recovery guidance — verified
 
-**Result** · 6 of 14 verified. 8 open (1 gap, 7 partial).
+**Result** · 7 of 14 verified. 7 open (1 gap, 6 partial).
 
 <br>
 
-**Verified coverage** · 4.3 / 10
+**Verified coverage** · 5.0 / 10
 
-<!-- deepseek:U:35267dee5d12 -->
+<!-- deepseek:U:dd9ccd7bbe43 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:U -->
 
