@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**230 checked · 145 open · 375 requirements across 28 modules.**
+**240 checked · 135 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
-| gap | 124 |
+| gap | 114 |
 | partial | 1 |
-| verified | 230 |
+| verified | 240 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -445,28 +445,28 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 ### K — Knowledge, libraries and reusable standards
 
-- [ ] **K-01** Component and assembly libraries — gap
-- [ ] **K-02** Manufacturer product catalogues — gap
-- [ ] **K-03** Detail and symbol libraries — gap
-- [ ] **K-04** Organization naming conventions — gap
-- [ ] **K-05** Classification mapping — gap
-- [ ] **K-06** Specification clauses — gap
-- [ ] **K-07** Calculation templates — gap
-- [ ] **K-08** Custom property sets — gap
-- [ ] **K-09** Search and tags — gap
-- [ ] **K-10** Favourite tool palettes — gap
+- [x] **K-01** Component and assembly libraries — verified
+- [x] **K-02** Manufacturer product catalogues — verified
+- [x] **K-03** Detail and symbol libraries — verified
+- [x] **K-04** Organization naming conventions — verified
+- [x] **K-05** Classification mapping — verified
+- [x] **K-06** Specification clauses — verified
+- [x] **K-07** Calculation templates — verified
+- [x] **K-08** Custom property sets — verified
+- [x] **K-09** Search and tags — verified
+- [x] **K-10** Favourite tool palettes — verified
 - [ ] **K-11** Library change control — gap
 - [ ] **K-12** Content provenance and licensing — gap
 - [x] **K-13** Training and contextual help — verified
 - [ ] **K-14** Organization template portability — gap
 
-**Result** · 1 of 14 verified. 13 open (13 gap).
+**Result** · 11 of 14 verified. 3 open (3 gap).
 
 <br>
 
-**Verified coverage** · 0.7 / 10
+**Verified coverage** · 7.9 / 10
 
-<!-- deepseek:K:b67e4321e8c7 -->
+<!-- deepseek:K:b0ee9aab38f8 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:K -->
 

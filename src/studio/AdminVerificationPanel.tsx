@@ -2,6 +2,7 @@ import { useState } from "react";
 import { runEngineeringBenchmarks, type BenchmarkSuiteReport } from "./engineeringBenchmarks";
 import { ExtensionsPanel } from "./ExtensionsPanel";
 import { ChangeControlPanel } from "./ChangeControlPanel";
+import { KnowledgeLibraryPanel } from "./KnowledgeLibraryPanel";
 import {
   cancelBatchJob,
   createEmptyBatchQueue,
@@ -133,6 +134,7 @@ export function AdminVerificationPanel() {
       </div>
       <ExtensionsPanel />
       <ChangeControlPanel />
+      <KnowledgeLibraryPanel />
     </div>
   );
 }
