@@ -1,0 +1,2244 @@
+{
+  "schema": "xray.b02.saved-after-storage/v1",
+  "mode": "green",
+  "variant": null,
+  "tag": "wave169-live",
+  "baseUrl": "http://127.0.0.1:8172/",
+  "startedAt": "2026-12-05T10:54:54.434Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b02-saved-after-storage.mjs",
+    "sha256": "5b5c9020395e2c176d67d4c22fba6679479a889b5138d572355d258813487b40"
+  },
+  "source": {
+    "commit": "e33b4e565b88de16a33de5affc277d41485f9623",
+    "subject": "security: tighten guardrails, CLAUDE.md/AGENTS.project.md, and port malware scanners (2026-12-05)",
+    "changes": "",
+    "codeChanges": "",
+    "changesAfterRun": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "cases": [
+        {
+          "id": "aligned",
+          "title": "ordinary edits, odd names, repeat, reload: the chip and the stored bytes agree at every sample",
+          "steps": [
+            {
+              "id": "aligned-start-saved",
+              "pass": true,
+              "text": "chip after opening a drawing: {\"state\":\"saved\",\"label\":\"Saved on this device\",\"title\":\"Project record saved on this device. Every change is saved as you make it.\"}"
+            },
+            {
+              "id": "item-stored-1",
+              "pass": true,
+              "text": "typed 6 chars, expected stored 6 chars; stored items 1; chip saved"
+            },
+            {
+              "id": "item-stored-2",
+              "pass": true,
+              "text": "typed 6 chars, expected stored 6 chars; stored items 2; chip saved"
+            },
+            {
+              "id": "item-stored-3",
+              "pass": true,
+              "text": "typed 140 chars, expected stored 120 chars; stored items 3; chip saved"
+            },
+            {
+              "id": "item-stored-4",
+              "pass": true,
+              "text": "typed 14 chars, expected stored 14 chars; stored items 4; chip saved"
+            },
+            {
+              "id": "item-markup-literal",
+              "pass": true,
+              "text": "markup name shown as text: true; injected element: false"
+            },
+            {
+              "id": "name-empty-blocked",
+              "pass": true,
+              "text": "Save project name disabled for an empty name: true"
+            },
+            {
+              "id": "name-blank-blocked",
+              "pass": true,
+              "text": "Save project name disabled for a blank name: true"
+            },
+            {
+              "id": "name-blocked-nothing-written",
+              "pass": true,
+              "text": "stored revision still 6"
+            },
+            {
+              "id": "name-200-stored",
+              "pass": true,
+              "text": "typed 250 chars, field held 200; stored name 200 chars equal to the first 200 typed: true; chip saved"
+            },
+            {
+              "id": "header-chip-visible",
+              "pass": true,
+              "text": "chip right edge 542 of 1280, inside the header true, header actions inside true, no sideways scroll true"
+            },
+            {
+              "id": "observe-header-height",
+              "pass": true,
+              "text": "OBSERVATION: with a 200-character name the header is 76px tall (76px at the first look), at 1280 px wide"
+            },
+            {
+              "id": "name-markup-literal",
+              "pass": true,
+              "text": "stored name \"<i>y</i> & \\\"z\\\"\"; header shows \"<i>y</i> & \\\"z\\\"\"; injected element false"
+            },
+            {
+              "id": "name-repeat-consistent",
+              "pass": true,
+              "text": "same name saved again: stored revision 8 -> 9; chip saved; status saved"
+            },
+            {
+              "id": "recorder-aligned",
+              "pass": true,
+              "text": "1001 samples, chip saved in 1001, dialog saved in 361, violations 0"
+            },
+            {
+              "id": "recorder-saw-saved",
+              "pass": true,
+              "text": "chip saved samples 1001 (aligned 1001)"
+            },
+            {
+              "id": "reload-stored-unchanged",
+              "pass": true,
+              "text": "stored bytes after reload equal before: true"
+            },
+            {
+              "id": "reload-chip-saved",
+              "pass": true,
+              "text": "chip after reload saved"
+            },
+            {
+              "id": "reload-memory-equals-stored",
+              "pass": true,
+              "text": "open project revision 9 items 4 name ok true"
+            },
+            {
+              "id": "reload-recorder-aligned",
+              "pass": true,
+              "text": "after reload 26 samples, violations 0"
+            }
+          ],
+          "shots": [
+            "01-after-items.png",
+            "02-name-200.png"
+          ],
+          "recorder": {
+            "n": 1001,
+            "byChip": {
+              "saved": 1001
+            },
+            "savedSamples": 1001,
+            "dialogSaved": 361,
+            "violations": [],
+            "transitions": [
+              [
+                11231,
+                "start",
+                "saved",
+                null,
+                1,
+                1,
+                true
+              ],
+              [
+                12116,
+                "dom",
+                "saved",
+                null,
+                2,
+                2,
+                true
+              ],
+              [
+                14026,
+                "dom",
+                "saved",
+                null,
+                3,
+                3,
+                true
+              ],
+              [
+                15113,
+                "dom",
+                "saved",
+                null,
+                4,
+                4,
+                true
+              ],
+              [
+                19697,
+                "dom",
+                "saved",
+                null,
+                5,
+                5,
+                true
+              ],
+              [
+                20916,
+                "dom",
+                "saved",
+                null,
+                6,
+                6,
+                true
+              ],
+              [
+                22356,
+                "dom",
+                "saved",
+                "saved",
+                6,
+                6,
+                true
+              ],
+              [
+                26077,
+                "dom",
+                "saved",
+                "saved",
+                7,
+                7,
+                true
+              ],
+              [
+                26766,
+                "dom",
+                "saved",
+                null,
+                7,
+                7,
+                true
+              ],
+              [
+                27260,
+                "dom",
+                "saved",
+                "saved",
+                7,
+                7,
+                true
+              ],
+              [
+                27488,
+                "dom",
+                "saved",
+                "saved",
+                8,
+                8,
+                true
+              ],
+              [
+                28178,
+                "dom",
+                "saved",
+                null,
+                8,
+                8,
+                true
+              ],
+              [
+                28259,
+                "dom",
+                "saved",
+                "saved",
+                8,
+                8,
+                true
+              ],
+              [
+                28453,
+                "dom",
+                "saved",
+                "saved",
+                9,
+                9,
+                true
+              ],
+              [
+                29127,
+                "dom",
+                "saved",
+                null,
+                9,
+                9,
+                true
+              ]
+            ]
+          },
+          "seconds": 34
+        },
+        {
+          "id": "full",
+          "title": "real full storage: refused in words, stored bytes untouched, the typed edits kept, Retry stores them",
+          "steps": [
+            {
+              "id": "full-precondition",
+              "pass": true,
+              "text": "storage filled: 15 chunks, slack left false"
+            },
+            {
+              "id": "full-chip-error",
+              "pass": true,
+              "text": "chip {\"state\":\"error\",\"label\":\"Not saved: needs attention\",\"title\":\"The project could not be saved on this device. Open the Project menu to see why.\"}"
+            },
+            {
+              "id": "full-banner-words",
+              "pass": true,
+              "text": "banner: Project changes are not confirmed saved Could not save the project: This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. (F"
+            },
+            {
+              "id": "observe-full-banner-detail",
+              "pass": true,
+              "text": "OBSERVATION (B-13 defect D2, not B-02): the project banner appends the browser's own detail after the plain sentence: true"
+            },
+            {
+              "id": "full-all-keys-unchanged",
+              "pass": true,
+              "text": "every stored record (13) byte for byte as before; differences: none"
+            },
+            {
+              "id": "full-edit-kept",
+              "pass": true,
+              "text": "open project holds Before full, Typed while full"
+            },
+            {
+              "id": "full-dialog-unconfirmed",
+              "pass": true,
+              "text": "dialog status unconfirmed: Project record save is not confirmed"
+            },
+            {
+              "id": "full-second-edit-refused",
+              "pass": true,
+              "text": "stored items still Before full"
+            },
+            {
+              "id": "full-recorder-aligned",
+              "pass": true,
+              "text": "472 samples, violations 0"
+            },
+            {
+              "id": "full-recorder-saw-error",
+              "pass": true,
+              "text": "chip samples {\"saved\":274,\"error\":198}"
+            },
+            {
+              "id": "full-retry-stores-both",
+              "pass": true,
+              "text": "stored items Before full, Typed while full, Second typed while full"
+            },
+            {
+              "id": "full-retry-chip-saved",
+              "pass": true,
+              "text": "chip saved"
+            },
+            {
+              "id": "full-retry-dialog-saved",
+              "pass": true,
+              "text": "dialog saved: Project record saved on this device | revision 5"
+            },
+            {
+              "id": "full-reload-keeps-both",
+              "pass": true,
+              "text": "after reload stored items 3, chip saved"
+            }
+          ],
+          "shots": [
+            "03-full-refused.png",
+            "04-full-retried.png"
+          ],
+          "recorder": {
+            "n": 472,
+            "byChip": {
+              "saved": 274,
+              "error": 198
+            },
+            "violations": [],
+            "transitions": [
+              [
+                4413,
+                "start",
+                "saved",
+                null,
+                1,
+                1,
+                true
+              ],
+              [
+                5222,
+                "dom",
+                "saved",
+                null,
+                2,
+                2,
+                true
+              ],
+              [
+                7114,
+                "dom",
+                "saved",
+                null,
+                3,
+                3,
+                true
+              ],
+              [
+                9858,
+                "dom",
+                "error",
+                null,
+                4,
+                3,
+                false
+              ],
+              [
+                12111,
+                "dom",
+                "error",
+                "unconfirmed",
+                4,
+                3,
+                false
+              ],
+              [
+                12200,
+                "dom",
+                "error",
+                null,
+                4,
+                3,
+                false
+              ],
+              [
+                12972,
+                "dom",
+                "error",
+                null,
+                5,
+                3,
+                false
+              ]
+            ]
+          },
+          "seconds": 20
+        },
+        {
+          "id": "drop",
+          "title": "the browser silently drops the record's write: never Saved, stored bytes untouched, journal put back, Retry stores it",
+          "steps": [
+            {
+              "id": "drop-write-was-dropped",
+              "pass": true,
+              "text": "writes to the record that the browser dropped: 1"
+            },
+            {
+              "id": "drop-chip-error",
+              "pass": true,
+              "text": "chip {\"state\":\"error\",\"label\":\"Not saved: needs attention\",\"title\":\"The project could not be saved on this device. Open the Project menu to see why.\"}"
+            },
+            {
+              "id": "drop-banner-unverified",
+              "pass": true,
+              "text": "banner: Project changes are not confirmed saved The save could not be verified: storage did not keep what was written. Keep this window open and retry saving; the open work has been retained. Keep this window open. Retry saving"
+            },
+            {
+              "id": "drop-stored-unchanged",
+              "pass": true,
+              "text": "stored record equals the one before the edit: true"
+            },
+            {
+              "id": "drop-edit-kept",
+              "pass": true,
+              "text": "open project holds Before drop, Dropped item"
+            },
+            {
+              "id": "drop-journal-restored",
+              "pass": true,
+              "text": "journal exactly as before the attempt: true; in flight 0; before-image absent"
+            },
+            {
+              "id": "drop-retry-stores-it",
+              "pass": true,
+              "text": "after Retry stored items Before drop, Dropped item; banner"
+            },
+            {
+              "id": "drop-retry-chip-saved",
+              "pass": true,
+              "text": "chip saved"
+            },
+            {
+              "id": "drop-retry-journal-committed",
+              "pass": true,
+              "text": "entries 4, in flight 0, before-image absent"
+            },
+            {
+              "id": "drop-recorder-aligned",
+              "pass": true,
+              "text": "149 samples, violations 0"
+            }
+          ],
+          "shots": [
+            "05-drop-refused.png",
+            "06-drop-retried.png"
+          ],
+          "recorder": {
+            "n": 149,
+            "byChip": {
+              "saved": 78,
+              "error": 71
+            },
+            "violations": [],
+            "transitions": [
+              [
+                8178,
+                "start",
+                "saved",
+                null,
+                3,
+                3,
+                true
+              ],
+              [
+                8408,
+                "dom",
+                "error",
+                null,
+                4,
+                3,
+                false
+              ],
+              [
+                9819,
+                "dom",
+                "saved",
+                null,
+                4,
+                4,
+                true
+              ]
+            ]
+          },
+          "seconds": 11
+        },
+        {
+          "id": "dropreload",
+          "title": "a dropped write, then the window is reloaded (the interrupted flow): the edit is not claimed, nothing is left in flight, the next edit saves",
+          "steps": [
+            {
+              "id": "dropreload-chip-error-first",
+              "pass": true,
+              "text": "chip before the reload error"
+            },
+            {
+              "id": "dropreload-stored-unchanged",
+              "pass": true,
+              "text": "stored record equals the one before the edit: true"
+            },
+            {
+              "id": "dropreload-chip-saved",
+              "pass": true,
+              "text": "chip after reload saved for revision 3"
+            },
+            {
+              "id": "dropreload-edit-not-claimed",
+              "pass": true,
+              "text": "the lost edit appears nowhere on the screen: true"
+            },
+            {
+              "id": "dropreload-no-in-flight",
+              "pass": true,
+              "text": "journal in flight 0, before-image absent"
+            },
+            {
+              "id": "dropreload-next-edit-saves",
+              "pass": true,
+              "text": "stored items Before drop, After reload; chip saved"
+            },
+            {
+              "id": "dropreload-recorder-aligned",
+              "pass": true,
+              "text": "137 samples, violations 0"
+            }
+          ],
+          "shots": [],
+          "recorder": null,
+          "seconds": 16
+        },
+        {
+          "id": "droprename",
+          "title": "a rename while the browser drops writes: no 'Project name saved', stored name unchanged",
+          "steps": [
+            {
+              "id": "droprename-no-saved-message",
+              "pass": true,
+              "text": "dialog says: CURRENT PROJECT Name while dropped Job revision 2 | local workspace Project record save is not confirmed Rename project Project name Save project name Cancel name edit The save could not be verified: storage did not keep what was written. Keep this window open"
+            },
+            {
+              "id": "droprename-alert",
+              "pass": true,
+              "text": "an alert names the problem: true"
+            },
+            {
+              "id": "droprename-stored-name-unchanged",
+              "pass": true,
+              "text": "stored name \"New project\" equals \"New project\""
+            },
+            {
+              "id": "droprename-chip-error",
+              "pass": true,
+              "text": "chip error"
+            },
+            {
+              "id": "droprename-recorder-aligned",
+              "pass": true,
+              "text": "62 samples, violations 0"
+            }
+          ],
+          "shots": [],
+          "recorder": null,
+          "seconds": 6
+        },
+        {
+          "id": "slack",
+          "title": "storage almost full (about 1300 characters free: the journal fits, the record does not): refused, journal put back, Retry stores it",
+          "steps": [
+            {
+              "id": "slack-precondition",
+              "pass": true,
+              "text": "refused with the record unchanged: true; chip error"
+            },
+            {
+              "id": "slack-chip-error",
+              "pass": true,
+              "text": "chip {\"state\":\"error\",\"label\":\"Not saved: needs attention\",\"title\":\"The project could not be saved on this device. Open the Project menu to see why.\"}"
+            },
+            {
+              "id": "slack-banner-words",
+              "pass": true,
+              "text": "banner: Project changes are not confirmed saved Could not save the project: This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. (F"
+            },
+            {
+              "id": "slack-journal-restored",
+              "pass": true,
+              "text": "journal exactly as before the attempt: true; in flight 0; before-image absent"
+            },
+            {
+              "id": "slack-retry-stores-it",
+              "pass": true,
+              "text": "after freeing space and Retry, stored items Item A, Item B; banner"
+            },
+            {
+              "id": "slack-retry-chip-saved",
+              "pass": true,
+              "text": "chip saved"
+            },
+            {
+              "id": "slack-retry-journal-committed",
+              "pass": true,
+              "text": "in flight 0, before-image absent"
+            },
+            {
+              "id": "slack-recorder-aligned",
+              "pass": true,
+              "text": "340 samples, violations 0"
+            }
+          ],
+          "shots": [
+            "07-slack-refused.png",
+            "08-slack-retried.png"
+          ],
+          "recorder": {
+            "n": 340,
+            "byChip": {
+              "saved": 267,
+              "error": 73
+            },
+            "violations": [],
+            "transitions": [
+              [
+                3954,
+                "start",
+                "saved",
+                null,
+                1,
+                1,
+                true
+              ],
+              [
+                4800,
+                "dom",
+                "saved",
+                null,
+                2,
+                2,
+                true
+              ],
+              [
+                6681,
+                "dom",
+                "saved",
+                null,
+                3,
+                3,
+                true
+              ],
+              [
+                7856,
+                "dom",
+                "error",
+                null,
+                4,
+                3,
+                false
+              ],
+              [
+                9316,
+                "dom",
+                "saved",
+                null,
+                4,
+                4,
+                true
+              ]
+            ]
+          },
+          "seconds": 11
+        },
+        {
+          "id": "slackfits",
+          "title": "storage with 3500 characters free: the save fits and says Saved",
+          "steps": [
+            {
+              "id": "slackfits-saves",
+              "pass": true,
+              "text": "3500 characters free: stored items Item A, Item B"
+            },
+            {
+              "id": "slackfits-chip-saved",
+              "pass": true,
+              "text": "chip saved"
+            },
+            {
+              "id": "slackfits-journal-committed",
+              "pass": true,
+              "text": "in flight 0, before-image absent"
+            },
+            {
+              "id": "slackfits-recorder-aligned",
+              "pass": true,
+              "text": "240 samples, violations 0"
+            }
+          ],
+          "shots": [],
+          "recorder": {
+            "n": 240,
+            "byChip": {
+              "saved": 240
+            },
+            "violations": [],
+            "transitions": [
+              [
+                4377,
+                "start",
+                "saved",
+                null,
+                1,
+                1,
+                true
+              ],
+              [
+                5172,
+                "dom",
+                "saved",
+                null,
+                2,
+                2,
+                true
+              ],
+              [
+                7033,
+                "dom",
+                "saved",
+                null,
+                3,
+                3,
+                true
+              ],
+              [
+                8142,
+                "dom",
+                "saved",
+                null,
+                4,
+                4,
+                true
+              ]
+            ]
+          },
+          "seconds": 9
+        },
+        {
+          "id": "slackcommit",
+          "title": "storage with just too little room for the commit (the journal entry grows by its commit time): the record is put back, the journal is as it was, Retry stores it",
+          "steps": [
+            {
+              "id": "sc-search",
+              "pass": true,
+              "text": "155 attempts, 3464 characters given back before the save fitted (stuck: false)"
+            },
+            {
+              "id": "sc-save-fitted-eventually",
+              "pass": true,
+              "text": "chip after the search: saved; stuck on an in-flight entry or a false stale notice: false"
+            },
+            {
+              "id": "sc-last-refusal-was-the-commit",
+              "pass": true,
+              "text": "setItem outcomes of the last refused attempt (the commit is refused, then playback puts the record back and the journal without the entry): journal ok, before ok, job ok, journal threw, job ok, journal ok"
+            },
+            {
+              "id": "sc-record-as-before",
+              "pass": true,
+              "text": "the stored record equals the one before the attempt: true"
+            },
+            {
+              "id": "sc-journal-as-before",
+              "pass": true,
+              "text": "journal exactly as before: true; before-image absent"
+            },
+            {
+              "id": "sc-chip-error",
+              "pass": true,
+              "text": "chip at the last refusal: error"
+            },
+            {
+              "id": "sc-no-false-newer-revision",
+              "pass": true,
+              "text": "banner at the last refusal: Project changes are not confirmed saved Could not save the project: This browser's storage is full, so nothing was saved. Free some space (for example delete ol; stale notice on the following attempt: none"
+            },
+            {
+              "id": "sc-saved-after-room",
+              "pass": true,
+              "text": "stored items Item A, Item B; in flight 0, before-image absent"
+            },
+            {
+              "id": "slackcommit-recorder-aligned",
+              "pass": true,
+              "text": "1774 samples, violations 0"
+            }
+          ],
+          "shots": [
+            "11-slackcommit-saved.png"
+          ],
+          "recorder": {
+            "n": 1774,
+            "byChip": {
+              "saved": 300,
+              "error": 1474
+            },
+            "violations": [],
+            "transitions": [
+              [
+                4441,
+                "start",
+                "saved",
+                null,
+                1,
+                1,
+                true
+              ],
+              [
+                5252,
+                "dom",
+                "saved",
+                null,
+                2,
+                2,
+                true
+              ],
+              [
+                7099,
+                "dom",
+                "saved",
+                null,
+                3,
+                3,
+                true
+              ],
+              [
+                9732,
+                "dom",
+                "error",
+                null,
+                4,
+                3,
+                false
+              ],
+              [
+                40367,
+                "dom",
+                "saved",
+                null,
+                4,
+                4,
+                true
+              ]
+            ]
+          },
+          "seconds": 41
+        },
+        {
+          "id": "window",
+          "title": "another window writes a newer record: this window never says Saved afterwards",
+          "steps": [
+            {
+              "id": "window-other-wrote-newer",
+              "pass": true,
+              "text": "the other window wrote revision 2"
+            },
+            {
+              "id": "window-chip-error",
+              "pass": true,
+              "text": "chip {\"state\":\"error\",\"label\":\"Not saved: needs attention\",\"title\":\"The project could not be saved on this device. Open the Project menu to see why.\"}"
+            },
+            {
+              "id": "window-stale-notice",
+              "pass": true,
+              "text": "notice: NEWER REVISION EXISTS A newer revision of this project was saved by another window Another window saved a newer revision of this project. Saving from this window is paused so the newer revision is not"
+            },
+            {
+              "id": "window-stored-is-the-other-writers",
+              "pass": true,
+              "text": "stored bytes are the other window's: true"
+            },
+            {
+              "id": "window-reload-adopts",
+              "pass": true,
+              "text": "header name \"Written by another window\"; stored bytes unchanged by the reload: true"
+            },
+            {
+              "id": "window-reload-chip-saved",
+              "pass": true,
+              "text": "chip saved"
+            },
+            {
+              "id": "window-recorder-aligned",
+              "pass": true,
+              "text": "113 samples; violations after the storage event arrived: 0"
+            },
+            {
+              "id": "observe-window-event-latency",
+              "pass": true,
+              "text": "OBSERVATION: samples between the other window's write and the storage event reaching this window, where the chip still said saved about this window's own last (durable) write: 0, lasting 0 ms"
+            }
+          ],
+          "shots": [
+            "09-window-stale.png"
+          ],
+          "recorder": {
+            "n": 113,
+            "byChip": {
+              "saved": 86,
+              "error": 25,
+              "restoring": 2
+            },
+            "violations": [],
+            "transitions": [
+              [
+                3971,
+                "start",
+                "saved",
+                null,
+                1,
+                1,
+                true
+              ],
+              [
+                4130,
+                "dom",
+                "error",
+                null,
+                1,
+                2,
+                false
+              ],
+              [
+                4610,
+                "dom",
+                "restoring",
+                null,
+                1,
+                2,
+                false
+              ],
+              [
+                4632,
+                "dom",
+                "saved",
+                null,
+                2,
+                2,
+                true
+              ]
+            ]
+          },
+          "seconds": 6
+        },
+        {
+          "id": "scope",
+          "title": "the boundary: a price book refused while the header is read (observation, not a pass or fail of the narrow reading)",
+          "steps": [
+            {
+              "id": "scope-panel-refuses-in-words",
+              "pass": true,
+              "text": "panel: Price books Import supplier sheets, preserve revisions and apply chosen rates to a priced worksheet. Reload library Library (0) Import price sheet Priced worksheet (0) Not confirmed saved. This browser's storage is full,"
+            },
+            {
+              "id": "scope-price-book-stored-unchanged",
+              "pass": true,
+              "text": "every stored record byte for byte as before; differences: none"
+            },
+            {
+              "id": "observe-header-says",
+              "pass": true,
+              "text": "OBSERVATION (the owner's boundary): with the price book write refused, the header chip says \"Saved on this device\" (state saved); its hover text says \"Project record saved on this device. Every change is saved as you make it.\""
+            },
+            {
+              "id": "scope-retry-stores-the-book",
+              "pass": true,
+              "text": "Retry save stored the book (Library (1))"
+            }
+          ],
+          "shots": [
+            "10-scope-price-book.png"
+          ],
+          "recorder": null,
+          "seconds": 11
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "cases": [
+        {
+          "id": "aligned",
+          "title": "ordinary edits, odd names, repeat, reload: the chip and the stored bytes agree at every sample",
+          "steps": [
+            {
+              "id": "aligned-start-saved",
+              "pass": true,
+              "text": "chip after opening a drawing: {\"state\":\"saved\",\"label\":\"Saved on this device\",\"title\":\"Project record saved on this device. Every change is saved as you make it.\"}"
+            },
+            {
+              "id": "item-stored-1",
+              "pass": true,
+              "text": "typed 6 chars, expected stored 6 chars; stored items 1; chip saved"
+            },
+            {
+              "id": "item-stored-2",
+              "pass": true,
+              "text": "typed 6 chars, expected stored 6 chars; stored items 2; chip saved"
+            },
+            {
+              "id": "item-stored-3",
+              "pass": true,
+              "text": "typed 140 chars, expected stored 120 chars; stored items 3; chip saved"
+            },
+            {
+              "id": "item-stored-4",
+              "pass": true,
+              "text": "typed 14 chars, expected stored 14 chars; stored items 4; chip saved"
+            },
+            {
+              "id": "item-markup-literal",
+              "pass": true,
+              "text": "markup name shown as text: true; injected element: false"
+            },
+            {
+              "id": "name-empty-blocked",
+              "pass": true,
+              "text": "Save project name disabled for an empty name: true"
+            },
+            {
+              "id": "name-blank-blocked",
+              "pass": true,
+              "text": "Save project name disabled for a blank name: true"
+            },
+            {
+              "id": "name-blocked-nothing-written",
+              "pass": true,
+              "text": "stored revision still 6"
+            },
+            {
+              "id": "name-200-stored",
+              "pass": true,
+              "text": "typed 250 chars, field held 200; stored name 200 chars equal to the first 200 typed: true; chip saved"
+            },
+            {
+              "id": "header-chip-visible",
+              "pass": true,
+              "text": "chip right edge 407 of 834, inside the header true, header actions inside true, no sideways scroll true"
+            },
+            {
+              "id": "observe-header-height",
+              "pass": true,
+              "text": "OBSERVATION: with a 200-character name the header is 132px tall (76px at the first look), at 834 px wide"
+            },
+            {
+              "id": "name-markup-literal",
+              "pass": true,
+              "text": "stored name \"<i>y</i> & \\\"z\\\"\"; header shows \"<i>y</i> & \\\"z\\\"\"; injected element false"
+            },
+            {
+              "id": "name-repeat-consistent",
+              "pass": true,
+              "text": "same name saved again: stored revision 8 -> 9; chip saved; status saved"
+            },
+            {
+              "id": "recorder-aligned",
+              "pass": true,
+              "text": "536 samples, chip saved in 536, dialog saved in 139, violations 0"
+            },
+            {
+              "id": "recorder-saw-saved",
+              "pass": true,
+              "text": "chip saved samples 536 (aligned 536)"
+            },
+            {
+              "id": "reload-stored-unchanged",
+              "pass": true,
+              "text": "stored bytes after reload equal before: true"
+            },
+            {
+              "id": "reload-chip-saved",
+              "pass": true,
+              "text": "chip after reload saved"
+            },
+            {
+              "id": "reload-memory-equals-stored",
+              "pass": true,
+              "text": "open project revision 9 items 4 name ok true"
+            },
+            {
+              "id": "reload-recorder-aligned",
+              "pass": true,
+              "text": "after reload 26 samples, violations 0"
+            }
+          ],
+          "shots": [
+            "01-after-items.png",
+            "02-name-200.png"
+          ],
+          "recorder": {
+            "n": 536,
+            "byChip": {
+              "saved": 536
+            },
+            "savedSamples": 536,
+            "dialogSaved": 139,
+            "violations": [],
+            "transitions": [
+              [
+                11233,
+                "start",
+                "saved",
+                null,
+                1,
+                1,
+                true
+              ],
+              [
+                12117,
+                "dom",
+                "saved",
+                null,
+                2,
+                2,
+                true
+              ],
+              [
+                14028,
+                "dom",
+                "saved",
+                null,
+                3,
+                3,
+                true
+              ],
+              [
+                15134,
+                "dom",
+                "saved",
+                null,
+                4,
+                4,
+                true
+              ],
+              [
+                17169,
+                "dom",
+                "saved",
+                null,
+                5,
+                5,
+                true
+              ],
+              [
+                18412,
+                "dom",
+                "saved",
+                null,
+                6,
+                6,
+                true
+              ],
+              [
+                19884,
+                "dom",
+                "saved",
+                "saved",
+                6,
+                6,
+                true
+              ],
+              [
+                20936,
+                "dom",
+                "saved",
+                "saved",
+                7,
+                7,
+                true
+              ],
+              [
+                21632,
+                "dom",
+                "saved",
+                null,
+                7,
+                7,
+                true
+              ],
+              [
+                22157,
+                "dom",
+                "saved",
+                "saved",
+                7,
+                7,
+                true
+              ],
+              [
+                22371,
+                "dom",
+                "saved",
+                "saved",
+                8,
+                8,
+                true
+              ],
+              [
+                23078,
+                "dom",
+                "saved",
+                null,
+                8,
+                8,
+                true
+              ],
+              [
+                23173,
+                "dom",
+                "saved",
+                "saved",
+                8,
+                8,
+                true
+              ],
+              [
+                23367,
+                "dom",
+                "saved",
+                "saved",
+                9,
+                9,
+                true
+              ],
+              [
+                24061,
+                "dom",
+                "saved",
+                null,
+                9,
+                9,
+                true
+              ]
+            ]
+          },
+          "seconds": 29
+        },
+        {
+          "id": "full",
+          "title": "real full storage: refused in words, stored bytes untouched, the typed edits kept, Retry stores them",
+          "steps": [
+            {
+              "id": "full-precondition",
+              "pass": true,
+              "text": "storage filled: 15 chunks, slack left false"
+            },
+            {
+              "id": "full-chip-error",
+              "pass": true,
+              "text": "chip {\"state\":\"error\",\"label\":\"Not saved: needs attention\",\"title\":\"The project could not be saved on this device. Open the Project menu to see why.\"}"
+            },
+            {
+              "id": "full-banner-words",
+              "pass": true,
+              "text": "banner: Project changes are not confirmed saved Could not save the project: This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. (F"
+            },
+            {
+              "id": "observe-full-banner-detail",
+              "pass": true,
+              "text": "OBSERVATION (B-13 defect D2, not B-02): the project banner appends the browser's own detail after the plain sentence: true"
+            },
+            {
+              "id": "full-all-keys-unchanged",
+              "pass": true,
+              "text": "every stored record (13) byte for byte as before; differences: none"
+            },
+            {
+              "id": "full-edit-kept",
+              "pass": true,
+              "text": "open project holds Before full, Typed while full"
+            },
+            {
+              "id": "full-dialog-unconfirmed",
+              "pass": true,
+              "text": "dialog status unconfirmed: Project record save is not confirmed"
+            },
+            {
+              "id": "full-second-edit-refused",
+              "pass": true,
+              "text": "stored items still Before full"
+            },
+            {
+              "id": "full-recorder-aligned",
+              "pass": true,
+              "text": "455 samples, violations 0"
+            },
+            {
+              "id": "full-recorder-saw-error",
+              "pass": true,
+              "text": "chip samples {\"saved\":267,\"error\":188}"
+            },
+            {
+              "id": "full-retry-stores-both",
+              "pass": true,
+              "text": "stored items Before full, Typed while full, Second typed while full"
+            },
+            {
+              "id": "full-retry-chip-saved",
+              "pass": true,
+              "text": "chip saved"
+            },
+            {
+              "id": "full-retry-dialog-saved",
+              "pass": true,
+              "text": "dialog saved: Project record saved on this device | revision 5"
+            },
+            {
+              "id": "full-reload-keeps-both",
+              "pass": true,
+              "text": "after reload stored items 3, chip saved"
+            }
+          ],
+          "shots": [
+            "03-full-refused.png",
+            "04-full-retried.png"
+          ],
+          "recorder": {
+            "n": 455,
+            "byChip": {
+              "saved": 267,
+              "error": 188
+            },
+            "violations": [],
+            "transitions": [
+              [
+                4894,
+                "start",
+                "saved",
+                null,
+                1,
+                1,
+                true
+              ],
+              [
+                5708,
+                "dom",
+                "saved",
+                null,
+                2,
+                2,
+                true
+              ],
+              [
+                7614,
+                "dom",
+                "saved",
+                null,
+                3,
+                3,
+                true
+              ],
+              [
+                10396,
+                "dom",
+                "error",
+                null,
+                4,
+                3,
+                false
+              ],
+              [
+                12628,
+                "dom",
+                "error",
+                "unconfirmed",
+                4,
+                3,
+                false
+              ],
+              [
+                12749,
+                "dom",
+                "error",
+                null,
+                4,
+                3,
+                false
+              ],
+              [
+                13538,
+                "dom",
+                "error",
+                null,
+                5,
+                3,
+                false
+              ]
+            ]
+          },
+          "seconds": 20
+        },
+        {
+          "id": "drop",
+          "title": "the browser silently drops the record's write: never Saved, stored bytes untouched, journal put back, Retry stores it",
+          "steps": [
+            {
+              "id": "drop-write-was-dropped",
+              "pass": true,
+              "text": "writes to the record that the browser dropped: 1"
+            },
+            {
+              "id": "drop-chip-error",
+              "pass": true,
+              "text": "chip {\"state\":\"error\",\"label\":\"Not saved: needs attention\",\"title\":\"The project could not be saved on this device. Open the Project menu to see why.\"}"
+            },
+            {
+              "id": "drop-banner-unverified",
+              "pass": true,
+              "text": "banner: Project changes are not confirmed saved The save could not be verified: storage did not keep what was written. Keep this window open and retry saving; the open work has been retained. Keep this window open. Retry saving"
+            },
+            {
+              "id": "drop-stored-unchanged",
+              "pass": true,
+              "text": "stored record equals the one before the edit: true"
+            },
+            {
+              "id": "drop-edit-kept",
+              "pass": true,
+              "text": "open project holds Before drop, Dropped item"
+            },
+            {
+              "id": "drop-journal-restored",
+              "pass": true,
+              "text": "journal exactly as before the attempt: true; in flight 0; before-image absent"
+            },
+            {
+              "id": "drop-retry-stores-it",
+              "pass": true,
+              "text": "after Retry stored items Before drop, Dropped item; banner"
+            },
+            {
+              "id": "drop-retry-chip-saved",
+              "pass": true,
+              "text": "chip saved"
+            },
+            {
+              "id": "drop-retry-journal-committed",
+              "pass": true,
+              "text": "entries 4, in flight 0, before-image absent"
+            },
+            {
+              "id": "drop-recorder-aligned",
+              "pass": true,
+              "text": "143 samples, violations 0"
+            }
+          ],
+          "shots": [
+            "05-drop-refused.png",
+            "06-drop-retried.png"
+          ],
+          "recorder": {
+            "n": 143,
+            "byChip": {
+              "saved": 73,
+              "error": 70
+            },
+            "violations": [],
+            "transitions": [
+              [
+                8099,
+                "start",
+                "saved",
+                null,
+                3,
+                3,
+                true
+              ],
+              [
+                8367,
+                "dom",
+                "error",
+                null,
+                4,
+                3,
+                false
+              ],
+              [
+                9770,
+                "dom",
+                "saved",
+                null,
+                4,
+                4,
+                true
+              ]
+            ]
+          },
+          "seconds": 11
+        },
+        {
+          "id": "dropreload",
+          "title": "a dropped write, then the window is reloaded (the interrupted flow): the edit is not claimed, nothing is left in flight, the next edit saves",
+          "steps": [
+            {
+              "id": "dropreload-chip-error-first",
+              "pass": true,
+              "text": "chip before the reload error"
+            },
+            {
+              "id": "dropreload-stored-unchanged",
+              "pass": true,
+              "text": "stored record equals the one before the edit: true"
+            },
+            {
+              "id": "dropreload-chip-saved",
+              "pass": true,
+              "text": "chip after reload saved for revision 3"
+            },
+            {
+              "id": "dropreload-edit-not-claimed",
+              "pass": true,
+              "text": "the lost edit appears nowhere on the screen: true"
+            },
+            {
+              "id": "dropreload-no-in-flight",
+              "pass": true,
+              "text": "journal in flight 0, before-image absent"
+            },
+            {
+              "id": "dropreload-next-edit-saves",
+              "pass": true,
+              "text": "stored items Before drop, After reload; chip saved"
+            },
+            {
+              "id": "dropreload-recorder-aligned",
+              "pass": true,
+              "text": "133 samples, violations 0"
+            }
+          ],
+          "shots": [],
+          "recorder": null,
+          "seconds": 16
+        },
+        {
+          "id": "droprename",
+          "title": "a rename while the browser drops writes: no 'Project name saved', stored name unchanged",
+          "steps": [
+            {
+              "id": "droprename-no-saved-message",
+              "pass": true,
+              "text": "dialog says: CURRENT PROJECT Name while dropped Job revision 2 | local workspace Project record save is not confirmed Rename project Project name Save project name Cancel name edit The save could not be verified: storage did not keep what was written. Keep this window open"
+            },
+            {
+              "id": "droprename-alert",
+              "pass": true,
+              "text": "an alert names the problem: true"
+            },
+            {
+              "id": "droprename-stored-name-unchanged",
+              "pass": true,
+              "text": "stored name \"New project\" equals \"New project\""
+            },
+            {
+              "id": "droprename-chip-error",
+              "pass": true,
+              "text": "chip error"
+            },
+            {
+              "id": "droprename-recorder-aligned",
+              "pass": true,
+              "text": "62 samples, violations 0"
+            }
+          ],
+          "shots": [],
+          "recorder": null,
+          "seconds": 6
+        },
+        {
+          "id": "slack",
+          "title": "storage almost full (about 1300 characters free: the journal fits, the record does not): refused, journal put back, Retry stores it",
+          "steps": [
+            {
+              "id": "slack-precondition",
+              "pass": true,
+              "text": "refused with the record unchanged: true; chip error"
+            },
+            {
+              "id": "slack-chip-error",
+              "pass": true,
+              "text": "chip {\"state\":\"error\",\"label\":\"Not saved: needs attention\",\"title\":\"The project could not be saved on this device. Open the Project menu to see why.\"}"
+            },
+            {
+              "id": "slack-banner-words",
+              "pass": true,
+              "text": "banner: Project changes are not confirmed saved Could not save the project: This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. (F"
+            },
+            {
+              "id": "slack-journal-restored",
+              "pass": true,
+              "text": "journal exactly as before the attempt: true; in flight 0; before-image absent"
+            },
+            {
+              "id": "slack-retry-stores-it",
+              "pass": true,
+              "text": "after freeing space and Retry, stored items Item A, Item B; banner"
+            },
+            {
+              "id": "slack-retry-chip-saved",
+              "pass": true,
+              "text": "chip saved"
+            },
+            {
+              "id": "slack-retry-journal-committed",
+              "pass": true,
+              "text": "in flight 0, before-image absent"
+            },
+            {
+              "id": "slack-recorder-aligned",
+              "pass": true,
+              "text": "331 samples, violations 0"
+            }
+          ],
+          "shots": [
+            "07-slack-refused.png",
+            "08-slack-retried.png"
+          ],
+          "recorder": {
+            "n": 331,
+            "byChip": {
+              "saved": 260,
+              "error": 71
+            },
+            "violations": [],
+            "transitions": [
+              [
+                4450,
+                "start",
+                "saved",
+                null,
+                1,
+                1,
+                true
+              ],
+              [
+                5251,
+                "dom",
+                "saved",
+                null,
+                2,
+                2,
+                true
+              ],
+              [
+                7123,
+                "dom",
+                "saved",
+                null,
+                3,
+                3,
+                true
+              ],
+              [
+                8286,
+                "dom",
+                "error",
+                null,
+                4,
+                3,
+                false
+              ],
+              [
+                9710,
+                "dom",
+                "saved",
+                null,
+                4,
+                4,
+                true
+              ]
+            ]
+          },
+          "seconds": 11
+        },
+        {
+          "id": "slackfits",
+          "title": "storage with 3500 characters free: the save fits and says Saved",
+          "steps": [
+            {
+              "id": "slackfits-saves",
+              "pass": true,
+              "text": "3500 characters free: stored items Item A, Item B"
+            },
+            {
+              "id": "slackfits-chip-saved",
+              "pass": true,
+              "text": "chip saved"
+            },
+            {
+              "id": "slackfits-journal-committed",
+              "pass": true,
+              "text": "in flight 0, before-image absent"
+            },
+            {
+              "id": "slackfits-recorder-aligned",
+              "pass": true,
+              "text": "238 samples, violations 0"
+            }
+          ],
+          "shots": [],
+          "recorder": {
+            "n": 238,
+            "byChip": {
+              "saved": 238
+            },
+            "violations": [],
+            "transitions": [
+              [
+                4534,
+                "start",
+                "saved",
+                null,
+                1,
+                1,
+                true
+              ],
+              [
+                5363,
+                "dom",
+                "saved",
+                null,
+                2,
+                2,
+                true
+              ],
+              [
+                7255,
+                "dom",
+                "saved",
+                null,
+                3,
+                3,
+                true
+              ],
+              [
+                8419,
+                "dom",
+                "saved",
+                null,
+                4,
+                4,
+                true
+              ]
+            ]
+          },
+          "seconds": 9
+        },
+        {
+          "id": "slackcommit",
+          "title": "storage with just too little room for the commit (the journal entry grows by its commit time): the record is put back, the journal is as it was, Retry stores it",
+          "steps": [
+            {
+              "id": "sc-search",
+              "pass": true,
+              "text": "155 attempts, 3464 characters given back before the save fitted (stuck: false)"
+            },
+            {
+              "id": "sc-save-fitted-eventually",
+              "pass": true,
+              "text": "chip after the search: saved; stuck on an in-flight entry or a false stale notice: false"
+            },
+            {
+              "id": "sc-last-refusal-was-the-commit",
+              "pass": true,
+              "text": "setItem outcomes of the last refused attempt (the commit is refused, then playback puts the record back and the journal without the entry): journal ok, before ok, job ok, journal threw, job ok, journal ok"
+            },
+            {
+              "id": "sc-record-as-before",
+              "pass": true,
+              "text": "the stored record equals the one before the attempt: true"
+            },
+            {
+              "id": "sc-journal-as-before",
+              "pass": true,
+              "text": "journal exactly as before: true; before-image absent"
+            },
+            {
+              "id": "sc-chip-error",
+              "pass": true,
+              "text": "chip at the last refusal: error"
+            },
+            {
+              "id": "sc-no-false-newer-revision",
+              "pass": true,
+              "text": "banner at the last refusal: Project changes are not confirmed saved Could not save the project: This browser's storage is full, so nothing was saved. Free some space (for example delete ol; stale notice on the following attempt: none"
+            },
+            {
+              "id": "sc-saved-after-room",
+              "pass": true,
+              "text": "stored items Item A, Item B; in flight 0, before-image absent"
+            },
+            {
+              "id": "slackcommit-recorder-aligned",
+              "pass": true,
+              "text": "1864 samples, violations 0"
+            }
+          ],
+          "shots": [
+            "11-slackcommit-saved.png"
+          ],
+          "recorder": {
+            "n": 1864,
+            "byChip": {
+              "saved": 294,
+              "error": 1570
+            },
+            "violations": [],
+            "transitions": [
+              [
+                3922,
+                "start",
+                "saved",
+                null,
+                1,
+                1,
+                true
+              ],
+              [
+                4757,
+                "dom",
+                "saved",
+                null,
+                2,
+                2,
+                true
+              ],
+              [
+                6624,
+                "dom",
+                "saved",
+                null,
+                3,
+                3,
+                true
+              ],
+              [
+                9293,
+                "dom",
+                "error",
+                null,
+                4,
+                3,
+                false
+              ],
+              [
+                41890,
+                "dom",
+                "saved",
+                null,
+                4,
+                4,
+                true
+              ]
+            ]
+          },
+          "seconds": 42
+        },
+        {
+          "id": "window",
+          "title": "another window writes a newer record: this window never says Saved afterwards",
+          "steps": [
+            {
+              "id": "window-other-wrote-newer",
+              "pass": true,
+              "text": "the other window wrote revision 2"
+            },
+            {
+              "id": "window-chip-error",
+              "pass": true,
+              "text": "chip {\"state\":\"error\",\"label\":\"Not saved: needs attention\",\"title\":\"The project could not be saved on this device. Open the Project menu to see why.\"}"
+            },
+            {
+              "id": "window-stale-notice",
+              "pass": true,
+              "text": "notice: NEWER REVISION EXISTS A newer revision of this project was saved by another window Another window saved a newer revision of this project. Saving from this window is paused so the newer revision is not"
+            },
+            {
+              "id": "window-stored-is-the-other-writers",
+              "pass": true,
+              "text": "stored bytes are the other window's: true"
+            },
+            {
+              "id": "window-reload-adopts",
+              "pass": true,
+              "text": "header name \"Written by another window\"; stored bytes unchanged by the reload: true"
+            },
+            {
+              "id": "window-reload-chip-saved",
+              "pass": true,
+              "text": "chip saved"
+            },
+            {
+              "id": "window-recorder-aligned",
+              "pass": true,
+              "text": "109 samples; violations after the storage event arrived: 0"
+            },
+            {
+              "id": "observe-window-event-latency",
+              "pass": true,
+              "text": "OBSERVATION: samples between the other window's write and the storage event reaching this window, where the chip still said saved about this window's own last (durable) write: 0, lasting 0 ms"
+            }
+          ],
+          "shots": [
+            "09-window-stale.png"
+          ],
+          "recorder": {
+            "n": 109,
+            "byChip": {
+              "saved": 83,
+              "error": 24,
+              "restoring": 2
+            },
+            "violations": [],
+            "transitions": [
+              [
+                4380,
+                "start",
+                "saved",
+                null,
+                1,
+                1,
+                true
+              ],
+              [
+                4473,
+                "dom",
+                "error",
+                null,
+                1,
+                2,
+                false
+              ],
+              [
+                4941,
+                "dom",
+                "restoring",
+                null,
+                1,
+                2,
+                false
+              ],
+              [
+                4959,
+                "dom",
+                "saved",
+                null,
+                2,
+                2,
+                true
+              ]
+            ]
+          },
+          "seconds": 7
+        },
+        {
+          "id": "scope",
+          "title": "the boundary: a price book refused while the header is read (observation, not a pass or fail of the narrow reading)",
+          "steps": [
+            {
+              "id": "scope-panel-refuses-in-words",
+              "pass": true,
+              "text": "panel: Price books Import supplier sheets, preserve revisions and apply chosen rates to a priced worksheet. Reload library Library (0) Import price sheet Priced worksheet (0) Not confirmed saved. This browser's storage is full,"
+            },
+            {
+              "id": "scope-price-book-stored-unchanged",
+              "pass": true,
+              "text": "every stored record byte for byte as before; differences: none"
+            },
+            {
+              "id": "observe-header-says",
+              "pass": true,
+              "text": "OBSERVATION (the owner's boundary): with the price book write refused, the header chip says \"Saved on this device\" (state saved); its hover text says \"Project record saved on this device. Every change is saved as you make it.\""
+            },
+            {
+              "id": "scope-retry-stores-the-book",
+              "pass": true,
+              "text": "Retry save stored the book (Library (1))"
+            }
+          ],
+          "shots": [
+            "10-scope-price-book.png"
+          ],
+          "recorder": null,
+          "seconds": 11
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "caption": "four items added, header says Saved on this device",
+      "file": "runs-wave169-live/tablet-834x1112/01-after-items.png",
+      "case": "aligned",
+      "viewport": "tablet-834x1112",
+      "bytes": 96003,
+      "sha256": "29239d951bc8bb23f770fa0a1cded4633c3190bd34f22560c5d89df859ec87c9"
+    },
+    {
+      "caption": "a 200-character project name: the header stays one row and says Saved on this device",
+      "file": "runs-wave169-live/tablet-834x1112/02-name-200.png",
+      "case": "aligned",
+      "viewport": "tablet-834x1112",
+      "bytes": 94992,
+      "sha256": "836d66c713e553dd965a8f804683bb9bf3e26032e432d4dd2bb66338bd706e01"
+    },
+    {
+      "caption": "four items added, header says Saved on this device",
+      "file": "runs-wave169-live/desktop-1280x800/01-after-items.png",
+      "case": "aligned",
+      "viewport": "desktop-1280x800",
+      "bytes": 133229,
+      "sha256": "c4d39cdbf75a645883a7da7f7c68948fc6ab5a54c25b20c145285a2cebc4ebce"
+    },
+    {
+      "caption": "a 200-character project name: the header stays one row and says Saved on this device",
+      "file": "runs-wave169-live/desktop-1280x800/02-name-200.png",
+      "case": "aligned",
+      "viewport": "desktop-1280x800",
+      "bytes": 133123,
+      "sha256": "b7093ced1af6d712043886dd5d1a2ae3387fa896db40648be630ae22d2604eee"
+    },
+    {
+      "caption": "storage full: header says Not saved: needs attention, the notice says why and offers Retry saving project",
+      "file": "runs-wave169-live/tablet-834x1112/03-full-refused.png",
+      "case": "full",
+      "viewport": "tablet-834x1112",
+      "bytes": 78542,
+      "sha256": "9a565fa45022ef15b95b597106caa69d3355a3f34ee031d1348e0a406919f04f"
+    },
+    {
+      "caption": "space freed, Retry saving project pressed: header says Saved on this device and the dialog names the stored revision",
+      "file": "runs-wave169-live/tablet-834x1112/04-full-retried.png",
+      "case": "full",
+      "viewport": "tablet-834x1112",
+      "bytes": 69846,
+      "sha256": "61066684f8316f77697ce22093157b330c74cab34cbbd506585571a557164f32"
+    },
+    {
+      "caption": "storage full: header says Not saved: needs attention, the notice says why and offers Retry saving project",
+      "file": "runs-wave169-live/desktop-1280x800/03-full-refused.png",
+      "case": "full",
+      "viewport": "desktop-1280x800",
+      "bytes": 136049,
+      "sha256": "a5aa53d6976a3bf1da27bfec7f385f3eefb3c0b53bf6107eef5c825eb9dd7327"
+    },
+    {
+      "caption": "space freed, Retry saving project pressed: header says Saved on this device and the dialog names the stored revision",
+      "file": "runs-wave169-live/desktop-1280x800/04-full-retried.png",
+      "case": "full",
+      "viewport": "desktop-1280x800",
+      "bytes": 133571,
+      "sha256": "2658cff0d582e2d00bd7e0ad8968baae3b4837911ca116bed6925ac20d0471d7"
+    },
+    {
+      "caption": "a dropped write: header says Not saved: needs attention and the notice says the save could not be verified",
+      "file": "runs-wave169-live/tablet-834x1112/05-drop-refused.png",
+      "case": "drop",
+      "viewport": "tablet-834x1112",
+      "bytes": 73532,
+      "sha256": "17ed305097646c68b4995991883afd1b15a5695a96b53f7e0e735c8dd19fd090"
+    },
+    {
+      "caption": "the browser writes again; Retry saving project stores the edit and the header says Saved on this device",
+      "file": "runs-wave169-live/tablet-834x1112/06-drop-retried.png",
+      "case": "drop",
+      "viewport": "tablet-834x1112",
+      "bytes": 69916,
+      "sha256": "4d8c034b9b21dd77b6eabcfb235aca0db1216329587c705d0435f484e5f2098f"
+    },
+    {
+      "caption": "a dropped write: header says Not saved: needs attention and the notice says the save could not be verified",
+      "file": "runs-wave169-live/desktop-1280x800/05-drop-refused.png",
+      "case": "drop",
+      "viewport": "desktop-1280x800",
+      "bytes": 134364,
+      "sha256": "8fd6e71e9a36ead480066dededfa51ba00e03e9c99fb3ef23299d0b49489de99"
+    },
+    {
+      "caption": "the browser writes again; Retry saving project stores the edit and the header says Saved on this device",
+      "file": "runs-wave169-live/desktop-1280x800/06-drop-retried.png",
+      "case": "drop",
+      "viewport": "desktop-1280x800",
+      "bytes": 133536,
+      "sha256": "7be2ba2834ebd68bae135ee66fae856f0f887c09f809349d2ffb2f326dee4e70"
+    },
+    {
+      "caption": "almost full: refused in words, header says Not saved: needs attention",
+      "file": "runs-wave169-live/tablet-834x1112/07-slack-refused.png",
+      "case": "slack",
+      "viewport": "tablet-834x1112",
+      "bytes": 78858,
+      "sha256": "f9307539bf3be62e35420ad6a8dd448c29d75e50aa9acd1625e16d7e8a1c8ec7"
+    },
+    {
+      "caption": "space freed and Retry pressed (before the fix this shows the stuck notice: a journalled save is already in flight)",
+      "file": "runs-wave169-live/tablet-834x1112/08-slack-retried.png",
+      "case": "slack",
+      "viewport": "tablet-834x1112",
+      "bytes": 69916,
+      "sha256": "4d8c034b9b21dd77b6eabcfb235aca0db1216329587c705d0435f484e5f2098f"
+    },
+    {
+      "caption": "almost full: refused in words, header says Not saved: needs attention",
+      "file": "runs-wave169-live/desktop-1280x800/07-slack-refused.png",
+      "case": "slack",
+      "viewport": "desktop-1280x800",
+      "bytes": 136146,
+      "sha256": "55b784a236e7f032ab3d98f26300fb2af4049258d5dafe105efe3d24dd81d155"
+    },
+    {
+      "caption": "space freed and Retry pressed (before the fix this shows the stuck notice: a journalled save is already in flight)",
+      "file": "runs-wave169-live/desktop-1280x800/08-slack-retried.png",
+      "case": "slack",
+      "viewport": "desktop-1280x800",
+      "bytes": 132935,
+      "sha256": "2874df160f2608e89e8cbe34ccdbdae856e3101bd0dbf68c1595668dad015aa7"
+    },
+    {
+      "caption": "after the last refusal (the commit step) the same save fitted once a little more room was given: header says Saved on this device",
+      "file": "runs-wave169-live/tablet-834x1112/11-slackcommit-saved.png",
+      "case": "slackcommit",
+      "viewport": "tablet-834x1112",
+      "bytes": 69916,
+      "sha256": "4d8c034b9b21dd77b6eabcfb235aca0db1216329587c705d0435f484e5f2098f"
+    },
+    {
+      "caption": "after the last refusal (the commit step) the same save fitted once a little more room was given: header says Saved on this device",
+      "file": "runs-wave169-live/desktop-1280x800/11-slackcommit-saved.png",
+      "case": "slackcommit",
+      "viewport": "desktop-1280x800",
+      "bytes": 132922,
+      "sha256": "460a2989ea48d14102ead67249c95acfe217dacb4c9bd39b1dec4b78e66812e3"
+    },
+    {
+      "caption": "another window saved a newer revision: this window's header says Not saved: needs attention and the notice offers Reload latest revision",
+      "file": "runs-wave169-live/tablet-834x1112/09-window-stale.png",
+      "case": "window",
+      "viewport": "tablet-834x1112",
+      "bytes": 57268,
+      "sha256": "b48640af8c99db72b1f2b4739bb2298ffbcb390794b4fdf7406bfdc37f68ad6a"
+    },
+    {
+      "caption": "another window saved a newer revision: this window's header says Not saved: needs attention and the notice offers Reload latest revision",
+      "file": "runs-wave169-live/desktop-1280x800/09-window-stale.png",
+      "case": "window",
+      "viewport": "desktop-1280x800",
+      "bytes": 55283,
+      "sha256": "e8c7f739ec4a33af6a9b37adf33ab9f5d639da599d5a5db3282b115bac9f1cf9"
+    },
+    {
+      "caption": "a price book refused while storage is full: the panel says Not confirmed saved, the header chip says Saved on this device",
+      "file": "runs-wave169-live/tablet-834x1112/10-scope-price-book.png",
+      "case": "scope",
+      "viewport": "tablet-834x1112",
+      "bytes": 121831,
+      "sha256": "48749e011cacd97a2b883d8d6987f4bac6f46d83fba130075bdd178932277486"
+    },
+    {
+      "caption": "a price book refused while storage is full: the panel says Not confirmed saved, the header chip says Saved on this device",
+      "file": "runs-wave169-live/desktop-1280x800/10-scope-price-book.png",
+      "case": "scope",
+      "viewport": "desktop-1280x800",
+      "bytes": 146539,
+      "sha256": "9755b5d5c937ce5c60dc25209a9f8a079e67e74fb227bda4588c9b25cc09e75c"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "finishedAt": "2026-12-05T10:57:41.181Z",
+  "summary": [
+    {
+      "run": "desktop-1280x800",
+      "checks": 89,
+      "failed": []
+    },
+    {
+      "run": "tablet-834x1112",
+      "checks": 89,
+      "failed": []
+    }
+  ]
+}
