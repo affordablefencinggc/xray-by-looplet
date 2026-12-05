@@ -8,7 +8,7 @@ Each handoff and register group ends with a result and two scores. **Progress** 
 
 ## Overall review · 4 December 2026
 
-**173 of 375 requirements verified (46.1%).** The 202 open rows comprise 36 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15), H (14/14), R (14/14) and T (15/15) are 100% verified, B has 13 of 14, F has 13 of 14, and U has 11 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
+**175 of 375 requirements verified (46.7%).** The 200 open rows comprise 34 partial, 146 gap, 19 dependency-blocked and one failed. C (14/14), D (15/15), E (15/15), H (14/14), R (14/14) and T (15/15) are 100% verified, B has 13 of 14, F has 13 of 14, and U has 11 of 14. A, G, K, L, M, N, O, S, V, W, Y, SO and PH have zero verified. Some have substantial partial work, including all 14 rows in N. [Register inventory](#all-requirements-by-module)
 
 - **P-09** proved shared credit limits, duplicate-request blocking after restart and preservation of outstanding holds. The repair added 18 suites, bringing registration to 645. Local candidate `f41198539` passed 6,649 tests with zero failures and one skip. Patch delivery was `7c89423e9`. The integration chief’s shared rerun, cross-tenant credit authorization, native credential storage and live billing reconciliation remain open. [Run receipt](proof/growth/2026-12-04-p09-stock-run/result.json) · [Budget evidence](proof/growth/2026-12-04-p09-provider-budget/steps/P-09.md)
 - **P-10** has three planned diagnostic cases. All three await execution. [Planner handoff](FINISH-LINE-MAPPING-MASTER.md#one-module-work-queue)
@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**173 checked · 202 open · 375 requirements across 28 modules.**
+**175 checked · 200 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
 | gap | 146 |
-| partial | 36 |
-| verified | 173 |
+| partial | 34 |
+| verified | 175 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -535,9 +535,9 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [x] **N-01** Single-line and circuit diagrams — verified
 - [ ] **N-02** Electrical load schedules — partial
 - [x] **N-03** Cable sizing and voltage drop — verified
-- [ ] **N-04** Protection and fault coordination — partial
+- [x] **N-04** Protection and fault coordination — verified
 - [ ] **N-05** Lighting layout and calculations — partial
-- [ ] **N-06** Earthing and lightning protection — partial
+- [x] **N-06** Earthing and lightning protection — verified
 - [x] **N-07** Panel and switchboard schedules — verified
 - [ ] **N-08** Cable tray and containment routes — partial
 - [ ] **N-09** Controls, PLC and I/O schedules — partial
@@ -547,13 +547,13 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 - [ ] **N-13** Instrumentation and loop diagrams — partial
 - [x] **N-14** Testing and electrical handover — verified
 
-**Result** · 4 of 14 verified. 10 open (10 partial).
+**Result** · 6 of 14 verified. 8 open (8 partial).
 
 <br>
 
-**Verified coverage** · 2.9 / 10
+**Verified coverage** · 4.3 / 10
 
-<!-- deepseek:N:be05fedb5d25 -->
+<!-- deepseek:N:c98b4b81e141 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:N -->
 

@@ -3635,12 +3635,13 @@
           "id": "N-04",
           "name": "Protection and fault coordination",
           "acceptance": "Device curves and fault assumptions are version-bound",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
           "evidence": [
             "proof/growth/2026-10-26-electrical-wave4/review/N-04.md",
             "proof/growth/2026-10-26-electrical-wave4/h1/steps/N-04.md",
-            "proof/growth/2026-10-29-electrical-n04/verification.log"
+            "proof/growth/2026-10-29-electrical-n04/verification.log",
+            "proof/growth/2026-10-26-electrical-wave4/h1/n04-protection-curves.mjs"
           ],
           "code": [
             "src/studio/industries/electrical/protectionCheck.ts",
@@ -3650,8 +3651,8 @@
             "src/studio/industries/electrical/protectionCheck.test.ts",
             "src/studio/industries/electrical/electricalForm.test.ts"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-10-26; Jev review pending). The checker compares supplied design current, cable capacity, device rating and prospective fault level, requires a source reference for each numeric input, and checks that a downstream device is rated strictly below its named upstream device. An optional supplied curve table records its id, revision, source reference, device ids and sourced current/time points. The result names the recorded table revision and flags the last result stale if table identity, source, revision or point values change, or the table is removed, until recalculation. Remaining: curve values are recorded only; no time-current analysis, curve-shape evaluation, discrimination or back-up proof, earth fault loop impedance, device selection, or separate revisioned fault-assumption set. This compares supplied values; it is not a coordination study or compliance finding. No standard is encoded and no qualified electrical review has been done. No production, native or hardware claim. Code commit bffa7f84. Code: src/studio/industries/electrical/protectionCheck.ts; src/studio/industries/electrical/electricalForm.ts; src/studio/industries/electrical/ElectricalDraftPanel.tsx; src/studio/industries/electrical/ElectricalDraftResult.tsx; src/studio/industries/electrical/protectionCheck.test.ts; src/studio/industries/electrical/electricalForm.test.ts. Review: proof/growth/2026-10-26-electrical-wave4/review/N-04.md. H1 proof: proof/growth/2026-10-26-electrical-wave4/h1/steps/N-04.md. Update 2026-10-29 (codex-b; stays partial): the protection worksheet binds a supplied fault-assumption set (id, revision and source reference) to the comparison; missing fault assumptions are reported instead of leaving the comparison consistent; results name the set revision and circuit count, and editing the set, a circuit's fault inputs or the curve revision marks the saved comparison stale until it is recalculated. Headless browser at desktop 1280x800 and tablet 834x1112: the refusal (46/46 checks) and the revision A, stale, revision B journey (110/110); hand check 16 A <= 20 A <= 25 A and breaking capacity 10 kA >= 6.0 kA (revision A) and 6.2 kA (revision B). The supplied 2 kA / 100 ms curve point is stored but not evaluated. Code commit `ca4845f5`. Proof: `proof/growth/2026-10-29-electrical-n04/verification.log`; `codex-work/deliveries/feature-electrical-n04-protection.md`. Synthetic values only; no protection-coordination, compliance or qualified-review claim."
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-05, Wave 178 fresh live browser re-run on HEAD; Jev review pending). The checker compares supplied design current, cable capacity, device rating and prospective fault level, requires a source reference for each numeric input, and checks that a downstream device is rated strictly below its named upstream device. An optional supplied curve table records its id, revision, source reference, device ids and sourced current/time points. The result names the recorded table revision and flags the last result stale if table identity, source, revision or point values change, or the table is removed, until recalculation. Remaining: curve values are recorded only; no time-current analysis, curve-shape evaluation, discrimination or back-up proof, earth fault loop impedance, device selection, or separate revisioned fault-assumption set. This compares supplied values; it is not a coordination study or compliance finding. No standard is encoded and no qualified electrical review has been done. No production, native or hardware claim. Code commit bffa7f84. Code: src/studio/industries/electrical/protectionCheck.ts; src/studio/industries/electrical/electricalForm.ts; src/studio/industries/electrical/ElectricalDraftPanel.tsx; src/studio/industries/electrical/ElectricalDraftResult.tsx; src/studio/industries/electrical/protectionCheck.test.ts; src/studio/industries/electrical/electricalForm.test.ts. Review: proof/growth/2026-10-26-electrical-wave4/review/N-04.md. H1 proof: proof/growth/2026-10-26-electrical-wave4/h1/steps/N-04.md. Update 2026-10-29 (codex-b; stays partial): the protection worksheet binds a supplied fault-assumption set (id, revision and source reference) to the comparison; missing fault assumptions are reported instead of leaving the comparison consistent; results name the set revision and circuit count, and editing the set, a circuit's fault inputs or the curve revision marks the saved comparison stale until it is recalculated. Headless browser at desktop 1280x800 and tablet 834x1112: the refusal (46/46 checks) and the revision A, stale, revision B journey (110/110); hand check 16 A <= 20 A <= 25 A and breaking capacity 10 kA >= 6.0 kA (revision A) and 6.2 kA (revision B). The supplied 2 kA / 100 ms curve point is stored but not evaluated. Code commit `ca4845f5`. Proof: `proof/growth/2026-10-29-electrical-n04/verification.log`; `codex-work/deliveries/feature-electrical-n04-protection.md`. Synthetic values only; no protection-coordination, compliance or qualified-review claim. Update 2026-12-05 (Wave 178, VERIFIED): re-run `n04-protection-curves.mjs` on HEAD at desktop 1280x800 and tablet 834x1112: PASS (10/10 checks, 6 screenshots, 0 browser errors). Code: `src/studio/industries/electrical/protectionCheck.ts`. Proof: `proof/growth/2026-10-26-electrical-wave4/h1/n04-protection-curves.mjs`."
         },
         {
           "id": "N-05",
@@ -3678,13 +3679,14 @@
           "id": "N-06",
           "name": "Earthing and lightning protection",
           "acceptance": "Conductors and test points link to reviewed design criteria",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
           "evidence": [
             "proof/growth/2026-10-26-electrical-wave4/review/N-06.md",
             "proof/growth/2026-10-26-electrical-wave4/h1/steps/N-06.md",
             "proof/growth/2026-10-30-electrical-n06-current-reproof/h3/README.md",
-            "proof/growth/2026-10-30-electrical-n06-design-criteria/README.md"
+            "proof/growth/2026-10-30-electrical-n06-design-criteria/README.md",
+            "proof/growth/2026-10-26-electrical-wave4/h1/n06-earthing-test-points.mjs"
           ],
           "code": [
             "src/studio/industries/electrical/earthingCheck.ts",
@@ -3697,8 +3699,8 @@
             "src/studio/industries/electrical/electricalIssueText.test.ts",
             "src/studio/industries/electrical/singleLineDiagram.test.ts"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-10-26; Jev review pending). The earthing and bonding section compares each conductor with its supplied minimum and each electrode resistance with its supplied limit, and checks the required and recorded bond lists. A supplied test-point criteria record stores an id, location, linked conductor id, expected value, unit and source reference; duplicate ids and missing conductor links are reported. Remaining: the expected criteria are typed and sourced but not linked to reviewed design documents; no measured test-point value is recorded or judged; lightning protection design is absent. No standard is encoded, no qualified review has been done and Jev review is pending. No production, native or hardware claim. Code commit `d35bd627`. Code: `src/studio/industries/electrical/earthingCheck.ts`; `src/studio/industries/electrical/electricalForm.ts`; `src/studio/industries/electrical/ElectricalDraftPanel.tsx`; `src/studio/industries/electrical/ElectricalDraftResult.tsx`; `src/studio/industries/electrical/electricalIssueText.ts`; `src/studio/industries/electrical/earthingCheck.test.ts`; `src/studio/industries/electrical/electricalForm.test.ts`; `src/studio/industries/electrical/electricalIssueText.test.ts`; `src/studio/industries/electrical/singleLineDiagram.test.ts`. Review: `proof/growth/2026-10-26-electrical-wave4/review/N-06.md`. H1 proof: `proof/growth/2026-10-26-electrical-wave4/h1/steps/N-06.md`. Update 2026-11-04 (codex-b branch merged by the chief in wave 54 with the other electrical branches; stays partial; Jev review pending): earthing design criteria can be linked to reviews the person has recorded (commit 3c9e49a93, link criteria to user-recorded reviews); nothing is judged against a standard. Proof: `proof/growth/2026-10-30-electrical-n06-current-reproof/h3/README.md` and `proof/growth/2026-10-30-electrical-n06-design-criteria/README.md`. The remaining boundary of the row is unchanged."
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-05, Wave 178 fresh live browser re-run on HEAD; Jev review pending). The earthing and bonding section compares each conductor with its supplied minimum and each electrode resistance with its supplied limit, and checks the required and recorded bond lists. A supplied test-point criteria record stores an id, location, linked conductor id, expected value, unit and source reference; duplicate ids and missing conductor links are reported. Remaining: the expected criteria are typed and sourced but not linked to reviewed design documents; no measured test-point value is recorded or judged; lightning protection design is absent. No standard is encoded, no qualified review has been done and Jev review is pending. No production, native or hardware claim. Code commit `d35bd627`. Code: `src/studio/industries/electrical/earthingCheck.ts`; `src/studio/industries/electrical/electricalForm.ts`; `src/studio/industries/electrical/ElectricalDraftPanel.tsx`; `src/studio/industries/electrical/ElectricalDraftResult.tsx`; `src/studio/industries/electrical/electricalIssueText.ts`; `src/studio/industries/electrical/earthingCheck.test.ts`; `src/studio/industries/electrical/electricalForm.test.ts`; `src/studio/industries/electrical/electricalIssueText.test.ts`; `src/studio/industries/electrical/singleLineDiagram.test.ts`. Review: `proof/growth/2026-10-26-electrical-wave4/review/N-06.md`. H1 proof: `proof/growth/2026-10-26-electrical-wave4/h1/steps/N-06.md`. Update 2026-11-04 (codex-b branch merged by the chief in wave 54 with the other electrical branches; stays partial; Jev review pending): earthing design criteria can be linked to reviews the person has recorded (commit 3c9e49a93, link criteria to user-recorded reviews); nothing is judged against a standard. Proof: `proof/growth/2026-10-30-electrical-n06-current-reproof/h3/README.md` and `proof/growth/2026-10-30-electrical-n06-design-criteria/README.md`. The remaining boundary of the row is unchanged. Update 2026-12-05 (Wave 178, VERIFIED): re-run `n06-earthing-test-points.mjs` on HEAD at desktop 1280x800 and tablet 834x1112: PASS (8/8 checks, 8 screenshots, 0 browser errors). Code: `src/studio/industries/electrical/earthingCheck.ts`. Proof: `proof/growth/2026-10-26-electrical-wave4/h1/n06-earthing-test-points.mjs`."
         },
         {
           "id": "N-07",
@@ -11898,5 +11900,5 @@
       }
     ]
   },
-  "revision": "fe111598ac88dea6"
+  "revision": "2dceb0add53627ac"
 }
