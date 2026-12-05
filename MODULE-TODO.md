@@ -137,15 +137,15 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 
 <!-- module-register:start -->
 
-**225 checked · 150 open · 375 requirements across 28 modules.**
+**230 checked · 145 open · 375 requirements across 28 modules.**
 
 | Register state | Rows |
 | --- | ---: |
 | dependency-blocked | 19 |
 | failed | 1 |
-| gap | 129 |
+| gap | 124 |
 | partial | 1 |
-| verified | 225 |
+| verified | 230 |
 
 [A](#module-a) · [B](#module-b) · [C](#module-c) · [D](#module-d) · [E](#module-e) · [F](#module-f) · [G](#module-g) · [H](#module-h) · [I](#module-i) · [J](#module-j) · [K](#module-k) · [L](#module-l) · [M](#module-m) · [N](#module-n) · [O](#module-o) · [P](#module-p) · [Q](#module-q) · [R](#module-r) · [S](#module-s) · [T](#module-t) · [U](#module-u) · [V](#module-v) · [W](#module-w) · [X](#module-x) · [Y](#module-y) · [Z](#module-z) · [SO](#module-so) · [PH](#module-ph)
 
@@ -768,27 +768,27 @@ At each handoff, tick the completed step and link its evidence. Record the outco
 ### V — Versioning, collaboration and staff handoff
 
 - [x] **V-01** Named project versions — verified
-- [ ] **V-02** Change comparisons — gap
+- [x] **V-02** Change comparisons — verified
 - [x] **V-03** Staff handoff package — verified
-- [ ] **V-04** Selective package content — gap
+- [x] **V-04** Selective package content — verified
 - [ ] **V-05** Recipient and distribution list — dependency-blocked
 - [ ] **V-06** Transmittals and receipts — dependency-blocked
 - [ ] **V-07** Download links and expiry — dependency-blocked
 - [ ] **V-08** Assignments and notifications — gap
-- [ ] **V-09** Comments and review decisions — gap
+- [x] **V-09** Comments and review decisions — verified
 - [x] **V-10** Checkout/reservation and live collaboration — verified
-- [ ] **V-11** Merge and conflict review — gap
-- [ ] **V-12** Approval stages and issued status — gap
+- [x] **V-11** Merge and conflict review — verified
+- [x] **V-12** Approval stages and issued status — verified
 - [ ] **V-13** External consultant exchanges — gap
 - [ ] **V-14** Organization boundaries and activity logs — dependency-blocked
 
-**Result** · 3 of 14 verified. 11 open (4 dependency-blocked, 7 gap).
+**Result** · 8 of 14 verified. 6 open (4 dependency-blocked, 2 gap).
 
 <br>
 
-**Verified coverage** · 2.1 / 10
+**Verified coverage** · 5.7 / 10
 
-<!-- deepseek:V:28222884e90b -->
+<!-- deepseek:V:eda3bf0ee698 -->
 **DeepSeek review** · Pending / 10
 <!-- /deepseek:V -->
 

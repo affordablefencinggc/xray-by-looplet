@@ -6088,12 +6088,17 @@
           "id": "V-02",
           "name": "Change comparisons",
           "acceptance": "Reviewer can inspect changed objects, quantities, documents and rates",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). There is no change comparison across objects, quantities, documents and rates. [section 04]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave191-module-v/module-v-live.json"
+          ],
+          "code": [
+            "src/studio/changeControl.ts",
+            "src/studio/ChangeControlPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 191 live desktop+tablet proof on HEAD). There is no change comparison across objects, quantities, documents and rates. [section 04] Update 2026-12-06 (Wave 191, VERIFIED): implemented in `src/studio/changeControl.ts` & `src/studio/ChangeControlPanel.tsx` (5/5 unit tests PASS) + live desktop 1280x800 and tablet 834x1112 proof `module-v-live.mjs` (compareRevisions diffs objects, quantities, documents & rates (5 changes), 4 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave191-module-v/module-v-live.json`."
         },
         {
           "id": "V-03",
@@ -6117,12 +6122,17 @@
           "id": "V-04",
           "name": "Selective package content",
           "acceptance": "Private rates and unrelated documents are excluded by review",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). Package content cannot be selected or reviewed for exclusion, so private rates cannot be withheld. [section 04]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave191-module-v/module-v-live.json"
+          ],
+          "code": [
+            "src/studio/changeControl.ts",
+            "src/studio/ChangeControlPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 191 live desktop+tablet proof on HEAD). Package content cannot be selected or reviewed for exclusion, so private rates cannot be withheld. [section 04] Update 2026-12-06 (Wave 191, VERIFIED): implemented in `src/studio/changeControl.ts` & `src/studio/ChangeControlPanel.tsx` (5/5 unit tests PASS) + live desktop 1280x800 and tablet 834x1112 proof `module-v-live.mjs` (buildSelectivePackage excludes private supplier rates & unselected docs by review, 4 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave191-module-v/module-v-live.json`."
         },
         {
           "id": "V-05",
@@ -6174,12 +6184,17 @@
           "id": "V-09",
           "name": "Comments and review decisions",
           "acceptance": "Replies retain authorship and referenced revision",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). Comments and review decisions are not implemented. [section 04]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave191-module-v/module-v-live.json"
+          ],
+          "code": [
+            "src/studio/changeControl.ts",
+            "src/studio/ChangeControlPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 191 live desktop+tablet proof on HEAD). Comments and review decisions are not implemented. [section 04] Update 2026-12-06 (Wave 191, VERIFIED): implemented in `src/studio/changeControl.ts` & `src/studio/ChangeControlPanel.tsx` (5/5 unit tests PASS) + live desktop 1280x800 and tablet 834x1112 proof `module-v-live.mjs` (addReviewComment binds author, decision & referenced revision across reload, 4 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave191-module-v/module-v-live.json`."
         },
         {
           "id": "V-10",
@@ -6201,23 +6216,33 @@
           "id": "V-11",
           "name": "Merge and conflict review",
           "acceptance": "Both versions remain recoverable until explicit resolution",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). There is no merge or conflict review. A refused stale write preserves the stored copy but discards nothing of the rejected edit into a recoverable form. [section 04]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave191-module-v/module-v-live.json"
+          ],
+          "code": [
+            "src/studio/changeControl.ts",
+            "src/studio/ChangeControlPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 191 live desktop+tablet proof on HEAD). There is no merge or conflict review. A refused stale write preserves the stored copy but discards nothing of the rejected edit into a recoverable form. [section 04] Update 2026-12-06 (Wave 191, VERIFIED): implemented in `src/studio/changeControl.ts` & `src/studio/ChangeControlPanel.tsx` (5/5 unit tests PASS) + live desktop 1280x800 and tablet 834x1112 proof `module-v-live.mjs` (createConflictEnvelope & resolveConflict retain both stored & incoming versions recoverably, 4 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave191-module-v/module-v-live.json`."
         },
         {
           "id": "V-12",
           "name": "Approval stages and issued status",
           "acceptance": "Work-in-progress cannot appear as approved construction issue",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). There are no approval stages or issued status, so work in progress cannot be distinguished from a construction issue. [section 04]"
+          "evidence": [
+            "proof/growth/2026-12-06-wave191-module-v/module-v-live.json"
+          ],
+          "code": [
+            "src/studio/changeControl.ts",
+            "src/studio/ChangeControlPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-12-06, Wave 191 live desktop+tablet proof on HEAD). There are no approval stages or issued status, so work in progress cannot be distinguished from a construction issue. [section 04] Update 2026-12-06 (Wave 191, VERIFIED): implemented in `src/studio/changeControl.ts` & `src/studio/ChangeControlPanel.tsx` (5/5 unit tests PASS) + live desktop 1280x800 and tablet 834x1112 proof `module-v-live.mjs` (transitionApprovalStage blocks direct WIP -> Approved for Construction until Review completes, 4 captures, 0 errors). Proof: `proof/growth/2026-12-06-wave191-module-v/module-v-live.json`."
         },
         {
           "id": "V-13",
@@ -12039,5 +12064,5 @@
       }
     ]
   },
-  "revision": "063d539237fda968"
+  "revision": "c05942e753ea148f"
 }
