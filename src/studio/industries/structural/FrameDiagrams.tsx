@@ -7,7 +7,7 @@ export interface FrameDiagramsProps {
 }
 
 /**
- * Precision Structural Engineering Diagrams (S-04):
+ * Precision Structural Engineering Calculation Diagrams (S-04) on crisp architectural sheet:
  * - Panel 1: Cantilever Deflected Shape (1st-Order Euler-Bernoulli cubic vs 2nd-Order P-Delta amplified)
  * - Panel 2: Shear Force Diagram V(x)
  * - Panel 3: Bending Moment Diagram M1(x) vs M2(x) P-Delta envelope
@@ -29,13 +29,13 @@ export function FrameDiagrams({ result, heightM, axialLoadKn }: FrameDiagramsPro
 
   // Normalized deflection curves: y(xi) = 0.5 * xi^2 * (3 - xi) where xi = z / L in [0, 1]
   const maxDisp = Math.max(Math.abs(d2), Math.abs(d1), 0.001);
-  const dispScaleX = 64 / maxDisp; // max 64px lateral deflection on diagram
+  const dispScaleX = 64 / maxDisp;
   const colX = 110;
 
   const curvePoints = (tipDispMm: number) => {
     const pts: string[] = [];
     for (let i = 0; i <= samples; i++) {
-      const xi = i / samples; // 0 at base, 1 at top
+      const xi = i / samples;
       const shape = 0.5 * xi * xi * (3 - xi);
       const x = colX + tipDispMm * shape * dispScaleX;
       const y = botY - xi * spanY;
@@ -44,9 +44,7 @@ export function FrameDiagrams({ result, heightM, axialLoadKn }: FrameDiagramsPro
     return pts.join(" ");
   };
 
-  // Bending moment curves:
-  // M1(xi) = H * L * (1 - xi)
-  // M2(xi) = M1(xi) + P * (delta2_tip - delta2(xi))
+  // Bending moment curves
   const bmdBaseX = 478;
   const maxMom = Math.max(Math.abs(M2), Math.abs(M1), 0.001);
   const momScaleX = 110 / maxMom;
@@ -87,9 +85,9 @@ export function FrameDiagrams({ result, heightM, axialLoadKn }: FrameDiagramsPro
         marginTop: "12px",
         marginBottom: "12px",
         borderRadius: "10px",
-        border: "1px solid var(--color-line, #cbd5e1)",
-        background: "#0f172a",
-        color: "#f1f5f9",
+        border: "1px solid var(--color-line, #d4cbb8)",
+        background: "#ffffff",
+        color: "#1c1812",
         overflow: "hidden",
       }}
     >
@@ -100,51 +98,56 @@ export function FrameDiagrams({ result, heightM, axialLoadKn }: FrameDiagramsPro
           justifyContent: "space-between",
           alignItems: "center",
           gap: "8px",
-          padding: "8px 12px",
-          background: "#1e293b",
-          borderBottom: "1px solid #334155",
-          fontSize: "12px",
+          padding: "7px 12px",
+          background: "#faf8f3",
+          borderBottom: "1px solid #d4cbb8",
+          fontSize: "11.5px",
         }}
       >
-        <strong style={{ color: "#f8fafc" }}>
-          {result.memberId} — Deflected Shape, Shear Force (SFD) &amp; Bending Moment (BMD)
+        <strong style={{ color: "#1c1812" }}>
+          {result.memberId} — Structural Engineering Diagrams (Deflected Shape, SFD &amp; BMD)
         </strong>
-        <span style={{ fontSize: "11px", color: "#94a3b8" }}>
-          Stability P / P_cr: <b style={{ color: ratioPct > 50 ? "#f59e0b" : "#34d399" }}>{ratioPct.toFixed(2)}%</b> · B₂ ={" "}
-          <b style={{ color: "#38bdf8" }}>{result.amplificationFactor.toFixed(4)}</b>
+        <span style={{ fontSize: "11px", color: "#6b6256" }}>
+          Stability P / P_cr: <b style={{ color: ratioPct > 50 ? "#b45309" : "#0f766e" }}>{ratioPct.toFixed(2)}%</b> · B₂ ={" "}
+          <b style={{ color: "#075985" }}>{result.amplificationFactor.toFixed(4)}</b>
         </span>
       </div>
 
       <svg
-        viewBox="0 0 660 288"
+        viewBox="0 0 660 304"
         style={{ width: "100%", height: "auto", display: "block" }}
         aria-label="Structural deflected shape, shear force diagram, and bending moment diagram"
       >
         <defs>
           <pattern id="fixed-base-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="8" stroke="#64748b" strokeWidth="1.5" />
+            <rect width="8" height="8" fill="#e7e1d4" />
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#6b6256" strokeWidth="1.2" />
           </pattern>
-          <pattern id="sfd-hatch" width="6" height="6" patternUnits="userSpaceOnUse">
-            <line x1="0" y1="3" x2="6" y2="3" stroke="#06b6d4" strokeOpacity="0.35" strokeWidth="1" />
+          <pattern id="sfd-hatch" width="7" height="7" patternUnits="userSpaceOnUse">
+            <rect width="7" height="7" fill="#f0fdfa" />
+            <line x1="0" y1="3.5" x2="7" y2="3.5" stroke="#0f766e" strokeOpacity="0.32" strokeWidth="1" />
           </pattern>
-          <pattern id="bmd-hatch" width="6" height="6" patternUnits="userSpaceOnUse">
-            <line x1="0" y1="3" x2="6" y2="3" stroke="#f59e0b" strokeOpacity="0.35" strokeWidth="1" />
+          <pattern id="bmd-hatch" width="7" height="7" patternUnits="userSpaceOnUse">
+            <rect width="7" height="7" fill="#fef3c7" />
+            <line x1="0" y1="3.5" x2="7" y2="3.5" stroke="#b45309" strokeOpacity="0.32" strokeWidth="1" />
           </pattern>
-          <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+          <marker id="arrow-steel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#075985" />
           </marker>
-          <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+          <marker id="arrow-crimson" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c" />
           </marker>
         </defs>
 
-        {/* Subtle engineering grid */}
+        <rect x="6" y="6" width="648" height="270" fill="none" stroke="#e7e1d4" strokeWidth="1" />
+
+        {/* Subtle warm drafting elevation grid */}
         {[0, 0.25, 0.5, 0.75, 1].map((frac, idx) => {
           const y = botY - frac * spanY;
           return (
             <g key={idx}>
-              <line x1="42" y1={y} x2="640" y2={y} stroke="#1e293b" strokeWidth="1" />
-              <text x="36" y={y + 3} fill="#94a3b8" fontSize="9.5" textAnchor="end">
+              <line x1="42" y1={y} x2="640" y2={y} stroke="#ebe4d4" strokeWidth="1" />
+              <text x="36" y={y + 3} fill="#6b6256" fontSize="9.5" textAnchor="end">
                 {(frac * L).toFixed(1)}m
               </text>
             </g>
@@ -152,29 +155,29 @@ export function FrameDiagrams({ result, heightM, axialLoadKn }: FrameDiagramsPro
         })}
 
         {/* === PANEL 1: DEFLECTED SHAPE (1ST VS 2ND ORDER P-DELTA) === */}
-        <text x="132" y="20" fill="#e2e8f0" fontSize="11" fontWeight="700" textAnchor="middle">
+        <text x="132" y="22" fill="#1c1812" fontSize="11" fontWeight="700" textAnchor="middle">
           1. Deflected Shape (P-Δ)
         </text>
         {/* Fixed support concrete block */}
-        <rect x={colX - 30} y={botY} width="60" height="14" fill="url(#fixed-base-hatch)" stroke="#94a3b8" strokeWidth="1.2" />
-        <line x1={colX - 34} y1={botY} x2={colX + 34} y2={botY} stroke="#cbd5e1" strokeWidth="2" />
+        <rect x={colX - 30} y={botY} width="60" height="14" fill="url(#fixed-base-hatch)" stroke="#475569" strokeWidth="1.2" />
+        <line x1={colX - 34} y1={botY} x2={colX + 34} y2={botY} stroke="#1c1812" strokeWidth="2" />
 
         {/* Undeformed column centerline */}
-        <line x1={colX} y1={topY} x2={colX} y2={botY} stroke="#475569" strokeWidth="1.5" strokeDasharray="4 4" />
+        <line x1={colX} y1={topY} x2={colX} y2={botY} stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="4 4" />
 
         {/* 1st-order deflected curve */}
         <polyline
           points={curvePoints(d1)}
           fill="none"
-          stroke="#38bdf8"
-          strokeWidth="2.2"
+          stroke="#075985"
+          strokeWidth="2"
           strokeDasharray="5 3"
         />
         {/* 2nd-order P-Delta deflected curve */}
         <polyline
           points={curvePoints(d2)}
           fill="none"
-          stroke="#f59e0b"
+          stroke="#b45309"
           strokeWidth="3"
         />
 
@@ -184,11 +187,11 @@ export function FrameDiagrams({ result, heightM, axialLoadKn }: FrameDiagramsPro
           y1={topY}
           x2={colX - 6}
           y2={topY}
-          stroke="#38bdf8"
+          stroke="#075985"
           strokeWidth="2.2"
-          markerEnd="url(#arrow-cyan)"
+          markerEnd="url(#arrow-steel)"
         />
-        <text x={colX - 44} y={topY - 6} fill="#38bdf8" fontSize="9.5" fontWeight="600">
+        <text x={colX - 44} y={topY - 6} fill="#075985" fontSize="9.5" fontWeight="700">
           H = {H} kN
         </text>
 
@@ -198,26 +201,26 @@ export function FrameDiagrams({ result, heightM, axialLoadKn }: FrameDiagramsPro
           y1={topY - 28}
           x2={colX + d2 * dispScaleX}
           y2={topY - 4}
-          stroke="#fb7185"
+          stroke="#b91c1c"
           strokeWidth="2.2"
-          markerEnd="url(#arrow-rose)"
+          markerEnd="url(#arrow-crimson)"
         />
-        <text x={colX + d2 * dispScaleX + 6} y={topY - 18} fill="#fb7185" fontSize="9.5" fontWeight="600">
+        <text x={colX + d2 * dispScaleX + 6} y={topY - 18} fill="#b91c1c" fontSize="9.5" fontWeight="700">
           P = {axialLoadKn} kN
         </text>
 
         {/* Tip node dots & displacement callouts */}
-        <circle cx={colX + d1 * dispScaleX} cy={topY} r="3.2" fill="#38bdf8" />
-        <circle cx={colX + d2 * dispScaleX} cy={topY} r="4" fill="#f59e0b" stroke="#0f172a" strokeWidth="1.2" />
-        <text x={colX + d2 * dispScaleX + 8} y={topY + 14} fill="#fbbf24" fontSize="9.5" fontWeight="700">
+        <circle cx={colX + d1 * dispScaleX} cy={topY} r="3.2" fill="#075985" />
+        <circle cx={colX + d2 * dispScaleX} cy={topY} r="4" fill="#b45309" stroke="#ffffff" strokeWidth="1.2" />
+        <text x={colX + d2 * dispScaleX + 8} y={topY + 14} fill="#92400e" fontSize="9.5" fontWeight="700">
           δ₂ = {d2.toFixed(2)} mm
         </text>
-        <text x={colX + d2 * dispScaleX + 8} y={topY + 27} fill="#38bdf8" fontSize="9">
+        <text x={colX + d2 * dispScaleX + 8} y={topY + 27} fill="#075985" fontSize="9" fontWeight="600">
           δ₁ = {d1.toFixed(2)} mm
         </text>
 
         {/* === PANEL 2: SHEAR FORCE DIAGRAM V(x) === */}
-        <text x={sfdBaseX + 34} y="20" fill="#e2e8f0" fontSize="11" fontWeight="700" textAnchor="middle">
+        <text x={sfdBaseX + 34} y="22" fill="#1c1812" fontSize="11" fontWeight="700" textAnchor="middle">
           2. Shear Force V(x)
         </text>
         <rect
@@ -226,46 +229,60 @@ export function FrameDiagrams({ result, heightM, axialLoadKn }: FrameDiagramsPro
           width={Math.abs(sfdWidth)}
           height={spanY}
           fill="url(#sfd-hatch)"
-          stroke="#06b6d4"
+          stroke="#0f766e"
           strokeWidth="2"
         />
-        <line x1={sfdBaseX} y1={topY - 8} x2={sfdBaseX} y2={botY + 10} stroke="#94a3b8" strokeWidth="1.5" />
-        <text x={sfdBaseX + sfdWidth / 2} y={(topY + botY) / 2} fill="#22d3ee" fontSize="11" fontWeight="700" textAnchor="middle">
+        <line x1={sfdBaseX} y1={topY - 8} x2={sfdBaseX} y2={botY + 10} stroke="#1c1812" strokeWidth="1.6" />
+        <text
+          x={sfdBaseX + sfdWidth / 2}
+          y={(topY + botY) / 2}
+          fill="#0f766e"
+          fontSize="11"
+          fontWeight="700"
+          textAnchor="middle"
+          style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}
+        >
           +{H.toFixed(1)} kN
         </text>
-        <text x={sfdBaseX + sfdWidth + 6} y={botY - 4} fill="#94a3b8" fontSize="9">
+        <text x={sfdBaseX + sfdWidth + 6} y={botY - 4} fill="#475569" fontSize="9" fontWeight="600">
           V_base = {H.toFixed(1)} kN
         </text>
 
         {/* === PANEL 3: BENDING MOMENT DIAGRAM M1(x) vs M2(x) === */}
-        <text x={bmdBaseX + 56} y="20" fill="#e2e8f0" fontSize="11" fontWeight="700" textAnchor="middle">
+        <text x={bmdBaseX + 56} y="22" fill="#1c1812" fontSize="11" fontWeight="700" textAnchor="middle">
           3. Bending Moment M(x)
         </text>
-        {/* M2 P-Delta amplified envelope */}
-        <polygon points={bmd2Poly} fill="url(#bmd-hatch)" stroke="#f59e0b" strokeWidth="2.2" />
-        {/* M1 1st-order linear envelope */}
-        <polygon points={bmd1Poly} fill="rgba(56, 189, 248, 0.16)" stroke="#38bdf8" strokeWidth="1.6" strokeDasharray="4 3" />
-        <line x1={bmdBaseX} y1={topY - 8} x2={bmdBaseX} y2={botY + 10} stroke="#94a3b8" strokeWidth="1.5" />
+        <polygon points={bmd2Poly} fill="url(#bmd-hatch)" stroke="#b45309" strokeWidth="2.2" />
+        <polygon points={bmd1Poly} fill="rgba(7, 89, 133, 0.1)" stroke="#075985" strokeWidth="1.6" strokeDasharray="4 3" />
+        <line x1={bmdBaseX} y1={topY - 8} x2={bmdBaseX} y2={botY + 10} stroke="#1c1812" strokeWidth="1.6" />
 
-        <text x={bmdBaseX + 6} y={topY + 10} fill="#94a3b8" fontSize="9">
+        <text
+          x={bmdBaseX + 10}
+          y={topY + 4}
+          fill="#6b6256"
+          fontSize="9"
+          fontWeight="600"
+          style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}
+        >
           0 kN·m
         </text>
-        <text x={bmdBaseX + M2 * momScaleX} y={botY + 16} fill="#fbbf24" fontSize="10" fontWeight="700" textAnchor="end">
+        <text x={bmdBaseX + M2 * momScaleX} y={botY + 15} fill="#92400e" fontSize="10" fontWeight="700" textAnchor="end">
           M₂ = {M2.toFixed(2)} kN·m
         </text>
-        <text x={bmdBaseX + M1 * momScaleX} y={botY + 29} fill="#38bdf8" fontSize="9" textAnchor="end">
+        <text x={bmdBaseX + M1 * momScaleX} y={botY + 27} fill="#075985" fontSize="9" fontWeight="600" textAnchor="end">
           M₁ = {M1.toFixed(2)} kN·m
         </text>
 
-        {/* Footer Legend */}
-        <g transform="translate(24, 272)">
-          <line x1="0" y1="0" x2="18" y2="0" stroke="#38bdf8" strokeWidth="2" strokeDasharray="4 2" />
-          <text x="24" y="3" fill="#cbd5e1" fontSize="9.5">1st-Order Linear (δ₁, M₁)</text>
-          <line x1="175" y1="0" x2="193" y2="0" stroke="#f59e0b" strokeWidth="2.5" />
-          <text x="199" y="3" fill="#cbd5e1" fontSize="9.5">2nd-Order P-Delta (δ₂, M₂)</text>
-          <rect x="360" y="-5" width="12" height="10" fill="url(#sfd-hatch)" stroke="#06b6d4" />
-          <text x="378" y="3" fill="#cbd5e1" fontSize="9.5">Shear V(x)</text>
-          <text x="458" y="3" fill="#94a3b8" fontSize="9.5">P_cr = {result.eulerCriticalLoadKn.toFixed(1)} kN</text>
+        {/* Footer Legend Strip */}
+        <rect x="0" y="278" width="660" height="26" fill="#f2ede3" />
+        <g transform="translate(24, 294)">
+          <line x1="0" y1="-3" x2="18" y2="-3" stroke="#075985" strokeWidth="2" strokeDasharray="4 2" />
+          <text x="24" y="0" fill="#1c1812" fontSize="9.5" fontWeight="600">1st-Order Linear (δ₁, M₁)</text>
+          <line x1="175" y1="-3" x2="193" y2="-3" stroke="#b45309" strokeWidth="2.5" />
+          <text x="199" y="0" fill="#1c1812" fontSize="9.5" fontWeight="600">2nd-Order P-Delta (δ₂, M₂)</text>
+          <rect x="360" y="-8" width="12" height="10" fill="url(#sfd-hatch)" stroke="#0f766e" />
+          <text x="378" y="0" fill="#1c1812" fontSize="9.5" fontWeight="600">Shear V(x)</text>
+          <text x="458" y="0" fill="#6b6256" fontSize="9.5" fontWeight="600">P_cr = {result.eulerCriticalLoadKn.toFixed(1)} kN</text>
         </g>
       </svg>
     </div>

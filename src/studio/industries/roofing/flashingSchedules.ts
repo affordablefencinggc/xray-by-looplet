@@ -194,7 +194,7 @@ export const SUBSTRATE_SCREW_MAP: Record<
     costPerBox: 138.0,
   },
   "steel-battens": {
-    desc: "12-14 x 20mm AutoTek Hex Head Self-Drilling with Neo Washer (0.75-1.5mm BMT)",
+    desc: "12-14 x 20mm AutoTek Hex Head Self-Drilling with EPDM Neo Washer (BlueScope 40mm Steel Top-Hat, 0.48-0.75mm BMT G550)",
     code: "TEK-12-20-C4",
     boxSize: 1000,
     costPerBox: 108.0,
@@ -494,6 +494,89 @@ export function exportRoofingPackageToCsv(pkg: RoofingDeliverablePackage): strin
   lines.push(`CRYPTOGRAPHIC VERIFICATION SEAL: ${pkg.deliveryRecord.contentSha256}`);
 
   return lines.join("\n");
+}
+
+/** Maximum permissible roof batten span (mm) for standard Australian Colorbond roof sheeting. */
+export const MAX_COLORBOND_BATTEN_SPAN_MM = 900;
+
+export interface TopHatBattenSchedule {
+  readonly battenProfile: "bluescope-tophat-40mm" | "timber-batten";
+  readonly profileLabel: string;
+  readonly battenSpacingMm: number;
+  readonly rafterSpacingMm: number;
+  readonly stockLengthM: number;
+  readonly netLinealM: number;
+  readonly orderLinealM: number;
+  readonly stockLengthsRequired: number;
+  readonly battenToRafterScrewCode: string;
+  readonly battenToRafterScrewDesc: string;
+  readonly battenToRafterScrewCount: number;
+}
+
+/**
+ * Deterministic Australian roof batten & batten-to-rafter fixing schedule.
+ * Enforces the 900 mm maximum batten span limit for Colorbond roof sheeting.
+ * Default Australian residential practice: BlueScope 40mm G550 steel top-hat battens
+ * (0.48-0.55mm BMT) fixed over timber trusses/rafters using 2 x 12-11 x 40mm Type 17
+ * flange screws per crossing.
+ */
+export function calculateTopHatBattenSchedule(
+  trueSlopeAreaM2: number,
+  options: {
+    battenSpacingMm?: number;
+    rafterSpacingMm?: number;
+    stockLengthM?: number;
+    battenProfile?: "bluescope-tophat-40mm" | "timber-batten";
+  } = {},
+): TopHatBattenSchedule {
+  if (!Number.isFinite(trueSlopeAreaM2) || trueSlopeAreaM2 <= 0) {
+    throw new RangeError("trueSlopeAreaM2 must be a positive finite number");
+  }
+  const battenSpacingMm = options.battenSpacingMm ?? MAX_COLORBOND_BATTEN_SPAN_MM;
+  if (!Number.isFinite(battenSpacingMm) || battenSpacingMm < 300 || battenSpacingMm > MAX_COLORBOND_BATTEN_SPAN_MM) {
+    throw new RangeError(
+      `Colorbond roof sheeting batten spacing (${battenSpacingMm} mm) must be between 300 mm and ${MAX_COLORBOND_BATTEN_SPAN_MM} mm max.`,
+    );
+  }
+  const rafterSpacingMm = options.rafterSpacingMm ?? 600;
+  if (!Number.isFinite(rafterSpacingMm) || rafterSpacingMm < 300 || rafterSpacingMm > 1200) {
+    throw new RangeError("rafterSpacingMm must be between 300 mm and 1200 mm");
+  }
+  const stockLengthM = options.stockLengthM ?? 6.1;
+  const battenProfile = options.battenProfile ?? "bluescope-tophat-40mm";
+
+  const spacingM = battenSpacingMm / 1000;
+  // Base lineal run from sloped roof area / batten spacing + ridge & eave starter rows (~12% geometric allowance)
+  const netLinealM = round2((trueSlopeAreaM2 / spacingM) * 1.12);
+  // 10% lap, mitre & cut waste allowance
+  const orderLinealM = round2(netLinealM * 1.1);
+  const stockLengthsRequired = Math.max(1, Math.ceil(orderLinealM / stockLengthM));
+
+  // Rafter crossings along every batten run: 2 flange screws per crossing for steel top-hat (one per flange)
+  const crossings = Math.ceil(netLinealM / (rafterSpacingMm / 1000));
+  const screwsPerCrossing = battenProfile === "bluescope-tophat-40mm" ? 2 : 1;
+  const battenToRafterScrewCount = Math.ceil(crossings * screwsPerCrossing * 1.05); // +5% spares
+
+  return {
+    battenProfile,
+    profileLabel:
+      battenProfile === "bluescope-tophat-40mm"
+        ? "BlueScope ZINCALUME 40mm Steel Top-Hat (TS40048/55 G550)"
+        : "MGP10 Treated Pine Roof Batten (70x35mm)",
+    battenSpacingMm,
+    rafterSpacingMm,
+    stockLengthM,
+    netLinealM,
+    orderLinealM,
+    stockLengthsRequired,
+    battenToRafterScrewCode:
+      battenProfile === "bluescope-tophat-40mm" ? "T17-12-40-HEX" : "T17-14-75-BUGLE",
+    battenToRafterScrewDesc:
+      battenProfile === "bluescope-tophat-40mm"
+        ? "2 × 12-11 × 40mm Type 17 Hex Head Flange Screws per rafter/truss crossing"
+        : "14g × 75mm Type 17 Bugle Batten Screw per rafter/truss crossing",
+    battenToRafterScrewCount,
+  };
 }
 
 function round2(n: number): number {

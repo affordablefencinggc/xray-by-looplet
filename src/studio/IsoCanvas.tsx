@@ -127,8 +127,8 @@ export function IsoCanvas() {
         return { az: s.az, el: s.el, dist: s.dist };
       },
       getClear() {
-        const navy = useStudio.getState().skin === "navy";
-        return navy ? [0.02, 0.043, 0.078, 1] : [0.949, 0.929, 0.89, 1];
+        const dark = useStudio.getState().skin === "navy";
+        return dark ? [0.133, 0.133, 0.133, 1] : [0.949, 0.929, 0.89, 1];
       },
     });
 

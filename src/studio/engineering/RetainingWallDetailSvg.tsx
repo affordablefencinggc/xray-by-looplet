@@ -263,7 +263,14 @@ export function RetainingWallDetailSvg({
           strokeWidth="1.3"
           strokeDasharray="5 4"
         />
-        <text x={wedgeTopX - 4} y={stemTopY + 34} fill="#92400e" fontSize="8.5" fontWeight="600" textAnchor="end">
+        <text
+          x={wedgeTopX + 8}
+          y={stemTopY + 26}
+          fill="#92400e"
+          fontSize="8.5"
+          fontWeight="700"
+          style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3.5px" }}
+        >
           Active Soil Wedge (φ = 30°)
         </text>
 
@@ -271,14 +278,14 @@ export function RetainingWallDetailSvg({
         {/* Top RL */}
         <polygon points={`${stemRightX + 46},${stemTopY} ${stemRightX + 41},${stemTopY - 8} ${stemRightX + 51},${stemTopY - 8}`} fill="#0f172a" />
         <line x1={stemRightX + 4} y1={stemTopY} x2={stemRightX + 135} y2={stemTopY} stroke="#0f172a" strokeWidth="0.8" />
-        <text x={stemRightX + 55} y={stemTopY - 4} fill="#0f172a" fontSize="9.5" fontWeight="700">
+        <text x={stemRightX + 55} y={stemTopY - 4} fill="#0f172a" fontSize="9.5" fontWeight="700" style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}>
           Top {topElevationM.toFixed(2)} m AHD
         </text>
 
         {/* Base RL */}
         <polygon points={`${footRightX + 24},${footingTopY} ${footRightX + 19},${footingTopY - 8} ${footRightX + 29},${footingTopY - 8}`} fill="#0f172a" />
         <line x1={footRightX + 4} y1={footingTopY} x2={footRightX + 115} y2={footingTopY} stroke="#0f172a" strokeWidth="0.8" />
-        <text x={footRightX + 33} y={footingTopY - 4} fill="#0f172a" fontSize="9.5" fontWeight="700">
+        <text x={footRightX + 33} y={footingTopY - 4} fill="#0f172a" fontSize="9.5" fontWeight="700" style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}>
           Base {baseElevationM.toFixed(2)} m AHD
         </text>
 
@@ -290,14 +297,36 @@ export function RetainingWallDetailSvg({
           H = {retainedHeightM.toFixed(2)}m
         </text>
 
-        {/* Callouts */}
-        <text x={stemRightX + drainW + 6} y={footingTopY - 26} fill="#1d4ed8" fontSize="8.5" fontWeight="600">
+        {/* Callouts with crisp white halos so labels never clash with hatching */}
+        <text
+          x={stemRightX + drainW + 8}
+          y={footingTopY - 30}
+          fill="#1d4ed8"
+          fontSize="8.5"
+          fontWeight="700"
+          style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3.5px" }}
+        >
           20mm Drainage Gravel + Ø100 Ag-Pipe
         </text>
-        <text x={lowGroundX + 4} y={lowGroundY - 12} fill="#0369a1" fontSize="8.5" fontWeight="600">
+        <text
+          x={lowGroundX + 4}
+          y={lowGroundY - 12}
+          fill="#0369a1"
+          fontSize="8.5"
+          fontWeight="700"
+          style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}
+        >
           Weephole
         </text>
-        <text x={(footLeftX + footRightX) / 2} y={footingBotY + 26} fill="#334155" fontSize="8.5" fontWeight="600" textAnchor="middle">
+        <text
+          x={(footLeftX + footRightX) / 2}
+          y={footingBotY + 26}
+          fill="#334155"
+          fontSize="8.5"
+          fontWeight="700"
+          textAnchor="middle"
+          style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}
+        >
           RC Footing + Shear Key ({footingWidthM.toFixed(2)}m × {footingDepthM.toFixed(2)}m) · N16 Rebar Cage
         </text>
 

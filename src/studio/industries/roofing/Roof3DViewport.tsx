@@ -4,6 +4,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { Point2D, Point3D, Roof3DFace, RoofTakeoffSummary } from "./roofGeometry.ts";
 
 export type Roof3DMode = "solid" | "framing" | "wireframe" | "exploded";
+export type RoofBattenType = "bluescope-tophat-40mm" | "timber-batten";
 
 export interface Roof3DViewportProps {
   takeoff: RoofTakeoffSummary;
@@ -11,6 +12,12 @@ export interface Roof3DViewportProps {
   onSelectFace?: (faceId: string | null) => void;
   height?: number;
   initialMode?: Roof3DMode;
+  battenType?: RoofBattenType;
+  battenSpacingMm?: number;
+  eavesOverhangMm?: number;
+  onBattenTypeChange?: (next: RoofBattenType) => void;
+  onBattenSpacingChange?: (nextMm: number) => void;
+  onEavesOverhangChange?: (nextMm: number) => void;
   title?: string;
 }
 
@@ -109,6 +116,56 @@ function createMemberMesh(
   return mesh;
 }
 
+/**
+ * Build a true extruded BlueScope 40mm Steel Top-Hat (Ω-profile) roof batten
+ * seated flush on the sloped timber rafters with its flat crest supporting the sheeting.
+ */
+function createTopHatBattenMesh(
+  a: THREE.Vector3,
+  b: THREE.Vector3,
+  slopeNormalWorld: THREE.Vector3,
+  material: THREE.Material
+): THREE.Mesh | null {
+  const axisZ = new THREE.Vector3().subVectors(b, a);
+  const length = axisZ.length();
+  if (length < 0.04) return null;
+  axisZ.normalize();
+
+  // True Ω top-hat cross-section (76mm overall flange width × 40mm height, slight visual gauge for crisp WebGL framing)
+  const shape = new THREE.Shape();
+  const fw = 0.042; // half outer flange width
+  const bw = 0.025; // half inner web base width
+  const cw = 0.017; // half top crest width
+  const h = 0.042;  // 40mm Topspan profile height
+  const t = 0.006;  // visible steel flange/web gauge in 3D
+
+  shape.moveTo(-fw, 0);
+  shape.lineTo(-bw, 0);
+  shape.lineTo(-cw, h);
+  shape.lineTo(cw, h);
+  shape.lineTo(bw, 0);
+  shape.lineTo(fw, 0);
+  shape.lineTo(fw, t);
+  shape.lineTo(bw + t * 0.6, t);
+  shape.lineTo(cw + t * 0.5, h + t);
+  shape.lineTo(-cw - t * 0.5, h + t);
+  shape.lineTo(-bw - t * 0.6, t);
+  shape.lineTo(-fw, t);
+  shape.closePath();
+
+  const geom = new THREE.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false });
+  const mesh = new THREE.Mesh(geom, material);
+  mesh.position.copy(a);
+
+  // Build orthonormal frame: Z = batten run (a -> b), Y = slope normal (up out of roof plane), X = Y × Z
+  const axisY = slopeNormalWorld.clone().normalize();
+  const axisX = new THREE.Vector3().crossVectors(axisY, axisZ).normalize();
+  const correctedY = new THREE.Vector3().crossVectors(axisZ, axisX).normalize();
+  const basis = new THREE.Matrix4().makeBasis(axisX, correctedY, axisZ);
+  mesh.quaternion.setFromRotationMatrix(basis);
+  return mesh;
+}
+
 /** Build a triangulated 3D mesh for any planar (convex or non-convex) roof face. */
 function createRoofFaceGeometry(face: Roof3DFace, normalOffsetM: number): THREE.BufferGeometry {
   const pts2 = face.unfolded2D.vertices2D.map(([u, v]) => new THREE.Vector2(u, v));
@@ -129,12 +186,35 @@ function createRoofFaceGeometry(face: Roof3DFace, normalOffsetM: number): THREE.
   return geom;
 }
 
+/** Intersect two 2D lines defined by point + direction; fallback to midpoint if nearly parallel. */
+function intersectLines2D(
+  p1: [number, number],
+  d1: [number, number],
+  p2: [number, number],
+  d2: [number, number]
+): [number, number] {
+  const det = d1[0] * d2[1] - d1[1] * d2[0];
+  if (Math.abs(det) < 1e-6) {
+    return [(p1[0] + p2[0]) * 0.5, (p1[1] + p2[1]) * 0.5];
+  }
+  const dx = p2[0] - p1[0];
+  const dy = p2[1] - p1[1];
+  const t = (dx * d2[1] - dy * d2[0]) / det;
+  return [p1[0] + t * d1[0], p1[1] + t * d1[1]];
+}
+
 export function Roof3DViewport({
   takeoff,
   selectedFaceId = null,
   onSelectFace,
   height = 460,
   initialMode = "framing",
+  battenType: controlledBattenType,
+  battenSpacingMm: controlledBattenSpacingMm,
+  eavesOverhangMm: controlledEavesOverhangMm,
+  onBattenTypeChange,
+  onBattenSpacingChange,
+  onEavesOverhangChange,
   title = "Interactive Three.js 3D Roof Structural & Cladding Model",
 }: Roof3DViewportProps) {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -148,7 +228,28 @@ export function Roof3DViewport({
   const [mode, setMode] = useState<Roof3DMode>(initialMode);
   const [showRafters, setShowRafters] = useState(true);
   const [showBattens, setShowBattens] = useState(true);
+  const [localBattenType, setLocalBattenType] = useState<RoofBattenType>("bluescope-tophat-40mm");
+  const [localBattenSpacingMm, setLocalBattenSpacingMm] = useState<number>(900);
+  const [localEavesOverhangMm, setLocalEavesOverhangMm] = useState<number>(450);
   const [webglError, setWebglError] = useState<string | null>(null);
+
+  const battenType = controlledBattenType ?? localBattenType;
+  const battenSpacingMm = Math.min(900, Math.max(450, controlledBattenSpacingMm ?? localBattenSpacingMm));
+  const eavesOverhangMm = Math.min(1200, Math.max(450, controlledEavesOverhangMm ?? localEavesOverhangMm));
+  const setBattenType = (next: RoofBattenType) => {
+    setLocalBattenType(next);
+    onBattenTypeChange?.(next);
+  };
+  const setBattenSpacing = (nextMm: number) => {
+    const clamped = Math.min(900, Math.max(450, nextMm));
+    setLocalBattenSpacingMm(clamped);
+    onBattenSpacingChange?.(clamped);
+  };
+  const setEavesOverhang = (nextMm: number) => {
+    const clamped = Math.min(1200, Math.max(450, nextMm));
+    setLocalEavesOverhangMm(clamped);
+    onEavesOverhangChange?.(clamped);
+  };
 
   const setCameraPreset = (preset: "iso" | "plan" | "front") => {
     const cam = cameraRef.current;
@@ -192,7 +293,7 @@ export function Roof3DViewport({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(mode === "wireframe" ? 0x0f172a : 0xeef1f5);
+    scene.background = new THREE.Color(0xeeeee8);
 
     const camera = new THREE.PerspectiveCamera(40, width / h, 0.1, 400);
     cameraRef.current = camera;
@@ -219,13 +320,8 @@ export function Roof3DViewport({
     rim.position.set(-14, 10, -16);
     scene.add(rim);
 
-    // Architectural metric grid & ground plane
-    const grid = new THREE.GridHelper(
-      36,
-      36,
-      mode === "wireframe" ? 0x334155 : 0x94a3b8,
-      mode === "wireframe" ? 0x1e293b : 0xcbd5e1
-    );
+    // Architectural metric grid & ground plane (warm drafting linen — zero dark-navy)
+    const grid = new THREE.GridHelper(36, 36, 0xb8afa0, 0xd8d2c7);
     grid.position.y = 0;
     scene.add(grid);
 
@@ -246,36 +342,106 @@ export function Roof3DViewport({
     const framingOffsetY = mode === "exploded" ? 0.75 : 0;
     const sheetingOffsetY = mode === "exploded" ? 2.15 : 0;
 
-    // 1. Building Wall Envelope underneath eaves (inferred from eave perimeter edges)
+    // 1. Building Wall Envelope recessed INWARD by exact eavesOverhangM (450mm+ Australian truss overhang!)
     const wallGroup = new THREE.Group();
     const eaveEdges = takeoff.edges.filter((e) => e.kind === "eave");
+    const overhangM = eavesOverhangMm / 1000;
+    const faceById = new Map(takeoff.faces.map((f) => [f.id, f]));
+
     const wallMat = new THREE.MeshStandardMaterial({
       color: mode === "wireframe" ? 0x334155 : 0xf4f0e8,
       roughness: 0.85,
       metalness: 0.05,
       transparent: true,
-      opacity: mode === "wireframe" ? 0.16 : 0.78,
+      opacity: mode === "wireframe" ? 0.16 : 0.82,
       side: THREE.DoubleSide,
     });
     const wallEdgeMat = new THREE.LineBasicMaterial({
-      color: mode === "wireframe" ? 0x475569 : 0x94a3b8,
+      color: mode === "wireframe" ? 0x475569 : 0x64748b,
       transparent: true,
-      opacity: mode === "wireframe" ? 0.5 : 0.65,
+      opacity: mode === "wireframe" ? 0.55 : 0.72,
     });
     const plateMat = new THREE.MeshStandardMaterial({
       color: 0xa47148,
-      roughness: 0.7,
+      roughness: 0.68,
+    });
+    const soffitMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      roughness: 0.8,
+      transparent: true,
+      opacity: mode === "solid" ? 0.85 : 0.22,
+      side: THREE.DoubleSide,
     });
 
-    for (const edge of eaveEdges) {
-      const aTop = toWorld(edge.start, -0.06);
-      const bTop = toWorld(edge.end, -0.06);
+    // Compute exact inward offset line for every eave edge using its parent slope's horizontal inward normal
+    type OffsetEave = {
+      start: Point3D;
+      end: Point3D;
+      offsetPt: [number, number];
+      dir: [number, number];
+      inward: [number, number];
+      riseAtWall: number;
+    };
+    const offsetEaves: OffsetEave[] = eaveEdges.map((edge) => {
+      const f = faceById.get(edge.planeIds[0]);
+      // Horizontal component of -face.normal points strictly INWARD into the building
+      let ix = f ? -f.normal[0] : 0;
+      let iy = f ? -f.normal[1] : 0;
+      const inLen = Math.hypot(ix, iy);
+      if (inLen > 1e-4) {
+        ix /= inLen;
+        iy /= inLen;
+      } else {
+        const ex = edge.end[0] - edge.start[0];
+        const ey = edge.end[1] - edge.start[1];
+        const el = Math.hypot(ex, ey) || 1;
+        ix = -ey / el;
+        iy = ex / el;
+      }
+      const dx = edge.end[0] - edge.start[0];
+      const dy = edge.end[1] - edge.start[1];
+      const dl = Math.hypot(dx, dy) || 1;
+      const pitchRad = f ? (f.pitchDegrees * Math.PI) / 180 : 0.39;
+      return {
+        start: edge.start,
+        end: edge.end,
+        offsetPt: [edge.start[0] + ix * overhangM, edge.start[1] + iy * overhangM],
+        dir: [dx / dl, dy / dl],
+        inward: [ix, iy],
+        riseAtWall: overhangM * Math.tan(pitchRad),
+      };
+    });
+
+    // Helper: mitered inward offset point at any eave corner shared by two eave edges
+    const ptKey = (p: Point3D) => `${p[0].toFixed(2)},${p[1].toFixed(2)}`;
+    const eavesAtCorner = new Map<string, OffsetEave[]>();
+    for (const oe of offsetEaves) {
+      const ks = ptKey(oe.start);
+      const ke = ptKey(oe.end);
+      eavesAtCorner.set(ks, [...(eavesAtCorner.get(ks) ?? []), oe]);
+      eavesAtCorner.set(ke, [...(eavesAtCorner.get(ke) ?? []), oe]);
+    }
+
+    const resolveInsetCorner = (p: Point3D, oe: OffsetEave): [number, number] => {
+      const incident = eavesAtCorner.get(ptKey(p)) ?? [oe];
+      const other = incident.find((cand) => cand !== oe && Math.abs(cand.dir[0] * oe.dir[1] - cand.dir[1] * oe.dir[0]) > 0.1);
+      if (other) {
+        return intersectLines2D(oe.offsetPt, oe.dir, other.offsetPt, other.dir);
+      }
+      return [p[0] + oe.inward[0] * overhangM, p[1] + oe.inward[1] * overhangM];
+    };
+
+    for (const oe of offsetEaves) {
+      const [wx0, wy0] = resolveInsetCorner(oe.start, oe);
+      const [wx1, wy1] = resolveInsetCorner(oe.end, oe);
+      // Wall double top plate sits beneath the truss heel at z = oe.riseAtWall - 0.14
+      const plateZ = Math.max(0, oe.riseAtWall - 0.14);
+      const aTop = toWorld([wx0, wy0, plateZ], 0);
+      const bTop = toWorld([wx1, wy1, plateZ], 0);
       const aBot = new THREE.Vector3(aTop.x, 0, aTop.z);
       const bBot = new THREE.Vector3(bTop.x, 0, bTop.z);
-      const segLen = aBot.distanceTo(bBot);
-      if (segLen < 0.05) continue;
+      if (aBot.distanceTo(bBot) < 0.05) continue;
 
-      // Inset wall slightly behind eaves overhang (0.35m) toward building centroid
       const wallGeom = new THREE.BufferGeometry().setFromPoints([
         aBot, bBot, bTop,
         aBot, bTop, aTop,
@@ -288,9 +454,26 @@ export function Roof3DViewport({
       const outline = new THREE.LineSegments(new THREE.EdgesGeometry(wallGeom, 15), wallEdgeMat);
       wallGroup.add(outline);
 
-      // Top wall plate timber
+      // Double 90x45 top wall plate clearly visible recessed 450mm+ behind the overhanging truss tails!
       const plate = createMemberMesh(aTop, bTop, 0.09, 0.09, plateMat);
       if (plate) wallGroup.add(plate);
+
+      // Horizontal eaves soffit panel bridging recessed wall out to overhanging fascia tail
+      const eaveA = toWorld(oe.start, -0.14);
+      const eaveB = toWorld(oe.end, -0.14);
+      const soffitY = Math.min(eaveA.y, aTop.y);
+      const sA0 = new THREE.Vector3(aTop.x, soffitY, aTop.z);
+      const sB0 = new THREE.Vector3(bTop.x, soffitY, bTop.z);
+      const sA1 = new THREE.Vector3(eaveA.x, soffitY, eaveA.z);
+      const sB1 = new THREE.Vector3(eaveB.x, soffitY, eaveB.z);
+      const soffitGeom = new THREE.BufferGeometry().setFromPoints([
+        sA0, sB0, sB1,
+        sA0, sB1, sA1,
+      ]);
+      soffitGeom.computeVertexNormals();
+      if (mode !== "wireframe") {
+        wallGroup.add(new THREE.Mesh(soffitGeom, soffitMat));
+      }
     }
     root.add(wallGroup);
 
@@ -305,8 +488,16 @@ export function Roof3DViewport({
       wireframe: mode === "wireframe",
     });
     const battenMat = new THREE.MeshStandardMaterial({
-      color: mode === "wireframe" ? 0x64748b : 0xe2be8a,
-      roughness: 0.75,
+      color:
+        battenType === "bluescope-tophat-40mm"
+          ? mode === "wireframe"
+            ? 0x38bdf8
+            : 0xdbe3ec
+          : mode === "wireframe"
+            ? 0x64748b
+            : 0xe2be8a,
+      roughness: battenType === "bluescope-tophat-40mm" ? 0.26 : 0.75,
+      metalness: battenType === "bluescope-tophat-40mm" ? 0.8 : 0.05,
       wireframe: mode === "wireframe",
     });
 
@@ -346,11 +537,11 @@ export function Roof3DViewport({
       framingGroup.add(cadLine);
     }
 
-    // Clipped Common & Jack Rafters (every 0.60m) + Roof Battens (every 0.90m) per face!
+    // Clipped Common & Jack Rafters (every 0.60m) + Roof Battens (every <= 900mm) per face!
     const rafterLinesMat = new THREE.LineBasicMaterial({
-      color: mode === "wireframe" ? 0xf59e0b : 0x9a6332,
+      color: mode === "wireframe" ? 0x7c4a1d : 0x9a6332,
       transparent: true,
-      opacity: mode === "wireframe" ? 0.85 : 0.65,
+      opacity: mode === "wireframe" ? 0.9 : 0.65,
     });
 
     for (const face of takeoff.faces) {
@@ -399,21 +590,32 @@ export function Roof3DViewport({
       }
 
       if (showBattens) {
-        const startB = (battenAxis === "u" ? minU : minV) + 0.25;
-        const endB = (battenAxis === "u" ? maxU : maxV) - 0.15;
-        const bSpacing = 0.9;
+        const startB = (battenAxis === "u" ? minU : minV) + 0.18;
+        const endB = (battenAxis === "u" ? maxU : maxV) - 0.12;
+        const bSpacing = battenSpacingMm / 1000;
+        const slopeNormalWorld = new THREE.Vector3(face.normal[0], face.normal[2], -face.normal[1]).normalize();
         for (let c = startB; c <= endB; c += bSpacing) {
           const segs = clipLineToPolygon2D(poly2D, battenAxis, c);
           for (const [p0, p1] of segs) {
-            const w0 = toWorld(fromUnfolded2D(face, p0[0], p0[1], -0.005));
-            const w1 = toWorld(fromUnfolded2D(face, p1[0], p1[1], -0.005));
+            const w0 = toWorld(fromUnfolded2D(face, p0[0], p0[1], 0.0));
+            const w1 = toWorld(fromUnfolded2D(face, p1[0], p1[1], 0.0));
             if (mode === "wireframe") {
               framingGroup.add(
                 new THREE.Line(
                   new THREE.BufferGeometry().setFromPoints([w0, w1]),
-                  new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })
+                  new THREE.LineBasicMaterial({
+                    color: battenType === "bluescope-tophat-40mm" ? 0x075985 : 0x6b6256,
+                    transparent: true,
+                    opacity: 0.8,
+                  })
                 )
               );
+            } else if (battenType === "bluescope-tophat-40mm") {
+              const topHat = createTopHatBattenMesh(w0, w1, slopeNormalWorld, battenMat);
+              if (topHat) {
+                topHat.castShadow = true;
+                framingGroup.add(topHat);
+              }
             } else {
               const batten = createMemberMesh(w0, w1, 0.035, 0.04, battenMat);
               if (batten) framingGroup.add(batten);
@@ -436,7 +638,7 @@ export function Roof3DViewport({
         color: isSelected
           ? 0x0ea5e9
           : mode === "wireframe"
-            ? 0x1e293b
+            ? 0x524c44
             : 0x4b6373,
         roughness: 0.48,
         metalness: 0.28,
@@ -583,20 +785,20 @@ export function Roof3DViewport({
       });
       renderer.dispose();
     };
-  }, [takeoff, mode, showRafters, showBattens, selectedFaceId, height, onSelectFace]);
+  }, [takeoff, mode, showRafters, showBattens, battenType, battenSpacingMm, eavesOverhangMm, selectedFaceId, height, onSelectFace]);
 
   return (
     <div
       data-roof-3d-viewport="true"
       style={{
         borderRadius: "10px",
-        border: "1px solid var(--color-line, #cbd5e1)",
+        border: "1px solid var(--color-line, #d4cbb8)",
         overflow: "hidden",
-        background: mode === "wireframe" ? "#0f172a" : "#eef1f5",
+        background: "#eeeee8",
         position: "relative",
       }}
     >
-      {/* Top Studio Controls Bar */}
+      {/* Top Studio Controls Bar — Warm Architectural Paper Chrome */}
       <div
         style={{
           display: "flex",
@@ -605,9 +807,9 @@ export function Roof3DViewport({
           justifyContent: "space-between",
           gap: "8px",
           padding: "8px 12px",
-          background: mode === "wireframe" ? "#1e293b" : "#f8fafc",
-          borderBottom: "1px solid var(--color-line, #cbd5e1)",
-          color: mode === "wireframe" ? "#f1f5f9" : "#0f172a",
+          background: "var(--color-context-surface, #faf8f3)",
+          borderBottom: "1px solid var(--color-line, #d4cbb8)",
+          color: "var(--color-ink, #1c1812)",
           fontSize: "12px",
         }}
       >
@@ -630,9 +832,9 @@ export function Roof3DViewport({
               style={{
                 padding: "4px 10px",
                 borderRadius: "6px",
-                border: "1px solid " + (mode === id ? "#0284c7" : "#94a3b8"),
-                background: mode === id ? "#0284c7" : mode === "wireframe" ? "#0f172a" : "#ffffff",
-                color: mode === id ? "#ffffff" : mode === "wireframe" ? "#e2e8f0" : "#1e293b",
+                border: "1px solid " + (mode === id ? "#1c1812" : "#d4cbb8"),
+                background: mode === id ? "#1c1812" : "#ffffff",
+                color: mode === id ? "#faf8f3" : "#1c1812",
                 fontWeight: mode === id ? 600 : 500,
                 cursor: "pointer",
                 fontSize: "11px",
@@ -650,7 +852,7 @@ export function Roof3DViewport({
               checked={showRafters}
               onChange={(e) => setShowRafters(e.target.checked)}
             />
-            Rafters @ 600
+            Timber Rafters @ 600
           </label>
           <label style={{ display: "inline-flex", alignItems: "center", gap: "4px", cursor: "pointer" }}>
             <input
@@ -658,8 +860,59 @@ export function Roof3DViewport({
               checked={showBattens}
               onChange={(e) => setShowBattens(e.target.checked)}
             />
-            Battens @ 900
+            {battenType === "bluescope-tophat-40mm" ? "BlueScope Top-Hat" : "Timber Battens"}
           </label>
+          <select
+            aria-label="Roof batten material"
+            value={battenType}
+            onChange={(e) => setBattenType(e.target.value as RoofBattenType)}
+            style={{
+              padding: "3px 6px",
+              borderRadius: "5px",
+              border: "1px solid #d4cbb8",
+              background: "#ffffff",
+              color: "#1c1812",
+              fontSize: "11px",
+            }}
+          >
+            <option value="bluescope-tophat-40mm">BlueScope 40mm Steel Top-Hat (AU)</option>
+            <option value="timber-batten">MGP10 Timber Batten</option>
+          </select>
+          <select
+            aria-label="Colorbond batten spacing"
+            value={battenSpacingMm}
+            onChange={(e) => setBattenSpacing(Number(e.target.value))}
+            style={{
+              padding: "3px 6px",
+              borderRadius: "5px",
+              border: "1px solid #d4cbb8",
+              background: "#ffffff",
+              color: "#1c1812",
+              fontSize: "11px",
+            }}
+          >
+            <option value={900}>@ 900mm max (Colorbond)</option>
+            <option value={750}>@ 750mm (End/High Wind)</option>
+            <option value={600}>@ 600mm (Cyclonic)</option>
+          </select>
+          <select
+            aria-label="Truss eaves overhang"
+            value={eavesOverhangMm}
+            onChange={(e) => setEavesOverhang(Number(e.target.value))}
+            style={{
+              padding: "3px 6px",
+              borderRadius: "5px",
+              border: "1px solid #d4cbb8",
+              background: "#ffffff",
+              color: "#1c1812",
+              fontSize: "11px",
+            }}
+          >
+            <option value={450}>Eaves 450mm (AU Std)</option>
+            <option value={600}>Eaves 600mm</option>
+            <option value={750}>Eaves 750mm</option>
+            <option value={900}>Eaves 900mm</option>
+          </select>
           <span style={{ opacity: 0.4 }}>|</span>
           {(["iso", "plan", "front"] as const).map((preset) => (
             <button
@@ -669,9 +922,9 @@ export function Roof3DViewport({
               style={{
                 padding: "3px 8px",
                 borderRadius: "5px",
-                border: "1px solid #94a3b8",
-                background: mode === "wireframe" ? "#0f172a" : "#ffffff",
-                color: mode === "wireframe" ? "#e2e8f0" : "#1e293b",
+                border: "1px solid #d4cbb8",
+                background: "#ffffff",
+                color: "#1c1812",
                 cursor: "pointer",
                 fontSize: "11px",
                 textTransform: "capitalize",
@@ -690,7 +943,7 @@ export function Roof3DViewport({
       />
 
       {webglError && (
-        <div style={{ padding: "16px", color: "#b91c1c", fontSize: "12px" }} role="alert">
+        <div style={{ padding: "16px", color: "#8f352f", fontSize: "12px" }} role="alert">
           3D WebGL renderer unavailable: {webglError}
         </div>
       )}
@@ -704,18 +957,24 @@ export function Roof3DViewport({
           alignItems: "center",
           gap: "8px",
           padding: "6px 12px",
-          background: mode === "wireframe" ? "#0f172a" : "#f8fafc",
-          borderTop: "1px solid var(--color-line, #cbd5e1)",
-          color: mode === "wireframe" ? "#cbd5e1" : "#334155",
+          background: "var(--color-context-surface, #faf8f3)",
+          borderTop: "1px solid var(--color-line, #d4cbb8)",
+          color: "var(--color-muted, #6b6256)",
           fontSize: "11px",
         }}
       >
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-          <span><b style={{ color: "#f59e0b" }}>■</b> Hip Rafters</span>
-          <span><b style={{ color: "#06b6d4" }}>■</b> Valley Troughs</span>
-          <span><b style={{ color: "#a855f7" }}>■</b> Ridge Beams</span>
-          <span><b style={{ color: "#10b981" }}>■</b> Eaves / Fascia</span>
-          <span><b style={{ color: "#c68b53" }}>■</b> Timber Rafters &amp; Battens</span>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", color: "var(--color-ink, #1c1812)" }}>
+          <span><b style={{ color: "#d97706" }}>■</b> Hip Rafters</span>
+          <span><b style={{ color: "#0e7490" }}>■</b> Valley Troughs</span>
+          <span><b style={{ color: "#7c3aed" }}>■</b> Ridge Beams</span>
+          <span><b style={{ color: "#15803d" }}>■</b> Eaves / Fascia ({eavesOverhangMm}mm overhang)</span>
+          <span><b style={{ color: "#c68b53" }}>■</b> MGP10 Timber Rafters</span>
+          <span>
+            <b style={{ color: battenType === "bluescope-tophat-40mm" ? "#64748b" : "#e2be8a" }}>■</b>{" "}
+            {battenType === "bluescope-tophat-40mm"
+              ? `BlueScope 40mm Steel Top-Hat Battens (@ ${battenSpacingMm}mm ≤ 900mm max)`
+              : `Timber Battens (@ ${battenSpacingMm}mm)`}
+          </span>
         </div>
         <span>Drag to orbit · Scroll to zoom · Right-drag to pan · Click roof face to inspect</span>
       </div>

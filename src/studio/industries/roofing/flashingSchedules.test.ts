@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import {
   calculateFastenerSchedule,
   calculateFlashingSchedule,
+  calculateTopHatBattenSchedule,
   compileRoofingDeliverable,
   exportRoofingPackageToCsv,
+  MAX_COLORBOND_BATTEN_SPAN_MM,
   WIND_DENSITY_MAP,
   SUBSTRATE_SCREW_MAP,
 } from "./flashingSchedules.ts";
@@ -182,5 +184,40 @@ describe("flashingSchedules — SC-07 Typesafe JEV Engine", () => {
     assert.ok(csv.includes("--- FASTENER SCHEDULE (AS 1170.2) ---"));
     assert.ok(csv.includes("CRYPTOGRAPHIC VERIFICATION SEAL"));
     assert.ok(csv.includes(deliverable.deliveryRecord.contentSha256));
+  });
+
+  it("enforces <= 900 mm max Colorbond batten span and computes BlueScope 40mm steel top-hat batten + flange screw schedule", () => {
+    assert.equal(MAX_COLORBOND_BATTEN_SPAN_MM, 900);
+
+    // Rejects spans > 900 mm for Colorbond roof sheeting
+    assert.throws(
+      () => calculateTopHatBattenSchedule(160, { battenSpacingMm: 950 }),
+      RangeError,
+    );
+    assert.throws(
+      () => calculateTopHatBattenSchedule(160, { battenSpacingMm: 1200 }),
+      RangeError,
+    );
+
+    // Valid 900 mm max and 750 mm tighter span
+    const at900 = calculateTopHatBattenSchedule(162.27, {
+      battenSpacingMm: 900,
+      rafterSpacingMm: 600,
+      battenProfile: "bluescope-tophat-40mm",
+    });
+    const at750 = calculateTopHatBattenSchedule(162.27, {
+      battenSpacingMm: 750,
+      rafterSpacingMm: 600,
+      battenProfile: "bluescope-tophat-40mm",
+    });
+
+    assert.match(at900.profileLabel, /BlueScope.*Top-Hat/i);
+    assert.equal(at900.battenToRafterScrewCode, "T17-12-40-HEX");
+    assert.ok(at900.orderLinealM > at900.netLinealM);
+    assert.ok(at900.stockLengthsRequired >= 30);
+    assert.ok(at900.battenToRafterScrewCount >= 600);
+    // Tighter 750 mm spacing increases batten lineal metres and flange screw count
+    assert.ok(at750.netLinealM > at900.netLinealM);
+    assert.ok(at750.battenToRafterScrewCount > at900.battenToRafterScrewCount);
   });
 });

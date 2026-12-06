@@ -2,14 +2,14 @@ export type Seg = [number, number, number, number, number, number];
 export type SheetKind = "cover" | "plan" | "elev" | "detail";
 
 export const PAL = {
-  navy: "#050b14",
+  navy: "#1e1e1e",
   paper: "#f2ede3",
   charcoal: "#1e1e1e",
   cyan: "#7fdbff",
   roof: "#e8b339",
   manual: "#c9a227",
   extrude: "#c07a5b",
-  gridNavy: "#17324d",
+  gridNavy: "#333333",
   gridPaper: "rgba(28, 110, 164, 0.16)",
   planInk: "#1c6ea4",
   glow: "rgba(127, 219, 255, 0.55)",

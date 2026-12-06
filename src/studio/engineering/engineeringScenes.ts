@@ -6,17 +6,17 @@ import type { FrameAnalysisResult } from "../industries/structural/frameAnalysis
 import type { CamMoveInput } from "../manufacturingCad";
 
 // ---------------------------------------------------------------------------
-// Shared Hypsometric Color Ramp Helper (Valley Teal -> Emerald -> Ochre -> Peak)
+// Shared Architectural Cartographic Elevation Ramp (Creek Sage -> Meadow -> Sandstone -> Terracotta Ridge)
 // ---------------------------------------------------------------------------
 function elevationColor(t: number): THREE.Color {
   const c = Math.max(0, Math.min(1, t));
   const col = new THREE.Color();
   if (c < 0.35) {
-    col.lerpColors(new THREE.Color(0x0f766e), new THREE.Color(0x22c55e), c / 0.35);
-  } else if (c < 0.7) {
-    col.lerpColors(new THREE.Color(0x22c55e), new THREE.Color(0xeab308), (c - 0.35) / 0.35);
+    col.lerpColors(new THREE.Color(0x527f70), new THREE.Color(0x88ab7d), c / 0.35);
+  } else if (c < 0.72) {
+    col.lerpColors(new THREE.Color(0x88ab7d), new THREE.Color(0xd5bd8e), (c - 0.35) / 0.37);
   } else {
-    col.lerpColors(new THREE.Color(0xeab308), new THREE.Color(0xc2410c), (c - 0.7) / 0.3);
+    col.lerpColors(new THREE.Color(0xd5bd8e), new THREE.Color(0xb86b49), (c - 0.72) / 0.28);
   }
   return col;
 }
@@ -90,27 +90,80 @@ export function buildGeospatialTinScene(
   tinMesh.castShadow = true;
   root.add(tinMesh);
 
-  // Crisp TIN Triangulation Wireframe Overlay
+  // Crisp TIN Triangulation Wireframe Overlay (architectural charcoal on warm paper — zero dark-navy!)
   const wireMat = new THREE.MeshBasicMaterial({
-    color: style === "wireframe" ? 0x38bdf8 : 0x0f172a,
+    color: style === "wireframe" ? 0x26221c : 0x3b352c,
     wireframe: true,
     transparent: true,
-    opacity: style === "wireframe" ? 0.85 : style === "xray" ? 0.5 : 0.24,
+    opacity: style === "wireframe" ? 0.85 : style === "xray" ? 0.42 : 0.14,
   });
   const wireMesh = new THREE.Mesh(tinGeom.clone(), wireMat);
   wireMesh.position.y = 0.012;
   root.add(wireMesh);
 
-  // Base terrain skirt around perimeter so terrain reads as a solid geological block
-  if (style !== "wireframe") {
-    const skirtW = maxX - minX;
-    const skirtD = maxY - minY;
-    const plinth = new THREE.Mesh(
-      new THREE.BoxGeometry(skirtW, 0.36, skirtD),
-      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 })
+  // SOLID WATERTIGHT GEOLOGICAL BLOCK SKIRT — Extrude perimeter edges straight down to baseY = 0!
+  // Eliminates any hollow gap under ridges and removes the old dark-navy flat slab.
+  const baseY = 0;
+  const edgeCounts = new Map<string, { a: number; b: number; count: number }>();
+  for (const [i0, i1, i2] of triangles) {
+    for (const [u, v] of [
+      [i0, i1],
+      [i1, i2],
+      [i2, i0],
+    ] as const) {
+      const k = u < v ? `${u}:${v}` : `${v}:${u}`;
+      const existing = edgeCounts.get(k);
+      if (existing) existing.count += 1;
+      else edgeCounts.set(k, { a: u, b: v, count: 1 });
+    }
+  }
+  const skirtPos: number[] = [];
+  const skirtCols: number[] = [];
+  const topSoilCol = new THREE.Color(0xcab99f);
+  const deepRockCol = new THREE.Color(0x9a8870);
+  for (const { a, b, count } of edgeCounts.values()) {
+    if (count !== 1) continue; // Boundary edge only
+    const va = vertices[a];
+    const vb = vertices[b];
+    const tA = toVec(va.x, va.y, va.z);
+    const tB = toVec(vb.x, vb.y, vb.z);
+    const bA = new THREE.Vector3(tA.x, baseY, tA.z);
+    const bB = new THREE.Vector3(tB.x, baseY, tB.z);
+    skirtPos.push(
+      tA.x, tA.y, tA.z,
+      bA.x, bA.y, bA.z,
+      bB.x, bB.y, bB.z,
+      tA.x, tA.y, tA.z,
+      bB.x, bB.y, bB.z,
+      tB.x, tB.y, tB.z
     );
-    plinth.position.set(0, 0.18, 0);
-    root.add(plinth);
+    skirtCols.push(
+      topSoilCol.r, topSoilCol.g, topSoilCol.b,
+      deepRockCol.r, deepRockCol.g, deepRockCol.b,
+      deepRockCol.r, deepRockCol.g, deepRockCol.b,
+      topSoilCol.r, topSoilCol.g, topSoilCol.b,
+      deepRockCol.r, deepRockCol.g, deepRockCol.b,
+      topSoilCol.r, topSoilCol.g, topSoilCol.b
+    );
+  }
+  if (skirtPos.length > 0 && style !== "wireframe") {
+    const skirtGeom = new THREE.BufferGeometry();
+    skirtGeom.setAttribute("position", new THREE.Float32BufferAttribute(skirtPos, 3));
+    skirtGeom.setAttribute("color", new THREE.Float32BufferAttribute(skirtCols, 3));
+    skirtGeom.computeVertexNormals();
+    const skirtMesh = new THREE.Mesh(
+      skirtGeom,
+      new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.92,
+        metalness: 0.02,
+        side: THREE.DoubleSide,
+        transparent: style === "xray",
+        opacity: style === "xray" ? 0.38 : 0.98,
+      })
+    );
+    skirtMesh.receiveShadow = true;
+    root.add(skirtMesh);
   }
 
   // Extracted 3D Contour Isolines draped directly on the TIN at exact zLevel!
@@ -120,8 +173,8 @@ export function buildGeospatialTinScene(
     for (const seg of contours) {
       const a = toVec(seg.start.x, seg.start.y, seg.zLevel);
       const b = toVec(seg.end.x, seg.end.y, seg.zLevel);
-      a.y += 0.035;
-      b.y += 0.035;
+      a.y += 0.032;
+      b.y += 0.032;
       const isMajor = Math.abs(Math.round(seg.zLevel) - seg.zLevel) < 1e-4;
       const target = isMajor ? majorPts : minorPts;
       target.push(a.x, a.y, a.z, b.x, b.y, b.z);
@@ -132,14 +185,14 @@ export function buildGeospatialTinScene(
       root.add(
         new THREE.LineSegments(
           g,
-          new THREE.LineBasicMaterial({ color: style === "wireframe" ? 0x94a3b8 : 0xfef9c3, transparent: true, opacity: 0.72 })
+          new THREE.LineBasicMaterial({ color: 0x5c4f3d, transparent: true, opacity: 0.55 })
         )
       );
     }
     if (majorPts.length > 0) {
       const g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.Float32BufferAttribute(majorPts, 3));
-      root.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xf59e0b })));
+      root.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x261d14 })));
     }
   }
 
@@ -594,7 +647,7 @@ export function buildRoadCorridorScene(
 
   // Cross-section station ribs every 4th slice
   const ribMat = new THREE.LineBasicMaterial({
-    color: style === "wireframe" ? 0x38bdf8 : 0x1e293b,
+    color: style === "wireframe" ? 0x075985 : 0x26221c,
     transparent: true,
     opacity: 0.55,
   });
@@ -872,12 +925,12 @@ export function buildCamPartToolpathScene(
   root.add(
     new THREE.LineSegments(
       new THREE.EdgesGeometry(plateGeom, 24),
-      new THREE.LineBasicMaterial({ color: style === "wireframe" ? 0x38bdf8 : 0x1e293b })
+      new THREE.LineBasicMaterial({ color: style === "wireframe" ? 0x075985 : 0x26221c })
     )
   );
 
   // CNC Vise Fixture Parallels under plate
-  const viseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.5 });
+  const viseMat = new THREE.MeshStandardMaterial({ color: 0x33302c, roughness: 0.6, metalness: 0.5 });
   for (const zOff of [-W * 0.38, W * 0.38]) {
     const bar = new THREE.Mesh(new THREE.BoxGeometry(L + 1.2, 0.5, 0.8), viseMat);
     bar.position.set(0, 0.25, zOff);

@@ -10,7 +10,9 @@ import {
 } from "./roofGeometry.ts";
 import { CuttingListPanel } from "./CuttingListPanel.tsx";
 import { FlashingFixingsPanel } from "./FlashingFixingsPanel.tsx";
-import { Roof3DViewport } from "./Roof3DViewport.tsx";
+import { Roof3DViewport, type RoofBattenType } from "./Roof3DViewport.tsx";
+import { RoofAssemblyDetailSvg } from "./RoofAssemblyDetailSvg.tsx";
+import { calculateTopHatBattenSchedule } from "./flashingSchedules.ts";
 
 export interface RoofingWorksheetProps {
   draftPlanes?: Array<{
@@ -47,6 +49,9 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
 
   const [valleyPitch1, setValleyPitch1] = useState(22.5);
   const [valleyPitch2, setValleyPitch2] = useState(30.0);
+  const [battenType, setBattenType] = useState<RoofBattenType>("bluescope-tophat-40mm");
+  const [battenSpacingMm, setBattenSpacingMm] = useState<number>(900);
+  const [eavesOverhangMm, setEavesOverhangMm] = useState<number>(450);
 
   // Generate 3D faces based on active preset
   const inputFaces = useMemo(() => {
@@ -98,6 +103,17 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
     return calculateUnequalPitchValleyIntersection(valleyPitch1, valleyPitch2, 90, 2.5);
   }, [valleyPitch1, valleyPitch2]);
 
+  const battenSchedule = useMemo(
+    () =>
+      calculateTopHatBattenSchedule(takeoff.trueSlopeAreaM2, {
+        battenSpacingMm: Math.min(900, Math.max(450, battenSpacingMm)),
+        rafterSpacingMm: 600,
+        battenProfile: battenType,
+      }),
+    [takeoff.trueSlopeAreaM2, battenSpacingMm, battenType]
+  );
+  const activePitch = activePreset === "unequal-valley" ? valleyPitch1 : activePreset === "pyramid-hip" ? 25 : activePreset === "gable-rake" ? 35 : hipPitch;
+
   const unfoldedRows = Math.max(1, Math.ceil(takeoff.faces.length / 2));
   const svgWidth = 680;
   const svgHeight = unfoldedRows * 195 + 30;
@@ -128,9 +144,9 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
                 padding: "5px 12px",
                 fontSize: "0.8rem",
                 borderRadius: "6px",
-                border: "1px solid " + (viewMode === "3d-iso" ? "#0284c7" : "var(--color-line, #cbd5e1)"),
-                background: viewMode === "3d-iso" ? "#0284c7" : "var(--color-paper, #ffffff)",
-                color: viewMode === "3d-iso" ? "#ffffff" : "var(--color-ink, #0f172a)",
+                border: "1px solid " + (viewMode === "3d-iso" ? "var(--color-ink, #1c1812)" : "var(--color-line, #d4cbb8)"),
+                background: viewMode === "3d-iso" ? "var(--color-ink, #1c1812)" : "var(--color-card, #ffffff)",
+                color: viewMode === "3d-iso" ? "var(--color-context-surface, #faf8f3)" : "var(--color-ink, #1c1812)",
                 cursor: "pointer",
                 fontWeight: viewMode === "3d-iso" ? 600 : 500,
               }}
@@ -144,9 +160,9 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
                 padding: "5px 12px",
                 fontSize: "0.8rem",
                 borderRadius: "6px",
-                border: "1px solid " + (viewMode === "2d-unfolded" ? "#0284c7" : "var(--color-line, #cbd5e1)"),
-                background: viewMode === "2d-unfolded" ? "#0284c7" : "var(--color-paper, #ffffff)",
-                color: viewMode === "2d-unfolded" ? "#ffffff" : "var(--color-ink, #0f172a)",
+                border: "1px solid " + (viewMode === "2d-unfolded" ? "var(--color-ink, #1c1812)" : "var(--color-line, #d4cbb8)"),
+                background: viewMode === "2d-unfolded" ? "var(--color-ink, #1c1812)" : "var(--color-card, #ffffff)",
+                color: viewMode === "2d-unfolded" ? "var(--color-context-surface, #faf8f3)" : "var(--color-ink, #1c1812)",
                 cursor: "pointer",
                 fontWeight: viewMode === "2d-unfolded" ? 600 : 500,
               }}
@@ -161,9 +177,9 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
                 padding: "5px 12px",
                 fontSize: "0.8rem",
                 borderRadius: "6px",
-                border: "1px solid " + (viewMode === "stock-nesting" ? "#0284c7" : "var(--color-line, #cbd5e1)"),
-                background: viewMode === "stock-nesting" ? "#0284c7" : "var(--color-paper, #ffffff)",
-                color: viewMode === "stock-nesting" ? "#ffffff" : "var(--color-ink, #0f172a)",
+                border: "1px solid " + (viewMode === "stock-nesting" ? "var(--color-ink, #1c1812)" : "var(--color-line, #d4cbb8)"),
+                background: viewMode === "stock-nesting" ? "var(--color-ink, #1c1812)" : "var(--color-card, #ffffff)",
+                color: viewMode === "stock-nesting" ? "var(--color-context-surface, #faf8f3)" : "var(--color-ink, #1c1812)",
                 cursor: "pointer",
                 fontWeight: viewMode === "stock-nesting" ? 600 : 500,
               }}
@@ -178,9 +194,9 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
                 padding: "5px 12px",
                 fontSize: "0.8rem",
                 borderRadius: "6px",
-                border: "1px solid " + (viewMode === "flashings-schedules" ? "#0284c7" : "var(--color-line, #cbd5e1)"),
-                background: viewMode === "flashings-schedules" ? "#0284c7" : "var(--color-paper, #ffffff)",
-                color: viewMode === "flashings-schedules" ? "#ffffff" : "var(--color-ink, #0f172a)",
+                border: "1px solid " + (viewMode === "flashings-schedules" ? "var(--color-ink, #1c1812)" : "var(--color-line, #d4cbb8)"),
+                background: viewMode === "flashings-schedules" ? "var(--color-ink, #1c1812)" : "var(--color-card, #ffffff)",
+                color: viewMode === "flashings-schedules" ? "var(--color-context-surface, #faf8f3)" : "var(--color-ink, #1c1812)",
                 cursor: "pointer",
                 fontWeight: viewMode === "flashings-schedules" ? 600 : 500,
               }}
@@ -198,9 +214,9 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
                 padding: "5px 12px",
                 fontSize: "0.8rem",
                 borderRadius: "6px",
-                border: "1px solid #0f172a",
-                background: "#0f172a",
-                color: "#f8fafc",
+                border: "1px solid #075985",
+                background: "#075985",
+                color: "#ffffff",
                 cursor: "pointer",
                 fontWeight: 600,
               }}
@@ -315,7 +331,7 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
         </div>
       </header>
 
-      {/* KPI Cards Strip */}
+      {/* KPI Cards Strip — Warm Architectural Studio Cards (Zero Dark-Navy) */}
       <div
         style={{
           display: "grid",
@@ -324,56 +340,57 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
           marginBottom: "1rem",
         }}
       >
-        <div style={{ background: "#1e293b", padding: "8px 12px", borderRadius: "6px", border: "1px solid #334155" }}>
-          <div style={{ fontSize: "0.75rem", color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.05em" }}>True Slope Area</div>
-          <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#38bdf8" }}>{takeoff.trueSlopeAreaM2.toFixed(2)} m²</div>
-          <div style={{ fontSize: "0.7rem", color: "#64748b" }}>Projected: {takeoff.projectedAreaM2.toFixed(2)} m²</div>
+        <div style={{ background: "var(--color-card, #ffffff)", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
+          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>True Slope Area</div>
+          <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#075985" }}>{takeoff.trueSlopeAreaM2.toFixed(2)} m²</div>
+          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)" }}>Projected: {takeoff.projectedAreaM2.toFixed(2)} m²</div>
         </div>
 
-        <div style={{ background: "#1e293b", padding: "8px 12px", borderRadius: "6px", border: "1px solid #334155" }}>
-          <div style={{ fontSize: "0.75rem", color: "#f59e0b", textTransform: "uppercase", letterSpacing: "0.05em" }}>Hip Lineal</div>
-          <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#fbbf24" }}>{takeoff.hipLinealM.toFixed(2)} m</div>
-          <div style={{ fontSize: "0.7rem", color: "#64748b" }}>{takeoff.edges.filter((e) => e.kind === "hip").length} hip runs</div>
+        <div style={{ background: "var(--color-card, #ffffff)", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
+          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>Hip Lineal</div>
+          <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#b45309" }}>{takeoff.hipLinealM.toFixed(2)} m</div>
+          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)" }}>{takeoff.edges.filter((e) => e.kind === "hip").length} hip runs</div>
         </div>
 
-        <div style={{ background: "#1e293b", padding: "8px 12px", borderRadius: "6px", border: "1px solid #334155" }}>
-          <div style={{ fontSize: "0.75rem", color: "#06b6d4", textTransform: "uppercase", letterSpacing: "0.05em" }}>Valley Lineal</div>
-          <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#22d3ee" }}>{takeoff.valleyLinealM.toFixed(2)} m</div>
-          <div style={{ fontSize: "0.7rem", color: "#64748b" }}>{takeoff.edges.filter((e) => e.kind === "valley").length} valley troughs</div>
+        <div style={{ background: "var(--color-card, #ffffff)", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
+          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>Valley Lineal</div>
+          <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#0e7490" }}>{takeoff.valleyLinealM.toFixed(2)} m</div>
+          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)" }}>{takeoff.edges.filter((e) => e.kind === "valley").length} valley troughs</div>
         </div>
 
-        <div style={{ background: "#1e293b", padding: "8px 12px", borderRadius: "6px", border: "1px solid #334155" }}>
-          <div style={{ fontSize: "0.75rem", color: "#a855f7", textTransform: "uppercase", letterSpacing: "0.05em" }}>Ridge Lineal</div>
-          <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#c084fc" }}>{takeoff.ridgeLinealM.toFixed(2)} m</div>
-          <div style={{ fontSize: "0.7rem", color: "#64748b" }}>{takeoff.edges.filter((e) => e.kind === "ridge").length} ridges</div>
+        <div style={{ background: "var(--color-card, #ffffff)", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
+          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>Ridge Lineal</div>
+          <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#6d28d9" }}>{takeoff.ridgeLinealM.toFixed(2)} m</div>
+          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)" }}>{takeoff.edges.filter((e) => e.kind === "ridge").length} ridges</div>
         </div>
 
-        <div style={{ background: "#1e293b", padding: "8px 12px", borderRadius: "6px", border: "1px solid #334155" }}>
-          <div style={{ fontSize: "0.75rem", color: "#10b981", textTransform: "uppercase", letterSpacing: "0.05em" }}>Eaves Perimeter</div>
-          <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#34d399" }}>{takeoff.eavesLinealM.toFixed(2)} m</div>
-          <div style={{ fontSize: "0.7rem", color: "#64748b" }}>Gutter run</div>
+        <div style={{ background: "var(--color-card, #ffffff)", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
+          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>Eaves Perimeter</div>
+          <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#15803d" }}>{takeoff.eavesLinealM.toFixed(2)} m</div>
+          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)" }}>Gutter run</div>
         </div>
       </div>
 
-      {/* Asymmetrical Valley Special Inspection Notice */}
+      {/* Asymmetrical Valley Special Inspection Notice — Warm Architectural Callout */}
       {activePreset === "unequal-valley" && (
         <div
           style={{
-            background: "#082f49",
-            border: "1px solid #0284c7",
-            borderRadius: "6px",
+            background: "var(--color-context-surface, #faf8f3)",
+            border: "1px solid var(--color-line, #d4cbb8)",
+            borderLeft: "4px solid #075985",
+            borderRadius: "8px",
             padding: "10px 14px",
             marginBottom: "1rem",
             fontSize: "0.85rem",
-            color: "#f0f9ff",
-            lineHeight: 1.4,
+            color: "var(--color-ink, #1c1812)",
+            lineHeight: 1.45,
           }}
         >
-          <strong style={{ color: "#38bdf8" }}>Analytic Asymmetrical Valley Intersection: </strong>
+          <strong style={{ color: "#075985" }}>Analytic Asymmetrical Valley Intersection: </strong>
           Plane 1 ({valleyPitch1}°) meets Plane 2 ({valleyPitch2}°) at 90° return.
-          Plan trajectory swings to <span style={{ fontWeight: 700, color: "#fef08a" }}>{unequalValleyDetails.planIntersectionAngle1Deg.toFixed(2)}°</span> from Main Eave normal.
-          Valley slope from horizontal is <span style={{ fontWeight: 700, color: "#fef08a" }}>{unequalValleyDetails.valleyPitchDeg.toFixed(2)}°</span> (flatter than both pitches).
-          True 3D valley length for 2.5m rise = <span style={{ fontWeight: 700, color: "#fef08a" }}>{unequalValleyDetails.trueValleyLengthM.toFixed(2)} m</span>.
+          Plan trajectory swings to <span style={{ fontWeight: 700, color: "#92400e" }}>{unequalValleyDetails.planIntersectionAngle1Deg.toFixed(2)}°</span> from Main Eave normal.
+          Valley slope from horizontal is <span style={{ fontWeight: 700, color: "#92400e" }}>{unequalValleyDetails.valleyPitchDeg.toFixed(2)}°</span> (flatter than both pitches).
+          True 3D valley length for 2.5m rise = <span style={{ fontWeight: 700, color: "#075985" }}>{unequalValleyDetails.trueValleyLengthM.toFixed(2)} m</span>.
         </div>
       )}
 
@@ -385,21 +402,33 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
         <>
           {/* Real Three.js 3D Framing & Cladding Viewport OR Auto-Scaled 2D Unfolded Flat Patterns */}
           {viewMode === "3d-iso" ? (
-            <div style={{ marginBottom: "1rem" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "1rem", marginBottom: "1rem" }}>
               <Roof3DViewport
                 takeoff={takeoff}
                 selectedFaceId={selectedFaceId}
                 onSelectFace={setSelectedFaceId}
                 height={430}
                 initialMode="framing"
-                title="3D Roof Structural Framing & Cladding"
+                battenType={battenType}
+                battenSpacingMm={battenSpacingMm}
+                eavesOverhangMm={eavesOverhangMm}
+                onBattenTypeChange={setBattenType}
+                onBattenSpacingChange={setBattenSpacingMm}
+                onEavesOverhangChange={setEavesOverhangMm}
+                title="3D Roof Structural Framing & BlueScope Steel Top-Hat Battens"
+              />
+              <RoofAssemblyDetailSvg
+                pitchDegrees={activePitch}
+                battenSchedule={battenSchedule}
+                trueSlopeAreaM2={takeoff.trueSlopeAreaM2}
+                eavesOverhangMm={eavesOverhangMm}
               />
             </div>
           ) : (
             <div
               style={{
-                background: "#0f172a",
-                border: "1px solid #334155",
+                background: "#ffffff",
+                border: "1px solid var(--color-line, #d4cbb8)",
                 borderRadius: "10px",
                 padding: "0.75rem",
                 marginBottom: "1rem",
@@ -417,12 +446,12 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
               >
                 <div
                   style={{
-                    fontSize: "0.75rem",
-                    color: "#38bdf8",
-                    background: "#1e293b",
+                    fontSize: "0.78rem",
+                    color: "#1c1812",
+                    background: "#faf8f3",
                     padding: "4px 10px",
-                    borderRadius: "4px",
-                    border: "1px solid #334155",
+                    borderRadius: "6px",
+                    border: "1px solid #d4cbb8",
                     fontWeight: 600,
                   }}
                 >
@@ -434,15 +463,15 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
                     display: "flex",
                     gap: "8px",
                     fontSize: "0.72rem",
-                    background: "#1e293b",
+                    background: "#faf8f3",
                     padding: "4px 8px",
-                    borderRadius: "4px",
-                    border: "1px solid #334155",
+                    borderRadius: "6px",
+                    border: "1px solid #d4cbb8",
                     flexWrap: "wrap",
                   }}
                 >
                   {Object.entries(EDGE_COLORS).slice(0, 5).map(([kind, info]) => (
-                    <span key={kind} style={{ display: "flex", alignItems: "center", gap: "4px", color: "#cbd5e1" }}>
+                    <span key={kind} style={{ display: "flex", alignItems: "center", gap: "4px", color: "#1c1812" }}>
                       <span style={{ width: "10px", height: "3px", backgroundColor: info.stroke, display: "inline-block", borderRadius: "1px" }} />
                       {info.label}
                     </span>
@@ -495,20 +524,20 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
                         width={cellW}
                         height={cellH}
                         rx={8}
-                        fill={isSelected ? "rgba(14, 165, 233, 0.14)" : "rgba(30, 41, 59, 0.55)"}
-                        stroke={isSelected ? "#38bdf8" : "#334155"}
+                        fill={isSelected ? "#e0f2fe" : "#faf8f3"}
+                        stroke={isSelected ? "#075985" : "#d4cbb8"}
                         strokeWidth={isSelected ? 1.8 : 1}
                       />
-                      <text x={cellX + 12} y={cellY + 18} fill="#f1f5f9" fontSize="11" fontWeight="600">
+                      <text x={cellX + 12} y={cellY + 18} fill="#1c1812" fontSize="11" fontWeight="700">
                         {face.name}
                       </text>
-                      <text x={cellX + cellW - 12} y={cellY + 18} fill="#38bdf8" fontSize="10" fontWeight="600" textAnchor="end">
+                      <text x={cellX + cellW - 12} y={cellY + 18} fill="#075985" fontSize="10" fontWeight="700" textAnchor="end">
                         {face.areaTrueM2.toFixed(2)} m² · {face.pitchDegrees.toFixed(1)}°
                       </text>
                       <polygon
                         points={pointsSvg}
-                        fill={isSelected ? "rgba(56, 189, 248, 0.30)" : "rgba(56, 189, 248, 0.14)"}
-                        stroke={isSelected ? "#38bdf8" : "#94a3b8"}
+                        fill={isSelected ? "rgba(7, 89, 133, 0.2)" : "rgba(7, 89, 133, 0.08)"}
+                        stroke={isSelected ? "#075985" : "#475569"}
                         strokeWidth="1.6"
                       />
                       {mapped.map(([x1, y1], ei) => {
@@ -523,10 +552,11 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
                             key={ei}
                             x={(x1 + x2) / 2}
                             y={(y1 + y2) / 2 - 3}
-                            fill="#cbd5e1"
-                            fontSize="8.5"
+                            fill="#1c1812"
+                            fontSize="8.8"
+                            fontWeight="600"
                             textAnchor="middle"
-                            style={{ paintOrder: "stroke", stroke: "#0f172a", strokeWidth: "2.5px" }}
+                            style={{ paintOrder: "stroke", stroke: "#faf8f3", strokeWidth: "3px" }}
                           >
                             {lenM.toFixed(2)}m
                           </text>
@@ -539,25 +569,24 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
             </div>
           )}
 
-      {/* Comprehensive Takeoff Data Tables */}
+      {/* Comprehensive Takeoff Data Tables — Warm Architectural Studio Surfaces */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "1rem" }}>
         {/* Table 1: Roof Plane Takeoff */}
         <div
           className="industry-table-wrap"
           style={{
-            background: "#0f172a",
+            background: "var(--color-card, #ffffff)",
             padding: "14px",
             borderRadius: "8px",
-            border: "1px solid #334155",
-            boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.2)",
+            border: "1px solid var(--color-line, #d4cbb8)",
           }}
         >
           <table style={{ width: "100%", fontSize: "0.85rem", borderCollapse: "collapse" }}>
-            <caption style={{ textAlign: "left", fontWeight: 700, color: "#f8fafc", marginBottom: "0.6rem", fontSize: "0.9rem" }}>
+            <caption style={{ textAlign: "left", fontWeight: 700, color: "var(--color-ink, #1c1812)", marginBottom: "0.6rem", fontSize: "0.9rem" }}>
               Plane Surface Development (A_true = A_proj / cos θ)
             </caption>
             <thead>
-              <tr style={{ background: "#1e293b", color: "#cbd5e1", textAlign: "left" }}>
+              <tr style={{ background: "var(--color-context-surface, #faf8f3)", color: "var(--color-muted, #6b6256)", textAlign: "left", borderBottom: "1px solid var(--color-line, #d4cbb8)" }}>
                 <th style={{ padding: "8px 10px" }}>Plane</th>
                 <th style={{ padding: "8px 10px" }}>Pitch</th>
                 <th style={{ padding: "8px 10px" }}>Factor</th>
@@ -571,26 +600,26 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
                   key={face.id}
                   onClick={() => setSelectedFaceId(face.id === selectedFaceId ? null : face.id)}
                   style={{
-                    borderBottom: "1px solid #1e293b",
-                    background: face.id === selectedFaceId ? "rgba(56, 189, 248, 0.18)" : "#0f172a",
+                    borderBottom: "1px solid #ebe4d4",
+                    background: face.id === selectedFaceId ? "#e0f2fe" : "transparent",
                     cursor: "pointer",
                   }}
                 >
-                  <td style={{ padding: "8px 10px", fontWeight: 600, color: "#f8fafc" }}>{face.name}</td>
-                  <td style={{ padding: "8px 10px", color: "#94a3b8" }}>{face.pitchDegrees.toFixed(1)}°</td>
-                  <td style={{ padding: "8px 10px", color: "#94a3b8" }}>{face.slopeFactor.toFixed(4)}</td>
-                  <td style={{ padding: "8px 10px", color: "#e2e8f0" }}>{face.areaProjectedM2.toFixed(2)}</td>
-                  <td style={{ padding: "8px 10px", fontWeight: 700, color: "#38bdf8" }}>{face.areaTrueM2.toFixed(2)}</td>
+                  <td style={{ padding: "8px 10px", fontWeight: 600, color: "var(--color-ink, #1c1812)" }}>{face.name}</td>
+                  <td style={{ padding: "8px 10px", color: "var(--color-muted, #6b6256)" }}>{face.pitchDegrees.toFixed(1)}°</td>
+                  <td style={{ padding: "8px 10px", color: "var(--color-muted, #6b6256)" }}>{face.slopeFactor.toFixed(4)}</td>
+                  <td style={{ padding: "8px 10px", color: "var(--color-ink, #1c1812)" }}>{face.areaProjectedM2.toFixed(2)}</td>
+                  <td style={{ padding: "8px 10px", fontWeight: 700, color: "#075985" }}>{face.areaTrueM2.toFixed(2)}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
-              <tr style={{ background: "#1e293b", fontWeight: 700, color: "#f8fafc" }}>
+              <tr style={{ background: "var(--color-context-surface, #faf8f3)", fontWeight: 700, color: "var(--color-ink, #1c1812)" }}>
                 <td style={{ padding: "8px 10px" }}>Total</td>
                 <td style={{ padding: "8px 10px" }}>—</td>
                 <td style={{ padding: "8px 10px" }}>—</td>
                 <td style={{ padding: "8px 10px" }}>{takeoff.projectedAreaM2.toFixed(2)}</td>
-                <td style={{ padding: "8px 10px", color: "#38bdf8" }}>{takeoff.trueSlopeAreaM2.toFixed(2)}</td>
+                <td style={{ padding: "8px 10px", color: "#075985" }}>{takeoff.trueSlopeAreaM2.toFixed(2)}</td>
               </tr>
             </tfoot>
           </table>
@@ -600,19 +629,18 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
         <div
           className="industry-table-wrap"
           style={{
-            background: "#0f172a",
+            background: "var(--color-card, #ffffff)",
             padding: "14px",
             borderRadius: "8px",
-            border: "1px solid #334155",
-            boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.2)",
+            border: "1px solid var(--color-line, #d4cbb8)",
           }}
         >
           <table style={{ width: "100%", fontSize: "0.85rem", borderCollapse: "collapse" }}>
-            <caption style={{ textAlign: "left", fontWeight: 700, color: "#f8fafc", marginBottom: "0.6rem", fontSize: "0.9rem" }}>
+            <caption style={{ textAlign: "left", fontWeight: 700, color: "var(--color-ink, #1c1812)", marginBottom: "0.6rem", fontSize: "0.9rem" }}>
               3D Edge Lineal Metres by Classification
             </caption>
             <thead>
-              <tr style={{ background: "#1e293b", color: "#cbd5e1", textAlign: "left" }}>
+              <tr style={{ background: "var(--color-context-surface, #faf8f3)", color: "var(--color-muted, #6b6256)", textAlign: "left", borderBottom: "1px solid var(--color-line, #d4cbb8)" }}>
                 <th style={{ padding: "8px 10px" }}>Classification</th>
                 <th style={{ padding: "8px 10px" }}>Runs</th>
                 <th style={{ padding: "8px 10px" }}>Projected (m)</th>
@@ -620,76 +648,61 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
               </tr>
             </thead>
             <tbody>
-              <tr style={{ borderBottom: "1px solid #1e293b", background: "#0f172a" }}>
-                <td style={{ padding: "8px 10px", color: "#f59e0b", fontWeight: 600 }}>Hip Rafters</td>
-                <td style={{ padding: "8px 10px", color: "#94a3b8" }}>{takeoff.edges.filter((e) => e.kind === "hip").length}</td>
-                <td style={{ padding: "8px 10px", color: "#94a3b8" }}>
-                  {takeoff.edges
-                    .filter((e) => e.kind === "hip")
-                    .reduce((s, e) => s + e.lengthProjected, 0)
-                    .toFixed(2)}
+              <tr style={{ borderBottom: "1px solid #ebe4d4" }}>
+                <td style={{ padding: "8px 10px", color: "#b45309", fontWeight: 600 }}>Hip Rafters</td>
+                <td style={{ padding: "8px 10px", color: "var(--color-muted, #6b6256)" }}>{takeoff.edges.filter((e) => e.kind === "hip").length}</td>
+                <td style={{ padding: "8px 10px", color: "var(--color-muted, #6b6256)" }}>
+                  {takeoff.edges.filter((e) => e.kind === "hip").reduce((s, e) => s + e.lengthProjected, 0).toFixed(2)}
                 </td>
-                <td style={{ padding: "8px 10px", fontWeight: 700, color: "#fbbf24" }}>{takeoff.hipLinealM.toFixed(2)}</td>
+                <td style={{ padding: "8px 10px", fontWeight: 700, color: "#b45309" }}>{takeoff.hipLinealM.toFixed(2)}</td>
               </tr>
 
-              <tr style={{ borderBottom: "1px solid #1e293b", background: "#0f172a" }}>
-                <td style={{ padding: "8px 10px", color: "#06b6d4", fontWeight: 600 }}>Valley Gutters</td>
-                <td style={{ padding: "8px 10px", color: "#94a3b8" }}>{takeoff.edges.filter((e) => e.kind === "valley").length}</td>
-                <td style={{ padding: "8px 10px", color: "#94a3b8" }}>
-                  {takeoff.edges
-                    .filter((e) => e.kind === "valley")
-                    .reduce((s, e) => s + e.lengthProjected, 0)
-                    .toFixed(2)}
+              <tr style={{ borderBottom: "1px solid #ebe4d4" }}>
+                <td style={{ padding: "8px 10px", color: "#0e7490", fontWeight: 600 }}>Valley Gutters</td>
+                <td style={{ padding: "8px 10px", color: "var(--color-muted, #6b6256)" }}>{takeoff.edges.filter((e) => e.kind === "valley").length}</td>
+                <td style={{ padding: "8px 10px", color: "var(--color-muted, #6b6256)" }}>
+                  {takeoff.edges.filter((e) => e.kind === "valley").reduce((s, e) => s + e.lengthProjected, 0).toFixed(2)}
                 </td>
-                <td style={{ padding: "8px 10px", fontWeight: 700, color: "#22d3ee" }}>{takeoff.valleyLinealM.toFixed(2)}</td>
+                <td style={{ padding: "8px 10px", fontWeight: 700, color: "#0e7490" }}>{takeoff.valleyLinealM.toFixed(2)}</td>
               </tr>
 
-              <tr style={{ borderBottom: "1px solid #1e293b", background: "#0f172a" }}>
-                <td style={{ padding: "8px 10px", color: "#a855f7", fontWeight: 600 }}>Ridge Capping</td>
-                <td style={{ padding: "8px 10px", color: "#94a3b8" }}>{takeoff.edges.filter((e) => e.kind === "ridge").length}</td>
-                <td style={{ padding: "8px 10px", color: "#94a3b8" }}>
-                  {takeoff.edges
-                    .filter((e) => e.kind === "ridge")
-                    .reduce((s, e) => s + e.lengthProjected, 0)
-                    .toFixed(2)}
+              <tr style={{ borderBottom: "1px solid #ebe4d4" }}>
+                <td style={{ padding: "8px 10px", color: "#6d28d9", fontWeight: 600 }}>Ridge Capping</td>
+                <td style={{ padding: "8px 10px", color: "var(--color-muted, #6b6256)" }}>{takeoff.edges.filter((e) => e.kind === "ridge").length}</td>
+                <td style={{ padding: "8px 10px", color: "var(--color-muted, #6b6256)" }}>
+                  {takeoff.edges.filter((e) => e.kind === "ridge").reduce((s, e) => s + e.lengthProjected, 0).toFixed(2)}
                 </td>
-                <td style={{ padding: "8px 10px", fontWeight: 700, color: "#c084fc" }}>{takeoff.ridgeLinealM.toFixed(2)}</td>
+                <td style={{ padding: "8px 10px", fontWeight: 700, color: "#6d28d9" }}>{takeoff.ridgeLinealM.toFixed(2)}</td>
               </tr>
 
-              <tr style={{ borderBottom: "1px solid #1e293b", background: "#0f172a" }}>
-                <td style={{ padding: "8px 10px", color: "#10b981", fontWeight: 600 }}>Eaves / Fascia</td>
-                <td style={{ padding: "8px 10px", color: "#94a3b8" }}>{takeoff.edges.filter((e) => e.kind === "eave").length}</td>
-                <td style={{ padding: "8px 10px", color: "#94a3b8" }}>
-                  {takeoff.edges
-                    .filter((e) => e.kind === "eave")
-                    .reduce((s, e) => s + e.lengthProjected, 0)
-                    .toFixed(2)}
+              <tr style={{ borderBottom: "1px solid #ebe4d4" }}>
+                <td style={{ padding: "8px 10px", color: "#15803d", fontWeight: 600 }}>Eaves / Fascia</td>
+                <td style={{ padding: "8px 10px", color: "var(--color-muted, #6b6256)" }}>{takeoff.edges.filter((e) => e.kind === "eave").length}</td>
+                <td style={{ padding: "8px 10px", color: "var(--color-muted, #6b6256)" }}>
+                  {takeoff.edges.filter((e) => e.kind === "eave").reduce((s, e) => s + e.lengthProjected, 0).toFixed(2)}
                 </td>
-                <td style={{ padding: "8px 10px", fontWeight: 700, color: "#34d399" }}>{takeoff.eavesLinealM.toFixed(2)}</td>
+                <td style={{ padding: "8px 10px", fontWeight: 700, color: "#15803d" }}>{takeoff.eavesLinealM.toFixed(2)}</td>
               </tr>
 
               {takeoff.rakeLinealM > 0 && (
-                <tr style={{ borderBottom: "1px solid #1e293b", background: "#0f172a" }}>
-                  <td style={{ padding: "8px 10px", color: "#f43f5e", fontWeight: 600 }}>Gable Rakes / Verges</td>
-                  <td style={{ padding: "8px 10px", color: "#94a3b8" }}>{takeoff.edges.filter((e) => e.kind === "rake").length}</td>
-                  <td style={{ padding: "8px 10px", color: "#94a3b8" }}>
-                    {takeoff.edges
-                      .filter((e) => e.kind === "rake")
-                      .reduce((s, e) => s + e.lengthProjected, 0)
-                      .toFixed(2)}
+                <tr style={{ borderBottom: "1px solid #ebe4d4" }}>
+                  <td style={{ padding: "8px 10px", color: "#b91c1c", fontWeight: 600 }}>Gable Rakes / Verges</td>
+                  <td style={{ padding: "8px 10px", color: "var(--color-muted, #6b6256)" }}>{takeoff.edges.filter((e) => e.kind === "rake").length}</td>
+                  <td style={{ padding: "8px 10px", color: "var(--color-muted, #6b6256)" }}>
+                    {takeoff.edges.filter((e) => e.kind === "rake").reduce((s, e) => s + e.lengthProjected, 0).toFixed(2)}
                   </td>
-                  <td style={{ padding: "8px 10px", fontWeight: 700, color: "#fb7185" }}>{takeoff.rakeLinealM.toFixed(2)}</td>
+                  <td style={{ padding: "8px 10px", fontWeight: 700, color: "#b91c1c" }}>{takeoff.rakeLinealM.toFixed(2)}</td>
                 </tr>
               )}
             </tbody>
             <tfoot>
-              <tr style={{ background: "#1e293b", fontWeight: 700, color: "#f8fafc" }}>
+              <tr style={{ background: "var(--color-context-surface, #faf8f3)", fontWeight: 700, color: "var(--color-ink, #1c1812)" }}>
                 <td style={{ padding: "8px 10px" }}>Total Lineal</td>
                 <td style={{ padding: "8px 10px" }}>{takeoff.edges.length}</td>
                 <td style={{ padding: "8px 10px" }}>
                   {takeoff.edges.reduce((s, e) => s + e.lengthProjected, 0).toFixed(2)}
                 </td>
-                <td style={{ padding: "8px 10px", color: "#38bdf8" }}>
+                <td style={{ padding: "8px 10px", color: "#075985" }}>
                   {takeoff.edges.reduce((s, e) => s + e.length3D, 0).toFixed(2)}
                 </td>
               </tr>

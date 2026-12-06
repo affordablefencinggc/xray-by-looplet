@@ -37,7 +37,7 @@ export const Route = createRootRoute({
         content:
           "Multi-discipline construction-plan takeoff studio for engineers, architects, civil & structural engineers, draftsmen and builders. PDF/DXF/IFC in — scale, mark, evidence, BOM. Quantities never invented.",
       },
-      { name: "theme-color", content: "#050b14" },
+      { name: "theme-color", content: "#ebe4d4" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },

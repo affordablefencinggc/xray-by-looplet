@@ -3,8 +3,10 @@ import { deliveryRecordSchema } from "../deliveryRecord.ts";
 import {
   calculateFastenerSchedule,
   calculateFlashingSchedule,
+  calculateTopHatBattenSchedule,
   compileRoofingDeliverable,
   exportRoofingPackageToCsv,
+  MAX_COLORBOND_BATTEN_SPAN_MM,
   WIND_DENSITY_MAP,
   SUBSTRATE_SCREW_MAP,
   type BattenSubstrate,
@@ -29,16 +31,17 @@ const WIND_OPTIONS: Array<{ value: WindClassification; label: string; desc: stri
 ];
 
 const SUBSTRATE_OPTIONS: Array<{ value: BattenSubstrate; label: string }> = [
+  { value: "steel-battens", label: "BlueScope 40mm Steel Top-Hat Battens (G550, AU Default) — 20mm AutoTek" },
   { value: "timber-softwood", label: "Timber Battens (Softwood MGP10/F5) — 50mm Type 17" },
   { value: "timber-hardwood", label: "Timber Battens (Hardwood F17) — 65mm Type 17" },
-  { value: "steel-battens", label: "Steel Topspan Battens (0.75-1.5mm BMT) — 20mm AutoTek" },
   { value: "steel-purlins", label: "Steel C/Z Purlins (1.5-4.5mm) — 45mm Commercial Tek" },
 ];
 
 export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixingsPanelProps) {
   const prefix = useId();
   const [wind, setWind] = useState<WindClassification>("N2");
-  const [substrate, setSubstrate] = useState<BattenSubstrate>("timber-softwood");
+  const [substrate, setSubstrate] = useState<BattenSubstrate>("steel-battens");
+  const [battenSpacingMm, setBattenSpacingMm] = useState<number>(MAX_COLORBOND_BATTEN_SPAN_MM);
   const [unitLengthM, setUnitLengthM] = useState<number>(2.4);
   const [copiedNotification, setCopiedNotification] = useState<string | null>(null);
   const [tampered, setTampered] = useState(false);
@@ -67,6 +70,14 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
       substrate,
     });
   }, [activeTakeoff, wind, substrate]);
+
+  const battenSchedule = useMemo(() => {
+    return calculateTopHatBattenSchedule(activeTakeoff.trueSlopeAreaM2, {
+      battenSpacingMm: Math.min(MAX_COLORBOND_BATTEN_SPAN_MM, Math.max(450, battenSpacingMm)),
+      rafterSpacingMm: 600,
+      battenProfile: substrate === "timber-softwood" || substrate === "timber-hardwood" ? "timber-batten" : "bluescope-tophat-40mm",
+    });
+  }, [activeTakeoff.trueSlopeAreaM2, battenSpacingMm, substrate]);
 
   // Read the seal back through its own schema rather than trusting the field.
   // A tampered (or empty) content hash must fail here, not merely be displayed.
@@ -122,13 +133,12 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
       style={{
         display: "flex",
         flexDirection: "column",
-        gap: "1.25rem",
-        background: "#090d16",
-        color: "#f8fafc",
+        gap: "1.1rem",
+        background: "var(--color-card, #ffffff)",
+        color: "var(--color-ink, #1c1812)",
         padding: "1.25rem",
         borderRadius: "10px",
-        border: "1px solid #1e293b",
-        boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.4)",
+        border: "1px solid var(--color-line, #d4cbb8)",
       }}
     >
       {/* Header */}
@@ -139,20 +149,20 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
           alignItems: "center",
           flexWrap: "wrap",
           gap: "0.75rem",
-          borderBottom: "1px solid #1e293b",
+          borderBottom: "1px solid var(--color-line, #d4cbb8)",
           paddingBottom: "0.85rem",
         }}
       >
         <div>
-          <h3 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 700, color: "#38bdf8" }}>
+          <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 700, color: "var(--color-ink, #1c1812)" }}>
             Roof Flashings, Fixing Schedules &amp; Sealed Deliverable (ROOF-05/06)
           </h3>
-          <p style={{ margin: "3px 0 0 0", fontSize: "0.85rem", color: "#94a3b8" }}>
+          <p style={{ margin: "3px 0 0 0", fontSize: "0.85rem", color: "var(--color-muted, #6b6256)" }}>
             Automated ridge/valley/barge girth development (300/400/600mm), AS 4055 wind uplift fixings &amp; SH-03 delivery sealing.
           </p>
         </div>
 
-        <div style={{ display: "flex", gap: "0.5rem" }}>
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
           <button
             type="button"
             data-testid="download-deliverable-json"
@@ -163,8 +173,8 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
               fontSize: "0.8rem",
               fontWeight: 600,
               borderRadius: "6px",
-              border: "1px solid #10b981",
-              background: "#047857",
+              border: "1px solid #15803d",
+              background: "#15803d",
               color: "#ffffff",
               cursor: disabled ? "not-allowed" : "pointer",
             }}
@@ -180,8 +190,8 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
               fontSize: "0.8rem",
               fontWeight: 600,
               borderRadius: "6px",
-              border: "1px solid #0284c7",
-              background: "#0369a1",
+              border: "1px solid #075985",
+              background: "#075985",
               color: "#ffffff",
               cursor: disabled ? "not-allowed" : "pointer",
             }}
@@ -197,9 +207,9 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
               fontSize: "0.8rem",
               fontWeight: 600,
               borderRadius: "6px",
-              border: "1px solid #334155",
-              background: "#1e293b",
-              color: "#38bdf8",
+              border: "1px solid var(--color-line, #d4cbb8)",
+              background: "var(--color-context-surface, #faf8f3)",
+              color: "var(--color-ink, #1c1812)",
               cursor: disabled ? "not-allowed" : "pointer",
             }}
           >
@@ -212,9 +222,9 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
         <div
           role="status"
           style={{
-            background: "rgba(16, 185, 129, 0.2)",
-            border: "1px solid #10b981",
-            color: "#34d399",
+            background: "#f0fdf4",
+            border: "1px solid #16a34a",
+            color: "#166534",
             padding: "8px 12px",
             borderRadius: "6px",
             fontSize: "0.85rem",
@@ -229,18 +239,18 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-          gap: "1rem",
-          background: "#0f172a",
-          padding: "1rem",
+          gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+          gap: "0.85rem",
+          background: "var(--color-context-surface, #faf8f3)",
+          padding: "0.95rem",
           borderRadius: "8px",
-          border: "1px solid #1e293b",
+          border: "1px solid var(--color-line, #d4cbb8)",
         }}
       >
         <div>
           <label
             htmlFor={`${prefix}-wind-select`}
-            style={{ display: "block", fontSize: "0.75rem", color: "#94a3b8", marginBottom: "4px" }}
+            style={{ display: "block", fontSize: "0.75rem", color: "var(--color-muted, #6b6256)", fontWeight: 600, marginBottom: "4px" }}
           >
             AS 4055 Wind Classification
           </label>
@@ -252,10 +262,10 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
               width: "100%",
               padding: "6px 8px",
               fontSize: "0.8rem",
-              background: "#1e293b",
-              border: "1px solid #334155",
-              color: "#f8fafc",
-              borderRadius: "4px",
+              background: "var(--color-field, #ffffff)",
+              border: "1px solid var(--color-line, #d4cbb8)",
+              color: "var(--color-ink, #1c1812)",
+              borderRadius: "6px",
             }}
           >
             {WIND_OPTIONS.map((w) => (
@@ -269,7 +279,7 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
         <div>
           <label
             htmlFor={`${prefix}-substrate-select`}
-            style={{ display: "block", fontSize: "0.75rem", color: "#94a3b8", marginBottom: "4px" }}
+            style={{ display: "block", fontSize: "0.75rem", color: "var(--color-muted, #6b6256)", fontWeight: 600, marginBottom: "4px" }}
           >
             Batten Substrate &amp; Screw Profile
           </label>
@@ -281,10 +291,10 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
               width: "100%",
               padding: "6px 8px",
               fontSize: "0.8rem",
-              background: "#1e293b",
-              border: "1px solid #334155",
-              color: "#f8fafc",
-              borderRadius: "4px",
+              background: "var(--color-field, #ffffff)",
+              border: "1px solid var(--color-line, #d4cbb8)",
+              color: "var(--color-ink, #1c1812)",
+              borderRadius: "6px",
             }}
           >
             {SUBSTRATE_OPTIONS.map((s) => (
@@ -297,8 +307,35 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
 
         <div>
           <label
+            htmlFor={`${prefix}-batten-span`}
+            style={{ display: "block", fontSize: "0.75rem", color: "var(--color-muted, #6b6256)", fontWeight: 600, marginBottom: "4px" }}
+          >
+            Colorbond Batten Span (≤ 900mm max)
+          </label>
+          <select
+            id={`${prefix}-batten-span`}
+            value={battenSpacingMm}
+            onChange={(e) => setBattenSpacingMm(Math.min(MAX_COLORBOND_BATTEN_SPAN_MM, Number(e.target.value) || 900))}
+            style={{
+              width: "100%",
+              padding: "6px 8px",
+              fontSize: "0.8rem",
+              background: "var(--color-field, #ffffff)",
+              border: "1px solid var(--color-line, #d4cbb8)",
+              color: "var(--color-ink, #1c1812)",
+              borderRadius: "6px",
+            }}
+          >
+            <option value={900}>900 mm max (Standard Internal Span)</option>
+            <option value={750}>750 mm (End Span / High Wind N3-N4)</option>
+            <option value={600}>600 mm (Cyclonic / Heavy Load C1-C3)</option>
+          </select>
+        </div>
+
+        <div>
+          <label
             htmlFor={`${prefix}-unit-length`}
-            style={{ display: "block", fontSize: "0.75rem", color: "#94a3b8", marginBottom: "4px" }}
+            style={{ display: "block", fontSize: "0.75rem", color: "var(--color-muted, #6b6256)", fontWeight: 600, marginBottom: "4px" }}
           >
             Standard Flashing Unit Length (m)
           </label>
@@ -314,10 +351,10 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
               width: "100%",
               padding: "6px 8px",
               fontSize: "0.8rem",
-              background: "#1e293b",
-              border: "1px solid #334155",
-              color: "#f8fafc",
-              borderRadius: "4px",
+              background: "var(--color-field, #ffffff)",
+              border: "1px solid var(--color-line, #d4cbb8)",
+              color: "var(--color-ink, #1c1812)",
+              borderRadius: "6px",
             }}
           />
         </div>
@@ -331,78 +368,62 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
           gap: "0.75rem",
         }}
       >
-        <div
-          style={{
-            background: "#0f172a",
-            padding: "12px",
-            borderRadius: "8px",
-            border: "1px solid #334155",
-          }}
-        >
-          <span style={{ fontSize: "0.75rem", color: "#94a3b8", textTransform: "uppercase" }}>
+        <div style={{ background: "var(--color-context-surface, #faf8f3)", padding: "12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
+          <span style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", fontWeight: 600 }}>
             True Slope Area
           </span>
-          <div style={{ fontSize: "1.35rem", fontWeight: 700, color: "#38bdf8", marginTop: "2px" }}>
+          <div style={{ fontSize: "1.3rem", fontWeight: 700, color: "#075985", marginTop: "2px" }}>
             {deliverable.trueSlopeAreaM2.toFixed(2)} m²
           </div>
-          <span style={{ fontSize: "0.75rem", color: "#cbd5e1" }}>
+          <span style={{ fontSize: "0.74rem", color: "var(--color-muted, #6b6256)" }}>
             Projected: {deliverable.projectedAreaM2.toFixed(2)} m²
           </span>
         </div>
 
-        <div
-          style={{
-            background: "#0f172a",
-            padding: "12px",
-            borderRadius: "8px",
-            border: "1px solid #334155",
-          }}
-        >
-          <span style={{ fontSize: "0.75rem", color: "#94a3b8", textTransform: "uppercase" }}>
-            Fasteners Required
+        <div style={{ background: "var(--color-context-surface, #faf8f3)", padding: "12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
+          <span style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", fontWeight: 600 }}>
+            Sheet Screws Required
           </span>
-          <div style={{ fontSize: "1.35rem", fontWeight: 700, color: "#fbbf24", marginTop: "2px" }}>
+          <div style={{ fontSize: "1.3rem", fontWeight: 700, color: "#b45309", marginTop: "2px" }}>
             {deliverable.fasteners.totalFastenersWithSpares} screws
           </div>
-          <span style={{ fontSize: "0.75rem", color: "#fef08a" }}>
+          <span style={{ fontSize: "0.74rem", color: "var(--color-muted, #6b6256)" }}>
             {deliverable.fasteners.boxesRequired} boxes ({deliverable.fasteners.boxSize}/box)
           </span>
         </div>
 
-        <div
-          style={{
-            background: "#0f172a",
-            padding: "12px",
-            borderRadius: "8px",
-            border: "1px solid #334155",
-          }}
-        >
-          <span style={{ fontSize: "0.75rem", color: "#94a3b8", textTransform: "uppercase" }}>
+        <div style={{ background: "var(--color-context-surface, #faf8f3)", padding: "12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
+          <span style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", fontWeight: 600 }}>
+            Roof Battens (@ {battenSchedule.battenSpacingMm}mm max)
+          </span>
+          <div style={{ fontSize: "1.3rem", fontWeight: 700, color: "var(--color-ink, #1c1812)", marginTop: "2px" }}>
+            {battenSchedule.orderLinealM.toFixed(1)} lm
+          </div>
+          <span style={{ fontSize: "0.74rem", color: "#075985" }}>
+            {battenSchedule.stockLengthsRequired} × {battenSchedule.stockLengthM}m · {battenSchedule.battenToRafterScrewCount} flange screws
+          </span>
+        </div>
+
+        <div style={{ background: "var(--color-context-surface, #faf8f3)", padding: "12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
+          <span style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", fontWeight: 600 }}>
             Flashing Pieces
           </span>
-          <div style={{ fontSize: "1.35rem", fontWeight: 700, color: "#34d399", marginTop: "2px" }}>
+          <div style={{ fontSize: "1.3rem", fontWeight: 700, color: "#15803d", marginTop: "2px" }}>
             {deliverable.flashings.reduce((s, f) => s + f.piecesRequired, 0)} pcs
           </div>
-          <span style={{ fontSize: "0.75rem", color: "#6ee7b7" }}>
+          <span style={{ fontSize: "0.74rem", color: "var(--color-muted, #6b6256)" }}>
             {deliverable.flashings.reduce((s, f) => s + f.totalLinealM, 0).toFixed(1)} lineal metres
           </span>
         </div>
 
-        <div
-          style={{
-            background: "#0f172a",
-            padding: "12px",
-            borderRadius: "8px",
-            border: "1px solid #334155",
-          }}
-        >
-          <span style={{ fontSize: "0.75rem", color: "#94a3b8", textTransform: "uppercase" }}>
+        <div style={{ background: "var(--color-context-surface, #faf8f3)", padding: "12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
+          <span style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", fontWeight: 600 }}>
             Fixing &amp; Flashing Cost
           </span>
-          <div style={{ fontSize: "1.35rem", fontWeight: 700, color: "#f43f5e", marginTop: "2px" }}>
+          <div style={{ fontSize: "1.3rem", fontWeight: 700, color: "#8f352f", marginTop: "2px" }}>
             ${deliverable.costBreakdown.estimatedRoofSubtotal.toFixed(2)}
           </div>
-          <span style={{ fontSize: "0.75rem", color: "#fda4af" }}>
+          <span style={{ fontSize: "0.74rem", color: "var(--color-muted, #6b6256)" }}>
             Fixings: ${deliverable.costBreakdown.fastenersSubtotal.toFixed(2)}
           </span>
         </div>
@@ -413,26 +434,18 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
         className="industry-table-wrap"
         data-testid="flashing-table-wrap"
         style={{
-          background: "#0f172a",
+          background: "var(--color-card, #ffffff)",
           padding: "14px",
           borderRadius: "8px",
-          border: "1px solid #334155",
+          border: "1px solid var(--color-line, #d4cbb8)",
         }}
       >
         <table style={{ width: "100%", fontSize: "0.85rem", borderCollapse: "collapse" }}>
-          <caption
-            style={{
-              textAlign: "left",
-              fontWeight: 700,
-              color: "#f8fafc",
-              marginBottom: "0.6rem",
-              fontSize: "0.9rem",
-            }}
-          >
+          <caption style={{ textAlign: "left", fontWeight: 700, color: "var(--color-ink, #1c1812)", marginBottom: "0.6rem", fontSize: "0.9rem" }}>
             Flashing Girth Development &amp; Quantity Schedule
           </caption>
           <thead>
-            <tr style={{ background: "#1e293b", color: "#cbd5e1", textAlign: "left" }}>
+            <tr style={{ background: "var(--color-context-surface, #faf8f3)", color: "var(--color-muted, #6b6256)", textAlign: "left", borderBottom: "1px solid var(--color-line, #d4cbb8)" }}>
               <th style={{ padding: "8px 10px" }}>Item</th>
               <th style={{ padding: "8px 10px" }}>Kind</th>
               <th style={{ padding: "8px 10px" }}>Standard Girth</th>
@@ -446,58 +459,34 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
           </thead>
           <tbody>
             {deliverable.flashings.map((f) => (
-              <tr key={f.id} style={{ borderBottom: "1px solid #1e293b" }}>
-                <td style={{ padding: "8px 10px", fontWeight: 600, color: "#38bdf8" }}>{f.name}</td>
-                <td style={{ padding: "8px 10px", color: "#94a3b8", textTransform: "capitalize" }}>
-                  {f.kind}
-                </td>
-                <td style={{ padding: "8px 10px", color: "#cbd5e1" }}>
-                  <span
-                    style={{
-                      background: "#1e293b",
-                      padding: "2px 6px",
-                      borderRadius: "4px",
-                      fontSize: "0.75rem",
-                      border: "1px solid #475569",
-                    }}
-                  >
+              <tr key={f.id} style={{ borderBottom: "1px solid #ebe4d4" }}>
+                <td style={{ padding: "8px 10px", fontWeight: 600, color: "#075985" }}>{f.name}</td>
+                <td style={{ padding: "8px 10px", color: "var(--color-muted, #6b6256)", textTransform: "capitalize" }}>{f.kind}</td>
+                <td style={{ padding: "8px 10px" }}>
+                  <span style={{ background: "#faf8f3", padding: "2px 6px", borderRadius: "4px", fontSize: "0.75rem", border: "1px solid #d4cbb8", color: "#1c1812" }}>
                     {f.girthMm} mm
                   </span>
                 </td>
-                <td style={{ padding: "8px 10px", color: "#f8fafc" }}>{f.linealMetresNet.toFixed(2)}</td>
-                <td style={{ padding: "8px 10px", color: "#94a3b8" }}>+{f.lapAllowancePct}%</td>
-                <td style={{ padding: "8px 10px", fontWeight: 600, color: "#f8fafc" }}>
-                  {f.totalLinealM.toFixed(2)}
-                </td>
-                <td style={{ padding: "8px 10px", fontWeight: 700, color: "#34d399" }}>
-                  {f.piecesRequired}
-                </td>
-                <td style={{ padding: "8px 10px", color: "#cbd5e1" }}>${f.costPerM.toFixed(2)}</td>
-                <td style={{ padding: "8px 10px", fontWeight: 700, color: "#fbbf24" }}>
-                  ${f.totalCost.toFixed(2)}
-                </td>
+                <td style={{ padding: "8px 10px" }}>{f.linealMetresNet.toFixed(2)}</td>
+                <td style={{ padding: "8px 10px", color: "var(--color-muted, #6b6256)" }}>+{f.lapAllowancePct}%</td>
+                <td style={{ padding: "8px 10px", fontWeight: 600 }}>{f.totalLinealM.toFixed(2)}</td>
+                <td style={{ padding: "8px 10px", fontWeight: 700, color: "#15803d" }}>{f.piecesRequired}</td>
+                <td style={{ padding: "8px 10px", color: "var(--color-muted, #6b6256)" }}>${f.costPerM.toFixed(2)}</td>
+                <td style={{ padding: "8px 10px", fontWeight: 700, color: "#b45309" }}>${f.totalCost.toFixed(2)}</td>
               </tr>
             ))}
           </tbody>
           <tfoot>
-            <tr style={{ background: "#1e293b", fontWeight: 700, color: "#f8fafc" }}>
+            <tr style={{ background: "var(--color-context-surface, #faf8f3)", fontWeight: 700, color: "var(--color-ink, #1c1812)" }}>
               <td style={{ padding: "8px 10px" }}>Total Flashings</td>
               <td style={{ padding: "8px 10px" }}>—</td>
               <td style={{ padding: "8px 10px" }}>—</td>
-              <td style={{ padding: "8px 10px" }}>
-                {deliverable.flashings.reduce((s, f) => s + f.linealMetresNet, 0).toFixed(2)}
-              </td>
+              <td style={{ padding: "8px 10px" }}>{deliverable.flashings.reduce((s, f) => s + f.linealMetresNet, 0).toFixed(2)}</td>
               <td style={{ padding: "8px 10px" }}>—</td>
-              <td style={{ padding: "8px 10px" }}>
-                {deliverable.flashings.reduce((s, f) => s + f.totalLinealM, 0).toFixed(2)}
-              </td>
-              <td style={{ padding: "8px 10px", color: "#34d399" }}>
-                {deliverable.flashings.reduce((s, f) => s + f.piecesRequired, 0)} pcs
-              </td>
+              <td style={{ padding: "8px 10px" }}>{deliverable.flashings.reduce((s, f) => s + f.totalLinealM, 0).toFixed(2)}</td>
+              <td style={{ padding: "8px 10px", color: "#15803d" }}>{deliverable.flashings.reduce((s, f) => s + f.piecesRequired, 0)} pcs</td>
               <td style={{ padding: "8px 10px" }}>—</td>
-              <td style={{ padding: "8px 10px", color: "#fbbf24" }}>
-                ${deliverable.costBreakdown.flashingsSubtotal.toFixed(2)}
-              </td>
+              <td style={{ padding: "8px 10px", color: "#b45309" }}>${deliverable.costBreakdown.flashingsSubtotal.toFixed(2)}</td>
             </tr>
           </tfoot>
         </table>
@@ -507,50 +496,50 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
       <div
         data-testid="fastener-schedule-card"
         style={{
-          background: "#0f172a",
+          background: "var(--color-context-surface, #faf8f3)",
           padding: "14px",
           borderRadius: "8px",
-          border: "1px solid #334155",
+          border: "1px solid var(--color-line, #d4cbb8)",
         }}
       >
-        <h4 style={{ margin: "0 0 10px 0", fontSize: "0.95rem", fontWeight: 700, color: "#e2e8f0" }}>
+        <h4 style={{ margin: "0 0 10px 0", fontSize: "0.95rem", fontWeight: 700, color: "var(--color-ink, #1c1812)" }}>
           Fastener &amp; Fixing Schedule (AS 4055 / AS 1170.2)
         </h4>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "1rem" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "1rem" }}>
           <div>
-            <div style={{ fontSize: "0.8rem", color: "#94a3b8" }}>Specified Fastener:</div>
-            <div style={{ fontSize: "0.9rem", fontWeight: 600, color: "#38bdf8", marginTop: "2px" }}>
+            <div style={{ fontSize: "0.8rem", color: "var(--color-muted, #6b6256)" }}>Sheet-to-Batten Fastener:</div>
+            <div style={{ fontSize: "0.9rem", fontWeight: 600, color: "#075985", marginTop: "2px" }}>
               {deliverable.fasteners.screwDescription}
             </div>
-            <div style={{ fontSize: "0.75rem", color: "#64748b", marginTop: "2px" }}>
-              Product Code: <strong>{deliverable.fasteners.screwCode}</strong>
+            <div style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)", marginTop: "2px" }}>
+              Product Code: <strong>{deliverable.fasteners.screwCode}</strong> · Batten-to-Rafter: <strong>{battenSchedule.battenToRafterScrewCode}</strong> ({battenSchedule.battenToRafterScrewCount} screws)
             </div>
           </div>
 
           <div>
-            <div style={{ fontSize: "0.8rem", color: "#94a3b8" }}>Wind Load Fastener Densities:</div>
-            <div style={{ fontSize: "0.85rem", color: "#cbd5e1", marginTop: "2px" }}>
+            <div style={{ fontSize: "0.8rem", color: "var(--color-muted, #6b6256)" }}>Wind Load Fastener Densities:</div>
+            <div style={{ fontSize: "0.85rem", marginTop: "2px" }}>
               General Field Area (85%): <strong>{deliverable.fasteners.generalDensityPerM2}</strong> screws/m²
             </div>
-            <div style={{ fontSize: "0.85rem", color: "#cbd5e1" }}>
+            <div style={{ fontSize: "0.85rem" }}>
               Perimeter Edge Zones (15%): <strong>{deliverable.fasteners.perimeterDensityPerM2}</strong> screws/m²
             </div>
-            <div style={{ fontSize: "0.85rem", color: "#34d399", fontWeight: 600 }}>
+            <div style={{ fontSize: "0.85rem", color: "#15803d", fontWeight: 600 }}>
               Effective Average: {deliverable.fasteners.effectiveAverageDensityPerM2} screws/m²
             </div>
           </div>
 
           <div>
-            <div style={{ fontSize: "0.8rem", color: "#94a3b8" }}>Ordering Summary:</div>
-            <div style={{ fontSize: "0.85rem", color: "#cbd5e1", marginTop: "2px" }}>
+            <div style={{ fontSize: "0.8rem", color: "var(--color-muted, #6b6256)" }}>Ordering Summary:</div>
+            <div style={{ fontSize: "0.85rem", marginTop: "2px" }}>
               Net Count: {deliverable.fasteners.totalFastenersExact} (+5% site spares:{" "}
               <strong>{deliverable.fasteners.totalFastenersWithSpares}</strong>)
             </div>
-            <div style={{ fontSize: "0.85rem", color: "#fbbf24", fontWeight: 600 }}>
+            <div style={{ fontSize: "0.85rem", color: "#b45309", fontWeight: 600 }}>
               Boxes to Order: {deliverable.fasteners.boxesRequired} × {deliverable.fasteners.boxSize} pk @ $
               {deliverable.fasteners.costPerBox}/box
             </div>
-            <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "#38bdf8", marginTop: "2px" }}>
+            <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "#075985", marginTop: "2px" }}>
               Fasteners Total: ${deliverable.fasteners.totalFastenerCost.toFixed(2)}
             </div>
           </div>
@@ -562,8 +551,8 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
         data-testid="delivery-seal-card"
         data-seal-status={verifiedSeal ? "verified" : "failed"}
         style={{
-          background: verifiedSeal ? "#022c22" : "#2c0202",
-          border: `1px solid ${verifiedSeal ? "#059669" : "#dc2626"}`,
+          background: verifiedSeal ? "#f0fdf4" : "#fef2f2",
+          border: `1px solid ${verifiedSeal ? "#16a34a" : "#dc2626"}`,
           borderRadius: "8px",
           padding: "14px",
           display: "flex",
@@ -573,8 +562,8 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <span style={{ fontSize: "1.2rem" }}>🔒</span>
-            <span style={{ fontWeight: 700, color: verifiedSeal ? "#34d399" : "#f87171", fontSize: "0.95rem" }}>
+            <span style={{ fontSize: "1.1rem" }}>🔒</span>
+            <span style={{ fontWeight: 700, color: verifiedSeal ? "#166534" : "#991b1b", fontSize: "0.95rem" }}>
               Cryptographically Sealed Deliverable (SH-03 Delivery Record)
             </span>
           </div>
@@ -582,8 +571,8 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
             style={{
               padding: "2px 10px",
               borderRadius: "9999px",
-              background: verifiedSeal ? "#059669" : "#dc2626",
-              color: "#ecfdf5",
+              background: verifiedSeal ? "#15803d" : "#dc2626",
+              color: "#ffffff",
               fontSize: "0.75rem",
               fontWeight: 700,
               textTransform: "uppercase",
@@ -594,26 +583,26 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
           </span>
         </div>
 
-        <div style={{ fontSize: "0.8rem", color: verifiedSeal ? "#a7f3d0" : "#fecaca" }} data-testid="seal-verdict">
+        <div style={{ fontSize: "0.8rem", color: verifiedSeal ? "#166534" : "#991b1b" }} data-testid="seal-verdict">
           This roofing deliverable package has been compiled, frozen, and sealed with a deterministic SHA-256 payload digest. Any tampering or modification will invalidate the cryptographic hash.
         </div>
 
         <div
           style={{
-            background: verifiedSeal ? "#064e3b" : "#450a0a",
+            background: "#ffffff",
             padding: "8px 12px",
             borderRadius: "6px",
-            border: `1px solid ${verifiedSeal ? "#10b981" : "#dc2626"}`,
-            fontFamily: "monospace",
+            border: `1px solid ${verifiedSeal ? "#86efac" : "#fca5a5"}`,
+            fontFamily: "var(--font-mono, monospace)",
             fontSize: "0.8rem",
-            color: verifiedSeal ? "#6ee7b7" : "#fecaca",
+            color: verifiedSeal ? "#14532d" : "#7f1d1d",
             wordBreak: "break-all",
           }}
         >
           SHA-256: {verifiedSeal ? sealDigest : "— withheld, seal did not verify —"}
         </div>
 
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.75rem", color: verifiedSeal ? "#6ee7b7" : "#fecaca", flexWrap: "wrap", gap: "4px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.75rem", color: verifiedSeal ? "#166534" : "#991b1b", flexWrap: "wrap", gap: "4px" }}>
           <span>Record ID: {deliverable.packageId}</span>
           <span>Issued At: {deliverable.generatedAt}</span>
           <span data-testid="seal-status">{verifiedSeal ? "Status: ACTIVE (Uncompromised)" : `Status: REJECTED (${seal.ok ? "digest mismatch" : seal.code})`}</span>
@@ -623,11 +612,11 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
             onClick={() => setTampered((t) => !t)}
             style={{
               padding: "2px 8px",
-              fontSize: "0.7rem",
+              fontSize: "0.72rem",
               borderRadius: "4px",
-              border: "1px solid #475569",
-              background: "transparent",
-              color: verifiedSeal ? "#6ee7b7" : "#fecaca",
+              border: "1px solid var(--color-line, #d4cbb8)",
+              background: "#ffffff",
+              color: verifiedSeal ? "#166534" : "#991b1b",
               cursor: "pointer",
               textDecoration: "underline",
             }}

@@ -94,7 +94,7 @@ export function EngineeringThreeViewport({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(style === "wireframe" ? 0x0b1220 : 0xedf1f6);
+    scene.background = new THREE.Color(0xeeeee8);
 
     const camera = new THREE.PerspectiveCamera(40, width / h, 0.05, 800);
     cameraRef.current = camera;
@@ -131,8 +131,8 @@ export function EngineeringThreeViewport({
     const grid = new THREE.GridHelper(
       gridSize,
       gridDivisions,
-      style === "wireframe" ? 0x334155 : 0x94a3b8,
-      style === "wireframe" ? 0x1e293b : 0xcbd5e1
+      0xb8afa0,
+      0xd8d2c7
     );
     grid.position.y = -0.01;
     scene.add(grid);
@@ -186,22 +186,20 @@ export function EngineeringThreeViewport({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sceneKey, style, height]);
 
-  const dark = style === "wireframe";
-
   return (
     <div
       data-engineering-3d-viewport={dataTestId ?? "true"}
       style={{
-        borderRadius: "12px",
-        border: "1px solid var(--color-line, #cbd5e1)",
+        borderRadius: "10px",
+        border: "1px solid var(--color-line, #d4cbb8)",
         overflow: "hidden",
-        background: dark ? "#0b1220" : "#edf1f6",
+        background: "#eeeee8",
         display: "flex",
         flexDirection: "column",
         minWidth: 0,
       }}
     >
-      {/* Top Toolbar */}
+      {/* Top Toolbar — Warm Architectural Studio Chrome (Zero Dark-Navy) */}
       <div
         style={{
           display: "flex",
@@ -210,16 +208,16 @@ export function EngineeringThreeViewport({
           justifyContent: "space-between",
           gap: "8px",
           padding: "8px 12px",
-          background: dark ? "#162032" : "#f8fafc",
-          borderBottom: "1px solid " + (dark ? "#334155" : "#cbd5e1"),
-          color: dark ? "#f1f5f9" : "#0f172a",
+          background: "var(--color-context-surface, #faf8f3)",
+          borderBottom: "1px solid var(--color-line, #d4cbb8)",
+          color: "var(--color-ink, #1c1812)",
           fontSize: "12px",
         }}
       >
         <div style={{ minWidth: 0 }}>
           <strong style={{ display: "block", fontSize: "13px" }}>{title}</strong>
           {subtitle && (
-            <span style={{ fontSize: "11px", color: dark ? "#94a3b8" : "#475569" }}>{subtitle}</span>
+            <span style={{ fontSize: "11px", color: "var(--color-muted, #6b6256)" }}>{subtitle}</span>
           )}
         </div>
 
@@ -240,9 +238,9 @@ export function EngineeringThreeViewport({
               style={{
                 padding: "4px 10px",
                 borderRadius: "6px",
-                border: "1px solid " + (style === id ? "#0284c7" : dark ? "#475569" : "#94a3b8"),
-                background: style === id ? "#0284c7" : dark ? "#0f172a" : "#ffffff",
-                color: style === id ? "#ffffff" : dark ? "#e2e8f0" : "#1e293b",
+                border: "1px solid " + (style === id ? "#1c1812" : "#d4cbb8"),
+                background: style === id ? "#1c1812" : "#ffffff",
+                color: style === id ? "#faf8f3" : "#1c1812",
                 fontWeight: style === id ? 600 : 500,
                 cursor: "pointer",
                 fontSize: "11px",
@@ -260,9 +258,9 @@ export function EngineeringThreeViewport({
               style={{
                 padding: "4px 8px",
                 borderRadius: "5px",
-                border: "1px solid " + (dark ? "#475569" : "#94a3b8"),
-                background: dark ? "#0f172a" : "#ffffff",
-                color: dark ? "#e2e8f0" : "#1e293b",
+                border: "1px solid #d4cbb8",
+                background: "#ffffff",
+                color: "#1c1812",
                 cursor: "pointer",
                 fontSize: "11px",
                 textTransform: "capitalize",
@@ -278,7 +276,7 @@ export function EngineeringThreeViewport({
       <div ref={mountRef} style={{ width: "100%", height: `${height}px`, position: "relative" }} />
 
       {webglError && (
-        <div role="alert" style={{ padding: "12px", color: "#b91c1c", fontSize: "12px" }}>
+        <div role="alert" style={{ padding: "12px", color: "#8f352f", fontSize: "12px" }}>
           WebGL renderer unavailable: {webglError}
         </div>
       )}
@@ -292,13 +290,13 @@ export function EngineeringThreeViewport({
           alignItems: "center",
           gap: "8px",
           padding: "6px 12px",
-          background: dark ? "#0f172a" : "#f8fafc",
-          borderTop: "1px solid " + (dark ? "#1e293b" : "#cbd5e1"),
-          color: dark ? "#cbd5e1" : "#334155",
+          background: "var(--color-context-surface, #faf8f3)",
+          borderTop: "1px solid var(--color-line, #d4cbb8)",
+          color: "var(--color-muted, #6b6256)",
           fontSize: "11px",
         }}
       >
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", color: "var(--color-ink, #1c1812)" }}>
           {legend.map((item) => (
             <span key={item.label}>
               <b style={{ color: item.color }}>■</b> {item.label}

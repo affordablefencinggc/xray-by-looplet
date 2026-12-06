@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
-import { Roof3DViewport } from "../industries/roofing/Roof3DViewport";
+import { Roof3DViewport, type RoofBattenType } from "../industries/roofing/Roof3DViewport";
+import { RoofAssemblyDetailSvg } from "../industries/roofing/RoofAssemblyDetailSvg";
+import { calculateTopHatBattenSchedule } from "../industries/roofing/flashingSchedules";
 import {
   calculateRoofTakeoff,
   calculateUnequalPitchValleyIntersection,
@@ -36,6 +38,9 @@ import {
   buildStructuralFrame3DScene,
 } from "./engineeringScenes";
 import { RetainingWallDetailSvg } from "./RetainingWallDetailSvg";
+import { RoadCorridorDetailSvg } from "./RoadCorridorDetailSvg";
+import { GeospatialProfileSvg } from "./GeospatialProfileSvg";
+import { CamPartDrawingSvg } from "./CamPartDrawingSvg";
 import "./engineeringStudio.css";
 
 export type EngineeringDisciplineId =
@@ -57,11 +62,11 @@ const DISCIPLINES: ReadonlyArray<{ id: EngineeringDisciplineId; label: string }>
   { id: "commercial", label: "Programme · Carbon · FM (J·W·O)" },
 ];
 
-/** Deterministic 7x7 undulating terrain survey grid (36m x 36m site, 72 TIN triangles). */
+/** Deterministic 13x13 high-resolution undulating terrain survey grid (36m x 36m site, 288 smooth TIN triangles). */
 function generateSiteSurveyTin(reliefScale: number) {
-  const cols = 7;
-  const rows = 7;
-  const spacing = 6; // 36m x 36m site
+  const cols = 13;
+  const rows = 13;
+  const spacing = 3; // 36m x 36m site at crisp 3m survey spacing
   const vertices: SurveyPoint3D[] = [];
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
@@ -85,8 +90,14 @@ function generateSiteSurveyTin(reliefScale: number) {
       const i10 = r * cols + (c + 1);
       const i01 = (r + 1) * cols + c;
       const i11 = (r + 1) * cols + (c + 1);
-      triangles.push([i00, i10, i11]);
-      triangles.push([i00, i11, i01]);
+      // Alternate diagonal orientation for smooth isotropic surface curvature
+      if ((r + c) % 2 === 0) {
+        triangles.push([i00, i10, i11]);
+        triangles.push([i00, i11, i01]);
+      } else {
+        triangles.push([i00, i10, i01]);
+        triangles.push([i10, i11, i01]);
+      }
     }
   }
   const boundary: SurveyPoint2D[] = [
@@ -109,17 +120,31 @@ export function EngineeringStudio3D({
   const [roofPreset, setRoofPreset] = useState<"unequal-valley" | "standard-hip" | "pyramid-hip">("unequal-valley");
   const [roofMainPitch, setRoofMainPitch] = useState(22.5);
   const [roofWingPitch, setRoofWingPitch] = useState(30.0);
+  const [roofBattenType, setRoofBattenType] = useState<RoofBattenType>("bluescope-tophat-40mm");
+  const [roofBattenSpacingMm, setRoofBattenSpacingMm] = useState<number>(900);
+  const [roofEavesOverhangMm, setRoofEavesOverhangMm] = useState<number>(450);
   const [selectedRoofFace, setSelectedRoofFace] = useState<string | null>(null);
 
   const roofTakeoff = useMemo(() => {
+    const overhangM = roofEavesOverhangMm / 1000;
     if (roofPreset === "standard-hip") {
-      return calculateRoofTakeoff(generateStandardHipRoof(14, 8, roofMainPitch, 0.45));
+      return calculateRoofTakeoff(generateStandardHipRoof(14, 8, roofMainPitch, overhangM));
     }
     if (roofPreset === "pyramid-hip") {
-      return calculateRoofTakeoff(generatePyramidHipRoof(10, roofMainPitch, 0.45));
+      return calculateRoofTakeoff(generatePyramidHipRoof(10, roofMainPitch, overhangM));
     }
     return calculateRoofTakeoff(generateLShapedHipValleyRoof(14, 8, 7, 5, roofMainPitch, roofWingPitch));
-  }, [roofPreset, roofMainPitch, roofWingPitch]);
+  }, [roofPreset, roofMainPitch, roofWingPitch, roofEavesOverhangMm]);
+
+  const roofBattenSchedule = useMemo(
+    () =>
+      calculateTopHatBattenSchedule(roofTakeoff.trueSlopeAreaM2, {
+        battenSpacingMm: Math.min(900, Math.max(450, roofBattenSpacingMm)),
+        rafterSpacingMm: 600,
+        battenProfile: roofBattenType,
+      }),
+    [roofTakeoff.trueSlopeAreaM2, roofBattenSpacingMm, roofBattenType]
+  );
 
   const valleyAnalytics = useMemo(
     () => calculateUnequalPitchValleyIntersection(roofMainPitch, roofWingPitch, 90, 2.5),
@@ -154,7 +179,7 @@ export function EngineeringStudio3D({
 
   const tinData = useMemo(() => {
     const raw = generateSiteSurveyTin(reliefScale);
-    const constrained = buildConstrainedTinSurface(raw.vertices, raw.triangles, raw.boundary, [], [[0, 7]]);
+    const constrained = buildConstrainedTinSurface(raw.vertices, raw.triangles, raw.boundary, [], [[0, 1]]);
     const contours = extractContoursAndSpotElevation(
       raw.vertices,
       constrained.keptTriangles,
@@ -304,13 +329,25 @@ export function EngineeringStudio3D({
               takeoff={roofTakeoff}
               selectedFaceId={selectedRoofFace}
               onSelectFace={setSelectedRoofFace}
-              height={520}
+              height={460}
               initialMode="framing"
-              title="3D Timber Roof Framing, Hips, Asymmetrical Valleys & Standing-Seam Cladding"
+              battenType={roofBattenType}
+              battenSpacingMm={roofBattenSpacingMm}
+              eavesOverhangMm={roofEavesOverhangMm}
+              onBattenTypeChange={setRoofBattenType}
+              onBattenSpacingChange={setRoofBattenSpacingMm}
+              onEavesOverhangChange={setRoofEavesOverhangMm}
+              title="3D Timber Framing + BlueScope 40mm Steel Top-Hat Battens & Standing-Seam Cladding"
+            />
+            <RoofAssemblyDetailSvg
+              pitchDegrees={roofMainPitch}
+              battenSchedule={roofBattenSchedule}
+              trueSlopeAreaM2={roofTakeoff.trueSlopeAreaM2}
+              eavesOverhangMm={roofEavesOverhangMm}
             />
           </div>
           <aside className="engineering-studio-rail">
-            <h3 style={{ margin: 0, fontSize: "15px" }}>Roof Framing Parameters</h3>
+            <h3 style={{ margin: 0, fontSize: "15px" }}>Australian Roof Framing Parameters</h3>
             <div className="engineering-control-row">
               <label htmlFor="eng-roof-preset">Roof Assembly</label>
               <select
@@ -322,6 +359,45 @@ export function EngineeringStudio3D({
                 <option value="standard-hip">Standard Elongated Hip (14m × 8m)</option>
                 <option value="pyramid-hip">Pyramid Hip (10m × 10m)</option>
               </select>
+            </div>
+            <div className="engineering-control-row">
+              <label htmlFor="eng-roof-batten">Roof Sheet Battens (AU Default)</label>
+              <select
+                id="eng-roof-batten"
+                value={roofBattenType}
+                onChange={(e) => setRoofBattenType(e.target.value as RoofBattenType)}
+              >
+                <option value="bluescope-tophat-40mm">BlueScope 40mm Steel Top-Hat (G550)</option>
+                <option value="timber-batten">MGP10 Timber Roof Battens (70×35)</option>
+              </select>
+            </div>
+            <div className="engineering-control-row">
+              <label>
+                <span>Colorbond Batten Span (≤ 900 mm max)</span>
+                <b>{roofBattenSpacingMm} mm</b>
+              </label>
+              <input
+                type="range"
+                min={600}
+                max={900}
+                step={50}
+                value={roofBattenSpacingMm}
+                onChange={(e) => setRoofBattenSpacingMm(Math.min(900, Number(e.target.value)))}
+              />
+            </div>
+            <div className="engineering-control-row">
+              <label>
+                <span>Truss Eaves Overhang</span>
+                <b>{roofEavesOverhangMm} mm</b>
+              </label>
+              <input
+                type="range"
+                min={450}
+                max={900}
+                step={50}
+                value={roofEavesOverhangMm}
+                onChange={(e) => setRoofEavesOverhangMm(Math.max(450, Number(e.target.value)))}
+              />
             </div>
             <div className="engineering-control-row">
               <label>
@@ -361,6 +437,11 @@ export function EngineeringStudio3D({
                 <div className="engineering-kpi-sub">Proj {roofTakeoff.projectedAreaM2.toFixed(2)} m²</div>
               </div>
               <div className="engineering-kpi">
+                <div className="engineering-kpi-label">Top-Hat Battens</div>
+                <div className="engineering-kpi-value">{roofBattenSchedule.orderLinealM.toFixed(1)} lm</div>
+                <div className="engineering-kpi-sub">{roofBattenSchedule.stockLengthsRequired} × 6.1m (@ {roofBattenSpacingMm}mm)</div>
+              </div>
+              <div className="engineering-kpi">
                 <div className="engineering-kpi-label">Hip Rafters</div>
                 <div className="engineering-kpi-value">{roofTakeoff.hipLinealM.toFixed(2)} m</div>
                 <div className="engineering-kpi-sub">{roofTakeoff.edges.filter((e) => e.kind === "hip").length} runs</div>
@@ -374,6 +455,11 @@ export function EngineeringStudio3D({
                 <div className="engineering-kpi-label">Ridges &amp; Eaves</div>
                 <div className="engineering-kpi-value">{roofTakeoff.ridgeLinealM.toFixed(2)} m</div>
                 <div className="engineering-kpi-sub">Eaves {roofTakeoff.eavesLinealM.toFixed(2)} m</div>
+              </div>
+              <div className="engineering-kpi">
+                <div className="engineering-kpi-label">Flange Screws</div>
+                <div className="engineering-kpi-value">{roofBattenSchedule.battenToRafterScrewCount}</div>
+                <div className="engineering-kpi-sub">{roofBattenSchedule.battenToRafterScrewCode}</div>
               </div>
             </div>
 
@@ -491,16 +577,16 @@ export function EngineeringStudio3D({
               dataTestId="geospatial-tin-3d"
               title="3D Constrained Delaunay TIN Surface, Draped Contours & Survey Control (Module G)"
               subtitle={`GDA2020 / MGA Zone 56 → Local Site Grid + AHD · ${tinData.constrained.keptTriangles.length} constrained TIN triangles · ${tinData.contours.contourSegments.length} contour segments`}
-              height={520}
+              height={440}
               initialStyle="solid"
               sceneKey={`tin-${reliefScale}-${contourInterval}-${datumZ}-${showContours}-${showDatumPlane}`}
               legend={[
-                { color: "#0f766e", label: "Low Swale RL" },
-                { color: "#22c55e", label: "Mid Grade" },
-                { color: "#c2410c", label: "High Ridge RL" },
-                { color: "#f59e0b", label: "Major 1.0m Contours" },
+                { color: "#527f70", label: "Low Swale RL" },
+                { color: "#88ab7d", label: "Mid Grade" },
+                { color: "#b86b49", label: "High Ridge RL" },
+                { color: "#261d14", label: "Major 1.0m Contours" },
                 { color: "#0284c7", label: "Cut/Fill Design Datum" },
-                { color: "#ef4444", label: "Survey Prism Monuments" },
+                { color: "#c9b89e", label: "Extruded Strata Skirt" },
               ]}
               buildScene={(ctx) =>
                 buildGeospatialTinScene(ctx, {
@@ -513,6 +599,12 @@ export function EngineeringStudio3D({
                   showDatumPlane,
                 })
               }
+            />
+            <GeospatialProfileSvg
+              vertices={tinData.vertices}
+              triangles={tinData.constrained.keptTriangles}
+              datumZ={datumZ}
+              surfaceArea2D={tinData.constrained.surfaceArea2D}
             />
           </div>
           <aside className="engineering-studio-rail">
@@ -690,7 +782,7 @@ export function EngineeringStudio3D({
               dataTestId="road-corridor-3d"
               title="3D Civil Road Alignment, Cut Batters & Fill Embankments (Module Y)"
               subtitle={`200 m alignment · Prismoidal Cut ${corridorData.report.cutVolumeM3.toFixed(1)} m³ · Fill ${corridorData.report.fillVolumeM3.toFixed(1)} m³ · Net ${corridorData.report.netEarthworkM3.toFixed(1)} m³`}
-              height={520}
+              height={440}
               initialStyle="solid"
               sceneKey={`road-${corridorMidDepth}-${corridorRoadWidth}-${corridorBatter}`}
               legend={[
@@ -706,6 +798,13 @@ export function EngineeringStudio3D({
                   report: corridorData.report,
                 })
               }
+            />
+            <RoadCorridorDetailSvg
+              roadWidthM={corridorRoadWidth}
+              cutFillDepthM={corridorMidDepth}
+              batterSlopeHPerV={corridorBatter}
+              report={corridorData.report}
+              swept={corridorData.swept}
             />
           </div>
           <aside className="engineering-studio-rail">
@@ -764,7 +863,7 @@ export function EngineeringStudio3D({
               dataTestId="cam-3d"
               title="3D Parametric Machined Steel Plate & 3-Axis CNC G-Code Toolpath (Module M)"
               subtitle="Live extruded corner fillets, through-bore hole, vise fixture, G00 rapid moves & G01 cutting contour"
-              height={500}
+              height={430}
               initialStyle="solid"
               sceneKey={`cam-${camHoleDia}-${camFilletR}-${camThickness}-${camData.plate.ok}`}
               legend={[
@@ -784,6 +883,15 @@ export function EngineeringStudio3D({
                   plateValid: camData.plate.ok,
                 })
               }
+            />
+            <CamPartDrawingSvg
+              lengthMm={200}
+              widthMm={100}
+              thicknessMm={camThickness}
+              holeDiameterMm={camHoleDia}
+              filletRadiusMm={camFilletR}
+              plate={camData.plate}
+              sim={camData.sim}
             />
           </div>
           <aside className="engineering-studio-rail">
