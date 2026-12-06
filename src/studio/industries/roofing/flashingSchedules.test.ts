@@ -4,6 +4,7 @@ import {
   calculateFastenerSchedule,
   calculateFlashingSchedule,
   calculateTopHatBattenSchedule,
+  computeRoofFaceBattenPositions,
   compileRoofingDeliverable,
   exportRoofingPackageToCsv,
   MAX_COLORBOND_BATTEN_SPAN_MM,
@@ -219,5 +220,26 @@ describe("flashingSchedules — SC-07 Typesafe JEV Engine", () => {
     // Tighter 750 mm spacing increases batten lineal metres and flange screw count
     assert.ok(at750.netLinealM > at900.netLinealM);
     assert.ok(at750.battenToRafterScrewCount > at900.battenToRafterScrewCount);
+  });
+
+  it("always pins both bottom eave batten and top ridge/apex batten with evenly divided bays <= 900 mm", () => {
+    // Positive upslope axis (min = eave, max = ridge/apex)
+    const up = computeRoofFaceBattenPositions(0, 3.35, 0.38, 900, 0.12, 0.11);
+    assert.ok(up.length >= 4);
+    assert.ok(Math.abs(up[0] - 0.12) < 1e-9, "bottom eave batten pinned at 120mm from eave");
+    assert.ok(Math.abs(up[up.length - 1] - (3.35 - 0.11)) < 1e-9, "top ridge/apex batten pinned at 110mm from apex");
+    for (let i = 1; i < up.length; i++) {
+      const bay = up[i] - up[i - 1];
+      assert.ok(bay > 0 && bay <= 0.9 + 1e-9, `bay ${i} (${bay.toFixed(4)}m) must be <= 0.90m`);
+    }
+
+    // Reversed upslope axis (max = eave, min = ridge/apex)
+    const down = computeRoofFaceBattenPositions(0, 4.15, -0.5, 900, 0.12, 0.11);
+    assert.ok(Math.abs(down[0] - (4.15 - 0.12)) < 1e-9, "reversed eave batten pinned at 120mm from eave");
+    assert.ok(Math.abs(down[down.length - 1] - 0.11) < 1e-9, "reversed top ridge/apex batten pinned at 110mm from apex");
+    for (let i = 1; i < down.length; i++) {
+      const bay = Math.abs(down[i] - down[i - 1]);
+      assert.ok(bay > 0 && bay <= 0.9 + 1e-9, `reversed bay ${i} (${bay.toFixed(4)}m) must be <= 0.90m`);
+    }
   });
 });

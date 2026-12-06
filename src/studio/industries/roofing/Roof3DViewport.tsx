@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { Point2D, Point3D, Roof3DFace, RoofTakeoffSummary } from "./roofGeometry.ts";
+import { computeRoofFaceBattenPositions } from "./flashingSchedules.ts";
 
 export type Roof3DMode = "solid" | "framing" | "wireframe" | "exploded";
 export type RoofBattenType = "bluescope-tophat-40mm" | "timber-batten";
@@ -590,11 +591,20 @@ export function Roof3DViewport({
       }
 
       if (showBattens) {
-        const startB = (battenAxis === "u" ? minU : minV) + 0.18;
-        const endB = (battenAxis === "u" ? maxU : maxV) - 0.12;
-        const bSpacing = battenSpacingMm / 1000;
+        const minB = battenAxis === "u" ? minU : minV;
+        const maxB = battenAxis === "u" ? maxU : maxV;
+        const battenAxisSlopeZ =
+          battenAxis === "u" ? face.unfolded2D.uAxis[2] : face.unfolded2D.vAxis[2];
+        const battenCoords = computeRoofFaceBattenPositions(
+          minB,
+          maxB,
+          battenAxisSlopeZ,
+          battenSpacingMm,
+          0.12,
+          0.11,
+        );
         const slopeNormalWorld = new THREE.Vector3(face.normal[0], face.normal[2], -face.normal[1]).normalize();
-        for (let c = startB; c <= endB; c += bSpacing) {
+        for (const c of battenCoords) {
           const segs = clipLineToPolygon2D(poly2D, battenAxis, c);
           for (const [p0, p1] of segs) {
             const w0 = toWorld(fromUnfolded2D(face, p0[0], p0[1], 0.0));

@@ -579,6 +579,52 @@ export function calculateTopHatBattenSchedule(
   };
 }
 
+/**
+ * Compute exact upslope batten coordinates along a roof face's batten axis.
+ * Always pins:
+ *  - Bottom eave batten at `eaveSetbackM` (default 120 mm) upslope from the eave/fascia line.
+ *  - Top ridge/apex batten at `ridgeSetbackM` (default 110 mm) downslope from the ridge or hip apex,
+ *    ensuring roof sheeting and ridge/hip capping always fix solidly at the apex.
+ *  - Intermediate battens evenly divided so every bay is strictly <= maxSpacingMm (<= 900 mm Colorbond max).
+ */
+export function computeRoofFaceBattenPositions(
+  minCoord: number,
+  maxCoord: number,
+  axisSlopeZ: number,
+  maxSpacingMm = MAX_COLORBOND_BATTEN_SPAN_MM,
+  eaveSetbackM = 0.12,
+  ridgeSetbackM = 0.11,
+): number[] {
+  if (!Number.isFinite(minCoord) || !Number.isFinite(maxCoord) || maxCoord <= minCoord) {
+    return [];
+  }
+  const runLen = maxCoord - minCoord;
+  if (runLen < 0.08) return [];
+
+  const effectiveMaxM =
+    Math.min(MAX_COLORBOND_BATTEN_SPAN_MM, Math.max(300, maxSpacingMm)) / 1000;
+  const eaveIsMin = axisSlopeZ >= 0;
+  const eaveCoord = eaveIsMin ? minCoord : maxCoord;
+  const ridgeCoord = eaveIsMin ? maxCoord : minCoord;
+  const dir = eaveIsMin ? 1 : -1;
+
+  if (runLen <= eaveSetbackM + ridgeSetbackM + 0.05) {
+    return [(minCoord + maxCoord) / 2];
+  }
+
+  const startBatten = eaveCoord + dir * eaveSetbackM;
+  const topBatten = ridgeCoord - dir * ridgeSetbackM;
+  const span = Math.abs(topBatten - startBatten);
+  const numBays = Math.max(1, Math.ceil(span / effectiveMaxM));
+  const bayStep = span / numBays;
+
+  const positions: number[] = [];
+  for (let i = 0; i <= numBays; i++) {
+    positions.push(i === numBays ? topBatten : startBatten + dir * i * bayStep);
+  }
+  return positions;
+}
+
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
