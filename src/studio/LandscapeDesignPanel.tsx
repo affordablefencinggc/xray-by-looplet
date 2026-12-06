@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from "react";
+import { RetainingWallDetailSvg } from "./engineering/RetainingWallDetailSvg";
 import {
   auditPlaygroundClearances,
   buildLandscapeHandoverPackage,
@@ -79,12 +80,6 @@ const tableWrapStyle: CSSProperties = {
   overflowX: "auto",
   maxWidth: "100%",
   minWidth: 0,
-};
-
-const svgStyle: CSSProperties = {
-  maxWidth: "100%",
-  height: "auto",
-  display: "block",
 };
 
 const EXISTING_GRID: readonly (readonly number[])[] = [
@@ -827,24 +822,19 @@ export function LandscapeDesignPanel() {
               Stem: {l07Res.stemVolumeM3.toFixed(2)} m3 · Footing: {l07Res.footingVolumeM3.toFixed(2)} m3 · Total:{" "}
               {l07Res.totalConcreteVolumeM3.toFixed(2)} m3.
             </p>
-            <svg viewBox="0 0 220 130" width="220" height="130" style={svgStyle} aria-label="Retaining wall section">
-              <rect x="20" y="95" width="110" height="22" fill="#94a3b8" stroke="#334155" strokeWidth="1.5" />
-              <rect
-                x="48"
-                y={Math.max(12, 95 - Math.min(75, l07Res.retainedHeightM * 25))}
-                width="25"
-                height={Math.min(75, l07Res.retainedHeightM * 25)}
-                fill="#cbd5e1"
-                stroke="#334155"
-                strokeWidth="1.5"
-              />
-              <text x="140" y="30" fontSize="10" fill="currentColor">
-                Top {l07Res.topElevationM.toFixed(2)} m
-              </text>
-              <text x="140" y="102" fontSize="10" fill="currentColor">
-                Base {l07Res.baseElevationM.toFixed(2)} m
-              </text>
-            </svg>
+            <RetainingWallDetailSvg
+              baseElevationM={l07Res.baseElevationM}
+              topElevationM={l07Res.topElevationM}
+              retainedHeightM={l07Res.retainedHeightM}
+              stemVolumeM3={l07Res.stemVolumeM3}
+              footingVolumeM3={l07Res.footingVolumeM3}
+              totalConcreteVolumeM3={l07Res.totalConcreteVolumeM3}
+              onOpen3D={() =>
+                window.dispatchEvent(
+                  new CustomEvent("xray:open-engineering-3d", { detail: { discipline: "civil" } })
+                )
+              }
+            />
           </div>
         )}
       </section>

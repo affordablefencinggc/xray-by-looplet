@@ -1,0 +1,273 @@
+import type { FrameAnalysisResult } from "./frameAnalysis";
+
+export interface FrameDiagramsProps {
+  result: FrameAnalysisResult;
+  heightM: number;
+  axialLoadKn: number;
+}
+
+/**
+ * Precision Structural Engineering Diagrams (S-04):
+ * - Panel 1: Cantilever Deflected Shape (1st-Order Euler-Bernoulli cubic vs 2nd-Order P-Delta amplified)
+ * - Panel 2: Shear Force Diagram V(x)
+ * - Panel 3: Bending Moment Diagram M1(x) vs M2(x) P-Delta envelope
+ */
+export function FrameDiagrams({ result, heightM, axialLoadKn }: FrameDiagramsProps) {
+  const L = Math.max(0.5, heightM);
+  const H = result.baseShearKn;
+  const M1 = result.firstOrderMomentKnM;
+  const M2 = result.secondOrderMomentKnM;
+  const d1 = result.firstOrderDisplacementMm;
+  const d2 = result.secondOrderDisplacementMm;
+  const ratioPct = Math.min(100, Math.max(0, result.stabilityRatio * 100));
+
+  // Shared vertical column axis geometry in SVG space
+  const topY = 54;
+  const botY = 236;
+  const spanY = botY - topY;
+  const samples = 24;
+
+  // Normalized deflection curves: y(xi) = 0.5 * xi^2 * (3 - xi) where xi = z / L in [0, 1]
+  const maxDisp = Math.max(Math.abs(d2), Math.abs(d1), 0.001);
+  const dispScaleX = 64 / maxDisp; // max 64px lateral deflection on diagram
+  const colX = 110;
+
+  const curvePoints = (tipDispMm: number) => {
+    const pts: string[] = [];
+    for (let i = 0; i <= samples; i++) {
+      const xi = i / samples; // 0 at base, 1 at top
+      const shape = 0.5 * xi * xi * (3 - xi);
+      const x = colX + tipDispMm * shape * dispScaleX;
+      const y = botY - xi * spanY;
+      pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+    }
+    return pts.join(" ");
+  };
+
+  // Bending moment curves:
+  // M1(xi) = H * L * (1 - xi)
+  // M2(xi) = M1(xi) + P * (delta2_tip - delta2(xi))
+  const bmdBaseX = 478;
+  const maxMom = Math.max(Math.abs(M2), Math.abs(M1), 0.001);
+  const momScaleX = 110 / maxMom;
+
+  const bmd1Poly = (() => {
+    const pts: string[] = [`${bmdBaseX},${topY}`];
+    for (let i = samples; i >= 0; i--) {
+      const xi = i / samples;
+      const m = M1 * (1 - xi);
+      pts.push(`${(bmdBaseX + m * momScaleX).toFixed(1)},${(botY - xi * spanY).toFixed(1)}`);
+    }
+    pts.push(`${bmdBaseX},${botY}`);
+    return pts.join(" ");
+  })();
+
+  const bmd2Poly = (() => {
+    const pts: string[] = [`${bmdBaseX},${topY}`];
+    for (let i = samples; i >= 0; i--) {
+      const xi = i / samples;
+      const shape = 0.5 * xi * xi * (3 - xi);
+      const deltaAtXiM = (d2 / 1000) * shape;
+      const deltaTipM = d2 / 1000;
+      const m2 = M1 * (1 - xi) + axialLoadKn * (deltaTipM - deltaAtXiM);
+      pts.push(`${(bmdBaseX + m2 * momScaleX).toFixed(1)},${(botY - xi * spanY).toFixed(1)}`);
+    }
+    pts.push(`${bmdBaseX},${botY}`);
+    return pts.join(" ");
+  })();
+
+  // Shear force rectangle V(x) = H
+  const sfdBaseX = 296;
+  const sfdWidth = Math.sign(H || 1) * 74;
+
+  return (
+    <div
+      data-frame-diagrams="true"
+      style={{
+        marginTop: "12px",
+        marginBottom: "12px",
+        borderRadius: "10px",
+        border: "1px solid var(--color-line, #cbd5e1)",
+        background: "#0f172a",
+        color: "#f1f5f9",
+        overflow: "hidden",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: "8px",
+          padding: "8px 12px",
+          background: "#1e293b",
+          borderBottom: "1px solid #334155",
+          fontSize: "12px",
+        }}
+      >
+        <strong style={{ color: "#f8fafc" }}>
+          {result.memberId} — Deflected Shape, Shear Force (SFD) &amp; Bending Moment (BMD)
+        </strong>
+        <span style={{ fontSize: "11px", color: "#94a3b8" }}>
+          Stability P / P_cr: <b style={{ color: ratioPct > 50 ? "#f59e0b" : "#34d399" }}>{ratioPct.toFixed(2)}%</b> · B₂ ={" "}
+          <b style={{ color: "#38bdf8" }}>{result.amplificationFactor.toFixed(4)}</b>
+        </span>
+      </div>
+
+      <svg
+        viewBox="0 0 660 288"
+        style={{ width: "100%", height: "auto", display: "block" }}
+        aria-label="Structural deflected shape, shear force diagram, and bending moment diagram"
+      >
+        <defs>
+          <pattern id="fixed-base-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#64748b" strokeWidth="1.5" />
+          </pattern>
+          <pattern id="sfd-hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="3" x2="6" y2="3" stroke="#06b6d4" strokeOpacity="0.35" strokeWidth="1" />
+          </pattern>
+          <pattern id="bmd-hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="3" x2="6" y2="3" stroke="#f59e0b" strokeOpacity="0.35" strokeWidth="1" />
+          </pattern>
+          <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+          </marker>
+          <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+          </marker>
+        </defs>
+
+        {/* Subtle engineering grid */}
+        {[0, 0.25, 0.5, 0.75, 1].map((frac, idx) => {
+          const y = botY - frac * spanY;
+          return (
+            <g key={idx}>
+              <line x1="42" y1={y} x2="640" y2={y} stroke="#1e293b" strokeWidth="1" />
+              <text x="36" y={y + 3} fill="#94a3b8" fontSize="9.5" textAnchor="end">
+                {(frac * L).toFixed(1)}m
+              </text>
+            </g>
+          );
+        })}
+
+        {/* === PANEL 1: DEFLECTED SHAPE (1ST VS 2ND ORDER P-DELTA) === */}
+        <text x="132" y="20" fill="#e2e8f0" fontSize="11" fontWeight="700" textAnchor="middle">
+          1. Deflected Shape (P-Δ)
+        </text>
+        {/* Fixed support concrete block */}
+        <rect x={colX - 30} y={botY} width="60" height="14" fill="url(#fixed-base-hatch)" stroke="#94a3b8" strokeWidth="1.2" />
+        <line x1={colX - 34} y1={botY} x2={colX + 34} y2={botY} stroke="#cbd5e1" strokeWidth="2" />
+
+        {/* Undeformed column centerline */}
+        <line x1={colX} y1={topY} x2={colX} y2={botY} stroke="#475569" strokeWidth="1.5" strokeDasharray="4 4" />
+
+        {/* 1st-order deflected curve */}
+        <polyline
+          points={curvePoints(d1)}
+          fill="none"
+          stroke="#38bdf8"
+          strokeWidth="2.2"
+          strokeDasharray="5 3"
+        />
+        {/* 2nd-order P-Delta deflected curve */}
+        <polyline
+          points={curvePoints(d2)}
+          fill="none"
+          stroke="#f59e0b"
+          strokeWidth="3"
+        />
+
+        {/* Applied lateral load H arrow */}
+        <line
+          x1={colX - 42}
+          y1={topY}
+          x2={colX - 6}
+          y2={topY}
+          stroke="#38bdf8"
+          strokeWidth="2.2"
+          markerEnd="url(#arrow-cyan)"
+        />
+        <text x={colX - 44} y={topY - 6} fill="#38bdf8" fontSize="9.5" fontWeight="600">
+          H = {H} kN
+        </text>
+
+        {/* Applied axial load P arrow */}
+        <line
+          x1={colX + d2 * dispScaleX}
+          y1={topY - 28}
+          x2={colX + d2 * dispScaleX}
+          y2={topY - 4}
+          stroke="#fb7185"
+          strokeWidth="2.2"
+          markerEnd="url(#arrow-rose)"
+        />
+        <text x={colX + d2 * dispScaleX + 6} y={topY - 18} fill="#fb7185" fontSize="9.5" fontWeight="600">
+          P = {axialLoadKn} kN
+        </text>
+
+        {/* Tip node dots & displacement callouts */}
+        <circle cx={colX + d1 * dispScaleX} cy={topY} r="3.2" fill="#38bdf8" />
+        <circle cx={colX + d2 * dispScaleX} cy={topY} r="4" fill="#f59e0b" stroke="#0f172a" strokeWidth="1.2" />
+        <text x={colX + d2 * dispScaleX + 8} y={topY + 14} fill="#fbbf24" fontSize="9.5" fontWeight="700">
+          δ₂ = {d2.toFixed(2)} mm
+        </text>
+        <text x={colX + d2 * dispScaleX + 8} y={topY + 27} fill="#38bdf8" fontSize="9">
+          δ₁ = {d1.toFixed(2)} mm
+        </text>
+
+        {/* === PANEL 2: SHEAR FORCE DIAGRAM V(x) === */}
+        <text x={sfdBaseX + 34} y="20" fill="#e2e8f0" fontSize="11" fontWeight="700" textAnchor="middle">
+          2. Shear Force V(x)
+        </text>
+        <rect
+          x={sfdWidth >= 0 ? sfdBaseX : sfdBaseX + sfdWidth}
+          y={topY}
+          width={Math.abs(sfdWidth)}
+          height={spanY}
+          fill="url(#sfd-hatch)"
+          stroke="#06b6d4"
+          strokeWidth="2"
+        />
+        <line x1={sfdBaseX} y1={topY - 8} x2={sfdBaseX} y2={botY + 10} stroke="#94a3b8" strokeWidth="1.5" />
+        <text x={sfdBaseX + sfdWidth / 2} y={(topY + botY) / 2} fill="#22d3ee" fontSize="11" fontWeight="700" textAnchor="middle">
+          +{H.toFixed(1)} kN
+        </text>
+        <text x={sfdBaseX + sfdWidth + 6} y={botY - 4} fill="#94a3b8" fontSize="9">
+          V_base = {H.toFixed(1)} kN
+        </text>
+
+        {/* === PANEL 3: BENDING MOMENT DIAGRAM M1(x) vs M2(x) === */}
+        <text x={bmdBaseX + 56} y="20" fill="#e2e8f0" fontSize="11" fontWeight="700" textAnchor="middle">
+          3. Bending Moment M(x)
+        </text>
+        {/* M2 P-Delta amplified envelope */}
+        <polygon points={bmd2Poly} fill="url(#bmd-hatch)" stroke="#f59e0b" strokeWidth="2.2" />
+        {/* M1 1st-order linear envelope */}
+        <polygon points={bmd1Poly} fill="rgba(56, 189, 248, 0.16)" stroke="#38bdf8" strokeWidth="1.6" strokeDasharray="4 3" />
+        <line x1={bmdBaseX} y1={topY - 8} x2={bmdBaseX} y2={botY + 10} stroke="#94a3b8" strokeWidth="1.5" />
+
+        <text x={bmdBaseX + 6} y={topY + 10} fill="#94a3b8" fontSize="9">
+          0 kN·m
+        </text>
+        <text x={bmdBaseX + M2 * momScaleX} y={botY + 16} fill="#fbbf24" fontSize="10" fontWeight="700" textAnchor="end">
+          M₂ = {M2.toFixed(2)} kN·m
+        </text>
+        <text x={bmdBaseX + M1 * momScaleX} y={botY + 29} fill="#38bdf8" fontSize="9" textAnchor="end">
+          M₁ = {M1.toFixed(2)} kN·m
+        </text>
+
+        {/* Footer Legend */}
+        <g transform="translate(24, 272)">
+          <line x1="0" y1="0" x2="18" y2="0" stroke="#38bdf8" strokeWidth="2" strokeDasharray="4 2" />
+          <text x="24" y="3" fill="#cbd5e1" fontSize="9.5">1st-Order Linear (δ₁, M₁)</text>
+          <line x1="175" y1="0" x2="193" y2="0" stroke="#f59e0b" strokeWidth="2.5" />
+          <text x="199" y="3" fill="#cbd5e1" fontSize="9.5">2nd-Order P-Delta (δ₂, M₂)</text>
+          <rect x="360" y="-5" width="12" height="10" fill="url(#sfd-hatch)" stroke="#06b6d4" />
+          <text x="378" y="3" fill="#cbd5e1" fontSize="9.5">Shear V(x)</text>
+          <text x="458" y="3" fill="#94a3b8" fontSize="9.5">P_cr = {result.eulerCriticalLoadKn.toFixed(1)} kN</text>
+        </g>
+      </svg>
+    </div>
+  );
+}

@@ -27,13 +27,38 @@ const DISCIPLINE_TABS: readonly DisciplineTabDef[] = [
 export function DisciplineModulesHub() {
   const [activeTab, setActiveTab] = useState<DisciplineTabId>("J");
 
+  const disciplineTarget =
+    activeTab === "L"
+      ? "civil"
+      : activeTab === "G"
+        ? "geospatial"
+        : activeTab === "Y"
+          ? "corridor"
+          : activeTab === "M"
+            ? "cam"
+            : "commercial";
+
   return (
     <div
       className="discipline-modules-hub"
       data-discipline-hub="true"
       style={{ maxWidth: "100%", overflowWrap: "anywhere" }}
     >
-      <h3>Discipline engineering modules</h3>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
+        <h3 style={{ margin: 0 }}>Discipline engineering modules</h3>
+        <button
+          type="button"
+          className="pill on"
+          data-open-engineering-3d="true"
+          onClick={() =>
+            window.dispatchEvent(
+              new CustomEvent("xray:open-engineering-3d", { detail: { discipline: disciplineTarget } })
+            )
+          }
+        >
+          Open full-viewport Engineering 3D Studio
+        </button>
+      </div>
       <div
         role="tablist"
         aria-label="Discipline engineering modules"

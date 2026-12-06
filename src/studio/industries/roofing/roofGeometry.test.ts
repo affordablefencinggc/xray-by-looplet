@@ -277,3 +277,37 @@ test("Fixture 10: Complete Standard Hip Roof takeoff lineal aggregation", () => 
   const singleHip = takeoff.hipLinealM / 4;
   assert.ok(singleHip > 4.0 * Math.SQRT2); // Must exceed 2D plan projection
 });
+
+test("Fixture 11: Watertight L/T-shaped intersecting hip-and-valley roof computes exact unequal-pitch valleys, hips, and ridges", () => {
+  const faces = generateLShapedHipValleyRoof(14, 8, 7, 5, 22.5, 30.0);
+  const takeoff = calculateRoofTakeoff(faces);
+
+  assert.equal(takeoff.faces.length, 7);
+  const hips = takeoff.edges.filter((e) => e.kind === "hip");
+  const valleys = takeoff.edges.filter((e) => e.kind === "valley");
+  const ridges = takeoff.edges.filter((e) => e.kind === "ridge");
+  const eaves = takeoff.edges.filter((e) => e.kind === "eave");
+
+  assert.equal(hips.length, 6, "4 main hips + 2 return wing hips");
+  assert.equal(valleys.length, 2, "2 unequal-pitch internal valley troughs");
+  assert.equal(ridges.length, 2, "main ridge + return wing ridge");
+  assert.ok(eaves.length >= 6);
+
+  assert.ok(takeoff.hipLinealM > 20);
+  assert.ok(takeoff.valleyLinealM > 6);
+  assert.ok(takeoff.ridgeLinealM > 8);
+  assert.ok(takeoff.trueSlopeAreaM2 > takeoff.projectedAreaM2);
+
+  // Verify exact analytical valley length against calculateUnequalPitchValleyIntersection
+  const wingRise = 2.5 * Math.tan((30.0 * Math.PI) / 180);
+  const analytical = calculateUnequalPitchValleyIntersection(22.5, 30.0, 90, wingRise);
+  assert.ok(isClose(takeoff.valleyLinealM / 2, analytical.trueValleyLengthM, 1e-4));
+
+  // Verify every face (including the 7-vertex main east slope with valley cutout) conserves area in 2D unfolding
+  for (const face of takeoff.faces) {
+    assert.ok(
+      Math.abs(face.unfolded2D.area2DM2 - face.areaTrueM2) < 1e-5,
+      `Face ${face.id} 2D unfolded area (${face.unfolded2D.area2DM2}) != 3D true area (${face.areaTrueM2})`
+    );
+  }
+});

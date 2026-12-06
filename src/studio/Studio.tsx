@@ -84,6 +84,7 @@ import { MarkupQuantity, markupQuantityMeasurements } from "./MarkupQuantity.tsx
 import { invalidateModelViews, markModelShown } from "./modelViewSnapshot";
 import { SourceBuildingViewer } from "./SourceBuildingViewer";
 import { SourceModelViewer } from "./SourceModelViewer";
+import { EngineeringStudio3D, type EngineeringDisciplineId } from "./engineering/EngineeringStudio3D";
 import { useCadViewFor } from "./useCadView";
 import { SourceTakeoffPanel } from "./SourceTakeoffPanel";
 import { ConnectionTrialPanel, OpenConnectionTrial } from "./ConnectionTrialPanel";
@@ -254,6 +255,19 @@ function StudioContent() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [s]);
+
+  const [engineeringLaunch, setEngineeringLaunch] = useState<{ discipline: EngineeringDisciplineId; seq: number } | null>(null);
+  useEffect(() => {
+    const onOpenEngineering3D = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ discipline?: EngineeringDisciplineId }>).detail;
+      const discipline = detail?.discipline ?? "roofs";
+      setSettingsOpen(false);
+      setEngineeringLaunch((prev) => ({ discipline, seq: (prev?.seq ?? 0) + 1 }));
+      useStudio.getState().setPane("model");
+    };
+    window.addEventListener("xray:open-engineering-3d", onOpenEngineering3D);
+    return () => window.removeEventListener("xray:open-engineering-3d", onOpenEngineering3D);
+  }, []);
 
   /**
    * [PROVENANCE] Header "New" button: starts a genuinely empty project.
@@ -462,7 +476,7 @@ function StudioContent() {
               {s.pane === "measure" && <MeasurePane />}
               {s.pane === "sketch" && <SketchPane />}
               {s.pane === "components" && <ComponentsPane />}
-              {s.pane === "model" && <ModelPane />}
+              {s.pane === "model" && <ModelPane engineeringLaunch={engineeringLaunch} />}
               {s.pane === "render" && <RenderStudio />}
               {s.pane === "review" && <ReviewPane />}
               {s.pane === "cost" && <CostPane />}
@@ -1312,15 +1326,20 @@ function ComponentInventoryPane() {
   );
 }
 
-function ModelPane() {
+function ModelPane({ engineeringLaunch }: { engineeringLaunch: { discipline: EngineeringDisciplineId; seq: number } | null }) {
   const s = useStudio();
   const binary = activePlanForCurrentProject(s);
   const cad = useCadViewFor(binary);
   useReportBusy("source-model", cad.status === "loading");
-  const [chosenMode, setMode] = useState<"source" | "building" | null>(null);
+  const [chosenMode, setMode] = useState<"source" | "building" | "engineering" | null>(
+    engineeringLaunch ? "engineering" : null
+  );
+  useEffect(() => {
+    if (engineeringLaunch) setMode("engineering");
+  }, [engineeringLaunch]);
   const mode = defaultModelPaneMode(binary?.kind, chosenMode);
   // R-08: Source-linked components publish no camera either.
-  useEffect(() => { if (mode === "source") markModelShown(false); }, [mode]);
+  useEffect(() => { if (mode !== "building") markModelShown(false); }, [mode]);
   const document = s.job.documents.find((item) => item.id === s.job.activeDocumentId);
   const drawingName = document?.name ?? s.job.name;
   const emptySourceMessage = !document || document.source === "sample"
@@ -1337,9 +1356,17 @@ function ModelPane() {
       <button type="button" className={`pill ${mode === "building" ? "on" : ""}`} role="tab" aria-selected={mode === "building"} title={GLOSSARY.existingBuilding} onClick={() => setMode("building")}>
         Existing building visualisation
       </button>
+      <button type="button" className={`pill ${mode === "engineering" ? "on" : ""}`} role="tab" aria-selected={mode === "engineering"} data-engineering-studio-tab="true" onClick={() => setMode("engineering")}>
+        Engineering 3D
+      </button>
     </nav>
     <p className="text-xs text-muted" data-testid="model-views-hint">{MODEL_VIEWS_HINT}</p>
-    {mode === "building" ? <SourceBuildingViewer /> : cad.status === "loading" ? (
+    {mode === "engineering" ? (
+      <EngineeringStudio3D
+        key={engineeringLaunch ? `${engineeringLaunch.discipline}-${engineeringLaunch.seq}` : "default"}
+        initialDiscipline={engineeringLaunch?.discipline ?? "roofs"}
+      />
+    ) : mode === "building" ? <SourceBuildingViewer /> : cad.status === "loading" ? (
       <section className="flex min-h-96 flex-1 items-center justify-center rounded-panel border border-line bg-paper p-8 text-center" role="status">
         <div><p className="kicker">Source model</p><h2 className="mt-3 text-lg font-semibold">Reading components from {drawingName}</h2><p className="mt-2 text-sm text-muted">The drawing is checked against its saved source identity before display.</p></div>
       </section>

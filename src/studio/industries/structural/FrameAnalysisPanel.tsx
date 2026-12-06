@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { solveCantileverFrameAnalysis, type FrameAnalysisError, type FrameAnalysisResult } from "./frameAnalysis";
+import { FrameDiagrams } from "./FrameDiagrams";
 
 export function FrameAnalysisPanel({ disabled }: { disabled?: boolean }) {
   const [memberId, setMemberId] = useState("COL-1");
@@ -56,6 +57,16 @@ export function FrameAnalysisPanel({ disabled }: { disabled?: boolean }) {
         </label>
         <div className="industry-actions">
           <button type="button" onClick={run}>Run frame analysis</button>
+          <button
+            type="button"
+            onClick={() =>
+              window.dispatchEvent(
+                new CustomEvent("xray:open-engineering-3d", { detail: { discipline: "structural" } })
+              )
+            }
+          >
+            Open 3D Structural Studio
+          </button>
         </div>
       </fieldset>
 
@@ -66,6 +77,11 @@ export function FrameAnalysisPanel({ disabled }: { disabled?: boolean }) {
         <section className="industry-result" aria-label="Frame analysis result" data-frame-analysis-result="true">
           <h4>{result.memberId} — 1st-Order &amp; 2nd-Order (P-Delta) Results</h4>
           <p className="industry-note">Source: {result.sourceReference}. Status: draft, unverified.</p>
+          <FrameDiagrams
+            result={result}
+            heightM={Number(heightM) || 3}
+            axialLoadKn={Number(axialLoadKn) || 100}
+          />
           <table>
             <tbody>
               <tr><th>Base shear V</th><td>{result.baseShearKn} kN</td></tr>

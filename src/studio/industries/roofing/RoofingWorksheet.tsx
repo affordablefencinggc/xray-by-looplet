@@ -1,4 +1,4 @@
-import React, { useId, useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import {
   calculateRoofTakeoff,
   calculateUnequalPitchValleyIntersection,
@@ -6,13 +6,11 @@ import {
   generateStandardHipRoof,
   generateLShapedHipValleyRoof,
   type Point3D,
-  type Point2D,
   type RoofTakeoffSummary,
-  type Roof3DFace,
-  type Roof3DEdge,
 } from "./roofGeometry.ts";
 import { CuttingListPanel } from "./CuttingListPanel.tsx";
 import { FlashingFixingsPanel } from "./FlashingFixingsPanel.tsx";
+import { Roof3DViewport } from "./Roof3DViewport.tsx";
 
 export interface RoofingWorksheetProps {
   draftPlanes?: Array<{
@@ -36,21 +34,7 @@ const EDGE_COLORS: Record<string, { stroke: string; label: string; bg: string }>
   abutment: { stroke: "#3b82f6", label: "Abutment Wall", bg: "rgba(59, 130, 246, 0.15)" },
 };
 
-/**
- * 3D Isometric Projection Helper
- */
-function projectIsometric(p: Point3D, scale: number, center: [number, number]): [number, number] {
-  // Classic 30-degree isometric projection:
-  // x_iso = (x - y) * cos(30°)
-  // y_iso = -z + (x + y) * sin(30°)
-  const cos30 = 0.8660254;
-  const sin30 = 0.5;
-  const screenX = (p[0] - p[1]) * cos30 * scale + center[0];
-  const screenY = (-(p[2]) + (p[0] + p[1]) * sin30) * scale + center[1];
-  return [screenX, screenY];
-}
-
-export function RoofingWorksheet({ draftPlanes, disabled = false }: RoofingWorksheetProps) {
+export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }: RoofingWorksheetProps) {
   const prefix = useId();
   const [activePreset, setActivePreset] = useState<PresetType>("standard-hip");
   const [viewMode, setViewMode] = useState<"3d-iso" | "2d-unfolded" | "stock-nesting" | "flashings-schedules">("3d-iso");
@@ -72,7 +56,7 @@ export function RoofingWorksheet({ draftPlanes, disabled = false }: RoofingWorks
       case "pyramid-hip":
         return generatePyramidHipRoof(10, 25, 0.45);
       case "unequal-valley":
-        return generateLShapedHipValleyRoof(12, 6, 8, 5, valleyPitch1, valleyPitch2);
+        return generateLShapedHipValleyRoof(14, 8, 7, 5, valleyPitch1, valleyPitch2);
       case "gable-rake": {
         // Deterministic gable roof with inclined rakes
         const halfSpan = 3.0;
@@ -114,57 +98,57 @@ export function RoofingWorksheet({ draftPlanes, disabled = false }: RoofingWorks
     return calculateUnequalPitchValleyIntersection(valleyPitch1, valleyPitch2, 90, 2.5);
   }, [valleyPitch1, valleyPitch2]);
 
-  // SVG dimensions
-  const svgWidth = 640;
-  const svgHeight = 420;
+  const unfoldedRows = Math.max(1, Math.ceil(takeoff.faces.length / 2));
+  const svgWidth = 680;
+  const svgHeight = unfoldedRows * 195 + 30;
 
   return (
-    <div className="roofing-worksheet" style={{ marginTop: "1.5rem", borderTop: "2px solid #334155", paddingTop: "1.25rem" }}>
+    <div className="roofing-worksheet" style={{ marginTop: "1.5rem", borderTop: "2px solid var(--color-line, #cbd5e1)", paddingTop: "1.25rem", color: "var(--color-ink, #0f172a)" }}>
       <header style={{ marginBottom: "1rem" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.75rem" }}>
           <div>
-            <h3 style={{ margin: 0, fontSize: "1.15rem", color: "#f8fafc", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-              <span style={{ color: "#38bdf8" }}>❖</span>
+            <h3 style={{ margin: 0, fontSize: "1.15rem", color: "var(--color-ink, #0f172a)", display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
+              <span style={{ color: "#0284c7" }}>❖</span>
               3D Roof Inspector &amp; True Surface Development
-              <span style={{ fontSize: "0.75rem", background: "#0369a1", color: "#e0f2fe", padding: "2px 8px", borderRadius: "9999px", fontWeight: 600 }}>
+              <span style={{ fontSize: "0.72rem", background: "#0369a1", color: "#f0f9ff", padding: "2px 8px", borderRadius: "9999px", fontWeight: 600 }}>
                 ROOF-02 / ROOF-03
               </span>
             </h3>
-            <p style={{ margin: "0.25rem 0 0", fontSize: "0.85rem", color: "#94a3b8" }}>
-              True 3D rafter geometry, asymmetrical valley intersections, and isometric 2D unfolding. Zero projected approximations.
+            <p style={{ margin: "0.25rem 0 0", fontSize: "0.85rem", color: "var(--color-muted, #475569)" }}>
+              Interactive Three.js 3D timber framing, watertight asymmetrical valley intersections, and true-area 2D surface unfolding.
             </p>
           </div>
 
           {/* View Mode Controls */}
-          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
             <button
               type="button"
               onClick={() => setViewMode("3d-iso")}
               style={{
-                padding: "4px 12px",
+                padding: "5px 12px",
                 fontSize: "0.8rem",
-                borderRadius: "4px",
-                border: "1px solid #475569",
-                background: viewMode === "3d-iso" ? "#0284c7" : "#1e293b",
-                color: "#f8fafc",
+                borderRadius: "6px",
+                border: "1px solid " + (viewMode === "3d-iso" ? "#0284c7" : "var(--color-line, #cbd5e1)"),
+                background: viewMode === "3d-iso" ? "#0284c7" : "var(--color-paper, #ffffff)",
+                color: viewMode === "3d-iso" ? "#ffffff" : "var(--color-ink, #0f172a)",
                 cursor: "pointer",
-                fontWeight: viewMode === "3d-iso" ? 600 : 400,
+                fontWeight: viewMode === "3d-iso" ? 600 : 500,
               }}
             >
-              3D Axonometric Wireframe
+              3D Framing &amp; Cladding
             </button>
             <button
               type="button"
               onClick={() => setViewMode("2d-unfolded")}
               style={{
-                padding: "4px 12px",
+                padding: "5px 12px",
                 fontSize: "0.8rem",
-                borderRadius: "4px",
-                border: "1px solid #475569",
-                background: viewMode === "2d-unfolded" ? "#0284c7" : "#1e293b",
-                color: "#f8fafc",
+                borderRadius: "6px",
+                border: "1px solid " + (viewMode === "2d-unfolded" ? "#0284c7" : "var(--color-line, #cbd5e1)"),
+                background: viewMode === "2d-unfolded" ? "#0284c7" : "var(--color-paper, #ffffff)",
+                color: viewMode === "2d-unfolded" ? "#ffffff" : "var(--color-ink, #0f172a)",
                 cursor: "pointer",
-                fontWeight: viewMode === "2d-unfolded" ? 600 : 400,
+                fontWeight: viewMode === "2d-unfolded" ? 600 : 500,
               }}
             >
               2D Unfolded Flat Patterns
@@ -174,14 +158,14 @@ export function RoofingWorksheet({ draftPlanes, disabled = false }: RoofingWorks
               id={`${prefix}-tab-stock-nesting`}
               onClick={() => setViewMode("stock-nesting")}
               style={{
-                padding: "4px 12px",
+                padding: "5px 12px",
                 fontSize: "0.8rem",
-                borderRadius: "4px",
-                border: "1px solid #475569",
-                background: viewMode === "stock-nesting" ? "#0284c7" : "#1e293b",
-                color: "#f8fafc",
+                borderRadius: "6px",
+                border: "1px solid " + (viewMode === "stock-nesting" ? "#0284c7" : "var(--color-line, #cbd5e1)"),
+                background: viewMode === "stock-nesting" ? "#0284c7" : "var(--color-paper, #ffffff)",
+                color: viewMode === "stock-nesting" ? "#ffffff" : "var(--color-ink, #0f172a)",
                 cursor: "pointer",
-                fontWeight: viewMode === "stock-nesting" ? 600 : 400,
+                fontWeight: viewMode === "stock-nesting" ? 600 : 500,
               }}
             >
               Stock Nesting &amp; Cut List (ROOF-04)
@@ -191,24 +175,44 @@ export function RoofingWorksheet({ draftPlanes, disabled = false }: RoofingWorks
               id={`${prefix}-tab-flashings-schedules`}
               onClick={() => setViewMode("flashings-schedules")}
               style={{
-                padding: "4px 12px",
+                padding: "5px 12px",
                 fontSize: "0.8rem",
-                borderRadius: "4px",
-                border: "1px solid #475569",
-                background: viewMode === "flashings-schedules" ? "#0284c7" : "#1e293b",
-                color: "#f8fafc",
+                borderRadius: "6px",
+                border: "1px solid " + (viewMode === "flashings-schedules" ? "#0284c7" : "var(--color-line, #cbd5e1)"),
+                background: viewMode === "flashings-schedules" ? "#0284c7" : "var(--color-paper, #ffffff)",
+                color: viewMode === "flashings-schedules" ? "#ffffff" : "var(--color-ink, #0f172a)",
                 cursor: "pointer",
-                fontWeight: viewMode === "flashings-schedules" ? 600 : 400,
+                fontWeight: viewMode === "flashings-schedules" ? 600 : 500,
               }}
             >
               Flashings &amp; Fixings (ROOF-05/06)
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent("xray:open-engineering-3d", { detail: { discipline: "roofs" } })
+                )
+              }
+              style={{
+                padding: "5px 12px",
+                fontSize: "0.8rem",
+                borderRadius: "6px",
+                border: "1px solid #0f172a",
+                background: "#0f172a",
+                color: "#f8fafc",
+                cursor: "pointer",
+                fontWeight: 600,
+              }}
+            >
+              Open full-screen 3D Studio
             </button>
           </div>
         </div>
 
         {/* Preset Selector */}
-        <div style={{ display: "flex", gap: "1rem", marginTop: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
-          <label htmlFor={`${prefix}-preset`} style={{ fontSize: "0.85rem", color: "#cbd5e1", fontWeight: 500 }}>
+        <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
+          <label htmlFor={`${prefix}-preset`} style={{ fontSize: "0.85rem", color: "var(--color-ink, #0f172a)", fontWeight: 600 }}>
             Roof Model Preset:
           </label>
           <select
@@ -217,32 +221,61 @@ export function RoofingWorksheet({ draftPlanes, disabled = false }: RoofingWorks
             onChange={(e) => setActivePreset(e.target.value as PresetType)}
             disabled={disabled}
             style={{
-              padding: "4px 8px",
-              background: "#0f172a",
-              color: "#f8fafc",
-              border: "1px solid #475569",
-              borderRadius: "4px",
+              padding: "5px 10px",
+              background: "var(--color-paper, #ffffff)",
+              color: "var(--color-ink, #0f172a)",
+              border: "1px solid var(--color-line, #94a3b8)",
+              borderRadius: "6px",
               fontSize: "0.85rem",
+              fontWeight: 500,
             }}
           >
             <option value="standard-hip">Standard Elongated Hip (14m × 8m, 22.5°)</option>
             <option value="pyramid-hip">Pyramid Hip Roof (10m × 10m, 25.0°)</option>
-            <option value="unequal-valley">L-Shaped Asymmetrical Valley (22.5° &amp; 30.0° Pitches)</option>
+            <option value="unequal-valley">Intersecting Hip &amp; Asymmetrical Valley (22.5° &amp; 30.0°)</option>
             <option value="gable-rake">Gable Roof with Rakes (12m × 6m, 35.0°)</option>
           </select>
 
           {activePreset === "standard-hip" && (
-            <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-              <label style={{ fontSize: "0.8rem", color: "#94a3b8" }}>
+            <div style={{ display: "flex", gap: "0.65rem", alignItems: "center", flexWrap: "wrap" }}>
+              <label style={{ fontSize: "0.8rem", color: "var(--color-ink, #0f172a)", fontWeight: 500 }}>
+                Length (m):
+                <input
+                  type="number"
+                  value={hipLength}
+                  onChange={(e) => setHipLength(Math.max(hipSpan, Number(e.target.value) || hipSpan))}
+                  style={{ width: "60px", marginLeft: "4px", background: "var(--color-paper, #ffffff)", color: "var(--color-ink, #0f172a)", border: "1px solid var(--color-line, #94a3b8)", borderRadius: "4px", padding: "3px 6px" }}
+                  step="0.5"
+                  min={hipSpan}
+                  max="40"
+                />
+              </label>
+              <label style={{ fontSize: "0.8rem", color: "var(--color-ink, #0f172a)", fontWeight: 500 }}>
+                Span (m):
+                <input
+                  type="number"
+                  value={hipSpan}
+                  onChange={(e) => {
+                    const nextSpan = Math.max(4, Math.min(20, Number(e.target.value) || 8));
+                    setHipSpan(nextSpan);
+                    if (hipLength < nextSpan) setHipLength(nextSpan);
+                  }}
+                  style={{ width: "60px", marginLeft: "4px", background: "var(--color-paper, #ffffff)", color: "var(--color-ink, #0f172a)", border: "1px solid var(--color-line, #94a3b8)", borderRadius: "4px", padding: "3px 6px" }}
+                  step="0.5"
+                  min="4"
+                  max="20"
+                />
+              </label>
+              <label style={{ fontSize: "0.8rem", color: "var(--color-ink, #0f172a)", fontWeight: 500 }}>
                 Pitch:
                 <input
                   type="number"
                   value={hipPitch}
-                  onChange={(e) => setHipPitch(Number(e.target.value))}
-                  style={{ width: "55px", marginLeft: "4px", background: "#0f172a", color: "#fff", border: "1px solid #475569", borderRadius: "3px", padding: "2px 4px" }}
+                  onChange={(e) => setHipPitch(Math.max(5, Math.min(70, Number(e.target.value) || 22.5)))}
+                  style={{ width: "60px", marginLeft: "4px", background: "var(--color-paper, #ffffff)", color: "var(--color-ink, #0f172a)", border: "1px solid var(--color-line, #94a3b8)", borderRadius: "4px", padding: "3px 6px" }}
                   step="0.5"
                   min="5"
-                  max="75"
+                  max="70"
                 />
                 °
               </label>
@@ -250,27 +283,27 @@ export function RoofingWorksheet({ draftPlanes, disabled = false }: RoofingWorks
           )}
 
           {activePreset === "unequal-valley" && (
-            <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
-              <label style={{ fontSize: "0.8rem", color: "#94a3b8" }}>
+            <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
+              <label style={{ fontSize: "0.8rem", color: "var(--color-ink, #0f172a)", fontWeight: 500 }}>
                 Main Pitch:
                 <input
                   type="number"
                   value={valleyPitch1}
-                  onChange={(e) => setValleyPitch1(Number(e.target.value))}
-                  style={{ width: "55px", marginLeft: "4px", background: "#0f172a", color: "#fff", border: "1px solid #475569", borderRadius: "3px", padding: "2px 4px" }}
+                  onChange={(e) => setValleyPitch1(Math.max(5, Math.min(60, Number(e.target.value) || 22.5)))}
+                  style={{ width: "60px", marginLeft: "4px", background: "var(--color-paper, #ffffff)", color: "var(--color-ink, #0f172a)", border: "1px solid var(--color-line, #94a3b8)", borderRadius: "4px", padding: "3px 6px" }}
                   step="0.5"
                   min="5"
                   max="60"
                 />
                 °
               </label>
-              <label style={{ fontSize: "0.8rem", color: "#94a3b8" }}>
+              <label style={{ fontSize: "0.8rem", color: "var(--color-ink, #0f172a)", fontWeight: 500 }}>
                 Wing Pitch:
                 <input
                   type="number"
                   value={valleyPitch2}
-                  onChange={(e) => setValleyPitch2(Number(e.target.value))}
-                  style={{ width: "55px", marginLeft: "4px", background: "#0f172a", color: "#fff", border: "1px solid #475569", borderRadius: "3px", padding: "2px 4px" }}
+                  onChange={(e) => setValleyPitch2(Math.max(5, Math.min(60, Number(e.target.value) || 30)))}
+                  style={{ width: "60px", marginLeft: "4px", background: "var(--color-paper, #ffffff)", color: "var(--color-ink, #0f172a)", border: "1px solid var(--color-line, #94a3b8)", borderRadius: "4px", padding: "3px 6px" }}
                   step="0.5"
                   min="5"
                   max="60"
@@ -350,179 +383,161 @@ export function RoofingWorksheet({ draftPlanes, disabled = false }: RoofingWorks
         <CuttingListPanel takeoff={takeoff} takeoffLabel="Roof preset" disabled={disabled} />
       ) : (
         <>
-          {/* Main Graphical Canvas / SVG Viewport */}
-          <div
-            style={{
-          background: "#090d16",
-          border: "1px solid #1e293b",
-          borderRadius: "8px",
-          padding: "0.75rem",
-          marginBottom: "1rem",
-        }}
-      >
-        {/* Top toolbar inside canvas: non-overlapping flex layout */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: "8px",
-            marginBottom: "10px",
-          }}
-        >
-          <div
-            style={{
-              fontSize: "0.75rem",
-              color: "#38bdf8",
-              background: "#1e293b",
-              padding: "4px 10px",
-              borderRadius: "4px",
-              border: "1px solid #334155",
-              fontWeight: 600,
-            }}
-          >
-            {viewMode === "3d-iso" ? "3D Axonometric Wireframe" : "2D Unfolded Surface Developments"}
-          </div>
-
-          {/* Legend */}
-          <div
-            style={{
-              display: "flex",
-              gap: "8px",
-              fontSize: "0.72rem",
-              background: "#1e293b",
-              padding: "4px 8px",
-              borderRadius: "4px",
-              border: "1px solid #334155",
-              flexWrap: "wrap",
-            }}
-          >
-            {Object.entries(EDGE_COLORS).slice(0, 5).map(([kind, info]) => (
-              <span key={kind} style={{ display: "flex", alignItems: "center", gap: "4px", color: "#cbd5e1" }}>
-                <span style={{ width: "10px", height: "3px", backgroundColor: info.stroke, display: "inline-block", borderRadius: "1px" }} />
-                {info.label}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <svg
-          viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-          style={{ width: "100%", height: "auto", maxHeight: "380px", display: "block" }}
-          aria-label="Roof geometry interactive diagram"
-        >
+          {/* Real Three.js 3D Framing & Cladding Viewport OR Auto-Scaled 2D Unfolded Flat Patterns */}
           {viewMode === "3d-iso" ? (
-            /* 3D Axonometric View */
-            <g transform="translate(0, 20)">
-              {/* Shaded Roof Faces */}
-              {takeoff.faces.map((face) => {
-                const isSelected = selectedFaceId === face.id;
-                const pointsSvg = face.vertices3D
-                  .map((v) => {
-                    const [sx, sy] = projectIsometric(v, 20, [svgWidth / 2, svgHeight / 2 - 20]);
-                    return `${sx},${sy}`;
-                  })
-                  .join(" ");
-
-                return (
-                  <polygon
-                    key={face.id}
-                    points={pointsSvg}
-                    fill={isSelected ? "rgba(56, 189, 248, 0.35)" : "rgba(30, 41, 59, 0.6)"}
-                    stroke="#475569"
-                    strokeWidth="1"
-                    strokeDasharray="2 2"
-                    style={{ cursor: "pointer", transition: "fill 0.2s" }}
-                    onClick={() => setSelectedFaceId(isSelected ? null : face.id)}
-                  >
-                    <title>{`${face.name}: True ${face.areaTrueM2.toFixed(2)}m² (Pitch ${face.pitchDegrees.toFixed(1)}°)`}</title>
-                  </polygon>
-                );
-              })}
-
-              {/* Color-Coded 3D Edges */}
-              {takeoff.edges.map((edge) => {
-                const [x1, y1] = projectIsometric(edge.start, 20, [svgWidth / 2, svgHeight / 2 - 20]);
-                const [x2, y2] = projectIsometric(edge.end, 20, [svgWidth / 2, svgHeight / 2 - 20]);
-                const edgeStyle = EDGE_COLORS[edge.kind] ?? EDGE_COLORS.boundary;
-
-                return (
-                  <g key={edge.id}>
-                    <line
-                      x1={x1}
-                      y1={y1}
-                      x2={x2}
-                      y2={y2}
-                      stroke={edgeStyle.stroke}
-                      strokeWidth={edge.kind === "hip" || edge.kind === "valley" || edge.kind === "ridge" ? "3" : "1.8"}
-                      strokeLinecap="round"
-                    />
-                    {/* Midpoint length label for significant hips, valleys, ridges */}
-                    {(edge.kind === "hip" || edge.kind === "valley" || edge.kind === "ridge") && (
-                      <text
-                        x={(x1 + x2) / 2}
-                        y={(y1 + y2) / 2 - 6}
-                        fill={edgeStyle.stroke}
-                        fontSize="9"
-                        fontWeight="600"
-                        textAnchor="middle"
-                        style={{ paintOrder: "stroke", stroke: "#090d16", strokeWidth: "3px" }}
-                      >
-                        {edge.length3D.toFixed(2)}m
-                      </text>
-                    )}
-                  </g>
-                );
-              })}
-            </g>
+            <div style={{ marginBottom: "1rem" }}>
+              <Roof3DViewport
+                takeoff={takeoff}
+                selectedFaceId={selectedFaceId}
+                onSelectFace={setSelectedFaceId}
+                height={430}
+                initialMode="framing"
+                title="3D Roof Structural Framing & Cladding"
+              />
+            </div>
           ) : (
-            /* 2D Unfolded Flat Patterns Development */
-            <g transform="translate(10, 30)">
-              {takeoff.faces.map((face, index) => {
-                // Layout unfolded patterns in grid or flow
-                const col = index % 2;
-                const row = Math.floor(index / 2);
-                const ox = col * 300 + 70;
-                const oy = row * 180 + 70;
-                const isSelected = selectedFaceId === face.id;
+            <div
+              style={{
+                background: "#0f172a",
+                border: "1px solid #334155",
+                borderRadius: "10px",
+                padding: "0.75rem",
+                marginBottom: "1rem",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: "8px",
+                  marginBottom: "10px",
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: "0.75rem",
+                    color: "#38bdf8",
+                    background: "#1e293b",
+                    padding: "4px 10px",
+                    borderRadius: "4px",
+                    border: "1px solid #334155",
+                    fontWeight: 600,
+                  }}
+                >
+                  2D Unfolded True-Area Surface Developments (Isometric Fabrication Patterns)
+                </div>
 
-                const pointsSvg = face.unfolded2D.vertices2D
-                  .map(([u, v]) => `${ox + u * 16},${oy - v * 16}`)
-                  .join(" ");
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "8px",
+                    fontSize: "0.72rem",
+                    background: "#1e293b",
+                    padding: "4px 8px",
+                    borderRadius: "4px",
+                    border: "1px solid #334155",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  {Object.entries(EDGE_COLORS).slice(0, 5).map(([kind, info]) => (
+                    <span key={kind} style={{ display: "flex", alignItems: "center", gap: "4px", color: "#cbd5e1" }}>
+                      <span style={{ width: "10px", height: "3px", backgroundColor: info.stroke, display: "inline-block", borderRadius: "1px" }} />
+                      {info.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
 
-                return (
-                  <g key={face.id} onClick={() => setSelectedFaceId(isSelected ? null : face.id)} style={{ cursor: "pointer" }}>
-                    <polygon
-                      points={pointsSvg}
-                      fill={isSelected ? "rgba(56, 189, 248, 0.25)" : "rgba(30, 41, 59, 0.5)"}
-                      stroke={isSelected ? "#38bdf8" : "#64748b"}
-                      strokeWidth="1.5"
-                    />
-                    <text
-                      x={ox + 20}
-                      y={oy - 20}
-                      fill="#e2e8f0"
-                      fontSize="10"
-                      fontWeight="600"
+              <svg
+                viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+                style={{ width: "100%", height: "auto", maxHeight: "520px", display: "block" }}
+                aria-label="2D unfolded roof flat patterns"
+              >
+                {takeoff.faces.map((face, index) => {
+                  const col = index % 2;
+                  const row = Math.floor(index / 2);
+                  const cellW = 320;
+                  const cellH = 185;
+                  const cellX = col * (cellW + 16) + 12;
+                  const cellY = row * (cellH + 10) + 12;
+                  const isSelected = selectedFaceId === face.id;
+
+                  const verts = face.unfolded2D.vertices2D;
+                  const us = verts.map(([u]) => u);
+                  const vs = verts.map(([, v]) => v);
+                  const minU = Math.min(...us);
+                  const maxU = Math.max(...us);
+                  const minV = Math.min(...vs);
+                  const maxV = Math.max(...vs);
+                  const spanU = Math.max(0.5, maxU - minU);
+                  const spanV = Math.max(0.5, maxV - minV);
+                  const scale = Math.min((cellW - 44) / spanU, (cellH - 58) / spanV);
+                  const padX = cellX + (cellW - spanU * scale) / 2;
+                  const padY = cellY + 38 + (cellH - 52 - spanV * scale) / 2;
+
+                  const mapped = verts.map(([u, v]) => [
+                    padX + (u - minU) * scale,
+                    padY + (maxV - v) * scale,
+                  ] as const);
+                  const pointsSvg = mapped.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+
+                  return (
+                    <g
+                      key={face.id}
+                      onClick={() => setSelectedFaceId(isSelected ? null : face.id)}
+                      style={{ cursor: "pointer" }}
                     >
-                      {face.name}
-                    </text>
-                    <text
-                      x={ox + 20}
-                      y={oy - 6}
-                      fill="#38bdf8"
-                      fontSize="9"
-                    >
-                      True Area: {face.areaTrueM2.toFixed(2)} m²
-                    </text>
-                  </g>
-                );
-              })}
-            </g>
+                      <rect
+                        x={cellX}
+                        y={cellY}
+                        width={cellW}
+                        height={cellH}
+                        rx={8}
+                        fill={isSelected ? "rgba(14, 165, 233, 0.14)" : "rgba(30, 41, 59, 0.55)"}
+                        stroke={isSelected ? "#38bdf8" : "#334155"}
+                        strokeWidth={isSelected ? 1.8 : 1}
+                      />
+                      <text x={cellX + 12} y={cellY + 18} fill="#f1f5f9" fontSize="11" fontWeight="600">
+                        {face.name}
+                      </text>
+                      <text x={cellX + cellW - 12} y={cellY + 18} fill="#38bdf8" fontSize="10" fontWeight="600" textAnchor="end">
+                        {face.areaTrueM2.toFixed(2)} m² · {face.pitchDegrees.toFixed(1)}°
+                      </text>
+                      <polygon
+                        points={pointsSvg}
+                        fill={isSelected ? "rgba(56, 189, 248, 0.30)" : "rgba(56, 189, 248, 0.14)"}
+                        stroke={isSelected ? "#38bdf8" : "#94a3b8"}
+                        strokeWidth="1.6"
+                      />
+                      {mapped.map(([x1, y1], ei) => {
+                        const [x2, y2] = mapped[(ei + 1) % mapped.length];
+                        const lenM = Math.hypot(
+                          verts[(ei + 1) % verts.length][0] - verts[ei][0],
+                          verts[(ei + 1) % verts.length][1] - verts[ei][1]
+                        );
+                        if (lenM < 0.8) return null;
+                        return (
+                          <text
+                            key={ei}
+                            x={(x1 + x2) / 2}
+                            y={(y1 + y2) / 2 - 3}
+                            fill="#cbd5e1"
+                            fontSize="8.5"
+                            textAnchor="middle"
+                            style={{ paintOrder: "stroke", stroke: "#0f172a", strokeWidth: "2.5px" }}
+                          >
+                            {lenM.toFixed(2)}m
+                          </text>
+                        );
+                      })}
+                    </g>
+                  );
+                })}
+              </svg>
+            </div>
           )}
-        </svg>
-      </div>
 
       {/* Comprehensive Takeoff Data Tables */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "1rem" }}>

@@ -416,40 +416,61 @@ export function classifyRoofEdge(
   }
 
   // Internal edge shared between faces
-  // Determine if it is convex (ridge/hip) or concave (valley/trough)
+  // Determine if it is convex (ridge/hip) or concave (valley/trough) using
+  // exact inward-edge-tangent dihedral testing (valid for both convex and
+  // non-convex roof polygons of arbitrary pitch).
   if (adjoiningFaceVertices.length >= 2) {
-    const edgeLen = distance3(start, end);
-    const edgeDir =
-      edgeLen > 1e-6
-        ? scale3(sub3(end, start), 1 / edgeLen)
-        : ([0, 0, 1] as Point3D);
-    const mid = scale3(add3(start, end), 0.5);
+    const inwardTangent = (verts: Point3D[]): { normal: Point3D; tangent: Point3D } => {
+      // Compute signed Newell normal (reflects polygon winding order)
+      let nx = 0;
+      let ny = 0;
+      let nz = 0;
+      const n = verts.length;
+      for (let i = 0; i < n; i++) {
+        const curr = verts[i];
+        const next = verts[(i + 1) % n];
+        nx += (curr[1] - next[1]) * (curr[2] + next[2]);
+        ny += (curr[2] - next[2]) * (curr[0] + next[0]);
+        nz += (curr[0] - next[0]) * (curr[1] + next[1]);
+      }
+      const len = Math.hypot(nx, ny, nz);
+      const rawNormal: Point3D =
+        len > 1e-12 ? [nx / len, ny / len, nz / len] : [0, 0, 1];
+      const upwardSign = rawNormal[2] < 0 ? -1 : 1;
+      const upwardNormal: Point3D = scale3(rawNormal, upwardSign);
 
-    let zSlopeSum = 0;
-    for (const fVerts of adjoiningFaceVertices.slice(0, 2)) {
-      // Find a vertex in this face that is farthest from the edge
-      let bestV: Point3D = fVerts[0];
-      let maxDist = -1;
-      for (const v of fVerts) {
-        const toV = sub3(v, mid);
-        const perp = sub3(toV, scale3(edgeDir, dot3(toV, edgeDir)));
-        const d = norm3(perp);
-        if (d > maxDist) {
-          maxDist = d;
-          bestV = v;
+      // Find the directed edge in this polygon matching (start, end)
+      let directedEdge: Point3D = sub3(end, start);
+      for (let i = 0; i < n; i++) {
+        const a = verts[i];
+        const b = verts[(i + 1) % n];
+        if (distance3(a, start) < 1e-3 && distance3(b, end) < 1e-3) {
+          directedEdge = sub3(b, a);
+          break;
+        }
+        if (distance3(a, end) < 1e-3 && distance3(b, start) < 1e-3) {
+          directedEdge = sub3(b, a);
+          break;
         }
       }
-      const toV = sub3(bestV, mid);
-      const perp = sub3(toV, scale3(edgeDir, dot3(toV, edgeDir)));
-      zSlopeSum += perp[2];
-    }
+      // For a polygon with signed normal rawNormal, (rawNormal × directedEdge) always points strictly INWARD
+      const tangent = normalize3(cross3(rawNormal, normalize3(directedEdge)));
+      return { normal: upwardNormal, tangent };
+    };
+
+    const a = inwardTangent(adjoiningFaceVertices[0]);
+    const b = inwardTangent(adjoiningFaceVertices[1]);
+
+    // Positive means the neighbor's inward tangent rises ABOVE this face's plane (concave valley).
+    // Negative means the neighbor's inward tangent drops BELOW this face's plane (convex hip/ridge).
+    const signedConcavity =
+      dot3(a.normal, b.tangent) + dot3(b.normal, a.tangent);
 
     if (isHorizontal) {
-      return zSlopeSum < -1e-4 ? "ridge" : "valley";
+      return signedConcavity <= 1e-4 ? "ridge" : "valley";
     }
 
-    // Inclined internal edge
-    return zSlopeSum < -1e-4 ? "hip" : "valley";
+    return signedConcavity <= 1e-4 ? "hip" : "valley";
   }
 
   if (isHorizontal) return "ridge";
@@ -700,78 +721,107 @@ export function generateStandardHipRoof(
 }
 
 /**
- * Generates an L-Shaped intersecting roof with an internal valley
- * having independent pitches on the main wing and returning wing.
+ * Generates a watertight intersecting hip-and-valley roof (main hip roof + east
+ * return wing) with independent pitches on the main roof and returning wing.
+ * Every interior hip, ridge, and unequal-pitch valley edge is shared by exact
+ * 3D vertices between two planar faces.
  */
 export function generateLShapedHipValleyRoof(
-  mainLengthM = 12,
-  mainSpanM = 6,
-  wingLengthM = 8,
+  mainLengthM = 14,
+  mainSpanM = 8,
+  wingLengthM = 7,
   wingSpanM = 5,
   pitch1Deg = 22.5,
   pitch2Deg = 30
 ): Array<{ id: string; name: string; vertices3D: Point3D[] }> {
   const rad1 = (pitch1Deg * Math.PI) / 180;
   const rad2 = (pitch2Deg * Math.PI) / 180;
-  const mainApexH = (mainSpanM / 2) * Math.tan(rad1);
-  const wingApexH = (wingSpanM / 2) * Math.tan(rad2);
+  const tan1 = Math.tan(rad1);
+  const tan2 = Math.tan(rad2);
 
-  // Common elevation where the valley intersects
-  const valleyCalc = calculateUnequalPitchValleyIntersection(
-    pitch1Deg,
-    pitch2Deg,
-    90,
-    Math.min(mainApexH, wingApexH)
+  const halfMain = mainSpanM / 2;
+  const mainApexH = halfMain * tan1;
+
+  // Keep wing ridge below main ridge while preserving exact user pitches on every face
+  const maxCompatibleWingSpan =
+    tan2 > 1e-6 ? ((mainApexH * 0.92) / tan2) * 2 : wingSpanM;
+  const effWingSpan = Math.max(
+    1.5,
+    Math.min(wingSpanM, maxCompatibleWingSpan)
   );
+  const halfWing = effWingSpan / 2;
+  const wingApexH = halfWing * tan2;
 
-  const vH = valleyCalc.elevationRiseM;
-  // Calculate valley trajectory vector in plan
-  const vX = vH / Math.tan(rad2);
-  const vY = vH / Math.tan(rad1);
+  // Ensure main ridge is long enough for the intersecting wing eaves to sit cleanly on the east slope
+  const effMainLength = Math.max(mainLengthM, mainSpanM + effWingSpan + 1.0);
+  const effWingLength = Math.max(wingLengthM, halfWing + 1.5);
 
-  const internalCorner: Point3D = [mainSpanM, wingSpanM, 0];
-  const valleyApex: Point3D = [mainSpanM + vX, wingSpanM + vY, vH];
+  // Center the main building around (0, 0) in plan for balanced 3D orbit framing
+  const xW = -halfMain;
+  const xE = halfMain;
+  const yS = -effMainLength / 2;
+  const yN = effMainLength / 2;
+
+  // Main ridge endpoints (along x = 0)
+  const rMainS: Point3D = [0, yS + halfMain, mainApexH];
+  const rMainN: Point3D = [0, yN - halfMain, mainApexH];
+
+  // Wing eaves meet the main east eave at y = ±halfWing
+  const yWingS = -halfWing;
+  const yWingN = halfWing;
+  const xWingE = xE + effWingLength;
+
+  // Exact 3D intersection where the wing ridge (z = wingApexH, y = 0) meets the main east slope z = (xE - x) * tan1
+  const valleyX = xE - wingApexH / tan1;
+  const valleyApex: Point3D = [valleyX, 0, wingApexH];
+  const rWingE: Point3D = [xWingE - halfWing, 0, wingApexH];
+
+  // Eave corners
+  const sw: Point3D = [xW, yS, 0];
+  const se: Point3D = [xE, yS, 0];
+  const ne: Point3D = [xE, yN, 0];
+  const nw: Point3D = [xW, yN, 0];
+
+  const cValleyS: Point3D = [xE, yWingS, 0];
+  const cValleyN: Point3D = [xE, yWingN, 0];
+  const wSE: Point3D = [xWingE, yWingS, 0];
+  const wNE: Point3D = [xWingE, yWingN, 0];
 
   return [
     {
-      id: "main-roof-south",
-      name: `Main Wing South (${pitch1Deg}°)`,
-      vertices3D: [
-        [0, 0, 0],
-        [mainSpanM, 0, 0],
-        [mainSpanM / 2, mainSpanM / 2, mainApexH],
-      ],
+      id: "main-west-slope",
+      name: `Main West Slope (${pitch1Deg}°)`,
+      vertices3D: [nw, sw, rMainS, rMainN],
     },
     {
-      id: "main-roof-north",
-      name: `Main Wing North (${pitch1Deg}°)`,
-      vertices3D: [
-        [0, mainLengthM, 0],
-        [mainSpanM, mainLengthM, 0],
-        [mainSpanM / 2, mainLengthM - mainSpanM / 2, mainApexH],
-      ],
+      id: "main-south-hip",
+      name: `Main South Hip (${pitch1Deg}°)`,
+      vertices3D: [sw, se, rMainS],
     },
     {
-      id: "wing-roof-east",
-      name: `Wing East (${pitch2Deg}°)`,
-      vertices3D: [
-        [mainSpanM + wingLengthM, 0, 0],
-        [mainSpanM + wingLengthM, wingSpanM, 0],
-        [
-          mainSpanM + wingLengthM - wingSpanM / 2,
-          wingSpanM / 2,
-          wingApexH,
-        ],
-      ],
+      id: "main-north-hip",
+      name: `Main North Hip (${pitch1Deg}°)`,
+      vertices3D: [ne, nw, rMainN],
     },
     {
-      id: "intersecting-valley-plane",
-      name: `Asymmetrical Valley Junction (${pitch1Deg}° / ${pitch2Deg}°)`,
-      vertices3D: [
-        internalCorner,
-        [mainSpanM, 0, 0],
-        valleyApex,
-      ],
+      id: "main-east-slope",
+      name: `Main East Slope w/ Valley (${pitch1Deg}°)`,
+      vertices3D: [se, cValleyS, valleyApex, cValleyN, ne, rMainN, rMainS],
+    },
+    {
+      id: "wing-south-slope",
+      name: `Return Wing South Slope (${pitch2Deg}°)`,
+      vertices3D: [cValleyS, wSE, rWingE, valleyApex],
+    },
+    {
+      id: "wing-east-hip",
+      name: `Return Wing East Hip (${pitch2Deg}°)`,
+      vertices3D: [wSE, wNE, rWingE],
+    },
+    {
+      id: "wing-north-slope",
+      name: `Return Wing North Slope (${pitch2Deg}°)`,
+      vertices3D: [wNE, cValleyN, valleyApex, rWingE],
     },
   ];
 }
