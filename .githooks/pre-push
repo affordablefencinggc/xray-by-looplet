@@ -1,0 +1,79 @@
+#!/bin/sh
+#
+# X-Ray by Looplet pre-push security hook (Daniel's 2026-12-05 standing security order)
+#
+# Runs automatically before any git push (alongside global ~/.git-guard/guard.py):
+#   1. Refuses direct pushes to main/master
+#   2. Runs scripts/check-banned-dependencies.mjs (supply-chain / dependency-confusion guard)
+#   3. Runs scripts/check-build-bootstrap-integrity.mjs (compromised config / IOC guard)
+#   4. Runs scripts/pre-push-security.mjs over the exact pushed commit range(s)
+#      (blocks committed .env/key files and leaked API tokens/private keys)
+#
+# To enable in any clone:
+#     git config core.hooksPath .githooks
+# To bypass only when explicitly approved:
+#     git push --no-verify
+#
+
+set -e
+
+HAS_PUSH=0
+BLOCKED_MAIN=0
+PUSH_LINES=$(cat)
+
+while read -r LOCAL_REF LOCAL_SHA REMOTE_REF REMOTE_SHA; do
+  [ -n "$LOCAL_REF" ] || continue
+  # Deletion-only push: local SHA is all zeros
+  if [ "$LOCAL_SHA" = "0000000000000000000000000000000000000000" ]; then
+    continue
+  fi
+  case "$REMOTE_REF" in
+    refs/heads/main|refs/heads/master) BLOCKED_MAIN=1 ;;
+  esac
+  HAS_PUSH=1
+done <<EOF
+$PUSH_LINES
+EOF
+
+if [ "$BLOCKED_MAIN" = "1" ]; then
+  echo ""
+  echo "BLOCKED: Refusing direct push to main/master. Push a feature branch instead."
+  echo ""
+  exit 1
+fi
+
+if [ "$HAS_PUSH" = "0" ]; then
+  exit 0
+fi
+
+echo "pre-push [1/3]: checking banned dependencies..."
+if [ ! -f "scripts/check-banned-dependencies.mjs" ]; then
+  echo "BLOCKED: scripts/check-banned-dependencies.mjs is missing. Refusing to push."
+  exit 1
+fi
+node scripts/check-banned-dependencies.mjs || {
+  echo "BLOCKED: banned dependency check failed. Refusing to push."
+  exit 1
+}
+
+echo "pre-push [2/3]: checking build/bootstrap config integrity..."
+if [ ! -f "scripts/check-build-bootstrap-integrity.mjs" ]; then
+  echo "BLOCKED: scripts/check-build-bootstrap-integrity.mjs is missing. Refusing to push."
+  exit 1
+fi
+node scripts/check-build-bootstrap-integrity.mjs || {
+  echo "BLOCKED: build-config integrity check failed. Refusing to push."
+  exit 1
+}
+
+echo "pre-push [3/3]: scanning pushed commits for secrets and forbidden files..."
+if [ ! -f "scripts/pre-push-security.mjs" ]; then
+  echo "BLOCKED: scripts/pre-push-security.mjs is missing. Refusing to push."
+  exit 1
+fi
+printf '%s\n' "$PUSH_LINES" | node scripts/pre-push-security.mjs || {
+  echo "BLOCKED: pre-push secret/file scan failed. Refusing to push."
+  exit 1
+}
+
+echo "pre-push security checks passed."
