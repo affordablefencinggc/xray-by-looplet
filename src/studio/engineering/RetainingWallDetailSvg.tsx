@@ -147,7 +147,7 @@ export function RetainingWallDetailSvg({
         {/* Turf / top finished grade line */}
         <line x1={stemRightX} y1={stemTopY + 10} x2={soilRightX} y2={stemTopY + 10} stroke="#15803d" strokeWidth="2.4" />
 
-        {/* Free-draining crushed aggregate zone behind wall stem */}
+        {/* Free-draining crushed aggregate zone behind wall stem + Geotextile Filter Fabric wrap */}
         <rect
           x={stemRightX}
           y={stemTopY + 14}
@@ -157,6 +157,14 @@ export function RetainingWallDetailSvg({
           stroke="#2563eb"
           strokeWidth="0.9"
           strokeDasharray="3 2"
+        />
+        {/* Geotextile filter membrane separating 20mm aggregate from retained clay/soil */}
+        <polyline
+          points={`${stemRightX + 1},${stemTopY + 14} ${stemRightX + drainW},${stemTopY + 14} ${stemRightX + drainW},${footingTopY}`}
+          fill="none"
+          stroke="#7c3aed"
+          strokeWidth="2.1"
+          strokeDasharray="5 2"
         />
 
         {/* Lower finished ground in front of toe */}
@@ -302,32 +310,32 @@ export function RetainingWallDetailSvg({
           x={stemRightX + drainW + 8}
           y={footingTopY - 30}
           fill="#1d4ed8"
-          fontSize="8.5"
+          fontSize="8.3"
           fontWeight="700"
           style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3.5px" }}
         >
-          20mm Drainage Gravel + Ø100 Ag-Pipe
+          20mm Gravel + Geotextile Wrap + Ø100 Ag-Pipe
         </text>
         <text
           x={lowGroundX + 4}
           y={lowGroundY - 12}
           fill="#0369a1"
-          fontSize="8.5"
+          fontSize="8.2"
           fontWeight="700"
           style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}
         >
-          Weephole
+          Ø50 Weephole @ 1200–1500
         </text>
         <text
           x={(footLeftX + footRightX) / 2}
           y={footingBotY + 26}
           fill="#334155"
-          fontSize="8.5"
+          fontSize="8.2"
           fontWeight="700"
           textAnchor="middle"
           style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}
         >
-          RC Footing + Shear Key ({footingWidthM.toFixed(2)}m × {footingDepthM.toFixed(2)}m) · N16 Rebar Cage
+          RC Footing ({footingWidthM.toFixed(2)}m × {footingDepthM.toFixed(2)}m) · 50mm Earth / 40mm Exposed Cover (AS 3600:2018 AU)
         </text>
 
         {/* Bottom Quantity Strip */}

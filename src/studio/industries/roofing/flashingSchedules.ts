@@ -194,10 +194,10 @@ export const SUBSTRATE_SCREW_MAP: Record<
     costPerBox: 138.0,
   },
   "steel-battens": {
-    desc: "12-14 x 20mm AutoTek Hex Head Self-Drilling with EPDM Neo Washer (BlueScope 40mm Steel Top-Hat, 0.48-0.75mm BMT G550)",
-    code: "TEK-12-20-C4",
-    boxSize: 1000,
-    costPerBox: 108.0,
+    desc: "12-14 x 50mm AutoTek Hex Head Crest-Fixing Screw + EPDM Neo Washer (Custom Orb over Anticon blanket into BlueScope Topspan 40 G550; use 12-14 x 35mm without blanket)",
+    code: "TEK-12-50-C4",
+    boxSize: 500,
+    costPerBox: 98.0,
   },
   "steel-purlins": {
     desc: "12-14 x 45mm Tek Hex Head Heavy Commercial Self-Drilling (1.5-4.5mm steel)",
@@ -570,12 +570,55 @@ export function calculateTopHatBattenSchedule(
     orderLinealM,
     stockLengthsRequired,
     battenToRafterScrewCode:
-      battenProfile === "bluescope-tophat-40mm" ? "T17-12-40-HEX" : "T17-14-75-BUGLE",
+      battenProfile === "bluescope-tophat-40mm" ? "BZIP-M5.5-40" : "T17-14-75-BUGLE",
     battenToRafterScrewDesc:
       battenProfile === "bluescope-tophat-40mm"
-        ? "2 × 12-11 × 40mm Type 17 Hex Head Flange Screws per rafter/truss crossing"
+        ? "2 × M5.5-11 × 40mm BattenZips® (Type 17) per rafter crossing (40mm min lap on rafter)"
         : "14g × 75mm Type 17 Bugle Batten Screw per rafter/truss crossing",
     battenToRafterScrewCount,
+  };
+}
+
+export interface RoofBracingTieDownSchedule {
+  readonly speedbraceSpec: string;
+  readonly speedbraceAngleDeg: number;
+  readonly speedbraceLinealM: number;
+  readonly speedbraceCoils30m: number;
+  readonly connectorNailSpec: string;
+  readonly connectorNailCount: number;
+  readonly cycloneStrapSpec: string;
+  readonly cycloneStrapCount: number;
+}
+
+/**
+ * Deterministic AS 4440:2004 (AU) top-chord diagonal steel Speedbrace &
+ * AS 1684.2:2021 / AS 1684.3:2021 (AU) cyclone tie-down strap schedule.
+ */
+export function calculateRoofBracingSchedule(
+  trueSlopeAreaM2: number,
+  eavesLinealM: number,
+  rafterSpacingMm = 600,
+): RoofBracingTieDownSchedule {
+  const safeArea = Math.max(10, trueSlopeAreaM2);
+  const safeEaves = Math.max(8, eavesLinealM);
+  // Diagonal 30 x 0.8 mm Speedbrace on both slopes at ~38 deg + apex/top-plate wrap allowance
+  const speedbraceLinealM = round2(Math.max(18, safeArea * 0.34));
+  const speedbraceCoils30m = Math.max(1, Math.ceil(speedbraceLinealM / 30));
+  const rafterCrossings = Math.ceil(speedbraceLinealM / ((rafterSpacingMm / 1000) * 1.25));
+  // 2 connector nails per truss crossing + 8 anchor nails per strap end
+  const connectorNailCount = Math.ceil((rafterCrossings * 2 + speedbraceCoils30m * 32) * 1.1);
+  // Continuous wrap-over & stud-return cyclone strap at every truss/rafter bearing along eaves perimeter
+  const cycloneStrapCount = Math.max(8, Math.ceil(safeEaves / (rafterSpacingMm / 1000)));
+
+  return {
+    speedbraceSpec: "AS 4440:2004 (AU) 30 × 0.8 mm G300/G550 Galvanised Diagonal Speedbrace",
+    speedbraceAngleDeg: 38,
+    speedbraceLinealM,
+    speedbraceCoils30m,
+    connectorNailSpec: "35 × 3.15 mm Galvanised Timber Connector Nails (hand-driven)",
+    connectorNailCount,
+    cycloneStrapSpec: "AS 1684.2:2021 (AU) 30 × 0.8 mm Cyclone Strap wrapped over rafter, around double top plate & returned to stud (min 4 nails/leg)",
+    cycloneStrapCount,
   };
 }
 

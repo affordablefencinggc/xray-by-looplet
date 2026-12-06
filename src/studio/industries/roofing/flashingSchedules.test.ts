@@ -4,6 +4,7 @@ import {
   calculateFastenerSchedule,
   calculateFlashingSchedule,
   calculateTopHatBattenSchedule,
+  calculateRoofBracingSchedule,
   computeRoofFaceBattenPositions,
   compileRoofingDeliverable,
   exportRoofingPackageToCsv,
@@ -213,13 +214,21 @@ describe("flashingSchedules — SC-07 Typesafe JEV Engine", () => {
     });
 
     assert.match(at900.profileLabel, /BlueScope.*Top-Hat/i);
-    assert.equal(at900.battenToRafterScrewCode, "T17-12-40-HEX");
+    assert.equal(at900.battenToRafterScrewCode, "BZIP-M5.5-40");
     assert.ok(at900.orderLinealM > at900.netLinealM);
     assert.ok(at900.stockLengthsRequired >= 30);
     assert.ok(at900.battenToRafterScrewCount >= 600);
     // Tighter 750 mm spacing increases batten lineal metres and flange screw count
     assert.ok(at750.netLinealM > at900.netLinealM);
     assert.ok(at750.battenToRafterScrewCount > at900.battenToRafterScrewCount);
+
+    // Verified Lysaght Custom Orb over Anticon crest screw & AS 4440 Speedbrace schedule
+    const crestFasteners = calculateFastenerSchedule(162.27, "N2", "steel-battens");
+    assert.equal(crestFasteners.screwCode, "TEK-12-50-C4");
+    const bracing = calculateRoofBracingSchedule(162.27, 58.0, 600);
+    assert.ok(bracing.speedbraceAngleDeg >= 30 && bracing.speedbraceAngleDeg <= 45);
+    assert.ok(bracing.speedbraceLinealM >= 40);
+    assert.ok(bracing.cycloneStrapCount >= 90);
   });
 
   it("always pins both bottom eave batten and top ridge/apex batten with evenly divided bays <= 900 mm", () => {

@@ -163,7 +163,7 @@ export function RoadCorridorDetailSvg({
         <line x1={cx} y1={roadTopY - 42} x2={cx} y2={roadTopY + 32} stroke="#0284c7" strokeWidth="1" strokeDasharray="6 3 2 3" />
         <polygon points={`${cx},${roadTopY - crownPx - 2} ${cx - 5},${roadTopY - crownPx - 10} ${cx + 5},${roadTopY - crownPx - 10}`} fill="#0f172a" />
         <text x={cx + 8} y={roadTopY - crownPx - 4} fill="#0f172a" fontSize="9" fontWeight="700" style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}>
-          CL Design Grade (2.0% Crossfall)
+          CL Design Grade (3.0% Crossfall · Austroads AU)
         </text>
 
         {/* Carriageway Width Witness Dimension */}
@@ -184,8 +184,8 @@ export function RoadCorridorDetailSvg({
         <text x={rightEdgeX + 18} y={roadTopY + 17} fill="#475569" fontSize="8.3" fontWeight="600" style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}>
           200mm DGS40 Compacted Sub-base
         </text>
-        <text x={rightEdgeX + 18} y={roadTopY + 29} fill="#1d4ed8" fontSize="8.5" fontWeight="600" style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}>
-          SM2 Kerb + Ø100 Subsoil Edge Drain
+        <text x={rightEdgeX + 18} y={roadTopY + 29} fill="#1d4ed8" fontSize="8.4" fontWeight="600" style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}>
+          SM2 Kerb + Geotextile Ø100 Subsoil Drain
         </text>
 
         {/* Bottom Earthworks Quantity Strip */}

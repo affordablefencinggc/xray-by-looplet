@@ -31,10 +31,10 @@ const WIND_OPTIONS: Array<{ value: WindClassification; label: string; desc: stri
 ];
 
 const SUBSTRATE_OPTIONS: Array<{ value: BattenSubstrate; label: string }> = [
-  { value: "steel-battens", label: "BlueScope 40mm Steel Top-Hat Battens (G550, AU Default) — 20mm AutoTek" },
-  { value: "timber-softwood", label: "Timber Battens (Softwood MGP10/F5) — 50mm Type 17" },
-  { value: "timber-hardwood", label: "Timber Battens (Hardwood F17) — 65mm Type 17" },
-  { value: "steel-purlins", label: "Steel C/Z Purlins (1.5-4.5mm) — 45mm Commercial Tek" },
+  { value: "steel-battens", label: "BlueScope Topspan® 40 Steel Top-Hat (G550, AU Default) — 12-14×50mm AutoTek Crest Screw" },
+  { value: "timber-softwood", label: "Timber Battens (Softwood MGP10/F5) — 12-11×50mm Type 17" },
+  { value: "timber-hardwood", label: "Timber Battens (Hardwood F17) — 12-11×65mm Type 17" },
+  { value: "steel-purlins", label: "Steel C/Z Purlins (1.5-4.5mm) — 12-14×45mm Commercial Tek" },
 ];
 
 export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixingsPanelProps) {

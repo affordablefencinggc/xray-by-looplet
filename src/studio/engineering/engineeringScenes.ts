@@ -24,6 +24,17 @@ function elevationColor(t: number): THREE.Color {
 // ---------------------------------------------------------------------------
 // 1. GEOSPATIAL 3D TIN TERRAIN, CONTOURS, SURVEY MONUMENTS & DATUM PLANE (Module G)
 // ---------------------------------------------------------------------------
+export interface LidarPointReturn {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  /** ASPRS LiDAR class: 2=Ground, 3=Low Veg, 5=High Veg, 6=Building/Structure */
+  readonly classification: 2 | 3 | 5 | 6;
+  readonly intensity: number;
+}
+
+export type LidarColorMode = "classification" | "elevation" | "intensity";
+
 export interface GeospatialTinSceneParams {
   vertices: readonly SurveyPoint3D[];
   triangles: readonly (readonly [number, number, number])[];
@@ -32,6 +43,11 @@ export interface GeospatialTinSceneParams {
   verticalExaggeration: number;
   showContours: boolean;
   showDatumPlane: boolean;
+  showTinSurface?: boolean;
+  showLidarCloud?: boolean;
+  lidarPoints?: readonly LidarPointReturn[];
+  lidarColorMode?: LidarColorMode;
+  lidarPointSize?: number;
 }
 
 export function buildGeospatialTinScene(
@@ -39,7 +55,20 @@ export function buildGeospatialTinScene(
   params: GeospatialTinSceneParams
 ): EngineeringSceneHint {
   const { root, style } = ctx;
-  const { vertices, triangles, contours, datumZ, verticalExaggeration, showContours, showDatumPlane } = params;
+  const {
+    vertices,
+    triangles,
+    contours,
+    datumZ,
+    verticalExaggeration,
+    showContours,
+    showDatumPlane,
+    showTinSurface = true,
+    showLidarCloud = false,
+    lidarPoints = [],
+    lidarColorMode = "classification",
+    lidarPointSize = 0.24,
+  } = params;
 
   let minX = Infinity, maxX = -Infinity;
   let minY = Infinity, maxY = -Infinity;
@@ -77,29 +106,31 @@ export function buildGeospatialTinScene(
   tinGeom.computeVertexNormals();
 
   // Solid / X-Ray TIN Surface
-  const tinMat = new THREE.MeshStandardMaterial({
-    vertexColors: true,
-    roughness: 0.72,
-    metalness: 0.05,
-    side: THREE.DoubleSide,
-    transparent: style !== "solid",
-    opacity: style === "solid" ? 0.94 : style === "xray" ? 0.42 : 0.14,
-  });
-  const tinMesh = new THREE.Mesh(tinGeom, tinMat);
-  tinMesh.receiveShadow = true;
-  tinMesh.castShadow = true;
-  root.add(tinMesh);
+  if (showTinSurface) {
+    const tinMat = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.72,
+      metalness: 0.05,
+      side: THREE.DoubleSide,
+      transparent: style !== "solid",
+      opacity: style === "solid" ? 0.94 : style === "xray" ? 0.42 : 0.14,
+    });
+    const tinMesh = new THREE.Mesh(tinGeom, tinMat);
+    tinMesh.receiveShadow = true;
+    tinMesh.castShadow = true;
+    root.add(tinMesh);
 
-  // Crisp TIN Triangulation Wireframe Overlay (architectural charcoal on warm paper — zero dark-navy!)
-  const wireMat = new THREE.MeshBasicMaterial({
-    color: style === "wireframe" ? 0x26221c : 0x3b352c,
-    wireframe: true,
-    transparent: true,
-    opacity: style === "wireframe" ? 0.85 : style === "xray" ? 0.42 : 0.14,
-  });
-  const wireMesh = new THREE.Mesh(tinGeom.clone(), wireMat);
-  wireMesh.position.y = 0.012;
-  root.add(wireMesh);
+    // Crisp TIN Triangulation Wireframe Overlay (architectural charcoal on warm paper — zero dark-navy!)
+    const wireMat = new THREE.MeshBasicMaterial({
+      color: style === "wireframe" ? 0x26221c : 0x3b352c,
+      wireframe: true,
+      transparent: true,
+      opacity: style === "wireframe" ? 0.85 : style === "xray" ? 0.42 : 0.14,
+    });
+    const wireMesh = new THREE.Mesh(tinGeom.clone(), wireMat);
+    wireMesh.position.y = 0.012;
+    root.add(wireMesh);
+  }
 
   // SOLID WATERTIGHT GEOLOGICAL BLOCK SKIRT — Extrude perimeter edges straight down to baseY = 0!
   // Eliminates any hollow gap under ridges and removes the old dark-navy flat slab.
@@ -146,7 +177,7 @@ export function buildGeospatialTinScene(
       topSoilCol.r, topSoilCol.g, topSoilCol.b
     );
   }
-  if (skirtPos.length > 0 && style !== "wireframe") {
+  if (skirtPos.length > 0 && showTinSurface && style !== "wireframe") {
     const skirtGeom = new THREE.BufferGeometry();
     skirtGeom.setAttribute("position", new THREE.Float32BufferAttribute(skirtPos, 3));
     skirtGeom.setAttribute("color", new THREE.Float32BufferAttribute(skirtCols, 3));
@@ -239,6 +270,53 @@ export function buildGeospatialTinScene(
     const prism = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), beaconMat);
     prism.position.set(base.x, base.y + 1.45, base.z);
     root.add(prism);
+  }
+
+  // 3D Classified LiDAR Point Cloud Overlay (G-08 Point Cloud Index -> THREE.Points)
+  if (showLidarCloud && lidarPoints.length > 0) {
+    const ptPositions = new Float32Array(lidarPoints.length * 3);
+    const ptColors = new Float32Array(lidarPoints.length * 3);
+    const colGround = new THREE.Color(0x92400e);
+    const colLowVeg = new THREE.Color(0x65a30d);
+    const colHighVeg = new THREE.Color(0x15803d);
+    const colBuilding = new THREE.Color(0x0284c7);
+    const tmpCol = new THREE.Color();
+
+    for (let i = 0; i < lidarPoints.length; i++) {
+      const lp = lidarPoints[i];
+      const w = toVec(lp.x, lp.y, lp.z);
+      ptPositions[i * 3] = w.x;
+      ptPositions[i * 3 + 1] = w.y + 0.06;
+      ptPositions[i * 3 + 2] = w.z;
+
+      if (lidarColorMode === "elevation") {
+        tmpCol.copy(elevationColor((lp.z - minZ) / Math.max(1, zSpan + 4.5)));
+      } else if (lidarColorMode === "intensity") {
+        const g = Math.max(0.12, Math.min(0.95, lp.intensity));
+        tmpCol.setRGB(g * 0.72, g * 0.86, g);
+      } else {
+        if (lp.classification === 6) tmpCol.copy(colBuilding);
+        else if (lp.classification === 5) tmpCol.copy(colHighVeg);
+        else if (lp.classification === 3) tmpCol.copy(colLowVeg);
+        else tmpCol.copy(colGround);
+      }
+      ptColors[i * 3] = tmpCol.r;
+      ptColors[i * 3 + 1] = tmpCol.g;
+      ptColors[i * 3 + 2] = tmpCol.b;
+    }
+
+    const cloudGeom = new THREE.BufferGeometry();
+    cloudGeom.setAttribute("position", new THREE.BufferAttribute(ptPositions, 3));
+    cloudGeom.setAttribute("color", new THREE.BufferAttribute(ptColors, 3));
+    const cloudMat = new THREE.PointsMaterial({
+      size: lidarPointSize,
+      vertexColors: true,
+      sizeAttenuation: true,
+      transparent: true,
+      opacity: 0.94,
+    });
+    const pointsMesh = new THREE.Points(cloudGeom, cloudMat);
+    root.add(pointsMesh);
   }
 
   return { cameraDir: [0.78, 0.62, 0.78], gridSize: 50, gridDivisions: 25, distanceFactor: 1.85 };

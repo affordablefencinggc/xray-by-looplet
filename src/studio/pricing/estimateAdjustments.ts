@@ -55,9 +55,11 @@ export function adjustWorksheetTotals(library: PriceBookLibrary): AdjustedGroup[
 /** Independent check: re-derives every step from the base and the three percentages with exact rational arithmetic. */
 export function verifyAdjustedTotal(group: AdjustedGroup): boolean {
   const base = BigInt(group.baseMinor), pD = percent(group.discountPercent), pC = percent(group.contingencyPercent), pM = percent(group.marginPercent);
+  // JS BigInt `/` truncates toward zero (unlike floor division), so compute exact ceiling via quotient + remainder.
+  const ceilRatio = (num: bigint, den: bigint) => (num / den) + (num % den === 0n ? 0n : 1n);
   const discount = (base * pD.n) / pD.d, afterDiscount = base - discount;
-  const contingency = -((-afterDiscount * pC.n) / pC.d), afterContingency = afterDiscount + contingency;
-  const margin = -((-afterContingency * pM.n) / pM.d), total = afterContingency + margin;
+  const contingency = ceilRatio(afterDiscount * pC.n, pC.d), afterContingency = afterDiscount + contingency;
+  const margin = ceilRatio(afterContingency * pM.n, pM.d), total = afterContingency + margin;
   return BigInt(group.discountMinor) === discount && BigInt(group.afterDiscountMinor) === afterDiscount && BigInt(group.contingencyMinor) === contingency
     && BigInt(group.afterContingencyMinor) === afterContingency && BigInt(group.marginMinor) === margin && BigInt(group.totalMinor) === total
     && group.baseMinor - group.discountMinor + group.contingencyMinor + group.marginMinor === group.totalMinor;

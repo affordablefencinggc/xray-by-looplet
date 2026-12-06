@@ -1,7 +1,10 @@
 import { useMemo, useState } from "react";
 import { Roof3DViewport, type RoofBattenType } from "../industries/roofing/Roof3DViewport";
 import { RoofAssemblyDetailSvg } from "../industries/roofing/RoofAssemblyDetailSvg";
-import { calculateTopHatBattenSchedule } from "../industries/roofing/flashingSchedules";
+import {
+  calculateRoofBracingSchedule,
+  calculateTopHatBattenSchedule,
+} from "../industries/roofing/flashingSchedules";
 import {
   calculateRoofTakeoff,
   calculateUnequalPitchValleyIntersection,
@@ -14,6 +17,7 @@ import { FrameDiagrams } from "../industries/structural/FrameDiagrams";
 import {
   buildConstrainedTinSurface,
   extractContoursAndSpotElevation,
+  streamIndexPointCloud,
   transformHelmert2DAndGeoid,
   type Point2D as SurveyPoint2D,
   type Point3D as SurveyPoint3D,
@@ -36,11 +40,14 @@ import {
   buildGeospatialTinScene,
   buildRoadCorridorScene,
   buildStructuralFrame3DScene,
+  type LidarColorMode,
+  type LidarPointReturn,
 } from "./engineeringScenes";
 import { RetainingWallDetailSvg } from "./RetainingWallDetailSvg";
 import { RoadCorridorDetailSvg } from "./RoadCorridorDetailSvg";
 import { GeospatialProfileSvg } from "./GeospatialProfileSvg";
 import { CamPartDrawingSvg } from "./CamPartDrawingSvg";
+import { JevStandardsGateCard } from "./JevStandardsGateCard";
 import "./engineeringStudio.css";
 
 export type EngineeringDisciplineId =
@@ -55,7 +62,7 @@ export type EngineeringDisciplineId =
 const DISCIPLINES: ReadonlyArray<{ id: EngineeringDisciplineId; label: string }> = [
   { id: "roofs", label: "Roofs 3D & Framing" },
   { id: "structural", label: "Structural 3D & P-Delta" },
-  { id: "geospatial", label: "Geospatial TIN 3D" },
+  { id: "geospatial", label: "Geospatial TIN + LiDAR 3D" },
   { id: "civil", label: "Civil Retaining Wall 3D" },
   { id: "corridor", label: "Road Corridor 3D" },
   { id: "cam", label: "Manufacturing & CAM 3D" },
@@ -109,6 +116,99 @@ function generateSiteSurveyTin(reliefScale: number) {
   return { vertices, triangles, boundary };
 }
 
+/** Deterministic analytical elevation query matching generateSiteSurveyTin(reliefScale). */
+function siteSurfaceZ(x: number, y: number, reliefScale: number): number {
+  const nx = x / 36;
+  const ny = y / 36;
+  const baseSlope = 10.0 + nx * 2.8 + ny * 2.2;
+  const undulation =
+    Math.sin(nx * Math.PI * 1.6) * Math.cos(ny * Math.PI * 1.2) * 1.45 * reliefScale +
+    Math.exp(-((nx - 0.72) ** 2 + (ny - 0.68) ** 2) * 14) * 2.4 * reliefScale -
+    Math.exp(-((nx - 0.25) ** 2 + (ny - 0.3) ** 2) * 16) * 1.25 * reliefScale;
+  return baseSlope + undulation;
+}
+
+/** Deterministic ASPRS-classified site LiDAR survey (~4,200 returns: ground, vegetation canopies & building pad). */
+function generateClassifiedSiteLidar(reliefScale: number): LidarPointReturn[] {
+  const pts: LidarPointReturn[] = [];
+  let seed = 48271;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  for (let i = 0; i < 2400; i++) {
+    const x = rand() * 36;
+    const y = rand() * 36;
+    const z = siteSurfaceZ(x, y, reliefScale) + (rand() - 0.5) * 0.03;
+    pts.push({ x, y, z, classification: 2, intensity: 0.42 + rand() * 0.28 });
+  }
+
+  const trees = [
+    { cx: 6.5, cy: 9.5, r: 3.1, h: 4.8 },
+    { cx: 11.2, cy: 14.0, r: 2.6, h: 4.2 },
+    { cx: 7.5, cy: 23.0, r: 3.3, h: 5.1 },
+    { cx: 28.5, cy: 10.0, r: 2.7, h: 3.9 },
+    { cx: 15.0, cy: 29.0, r: 2.8, h: 4.5 },
+  ];
+  for (const t of trees) {
+    const gZ = siteSurfaceZ(t.cx, t.cy, reliefScale);
+    for (let i = 0; i < 210; i++) {
+      const a = rand() * Math.PI * 2;
+      const rad = Math.sqrt(rand()) * t.r;
+      const x = Math.max(0.2, Math.min(35.8, t.cx + Math.cos(a) * rad));
+      const y = Math.max(0.2, Math.min(35.8, t.cy + Math.sin(a) * rad));
+      const crownDome = Math.sqrt(Math.max(0, 1 - (rad / t.r) ** 2));
+      const z = gZ + 1.3 + crownDome * t.h * (0.65 + rand() * 0.4);
+      pts.push({ x, y, z, classification: 5, intensity: 0.28 + rand() * 0.35 });
+    }
+  }
+
+  for (let i = 0; i < 320; i++) {
+    const x = 3 + rand() * 14;
+    const y = 4 + rand() * 26;
+    const z = siteSurfaceZ(x, y, reliefScale) + 0.35 + rand() * 0.85;
+    pts.push({ x, y, z, classification: 3, intensity: 0.35 + rand() * 0.25 });
+  }
+
+  const bx0 = 16.5;
+  const by0 = 15.0;
+  const bw = 7.5;
+  const bd = 5.5;
+  const padZ = siteSurfaceZ(bx0 + bw / 2, by0 + bd / 2, reliefScale);
+  for (let i = 0; i < 450; i++) {
+    const u = rand();
+    const v = rand();
+    const x = bx0 + u * bw;
+    const y = by0 + v * bd;
+    const gable = (1 - Math.abs(v - 0.5) * 2) * 1.15;
+    const z = i < 340 ? padZ + 2.4 + gable + (rand() - 0.5) * 0.02 : padZ + rand() * 2.4;
+    pts.push({ x, y, z, classification: 6, intensity: 0.72 + rand() * 0.22 });
+  }
+
+  return pts;
+}
+
+/** Parse pasted ASCII XYZ / CSV LiDAR lines (`x y z [class] [intensity]`). */
+function parseAsciiLidarPoints(raw: string): LidarPointReturn[] {
+  const out: LidarPointReturn[] = [];
+  for (const line of raw.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#") || /^[a-zA-Z]/.test(trimmed)) continue;
+    const parts = trimmed.split(/[\s,;]+/).map(Number);
+    if (parts.length < 3 || !Number.isFinite(parts[0]) || !Number.isFinite(parts[1]) || !Number.isFinite(parts[2])) {
+      continue;
+    }
+    const rawCls = parts[3];
+    const classification: 2 | 3 | 5 | 6 =
+      rawCls === 6 ? 6 : rawCls === 5 ? 5 : rawCls === 3 ? 3 : 2;
+    const intensity = Number.isFinite(parts[4]) ? Math.max(0.05, Math.min(1, parts[4])) : 0.65;
+    out.push({ x: parts[0], y: parts[1], z: parts[2], classification, intensity });
+    if (out.length >= 15000) break;
+  }
+  return out;
+}
+
 export function EngineeringStudio3D({
   initialDiscipline = "roofs",
 }: {
@@ -123,6 +223,7 @@ export function EngineeringStudio3D({
   const [roofBattenType, setRoofBattenType] = useState<RoofBattenType>("bluescope-tophat-40mm");
   const [roofBattenSpacingMm, setRoofBattenSpacingMm] = useState<number>(900);
   const [roofEavesOverhangMm, setRoofEavesOverhangMm] = useState<number>(450);
+  const [roofShowSpeedbrace, setRoofShowSpeedbrace] = useState<boolean>(true);
   const [selectedRoofFace, setSelectedRoofFace] = useState<string | null>(null);
 
   const roofTakeoff = useMemo(() => {
@@ -144,6 +245,11 @@ export function EngineeringStudio3D({
         battenProfile: roofBattenType,
       }),
     [roofTakeoff.trueSlopeAreaM2, roofBattenSpacingMm, roofBattenType]
+  );
+
+  const roofBracingSchedule = useMemo(
+    () => calculateRoofBracingSchedule(roofTakeoff.trueSlopeAreaM2, roofTakeoff.eavesLinealM, 600),
+    [roofTakeoff.trueSlopeAreaM2, roofTakeoff.eavesLinealM]
   );
 
   const valleyAnalytics = useMemo(
@@ -170,12 +276,18 @@ export function EngineeringStudio3D({
     [structH, structP, structL, structEI]
   );
 
-  // --- GEOSPATIAL TIN 3D state ---
+  // --- GEOSPATIAL TIN + 3D LiDAR state ---
   const [reliefScale, setReliefScale] = useState(1.2);
   const [contourInterval, setContourInterval] = useState(0.5);
   const [datumZ, setDatumZ] = useState(12.6);
   const [showContours, setShowContours] = useState(true);
   const [showDatumPlane, setShowDatumPlane] = useState(true);
+  const [showTinSurface, setShowTinSurface] = useState(true);
+  const [showLidarCloud, setShowLidarCloud] = useState(true);
+  const [lidarColorMode, setLidarColorMode] = useState<LidarColorMode>("classification");
+  const [lidarPointSize, setLidarPointSize] = useState<number>(0.26);
+  const [customLidarText, setCustomLidarText] = useState<string>("");
+  const [customLidarPoints, setCustomLidarPoints] = useState<LidarPointReturn[] | null>(null);
 
   const tinData = useMemo(() => {
     const raw = generateSiteSurveyTin(reliefScale);
@@ -200,8 +312,25 @@ export function EngineeringStudio3D({
       },
       { expectedE: 500101.0, expectedN: 6958199.5, expectedAHD: 14.82 }
     );
-    return { ...raw, constrained, contours, datumCheck };
-  }, [reliefScale, contourInterval]);
+    const lidarPoints =
+      customLidarPoints && customLidarPoints.length > 0
+        ? customLidarPoints
+        : generateClassifiedSiteLidar(reliefScale);
+    const lidarIndex = streamIndexPointCloud(lidarPoints, {
+      voxelSizeM: 1.0,
+      chunkSize: 512,
+      declaredAccuracyMm: 15,
+      indexOnly: true,
+    });
+    const classCounts = { ground: 0, lowVeg: 0, highVeg: 0, building: 0 };
+    for (const lp of lidarPoints) {
+      if (lp.classification === 6) classCounts.building += 1;
+      else if (lp.classification === 5) classCounts.highVeg += 1;
+      else if (lp.classification === 3) classCounts.lowVeg += 1;
+      else classCounts.ground += 1;
+    }
+    return { ...raw, constrained, contours, datumCheck, lidarPoints, lidarIndex, classCounts };
+  }, [reliefScale, contourInterval, customLidarPoints]);
 
   // --- CIVIL RETAINING WALL 3D state ---
   const [wallBaseRl, setWallBaseRl] = useState(10.0);
@@ -334,16 +463,35 @@ export function EngineeringStudio3D({
               battenType={roofBattenType}
               battenSpacingMm={roofBattenSpacingMm}
               eavesOverhangMm={roofEavesOverhangMm}
+              showSpeedbrace={roofShowSpeedbrace}
               onBattenTypeChange={setRoofBattenType}
               onBattenSpacingChange={setRoofBattenSpacingMm}
               onEavesOverhangChange={setRoofEavesOverhangMm}
-              title="3D Timber Framing + BlueScope 40mm Steel Top-Hat Battens & Standing-Seam Cladding"
+              onSpeedbraceChange={setRoofShowSpeedbrace}
+              title="3D Timber Framing + BlueScope Topspan 40 Battens & AS 4440 Diagonal Speedbrace"
             />
             <RoofAssemblyDetailSvg
               pitchDegrees={roofMainPitch}
               battenSchedule={roofBattenSchedule}
               trueSlopeAreaM2={roofTakeoff.trueSlopeAreaM2}
               eavesOverhangMm={roofEavesOverhangMm}
+            />
+            <JevStandardsGateCard
+              auditInput={{
+                discipline: "roofs",
+                battenProfile: roofBattenType,
+                battenSpacingMm: roofBattenSpacingMm,
+                eavesOverhangMm: roofEavesOverhangMm,
+                pitchDeg: roofMainPitch,
+                hasTopRidgeBatten: true,
+                hasDiagonalSpeedbrace: roofShowSpeedbrace,
+                speedbraceAngleDeg: roofBracingSchedule.speedbraceAngleDeg,
+                hasCycloneStrapReturnToStud: true,
+                birdsmouthNotchPct: 31,
+                crestScrewLengthMm: 50,
+                hasAnticonBlanket: true,
+                hasValley: roofTakeoff.valleyLinealM > 0,
+              }}
             />
           </div>
           <aside className="engineering-studio-rail">
@@ -457,9 +605,19 @@ export function EngineeringStudio3D({
                 <div className="engineering-kpi-sub">Eaves {roofTakeoff.eavesLinealM.toFixed(2)} m</div>
               </div>
               <div className="engineering-kpi">
-                <div className="engineering-kpi-label">Flange Screws</div>
+                <div className="engineering-kpi-label">BattenZips®</div>
                 <div className="engineering-kpi-value">{roofBattenSchedule.battenToRafterScrewCount}</div>
                 <div className="engineering-kpi-sub">{roofBattenSchedule.battenToRafterScrewCode}</div>
+              </div>
+              <div className="engineering-kpi">
+                <div className="engineering-kpi-label">AS 4440 Speedbrace</div>
+                <div className="engineering-kpi-value">{roofBracingSchedule.speedbraceLinealM.toFixed(0)} lm</div>
+                <div className="engineering-kpi-sub">{roofBracingSchedule.speedbraceCoils30m} × 30m @ {roofBracingSchedule.speedbraceAngleDeg}°</div>
+              </div>
+              <div className="engineering-kpi">
+                <div className="engineering-kpi-label">Cyclone Straps</div>
+                <div className="engineering-kpi-value">{roofBracingSchedule.cycloneStrapCount}</div>
+                <div className="engineering-kpi-sub">Wrap &amp; stud return</div>
               </div>
             </div>
 
@@ -504,6 +662,16 @@ export function EngineeringStudio3D({
                   }
                 />
                 <FrameDiagrams result={frameResult} heightM={structL} axialLoadKn={structP} />
+                <JevStandardsGateCard
+                  auditInput={{
+                    discipline: "structural",
+                    axialLoadKn: structP,
+                    eulerCriticalLoadKn: frameResult.eulerCriticalLoadKn,
+                    amplificationFactorB2: frameResult.amplificationFactor,
+                    swayMm: frameResult.secondOrderDisplacementMm,
+                    columnHeightM: structL,
+                  }}
+                />
               </>
             ) : (
               <div role="alert" style={{ padding: "16px", borderRadius: "10px", background: "#fef2f2", color: "#991b1b", border: "1px solid #fecaca" }}>
@@ -569,24 +737,24 @@ export function EngineeringStudio3D({
         </div>
       )}
 
-      {/* === 3. GEOSPATIAL 3D TIN TERRAIN & CONTOURS === */}
+      {/* === 3. GEOSPATIAL 3D TIN TERRAIN, CONTOURS & CLASSIFIED 3D LiDAR POINT CLOUD === */}
       {discipline === "geospatial" && (
         <div className="engineering-studio-grid">
           <div className="engineering-studio-main">
             <EngineeringThreeViewport
               dataTestId="geospatial-tin-3d"
-              title="3D Constrained Delaunay TIN Surface, Draped Contours & Survey Control (Module G)"
-              subtitle={`GDA2020 / MGA Zone 56 → Local Site Grid + AHD · ${tinData.constrained.keptTriangles.length} constrained TIN triangles · ${tinData.contours.contourSegments.length} contour segments`}
+              title="3D Constrained Delaunay TIN Surface + Classified LiDAR Point Cloud (Module G / G-08)"
+              subtitle={`GDA2020 / MGA Zone 56 → AHD · ${tinData.constrained.keptTriangles.length} TIN triangles · ${tinData.lidarIndex.totalPoints.toLocaleString()} LiDAR returns (${tinData.lidarIndex.voxelCount.toLocaleString()} voxels @ ±${tinData.lidarIndex.declaredAccuracyMm} mm)`}
               height={440}
               initialStyle="solid"
-              sceneKey={`tin-${reliefScale}-${contourInterval}-${datumZ}-${showContours}-${showDatumPlane}`}
+              sceneKey={`tin-${reliefScale}-${contourInterval}-${datumZ}-${showContours}-${showDatumPlane}-${showTinSurface}-${showLidarCloud}-${lidarColorMode}-${lidarPointSize}-${tinData.lidarPoints.length}`}
               legend={[
-                { color: "#527f70", label: "Low Swale RL" },
-                { color: "#88ab7d", label: "Mid Grade" },
-                { color: "#b86b49", label: "High Ridge RL" },
-                { color: "#261d14", label: "Major 1.0m Contours" },
-                { color: "#0284c7", label: "Cut/Fill Design Datum" },
-                { color: "#c9b89e", label: "Extruded Strata Skirt" },
+                { color: "#527f70", label: "TIN Swale→Ridge" },
+                { color: "#261d14", label: "1.0m Contours" },
+                { color: "#92400e", label: "LiDAR Cl.2 Ground" },
+                { color: "#15803d", label: "LiDAR Cl.5 Canopy" },
+                { color: "#0284c7", label: "LiDAR Cl.6 Building" },
+                { color: "#c9b89e", label: "Strata Skirt" },
               ]}
               buildScene={(ctx) =>
                 buildGeospatialTinScene(ctx, {
@@ -597,6 +765,11 @@ export function EngineeringStudio3D({
                   verticalExaggeration: 1.85,
                   showContours,
                   showDatumPlane,
+                  showTinSurface,
+                  showLidarCloud,
+                  lidarPoints: tinData.lidarPoints,
+                  lidarColorMode,
+                  lidarPointSize,
                 })
               }
             />
@@ -606,9 +779,23 @@ export function EngineeringStudio3D({
               datumZ={datumZ}
               surfaceArea2D={tinData.constrained.surfaceArea2D}
             />
+            <JevStandardsGateCard
+              auditInput={{
+                discipline: "geospatial",
+                controlResidualMm: Math.round(
+                  Math.max(
+                    Math.abs(tinData.datumCheck.horizontalErrorM ?? 0),
+                    Math.abs(tinData.datumCheck.verticalErrorM ?? 0)
+                  ) * 1000 * 10
+                ) / 10,
+                tinTriangleCount: tinData.constrained.keptTriangles.length,
+                lidarPointCount: showLidarCloud ? tinData.lidarIndex.totalPoints : 0,
+                lidarDeclaredAccuracyMm: tinData.lidarIndex.declaredAccuracyMm,
+              }}
+            />
           </div>
           <aside className="engineering-studio-rail">
-            <h3 style={{ margin: 0, fontSize: "15px" }}>Geospatial Surface Controls (G-01..G-07)</h3>
+            <h3 style={{ margin: 0, fontSize: "15px" }}>Geospatial TIN &amp; LiDAR Controls (G-01..G-08)</h3>
             <div className="engineering-control-row">
               <label>
                 <span>Terrain Relief Factor</span>
@@ -634,10 +821,37 @@ export function EngineeringStudio3D({
               </label>
               <input type="range" min={10.2} max={15.2} step={0.1} value={datumZ} onChange={(e) => setDatumZ(Number(e.target.value))} />
             </div>
-            <div style={{ display: "flex", gap: "12px", fontSize: "12px", flexWrap: "wrap" }}>
+            <div className="engineering-control-row">
+              <label htmlFor="lidar-color-mode">LiDAR Colour Classification (G-08)</label>
+              <select
+                id="lidar-color-mode"
+                value={lidarColorMode}
+                onChange={(e) => setLidarColorMode(e.target.value as LidarColorMode)}
+              >
+                <option value="classification">ASPRS Class (Ground / Veg / Building)</option>
+                <option value="elevation">Elevation Hypsometric (AHD)</option>
+                <option value="intensity">Laser Return Intensity</option>
+              </select>
+            </div>
+            <div className="engineering-control-row">
+              <label>
+                <span>LiDAR Point Size</span>
+                <b>{lidarPointSize.toFixed(2)} m</b>
+              </label>
+              <input type="range" min={0.12} max={0.5} step={0.02} value={lidarPointSize} onChange={(e) => setLidarPointSize(Number(e.target.value))} />
+            </div>
+            <div style={{ display: "flex", gap: "10px", fontSize: "12px", flexWrap: "wrap" }}>
+              <label style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                <input type="checkbox" data-toggle-lidar="true" checked={showLidarCloud} onChange={(e) => setShowLidarCloud(e.target.checked)} />
+                3D LiDAR Cloud
+              </label>
+              <label style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                <input type="checkbox" checked={showTinSurface} onChange={(e) => setShowTinSurface(e.target.checked)} />
+                TIN Surface
+              </label>
               <label style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
                 <input type="checkbox" checked={showContours} onChange={(e) => setShowContours(e.target.checked)} />
-                Draped Contours
+                Contours
               </label>
               <label style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
                 <input type="checkbox" checked={showDatumPlane} onChange={(e) => setShowDatumPlane(e.target.checked)} />
@@ -646,6 +860,16 @@ export function EngineeringStudio3D({
             </div>
 
             <div className="engineering-kpi-grid">
+              <div className="engineering-kpi">
+                <div className="engineering-kpi-label">LiDAR Returns (G-08)</div>
+                <div className="engineering-kpi-value">{tinData.lidarIndex.totalPoints.toLocaleString()}</div>
+                <div className="engineering-kpi-sub">{tinData.lidarIndex.voxelCount.toLocaleString()} voxels · ±{tinData.lidarIndex.declaredAccuracyMm}mm</div>
+              </div>
+              <div className="engineering-kpi">
+                <div className="engineering-kpi-label">ASPRS Classes</div>
+                <div className="engineering-kpi-value">G:{tinData.classCounts.ground}</div>
+                <div className="engineering-kpi-sub">Veg:{tinData.classCounts.highVeg + tinData.classCounts.lowVeg} · Bld:{tinData.classCounts.building}</div>
+              </div>
               <div className="engineering-kpi">
                 <div className="engineering-kpi-label">TIN Area (2D)</div>
                 <div className="engineering-kpi-value">{tinData.constrained.surfaceArea2D.toFixed(0)} m²</div>
@@ -669,6 +893,42 @@ export function EngineeringStudio3D({
                 <div className="engineering-kpi-sub">Within 20mm: {String(tinData.datumCheck.withinTolerance)}</div>
               </div>
             </div>
+
+            <details style={{ fontSize: "11.5px", border: "1px solid var(--color-line, #d4cbb8)", borderRadius: "8px", padding: "8px", background: "#faf8f3" }}>
+              <summary style={{ cursor: "pointer", fontWeight: 600 }}>Paste Custom ASCII LiDAR (.XYZ / .CSV)</summary>
+              <textarea
+                aria-label="Paste ASCII XYZ or CSV LiDAR points"
+                rows={3}
+                value={customLidarText}
+                onChange={(e) => setCustomLidarText(e.target.value)}
+                placeholder="12.5 14.0 13.4 2 0.65&#10;18.0 16.0 15.8 6 0.85"
+                style={{ width: "100%", marginTop: "6px", fontFamily: "var(--font-mono)", fontSize: "11px", padding: "5px", borderRadius: "5px", border: "1px solid #d4cbb8", background: "#ffffff" }}
+              />
+              <div style={{ display: "flex", gap: "6px", marginTop: "6px" }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const parsed = parseAsciiLidarPoints(customLidarText);
+                    if (parsed.length > 0) setCustomLidarPoints(parsed);
+                  }}
+                  style={{ padding: "4px 8px", borderRadius: "5px", border: "1px solid #1c1812", background: "#1c1812", color: "#faf8f3", fontSize: "11px", fontWeight: 600 }}
+                >
+                  Index &amp; Plot XYZ
+                </button>
+                {customLidarPoints && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCustomLidarPoints(null);
+                      setCustomLidarText("");
+                    }}
+                    style={{ padding: "4px 8px", borderRadius: "5px", border: "1px solid #d4cbb8", background: "#ffffff", color: "#1c1812", fontSize: "11px" }}
+                  >
+                    Restore Site Scan
+                  </button>
+                )}
+              </div>
+            </details>
           </aside>
         </div>
       )}
@@ -713,6 +973,16 @@ export function EngineeringStudio3D({
               stemThicknessM={0.25}
               footingWidthM={1.2}
               footingDepthM={0.35}
+            />
+            <JevStandardsGateCard
+              auditInput={{
+                discipline: "civil",
+                retainedHeightM: wallCalc.quantities.retainedHeightM,
+                earthFaceCoverMm: 50,
+                hasGeotextileWrap: true,
+                hasAgPipeAndWeepholes: true,
+                weepholeSpacingMm: 1500,
+              }}
             />
           </div>
           <aside className="engineering-studio-rail">
@@ -806,6 +1076,15 @@ export function EngineeringStudio3D({
               report={corridorData.report}
               swept={corridorData.swept}
             />
+            <JevStandardsGateCard
+              auditInput={{
+                discipline: "corridor",
+                crossfallPct: 3.0,
+                roadWidthM: corridorRoadWidth,
+                sweptWidthM: corridorData.swept.sweptWidthM,
+                hasSubsoilEdgeDrains: true,
+              }}
+            />
           </div>
           <aside className="engineering-studio-rail">
             <h3 style={{ margin: 0, fontSize: "15px" }}>Corridor Alignment Controls (Y-01 / Y-02)</h3>
@@ -892,6 +1171,14 @@ export function EngineeringStudio3D({
               filletRadiusMm={camFilletR}
               plate={camData.plate}
               sim={camData.sim}
+            />
+            <JevStandardsGateCard
+              auditInput={{
+                discipline: "cam",
+                collisionCount: camData.sim.violations.length,
+                plateThicknessMm: camThickness,
+                toleranceMm: 0.1,
+              }}
             />
           </div>
           <aside className="engineering-studio-rail">

@@ -285,26 +285,70 @@ export function RoofAssemblyDetailSvg({
           stroke="#b45309"
           strokeWidth="2.4"
         />
-        {/* Galvanised Triple-Grip / Framing Tie-Down Anchor at Birdsmouth Seat */}
-        <rect
-          x={wallLeftX + 1}
-          y={plateTopY - 12}
-          width="11"
-          height="20"
-          rx="1"
-          fill="#cbd5e1"
-          stroke="#334155"
-          strokeWidth="1"
-          opacity="0.92"
+        {/* === AS 4440:2004 (AU) 30x0.8mm TOP-CHORD DIAGONAL SPEEDBRACE (UNDER TOP-HAT BATTENS) === */}
+        <line
+          x1={wallLeftX + 10}
+          y1={yTopAt(wallLeftX + 10) - 2}
+          x2={ridgeFaceX - 4}
+          y2={yTopAt(ridgeFaceX - 4) - 2}
+          stroke="#b91c1c"
+          strokeWidth="2.4"
+          strokeDasharray="8 3"
         />
-        {[
-          [wallLeftX + 4, plateTopY - 8],
-          [wallLeftX + 9, plateTopY - 5],
-          [wallLeftX + 4, plateTopY + 3],
-          [wallLeftX + 9, plateTopY + 5],
-        ].map(([nx, ny], i) => (
-          <circle key={i} cx={nx} cy={ny} r="1.1" fill="#1c1812" />
-        ))}
+
+        {/* === AS 1684.2:2021 / AS 1684.3:2021 (AU) 30x0.8mm CYCLONE TIE-DOWN STRAP ===
+            Wraps tightly OVER top of rafter, runs down BOTH faces of double top plate,
+            wraps UNDER/AROUND bottom of double top plate, and RETURNS down onto wall stud
+            (min 4 x 35x3.15mm hand-driven galvanised connector nails per leg). */}
+        <g data-cyclone-strap-detail="true">
+          {/* Outer strap wrap over rafter top -> down outer face of double top plate -> under plate -> down stud */}
+          <path
+            d={`M ${(wallLeftX + 5).toFixed(1)} ${(yTopAt(wallLeftX + 5) - 2).toFixed(1)}
+                L ${(wallLeftX + 19).toFixed(1)} ${(yTopAt(wallLeftX + 19) - 2).toFixed(1)}
+                L ${(wallLeftX + 19).toFixed(1)} ${(plateTopY + 18).toFixed(1)}
+                L ${(wallLeftX + 2).toFixed(1)} ${(plateTopY + 18).toFixed(1)}
+                L ${(wallLeftX + 2).toFixed(1)} ${(plateTopY + 62).toFixed(1)}`}
+            fill="none"
+            stroke="#0f766e"
+            strokeWidth="3.6"
+            strokeLinejoin="miter"
+          />
+          {/* Inner return leg wrapping over rafter -> down inner side of double top plate -> down wall stud */}
+          <path
+            d={`M ${(wallLeftX + 12).toFixed(1)} ${(yTopAt(wallLeftX + 12) - 2).toFixed(1)}
+                L ${(wallLeftX + 12).toFixed(1)} ${(plateTopY + 62).toFixed(1)}`}
+            fill="none"
+            stroke="#14b8a6"
+            strokeWidth="2.2"
+            strokeDasharray="4 2"
+          />
+          {/* Steel strap band face across rafter, double top plates & stud */}
+          <rect
+            x={wallLeftX + 3}
+            y={plateTopY + 20}
+            width="9"
+            height="42"
+            rx="1"
+            fill="rgba(15, 118, 110, 0.22)"
+            stroke="#0f766e"
+            strokeWidth="1"
+          />
+          {/* 4+ x 35x3.15mm connector nails in rafter leg, double top plate & wall stud return */}
+          {[
+            [wallLeftX + 10, yTopAt(wallLeftX + 10) + 6],
+            [wallLeftX + 15, yTopAt(wallLeftX + 15) + 12],
+            [wallLeftX + 10, yTopAt(wallLeftX + 10) + 18],
+            [wallLeftX + 15, plateTopY - 3],
+            [wallLeftX + 17, plateTopY + 5],
+            [wallLeftX + 17, plateTopY + 14],
+            [wallLeftX + 6, plateTopY + 26],
+            [wallLeftX + 10, plateTopY + 34],
+            [wallLeftX + 6, plateTopY + 44],
+            [wallLeftX + 10, plateTopY + 54],
+          ].map(([nx, ny], i) => (
+            <circle key={i} cx={nx} cy={ny} r="1.4" fill="#1c1812" stroke="#ffffff" strokeWidth="0.4" />
+          ))}
+        </g>
 
         {/* === ANTICON REFLECTIVE FOIL INSULATION BLANKET === */}
         <path d={anticonPath} fill="url(#rf-insul)" stroke="#b45309" strokeWidth="0.8" opacity="0.85" />
@@ -402,19 +446,24 @@ export function RoofAssemblyDetailSvg({
         {/* Upper-left sky: Colorbond sheeting */}
         <line x1={sheetCallX} y1={sheetCallY} x2="270" y2="27" stroke="#1c1812" strokeWidth="0.9" />
         <text x="18" y="26" fill="#1c1812" fontSize="9.1" fontWeight="700">
-          COLORBOND® Corrugated Sheeting (0.42–0.48 BMT)
+          COLORBOND® Custom Orb® (0.42–0.48 BMT) · Crest-Fixed
         </text>
-        <text x="18" y="38" fill="#0369a1" fontSize="8.4" fontWeight="600">
-          {isTopHat ? "12-14 × 20mm AutoTek Screw + EPDM Washer" : "12-11 × 50mm Type 17 Screw + EPDM Washer"}
+        <text x="18" y="38" fill="#0369a1" fontSize="8.3" fontWeight="600">
+          {isTopHat
+            ? "12-14 × 50mm AutoTek Crest Screw + EPDM (over Anticon®; 35mm w/o)"
+            : "12-11 × 65mm Type 17 Crest Screw + EPDM (over Anticon®)"}
         </text>
 
-        {/* Upper-left sky row 2: BlueScope Steel Top-Hat + Type 17 Flange Screws (pointing straight right to Batten 3!) */}
+        {/* Upper-left sky row 2: BlueScope Steel Top-Hat + AS 4440 Speedbrace */}
         <line x1={bMidCrestX} y1={bMidCrestY} x2="296" y2="62" stroke="#1c1812" strokeWidth="0.85" strokeDasharray="2 2" />
-        <text x="18" y="59" fill="#1c1812" fontSize="9.1" fontWeight="700">
-          {isTopHat ? "BlueScope ZINCALUME® 40mm Steel Top-Hat (G550)" : "70×35 MGP10 Timber Roof Batten"}
+        <text x="18" y="59" fill="#1c1812" fontSize="9.0" fontWeight="700">
+          {isTopHat ? "BlueScope Topspan® 40 Steel Top-Hat (TS40048/55 G550)" : "70×35 MGP10 Timber Roof Batten"}
         </text>
-        <text x="18" y="71" fill="#dc2626" fontSize="8.3" fontWeight="600">
+        <text x="18" y="71" fill="#dc2626" fontSize="8.2" fontWeight="600">
           {battenSchedule.battenToRafterScrewDesc}
+        </text>
+        <text x="18" y="83" fill="#991b1b" fontSize="8.2" fontWeight="700">
+          AS 4440:2004 (AU) 30×0.8mm Diagonal Speedbrace (30°–45°, under battens)
         </text>
 
         {/* Upper-right: Top Ridge Batten + Roll-Top Ridge Cap */}
@@ -434,16 +483,19 @@ export function RoofAssemblyDetailSvg({
           Beam
         </text>
 
-        {/* Lower zone (below ceiling): Birdsmouth + Timber Rafter + Ceiling Batts — ZERO crossed text! */}
-        <line x1={wallLeftX + 12} y1={plateTopY + 1} x2="226" y2="242" stroke="#b45309" strokeWidth="0.9" />
-        <text x="230" y="244" fill="#92400e" fontSize="9" fontWeight="700">
-          Birdsmouth Seat Cut (≤ ⅓ D, {Math.round((plumbCutDepth / rafterVertDepth) * 100)}% notch) + Triple-Grip
+        {/* Lower zone (below ceiling): Birdsmouth + Cyclone Strap Wrap & Stud Return + Timber Rafter */}
+        <line x1={wallLeftX + 14} y1={plateTopY + 18} x2="226" y2="242" stroke="#0f766e" strokeWidth="1" />
+        <text x="230" y="241" fill="#0f766e" fontSize="8.3" fontWeight="700">
+          30×0.8mm Cyclone Strap: OVER rafter, AROUND top plate &amp; RETURN to stud (AS 1684.2:2021 AU)
         </text>
-        <text x="230" y="262" fill="#7c4a1d" fontSize="8.8" fontWeight="600">
-          MGP10 Timber Rafter (@ {battenSchedule.rafterSpacingMm}mm) + Anticon® Foil Blanket
+        <text x="230" y="255" fill="#92400e" fontSize="8.3" fontWeight="700">
+          Birdsmouth Seat Cut ({Math.round((plumbCutDepth / rafterVertDepth) * 100)}% ≤ ⅓ D, full bearing) · 4+ × 35×3.15mm nails/leg
         </text>
-        <text x="230" y="279" fill="#475569" fontSize="8.4" fontWeight="600">
-          R4.0 Ceiling Batts + 10mm Plasterboard Ceiling Lining
+        <text x="230" y="270" fill="#7c4a1d" fontSize="8.2" fontWeight="600">
+          MGP10 Timber Rafter (@ {battenSchedule.rafterSpacingMm}mm) + Anticon® Blanket · ≥ 50mm Gutter Drop (NCC 2022 Cl. 7.2.8 AU)
+        </text>
+        <text x="230" y="284" fill="#475569" fontSize="8.0" fontWeight="600">
+          R4.0 Ceiling Batts + 10mm Plasterboard · Reference detail (AU) — site engineering required
         </text>
 
         {/* Left side eave overhang witness dimension + wall labels */}
@@ -474,8 +526,8 @@ export function RoofAssemblyDetailSvg({
           Double Top Plate
         </text>
 
-        {/* Pitch Triangle Symbol */}
-        <g transform="translate(534, 232)">
+        {/* Pitch Triangle Symbol — tucked cleanly in empty space below Ridge Beam */}
+        <g transform="translate(556, 134)">
           <polygon points="0,24 44,24 44,6" fill="none" stroke="#1c1812" strokeWidth="1.2" />
           <text x="22" y="34" fill="#1c1812" fontSize="8.4" fontWeight="700" textAnchor="middle">
             Pitch {pitchDegrees.toFixed(1)}°

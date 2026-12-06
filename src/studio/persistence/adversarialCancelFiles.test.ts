@@ -76,6 +76,7 @@ const VIEW_ONLY: Record<string, string> = {
   "studio/sheetOcr.ts": "reads a scanned page by OCR for a suggested sheet name; applied only when the person accepts",
   "studio/sourceBuilding.ts": "fetches a building model for display",
   "studio/ModelFederationControls.tsx": "loads a second bundled model for an on-screen alignment preview; aborted late results are ignored and no project data is written",
+  "routes/api.jev-standards-review.ts": "server-side read-only Australian standards & TypeSafe Jev review check; writes nothing to project records",
 };
 // The operations above that store the person's work and have no test of their own that proves a cancelled run leaves it untouched. This list can only shrink.
 // (The price sheet import stores nothing until the explicit save click, so cancelling its reading has nothing to protect and is not on this list.)

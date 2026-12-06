@@ -15,6 +15,7 @@ import { Route as ApiArchitectAiRouteImport } from './routes/api.architect-ai'
 import { Route as ApiAssistantAiRouteImport } from './routes/api.assistant-ai'
 import { Route as ApiCadDwgRouteImport } from './routes/api.cad-dwg'
 import { Route as ApiCadViewRouteImport } from './routes/api.cad-view'
+import { Route as ApiJevStandardsReviewRouteImport } from './routes/api.jev-standards-review'
 import { Route as ApiLoopletSiteRenderRouteImport } from './routes/api.looplet-site-render'
 import { Route as ApiMaterialAiRouteImport } from './routes/api.material-ai'
 import { Route as ApiMcpConnectionRouteImport } from './routes/api.mcp-connection'
@@ -56,6 +57,11 @@ const ApiCadDwgRoute = ApiCadDwgRouteImport.update({
 const ApiCadViewRoute = ApiCadViewRouteImport.update({
   id: '/api/cad-view',
   path: '/api/cad-view',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiJevStandardsReviewRoute = ApiJevStandardsReviewRouteImport.update({
+  id: '/api/jev-standards-review',
+  path: '/api/jev-standards-review',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiLoopletSiteRenderRoute = ApiLoopletSiteRenderRouteImport.update({
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/api/assistant-ai': typeof ApiAssistantAiRoute
   '/api/cad-dwg': typeof ApiCadDwgRoute
   '/api/cad-view': typeof ApiCadViewRoute
+  '/api/jev-standards-review': typeof ApiJevStandardsReviewRoute
   '/api/looplet-site-render': typeof ApiLoopletSiteRenderRoute
   '/api/material-ai': typeof ApiMaterialAiRoute
   '/api/mcp-connection': typeof ApiMcpConnectionRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/api/assistant-ai': typeof ApiAssistantAiRoute
   '/api/cad-dwg': typeof ApiCadDwgRoute
   '/api/cad-view': typeof ApiCadViewRoute
+  '/api/jev-standards-review': typeof ApiJevStandardsReviewRoute
   '/api/looplet-site-render': typeof ApiLoopletSiteRenderRoute
   '/api/material-ai': typeof ApiMaterialAiRoute
   '/api/mcp-connection': typeof ApiMcpConnectionRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/api/assistant-ai': typeof ApiAssistantAiRoute
   '/api/cad-dwg': typeof ApiCadDwgRoute
   '/api/cad-view': typeof ApiCadViewRoute
+  '/api/jev-standards-review': typeof ApiJevStandardsReviewRoute
   '/api/looplet-site-render': typeof ApiLoopletSiteRenderRoute
   '/api/material-ai': typeof ApiMaterialAiRoute
   '/api/mcp-connection': typeof ApiMcpConnectionRoute
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/api/assistant-ai'
     | '/api/cad-dwg'
     | '/api/cad-view'
+    | '/api/jev-standards-review'
     | '/api/looplet-site-render'
     | '/api/material-ai'
     | '/api/mcp-connection'
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/api/assistant-ai'
     | '/api/cad-dwg'
     | '/api/cad-view'
+    | '/api/jev-standards-review'
     | '/api/looplet-site-render'
     | '/api/material-ai'
     | '/api/mcp-connection'
@@ -229,6 +240,7 @@ export interface FileRouteTypes {
     | '/api/assistant-ai'
     | '/api/cad-dwg'
     | '/api/cad-view'
+    | '/api/jev-standards-review'
     | '/api/looplet-site-render'
     | '/api/material-ai'
     | '/api/mcp-connection'
@@ -250,6 +262,7 @@ export interface RootRouteChildren {
   ApiAssistantAiRoute: typeof ApiAssistantAiRoute
   ApiCadDwgRoute: typeof ApiCadDwgRoute
   ApiCadViewRoute: typeof ApiCadViewRoute
+  ApiJevStandardsReviewRoute: typeof ApiJevStandardsReviewRoute
   ApiLoopletSiteRenderRoute: typeof ApiLoopletSiteRenderRoute
   ApiMaterialAiRoute: typeof ApiMaterialAiRoute
   ApiMcpConnectionRoute: typeof ApiMcpConnectionRoute
@@ -306,6 +319,13 @@ declare module '@tanstack/react-router' {
       path: '/api/cad-view'
       fullPath: '/api/cad-view'
       preLoaderRoute: typeof ApiCadViewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/jev-standards-review': {
+      id: '/api/jev-standards-review'
+      path: '/api/jev-standards-review'
+      fullPath: '/api/jev-standards-review'
+      preLoaderRoute: typeof ApiJevStandardsReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/looplet-site-render': {
@@ -402,6 +422,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAssistantAiRoute: ApiAssistantAiRoute,
   ApiCadDwgRoute: ApiCadDwgRoute,
   ApiCadViewRoute: ApiCadViewRoute,
+  ApiJevStandardsReviewRoute: ApiJevStandardsReviewRoute,
   ApiLoopletSiteRenderRoute: ApiLoopletSiteRenderRoute,
   ApiMaterialAiRoute: ApiMaterialAiRoute,
   ApiMcpConnectionRoute: ApiMcpConnectionRoute,

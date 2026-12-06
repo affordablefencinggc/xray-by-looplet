@@ -16,9 +16,11 @@ export interface Roof3DViewportProps {
   battenType?: RoofBattenType;
   battenSpacingMm?: number;
   eavesOverhangMm?: number;
+  showSpeedbrace?: boolean;
   onBattenTypeChange?: (next: RoofBattenType) => void;
   onBattenSpacingChange?: (nextMm: number) => void;
   onEavesOverhangChange?: (nextMm: number) => void;
+  onSpeedbraceChange?: (next: boolean) => void;
   title?: string;
 }
 
@@ -89,6 +91,62 @@ function clipLineToPolygon2D(
         [c0, coord],
         [c1, coord],
       ]);
+    }
+  }
+  return segs;
+}
+
+/** Point-in-polygon test in 2D (even-odd ray cast; works for convex & concave polygons). */
+function pointInPoly2D(poly: readonly Point2D[], x: number, y: number): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i];
+    const [xj, yj] = poly[j];
+    const intersect =
+      yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi + 1e-12) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+/** Clip an arbitrary 2D segment (p0 -> p1) against a simple polygon, returning interior sub-segments. */
+function clipSegmentToPolygon2D(
+  poly: readonly Point2D[],
+  p0: Point2D,
+  p1: Point2D
+): Array<[Point2D, Point2D]> {
+  const dx = p1[0] - p0[0];
+  const dy = p1[1] - p0[1];
+  const ts: number[] = [0, 1];
+  const n = poly.length;
+  for (let i = 0; i < n; i++) {
+    const a = poly[i];
+    const b = poly[(i + 1) % n];
+    const ex = b[0] - a[0];
+    const ey = b[1] - a[1];
+    const denom = dx * ey - dy * ex;
+    if (Math.abs(denom) < 1e-9) continue;
+    const t = ((a[0] - p0[0]) * ey - (a[1] - p0[1]) * ex) / denom;
+    const u = ((a[0] - p0[0]) * dy - (a[1] - p0[1]) * dx) / denom;
+    if (t > 1e-6 && t < 1 - 1e-6 && u >= -1e-6 && u <= 1 + 1e-6) {
+      ts.push(t);
+    }
+  }
+  ts.sort((a, b) => a - b);
+  const segs: Array<[Point2D, Point2D]> = [];
+  for (let i = 0; i + 1 < ts.length; i++) {
+    const t0 = ts[i];
+    const t1 = ts[i + 1];
+    if (t1 - t0 < 1e-4) continue;
+    const tm = (t0 + t1) * 0.5;
+    const mx = p0[0] + tm * dx;
+    const my = p0[1] + tm * dy;
+    if (pointInPoly2D(poly, mx, my)) {
+      const q0: Point2D = [p0[0] + t0 * dx, p0[1] + t0 * dy];
+      const q1: Point2D = [p0[0] + t1 * dx, p0[1] + t1 * dy];
+      if (Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) >= 0.45) {
+        segs.push([q0, q1]);
+      }
     }
   }
   return segs;
@@ -213,9 +271,11 @@ export function Roof3DViewport({
   battenType: controlledBattenType,
   battenSpacingMm: controlledBattenSpacingMm,
   eavesOverhangMm: controlledEavesOverhangMm,
+  showSpeedbrace: controlledShowSpeedbrace,
   onBattenTypeChange,
   onBattenSpacingChange,
   onEavesOverhangChange,
+  onSpeedbraceChange,
   title = "Interactive Three.js 3D Roof Structural & Cladding Model",
 }: Roof3DViewportProps) {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -229,10 +289,17 @@ export function Roof3DViewport({
   const [mode, setMode] = useState<Roof3DMode>(initialMode);
   const [showRafters, setShowRafters] = useState(true);
   const [showBattens, setShowBattens] = useState(true);
+  const [localShowSpeedbrace, setLocalShowSpeedbrace] = useState(true);
   const [localBattenType, setLocalBattenType] = useState<RoofBattenType>("bluescope-tophat-40mm");
   const [localBattenSpacingMm, setLocalBattenSpacingMm] = useState<number>(900);
   const [localEavesOverhangMm, setLocalEavesOverhangMm] = useState<number>(450);
   const [webglError, setWebglError] = useState<string | null>(null);
+
+  const showSpeedbrace = controlledShowSpeedbrace ?? localShowSpeedbrace;
+  const setShowSpeedbrace = (next: boolean) => {
+    setLocalShowSpeedbrace(next);
+    onSpeedbraceChange?.(next);
+  };
 
   const battenType = controlledBattenType ?? localBattenType;
   const battenSpacingMm = Math.min(900, Math.max(450, controlledBattenSpacingMm ?? localBattenSpacingMm));
@@ -633,6 +700,87 @@ export function Roof3DViewport({
           }
         }
       }
+
+      // AS 4440:2004 (AU) §4.4 Permanent Top-Chord Diagonal Steel Speedbrace (30 x 0.8 mm @ 38 deg on plan)
+      // Seated directly over the timber rafters (underneath the BlueScope Topspan 40 battens),
+      // anchored from ridge/apex down to the recessed external wall top plate line on both sides of every ridge.
+      if (showSpeedbrace) {
+        const minAlong = rafterAxis === "u" ? minU : minV;
+        const maxAlong = rafterAxis === "u" ? maxU : maxV;
+        const minSlope = battenAxis === "u" ? minU : minV;
+        const maxSlope = battenAxis === "u" ? maxU : maxV;
+        const spanAlong = maxAlong - minAlong;
+        const slopeLen = maxSlope - minSlope;
+        const battenAxisSlopeZ =
+          battenAxis === "u" ? face.unfolded2D.uAxis[2] : face.unfolded2D.vAxis[2];
+        const eaveIsMin = battenAxisSlopeZ >= 0;
+        const dir = eaveIsMin ? 1 : -1;
+        const eaveCoord = eaveIsMin ? minSlope : maxSlope;
+        const ridgeCoord = eaveIsMin ? maxSlope : minSlope;
+        const pitchRad = (Math.max(10, Math.min(45, face.pitchDegrees)) * Math.PI) / 180;
+        const wallSetbackSlope = Math.min(
+          slopeLen * 0.3,
+          Math.max(0.38, (eavesOverhangMm / 1000) / Math.max(0.5, Math.cos(pitchRad)))
+        );
+        const botAnchor = eaveCoord + dir * wallSetbackSlope;
+        const topAnchor = ridgeCoord - dir * 0.14;
+        const braceH = Math.abs(topAnchor - botAnchor);
+
+        if (braceH >= 0.7 && spanAlong >= 1.5) {
+          // 38 deg diagonal plan angle (strictly within AS 4440 30-45 deg window)
+          const dx = braceH / Math.tan((38 * Math.PI) / 180);
+          const to2D = (along: number, slope: number): Point2D =>
+            rafterAxis === "u" ? [along, slope] : [slope, along];
+
+          const candidateStraps: Array<[Point2D, Point2D]> = [];
+          const margin = Math.min(0.85, spanAlong * 0.12);
+          candidateStraps.push([
+            to2D(minAlong + margin, botAnchor),
+            to2D(minAlong + margin + dx, topAnchor),
+          ]);
+          candidateStraps.push([
+            to2D(maxAlong - margin, botAnchor),
+            to2D(maxAlong - margin - dx, topAnchor),
+          ]);
+          if (spanAlong > dx * 1.85) {
+            const mid = (minAlong + maxAlong) * 0.5;
+            candidateStraps.push([
+              to2D(mid - dx * 0.5, botAnchor),
+              to2D(mid + dx * 0.5, topAnchor),
+            ]);
+            candidateStraps.push([
+              to2D(mid + dx * 0.5, botAnchor),
+              to2D(mid - dx * 0.5, topAnchor),
+            ]);
+          }
+
+          const strapMat = new THREE.MeshStandardMaterial({
+            color: 0xb91c1c,
+            roughness: 0.32,
+            metalness: 0.65,
+          });
+          const strapLineMat = new THREE.LineBasicMaterial({ color: 0xb91c1c });
+
+          for (const [sp0, sp1] of candidateStraps) {
+            const clipped = clipSegmentToPolygon2D(poly2D, sp0, sp1);
+            for (const [c0, c1] of clipped) {
+              const w0 = toWorld(fromUnfolded2D(face, c0[0], c0[1], -0.008));
+              const w1 = toWorld(fromUnfolded2D(face, c1[0], c1[1], -0.008));
+              if (mode === "wireframe") {
+                framingGroup.add(
+                  new THREE.Line(new THREE.BufferGeometry().setFromPoints([w0, w1]), strapLineMat)
+                );
+              } else {
+                const strap = createMemberMesh(w0, w1, 0.052, 0.014, strapMat);
+                if (strap) {
+                  strap.castShadow = true;
+                  framingGroup.add(strap);
+                }
+              }
+            }
+          }
+        }
+      }
     }
     root.add(framingGroup);
 
@@ -795,7 +943,7 @@ export function Roof3DViewport({
       });
       renderer.dispose();
     };
-  }, [takeoff, mode, showRafters, showBattens, battenType, battenSpacingMm, eavesOverhangMm, selectedFaceId, height, onSelectFace]);
+  }, [takeoff, mode, showRafters, showBattens, showSpeedbrace, battenType, battenSpacingMm, eavesOverhangMm, selectedFaceId, height, onSelectFace]);
 
   return (
     <div
@@ -871,6 +1019,15 @@ export function Roof3DViewport({
               onChange={(e) => setShowBattens(e.target.checked)}
             />
             {battenType === "bluescope-tophat-40mm" ? "BlueScope Top-Hat" : "Timber Battens"}
+          </label>
+          <label style={{ display: "inline-flex", alignItems: "center", gap: "4px", cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              data-toggle-speedbrace="true"
+              checked={showSpeedbrace}
+              onChange={(e) => setShowSpeedbrace(e.target.checked)}
+            />
+            AS 4440 Speedbrace (30×0.8mm)
           </label>
           <select
             aria-label="Roof batten material"
@@ -979,6 +1136,7 @@ export function Roof3DViewport({
           <span><b style={{ color: "#7c3aed" }}>■</b> Ridge Beams</span>
           <span><b style={{ color: "#15803d" }}>■</b> Eaves / Fascia ({eavesOverhangMm}mm overhang)</span>
           <span><b style={{ color: "#c68b53" }}>■</b> MGP10 Timber Rafters</span>
+          <span><b style={{ color: "#b91c1c" }}>■</b> AS 4440 Diagonal Speedbrace (30×0.8mm @ 38°)</span>
           <span>
             <b style={{ color: battenType === "bluescope-tophat-40mm" ? "#64748b" : "#e2be8a" }}>■</b>{" "}
             {battenType === "bluescope-tophat-40mm"

@@ -37,6 +37,7 @@ test("money errs upward: add-ons round up to the next cent and the discount roun
   const lib = setEstimateAdjustments(library([["AUD", 100.01, "1"]]), adj("10", "3", "7"));
   const [group] = adjustWorksheetTotals(lib);
   assert.deepEqual({ discount: group.discountMinor, contingency: group.contingencyMinor, margin: group.marginMinor, total: group.totalMinor }, { discount: 1000, contingency: 271, margin: 650, total: 9922 });
+  assert.equal(verifyAdjustedTotal(group), true, "fractional-cent ceiling add-ons reconcile independently");
   const exactTenThousandths = 10001 * 90 * 103 * 107; // 100.01 x 0.9 x 1.03 x 1.07 in cents x 10^6
   assert.ok(group.totalMinor * 1_000_000 >= exactTenThousandths, "the adjusted total is never below the exact value");
 });
