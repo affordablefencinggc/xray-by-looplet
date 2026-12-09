@@ -342,8 +342,8 @@ export function XRayGuidedTour({
       data-testid="xray-guided-tour"
       data-tour-step-id={currentStep.id}
     >
-      {/* Top exit bar with prominent (Press ESC) button always reachable at the top */}
-      <div className="xray-tour-top-bar">
+      {/* Top exit bar with prominent (Press ESC) button; shifts to bottom when a header button is spotlighted so it never overlaps */}
+      <div className={`xray-tour-top-bar ${spotlight && spotlight.top < 110 ? "is-bottom" : ""}`}>
         <div className="xray-tour-top-meta">
           <span className="xray-tour-badge">Guided Tour</span>
           <span className="xray-tour-trade-chip">
@@ -548,16 +548,16 @@ export function XRayGuidedTour({
             Skip tour
           </button>
           <div className="xray-tour-nav-group">
-            {!isFirst && (
-              <button
-                type="button"
-                className="xray-tour-btn xray-tour-btn-secondary"
-                onClick={goPrev}
-              >
-                <ArrowLeft size={14} aria-hidden="true" />
-                <span>Back</span>
-              </button>
-            )}
+            <button
+              type="button"
+              className="xray-tour-btn xray-tour-btn-secondary"
+              disabled={isFirst}
+              onClick={goPrev}
+              aria-label="Previous tour step"
+            >
+              <ArrowLeft size={14} aria-hidden="true" />
+              <span>Back</span>
+            </button>
             <button
               type="button"
               className="xray-tour-btn xray-tour-btn-primary"

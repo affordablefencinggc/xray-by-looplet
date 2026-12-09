@@ -1091,11 +1091,13 @@ export function LiveAssistant() {
               <div className="assistant-drawer-heading">
                 <button
                   type="button"
-                  className="live-assistant-icon"
+                  className="pill"
                   aria-label="Back to conversation"
                   onClick={() => setDrawer(null)}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 5, minHeight: 34, padding: "0 10px", fontSize: 12, fontWeight: 600 }}
                 >
-                  <ArrowLeft size={15} />
+                  <ArrowLeft size={14} aria-hidden="true" />
+                  <span>Back</span>
                 </button>
                 <strong>
                   {drawer === "skills"

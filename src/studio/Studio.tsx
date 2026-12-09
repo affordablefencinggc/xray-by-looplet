@@ -22,7 +22,7 @@ import "./workspacePanels.css";
 import "./surfaceContrast.css";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { summarizeProfessionalCoverage, type ProfessionalCoverageSummary } from "./professionalCoverageSummary";
-import { AlertTriangle, ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Download, ExternalLink, FileUp, FolderOpen, HelpCircle, Pencil, Ruler, ScanLine, Search, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Download, ExternalLink, FileUp, FolderOpen, HelpCircle, Pencil, Ruler, ScanLine, Search, X } from "lucide-react";
 import { HOUSE } from "./geometry";
 import { IsoCanvas, PlanCanvas } from "./IsoCanvas";
 import { detectHost, importIfcModelFile, importPlanFiles, pickAndImportPlans, PlanImportCancelledError, splitIfcPlanFiles } from "./engine";
@@ -133,6 +133,19 @@ import { isShapeTool, SHAPE_CLICKS } from "./shapes.ts";
 import { activePlanForCurrentProject } from "./activePlanScope.ts";
 import { defaultModelPaneMode } from "./modelPaneMode.ts";
 
+const PANE_HISTORY_LABELS: Record<Pane, string> = {
+  overview: "Project overview",
+  sheets: "Drawings",
+  measure: "Takeoff > Measure",
+  components: "Takeoff > Quantities",
+  sketch: "Design",
+  model: "Visualise > 3D viewer",
+  render: "Visualise > Renders",
+  cost: "Estimate",
+  review: "Checks > Review",
+  proof: "Checks > Evidence",
+};
+
 const ArchitectWorkspace = lazy(() => import("./architect/ArchitectWorkspace").then((m) => ({ default: m.ArchitectWorkspace })));
 const SourceBuildingViewer = lazy(() => import("./SourceBuildingViewer").then((m) => ({ default: m.SourceBuildingViewer })));
 const SourceModelViewer = lazy(() => import("./SourceModelViewer").then((m) => ({ default: m.SourceModelViewer })));
@@ -230,6 +243,58 @@ function StudioContent() {
     writeLastPane(window.localStorage, s.job.id, s.pane);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.hydrationStatus, s.pane, s.job.id]);
+  // Workspace Back / Forward navigation history across panes (Alt+Left / Alt+Right).
+  const [navHistory, setNavHistory] = useState<{ stack: Pane[]; index: number }>(() => ({
+    stack: [s.pane],
+    index: 0,
+  }));
+  const navigatingHistoryRef = useRef(false);
+  useEffect(() => {
+    if (navigatingHistoryRef.current) {
+      navigatingHistoryRef.current = false;
+      return;
+    }
+    setNavHistory((prev) => {
+      if (prev.stack[prev.index] === s.pane) return prev;
+      const truncated = prev.stack.slice(0, prev.index + 1);
+      const nextStack = [...truncated, s.pane].slice(-40);
+      return { stack: nextStack, index: nextStack.length - 1 };
+    });
+  }, [s.pane]);
+  const canGoBack = navHistory.index > 0;
+  const canGoForward = navHistory.index < navHistory.stack.length - 1;
+  const prevPaneLabel = canGoBack ? PANE_HISTORY_LABELS[navHistory.stack[navHistory.index - 1]!] : null;
+  const nextPaneLabel = canGoForward ? PANE_HISTORY_LABELS[navHistory.stack[navHistory.index + 1]!] : null;
+  const goBackPane = () => {
+    if (!canGoBack) return;
+    const targetPane = navHistory.stack[navHistory.index - 1]!;
+    navigatingHistoryRef.current = true;
+    setNavHistory((prev) => ({ ...prev, index: Math.max(0, prev.index - 1) }));
+    s.setPane(targetPane);
+  };
+  const goForwardPane = () => {
+    if (!canGoForward) return;
+    const targetPane = navHistory.stack[navHistory.index + 1]!;
+    navigatingHistoryRef.current = true;
+    setNavHistory((prev) => ({ ...prev, index: Math.min(prev.stack.length - 1, prev.index + 1) }));
+    s.setPane(targetPane);
+  };
+  useEffect(() => {
+    const onAltNav = (event: KeyboardEvent) => {
+      if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      if (event.key === "ArrowLeft" && canGoBack) {
+        event.preventDefault();
+        goBackPane();
+      } else if (event.key === "ArrowRight" && canGoForward) {
+        event.preventDefault();
+        goForwardPane();
+      }
+    };
+    window.addEventListener("keydown", onAltNav);
+    return () => window.removeEventListener("keydown", onAltNav);
+  });
   // Other screens (the Takeoff and Sketch notices) open the Project dialog, which is where the source drawing register is.
   useEffect(() => {
     const open = () => setProjectMenuOpen(true);
@@ -728,6 +793,31 @@ function StudioContent() {
         <div className="studio-brand flex min-w-0 items-center gap-2 font-mono text-[11px] tracking-[0.12em]">
           <LoopletMark spinning={busy} />
           <span className="truncate font-semibold">X-RAY BY LOOPLET</span>
+        </div>
+        <div className="studio-nav-history flex items-center gap-1" role="group" aria-label="Workspace navigation history">
+          <button
+            type="button"
+            className="pill"
+            disabled={!canGoBack}
+            onClick={goBackPane}
+            aria-label={prevPaneLabel ? `Back to ${prevPaneLabel}` : "Back"}
+            title={prevPaneLabel ? `Back to ${prevPaneLabel} (Alt+Left)` : "No previous screen"}
+            style={{ display: "inline-flex", alignItems: "center", gap: 4, minHeight: 36, padding: "0 10px" }}
+          >
+            <ArrowLeft size={14} aria-hidden="true" />
+            <span>Back</span>
+          </button>
+          <button
+            type="button"
+            className="pill"
+            disabled={!canGoForward}
+            onClick={goForwardPane}
+            aria-label={nextPaneLabel ? `Forward to ${nextPaneLabel}` : "Forward"}
+            title={nextPaneLabel ? `Forward to ${nextPaneLabel} (Alt+Right)` : "No next screen"}
+            style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 36, minHeight: 36, padding: "0 8px" }}
+          >
+            <ArrowRight size={14} aria-hidden="true" />
+          </button>
         </div>
         <button type="button" className="pill project-menu-trigger" aria-haspopup="dialog" aria-expanded={projectMenuOpen} onClick={() => setProjectMenuOpen(true)}>Project <ChevronDown size={13} /></button>
         <div className="project-identity">
