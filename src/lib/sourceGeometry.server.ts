@@ -5,7 +5,8 @@ import type { ChildProcessWithoutNullStreams } from 'node:child_process';
 
 /** Preserve the existing local development bridge policy for both methods. */
 export function sourceGeometryAccess(request: Request, env: Record<string, string | undefined> = process.env) {
-  if (env.NODE_ENV !== 'development' || !['localhost', '127.0.0.1', '[::1]'].includes(new URL(request.url).hostname))
+  const localAllowed = env.NODE_ENV === 'development' || env.XRAY_LOCAL_PLAN_TRACE === 'true';
+  if (!localAllowed || !['localhost', '127.0.0.1', '[::1]'].includes(new URL(request.url).hostname))
     return 'host-unavailable' as const;
   if (!allowAssistantRequest(request)) return 'cross-site-refused' as const;
   return null;

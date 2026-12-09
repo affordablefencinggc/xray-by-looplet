@@ -100,7 +100,10 @@ export function LiveWireframeViewer({
   // The thickness the cached trace was built with: a trace built with one wall thickness must not stand in for a trace with another.
   const cachedThickness = useRef<number | undefined>(undefined);
   const cachedFloors = useRef<string>("");
-  const engineAvailable = import.meta.env.DEV;
+  const engineAvailable =
+    import.meta.env.DEV ||
+    (typeof window !== "undefined" &&
+      ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname));
 
   useEffect(() => {
     if (!sourceIsCurrent) {
