@@ -5,6 +5,7 @@ export default defineConfig({
     name: "xray-download",
     compatibilityDate: "2026-12-09",
     entrypoint: "./src/index.ts",
+    workersDev: true,
     domains: ["xray.looplet.com.au"],
     observability: {
       enabled: true,
