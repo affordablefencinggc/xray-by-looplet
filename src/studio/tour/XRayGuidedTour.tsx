@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, Check, PlayCircle, X } from "lucide-react";
-import { LoopletMark } from "../LoopletMark";
 import type { Pane } from "../store";
 import {
   TRADE_DEFINITIONS,
-  formatTradeLabel,
   type TradeId,
 } from "../industries/tradeFilter";
 import {
@@ -60,7 +58,7 @@ function findTargetElement(selectors: readonly string[]): HTMLElement | null {
   return null;
 }
 
-function measureRect(el: HTMLElement, padding = 6): SpotlightRect {
+function measureRect(el: HTMLElement, padding = 5): SpotlightRect {
   const r = el.getBoundingClientRect();
   const top = Math.max(4, Math.round(r.top - padding));
   const left = Math.max(4, Math.round(r.left - padding));
@@ -74,69 +72,95 @@ function measureRect(el: HTMLElement, padding = 6): SpotlightRect {
   };
 }
 
-function computeCardPosition(
+/**
+ * Places the compact Step callout right beside the highlighted button (never on top of it,
+ * always above the stationary bottom dock, and never overlapping an open Live Assistant rail).
+ */
+function computeCalloutPosition(
   spotlight: SpotlightRect | null,
-  cardWidth: number,
-  cardHeight: number,
-): { top: number; left: number; isMobileSheet: boolean; sheetTop: boolean } {
+  calloutWidth: number,
+  calloutHeight: number,
+  dockHeight: number,
+): { top: number; left: number; side: "right" | "left" | "below" | "above" | "center"; isMobile: boolean } {
   const vw = typeof window === "undefined" ? 1280 : window.innerWidth;
   const vh = typeof window === "undefined" ? 800 : window.innerHeight;
+  const bottomSafe = Math.max(84, dockHeight + 18);
+
   if (vw <= 640) {
-    const targetLowerHalf = spotlight ? spotlight.top + spotlight.height / 2 > vh / 2 : false;
-    return { top: 0, left: 0, isMobileSheet: true, sheetTop: targetLowerHalf };
-  }
-
-  const margin = 16;
-  const w = Math.min(cardWidth, vw - margin * 2);
-  const h = Math.min(cardHeight, vh - margin * 2);
-
-  if (!spotlight) {
     return {
-      top: Math.max(margin, Math.round((vh - h) / 2)),
-      left: Math.max(margin, Math.round((vw - w) / 2)),
-      isMobileSheet: false,
-      sheetTop: false,
+      top: Math.max(12, vh - bottomSafe - calloutHeight - 8),
+      left: 10,
+      side: "center",
+      isMobile: true,
     };
   }
 
-  // Prefer below target, else above, else right/left, clamped inside viewport.
-  const spaceBelow = vh - (spotlight.top + spotlight.height + margin);
-  const spaceAbove = spotlight.top - margin;
-  let top: number;
-  if (spaceBelow >= h + 12) {
-    top = spotlight.top + spotlight.height + 12;
-  } else if (spaceAbove >= h + 12) {
-    top = spotlight.top - h - 12;
-  } else {
-    top = Math.max(margin, Math.min(vh - h - margin, spotlight.top));
-  }
-
-  let left = spotlight.left;
-  if (left + w > vw - margin) {
-    left = vw - w - margin;
-  }
-  if (left < margin) {
-    left = margin;
-  }
-
-  // If the card still overlaps the spotlight horizontally & vertically, try placing it beside the spotlight.
-  const overlapsY = top < spotlight.top + spotlight.height && top + h > spotlight.top;
-  const overlapsX = left < spotlight.left + spotlight.width && left + w > spotlight.left;
-  if (overlapsX && overlapsY) {
-    const spaceRight = vw - (spotlight.left + spotlight.width + margin);
-    const spaceLeft = spotlight.left - margin;
-    if (spaceRight >= w + 12) {
-      left = spotlight.left + spotlight.width + 12;
-    } else if (spaceLeft >= w + 12) {
-      left = spotlight.left - w - 12;
+  // Respect an open Live Assistant panel on the right so the callout never covers playing videos.
+  let rightBound = vw - 14;
+  if (typeof document !== "undefined") {
+    const assistant = document.querySelector(".live-assistant-drawer, .assistant-panel, [data-live-assistant-open='true']");
+    if (assistant instanceof HTMLElement) {
+      const ar = assistant.getBoundingClientRect();
+      if (ar.width > 120 && ar.left > vw * 0.45 && ar.left < rightBound) {
+        rightBound = Math.max(340, Math.round(ar.left - 12));
+      }
     }
   }
 
+  const margin = 14;
+  const gap = 14;
+  const w = Math.min(calloutWidth, rightBound - margin);
+  const h = Math.min(calloutHeight, vh - bottomSafe - margin);
+  const maxTop = Math.max(margin, vh - bottomSafe - h);
+
+  if (!spotlight) {
+    return {
+      top: Math.max(margin, Math.min(maxTop, Math.round((vh - bottomSafe - h) / 2))),
+      left: Math.max(margin, Math.round((rightBound - w) / 2)),
+      side: "center",
+      isMobile: false,
+    };
+  }
+
+  const clampTop = (y: number) => Math.max(margin, Math.min(maxTop, Math.round(y)));
+  const clampLeft = (x: number) => Math.max(margin, Math.min(rightBound - w, Math.round(x)));
+
+  // 1. Prefer directly to the right of the button ("text next to the button")
+  if (spotlight.left + spotlight.width + gap + w <= rightBound) {
+    return {
+      top: clampTop(spotlight.top - 4),
+      left: Math.round(spotlight.left + spotlight.width + gap),
+      side: "right",
+      isMobile: false,
+    };
+  }
+
+  // 2. Next prefer directly to the left of the button
+  if (spotlight.left - gap - w >= margin) {
+    return {
+      top: clampTop(spotlight.top - 4),
+      left: Math.round(spotlight.left - gap - w),
+      side: "left",
+      isMobile: false,
+    };
+  }
+
+  // 3. Otherwise directly below the button (still clear of the stationary bottom dock)
+  if (spotlight.top + spotlight.height + gap + h <= vh - bottomSafe) {
+    return {
+      top: Math.round(spotlight.top + spotlight.height + gap),
+      left: clampLeft(spotlight.left),
+      side: "below",
+      isMobile: false,
+    };
+  }
+
+  // 4. Fallback above the button
   return {
-    top: Math.max(margin, Math.min(vh - h - margin, Math.round(top))),
-    left: Math.max(margin, Math.min(vw - w - margin, Math.round(left))),
-    isMobileSheet: false,
-    sheetTop: false,
+    top: clampTop(spotlight.top - gap - h),
+    left: clampLeft(spotlight.left),
+    side: "above",
+    isMobile: false,
   };
 }
 
@@ -156,11 +180,14 @@ export function XRayGuidedTour({
   const [stepIndex, setStepIndex] = useState<number>(0);
   const [spotlight, setSpotlight] = useState<SpotlightRect | null>(null);
   const [targetFound, setTargetFound] = useState<boolean>(false);
+  const [targetDisabled, setTargetDisabled] = useState<boolean>(false);
   const [clickArmedFlash, setClickArmedFlash] = useState<boolean>(false);
 
-  const cardRef = useRef<HTMLDivElement | null>(null);
+  const calloutRef = useRef<HTMLDivElement | null>(null);
+  const dockRef = useRef<HTMLDivElement | null>(null);
   const targetRef = useRef<HTMLElement | null>(null);
-  const [cardDims, setCardDims] = useState<{ width: number; height: number }>({ width: 410, height: 340 });
+  const [calloutDims, setCalloutDims] = useState<{ width: number; height: number }>({ width: 292, height: 158 });
+  const [dockHeight, setDockHeight] = useState<number>(86);
 
   const categories = useMemo(
     () => getTourCategoriesForTrade(trade, showAll),
@@ -174,11 +201,20 @@ export function XRayGuidedTour({
 
   const currentStep = steps[stepIndex] ?? steps[0] ?? null;
 
-  // Reset step index when tour opens or trade/category changes cleanly.
+  // Reset to step 0 when tour opens or filter changes — EXCEPT when user changes trade during the trade-picker step,
+  // in which case we keep flowing cleanly to the next step!
+  const prevOpenRef = useRef(open);
+  useEffect(() => {
+    if (open && !prevOpenRef.current) {
+      setStepIndex(0);
+    }
+    prevOpenRef.current = open;
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
-    setStepIndex(0);
-  }, [open, trade, categoryFilter, showAll]);
+    setStepIndex((idx) => Math.min(idx, Math.max(0, steps.length - 1)));
+  }, [open, steps.length]);
 
   useEffect(() => {
     if (!open) return;
@@ -211,6 +247,9 @@ export function XRayGuidedTour({
     setStepIndex((idx) => Math.min(steps.length - 1, idx + 1));
   }, [stepIndex, steps.length, onClose]);
 
+  const goNextRef = useRef(goNext);
+  goNextRef.current = goNext;
+
   const goPrev = useCallback(() => {
     setStepIndex((idx) => Math.max(0, idx - 1));
   }, []);
@@ -223,12 +262,14 @@ export function XRayGuidedTour({
     }
   }, [open, currentStep, activePane, onNavigatePane]);
 
-  // Locate target DOM element, scroll it into view, measure spotlight, and wire Highlight -> Click -> Next.
+  // Locate the exact button DOM target, highlight it with a slow-flashing outline,
+  // and automatically advance to the next step when the user physically clicks (or changes) it.
   useEffect(() => {
     if (!open || !currentStep) {
       targetRef.current = null;
       setSpotlight(null);
       setTargetFound(false);
+      setTargetDisabled(false);
       return;
     }
 
@@ -236,38 +277,52 @@ export function XRayGuidedTour({
     let attempts = 0;
     let resizeObserver: ResizeObserver | null = null;
     let boundTarget: HTMLElement | null = null;
-    let rafId = 0;
+    let boundEvent: "click" | "change" = currentStep.advanceOnEvent ?? "click";
+    let timerId = 0;
 
-    const handleTargetClick = (event: MouseEvent) => {
+    const handleTargetInteract = (event: Event) => {
       if (cancelled || currentStep.advanceOnTargetClick === false) return;
-      const clicked = event.target as Node | null;
-      if (clicked && cardRef.current?.contains(clicked)) return;
+      const node = event.target as Node | null;
+      if (node && (calloutRef.current?.contains(node) || dockRef.current?.contains(node))) return;
       setClickArmedFlash(true);
       window.setTimeout(() => {
         if (!cancelled) {
           setClickArmedFlash(false);
-          goNext();
+          goNextRef.current();
         }
-      }, 140);
+      }, 180);
+    };
+
+    const detachTarget = () => {
+      if (boundTarget) {
+        boundTarget.removeEventListener(boundEvent, handleTargetInteract, true);
+        boundTarget = null;
+      }
+      resizeObserver?.disconnect();
+      resizeObserver = null;
     };
 
     const bindAndMeasure = () => {
       if (cancelled) return;
       const found = findTargetElement(currentStep.targetSelectors);
       if (found) {
+        const isDisabled =
+          (found instanceof HTMLButtonElement || found instanceof HTMLSelectElement || found instanceof HTMLInputElement) &&
+          found.disabled;
+        setTargetDisabled(isDisabled);
         if (boundTarget !== found) {
-          if (boundTarget) {
-            boundTarget.removeEventListener("click", handleTargetClick, true);
-          }
-          resizeObserver?.disconnect();
+          detachTarget();
           boundTarget = found;
+          boundEvent =
+            currentStep.advanceOnEvent ??
+            (found.tagName === "SELECT" ? "change" : "click");
           targetRef.current = found;
           try {
             found.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
           } catch {
             // Ignore scrollIntoView errors in non-standard environments
           }
-          found.addEventListener("click", handleTargetClick, true);
+          found.addEventListener(boundEvent, handleTargetInteract, true);
           if (typeof ResizeObserver !== "undefined") {
             resizeObserver = new ResizeObserver(() => {
               if (!cancelled && targetRef.current) {
@@ -283,6 +338,7 @@ export function XRayGuidedTour({
         targetRef.current = null;
         setSpotlight(null);
         setTargetFound(false);
+        setTargetDisabled(false);
       }
     };
 
@@ -292,7 +348,7 @@ export function XRayGuidedTour({
       bindAndMeasure();
       if (!targetRef.current) {
         attempts += 1;
-        rafId = window.setTimeout(pollForTarget, attempts < 35 ? 100 : 400);
+        timerId = window.setTimeout(pollForTarget, attempts < 35 ? 100 : 400);
       }
     };
 
@@ -309,31 +365,33 @@ export function XRayGuidedTour({
 
     return () => {
       cancelled = true;
-      window.clearTimeout(rafId);
+      window.clearTimeout(timerId);
       window.removeEventListener("resize", onViewportChange);
       window.removeEventListener("scroll", onViewportChange, true);
-      resizeObserver?.disconnect();
-      if (boundTarget) {
-        boundTarget.removeEventListener("click", handleTargetClick, true);
-      }
+      detachTarget();
     };
-  }, [open, currentStep, activePane, goNext]);
+  }, [open, currentStep, activePane]);
 
-  // Measure the card dimensions so placement stays inside viewport bounds.
+  // Measure compact callout & stationary bottom dock so callout never overlaps dock or target.
   useEffect(() => {
-    if (!open || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    if (rect.width > 0 && rect.height > 0) {
-      setCardDims({ width: Math.round(rect.width), height: Math.round(rect.height) });
+    if (!open) return;
+    if (calloutRef.current) {
+      const rect = calloutRef.current.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setCalloutDims({ width: Math.round(rect.width), height: Math.round(rect.height) });
+      }
     }
-  }, [open, currentStep?.id, categoryFilter, trade]);
+    if (dockRef.current) {
+      const dr = dockRef.current.getBoundingClientRect();
+      if (dr.height > 0) setDockHeight(Math.round(dr.height));
+    }
+  }, [open, currentStep?.id, categoryFilter, trade, showAll]);
 
   if (!open || !currentStep || typeof document === "undefined") return null;
 
   const isFirst = stepIndex === 0;
   const isLast = stepIndex >= steps.length - 1;
-  const placement = computeCardPosition(spotlight, cardDims.width, cardDims.height);
-  const currentCategory = categories.find((c) => c.id === currentStep.category);
+  const placement = computeCalloutPosition(spotlight, calloutDims.width, calloutDims.height, dockHeight);
 
   return createPortal(
     <div
@@ -342,31 +400,8 @@ export function XRayGuidedTour({
       data-testid="xray-guided-tour"
       data-tour-step-id={currentStep.id}
     >
-      {/* Top exit bar with prominent (Press ESC) button; shifts to bottom when a header button is spotlighted so it never overlaps */}
-      <div className={`xray-tour-top-bar ${spotlight && spotlight.top < 110 ? "is-bottom" : ""}`}>
-        <div className="xray-tour-top-meta">
-          <span className="xray-tour-badge">Guided Tour</span>
-          <span className="xray-tour-trade-chip">
-            {showAll ? "All trades (showing all)" : formatTradeLabel(trade)}
-          </span>
-          {currentCategory && (
-            <span className="xray-tour-category-chip">{currentCategory.label}</span>
-          )}
-        </div>
-        <button
-          type="button"
-          className="xray-tour-esc-btn"
-          data-tour-escape="true"
-          onClick={onClose}
-          aria-label="Exit guided tour (Press ESC)"
-        >
-          <X size={15} aria-hidden="true" />
-          <span>Exit tour {TOUR_ESC_LABEL}</span>
-        </button>
-      </div>
-
-      {/* Backdrop or spotlight hole */}
-      {spotlight ? (
+      {/* Slowly-flashing outline directly around the exact button to press — click passes straight through */}
+      {spotlight && (
         <div
           className={`xray-tour-spotlight ${clickArmedFlash ? "is-advancing" : ""}`}
           data-testid="xray-tour-spotlight"
@@ -379,67 +414,73 @@ export function XRayGuidedTour({
           }}
         >
           <span
-            className={`xray-tour-spotlight-badge ${spotlight.top < 78 ? "is-below" : ""}`}
+            className={`xray-tour-spotlight-badge ${spotlight.top < 40 ? "is-below" : ""}`}
           >
             {clickArmedFlash
-              ? "Opening next step..."
-              : currentStep.advanceOnTargetClick !== false
-                ? "Click this control"
-                : "Look here"}
+              ? `Step ${stepIndex + 1} ✓`
+              : `Step ${stepIndex + 1}`}
           </span>
         </div>
-      ) : (
-        <div className="xray-tour-backdrop" aria-hidden="true" />
       )}
 
-      {/* Guided tour card */}
-      <section
-        ref={cardRef}
+      {/* Compact inline Step callout right beside the highlighted button */}
+      <aside
+        ref={calloutRef}
         role="dialog"
         aria-modal="false"
-        aria-label={`Guided tour step ${stepIndex + 1} of ${steps.length}: ${currentStep.title}`}
-        className={`xray-tour-card ${
-          placement.isMobileSheet
-            ? placement.sheetTop
-              ? "is-sheet-top"
-              : "is-sheet-bottom"
-            : ""
-        }`}
+        aria-label={`Step ${stepIndex + 1} of ${steps.length}: ${currentStep.title}`}
+        className={`xray-tour-callout is-${placement.side} ${placement.isMobile ? "is-mobile" : ""}`}
+        data-testid="xray-tour-callout"
         style={
-          placement.isMobileSheet
-            ? undefined
+          placement.isMobile
+            ? { bottom: `${dockHeight + 16}px` }
             : { top: placement.top, left: placement.left }
         }
       >
-        {/* Card header with Looplet mark, step counter, and top (Press ESC) button */}
-        <header className="xray-tour-card-header">
-          <div className="xray-tour-mark-wrap" aria-hidden="true">
-            <LoopletMark size={26} spinning />
-          </div>
-          <div className="xray-tour-heading">
-            <p className="xray-tour-progress">
-              Step {stepIndex + 1} / {steps.length}
-              {currentCategory ? ` · ${currentCategory.shortLabel}` : ""}
-            </p>
-            <h2>{currentStep.title}</h2>
-          </div>
-          <button
-            type="button"
-            className="xray-tour-card-close"
-            data-tour-card-escape="true"
-            onClick={onClose}
-            aria-label="Close guided tour (Press ESC)"
-            title="Close guided tour (Press ESC)"
-          >
-            <span className="xray-tour-esc-hint">{TOUR_ESC_LABEL}</span>
-            <X size={16} aria-hidden="true" />
-          </button>
-        </header>
+        <div className="xray-tour-callout-head">
+          <span className="xray-tour-step-pill">Step {stepIndex + 1}</span>
+          <h2>{currentStep.title}</h2>
+        </div>
+        <p className="xray-tour-callout-text">{currentStep.instruction}</p>
+        <div className="xray-tour-callout-foot">
+          <span className="xray-tour-callout-hint">
+            <span className={`xray-tour-target-dot ${targetFound && !targetDisabled ? "is-live" : ""}`} aria-hidden="true" />
+            <span>
+              {targetDisabled
+                ? "Unlocks after prior step — or press Next below."
+                : currentStep.actionHint}
+            </span>
+          </span>
+          {currentStep.videoId && onPlayStageVideo && (
+            <button
+              type="button"
+              className="xray-tour-video-chip"
+              data-tour-play-video={currentStep.videoId}
+              title="Play walkthrough video in the Live Assistant chat"
+              onClick={() => onPlayStageVideo(currentStep.videoId!, currentStep)}
+            >
+              <PlayCircle size={14} aria-hidden="true" />
+              <span>{currentStep.videoLabel ?? "Play video"}</span>
+            </button>
+          )}
+        </div>
+      </aside>
 
-        {/* Trade selector + Show all toggle right inside the tour */}
-        <div className="xray-tour-controls-row">
+      {/* Stationary bottom dock: Stages, Trade filter, Back/Next & Exit tour (Press ESC) — stays still & never overlaps top buttons */}
+      <div
+        ref={dockRef}
+        className="xray-tour-bottom-dock"
+        data-testid="xray-tour-bottom-dock"
+        role="region"
+        aria-label="Guided tour stages and exit controls"
+      >
+        <div className="xray-tour-dock-left">
+          <span className="xray-tour-badge">Guided Tour</span>
+          <span className="xray-tour-dock-counter">
+            {stepIndex + 1} / {steps.length}
+          </span>
           {onTradeChange && (
-            <label className="xray-tour-trade-select">
+            <label className="xray-tour-dock-trade">
               <span className="sr-only">Filter tour by industry or trade</span>
               <select
                 aria-label="Filter tour by industry or trade"
@@ -456,124 +497,75 @@ export function XRayGuidedTour({
           )}
           <button
             type="button"
-            className={`xray-tour-show-all-btn ${showAll ? "is-active" : ""}`}
+            className={`xray-tour-dock-toggle ${showAll ? "is-active" : ""}`}
             aria-pressed={showAll}
             onClick={() => setShowAll((v) => !v)}
           >
-            {showAll ? "Filtered view" : "Show all"}
+            {showAll ? "Filtered" : "All steps"}
           </button>
         </div>
 
-        {/* Chronological stage pills (clicking a stage jumps to it and optionally plays its video) */}
-        <nav className="xray-tour-stages" aria-label="Tour stages">
+        {/* Stationary stage selector pills — stays put at the bottom while button highlights jump to each step */}
+        <nav className="xray-tour-dock-stages" aria-label="Tour stages">
           {categories.map((cat) => {
             const active = currentStep.category === cat.id;
             return (
-              <div key={cat.id} className={`xray-tour-stage-item ${active ? "is-active" : ""}`}>
-                <button
-                  type="button"
-                  className="xray-tour-stage-btn"
-                  aria-current={active ? "step" : undefined}
-                  onClick={() => {
-                    const idx = steps.findIndex((s) => s.category === cat.id);
-                    if (idx >= 0) setStepIndex(idx);
-                    else {
-                      setCategoryFilter("all");
-                      const fallbackIdx = getTourStepsForTrade(trade, { showAll }).findIndex(
-                        (s) => s.category === cat.id,
-                      );
-                      if (fallbackIdx >= 0) setStepIndex(fallbackIdx);
-                    }
-                  }}
-                >
-                  {cat.shortLabel}
-                </button>
-                {cat.videoId && onPlayStageVideo && (
-                  <button
-                    type="button"
-                    className="xray-tour-stage-video-btn"
-                    title={`Watch ${cat.shortLabel} walkthrough video in Live Assistant`}
-                    aria-label={`Watch ${cat.shortLabel} walkthrough video`}
-                    onClick={() => {
-                      onPlayStageVideo(cat.videoId!, currentStep);
-                      onClose();
-                    }}
-                  >
-                    <PlayCircle size={13} aria-hidden="true" />
-                  </button>
-                )}
-              </div>
+              <button
+                key={cat.id}
+                type="button"
+                className={`xray-tour-dock-stage-btn ${active ? "is-active" : ""}`}
+                aria-current={active ? "step" : undefined}
+                onClick={() => {
+                  const idx = steps.findIndex((s) => s.category === cat.id);
+                  if (idx >= 0) {
+                    setStepIndex(idx);
+                  } else {
+                    setCategoryFilter("all");
+                    const fallbackIdx = getTourStepsForTrade(trade, { showAll }).findIndex(
+                      (s) => s.category === cat.id,
+                    );
+                    if (fallbackIdx >= 0) setStepIndex(fallbackIdx);
+                  }
+                }}
+              >
+                {cat.shortLabel}
+              </button>
             );
           })}
         </nav>
 
-        {/* Plain-English instruction & Highlight -> Click -> Next cue */}
-        <div className="xray-tour-body">
-          <p className="xray-tour-instruction">{currentStep.instruction}</p>
-          <p className="xray-tour-action-hint">
-            <span className={`xray-tour-target-dot ${targetFound ? "is-live" : ""}`} aria-hidden="true" />
-            <span>
-              {targetFound && currentStep.advanceOnTargetClick !== false
-                ? `Highlight → Click → Next: ${currentStep.actionHint}`
-                : currentStep.actionHint}
-            </span>
-          </p>
-        </div>
-
-        {/* Stage walkthrough video action */}
-        {currentStep.videoId && onPlayStageVideo && (
-          <div className="xray-tour-video-cta">
-            <button
-              type="button"
-              className="xray-tour-watch-video-btn"
-              data-tour-play-video={currentStep.videoId}
-              onClick={() => {
-                onPlayStageVideo(currentStep.videoId!, currentStep);
-                onClose();
-              }}
-            >
-              <PlayCircle size={16} aria-hidden="true" />
-              <span>{currentStep.videoLabel ?? "Watch walkthrough video in Live Assistant"}</span>
-            </button>
-          </div>
-        )}
-
-        {/* Footer navigation */}
-        <footer className="xray-tour-footer">
+        <div className="xray-tour-dock-right">
           <button
             type="button"
-            className="xray-tour-btn xray-tour-btn-ghost"
-            onClick={onClose}
+            className="xray-tour-dock-nav-btn"
+            disabled={isFirst}
+            onClick={goPrev}
+            aria-label="Previous tour step"
           >
-            Skip tour
+            <ArrowLeft size={14} aria-hidden="true" />
+            <span>Back</span>
           </button>
-          <div className="xray-tour-nav-group">
-            <button
-              type="button"
-              className="xray-tour-btn xray-tour-btn-secondary"
-              disabled={isFirst}
-              onClick={goPrev}
-              aria-label="Previous tour step"
-            >
-              <ArrowLeft size={14} aria-hidden="true" />
-              <span>Back</span>
-            </button>
-            <button
-              type="button"
-              className="xray-tour-btn xray-tour-btn-primary"
-              data-tour-next="true"
-              onClick={goNext}
-            >
-              <span>{isLast ? "Done" : "Next"}</span>
-              {isLast ? (
-                <Check size={14} aria-hidden="true" />
-              ) : (
-                <ArrowRight size={14} aria-hidden="true" />
-              )}
-            </button>
-          </div>
-        </footer>
-      </section>
+          <button
+            type="button"
+            className="xray-tour-dock-nav-btn is-primary"
+            data-tour-next="true"
+            onClick={goNext}
+          >
+            <span>{isLast ? "Done" : "Next"}</span>
+            {isLast ? <Check size={14} aria-hidden="true" /> : <ArrowRight size={14} aria-hidden="true" />}
+          </button>
+          <button
+            type="button"
+            className="xray-tour-esc-btn"
+            data-tour-escape="true"
+            onClick={onClose}
+            aria-label="Exit guided tour (Press ESC)"
+          >
+            <X size={15} aria-hidden="true" />
+            <span>Exit {TOUR_ESC_LABEL}</span>
+          </button>
+        </div>
+      </div>
     </div>,
     document.body,
   );

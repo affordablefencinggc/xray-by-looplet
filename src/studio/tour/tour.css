@@ -1,4 +1,9 @@
-/* X-Ray Categorised Guided Tour (Looplet PageTour + TourTooltip inspired) */
+/* X-Ray Interactive Click-Through Guided Tour
+ * - Stationary bottom dock (Stages, Trade filter, Back/Next, Exit Press ESC) never overlaps top controls
+ * - Slowly-flashing outline ring around the exact target button (click-through, zero page dimming)
+ * - Compact Step callout right beside the highlighted button with Live Assistant video trigger
+ */
+
 .xray-tour-overlay {
   position: fixed;
   inset: 0;
@@ -6,405 +11,155 @@
   pointer-events: none;
 }
 
-.xray-tour-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.45);
-  pointer-events: auto;
-}
-
-@keyframes xrayTourPulse {
+/* Slow, unmistakable flashing outline directly on the button the user should press next */
+@keyframes xrayTourSlowFlash {
   0%, 100% {
+    border-color: #dc2626;
     box-shadow:
-      0 0 0 9999px rgba(15, 23, 42, 0.45),
-      0 0 0 4px #dc2626,
-      0 0 0 9px rgba(220, 38, 38, 0.34),
-      0 0 22px rgba(220, 38, 38, 0.55);
+      0 0 0 3px rgba(220, 38, 38, 0.92),
+      0 0 0 9px rgba(220, 38, 38, 0.28),
+      0 0 22px rgba(220, 38, 38, 0.48);
   }
   50% {
+    border-color: #f59e0b;
     box-shadow:
-      0 0 0 9999px rgba(15, 23, 42, 0.45),
-      0 0 0 4px #ef4444,
-      0 0 0 15px rgba(239, 68, 68, 0.16),
-      0 0 28px rgba(220, 38, 38, 0.72);
+      0 0 0 4px rgba(245, 158, 11, 0.95),
+      0 0 0 14px rgba(245, 158, 11, 0.14),
+      0 0 28px rgba(239, 68, 68, 0.64);
   }
 }
 
 .xray-tour-spotlight {
   position: fixed;
   z-index: 10021;
-  border-radius: 12px;
+  border-radius: 10px;
+  border: 2.5px solid #dc2626;
+  background: transparent;
   pointer-events: none;
-  box-shadow:
-    0 0 0 9999px rgba(15, 23, 42, 0.45),
-    0 0 0 4px #dc2626,
-    0 0 0 9px rgba(220, 38, 38, 0.34);
-  animation: xrayTourPulse 1.5s ease-in-out infinite;
+  animation: xrayTourSlowFlash 2.2s ease-in-out infinite;
   transition:
-    top 200ms ease,
-    left 200ms ease,
-    width 200ms ease,
-    height 200ms ease,
-    box-shadow 180ms ease;
-}
-
-.xray-tour-spotlight-badge {
-  position: absolute;
-  top: -32px;
-  left: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #dc2626;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.36);
-}
-
-.xray-tour-spotlight-badge::after {
-  content: "";
-  position: absolute;
-  left: 14px;
-  bottom: -5px;
-  width: 10px;
-  height: 10px;
-  background: #dc2626;
-  transform: rotate(45deg);
-}
-
-.xray-tour-spotlight-badge.is-below {
-  top: auto;
-  bottom: -32px;
-}
-
-.xray-tour-spotlight-badge.is-below::after {
-  bottom: auto;
-  top: -5px;
+    top 180ms ease,
+    left 180ms ease,
+    width 180ms ease,
+    height 180ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .xray-tour-spotlight.is-advancing {
   animation: none;
+  border-color: #10b981;
   box-shadow:
-    0 0 0 9999px rgba(15, 23, 42, 0.45),
-    0 0 0 4px #10b981,
-    0 0 0 11px rgba(16, 185, 129, 0.38);
+    0 0 0 4px rgba(16, 185, 129, 0.95),
+    0 0 0 12px rgba(16, 185, 129, 0.32);
 }
 
-/* Top bar anchored at the top of the viewport with prominent (Press ESC) exit control */
-.xray-tour-top-bar {
-  position: fixed;
-  top: max(10px, env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10030;
-  pointer-events: auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  width: min(760px, calc(100vw - 24px));
-  padding: 6px 10px 6px 14px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #f8fafc;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.35);
-}
-
-.xray-tour-top-bar.is-bottom {
-  top: auto;
-  bottom: max(12px, env(safe-area-inset-bottom));
-}
-
-.xray-tour-top-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.xray-tour-badge {
-  flex-shrink: 0;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #b91c1c;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.xray-tour-trade-chip,
-.xray-tour-category-chip {
-  font-size: 12px;
-  color: #e2e8f0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.xray-tour-category-chip {
-  color: #fbbf24;
-  font-weight: 600;
-}
-
-.xray-tour-esc-btn {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: #dc2626;
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.xray-tour-esc-btn:hover {
-  background: #b91c1c;
-}
-
-/* Looplet-inspired tour card */
-.xray-tour-card {
-  position: fixed;
-  z-index: 10025;
-  pointer-events: auto;
-  width: min(420px, calc(100vw - 24px));
-  max-height: calc(100dvh - 88px);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
-  border-radius: 18px;
-  border: 1px solid #d4cbb8;
-  background: #fbfaf8;
-  color: #0f172a;
-  box-shadow: 0 22px 50px -16px rgba(15, 23, 42, 0.55);
-  overflow-y: auto;
-}
-
-.xray-tour-card.is-sheet-bottom {
-  left: 8px;
-  right: 8px;
-  bottom: max(8px, env(safe-area-inset-bottom));
-  width: auto;
-  max-height: 52dvh;
-}
-
-.xray-tour-card.is-sheet-top {
-  left: 8px;
-  right: 8px;
-  top: max(68px, calc(env(safe-area-inset-top) + 60px));
-  width: auto;
-  max-height: 48dvh;
-}
-
-.xray-tour-card-header {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.xray-tour-mark-wrap {
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: #0f172a;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
-}
-
-.xray-tour-heading {
-  min-width: 0;
-  flex: 1;
-}
-
-.xray-tour-progress {
-  margin: 0;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #475569;
-}
-
-.xray-tour-heading h2 {
-  margin: 2px 0 0;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: #0f172a;
-}
-
-.xray-tour-card-close {
-  flex-shrink: 0;
+.xray-tour-spotlight-badge {
+  position: absolute;
+  top: -26px;
+  left: -2px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 10px;
+  padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #334155;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.xray-tour-card-close:hover {
-  background: #fee2e2;
-  border-color: #ef4444;
-  color: #991b1b;
-}
-
-.xray-tour-esc-hint {
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.xray-tour-controls-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.xray-tour-trade-select {
-  flex: 1;
-  min-width: 0;
-}
-
-.xray-tour-trade-select select {
-  width: 100%;
-  min-height: 38px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #0f172a;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.xray-tour-show-all-btn {
-  flex-shrink: 0;
-  min-height: 38px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #334155;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.xray-tour-show-all-btn.is-active {
-  background: #0f172a;
-  border-color: #0f172a;
+  background: #dc2626;
   color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.32);
 }
 
-/* Chronological stage tabs */
-.xray-tour-stages {
+.xray-tour-spotlight.is-advancing .xray-tour-spotlight-badge {
+  background: #059669;
+}
+
+.xray-tour-spotlight-badge.is-below {
+  top: auto;
+  bottom: -26px;
+}
+
+/* Compact floating step callout right next to the flashing button */
+.xray-tour-callout {
+  position: fixed;
+  z-index: 10025;
+  pointer-events: auto;
+  width: min(296px, calc(100vw - 24px));
   display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1.5px solid #dc2626;
+  background: rgba(251, 250, 248, 0.98);
+  color: #0f172a;
+  box-shadow: 0 14px 34px -10px rgba(15, 23, 42, 0.4);
+  transition: top 180ms ease, left 180ms ease;
 }
 
-.xray-tour-stage-item {
-  display: inline-flex;
+.xray-tour-callout.is-mobile {
+  left: 10px;
+  right: 10px;
+  width: auto;
+  top: auto;
+}
+
+.xray-tour-callout-head {
+  display: flex;
   align-items: center;
+  gap: 7px;
+}
+
+.xray-tour-step-pill {
+  flex-shrink: 0;
+  padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  overflow: hidden;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
-.xray-tour-stage-item.is-active {
-  border-color: #075985;
-  background: #e0f2fe;
-}
-
-.xray-tour-stage-btn {
-  min-height: 30px;
-  padding: 3px 9px;
-  border: 0;
-  background: transparent;
-  color: #1e293b;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.xray-tour-stage-item.is-active .xray-tour-stage-btn {
-  color: #0c4a6e;
-  font-weight: 700;
-}
-
-.xray-tour-stage-video-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 28px;
-  min-height: 30px;
-  padding: 0 7px 0 3px;
-  border: 0;
-  border-left: 1px solid #e2e8f0;
-  background: transparent;
-  color: #075985;
-  cursor: pointer;
-}
-
-.xray-tour-stage-video-btn:hover {
-  background: #bae6fd;
-}
-
-.xray-tour-body {
-  display: grid;
-  gap: 8px;
-}
-
-.xray-tour-instruction {
+.xray-tour-callout-head h2 {
   margin: 0;
   font-size: 13px;
-  line-height: 1.55;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #0f172a;
+}
+
+.xray-tour-callout-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
   color: #334155;
 }
 
-.xray-tour-action-hint {
-  margin: 0;
+.xray-tour-callout-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.xray-tour-callout-hint {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: 10px;
-  background: #f1f5f9;
-  color: #1e293b;
+  gap: 6px;
   font-size: 11px;
   font-weight: 600;
+  color: #1e293b;
 }
 
 .xray-tour-target-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 999px;
   flex-shrink: 0;
   background: #94a3b8;
@@ -415,106 +170,212 @@
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.28);
 }
 
-.xray-tour-video-cta {
-  display: flex;
-}
-
-.xray-tour-watch-video-btn {
-  width: 100%;
+.xray-tour-video-chip {
+  align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 12px;
-  border-radius: 10px;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
   border: 1px solid #075985;
   background: #f0f9ff;
   color: #075985;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
 }
 
-.xray-tour-watch-video-btn:hover {
+.xray-tour-video-chip:hover {
   background: #e0f2fe;
 }
 
-.xray-tour-footer {
+/* Stationary bottom dock — stays completely still & out of the way of all top buttons */
+.xray-tour-bottom-dock {
+  position: fixed;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10030;
+  pointer-events: auto;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid #e2e8f0;
+  justify-content: space-between;
+  gap: 8px 10px;
+  width: min(1160px, calc(100vw - 20px));
+  padding: 7px 10px 7px 12px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.42);
 }
 
-.xray-tour-nav-group {
-  margin-left: auto;
+.xray-tour-dock-left,
+.xray-tour-dock-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
-.xray-tour-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 6px 14px;
+.xray-tour-badge {
+  flex-shrink: 0;
+  padding: 3px 8px;
   border-radius: 999px;
-  font-size: 12px;
+  background: #b91c1c;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.xray-tour-dock-counter {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+.xray-tour-dock-trade select {
+  max-width: 158px;
+  min-height: 32px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(30, 41, 59, 0.95);
+  color: #f8fafc;
+  font-size: 11px;
   font-weight: 600;
   cursor: pointer;
 }
 
-.xray-tour-btn-ghost {
-  border: 1px solid #cbd5e1;
+.xray-tour-dock-toggle {
+  min-height: 32px;
+  padding: 2px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   background: transparent;
-  color: #475569;
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
-.xray-tour-btn-ghost:hover {
-  background: #f1f5f9;
+.xray-tour-dock-toggle.is-active {
+  background: #f8fafc;
+  border-color: #f8fafc;
   color: #0f172a;
 }
 
-.xray-tour-btn-secondary {
-  border: 1px solid #cbd5e1;
+.xray-tour-dock-stages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.xray-tour-dock-stage-btn {
+  min-height: 32px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(30, 41, 59, 0.72);
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.xray-tour-dock-stage-btn:hover {
+  background: rgba(51, 65, 85, 0.95);
+  color: #ffffff;
+}
+
+.xray-tour-dock-stage-btn.is-active {
+  border-color: #fbbf24;
+  background: #fbbf24;
+  color: #0f172a;
+  font-weight: 800;
+}
+
+.xray-tour-dock-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(30, 41, 59, 0.9);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.xray-tour-dock-nav-btn:hover:not(:disabled) {
+  background: rgba(51, 65, 85, 0.95);
+}
+
+.xray-tour-dock-nav-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.xray-tour-dock-nav-btn.is-primary {
+  border-color: #ffffff;
   background: #ffffff;
   color: #0f172a;
 }
 
-.xray-tour-btn-secondary:hover:not(:disabled) {
-  background: #f8fafc;
+.xray-tour-dock-nav-btn.is-primary:hover {
+  background: #e2e8f0;
 }
 
-.xray-tour-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.xray-tour-btn-primary {
-  border: 1px solid #0f172a;
-  background: #0f172a;
+.xray-tour-esc-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: #dc2626;
   color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
-.xray-tour-btn-primary:hover {
-  background: #1e293b;
+.xray-tour-esc-btn:hover {
+  background: #b91c1c;
 }
 
-@media (max-width: 640px) {
-  .xray-tour-top-bar {
-    width: calc(100vw - 16px);
-    padding: 4px 6px 4px 10px;
+@media (max-width: 768px) {
+  .xray-tour-bottom-dock {
+    width: calc(100vw - 12px);
+    padding: 6px 8px;
+    gap: 6px;
+    border-radius: 14px;
   }
-  .xray-tour-category-chip {
-    display: none;
+  .xray-tour-dock-stages {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 2px;
   }
-  .xray-tour-esc-hint {
-    display: none;
+  .xray-tour-dock-trade select {
+    max-width: 126px;
   }
 }
 
@@ -522,7 +383,8 @@
   .xray-tour-spotlight {
     outline: 3px solid Highlight;
   }
-  .xray-tour-card {
+  .xray-tour-callout,
+  .xray-tour-bottom-dock {
     border: 2px solid CanvasText;
   }
 }

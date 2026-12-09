@@ -55,3 +55,30 @@ test("trade filtering scopes guided tour steps and categories while retaining sh
     ["upload-open", "calibrate-scale", "measure-design", "checks-standards", "takeoff-quote-export"],
   );
 });
+
+test("interactive click-through tour highlights specific controls, keeps bottom dock stationary, and plays video in Live Assistant without closing tour", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const dir = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+  const tourSrc = fs.readFileSync(path.join(dir, "XRayGuidedTour.tsx"), "utf8");
+  const cssSrc = fs.readFileSync(path.join(dir, "tour.css"), "utf8");
+  const studioSrc = fs.readFileSync(path.join(dir, "..", "Studio.tsx"), "utf8");
+
+  // Stationary bottom dock (never top-anchored over header controls)
+  assert.match(tourSrc, /data-testid="xray-tour-bottom-dock"/);
+  assert.match(cssSrc, /\.xray-tour-bottom-dock[\s\S]*bottom:\s*max\(10px/);
+  assert.doesNotMatch(cssSrc, /\.xray-tour-top-bar/);
+
+  // Slow-flashing button outline without dimming curtain
+  assert.match(cssSrc, /@keyframes xrayTourSlowFlash/);
+  assert.doesNotMatch(cssSrc, /9999px/);
+
+  // Playing video opens Live Assistant without calling onClose() or setTourOpen(false)
+  assert.doesNotMatch(tourSrc, /onPlayStageVideo\([\s\S]{0,80}onClose\(\)/);
+  assert.doesNotMatch(studioSrc, /onPlayStageVideo=\{\(videoId\)\s*=>\s*\{\s*setTourOpen\(false\)/);
+
+  // Every step enables interactive click/change advancement
+  for (const step of XRAY_TOUR_STEPS) {
+    assert.equal(step.advanceOnTargetClick, true, `${step.id} must advance on direct user interaction`);
+  }
+});

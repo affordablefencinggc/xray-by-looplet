@@ -1135,7 +1135,6 @@ function StudioContent() {
         activePane={s.pane}
         onNavigatePane={s.setPane}
         onPlayStageVideo={(videoId) => {
-          setTourOpen(false);
           window.dispatchEvent(new CustomEvent("xray:play-walkthrough-video", { detail: { videoId } }));
         }}
       />

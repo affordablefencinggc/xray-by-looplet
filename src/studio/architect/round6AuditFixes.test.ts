@@ -24,7 +24,7 @@ import { ENTITY_KINDS, KIND_NAMES, idsOfKind } from "./selection.ts";
 import { fieldSummary, previewEdit } from "./batchEdit.ts";
 import { copySelection, transformSelection } from "./transforms.ts";
 import { openingScheduleReconciliationNote, untracedScopeNote } from "../planTraceNotes.ts";
-import { formatIfcImportSummary, parseIfc } from "../formats/ifcImport.ts";
+import { formatIfcImportSummary, ifcToArchitectProject, parseIfc } from "../formats/ifcImport.ts";
 import type { SourceBuilding } from "../sourceBuilding.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -539,4 +539,208 @@ test("IFC4 Importer (Ebden ground truth): reports 6 levels, 18 walls, 10 doors, 
   assert.match(summaryText, /8 windows/);
   assert.match(summaryText, /145\.35 m²/);
   assert.match(summaryText, /0 furniture in takeoff/);
+});
+
+test("Revit LT 2026 IFC4 real-world edge cases: NetArea precedence, shared coordinates, centroid volume, Floor:PIER/Pad classification, and full Architect transfer", () => {
+  // Compact synthetic IFC4 matching exact Revit LT 2026 patterns uncovered on RP20_039_DA00_25.06.23.ifc:
+  // - IfcSite at shared survey coords (-31319, -135222, +81625)
+  // - Qto_RoofBaseQuantities with NetArea (145.35) followed by ProjectedArea (145.53)
+  // - 5° monopitch skillion roof as IFCPOLYGONALFACESET
+  // - Revit feet-unit slab Perimeter (22.97) on Floor:Decking + Floor:PIER footing + Pad:Pad 1
+  // - Wall-hosted stacker door + awning window via IFCRELVOIDSELEMENT / IFCRELFILLSELEMENT + roof VELUX skylight + column + railing
+  const ifc = [
+    "ISO-10303-21;",
+    "HEADER;",
+    "FILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');",
+    "FILE_NAME('revit-lt-2026-edge.ifc','2026-12-09T23:10:59+10:00',(''),(''),'ODA SDAI 25.12','Autodesk - Revit 26.5.0.55','');",
+    "FILE_SCHEMA(('IFC4'));",
+    "ENDSEC;",
+    "DATA;",
+    "#1=IFCPROJECT('0Proj',$,'RP20_039',$,$,$,$,$,#2);",
+    "#2=IFCUNITASSIGNMENT((#3,#4,#5));",
+    "#3=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);",
+    "#4=IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.);",
+    "#5=IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.);",
+    "#10=IFCCARTESIANPOINT((0.,0.,0.));",
+    "#11=IFCAXIS2PLACEMENT3D(#10,$,$);",
+    "#12=IFCDIRECTION((0.,0.,1.));",
+    // Shared survey coordinate site placement (+81,625 mm Z!)
+    "#20=IFCCARTESIANPOINT((-31319.,-135222.,81625.));",
+    "#21=IFCAXIS2PLACEMENT3D(#20,$,$);",
+    "#22=IFCLOCALPLACEMENT($,#21);",
+    "#23=IFCSITE('SITE1',$,'Surface',$,$,#22,$,$,.ELEMENT.,$,$,0.,$,$);",
+    "#24=IFCLOCALPLACEMENT(#22,#11);",
+    "#25=IFCBUILDING('BLDG1',$,'',$,$,#24,$,'',.ELEMENT.,$,$,$);",
+    // Storey FFL 90.5 at local +3375 mm -> world Z = 85,000 mm
+    "#26=IFCCARTESIANPOINT((0.,0.,3375.));",
+    "#27=IFCAXIS2PLACEMENT3D(#26,$,$);",
+    "#28=IFCLOCALPLACEMENT(#24,#27);",
+    "#29=IFCBUILDINGSTOREY('ST_FFL',$,'FFL 90.5',$,$,#28,$,$,.ELEMENT.,3375.);",
+    // Storey CFL 93.0 at local +5775 mm -> world Z = 87,400 mm
+    "#30=IFCCARTESIANPOINT((0.,0.,5775.));",
+    "#31=IFCAXIS2PLACEMENT3D(#30,$,$);",
+    "#32=IFCLOCALPLACEMENT(#24,#31);",
+    "#33=IFCBUILDINGSTOREY('ST_CFL',$,'CFL 93.0',$,$,#32,$,$,.ELEMENT.,5775.);",
+    // External wall 10,000 x 136 x 2,700 on FFL 90.5
+    "#40=IFCRECTANGLEPROFILEDEF(.AREA.,$,$,10000.,136.);",
+    "#41=IFCCARTESIANPOINT((5000.,68.,0.));",
+    "#42=IFCAXIS2PLACEMENT3D(#41,$,$);",
+    "#43=IFCEXTRUDEDAREASOLID(#40,#42,#12,2700.);",
+    "#44=IFCSHAPEREPRESENTATION($,'Body','SweptSolid',(#43));",
+    "#45=IFCPRODUCTDEFINITIONSHAPE($,$,(#44));",
+    "#46=IFCWALL('WALL_EXT_1',$,'Basic Wall:Scyon Axon:645049',$,$,#28,#45,'645049',.NOTDEFINED.);",
+    "#47=IFCQUANTITYLENGTH('Length',$,$,10000.,$);",
+    "#48=IFCQUANTITYAREA('NetSideArea',$,$,27.,$);",
+    "#49=IFCELEMENTQUANTITY('QW1',$,'Qto_WallBaseQuantities',$,$,(#47,#48));",
+    "#50=IFCRELDEFINESBYPROPERTIES('RW1',$,$,$,(#46),#49);",
+    // Hosted stacker door (3,000 x 2,100) + hosted awning window (1,800 x 857)
+    "#60=IFCOPENINGELEMENT('OPEN_D1',$,'Opening D1',$,$,#28,$,$);",
+    "#61=IFCRELVOIDSELEMENT('RV_D1',$,$,$,#46,#60);",
+    "#62=IFCRECTANGLEPROFILEDEF(.AREA.,$,$,3000.,100.);",
+    "#63=IFCCARTESIANPOINT((2500.,68.,0.));",
+    "#64=IFCAXIS2PLACEMENT3D(#63,$,$);",
+    "#65=IFCEXTRUDEDAREASOLID(#62,#64,#12,2100.);",
+    "#66=IFCSHAPEREPRESENTATION($,'Body','SweptSolid',(#65));",
+    "#67=IFCPRODUCTDEFINITIONSHAPE($,$,(#66));",
+    "#68=IFCDOOR('DOOR_1',$,'DC_Bradnams_SIG_SD_(100mm)_FSSF_VIC:2100 x 3000:1100937',$,$,#28,#67,'1100937',2100.,3000.,.DOOR.,$,$);",
+    "#69=IFCRELFILLSELEMENT('RF_D1',$,$,$,#60,#68);",
+    "#70=IFCQUANTITYLENGTH('Width','',$,3000.,$);",
+    "#71=IFCQUANTITYLENGTH('Height','',$,2100.,$);",
+    "#72=IFCQUANTITYLENGTH('Perimeter','',$,10200.,$);",
+    "#73=IFCQUANTITYAREA('Area','',$,6.3,$);",
+    "#74=IFCELEMENTQUANTITY('QD1',$,'Qto_DoorBaseQuantities',$,$,(#70,#71,#72,#73));",
+    "#75=IFCRELDEFINESBYPROPERTIES('RD1',$,$,$,(#68),#74);",
+    "#80=IFCOPENINGELEMENT('OPEN_W1',$,'Opening W1',$,$,#28,$,$);",
+    "#81=IFCRELVOIDSELEMENT('RV_W1',$,$,$,#46,#80);",
+    "#82=IFCRECTANGLEPROFILEDEF(.AREA.,$,$,1800.,100.);",
+    "#83=IFCCARTESIANPOINT((7500.,68.,1200.));",
+    "#84=IFCAXIS2PLACEMENT3D(#83,$,$);",
+    "#85=IFCEXTRUDEDAREASOLID(#82,#84,#12,857.);",
+    "#86=IFCSHAPEREPRESENTATION($,'Body','SweptSolid',(#85));",
+    "#87=IFCPRODUCTDEFINITIONSHAPE($,$,(#86));",
+    "#88=IFCWINDOW('WIN_1',$,'Awning - 2L:AW_857x1800:1116861',$,$,#28,#87,'1116861',857.,1800.,.WINDOW.,$,$);",
+    "#89=IFCRELFILLSELEMENT('RF_W1',$,$,$,#80,#88);",
+    // Roof-mounted VELUX skylight (unhosted)
+    "#90=IFCRECTANGLEPROFILEDEF(.AREA.,$,$,800.,1000.);",
+    "#91=IFCCARTESIANPOINT((4000.,3000.,200.));",
+    "#92=IFCAXIS2PLACEMENT3D(#91,$,$);",
+    "#93=IFCEXTRUDEDAREASOLID(#90,#92,#12,150.);",
+    "#94=IFCSHAPEREPRESENTATION($,'Body','SweptSolid',(#93));",
+    "#95=IFCPRODUCTDEFINITIONSHAPE($,$,(#94));",
+    "#96=IFCWINDOW('SKY_1',$,'VELUX FS   deck mounted   fixed:M04:1205797',$,$,#32,#95,'1205797',1000.,800.,.WINDOW.,$,$);",
+    // 5° Skillion Roof via IFCPOLYGONALFACESET (at shared coords +87,400 mm Z) + Qto NetArea 145.35 followed by ProjectedArea 145.53
+    "#100=IFCCARTESIANPOINTLIST3D(((0.,0.,0.),(14582.,0.,0.),(14582.,9980.,873.14),(0.,9980.,873.14),(0.,0.,120.),(14582.,0.,120.),(14582.,9980.,993.14),(0.,9980.,993.14)));",
+    "#101=IFCINDEXEDPOLYGONALFACE((1,4,3,2));",
+    "#102=IFCINDEXEDPOLYGONALFACE((5,6,7,8));",
+    "#103=IFCINDEXEDPOLYGONALFACE((1,2,6,5));",
+    "#104=IFCINDEXEDPOLYGONALFACE((2,3,7,6));",
+    "#105=IFCINDEXEDPOLYGONALFACE((3,4,8,7));",
+    "#106=IFCINDEXEDPOLYGONALFACE((4,1,5,8));",
+    "#107=IFCPOLYGONALFACESET(#100,.T.,(#101,#102,#103,#104,#105,#106),$);",
+    "#108=IFCSHAPEREPRESENTATION($,'Body','Tessellation',(#107));",
+    "#109=IFCPRODUCTDEFINITIONSHAPE($,$,(#108));",
+    "#110=IFCROOF('ROOF_SK5',$,'Basic Roof:New Roof:646093',$,$,#32,#109,'646093',.NOTDEFINED.);",
+    "#111=IFCQUANTITYAREA('GrossArea','',$,145.3497,$);",
+    "#112=IFCQUANTITYAREA('NetArea','',$,145.3497,$);",
+    "#113=IFCQUANTITYAREA('ProjectedArea','',$,145.5284,$);",
+    "#114=IFCELEMENTQUANTITY('QR1',$,'Qto_RoofBaseQuantities',$,$,(#111,#112,#113));",
+    "#115=IFCRELDEFINESBYPROPERTIES('RR1',$,$,$,(#110),#114);",
+    // Timber floor slab (122 m²) + Revit LT Floor:PIER (footing) + Pad:Pad 1 (10 mm site pad) + Revit feet-unit Perimeter
+    "#120=IFCRECTANGLEPROFILEDEF(.AREA.,$,$,14510.,8410.);",
+    "#121=IFCCARTESIANPOINT((7255.,4205.,-209.));",
+    "#122=IFCAXIS2PLACEMENT3D(#121,$,$);",
+    "#123=IFCEXTRUDEDAREASOLID(#120,#122,#12,209.);",
+    "#124=IFCSHAPEREPRESENTATION($,'Body','SweptSolid',(#123));",
+    "#125=IFCPRODUCTDEFINITIONSHAPE($,$,(#124));",
+    "#126=IFCSLAB('SLAB_TIMBER',$,'Floor:Standard Timber-Wood Finish:857198',$,$,#28,#125,'857198',.FLOOR.);",
+    "#127=IFCQUANTITYLENGTH('Perimeter','',$,150.32,$);",
+    "#128=IFCQUANTITYAREA('NetArea','',$,122.0,$);",
+    "#129=IFCQUANTITYVOLUME('NetVolume','',$,25.5,$);",
+    "#130=IFCELEMENTQUANTITY('QS1',$,'Qto_SlabBaseQuantities',$,$,(#127,#128,#129));",
+    "#131=IFCRELDEFINESBYPROPERTIES('RS1',$,$,$,(#126),#130);",
+    "#140=IFCRECTANGLEPROFILEDEF(.AREA.,$,$,450.,450.);",
+    "#141=IFCCARTESIANPOINT((1000.,1000.,-1000.));",
+    "#142=IFCAXIS2PLACEMENT3D(#141,$,$);",
+    "#143=IFCEXTRUDEDAREASOLID(#140,#142,#12,1000.);",
+    "#144=IFCSHAPEREPRESENTATION($,'Body','SweptSolid',(#143));",
+    "#145=IFCPRODUCTDEFINITIONSHAPE($,$,(#144));",
+    "#146=IFCSLAB('SLAB_PIER',$,'Floor:PIER:1119035',$,$,#28,#145,'1119035',.FLOOR.);",
+    "#150=IFCRECTANGLEPROFILEDEF(.AREA.,$,$,18000.,26000.);",
+    "#151=IFCCARTESIANPOINT((9000.,13000.,-10.));",
+    "#152=IFCAXIS2PLACEMENT3D(#151,$,$);",
+    "#153=IFCEXTRUDEDAREASOLID(#150,#152,#12,10.);",
+    "#154=IFCSHAPEREPRESENTATION($,'Body','SweptSolid',(#153));",
+    "#155=IFCPRODUCTDEFINITIONSHAPE($,$,(#154));",
+    "#156=IFCSLAB('SLAB_PAD',$,'Pad:Pad 1:1241256',$,$,#28,#155,'1241256',.FLOOR.);",
+    "#157=IFCQUANTITYAREA('NetArea','',$,148.57,$);",
+    "#158=IFCELEMENTQUANTITY('QPAD',$,'Qto_SlabBaseQuantities',$,$,(#157));",
+    "#159=IFCRELDEFINESBYPROPERTIES('RPAD',$,$,$,(#156),#158);",
+    // Column (89x89) & Wire Railing (17.33 m)
+    "#160=IFCRECTANGLEPROFILEDEF(.AREA.,$,$,89.,89.);",
+    "#161=IFCCARTESIANPOINT((1000.,1000.,-3741.));",
+    "#162=IFCAXIS2PLACEMENT3D(#161,$,$);",
+    "#163=IFCEXTRUDEDAREASOLID(#160,#162,#12,3741.);",
+    "#164=IFCSHAPEREPRESENTATION($,'Body','SweptSolid',(#163));",
+    "#165=IFCPRODUCTDEFINITIONSHAPE($,$,(#164));",
+    "#166=IFCCOLUMN('COL_1',$,'Rectangular Column (AUS):89x89:1118444',$,$,#28,#165,'1118444',.COLUMN.);",
+    "#170=IFCRECTANGLEPROFILEDEF(.AREA.,$,$,50.,14500.);",
+    "#171=IFCCARTESIANPOINT((10500.,7250.,0.));",
+    "#172=IFCAXIS2PLACEMENT3D(#171,$,$);",
+    "#173=IFCEXTRUDEDAREASOLID(#170,#172,#12,900.);",
+    "#174=IFCSHAPEREPRESENTATION($,'Body','SweptSolid',(#173));",
+    "#175=IFCPRODUCTDEFINITIONSHAPE($,$,(#174));",
+    "#176=IFCRAILING('RAIL_1',$,'Railing:900mm Steel Wire W Pipe:1119234',$,$,#28,#175,'1119234',.NOTDEFINED.);",
+    "#177=IFCQUANTITYLENGTH('Length','',$,17330.,$);",
+    "#178=IFCELEMENTQUANTITY('QRAIL',$,'Qto_RailingBaseQuantities',$,$,(#177));",
+    "#179=IFCRELDEFINESBYPROPERTIES('RRAIL',$,$,$,(#176),#178);",
+    "#200=IFCRELCONTAINEDINSPATIALSTRUCTURE('C_FFL',$,$,$,(#46,#126,#146,#156,#166,#176),#29);",
+    "#201=IFCRELCONTAINEDINSPATIALSTRUCTURE('C_CFL',$,$,$,(#96,#110),#33);",
+    "ENDSEC;",
+    "END-ISO-10303-21;",
+  ].join("\n");
+
+  const parsed = parseIfc(ifc);
+
+  // 1. NetArea (145.35) must NOT be overwritten by trailing ProjectedArea (145.53), and centroid volume must NOT explode
+  const roofRow = parsed.classQuantities.find((r) => r.ifcClass === "IfcRoof");
+  assert.equal(roofRow?.areaM2, 145.35);
+  assert.ok((roofRow?.volumeM3 ?? 999) > 10 && (roofRow?.volumeM3 ?? 999) < 30, `expected realistic roof solid volume ~17.5 m³, got ${roofRow?.volumeM3}`);
+
+  // 2. Revit LT Floor:PIER reclassified to IfcFooting; Pad:Pad 1 separated into IfcSlab (Site Pad); structural IfcSlab = 122.0 m²
+  assert.equal(parsed.elementCounts.footings, 1);
+  assert.equal(parsed.elementCounts.slabs, 1);
+  const slabRow = parsed.classQuantities.find((r) => r.ifcClass === "IfcSlab");
+  assert.equal(slabRow?.areaM2, 122);
+  assert.equal(slabRow?.lengthM, 0, "Revit feet-unit slab Perimeter must never leak into lengthM");
+
+  // 3. Door/window perimeters must never leak into lengthM
+  const doorRow = parsed.classQuantities.find((r) => r.ifcClass === "IfcDoor");
+  assert.equal(doorRow?.lengthM, 0);
+
+  // 4. Breakdown by Revit Type / Assembly populated cleanly
+  const timberType = parsed.typeQuantities.find((t) => t.typeName === "Floor:Standard Timber-Wood Finish");
+  assert.equal(timberType?.areaM2, 122);
+
+  // 5. ifcToArchitectProject normalizes shared coords, keeps slab/roof offsets aligned to worldElevationMm (not +81,625 mm!),
+  //    transfers hosted openings, roof skylight, column, wire balustrade, and 5° skillion roof!
+  const arch = ifcToArchitectProject(parsed, "revit-lt-edge");
+  assert.equal(arch.walls.length, 1);
+  assert.equal(arch.openings.length, 2);
+  assert.equal(arch.openings.find((o) => o.kind === "door")?.openingType, "stacker");
+  assert.equal(arch.openings.find((o) => o.kind === "window")?.openingType, "awning");
+  assert.equal(arch.skylights?.length, 1);
+  assert.equal(arch.columns?.length, 1);
+  assert.equal(arch.columns?.[0]?.shape, "steel-shs");
+  assert.equal(arch.balustrades?.length, 1);
+  assert.equal(arch.balustrades?.[0]?.style, "wire");
+  // Pad:Pad 1 excluded from Architect CAD slabs; timber slab offset is 0 mm (not 81,625 mm!)
+  const timberSlab = arch.slabs.find((s) => s.name.includes("Standard Timber"));
+  assert.ok(timberSlab);
+  assert.equal(timberSlab.slabType, "timber-floor");
+  assert.ok(Math.abs(timberSlab.offset) < 10, `expected slab offset near 0 mm, got ${timberSlab.offset}`);
+  // Roof offset near 0 mm on CFL 93.0 and pitched at 5° skillion (1 sloped edge + 3 gable edges)
+  assert.equal(arch.roofs.length, 1);
+  assert.ok(Math.abs(arch.roofs[0]!.offset) < 10, `expected roof offset near 0 mm, got ${arch.roofs[0]!.offset}`);
+  assert.equal(arch.roofs[0]!.edges.filter((e) => !e.gable && Math.abs(e.pitch - 5) < 0.5).length, 1);
+  assert.equal(arch.roofs[0]!.edges.filter((e) => e.gable).length, 3);
 });

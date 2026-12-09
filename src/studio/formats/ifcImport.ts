@@ -12,7 +12,10 @@ export interface IfcMeshPart {
   id: string;
   globalId: string;
   ifcType: string;
+  /** Revit / BIM family & type name (from IfcRelDefinesByType or stripped element suffix). */
+  typeName: string;
   category: string;
+  ifcClass: string;
   name: string;
   storey: string;
   color: string;
@@ -22,8 +25,16 @@ export interface IfcMeshPart {
   indices: number[];
   /** Architectural takeoff area in m² (Qto NetArea/GrossArea or plan/single-face fallback). */
   takeoffAreaM2: number;
-  /** Linear length in metres (walls, railings, beams, gutters). */
+  /** Linear length in metres (walls, railings, columns, beams, gutters). */
   lengthM: number;
+  /** Explicit opening width/height in metres (for IfcDoor / IfcWindow). */
+  widthM?: number;
+  heightM?: number;
+  /** Host wall GlobalId for wall-hosted doors and windows (IfcRelFillsElement -> IfcRelVoidsElement). */
+  hostGlobalId?: string;
+  /** Detected roof slope angle (degrees) and horizontal uphill vector in plan (X, Z) for IfcRoof. */
+  roofPitchDeg?: number;
+  roofUphillDir?: [number, number];
   surfaceAreaM2: number;
   volumeM3: number;
   bounds: { min: [number, number, number]; max: [number, number, number] };
@@ -33,6 +44,8 @@ export interface IfcStoreySummary {
   id: string;
   name: string;
   elevationMm: number;
+  /** World Z elevation in mm including IfcSite / IfcBuilding placement (used to align shared-coordinate models). */
+  worldElevationMm?: number;
   elementCount: number;
 }
 
@@ -43,6 +56,16 @@ export interface IfcClassQuantityRow {
   lengthM: number;
   areaM2: number;
   surfaceAreaM2: number;
+  volumeM3: number;
+}
+
+export interface IfcTypeQuantityRow {
+  typeName: string;
+  ifcClass: string;
+  category: string;
+  count: number;
+  lengthM: number;
+  areaM2: number;
   volumeM3: number;
 }
 
@@ -90,6 +113,7 @@ export interface ParsedIfcModel {
     volumeM3: number;
   }>;
   classQuantities: IfcClassQuantityRow[];
+  typeQuantities: IfcTypeQuantityRow[];
   elementCounts: IfcElementCounts;
   excludedNonBuilding: IfcExcludedNonBuildingSummary;
   warnings: string[];
@@ -464,9 +488,9 @@ function triangulate2D(pts: Array<[number, number]>): number[] {
   return tris;
 }
 
-function projectFaceTo2D(loop: Vec3[]): Array<[number, number]> {
-  if (loop.length < 3) return [];
-  // Newell normal
+function projectFaceTo2DWithOrientation(loop: Vec3[]): { pts2D: Array<[number, number]>; flipWinding: boolean } {
+  if (loop.length < 3) return { pts2D: [], flipWinding: false };
+  // Newell normal in 3D preserves exact face orientation of the input polygon loop.
   let nx = 0, ny = 0, nz = 0;
   for (let i = 0; i < loop.length; i++) {
     const a = loop[i]!;
@@ -476,9 +500,17 @@ function projectFaceTo2D(loop: Vec3[]): Array<[number, number]> {
     nz += (a[0] - b[0]) * (a[1] + b[1]);
   }
   const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz);
-  if (az >= ax && az >= ay) return loop.map((p) => [p[0], p[1]]);
-  if (ax >= ay && ax >= az) return loop.map((p) => [p[1], p[2]]);
-  return loop.map((p) => [p[0], p[2]]);
+  // Each chosen 2D coordinate pair (u, v) forms a right-handed basis with the dropped axis (+Z, +X, +Y).
+  if (az >= ax && az >= ay) return { pts2D: loop.map((p) => [p[0], p[1]]), flipWinding: nz < 0 };
+  if (ax >= ay && ax >= az) return { pts2D: loop.map((p) => [p[1], p[2]]), flipWinding: nx < 0 };
+  return { pts2D: loop.map((p) => [p[2], p[0]]), flipWinding: ny < 0 };
+}
+
+function stripRevitElementSuffix(name: string): string {
+  // Revit exports element names as "Family:Type:123456" — strip trailing numeric element ID to group cleanly by type.
+  const trimmed = name.trim();
+  const stripped = trimmed.replace(/:\d{4,}$/, "").trim();
+  return stripped || trimmed;
 }
 
 export function parseIfc(ifcText: string): ParsedIfcModel {
@@ -544,12 +576,57 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
   }
 
   // Extract explicit IFC4/IFC2x3 quantities (IfcElementQuantity + IfcPropertySet) per element id.
-  const elementQuantities = new Map<number, { areaM2?: number; lengthM?: number; volumeM3?: number }>();
-  const recordElementQto = (elId: number, patch: { areaM2?: number; lengthM?: number; volumeM3?: number }) => {
+  // Priority prevents lower-precedence metrics (e.g. ProjectedArea) from overwriting NetArea/NetSideArea.
+  const elementQuantities = new Map<
+    number,
+    {
+      areaM2?: number;
+      areaPrio?: number;
+      lengthM?: number;
+      lengthPrio?: number;
+      widthM?: number;
+      heightM?: number;
+      volumeM3?: number;
+      volumePrio?: number;
+    }
+  >();
+  const recordElementQto = (
+    elId: number,
+    patch: {
+      areaM2?: number;
+      areaPrio?: number;
+      lengthM?: number;
+      lengthPrio?: number;
+      widthM?: number;
+      heightM?: number;
+      volumeM3?: number;
+      volumePrio?: number;
+    },
+  ) => {
     const cur = elementQuantities.get(elId) ?? {};
-    if (patch.areaM2 !== undefined && patch.areaM2 > 0 && cur.areaM2 === undefined) cur.areaM2 = patch.areaM2;
-    if (patch.lengthM !== undefined && patch.lengthM > 0 && cur.lengthM === undefined) cur.lengthM = patch.lengthM;
-    if (patch.volumeM3 !== undefined && patch.volumeM3 > 0 && cur.volumeM3 === undefined) cur.volumeM3 = patch.volumeM3;
+    if (patch.areaM2 !== undefined && patch.areaM2 > 0) {
+      const p = patch.areaPrio ?? 1;
+      if (cur.areaM2 === undefined || p > (cur.areaPrio ?? -1)) {
+        cur.areaM2 = patch.areaM2;
+        cur.areaPrio = p;
+      }
+    }
+    if (patch.lengthM !== undefined && patch.lengthM > 0) {
+      const p = patch.lengthPrio ?? 1;
+      if (cur.lengthM === undefined || p > (cur.lengthPrio ?? -1)) {
+        cur.lengthM = patch.lengthM;
+        cur.lengthPrio = p;
+      }
+    }
+    if (patch.widthM !== undefined && patch.widthM > 0 && cur.widthM === undefined) cur.widthM = patch.widthM;
+    if (patch.heightM !== undefined && patch.heightM > 0 && cur.heightM === undefined) cur.heightM = patch.heightM;
+    if (patch.volumeM3 !== undefined && patch.volumeM3 > 0) {
+      const p = patch.volumePrio ?? 1;
+      if (cur.volumeM3 === undefined || p > (cur.volumePrio ?? -1)) {
+        cur.volumeM3 = patch.volumeM3;
+        cur.volumePrio = p;
+      }
+    }
     elementQuantities.set(elId, cur);
   };
   for (const ent of entities.values()) {
@@ -558,8 +635,13 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
     const propDef = get(ent.args[5]);
     if (!propDef) continue;
     let areaM2: number | undefined;
+    let areaPrio = -1;
     let lengthM: number | undefined;
+    let lengthPrio = -1;
+    let widthM: number | undefined;
+    let heightM: number | undefined;
     let volumeM3: number | undefined;
+    let volumePrio = -1;
     if (propDef.type === "IFCELEMENTQUANTITY") {
       const qList = asList(propDef.args[5]);
       for (const qRef of qList) {
@@ -570,18 +652,40 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
         if (!(val > 0)) continue;
         if (q.type === "IFCQUANTITYAREA") {
           const m2 = val * areaScaleToSqMeters;
-          if (qName.includes("net") || qName === "area" || qName.includes("projected") || areaM2 === undefined) {
+          const prio =
+            qName === "netarea" || qName === "netsidearea" || qName === "netfloorarea" || qName.includes("net")
+              ? 4
+              : qName === "area" || qName === "grossarea" || qName === "grosssidearea" || qName === "grossfloorarea"
+                ? 3
+                : qName.includes("projected")
+                  ? 2
+                  : qName.includes("crosssection") || qName.includes("outer")
+                    ? 1
+                    : 0;
+          if (prio > areaPrio) {
             areaM2 = m2;
+            areaPrio = prio;
           }
         } else if (q.type === "IFCQUANTITYLENGTH") {
-          if (qName === "length" || qName.includes("length") || qName === "perimeter") {
+          // Exclude 'perimeter' — Revit exports slab Perimeter in raw feet and door/window perimeter is not linear run length.
+          if (qName === "length" || qName === "netlength" || qName === "grosslength") {
             const m = val * lengthScaleToMeters;
-            if (qName === "length" || lengthM === undefined) lengthM = m;
+            const prio = qName === "length" || qName === "netlength" ? 3 : 2;
+            if (prio > lengthPrio) {
+              lengthM = m;
+              lengthPrio = prio;
+            }
+          } else if (qName === "width" && widthM === undefined) {
+            widthM = val * lengthScaleToMeters;
+          } else if (qName === "height" && heightM === undefined) {
+            heightM = val * lengthScaleToMeters;
           }
         } else if (q.type === "IFCQUANTITYVOLUME") {
           const m3 = val * volumeScaleToCuMeters;
-          if (qName.includes("net") || qName === "volume" || volumeM3 === undefined) {
+          const prio = qName.includes("net") ? 3 : qName === "volume" || qName.includes("gross") ? 2 : 1;
+          if (prio > volumePrio) {
             volumeM3 = m3;
+            volumePrio = prio;
           }
         }
       }
@@ -592,20 +696,47 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
         const pName = asStr(prop.args[0]).toLowerCase();
         const val = asNum(prop.args[2], 0);
         if (!(val > 0)) continue;
-        if ((pName === "area" || pName === "netarea" || pName === "grossarea" || pName === "netfloorarea") && areaM2 === undefined) {
+        if ((pName === "area" || pName === "netarea" || pName === "grossarea" || pName === "netfloorarea") && areaPrio < 2) {
           areaM2 = val * areaScaleToSqMeters;
-        } else if (pName === "length" && lengthM === undefined) {
+          areaPrio = 2;
+        } else if (pName === "length" && lengthPrio < 2) {
           lengthM = val * lengthScaleToMeters;
-        } else if ((pName === "volume" || pName === "netvolume") && volumeM3 === undefined) {
+          lengthPrio = 2;
+        } else if ((pName === "volume" || pName === "netvolume") && volumePrio < 2) {
           volumeM3 = val * volumeScaleToCuMeters;
+          volumePrio = 2;
         }
       }
     }
-    if (areaM2 !== undefined || lengthM !== undefined || volumeM3 !== undefined) {
+    if (areaM2 !== undefined || lengthM !== undefined || widthM !== undefined || heightM !== undefined || volumeM3 !== undefined) {
       for (const target of relTargets) {
         const tId = asRef(target);
-        if (tId !== null) recordElementQto(tId, { areaM2, lengthM, volumeM3 });
+        if (tId !== null) {
+          recordElementQto(tId, {
+            areaM2,
+            areaPrio: areaPrio >= 0 ? areaPrio : undefined,
+            lengthM,
+            lengthPrio: lengthPrio >= 0 ? lengthPrio : undefined,
+            widthM,
+            heightM,
+            volumeM3,
+            volumePrio: volumePrio >= 0 ? volumePrio : undefined,
+          });
+        }
       }
+    }
+  }
+
+  // Extract BIM Family / Type names via IFCRELDEFINESBYTYPE (e.g. Revit WallType, SlabType, ColumnType, DoorType)
+  const elementTypeName = new Map<number, string>();
+  for (const ent of entities.values()) {
+    if (ent.type !== "IFCRELDEFINESBYTYPE") continue;
+    const typeEnt = get(ent.args[5]);
+    const tName = typeEnt ? asStr(typeEnt.args[2]) : "";
+    if (!tName) continue;
+    for (const target of asList(ent.args[4])) {
+      const tId = asRef(target);
+      if (tId !== null) elementTypeName.set(tId, tName);
     }
   }
 
@@ -662,8 +793,9 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
       if (kids.length) aggregateChildren.set(parentId, [...(aggregateChildren.get(parentId) ?? []), ...kids]);
     }
   }
-  // Propagate storey from host wall -> opening -> door/window (IFCRELVOIDSELEMENT + IFCRELFILLSELEMENT)
+  // Propagate storey AND host wall link from host wall -> opening -> door/window (IFCRELVOIDSELEMENT + IFCRELFILLSELEMENT)
   const openingHost = new Map<number, number>();
+  const fillingHost = new Map<number, number>();
   for (const ent of entities.values()) {
     if (ent.type === "IFCRELVOIDSELEMENT") {
       const hostId = asRef(ent.args[4]);
@@ -675,10 +807,15 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
     if (ent.type === "IFCRELFILLSELEMENT") {
       const openingId = asRef(ent.args[4]);
       const fillingId = asRef(ent.args[5]);
-      if (openingId !== null && fillingId !== null && !elementStorey.has(fillingId)) {
+      if (openingId !== null && fillingId !== null) {
         const hostId = openingHost.get(openingId);
-        const hostStorey = hostId !== undefined ? elementStorey.get(hostId) : undefined;
-        if (hostStorey !== undefined) elementStorey.set(fillingId, hostStorey);
+        if (hostId !== null && hostId !== undefined) {
+          fillingHost.set(fillingId, hostId);
+          if (!elementStorey.has(fillingId)) {
+            const hostStorey = elementStorey.get(hostId);
+            if (hostStorey !== undefined) elementStorey.set(fillingId, hostStorey);
+          }
+        }
       }
     }
   }
@@ -741,6 +878,19 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
     }
     return matIdentity();
   };
+
+  // Populate world Z elevation (including IfcSite / IfcBuilding shared-coordinate datum) for each storey.
+  for (const [sid, summary] of storeyInfo.entries()) {
+    const sEnt = entities.get(sid);
+    if (!sEnt) continue;
+    const placeEnt = get(sEnt.args[5]);
+    if (placeEnt) {
+      const worldMat = readPlacement(placeEnt);
+      summary.worldElevationMm = Math.round(worldMat[14]! * lengthScaleToMeters * 1000);
+    } else {
+      summary.worldElevationMm = summary.elevationMm;
+    }
+  }
 
   const readCurvePoints2D = (ent: StepEntity | undefined): Array<[number, number]> => {
     if (!ent) return [];
@@ -835,8 +985,15 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
       if (worldPts.length === 3) {
         indices.push(baseIndex, baseIndex + 1, baseIndex + 2);
       } else {
-        const tris = triangulate2D(projectFaceTo2D(worldPts));
-        for (const t of tris) indices.push(baseIndex + t);
+        const { pts2D, flipWinding } = projectFaceTo2DWithOrientation(worldPts);
+        const tris = triangulate2D(pts2D);
+        for (let i = 0; i < tris.length; i += 3) {
+          if (flipWinding) {
+            indices.push(baseIndex + tris[i]!, baseIndex + tris[i + 2]!, baseIndex + tris[i + 1]!);
+          } else {
+            indices.push(baseIndex + tris[i]!, baseIndex + tris[i + 1]!, baseIndex + tris[i + 2]!);
+          }
+        }
       }
     };
 
@@ -1012,7 +1169,24 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
   let excludedProxyAndOtherCount = 0;
 
   const classMap = new Map<string, IfcClassQuantityRow>();
+  const typeMap = new Map<string, IfcTypeQuantityRow>();
   const catMap = new Map<string, { category: string; count: number; lengthM: number; areaM2: number; surfaceAreaM2: number; volumeM3: number }>();
+
+  const LINEAR_TAKEOFF_TYPES = new Set<string>([
+    "IFCWALL",
+    "IFCWALLSTANDARDCASE",
+    "IFCWALLELEMENTEDCASE",
+    "IFCCURTAINWALL",
+    "IFCCOLUMN",
+    "IFCCOLUMNSTANDARDCASE",
+    "IFCBEAM",
+    "IFCBEAMSTANDARDCASE",
+    "IFCMEMBER",
+    "IFCMEMBERSTANDARDCASE",
+    "IFCRAILING",
+    "IFCPIPESEGMENT",
+    "IFCFLOWSEGMENT",
+  ]);
 
   const collectGeometryForEntity = (targetEnt: StepEntity, positions: number[], indices: number[]) => {
     const worldMat = readPlacement(get(targetEnt.args[5]));
@@ -1053,11 +1227,12 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
       continue;
     }
     if (absorbedChildIds.has(ent.id)) continue;
-    const meta = CATEGORY_MAP[ent.type];
-    if (!meta) continue;
+    const baseMeta = CATEGORY_MAP[ent.type];
+    if (!baseMeta) continue;
 
     const globalId = asStr(ent.args[0]) || `ifc-${ent.id}`;
     const name = asStr(ent.args[2]) || `${ent.type.replace(/^IFC/, "")} #${ent.id}`;
+    const typeName = stripRevitElementSuffix(name) || elementTypeName.get(ent.id) || baseMeta.ifcClass;
     const positions: number[] = [];
     const indices: number[] = [];
     collectGeometryForEntity(ent, positions, indices);
@@ -1092,6 +1267,7 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
     let upwardAreaM2 = 0;
     let verticalAreaM2 = 0;
     let signedVol6 = 0;
+    let upNx = 0, upNy = 0, upNz = 0;
     const min: Vec3 = [Infinity, Infinity, Infinity];
     const max: Vec3 = [-Infinity, -Infinity, -Infinity];
 
@@ -1110,11 +1286,17 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
         if (max[axis]! > globalMax[axis]!) globalMax[axis] = max[axis]!;
       }
 
+      // Compute signed volume relative to the part's own bounding-box centroid so shared survey coordinates
+      // (100+ m from origin) never amplify open/flipped triangles into multi-thousand m³ errors.
+      const cx0 = (min[0] + max[0]) * 0.5;
+      const cy0 = (min[1] + max[1]) * 0.5;
+      const cz0 = (min[2] + max[2]) * 0.5;
+
       for (let i = 0; i < indices.length; i += 3) {
         const i0 = indices[i]! * 3, i1 = indices[i + 1]! * 3, i2 = indices[i + 2]! * 3;
-        const ax = positions[i0]!, ay = positions[i0 + 1]!, az = positions[i0 + 2]!;
-        const bx = positions[i1]!, by = positions[i1 + 1]!, bz = positions[i1 + 2]!;
-        const cx = positions[i2]!, cy = positions[i2 + 1]!, cz = positions[i2 + 2]!;
+        const ax = positions[i0]! - cx0, ay = positions[i0 + 1]! - cy0, az = positions[i0 + 2]! - cz0;
+        const bx = positions[i1]! - cx0, by = positions[i1 + 1]! - cy0, bz = positions[i1 + 2]! - cz0;
+        const cx = positions[i2]! - cx0, cy = positions[i2 + 1]! - cy0, cz = positions[i2 + 2]! - cz0;
         const ux = bx - ax, uy = by - ay, uz = bz - az;
         const vx = cx - ax, vy = cy - ay, vz = cz - az;
         const nx = uy * vz - uz * vy;
@@ -1125,8 +1307,14 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
         surfaceAreaM2 += triArea;
         if (mag > 1e-12) {
           const nyNorm = ny / mag;
-          if (nyNorm > 0.25) upwardAreaM2 += triArea;
-          else if (Math.abs(nyNorm) < 0.25) verticalAreaM2 += triArea;
+          if (nyNorm > 0.25) {
+            upwardAreaM2 += triArea;
+            upNx += (nx / mag) * triArea;
+            upNy += nyNorm * triArea;
+            upNz += (nz / mag) * triArea;
+          } else if (Math.abs(nyNorm) < 0.25) {
+            verticalAreaM2 += triArea;
+          }
         }
         signedVol6 += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
       }
@@ -1138,11 +1326,45 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
     const spanY = hasMesh ? Math.abs(max[1] - min[1]) : 0;
     const spanZ = hasMesh ? Math.abs(max[2] - min[2]) : 0;
     const horizLengthM = Math.max(spanX, spanZ);
+    const bboxVol = spanX * spanY * spanZ;
 
-    // Determine architectural takeoff area, length and volume (preferring explicit IFC ElementQuantity over mesh fallbacks)
+    // Smart Revit LT sub-classification for IfcSlab pier footings and topography site pads:
+    // - Revit LT models concrete pier footings as Floor:PIER (IfcSlab) because LT lacks structural footing categories.
+    // - Revit site topography cuts export as Pad:Pad 1 (10 mm IfcSlab) — keep visible in its own Site Pads row so
+    //   structural floor & decking m² totals are never distorted by site earthworks cuts.
+    let meta = baseMeta;
+    if (ent.type.startsWith("IFCSLAB")) {
+      const predefined = asStr(ent.args[8]).toUpperCase();
+      const approxArea = qto?.areaM2 ?? spanX * spanZ;
+      const isPierFooting =
+        predefined === "BASESLAB" ||
+        (/\b(pier|pad\s*footing|stump|footing)\b/i.test(typeName) && approxArea < 4 && spanY >= 0.25);
+      const isSitePad = /^pad\s*:/i.test(typeName) || (/^pad\b/i.test(name) && spanY <= 0.05);
+      if (isPierFooting) {
+        meta = { category: "Footings & Foundations", ifcClass: "IfcFooting", color: "#73706a" };
+      } else if (isSitePad) {
+        meta = { category: "Site Pads (Earthworks)", ifcClass: "IfcSlab (Site Pad)", color: "#b5aa98" };
+      }
+    }
+
+    // Determine architectural takeoff area, length, opening dimensions, and guarded volume
     let takeoffAreaM2 = qto?.areaM2 ?? 0;
-    let lengthM = qto?.lengthM ?? 0;
-    let volumeM3 = qto?.volumeM3 ?? (hasMesh ? Math.abs(signedVol6) / 6 : 0);
+    let lengthM = LINEAR_TAKEOFF_TYPES.has(ent.type) ? (qto?.lengthM ?? 0) : 0;
+    let widthM = qto?.widthM;
+    let heightM = qto?.heightM;
+
+    const rawMeshVol = hasMesh ? Math.abs(signedVol6) / 6 : 0;
+    const isAssemblyWithoutBulkVol =
+      ent.type.startsWith("IFCDOOR") || ent.type.startsWith("IFCWINDOW") || ent.type === "IFCRAILING";
+    let volumeM3 =
+      qto?.volumeM3 ??
+      (hasMesh && bboxVol > 0
+        ? isAssemblyWithoutBulkVol
+          ? rawMeshVol <= bboxVol * 1.05
+            ? rawMeshVol
+            : 0
+          : Math.min(rawMeshVol, bboxVol)
+        : 0);
 
     if (ent.type.startsWith("IFCSLAB") || ent.type === "IFCROOF") {
       if (takeoffAreaM2 <= 0 && hasMesh) {
@@ -1156,17 +1378,43 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
     } else if (ent.type.startsWith("IFCDOOR") || ent.type.startsWith("IFCWINDOW")) {
       const overallH = asNum(ent.args[8], 0) * lengthScaleToMeters;
       const overallW = asNum(ent.args[9], 0) * lengthScaleToMeters;
+      if (!widthM || widthM <= 0) widthM = overallW > 0 ? overallW : horizLengthM;
+      if (!heightM || heightM <= 0) heightM = overallH > 0 ? overallH : spanY;
       if (takeoffAreaM2 <= 0) {
-        if (overallW > 0 && overallH > 0) takeoffAreaM2 = overallW * overallH;
+        if (widthM > 0 && heightM > 0) takeoffAreaM2 = widthM * heightM;
         else if (hasMesh) takeoffAreaM2 = horizLengthM * spanY;
       }
-      if (lengthM <= 0) lengthM = overallW > 0 ? overallW : horizLengthM;
+    } else if (ent.type.startsWith("IFCCOLUMN")) {
+      if (lengthM <= 0 && hasMesh) lengthM = spanY;
+      if (takeoffAreaM2 <= 0 && hasMesh) takeoffAreaM2 = spanX * spanZ;
     } else if (ent.type === "IFCRAILING" || ent.type.startsWith("IFCBEAM") || ent.type.startsWith("IFCMEMBER") || ent.type === "IFCPIPESEGMENT") {
       if (lengthM <= 0 && hasMesh) lengthM = Math.hypot(spanX, spanZ);
       if (takeoffAreaM2 <= 0 && hasMesh) takeoffAreaM2 = surfaceAreaM2;
     } else if (takeoffAreaM2 <= 0 && hasMesh) {
       takeoffAreaM2 = surfaceAreaM2;
     }
+
+    // Detect roof pitch & uphill vector from upward faces (e.g. 5.0° monopitch skillion roof)
+    let roofPitchDeg: number | undefined;
+    let roofUphillDir: [number, number] | undefined;
+    if (ent.type === "IFCROOF" && upwardAreaM2 > 0.01) {
+      const upMag = Math.hypot(upNx, upNy, upNz);
+      if (upMag > 1e-6) {
+        const nyAvg = Math.min(1, Math.max(0, upNy / upMag));
+        const pitch = Math.acos(nyAvg) * (180 / Math.PI);
+        if (pitch >= 0.5 && pitch <= 75) {
+          roofPitchDeg = Math.round(pitch * 10) / 10;
+          const ux = -upNx / upMag;
+          const uz = -upNz / upMag;
+          const uLen = Math.hypot(ux, uz);
+          if (uLen > 1e-4) roofUphillDir = [ux / uLen, uz / uLen];
+        }
+      }
+    }
+
+    const hostEntId = fillingHost.get(ent.id);
+    const hostEnt = hostEntId !== undefined ? entities.get(hostEntId) : undefined;
+    const hostGlobalId = hostEnt ? asStr(hostEnt.args[0]) || `ifc-${hostEnt.id}` : undefined;
 
     const storeyRef = elementStorey.get(ent.id);
     const storeyEntry = storeyRef !== undefined ? storeyInfo.get(storeyRef) : undefined;
@@ -1182,7 +1430,9 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
         id: `ifc-${ent.id}`,
         globalId,
         ifcType: ent.type,
+        typeName,
         category: meta.category,
+        ifcClass: meta.ifcClass,
         name,
         storey: storeyEntry?.name ?? "Unassigned Level",
         color: meta.color,
@@ -1190,13 +1440,18 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
         indices,
         takeoffAreaM2: roundedTakeoffArea,
         lengthM: roundedLength,
+        ...(widthM !== undefined && widthM > 0 ? { widthM: Math.round(widthM * 1000) / 1000 } : {}),
+        ...(heightM !== undefined && heightM > 0 ? { heightM: Math.round(heightM * 1000) / 1000 } : {}),
+        ...(hostGlobalId ? { hostGlobalId } : {}),
+        ...(roofPitchDeg !== undefined ? { roofPitchDeg } : {}),
+        ...(roofUphillDir ? { roofUphillDir } : {}),
         surfaceAreaM2: roundedSurfaceArea,
         volumeM3: roundedVol,
         bounds: { min, max },
       });
     }
 
-    // Aggregate into class quantities and category summary (building elements only — 0 furniture/proxies).
+    // Aggregate into class quantities, Revit type/assembly breakdown, and category summary (building elements only — 0 furniture/proxies).
     const clsRow = classMap.get(meta.ifcClass) ?? {
       ifcClass: meta.ifcClass,
       category: meta.category,
@@ -1207,11 +1462,27 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
       volumeM3: 0,
     };
     clsRow.count++;
-    clsRow.lengthM += takeoffAreaM2 >= 0 ? lengthM : 0;
+    clsRow.lengthM += lengthM;
     clsRow.areaM2 += takeoffAreaM2;
     clsRow.surfaceAreaM2 += surfaceAreaM2;
     clsRow.volumeM3 += volumeM3;
     classMap.set(meta.ifcClass, clsRow);
+
+    const typeKey = `${meta.ifcClass}::${typeName}`;
+    const typeRow = typeMap.get(typeKey) ?? {
+      typeName,
+      ifcClass: meta.ifcClass,
+      category: meta.category,
+      count: 0,
+      lengthM: 0,
+      areaM2: 0,
+      volumeM3: 0,
+    };
+    typeRow.count++;
+    typeRow.lengthM += lengthM;
+    typeRow.areaM2 += takeoffAreaM2;
+    typeRow.volumeM3 += volumeM3;
+    typeMap.set(typeKey, typeRow);
 
     const catRow = catMap.get(meta.category) ?? {
       category: meta.category,
@@ -1252,6 +1523,15 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
       volumeM3: round2(c.volumeM3),
     }))
     .sort((a, b) => b.areaM2 - a.areaM2 || b.count - a.count);
+
+  const typeQuantities = [...typeMap.values()]
+    .map((t) => ({
+      ...t,
+      lengthM: round2(t.lengthM),
+      areaM2: round2(t.areaM2),
+      volumeM3: round2(t.volumeM3),
+    }))
+    .sort((a, b) => b.areaM2 - a.areaM2 || b.lengthM - a.lengthM || b.count - a.count);
 
   const categorySummary = [...catMap.values()]
     .map((c) => ({
@@ -1299,6 +1579,7 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
     bounds,
     categorySummary,
     classQuantities,
+    typeQuantities,
     elementCounts,
     excludedNonBuilding: {
       total: excludedTotal,
@@ -1334,32 +1615,80 @@ export function formatIfcImportSummary(parsed: ParsedIfcModel, fileName?: string
   return `${fileName ? `Imported ${fileName} ` : ""}(${parsed.schema}): ${parts.join(", ")}${exNote}.`;
 }
 
-/** Convert parsed IFC storeys, walls, slabs, and roofs into an editable X-Ray ArchitectProject. */
+function classifyImportedOpeningType(
+  kind: "door" | "window",
+  name: string,
+): NonNullable<ArchitectProject["openings"][number]["openingType"]> {
+  if (kind === "door") {
+    if (/cavity\s*slider/i.test(name)) return "cavity-slider";
+    if (/stacker|fssssf|fssf/i.test(name)) return "stacker";
+    if (/slider|sliding|robe|_sd_/i.test(name)) return "sliding";
+    if (/bifold/i.test(name)) return "bifold";
+    if (/garage/i.test(name)) return "garage-sectional";
+    if (/double/i.test(name)) return "double";
+    return "hinged";
+  }
+  if (/awning|\baw_/i.test(name)) return "awning";
+  if (/fixed/i.test(name)) return "fixed";
+  if (/louvre|louver/i.test(name)) return "louvre";
+  if (/casement/i.test(name)) return "casement";
+  if (/bifold/i.test(name)) return "bifold-window";
+  return "sliding-window";
+}
+
+/** Convert parsed IFC storeys, walls, openings, skylights, columns, railings, slabs, and roofs into an editable X-Ray ArchitectProject. */
 export function ifcToArchitectProject(parsed: ParsedIfcModel, projectId: string): ArchitectProject {
   const project = emptyProject(projectId);
   project.name = parsed.projectName || "Imported IFC Project";
 
   const levelByName = new Map<string, string>();
+  const storeyWorldElevByName = new Map<string, number>();
   if (parsed.storeys.length > 0) {
     project.levels = parsed.storeys.map((s, idx) => {
       const nextElev = parsed.storeys[idx + 1]?.elevationMm;
       const height = nextElev && nextElev > s.elevationMm ? Math.min(12000, Math.max(1800, nextElev - s.elevationMm)) : 2700;
       const id = uuid();
       levelByName.set(s.name, id);
+      storeyWorldElevByName.set(s.name, s.worldElevationMm ?? s.elevationMm);
       return { id, name: s.name, elevation: s.elevationMm, height };
     });
   }
   const defaultLevelId = project.levels[0]!.id;
+  const defaultWorldElev = parsed.storeys[0]?.worldElevationMm ?? parsed.storeys[0]?.elevationMm ?? 0;
+
+  // Normalize shared survey coordinates (e.g. (-45 m, +110 m)) into a clean local CAD origin near (1000, 1000) mm
+  // while leaving small local-origin models untouched.
+  let shiftX = 0;
+  let shiftY = 0;
+  const anchorParts = parsed.parts.filter(
+    (p) => p.ifcType.startsWith("IFCWALL") || p.ifcType === "IFCROOF" || (p.ifcType.startsWith("IFCSLAB") && p.ifcClass === "IfcSlab"),
+  );
+  if (anchorParts.length > 0) {
+    let rawMinX = Infinity;
+    let rawMinY = Infinity;
+    for (const p of anchorParts) {
+      rawMinX = Math.min(rawMinX, p.bounds.min[0] * 1000);
+      rawMinY = Math.min(rawMinY, p.bounds.min[2] * 1000);
+    }
+    if (Number.isFinite(rawMinX) && Number.isFinite(rawMinY) && (Math.abs(rawMinX) > 20000 || Math.abs(rawMinY) > 20000)) {
+      shiftX = 1000 - rawMinX;
+      shiftY = 1000 - rawMinY;
+    }
+  }
 
   const round1 = (v: number) => Math.round(v * 10) / 10;
+  const wallByGlobalId = new Map<string, ArchitectProject["walls"][number]>();
+  const hasRoof = parsed.parts.some((p) => p.ifcType === "IFCROOF");
 
+  // Pass 1: Walls, Slabs, Roofs, Columns, Balustrades
   for (const part of parsed.parts) {
     const levelId = levelByName.get(part.storey) ?? defaultLevelId;
-    // Three.js (x, y, z) -> Plan (x_mm, z_mm) because toThreeMeters mapped (x, y, z) -> (x, z, -y), so plan Y = z_three
-    const minX = round1(part.bounds.min[0] * 1000);
-    const maxX = round1(part.bounds.max[0] * 1000);
-    const minY = round1(part.bounds.min[2] * 1000);
-    const maxY = round1(part.bounds.max[2] * 1000);
+    const storeyWorldElev = storeyWorldElevByName.get(part.storey) ?? defaultWorldElev;
+    // Three.js (x, y, z) -> Plan (x_mm, z_mm) because toThreeMeters mapped (x, y, z) -> (x, z, -y)
+    const minX = round1(part.bounds.min[0] * 1000 + shiftX);
+    const maxX = round1(part.bounds.max[0] * 1000 + shiftX);
+    const minY = round1(part.bounds.min[2] * 1000 + shiftY);
+    const maxY = round1(part.bounds.max[2] * 1000 + shiftY);
     const minZ = round1(part.bounds.min[1] * 1000);
     const maxZ = round1(part.bounds.max[1] * 1000);
     const dx = Math.abs(maxX - minX);
@@ -1376,7 +1705,7 @@ export function ifcToArchitectProject(parsed: ParsedIfcModel, projectId: string)
       const layers: Layer[] = [
         {
           id: uuid(),
-          name: "IFC Imported Wall",
+          name: (part.typeName || "IFC Imported Wall").slice(0, 120),
           thickness,
           kind: "solid",
           hatch: thickness >= 200 ? "brick" : "timber",
@@ -1390,15 +1719,28 @@ export function ifcToArchitectProject(parsed: ParsedIfcModel, projectId: string)
       const wall = newWall(project, levelId, a, b, layers);
       wall.name = part.name.slice(0, 120) || wall.name;
       wall.height = Math.min(20000, Math.max(300, round1(dz)));
+      if (hasRoof && /ext|scyon|clad|brick|block|facade/i.test(part.typeName)) {
+        wall.attachTopToRoof = true;
+      }
       project.walls.push(wall);
+      wallByGlobalId.set(part.globalId, wall);
     } else if (part.ifcType.startsWith("IFCSLAB") && dx >= 200 && dy >= 200) {
-      const levelElev = project.levels.find((l) => l.id === levelId)?.elevation ?? 0;
+      // Skip thin Revit topography-cutting site pads (Pad:Pad 1) from Architect CAD floor slabs
+      if (part.ifcClass === "IfcSlab (Site Pad)") continue;
       const pts: Point[] = [
         [minX, minY],
         [maxX, minY],
         [maxX, maxY],
         [minX, maxY],
       ];
+      const slabType: ArchitectProject["slabs"][number]["slabType"] = /deck/i.test(part.typeName)
+        ? "timber-deck"
+        : /timber|wood/i.test(part.typeName)
+          ? "timber-floor"
+          : /tile|pave/i.test(part.typeName)
+            ? "paving"
+            : "concrete";
+      const relOffset = round1(maxZ - storeyWorldElev);
       project.slabs.push({
         id: uuid(),
         revision: 1,
@@ -1406,24 +1748,49 @@ export function ifcToArchitectProject(parsed: ParsedIfcModel, projectId: string)
         name: (part.name || "IFC Slab").slice(0, 120),
         points: pts,
         thickness: Math.min(2000, Math.max(50, Math.round(dz))),
-        offset: round1(maxZ - levelElev),
-        material: "IFC Imported Concrete",
+        offset: Math.max(-25000, Math.min(25000, relOffset)),
+        material: (part.typeName || "IFC Slab").slice(0, 100),
+        slabType,
       });
     } else if (part.ifcType === "IFCROOF" && dx >= 400 && dy >= 400) {
-      const levelElev = project.levels.find((l) => l.id === levelId)?.elevation ?? 0;
       const pts: Point[] = [
         [minX, minY],
         [maxX, minY],
         [maxX, maxY],
         [minX, maxY],
       ];
+      const relOffset = round1(minZ - storeyWorldElev);
+      // Use detected monopitch / skillion roof slope & uphill direction when available (e.g. 5° skillion)
+      let edges = pts.map(() => ({ pitch: 15, gable: false }));
+      if (part.roofPitchDeg !== undefined && part.roofPitchDeg >= 1 && part.roofPitchDeg <= 65 && part.roofUphillDir) {
+        const [ux, uy] = part.roofUphillDir;
+        // Edge inward normals for CCW rectangle [minX,minY]->[maxX,minY]->[maxX,maxY]->[minX,maxY]
+        const inwardNormals: Array<[number, number]> = [
+          [0, 1],
+          [-1, 0],
+          [0, -1],
+          [1, 0],
+        ];
+        let lowEaveEdge = 0;
+        let bestDot = -Infinity;
+        for (let i = 0; i < 4; i++) {
+          const d = inwardNormals[i]![0] * ux + inwardNormals[i]![1] * uy;
+          if (d > bestDot) {
+            bestDot = d;
+            lowEaveEdge = i;
+          }
+        }
+        edges = inwardNormals.map((_, i) =>
+          i === lowEaveEdge ? { pitch: part.roofPitchDeg!, gable: false } : { pitch: 0, gable: true },
+        );
+      }
       project.roofs.push({
         id: uuid(),
         revision: 1,
         levelId,
         name: (part.name || "IFC Roof").slice(0, 120),
         points: pts,
-        offset: Math.max(0, round1(minZ - levelElev)),
+        offset: Math.max(-5000, Math.min(25000, relOffset)),
         eaves: 0,
         fasciaHeight: 140,
         fasciaThickness: 20,
@@ -1431,9 +1798,189 @@ export function ifcToArchitectProject(parsed: ParsedIfcModel, projectId: string)
         gutterWidth: 125,
         gutterDepth: 90,
         gutterThickness: 1.2,
-        edges: pts.map(() => ({ pitch: 15, gable: false })),
+        edges,
+      });
+    } else if (part.ifcType.startsWith("IFCCOLUMN") && dz >= 200) {
+      const midX = round1((minX + maxX) / 2);
+      const midY = round1((minY + maxY) / 2);
+      const colW = Math.min(3000, Math.max(40, Math.round(dx || 90)));
+      const colD = Math.min(3000, Math.max(40, Math.round(dy || 90)));
+      const shape: NonNullable<ArchitectProject["columns"]>[number]["shape"] = /round|circular|pipe/i.test(part.typeName)
+        ? "round"
+        : /shs|rhs|steel|89x89|90x90/i.test(part.typeName)
+          ? "steel-shs"
+          : "square";
+      (project.columns ??= []).push({
+        id: uuid(),
+        revision: 1,
+        levelId,
+        name: (part.name || "IFC Column").slice(0, 120),
+        center: [midX, midY],
+        shape,
+        widthMm: colW,
+        depthMm: colD,
+        heightMm: Math.min(30000, Math.max(300, Math.round(dz))),
+        material: (part.typeName || `${colW}×${colD} Column`).slice(0, 100),
+      });
+    } else if (part.ifcType === "IFCRAILING" && Math.max(dx, dy) >= 300) {
+      const alongX = dx >= dy;
+      const midX = round1((minX + maxX) / 2);
+      const midY = round1((minY + maxY) / 2);
+      const a: Point = alongX ? [minX, midY] : [midX, minY];
+      const b: Point = alongX ? [maxX, midY] : [midX, maxY];
+      const style: NonNullable<ArchitectProject["balustrades"]>[number]["style"] = /wire/i.test(part.typeName)
+        ? "wire"
+        : /glass/i.test(part.typeName)
+          ? "glass"
+          : /solid/i.test(part.typeName)
+            ? "solid"
+            : "baluster";
+      (project.balustrades ??= []).push({
+        id: uuid(),
+        revision: 1,
+        levelId,
+        name: (part.name || "IFC Railing").slice(0, 120),
+        a,
+        b,
+        heightMm: Math.min(3000, Math.max(500, Math.round(dz || 1000))),
+        style,
       });
     }
+  }
+
+  // Pass 2: Wall-hosted Doors & Windows + Roof-mounted Skylights
+  let doorSeq = 1;
+  let winSeq = 1;
+  let skySeq = 1;
+  const primaryRoofId = project.roofs[0]?.id;
+
+  for (const part of parsed.parts) {
+    if (!part.ifcType.startsWith("IFCDOOR") && !part.ifcType.startsWith("IFCWINDOW")) continue;
+    const isDoor = part.ifcType.startsWith("IFCDOOR");
+    const levelId = levelByName.get(part.storey) ?? defaultLevelId;
+    const storeyWorldElev = storeyWorldElevByName.get(part.storey) ?? defaultWorldElev;
+    const minX = round1(part.bounds.min[0] * 1000 + shiftX);
+    const maxX = round1(part.bounds.max[0] * 1000 + shiftX);
+    const minY = round1(part.bounds.min[2] * 1000 + shiftY);
+    const maxY = round1(part.bounds.max[2] * 1000 + shiftY);
+    const minZ = round1(part.bounds.min[1] * 1000);
+    const maxZ = round1(part.bounds.max[1] * 1000);
+    const dx = Math.abs(maxX - minX);
+    const dy = Math.abs(maxY - minY);
+    const dz = Math.max(100, Math.abs(maxZ - minZ));
+    const midX = round1((minX + maxX) / 2);
+    const midY = round1((minY + maxY) / 2);
+
+    // Roof-mounted skylights (e.g. VELUX deck-mounted window with no host wall) -> project.skylights
+    if (!isDoor && !part.hostGlobalId && /velux|skylight|roof\s*window/i.test(part.name)) {
+      (project.skylights ??= []).push({
+        id: uuid(),
+        revision: 1,
+        levelId,
+        ...(primaryRoofId ? { roofId: primaryRoofId } : {}),
+        tag: `SK${String(skySeq++).padStart(2, "0")}`,
+        kind: "skylight-pitched",
+        center: [midX, midY],
+        width: Math.max(300, Math.round((part.widthM ? part.widthM * 1000 : dx) || 800)),
+        length: Math.max(300, Math.round((part.heightM ? part.heightM * 1000 : dy) || 1000)),
+        angleDeg: 0,
+        operable: false,
+      });
+      continue;
+    }
+
+    // Resolve host wall (exact IFCRELFILLSELEMENT -> IFCRELVOIDSELEMENT link, or nearest wall fallback)
+    let hostWall = part.hostGlobalId ? wallByGlobalId.get(part.hostGlobalId) : undefined;
+    if (!hostWall) {
+      let bestDist = 450;
+      for (const w of project.walls) {
+        if (w.levelId !== levelId) continue;
+        const abx = w.b[0] - w.a[0];
+        const aby = w.b[1] - w.a[1];
+        const len2 = abx * abx + aby * aby;
+        if (len2 < 1) continue;
+        const t = Math.max(0, Math.min(1, ((midX - w.a[0]) * abx + (midY - w.a[1]) * aby) / len2));
+        const px = w.a[0] + abx * t;
+        const py = w.a[1] + aby * t;
+        const d = Math.hypot(midX - px, midY - py);
+        if (d < bestDist) {
+          bestDist = d;
+          hostWall = w;
+        }
+      }
+    }
+    if (!hostWall) continue;
+
+    const abx = hostWall.b[0] - hostWall.a[0];
+    const aby = hostWall.b[1] - hostWall.a[1];
+    const wallLen = Math.hypot(abx, aby);
+    if (wallLen < 350) continue;
+
+    const rawW = Math.round((part.widthM && part.widthM > 0.2 ? part.widthM * 1000 : Math.max(dx, dy)) || (isDoor ? 820 : 1200));
+    const width = Math.min(Math.max(250, rawW), Math.max(250, Math.floor(wallLen - 20)));
+    const projDist = ((midX - hostWall.a[0]) * abx + (midY - hostWall.a[1]) * aby) / wallLen;
+    const minCenter = width / 2 + 10;
+    const maxCenter = wallLen - width / 2 - 10;
+    if (maxCenter < minCenter) continue;
+    let offset = round1(Math.max(minCenter, Math.min(maxCenter, projDist)));
+
+    const rawH = Math.round((part.heightM && part.heightM > 0.2 ? part.heightM * 1000 : dz) || (isDoor ? 2040 : 1200));
+    const rawSill = isDoor ? 0 : Math.max(0, Math.round(minZ - storeyWorldElev));
+    const maxAvailH = Math.max(200, Math.floor(hostWall.height - 20));
+    const height = Math.min(Math.max(200, rawH), maxAvailH);
+    const sill = isDoor ? 0 : Math.max(0, Math.min(Math.floor(hostWall.height - height - 10), rawSill));
+
+    // Guard against hosted openings overlapping on the same wall
+    const sameWall = project.openings.filter((o) => o.wallId === hostWall!.id);
+    const overlapsExisting = (candOffset: number) =>
+      sameWall.some(
+        (other) =>
+          Math.abs(other.offset - candOffset) < (other.width + width) / 2 + 1 &&
+          other.sill < sill + height - 0.001 &&
+          sill < other.sill + other.height - 0.001,
+      );
+    if (overlapsExisting(offset)) {
+      // Try shifting just past the nearest overlapping opening before skipping
+      let resolved = false;
+      for (const other of sameWall) {
+        const rightCand = round1(other.offset + (other.width + width) / 2 + 20);
+        if (rightCand >= minCenter && rightCand <= maxCenter && !overlapsExisting(rightCand)) {
+          offset = rightCand;
+          resolved = true;
+          break;
+        }
+        const leftCand = round1(other.offset - (other.width + width) / 2 - 20);
+        if (leftCand >= minCenter && leftCand <= maxCenter && !overlapsExisting(leftCand)) {
+          offset = leftCand;
+          resolved = true;
+          break;
+        }
+      }
+      if (!resolved) continue;
+    }
+
+    const kind = isDoor ? "door" : "window";
+    let openingType = classifyImportedOpeningType(kind, part.name);
+    if (kind === "door" && openingType === "hinged" && width > 1200) {
+      openingType = "double";
+    }
+    const tag = isDoor ? `D${String(doorSeq++).padStart(2, "0")}` : `W${String(winSeq++).padStart(2, "0")}`;
+
+    project.openings.push({
+      id: uuid(),
+      revision: 1,
+      wallId: hostWall.id,
+      tag,
+      kind,
+      openingType,
+      glazed: !isDoor || /stacker|sliding|sd_|glass|glazed/i.test(part.name),
+      offset,
+      width,
+      height,
+      sill,
+      hinge: "left",
+      swing: "in",
+    });
   }
 
   return validateProject(project);

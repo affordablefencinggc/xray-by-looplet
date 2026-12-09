@@ -42,6 +42,7 @@ export function UniversalModelImportPanel() {
   const controlsRef = useRef<OrbitControls | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
+  const modelGroupRef = useRef<THREE.Group | null>(null);
   const modelCenterRef = useRef<THREE.Vector3>(new THREE.Vector3());
   const modelRadiusRef = useRef<number>(10);
 
@@ -120,6 +121,7 @@ export function UniversalModelImportPanel() {
     scene.add(hemi, sun, fill);
 
     const modelGroup = loaded.root.clone(true);
+    modelGroupRef.current = modelGroup;
     scene.add(modelGroup);
 
     const box = new THREE.Box3().setFromObject(modelGroup);
@@ -143,32 +145,6 @@ export function UniversalModelImportPanel() {
     controls.enableDamping = true;
     controls.update();
     controlsRef.current = controls;
-
-    // Apply style + storey filter
-    const applyVisuals = () => {
-      modelGroup.traverse((obj) => {
-        if (obj instanceof THREE.Mesh) {
-          const storey = obj.userData?.storey as string | undefined;
-          obj.visible = selectedStorey === "all" || !storey || storey === selectedStorey;
-          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-          for (const mat of mats) {
-            if ("wireframe" in mat) (mat as THREE.MeshStandardMaterial).wireframe = style === "wireframe";
-            if (style === "xray") {
-              mat.transparent = true;
-              mat.opacity = 0.28;
-              mat.depthWrite = false;
-            } else {
-              const isGlass = obj.userData?.category === "Windows" || obj.userData?.category === "Curtain Walls";
-              mat.transparent = isGlass;
-              mat.opacity = isGlass ? 0.42 : 1;
-              mat.depthWrite = !isGlass;
-            }
-            mat.needsUpdate = true;
-          }
-        }
-      });
-    };
-    applyVisuals();
 
     // Raycast click-to-inspect
     const raycaster = new THREE.Raycaster();
@@ -222,9 +198,37 @@ export function UniversalModelImportPanel() {
       ro.disconnect();
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
+      modelGroupRef.current = null;
       controls.dispose();
       renderer.dispose();
     };
+  }, [loaded]);
+
+  // Lightweight visual style & storey filter update (avoids cloning 125k+ triangles on toggle)
+  useEffect(() => {
+    const modelGroup = modelGroupRef.current;
+    if (!modelGroup) return;
+    modelGroup.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) {
+        const storey = obj.userData?.storey as string | undefined;
+        obj.visible = selectedStorey === "all" || !storey || storey === selectedStorey;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const mat of mats) {
+          if ("wireframe" in mat) (mat as THREE.MeshStandardMaterial).wireframe = style === "wireframe";
+          if (style === "xray") {
+            mat.transparent = true;
+            mat.opacity = 0.28;
+            mat.depthWrite = false;
+          } else {
+            const isGlass = obj.userData?.category === "Windows" || obj.userData?.category === "Curtain Walls";
+            mat.transparent = isGlass;
+            mat.opacity = isGlass ? 0.42 : 1;
+            mat.depthWrite = !isGlass;
+          }
+          mat.needsUpdate = true;
+        }
+      }
+    });
   }, [loaded, style, selectedStorey]);
 
   function setCameraPreset(preset: "iso" | "plan" | "front" | "side") {
@@ -255,17 +259,22 @@ export function UniversalModelImportPanel() {
 
   function downloadTakeoffCsv() {
     if (!loaded) return;
-    const header = loaded.ifc
-      ? "IFC Class,Category,Count,Length (m),Takeoff Area (m2),Volume (m3)"
-      : "Category,Parts,Triangles,Surface Area (m2),Volume (m3)";
-    const rows = loaded.ifc
-      ? loaded.ifc.classQuantities.map(
-          (c) => `"${c.ifcClass}","${c.category.replace(/"/g, '""')}",${c.count},${c.lengthM.toFixed(2)},${c.areaM2.toFixed(2)},${c.volumeM3.toFixed(2)}`,
-        )
-      : loaded.stats.categories.map(
-          (c) => `"${c.category.replace(/"/g, '""')}",${c.count},${c.triangles},${c.surfaceAreaM2},${c.volumeM3}`,
-        );
-    const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv;charset=utf-8" });
+    const lines: string[] = [];
+    if (loaded.ifc) {
+      lines.push("Section,IFC Class,Type / Category,Count,Length (m),Takeoff Area (m2),Volume (m3)");
+      for (const c of loaded.ifc.classQuantities) {
+        lines.push(`"Class Summary","${c.ifcClass}","${c.category.replace(/"/g, '""')}",${c.count},${c.lengthM.toFixed(2)},${c.areaM2.toFixed(2)},${c.volumeM3.toFixed(2)}`);
+      }
+      for (const t of loaded.ifc.typeQuantities) {
+        lines.push(`"By Type / Assembly","${t.ifcClass}","${t.typeName.replace(/"/g, '""')}",${t.count},${t.lengthM.toFixed(2)},${t.areaM2.toFixed(2)},${t.volumeM3.toFixed(2)}`);
+      }
+    } else {
+      lines.push("Category,Parts,Triangles,Surface Area (m2),Volume (m3)");
+      for (const c of loaded.stats.categories) {
+        lines.push(`"${c.category.replace(/"/g, '""')}",${c.count},${c.triangles},${c.surfaceAreaM2},${c.volumeM3}`);
+      }
+    }
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -281,7 +290,9 @@ export function UniversalModelImportPanel() {
       const currentSession = loadArchitect(projectId, window.localStorage);
       const saved = saveArchitect(currentSession, archProject, window.localStorage, true);
       if (saved.error) throw new Error(saved.error);
-      setNotice(`Transferred ${archProject.walls.length} walls, ${archProject.slabs.length} slabs, and ${archProject.roofs.length} roofs to Architect CAD.`);
+      setNotice(
+        `Transferred ${archProject.levels.length} levels, ${archProject.walls.length} walls, ${archProject.openings.length} openings${archProject.skylights?.length ? `, ${archProject.skylights.length} skylight` : ""}, ${archProject.columns?.length ?? 0} columns, ${archProject.slabs.length} slabs, and ${archProject.roofs.length} roofs to Architect CAD.`,
+      );
       setPane("sketch");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not transfer IFC model to Architect CAD.");
@@ -512,11 +523,11 @@ export function UniversalModelImportPanel() {
                 </div>
               </div>
               <div className="rounded-lg border border-line bg-paper p-2">
-                <div className="text-[10px] uppercase text-muted">Surface Area</div>
+                <div className="text-[10px] uppercase text-muted">{loaded.ifc ? "Takeoff Area" : "Surface Area"}</div>
                 <div className="font-semibold">{loaded.stats.surfaceAreaM2.toLocaleString()} m²</div>
               </div>
               <div className="rounded-lg border border-line bg-paper p-2">
-                <div className="text-[10px] uppercase text-muted">Enclosed Volume</div>
+                <div className="text-[10px] uppercase text-muted">{loaded.ifc ? "Takeoff Volume" : "Enclosed Volume"}</div>
                 <div className="font-semibold">{loaded.stats.volumeM3.toLocaleString()} m³</div>
               </div>
             </div>
@@ -576,6 +587,37 @@ export function UniversalModelImportPanel() {
                   </tbody>
                 </table>
               </div>
+            )}
+            {loaded.ifc && loaded.ifc.typeQuantities.length > 0 && (
+              <details open className="rounded-lg border border-line bg-paper" data-testid="ifc-type-breakdown">
+                <summary className="cursor-pointer border-b border-line bg-cream/50 px-2.5 py-1.5 text-[11px] font-semibold">
+                  Breakdown by Type / Assembly ({loaded.ifc.typeQuantities.length})
+                </summary>
+                <div className="max-h-64 overflow-auto">
+                  <table className="w-full text-left text-[11px]">
+                    <thead className="sticky top-0 border-b border-line bg-cream/90">
+                      <tr>
+                        <th className="px-2 py-1">Type / Assembly</th>
+                        <th className="px-1.5 py-1 text-right">Qty</th>
+                        <th className="px-1.5 py-1 text-right">Len m</th>
+                        <th className="px-1.5 py-1 text-right">Area m²</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {loaded.ifc.typeQuantities.map((t) => (
+                        <tr key={`${t.ifcClass}::${t.typeName}`} className="border-b border-line/50 last:border-0">
+                          <td className="max-w-[140px] truncate px-2 py-1" title={`${t.typeName} (${t.ifcClass})`}>
+                            {t.typeName}
+                          </td>
+                          <td className="px-1.5 py-1 text-right">{t.count}</td>
+                          <td className="px-1.5 py-1 text-right">{t.lengthM > 0 ? t.lengthM.toFixed(2) : "—"}</td>
+                          <td className="px-1.5 py-1 text-right">{t.areaM2 > 0 ? t.areaM2.toFixed(2) : "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
             )}
             {loaded.stats.warnings.length > 0 && (
               <ul className="list-disc space-y-1 pl-4 text-[11px] text-muted">
