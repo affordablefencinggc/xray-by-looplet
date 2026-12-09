@@ -30,6 +30,7 @@ export function UniversalModelImportPanel() {
 
   const [loaded, setLoaded] = useState<UniversalLoadedModel | null>(null);
   const [busy, setBusy] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [style, setStyle] = useState<RenderStyle>("solid");
@@ -302,11 +303,27 @@ export function UniversalModelImportPanel() {
   const groups = ["BIM", "3D CAD & Mesh", "Point Cloud / LiDAR", "GIS & Survey", "2D Vector CAD"] as const;
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col gap-3 rounded-panel border border-line bg-paper p-4" data-testid="universal-model-import-panel">
+    <section
+      className={`flex min-h-0 flex-1 flex-col gap-3 rounded-panel border bg-paper p-4 transition ${dragActive ? "border-blue ring-2 ring-blue/30" : "border-line"}`}
+      data-testid="universal-model-import-panel"
+      onDragOver={(e) => {
+        e.preventDefault();
+        if (!dragActive) setDragActive(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragActive(false);
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        setDragActive(false);
+        const f = e.dataTransfer.files?.[0];
+        if (f && !busy) void handleFile(f);
+      }}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="kicker">UNIVERSAL 3D · BIM · CAD · LIDAR IMPORTER</span>
-          <h2 className="mt-0.5 text-lg font-semibold">Open any architectural, BIM, 3D mesh, or point-cloud file</h2>
+          <span className="kicker">UNIVERSAL 3D · BIM · CAD · LIDAR IMPORTER (UP TO 500 MB · .IFC / .IFCZIP / .ZIP)</span>
+          <h2 className="mt-0.5 text-lg font-semibold">Drop or open any architectural, BIM, 3D mesh, or point-cloud file</h2>
         </div>
         <label className="pill on inline-flex cursor-pointer items-center gap-2" data-testid="universal-model-upload-btn">
           <Upload className="size-4" />

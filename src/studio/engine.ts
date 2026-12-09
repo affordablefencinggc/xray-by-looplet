@@ -296,7 +296,7 @@ export async function importIfcModelFile(
   if (file.size > MAX_PLAN_BYTES) {
     throw new PlanInspectionError(
       "too-large",
-      `${file.name} is larger than the 100 MB plan limit. Export a smaller IFC model and try again.`,
+      `${file.name} is larger than the 500 MB file limit. Compress to .ifczip / .zip or export a smaller model and try again.`,
     );
   }
   const text = await file.text();

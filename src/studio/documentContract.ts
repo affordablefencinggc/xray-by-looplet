@@ -1,9 +1,9 @@
 import type { DocumentRevision } from "./domain";
 
-export const MAX_PLAN_BYTES = 100 * 1024 * 1024;
+export const MAX_PLAN_BYTES = 500 * 1024 * 1024;
 export const MAX_PLAN_PAGES = 5_000;
 export const MAX_PLAN_BATCH_FILES = 20;
-export const MAX_PLAN_BATCH_BYTES = 250 * 1024 * 1024;
+export const MAX_PLAN_BATCH_BYTES = 1024 * 1024 * 1024;
 export const PLAN_CONTENT_DB = "xray-plan-content-v1";
 export const PLAN_CONTENT_DB_VERSION = 2;
 export const PLAN_CONTENT_LEGACY_STORE = "documents";

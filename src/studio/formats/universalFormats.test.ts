@@ -167,3 +167,20 @@ test("Raster plan image converter wraps PNG into valid calibrated 1-page PDF", a
   assert.equal(new TextDecoder().decode(out.pdfBytes.subarray(0, 5)), "%PDF-");
   assert.ok(UNIVERSAL_MODEL_FORMATS.length >= 24);
 });
+
+test(".ifczip and .zip archives containing an .ifc file auto-extract and parse full BIM geometry & quantities", async () => {
+  const { zipSync } = await import("fflate");
+  const { loadUniversalModelFile } = await import("./universalModelLoader.ts");
+  const demo = demonstration("ifc-zip-test");
+  const ifcText = exportIfc(demo);
+  const zipped = zipSync({ "RP20_039_DA00_25.06.23.ifc": new TextEncoder().encode(ifcText) });
+
+  for (const fileName of ["RP20_039_DA00_25.06.23.ifczip", "RP20_039_DA00_25.06.23.zip"]) {
+    const file = new File([zipped], fileName, { type: "application/zip" });
+    const loaded = await loadUniversalModelFile(file);
+    assert.equal(loaded.kind, "three-scene");
+    assert.ok(loaded.ifc, `${fileName} must produce parsed IFC model`);
+    assert.equal(loaded.ifc.elementCounts.walls, demo.walls.length);
+    assert.ok(loaded.stats.warnings.some((w) => w.includes("Extracted RP20_039_DA00_25.06.23.ifc")));
+  }
+});

@@ -483,8 +483,8 @@ export function ArchitectCadExchange({
             if (!file) return;
             const snapshot = project;
             void run(snapshot, async (signal, scope) => {
-              if (!file.size || file.size > 100 * 1024 * 1024)
-                throw Error("IFC file is empty or exceeds 100 MB.");
+              if (!file.size || file.size > 500 * 1024 * 1024)
+                throw Error("IFC file is empty or exceeds 500 MB.");
               const text = await file.text();
               assertOperationCurrent(scope, signal);
               const parsed = parseIfc(text);

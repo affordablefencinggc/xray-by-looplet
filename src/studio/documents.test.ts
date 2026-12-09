@@ -363,7 +363,7 @@ describe("inspectPlanBytes", () => {
     );
   });
 
-  it("rejects bytes beyond the 100 MB boundary before hashing", async () => {
+  it("rejects bytes beyond the 500 MB boundary before hashing", async () => {
     const oversized = new Uint8Array(MAX_PLAN_BYTES + 1);
     await assert.rejects(
       inspectPlanBytes({ name: "huge.pdf", bytes: oversized, source: "web" }),

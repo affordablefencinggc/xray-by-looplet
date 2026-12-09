@@ -14,7 +14,8 @@ export interface UniversalFormatSpec {
 }
 
 export const UNIVERSAL_MODEL_FORMATS: readonly UniversalFormatSpec[] = [
-  { ext: ".ifc", label: "IFC2x3 / IFC4", group: "BIM", mode: "bim-ifc", notes: "Native BIM 3D, storeys, quantities & Architect import" },
+  { ext: ".ifc", label: "IFC2x3 / IFC4", group: "BIM", mode: "bim-ifc", notes: "Native BIM 3D, storeys, quantities & Architect import (up to 500 MB)" },
+  { ext: ".ifczip", label: "IFC4 Compressed ZIP", group: "BIM", mode: "bim-ifc", notes: "Compressed IFC archive — auto-extracted in browser (up to 500 MB)" },
   { ext: ".rvt", label: "Autodesk Revit", group: "BIM", mode: "bim-rvt", notes: "OLE2 metadata, links & embedded 3D preview" },
   { ext: ".rfa", label: "Revit Family", group: "BIM", mode: "bim-rvt", notes: "OLE2 family metadata & embedded preview" },
   { ext: ".rte", label: "Revit Template", group: "BIM", mode: "bim-rvt", notes: "OLE2 template metadata & embedded preview" },
@@ -46,7 +47,7 @@ export const UNIVERSAL_MODEL_FORMATS: readonly UniversalFormatSpec[] = [
   { ext: ".kml", label: "Google Earth KML", group: "GIS & Survey", mode: "gis-survey", notes: "WGS84 site boundaries, polygons & survey markers" },
   { ext: ".kmz", label: "Google Earth KMZ", group: "GIS & Survey", mode: "gis-survey", notes: "Geolocated 3D site & building massing" },
   { ext: ".shp", label: "ESRI Shapefile", group: "GIS & Survey", mode: "gis-survey", notes: "Cadastre parcels, boundaries & survey lines" },
-  { ext: ".zip", label: "Zipped Shapefile", group: "GIS & Survey", mode: "gis-survey", notes: "Zipped ESRI Shapefile (.shp + .dbf + .prj)" },
+  { ext: ".zip", label: "ZIP Archive (IFC / 3D / SHP)", group: "GIS & Survey", mode: "gis-survey", notes: "Auto-unwraps zipped .ifc, 3D CAD/LiDAR models, or ESRI Shapefiles (.shp)" },
   { ext: ".tif", label: "GeoTIFF DEM/Ortho", group: "GIS & Survey", mode: "gis-survey", notes: "3D elevation DEM terrain or drone orthomosaic" },
   { ext: ".tiff", label: "GeoTIFF DEM/Ortho", group: "GIS & Survey", mode: "gis-survey", notes: "3D elevation DEM terrain or drone orthomosaic" },
   { ext: ".svg", label: "Vector SVG", group: "2D Vector CAD", mode: "vector-2d", notes: "Extrudable 2D vector drawing" },
@@ -341,8 +342,58 @@ export async function loadUniversalModelFile(file: File): Promise<UniversalLoade
     );
   }
 
+  const MAX_UNIVERSAL_BYTES = 500 * 1024 * 1024;
+  if (file.size === 0) throw new Error(`${file.name} is empty.`);
+  if (file.size > MAX_UNIVERSAL_BYTES) {
+    throw new Error(`${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB) exceeds the 500 MB upload limit. Compress to .ifczip / .zip and try again.`);
+  }
+
   const buffer = await file.arrayBuffer();
   const bytes = new Uint8Array(buffer);
+
+  // 0. Auto-unwrap .ifczip and .zip archives containing .ifc or any supported 3D / CAD / LiDAR model
+  //    (zipped ESRI Shapefiles with .shp continue straight into the Shapefile parser below).
+  if (ext === ".ifczip" || ext === ".zip") {
+    const { unzipSync } = await import("fflate");
+    const entries = unzipSync(bytes);
+    const usable = Object.entries(entries).filter(
+      ([entryName, data]) =>
+        data.byteLength > 0 &&
+        !entryName.startsWith("__MACOSX/") &&
+        !entryName.endsWith("/") &&
+        !entryName.split("/").pop()?.startsWith("._"),
+    );
+    const ifcEntry = usable.find(([entryName]) => /\.ifc$/i.test(entryName));
+    if (ifcEntry) {
+      const [innerName, innerBytes] = ifcEntry;
+      const baseName = innerName.split("/").pop() || `${file.name.replace(/\.(ifczip|zip)$/i, "")}.ifc`;
+      const extracted = new File([innerBytes], baseName, { type: "application/x-step" });
+      const loaded = await loadUniversalModelFile(extracted);
+      loaded.stats.warnings.unshift(`Extracted ${baseName} (${(innerBytes.byteLength / (1024 * 1024)).toFixed(2)} MB) from ${file.name}.`);
+      return loaded;
+    }
+    const hasShp = usable.some(([entryName]) => /\.shp$/i.test(entryName));
+    if (!hasShp) {
+      const supportedExts = new Set(UNIVERSAL_MODEL_FORMATS.map((f) => f.ext).filter((e) => e !== ".zip" && e !== ".ifczip"));
+      const modelEntries = usable
+        .filter(([entryName]) => {
+          const m = entryName.toLowerCase().match(/(\.[a-z0-9]+)$/);
+          return Boolean(m && supportedExts.has(m[1]!));
+        })
+        .sort((a, b) => b[1].byteLength - a[1].byteLength);
+      if (modelEntries.length > 0) {
+        const [innerName, innerBytes] = modelEntries[0]!;
+        const baseName = innerName.split("/").pop() || innerName;
+        const extracted = new File([innerBytes], baseName);
+        const loaded = await loadUniversalModelFile(extracted);
+        loaded.stats.warnings.unshift(`Extracted ${baseName} (${(innerBytes.byteLength / (1024 * 1024)).toFixed(2)} MB) from ${file.name}.`);
+        return loaded;
+      }
+      if (ext === ".ifczip") {
+        throw new Error(`No .ifc model was found inside ${file.name}.`);
+      }
+    }
+  }
 
   // 1. Autodesk Revit (.rvt / .rfa / .rte) — OLE2 metadata & thumbnail inspector
   if (spec.mode === "bim-rvt") {

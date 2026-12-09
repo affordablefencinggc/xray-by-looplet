@@ -12,6 +12,7 @@ import {
   type TourCategoryId,
   type XRayTourStep,
 } from "./tourSteps";
+import { useGuidedTour } from "./tourState";
 import "./tour.css";
 
 export const TOUR_ESC_LABEL = "(Press ESC)";
@@ -125,6 +126,17 @@ function computeCalloutPosition(
   const clampTop = (y: number) => Math.max(margin, Math.min(maxTop, Math.round(y)));
   const clampLeft = (x: number) => Math.max(margin, Math.min(rightBound - w, Math.round(x)));
 
+  // 0. If the target is inside the top header bar, always place the compact callout cleanly BELOW it
+  // so adjacent header controls (project tabs, trade selector, Help?, MCP) stay 100% uncovered!
+  if (spotlight.top < 74 && spotlight.top + spotlight.height + gap + h <= vh - bottomSafe) {
+    return {
+      top: Math.round(spotlight.top + spotlight.height + gap + 6),
+      left: clampLeft(spotlight.left),
+      side: "below",
+      isMobile: false,
+    };
+  }
+
   // 1. Prefer directly to the right of the button ("text next to the button")
   if (spotlight.left + spotlight.width + gap + w <= rightBound) {
     return {
@@ -172,12 +184,13 @@ export function XRayGuidedTour({
   activePane,
   onNavigatePane,
   onPlayStageVideo,
-  initialCategory = "all",
-  initialShowAll = false,
 }: XRayGuidedTourProps) {
-  const [categoryFilter, setCategoryFilter] = useState<TourCategoryId | "all">(initialCategory);
-  const [showAll, setShowAll] = useState<boolean>(initialShowAll);
-  const [stepIndex, setStepIndex] = useState<number>(0);
+  const categoryFilter = useGuidedTour((t) => t.categoryFilter);
+  const setCategoryFilter = useGuidedTour((t) => t.setCategoryFilter);
+  const showAll = useGuidedTour((t) => t.showAll);
+  const setShowAll = useGuidedTour((t) => t.setShowAll);
+  const stepIndex = useGuidedTour((t) => t.stepIndex);
+  const setStepIndex = useGuidedTour((t) => t.setStepIndex);
   const [spotlight, setSpotlight] = useState<SpotlightRect | null>(null);
   const [targetFound, setTargetFound] = useState<boolean>(false);
   const [targetDisabled, setTargetDisabled] = useState<boolean>(false);
@@ -201,25 +214,10 @@ export function XRayGuidedTour({
 
   const currentStep = steps[stepIndex] ?? steps[0] ?? null;
 
-  // Reset to step 0 when tour opens or filter changes — EXCEPT when user changes trade during the trade-picker step,
-  // in which case we keep flowing cleanly to the next step!
-  const prevOpenRef = useRef(open);
-  useEffect(() => {
-    if (open && !prevOpenRef.current) {
-      setStepIndex(0);
-    }
-    prevOpenRef.current = open;
-  }, [open]);
-
   useEffect(() => {
     if (!open) return;
     setStepIndex((idx) => Math.min(idx, Math.max(0, steps.length - 1)));
-  }, [open, steps.length]);
-
-  useEffect(() => {
-    if (!open) return;
-    setCategoryFilter(initialCategory);
-  }, [open, initialCategory]);
+  }, [open, steps.length, setStepIndex]);
 
   // Global ESC key handler — exits immediately from anywhere in the app.
   useEffect(() => {
@@ -284,13 +282,21 @@ export function XRayGuidedTour({
       if (cancelled || currentStep.advanceOnTargetClick === false) return;
       const node = event.target as Node | null;
       if (node && (calloutRef.current?.contains(node) || dockRef.current?.contains(node))) return;
+      // Advance directly via module store so even if clicking a button remounts Studio (e.g. '+' new project tab),
+      // the tour stays open and seamlessly lands on the next step!
+      const curIdx = useGuidedTour.getState().stepIndex;
+      const nextIdx = curIdx + 1;
       setClickArmedFlash(true);
       window.setTimeout(() => {
-        if (!cancelled) {
-          setClickArmedFlash(false);
-          goNextRef.current();
+        if (!cancelled) setClickArmedFlash(false);
+        const st = useGuidedTour.getState();
+        if (!st.open) return;
+        if (nextIdx >= steps.length) {
+          st.closeTour();
+        } else {
+          st.setStepIndex(nextIdx);
         }
-      }, 180);
+      }, 140);
     };
 
     const detachTarget = () => {

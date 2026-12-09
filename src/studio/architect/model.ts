@@ -83,7 +83,7 @@ const externalReferenceRevisionSchema = documentRevisionSchema
 const externalReferenceSchema = z.object({
   id,
   revision: externalReferenceRevisionSchema,
-  sizeBytes: z.number().int().positive().max(100 * 1024 * 1024),
+  sizeBytes: z.number().int().positive().max(500 * 1024 * 1024),
   linkedAt: z.string().datetime({ offset: true }),
 }).strict();
 export const layerSchema = z

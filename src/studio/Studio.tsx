@@ -125,6 +125,7 @@ import { resolveTabs, switchProject } from "./assistant/projectSwitch";
 import { closeTab, emptyRegistry, nextTabAfterClose, openTab, readRegistry, readTabs, writeTabs } from "./projectRegistry";
 import { PROJECT_LIBRARY_CHANGED } from "./projectArchive";
 import { XRayGuidedTour } from "./tour/XRayGuidedTour";
+import { useGuidedTour } from "./tour/tourState";
 import { saveFencingJob } from "./persistence";
 import { LineworkStatus } from "./LineworkStatus";
 import { selectionIds } from "./store";
@@ -190,7 +191,9 @@ function StudioContent() {
   const projectActivityBusy = useProjectActivity(state => state.activeActivities > 0 || state.switching);
   const hydrating = (!s.persistenceHydrated && s.hydrationStatus !== "error") || s.hydrationStatus === "loading";
   const busy = useAnyBusy() || projectActivityBusy || hydrating;
-  const [tourOpen, setTourOpen] = useState(false);
+  const tourOpen = useGuidedTour((t) => t.open);
+  const openTour = useGuidedTour((t) => t.openTour);
+  const closeTour = useGuidedTour((t) => t.closeTour);
   const [selectedTrade, setSelectedTrade] = useState<TradeId>(() => readSelectedTrade());
   const [headerTabs, setHeaderTabs] = useState<string[]>([]);
   const [headerRegistry, setHeaderRegistry] = useState(() => {
@@ -668,7 +671,15 @@ function StudioContent() {
           useStudio.getState().setDesignedBuilding(lastIfcScene);
           useStudio.setState({ documentError: revitFiles.length > 0 ? RVT_MIGRATION_NOTE : null });
           if (planFiles.length === 0) {
-            useStudio.getState().setPane("model");
+            const firstIfc = ifcFiles[0];
+            if (firstIfc) {
+              pendingUniversalTabOpen = true;
+              useStudio.getState().setPane("model");
+              window.dispatchEvent(new CustomEvent(OPEN_UNIVERSAL_TAB_EVENT));
+              void import("./formats/UniversalModelImportPanel").then((m) => m.queueUniversalModelFile(firstIfc));
+            } else {
+              useStudio.getState().setPane("model");
+            }
             setImportState(null);
             return;
           }
@@ -897,7 +908,7 @@ function StudioContent() {
             type="button"
             className="tour-help-button"
             data-tour-id="help-tour-trigger"
-            onClick={() => setTourOpen(true)}
+            onClick={() => openTour()}
             title="Open step-by-step guided tour for your trade"
           >
             <HelpCircle size={15} aria-hidden="true" />
@@ -1129,7 +1140,7 @@ function StudioContent() {
       </Suspense>
       <XRayGuidedTour
         open={tourOpen}
-        onClose={() => setTourOpen(false)}
+        onClose={closeTour}
         trade={selectedTrade}
         onTradeChange={(next) => setSelectedTrade(writeSelectedTrade(next))}
         activePane={s.pane}
@@ -1204,14 +1215,14 @@ function ImportStatus() {
 
 const OPEN_UNIVERSAL_TAB_EVENT = "xray:open-universal-model-tab";
 let pendingUniversalTabOpen = false;
-const UNIVERSAL_DROP_EXT_RE = /\.(e57|laz|las|step|stp|iges|igs|3dm|skp|kml|kmz|shp|tif|tiff|glb|gltf|fbx|obj|stl|ply|dae|3ds|3mf|amf|usdz|wrl|gcode|pcd|xyz|pts)$/i;
+const UNIVERSAL_DROP_EXT_RE = /\.(ifczip|zip|e57|laz|las|step|stp|iges|igs|3dm|skp|kml|kmz|shp|tif|tiff|glb|gltf|fbx|obj|stl|ply|dae|3ds|3mf|amf|usdz|wrl|gcode|pcd|xyz|pts)$/i;
 
 function isUniversalDropFileName(name: string): boolean {
   return UNIVERSAL_DROP_EXT_RE.test(name.trim());
 }
 
 const DRAWINGS_FILE_ACCEPT =
-  ".pdf,.dxf,.dwg,.svg,.ifc,.rvt,.skp,.step,.stp,.iges,.igs,.3dm,.e57,.laz,.las,.kml,.kmz,.shp,.tif,.tiff,.glb,.gltf,.obj,.stl,.fbx,.dae,.png,.jpg,.jpeg,.webp,.bmp,.gif,application/pdf,image/svg+xml,image/png,image/jpeg,image/webp";
+  ".pdf,.dxf,.dwg,.svg,.ifc,.ifczip,.zip,.rvt,.skp,.step,.stp,.iges,.igs,.3dm,.e57,.laz,.las,.kml,.kmz,.shp,.tif,.tiff,.glb,.gltf,.obj,.stl,.fbx,.dae,.png,.jpg,.jpeg,.webp,.bmp,.gif,application/pdf,application/zip,image/svg+xml,image/png,image/jpeg,image/webp";
 
 function SheetsPane({ onOpenPlan, onOpenPlanFiles }: { onOpenPlan: () => void; onOpenPlanFiles: (files: File[]) => void }) {
   const s = useStudio();
@@ -1330,7 +1341,7 @@ function SheetsPane({ onOpenPlan, onOpenPlanFiles }: { onOpenPlan: () => void; o
             <h2 id="source-ingest-title">Open a drawing</h2>
             <p>Drop a plan file here or choose from your device to view sheets, set the scale and start measuring.</p>
             <button type="button" className="source-ingest-action" data-tour-id="open-drawing" onClick={triggerOpen} disabled={!s.persistenceHydrated}><FolderOpen size={18} aria-hidden="true" />Open drawing</button>
-            <span className="source-ingest-formats">PDF, DXF, DWG, IFC, STEP, 3DM, E57, LAZ, KML, SHP, GeoTIFF, SVG, PNG or JPG <span aria-hidden="true">·</span> Up to 100 MB</span>
+            <span className="source-ingest-formats">PDF, DXF, DWG, IFC, IFCZIP, ZIP, STEP, 3DM, E57, LAZ, KML, SHP, GeoTIFF, SVG, PNG or JPG <span aria-hidden="true">·</span> Up to 500 MB</span>
             <p className="source-ingest-alt" data-testid="draw-it-yourself">No plan file? <button type="button" className="getting-started-link" onClick={() => s.setPane("sketch")}>Draw it yourself in Design</button>.</p>
           </div>
         </section>

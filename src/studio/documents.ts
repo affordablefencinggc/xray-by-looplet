@@ -272,7 +272,7 @@ export async function inspectPlanBytes(
   if (input.bytes.byteLength > MAX_PLAN_BYTES) {
     throw new PlanInspectionError(
       "too-large",
-      `${name} is larger than the 100 MB plan limit. Export a smaller plan set and try again.`,
+      `${name} is larger than the 500 MB plan limit. Export a smaller or compressed (.ifczip/.zip) file and try again.`,
     );
   }
   if (input.source !== "web" && input.source !== "desktop") {

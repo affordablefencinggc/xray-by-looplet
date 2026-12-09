@@ -42,11 +42,12 @@ test("LiveAssistant gates launcher aria-controls on open state", () => {
   assert.doesNotMatch(source, /aria-controls="live-assistant-panel"/);
 });
 
-test("M7 integration hygiene: Studio project-tabs ARIA, tour closes on video play, IndustryDraftWorkbench trade init, appTools displayProjectName", () => {
+test("M7 integration hygiene: Studio project-tabs ARIA, tour stays open on video play in Live Assistant, IndustryDraftWorkbench trade init, appTools displayProjectName", () => {
   const studio = readFileSync(new URL("./Studio.tsx", import.meta.url), "utf8");
   assert.match(studio, /<nav className="project-tabs-bar"[^>]*aria-label="Open project tabs">/);
   assert.doesNotMatch(studio, /project-tabs-bar[^>]*role="tablist"/);
-  assert.match(studio, /onPlayStageVideo=\{[\s\S]*?setTourOpen\(false\)/);
+  assert.match(studio, /onPlayStageVideo=\{[\s\S]*?xray:play-walkthrough-video/);
+  assert.doesNotMatch(studio, /onPlayStageVideo=\{[\s\S]*?setTourOpen\(false\)/);
 
   const appTools = readFileSync(new URL("./assistant/appTools.ts", import.meta.url), "utf8");
   assert.match(appTools, /projectName:\s*displayProjectName\(state\.job\.name\)/);
