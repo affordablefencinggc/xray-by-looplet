@@ -110,7 +110,6 @@ import "../canvasKeyboard.css";
 import "./architect.css";
 import { projectNameLabel } from "../projectIdentity";
 import { createArchitectAgentApi, type ArchitectAgentApi } from "./agentApi.ts";
-import { build27EbdenStreet } from "./ebdenStreet27Fixture.ts";
 import { isUploadDisabled } from "../demo/engineerDemoMode.ts";
 import {
   DOOR_TYPE_PRESETS,
@@ -1258,29 +1257,6 @@ export function ArchitectWorkspace() {
             disabled={session.blocked}
           >
             Load demonstration
-          </button>
-          <button
-            data-testid="load-27-ebden-btn"
-            onClick={async () => {
-              if (
-                (p.walls.length || p.lines.length) &&
-                !(await confirmDesign(
-                  "Replace this design with the 27 Ebden Street, Claremont TAS reference house (25 walls @ 90 mm, 5° skillion with raked walls, D02 4-panel slider, 3× D04, 3× W01, skylights & timber deck)? Undo will remain available.",
-                ))
-              )
-                return;
-              const q = build27EbdenStreet(p.id);
-              if (commit(q, true, false, true)) {
-                setLevelId(q.levels[0].id);
-                setSelected(null);
-                setNotice("Loaded 27 Ebden Street, Claremont TAS reference model · 0 hard clashes");
-                setFitToken((n) => n + 1);
-                setViewBox([-2000, -2500, 19000, 16000]);
-              }
-            }}
-            disabled={session.blocked}
-          >
-            27 Ebden St
           </button>
           <button
             onClick={() => download(JSON.stringify(p, null, 2), "architect-design-backup.json")}

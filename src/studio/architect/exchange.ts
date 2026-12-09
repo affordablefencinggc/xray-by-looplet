@@ -15,6 +15,8 @@ export async function exportDxf(project: ArchitectProject) {
   const p = validateProject(project),
     out: string[] = [],
     put = (...values: (string | number)[]) => out.push(...values.map(String));
+  let nextHandle = 0x100;
+  const handle = () => (nextHandle++).toString(16).toUpperCase();
   // C-06: a design with a layer table is written one DXF layer per drawing layer (a hidden layer too, as a frozen one); without one, one LEVEL_ layer per level, as it always was.
   const names = dxfLayerNames(p),
     drawn = withEveryLayerShown(p),
@@ -36,6 +38,8 @@ export async function exportDxf(project: ArchitectProject) {
         put(
           0,
           "LINE",
+          5,
+          handle(),
           100,
           "AcDbEntity",
           8,
@@ -56,11 +60,11 @@ export async function exportDxf(project: ArchitectProject) {
             ring.length > 1 && ring[0][0] === ring.at(-1)![0] && ring[0][1] === ring.at(-1)![1]
               ? ring.slice(0, -1)
               : ring;
-          put(0, "LWPOLYLINE", 100, "AcDbEntity", 8, layer, 100, "AcDbPolyline", 90, pts.length, 70, 1, 38, shift.dz + l.elevation);
+          put(0, "LWPOLYLINE", 5, handle(), 100, "AcDbEntity", 8, layer, 100, "AcDbPolyline", 90, pts.length, 70, 1, 38, shift.dz + l.elevation);
           for (const pt of pts) put(10, shift.dx + pt[0], 20, shift.dy - pt[1]);
         }
       } else if (item.kind === "circle")
-        put(0, "CIRCLE", 100, "AcDbEntity", 8, layer, 100, "AcDbCircle", ...at(item.center!), 40, item.radius!);
+        put(0, "CIRCLE", 5, handle(), 100, "AcDbEntity", 8, layer, 100, "AcDbCircle", ...at(item.center!), 40, item.radius!);
       else if (item.kind === "arc") {
         let start = (-item.endAngle! * 180) / Math.PI,
           end = (-item.startAngle! * 180) / Math.PI;
@@ -68,6 +72,8 @@ export async function exportDxf(project: ArchitectProject) {
         put(
           0,
           "ARC",
+          5,
+          handle(),
           100,
           "AcDbEntity",
           8,
@@ -88,6 +94,8 @@ export async function exportDxf(project: ArchitectProject) {
         put(
           0,
           "TEXT",
+          5,
+          handle(),
           100,
           "AcDbEntity",
           8,
@@ -119,6 +127,10 @@ export async function exportDxf(project: ArchitectProject) {
     "$ACADVER",
     "1",
     "AC1027",
+    "9",
+    "$HANDSEED",
+    "5",
+    Math.max(nextHandle + 16, 0x1000).toString(16).toUpperCase(),
     "9",
     "$INSUNITS",
     "70",
@@ -190,12 +202,24 @@ export async function exportDxf(project: ArchitectProject) {
     ...ucsTable(p, shift),
     "0",
     "ENDSEC",
-    ...blocks,
+    ...(blocks.length ? blocks : ["0", "SECTION", "2", "BLOCKS", "0", "ENDSEC"]),
     "0",
     "SECTION",
     "2",
     "ENTITIES",
     body.trimEnd(),
+    "0",
+    "ENDSEC",
+    "0",
+    "SECTION",
+    "2",
+    "OBJECTS",
+    "0",
+    "DICTIONARY",
+    "5",
+    "C",
+    "100",
+    "AcDbDictionary",
     "0",
     "ENDSEC",
     "0",

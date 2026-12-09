@@ -208,6 +208,15 @@ export function BcfIssuesPanel({ project, selectedElementIds }: Props) {
             )) : <p>No IFC-addressable parts are present in this design.</p>}
           </fieldset>
           <button type="submit" disabled={!canWrite || !title.trim() || !selectedReferences.length}>Create issue</button>
+          {canWrite && (!title.trim() || !selectedReferences.length) && (
+            <p className="bcf-hint" role="status">
+              {!selectedReferences.length && !title.trim()
+                ? "Enter a topic title and tick at least one IFC part above to enable Create issue."
+                : !selectedReferences.length
+                  ? "Tick at least one IFC part above so the BCF viewpoint references a model element."
+                  : "Enter a topic title to create this BCF issue."}
+            </p>
+          )}
         </form>
 
         <section className="bcf-card bcf-topics" aria-label="Saved BCF topics">

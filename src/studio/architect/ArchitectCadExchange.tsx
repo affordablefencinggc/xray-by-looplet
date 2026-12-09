@@ -457,9 +457,10 @@ export function ArchitectCadExchange({
             assertOperationCurrent(scope, signal);
             const ifc = exportIfc(project);
             if (!operationIsCurrent(scope)) return;
-            download(ifc, "architect-design.ifc", "application/x-step");
-            logExport("architect-ifc", project.id, "architect-design.ifc", project.revision, ifc);
-            writeNotice(scope, afterExport("architect-design.ifc", lossSummary(ifcReport(project))));
+            const ifcFileName = `${(project.name || "architect-design").trim().replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "architect-design"}.ifc`;
+            download(ifc, ifcFileName, "application/x-step");
+            logExport("architect-ifc", project.id, ifcFileName, project.revision, ifc);
+            writeNotice(scope, afterExport(ifcFileName, lossSummary(ifcReport(project))));
           }, "Preparing IFC…")
         }
       >

@@ -34,7 +34,16 @@ export function tableXlsx(sheets: { name: string; table: Table }[]): Uint8Array 
     }));
     sheet["!ref"] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: table.rows.length, c: Math.max(0, table.columns.length - 1) } });
     sheet["!cols"] = table.columns.map((column) => ({ wch: Math.min(60, Math.max(8, headerText(column).length + 2)) }));
+    if (table.columns.length > 0) {
+      sheet["!autofilter"] = { ref: sheet["!ref"] };
+      (sheet as Record<string, unknown>)["!views"] = [{ state: "frozen", ySplit: 1 }];
+    }
     XLSX.utils.book_append_sheet(book, sheet, sheetName);
   }
+  book.Props = {
+    Title: sheets[0]?.name ?? "X-Ray Export",
+    Author: "X-Ray by Looplet",
+    CreatedDate: new Date(),
+  };
   return new Uint8Array(XLSX.write(book, { type: "array", bookType: "xlsx", compression: true }) as ArrayBuffer);
 }

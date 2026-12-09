@@ -396,6 +396,8 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
   // A refusal that appears below the fold is brought just into view, so a click that did nothing visible always explains itself.
   useEffect(() => { hereRef.current?.scrollIntoView({ block: "nearest" }); }, [here]);
   const [from, setFrom] = useState(() => { try { return localStorage.getItem(QUOTE_FROM_KEY) ?? ""; } catch { return ""; } });
+  const [abn, setAbn] = useState(() => { try { return localStorage.getItem("xray:quote-abn:v1") ?? ""; } catch { return ""; } });
+  const [licenceNumber, setLicenceNumber] = useState(() => { try { return localStorage.getItem("xray:quote-licence:v1") ?? ""; } catch { return ""; } });
   const [customer, setCustomer] = useState(""), [siteAddress, setSiteAddress] = useState(""), [validDays, setValidDays] = useState("30"), [notes, setNotes] = useState("");
   const [reference, setReference] = useState(() => `Q-${localDate().replaceAll("-", "")}`), [working, setWorking] = useState(false);
   const [savedTo, setSavedTo] = useState<string | null>(null), [lastDraft, setLastDraft] = useState<QuoteDraft | null>(null);
@@ -404,7 +406,7 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
   const sealCurrencies = useMemo(() => [...new Set(library.worksheet.map(line => { try { return resolvePricedLine(library, line).revision.metadata.currency; } catch { return ""; } }).filter(Boolean))], [library]);
   const exclusions = exclusionsText.split(String.fromCharCode(10)).map(line => line.trim()).filter(Boolean);
   const composedPreview = useMemo(() => { try { return composeEstimate(library, sealCurrency || null); } catch { return null; } }, [library, sealCurrency]);
-  const details = { from, customer, siteAddress, reference, validDays: Number(validDays), notes };
+  const details = { from, customer, ...(abn.trim() ? { abn: abn.trim() } : {}), ...(licenceNumber.trim() ? { licenceNumber: licenceNumber.trim() } : {}), siteAddress, reference, validDays: Number(validDays), notes };
   const signature = JSON.stringify([library, register, details]), currentSignature = useRef(signature); currentSignature.current = signature;
   const currentReview = review?.signature === signature ? review.quote : null;
   // The review shows the lines' own totals only when they are the estimate total; preliminaries, escalation, conversion or an adjustment make
@@ -421,7 +423,11 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
   };
   async function prepareFiles(snapshot?: QuoteDraft) {
     const draft = snapshot ?? buildQuoteDraft(library, details, register, new Date(), takeoffOffers);
-    try { localStorage.setItem(QUOTE_FROM_KEY, draft.from); } catch { /* per-device convenience only */ }
+    try {
+      localStorage.setItem(QUOTE_FROM_KEY, draft.from);
+      if (abn.trim()) localStorage.setItem("xray:quote-abn:v1", abn.trim());
+      if (licenceNumber.trim()) localStorage.setItem("xray:quote-licence:v1", licenceNumber.trim());
+    } catch { /* per-device convenience only */ }
     // A draft prints the composed estimate the review shows, so the review, the draft and the sealed quote have one total; an issued quote prints its own record.
     const files = quoteHandoverFiles(draft, await quoteDraftPdf(draft, snapshot ? null : composeEstimate(library, sealCurrency || null)));
     if (!snapshot && currentSignature.current !== signature) throw Error("The worksheet or quote details changed. Prepare the updated quote again.");
@@ -488,6 +494,8 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
     <p className="price-help">Uses the current priced worksheet. Review the quote before marking it as issued. An issued quote keeps a frozen copy of its quantities, rates and details; use a new reference for a revision.</p>
     <div className="price-fields">
       <label>Your business<input aria-label="Quote from" maxLength={200} value={from} onChange={e => setFrom(e.target.value)} placeholder="Business name shown on the quote" /></label>
+      <label>ABN (optional)<input aria-label="Quote ABN" maxLength={40} value={abn} onChange={e => setAbn(e.target.value)} placeholder="e.g. 12 345 678 901" /></label>
+      <label>Builder / trade licence (optional)<input aria-label="Quote licence number" maxLength={60} value={licenceNumber} onChange={e => setLicenceNumber(e.target.value)} placeholder="e.g. QBCC 1234567" /></label>
       <label>Customer<input aria-label="Quote customer" maxLength={200} value={customer} onChange={e => setCustomer(e.target.value)} /></label>
       <label>Quote reference<input aria-label="Quote reference" maxLength={60} value={reference} onChange={e => setReference(e.target.value)} /></label>
       <label>Valid for (days)<input aria-label="Quote validity days" inputMode="numeric" value={validDays} onChange={e => setValidDays(e.target.value)} /></label>

@@ -183,6 +183,46 @@ export async function exportDrawingPdf(project: ArchitectProject, options: Sheet
           color: item.fill ? colour(item.fill) : undefined,
         });
     }
+    // Finding #77: draw overall width and depth dimension strings on plan viewports when walls exist and no custom dimension annotations were authored.
+    if (v.view === "plan") {
+      const levelWalls = p.walls.filter((wall) => wall.levelId === v.levelId && wall.lifecycle?.status !== "demolished");
+      const levelWallIds = new Set(levelWalls.map((wall) => wall.id));
+      const hasCustomDims =
+        (p.dimensions ?? []).some((d) => levelWallIds.has(d.wallId)) ||
+        (p.freeDimensions ?? []).some((d) => d.levelId === v.levelId);
+      if (levelWalls.length >= 2 && !hasCustomDims) {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const wall of levelWalls) {
+          minX = Math.min(minX, wall.a[0], wall.b[0]);
+          maxX = Math.max(maxX, wall.a[0], wall.b[0]);
+          minY = Math.min(minY, wall.a[1], wall.b[1]);
+          maxY = Math.max(maxY, wall.a[1], wall.b[1]);
+        }
+        const spanW = Math.round(maxX - minX);
+        const spanD = Math.round(maxY - minY);
+        const dimColor = rgb(0.22, 0.27, 0.31);
+        const offsetPt = 10;
+        const tickPt = 3.5;
+        if (spanW >= 100) {
+          const x0 = ox + minX * s, x1 = ox + maxX * s, yTop = oy - minY * s + offsetPt;
+          page.drawLine({ start: { x: x0, y: yTop }, end: { x: x1, y: yTop }, thickness: 0.45, color: dimColor });
+          page.drawLine({ start: { x: x0, y: yTop - tickPt }, end: { x: x0, y: yTop + tickPt }, thickness: 0.45, color: dimColor });
+          page.drawLine({ start: { x: x1, y: yTop - tickPt }, end: { x: x1, y: yTop + tickPt }, thickness: 0.45, color: dimColor });
+          const labelW = `${spanW.toLocaleString("en-US")} mm`;
+          const lw = kit.width(labelW, 6.5);
+          kit.draw(page, labelW, { x: (x0 + x1) / 2 - lw / 2, y: yTop + 3, size: 6.5, color: dimColor });
+        }
+        if (spanD >= 100) {
+          const y0 = oy - minY * s, y1 = oy - maxY * s, xLeft = ox + minX * s - offsetPt;
+          page.drawLine({ start: { x: xLeft, y: y0 }, end: { x: xLeft, y: y1 }, thickness: 0.45, color: dimColor });
+          page.drawLine({ start: { x: xLeft - tickPt, y: y0 }, end: { x: xLeft + tickPt, y: y0 }, thickness: 0.45, color: dimColor });
+          page.drawLine({ start: { x: xLeft - tickPt, y: y1 }, end: { x: xLeft + tickPt, y: y1 }, thickness: 0.45, color: dimColor });
+          const labelD = `${spanD.toLocaleString("en-US")} mm`;
+          const ld = kit.width(labelD, 6.5);
+          kit.draw(page, labelD, { x: Math.max(v.x * mm + 2, xLeft - ld - 3), y: (y0 + y1) / 2 - 2, size: 6.5, color: dimColor });
+        }
+      }
+    }
     page.pushOperators(popGraphicsState());
     text(
       v.view.toUpperCase() +

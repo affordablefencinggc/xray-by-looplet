@@ -12,6 +12,8 @@ export type { QuoteDraft } from "./quoteRecord.ts";
 export type QuoteDraftDetails = {
   from: string;
   customer: string;
+  abn?: string;
+  licenceNumber?: string;
   siteAddress: string;
   reference: string;
   validDays: number;
@@ -46,13 +48,24 @@ export function buildQuoteDraft(library: PriceBookLibrary, details: QuoteDraftDe
   const linked = library.worksheet.filter(line => line.bom);
   if ((register && !register.current) || (linked.length && (!register || linked.some(line => line.bom!.commitRevision !== register.commitRevision))))
     throw Error("The materials changed after these prices. Rebuild the materials so the linked lines update, then prepare the quote.");
-  const trimmed = { ...details, from: details.from.trim(), customer: details.customer.trim(), siteAddress: details.siteAddress.trim(), reference: details.reference.trim(), notes: details.notes.trim() };
+  const trimmed = {
+    ...details,
+    from: details.from.trim(),
+    customer: details.customer.trim(),
+    ...(details.abn?.trim() ? { abn: details.abn.trim() } : {}),
+    ...(details.licenceNumber?.trim() ? { licenceNumber: details.licenceNumber.trim() } : {}),
+    siteAddress: details.siteAddress.trim(),
+    reference: details.reference.trim(),
+    notes: details.notes.trim(),
+  };
   if (!trimmed.from || !trimmed.customer || !trimmed.reference) throw Error("Enter your business name, the customer and a quote reference.");
   if (!Number.isInteger(trimmed.validDays) || trimmed.validDays < 1 || trimmed.validDays > 365) throw Error("Validity must be 1 to 365 days.");
+  const takeoffLinked = library.worksheet.filter(line => line.takeoff && !line.bom);
   const lines = library.worksheet.map(line => {
     const r = resolvePricedLine(library, line);
     return { description: r.row.description, stockCode: r.row.stockCode, quantity: line.quantity, unit: r.row.unit, rate: quoteRate(r.row.rate), amount: r.amount, currency: r.revision.metadata.currency,
-      source: line.bom ? `material register ${line.bom.commitRevision} (${line.bom.key})` : "entered", taxLabel: quoteTaxLabel(r.revision.metadata.taxBasis, r.revision.metadata.taxPercent) };
+      source: line.bom ? `material register ${line.bom.commitRevision} (${line.bom.key})` : line.takeoff ? `takeoff item (${line.takeoff.label})` : "entered",
+      taxLabel: quoteTaxLabel(r.revision.metadata.taxBasis, r.revision.metadata.taxPercent) };
   });
   const totals = pricedWorksheetTotals(library).map(total => {
     const taxAmount = total.taxBasis === "exclusive" && total.taxPercent !== null ? decimalTimes(total.amount, total.taxPercent, total.decimals) : null;
@@ -63,7 +76,12 @@ export function buildQuoteDraft(library: PriceBookLibrary, details: QuoteDraftDe
     // A rate the estimator typed has no supplier, file or hash worth showing a customer; say what it is.
     if (isTypedRateSupplier(r.revision.metadata.supplier)) return `${r.book.name.replace(/ #[0-9a-f]{6} \(/, " (")} revision ${line.bookRevision} · rate entered by the estimator, effective ${r.revision.metadata.effectiveDate}; not from a supplier price sheet`;
     return `${r.book.name} revision ${line.bookRevision} · ${r.revision.metadata.supplier} · effective ${r.revision.metadata.effectiveDate} · ${r.revision.source.fileName} SHA-256 ${r.revision.source.sha256.slice(0, 16)}…`; }))];
-  const provenance = [...books, ...(linked.length ? [`Quantities for ${linked.length} line(s) from material register ${register!.commitRevision}; other quantities entered by the estimator.`] : ["All quantities entered by the estimator."])];
+  const enteredCount = library.worksheet.length - linked.length - takeoffLinked.length;
+  const qtyNotes: string[] = [];
+  if (linked.length) qtyNotes.push(`Quantities for ${linked.length} line(s) from material register ${register!.commitRevision}${enteredCount ? "; other quantities entered by the estimator." : "."}`);
+  else if (takeoffLinked.length) qtyNotes.push(`Quantities for ${takeoffLinked.length} line(s) linked from Takeoff items${enteredCount ? `; ${enteredCount} line(s) entered by the estimator.` : "."}`);
+  else qtyNotes.push("All quantities entered by the estimator.");
+  const provenance = [...books, ...qtyNotes];
   const basis = [...new Map(library.worksheet.map(line => {
     const { book, revision } = resolvePricedLine(library, line);
     return [`${book.id}:${revision.revision}`, { id: book.id, name: book.name, revision: revision.revision, supplier: revision.metadata.supplier,
@@ -96,6 +114,13 @@ const ruleOver = (size: number) => Math.ceil((size * 0.72 + 3.5) * 2) / 2;
 const two = (n: number) => String(n).padStart(2, "0");
 /** A tax label that already has a bracket ("tax included (10%)") is written without it where it sits inside one. */
 const inBrackets = (label: string) => label.replace(" (", ", ").replace(")", "");
+/** Format a numeric string with thousands separators for PDF readability without altering stored decimal precision. */
+const formatMoney = (value: string): string => {
+  const match = /^([+-]?)(\d+)(\.\d+)?$/.exec(value.trim());
+  if (!match) return value;
+  const [, sign, whole, frac = ""] = match;
+  return `${sign}${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}${frac}`;
+};
 /** The reader's own calendar day for a stored UTC instant; the exact UTC instant stays in the record details at the end. */
 const localDay = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
 /**
@@ -130,7 +155,12 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
   const para = (value: string, size = 10, font = regular, color = rgb(0, 0, 0)) => { for (const line of wrapText(font, value, size, width)) { ensure(size + 4); text(line, PAGE.margin, size, font, color); y -= size + 4; } };
 
   text(issued ? "ISSUED QUOTE" : "DRAFT QUOTE", PAGE.margin, 20, bold); text(issued ? "Frozen issue record" : "For review - not sent to the customer", PAGE.margin + 175, 10, regular, rgb(0.7, 0.1, 0.1)); y -= 28;
-  para(draft.from, 12, bold); y -= 6;
+  para(draft.from, 12, bold);
+  if (draft.abn || draft.licenceNumber) {
+    const creds = [draft.abn ? `ABN: ${draft.abn}` : "", draft.licenceNumber ? `Licence: ${draft.licenceNumber}` : ""].filter(Boolean).join("   ·   ");
+    para(creds, 9, regular, grey);
+  }
+  y -= 6;
   for (const [label, value] of [["Customer", draft.customer], ["Site", draft.siteAddress || "Not recorded"], ["Reference", draft.reference],
     ["Prepared", localDay(draft.preparedAt)], ["Valid for", `${draft.validDays} days from the prepared date`]] as const) {
     ensure(14); text(`${label}:`, PAGE.margin, 10, bold); for (const [i, line] of wrapText(regular, value, 10, width - 80).entries()) { if (i) { y -= 14; ensure(14); } text(line, PAGE.margin + 80, 10); } y -= 14;
@@ -144,7 +174,7 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
   for (const line of draft.lines) {
     const desc = wrapText(regular, line.stockCode ? `${line.description} (${line.stockCode})` : line.description, 9, cols[0].w);
     if (y - desc.length * 12 < PAGE.margin + 30) { newPage(); header(); }
-    text(desc[0], cols[0].x, 9); text(line.quantity, cols[1].x, 9); text(line.unit, cols[2].x, 9); text(quoteRate(line.rate), cols[3].x, 9); text(`${line.currency} ${line.amount}`, cols[4].x, 9);
+    text(desc[0], cols[0].x, 9); text(line.quantity, cols[1].x, 9); text(line.unit, cols[2].x, 9); text(formatMoney(quoteRate(line.rate)), cols[3].x, 9); text(`${line.currency} ${formatMoney(line.amount)}`, cols[4].x, 9);
     for (const extra of desc.slice(1)) { y -= 12; text(extra, cols[0].x, 9); }
     if (line.source === "entered") y -= 16; else { y -= 12; text(line.source, cols[0].x, 7, regular, grey); y -= 13; }
   }
@@ -158,9 +188,9 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
     for (const total of draft.totals) {
       const withTax = !!(total.taxAmount && total.totalWithTax);
       ensure(48);
-      if (withTax) { text(`Subtotal (${inBrackets(total.taxLabel)})`, cols[3].x - 130, 10, bold); text(`${total.currency} ${total.amount}`, cols[4].x, 10, bold); y -= 14; }
-      else { text(`${several ? "Subtotal" : "Total"} (${inBrackets(total.taxLabel)})`, cols[3].x - 130, 10, bold); text(`${total.currency} ${total.amount}`, cols[4].x, 10, bold); y -= 14; }
-      if (withTax) { text("Tax", cols[3].x - 130, 10); text(`${total.currency} ${total.taxAmount}`, cols[4].x, 10); y -= 14; text(several ? "Total with tax (these lines)" : "Total", cols[3].x - 130, 11, bold); text(`${total.currency} ${total.totalWithTax}`, cols[4].x, 11, bold); y -= 16; }
+      if (withTax) { text(`Subtotal (${inBrackets(total.taxLabel)})`, cols[3].x - 130, 10, bold); text(`${total.currency} ${formatMoney(total.amount)}`, cols[4].x, 10, bold); y -= 14; }
+      else { text(`${several ? "Subtotal" : "Total"} (${inBrackets(total.taxLabel)})`, cols[3].x - 130, 10, bold); text(`${total.currency} ${formatMoney(total.amount)}`, cols[4].x, 10, bold); y -= 14; }
+      if (withTax) { text(total.currency === "AUD" ? "GST" : "Tax", cols[3].x - 130, 10); text(`${total.currency} ${formatMoney(total.taxAmount!)}`, cols[4].x, 10); y -= 14; text(several ? "Total with tax (these lines)" : "Total (inc GST/tax)", cols[3].x - 130, 11, bold); text(`${total.currency} ${formatMoney(total.totalWithTax!)}`, cols[4].x, 11, bold); y -= 16; }
     }
   }
   y -= 8;
@@ -178,13 +208,14 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
       for (const row of shown) {
         const label = row.label.replace(/^(Subtotal|Total) [A-Z]{3}$/, "$1"), x = PAGE.margin + (row.kind === "item" ? 12 : 0), room = cols[4].x - x - 8;
         const lines = regular.width(label, 9) <= room ? [label] : wrapText(regular, label, 9, room);
-        ensure(14 + 13 * (lines.length - 1)); text(lines[0] ?? "", x, 9); text(`${row.currency ?? group.currency} ${row.amount}`, cols[4].x, 9);
+        ensure(14 + 13 * (lines.length - 1)); text(lines[0] ?? "", x, 9); text(`${row.currency ?? group.currency} ${formatMoney(row.amount)}`, cols[4].x, 9);
         for (const line of lines.slice(1)) { y -= 13; text(line, x, 9); }
         y -= 13;
       }
       // The rule over the 11 pt bold Total line sits ruleOver(11) above its baseline and the line is 4 pt lower than the last row, so the rule is clear of the capitals under it and of the row above.
       y -= 4; ensure(24); page.drawLine({ start: { x: PAGE.margin, y: y + ruleOver(11) }, end: { x: PAGE.margin + width, y: y + ruleOver(11) }, thickness: 0.7, color: grey });
-      text(`Total${severalGroups || group.taxBasis === "unspecified" ? ` (${inBrackets(quoteTaxLabel(group.taxBasis as "inclusive" | "exclusive" | "unspecified", group.taxPercent))})` : ""}`, PAGE.margin, 11, bold); text(`${group.currency} ${group.total}`, cols[4].x, 11, bold); y -= 18;
+      const showTaxNote = severalGroups || group.taxBasis === "unspecified" || (group.taxBasis === "exclusive" && group.taxPercent === null);
+      text(`Total${showTaxNote ? ` (${inBrackets(quoteTaxLabel(group.taxBasis as "inclusive" | "exclusive" | "unspecified", group.taxPercent))})` : ""}`, PAGE.margin, 11, bold); text(`${group.currency} ${formatMoney(group.total)}`, cols[4].x, 11, bold); y -= 18;
     }
     for (const line of breakdown.unconverted) para(`${line.currency} ${line.amount} is shown separately. ${line.reason}`, 9);
     if (draft.seal) {

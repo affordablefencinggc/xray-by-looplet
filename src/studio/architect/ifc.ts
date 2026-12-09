@@ -117,7 +117,50 @@ export function exportIfc(project: ArchitectProject) {
         `IFCMATERIALLAYERSETUSAGE(${set},.AXIS2.,.POSITIVE.,${num(-wallThickness(w) / 2)},$)`,
       );
     put(`IFCRELASSOCIATESMATERIAL(${guid(w.id + "layers")},$,$,$,(${ref}),${usage})`);
+    // Pset_WallCommon + Qto_WallBaseQuantities (Finding #76)
+    const wallLenMm = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
+    const wallThickMm = wallThickness(w);
+    const isExternal = /ext|brick|cladding|cavity|veneer/i.test(w.name) || wallThickMm >= 140;
+    const isLoadBearing = isExternal || /load|struct|stud|masonry|concrete/i.test(w.name);
+    const pExt = put(`IFCPROPERTYSINGLEVALUE('IsExternal',$,IFCBOOLEAN(${isExternal ? ".T." : ".F."}),$)`);
+    const pLoad = put(`IFCPROPERTYSINGLEVALUE('LoadBearing',$,IFCBOOLEAN(${isLoadBearing ? ".T." : ".F."}),$)`);
+    const pset = put(`IFCPROPERTYSET(${guid(w.id + "pset")},$,'Pset_WallCommon',$,(${pExt},${pLoad}))`);
+    put(`IFCRELDEFINESBYPROPERTIES(${guid(w.id + "pset-rel")},$,$,$,(${ref}),${pset})`);
+    const qLen = put(`IFCQUANTITYLENGTH('Length',$,$,${num(wallLenMm)},$)`);
+    const qWid = put(`IFCQUANTITYLENGTH('Width',$,$,${num(wallThickMm)},$)`);
+    const qHgt = put(`IFCQUANTITYLENGTH('Height',$,$,${num(w.height)},$)`);
+    const qArea = put(`IFCQUANTITYAREA('GrossSideArea',$,$,${num((wallLenMm / 1000) * (w.height / 1000))},$)`);
+    const qto = put(`IFCELEMENTQUANTITY(${guid(w.id + "qto")},$,'Qto_WallBaseQuantities',$,$,(${qLen},${qWid},${qHgt},${qArea}))`);
+    put(`IFCRELDEFINESBYPROPERTIES(${guid(w.id + "qto-rel")},$,$,$,(${ref}),${qto})`);
   }
+  const doorOperation = (o: ArchitectProject["openings"][number]): string => {
+    switch (o.openingType) {
+      case "double":
+        return ".DOUBLE_DOOR_SINGLE_SWING.";
+      case "sliding":
+      case "cavity-slider":
+        return ".SLIDING_TO_RIGHT.";
+      case "stacker":
+        return ".DOUBLE_DOOR_SLIDING.";
+      case "bifold":
+        return ".FOLDING_TO_RIGHT.";
+      case "garage-sectional":
+        return ".USERDEFINED.";
+      case "cased-opening":
+        return ".NOTDEFINED.";
+      default:
+        return o.hinge === "right" ? ".SINGLE_SWING_RIGHT." : ".SINGLE_SWING_LEFT.";
+    }
+  };
+  const windowPartition = (o: ArchitectProject["openings"][number]): string => {
+    switch (o.openingType) {
+      case "sliding-window":
+      case "bifold-window":
+        return ".DOUBLE_PANEL_HORIZONTAL.";
+      default:
+        return ".SINGLE_PANEL.";
+    }
+  };
   for (const o of p.openings) {
     const w = p.walls.find((w) => w.id === o.wallId)!,
       d = unit(w.a, w.b),
@@ -132,8 +175,9 @@ export function exportIfc(project: ArchitectProject) {
     put(`IFCRELVOIDSELEMENT(${guid(o.id + "void-rel")},$,$,$,${walls.get(w.id)},${opening})`);
     if (o.kind === "void") continue; // Unfilled aperture: no IFC door/window or fill relationship.
     const fillGeom = shape(rectangle(a, b, -20, 20).map((r) => solid(r, base, o.height))),
+      opEnum = o.kind === "door" ? `.DOOR.,${doorOperation(o)}` : `.WINDOW.,${windowPartition(o)}`,
       fill = put(
-        `${o.kind === "door" ? "IFCDOOR" : "IFCWINDOW"}(${guid(o.id)},$,${str(o.tag)},'Nominal opening envelope; hardware unspecified',$,${placement},${fillGeom},${str(o.id)},${num(o.height)},${num(o.width)},${o.kind === "door" ? ".DOOR.,.NOTDEFINED." : ".WINDOW.,.NOTDEFINED."},$)`,
+        `${o.kind === "door" ? "IFCDOOR" : "IFCWINDOW"}(${guid(o.id)},$,${str(o.tag)},${str(o.openingType ? `${o.openingType} opening` : "Nominal opening envelope; hardware unspecified")},$,${placement},${fillGeom},${str(o.id)},${num(o.height)},${num(o.width)},${opEnum},$)`,
       );
     put(`IFCRELFILLSELEMENT(${guid(o.id + "fill-rel")},$,$,$,${opening},${fill})`);
     contained.get(w.levelId)!.push(fill);
@@ -166,10 +210,36 @@ export function exportIfc(project: ArchitectProject) {
       shell = put(`IFCOPENSHELL((${faces.join(",")}))`),
       surface = put(`IFCFACEBASEDSURFACEMODEL((${[shell, ...trimShells].join(",")}))`),
       geom = shape([surface], "SurfaceModel"),
+      pitchedEdges = r.edges.filter((edge) => !edge.gable && edge.pitch > 0.1),
+      gableEdges = r.edges.filter((edge) => edge.gable),
+      roofEnum =
+        pitchedEdges.length === 0
+          ? ".FLAT_ROOF."
+          : pitchedEdges.length === 1
+            ? ".SHED_ROOF."
+            : gableEdges.length > 0
+              ? ".GABLE_ROOF."
+              : ".HIP_ROOF.",
       ref = put(
-        `IFCROOF(${guid(r.id)},$,${str(r.name)},'Roof surface; build-up unspecified',$,${placement},${geom},${str(r.id)},.NOTDEFINED.)`,
+        `IFCROOF(${guid(r.id)},$,${str(r.name)},'Roof surface; build-up unspecified',$,${placement},${geom},${str(r.id)},${roofEnum})`,
       );
     contained.get(r.levelId)!.push(ref);
+  }
+  // Emit IfcSpace for every authored room tag (Finding #76)
+  const spacesByLevel = new Map<string, string[]>();
+  for (const room of p.roomTags) {
+    const level = p.levels.find((l) => l.id === room.levelId);
+    if (!level) continue;
+    const spaceRef = put(
+      `IFCSPACE(${guid(room.id)},$,${str(room.name)},'Authored room space',$,${placement},$,${str(room.name)},.ELEMENT.,.INTERNAL.,$)`,
+    );
+    const list = spacesByLevel.get(room.levelId) ?? [];
+    list.push(spaceRef);
+    spacesByLevel.set(room.levelId, list);
+  }
+  for (const [levelId, spaceRefs] of spacesByLevel) {
+    const storey = levels.get(levelId);
+    if (storey && spaceRefs.length) aggregate(storey, spaceRefs, levelId + "-spaces");
   }
   for (const [level, refs] of contained)
     if (refs.length)

@@ -127,8 +127,8 @@ export function RenderStudio() {
         <div className="kicker">Camera / reference brief</div>
         <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">Render</h1>
         <p className="mt-1 max-w-3xl text-xs leading-relaxed text-muted">
-          Record the last source-matched Model camera and an appearance direction, open the local browser{" "}
-          <strong>4K Render (3840×2160 PNG)</strong> in Design → 3D View, or request an AI visualisation via the
+          Record the last source-matched Model camera and an appearance direction, export a local browser{" "}
+          <strong>4K viewport image (3840×2160 PNG)</strong> in Design → 3D View, or request an AI visualisation via the
           Live Assistant when the operator has enabled the Gemini image renderer. Visualisations are illustrations,
           not verified geometry.
         </p>

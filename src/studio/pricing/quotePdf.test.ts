@@ -113,7 +113,7 @@ test("issued PDF carries the issue time, rate precision and pinned price library
     const parts: string[] = [];
     for (let n = 1; n <= doc.numPages; n++) parts.push((await (await doc.getPage(n)).getTextContent()).items.map(i => "str" in i ? i.str : "").join(" "));
     const text = parts.join(" ");
-    for (const expected of ["ISSUED QUOTE", now, `Price library revision: ${original.revision}`, "revision 1", "3.00", "18.50", "AUD 2750.55"])
+    for (const expected of ["ISSUED QUOTE", now, `Price library revision: ${original.revision}`, "revision 1", "3.00", "18.50", "AUD 2,750.55"])
       assert.ok(text.includes(expected), `missing ${expected}`);
     assert.ok(!text.includes("DRAFT QUOTE"));
   } finally { await task.destroy(); }
@@ -127,7 +127,7 @@ test("the PDF is a readable draft carrying the lines, totals and not-sent markin
   try {
     const page = await doc.getPage(1), content = await page.getTextContent();
     const text = content.items.map(item => ("str" in item ? item.str : "")).join(" ");
-    for (const expected of ["DRAFT QUOTE", "not sent", "Affordable Fencing Gold Coast", "QA customer", "Q-TEST-1", "815", "AUD 2445.00", "AUD 2500.50", "AUD 250.05", "AUD 2750.55", "material register 3"])
+    for (const expected of ["DRAFT QUOTE", "not sent", "Affordable Fencing Gold Coast", "QA customer", "Q-TEST-1", "815", "AUD 2,445.00", "AUD 2,500.50", "AUD 250.05", "AUD 2,750.55", "material register 3"])
       assert.ok(text.includes(expected), `missing ${expected}`);
     assert.equal((await doc.getMetadata()).info && (await doc.getMetadata() as { info: { Title?: string } }).info.Title, "Draft quote Q-TEST-1");
   } finally { await task.destroy(); }

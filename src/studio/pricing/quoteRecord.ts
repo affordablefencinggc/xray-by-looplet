@@ -22,6 +22,8 @@ export const quoteSealSchema = z.object({
 export type QuoteSeal = z.infer<typeof quoteSealSchema>;
 export const quoteRecordSchema = z.object({
   from: z.string().trim().min(1).max(200), customer: z.string().trim().min(1).max(200),
+  abn: z.string().trim().max(40).optional(),
+  licenceNumber: z.string().trim().max(60).optional(),
   siteAddress: z.string().max(300), reference: z.string().trim().min(1).max(60),
   validDays: z.number().int().min(1).max(365), notes: z.string().max(2000), preparedAt: z.string().datetime(),
   lines: z.array(z.object({ description: z.string(), stockCode: z.string(), quantity: decimal, unit: z.string(),

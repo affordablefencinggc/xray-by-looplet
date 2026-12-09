@@ -215,7 +215,7 @@ export function TakeoffItemsPanel() {
 
   function exportCsv() {
     const csv = takeoffItemsCsv(totals, drawingName, csvClassification(job.takeoffItems ?? []));
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
     const link = window.document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = `takeoff-items-${safeFileName(drawingName)}.csv`;
@@ -280,7 +280,7 @@ export function TakeoffItemsPanel() {
   function exportEvidenceCsv() {
     const currentJob = useStudio.getState().job;
     const csv = tableCsv(currentEvidenceTable());
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
     const link = window.document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = TAKEOFF_EVIDENCE_CSV_FILENAME;

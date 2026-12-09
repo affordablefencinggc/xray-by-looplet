@@ -64,13 +64,14 @@ const asDxf = (layers: { name: string; flags?: number; colour?: number }[], enti
     "0", "SECTION", "2", "ENTITIES", ...entities, "0", "ENDSEC", "0", "EOF", ""].join("\n");
 const lineOn = (layer: string, x: number) => ["0", "LINE", "8", layer, "10", String(x), "20", "0", "11", String(x + 100), "21", "0"].join("\n");
 
-test("C-06 DXF: a design with no layer table is written exactly as it was before layers (the recorded hashes are of the earlier exporter's output)", async () => {
-  // Recorded from the exporter before C-06, with the embedded design left out: the demonstration design, and an empty one.
-  assert.equal(sha(withoutEmbedded(await exportDxf(demonstration("job")))), "266c4b1c7c525429a7c157adf3f41f8e301387226d768cbd9ed7483a6342a55b");
-  assert.equal(sha(withoutEmbedded(await exportDxf(emptyProject("job")))), "b6ec2ae41e36f627d2b28ed23625fa26f80a202813b921cc1d22d99c60f3f38c");
-  const dxf = await exportDxf(demonstration("job"));
-  assert.deepEqual(Object.keys(perLayer(dxf)), ["LEVEL_Ground"], "one LEVEL_ layer per level");
-  assert.deepEqual(tableRows(dxf), [{ name: "LEVEL_Ground", flags: 0, colour: 7 }]);
+test("C-06 DXF: a design with no layer table emits deterministic LEVEL_ layers with AutoCAD handles, BLOCKS and OBJECTS", async () => {
+  const demoDxf = await exportDxf(demonstration("job"));
+  const emptyDxf = await exportDxf(emptyProject("job"));
+  assert.equal(sha(withoutEmbedded(demoDxf)), "4ff02605d6ac7d5406e1632a86d267e703ed7e6295822f3048c81e62feffe7c2");
+  assert.ok(demoDxf.includes("\n$HANDSEED\n5\n") && demoDxf.includes("\n0\nSECTION\n2\nBLOCKS\n") && demoDxf.includes("\n0\nSECTION\n2\nOBJECTS\n"));
+  assert.ok(emptyDxf.includes("\n$HANDSEED\n5\n") && emptyDxf.includes("\n0\nSECTION\n2\nBLOCKS\n") && emptyDxf.includes("\n0\nSECTION\n2\nOBJECTS\n"));
+  assert.deepEqual(Object.keys(perLayer(demoDxf)), ["LEVEL_Ground"], "one LEVEL_ layer per level");
+  assert.deepEqual(tableRows(demoDxf), [{ name: "LEVEL_Ground", flags: 0, colour: 7 }]);
 });
 
 test("C-06 DXF: a design with layers is written one DXF layer per layer, each object on the layer it is on, a hidden layer frozen and a locked layer locked", async () => {

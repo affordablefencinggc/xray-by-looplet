@@ -1045,7 +1045,7 @@ export function Architect3D({
       <button
         disabled={!sceneReady}
         data-testid="export-4k-render-btn"
-        aria-label="Export 4K Render 3840x2160 PNG"
+        aria-label="Export 4K viewport image 3840x2160 PNG"
         onClick={() => {
           const scope = currentInteractionScope();
           if (!scope) return;
@@ -1057,7 +1057,7 @@ export function Architect3D({
             setNavigationErrorState({ projectId: scope.projectId, value: res.error });
           }
         }}
-      >4K Render</button>
+      >4K viewport image</button>
       {mode !== "orbit" && capture === "drag" && <button onClick={() => {
         const scope = currentInteractionScope();
         if (scope) void api.current?.capture(scope);
