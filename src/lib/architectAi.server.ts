@@ -4,7 +4,7 @@
   layoutPrompt,
   LAYOUT_JSON_SCHEMA,
 } from "../studio/architect/layoutAi.ts";
-import { materialAiStatus } from "./materialAi.server.ts";
+import { compactGeminiJsonSchema, materialAiStatus } from "./materialAi.server.ts";
 import { createHash } from "node:crypto";
 import { containsSecret } from "./secretBoundary.ts";
 let running = false,
@@ -49,7 +49,8 @@ export async function proposeArchitectAi(
           contents: [{ role: "user", parts: [{ text: layoutPrompt(r) }] }],
           generationConfig: {
             maxOutputTokens: 10000,
-            responseFormat: { text: { mimeType: "APPLICATION_JSON", schema: LAYOUT_JSON_SCHEMA } },
+            responseMimeType: "application/json",
+            responseJsonSchema: compactGeminiJsonSchema(LAYOUT_JSON_SCHEMA),
           },
         }),
       },

@@ -25,9 +25,14 @@ export type OcrLine = { text: string; confidence: number; height: number };
 const clean = (s: string) => s.replace(/\s+/g, " ").trim();
 const usable = (s: string) => s.length >= 3 && s.length <= 80 && /[A-Za-z]/.test(s);
 
-/** Standard architectural / engineering sheet numbers (e.g. A0.0, A1.2, S-101, E01, WD-04, DA01). */
-const SHEET_CODE_RE = /^(?:[A-Z]{1,3})[-.]?\d{1,3}(?:\.\d{1,2})?[A-Z]?$/;
-const SHEET_CODE_IN_LINE_RE = /\b([A-Z]{1,3}[-.]?\d{1,3}(?:\.\d{1,2})?[A-Z]?)\b/;
+/** Standard architectural / engineering sheet numbers (e.g. A0.0, A1.2, A1.2.1, S-101, E01, WD-04, DA01). */
+const SHEET_CODE_RE = /^(?:[A-Z]{1,3})[-.]?\d{1,3}(?:\.\d{1,2}){0,2}[A-Z]?$/;
+const SHEET_CODE_IN_LINE_RE = /\b([A-Z]{1,3}[-.]?\d{1,3}(?:\.\d{1,2}){0,2}[A-Z]?)\b/;
+
+/** Title-block field labels whose adjacent cell directly below holds the exact sheet number or drawing title. */
+const DRAWING_NUMBER_LABEL_RE = /^(?:DRAWING\s+NUMBER|DRAWING\s+NO\.?|DWG\s+NUMBER|DWG\s+NO\.?|SHEET\s+NUMBER|SHEET\s+NO\.?)\s*:?$/i;
+const DRAWING_TITLE_LABEL_RE = /^(?:DRAWING\s+TITLE|SHEET\s+TITLE|DRAWING\s+NAME|SHEET\s+NAME)\s*:?$/i;
+const TITLE_BLOCK_HEADER_BOUNDARY_RE = /^(?:PROJECT|DRAWING|SHEET|DWG|REVISION|REV|ISSUE|SCALE|DATE|CLIENT|DRAWN|DESIGNED|CHECKED)\b/i;
 
 /** Lot/DP/SP/title plan codes that appear in project addresses and should never be chosen as sheet names. */
 const LOT_PLAN_CODE_RE = /^\(?\s*(?:SP|DP|RP|CP|LP|PS|P|LOT)\s*\d{3,}\s*\)?$/i;
@@ -165,8 +170,12 @@ function mergePageLines(items: readonly PageTextItem[]): MergedLine[] {
       const curr = row[k];
       const gap = curr.x - (prev.x + prev.width);
       const isCodeBoundary = isLikelySheetCode(curr.text) || isLikelySheetCode(prev.text);
+      const isTitleBlockColumnBoundary =
+        gap > Math.max(8, prev.height * 1.35) &&
+        TITLE_BLOCK_HEADER_BOUNDARY_RE.test(curr.text) &&
+        isInTitleBlock(curr.x, curr.y, curr.pageWidth, curr.pageHeight);
       const maxGap = Math.max(18, prev.height * 2.2);
-      if (isCodeBoundary || gap > maxGap) {
+      if (isCodeBoundary || isTitleBlockColumnBoundary || gap > maxGap) {
         flush(cluster);
         cluster = [curr];
       } else {
@@ -183,12 +192,88 @@ function isLikelySheetCode(text: string): boolean {
   const trimmed = clean(text).toUpperCase();
   if (!SHEET_CODE_RE.test(trimmed)) return false;
   if (LOT_PLAN_CODE_RE.test(trimmed)) return false;
-  // Reject scale strings / paper sizes / dates / common abbreviations
-  if (/^(?:A[0-5]|B[0-5]|M\d+|N\d+|C\d+|H\d+|T\d+|F\d+|R\d+|D0?\d|W0?\d)$/.test(trimmed)) {
-    // Allow architectural sheet codes with dot/dash like A0.0, A1.1, A-101, S-01, WD01; skip bare paper sizes A3/A4 or door marks D01/W01
+  // Reject scale strings / paper sizes / dates / common abbreviations / carpark labels like CP1
+  if (/^(?:A[0-5]|B[0-5]|M\d+|N\d+|C\d+|H\d+|T\d+|F\d+|R\d+|D0?\d|W0?\d|CP\d+)$/.test(trimmed)) {
+    // Allow architectural sheet codes with dot/dash like A0.0, A1.2.1, A-101, S-01, WD01; skip bare paper sizes A3/A4, door marks D01/W01, carpark CP1
     return /[.-]/.test(trimmed) || /^(?:A|S|E|M|H|C|L|WD|DA|BA)\d{2,3}$/.test(trimmed);
   }
   return true;
+}
+
+/** Extract the leading architectural sheet code from a formatted suggestion (e.g. "A1.4 — Proposed floor plan" -> "A1.4"). */
+export function extractSheetCodeFromSuggestion(text: string): string | null {
+  const trimmed = clean(text).toUpperCase();
+  const lead = /^([A-Z]{1,3}[-.]?\d{1,3}(?:\.\d{1,2}){0,2}[A-Z]?)(?:\s*[—–\-:]|\s|$)/.exec(trimmed);
+  if (lead && isLikelySheetCode(lead[1])) return lead[1];
+  return null;
+}
+
+/**
+ * Spatial label-anchored extraction inside the title block:
+ * finds the cell directly below "DRAWING NUMBER" / "SHEET NO" and directly below "DRAWING TITLE" / "SHEET TITLE".
+ * Handles both PDF bottom-left Y-up coordinates (pdf.js) and top-left Y-down coordinates.
+ */
+function extractLabelledTitleBlockFields(lines: readonly MergedLine[]): { code: string | null; title: string | null } {
+  const coordLines = lines.filter((l) => l.x !== undefined && l.y !== undefined);
+  if (!coordLines.length) return { code: null, title: null };
+
+  const findBelow = (
+    labelRe: RegExp,
+    predicate: (candidate: MergedLine) => boolean,
+    maxDx: number,
+    maxDy: number,
+  ): MergedLine | null => {
+    const labels = coordLines.filter((l) => labelRe.test(l.text));
+    if (!labels.length) return null;
+    // Prefer labels inside the title block
+    labels.sort((a, b) => Number(b.inTitleBlock) - Number(a.inTitleBlock) || a.index - b.index);
+    for (const label of labels) {
+      const lx = label.x!;
+      const ly = label.y!;
+      const candidates = coordLines
+        .filter((cand) => {
+          if (cand === label || !predicate(cand)) return false;
+          const dx = Math.abs(cand.x! - lx);
+          if (dx > maxDx) return false;
+          const dy = Math.abs(cand.y! - ly);
+          if (dy < 2 || dy > maxDy) return false;
+          // In PDF bottom-left Y-up (low y = bottom), below means cand.y < label.y.
+          // In top-left Y-down (high y = bottom), below means cand.y > label.y.
+          // Distinguish by checking whether the label sits near the bottom half (y < pageHeight*0.5 -> bottom-left origin)
+          // vs high y > pageHeight*0.5 -> top-left origin.
+          if (label.pageHeight) {
+            const pdfBottomLeft = ly < label.pageHeight * 0.5;
+            if (pdfBottomLeft && cand.y! > ly + 1) return false;
+            if (!pdfBottomLeft && cand.y! < ly - 1) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          const da = Math.abs(a.x! - lx) * 2 + Math.abs(a.y! - ly);
+          const db = Math.abs(b.x! - lx) * 2 + Math.abs(b.y! - ly);
+          return da - db;
+        });
+      if (candidates.length) return candidates[0];
+    }
+    return null;
+  };
+
+  const codeLine = findBelow(
+    DRAWING_NUMBER_LABEL_RE,
+    (cand) => isLikelySheetCode(cand.text),
+    36,
+    30,
+  );
+  const titleLine = findBelow(
+    DRAWING_TITLE_LABEL_RE,
+    (cand) => usable(cand.text) && !isLikelySheetCode(cand.text) && !BOILERPLATE_RE.test(cand.text.toUpperCase()) && !DRAWING_NUMBER_LABEL_RE.test(cand.text),
+    48,
+    36,
+  );
+  return {
+    code: codeLine ? clean(codeLine.text).toUpperCase() : null,
+    title: titleLine ? clean(titleLine.text) : null,
+  };
 }
 
 function titleKeywordScore(text: string): number {
@@ -202,23 +287,25 @@ function titleKeywordScore(text: string): number {
 }
 
 function extractSheetCodeFromLines(lines: readonly MergedLine[], repeatedSet: ReadonlySet<string>): string | null {
+  const labelled = extractLabelledTitleBlockFields(lines);
+  if (labelled.code) return labelled.code;
   const candidates: Array<{ code: string; score: number; index: number }> = [];
   for (const line of lines) {
     const norm = line.text.toUpperCase();
     if (repeatedSet.has(norm)) continue;
-    // Direct standalone code line (e.g. "A0.0", "A1.1", "A2.2", "S-101")
+    // Direct standalone code line (e.g. "A0.0", "A1.1", "A1.2.1", "A2.2", "S-101")
     if (isLikelySheetCode(norm)) {
       let score = 40;
-      if (line.inTitleBlock) score += 45;
-      if (/^[A-Z]{1,2}\d+\.\d+$/.test(norm)) score += 30; // e.g. A0.0 .. A2.2
-      if (line.height >= 10) score += 10;
+      if (line.inTitleBlock) score += 60;
+      if (/^[A-Z]{1,2}\d+(?:\.\d+){1,2}$/.test(norm)) score += 30; // e.g. A0.0 .. A1.2.1 .. A2.2
+      if (line.height >= 9.5) score += 10;
       candidates.push({ code: norm, score, index: line.index });
       continue;
     }
     // Prefixed label line: "SHEET NO: A1.1", "DWG NO. A2.2", "SHEET A0.1"
-    const labeled = /^(?:SHEET|DWG|DRAWING)\s*(?:NO\.?|NUMBER|#)?\s*[:\-]?\s*([A-Z]{1,3}[-.]?\d{1,3}(?:\.\d{1,2})?[A-Z]?)$/i.exec(norm);
+    const labeled = /^(?:SHEET|DWG|DRAWING)\s*(?:NO\.?|NUMBER|#)?\s*[:\-]?\s*([A-Z]{1,3}[-.]?\d{1,3}(?:\.\d{1,2}){0,2}[A-Z]?)$/i.exec(norm);
     if (labeled && isLikelySheetCode(labeled[1])) {
-      candidates.push({ code: labeled[1].toUpperCase(), score: line.inTitleBlock ? 115 : 85, index: line.index });
+      candidates.push({ code: labeled[1].toUpperCase(), score: line.inTitleBlock ? 125 : 85, index: line.index });
     }
   }
   if (!candidates.length) return null;
@@ -264,7 +351,11 @@ export function suggestSheetNamesForDocument(pages: readonly (readonly PageTextI
     return pages.map((items) => {
       const merged = mergePageLines(items);
       if (!merged.length) return { state: "none", reason: "no text found on this page" };
-      const sheetCode = extractSheetCodeFromLines(merged, new Set());
+      const labelled = extractLabelledTitleBlockFields(merged);
+      const sheetCode = labelled.code ?? extractSheetCodeFromLines(merged, new Set());
+      if (labelled.title) {
+        return { state: "suggested", text: formatSuggestedTitle(labelled.title, sheetCode), basis: "page text" };
+      }
       const scored = scorePageCandidates(merged, new Set());
       if (!scored.length) return suggestSheetName(items);
       return { state: "suggested", text: formatSuggestedTitle(scored[0].line.text, sheetCode), basis: "page text" };
@@ -297,7 +388,15 @@ export function suggestSheetNamesForDocument(pages: readonly (readonly PageTextI
 
   return pageLines.map((lines, pageIdx) => {
     if (!lines.length) return { state: "none", reason: "no text found on this page" };
-    const sheetCode = extractSheetCodeFromLines(lines, repeatedBoilerplate);
+    const labelled = extractLabelledTitleBlockFields(lines);
+    const sheetCode = labelled.code ?? extractSheetCodeFromLines(lines, repeatedBoilerplate);
+    if (labelled.title && !repeatedBoilerplate.has(labelled.title.toUpperCase())) {
+      return {
+        state: "suggested",
+        text: formatSuggestedTitle(labelled.title, sheetCode),
+        basis: "page text",
+      };
+    }
     const scored = scorePageCandidates(lines, repeatedBoilerplate, pageFrequency, pages.length);
     if (!scored.length) {
       if (sheetCode) return { state: "suggested", text: sheetCode, basis: "page text" };

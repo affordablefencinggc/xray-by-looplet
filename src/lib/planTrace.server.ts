@@ -117,8 +117,9 @@ export function planTraceAccess(
   request: Request,
   env: Record<string, string | undefined> = process.env,
 ) {
+  const localAllowed = env.NODE_ENV === "development" || env.XRAY_LOCAL_PLAN_TRACE === "true";
   if (
-    env.NODE_ENV !== "development" ||
+    !localAllowed ||
     !["localhost", "127.0.0.1", "[::1]"].includes(new URL(request.url).hostname)
   )
     return "host-unavailable" as const;

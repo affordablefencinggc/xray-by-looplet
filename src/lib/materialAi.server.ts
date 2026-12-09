@@ -11,6 +11,36 @@ import {
 const DEFAULT_MODEL = "gemini-3.8-flash";
 const MODEL = /^gemini-[a-zA-Z0-9._-]{1,100}$/;
 type Environment = Record<string, string | undefined>;
+
+const GEMINI_OMIT_SCHEMA_KEYS = new Set([
+  "$schema",
+  "minLength",
+  "maxLength",
+  "minItems",
+  "maxItems",
+  "minimum",
+  "maximum",
+  "exclusiveMinimum",
+  "exclusiveMaximum",
+  "pattern",
+  "additionalProperties",
+]);
+
+/**
+ * Strip regex/bound keywords that blow up Gemini's structured-output FSM ("too many states for serving")
+ * while keeping full object structure, enums, nullable unions and required fields. Every response is still
+ * strictly validated against the full Zod schema on return.
+ */
+export function compactGeminiJsonSchema(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(compactGeminiJsonSchema);
+  if (!node || typeof node !== "object") return node;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
+    if (GEMINI_OMIT_SCHEMA_KEYS.has(k)) continue;
+    out[k] = compactGeminiJsonSchema(v);
+  }
+  return out;
+}
 export function materialAiStatus(env: Environment = process.env) {
   const model = env.XRAY_AI_MODEL || DEFAULT_MODEL;
   const configured = Boolean(env.GEMINI_API_KEY || env.GOOGLE_API_KEY) && MODEL.test(model);
@@ -85,9 +115,8 @@ export async function interpretMaterialAi(
           ],
           generationConfig: {
             maxOutputTokens: 12000,
-            responseFormat: {
-              text: { mimeType: "APPLICATION_JSON", schema: AI_RESULT_JSON_SCHEMA },
-            },
+            responseMimeType: "application/json",
+            responseJsonSchema: compactGeminiJsonSchema(AI_RESULT_JSON_SCHEMA),
           },
         }),
       },

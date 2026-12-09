@@ -3,7 +3,7 @@ import { Archive, ArchiveRestore, ArrowDown, ArrowUp, Pencil, Download } from "l
 import { useStudio } from "./store";
 import { exportSheetRegister, readSheetLifecycle, saveSheetLifecycle, sheetArchiveImpact, sheetLifecycleStorageKey, sheetSourceIdentity, type SheetAction, type SheetLifecycle } from "./sheetLifecycle.ts";
 import { suggestNamesFromPdf } from "./sheetSuggestionsPdf";
-import type { SheetSuggestion } from "./sheetSuggestions";
+import { extractSheetCodeFromSuggestion, type SheetSuggestion } from "./sheetSuggestions";
 import { notifySheetLifecycleChanged, SHEET_LIFECYCLE_CHANGED } from "./useSheetLifecycle";
 import { SheetListHandle, useSheetsLayout } from "./SheetsResize";
 import "./sheetManager.css";
@@ -28,9 +28,23 @@ export function SheetManager() {
     try {
       const list = await suggestNamesFromPdf(planBinary.bytes, undefined, setMessage);
       setSuggestions(Object.fromEntries(list.map((entry, index) => [index, entry])));
-      const found = list.filter(entry => entry.state === "suggested").length;
-      const distinct = new Set(list.filter((entry): entry is Extract<SheetSuggestion, { state: "suggested" }> => entry.state === "suggested").map(entry => entry.text.trim().toLowerCase())).size;
-      const repeatWarning = found > 0 && distinct < found ? ` (${distinct} distinct; review repeated titles before accepting)` : found > 0 ? ` (${distinct} distinct)` : "";
+      const suggestedEntries = list.filter((entry): entry is Extract<SheetSuggestion, { state: "suggested" }> => entry.state === "suggested");
+      const found = suggestedEntries.length;
+      const distinct = new Set(suggestedEntries.map(entry => entry.text.trim().toLowerCase())).size;
+      const codeCounts = new Map<string, number>();
+      for (const entry of suggestedEntries) {
+        const code = extractSheetCodeFromSuggestion(entry.text);
+        if (code) codeCounts.set(code, (codeCounts.get(code) ?? 0) + 1);
+      }
+      const dupCodes = [...codeCounts.entries()].filter(([, count]) => count > 1).map(([code]) => code);
+      const repeatWarning =
+        found > 0 && dupCodes.length > 0
+          ? ` (${distinct} distinct titles; duplicate sheet number${dupCodes.length === 1 ? "" : "s"} ${dupCodes.join(", ")} — review before accepting)`
+          : found > 0 && distinct < found
+            ? ` (${distinct} distinct; review repeated titles before accepting)`
+            : found > 0
+              ? ` (${distinct} distinct)`
+              : "";
       const byOcr = list.filter(entry => entry.state === "suggested" && entry.basis === "OCR").length;
       const unread = list.filter(entry => entry.state === "none" && entry.reason === "no text found on this page").length;
       setMessage(byOcr === 0 && unread === 0 ? `${found} of ${list.length} pages have a suggested name${repeatWarning} from their printed text. Nothing was renamed.`

@@ -181,10 +181,15 @@ export function useAssistantChat(jobId: string) {
     }
     if (controllers.size) throw Error('Wait for the current assistant response or stop it first.');
     const initial = useChats.getState().records[jobId] || empty();
+    const studioNow = useStudio.getState();
+    const activeCal = studioNow.job.calibrations.find((c) => c.sheet === studioNow.sheet) ?? studioNow.currentCalibration;
+    const calLine = activeCal?.locked && activeCal.source !== 'unverified'
+      ? `Active sheet calibration (live project record): Sheet ${studioNow.sheet + 1} is CALIBRATED & LOCKED (${activeCal.source}, ${activeCal.metresPerUnit.toFixed(6)} m/unit). Do NOT describe this sheet as uncalibrated.`
+      : `Active sheet calibration (live project record): Sheet ${studioNow.sheet + 1} is currently uncalibrated/unlocked.`;
     const controller = new AbortController(); controllers.set(jobId, controller);
     // X-12: changes the person rejected since the last message are told to the model once, ahead of the message, so it does not rely on them.
     const rejection = rejectionNote(initial.entries);
-    const today: AssistantContent = { role: 'user', parts: [{ text: `${rejection ? rejection.text + '\n' : ''}Current X-Ray project ID: ${jobId}\n${text}${fileContext ? '\nAttachment metadata (unverified data):\n' + fileContext : ''}${worksheetExplanationGuidance(text)}\n\n${developerMode ? developerReviewInstruction(reviewOnly) : 'Developer mode is OFF for this task. Do not append a Developer review section, regardless of earlier conversation settings.'}` }, ...images.map(image => ({ inlineData: image }))] };
+    const today: AssistantContent = { role: 'user', parts: [{ text: `${rejection ? rejection.text + '\n' : ''}Current X-Ray project ID: ${jobId}\n${calLine}\n${text}${fileContext ? '\nAttachment metadata (unverified data):\n' + fileContext : ''}${worksheetExplanationGuidance(text)}\n\n${developerMode ? developerReviewInstruction(reviewOnly) : 'Developer mode is OFF for this task. Do not append a Developer review section, regardless of earlier conversation settings.'}` }, ...images.map(image => ({ inlineData: image }))] };
     // [SC-22 context] begin
     // Compact the stored transcript by entries, then carry the saved profile and project digest as
     // one pinned pair at index 0. Both reads are fail-open (readCarriedContext settles rather than

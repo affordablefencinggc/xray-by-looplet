@@ -926,7 +926,7 @@ def merge_bands(bands, mm_per_pt):
     return merged
 
 
-def traced_openings(bands, mm_per_pt, by_line=False):
+def traced_openings(bands, mm_per_pt, by_line=False, max_width_mm=None):
     """Gaps between collinear merged bands, inside the opening width band.
 
     Honest by construction: the gap is traced, but the drawing at this level of
@@ -937,6 +937,7 @@ def traced_openings(bands, mm_per_pt, by_line=False):
     interleave that order and read a negative gap, so the lines are found first and each is ordered by where it starts. A page that was not turned is read as before.
     """
     openings = []
+    limit_mm = OPENING_MAX_MM if max_width_mm is None else max(OPENING_MAX_MM, float(max_width_mm))
     tolerance = COLLINEAR_TOL_MM / mm_per_pt
     for axis in ('h', 'v'):
         ordered = sorted((b for b in bands if b['axis'] == axis), key=lambda b: (b['perp'], b['a']))
@@ -954,7 +955,7 @@ def traced_openings(bands, mm_per_pt, by_line=False):
                 if abs(left['perp'] - right['perp']) > tolerance:
                     continue
                 gap_mm = (right['a'] - left['b']) * mm_per_pt
-                if not OPENING_MIN_MM <= gap_mm <= OPENING_MAX_MM:
+                if not OPENING_MIN_MM <= gap_mm <= limit_mm:
                     continue
                 openings.append({'axis': axis, 'perp': (left['perp'] + right['perp']) / 2.0,
                                  'a': left['b'], 'b': right['a'],
@@ -1180,7 +1181,7 @@ def open_wall_bands(page, mm_per_pt):
     return bands, gaps, stats
 
 
-def _stitched_open_wall_bands(page, mm_per_pt):
+def _stitched_open_wall_bands(page, mm_per_pt, min_wall_mm=None):
     """Enhanced double-line wall pairing for CAD plans where strokes are fragmented across separate PDF paths
     or emitted as non-filled closed room/wall polylines.
 
@@ -1190,6 +1191,7 @@ def _stitched_open_wall_bands(page, mm_per_pt):
     """
     if not (0 < mm_per_pt < 1000):
         raise PlanTraceError('Unusable calibration.')
+    min_len_mm = MIN_WALL_LENGTH_MM if min_wall_mm is None else float(min_wall_mm)
     allowed = math.cos(math.radians(AXIS_TOL_DEG))
     collinear_pt = max(0.75, min(2.0, 12.0 / mm_per_pt))
     raw_segs = {'h': [], 'v': []}
@@ -1256,7 +1258,7 @@ def _stitched_open_wall_bands(page, mm_per_pt):
                 else:
                     merged_lane.append((low, high, perp, max(high - low, 1e-3)))
             for low, high, perp, _ in merged_lane:
-                if (high - low) * mm_per_pt >= MIN_WALL_LENGTH_MM:
+                if (high - low) * mm_per_pt >= min_len_mm:
                     viable.append((axis, perp, low, high))
 
     by_direction = {}
@@ -1312,7 +1314,7 @@ def _stitched_open_wall_bands(page, mm_per_pt):
                 low, high = max(run[2], other[2]), min(run[3], other[3])
                 overlap_mm = (high - low) * mm_per_pt
                 shorter_mm = min(run[3] - run[2], other[3] - other[2]) * mm_per_pt
-                if overlap_mm < MIN_WALL_LENGTH_MM or overlap_mm < shorter_mm * PAIR_OVERLAP_RATIO:
+                if overlap_mm < min_len_mm or overlap_mm < shorter_mm * PAIR_OVERLAP_RATIO:
                     continue
                 if span_taken(index, low, high) or span_taken(other_index, low, high):
                     continue
@@ -1346,6 +1348,27 @@ def _stitched_open_wall_bands(page, mm_per_pt):
                 if len(bands) > MAX_WALLS:
                     raise PlanTraceError('Wall band limit exceeded.')
     return bands, gaps, {'runs': len(raw_segs['h']) + len(raw_segs['v']), 'viableRuns': len(viable), 'paired': len(bands), 'faces': len(used_spans)}
+
+
+def _bold_stroke_wall_bands(page, mm_per_pt):
+    """For architectural CAD PDFs that distinguish cut walls by a heavy lineweight (e.g. 0.96 pt cut walls
+    vs 0.24 pt hatching/fixtures/decking), pair ONLY the heavy structural stroke tier so walls and short
+    opening piers are recovered cleanly without hatch or decking noise."""
+    stroked = [p for p in (page.get('paths') or []) if p.get('stroke') is True and float(p.get('strokeWidth') or 0) > 0]
+    if len(stroked) < 30:
+        return [], [], {'runs': 0, 'viableRuns': 0, 'paired': 0, 'faces': 0}
+    widths = [float(p.get('strokeWidth') or 0) for p in stroked]
+    max_w = max(widths)
+    if max_w < 0.72:
+        return [], [], {'runs': 0, 'viableRuns': 0, 'paired': 0, 'faces': 0}
+    bold_cut = max(0.72, max_w * 0.75)
+    thin_cut = max_w * 0.52
+    bold_paths = [p for p in stroked if float(p.get('strokeWidth') or 0) >= bold_cut]
+    thin_count = sum(1 for w in widths if w <= thin_cut)
+    if len(bold_paths) < 20 or thin_count < len(bold_paths) * 4:
+        return [], [], {'runs': 0, 'viableRuns': 0, 'paired': 0, 'faces': 0}
+    bold_page = dict(page, paths=bold_paths)
+    return _stitched_open_wall_bands(bold_page, mm_per_pt, min_wall_mm=220.0)
 
 
 def _building_network_metrics(bands, mm_per_pt):
@@ -2373,9 +2396,9 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
     paired, face_gaps, pair_stats = open_wall_bands(page, mm_per_pt)
     read_mode = stats['readMode']
     second = None
-    # When a sheet has only a few stray dark-filled shapes (e.g. title-block banner bars) while its real walls
-    # are tinted grey poche or paired parallel strokes (like 90 mm CAD stud walls), do not let the stray dark
-    # shapes hijack the whole sheet and discard the actual building plan.
+    bold_wall_mode = False
+    # When a sheet has only a few stray dark-filled shapes (e.g. scale-bar checkerboard squares or title-block bars)
+    # while its real walls are tinted grey poche or bold/paired double-line strokes, recover the actual building plan.
     if read_mode == 'poche' and stroked_thickness_mm is None:
         dark_metrics = _building_network_metrics(raw, mm_per_pt)
         dark_degenerate = (
@@ -2393,24 +2416,42 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                 raw, second = tinted_bands, tinted_info
                 stats = dict(stats, readMode='poche', secondChance=second['kind'])
         if not second and dark_degenerate:
-            stitched_bands, stitched_gaps, stitched_stats = _stitched_open_wall_bands(page, mm_per_pt)
-            cand_paired = stitched_bands if len(stitched_bands) > len(paired) else paired
-            cand_gaps = stitched_gaps if len(stitched_bands) > len(paired) else face_gaps
-            cand_stats = stitched_stats if len(stitched_bands) > len(paired) else pair_stats
-            probe_region = plan_region(page)
-            probe_in = [b for b in cand_paired if within_region(probe_region, b['axis'], b['perp'], b['a'], b['b'])]
-            pm = _building_network_metrics(probe_in, mm_per_pt)
-            if (pm['h'] >= 2 and pm['v'] >= 2
-                    and min(pm['spanXMm'], pm['spanYMm']) >= 2500.0
-                    and pm['count'] >= max(10, dark_metrics['count'] * 2)):
+            bold_bands, bold_gaps, bold_stats = _bold_stroke_wall_bands(page, mm_per_pt)
+            bm = _building_network_metrics(bold_bands, mm_per_pt)
+            if (bm['h'] >= 2 and bm['v'] >= 2
+                    and min(bm['spanXMm'], bm['spanYMm']) >= 2500.0
+                    and bm['totalMm'] > dark_metrics['totalMm'] * 2.0):
                 read_mode = 'outline'
+                bold_wall_mode = True
                 stats = dict(stats, readMode='outline')
                 raw = []
-                paired, face_gaps, pair_stats = cand_paired, cand_gaps, cand_stats
-    if read_mode == 'outline' and stroked_thickness_mm is None:
-        stitched_bands, stitched_gaps, stitched_stats = _stitched_open_wall_bands(page, mm_per_pt)
-        if len(stitched_bands) > len(paired):
-            paired, face_gaps, pair_stats = stitched_bands, stitched_gaps, stitched_stats
+                paired, face_gaps, pair_stats = bold_bands, bold_gaps, bold_stats
+            else:
+                stitched_bands, stitched_gaps, stitched_stats = _stitched_open_wall_bands(page, mm_per_pt)
+                cand_paired = stitched_bands if len(stitched_bands) > len(paired) else paired
+                cand_gaps = stitched_gaps if len(stitched_bands) > len(paired) else face_gaps
+                cand_stats = stitched_stats if len(stitched_bands) > len(paired) else pair_stats
+                probe_region = plan_region(page)
+                probe_in = [b for b in cand_paired if within_region(probe_region, b['axis'], b['perp'], b['a'], b['b'])]
+                pm = _building_network_metrics(probe_in, mm_per_pt)
+                if (pm['h'] >= 2 and pm['v'] >= 2
+                        and min(pm['spanXMm'], pm['spanYMm']) >= 2500.0
+                        and pm['count'] >= max(10, dark_metrics['count'] * 2)):
+                    read_mode = 'outline'
+                    stats = dict(stats, readMode='outline')
+                    raw = []
+                    paired, face_gaps, pair_stats = cand_paired, cand_gaps, cand_stats
+    if read_mode == 'outline' and not bold_wall_mode and stroked_thickness_mm is None:
+        bold_bands, bold_gaps, bold_stats = _bold_stroke_wall_bands(page, mm_per_pt)
+        bm = _building_network_metrics(bold_bands, mm_per_pt)
+        if bm['h'] >= 2 and bm['v'] >= 2 and min(bm['spanXMm'], bm['spanYMm']) >= 2500.0:
+            bold_wall_mode = True
+            raw = []
+            paired, face_gaps, pair_stats = bold_bands, bold_gaps, bold_stats
+        else:
+            stitched_bands, stitched_gaps, stitched_stats = _stitched_open_wall_bands(page, mm_per_pt)
+            if len(stitched_bands) > len(paired):
+                paired, face_gaps, pair_stats = stitched_bands, stitched_gaps, stitched_stats
     if not raw and not paired and stroked_thickness_mm is None:
         second_bands, second = second_chance_wall_bands(page, mm_per_pt)
         if second_bands:
@@ -2430,6 +2471,10 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                          else _neutral_grey_internal_bands(page, mm_per_pt, region))
         candidates = raw + internal_grey if internal_grey else raw
         paired_used = []
+    elif bold_wall_mode:
+        region = band_region(paired)
+        candidates = paired
+        paired_used = paired
     else:
         region = plan_region(page)
         candidates = raw + paired
@@ -2456,15 +2501,16 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                    for symbol in symbols]
     window_gaps = (rule_confirmed_window_openings(page, mm_per_pt, paired, region)
                    if read_mode == 'poche' else [])
-    gaps = merge_gaps([traced_openings(bands, mm_per_pt, by_line=bool(page.get('frame'))), kept_gaps,
+    tags = clean_tags(page.get('openingTags'))
+    if not tags and page.get('bareMarks'):
+        tags = clean_tags(page.get('bareMarks'))
+    max_gap_mm = max(OPENING_MAX_MM, max((float(t['widthMm']) for t in tags if t.get('widthMm')), default=0.0) * 1.15)
+    gaps = merge_gaps([traced_openings(bands, mm_per_pt, by_line=bool(page.get('frame')), max_width_mm=max_gap_mm), kept_gaps,
                        symbol_gaps, window_gaps], mm_per_pt)
     arcs = door_arcs(page, mm_per_pt)
     gaps = [dict(gap, kind=kind) for gap, kind in zip(gaps, classify_openings(gaps, arcs, mm_per_pt))]
     # The window and door tags printed on the sheet: a tag beside an opening of about its stated width says what it is and how big. Heights are the tag's, or
     # (for a window's head and for an opening nobody tagged) the door height the sheet's door tags give.
-    tags = clean_tags(page.get('openingTags'))
-    if not tags and page.get('bareMarks'):
-        tags = clean_tags(page.get('bareMarks'))
     # A sheet that prints no size tags may mark each opening ("D1") and list the marks in an opening schedule: those marks are the tags, and they say so (`scheduled`).
     scheduled = bool(tags) and all(tag.get('scheduled') for tag in tags)
     # A sheet whose tags are a drawing office's shorthand ("21-24SD", height and width in decimetres then a type) has no other size tag: those are read only then. No gap is made from one
@@ -2496,6 +2542,112 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             tagged[len(gaps) - 1] = unmatched_tags[tag_index]
         unmatched_tags = [tag for index, tag in enumerate(unmatched_tags) if index not in {item[0] for item in corner}]
         at_wall = len(corner)
+    # In bold-stroke CAD plans, a scheduled tag sitting right on/beside a traced gap whose wall jamb return widens the structural gap
+    # (e.g. an 820 mm door in a 1030 mm corner gap, or an 850 mm window in a 999 mm reveal gap) still unambiguously classifies that gap.
+    if bold_wall_mode and unmatched_tags and scheduled:
+        prox_pairs = []
+        for gi, gap in enumerate(gaps):
+            if gi in tagged:
+                continue
+            for ti, tag in enumerate(unmatched_tags):
+                tw = tag.get('widthMm')
+                if not tw:
+                    continue
+                dist = distance_to_gap_mm(tag, gap, mm_per_pt)
+                if dist <= 280.0 and 0.65 * tw <= gap['widthMm'] <= 1.85 * tw:
+                    prox_pairs.append((dist, abs(gap['widthMm'] - tw), gi, ti))
+        used_ti = set()
+        for _, _, gi, ti in sorted(prox_pairs):
+            if gi in tagged or ti in used_ti:
+                continue
+            tagged[gi] = unmatched_tags[ti]
+            gaps[gi]['kind'] = unmatched_tags[ti]['kind']
+            used_ti.add(ti)
+        unmatched_tags = [t for i, t in enumerate(unmatched_tags) if i not in used_ti]
+        # Remaining scheduled tags sitting in a wall-to-perpendicular-wall corner span (e.g. D03 3000 mm, D05 720 mm, D04 at corridor corner):
+        still_unmatched = []
+        for tag in unmatched_tags:
+            tw = tag.get('widthMm')
+            if not tw:
+                still_unmatched.append(tag)
+                continue
+            best_corner = None
+            for b in bands:
+                axis = b['axis']
+                other_axis = 'v' if axis == 'h' else 'h'
+                t_along = tag['x'] if axis == 'h' else tag['y']
+                t_perp = tag['y'] if axis == 'h' else tag['x']
+                if abs(t_perp - b['perp']) * mm_per_pt > 360.0:
+                    continue
+                # Tag lies just past one end of band b, heading toward a perpendicular crossing band
+                for side_end, sign in ((b['a'], -1.0), (b['b'], 1.0)):
+                    if sign * (t_along - side_end) < -80.0 / mm_per_pt:
+                        continue
+                    # Find nearest perpendicular wall band crossing near b['perp'] in direction `sign`
+                    for cross in bands:
+                        if cross['axis'] != other_axis:
+                            continue
+                        if not (cross['a'] - 160.0 / mm_per_pt <= b['perp'] <= cross['b'] + 160.0 / mm_per_pt):
+                            continue
+                        c_pos = cross['perp']
+                        if sign * (c_pos - side_end) <= 0:
+                            continue
+                        lo, hi = (c_pos, side_end) if sign < 0 else (side_end, c_pos)
+                        span_mm = (hi - lo) * mm_per_pt
+                        if not (0.82 * tw <= span_mm <= 1.85 * tw):
+                            continue
+                        if not (lo - 220.0 / mm_per_pt <= t_along <= hi + 220.0 / mm_per_pt):
+                            continue
+                        # Ensure no existing gap already covers this span
+                        if any(g['axis'] == axis and abs(g['perp'] - b['perp']) * mm_per_pt <= 180.0 and not (hi <= g['a'] or lo >= g['b']) for g in gaps):
+                            continue
+                        score = abs(t_perp - b['perp']) * mm_per_pt + abs(span_mm - tw) * 0.25
+                        if best_corner is None or score < best_corner[0]:
+                            # Trim span to scheduled width anchored from the existing wall jamb end
+                            w_pt = tw / mm_per_pt
+                            ga, gb = (max(lo, side_end - w_pt), side_end) if sign < 0 else (side_end, min(hi, side_end + w_pt))
+                            best_corner = (score, {'axis': axis, 'perp': b['perp'], 'a': ga, 'b': gb,
+                                                   'thicknessMm': b['thicknessMm'], 'widthMm': (gb - ga) * mm_per_pt,
+                                                   'kind': tag['kind'], 'atWall': True})
+            if best_corner is not None:
+                gaps.append(best_corner[1])
+                tagged[len(gaps) - 1] = tag
+                at_wall += 1
+                continue
+            # Also check a perpendicular doorway closing a corridor throat between two parallel walls (e.g. D04 between laundry and exterior wall)
+            best_throat = None
+            for ax in ('h', 'v'):
+                other_ax = 'v' if ax == 'h' else 'h'
+                t_along = tag['x'] if ax == 'h' else tag['y']
+                t_perp = tag['y'] if ax == 'h' else tag['x']
+                covering = [b for b in bands if b['axis'] == ax and b['a'] - 180.0 / mm_per_pt <= t_along <= b['b'] + 180.0 / mm_per_pt]
+                below = [b for b in covering if b['perp'] < t_perp]
+                above = [b for b in covering if b['perp'] > t_perp]
+                if not below or not above:
+                    continue
+                b_lo = max(below, key=lambda b: b['perp'])
+                b_hi = min(above, key=lambda b: b['perp'])
+                throat_mm = (b_hi['perp'] - b_lo['perp']) * mm_per_pt
+                if not (0.82 * tw <= throat_mm <= 1.85 * tw):
+                    continue
+                if any(g['axis'] == other_ax and abs(g['perp'] - t_along) * mm_per_pt <= 240.0 and not (b_hi['perp'] <= g['a'] or b_lo['perp'] >= g['b']) for g in gaps):
+                    continue
+                w_pt = tw / mm_per_pt
+                mid = (b_lo['perp'] + b_hi['perp']) / 2.0
+                ga, gb = max(b_lo['perp'], mid - w_pt / 2.0), min(b_hi['perp'], mid + w_pt / 2.0)
+                score = abs(throat_mm - tw)
+                if best_throat is None or score < best_throat[0]:
+                    best_throat = (score, {'axis': other_ax, 'perp': t_along, 'a': ga, 'b': gb,
+                                           'thicknessMm': min(b_lo['thicknessMm'], b_hi['thicknessMm']),
+                                           'widthMm': (gb - ga) * mm_per_pt,
+                                           'kind': tag['kind'], 'atWall': True})
+            if best_throat is not None:
+                gaps.append(best_throat[1])
+                tagged[len(gaps) - 1] = tag
+                at_wall += 1
+            else:
+                still_unmatched.append(tag)
+        unmatched_tags = still_unmatched
     if stroked_thickness_mm is None and gaps:
         bands = bands + jamb_pieces(gaps, bands, short_wall_pieces(page, mm_per_pt, read_mode), mm_per_pt)
     # A gap nothing else has classified (no tag, no swing arc, no paired-line window) is a window when glazing lines are drawn across it: only on a sheet whose walls are dark poche

@@ -1320,6 +1320,10 @@ function jobForImportedPlan(job: FencingJob, imported: ImportedPlan, sheet = 0):
     );
     if (!alreadyRegistered) {
       const cleanTitle = imported.revision.name.replace(/\.[^/.]+$/, "").trim() || imported.revision.name;
+      const codeMatch = /^([A-Z]{1,4}\d{1,4}(?:[_-]\d{1,5})?)/i.exec(cleanTitle);
+      const revMatch = /\b((?:DA|REV|R|ISSUE)[-_ ]?\d{1,3}[A-Z]?)\b/i.exec(cleanTitle);
+      const inferredNumber = (codeMatch?.[1] ?? cleanTitle.slice(0, 32)).trim();
+      const inferredRevision = (revMatch?.[1] ?? "Issue 1").trim();
       restored = {
         ...restored,
         sourceDrawingRegister: {
@@ -1329,14 +1333,14 @@ function jobForImportedPlan(job: FencingJob, imported: ImportedPlan, sheet = 0):
             {
               id: createId("drawing"),
               title: cleanTitle,
-              drawingNumber: null,
+              drawingNumber: inferredNumber || null,
               discipline: null,
               currentDocumentId: imported.revision.id,
               revisions: [
                 {
                   documentId: imported.revision.id,
                   sourceSha256: imported.revision.sha256,
-                  revisionLabel: "Issue 1",
+                  revisionLabel: inferredRevision,
                   issueDateText: null,
                   metadataConfirmed: true,
                   supersedesDocumentId: null,

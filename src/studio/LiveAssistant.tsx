@@ -1266,7 +1266,7 @@ export function LiveAssistant() {
                 <SectionJump scope=".assistant-connection-settings" targets={ASSISTANT_SETTINGS_SECTIONS} />
                 <fieldset className="assistant-diagram-settings"><legend>Developer mode</legend>
                   <label><input type="checkbox" checked={developerMode.enabled} onChange={event=>setDeveloperMode(event.target.checked)}/>Review assistant performance after each task</label>
-                  <small>On by default. Adds a brief self-review of the result, mistakes and improvements for you. Changes apply to the next task; project permissions stay the same.</small>
+                  <small>Off by default. When enabled, adds a brief internal self-review of the result, mistakes and improvements. Changes apply to the next task; project permissions stay the same.</small>
                   {developerMode.error&&<p role="status">{developerMode.error}</p>}
                 </fieldset>
                 <ExecutionSettings busy={chat.busy} />

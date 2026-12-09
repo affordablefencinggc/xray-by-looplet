@@ -1,11 +1,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readDeveloperMode,hasDeveloperReview,developerReviewInstruction} from './developerMode.ts';
-test('developer mode defaults on and preserves explicit off',()=>{
-  assert.equal(readDeveloperMode({getItem:()=>null}),true);
+test('developer mode defaults off for customer cleanliness and preserves explicit on/off',()=>{
+  assert.equal(readDeveloperMode({getItem:()=>null}),false);
   assert.equal(readDeveloperMode({getItem:()=> 'false'}),false);
   assert.equal(readDeveloperMode({getItem:()=> 'true'}),true);
-  assert.equal(readDeveloperMode({getItem:()=>{throw Error('storage blocked');}}),true);
+  assert.equal(readDeveloperMode({getItem:()=>{throw Error('storage blocked');}}),false);
 });
 test('self-review detection requires a labelled section with content',()=>{
   assert.equal(hasDeveloperReview('### Developer review\n- Delivered the answer.'),true);

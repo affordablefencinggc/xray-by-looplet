@@ -232,12 +232,51 @@ def _dimension_pair_row(text, section_kind=None):
     return keys, kind, type_text, width, height
 
 
+_LEGEND_NOISE = re.compile(r'\b(?:DOOR\s+NUMBER|WINDOW\s+NUMBER|REFER\s+TO\s+(?:DOOR\s+)?SCHEDULES?)\b', re.IGNORECASE)
+_CODE_HEADER = re.compile(r'\b(?:CODE|MARK)\b')
+_CODE_ROW_START = re.compile(r'(?<!\w)(?:(D|SD|GD|W)-?(0?[1-9]|[1-9]\d))\b')
+
+
+def _parse_schedule_blob(blob, section_kind, height_first):
+    """Parse one or more schedule rows from a pypdfium2 text line where columns or rows were joined on one line."""
+    # Truncate at Grand total / NOTES so trailing notes never pollute the last row
+    cut = re.split(r'\b(?:GRAND\s+TOTAL|DOOR\s+NOTES|WINDOW\s+NOTES|NOTES\s*:)\b', blob, maxsplit=1)[0]
+    matches = list(_CODE_ROW_START.finditer(cut))
+    if not matches:
+        return []
+    rows = []
+    for i, m in enumerate(matches):
+        start = m.start()
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(cut)
+        seg = cut[start:end].strip()
+        key = m.group(1) + m.group(2)
+        rest = seg[m.end() - start:].strip()
+        if not rest:
+            continue
+        # Extract integer dimensions >= 300 mm (skip small embedded numbers like '120mm reveal' or 'BAL 29' or qty '1'/'3')
+        rest_clean = re.sub(r'\b\d{2,3}\s*MM\s+REVEAL\b', ' ', rest)
+        rest_clean = re.sub(r'\bBAL\s*\d+\b', ' ', rest_clean)
+        nums = [int(n.group(1)) for n in _NUMBER.finditer(rest_clean) if int(n.group(1)) >= 300]
+        if len(nums) < 2:
+            continue
+        first, second = nums[0], nums[1]
+        height, width = (first, second) if height_first else (second, first)
+        type_text = _NUMBER.split(rest)[0].strip(' -–—:,./')
+        kind = _schedule_kind(type_text, key) or section_kind
+        if kind is None:
+            continue
+        if _within(width, SCHEDULE_WIDTH_MM) and _within(height, SCHEDULE_HEIGHT_MM):
+            rows.append((key, kind, type_text[:40], float(width), float(height)))
+    return rows
+
+
 def schedule_marks(texts):
     """The marks an opening schedule defines, as ({mark: {kind, widthMm, heightMm, type}}, the indices of the lines that are the schedule).
 
     A schedule is a header line that names MARK, HEIGHT and WIDTH (in either order; the order says which number is which), OR a DOOR/WINDOW/OPENING SCHEDULE
-    section with WxH dimension rows, followed by one row per mark. A row whose type says door or window (or whose mark starts with D/SD/GD/W) gives its mark
-    that kind; a size that is not an opening's, or a mark the schedule defines twice with different sizes, is left out.
+    section with WxH or HEIGHT/WIDTH column rows (including pypdfium2 lines that concatenate multiple rows), followed by one row per mark. A row whose type says
+    door or window (or whose mark starts with D/SD/GD/W) gives its mark that kind; a size that is not an opening's, or a mark the schedule defines twice with
+    different sizes, is left out.
     """
     marks, conflicts, table = {}, set(), set()
     index = 0
@@ -277,16 +316,56 @@ def schedule_marks(texts):
         )
         if (sched_match and not next_has_hw) or has_size_hdr:
             section_kind = 'door' if (sched_match and sched_match.group(1) == 'DOOR') else ('window' if (sched_match and sched_match.group(1) == 'WINDOW') else None)
+            height_first = False
             table.add(index)
             cursor = index + 1
             blank_skip = 0
             while cursor < len(texts) and cursor - index <= MAX_SCHEDULE_ROWS:
                 line_text = ' '.join(texts[cursor].upper().split())
-                if not line_text or (_MARK_WORD.search(line_text) and (_SIZE_WORD.search(line_text) or _WIDTH_WORD.search(line_text))):
+                if not line_text:
                     cursor += 1
                     continue
-                parsed = _dimension_pair_row(line_text, section_kind)
-                if parsed is None:
+                # Split if a second schedule header (e.g. WINDOW SCHEDULE) appears mid-line (common in pypdfium2)
+                sub_parts = re.split(r'(?=\b(?:DOOR|WINDOW|OPENING)\s+SCHEDULE\b)', line_text)
+                matched_any = False
+                for part in sub_parts:
+                    part = part.strip()
+                    if not part:
+                        continue
+                    sub_sched = _SCHEDULE_HEADING.search(part)
+                    if sub_sched:
+                        section_kind = 'door' if sub_sched.group(1) == 'DOOR' else ('window' if sub_sched.group(1) == 'WINDOW' else section_kind)
+                        matched_any = True
+                    hw = _HEIGHT_WORD.search(part)
+                    ww = _WIDTH_WORD.search(part)
+                    if hw and ww:
+                        height_first = hw.start() < ww.start()
+                        matched_any = True
+                    if _MARK_WORD.search(part) and (_SIZE_WORD.search(part) or ww):
+                        matched_any = True
+                    # Try standard WxH single-row format first
+                    parsed = _dimension_pair_row(part, section_kind)
+                    if parsed is not None:
+                        matched_any = True
+                        keys, kind, type_text, width, height = parsed
+                        for key in keys:
+                            if not (_within(width, SCHEDULE_WIDTH_MM) and _within(height, SCHEDULE_HEIGHT_MM)):
+                                continue
+                            entry = {'kind': kind, 'widthMm': float(width), 'heightMm': float(height), 'type': type_text[:40]}
+                            if key in marks and (marks[key]['kind'], marks[key]['widthMm'], marks[key]['heightMm']) != (kind, entry['widthMm'], entry['heightMm']):
+                                conflicts.add(key)
+                            marks.setdefault(key, entry)
+                        continue
+                    # Try column-ordered CODE / DESCRIPTION / HEIGHT / WIDTH rows (single or concatenated)
+                    blob_rows = _parse_schedule_blob(part, section_kind, height_first)
+                    if blob_rows:
+                        matched_any = True
+                        for key, kind, type_text, width, height in blob_rows:
+                            entry = {'kind': kind, 'widthMm': width, 'heightMm': height, 'type': type_text}
+                            if key in marks and (marks[key]['kind'], marks[key]['widthMm'], marks[key]['heightMm']) != (kind, entry['widthMm'], entry['heightMm']):
+                                conflicts.add(key)
+                            marks.setdefault(key, entry)
+                if not matched_any:
                     blank_skip += 1
                     if blank_skip > 2:
                         break
@@ -294,14 +373,6 @@ def schedule_marks(texts):
                     continue
                 blank_skip = 0
                 table.add(cursor)
-                keys, kind, type_text, width, height = parsed
-                for key in keys:
-                    if not (_within(width, SCHEDULE_WIDTH_MM) and _within(height, SCHEDULE_HEIGHT_MM)):
-                        continue
-                    entry = {'kind': kind, 'widthMm': float(width), 'heightMm': float(height), 'type': type_text[:40]}
-                    if key in marks and (marks[key]['kind'], marks[key]['widthMm'], marks[key]['heightMm']) != (kind, entry['widthMm'], entry['heightMm']):
-                        conflicts.add(key)
-                    marks.setdefault(key, entry)
                 cursor += 1
             index = cursor
             continue
@@ -522,13 +593,16 @@ def _read_marks(textpage, pieces, flats, view, transform, extra_marks=None):
         return []
     mark_lines = []
     for index, (piece, flat) in enumerate(zip(pieces, flats)):
-        if index in table or not any(_mark_key(token) in marks for token in flat.split()):
+        if index in table or _LEGEND_NOISE.search(flat):
+            continue
+        if not any(_mark_key(token.strip('()[],.:;')) in marks for token in flat.split()):
             continue
         for token in re.finditer(r'\S+', piece.group(0)):
-            if _mark_key(token.group(0)) in marks:
+            clean_tok = token.group(0).strip('()[],.:;')
+            if _mark_key(clean_tok) in marks:
                 box = _text_box(textpage, piece.start() + token.start(), token.group(0), view, transform)
                 if box:
-                    mark_lines.append({'text': token.group(0), 'box': box})
+                    mark_lines.append({'text': clean_tok, 'box': box})
     return tags_from_marks(mark_lines, marks)
 
 
@@ -537,8 +611,7 @@ def _read_bare_marks(textpage, pieces, flats, view, transform):
     Used ONLY to classify already-traced gaps as door or window; widthMm and heightMm stay None so nothing is guessed."""
     tags = []
     for piece, flat in zip(pieces, flats):
-        tokens = flat.split()
-        if len(tokens) > 3:
+        if _LEGEND_NOISE.search(flat):
             continue
         for token in re.finditer(r'\S+', piece.group(0)):
             raw_tok = token.group(0).strip('()[],.:;')

@@ -529,34 +529,38 @@ export function ProjectMaterialsPanel() {
         in different units are never added together. Storage excludes aisles, stacking restrictions
         and handling space.
       </p>
-      <details className="takeoff-inspector">
-        <summary>Prepared source inventory · review before adding</summary>
-        <p>
-          79 lines: 37 swinging door leaves, 5 overhead door assemblies, 35 frame assemblies, 8
-          selected roof beams, 16 shear plates, 32 bolts and one RTU-1 rooftop unit. Counts are from
-          reviewed source schedules and a bounded roof span; the whole-building material count is
-          still incomplete.
-        </p>
-        <p>
-          All imported entries require review. Door hardware, other building assemblies, services
-          distribution and most weights/volumes remain unresolved. Existing entries with the same
-          physical keys are preserved.
-        </p>
-        <button
-          className="pill"
-          disabled={disabled || !!draft || !!backup}
-          onClick={() => change(() => addThorntonPreparedMaterials(value))}
-        >
-          Add prepared source inventory
-        </button>
-      </details>
-      <MaterialSourceLibrary
-        disabled={disabled || !!draft || !!backup}
-        onOpened={async (source) => {
-          await change(() => attachMaterialSource(value, source));
-          setTab("Sheet coverage");
-        }}
-      />
+      {value.sources.some((src) => THORNTON_LIBRARY.some((item) => item.sha256 === src.sha256)) && (
+        <>
+          <details className="takeoff-inspector">
+            <summary>Prepared source inventory · review before adding</summary>
+            <p>
+              79 lines: 37 swinging door leaves, 5 overhead door assemblies, 35 frame assemblies, 8
+              selected roof beams, 16 shear plates, 32 bolts and one RTU-1 rooftop unit. Counts are from
+              reviewed source schedules and a bounded roof span; the whole-building material count is
+              still incomplete.
+            </p>
+            <p>
+              All imported entries require review. Door hardware, other building assemblies, services
+              distribution and most weights/volumes remain unresolved. Existing entries with the same
+              physical keys are preserved.
+            </p>
+            <button
+              className="pill"
+              disabled={disabled || !!draft || !!backup}
+              onClick={() => change(() => addThorntonPreparedMaterials(value))}
+            >
+              Add prepared source inventory
+            </button>
+          </details>
+          <MaterialSourceLibrary
+            disabled={disabled || !!draft || !!backup}
+            onOpened={async (source) => {
+              await change(() => attachMaterialSource(value, source));
+              setTab("Sheet coverage");
+            }}
+          />
+        </>
+      )}
       {!value.sources.length && <p className="price-help" data-conditional-hint="ai-review">AI review needs a PDF registered under Source documents: open a drawing, then Register active drawing.</p>}
       <nav className="takeoff-filters" aria-label="Project takeoff views">
         {["Materials", "AI review", "Sheet coverage", "Source documents"].map((t) => (

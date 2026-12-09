@@ -35,7 +35,8 @@ test("layout provider emits the live-verified JSON MIME enum and bounded request
         "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
       );
       const b = JSON.parse(String(options?.body));
-      assert.equal(b.generationConfig.responseFormat.text.mimeType, "APPLICATION_JSON");
+      assert.equal(b.generationConfig.responseMimeType, "application/json");
+      assert.ok(b.generationConfig.responseJsonSchema?.properties?.walls);
       assert.equal(b.generationConfig.maxOutputTokens, 10000);
       assert.equal(b.contents[0].parts.length, 1);
       return Response.json({

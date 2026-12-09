@@ -55,7 +55,8 @@ test("real adapter builds fixed-host image request and binds validated fixture r
       assert.equal(init?.redirect, "error");
       const payload = JSON.parse(String(init?.body));
       assert.equal(payload.contents[0].parts[2].inlineData.mimeType, "image/jpeg");
-      assert.equal(payload.generationConfig.responseFormat.text.mimeType, "APPLICATION_JSON");
+      assert.equal(payload.generationConfig.responseMimeType, "application/json");
+      assert.ok(payload.generationConfig.responseJsonSchema?.properties?.proposals);
       assert.match(payload.contents[0].parts[0].text, /untrusted/);
       return response();
     },
