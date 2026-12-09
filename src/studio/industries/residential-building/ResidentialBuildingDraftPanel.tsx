@@ -63,6 +63,7 @@ export function ResidentialBuildingDraftPanel({ value, onChange, disabled, sourc
   const [nextStageOpen, setNextStageOpen] = useState(false);
   const [conflictsOpen, setConflictsOpen] = useState(false);
   const [error, setError] = useState("");
+  const [jurisdiction, setJurisdiction] = useState<"AU" | "NZ">("AU");
   const services = value.undergroundServices;
   const currentProjectRecords = services.records.filter(entry => entry.projectId === source.projectId);
   const withheldRecordCount = services.records.length - currentProjectRecords.length;
@@ -111,6 +112,31 @@ export function ResidentialBuildingDraftPanel({ value, onChange, disabled, sourc
       <span className="residential-service-hold">Evidence register · no excavation clearance</span>
     </header>
     <p className="industry-note">Collect current utility information, link it to this project, and record field observations. BYDA plans are indicative and do not show exact service locations or depths. They cover participating asset owners and may omit non-member, domestic or privately installed services. Check the enquiry's returned owner list, contact unlisted owners, and consider a skilled locator for private-property assets. Never assume depth. This worksheet never guesses a route, approves excavation, or certifies an installation.</p>
+    <div className="industry-result" data-rbl-jurisdiction-aid={jurisdiction}>
+      <div className="industry-fields">
+        <label htmlFor="rbl-jurisdiction-select">
+          Jurisdiction reference (AU / NZ)
+          <select
+            id="rbl-jurisdiction-select"
+            aria-label="Residential building jurisdiction reference"
+            value={jurisdiction}
+            onChange={event => setJurisdiction(event.target.value === "NZ" ? "NZ" : "AU")}
+          >
+            <option value="AU">Australia (NCC 2022 Vol 2 · AS 1684.2/.3:2021 · BYDA)</option>
+            <option value="NZ">New Zealand (NZBC B1/B2/E2 · NZS 3604:2011 · beforeUdig)</option>
+          </select>
+        </label>
+      </div>
+      {jurisdiction === "AU" ? (
+        <p className="industry-note">
+          Reference aid only (Australia) — does not verify compliance, approve excavation, or certify an installation. Criteria: NCC 2022 Vol 2 + Housing Provisions (Australia), AS 1684.2:2021 &amp; AS 1684.3:2021 (Australia), AS 4440:2004 (Australia), AS 5488.1:2019 (Australia), BYDA utility enquiry, and State WHS Regulations. Authority pathway: State Builder Regulator (QBCC / VBA / Building Commission NSW / PlanSA / WA DMIRS) &amp; Registered Certifier mandatory stage inspections.
+        </p>
+      ) : (
+        <p className="industry-note">
+          Reference aid only (New Zealand) — does not verify compliance, approve excavation, or certify an installation. Criteria: NZBC Clauses B1, B2 &amp; E2/AS1 (4th Edition July 2025, New Zealand), NZS 3604:2011 (New Zealand), AS 5488.1:2019 (Australia/New Zealand), beforeUdig utility enquiry (New Zealand), and Health and Safety at Work Act 2015 (New Zealand). Authority pathway (New Zealand): Territorial Authority / Building Consent Authority (BCA) mandatory inspections &amp; LBP Record of Building Work (RoW).
+        </p>
+      )}
+    </div>
 
     <nav className="industry-actions residential-service-actions" aria-label="Underground service actions">
       <button type="button" data-topic-control-id={control.scope} aria-expanded={scopeOpen} onClick={() => setScopeOpen(open => !open)}>Open active project scope</button>

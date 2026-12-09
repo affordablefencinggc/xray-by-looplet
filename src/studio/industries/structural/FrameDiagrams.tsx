@@ -159,11 +159,11 @@ export function FrameDiagrams({ result, heightM, axialLoadKn }: FrameDiagramsPro
           1. Deflected Shape (P-Δ)
         </text>
         {/* Fixed support concrete block */}
-        <rect x={colX - 30} y={botY} width="60" height="14" fill="url(#fixed-base-hatch)" stroke="#475569" strokeWidth="1.2" />
+        <rect x={colX - 30} y={botY} width="60" height="14" fill="url(#fixed-base-hatch)" stroke="#5c5347" strokeWidth="1.2" />
         <line x1={colX - 34} y1={botY} x2={colX + 34} y2={botY} stroke="#1c1812" strokeWidth="2" />
 
         {/* Undeformed column centerline */}
-        <line x1={colX} y1={topY} x2={colX} y2={botY} stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="4 4" />
+        <line x1={colX} y1={topY} x2={colX} y2={botY} stroke="#aea493" strokeWidth="1.4" strokeDasharray="4 4" />
 
         {/* 1st-order deflected curve */}
         <polyline
@@ -244,7 +244,7 @@ export function FrameDiagrams({ result, heightM, axialLoadKn }: FrameDiagramsPro
         >
           +{H.toFixed(1)} kN
         </text>
-        <text x={sfdBaseX + sfdWidth + 6} y={botY - 4} fill="#475569" fontSize="9" fontWeight="600">
+        <text x={sfdBaseX + sfdWidth + 6} y={botY - 4} fill="#5c5347" fontSize="9" fontWeight="600">
           V_base = {H.toFixed(1)} kN
         </text>
 

@@ -3,6 +3,7 @@ import {
   analyzeResourceCapacity,
   archiveCloseoutRecord,
   auditDeliverablesAtDay,
+  calculateEvmAndSCurve,
   calculateProgrammeSchedule,
   issueScopeBaseline,
   loadCloseoutArchive,
@@ -42,20 +43,31 @@ const PANEL_STYLE: CSSProperties = {
   flexDirection: "column",
   gap: "12px",
   maxWidth: "100%",
+  minWidth: 0,
   overflowWrap: "anywhere",
+  boxSizing: "border-box",
 };
 
 const CARD_STYLE: CSSProperties = {
-  border: "1px solid var(--color-line, #334155)",
+  border: "1px solid var(--color-line, #d4cbb8)",
   borderRadius: "6px",
   padding: "10px 12px",
   maxWidth: "100%",
+  minWidth: 0,
   overflowWrap: "anywhere",
+  boxSizing: "border-box",
+};
+
+const CONTROL_STYLE: CSSProperties = {
+  maxWidth: "100%",
+  minWidth: 0,
+  boxSizing: "border-box",
 };
 
 const TABLE_WRAP_STYLE: CSSProperties = {
   overflowX: "auto",
   maxWidth: "100%",
+  minWidth: 0,
 };
 
 const INITIAL_CONTACTS: readonly ContactRecord[] = [
@@ -266,6 +278,15 @@ const INITIAL_CLOSEOUT: CloseoutPackage = {
   ],
   archiveDigest: null,
 };
+
+const INITIAL_EVM_PERIODS = [
+  { periodLabel: "M1", plannedValueCents: 120000, earnedValueCents: 115000, actualCostCents: 118000 },
+  { periodLabel: "M2", plannedValueCents: 180000, earnedValueCents: 170000, actualCostCents: 185000 },
+  { periodLabel: "M3", plannedValueCents: 250000, earnedValueCents: 225000, actualCostCents: 260000 },
+  { periodLabel: "M4", plannedValueCents: 280000, earnedValueCents: 240000, actualCostCents: 285000 },
+  { periodLabel: "M5", plannedValueCents: 240000, earnedValueCents: 0, actualCostCents: 0 },
+  { periodLabel: "M6", plannedValueCents: 160000, earnedValueCents: 0, actualCostCents: 0 },
+] as const;
 
 function formatAud(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`;
@@ -487,6 +508,45 @@ export function ProgrammeCommercialPanel() {
     }
   };
 
+  // J-15: Earned Value Management & Cashflow S-Curve (PRG-GAP-01)
+  const [evmAsOfIdx, setEvmAsOfIdx] = useState(3);
+  const [evmPeriods, setEvmPeriods] = useState(() =>
+    INITIAL_EVM_PERIODS.map((p) => ({ ...p })),
+  );
+  const activeEvmPeriod = evmPeriods[evmAsOfIdx] ?? evmPeriods[0];
+  const updateActiveEvmField = (field: "earnedValueCents" | "actualCostCents", dollarsRaw: string) => {
+    const parsedDollars = Number(dollarsRaw);
+    if (!Number.isFinite(parsedDollars) || parsedDollars < 0) return;
+    const cents = Math.round(parsedDollars * 100);
+    setEvmPeriods((prev) =>
+      prev.map((p, idx) => (idx === evmAsOfIdx ? { ...p, [field]: cents } : p)),
+    );
+  };
+  const evmReport = calculateEvmAndSCurve(evmPeriods, { asOfPeriodIndex: evmAsOfIdx });
+
+  const svgW = 560;
+  const svgH = 220;
+  const padL = 56;
+  const padR = 18;
+  const padT = 18;
+  const padB = 34;
+  const plotW = svgW - padL - padR;
+  const plotH = svgH - padT - padB;
+  const maxCurveCents = Math.max(
+    100,
+    evmReport.bacCents,
+    ...evmReport.pvCurve,
+    ...evmReport.evCurve,
+    ...evmReport.acCurve,
+  );
+  const nPeriods = Math.max(1, evmReport.pvCurve.length);
+  const xForIdx = (idx: number) =>
+    nPeriods <= 1 ? padL + plotW / 2 : padL + (idx / (nPeriods - 1)) * plotW;
+  const yForCents = (cents: number) =>
+    padT + plotH - (Math.max(0, cents) / maxCurveCents) * plotH;
+  const toPolyline = (values: readonly number[]) =>
+    values.map((v, idx) => `${xForIdx(idx).toFixed(1)},${yForCents(v).toFixed(1)}`).join(" ");
+
   const taskB = schedule?.ok
     ? schedule.scheduledTasks.find((t) => t.taskId === "B")
     : undefined;
@@ -500,7 +560,28 @@ export function ProgrammeCommercialPanel() {
       data-programme-commercial-panel="true"
       style={PANEL_STYLE}
     >
-      <h3>Module J — Programme &amp; Commercial Management (J-01..J-08, J-10..J-14)</h3>
+      <h3>Module J — Programme &amp; Commercial Management (J-01..J-08, J-10..J-15)</h3>
+
+      <aside
+        data-j-authority-note="true"
+        style={{
+          ...CARD_STYLE,
+          background: "var(--color-context-surface, #faf8f3)",
+          color: "var(--color-ink, #1c1812)",
+          fontSize: "0.85rem",
+        }}
+      >
+        <strong>Jurisdiction &amp; Authority Reference Aid (Australia vs New Zealand):</strong>{" "}
+        <strong>Australia:</strong> AS 4817:2006 (Australia) Earned Value, AS/NZS ISO 21500:2022
+        (Australia/New Zealand), AS 4000:1997 (Australia) Superintendent determinations, and state
+        Security of Payment legislation (BIF Act 2017 Queensland / SOP Act 1999 NSW; 10–15 business
+        day payment schedules).{" "}
+        <strong>New Zealand:</strong> NZS 3910:2023 (New Zealand) Engineer to the Contract,
+        Construction Contracts Act 2002 (New Zealand; 20 working day payment schedules), and
+        AS/NZS ISO 21500:2022 (Australia/New Zealand). Do not apply Australia-only AS 4000 or state
+        SOP rules to New Zealand contracts. This module is a deterministic reference aid only and
+        does not certify payment claims or statutory deadlines without independent contract review.
+      </aside>
 
       {/* J-01 */}
       <section data-j01-panel="true" style={CARD_STYLE}>
@@ -895,6 +976,175 @@ export function ProgrammeCommercialPanel() {
           </button>
         </div>
         {closeoutError && <p role="alert">{closeoutError}</p>}
+      </section>
+
+      {/* J-15: EVM & Cashflow S-Curve (PRG-GAP-01) */}
+      <section data-j15-panel="true" style={CARD_STYLE}>
+        <h4>J-15: Earned Value Management (EVM) &amp; Cashflow S-Curve</h4>
+        <div className="settings-actions" style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "flex-end" }}>
+          <label style={CONTROL_STYLE}>
+            Reporting period
+            <select
+              aria-label="EVM reporting period"
+              value={evmAsOfIdx}
+              onChange={(e) => setEvmAsOfIdx(Number(e.target.value))}
+              style={CONTROL_STYLE}
+            >
+              {evmPeriods.map((p, idx) => (
+                <option key={p.periodLabel} value={idx}>
+                  {p.periodLabel} (PV {formatAud(p.plannedValueCents)})
+                </option>
+              ))}
+            </select>
+          </label>
+          <label style={CONTROL_STYLE}>
+            Period EV ($)
+            <input
+              type="number"
+              min="0"
+              step="any"
+              aria-label="EVM period earned value"
+              value={String(activeEvmPeriod.earnedValueCents / 100)}
+              onChange={(e) => updateActiveEvmField("earnedValueCents", e.target.value)}
+              style={{ ...CONTROL_STYLE, width: "110px" }}
+            />
+          </label>
+          <label style={CONTROL_STYLE}>
+            Period AC ($)
+            <input
+              type="number"
+              min="0"
+              step="any"
+              aria-label="EVM period actual cost"
+              value={String(activeEvmPeriod.actualCostCents / 100)}
+              onChange={(e) => updateActiveEvmField("actualCostCents", e.target.value)}
+              style={{ ...CONTROL_STYLE, width: "110px" }}
+            />
+          </label>
+        </div>
+        <p role="status" style={{ margin: "6px 0" }}>
+          As of <strong>{evmReport.asOfPeriodLabel}</strong> (BAC {formatAud(evmReport.bacCents)}) ·{" "}
+          PV: <strong data-j15-pv={evmReport.pvCents}>{formatAud(evmReport.pvCents)}</strong> ·{" "}
+          EV: <strong data-j15-ev={evmReport.evCents}>{formatAud(evmReport.evCents)}</strong> ·{" "}
+          AC: <strong data-j15-ac={evmReport.acCents}>{formatAud(evmReport.acCents)}</strong> ·{" "}
+          CV: <strong data-j15-cv={evmReport.cvCents}>{formatAud(evmReport.cvCents)}</strong> ·{" "}
+          SV: <strong data-j15-sv={evmReport.svCents}>{formatAud(evmReport.svCents)}</strong> ·{" "}
+          SPI:{" "}
+          <strong data-j15-spi={evmReport.spi !== null ? evmReport.spi.toFixed(2) : "N/A"}>
+            {evmReport.spi !== null ? evmReport.spi.toFixed(2) : "N/A"}
+          </strong>{" "}
+          · CPI:{" "}
+          <strong data-j15-cpi={evmReport.cpi !== null ? evmReport.cpi.toFixed(2) : "N/A"}>
+            {evmReport.cpi !== null ? evmReport.cpi.toFixed(2) : "N/A"}
+          </strong>{" "}
+          · EAC:{" "}
+          <strong data-j15-eac={evmReport.eacCents ?? "N/A"}>
+            {evmReport.eacCents !== null ? formatAud(evmReport.eacCents) : "N/A"}
+          </strong>
+        </p>
+        <div
+          style={{
+            border: "1px solid #d4cbb8",
+            borderRadius: "6px",
+            background: "#faf8f3",
+            padding: "6px",
+            maxWidth: "100%",
+          }}
+        >
+          <svg
+            data-j15-scurve="true"
+            viewBox={`0 0 ${svgW} ${svgH}`}
+            style={{ width: "100%", height: "auto", display: "block" }}
+            role="img"
+            aria-label="Earned Value Cashflow S-Curve comparing Planned Value, Earned Value, and Actual Cost"
+          >
+            <rect x="0" y="0" width={svgW} height={svgH} fill="#faf8f3" />
+            {[0, 0.25, 0.5, 0.75, 1].map((frac) => {
+              const y = padT + plotH * (1 - frac);
+              const val = Math.round((maxCurveCents * frac) / 100);
+              return (
+                <g key={frac}>
+                  <line x1={padL} y1={y} x2={svgW - padR} y2={y} stroke="#d4cbb8" strokeWidth="1" strokeDasharray="3 3" />
+                  <text x={padL - 6} y={y + 3} textAnchor="end" fontSize="9.5" fill="#1c1812">
+                    ${val}
+                  </text>
+                </g>
+              );
+            })}
+            <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#1c1812" strokeWidth="1.2" />
+            <line x1={padL} y1={padT + plotH} x2={svgW - padR} y2={padT + plotH} stroke="#1c1812" strokeWidth="1.2" />
+
+            {/* Vertical As-Of marker */}
+            <line
+              x1={xForIdx(evmReport.asOfPeriodIndex)}
+              y1={padT}
+              x2={xForIdx(evmReport.asOfPeriodIndex)}
+              y2={padT + plotH}
+              stroke="#d4cbb8"
+              strokeWidth="1.5"
+            />
+
+            {/* PV Baseline Curve (#8a641f ochre dashed) */}
+            <polyline
+              fill="none"
+              stroke="#8a641f"
+              strokeWidth="2.2"
+              strokeDasharray="5 3"
+              points={toPolyline(evmReport.pvCurve)}
+            />
+            {evmReport.pvCurve.map((v, idx) => (
+              <circle key={`pv-${idx}`} cx={xForIdx(idx)} cy={yForCents(v)} r="3.2" fill="#8a641f" />
+            ))}
+
+            {/* EV Curve (#075985 action blue) */}
+            <polyline
+              fill="none"
+              stroke="#075985"
+              strokeWidth="2.4"
+              points={toPolyline(evmReport.evCurve)}
+            />
+            {evmReport.evCurve.map((v, idx) => (
+              <circle key={`ev-${idx}`} cx={xForIdx(idx)} cy={yForCents(v)} r="3.5" fill="#075985" />
+            ))}
+
+            {/* AC Curve (#8f352f terracotta) */}
+            <polyline
+              fill="none"
+              stroke="#8f352f"
+              strokeWidth="2.2"
+              points={toPolyline(evmReport.acCurve)}
+            />
+            {evmReport.acCurve.map((v, idx) => (
+              <circle key={`ac-${idx}`} cx={xForIdx(idx)} cy={yForCents(v)} r="3.2" fill="#8f352f" />
+            ))}
+
+            {/* X-axis period labels */}
+            {evmReport.points.map((pt) => (
+              <text
+                key={pt.periodLabel}
+                x={xForIdx(pt.periodIndex)}
+                y={padT + plotH + 14}
+                textAnchor="middle"
+                fontSize="10"
+                fontWeight={pt.periodIndex === evmReport.asOfPeriodIndex ? "700" : "400"}
+                fill="#1c1812"
+              >
+                {pt.periodLabel}
+              </text>
+            ))}
+
+            {/* Legend */}
+            <g transform={`translate(${padL + 8}, ${padT + 8})`}>
+              <rect x="0" y="0" width="214" height="18" rx="3" fill="#faf8f3" stroke="#d4cbb8" strokeWidth="0.8" />
+              <line x1="6" y1="9" x2="20" y2="9" stroke="#8a641f" strokeWidth="2" strokeDasharray="4 2" />
+              <text x="24" y="12" fontSize="9.5" fill="#1c1812">PV</text>
+              <line x1="54" y1="9" x2="68" y2="9" stroke="#075985" strokeWidth="2.2" />
+              <text x="72" y="12" fontSize="9.5" fill="#1c1812">EV</text>
+              <line x1="102" y1="9" x2="116" y2="9" stroke="#8f352f" strokeWidth="2" />
+              <text x="120" y="12" fontSize="9.5" fill="#1c1812">AC (As-of {evmReport.asOfPeriodLabel})</text>
+            </g>
+          </svg>
+        </div>
       </section>
     </div>
   );

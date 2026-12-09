@@ -84,7 +84,7 @@ export function QsMeasuredGeometryPreview({ runs, selectedRunId, areas = EMPTY_A
     const model = new T.Group();
     scene.add(model);
 
-    const hemisphere = new T.HemisphereLight("#f8fafc", "#334155", 2.1);
+    const hemisphere = new T.HemisphereLight("#faf8f3", "#7a6f5f", 2.1);
     const key = new T.DirectionalLight("#fff7e7", 3.2);
     key.position.set(-5, 9, 7);
     key.castShadow = true;
@@ -94,14 +94,14 @@ export function QsMeasuredGeometryPreview({ runs, selectedRunId, areas = EMPTY_A
 
     const ground = new T.Mesh(
       new T.PlaneGeometry(12, 12),
-      new T.MeshStandardMaterial({ color: "#e8e3d8", roughness: 1, metalness: 0 }),
+      new T.MeshStandardMaterial({ color: "#eeeee8", roughness: 1, metalness: 0 }),
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.025;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    const grid = new T.GridHelper(12, 24, "#8fb3cc", "#d4cbb8");
+    const grid = new T.GridHelper(12, 24, "#aea493", "#d4cbb8");
     grid.position.y = -0.015;
     const gridMaterials = Array.isArray(grid.material) ? grid.material : [grid.material];
     for (const material of gridMaterials) {
@@ -209,7 +209,7 @@ export function QsMeasuredGeometryPreview({ runs, selectedRunId, areas = EMPTY_A
             selected ? WALL_THICKNESS * 1.45 : WALL_THICKNESS,
           );
           const material = new T.MeshStandardMaterial({
-            color: selected ? "#e8b339" : "#6e9bb8",
+            color: selected ? "#e8b339" : "#567674",
             emissive: selected ? "#6b3f08" : "#000000",
             emissiveIntensity: selected ? 0.32 : 0,
             roughness: selected ? 0.38 : 0.66,
@@ -233,7 +233,7 @@ export function QsMeasuredGeometryPreview({ runs, selectedRunId, areas = EMPTY_A
           const outline = new T.LineSegments(
             new T.EdgesGeometry(geometry),
             new T.LineBasicMaterial({
-              color: selected ? "#fff2b2" : "#33546a",
+              color: selected ? "#fff2b2" : "#3b352c",
               transparent: true,
               opacity: selected ? 0.95 : 0.48,
             }),
@@ -262,7 +262,7 @@ export function QsMeasuredGeometryPreview({ runs, selectedRunId, areas = EMPTY_A
         mesh.castShadow = !unknownRoof; mesh.receiveShadow = true;
         model.add(mesh); pickable.push(mesh); renderedEntities.add(area.entityId);
         for (const boundary of face.boundaries) {
-          const line = new T.LineLoop(new T.BufferGeometry().setFromPoints(boundary), new T.LineBasicMaterial({ color: selected ? "#fff2b2" : unknownRoof ? "#794700" : "#33546a" }));
+          const line = new T.LineLoop(new T.BufferGeometry().setFromPoints(boundary), new T.LineBasicMaterial({ color: selected ? "#fff2b2" : unknownRoof ? "#794700" : "#3b352c" }));
           line.userData.entityId = area.entityId; model.add(line);
         }
         meshCount++; areaCount++; if (face.roof) roofCount++; else roomCount++;
@@ -353,6 +353,7 @@ export function QsMeasuredGeometryPreview({ runs, selectedRunId, areas = EMPTY_A
       ref={hostRef}
       className="qs-measured-model qs-measured-polygon-model"
       data-graphics-status={graphicsStatus}
+      style={{ background: "var(--color-model-canvas, #eeeee8)" }}
     >
       {graphicsStatus !== "ready" && <div className="qs-measured-graphics-error" role="status">
         <p>{graphicsStatus === "lost" ? "3D preview paused: the graphics connection was lost." : "3D preview unavailable: this browser could not start WebGL."} Your measurements and 2D plan are unchanged.</p>

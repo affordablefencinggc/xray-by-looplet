@@ -1,4 +1,4 @@
-﻿import {
+import {
   add,
   mul,
   sub,
@@ -17,8 +17,17 @@ import {
   rooms,
   roofFaces,
   roofTrims,
+  slabPolygonsWithVoids,
+  stairFootprint,
+  stairMetrics,
+  timberDeckTakeoff,
   type MultiPolygon,
 } from "./geometry.ts";
+import {
+  effectiveOpeningType,
+  effectivePanelCount,
+  effectiveTypeMark,
+} from "./openingLibrary.ts";
 import type { PlotRole } from "./plotStyles.ts";
 import { hiddenIds } from "./drawingLayers.ts";
 import { flattenSpline, polylineSegments } from "./draftingCurves.ts";
@@ -104,8 +113,52 @@ function drawPrimitives(p: ArchitectProject, levelId: string, view: View, noteSc
     };
   if (view === "plan") {
     for (const s of p.slabs.filter((s) => s.levelId === levelId)) {
-      poly([s.points], s.id, "#f8f6ef", 8);
-      text(s.points[0], `${s.name} ${s.offset === 0 ? "" : s.offset + " mm"}`, 125, s.id);
+      const netPolys = slabPolygonsWithVoids(s, p);
+      const deck = timberDeckTakeoff(s, 1);
+      const slabFill =
+        s.slabType === "pool"
+          ? "#c7e4ee"
+          : deck.isDeck
+            ? "#eadbc4"
+            : s.slabType === "paving"
+              ? "#e4e0d8"
+              : "#f8f6ef";
+      const slabHatch = deck.isDeck ? "timber" : s.slabType === "paving" ? "brick" : "none";
+      for (const polyRings of netPolys) poly(polyRings, s.id, slabFill, 8, slabHatch);
+      const label = deck.isDeck
+        ? `${s.name} (Deck ${deck.boardWidthMm}×${deck.boardThicknessMm})`
+        : `${s.name}${s.offset === 0 ? "" : " " + s.offset + " mm"}`;
+      text(s.points[0], label, 125, s.id);
+    }
+    // CR-12: Ghost underlay of the level directly below when editing an upper level
+    const sortedLevels = [...p.levels].sort((a, b) => a.elevation - b.elevation);
+    const curLevelIdx = sortedLevels.findIndex((l) => l.id === levelId);
+    if (curLevelIdx > 0) {
+      const belowLevelId = sortedLevels[curLevelIdx - 1]!.id;
+      for (const gw of p.walls.filter((w) => w.levelId === belowLevelId)) {
+        out.push({
+          kind: "line",
+          points: [gw.a, gw.b],
+          stroke: "#b8bec2",
+          width: 10,
+          dash: true,
+          role: "grid",
+        });
+      }
+    }
+    // CR-11: Draw subtle dashed roof outlines on plan so roofs are directly clickable/selectable in 2D
+    for (const r of p.roofs.filter((r) => r.levelId === levelId)) {
+      for (let i = 0; i < r.points.length; i++) {
+        out.push({
+          kind: "line",
+          points: [r.points[i]!, r.points[(i + 1) % r.points.length]!],
+          id: r.id,
+          stroke: "#5c756d",
+          width: 9,
+          dash: true,
+          role: "drawn",
+        });
+      }
     }
     for (const w of p.walls.filter((w) => w.levelId === levelId)) {
       let offset = -wallThickness(w) / 2;
@@ -142,8 +195,79 @@ function drawPrimitives(p: ArchitectProject, levelId: string, view: View, noteSc
         text(add(mul(add(a, b), 0.5), mul(n, t + 210)), `VOID ${o.tag}`, 130, o.id);
         continue;
       }
+      const oType = effectiveOpeningType(o);
+      const panels = effectivePanelCount(o);
+      const mark = effectiveTypeMark(o);
       if (o.kind === "window") {
         for (const off of [-t, 0, t]) line("opening", add(a, mul(n, off)), add(b, mul(n, off)), o.id, 8);
+        if (panels > 1) {
+          for (let k = 1; k < panels; k++) {
+            const mull = add(a, mul(d, (o.width * k) / panels));
+            line("opening", add(mull, mul(n, -t)), add(mull, mul(n, t)), o.id, 8);
+          }
+        }
+      } else if (oType === "sliding" || oType === "stacker") {
+        // CR-07: Multi-panel sliding / stacker glass door — ZERO swing arc!
+        line("opening", add(a, mul(n, -t)), add(b, mul(n, -t)), o.id, 6);
+        line("opening", add(a, mul(n, t)), add(b, mul(n, t)), o.id, 6);
+        const count = Math.max(2, panels);
+        const segLen = o.width / count;
+        for (let k = 0; k < count; k++) {
+          const trackOff = (k % 2 === 0 ? -0.35 : 0.35) * t;
+          const p1 = add(add(a, mul(d, segLen * k)), mul(n, trackOff));
+          const p2 = add(add(a, mul(d, segLen * (k + 1))), mul(n, trackOff));
+          line("opening", p1, p2, o.id, 14);
+        }
+      } else if (oType === "cavity-slider") {
+        // CR-07: Pocket / cavity slider — recessed track into wall, zero swing arc
+        line("opening", a, b, o.id, 12);
+        const pocketEnd = add(b, mul(d, Math.min(o.width, 900)));
+        line("opening", add(b, mul(n, -t * 0.4)), add(pocketEnd, mul(n, -t * 0.4)), o.id, 6, true);
+        line("opening", add(b, mul(n, t * 0.4)), add(pocketEnd, mul(n, t * 0.4)), o.id, 6, true);
+      } else if (oType === "bifold") {
+        // CR-07: Accordion bi-fold leaves — zero swing arc
+        const count = Math.max(2, panels);
+        const segLen = o.width / count;
+        const swingDir = mul(n, o.swing === "in" ? 1 : -1);
+        for (let k = 0; k < count; k++) {
+          const s0 = add(a, mul(d, segLen * k));
+          const s1 = add(a, mul(d, segLen * (k + 1)));
+          const fold = add(mul(add(s0, s1), 0.5), mul(swingDir, segLen * 0.45));
+          line("opening", s0, fold, o.id, 12);
+          line("opening", fold, s1, o.id, 12);
+        }
+      } else if (oType === "garage-sectional") {
+        // CR-07: Overhead sectional garage door — dashed overhead track, zero swing arc
+        line("opening", a, b, o.id, 18);
+        const trackDepth = Math.min(2400, o.height);
+        const inDir = mul(n, o.swing === "in" ? 1 : -1);
+        line("opening", a, add(a, mul(inDir, trackDepth)), o.id, 8, true);
+        line("opening", b, add(b, mul(inDir, trackDepth)), o.id, 8, true);
+        line("opening", add(a, mul(inDir, trackDepth)), add(b, mul(inDir, trackDepth)), o.id, 8, true);
+      } else if (oType === "cased-opening") {
+        // CR-07: Cased opening / archway — dashed header only, zero swing arc
+        line("opening", add(a, mul(n, -t)), add(b, mul(n, -t)), o.id, 7, true);
+        line("opening", add(a, mul(n, t)), add(b, mul(n, t)), o.id, 7, true);
+      } else if (oType === "double") {
+        // CR-07: Double hinged / French doors — two half-width opposing swing arcs
+        const halfW = o.width / 2;
+        const swing = mul(n, o.swing === "in" ? 1 : -1);
+        for (const [hinge, dir] of [[a, d], [b, mul(d, -1)]] as [Point, Point][]) {
+          const end = add(hinge, mul(swing, halfW));
+          line("opening", hinge, end, o.id, 14);
+          out.push({
+            kind: "arc",
+            id: o.id,
+            center: hinge,
+            radius: halfW,
+            startAngle: Math.atan2(dir[1], dir[0]),
+            endAngle: Math.atan2(swing[1], swing[0]),
+            clockwise: dir[0] * swing[1] - dir[1] * swing[0] < 0,
+            stroke: "#7c8589",
+            width: 8,
+            role: "swing",
+          });
+        }
       } else {
         const hinge = o.hinge === "left" ? a : b,
           dir = mul(d, o.hinge === "left" ? 1 : -1),
@@ -165,7 +289,70 @@ function drawPrimitives(p: ArchitectProject, levelId: string, view: View, noteSc
           role: "swing",
         });
       }
-      text(add(mul(add(a, b), 0.5), mul(n, t + 210)), o.tag, 130, o.id);
+      text(add(mul(add(a, b), 0.5), mul(n, t + 210)), mark, 130, o.id);
+    }
+    // CR-07: Skylights, Roof Windows & Operable Louvred Sunroofs in plan
+    for (const sk of (p.skylights ?? []).filter((s) => s.levelId === levelId)) {
+      const ang = ((sk.angleDeg ?? 0) * Math.PI) / 180;
+      const dx = Math.cos(ang), dy = Math.sin(ang);
+      const nx = -dy, ny = dx;
+      const hw = sk.width / 2, hl = sk.length / 2;
+      const corners: Point[] = [
+        [sk.center[0] - dx * hw - nx * hl, sk.center[1] - dy * hw - ny * hl],
+        [sk.center[0] + dx * hw - nx * hl, sk.center[1] + dy * hw - ny * hl],
+        [sk.center[0] + dx * hw + nx * hl, sk.center[1] + dy * hw + ny * hl],
+        [sk.center[0] - dx * hw + nx * hl, sk.center[1] - dy * hw + ny * hl],
+      ];
+      for (let i = 0; i < 4; i++) line("opening", corners[i]!, corners[(i + 1) % 4]!, sk.id, 10, true);
+      if (sk.kind === "sunroof-louvre") {
+        const slats = Math.max(3, Math.min(18, Math.round(sk.length / 220)));
+        for (let i = 1; i < slats; i++) {
+          const f = i / slats;
+          const pA: Point = [corners[0]![0] + (corners[3]![0] - corners[0]![0]) * f, corners[0]![1] + (corners[3]![1] - corners[0]![1]) * f];
+          const pB: Point = [corners[1]![0] + (corners[2]![0] - corners[1]![0]) * f, corners[1]![1] + (corners[2]![1] - corners[1]![1]) * f];
+          line("opening", pA, pB, sk.id, 6);
+        }
+      } else {
+        line("opening", corners[0]!, corners[2]!, sk.id, 6, true);
+        line("opening", corners[1]!, corners[3]!, sk.id, 6, true);
+      }
+      text(sk.center, `${sk.tag} (${sk.kind === "sunroof-louvre" ? "SUNROOF" : "SKYLIGHT"})`, 115, sk.id);
+    }
+    // CR-10: Stairs, Columns, Beams & Balustrades in plan
+    for (const st of (p.stairs ?? []).filter((s) => s.levelId === levelId)) {
+      const fp = stairFootprint(st);
+      const metrics = stairMetrics(st);
+      poly([fp], st.id, "#f1ebe0", 10);
+      for (let i = 1; i < metrics.riserCount; i++) {
+        const t = i / metrics.riserCount;
+        const p1: Point = [fp[0]![0] + (fp[1]![0] - fp[0]![0]) * t, fp[0]![1] + (fp[1]![1] - fp[0]![1]) * t];
+        const p2: Point = [fp[3]![0] + (fp[2]![0] - fp[3]![0]) * t, fp[3]![1] + (fp[2]![1] - fp[3]![1]) * t];
+        line("drawn", p1, p2, st.id, 6);
+      }
+      const midA = mul(add(fp[0]!, fp[3]!), 0.5);
+      const midB = mul(add(fp[1]!, fp[2]!), 0.5);
+      line("dimension", midA, midB, st.id, 10);
+      text(mul(add(midA, midB), 0.5), `${st.name} UP · ${metrics.riserCount}R/${metrics.goingMm}G`, 115, st.id);
+    }
+    for (const col of (p.columns ?? []).filter((c) => c.levelId === levelId)) {
+      if (col.shape === "round") {
+        out.push({ kind: "circle", id: col.id, center: col.center, radius: col.widthMm / 2, fill: "#7a8591", stroke: "#2c353d", width: 10, role: "wall" });
+      } else {
+        const hw = col.widthMm / 2, hd = col.depthMm / 2;
+        poly(
+          [[[col.center[0] - hw, col.center[1] - hd], [col.center[0] + hw, col.center[1] - hd], [col.center[0] + hw, col.center[1] + hd], [col.center[0] - hw, col.center[1] + hd]]],
+          col.id,
+          "#7a8591",
+          10,
+        );
+      }
+    }
+    for (const bm of (p.beams ?? []).filter((b) => b.levelId === levelId)) {
+      line("drawn", bm.a, bm.b, bm.id, 14, true);
+      text(mul(add(bm.a, bm.b), 0.5), `${bm.name} (${bm.widthMm}×${bm.depthMm})`, 105, bm.id);
+    }
+    for (const bal of (p.balustrades ?? []).filter((b) => b.levelId === levelId)) {
+      line("opening", bal.a, bal.b, bal.id, 12);
     }
     for (const r of rooms(p, levelId)) {
       text(r.point, r.name, 190, r.id);
@@ -272,9 +459,10 @@ function drawPrimitives(p: ArchitectProject, levelId: string, view: View, noteSc
       });
       text(add(a, [0, 45]), g.label, 140, g.id);
     }
-    line("section", p.section.a, p.section.b, "section", 18, true);
-    text(add(p.section.a, [0, -180]), "A", 170, "section");
-    text(add(p.section.b, [0, -180]), "A", 170, "section");
+    // CR-13 (Defect #29): Keep section line visually subtle so it never obscures wall edges or hijacks centre clicks
+    out.push({ kind: "line", points: [p.section.a, p.section.b], id: "section", width: 8, dash: true, stroke: "#8a949b", role: "section" });
+    text(add(p.section.a, [0, -180]), "A", 145, "section");
+    text(add(p.section.b, [0, -180]), "A", 145, "section");
     return out;
   }
   if (view === "section") {

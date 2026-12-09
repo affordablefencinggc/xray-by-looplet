@@ -212,6 +212,34 @@ function kpiSubLocator(scope, labelText) {
   return scope.locator(`.engineering-kpi:has(.engineering-kpi-label:text-is("${labelText}")) .engineering-kpi-sub`);
 }
 
+async function verifyEng3dJurisdictionToggle(page, studio, discLabel) {
+  const toggle = studio.locator('[data-engineering-jurisdiction-toggle="true"]');
+  const gate = studio.locator('[data-jev-law-gate="true"]');
+  await toggle.waitFor({ state: "visible", timeout: 10_000 });
+  await gate.waitFor({ state: "visible", timeout: 10_000 });
+
+  // Verify AU mode has no NZBC text
+  await clickClean(toggle.locator('button[data-jurisdiction-option="AU"]'));
+  await page.waitForTimeout(200);
+  assert((await gate.getAttribute("data-jev-jurisdiction")) === "AU", `${discLabel}: gate did not stay AU`);
+  const auMain = await studio.locator(".engineering-studio-main").innerText();
+  const auRail = await studio.locator("aside.engineering-studio-rail").innerText();
+  assert(!/\bNZBC\b/i.test(auMain) && !/\bNZBC\b/i.test(auRail), `${discLabel}: unexpected NZBC text in AU mode`);
+
+  // Switch to NZ mode and confirm zero NCC text
+  await clickClean(toggle.locator('button[data-jurisdiction-option="NZ"]'));
+  await page.waitForTimeout(200);
+  assert((await gate.getAttribute("data-jev-jurisdiction")) === "NZ", `${discLabel}: gate did not switch to NZ`);
+  const nzMain = await studio.locator(".engineering-studio-main").innerText();
+  const nzRail = await studio.locator("aside.engineering-studio-rail").innerText();
+  assert(!/\bNCC\b/i.test(nzMain) && !/\bNCC\b/i.test(nzRail), `${discLabel}: unexpected NCC text in NZ mode`);
+
+  // Restore AU mode
+  await clickClean(toggle.locator('button[data-jurisdiction-option="AU"]'));
+  await page.waitForTimeout(150);
+  assert((await gate.getAttribute("data-jev-jurisdiction")) === "AU", `${discLabel}: gate did not restore AU`);
+}
+
 function makeStepRunner(report) {
   return async function runStep(viewportName, id, area, page, fn) {
     const started = Date.now();
@@ -329,7 +357,9 @@ async function runDesktopSuite(browser, report, runStep) {
       await clickClean(lidarToggle);
       assert(await lidarToggle.isChecked(), "3D LiDAR Cloud did not recheck");
 
-      return { spotBefore, spotAfter, segsDefault, segsFine, segsCoarse, datumUpdatedTo: "14.00 m", lidarToggled: true };
+      await verifyEng3dJurisdictionToggle(page, studio, "geospatial");
+
+      return { spotBefore, spotAfter, segsDefault, segsFine, segsCoarse, datumUpdatedTo: "14.00 m", lidarToggled: true, auNzVerified: true };
     });
 
     // =========================================================================
@@ -393,7 +423,9 @@ async function runDesktopSuite(browser, report, runStep) {
       await clickClean(cutawayToggle);
       assert(await cutawayToggle.isChecked(), "Backfill Cutaway did not recheck");
 
-      return { ...vpInfo, volBefore, volAfterTop, volAfterFull, hAfterFull };
+      await verifyEng3dJurisdictionToggle(page, studio, "civil");
+
+      return { ...vpInfo, volBefore, volAfterTop, volAfterFull, hAfterFull, auNzVerified: true };
     });
 
     // =========================================================================
@@ -451,6 +483,8 @@ async function runDesktopSuite(browser, report, runStep) {
       assert(cutAfterBatter > cutAfterWidth, `Cut Volume did not rise after flattening batter (${cutAfterWidth} -> ${cutAfterBatter})`);
       assert(ccAfterBatter.includes("2.5H : 1V Cut Batter"), `Section C-C did not update 2.5H : 1V Cut Batter`);
 
+      await verifyEng3dJurisdictionToggle(page, studio, "corridor");
+
       return {
         ...vpInfo,
         cutBefore,
@@ -462,6 +496,7 @@ async function runDesktopSuite(browser, report, runStep) {
         netBefore,
         netAfterGrade,
         sweptVal,
+        auNzVerified: true,
       };
     });
 
@@ -663,15 +698,19 @@ async function runDesktopSuite(browser, report, runStep) {
       const l07SvgText = (await l07.locator('[data-retaining-wall-detail="true"]').textContent()) ?? "";
       assert(l07SvgText.includes("Top 12.60 m AHD") && l07SvgText.includes("Total Concrete: 14.49 m³"), `L-07 Detail A-A SVG did not update: ${l07SvgText}`);
 
-      // L-08: AS 1428.1-2021 accessible ramp compliance + ISO 21542 toggle
+      // L-08: AS 1428.1-2021 accessible ramp compliance + NZS-4121-2001-NZ + ISO 21542 toggle
       const l08 = lPanel.locator('section[data-l08-panel="true"]');
       assert((await l08.locator("[data-l08-within]").getAttribute("data-l08-within")) === "false", "L-08 6.5m/0.5m ramp should fail AS 1428.1 1:14");
       await fillClean(l08.locator('input[aria-label="Accessible run (m)"]'), "7.5");
       assert((await l08.locator("[data-l08-within]").getAttribute("data-l08-within")) === "true", "L-08 7.5m/0.5m ramp should pass AS 1428.1");
       await fillClean(l08.locator('input[aria-label="Accessible run (m)"]'), "6.5");
-      await selectClean(l08.locator('select[aria-label="Accessible criteria preset"]'), "ISO-21542-2021-INT");
+      const criteriaSelect = l08.locator('select[aria-label="Accessible criteria preset"]');
+      assert((await criteriaSelect.locator('option[value="NZS-4121-2001-NZ"]').count()) === 1, "L-08 missing NZS-4121-2001-NZ option");
+      await selectClean(criteriaSelect, "NZS-4121-2001-NZ");
+      assert((await l08.locator("[data-l08-within]").getAttribute("data-l08-within")) === "true", "L-08 6.5m ramp should pass NZS-4121-2001-NZ 1:12");
+      await selectClean(criteriaSelect, "ISO-21542-2021-INT");
       assert((await l08.locator("[data-l08-within]").getAttribute("data-l08-within")) === "true", "L-08 6.5m ramp should pass ISO 21542 1:12");
-      await selectClean(l08.locator('select[aria-label="Accessible criteria preset"]'), "AS-1428.1-2021-AU");
+      await selectClean(criteriaSelect, "AS-1428.1-2021-AU");
 
       // L-09: Street furniture & lighting reconciliation
       const l09 = lPanel.locator('section[data-l09-panel="true"]');

@@ -35,7 +35,7 @@ const sectionStyle: CSSProperties = {
   maxWidth: "100%",
   minWidth: 0,
   padding: "8px 0",
-  borderBottom: "1px solid rgba(128, 138, 150, 0.25)",
+  borderBottom: "1px solid var(--color-line, #d4cbb8)",
 };
 
 const wrapStyle: CSSProperties = {
@@ -436,6 +436,29 @@ export function LandscapeDesignPanel() {
   return (
     <div className="landscape-design-panel" data-landscape-design-panel="true" style={panelStyle}>
       <h3>Landscape, land development &amp; public realm (L-01..L-14)</h3>
+
+      <aside
+        data-l-authority-note="true"
+        style={{
+          border: "1px solid var(--color-line, #d4cbb8)",
+          borderRadius: "6px",
+          padding: "10px 12px",
+          background: "var(--color-context-surface, #faf8f3)",
+          color: "var(--color-ink, #1c1812)",
+          fontSize: "0.85rem",
+          maxWidth: "100%",
+          overflowWrap: "anywhere",
+          boxSizing: "border-box",
+        }}
+      >
+        <strong>Jurisdiction &amp; Authority Reference Aid (Australia vs New Zealand):</strong>{" "}
+        <strong>Australia:</strong>{" "}
+        AS 4678:2002 (Australia) retaining walls, AS 1428.1:2021 (Australia) access (1:14 max ramp), AS 4970:2009 (Australia) tree protection, AS 4685.0:2017 / AS 4685.1:2021 (Australia/New Zealand) playgrounds, AS 3727.1:2016 (Australia) paving, ARR 2019 (Australia) &amp; IECA BPESC (Australia), plus Local Council / Private Certifier / RPEQ approvals (note retaining wall permits above 1.0 m per state rules).{" "}
+        <strong>New Zealand:</strong>{" "}
+        NZBC B1/VM4 &amp; NZS 4229:2013 / NZS 3101.1:2006 (New Zealand) retaining walls, NZBC D1/AS1 &amp; NZS 4121:2001 (New Zealand) access (1:12 max ramp), NZS 5828:2015 (New Zealand) playgrounds, TP108 / Council Stormwater Codes (New Zealand), and BCA Building Consent (above 1.5 m or surcharge per NZBC Schedule 1, New Zealand) with CPEng PS1/PS4 &amp; RMA Resource Consent.{" "}
+        Do not apply Australia-only AS 4678:2002, AS 1428.1:2021, AS 4970:2009, or NCC 2022 Vol 2 to New Zealand projects.{" "}
+        These draft calculations are reference aids only and do not certify statutory or BCA/council consent.
+      </aside>
 
       {/* L-01 */}
       <section data-l01-panel="true" style={sectionStyle}>
@@ -865,6 +888,7 @@ export function LandscapeDesignPanel() {
               onChange={(e) => setAccessCriteria(e.target.value as AccessibleCriteriaId)}
             >
               <option value="AS-1428.1-2021-AU">AS 1428.1:2021 (Australia)</option>
+              <option value="NZS-4121-2001-NZ">NZS 4121:2001 / NZBC D1/AS1 (New Zealand)</option>
               <option value="ISO-21542-2021-INT">ISO 21542:2021 (international)</option>
             </select>
           </label>

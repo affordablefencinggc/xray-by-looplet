@@ -16,6 +16,7 @@ import { restoreMaterialDatabase, saveMaterialDatabase } from "./projectMaterial
 import { scanMaterialImagePage } from "./materialOcr";
 import { scanMaterialDocument } from "./materialDiscovery";
 import { materialErrorMessage, MATERIAL_UNITS } from "./construction/materialRegister";
+import { syncTakeoffItemsToProjectMaterials } from "./construction/syncTakeoffToMaterials";
 import {
   DISCIPLINES,
   attachMaterialSource,
@@ -159,9 +160,11 @@ export function ProjectMaterialsPanel() {
       box?: AiProposal["evidence"]["box"];
     } | null>(null),
     [scopeReason, setScopeReason] = useState("");
+  const autoSyncSignature = useRef<string>("");
   useEffect(() => {
     let active = true;
     setSession(null);
+    autoSyncSignature.current = "";
     void restoreMaterialDatabase(projectId).then((v) => {
       if (active && useStudio.getState().job.id === projectId) setSession(v);
     });
@@ -179,6 +182,35 @@ export function ProjectMaterialsPanel() {
     setAiCandidate(null);
     setSheetNote("");
   }, [projectId, s.activePlanProjectId, s.activePlanBinary?.documentId, s.activePlanBinary?.sha256]);
+  // Automatically register the active verified drawing and sync counted Takeoff > Measure quantities into the Material Register.
+  const takeoffRevisionKey = `${s.job.revision}:${s.job.activeDocumentId ?? ""}:${s.activePlanBinary?.sha256 ?? ""}:${(s.job.takeoffItems ?? []).length}:${(s.job.takeoffAssignments ?? []).length}`;
+  useEffect(() => {
+    if (!session || session.value.projectId !== projectId || session.blocked || scan || aiBusy) return;
+    const scope = projectMaterialsSourceScope(s, projectId);
+    if (!scope) return;
+    const sig = `${projectId}:${session.value.revision}:${takeoffRevisionKey}`;
+    if (autoSyncSignature.current === sig) return;
+    const synced = syncTakeoffItemsToProjectMaterials(session.value, s.job, {
+      sourceReady: true,
+      defaultDiscipline: "Architectural",
+    });
+    autoSyncSignature.current = sig;
+    if (!synced.changed) return;
+    let cancelled = false;
+    void persistProjectMaterialsWriteInScope(
+      scope,
+      () => useStudio.getState(),
+      () => saveMaterialDatabase(session, synced.next),
+    ).then((saved) => {
+      if (!cancelled && saved && useStudio.getState().job.id === projectId) {
+        setSession(saved);
+        if (!saved.error && synced.syncedCount > 0) {
+          setStatus(`Synced ${synced.syncedCount} measured Takeoff item${synced.syncedCount === 1 ? "" : "s"} and active drawing to Project material takeoff.`);
+        }
+      }
+    });
+    return () => { cancelled = true; };
+  }, [session, projectId, takeoffRevisionKey, scan, aiBusy]);
   const projectSession = session?.value.projectId === projectId ? session : null;
   if (!projectSession) return <p role="status">Restoring project material inventory…</p>;
   const activeSession = projectSession;

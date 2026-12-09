@@ -10,6 +10,8 @@ import {
   saveIndustryDraft,
   type IndustryDraftId,
 } from './draftStorage.ts';
+import { dispatchOpenTakeoffPack, isEngineerDemoMode } from '../demo/engineerDemoMode.ts';
+import { getDemoWorksheetSeed } from '../demo/demoWorksheetSeeds.ts';
 
 export type IndustrySourceRecords = {
   sources: { id: string; sha256: string; name?: string }[];
@@ -55,7 +57,14 @@ export function IndustryDraftHost<T extends Record<string, unknown>>({ projectId
       const saved = library?.drafts[industry];
       session.generation = library?.generation ?? null;
       session.revision = saved?.revision ?? 0;
-      setValue(saved ? schema.parse(saved.form) : createEmpty());
+      if (saved) {
+        setValue(schema.parse(saved.form));
+      } else if (isEngineerDemoMode()) {
+        const demoSeed = getDemoWorksheetSeed(industry);
+        setValue(demoSeed ? schema.parse(demoSeed) : createEmpty());
+      } else {
+        setValue(createEmpty());
+      }
     } catch (failure) { session.failed = true; setError(failure instanceof Error ? failure.message : 'Saved draft could not be opened.'); }
   }, [projectId, industry, schema, createEmpty, scope]);
 
@@ -96,7 +105,18 @@ export function IndustryDraftHost<T extends Record<string, unknown>>({ projectId
     link.href = url; link.download = `${industry}-draft-inputs.json`; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  const demoMode = isEngineerDemoMode();
   return <div className="industry-draft-host" data-topic-proof-surface="RBL.LAY.004.ERROR-RECOVERY" data-draft-industry={industry} data-draft-save={scopedError ? 'error' : scopedPending ? 'saving' : scopedValue ? 'saved' : 'loading'}>
+    {demoMode && (
+      <div className="engineer-demo-banner" role="status" data-demo-worksheet-banner="true">
+        <span>
+          <strong>Engineer Demo Dataset Active:</strong> Live AU/NZ calculations pre-populated for review (file upload disabled in demo mode; edit any value to recalculate).
+        </span>
+        <button type="button" className="pill" onClick={() => dispatchOpenTakeoffPack()}>
+          All Takeoffs &amp; Calculations ↗
+        </button>
+      </div>
+    )}
     {scopedError && <div className="industry-error" role="alert"><p>{scopedError}</p>{scopedValue && <button type="button" data-topic-control-id="CORE.ACT.003.CTRL" onClick={downloadInputs}>Download unsaved inputs</button>}</div>}
     {scopedValue ? <><Panel value={scopedValue} onChange={change} disabled={!!scopedError} projectId={projectId} projectName={projectName} draftRevision={current.current?.revision ?? 0} draftPending={scopedPending > 0} source={source} projectSources={sources} planRoutes={planRoutes} projectRecords={projectRecords} openSourceDocument={openSourceDocument} checkDeviceCopies={checkDeviceCopies} classificationInUse={classificationInUse} /><p className="industry-note" role="status">{scopedPending ? 'Saving draft inputs…' : scopedError ? 'Draft inputs are not saved.' : current.current?.revision ? 'Draft inputs saved on this device for this project.' : 'Inputs will be saved on this device for this project.'}</p></>
       : !scopedError && <p role="status">Opening draft inputs…</p>}

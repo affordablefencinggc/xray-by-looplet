@@ -1,52 +1,18 @@
 import { useMemo, useState } from "react";
-import type { ArchitectProject } from "./model";
-import { detectClashes, type ClashBoxElement } from "./clashCheck";
+import type { ArchitectProject } from "./model.ts";
+import { roofSupportWarnings } from "./geometry.ts";
+import { detectClashes } from "./clashCheck.ts";
+import { projectToClashBoxes } from "./clashBoxes.ts";
 
-function wallThickness(wall: ArchitectProject["walls"][number]): number {
-  const sum = wall.layers.reduce((acc, layer) => acc + layer.thickness, 0);
-  return sum > 0 ? sum : 100;
-}
+export { projectToClashBoxes };
 
-function pointsNear(a: readonly [number, number], b: readonly [number, number], tol = 2): boolean {
-  return Math.hypot(a[0] - b[0], a[1] - b[1]) <= tol;
-}
-
-export function projectToClashBoxes(project: ArchitectProject): ClashBoxElement[] {
-  const levelZ = new Map<string, number>();
-  for (const level of project.levels) levelZ.set(level.id, level.elevation);
-
-  const walls = project.walls;
-  return walls.map((wall) => {
-    const halfT = wallThickness(wall) / 2;
-    const baseZ = levelZ.get(wall.levelId) ?? 0;
-    const connectedIds: string[] = [];
-    for (const other of walls) {
-      if (other.id === wall.id || other.levelId !== wall.levelId) continue;
-      if (
-        pointsNear(wall.a, other.a) ||
-        pointsNear(wall.a, other.b) ||
-        pointsNear(wall.b, other.a) ||
-        pointsNear(wall.b, other.b)
-      ) {
-        connectedIds.push(other.id);
-      }
-    }
-    return {
-      id: wall.id,
-      label: wall.name,
-      category: "wall",
-      minX: Math.min(wall.a[0], wall.b[0]) - halfT,
-      maxX: Math.max(wall.a[0], wall.b[0]) + halfT,
-      minY: Math.min(wall.a[1], wall.b[1]) - halfT,
-      maxY: Math.max(wall.a[1], wall.b[1]) + halfT,
-      minZ: baseZ,
-      maxZ: baseZ + wall.height,
-      connectedIds,
-    };
-  });
-}
-
-export function ClashCheckPanel({ project }: { project: ArchitectProject }) {
+export function ClashCheckPanel({
+  project,
+  onSelectClash,
+}: {
+  project: ArchitectProject;
+  onSelectClash?: (ids: string[]) => void;
+}) {
   const [clearanceText, setClearanceText] = useState("100");
   const clearanceMm = Number(clearanceText);
   const validClearance = Number.isFinite(clearanceMm) && clearanceMm >= 0;
@@ -56,15 +22,17 @@ export function ClashCheckPanel({ project }: { project: ArchitectProject }) {
     return detectClashes(projectToClashBoxes(project), { hardToleranceMm: 1, clearanceMm });
   }, [project, clearanceMm, validClearance]);
 
+  const roofWarnings = useMemo(() => roofSupportWarnings(project), [project]);
+
   return (
     <details className="arch-clash-check" data-clash-check-panel="true">
       <summary>
         Clash &amp; clearance check
-        {report && ` (${report.hardCount} hard, ${report.clearanceCount} clearance)`}
+        {report && ` (${report.hardCount} hard, ${report.clearanceCount} clearance${roofWarnings.length ? `, ${roofWarnings.length} roof support` : ""})`}
       </summary>
       <div className="arch-clash-body">
         <p>
-          Checks model walls for hard overlaps (&gt; 1 mm) and clearance violations without duplicating pairs. Walls meeting at a shared corner endpoint are excluded.
+          Checks model walls and structural columns for true hard overlaps (&gt; 1 mm) and clearance violations without duplicating pairs. Valid L-corners, T-junctions, planned partition crossings, hosted openings, and slab-under-wall bearing contacts are excluded.
         </p>
         <label>
           Clearance threshold (mm)
@@ -78,6 +46,20 @@ export function ClashCheckPanel({ project }: { project: ArchitectProject }) {
           />
         </label>
         {!validClearance && <p role="alert">Enter a non-negative clearance threshold in millimetres.</p>}
+        {roofWarnings.length > 0 && (
+          <div role="alert" data-testid="clash-roof-warnings" style={{ margin: "8px 0", padding: "8px 10px", borderRadius: "8px", border: "1px solid #d97706", background: "#fffbeb", color: "#92400e" }}>
+            {roofWarnings.map((rw) => (
+              <p key={rw.roofId} style={{ margin: "2px 0" }}>
+                <strong>Unsupported roof warning:</strong> {rw.message}{" "}
+                {onSelectClash && (
+                  <button type="button" onClick={() => onSelectClash([rw.roofId])}>
+                    Select roof
+                  </button>
+                )}
+              </p>
+            ))}
+          </div>
+        )}
         {report && (
           <div
             data-clash-report="true"
@@ -96,11 +78,18 @@ export function ClashCheckPanel({ project }: { project: ArchitectProject }) {
                     <th>Element A</th>
                     <th>Element B</th>
                     <th>Measure</th>
+                    {onSelectClash && <th>Inspect</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {report.findings.map((f) => (
-                    <tr key={f.pairKey} data-clash-pair={f.pairKey} data-clash-kind={f.kind}>
+                    <tr
+                      key={f.pairKey}
+                      data-clash-pair={f.pairKey}
+                      data-clash-kind={f.kind}
+                      style={{ cursor: onSelectClash ? "pointer" : undefined }}
+                      onClick={() => onSelectClash?.([f.elementAId, f.elementBId])}
+                    >
                       <td>{f.kind === "hard" ? "Hard clash" : "Clearance"}</td>
                       <td>{f.elementALabel}</td>
                       <td>{f.elementBLabel}</td>
@@ -109,6 +98,13 @@ export function ClashCheckPanel({ project }: { project: ArchitectProject }) {
                           ? `${f.penetrationMm} mm overlap`
                           : `${f.clearanceGapMm} mm gap (< ${f.requiredClearanceMm} mm)`}
                       </td>
+                      {onSelectClash && (
+                        <td>
+                          <button type="button" onClick={(e) => { e.stopPropagation(); onSelectClash([f.elementAId, f.elementBId]); }}>
+                            Zoom to pair
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>

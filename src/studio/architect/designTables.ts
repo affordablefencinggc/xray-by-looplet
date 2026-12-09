@@ -1,20 +1,41 @@
 import { designQuantities } from "./geometry.ts";
 import { designRowAreaBasis } from "./designQuantityBasis.ts";
+import { buildOpeningSchedule } from "./openingLibrary.ts";
 import type { ArchitectProject } from "./model.ts";
 import type { Table } from "../tabular.ts";
 
-/** I-09: the Design exports as typed tables, so the CSV and the XLSX say the same thing and every number column is a number column. */
+/** I-09 + CR-07 + CR-08: Typed Door, Window & Skylight Schedule with Type Marks, Instance Marks, Distance from Wall End, and clean Operation/Swing (never "left/in" on windows or sliders). */
 export function openingScheduleTable(p: ArchitectProject): Table {
+  const { instances } = buildOpeningSchedule(p);
   return {
     columns: [
-      { header: "Tag", type: "text" }, { header: "Type", type: "text" }, { header: "Level", type: "text" }, { header: "Host", type: "text" },
-      { header: "Width", type: "number", unit: "mm" }, { header: "Height", type: "number", unit: "mm" }, { header: "Sill", type: "number", unit: "mm" },
-      { header: "Head", type: "number", unit: "mm" }, { header: "Hinge", type: "text" }, { header: "Swing", type: "text" },
+      { header: "Type Mark", type: "text" },
+      { header: "Instance", type: "text" },
+      { header: "Category", type: "text" },
+      { header: "Opening Type", type: "text" },
+      { header: "Level", type: "text" },
+      { header: "Host", type: "text" },
+      { header: "Dist from Wall End", type: "number", unit: "mm" },
+      { header: "Width", type: "number", unit: "mm" },
+      { header: "Height", type: "number", unit: "mm" },
+      { header: "Sill", type: "number", unit: "mm" },
+      { header: "Head", type: "number", unit: "mm" },
+      { header: "Operation / Swing", type: "text" },
     ],
-    rows: p.openings.filter((o) => o.kind !== "void").map((o) => {
-      const w = p.walls.find((wall) => wall.id === o.wallId);
-      return [o.tag, o.kind, (w && p.levels.find((l) => l.id === w.levelId)?.name) ?? "", w?.name ?? "", o.width, o.height, o.sill, o.sill + o.height, o.hinge, o.swing];
-    }),
+    rows: instances.map((r) => [
+      r.typeMark,
+      r.instanceMark,
+      r.kind,
+      r.typeLabel,
+      r.levelName,
+      r.hostName,
+      r.distFromWallEndMm,
+      r.width,
+      r.height,
+      r.sill,
+      r.head,
+      r.operation,
+    ]),
   };
 }
 

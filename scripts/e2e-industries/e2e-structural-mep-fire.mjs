@@ -752,6 +752,18 @@ async function main() {
 
         await result.locator('[data-electrical-section="single-line-diagram"] [data-electrical-single-line] svg').waitFor({ state: "visible" });
 
+        // Warm Studio check on .electrical-summary-svg (not #f6f8fb / rgb(246, 248, 251))
+        const summarySvgCount = await dPage.locator(".electrical-summary-svg").count();
+        assert(summarySvgCount > 0, "Expected .electrical-summary-svg in DOM after electrical calculation");
+        const elecBg = await dPage.locator(".electrical-summary-svg").first().evaluate((el) => ({
+          bg: getComputedStyle(el).backgroundColor,
+          html: el.innerHTML.toLowerCase(),
+        }));
+        assert(
+          elecBg.bg !== "rgb(246, 248, 251)" && !elecBg.html.includes("#f6f8fb"),
+          `Expected Warm Studio background on .electrical-summary-svg, got bg=${elecBg.bg}`
+        );
+
         // Live mutation: increase Run 1 route length 32m -> 45m -> fails 5% limit (6.4565%)
         await fillExactLabel(run1, "Route length (m)", "45");
         await vdSection.getByRole("button", { name: "Calculate voltage drop", exact: true }).click();
@@ -912,6 +924,15 @@ async function main() {
         assertContains(await coordRes.innerText(), "AHU-1", "Equipment commissioning AHU-1");
         await coord.locator('section[aria-label="Pressure loss estimates"]').waitFor({ state: "visible" });
 
+        // Warm Studio check on .hvac-preview (not #1e293b / rgb(30, 41, 59))
+        const hvacPreview = coord.locator(".hvac-preview").first();
+        await hvacPreview.waitFor({ state: "visible", timeout: 10_000 });
+        const hvacBg = await hvacPreview.evaluate((el) => getComputedStyle(el).backgroundColor);
+        assert(
+          hvacBg !== "rgb(30, 41, 59)" && hvacBg !== "#1e293b",
+          `Expected Warm Studio background on .hvac-preview (not #1e293b), got ${hvacBg}`
+        );
+
         // 3) Heating & cooling loads + AS 1668.2 ventilation
         const loads = host.locator('section[aria-label="Heating and cooling loads"]');
         const weather = fieldsetByLegend(loads, "Weather input and air property");
@@ -990,8 +1011,29 @@ async function main() {
         await fillExactLabel(hyd1, "Hydrant", "HYD-01");
         await fillExactLabel(hyd1, "Hydrant zone", "Z-OH2-L1");
 
-        // 2) Design basis (AS 2118.1 / AS 2419.1 / AS 1670.1 AU)
+        // 2) Design basis (verify AU & NZ quick-presets, then set AS 2118.1 / AS 2419.1 / AS 1670.1 AU)
         const basisFs = fieldsetByLegend(host, "Design basis");
+        const presetsGroup = basisFs.locator('[role="group"][aria-label="Fire design basis presets"]');
+        await presetsGroup.getByRole("button", { name: /Apply New Zealand preset/i }).click();
+        const nzRef = basisFs.locator('[data-jurisdiction-reference="NZ"]');
+        await nzRef.waitFor({ state: "visible", timeout: 10_000 });
+        const nzRefTxt = await nzRef.innerText();
+        assertContains(nzRefTxt, "NZS 4541:2020", "Fire NZ preset reference");
+        assertContains(nzRefTxt, "NZBC", "Fire NZ preset NZBC reference");
+        assert(
+          (await basisFs.getByLabel("Standard", { exact: true }).inputValue()).includes("NZS 4541"),
+          "Fire NZ preset did not populate Standard field"
+        );
+
+        await presetsGroup.getByRole("button", { name: /Apply Australia preset/i }).click();
+        const auRef = basisFs.locator('[data-jurisdiction-reference="AU"]');
+        await auRef.waitFor({ state: "visible", timeout: 10_000 });
+        assertContains(await auRef.innerText(), "AS 1670.1:2024", "Fire AU preset reference");
+        assert(
+          (await basisFs.getByLabel("Standard", { exact: true }).inputValue()).includes("AS 1670.1"),
+          "Fire AU preset did not populate Standard field"
+        );
+
         await fillExactLabel(basisFs, "Standard", "AS 2118.1 / AS 2419.1 / AS 1670.1");
         await fillExactLabel(basisFs, "Edition", "2017 / 2021 / 2018");
         await fillExactLabel(basisFs, "Jurisdiction", "Australia (NCC Volume One)");

@@ -73,6 +73,10 @@ import { ModelIntegrityControls } from "./ModelIntegrityControls.tsx";
 import { ModelFederationControls } from "./ModelFederationControls.tsx";
 import { modelExportFooterLines } from "./modelExportFooter.ts";
 import type { ModelIntegrityFinding } from "./modelIntegrity.ts";
+import { JevStandardsGateCard } from "./engineering/JevStandardsGateCard.tsx";
+import type { JurisdictionCode } from "./engineering/standardsLawPack.ts";
+import { ModelMeshTakeoffCard } from "./demo/ModelMeshTakeoffCard.tsx";
+import { DEMO_TOUR_ACTION_EVENT, isUploadDisabled, type DemoTourAction } from "./demo/engineerDemoMode.ts";
 
 type ViewOptions = {
   wireframe: boolean;
@@ -878,7 +882,13 @@ function createBuildingScene(
   };
 }
 
-export function SourceBuildingViewer() {
+export function SourceBuildingViewer({
+  initialBuildingId,
+  initialJurisdiction,
+}: {
+  initialBuildingId?: string;
+  initialJurisdiction?: JurisdictionCode;
+} = {}) {
   const job = useStudio(s => s.job);
   const activePlanProjectId = useStudio(s => s.activePlanProjectId);
   const activePlanBinary = useStudio(s => s.activePlanBinary);
@@ -917,13 +927,43 @@ export function SourceBuildingViewer() {
   const boundDesignDigest = boundDesign ? designed!.source.sha256 : null;
   const savedDesign = useSavedDesignDigest(job.id, boundDesignDigest);
   const designOffered = showDesignOffered(savedDesign, boundDesignDigest);
-  if (!hydrated || blocked || kind === "waiting") return <div className="source-building p-5" role="status">
+  const [localCatalogId, setLocalCatalogId] = useState<string | undefined>(undefined);
+  const urlBuildingId =
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("building") ?? undefined
+      : undefined;
+  const explicitBuildingId = localCatalogId ?? initialBuildingId ?? urlBuildingId;
+  const explicitCatalogRequested = Boolean(
+    explicitBuildingId && BUILDING_CATALOG.some((c) => c.id === explicitBuildingId),
+  );
+  if (!hydrated || blocked || (kind === "waiting" && !explicitCatalogRequested)) return <div className="source-building p-5" role="status">
     <strong>{projectNameLabel(job.name).text}</strong><p>{safeErrorText(documentError, "") || (blocked ? "Project recovery is active; model generation is paused." : !hydrated ? "Loading the current project…" : "Select a saved plan or import your drawing into this project. No example building is shown as your job.")}</p>
+    {hydrated && !blocked && kind === "waiting" && (
+      <div style={{ marginTop: "14px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" }}>
+        <span className="text-xs text-muted">Or explore a curated reference model (clearly marked not your job):</span>
+        {BUILDING_CATALOG.map((entry) => (
+          <button
+            key={entry.id}
+            type="button"
+            className="pill"
+            data-explore-catalog-building={entry.id}
+            onClick={() => setLocalCatalogId(entry.id)}
+          >
+            {entry.title}
+          </button>
+        ))}
+      </div>
+    )}
   </div>;
-  const content = kind === "live" && binary && !authoredExport
+  const content = !explicitCatalogRequested && kind === "live" && binary && !authoredExport
     ? <LiveWireframeViewer key={key} source={binary} jobId={job.id} jobName={job.name}
       page={sheet + 1} pageCount={job.documents.find(d => d.id === job.activeDocumentId)?.pageCount ?? 1} />
-    : <CatalogBuildingViewer key={`${key}:${kind}:${showDesign ? designed?.source.sha256 : ""}`} useDesigned={showDesign} />;
+    : <CatalogBuildingViewer
+        key={`${key}:${kind}:${showDesign ? designed?.source.sha256 : ""}:${explicitBuildingId ?? ""}`}
+        useDesigned={showDesign && !explicitCatalogRequested}
+        initialBuildingId={explicitBuildingId}
+        initialJurisdiction={initialJurisdiction}
+      />;
   return <div className="source-building">
     {/* A selector with one choice is noise: when the live trace is the only model, the row (and its page height) goes. */}
     {authoredExport && !boundDesign && <p role="status" className="live-wireframe-notice" data-testid="authored-export-no-design">This sheet is X-Ray's own export of your design, so it is not traced. The design could not be shown here: open it in Design, then Architectural workspace, which shows it in 3D.</p>}
@@ -964,7 +1004,15 @@ export function SourceBuildingViewer() {
   </div>;
 }
 
-function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
+function CatalogBuildingViewer({
+  useDesigned,
+  initialBuildingId,
+  initialJurisdiction,
+}: {
+  useDesigned: boolean;
+  initialBuildingId?: string;
+  initialJurisdiction?: JurisdictionCode;
+}) {
   const job = useStudio((s) => s.job);
   const activePlanProjectId = useStudio((s) => s.activePlanProjectId);
   const activePlanBinary = useStudio((s) => s.activePlanBinary);
@@ -1040,7 +1088,16 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
   const savedDesignedBuilding = useStudio((s) => s.designedBuilding);
   const designedBuilding = useDesigned ? savedDesignedBuilding : null;
   const designed = designedBuilding !== null;
-  const initialConfig = BUILDING_CATALOG.find((entry) => entry.sha256 === binary?.sha256) ?? BUILDING_CATALOG[0];
+  const urlParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+  const requestedBuildingId =
+    initialBuildingId ?? urlParams?.get("building") ?? undefined;
+  const requestedCatalogEntry = requestedBuildingId
+    ? BUILDING_CATALOG.find((entry) => entry.id === requestedBuildingId)
+    : undefined;
+  const initialConfig =
+    requestedCatalogEntry ??
+    BUILDING_CATALOG.find((entry) => entry.sha256 === binary?.sha256) ??
+    BUILDING_CATALOG[0];
   const initialOptionsScope = viewerSessionOptionsKey(
     job.id,
     designed ? "designed" : binary?.documentId ?? `catalog:${initialConfig.id}`,
@@ -1058,8 +1115,8 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
     [sourceIndex, setSourceIndex] = useState(0),
     [compareSource, setCompareSource] = useState(false),
     [options, setOptions] = useState<ViewOptions>(
-      () =>
-        sessionViewOptions.get(initialOptionsScope) ?? {
+      () => {
+        const base = sessionViewOptions.get(initialOptionsScope) ?? {
           wireframe: false,
           roof: true,
           cutaway: false,
@@ -1067,11 +1124,60 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
           plan: false,
           level: "all",
           visibility: EMPTY_MODEL_VISIBILITY,
-        },
+        };
+        if (!urlParams) return base;
+        return {
+          ...base,
+          wireframe: urlParams.get("wireframe") === "1" ? true : base.wireframe,
+          cutaway: urlParams.get("cutaway") === "1" ? true : base.cutaway,
+          explode: urlParams.get("explode") === "1" ? true : base.explode,
+        };
+      },
     );
+  const [standardsJurisdiction, setStandardsJurisdiction] = useState<JurisdictionCode>(
+    () => initialJurisdiction ?? (urlParams?.get("jurisdiction")?.toUpperCase() === "NZ" ? "NZ" : "AU"),
+  );
   const visibilityObjects = useMemo(() => sourceBuildingVisibilityObjects(model), [model]);
   const visibilityFacets = useMemo(() => collectVisibilityFacets(visibilityObjects), [visibilityObjects]);
-  const [chosen, setChosen] = useState<string>(() => BUILDING_CATALOG.find(c => c.sha256 === binary?.sha256)?.id ?? BUILDING_CATALOG[0].id);
+  const [chosen, setChosen] = useState<string>(
+    () => requestedCatalogEntry?.id ?? BUILDING_CATALOG.find(c => c.sha256 === binary?.sha256)?.id ?? BUILDING_CATALOG[0].id
+  );
+  useEffect(() => {
+    if (initialBuildingId && BUILDING_CATALOG.some((c) => c.id === initialBuildingId)) {
+      setChosen(initialBuildingId);
+    }
+  }, [initialBuildingId]);
+  useEffect(() => {
+    const onTourAction = (ev: Event) => {
+      const detail = (ev as CustomEvent<DemoTourAction>).detail;
+      if (!detail || detail.type !== "building-control") return;
+      if (detail.jurisdiction) setStandardsJurisdiction(detail.jurisdiction);
+      setOptions((prev) => ({
+        ...prev,
+        ...(detail.wireframe !== undefined ? { wireframe: detail.wireframe } : {}),
+        ...(detail.cutaway !== undefined ? { cutaway: detail.cutaway } : {}),
+        ...(detail.explode !== undefined ? { explode: detail.explode } : {}),
+        ...(detail.roof !== undefined ? { roof: detail.roof } : {}),
+      }));
+      if (detail.selectCategory && model) {
+        const match =
+          model.objects.find((o) => o.category === detail.selectCategory && o.sourceRefs.length > 0) ??
+          model.objects[0];
+        if (match) setSelected(match.id);
+      }
+      if (detail.scrollTo === "takeoff") {
+        setTimeout(() => {
+          document.querySelector('[data-model-mesh-takeoff="true"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 120);
+      } else if (detail.scrollTo === "standards") {
+        setTimeout(() => {
+          document.querySelector('[data-source-building-standards-gate="true"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 120);
+      }
+    };
+    window.addEventListener(DEMO_TOUR_ACTION_EVENT, onTourAction);
+    return () => window.removeEventListener(DEMO_TOUR_ACTION_EVENT, onTourAction);
+  }, [model]);
   const config = BUILDING_CATALOG.find((c) => c.id === chosen)!;
   const sourceUrl = "sourceUrl" in config ? config.sourceUrl : undefined;
   // [SC-21 designed model] begin
@@ -1090,13 +1196,18 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
   const [draftsmanStatus, setDraftsmanStatus] = useState<DraftsmanStatus | null>(null);
   const idleMeasure: DesignMeasureState = { phase: "idle", status: "", points: [], result: null };
   const [measureState, setMeasureState] = useState<DesignMeasureState>(idleMeasure);
-  const [previewMode, setPreviewMode] = useState(false);
+  const autoPreviewRequested = Boolean(requestedCatalogEntry);
+  const [previewMode, setPreviewMode] = useState(autoPreviewRequested);
   const [exportingBook, setExportingBook] = useState(false);
+  const previousChosenRef = useRef(chosen);
   useEffect(() => {
-    setPreviewMode(false);
+    if (previousChosenRef.current !== chosen) {
+      previousChosenRef.current = chosen;
+      setPreviewMode(autoPreviewRequested);
+    }
     setDraftsmanActive(false);
     setDraftsmanStatus(null);
-  }, [chosen]);
+  }, [chosen, autoPreviewRequested]);
   const [svgAvailable, setSvgAvailable] = useState(false);
   const svgProjection = options.plan
     ? options.level === "upper"
@@ -1586,10 +1697,10 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
             </button>
           ))}
           <h2>
-            SHEETS <span>{activeDocument?.pageCount ?? 0}</span>
+            SHEETS <span>{activeDocument?.pageCount ?? model?.source.pageCount ?? 0}</span>
           </h2>
-          <p className="building-nav-file" title={binary?.name}>
-            {binary?.name ?? "Open a source PDF"}
+          <p className="building-nav-file" title={binary?.name ?? model?.source.name}>
+            {binary?.name ?? (isUploadDisabled() ? (model?.source.name ?? "Curated architectural sheet set") : "Open a source PDF")}
           </p>
           {binary &&
             Array.from({ length: activeDocument?.pageCount ?? 0 }, (_, i) => {
@@ -2145,6 +2256,75 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
             units={model.units} isolated={!!integrityIsolationIds}
             onIsolate={isolateIntegrityFinding} onClearIsolation={() => setIntegrityIsolationIds(null)} />}
           {isDisplayable && model && <ModelFederationControls projectId={job.id} currentId={designed ? "designed" : config.id} current={model} />}
+          {isDisplayable && model && <ModelMeshTakeoffCard model={model} jurisdiction={standardsJurisdiction} />}
+          {isDisplayable && model && (
+            <section
+              aria-label="On-screen AU/NZ standards reference check"
+              data-source-building-standards-gate="true"
+              style={{ marginTop: "12px", display: "flex", flexDirection: "column", gap: "8px" }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px" }}>
+                <b style={{ fontSize: "11px", letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--color-muted, #6b6256)" }}>
+                  Standards Reference Check
+                </b>
+                <div role="group" aria-label="Model standards jurisdiction" style={{ display: "inline-flex", gap: "4px" }}>
+                  {(["AU", "NZ"] as const).map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      data-building-jurisdiction={code}
+                      aria-pressed={standardsJurisdiction === code}
+                      onClick={() => setStandardsJurisdiction(code)}
+                      style={{
+                        padding: "2px 8px",
+                        borderRadius: "5px",
+                        border: "1px solid var(--color-line, #d4cbb8)",
+                        background: standardsJurisdiction === code ? "var(--color-ink, #1c1812)" : "var(--color-card, #ffffff)",
+                        color: standardsJurisdiction === code ? "var(--color-context-surface, #faf8f3)" : "var(--color-ink, #1c1812)",
+                        fontSize: "10.5px",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {code}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <JevStandardsGateCard
+                jurisdiction={standardsJurisdiction}
+                auditInput={
+                  config.id === "crown-wharf"
+                    ? {
+                        discipline: "highrise",
+                        jurisdiction: standardsJurisdiction,
+                        storeys: Math.max(20, model.storeys?.length ?? 28),
+                        effectiveHeightM: Math.max(60, Math.round((model.bounds.max[2] - model.bounds.min[2]) * 10) / 10),
+                        hasSprinklers: true,
+                        hasDualFireStairs: true,
+                        spandrelMm: 950,
+                        driftDenominator: 560,
+                      }
+                    : {
+                        discipline: "roofs",
+                        jurisdiction: standardsJurisdiction,
+                        battenProfile: "bluescope-tophat-40mm",
+                        battenSpacingMm: 900,
+                        eavesOverhangMm: 450,
+                        pitchDeg: 22.5,
+                        hasTopRidgeBatten: true,
+                        hasDiagonalSpeedbrace: true,
+                        speedbraceAngleDeg: 38,
+                        hasCycloneStrapReturnToStud: true,
+                        birdsmouthNotchPct: 31,
+                        crestScrewLengthMm: 50,
+                        hasAnticonBlanket: true,
+                        hasValley: true,
+                      }
+                }
+              />
+            </section>
+          )}
         </aside>
       </div>
     </div>

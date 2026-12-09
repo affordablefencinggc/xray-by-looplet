@@ -44,6 +44,7 @@ type OperandForm = { value: string; sourceReference: string };
 export function StructuralDraftPanel({ value, onChange, disabled, projectId, projectRecords, projectSources }: IndustryDraftPanelProps<StructuralForm>) {
   const prefix = useId();
   const [study, setStudy] = useState("schedules");
+  const [jurisdiction, setJurisdiction] = useState<"AU" | "NZ">("AU");
   // Any edit clears the calculated flag, so a result never stays on screen after its inputs change.
   const change = (next: StructuralForm) => { onChange({ ...next, calculated: false }); };
   const evaluation = value.calculated ? evaluateStructuralForm(value) : null;
@@ -75,6 +76,20 @@ export function StructuralDraftPanel({ value, onChange, disabled, projectId, pro
         <option value="retaining">Retaining and excavation stages</option>
       </select>
     </label>
+    <section className="industry-result" aria-label="Structural standards and authority reference" data-jurisdiction-reference={jurisdiction}>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+        <strong>Standards &amp; local authority reference (draft aid only)</strong>
+        <div role="group" aria-label="Structural jurisdiction reference" style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+          <button type="button" aria-pressed={jurisdiction === "AU"} onClick={() => setJurisdiction("AU")} style={{ background: jurisdiction === "AU" ? "var(--color-navy, #26221c)" : "var(--color-header, #f3ece0)", color: jurisdiction === "AU" ? "var(--color-on-navy, #faf8f3)" : "var(--color-ink, #1c1812)" }}>Australia (NCC / AS)</button>
+          <button type="button" aria-pressed={jurisdiction === "NZ"} onClick={() => setJurisdiction("NZ")} style={{ background: jurisdiction === "NZ" ? "var(--color-navy, #26221c)" : "var(--color-header, #f3ece0)", color: jurisdiction === "NZ" ? "var(--color-on-navy, #faf8f3)" : "var(--color-ink, #1c1812)" }}>New Zealand (NZBC / NZS)</button>
+        </div>
+      </div>
+      {jurisdiction === "AU" ? (
+        <p className="industry-note">Australia reference basis: NCC 2022 Volume One/Two Part B1 (Australia), AS 4100:2020 (Australia), AS 3600:2018 (Australia), AS 1170.4:2024 (Australia) / :2007 transition, and AS/NZS 1170.0:2002 / .1:2002 / .2:2021 (Australia/New Zealand). Local authority pathway: RPEQ / NER / Registered Building Certifier and State Building Regulator sign-off; this tool does not certify a structure.</p>
+      ) : (
+        <p className="industry-note">New Zealand reference basis: NZBC Clause B1 (New Zealand, 2022/current), NZS 3404.1:1997 (New Zealand), NZS 3101.1:2006 (New Zealand), NZS 1170.5:2004 (New Zealand), and NZS AS 1720.1:2022 (New Zealand). Local authority pathway: CPEng Producer Statements (PS1, PS2, PS4) and Territorial Authority Building Consent Authority (BCA, New Zealand); this tool does not certify a structure.</p>
+      )}
+    </section>
     {study === "section-revisions" && <StructuralSectionRevisionPanel
       value={value.sectionRevisionLibrary ?? createEmptySectionRevisionLibrary()} sections={value.sections}
       onChange={(sectionRevisionLibrary, sections) => sections

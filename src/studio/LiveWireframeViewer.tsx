@@ -175,6 +175,16 @@ export function LiveWireframeViewer({
           setTrace(currentTrace);
           setTracedWithThickness(currentTrace.scene.summary.readMode === "stroke" ? wallThicknessMm : undefined);
           setTraceError(null);
+          // Sync verified engine scale into Takeoff so Visualise and Takeoff agree on the sheet's calibration state.
+          const engineCal = currentTrace.scene.summary.calibration;
+          if (engineCal?.verified && engineCal.source === "xray-engine" && engineCal.mmPerPt > 0) {
+            current.syncVerifiedEngineScale(
+              currentTrace.selection.page - 1,
+              engineCal.mmPerPt,
+              engineCal.value ?? "verified scale",
+              { documentId: source.documentId, sha256: source.sha256 },
+            );
+          }
           if (
             currentTrace.selection.mode === "automatic" &&
             currentTrace.selection.page !== current.sheet + 1
@@ -347,11 +357,30 @@ export function LiveWireframeViewer({
           : noModelStatusLine(traceError, !(drawingPage && drawingPage.pathCount === 0) && outlineError === null)}
     </div>
   );
+  const wallSchedule = trace?.scene.summary.wallSchedule ?? null;
+  const tracedWallMm = trace?.scene.summary.thicknessMm?.median ?? null;
+  const plateMm = framingOutcome ? Math.round(Math.max(...framingOutcome.merged.walls.map((wall) => wall.frameDepthM)) * 1000) : null;
+  const scheduleVsPlateNote =
+    wallSchedule && plateMm && wallSchedule.thicknessMm < plateMm
+      ? ` Drawing wall schedule specifies ${wallSchedule.text} (${wallSchedule.thicknessMm} mm walls${wallSchedule.page ? `, sheet ${wallSchedule.page}` : ""}); the ${plateMm} mm plate shown here comes from your staggered-stud acoustic rule in Settings > Framing, not the drawing.`
+      : tracedWallMm && plateMm && tracedWallMm < plateMm - 15
+        ? ` Traced plan walls measure ${Math.round(tracedWallMm)} mm thick; the ${plateMm} mm plate shown here comes from your staggered-stud acoustic rule in Settings > Framing, not the drawing.`
+        : "";
+  const textUsedParts: string[] = [];
+  if (trace?.scene.summary.openingTags?.found) {
+    textUsedParts.push(`${trace.scene.summary.openingTags.found} opening tag${trace.scene.summary.openingTags.found === 1 ? "" : "s"} (${trace.scene.summary.openingTags.matched} matched)`);
+  }
+  if (trace?.scene.summary.dimensionCheck?.checked) {
+    textUsedParts.push(`${trace.scene.summary.dimensionCheck.checked} dimension strings`);
+  }
+  if (wallSchedule) {
+    textUsedParts.push(`wall schedule (${wallSchedule.text})`);
+  }
   const framingInfo = (
     <>
       {framingOutcome && showFraming && (
         <p role="note" className="live-wireframe-notice" data-testid="live-trace-framing-summary">
-          {framingOutcome.counts.parts.toLocaleString()} individually tagged timber parts · two stud faces staggered by half a centre across an inferred {Math.round(Math.max(...framingOutcome.merged.walls.map((wall) => wall.frameDepthM)) * 1000)} mm plate · a separate ribbon plate above the top plate · noggings alternating above and below the row centreline, applied from saved framing defaults. Inferred presentation geometry; not an engineered design or takeoff.
+          {framingOutcome.counts.parts.toLocaleString()} individually tagged timber parts · two stud faces staggered by half a centre across an inferred {plateMm} mm plate · a separate ribbon plate above the top plate · noggings alternating above and below the row centreline, applied from saved framing defaults.{scheduleVsPlateNote} Inferred presentation geometry; not an engineered design or takeoff.
         </p>
       )}
       {framingOutcome && showFraming && <FramingOpeningsSummary notes={framingOutcome.notes} />}
@@ -695,9 +724,11 @@ export function LiveWireframeViewer({
           )}
           {drawingPage && (
             <p className="live-wireframe-notice">
-              Omitted objects: {omissions || "none reported"}. Outlines preserve curves but not
-              fills, text, clipping or image content. These omissions can make the drawing
-              incomplete.
+              Omitted from 2D linework: {omissions || "none reported"}.
+              {textUsedParts.length > 0
+                ? ` Text extracted for the 3D tracer: ${textUsedParts.join(" · ")}. `
+                : " "}
+              Outlines preserve vector paths and curves; raster images and non-rectangular clips remain omitted.
             </p>
           )}
           <div className="live-wireframe-panes" data-compare={compare}>

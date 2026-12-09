@@ -29,15 +29,19 @@ const PANEL_STYLE: CSSProperties = {
   flexDirection: "column",
   gap: "12px",
   maxWidth: "100%",
+  minWidth: 0,
   overflowWrap: "anywhere",
+  boxSizing: "border-box",
 };
 
 const CARD_STYLE: CSSProperties = {
-  border: "1px solid var(--color-line, #334155)",
+  border: "1px solid var(--color-line, #d4cbb8)",
   borderRadius: "6px",
   padding: "10px 12px",
   maxWidth: "100%",
+  minWidth: 0,
   overflowWrap: "anywhere",
+  boxSizing: "border-box",
 };
 
 const ROW_STYLE: CSSProperties = {
@@ -46,11 +50,13 @@ const ROW_STYLE: CSSProperties = {
   gap: "8px",
   alignItems: "center",
   maxWidth: "100%",
+  minWidth: 0,
 };
 
 const TABLE_WRAP_STYLE: CSSProperties = {
   overflowX: "auto",
   maxWidth: "100%",
+  minWidth: 0,
 };
 
 const WELDMENT_MEMBERS: readonly WeldmentMemberInput[] = [
@@ -323,6 +329,26 @@ export function ManufacturingCadPanel() {
   return (
     <div style={PANEL_STYLE} data-manufacturing-cad-panel="true">
       <h3>Module M · Manufacturing, Mechanical Design &amp; Fabrication</h3>
+
+      <aside
+        data-m-authority-note="true"
+        style={{
+          ...CARD_STYLE,
+          background: "var(--color-context-surface, #faf8f3)",
+          color: "var(--color-ink, #1c1812)",
+          fontSize: "0.85rem",
+        }}
+      >
+        <strong>Jurisdiction &amp; Authority Reference Aid (Australia vs New Zealand):</strong>{" "}
+        <strong>Joint Australia/New Zealand:</strong>{" "}
+        AS/NZS 3678:2016 (Australia/New Zealand) Structural Steel Plates Gr250, AS/NZS 1163:2016 (Australia/New Zealand) RHS, AS/NZS 1554.1:2014 (Australia/New Zealand) Welding &amp; NDT, AS/NZS 4024.1201:2019 (Australia/New Zealand) Machinery Safety, AS/NZS 4386:2018 (Australia/New Zealand) Joinery, AS/NZS 5131:2016 (Australia/New Zealand) Construction Category (CC2/CC3), ISO 128-3:2022, ISO 2768-mK, and ISO 6983-1:2009 Fanuc G-Code (Australia/New Zealand).{" "}
+        <strong>Australia:</strong>{" "}
+        AS 1100.101:1992 (Australia) &amp; AS 4100:2020 (Australia) Clause 9.6 edge margins with RPEQ shop-drawing sign-off.{" "}
+        <strong>New Zealand:</strong>{" "}
+        NZS 3404:1997 (New Zealand) Clause 9.6 edge distance with SFC (New Zealand Steel Fabrication scheme) &amp; CPEng PS1/PS3 Producer Statements for BCA review.{" "}
+        Do not apply Australia-only AS 4100:2020 (Australia) to New Zealand assemblies.{" "}
+        This module is a draft CAM reference aid only and does not certify machine safety, NDT, or structural fabrication without qualified engineer review.
+      </aside>
 
       {/* M-01 */}
       <section data-m01-panel="true" style={CARD_STYLE}>

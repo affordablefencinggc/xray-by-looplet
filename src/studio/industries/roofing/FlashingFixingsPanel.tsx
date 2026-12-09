@@ -1,5 +1,6 @@
 import React, { useId, useMemo, useState } from "react";
 import { deliveryRecordSchema } from "../deliveryRecord.ts";
+import type { JurisdictionCode } from "../../engineering/standardsLawPack.ts";
 import {
   calculateFastenerSchedule,
   calculateFlashingSchedule,
@@ -19,19 +20,23 @@ export interface FlashingFixingsPanelProps {
   disabled?: boolean;
 }
 
-const WIND_OPTIONS: Array<{ value: WindClassification; label: string; desc: string }> = [
-  { value: "N1", label: "N1 (W28N)", desc: "Low wind non-cyclonic (up to 34 m/s)" },
-  { value: "N2", label: "N2 (W33N)", desc: "Standard suburban non-cyclonic (up to 40 m/s)" },
-  { value: "N3", label: "N3 (W41N)", desc: "Suburban exposed / rural non-cyclonic (up to 50 m/s)" },
-  { value: "N4", label: "N4 (W50N)", desc: "High wind exposed non-cyclonic (up to 61 m/s)" },
-  { value: "N5", label: "N5 (W60N)", desc: "Very high wind non-cyclonic (up to 74 m/s)" },
-  { value: "C1", label: "C1 (W41C)", desc: "Low cyclonic coastal (up to 50 m/s)" },
-  { value: "C2", label: "C2 (W50C)", desc: "Medium cyclonic coastal (up to 61 m/s)" },
-  { value: "C3", label: "C3 (W60C)", desc: "High cyclonic coastal (up to 74 m/s)" },
+const WIND_OPTIONS: Array<{ value: WindClassification; label: string; desc: string; nzLabel: string }> = [
+  { value: "N1", label: "N1 (W28N)", desc: "Low wind non-cyclonic (up to 34 m/s)", nzLabel: "L (Low) ~ 32 m/s (NZS 3604:2011 ref)" },
+  { value: "N2", label: "N2 (W33N)", desc: "Standard suburban non-cyclonic (up to 40 m/s)", nzLabel: "M (Medium) ~ 37 m/s (NZS 3604:2011 ref)" },
+  { value: "N3", label: "N3 (W41N)", desc: "Suburban exposed / rural non-cyclonic (up to 50 m/s)", nzLabel: "H (High) ~ 44 m/s (NZS 3604:2011 ref)" },
+  { value: "N4", label: "N4 (W50N)", desc: "High wind exposed non-cyclonic (up to 61 m/s)", nzLabel: "VH (Very High) ~ 50 m/s (NZS 3604:2011 ref)" },
+  { value: "N5", label: "N5 (W60N)", desc: "Very high wind non-cyclonic (up to 74 m/s)", nzLabel: "EH (Extra High) ~ 55 m/s (NZS 3604:2011 ref)" },
+  { value: "C1", label: "C1 (W41C)", desc: "Low cyclonic coastal (up to 50 m/s)", nzLabel: "H Coastal ~ 44–50 m/s (NZS 3604:2011 ref)" },
+  { value: "C2", label: "C2 (W50C)", desc: "Medium cyclonic coastal (up to 61 m/s)", nzLabel: "VH Coastal ~ 50–55 m/s (NZS 3604:2011 ref)" },
+  { value: "C3", label: "C3 (W60C)", desc: "High cyclonic coastal (up to 74 m/s)", nzLabel: "EH / SED Coastal > 55 m/s (AS/NZS 1170.2:2021 ref)" },
 ];
 
-const SUBSTRATE_OPTIONS: Array<{ value: BattenSubstrate; label: string }> = [
-  { value: "steel-battens", label: "BlueScope Topspan® 40 Steel Top-Hat (G550, AU Default) — 12-14×50mm AutoTek Crest Screw" },
+const SUBSTRATE_OPTIONS: Array<{ value: BattenSubstrate; label: string; nzLabel?: string }> = [
+  {
+    value: "steel-battens",
+    label: "BlueScope Topspan® 40 Steel Top-Hat (G550, AU Default) — 12-14×50mm AutoTek Crest Screw",
+    nzLabel: "40mm Steel Top-Hat Roof Batten (G550, NZ MRM COP) — 12-14×50mm Class 4/5 Crest Screw",
+  },
   { value: "timber-softwood", label: "Timber Battens (Softwood MGP10/F5) — 12-11×50mm Type 17" },
   { value: "timber-hardwood", label: "Timber Battens (Hardwood F17) — 12-11×65mm Type 17" },
   { value: "steel-purlins", label: "Steel C/Z Purlins (1.5-4.5mm) — 12-14×45mm Commercial Tek" },
@@ -39,6 +44,7 @@ const SUBSTRATE_OPTIONS: Array<{ value: BattenSubstrate; label: string }> = [
 
 export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixingsPanelProps) {
   const prefix = useId();
+  const [jurisdiction, setJurisdiction] = useState<JurisdictionCode>("AU");
   const [wind, setWind] = useState<WindClassification>("N2");
   const [substrate, setSubstrate] = useState<BattenSubstrate>("steel-battens");
   const [battenSpacingMm, setBattenSpacingMm] = useState<number>(MAX_COLORBOND_BATTEN_SPAN_MM);
@@ -158,11 +164,45 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
             Roof Flashings, Fixing Schedules &amp; Sealed Deliverable (ROOF-05/06)
           </h3>
           <p style={{ margin: "3px 0 0 0", fontSize: "0.85rem", color: "var(--color-muted, #6b6256)" }}>
-            Automated ridge/valley/barge girth development (300/400/600mm), AS 4055 wind uplift fixings &amp; SH-03 delivery sealing.
+            {jurisdiction === "NZ"
+              ? "Automated ridge/valley/barge girth development (300/400/600mm), NZS 3604:2011 (New Zealand) & AS/NZS 1170.2:2021 (Australia/New Zealand) reference fixings (not a site engineering certification) & SH-03 delivery sealing."
+              : "Automated ridge/valley/barge girth development (300/400/600mm), AS 4055:2021 (Australia) & AS/NZS 1170.2:2021 (Australia/New Zealand) reference fixings (not a site engineering certification) & SH-03 delivery sealing."}
           </p>
         </div>
 
-        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+          <div
+            role="group"
+            aria-label="Roofing standards reference jurisdiction"
+            style={{
+              display: "inline-flex",
+              borderRadius: "6px",
+              border: "1px solid var(--color-line, #d4cbb8)",
+              overflow: "hidden",
+              background: "var(--color-context-surface, #faf8f3)",
+            }}
+          >
+            {(["AU", "NZ"] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                data-roof-jurisdiction={code}
+                aria-pressed={jurisdiction === code}
+                onClick={() => setJurisdiction(code)}
+                style={{
+                  padding: "5px 10px",
+                  fontSize: "0.75rem",
+                  fontWeight: 700,
+                  border: "none",
+                  background: jurisdiction === code ? "var(--color-navy, #26221c)" : "transparent",
+                  color: jurisdiction === code ? "var(--color-on-navy, #faf8f3)" : "var(--color-ink, #1c1812)",
+                  cursor: "pointer",
+                }}
+              >
+                {code === "AU" ? "AU (AS 4055)" : "NZ (NZS 3604)"}
+              </button>
+            ))}
+          </div>
           <button
             type="button"
             data-testid="download-deliverable-json"
@@ -252,7 +292,9 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
             htmlFor={`${prefix}-wind-select`}
             style={{ display: "block", fontSize: "0.75rem", color: "var(--color-muted, #6b6256)", fontWeight: 600, marginBottom: "4px" }}
           >
-            AS 4055 Wind Classification
+            {jurisdiction === "NZ"
+              ? "NZS 3604:2011 Wind Zone Reference (New Zealand — reference aid only)"
+              : "AS 4055 Wind Classification (2021 edition, Australia — reference aid only)"}
           </label>
           <select
             id={`${prefix}-wind-select`}
@@ -270,7 +312,7 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
           >
             {WIND_OPTIONS.map((w) => (
               <option key={w.value} value={w.value}>
-                {w.label} — {w.desc}
+                {jurisdiction === "NZ" ? w.nzLabel : `${w.label} — ${w.desc}`}
               </option>
             ))}
           </select>
@@ -299,7 +341,7 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
           >
             {SUBSTRATE_OPTIONS.map((s) => (
               <option key={s.value} value={s.value}>
-                {s.label}
+                {jurisdiction === "NZ" && s.nzLabel ? s.nzLabel : s.label}
               </option>
             ))}
           </select>
@@ -503,8 +545,33 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
         }}
       >
         <h4 style={{ margin: "0 0 10px 0", fontSize: "0.95rem", fontWeight: 700, color: "var(--color-ink, #1c1812)" }}>
-          Fastener &amp; Fixing Schedule (AS 4055 / AS 1170.2)
+          {jurisdiction === "NZ"
+            ? "Fastener & Fixing Schedule (NZS 3604:2011 New Zealand / AS/NZS 1170.2:2021 Australia/New Zealand — reference aid only)"
+            : "Fastener & Fixing Schedule (AS 4055:2021 Australia / AS/NZS 1170.2:2021 Australia/New Zealand — reference aid only)"}
         </h4>
+        <div
+          data-roof-jurisdiction-note={jurisdiction}
+          style={{
+            marginBottom: "10px",
+            padding: "8px 10px",
+            borderRadius: "6px",
+            background: "var(--color-header, #f3ece0)",
+            border: "1px solid var(--color-line, #d4cbb8)",
+            fontSize: "0.78rem",
+            color: "var(--color-ink, #1c1812)",
+            lineHeight: 1.45,
+          }}
+        >
+          {jurisdiction === "NZ" ? (
+            <>
+              <strong>New Zealand Reference Context (not a BCA sign-off):</strong> NZS 3604:2011 (New Zealand) wind zones (L, M, H, VH, EH), NZBC E2/AS1 4th Edition (July 2025, New Zealand) &amp; B2 durability, MRM NZ Metal Roof &amp; Wall Cladding Code of Practice (2024, New Zealand), and AS 3566.2:2002 (Australia/New Zealand) Class 4/5 screws. Requires Territorial Authority / BCA inspection, LBP Roofing RoW, and CPEng PS1/PS3 for Extra High / SED zones.
+            </>
+          ) : (
+            <>
+              <strong>Australian Reference Context (not a certifier sign-off):</strong> AS 4055:2021 (Australia), AS/NZS 1170.2:2021 (Australia/New Zealand), AS 1562.1:2018 (Australia), SA HB 39:2015 (Australia), and NCC 2022 Housing Provisions Cl. 7.2.8 &amp; Part 7.4 (Australia). Requires state-licensed roof plumber handover and registered building certifier sign-off.
+            </>
+          )}
+        </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "1rem" }}>
           <div>
             <div style={{ fontSize: "0.8rem", color: "var(--color-muted, #6b6256)" }}>Sheet-to-Batten Fastener:</div>

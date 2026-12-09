@@ -1486,3 +1486,161 @@ export function saveCloseoutArchive(pkg: CloseoutPackage): void {
     /* ignore storage quota / private mode */
   }
 }
+
+// ---------------------------------------------------------------------------
+// J-15: Earned value management (EVM) & Cashflow S-Curve (PRG-GAP-01)
+// ---------------------------------------------------------------------------
+
+export interface EvmPeriodInput {
+  readonly periodLabel: string;
+  readonly plannedValueCents: number;
+  readonly earnedValueCents: number;
+  readonly actualCostCents: number;
+}
+
+export interface EvmCurvePoint {
+  readonly periodIndex: number;
+  readonly periodLabel: string;
+  readonly periodPvCents: number;
+  readonly periodEvCents: number;
+  readonly periodAcCents: number;
+  readonly cumPvCents: number;
+  readonly cumEvCents: number;
+  readonly cumAcCents: number;
+}
+
+export interface EvmAnalysisOptions {
+  readonly asOfPeriodIndex?: number;
+  readonly bacCents?: number;
+}
+
+export interface EvmAnalysisResult {
+  readonly asOfPeriodIndex: number;
+  readonly asOfPeriodLabel: string;
+  readonly bacCents: number;
+  readonly pvCents: number;
+  readonly evCents: number;
+  readonly acCents: number;
+  readonly cvCents: number;
+  readonly svCents: number;
+  readonly spi: number | null;
+  readonly cpi: number | null;
+  readonly eacCents: number | null;
+  readonly etcCents: number | null;
+  readonly vacCents: number | null;
+  readonly pvCurve: readonly number[];
+  readonly evCurve: readonly number[];
+  readonly acCurve: readonly number[];
+  readonly points: readonly EvmCurvePoint[];
+}
+
+export function calculateEvmAndSCurve(
+  periods: readonly EvmPeriodInput[],
+  options: EvmAnalysisOptions = {},
+): EvmAnalysisResult {
+  if (periods.length === 0) {
+    throw new Error("EVM analysis requires at least one reporting period.");
+  }
+
+  const asOfPeriodIndex = options.asOfPeriodIndex ?? periods.length - 1;
+  if (
+    !Number.isInteger(asOfPeriodIndex) ||
+    asOfPeriodIndex < 0 ||
+    asOfPeriodIndex >= periods.length
+  ) {
+    throw new Error(
+      `asOfPeriodIndex (${asOfPeriodIndex}) must be an integer in [0, ${periods.length - 1}].`,
+    );
+  }
+
+  let cumPv = 0;
+  let cumEv = 0;
+  let cumAc = 0;
+  const pvCurve: number[] = [];
+  const evCurve: number[] = [];
+  const acCurve: number[] = [];
+  const points: EvmCurvePoint[] = [];
+
+  for (let i = 0; i < periods.length; i += 1) {
+    const p = periods[i];
+    const label = p.periodLabel.trim();
+    if (!label) {
+      throw new Error(`EVM period at index ${i} requires a non-empty periodLabel.`);
+    }
+    if (!Number.isSafeInteger(p.plannedValueCents) || p.plannedValueCents < 0) {
+      throw new Error(
+        `EVM period "${label}" plannedValueCents must be a non-negative safe integer.`,
+      );
+    }
+    if (!Number.isSafeInteger(p.earnedValueCents) || p.earnedValueCents < 0) {
+      throw new Error(
+        `EVM period "${label}" earnedValueCents must be a non-negative safe integer.`,
+      );
+    }
+    if (!Number.isSafeInteger(p.actualCostCents) || p.actualCostCents < 0) {
+      throw new Error(
+        `EVM period "${label}" actualCostCents must be a non-negative safe integer.`,
+      );
+    }
+
+    cumPv += p.plannedValueCents;
+    cumEv += p.earnedValueCents;
+    cumAc += p.actualCostCents;
+
+    pvCurve.push(cumPv);
+    if (i <= asOfPeriodIndex) {
+      evCurve.push(cumEv);
+      acCurve.push(cumAc);
+    }
+
+    points.push({
+      periodIndex: i,
+      periodLabel: label,
+      periodPvCents: p.plannedValueCents,
+      periodEvCents: p.earnedValueCents,
+      periodAcCents: p.actualCostCents,
+      cumPvCents: cumPv,
+      cumEvCents: cumEv,
+      cumAcCents: cumAc,
+    });
+  }
+
+  const bacCents = options.bacCents ?? cumPv;
+  if (!Number.isSafeInteger(bacCents) || bacCents < 0) {
+    throw new Error("bacCents must be a non-negative safe integer.");
+  }
+
+  const asOfPoint = points[asOfPeriodIndex];
+  const pvCents = asOfPoint.cumPvCents;
+  const evCents = asOfPoint.cumEvCents;
+  const acCents = asOfPoint.cumAcCents;
+
+  const cvCents = evCents - acCents;
+  const svCents = evCents - pvCents;
+  const spi = pvCents > 0 ? evCents / pvCents : null;
+  const cpi = acCents > 0 ? evCents / acCents : null;
+  const eacCents =
+    cpi !== null && cpi > 0 && bacCents > 0 ? Math.round(bacCents / cpi) : null;
+  const etcCents = eacCents !== null ? Math.max(0, eacCents - acCents) : null;
+  const vacCents = eacCents !== null ? bacCents - eacCents : null;
+
+  return {
+    asOfPeriodIndex,
+    asOfPeriodLabel: asOfPoint.periodLabel,
+    bacCents,
+    pvCents,
+    evCents,
+    acCents,
+    cvCents,
+    svCents,
+    spi,
+    cpi,
+    eacCents,
+    etcCents,
+    vacCents,
+    pvCurve,
+    evCurve,
+    acCurve,
+    points,
+  };
+}

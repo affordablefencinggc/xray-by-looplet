@@ -7,6 +7,7 @@ import {
   evaluateBmsFeedStatus,
   evaluatePracticalCompletion,
   evaluateSlaEscalation,
+  exportCobieSpreadsheetPackage,
   forecastLifecycleRenewals,
   generatePreventiveWorkOrders,
   queryAssetRegister,
@@ -285,7 +286,7 @@ const RENEWAL_ITEMS: readonly LifecycleRenewalItem[] = [
 ];
 
 const sectionStyle: CSSProperties = {
-  border: "1px solid var(--color-line, #cbd5e1)",
+  border: "1px solid var(--color-line, #d4cbb8)",
   borderRadius: "8px",
   padding: "0.75rem",
   marginBottom: "0.75rem",
@@ -393,6 +394,44 @@ export function OperationsFmPanel() {
   const [decommMethod, setDecommMethod] = useState<DisposalMethod>("recycle");
   const [decommManifest, setDecommManifest] = useState("EPA-MAN-2026-884");
   const [decommError, setDecommError] = useState<string | null>(null);
+
+  // O-15: COBie v2.4 SpreadsheetML / CSV Export (FM-GAP-01)
+  const [cobieLastExport, setCobieLastExport] = useState<string | null>(null);
+  const cobiePackage = exportCobieSpreadsheetPackage({
+    facilityName: "Block A & Plant",
+    siteName: "North Campus",
+    projectName: "X-Ray FM Handover",
+    createdBy: "fm@xray.example",
+    createdOnIso: "2026-12-06T00:00:00Z",
+    locations: LOCATIONS,
+    assets: INITIAL_ASSETS,
+    manuals: MANUAL_LINKS,
+    pmPlans: [
+      {
+        planId: "PM-AHU-Q",
+        assetId: "AST-HVAC-01",
+        taskTitle: "Filter check & coil wash",
+        intervalDays: Number.isSafeInteger(Number(pmIntervalDays)) && Number(pmIntervalDays) >= 1 ? Number(pmIntervalDays) : 30,
+        firstDueDay: 0,
+        horizonDay: Number.isSafeInteger(Number(pmHorizonDay)) && Number(pmHorizonDay) >= 0 ? Number(pmHorizonDay) : 90,
+      },
+    ],
+    spares: SPARE_PARTS,
+  });
+
+  const triggerBlobDownload = (content: string, mimeType: string, filename: string) => {
+    if (typeof window === "undefined" || typeof document === "undefined") return;
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setCobieLastExport(filename);
+  };
 
   // Derived O-01
   const registerResult = queryAssetRegister(INITIAL_ASSETS, LOCATIONS, {
@@ -622,11 +661,83 @@ export function OperationsFmPanel() {
       data-operations-fm-panel="true"
       style={{ maxWidth: "100%", minWidth: 0, overflowWrap: "anywhere" }}
     >
-      <h3>Operations, Facilities &amp; Asset Management (O-01..O-14)</h3>
+      <h3>Operations, Facilities &amp; Asset Management (O-01..O-15)</h3>
       <p>
-        Draft operational register, handover, maintenance, space, telemetry, SLA, and renewal checks
-        for review.
+        Draft operational register, handover, COBie v2.4 export, maintenance, space, telemetry, SLA,
+        and renewal checks for review.
       </p>
+
+      <aside
+        data-o-authority-note="true"
+        style={{
+          ...sectionStyle,
+          background: "var(--color-context-surface, #faf8f3)",
+          color: "var(--color-ink, #1c1812)",
+          fontSize: "0.85rem",
+        }}
+      >
+        <strong>Jurisdiction &amp; Authority Reference Aid (Australia vs New Zealand):</strong>{" "}
+        <strong>Australia:</strong> ISO 19650-3:2020, BS 1192-4:2014 / COBie v2.4, ISO 55000:2024,
+        AS/NZS 3666.2:2011 (Australia/New Zealand) HVAC microbial control, AS 1851:2012 (Australia)
+        routine fire service, IPWEA IIMM (2020, Australia/New Zealand), PCA Method of Measurement
+        (2008, Australia), and state Annual Fire Safety Statement (AFSS NSW) / Annual Essential
+        Safety Measures Report (AESMR Victoria) / QFES occupier logbooks.{" "}
+        <strong>New Zealand:</strong> Building Act 2004 (New Zealand) Building Warrant of Fitness
+        (BWoF Form 12) &amp; Specified Systems (SS1–SS16) via IQP Form 12A lodged with Territorial
+        Authority / BCA, NZS 4515:2009 / NZS 4541:2020 / NZS 4510:2022 / NZS 4512:2021 (New
+        Zealand) testing, and PCNZ / PINZ Measurement Guide (New Zealand). Do not apply
+        Australia-only AS 1851 to New Zealand facilities. This module is a draft operational
+        reference aid only and does not certify AFSS, AESMR, BWoF, or IQP Form 12A status without
+        independent qualified review.
+      </aside>
+
+      {/* O-15: COBie v2.4 Spreadsheet Package Export (FM-GAP-01) */}
+      <section data-o-cobie-export="true" style={sectionStyle}>
+        <h4>O-15: COBie v2.4 Handover Spreadsheet Package Export</h4>
+        <div className="settings-actions" style={actionsRowStyle}>
+          <button
+            type="button"
+            className="pill"
+            data-o-cobie-download-xml="true"
+            onClick={() =>
+              triggerBlobDownload(
+                cobiePackage.spreadsheetMlXml,
+                "application/vnd.ms-excel;charset=utf-8",
+                "xray-cobie-v2.4-handover.xml",
+              )
+            }
+          >
+            Export COBie v2.4 Workbook (.xml)
+          </button>
+          <button
+            type="button"
+            className="pill"
+            data-o-cobie-download-csv="true"
+            onClick={() =>
+              triggerBlobDownload(
+                cobiePackage.combinedCsvBundle,
+                "text/csv;charset=utf-8",
+                "xray-cobie-v2.4-sheets.csv",
+              )
+            }
+          >
+            Export COBie v2.4 CSV Bundle (.csv)
+          </button>
+        </div>
+        <p
+          role="status"
+          data-o-cobie-status={cobieLastExport ?? "ready"}
+          data-o-cobie-sheets={cobiePackage.sheetNames.length}
+          data-o-cobie-rows={cobiePackage.totalEntityRows}
+        >
+          {cobiePackage.version} · {cobiePackage.sheetNames.length} tabs (
+          {cobiePackage.sheetNames.join(", ")}) · {cobiePackage.totalEntityRows} entity rows (
+          {cobiePackage.sheetCounts.Component} components, {cobiePackage.sheetCounts.Space} spaces,{" "}
+          {cobiePackage.sheetCounts.Document} documents, {cobiePackage.sheetCounts.Spare} spares,{" "}
+          {cobiePackage.sheetCounts.Job} jobs)
+          {cobieLastExport ? ` · Last downloaded: ${cobieLastExport}` : ""}.
+        </p>
+      </section>
 
       {/* O-01 */}
       <section data-o01-panel="true" style={sectionStyle}>

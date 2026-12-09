@@ -95,9 +95,16 @@ export function QSReportPanel({ report, disabled = false }: QSReportPanelProps) 
         <p style={{ margin: 0, fontWeight: 700, fontSize: "1rem" }}>
           <strong>Draft classification · Not for verified quotes</strong>
         </p>
-        <p style={{ margin: "0.25rem 0", color: "#94a3b8", fontSize: "0.875rem" }}>
+        <p style={{ margin: "0.25rem 0", color: "var(--color-muted, #6b6256)", fontSize: "0.875rem" }}>
           Hierarchy: <strong>{report.hierarchyId}</strong> (Rev: {report.hierarchyRevision}) · {report.rows.length} items (
           {report.rows.length - report.unclassifiedItemIds.length} classified, {report.unclassifiedItemIds.length} unassigned)
+        </p>
+        <p
+          className="industry-note"
+          data-qs-jurisdiction-note="true"
+          style={{ margin: "0.35rem 0 0", color: "var(--color-muted, #6b6256)", fontSize: "0.8125rem" }}
+        >
+          Cost-plan basis reference aid (not an issued quote or tax advice): Australia uses AIQS ACMM (2022, Australia), ANZSMM:2022 (Australia/New Zealand), 10% GST (A New Tax System (Goods and Services Tax) Act 1999, Australia), AS 4000:1997 (Australia), and State Security of Payment / Council developer contributions; New Zealand uses NZIQS Elementary/Elemental Cost Planning, ANZSMM:2022 (Australia/New Zealand), 15% GST (Goods and Services Tax Act 1985, New Zealand), NZS 3910:2023 (New Zealand), and the Construction Contracts Act 2002 (New Zealand). Independent review by an AIQS CQS (Australia) or NZIQS RegQS (New Zealand) is required before issue.
         </p>
       </div>
 
@@ -106,9 +113,9 @@ export function QSReportPanel({ report, disabled = false }: QSReportPanelProps) 
         className="qs-overlap-warning-banner"
         role="alert"
         style={{
-          background: "rgba(245, 158, 11, 0.18)",
-          border: "1px solid #d97706",
-          borderLeft: "6px solid #b45309",
+          background: "var(--color-header, #f3ece0)",
+          border: "1px solid var(--color-warn, #8a641f)",
+          borderLeft: "6px solid var(--color-warn, #8a641f)",
           padding: "1rem 1.25rem",
           borderRadius: "8px",
           marginBottom: "1.25rem",
@@ -119,15 +126,15 @@ export function QSReportPanel({ report, disabled = false }: QSReportPanelProps) 
             ⚠️
           </span>
           <div style={{ flex: 1 }}>
-            <strong style={{ color: "#78350f", display: "block", fontSize: "0.9375rem", marginBottom: "0.25rem" }}>
+            <strong style={{ color: "var(--color-ink, #1c1812)", display: "block", fontSize: "0.9375rem", marginBottom: "0.25rem" }}>
               {OVERLAP_WARNING_HEADER}
             </strong>
-            <p style={{ margin: 0, fontSize: "0.875rem", color: "#451a03", lineHeight: 1.45 }}>
+            <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--color-ink, #1c1812)", lineHeight: 1.45 }}>
               Grand total represents the sum of <strong><code>LEAF_ITEM</code></strong> records only. Category parent nodes (<strong><code>SUMMARY_NODE</code></strong>)
               represent aggregate sub-totals of their children. <strong>Summing summary rows together with leaf rows causes catastrophic double-counting.</strong>
             </p>
             {integrity.discrepancyDetected && (
-              <div style={{ marginTop: "0.5rem", padding: "0.375rem 0.5rem", background: "rgba(185, 28, 28, 0.12)", borderLeft: "3px solid #b91c1c", borderRadius: "4px", fontSize: "0.8125rem", color: "#991b1b" }}>
+              <div style={{ marginTop: "0.5rem", padding: "0.375rem 0.5rem", background: "rgba(143, 53, 47, 0.1)", borderLeft: "3px solid var(--color-danger, #8f352f)", borderRadius: "4px", fontSize: "0.8125rem", color: "var(--color-danger, #8f352f)" }}>
                 <strong>Mathematical Proof:</strong> Blindly summing all categories inflates total by{" "}
                 <strong>{Object.entries(integrity.doubleCountingErrorByUnit).map(([unit, err]) => `+${err} ${unit}`).join(", ")}</strong>.
               </div>
@@ -211,7 +218,12 @@ export function QSReportPanel({ report, disabled = false }: QSReportPanelProps) 
         <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", marginLeft: "auto" }}>
           <button
             type="button"
-            style={{ ...touchButtonStyle, background: "#334155", color: "#f8fafc" }}
+            style={{
+              ...touchButtonStyle,
+              background: "var(--color-paper, #f2ede3)",
+              color: "var(--color-ink, #1c1812)",
+              border: "1px solid var(--color-line, #d4cbb8)",
+            }}
             onClick={expandAll}
             title="Expand all tree nodes"
           >
@@ -219,7 +231,12 @@ export function QSReportPanel({ report, disabled = false }: QSReportPanelProps) 
           </button>
           <button
             type="button"
-            style={{ ...touchButtonStyle, background: "#334155", color: "#f8fafc" }}
+            style={{
+              ...touchButtonStyle,
+              background: "var(--color-paper, #f2ede3)",
+              color: "var(--color-ink, #1c1812)",
+              border: "1px solid var(--color-line, #d4cbb8)",
+            }}
             onClick={collapseAll}
             title="Collapse all tree nodes"
           >
@@ -271,8 +288,8 @@ export function QSReportPanel({ report, disabled = false }: QSReportPanelProps) 
           disabled={disabled || !shown.rows.length}
           style={{
             ...touchButtonStyle,
-            background: "#4f46e5",
-            color: "#ffffff",
+            background: "var(--color-action, #075985)",
+            color: "var(--color-on-action, #ffffff)",
             border: "none",
           }}
           onClick={downloadHierarchicalCsv}
@@ -283,12 +300,12 @@ export function QSReportPanel({ report, disabled = false }: QSReportPanelProps) 
       </div>
 
       {downloadMessage && (
-        <p role="status" style={{ color: "#34d399", fontWeight: 600, fontSize: "0.875rem", marginBottom: "1rem" }}>
+        <p role="status" style={{ color: "var(--color-action, #075985)", fontWeight: 600, fontSize: "0.875rem", marginBottom: "1rem" }}>
           {downloadMessage}
         </p>
       )}
 
-      <p className="industry-note" style={{ fontSize: "0.8125rem", color: "#94a3b8", marginBottom: "1.25rem" }}>
+      <p className="industry-note" style={{ fontSize: "0.8125rem", color: "var(--color-muted, #6b6256)", marginBottom: "1.25rem" }}>
         Hierarchical export explicitly labels <code>SUMMARY_NODE</code> vs <code>LEAF_ITEM</code> and includes double-counting
         warning headers. Flat CSV contains item rows only. Spreadsheet formula prefixes are neutralised with apostrophes.
       </p>
@@ -297,8 +314,9 @@ export function QSReportPanel({ report, disabled = false }: QSReportPanelProps) 
       <div
         className="qs-hierarchy-section"
         style={{
-          background: "#0f172a",
-          border: "1px solid #1e293b",
+          background: "var(--color-context-surface, #faf8f3)",
+          border: "1px solid var(--color-line, #d4cbb8)",
+          color: "var(--color-ink, #1c1812)",
           borderRadius: "8px",
           overflow: "hidden",
           marginBottom: "1.5rem",
@@ -307,17 +325,17 @@ export function QSReportPanel({ report, disabled = false }: QSReportPanelProps) 
         <div
           style={{
             padding: "0.75rem 1rem",
-            background: "#1e293b",
-            borderBottom: "1px solid #334155",
+            background: "var(--color-header, #f3ece0)",
+            borderBottom: "1px solid var(--color-line, #d4cbb8)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
           }}
         >
-          <span style={{ fontWeight: 700, color: "#f8fafc", fontSize: "0.9375rem" }}>
+          <span style={{ fontWeight: 700, color: "var(--color-ink, #1c1812)", fontSize: "0.9375rem" }}>
             Classification Tree & Takeoff Breakdown (Touch-Optimized)
           </span>
-          <span style={{ fontSize: "0.75rem", color: "#94a3b8" }}>
+          <span style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)" }}>
             Touch target: ≥44px handles
           </span>
         </div>
@@ -325,14 +343,14 @@ export function QSReportPanel({ report, disabled = false }: QSReportPanelProps) 
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.875rem" }}>
             <thead>
-              <tr style={{ background: "#1e293b", borderBottom: "1px solid #334155" }}>
-                <th style={{ padding: "0.75rem 1rem", minWidth: "120px", color: "#f8fafc" }}>Record Type</th>
-                <th style={{ padding: "0.75rem 1rem", minWidth: "260px", color: "#f8fafc" }}>Classification / Item</th>
-                <th style={{ padding: "0.75rem 1rem", textAlign: "right", minWidth: "110px", color: "#f8fafc" }}>Quantity</th>
-                <th style={{ padding: "0.75rem 1rem", minWidth: "70px", color: "#f8fafc" }}>Unit</th>
-                <th style={{ padding: "0.75rem 1rem", minWidth: "100px", color: "#f8fafc" }}>Evidence</th>
-                <th style={{ padding: "0.75rem 1rem", minWidth: "180px", color: "#f8fafc" }}>Source Reference</th>
-                <th style={{ padding: "0.75rem 1rem", minWidth: "200px", color: "#f8fafc" }}>Double-Counting Rule</th>
+              <tr style={{ background: "var(--color-paper, #f2ede3)", borderBottom: "1px solid var(--color-line, #d4cbb8)" }}>
+                <th style={{ padding: "0.75rem 1rem", minWidth: "120px", color: "var(--color-ink, #1c1812)" }}>Record Type</th>
+                <th style={{ padding: "0.75rem 1rem", minWidth: "260px", color: "var(--color-ink, #1c1812)" }}>Classification / Item</th>
+                <th style={{ padding: "0.75rem 1rem", textAlign: "right", minWidth: "110px", color: "var(--color-ink, #1c1812)" }}>Quantity</th>
+                <th style={{ padding: "0.75rem 1rem", minWidth: "70px", color: "var(--color-ink, #1c1812)" }}>Unit</th>
+                <th style={{ padding: "0.75rem 1rem", minWidth: "100px", color: "var(--color-ink, #1c1812)" }}>Evidence</th>
+                <th style={{ padding: "0.75rem 1rem", minWidth: "180px", color: "var(--color-ink, #1c1812)" }}>Source Reference</th>
+                <th style={{ padding: "0.75rem 1rem", minWidth: "200px", color: "var(--color-ink, #1c1812)" }}>Double-Counting Rule</th>
               </tr>
             </thead>
             <tbody>
@@ -342,8 +360,8 @@ export function QSReportPanel({ report, disabled = false }: QSReportPanelProps) 
                   <tr
                     key={`${row.recordType}-${row.id}-${idx}`}
                     style={{
-                      background: isSummary ? "rgba(79, 70, 229, 0.12)" : "transparent",
-                      borderBottom: "1px solid #1e293b",
+                      background: isSummary ? "var(--color-header, #f3ece0)" : "var(--color-context-surface, #faf8f3)",
+                      borderBottom: "1px solid var(--color-line, #d4cbb8)",
                       fontWeight: isSummary ? 600 : 400,
                     }}
                   >
@@ -355,9 +373,9 @@ export function QSReportPanel({ report, disabled = false }: QSReportPanelProps) 
                           borderRadius: "4px",
                           fontSize: "0.75rem",
                           fontWeight: 700,
-                          background: isSummary ? "rgba(99, 102, 241, 0.25)" : "rgba(16, 185, 129, 0.25)",
-                          color: isSummary ? "#c7d2fe" : "#a7f3d0",
-                          border: isSummary ? "1px solid rgba(99, 102, 241, 0.5)" : "1px solid rgba(16, 185, 129, 0.5)",
+                          background: isSummary ? "var(--color-paper, #f2ede3)" : "var(--color-context-surface, #faf8f3)",
+                          color: isSummary ? "var(--color-action, #075985)" : "var(--color-ink, #1c1812)",
+                          border: isSummary ? "1px solid var(--color-action, #075985)" : "1px solid var(--color-line, #d4cbb8)",
                         }}
                       >
                         {row.recordType}
@@ -376,10 +394,10 @@ export function QSReportPanel({ report, disabled = false }: QSReportPanelProps) 
                               display: "inline-flex",
                               alignItems: "center",
                               justifyContent: "center",
-                              background: "rgba(255, 255, 255, 0.1)",
-                              border: "1px solid rgba(255, 255, 255, 0.2)",
+                              background: "var(--color-paper, #f2ede3)",
+                              border: "1px solid var(--color-line, #d4cbb8)",
                               borderRadius: "4px",
-                              color: "#f8fafc",
+                              color: "var(--color-ink, #1c1812)",
                               cursor: "pointer",
                               fontSize: "0.875rem",
                               padding: 0,
@@ -389,28 +407,28 @@ export function QSReportPanel({ report, disabled = false }: QSReportPanelProps) 
                             {expandedNodes.has(row.id) ? "▼" : "▶"}
                           </button>
                         )}
-                        <span style={{ color: isSummary ? "#ffffff" : "#f1f5f9", fontWeight: isSummary ? 700 : 500 }}>
+                        <span style={{ color: "var(--color-ink, #1c1812)", fontWeight: isSummary ? 700 : 500 }}>
                           {row.indentedLabel.trim()}
                         </span>
                       </div>
                     </td>
-                    <td style={{ padding: "0.75rem 1rem", textAlign: "right", fontFamily: "monospace", fontSize: "0.9375rem", color: isSummary ? "#a5b4fc" : "#6ee7b7", fontWeight: 700 }}>
+                    <td style={{ padding: "0.75rem 1rem", textAlign: "right", fontFamily: "monospace", fontSize: "0.9375rem", color: isSummary ? "var(--color-action, #075985)" : "var(--color-ink, #1c1812)", fontWeight: 700 }}>
                       {row.quantity}
                     </td>
-                    <td style={{ padding: "0.75rem 1rem", color: "#e2e8f0" }}>{row.unit}</td>
+                    <td style={{ padding: "0.75rem 1rem", color: "var(--color-ink, #1c1812)" }}>{row.unit}</td>
                     <td style={{ padding: "0.75rem 1rem" }}>
-                      <span style={{ fontSize: "0.8125rem", color: "#cbd5e1" }}>{row.evidence}</span>
+                      <span style={{ fontSize: "0.8125rem", color: "var(--color-muted, #6b6256)" }}>{row.evidence}</span>
                     </td>
-                    <td style={{ padding: "0.75rem 1rem", fontSize: "0.8125rem", color: "#cbd5e1" }}>
+                    <td style={{ padding: "0.75rem 1rem", fontSize: "0.8125rem", color: "var(--color-muted, #6b6256)" }}>
                       {row.sourceReference}
                     </td>
                     <td style={{ padding: "0.75rem 1rem" }}>
                       {isSummary ? (
-                        <span style={{ fontSize: "0.75rem", color: "#fde047", fontWeight: 700 }}>
+                        <span style={{ fontSize: "0.75rem", color: "var(--color-warn, #8a641f)", fontWeight: 700 }}>
                           ⛔ AGGREGATE — DO NOT SUM
                         </span>
                       ) : (
-                        <span style={{ fontSize: "0.75rem", color: "#6ee7b7", fontWeight: 600 }}>
+                        <span style={{ fontSize: "0.75rem", color: "var(--color-action, #075985)", fontWeight: 600 }}>
                           ✓ MEASURED LEAF ITEM
                         </span>
                       )}

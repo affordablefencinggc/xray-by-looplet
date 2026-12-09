@@ -327,7 +327,7 @@ export function WorkspaceAccountsPanel() {
     <section
       className="workspace-accounts-panel"
       data-workspace-accounts-panel="true"
-      style={{ marginTop: "14px", paddingTop: "12px", borderTop: "1px solid var(--border-subtle, #334155)", maxWidth: "100%", overflowWrap: "anywhere" }}
+      style={{ marginTop: "14px", paddingTop: "12px", borderTop: "1px solid var(--color-line, #d4cbb8)", maxWidth: "100%", overflowWrap: "anywhere" }}
     >
       <h3>Organization accounts, RBAC, sync &amp; transmittals</h3>
       <p data-ws-status="true" role="status">{statusMsg}</p>

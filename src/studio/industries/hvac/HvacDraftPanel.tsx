@@ -11,6 +11,7 @@ import { createDuctSourceBinding, createEmptyDuctSection, describeEvidenceClass,
 
 export function HvacDraftPanel({ value, onChange, disabled, source }: IndustryDraftPanelProps<DuctForm>) {
   const prefix = useId();
+  const [jurisdiction, setJurisdiction] = useState<"AU" | "NZ">("AU");
   const [calculation, setCalculation] = useState<{ input: string; error?: string } | null>(null);
   const [bindingInputs, setBindingInputs] = useState<DuctBindingInputs>({ pageIndex: "", evidenceClass: "", reference: "" });
   const [bindingError, setBindingError] = useState("");
@@ -46,6 +47,20 @@ export function HvacDraftPanel({ value, onChange, disabled, source }: IndustryDr
   }}>
     <p className="industry-note">Straight duct material draft. Enter dimensions in metres and a reference for each value. This does not select duct sizes or verify a takeoff.</p>
     <p className="industry-note">{HVAC_ESTIMATE_LABEL}. {HVAC_MASS_RULE}</p>
+    <section className="industry-result" aria-label="HVAC standards and authority reference" data-jurisdiction-reference={jurisdiction}>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+        <strong>Standards &amp; local authority reference (draft aid only)</strong>
+        <div role="group" aria-label="HVAC jurisdiction reference" style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+          <button type="button" aria-pressed={jurisdiction === "AU"} onClick={() => setJurisdiction("AU")} style={{ background: jurisdiction === "AU" ? "var(--color-navy, #26221c)" : "var(--color-header, #f3ece0)", color: jurisdiction === "AU" ? "var(--color-on-navy, #faf8f3)" : "var(--color-ink, #1c1812)" }}>Australia (NCC Sec J / AS 1668)</button>
+          <button type="button" aria-pressed={jurisdiction === "NZ"} onClick={() => setJurisdiction("NZ")} style={{ background: jurisdiction === "NZ" ? "var(--color-navy, #26221c)" : "var(--color-header, #f3ece0)", color: jurisdiction === "NZ" ? "var(--color-on-navy, #faf8f3)" : "var(--color-ink, #1c1812)" }}>New Zealand (NZBC G4-H1 / NZS 4303)</button>
+        </div>
+      </div>
+      {jurisdiction === "AU" ? (
+        <p className="industry-note">Australia reference basis: NCC 2022 Volume One Section J (Australia), AS 1668.2:2024 (Australia), AS 1668.1:2015 (Australia), AS 4254.1:2021 / .2:2012 (Australia), and AS/NZS 4859.1:2018 (Australia/New Zealand). Local authority pathway: Mechanical RPEQ / Registered Building Certifier Section J sign-off and Essential Safety Measures commissioning with State Fire Brigade; nothing here certifies a system.</p>
+      ) : (
+        <p className="industry-note">New Zealand reference basis: NZBC Clauses G4, H1 &amp; C/AS2 (New Zealand, 2022/current), NZS 4303:1990 (New Zealand), and AS/NZS 4859.1:2018 (Australia/New Zealand). Local authority pathway: CPEng Producer Statements (PS1, PS3, PS4), Building Consent Authority (BCA) Specified Systems schedule (SS9 Mechanical Ventilation, SS11 Smoke Control), and IQP BWoF Form 12A; nothing here certifies a system.</p>
+      )}
+    </section>
     <fieldset disabled={disabled}>
       <legend>Straight sections</legend>
       {!value.sections.length && <p>Add a section to enter your measurements.</p>}
@@ -136,7 +151,7 @@ export function HvacDraftPanel({ value, onChange, disabled, source }: IndustryDr
       </section>}
       <p className="industry-note">Sheet metal excludes: {outcome.result.exclusions.join(", ")}. Entered references are retained in your draft; they have not been verified.</p>
     </section>}
-    <HvacCoordinationPanel text={value.networkJson ?? ""} onChange={networkJson => change({ ...value, networkJson })} disabled={disabled} stale={evaluation.status === "stale"} projectId={source.projectId} binding={binding} packagesJson={value.packagesJson} onPackagesChange={packagesJson => change({ ...value, packagesJson })} />
+    <HvacCoordinationPanel text={value.networkJson ?? ""} onChange={networkJson => change({ ...value, networkJson })} disabled={disabled} stale={evaluation.status === "stale"} projectId={source.projectId} binding={binding} packagesJson={value.packagesJson} onPackagesChange={packagesJson => change({ ...value, packagesJson })} jurisdiction={jurisdiction} />
     <HvacLoadsPanel value={value.loads} onChange={loads => change({ ...value, loads })} disabled={disabled} />
   </form>;
 }

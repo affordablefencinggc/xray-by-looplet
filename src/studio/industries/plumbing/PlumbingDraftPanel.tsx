@@ -33,6 +33,7 @@ import {
 type OperandForm = { value: string; sourceReference: string };
 export function PlumbingDraftPanel({ value, onChange, disabled, source }: IndustryDraftPanelProps<PlumbingForm>) {
   const prefix = useId();
+  const [jurisdiction, setJurisdiction] = useState<"AU" | "NZ">("AU");
   const [bindingInputs, setBindingInputs] = useState<PlumbingBindingDraft>(createEmptyPlumbingBindingDraft());
   const [bindingError, setBindingError] = useState("");
   const binding = value.binding ?? null;
@@ -67,6 +68,20 @@ export function PlumbingDraftPanel({ value, onChange, disabled, source }: Indust
   }}>
     <p className="industry-note">Plumbing and drainage draft. Enter each measured value with the reference it came from. Nothing here sizes a pipe, selects a material or certifies a fall.</p>
     <p className="industry-note">{PLUMBING_SCOPE_RULE}</p>
+    <section className="industry-result" aria-label="Plumbing standards and authority reference" data-jurisdiction-reference={jurisdiction}>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+        <strong>Standards &amp; local authority reference (draft aid only)</strong>
+        <div role="group" aria-label="Plumbing jurisdiction reference" style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+          <button type="button" aria-pressed={jurisdiction === "AU"} onClick={() => setJurisdiction("AU")} style={{ background: jurisdiction === "AU" ? "var(--color-navy, #26221c)" : "var(--color-header, #f3ece0)", color: jurisdiction === "AU" ? "var(--color-on-navy, #faf8f3)" : "var(--color-ink, #1c1812)" }}>Australia (NCC PCA / AS/NZS 3500)</button>
+          <button type="button" aria-pressed={jurisdiction === "NZ"} onClick={() => setJurisdiction("NZ")} style={{ background: jurisdiction === "NZ" ? "var(--color-navy, #26221c)" : "var(--color-header, #f3ece0)", color: jurisdiction === "NZ" ? "var(--color-on-navy, #faf8f3)" : "var(--color-ink, #1c1812)" }}>New Zealand (NZBC G12-G13-E1 / PGDB)</button>
+        </div>
+      </div>
+      {jurisdiction === "AU" ? (
+        <p className="industry-note">Australia reference basis: NCC 2022 Volume Three PCA (Australia), AS/NZS 3500.1-.4:2025 (Australia/New Zealand, noting state :2021 transition), AS 1432:2004 (Australia), and AS/NZS 5601.1:2022 (Australia/New Zealand). Local authority pathway: State Plumbing Regulator, Local Council, and Water Authority hydraulic sign-off and inspection records; nothing here certifies an installation.</p>
+      ) : (
+        <p className="industry-note">New Zealand reference basis: NZBC Clauses G12/AS1 &amp; G12/AS3, G13/AS1 &amp; G13/AS3, and E1/AS1 &amp; E1/AS2 (New Zealand, 2022/current), AS/NZS 3500.1-.4:2025 (Australia/New Zealand, with NZBC modifications), AS/NZS 5601.1:2022 (Australia/New Zealand), and Gas (Safety and Measurement) Regulations 2010 (New Zealand). Local authority pathway: PGDB CoC/GSC licensed practitioner records, Building Consent Authority (BCA) inspections, and Council 3-Waters connection sign-off; nothing here certifies an installation.</p>
+      )}
+    </section>
 
     <fieldset disabled={disabled}>
       <legend>Pipe schedule and material takeoff</legend>

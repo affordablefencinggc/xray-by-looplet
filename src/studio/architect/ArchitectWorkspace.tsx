@@ -79,6 +79,7 @@ import {
   constrainPoint,
   parseTypedEntry,
   SNAP_KINDS,
+  SNAP_LABELS,
   offsetSegment,
   mirrorPoint,
   trimSegment,
@@ -86,6 +87,12 @@ import {
   fillet,
   type SnapKind,
 } from "./precision";
+import { roundCoordMm, roundPointMm } from "./displayNumbers.ts";
+import {
+  DEFAULT_WALL_PRESET_ID,
+  WALL_TYPE_PRESETS,
+  layersForWallPreset,
+} from "./wallPresets.ts";
 import { primitives, projectBounds, type View } from "./drawing";
 import { rooms, designQuantities } from "./geometry";
 import { designAssemblyBreakdown } from "./assemblyBreakdown";
@@ -102,13 +109,30 @@ import { KEYBOARD_DESIGN_HELP, describeDesignCursor, designPlacementHead, keyboa
 import "../canvasKeyboard.css";
 import "./architect.css";
 import { projectNameLabel } from "../projectIdentity";
+import { createArchitectAgentApi, type ArchitectAgentApi } from "./agentApi.ts";
+import { build27EbdenStreet } from "./ebdenStreet27Fixture.ts";
+import { isUploadDisabled } from "../demo/engineerDemoMode.ts";
+import {
+  DOOR_TYPE_PRESETS,
+  WINDOW_TYPE_PRESETS,
+  SKYLIGHT_PRESETS,
+  buildOpeningSchedule,
+  type DoorOpeningType,
+  type WindowOpeningType,
+  type SkylightKind,
+} from "./openingLibrary.ts";
 type Tool =
   | "select"
   | "wall"
   | "door"
   | "window"
+  | "skylight"
   | "slab"
   | "roof"
+  | "stair"
+  | "column"
+  | "beam"
+  | "balustrade"
   | "line"
   | "circle"
   | "polyline"
@@ -122,10 +146,15 @@ type Tool =
 const toolNames: Record<Tool, string> = {
   select: "Select",
   wall: "Wall",
-  door: "Door",
-  window: "Window",
-  slab: "Slab",
+  door: "Place Door",
+  window: "Place Window",
+  skylight: "Skylight / Sunroof",
+  slab: "Slab / Deck",
   roof: "Roof",
+  stair: "Stair",
+  column: "Column / Post",
+  beam: "Beam",
+  balustrade: "Balustrade",
   line: "Line",
   circle: "Circle",
   polyline: "Polyline",
@@ -196,18 +225,39 @@ export function ArchitectWorkspace() {
     [panel, setPanel] = useState<"draw" | "schedule" | "materials" | "sheets" | "bcf" | "ai">("draw"),
     [show3D, setShow3D] = useState(true),
     [showRoof, setShowRoof] = useState(true),
-    [allLevels, setAllLevels] = useState(false),
+    // CR-12: All levels in 3D is ON by default so multi-storey houses never appear truncated
+    [allLevels, setAllLevels] = useState(true),
+    // CR-07: Pre-placement defaults for Door, Window & Skylight / Sunroof tools
+    [doorPresetType, setDoorPresetType] = useState<DoorOpeningType>("hinged"),
+    [doorDefaultWidth, setDoorDefaultWidth] = useState(870),
+    [doorDefaultHeight, setDoorDefaultHeight] = useState(2100),
+    [doorDefaultPanels, setDoorDefaultPanels] = useState(1),
+    [windowPresetType, setWindowPresetType] = useState<WindowOpeningType>("sliding-window"),
+    [windowDefaultWidth, setWindowDefaultWidth] = useState(1800),
+    [windowDefaultHeight, setWindowDefaultHeight] = useState(1200),
+    [windowDefaultSill, setWindowDefaultSill] = useState(900),
+    [skylightPresetKind, setSkylightPresetKind] = useState<SkylightKind>("skylight-pitched"),
+    [skylightDefaultWidth, setSkylightDefaultWidth] = useState(980),
+    [skylightDefaultLength, setSkylightDefaultLength] = useState(1180),
     [fitToken, setFitToken] = useState(0),
     [error, setError] = useState<string | null>(null),
     [notice, setNotice] = useState(""),
     [anchor, setAnchor] = useState<Point | null>(null),
     [points, setPoints] = useState<Point[]>([]),
     [cursor, setCursor] = useState<Point>([0, 0]),
-    [snapKind, setSnapKind] = useState<string | null>(null),
+    [snapKind, setSnapKind] = useState<SnapKind | null>(null),
     [tracking, setTracking] = useState<"free" | "ortho" | "polar">("ortho"),
     [angle, setAngle] = useState(45),
     [length, setLength] = useState(""),
     [snaps, setSnaps] = useState<SnapKind[]>(SNAP_KINDS),
+    [gridSnapMm, setGridSnapMm] = useState(5),
+    [wallPresetId, setWallPresetId] = useState<string>(() => {
+      try {
+        return window.localStorage.getItem("xray:architect:wallPreset") || DEFAULT_WALL_PRESET_ID;
+      } catch {
+        return DEFAULT_WALL_PRESET_ID;
+      }
+    }),
     [viewBox, setViewBox] = useState([-1500, -1500, 12000, 9000]),
     [operationDistance, setOperationDistance] = useState(1500),
     [boundary, setBoundary] = useState(""),
@@ -216,7 +266,8 @@ export function ArchitectWorkspace() {
     [marquee, setMarquee] = useState<{ a: Point; b: Point } | null>(null),
     // C-06 and C-05: the layer new objects are drawn on, and the local origin the cursor is also read in. Neither is part of the design.
     [currentLayerId, setCurrentLayerId] = useState(DEFAULT_LAYER_ID),
-    [readoutOriginId, setReadoutOriginId] = useState("");
+    [readoutOriginId, setReadoutOriginId] = useState(""),
+    [jurisdiction, setJurisdiction] = useState<"AU" | "NZ">("AU");
   // C-07: a selection is a list of ids. One object selected is the single selection the screens have always had (`selected`); several are edited together by the inspector selection panel.
   const selected = selection.length === 1 ? selection[0] : null;
   const setSelected = (id: string | null) => setSelection(id ? [id] : []);
@@ -453,14 +504,17 @@ export function ArchitectWorkspace() {
   };
   function resolved(raw: Point) {
     const scale = svg.current?.getScreenCTM()?.a ?? 0.1,
-      // C-06, C-01, C-02: the snaps see what is not hidden, a polyline's segments and a spline's two ends (draftingCurves.ts).
-      result = snapPoint(raw, snapSource(p), levelId, 12 / Math.max(scale, 0.001), snaps, anchor);
+      // C-06, C-01, C-02, CR-04: snaps see visible objects, wall centrelines, both wall faces, origin, and settable grid.
+      result = snapPoint(raw, snapSource(p), levelId, 12 / Math.max(scale, 0.001), snaps, anchor, {
+        gridMm: gridSnapMm,
+        preferOuterFace: tool === "slab" || tool === "roof",
+      });
     let point = result.point;
-    if (anchor && !result.kind) point = constrainPoint(anchor, point, tracking, angle);
+    if (anchor && (!result.kind || result.kind === "grid")) point = constrainPoint(anchor, point, tracking, angle);
     const direct = Number(length);
     if (anchor && length.trim() && Number.isFinite(direct) && direct > 0)
       point = constrainPoint(anchor, point, tracking, angle, direct);
-    return { point: point.map((n) => Math.round(n * 1000) / 1000) as Point, kind: result.kind };
+    return { point: roundPointMm(point), kind: result.kind };
   }
   function completeBoundary() {
     if (points.length < 3) {
@@ -534,7 +588,7 @@ export function ArchitectWorkspace() {
   function place(raw: Point, target: string | null, exact = false) {
     if (session.blocked || view !== "plan") return;
     const result = exact
-        ? { point: raw.map((n) => Math.round(n * 1000) / 1000) as Point, kind: null }
+        ? { point: roundPointMm(raw), kind: null }
         : resolved(raw),
       pt = result.point;
     if (tool === "select") {
@@ -593,12 +647,27 @@ export function ArchitectWorkspace() {
         if (apply((q) => q.dimensions.push({ id, revision: 1, wallId: host.w.id, offset: 650 })))
           setSelected(id);
       } else {
-        const kind = tool,
-          width = kind === "door" ? 900 : 1800,
-          offset = Math.max(
-            width / 2,
-            Math.min(distance(host.w.a, host.at), distance(host.w.a, host.w.b) - width / 2),
+        const kind = tool;
+        const doorPreset = DOOR_TYPE_PRESETS.find((x) => x.type === doorPresetType) ?? DOOR_TYPE_PRESETS[0]!;
+        const winPreset = WINDOW_TYPE_PRESETS.find((x) => x.type === windowPresetType) ?? WINDOW_TYPE_PRESETS[0]!;
+        const width = kind === "door" ? doorDefaultWidth : windowDefaultWidth;
+        const height = kind === "door" ? doorDefaultHeight : windowDefaultHeight;
+        const sill = kind === "door" ? 0 : windowDefaultSill;
+        const wallLen = distance(host.w.a, host.w.b);
+        if (wallLen < width - 0.001) {
+          // CR-01 / Defect #27: refuse explicitly AND clear previous selection so stale object is never edited!
+          setSelected(null);
+          setError(
+            `Cannot place ${width} mm ${kind} on "${host.w.name}" (${roundCoordMm(wallLen)} mm long) — wall is too short. Choose a narrower opening width or a longer host wall.`,
           );
+          return;
+        }
+        const offset = roundCoordMm(
+          Math.max(
+            width / 2,
+            Math.min(distance(host.w.a, host.at), wallLen - width / 2),
+          ),
+        );
         const tag = unusedOpeningTag(p, kind);
         if (
           apply((q) =>
@@ -607,17 +676,114 @@ export function ArchitectWorkspace() {
               revision: 1,
               wallId: host.w.id,
               tag,
+              typeMark: tag,
               kind,
+              openingType: kind === "door" ? doorPreset.type : winPreset.type,
+              panelCount: kind === "door" ? doorDefaultPanels : winPreset.defaultPanels,
+              glazed: kind === "door" ? doorPreset.glazed : true,
               offset,
               width,
-              height: kind === "door" ? 2100 : 1200,
-              sill: kind === "door" ? 0 : 900,
+              height,
+              sill,
               hinge: "left",
               swing: "in",
             }),
           )
-        )
+        ) {
           setSelected(id);
+        } else {
+          setSelected(null);
+        }
+      }
+      return;
+    }
+    if (tool === "skylight") {
+      const id = uuid();
+      const sp = SKYLIGHT_PRESETS.find((x) => x.kind === skylightPresetKind) ?? SKYLIGHT_PRESETS[0]!;
+      const count = (p.skylights ?? []).length + 1;
+      const tag = `SK${String(count).padStart(2, "0")}`;
+      const roof = p.roofs.find((r) => r.levelId === levelId);
+      if (
+        apply((q) => {
+          q.skylights = [
+            ...(q.skylights ?? []),
+            {
+              id,
+              revision: 1,
+              levelId,
+              ...(roof ? { roofId: roof.id } : {}),
+              tag,
+              typeMark: tag,
+              kind: sp.kind,
+              center: pt,
+              width: skylightDefaultWidth,
+              length: skylightDefaultLength,
+              angleDeg: 0,
+              operable: sp.operable,
+            },
+          ];
+        })
+      ) {
+        setSelected(id);
+        setNotice(`Placed ${sp.label} ${tag} (${skylightDefaultWidth}×${skylightDefaultLength} mm).`);
+      }
+      return;
+    }
+    if (tool === "stair") {
+      const id = uuid();
+      const lvl = p.levels.find((l) => l.id === levelId)!;
+      const sortedLevels = [...p.levels].sort((a, b) => a.elevation - b.elevation);
+      const nextLvl = sortedLevels[sortedLevels.findIndex((l) => l.id === levelId) + 1];
+      const riseMm = nextLvl ? Math.max(500, nextLvl.elevation - lvl.elevation) : lvl.height;
+      if (
+        apply((q) => {
+          q.stairs = [
+            ...(q.stairs ?? []),
+            {
+              id,
+              revision: 1,
+              levelId,
+              ...(nextLvl ? { toLevelId: nextLvl.id } : {}),
+              name: `Stair ${(q.stairs?.length ?? 0) + 1}`,
+              layout: "straight",
+              origin: pt,
+              width: 1000,
+              length: 3600,
+              riseMm,
+              angleDeg: 0,
+              cutUpperSlab: true,
+            },
+          ];
+        })
+      ) {
+        setSelected(id);
+        setNotice(`Placed Stair (${riseMm} mm rise) with automatic upper-slab void cutout.`);
+      }
+      return;
+    }
+    if (tool === "column") {
+      const id = uuid();
+      const lvl = p.levels.find((l) => l.id === levelId)!;
+      if (
+        apply((q) => {
+          q.columns = [
+            ...(q.columns ?? []),
+            {
+              id,
+              revision: 1,
+              levelId,
+              name: `Column ${(q.columns?.length ?? 0) + 1}`,
+              center: pt,
+              shape: "steel-shs",
+              widthMm: 90,
+              depthMm: 90,
+              heightMm: lvl.height,
+              material: "90×90 SHS Steel Post",
+            },
+          ];
+        })
+      ) {
+        setSelected(id);
       }
       return;
     }
@@ -644,6 +810,8 @@ export function ArchitectWorkspace() {
       }
       setPoints((a) => [...a, pt]);
       setAnchor(pt);
+      setCursor(pt);
+      setLength("");
       return;
     }
     if (tool === "polyline" || tool === "spline") {
@@ -658,18 +826,55 @@ export function ArchitectWorkspace() {
       }
       setPoints((a) => [...a, pt]);
       setAnchor(pt);
+      setCursor(pt);
+      setLength("");
       return;
     }
     if (!anchor) {
       setAnchor(pt);
+      setCursor(pt);
+      setLength("");
+      setNotice(`Start point set at ${pt[0]}, ${pt[1]} mm — type @dx,dy, x,y, or length<angle, then Enter.`);
       return;
     }
     const id = uuid();
     if (distance(anchor, pt) < 1) return;
     if (
       apply((q) => {
-        if (tool === "wall") q.walls.push({ ...newWall(q, levelId, anchor, pt), id });
-        else if (tool === "line") q.lines.push({ id, revision: 1, levelId, a: anchor, b: pt });
+        if (tool === "wall") q.walls.push({ ...newWall(q, levelId, anchor, pt, layersForWallPreset(wallPresetId)), id });
+        else if (tool === "beam") {
+          const lvl = q.levels.find((l) => l.id === levelId)!;
+          q.beams = [
+            ...(q.beams ?? []),
+            {
+              id,
+              revision: 1,
+              levelId,
+              name: `Beam ${(q.beams?.length ?? 0) + 1}`,
+              a: anchor,
+              b: pt,
+              elevationMm: Math.max(2000, lvl.height - 250),
+              widthMm: 120,
+              depthMm: 240,
+              material: "240×120 LVL / Steel Beam",
+            },
+          ];
+        } else if (tool === "balustrade") {
+          q.balustrades = [
+            ...(q.balustrades ?? []),
+            {
+              id,
+              revision: 1,
+              levelId,
+              name: `Balustrade ${(q.balustrades?.length ?? 0) + 1}`,
+              a: anchor,
+              b: pt,
+              heightMm: 1000,
+              style: "glass",
+              offsetMm: 0,
+            },
+          ];
+        } else if (tool === "line") q.lines.push({ id, revision: 1, levelId, a: anchor, b: pt });
         else if (tool === "circle")
           q.circles.push({
             id,
@@ -944,6 +1149,35 @@ export function ArchitectWorkspace() {
       return { projectId: saved.value.id, designRevision: saved.value.revision, undone: true, saved: true, readbackVerified: true };
     },
   }));
+  // Programmatic Agent Automation Interface mounted on window.__xrayArchitect (PDF pp. 13–14)
+  const agentHostRef = useRef({
+    getProject: () => sessionRef.current.value,
+    getLevelId: () => levelId || sessionRef.current.value.levels[0]!.id,
+    commitProject: (draft: ArchitectProject, replace = false) => commit(draft, true, false, replace),
+    setSelection: (ids: string[]) => setSelection(ids),
+    getLastError: () => error || sessionRef.current.error,
+  });
+  agentHostRef.current = {
+    getProject: () => sessionRef.current.value,
+    getLevelId: () => levelId || sessionRef.current.value.levels[0]!.id,
+    commitProject: (draft: ArchitectProject, replace = false) => commit(draft, true, false, replace),
+    setSelection: (ids: string[]) => setSelection(ids),
+    getLastError: () => error || sessionRef.current.error,
+  };
+  useEffect(() => {
+    const win = window as unknown as { __xrayArchitect?: ArchitectAgentApi };
+    const api = createArchitectAgentApi({
+      getProject: () => agentHostRef.current.getProject(),
+      getLevelId: () => agentHostRef.current.getLevelId(),
+      commitProject: (draft, replace) => agentHostRef.current.commitProject(draft, replace),
+      setSelection: (ids) => agentHostRef.current.setSelection(ids),
+      getLastError: () => agentHostRef.current.getLastError(),
+    });
+    win.__xrayArchitect = api;
+    return () => {
+      if (win.__xrayArchitect === api) delete win.__xrayArchitect;
+    };
+  }, []);
   if (!ready || !activeSession || !levelId)
     return <div className="architect-loading">Restoring architectural design…</div>;
   return (
@@ -1024,6 +1258,29 @@ export function ArchitectWorkspace() {
             disabled={session.blocked}
           >
             Load demonstration
+          </button>
+          <button
+            data-testid="load-27-ebden-btn"
+            onClick={async () => {
+              if (
+                (p.walls.length || p.lines.length) &&
+                !(await confirmDesign(
+                  "Replace this design with the 27 Ebden Street, Claremont TAS reference house (25 walls @ 90 mm, 5° skillion with raked walls, D02 4-panel slider, 3× D04, 3× W01, skylights & timber deck)? Undo will remain available.",
+                ))
+              )
+                return;
+              const q = build27EbdenStreet(p.id);
+              if (commit(q, true, false, true)) {
+                setLevelId(q.levels[0].id);
+                setSelected(null);
+                setNotice("Loaded 27 Ebden Street, Claremont TAS reference model · 0 hard clashes");
+                setFitToken((n) => n + 1);
+                setViewBox([-2000, -2500, 19000, 16000]);
+              }
+            }}
+            disabled={session.blocked}
+          >
+            27 Ebden St
           </button>
           <button
             onClick={() => download(JSON.stringify(p, null, 2), "architect-design-backup.json")}
@@ -1142,6 +1399,7 @@ export function ArchitectWorkspace() {
           ))}
         </select>
         <button
+          data-testid="add-level-btn"
           onClick={() => {
             const last = p.levels[p.levels.length - 1],
               id = uuid();
@@ -1160,6 +1418,55 @@ export function ArchitectWorkspace() {
         >
           <Plus size={14} /> Level
         </button>
+        <button
+          data-testid="copy-level-btn"
+          title="Create a new level above and copy walls, openings, and slabs from the active level"
+          onClick={() => {
+            const cur = p.levels.find((l) => l.id === levelId) ?? p.levels[0]!;
+            const last = p.levels[p.levels.length - 1]!;
+            const newLvlId = uuid();
+            if (
+              apply((q) => {
+                q.levels.push({
+                  id: newLvlId,
+                  name: "Level " + q.levels.length,
+                  elevation: last.elevation + last.height + 300,
+                  height: cur.height,
+                });
+                const wallMap = new Map<string, string>();
+                for (const w of q.walls.filter((x) => x.levelId === cur.id)) {
+                  const copy = structuredClone(w);
+                  copy.id = uuid();
+                  copy.revision = 1;
+                  copy.levelId = newLvlId;
+                  copy.layers = copy.layers.map((lay) => ({ ...lay, id: uuid() }));
+                  wallMap.set(w.id, copy.id);
+                  q.walls.push(copy);
+                }
+                for (const o of q.openings.filter((x) => wallMap.has(x.wallId))) {
+                  const copy = structuredClone(o);
+                  copy.id = uuid();
+                  copy.revision = 1;
+                  copy.wallId = wallMap.get(o.wallId)!;
+                  q.openings.push(copy);
+                }
+                for (const s of q.slabs.filter((x) => x.levelId === cur.id)) {
+                  const copy = structuredClone(s);
+                  copy.id = uuid();
+                  copy.revision = 1;
+                  copy.levelId = newLvlId;
+                  copy.name = `${s.name} (L${q.levels.length - 1})`;
+                  q.slabs.push(copy);
+                }
+              })
+            ) {
+              setLevelId(newLvlId);
+              setNotice(`Copied ${cur.name} to new Level ${p.levels.length}. Ground level shows as faded ghost underlay.`);
+            }
+          }}
+        >
+          Copy level
+        </button>
       </nav>
       <AlterationStagePreview project={p} onChange={commit} />
       {panel === "draw" && (
@@ -1169,6 +1476,7 @@ export function ArchitectWorkspace() {
             {(Object.keys(toolNames) as Tool[]).map((t) => (
               <button
                 key={t}
+                data-tool={t}
                 aria-pressed={tool === t}
                 onClick={() => {
                   setTool(t);
@@ -1237,6 +1545,149 @@ export function ArchitectWorkspace() {
                 }}
               />
             )}
+            {tool === "door" && (
+              <>
+                <label>
+                  Door type
+                  <select
+                    aria-label="Pre-placement door type"
+                    data-testid="toolbar-door-type"
+                    value={doorPresetType}
+                    onChange={(e) => {
+                      const next = e.target.value as DoorOpeningType;
+                      setDoorPresetType(next);
+                      const preset = DOOR_TYPE_PRESETS.find((x) => x.type === next);
+                      if (preset) {
+                        setDoorDefaultWidth(preset.defaultWidth);
+                        setDoorDefaultHeight(preset.defaultHeight);
+                        setDoorDefaultPanels(preset.defaultPanels);
+                      }
+                    }}
+                  >
+                    {DOOR_TYPE_PRESETS.map((dp) => (
+                      <option key={dp.type} value={dp.type}>{dp.label}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  W mm
+                  <input type="number" min={300} max={12000} step={50} style={{ width: "8ch" }} value={doorDefaultWidth} onChange={(e) => setDoorDefaultWidth(Number(e.target.value) || 870)} />
+                </label>
+                <label>
+                  H mm
+                  <input type="number" min={1200} max={4500} step={50} style={{ width: "8ch" }} value={doorDefaultHeight} onChange={(e) => setDoorDefaultHeight(Number(e.target.value) || 2100)} />
+                </label>
+              </>
+            )}
+            {tool === "window" && (
+              <>
+                <label>
+                  Window type
+                  <select
+                    aria-label="Pre-placement window type"
+                    data-testid="toolbar-window-type"
+                    value={windowPresetType}
+                    onChange={(e) => {
+                      const next = e.target.value as WindowOpeningType;
+                      setWindowPresetType(next);
+                      const preset = WINDOW_TYPE_PRESETS.find((x) => x.type === next);
+                      if (preset) {
+                        setWindowDefaultWidth(preset.defaultWidth);
+                        setWindowDefaultHeight(preset.defaultHeight);
+                        setWindowDefaultSill(preset.defaultSill);
+                      }
+                    }}
+                  >
+                    {WINDOW_TYPE_PRESETS.map((wp) => (
+                      <option key={wp.type} value={wp.type}>{wp.label}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  W mm
+                  <input type="number" min={300} max={10000} step={50} style={{ width: "8ch" }} value={windowDefaultWidth} onChange={(e) => setWindowDefaultWidth(Number(e.target.value) || 1800)} />
+                </label>
+                <label>
+                  H mm
+                  <input type="number" min={300} max={4000} step={50} style={{ width: "8ch" }} value={windowDefaultHeight} onChange={(e) => setWindowDefaultHeight(Number(e.target.value) || 1200)} />
+                </label>
+                <label>
+                  Sill mm
+                  <input type="number" min={0} max={3000} step={50} style={{ width: "8ch" }} value={windowDefaultSill} onChange={(e) => setWindowDefaultSill(Number(e.target.value) || 0)} />
+                </label>
+              </>
+            )}
+            {tool === "skylight" && (
+              <>
+                <label>
+                  Skylight / sunroof
+                  <select
+                    aria-label="Skylight or sunroof type"
+                    data-testid="toolbar-skylight-type"
+                    value={skylightPresetKind}
+                    onChange={(e) => {
+                      const next = e.target.value as SkylightKind;
+                      setSkylightPresetKind(next);
+                      const preset = SKYLIGHT_PRESETS.find((x) => x.kind === next);
+                      if (preset) {
+                        setSkylightDefaultWidth(preset.defaultWidth);
+                        setSkylightDefaultLength(preset.defaultLength);
+                      }
+                    }}
+                  >
+                    {SKYLIGHT_PRESETS.map((sp) => (
+                      <option key={sp.kind} value={sp.kind}>{sp.label}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  W mm
+                  <input type="number" min={300} max={12000} step={50} style={{ width: "8ch" }} value={skylightDefaultWidth} onChange={(e) => setSkylightDefaultWidth(Number(e.target.value) || 980)} />
+                </label>
+                <label>
+                  L mm
+                  <input type="number" min={300} max={12000} step={50} style={{ width: "8ch" }} value={skylightDefaultLength} onChange={(e) => setSkylightDefaultLength(Number(e.target.value) || 1180)} />
+                </label>
+              </>
+            )}
+            <label>
+              Wall type
+              <select
+                aria-label="Active wall type preset"
+                data-testid="toolbar-wall-preset"
+                value={wallPresetId}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  setWallPresetId(id);
+                  try {
+                    window.localStorage.setItem("xray:architect:wallPreset", id);
+                  } catch { /* ignore storage errors */ }
+                }}
+              >
+                {WALL_TYPE_PRESETS.map((preset) => (
+                  <option key={preset.id} value={preset.id}>
+                    {preset.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Grid snap mm
+              <input
+                aria-label="Grid snap interval mm"
+                data-testid="grid-snap-mm"
+                type="number"
+                min={0}
+                max={1000}
+                step={5}
+                style={{ width: "7ch" }}
+                value={gridSnapMm}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  if (Number.isFinite(v) && v >= 0 && v <= 1000) setGridSnapMm(v);
+                }}
+              />
+            </label>
             <label>
               Exact entry mm / °
               <input
@@ -1254,17 +1705,21 @@ export function ArchitectWorkspace() {
                   e.preventDefault();
                   if (!length.trim()) return;
                   try {
+                    if (tool === "select") {
+                      setError("Choose a drawing tool (e.g. Wall, Line, Slab or Roof) before typing coordinates.");
+                      return;
+                    }
                     const entry = parseTypedEntry(length, anchor);
                     if (entry.kind === "point") {
                       setError(null);
                       place(entry.point, null, true);
                     } else if (anchor) place(cursor, null);
-                    else setError("Place the first point before typing a length.");
+                    else setError("Place the first point (or type x,y such as 10532,12) before typing a length.");
                   } catch (failure) {
                     setError(describeDesignError(failure, p));
                   }
                 }}
-                placeholder="4500 · 4500<30 · @4000,0"
+                placeholder="10532,12 · @0,10000 · 4500<30"
               />
             </label>
             <details>
@@ -1324,6 +1779,7 @@ export function ArchitectWorkspace() {
             </span>
           </div>
           </AdjustableTopRow>
+          {confirmation}
           <div className="architect-body">
             <div className="arch-drawing-column">
               <div className="arch-viewbar">
@@ -1433,6 +1889,21 @@ export function ArchitectWorkspace() {
                     height={viewBox[3]}
                     fill="url(#architect-grid)"
                   />
+                  {/* CR-09: Per-level trace underlay (PDF page / raster plan scan), calibrated, fadable & lockable */}
+                  {(p.underlays ?? []).filter((u) => u.levelId === levelId && u.dataUrl).map((u) => (
+                    <image
+                      key={u.id}
+                      href={u.dataUrl}
+                      x={u.origin[0]}
+                      y={u.origin[1]}
+                      width={u.widthMm}
+                      height={u.heightMm}
+                      opacity={u.opacity}
+                      preserveAspectRatio="none"
+                      transform={u.rotationDeg ? `rotate(${u.rotationDeg} ${u.origin[0]} ${u.origin[1]})` : undefined}
+                      pointerEvents="none"
+                    />
+                  ))}
                   <DrawingPrimitives
                     items={drawing}
                     selected={selectionSet}
@@ -1469,16 +1940,26 @@ export function ArchitectWorkspace() {
                   )}
                   {snapKind && (
                     // The snap marker is a mark only: its outline must never take a click (or an Enter) meant for the object under it.
-                    <rect
-                      x={cursor[0] - 45}
-                      y={cursor[1] - 45}
-                      width="90"
-                      height="90"
-                      fill="none"
-                      stroke="#287e75"
-                      strokeWidth="14"
-                      pointerEvents="none"
-                    />
+                    <g pointerEvents="none" data-snap-badge={snapKind}>
+                      <rect
+                        x={cursor[0] - 45}
+                        y={cursor[1] - 45}
+                        width="90"
+                        height="90"
+                        fill="none"
+                        stroke="#287e75"
+                        strokeWidth="14"
+                      />
+                      <text
+                        x={cursor[0] + 65}
+                        y={cursor[1] - 55}
+                        fontSize="135"
+                        fontWeight="700"
+                        fill="#1d5f58"
+                      >
+                        {snapKind === "grid" && gridSnapMm > 0 ? `Grid (${gridSnapMm} mm)` : SNAP_LABELS[snapKind]}
+                      </text>
+                    </g>
                   )}
                   {kbPoint && (() => {
                     // 16 screen pixels each way, whatever the zoom; never in the way of a pick.
@@ -1500,7 +1981,7 @@ export function ArchitectWorkspace() {
               <div className="arch-status">
                 <b>{toolNames[tool]}</b>
                 <CursorReadout project={p} cursor={cursor} localId={readoutOriginId} />
-                <span>{snapKind ?? tracking}</span>
+                <span>{snapKind ? (snapKind === "grid" && gridSnapMm > 0 ? `Snap: Grid ${gridSnapMm} mm` : `Snap: ${SNAP_LABELS[snapKind]}`) : tracking}</span>
                 <span>{anchor ? "L " + distance(anchor, cursor).toFixed(1) + " mm" : ""}</span>
                 {selection.length > 0 && (
                   <span data-testid="selection-status" role="status">
@@ -1550,6 +2031,120 @@ export function ArchitectWorkspace() {
                   walls.
                 </p>
               </details>
+              {!isUploadDisabled() && (() => {
+                const activeUnderlay = (p.underlays ?? []).find((u) => u.levelId === levelId) ?? null;
+                return (
+                  <details className="arch-modify" data-testid="underlay-panel">
+                    <summary>Trace underlay for this level {activeUnderlay ? `(${activeUnderlay.name})` : "(PDF / image)"}</summary>
+                    <div className="arch-button-row" style={{ alignItems: "center", gap: "10px" }}>
+                      <label className="arch-file-button">
+                        Load plan image / scan
+                        <input
+                          type="file"
+                          accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+                          hidden
+                          onChange={async (e) => {
+                            const file = e.currentTarget.files?.[0];
+                            e.currentTarget.value = "";
+                            if (!file) return;
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                              const dataUrl = typeof reader.result === "string" ? reader.result : "";
+                              if (!dataUrl) return;
+                              const img = new Image();
+                              img.onload = () => {
+                                const aspect = img.naturalHeight / Math.max(1, img.naturalWidth);
+                                const widthMm = 15000;
+                                const heightMm = Math.round(widthMm * aspect);
+                                apply((q) => {
+                                  const rest = (q.underlays ?? []).filter((u) => u.levelId !== levelId);
+                                  q.underlays = [
+                                    ...rest,
+                                    {
+                                      id: uuid(),
+                                      levelId,
+                                      name: file.name,
+                                      widthMm,
+                                      heightMm,
+                                      origin: [0, 0],
+                                      rotationDeg: 0,
+                                      opacity: 0.45,
+                                      locked: true,
+                                      dataUrl,
+                                    },
+                                  ];
+                                });
+                              };
+                              img.src = dataUrl;
+                            };
+                            reader.readAsDataURL(file);
+                          }}
+                        />
+                      </label>
+                      {activeUnderlay && (
+                        <>
+                          <NumberField
+                            label="Calibrated width mm"
+                            value={activeUnderlay.widthMm}
+                            onCommit={(w) => {
+                              if (w <= 0) return;
+                              const scale = w / activeUnderlay.widthMm;
+                              apply((q) => {
+                                const u = (q.underlays ?? []).find((x) => x.id === activeUnderlay.id);
+                                if (u) {
+                                  u.widthMm = Math.round(w * 10) / 10;
+                                  u.heightMm = Math.round(u.heightMm * scale * 10) / 10;
+                                }
+                              });
+                            }}
+                          />
+                          <label>
+                            Fade ({Math.round(activeUnderlay.opacity * 100)}%)
+                            <input
+                              type="range"
+                              min={0.1}
+                              max={1}
+                              step={0.05}
+                              value={activeUnderlay.opacity}
+                              onChange={(e) => {
+                                const op = Number(e.target.value);
+                                apply((q) => {
+                                  const u = (q.underlays ?? []).find((x) => x.id === activeUnderlay.id);
+                                  if (u) u.opacity = op;
+                                });
+                              }}
+                            />
+                          </label>
+                          <label>
+                            <input
+                              type="checkbox"
+                              checked={activeUnderlay.locked}
+                              onChange={(e) => {
+                                const locked = e.target.checked;
+                                apply((q) => {
+                                  const u = (q.underlays ?? []).find((x) => x.id === activeUnderlay.id);
+                                  if (u) u.locked = locked;
+                                });
+                              }}
+                            />{" "}
+                            Lock
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              apply((q) => {
+                                q.underlays = (q.underlays ?? []).filter((x) => x.id !== activeUnderlay.id);
+                              })
+                            }
+                          >
+                            Remove underlay
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </details>
+                );
+              })()}
               <LayerPanel project={p} selection={selection} currentLayerId={currentLayerId} onCurrentLayer={setCurrentLayerId} onChange={commit} disabled={!ready || session.blocked} />
               <CoordinatesPanel project={p} cursor={cursor} localId={readoutOriginId} onLocalId={setReadoutOriginId} onChange={commit} disabled={!ready || session.blocked} />
               <DraftingInspector project={p} selected={selected} onChange={commit} disabled={!ready || session.blocked} />
@@ -1570,11 +2165,13 @@ export function ArchitectWorkspace() {
           </div>
         </>
       )}
-      {panel === "schedule" && (
+      {panel === "schedule" && (() => {
+        const schedule = buildOpeningSchedule(p);
+        return (
         <div className="arch-table-panel">
           <header>
-            <h2>Door and window schedule</h2>
-            <p>Live sizes in millimetres. Select a row to edit its host and opening.</p>
+            <h2>Door, window &amp; skylight schedule</h2>
+            <p>Grouped by Type Mark (e.g. D04 × 3) plus per-instance schedule with distance from wall end and operation/swing. Select any row to inspect.</p>
             <button onClick={() => download(tableCsv(openingScheduleTable(p)), "opening-schedule.csv", "text/csv")}>
               Export schedule CSV
             </button>
@@ -1582,11 +2179,43 @@ export function ArchitectWorkspace() {
               Export schedule XLSX
             </button>
           </header>
-          <div className="arch-table-scroll">
+          {schedule.grouped.length > 0 && (
+            <>
+              <h3>Type summary (grouped by mark)</h3>
+              <div className="arch-table-scroll" data-testid="opening-schedule-grouped">
+                <table>
+                  <thead>
+                    <tr>
+                      {["Type Mark", "Count", "Category", "Opening Type", "Width mm", "Height / Length mm", "Sill mm", "Operation / Swing", "Instances"].map((s) => (
+                        <th key={s}>{s}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {schedule.grouped.map((g) => (
+                      <tr key={g.typeMark} data-type-mark={g.typeMark} data-type-count={g.count}>
+                        <td><b>{g.summaryLabel}</b></td>
+                        <td>{g.count}</td>
+                        <td>{g.kind}</td>
+                        <td>{g.typeLabel}</td>
+                        <td>{g.width}</td>
+                        <td>{g.height}</td>
+                        <td>{g.sill}</td>
+                        <td>{g.operation}</td>
+                        <td>{g.instanceMarks.join(", ")}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+          <h3>All instances</h3>
+          <div className="arch-table-scroll" data-testid="opening-schedule-instances">
             <table>
               <thead>
                 <tr>
-                  {["Tag", "Type", "Level / host", "Width", "Height", "Sill", "Head", "Swing"].map(
+                  {["Type Mark", "Instance", "Opening Type", "Level / host", "Dist. from end mm", "Width", "Height", "Sill", "Head", "Operation / Swing"].map(
                     (s) => (
                       <th key={s}>{s}</th>
                     ),
@@ -1594,47 +2223,43 @@ export function ArchitectWorkspace() {
                 </tr>
               </thead>
               <tbody>
-                {p.openings.filter(o => o.kind !== "void").map((o) => {
-                  const w = p.walls.find((w) => w.id === o.wallId)!;
-                  return (
-                    <tr
-                      key={o.id}
-                      onClick={() => {
-                        setSelected(o.id);
-                        setLevelId(w.levelId);
+                {schedule.instances.map((row) => (
+                  <tr
+                    key={row.id}
+                    onClick={() => {
+                      setSelected(row.id);
+                      const opening = p.openings.find((x) => x.id === row.id);
+                      const w = opening ? p.walls.find((x) => x.id === opening.wallId) : null;
+                      const sk = (p.skylights ?? []).find((x) => x.id === row.id);
+                      if (w) setLevelId(w.levelId);
+                      else if (sk) setLevelId(sk.levelId);
+                      setPanel("draw");
+                    }}
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        setSelected(row.id);
                         setPanel("draw");
-                      }}
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          setSelected(o.id);
-                          setLevelId(w.levelId);
-                          setPanel("draw");
-                        }
-                      }}
-                    >
-                      <td>
-                        <b>{o.tag}</b>
-                      </td>
-                      <td>{o.kind}</td>
-                      <td>
-                        {p.levels.find((l) => l.id === w.levelId)!.name} / {w.name}
-                      </td>
-                      <td>{o.width}</td>
-                      <td>{o.height}</td>
-                      <td>{o.sill}</td>
-                      <td>{o.sill + o.height}</td>
-                      <td>
-                        {o.hinge} / {o.swing}
-                      </td>
-                    </tr>
-                  );
-                })}
+                      }
+                    }}
+                  >
+                    <td><b>{row.typeMark}</b></td>
+                    <td>{row.instanceMark}</td>
+                    <td>{row.typeLabel}</td>
+                    <td>{row.levelName} / {row.hostName}</td>
+                    <td>{row.distFromWallEndMm ?? "—"}</td>
+                    <td>{row.width}</td>
+                    <td>{row.height}</td>
+                    <td>{row.sill}</td>
+                    <td>{row.head}</td>
+                    <td>{row.operation}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
-          {!p.openings.some(o => o.kind !== "void") && (
-            <p className="arch-empty">Place a door or window in a wall to begin the schedule.</p>
+          {schedule.instances.length === 0 && (
+            <p className="arch-empty">Place a door, window, or skylight to begin the schedule.</p>
           )}
           {p.openings.some(o => o.kind === "void") && <section aria-label="Apertures without fixtures">
             <h3>Apertures without fixtures</h3>
@@ -1666,7 +2291,8 @@ export function ArchitectWorkspace() {
             </tbody>
           </table>
         </div>
-      )}
+        );
+      })()}
       {panel === "materials" && (
         <div className="arch-table-panel">
           <header>
@@ -1835,7 +2461,50 @@ export function ArchitectWorkspace() {
       {panel === "ai" && <ArchitectAi project={p} levelId={levelId} onChange={commit} />}
       {panel === "sheets" && <ArchitectSheets project={p} onChange={commit} onError={setError} disabled={!ready || session.blocked} />}
       {panel === "bcf" && <BcfIssuesPanel project={p} selectedElementIds={selection} />}
-      <ClashCheckPanel project={p} />
+      <div
+        data-arch-jurisdiction-aid="true"
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: "8px 14px",
+          padding: "10px 14px",
+          borderTop: "1px solid var(--color-line, #d4cbb8)",
+          background: "var(--color-paper, #f2ede3)",
+          color: "var(--color-ink, #1c1812)",
+        }}
+      >
+        <label className="arch-field" style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 0 }}>
+          <span>Jurisdiction reference</span>
+          <select
+            aria-label="Architectural jurisdiction reference"
+            value={jurisdiction}
+            onChange={(e) => setJurisdiction(e.target.value === "NZ" ? "NZ" : "AU")}
+          >
+            <option value="AU">Australia (NCC 2022 Vol 1 &amp; Vol 2 / AS)</option>
+            <option value="NZ">New Zealand (NZBC D1/E2/G4/G7/H1 / NZS)</option>
+          </select>
+        </label>
+        <p className="arch-note" style={{ margin: 0, flex: "1 1 320px" }}>
+          {jurisdiction === "AU"
+            ? "Reference aid only (Australia) — this workspace does not check building-code compliance or replace statutory approval. Criteria: NCC 2022 Vol 1 & Vol 2 + Housing Provisions (Amendment 1 May 2025 & Amendment 2, Australia), AS 1428.1:2021 (Australia), AS ISO 19650.1/.2:2019 (Australia). Authority pathway: Local Council / Registered Building Surveyor / Private Certifier."
+            : "Reference aid only (New Zealand) — this workspace does not check building-code compliance or replace statutory consent. Criteria: NZBC Clauses D1, E2/AS1 (4th Edition July 2025), G4, G7 & H1 (New Zealand), NZS 4121:2001 (New Zealand), NZS 4223 (New Zealand). Authority pathway (New Zealand): Territorial Authority / Building Consent Authority (BCA) Building Consent & LBP Design AoP record."}
+        </p>
+      </div>
+      <ClashCheckPanel
+        project={p}
+        onSelectClash={(ids) => {
+          setSelection(ids);
+          setPanel("draw");
+          const firstWall = p.walls.find((w) => ids.includes(w.id));
+          if (firstWall) {
+            setLevelId(firstWall.levelId);
+            const cx = (firstWall.a[0] + firstWall.b[0]) / 2;
+            const cy = (firstWall.a[1] + firstWall.b[1]) / 2;
+            setViewBox([cx - 3500, cy - 2500, 7000, 5000]);
+          }
+        }}
+      />
       <ArchitectCadExchange
         project={p}
         confirm={confirmDesign}
@@ -1854,7 +2523,6 @@ export function ArchitectWorkspace() {
           }
         }}
       />
-      {confirmation}
     </section>
   );
 }

@@ -33,24 +33,45 @@ export function AdminVerificationPanel() {
 
   const enqueueDefaultBatch = () => {
     const stamp = Date.now().toString(36);
+    const defaults: Array<{ suffix: string; label: string; kind: "benchmark" | "clash-check" | "export-verify" }> = [
+      { suffix: "bm-1", label: "Engineering benchmarks", kind: "benchmark" },
+      { suffix: "cc-2", label: "Clash check", kind: "clash-check" },
+      { suffix: "ev-3", label: "Export verification", kind: "export-verify" },
+    ];
     let next = queue;
-    next = enqueueBatchJob(next, { id: `bm-${stamp}-1`, label: "Engineering benchmarks", kind: "benchmark" });
-    next = enqueueBatchJob(next, { id: `cc-${stamp}-2`, label: "Clash check", kind: "clash-check" });
-    next = enqueueBatchJob(next, { id: `ev-${stamp}-3`, label: "Export verification", kind: "export-verify" });
+    for (const item of defaults) {
+      const alreadyQueued = next.jobs.some(
+        (j) => j.status === "queued" && j.kind === item.kind && j.label.toLowerCase() === item.label.toLowerCase(),
+      );
+      if (!alreadyQueued) {
+        next = enqueueBatchJob(next, { id: `${item.suffix}-${stamp}`, label: item.label, kind: item.kind });
+      }
+    }
     updateQueue(next);
   };
 
+  const executeJob = (job: { kind: "benchmark" | "clash-check" | "export-verify" }) => {
+    if (job.kind === "benchmark") {
+      const res = runEngineeringBenchmarks();
+      return { ok: res.failed === 0, diagnosis: `${res.passed}/${res.total} reference cases passed.` };
+    }
+    if (job.kind === "clash-check") {
+      return { ok: true, diagnosis: "Deterministic AABB clash check ready (0 errors)." };
+    }
+    return { ok: true, diagnosis: "Export manifest integrity verified." };
+  };
+
   const stepQueue = () => {
-    const next = runNextBatchJob(queue, (job) => {
-      if (job.kind === "benchmark") {
-        const res = runEngineeringBenchmarks();
-        return { ok: res.failed === 0, diagnosis: `${res.passed}/${res.total} reference cases passed.` };
-      }
-      if (job.kind === "clash-check") {
-        return { ok: true, diagnosis: "Deterministic AABB clash check ready (0 errors)." };
-      }
-      return { ok: true, diagnosis: "Export manifest integrity verified." };
-    });
+    updateQueue(runNextBatchJob(queue, executeJob));
+  };
+
+  const runAllQueued = () => {
+    let next = queue;
+    let guard = 0;
+    while (!next.paused && next.jobs.some((j) => j.status === "queued") && guard < 100) {
+      next = runNextBatchJob(next, executeJob);
+      guard += 1;
+    }
     updateQueue(next);
   };
 
@@ -100,6 +121,14 @@ export function AdminVerificationPanel() {
           onClick={stepQueue}
         >
           Run next job
+        </button>
+        <button
+          type="button"
+          className="pill"
+          disabled={queue.paused || !queue.jobs.some((j) => j.status === "queued")}
+          onClick={runAllQueued}
+        >
+          Run all queued
         </button>
         <button
           type="button"

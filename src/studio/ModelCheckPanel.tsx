@@ -19,6 +19,7 @@ type State =
 export function ModelCheckPanel() {
   const projectId = useStudio(s => s.job.id);
   const [state, setState] = useState<State>({ kind: "none" });
+  const [jurisdiction, setJurisdiction] = useState<"AU" | "NZ">("AU");
   const last = useRef<string | null | undefined>(undefined);
   useEffect(() => {
     last.current = undefined;
@@ -41,6 +42,25 @@ export function ModelCheckPanel() {
   return (
     <section className="model-check" aria-label="Design model check">
       <h2>Design model check</h2>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 12px", marginBottom: "8px" }}>
+        <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "13px" }}>
+          Jurisdiction reference
+          <select
+            aria-label="Design check jurisdiction reference"
+            value={jurisdiction}
+            onChange={(e) => setJurisdiction(e.target.value === "NZ" ? "NZ" : "AU")}
+            style={{ minHeight: "36px" }}
+          >
+            <option value="AU">Australia (NCC 2022 / AS)</option>
+            <option value="NZ">New Zealand (NZBC / NZS)</option>
+          </select>
+        </label>
+        <p style={{ margin: 0, fontSize: "12px", color: "var(--color-muted, #6b6256)" }} data-model-check-jurisdiction-aid={jurisdiction}>
+          {jurisdiction === "AU"
+            ? "Reference aid only (Australia) — does not verify building-code compliance or statutory approval: NCC 2022 Vol 1 & Vol 2 (Amendment 1 May 2025 & Amendment 2, Australia), AS 1428.1:2021 (Australia), AS ISO 19650.1/.2:2019 (Australia); Local Council / Registered Building Surveyor / Private Certifier."
+            : "Reference aid only (New Zealand) — does not verify building-code compliance or statutory consent: NZBC Clauses D1, E2/AS1 (4th Edition July 2025), G4, G7 & H1 (New Zealand), NZS 4121:2001 (New Zealand), NZS 4223 (New Zealand); Territorial Authority / BCA Building Consent & LBP Design AoP."}
+        </p>
+      </div>
       {state.kind === "none" && <p>No architectural design is saved for this project yet, so there is nothing to check. Open Design, then Architectural workspace, to draw one.</p>}
       {state.kind === "blocked" && <>
         <p role="alert">The saved design could not be read, so it was not checked. It is preserved.{state.findings.length ? ` ${state.findings.length} problem${state.findings.length === 1 ? "" : "s"} found in the stored design (the loader itself stops at the first):` : ""}</p>

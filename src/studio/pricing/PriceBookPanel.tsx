@@ -26,6 +26,7 @@ import { imperialUnitOf, useUnitSystem } from "../units.ts";
 import { addTypedPricedLine, isTypedRateSupplier, localDate, type TypedRateInput } from "./typedRate.ts";
 import { isModelLink, linkFor, missingTakeoffSentence, staleTakeoffLines, takeoffLineState, unlinkTakeoffLine, updateLineFromTakeoff, withModelWallOffers, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
 import { useSourceModelParts } from "../SourceModelPartsContext.tsx";
+import { isUploadDisabled } from "../demo/engineerDemoMode.ts";
 /** P-06: why a material carries no rate. */
 type NoRateKind = "no-rate" | "quoted-only";
 import { clearBomMapping, setBomMapping, setBomNoRate, materialPriceCoverage, syncBomPricedLines, type BomPricingChange, type BomPricingSource } from "./bomPricing.ts";
@@ -217,7 +218,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
       <button className="pill" disabled={busy} onClick={() => { setSession(readBrowserPriceBooks(jobId)); setReview(null); setNotice("Library reloaded."); }}><RefreshCw size={16} />Reload library</button></header>
     <div className="price-tabs" role="group" aria-label="Price book views">
       <button className="pill" aria-pressed={tab === "library"} onClick={() => setTab("library")}>Library ({value?.books.length ?? 0})</button>
-      <button className="pill" aria-pressed={tab === "import"} onClick={() => setTab("import")}><FileUp size={16} />Import price sheet</button>
+      {!isUploadDisabled() && <button className="pill" aria-pressed={tab === "import"} onClick={() => setTab("import")}><FileUp size={16} />Import price sheet</button>}
       <button className="pill" aria-pressed={tab === "worksheet"} onClick={() => setTab("worksheet")}>Priced worksheet ({value?.worksheet.length ?? 0})</button>
     </div>
     {session?.error && <p className="price-notice" role="alert">{session.error}</p>}
@@ -225,7 +226,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
     {(tab !== "worksheet" || saveState?.kind === "failed") && statusNodes}
     {tab !== "worksheet" && notice && <p className="price-notice" role="status">{notice}</p>}
     {tab !== "worksheet" && savedNote}
-    {tab === "import" && <>
+    {tab === "import" && !isUploadDisabled() && <>
       <div className="price-actions"><button className="pill" disabled={disabled} onClick={() => input.current?.click()}><FileUp size={16} />Choose CSV or Excel workbook</button>
         <button className="pill" onClick={() => download(priceCsvTemplate(), "price-book-template.csv")}><Download size={16} />CSV template</button></div>
       <input ref={input} hidden type="file" accept=".csv,.tsv,.xlsx,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Supplier price file" onChange={e => { void chooseFile(e.target.files?.[0]); e.target.value = ""; }} />

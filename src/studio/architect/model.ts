@@ -121,9 +121,27 @@ const wallSchema = z
     a: point,
     b: point,
     height: positive,
+    /** CR-06: When true, top of wall trims/extends cleanly to any roof plane overhead (trapezoid / gable). */
+    attachTopToRoof: z.boolean().optional(),
     layers: z.array(layerSchema).min(1).max(12),
   })
   .strict();
+const openingTypeEnum = z.enum([
+  "hinged",
+  "double",
+  "sliding",
+  "stacker",
+  "cavity-slider",
+  "bifold",
+  "garage-sectional",
+  "cased-opening",
+  "sliding-window",
+  "awning",
+  "casement",
+  "fixed",
+  "louvre",
+  "bifold-window",
+]);
 const openingSchema = z
   .object({
     ...entity,
@@ -148,12 +166,108 @@ const openingSchema = z
     wallId: id,
     tag: z.string().min(1).max(30),
     kind: z.enum(["door", "window", "void"]),
+    /** CR-07: Specific architectural opening type (sliding, stacker, cavity-slider, bifold, garage-sectional, cased-opening, awning, fixed, louvre, etc.). */
+    openingType: openingTypeEnum.optional(),
+    panelCount: z.number().int().min(0).max(12).optional(),
+    glazed: z.boolean().optional(),
+    /** CR-08: Repeatable type mark (e.g. D04) + unique instance mark (e.g. D04-1). */
+    typeMark: z.string().min(1).max(30).optional(),
+    instanceMark: z.string().min(1).max(40).optional(),
     offset: n,
     width: positive,
     height: positive,
     sill: z.number().finite().nonnegative().max(1e6),
     hinge: z.enum(["left", "right"]),
     swing: z.enum(["in", "out"]),
+  })
+  .strict();
+const skylightSchema = z
+  .object({
+    ...entity,
+    lifecycle,
+    levelId: id,
+    roofId: id.optional(),
+    tag: z.string().min(1).max(30),
+    typeMark: z.string().min(1).max(30).optional(),
+    kind: z.enum(["skylight-pitched", "skylight-flat", "roof-window", "sunroof-louvre"]),
+    center: point,
+    width: positive,
+    length: positive,
+    angleDeg: n.optional(),
+    operable: z.boolean().optional(),
+  })
+  .strict();
+const stairSchema = z
+  .object({
+    ...entity,
+    lifecycle,
+    levelId: id,
+    toLevelId: id.optional(),
+    name: z.string().min(1).max(120),
+    layout: z.enum(["straight", "L", "U"]),
+    origin: point,
+    width: positive,
+    length: positive,
+    riseMm: positive,
+    goingMm: positive.optional(),
+    riserCount: z.number().int().min(2).max(60).optional(),
+    angleDeg: n.optional(),
+    cutUpperSlab: z.boolean().optional(),
+  })
+  .strict();
+const columnSchema = z
+  .object({
+    ...entity,
+    lifecycle,
+    levelId: id,
+    name: z.string().min(1).max(120),
+    center: point,
+    shape: z.enum(["square", "round", "steel-shs", "steel-uc"]),
+    widthMm: positive,
+    depthMm: positive,
+    heightMm: positive,
+    material: z.string().max(100),
+  })
+  .strict();
+const beamSchema = z
+  .object({
+    ...entity,
+    lifecycle,
+    levelId: id,
+    name: z.string().min(1).max(120),
+    a: point,
+    b: point,
+    elevationMm: n,
+    widthMm: positive,
+    depthMm: positive,
+    material: z.string().max(100),
+  })
+  .strict();
+const balustradeSchema = z
+  .object({
+    ...entity,
+    lifecycle,
+    levelId: id,
+    name: z.string().min(1).max(120),
+    a: point,
+    b: point,
+    heightMm: positive,
+    style: z.enum(["glass", "baluster", "wire", "solid"]),
+    offsetMm: n.optional(),
+  })
+  .strict();
+const underlaySchema = z
+  .object({
+    id,
+    levelId: id,
+    name: z.string().min(1).max(240),
+    widthMm: positive,
+    heightMm: positive,
+    origin: point,
+    rotationDeg: n,
+    opacity: z.number().finite().min(0.05).max(1),
+    locked: z.boolean(),
+    dataUrl: z.string().max(12_000_000).optional(),
   })
   .strict();
 const boundarySchema = {
@@ -188,10 +302,26 @@ const schema = z
             thickness: positive,
             offset: n,
             material: z.string().max(100),
+            /** CR-11: Slab / floor / deck type + edge thickening & decking board specs for m² + lm takeoffs. */
+            slabType: z.enum(["concrete", "timber-floor", "timber-deck", "paving", "pool"]).optional(),
+            edgeThickeningMm: z.number().finite().nonnegative().max(2000).optional(),
+            deckBoardWidthMm: positive.max(500).optional(),
+            deckBoardThicknessMm: positive.max(200).optional(),
+            deckBoardGapMm: z.number().finite().nonnegative().max(50).optional(),
+            joistDirectionDeg: z.number().finite().min(0).max(360).optional(),
           })
           .strict(),
       )
       .max(300),
+    /** CR-07: Roof-hosted skylights, roof windows & operable louvred sunroofs. Optional so older projects remain valid. */
+    skylights: z.array(skylightSchema).max(500).optional(),
+    /** CR-10: Structure & circulation objects (stairs with upper-slab void cutouts, columns/posts, beams, balustrades). */
+    stairs: z.array(stairSchema).max(200).optional(),
+    columns: z.array(columnSchema).max(1000).optional(),
+    beams: z.array(beamSchema).max(1000).optional(),
+    balustrades: z.array(balustradeSchema).max(1000).optional(),
+    /** CR-09: Per-level trace plan underlays (calibrated, lockable, fadable). */
+    underlays: z.array(underlaySchema).max(100).optional(),
     roofs: z
       .array(
         z
@@ -305,6 +435,12 @@ export type Opening = ArchitectProject["openings"][number];
 export type Layer = z.infer<typeof layerSchema>;
 export type Roof = ArchitectProject["roofs"][number];
 export type Slab = ArchitectProject["slabs"][number];
+export type Skylight = NonNullable<ArchitectProject["skylights"]>[number];
+export type Stair = NonNullable<ArchitectProject["stairs"]>[number];
+export type Column = NonNullable<ArchitectProject["columns"]>[number];
+export type Beam = NonNullable<ArchitectProject["beams"]>[number];
+export type Balustrade = NonNullable<ArchitectProject["balustrades"]>[number];
+export type LevelUnderlay = NonNullable<ArchitectProject["underlays"]>[number];
 export const uuid = () => crypto.randomUUID();
 export const distance = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 export const cross = (a: Point, b: Point) => a[0] * b[1] - a[1] * b[0];
@@ -406,16 +542,29 @@ export function validateProject(value: unknown): ArchitectProject {
   }
   for (const line of p.lines)
     if (distance(line.a, line.b) < 1) throw Error("A line must be at least 1 mm long.");
-  const tags = new Set<string>();
+  // CR-08: Multiple openings may share a repeatable type mark (e.g. D04 × 3, W01 × 3); unique entity `id` still enforced above.
   for (const o of p.openings) {
     const w = p.walls.find((w) => w.id === o.wallId);
     if (!w) throw Error("Opening has no host wall.");
-    if (
-      o.offset - o.width / 2 < -0.001 ||
-      o.offset + o.width / 2 > distance(w.a, w.b) + 0.001 ||
-      o.sill + o.height > w.height + 0.001
-    )
-      throw Error("Opening must fit within its host wall.");
+    const wallLen = distance(w.a, w.b);
+    const r1 = (n: number) => Math.round(n * 10) / 10;
+    if (o.sill + o.height > w.height + 0.001) {
+      const maxSill = Math.max(0, r1(w.height - o.height));
+      const maxHeight = Math.max(0, r1(w.height - o.sill));
+      throw Error(
+        `Opening "${o.tag}" does not fit within host wall "${w.name}": sill (${r1(o.sill)} mm) + height (${r1(o.height)} mm) = ${r1(o.sill + o.height)} mm exceeds wall height (${r1(w.height)} mm). Allowed sill range: 0–${maxSill} mm (or max opening height: ${maxHeight} mm).`,
+      );
+    }
+    if (o.width > wallLen + 0.001) {
+      throw Error(
+        `Opening "${o.tag}" does not fit within host wall "${w.name}": width (${r1(o.width)} mm) exceeds wall length (${r1(wallLen)} mm). Maximum allowed width is ${r1(wallLen)} mm.`,
+      );
+    }
+    if (o.offset - o.width / 2 < -0.001 || o.offset + o.width / 2 > wallLen + 0.001) {
+      throw Error(
+        `Opening "${o.tag}" does not fit within host wall "${w.name}": centre offset (${r1(o.offset)} mm) extends past the wall end (wall length ${r1(wallLen)} mm). Allowed offset range: ${r1(o.width / 2)}–${r1(wallLen - o.width / 2)} mm.`,
+      );
+    }
     if (o.kind === "door" && o.sill !== 0) throw Error("Door sill must be zero.");
     if (o.demolitionDisposition && (o.lifecycle?.status !== "demolished" || o.kind === "void"))
       throw Error("Retain-void disposition requires a demolished door or window.");
@@ -429,8 +578,6 @@ export function validateProject(value: unknown): ArchitectProject {
       )
         throw Error("Partial infill remaining void must fit within the opening.");
     }
-    if (tags.has(o.tag.toLowerCase())) throw Error("Door/window tags must be unique.");
-    tags.add(o.tag.toLowerCase());
     for (const other of p.openings)
       if (
         other.id < o.id &&
@@ -556,7 +703,7 @@ export function emptyProject(projectId: string): ArchitectProject {
     schema: "xray.architect/v1",
     id: projectId,
     revision: 1,
-    name: "Untitled architectural design",
+    name: "Untitled project",
     address: "",
     designRevision: "A",
     units: "mm",
@@ -638,7 +785,7 @@ export function revise(previous: ArchitectProject, draft: ArchitectProject, opti
           : old.revision + 1
         : 1;
     }
-  for (const key of ["polylines", "splines", "blockInstances", "blockDefinitions", "parameters", "constraints", "placedNotes"] as const)
+  for (const key of ["polylines", "splines", "blockInstances", "blockDefinitions", "parameters", "constraints", "placedNotes", "skylights", "stairs", "columns", "beams", "balustrades"] as const)
     for (const e of (p[key] ?? []) as { id: string; revision: number }[]) {
       const old = (previous[key] as { id: string; revision: number }[] | undefined)?.find((o) => o.id === e.id);
       e.revision = old ? (JSON.stringify({ ...old, revision: 0 }) === JSON.stringify({ ...e, revision: 0 }) ? old.revision : old.revision + 1) : 1;
@@ -657,6 +804,12 @@ export function removeEntity(p: ArchitectProject, id: string) {
   if (q.placedNotes) q.placedNotes = q.placedNotes.filter((e) => e.id !== id);
   if (q.splines) q.splines = q.splines.filter((e) => e.id !== id);
   if (q.blockInstances) q.blockInstances = q.blockInstances.filter((e) => e.id !== id);
+  if (q.skylights) q.skylights = q.skylights.filter((e) => e.id !== id && e.roofId !== id);
+  if (q.stairs) q.stairs = q.stairs.filter((e) => e.id !== id);
+  if (q.columns) q.columns = q.columns.filter((e) => e.id !== id);
+  if (q.beams) q.beams = q.beams.filter((e) => e.id !== id);
+  if (q.balustrades) q.balustrades = q.balustrades.filter((e) => e.id !== id);
+  if (q.underlays) q.underlays = q.underlays.filter((e) => e.id !== id);
   withoutConstraintsOn(q, new Set([id]));
   return revise(p, q);
 }

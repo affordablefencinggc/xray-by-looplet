@@ -1090,12 +1090,60 @@ async function runDesktopSuite(browser, report) {
     const kpiPitch30 = await readRailKpis();
     assert(kpiPitch30.trueSlopeM2 > kpi900.trueSlopeM2, `Raising main pitch 22.5->30 did not increase True Slope Area (${kpi900.trueSlopeM2} -> ${kpiPitch30.trueSlopeM2})`);
 
+    // Warm Studio check on RoofAssemblyDetailSvg (no cool slate #f1f5f9 / #334155)
+    const detailPalette = await detailSvg.evaluate((el) => {
+      const html = el.innerHTML.toLowerCase();
+      const bg = getComputedStyle(el).backgroundColor;
+      return { html, bg };
+    });
+    assert(
+      !/#f1f5f9|#334155/i.test(detailPalette.html) &&
+        detailPalette.bg !== "rgb(241, 245, 249)" &&
+        detailPalette.bg !== "rgb(51, 65, 85)",
+      `RoofAssemblyDetailSvg uses non-Warm-Studio slate colours: bg=${detailPalette.bg}`
+    );
+
+    // Verify AU Jev Standards Gate has 5/5 passing clauses
+    const gateCard = engStudio.locator('[data-jev-law-gate="true"]');
+    await gateCard.waitFor({ state: "visible", timeout: 10_000 });
+    assert((await gateCard.getAttribute("data-jev-jurisdiction")) === "AU", "Expected initial Roofs gate jurisdiction AU");
+    assert((await gateCard.getAttribute("data-jev-verdict")) === "pass", "Expected AU Roofs gate verdict pass");
+    const auPassCount = await gateCard.locator('[data-law-status="pass"]').count();
+    assert(auPassCount === 5, `Expected AU roofs passCount === 5, got ${auPassCount}`);
+
+    // Switch Jurisdiction to NZ and verify NZBC E2/AS1 / NZS 3604:2011 and zero NCC text in NZ mode
+    const jToggle = engStudio.locator('[data-engineering-jurisdiction-toggle="true"]');
+    await jToggle.locator('button[data-jurisdiction-option="NZ"]').click();
+    await page.waitForTimeout(250);
+    assert(
+      (await detailSvg.getAttribute("data-roof-detail-jurisdiction")) === "NZ",
+      "RoofAssemblyDetailSvg did not switch to NZ"
+    );
+    assert(
+      (await gateCard.getAttribute("data-jev-jurisdiction")) === "NZ",
+      "JevStandardsGateCard did not switch to NZ"
+    );
+    const nzMainText = await engStudio.locator(".engineering-studio-main").innerText();
+    const nzRailText = await engStudio.locator("aside.engineering-studio-rail").innerText();
+    assert(/NZBC E2\/AS1/i.test(nzMainText) && /NZS 3604:2011/i.test(nzMainText),
+      `Expected NZBC E2/AS1 and NZS 3604:2011 in NZ Roofs view, got: ${nzMainText.slice(0, 400)}`);
+    assert(!/\bNCC\b/i.test(nzMainText) && !/\bNCC\b/i.test(nzRailText),
+      `Found unexpected NCC reference in NZ Roofs mode`);
+
+    // Switch back to AU
+    await jToggle.locator('button[data-jurisdiction-option="AU"]').click();
+    await page.waitForTimeout(200);
+    assert((await detailSvg.getAttribute("data-roof-detail-jurisdiction")) === "AU", "Failed to restore AU Roofs detail");
+
     await recordOverflow("visualise-engineering-3d-roofs");
     return {
       kpi900,
       kpi600,
       kpiPitch30,
       speedbraceToggled,
+      auPassCount,
+      nzJurisdictionVerified: true,
+      warmStudioDetailVerified: true,
       presetsTested: ["unequal-valley", "standard-hip", "pyramid-hip"],
       modesTested: ["framing", "solid", "wireframe", "exploded"],
     };
@@ -1152,10 +1200,29 @@ async function runDesktopSuite(browser, report) {
     assert(failData.deterministic?.deterministicVerdict === "fail" && failData.deterministic.failCount >= 3,
       `Expected non-compliant roof to fail >=3 AU clauses, got: ${JSON.stringify(failData.deterministic)}`);
 
+    // Also verify NZ jurisdiction via /api/jev-standards-review
+    const nzResp = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...compliantPayload,
+        jurisdiction: "NZ",
+      }),
+    });
+    const nzData = await nzResp.json();
+    assert(
+      nzData.ok === true &&
+        nzData.deterministic?.jurisdiction === "NZ" &&
+        nzData.deterministic?.deterministicVerdict === "pass" &&
+        nzData.deterministic?.passCount >= 4,
+      `Expected compliant NZ roof law check to pass, got: ${JSON.stringify(nzData.deterministic)}`
+    );
+
     return {
       routeRegisteredInRunningServer: true,
       compliantVerdict: passData.deterministic.deterministicVerdict,
       compliantPassCount: passData.deterministic.passCount,
+      nzPassCount: nzData.deterministic.passCount,
       nonCompliantFailCount: failData.deterministic.failCount,
     };
   });

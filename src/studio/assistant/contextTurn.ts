@@ -222,3 +222,16 @@ export function assembleTurn(input: AssembleInput): AssembledTurn {
   const base = upsertPinnedPair(input.base, { user, model: pair.model });
   return { contents: [...base, input.today], pinned: true, base, droppedCallIds: droppedCallIdCount(callIds) };
 }
+
+/**
+ * If a turn failed before the provider returned any response (e.g. HTTP 402 billing/quota refusal,
+ * HTTP 401/403 auth error, or dropped connection), roll back the unsent prompt from `contents` so
+ * failed turns never inflate the context window or footer token counter.
+ */
+export function rollbackFailedTurnContents(
+  initialContents: AssistantContent[],
+  currentContents: AssistantContent[],
+  providerResponded: boolean,
+): AssistantContent[] {
+  return providerResponded ? currentContents : initialContents;
+}

@@ -1,14 +1,28 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import {
-  AUSTRALIAN_LAW_CLAUSES,
   evaluateDisciplineLawChecks,
+  getLawClauses,
   type EngineeringLawAuditInput,
+  type JurisdictionCode,
 } from "../studio/engineering/standardsLawPack";
+
+const jurisdictionField = z.enum(["AU", "NZ"]).default("AU");
 
 const inputSchema = z.discriminatedUnion("discipline", [
   z.object({
+    discipline: z.literal("highrise"),
+    jurisdiction: jurisdictionField,
+    storeys: z.number().int(),
+    effectiveHeightM: z.number().finite(),
+    hasSprinklers: z.boolean(),
+    hasDualFireStairs: z.boolean(),
+    spandrelMm: z.number().finite(),
+    driftDenominator: z.number().finite(),
+  }),
+  z.object({
     discipline: z.literal("roofs"),
+    jurisdiction: jurisdictionField,
     battenProfile: z.enum(["bluescope-tophat-40mm", "timber-batten"]),
     battenSpacingMm: z.number().finite(),
     eavesOverhangMm: z.number().finite(),
@@ -24,6 +38,7 @@ const inputSchema = z.discriminatedUnion("discipline", [
   }),
   z.object({
     discipline: z.literal("structural"),
+    jurisdiction: jurisdictionField,
     axialLoadKn: z.number().finite(),
     eulerCriticalLoadKn: z.number().finite(),
     amplificationFactorB2: z.number().finite(),
@@ -32,6 +47,7 @@ const inputSchema = z.discriminatedUnion("discipline", [
   }),
   z.object({
     discipline: z.literal("geospatial"),
+    jurisdiction: jurisdictionField,
     controlResidualMm: z.number().finite(),
     tinTriangleCount: z.number().int(),
     lidarPointCount: z.number().int(),
@@ -39,6 +55,7 @@ const inputSchema = z.discriminatedUnion("discipline", [
   }),
   z.object({
     discipline: z.literal("civil"),
+    jurisdiction: jurisdictionField,
     retainedHeightM: z.number().finite(),
     earthFaceCoverMm: z.number().finite(),
     hasGeotextileWrap: z.boolean(),
@@ -47,6 +64,7 @@ const inputSchema = z.discriminatedUnion("discipline", [
   }),
   z.object({
     discipline: z.literal("corridor"),
+    jurisdiction: jurisdictionField,
     crossfallPct: z.number().finite(),
     roadWidthM: z.number().finite(),
     sweptWidthM: z.number().finite(),
@@ -54,9 +72,19 @@ const inputSchema = z.discriminatedUnion("discipline", [
   }),
   z.object({
     discipline: z.literal("cam"),
+    jurisdiction: jurisdictionField,
     collisionCount: z.number().int(),
     plateThicknessMm: z.number().finite(),
     toleranceMm: z.number().finite(),
+  }),
+  z.object({
+    discipline: z.literal("commercial"),
+    jurisdiction: jurisdictionField,
+    activeModule: z.enum(["J", "W", "O"]).optional(),
+    cpi: z.number().finite().optional(),
+    spi: z.number().finite().optional(),
+    moduleDExcluded: z.boolean().optional(),
+    cobieAssetCount: z.number().int().nonnegative().optional(),
   }),
 ]);
 
@@ -68,20 +96,23 @@ export const Route = createFileRoute("/api/jev-standards-review")({
           return new Response("Cross-site request refused.", { status: 403 });
         }
 
-        let body: EngineeringLawAuditInput;
+        let body: EngineeringLawAuditInput & { jurisdiction: JurisdictionCode };
         try {
           body = inputSchema.parse(await request.json());
         } catch (err) {
           return Response.json(
-            { error: "Invalid engineering review payload.", detail: err instanceof Error ? err.message : String(err) },
+            {
+              error: "Invalid engineering review payload.",
+              detail: err instanceof Error ? err.message : String(err),
+            },
             { status: 400 },
           );
         }
 
+        const jurisdiction: JurisdictionCode = body.jurisdiction ?? "AU";
+        const isNz = jurisdiction === "NZ";
         const deterministic = evaluateDisciplineLawChecks(body);
-        const applicableClauses = AUSTRALIAN_LAW_CLAUSES.filter(
-          (c) => c.discipline === body.discipline,
-        );
+        const applicableClauses = getLawClauses(body.discipline, jurisdiction);
 
         // Check local downloaded standards library count if present on workstation
         let localDownloadedPdfCount = 0;
@@ -99,25 +130,29 @@ export const Route = createFileRoute("/api/jev-standards-review")({
             {
               ok: true,
               mode: "deterministic-law-pack",
+              jurisdiction,
               checkedAt: new Date().toISOString(),
               localDownloadedPdfCount,
               bundledClauseCount: applicableClauses.length,
               deterministic,
               jev: null,
-              statusNote:
-                "Deterministic Australian Law Pack checks completed. Configure TYPESAFE_API_KEY on the server to enable live TypeSafe Jev System One probability sign-off.",
+              statusNote: isNz
+                ? "Deterministic New Zealand Law Pack checks completed (reference aid only — not a substitute for CPEng PS1-PS4 or BCA consent sign-off). Configure TYPESAFE_API_KEY on the server to enable live TypeSafe Jev System One review."
+                : "Deterministic Australian Law Pack checks completed (reference aid only — not a substitute for RPEQ or licensed certifier sign-off). Configure TYPESAFE_API_KEY on the server to enable live TypeSafe Jev System One review.",
             },
             { headers: { "Cache-Control": "no-store" } },
           );
         }
 
-        // Live TypeSafe Jev System One judgment over structured design state + exact AU clauses
+        // Live TypeSafe Jev System One judgment over structured design state + jurisdiction-specific clauses
         const jevEndpoint =
           process.env.TYPESAFE_API_URL?.trim() || "https://api.typesafe.ai/v1/systemone";
         const jevPayload = {
           model: "jev-latest",
           state: {
-            jurisdiction: "Australia (NCC 2022 / AS-NZS)",
+            jurisdiction: isNz
+              ? "New Zealand (NZBC / NZS / AS-NZS)"
+              : "Australia (NCC 2022 / AS-NZS)",
             designParameters: body,
             deterministicChecks: deterministic.checks,
             citedClauses: applicableClauses,
@@ -128,12 +163,14 @@ export const Route = createFileRoute("/api/jev-standards-review")({
               instructions:
                 "Based strictly on `designParameters`, `deterministicChecks`, and `citedClauses`, choose the appropriate engineering sign-off gate.",
               criteria: {
-                approve_for_peer_review:
-                  "All deterministic reference checks pass and load paths/tolerances match cited AU clauses; ready for licensed peer sign-off.",
+                approve_for_peer_review: isNz
+                  ? "All deterministic reference checks pass and load paths/tolerances align with cited NZ clauses; ready for CPEng PS1-PS4 / LBP / BCA peer review."
+                  : "All deterministic reference checks pass and load paths/tolerances align with cited AU clauses; ready for licensed peer sign-off.",
                 hold_for_remediation:
                   "One or more mandatory structural, bracing, tie-down, fastener, or clearance checks failed and must be corrected before issue.",
-                escalate_to_rpeq:
-                  "No hard failures, but height/stability/site conditions trigger mandatory site-specific RPEQ/CPEng structural or geotechnical engineering.",
+                escalate_to_rpeq: isNz
+                  ? "No hard failures, but height/stability/site conditions trigger mandatory site-specific CPEng Producer Statement (PS1-PS4) or BCA engineering review."
+                  : "No hard failures, but height/stability/site conditions trigger mandatory site-specific RPEQ/CPEng structural or geotechnical engineering.",
               },
             },
             load_path_and_bracing_complete: {
@@ -143,8 +180,9 @@ export const Route = createFileRoute("/api/jev-standards-review")({
             },
             requires_site_specific_rpeq: {
               type: "noul",
-              instructions:
-                "Does this design trigger site-specific RPEQ/CPEng or licensed certifier engineering sign-off under the cited Australian clauses?",
+              instructions: isNz
+                ? "Does this design trigger site-specific CPEng Producer Statement (PS1-PS4) or BCA consent engineering sign-off under the cited New Zealand clauses?"
+                : "Does this design trigger site-specific RPEQ/CPEng or licensed certifier engineering sign-off under the cited Australian clauses?",
             },
           },
         };
@@ -167,12 +205,15 @@ export const Route = createFileRoute("/api/jev-standards-review")({
             {
               ok: true,
               mode: "jev-system-one-live",
+              jurisdiction,
               checkedAt: new Date().toISOString(),
               localDownloadedPdfCount,
               bundledClauseCount: applicableClauses.length,
               deterministic,
               jev: jevJson,
-              statusNote: "Verified against Australian Law Pack and live TypeSafe Jev System One.",
+              statusNote: isNz
+                ? "Checked against New Zealand Law Pack and live TypeSafe Jev System One (not a substitute for CPEng PS1-PS4 or BCA consent sign-off)."
+                : "Checked against Australian Law Pack and live TypeSafe Jev System One (not a substitute for RPEQ or licensed certifier sign-off).",
             },
             { headers: { "Cache-Control": "no-store" } },
           );
@@ -181,6 +222,7 @@ export const Route = createFileRoute("/api/jev-standards-review")({
             {
               ok: true,
               mode: "deterministic-fallback",
+              jurisdiction,
               checkedAt: new Date().toISOString(),
               localDownloadedPdfCount,
               bundledClauseCount: applicableClauses.length,

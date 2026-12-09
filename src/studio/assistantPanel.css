@@ -2,13 +2,13 @@
 @media (pointer: coarse) { :root { --workspace-bottom-bar-height: 45px; } }
 .workspace-rails,
 .live-assistant {
-  --assistant-bg: #e2e6eb;
-  --assistant-paper: #ffffff;
-  --assistant-edge: #a7afb8;
-  --assistant-ink: #28303a;
-  --assistant-muted: #566170;
-  --assistant-line: #e1e5eb;
-  --assistant-soft: #edf0f4;
+  --assistant-bg: #ebe4d4;
+  --assistant-paper: #faf8f3;
+  --assistant-edge: #aea493;
+  --assistant-ink: #1c1812;
+  --assistant-muted: #6b6256;
+  --assistant-line: #d4cbb8;
+  --assistant-soft: #f3ece0;
   --assistant-pill-height: 28px;
   --assistant-pill-font-size: 11px;
   --assistant-pill-padding: 10px;
@@ -38,7 +38,7 @@
 }
 .live-assistant button:focus-visible,
 .live-assistant select:focus-visible {
-  outline: 2px solid #758dab;
+  outline: 2px solid var(--color-action, #075985);
   outline-offset: 2px;
 }
 .live-assistant-launcher {
@@ -52,7 +52,7 @@
   border-radius: 24px;
   background: linear-gradient(180deg, var(--assistant-paper), var(--assistant-bg));
   color: var(--assistant-ink);
-  box-shadow: 0 4px 14px #14203624;
+  box-shadow: 0 4px 14px rgb(28 24 18 / 14%);
 }
 .live-assistant-launcher strong {
   font-size: 11px;
@@ -71,10 +71,10 @@
   display: flex;
   flex-direction: column;
   margin-bottom: 8px;
-  border: 1px solid #b9c2ce;
+  border: 1px solid var(--assistant-edge);
   border-radius: 16px;
   background: var(--assistant-paper);
-  box-shadow: 0 12px 36px #12203530;
+  box-shadow: 0 12px 36px rgb(28 24 18 / 18%);
   overscroll-behavior: contain;
   min-height: 0;
 }
@@ -174,7 +174,7 @@
   color: inherit;
 }
 .live-assistant-icon:hover {
-  background: #8997ac20;
+  background: rgb(28 24 18 / 8%);
 }
 /* SC-18 corner pinch: four 44 px hit boxes (panelCorners.ts) positioned inline by LiveAssistant.
    They sit above the header/body/footer chrome but below the composer form (z-index 6), so the
@@ -199,7 +199,7 @@
   position: absolute;
   width: 11px;
   height: 11px;
-  border: 2px solid #6f8199;
+  border: 2px solid var(--assistant-muted);
   opacity: 0;
   transition: opacity 0.12s;
   pointer-events: none;
@@ -257,7 +257,7 @@
   flex: 1;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #cbd1da transparent;
+  scrollbar-color: var(--assistant-edge) transparent;
 }
 .live-assistant-context {
   display: flex;
@@ -307,9 +307,9 @@
   display: none;
 }
 .assistant-chat-entry.is-tool {
-  border-left: 2px solid #c3ccd8;
+  border-left: 2px solid var(--assistant-edge);
   padding: 2px 8px;
-  color: #586679;
+  color: var(--assistant-muted);
   font-size: 11px;
 }
 .assistant-chat-entry p {
@@ -349,13 +349,13 @@
 .assistant-sources a {
   display: inline-block;
   min-height: 36px;
-  color: #345479;
+  color: var(--color-action, #075985);
 }
 .assistant-chat-error {
   font-size: 12px;
   line-height: 1.6;
-  color: #923a37;
-  background: #f7e9e6;
+  color: var(--color-danger, #8f352f);
+  background: #f7dcd8;
   padding: 9px;
   border-radius: 8px;
   overflow-wrap: anywhere;
@@ -376,7 +376,7 @@
   flex-direction: column;
   flex-shrink: 0;
   min-width: 0;
-  border-top: 1px solid var(--assistant-line, #c9ced5);
+  border-top: 1px solid var(--assistant-line, #d4cbb8);
   border-radius: 0 0 15px 15px;
   background: linear-gradient(145deg, var(--assistant-paper), var(--assistant-bg));
 }
@@ -395,13 +395,13 @@
   flex-shrink: 0;
   margin: 8px 10px 0;
   padding: 10px 8px 3px;
-  border: 1px solid #d4dbe4;
+  border: 1px solid var(--assistant-line);
   border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 2px 5px #14203606;
+  background: var(--color-card, #ffffff);
+  box-shadow: 0 2px 5px rgb(28 24 18 / 4%);
 }
 .live-assistant-composer:focus-within {
-  border-color: #9caabd;
+  border-color: var(--assistant-edge);
 }
 /* U-05: with the message box focused from the keyboard, the pale border change alone was hard to
    see (about 2.3:1 on white). The frame takes the same dark ring as the launcher. */
@@ -424,7 +424,7 @@
   outline: none;
 }
 .live-assistant textarea::placeholder {
-  color: #85909e;
+  color: var(--assistant-muted);
 }
 .live-assistant-compose-footer {
   display: flex;
@@ -450,21 +450,21 @@
   width: 29px;
   height: 29px;
   border-radius: 50%;
-  background: #edf0f4;
+  background: var(--assistant-soft);
 }
 .assistant-composer-button:hover > span {
-  background: #dce3ec;
+  background: var(--assistant-line);
 }
 .assistant-send > span {
   background: var(--assistant-ink);
-  color: #fff;
+  color: var(--assistant-paper);
 }
 .assistant-send:hover > span {
-  background: #35465e;
+  background: var(--color-navy, #26221c);
 }
 .assistant-composer-button:disabled > span {
-  background: #d3d9e1;
-  color: #8a94a1;
+  background: var(--assistant-bg);
+  color: var(--assistant-muted);
 }
 .assistant-composer-hint {
   font-size: 9px;
@@ -515,8 +515,8 @@
   padding: 5px;
   border: 1px solid var(--assistant-line);
   border-radius: 13px;
-  background: #fff;
-  box-shadow: 0 8px 25px #17243a24;
+  background: var(--color-card, #ffffff);
+  box-shadow: 0 8px 25px rgb(28 24 18 / 14%);
 }
 .assistant-add-menu button {
   display: flex;
@@ -765,8 +765,8 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  background: #f8f9fbf5;
-  border: 2px dashed #7d91aa;
+  background: rgb(250 248 243 / 96%);
+  border: 2px dashed var(--assistant-edge);
   border-radius: 10px;
   pointer-events: none;
   font-size: 13px;
@@ -862,7 +862,7 @@
   border-radius: 0;
   border-left: 0;
   border-right: 0;
-  box-shadow: 0 -2px 10px #14203618;
+  box-shadow: 0 -2px 10px rgb(28 24 18 / 10%);
 }
 /* [SC-19 rail seam] begin: the launcher rule above drops both side borders, which is right for the
    edge-to-edge phone layout but leaves the docked rail with no seam against the workspace. It is
@@ -870,7 +870,7 @@
    rather than inside that block, where it would lose the cascade. */
 @media (min-width: 941px) {
   .live-assistant:not(.is-open) .live-assistant-launcher {
-    border-left: 1px solid var(--color-line, #45484c);
+    border-left: 1px solid var(--color-line, #d4cbb8);
   }
 }
 /* [SC-19 rail seam] end */
@@ -945,7 +945,7 @@
 .assistant-monkey label { flex: 1; min-width: 0; }
 .assistant-monkey input { width: 100%; }
 .live-assistant .assistant-monkey button { min-height: 28px; padding: 4px 8px; font-size: 12px; }
-.live-assistant .assistant-command-suggestions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; padding: 6px 8px; background: #e6e8eb; border: 1px solid #c2c7cd; border-radius: var(--radius-pill, 6px); color: #3b4a58; }
+.live-assistant .assistant-command-suggestions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; padding: 6px 8px; background: var(--assistant-soft); border: 1px solid var(--assistant-line); border-radius: var(--radius-pill, 6px); color: var(--assistant-ink); }
 .live-assistant .assistant-command-suggestions > small { font-size: 11px; }
-.live-assistant .assistant-command-suggestions button { display: inline-flex; gap: 6px; align-items: center; padding: 4px 8px; min-height: 28px; background: #f3f5f8; border: 1px solid #cfd7df; border-radius: var(--radius-pill, 6px); color: #3b4a58; font-size: 11px; box-shadow: none; }
-.live-assistant .assistant-command-suggestions button:focus-visible { outline: 2px solid #176da3; outline-offset: 2px; }
+.live-assistant .assistant-command-suggestions button { display: inline-flex; gap: 6px; align-items: center; padding: 4px 8px; min-height: 28px; background: var(--assistant-paper); border: 1px solid var(--assistant-line); border-radius: var(--radius-pill, 6px); color: var(--assistant-ink); font-size: 11px; box-shadow: none; }
+.live-assistant .assistant-command-suggestions button:focus-visible { outline: 2px solid var(--color-action, #075985); outline-offset: 2px; }

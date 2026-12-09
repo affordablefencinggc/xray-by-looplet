@@ -41,7 +41,7 @@ export function minimaxAiStatus(env: Environment = process.env) {
     configured,
     available: configured && env.XRAY_AI_WEB_ENABLED === "true",
     message: !configured
-      ? "MiniMax is not configured. Set MINIMAX_API_KEY and a valid MINIMAX_MODEL."
+      ? "MiniMax is not configured on this workspace. Switch the assistant provider to Gemini, or ask your workspace administrator to enable MiniMax."
       : env.XRAY_AI_WEB_ENABLED !== "true"
         ? "The operator has disabled web assistant access."
         : "MiniMax is configured. A request is sent only when you submit a message; configuration does not verify credentials.",

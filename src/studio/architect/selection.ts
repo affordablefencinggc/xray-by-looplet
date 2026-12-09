@@ -91,6 +91,16 @@ export function entityLabel(p: ArchitectProject, id: string): string {
   if ((p.freeDimensions ?? []).some((d) => d.id === id)) return "Free dimension";
   const placed = (p.placedNotes ?? []).find((e) => e.id === id);
   if (placed) return "Note " + noteTitle(placed);
+  const skylight = (p.skylights ?? []).find((e) => e.id === id);
+  if (skylight) return "Skylight " + skylight.tag;
+  const stair = (p.stairs ?? []).find((e) => e.id === id);
+  if (stair) return stair.name;
+  const col = (p.columns ?? []).find((e) => e.id === id);
+  if (col) return col.name;
+  const beam = (p.beams ?? []).find((e) => e.id === id);
+  if (beam) return beam.name;
+  const bal = (p.balustrades ?? []).find((e) => e.id === id);
+  if (bal) return bal.name;
   return id.slice(0, 8);
 }
 
@@ -251,7 +261,7 @@ const partTouches = (part: Part, r: Rect): boolean => {
 export function selectInRect(p: ArchitectProject, levelId: string, rect: Rect, mode: RectMode): string[] {
   const kinds = kindIndex(p), picked: string[] = [];
   for (const [id, parts] of drawnParts(p, levelId)) {
-    if (!kinds.has(id) || !parts.length) continue;
+    if (!kinds.has(id) || kinds.get(id) === "roof" || !parts.length) continue;
     if (mode === "window" ? parts.every((part) => partInside(part, rect)) : parts.some((part) => partTouches(part, rect))) picked.push(id);
   }
   return picked;

@@ -258,7 +258,7 @@ export function buildGeospatialTinScene(
   // Survey Control Monuments / Prism Beacons on key sample vertices
   const monumentIndices = [0, Math.floor(vertices.length / 4), Math.floor(vertices.length / 2), Math.floor((3 * vertices.length) / 4), vertices.length - 1];
   const beaconMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35, metalness: 0.3 });
-  const poleMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0xfaf8f3, roughness: 0.4 });
   for (const idx of monumentIndices) {
     const p = vertices[idx];
     if (!p) continue;
@@ -354,7 +354,7 @@ export function buildCivilRetainingWallScene(
   const footingTopY = dFoot + shearKeyD;
 
   const concreteMat = new THREE.MeshStandardMaterial({
-    color: style === "wireframe" ? 0x64748b : 0xd1d5db,
+    color: style === "wireframe" ? 0x26221c : 0xc7beb0,
     roughness: 0.82,
     metalness: 0.05,
     transparent: style !== "solid",
@@ -362,7 +362,7 @@ export function buildCivilRetainingWallScene(
     wireframe: style === "wireframe",
   });
   const edgeMat = new THREE.LineBasicMaterial({
-    color: style === "wireframe" ? 0x94a3b8 : 0x334155,
+    color: style === "wireframe" ? 0x26221c : 0x3b352c,
     transparent: true,
     opacity: style === "wireframe" ? 0.85 : 0.6,
   });
@@ -707,19 +707,19 @@ export function buildRoadCorridorScene(
     }
   };
 
-  addSurface(roadPos, 0x334155, 0.98);
+  addSurface(roadPos, 0x36322d, 0.98);
   addSurface(cutPos, 0xd97706, 0.92); // Amber-terracotta cut batters
   addSurface(fillPos, 0x059669, 0.92); // Emerald compacted fill embankments
-  addSurface(natGroundPos, 0x94a3b8, 0.32); // Translucent natural ground reference
+  addSurface(natGroundPos, 0xb8afa0, 0.32); // Translucent warm stone natural ground reference
 
-  // Road centerline (amber) & white edge lines
+  // Road centerline (amber) & warm ivory edge lines
   root.add(
     new THREE.Line(
       new THREE.BufferGeometry().setFromPoints(centerLinePts),
       new THREE.LineBasicMaterial({ color: 0xfacc15 })
     )
   );
-  const edgeLineMat = new THREE.LineBasicMaterial({ color: 0xf8fafc });
+  const edgeLineMat = new THREE.LineBasicMaterial({ color: 0xfaf8f3 });
   root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(leftEdgePts), edgeLineMat));
   root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(rightEdgePts), edgeLineMat));
 
@@ -785,7 +785,7 @@ export function buildStructuralFrame3DScene(
   const pier = new THREE.Mesh(
     new THREE.BoxGeometry(1.1, 0.45, 1.1),
     new THREE.MeshStandardMaterial({
-      color: 0xcbd5e1,
+      color: 0xc7beb0,
       roughness: 0.85,
       wireframe: style === "wireframe",
       transparent: style !== "solid",
@@ -798,7 +798,7 @@ export function buildStructuralFrame3DScene(
 
   const basePlate = new THREE.Mesh(
     new THREE.BoxGeometry(0.62, 0.04, 0.54),
-    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.7 })
+    new THREE.MeshStandardMaterial({ color: 0x3b352c, roughness: 0.4, metalness: 0.7 })
   );
   basePlate.position.set(0, 0.47, 0);
   root.add(basePlate);
@@ -817,7 +817,7 @@ export function buildStructuralFrame3DScene(
   const undeformedGeom = new THREE.ExtrudeGeometry(iShape, { depth: L, bevelEnabled: false });
   undeformedGeom.rotateX(-Math.PI / 2);
   const ghostMat = new THREE.MeshBasicMaterial({
-    color: 0x64748b,
+    color: 0x6b6256,
     wireframe: true,
     transparent: true,
     opacity: 0.32,
@@ -934,6 +934,81 @@ export function buildStructuralFrame3DScene(
 // ---------------------------------------------------------------------------
 // 5. MANUFACTURING 3D PARAMETRIC MACHINED PLATE & CNC G-CODE TOOLPATH (Module M)
 // ---------------------------------------------------------------------------
+export interface CamStepoverMovesParams {
+  lengthMm: number;
+  widthMm: number;
+  thicknessMm: number;
+  holeDiameterMm: number;
+  stepoverPct: number;
+  toolDiameterMm?: number;
+}
+
+export interface CamStepoverMovesResult {
+  moves: CamMoveInput[];
+  passInsetsMm: number[];
+  stepoverMm: number;
+}
+
+/**
+ * Generate multi-pass inward-stepping CNC contour/pocket toolpath loops based on radial stepover %
+ * of a Ø10 mm carbide endmill, followed by a centre through-bore plunge.
+ */
+export function generateCamStepoverToolpathMoves({
+  lengthMm,
+  widthMm,
+  thicknessMm,
+  holeDiameterMm,
+  stepoverPct,
+  toolDiameterMm = 10,
+}: CamStepoverMovesParams): CamStepoverMovesResult {
+  const clampedPct = Math.max(20, Math.min(85, stepoverPct));
+  const stepoverMm = Math.round(((toolDiameterMm * clampedPct) / 100) * 100) / 100;
+  const outerInset = 16;
+  const maxPocketInset = Math.min(
+    Math.min(lengthMm, widthMm) * 0.36,
+    widthMm / 2 - Math.max(12, holeDiameterMm / 2) - toolDiameterMm * 0.5
+  );
+
+  const passInsetsMm: number[] = [outerInset];
+  if (maxPocketInset > outerInset + stepoverMm * 0.5) {
+    let nextInset = outerInset + stepoverMm;
+    while (nextInset <= maxPocketInset + 1e-6 && passInsetsMm.length < 10) {
+      passInsetsMm.push(Math.round(nextInset * 100) / 100);
+      nextInset += stepoverMm;
+    }
+  }
+
+  const moves: CamMoveInput[] = [{ type: "rapid", x: outerInset, y: outerInset, z: 25 }];
+  for (let idx = 0; idx < passInsetsMm.length; idx++) {
+    const inset = passInsetsMm[idx];
+    const x0 = inset;
+    const x1 = lengthMm - inset;
+    const y0 = inset;
+    const y1 = widthMm - inset;
+    if (idx === 0) {
+      moves.push({ type: "feed", x: x0, y: y0, z: -4, feedMmMin: 650 });
+    } else {
+      moves.push({ type: "feed", x: x0, y: y0, z: -4 });
+    }
+    moves.push({ type: "feed", x: x1, y: y0, z: -4 });
+    moves.push({ type: "feed", x: x1, y: y1, z: -4 });
+    moves.push({ type: "feed", x: x0, y: y1, z: -4 });
+    moves.push({ type: "feed", x: x0, y: y0, z: -4 });
+  }
+
+  const lastInset = passInsetsMm[passInsetsMm.length - 1];
+  const cx = lengthMm / 2;
+  const cy = widthMm / 2;
+  moves.push(
+    { type: "rapid", x: lastInset, y: lastInset, z: 25 },
+    { type: "rapid", x: cx, y: cy, z: 25 },
+    { type: "feed", x: cx, y: cy, z: -thicknessMm, feedMmMin: 320 },
+    { type: "rapid", x: cx, y: cy, z: 25 }
+  );
+
+  return { moves, passInsetsMm, stepoverMm };
+}
+
 export interface CamPartToolpathSceneParams {
   lengthMm: number;
   widthMm: number;
@@ -942,6 +1017,7 @@ export interface CamPartToolpathSceneParams {
   filletRadiusMm: number;
   moves: readonly CamMoveInput[];
   plateValid: boolean;
+  stepoverPct?: number;
 }
 
 export function buildCamPartToolpathScene(
@@ -988,7 +1064,7 @@ export function buildCamPartToolpathScene(
   plateGeom.translate(-L / 2, 0.5, W / 2);
 
   const plateMat = new THREE.MeshStandardMaterial({
-    color: params.plateValid ? 0x94a3b8 : 0xef4444,
+    color: params.plateValid ? 0xb8afa0 : 0x8f352f,
     roughness: 0.28,
     metalness: 0.82,
     wireframe: style === "wireframe",
@@ -1016,6 +1092,17 @@ export function buildCamPartToolpathScene(
   }
 
   // 3D CNC G-Code Toolpath Overlay (Z=0 is top of stock -> world Y = 0.5 + T)
+  const effectiveMoves =
+    params.stepoverPct !== undefined && params.moves.length <= 12
+      ? generateCamStepoverToolpathMoves({
+          lengthMm: params.lengthMm,
+          widthMm: params.widthMm,
+          thicknessMm: params.thicknessMm,
+          holeDiameterMm: params.holeDiameterMm,
+          stepoverPct: params.stepoverPct,
+        }).moves
+      : params.moves;
+
   const toCncWorld = (xMm: number, yMm: number, zMm: number) =>
     new THREE.Vector3(xMm * s - L / 2, 0.5 + T + zMm * s, W / 2 - yMm * s);
 
@@ -1026,7 +1113,7 @@ export function buildCamPartToolpathScene(
   let prev = toCncWorld(0, 0, 25);
   let activeTip = prev.clone();
 
-  for (const move of params.moves) {
+  for (const move of effectiveMoves) {
     const next = toCncWorld(move.x, move.y, move.z);
     if (move.type === "rapid") {
       rapidPts.push(prev.x, prev.y, prev.z, next.x, next.y, next.z);
@@ -1089,10 +1176,481 @@ export function buildCamPartToolpathScene(
 
   const collet = new THREE.Mesh(
     new THREE.CylinderGeometry(0.85, 0.55, 1.8, 20),
-    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.75 })
+    new THREE.MeshStandardMaterial({ color: 0x3b352c, roughness: 0.35, metalness: 0.75 })
   );
   collet.position.set(activeTip.x, activeTip.y + 3.0, activeTip.z);
   root.add(collet);
 
   return { cameraDir: [0.7, 0.65, 0.8], gridSize: 32, gridDivisions: 32, distanceFactor: 1.9 };
+}
+
+// ---------------------------------------------------------------------------
+// 6. MULTI-STOREY HIGH-RISE BUILDING 3D CUTAWAY (Archicad / Revit Section-Box Parity)
+// ---------------------------------------------------------------------------
+export interface HighRiseBuilding3DParams {
+  storeys: number;
+  sliceLevel: number;
+  floorToFloorM: number;
+  cutawayPct: number; // 0 = closed curtain wall, 55 = crisp Archicad-style corner cutaway
+  hasSprinklers: boolean;
+  showMepRisers: boolean;
+  showFacade: boolean;
+}
+
+export function buildHighRiseBuildingScene(
+  ctx: EngineeringSceneBuildContext,
+  params: HighRiseBuilding3DParams
+): EngineeringSceneHint {
+  const { root, style } = ctx;
+  const storeys = Math.max(4, Math.min(24, Math.round(params.storeys)));
+  const visibleLevels = Math.max(1, Math.min(storeys, Math.round(params.sliceLevel)));
+  const floorH = Math.max(2.9, Math.min(4.4, params.floorToFloorM));
+  const lobbyH = floorH + 1.0;
+  const cutawayFrac = Math.max(0, Math.min(1, params.cutawayPct / 100));
+
+  const W = 22.5; // X span (3 bays x 7.5 m)
+  const D = 18.0; // Z span (3 bays x 6.0 m)
+  const halfW = W / 2;
+  const halfD = D / 2;
+  const basementH = 3.4;
+
+  const isWire = style === "wireframe";
+  const isXray = style === "xray";
+
+  // Helper: add subtle architectural CAD edges on primary structural solids
+  const addEdges = (mesh: THREE.Mesh, hex = 0x3b352c, opacity = 0.28) => {
+    if (isWire) return;
+    const edge = new THREE.LineSegments(
+      new THREE.EdgesGeometry(mesh.geometry),
+      new THREE.LineBasicMaterial({ color: hex, transparent: true, opacity })
+    );
+    edge.position.copy(mesh.position);
+    edge.rotation.copy(mesh.rotation);
+    root.add(edge);
+  };
+
+  // Materials (Warm Architectural Studio palette — zero dark-navy)
+  const plinthMat = new THREE.MeshStandardMaterial({
+    color: 0xd6cfc2,
+    roughness: 0.9,
+    wireframe: isWire,
+  });
+  const basementWallMat = new THREE.MeshStandardMaterial({
+    color: 0xa69d8e,
+    roughness: 0.85,
+    wireframe: isWire,
+    transparent: isXray,
+    opacity: isXray ? 0.35 : 0.96,
+  });
+  const slabMat = new THREE.MeshStandardMaterial({
+    color: 0xd8d0c3,
+    roughness: 0.78,
+    wireframe: isWire,
+    transparent: isXray,
+    opacity: isXray ? 0.28 : 0.98,
+  });
+  const floorFinishMat = new THREE.MeshStandardMaterial({
+    color: 0xe9dec9,
+    roughness: 0.72,
+    wireframe: isWire,
+    transparent: isXray,
+    opacity: isXray ? 0.18 : 0.96,
+  });
+  const columnMat = new THREE.MeshStandardMaterial({
+    color: 0x8f8678,
+    roughness: 0.72,
+    wireframe: isWire,
+    transparent: isXray,
+    opacity: isXray ? 0.42 : 0.98,
+  });
+  const coreMat = new THREE.MeshStandardMaterial({
+    color: 0x7b7265,
+    roughness: 0.8,
+    wireframe: isWire,
+    transparent: isXray,
+    opacity: isXray ? 0.32 : 0.96,
+  });
+  const terracottaWallMat = new THREE.MeshStandardMaterial({
+    color: 0xc8724b,
+    roughness: 0.78,
+    wireframe: isWire,
+    transparent: isXray,
+    opacity: isXray ? 0.35 : 0.95,
+  });
+  const timberPartitionMat = new THREE.MeshStandardMaterial({
+    color: 0xb98b56,
+    roughness: 0.7,
+    wireframe: isWire,
+    transparent: isXray,
+    opacity: isXray ? 0.35 : 0.95,
+  });
+  const plasterPartitionMat = new THREE.MeshStandardMaterial({
+    color: 0xf4efe6,
+    roughness: 0.85,
+    wireframe: isWire,
+    transparent: isXray,
+    opacity: isXray ? 0.25 : 0.95,
+  });
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0x8eb0be,
+    roughness: 0.12,
+    metalness: 0.1,
+    transparent: true,
+    opacity: isWire ? 0.12 : isXray ? 0.15 : 0.42,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    wireframe: isWire,
+  });
+  const mullionMat = new THREE.MeshStandardMaterial({
+    color: 0x2f2a24,
+    roughness: 0.42,
+    metalness: 0.65,
+    wireframe: isWire,
+  });
+  const spandrelMat = new THREE.MeshStandardMaterial({
+    color: 0x4b453c,
+    roughness: 0.55,
+    metalness: 0.35,
+    wireframe: isWire,
+    transparent: isXray,
+    opacity: isXray ? 0.28 : 0.94,
+  });
+  const hvacMat = new THREE.MeshStandardMaterial({
+    color: 0x0d9488,
+    roughness: 0.35,
+    metalness: 0.4,
+    wireframe: isWire,
+  });
+  const fireMat = new THREE.MeshStandardMaterial({
+    color: 0xdc2626,
+    roughness: 0.35,
+    metalness: 0.45,
+    wireframe: isWire,
+  });
+  const elecMat = new THREE.MeshStandardMaterial({
+    color: 0xd97706,
+    roughness: 0.4,
+    metalness: 0.45,
+    wireframe: isWire,
+  });
+  const stairMat = new THREE.MeshStandardMaterial({
+    color: 0xa16207,
+    roughness: 0.6,
+    wireframe: isWire,
+  });
+
+  // 1. Site Podium Apron & Basement Carpark Level B1 (with cutaway vehicle entry ramp)
+  const siteApron = new THREE.Mesh(new THREE.BoxGeometry(W + 10, 0.35, D + 10), plinthMat);
+  siteApron.position.set(0, -0.18, 0);
+  siteApron.receiveShadow = true;
+  root.add(siteApron);
+
+  const basementSlab = new THREE.Mesh(new THREE.BoxGeometry(W + 2.4, 0.45, D + 2.4), basementWallMat);
+  basementSlab.position.set(0, -basementH, 0);
+  root.add(basementSlab);
+
+  // Back & Left basement retaining walls (front-right left open for cutaway readability)
+  const bWallBack = new THREE.Mesh(new THREE.BoxGeometry(W + 2.4, basementH, 0.4), basementWallMat);
+  bWallBack.position.set(0, -basementH / 2, -halfD - 1.0);
+  root.add(bWallBack);
+
+  const bWallLeft = new THREE.Mesh(new THREE.BoxGeometry(0.4, basementH, D + 2.4), basementWallMat);
+  bWallLeft.position.set(-halfW - 1.0, -basementH / 2, 0);
+  root.add(bWallLeft);
+
+  // Inclined basement vehicle entry ramp (front-left leading down to B1)
+  const rampLen = 9.5;
+  const rampAngle = Math.atan2(basementH - 0.35, rampLen);
+  const rampMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(3.8, 0.24, Math.hypot(rampLen, basementH)),
+    new THREE.MeshStandardMaterial({ color: 0x575047, roughness: 0.85, wireframe: isWire })
+  );
+  rampMesh.position.set(-halfW + 2.5, -basementH * 0.48, halfD - 2.6);
+  rampMesh.rotation.x = rampAngle;
+  root.add(rampMesh);
+  addEdges(rampMesh, 0x26221c, 0.4);
+
+  // Level elevations
+  const levelBaseY = (lvlIndex: number): number => {
+    if (lvlIndex <= 0) return 0;
+    return lobbyH + (lvlIndex - 1) * floorH;
+  };
+  const levelHeight = (lvlIndex: number): number => (lvlIndex === 0 ? lobbyH : floorH);
+
+  // Cutaway bounding corner on front-right quadrant (+X, +Z)
+  const cutStartX = halfW - W * Math.min(0.68, cutawayFrac);
+  const cutStartZ = halfD - D * Math.min(0.68, cutawayFrac);
+
+  const colXs = [-halfW + 0.45, -halfW / 3, halfW / 3, halfW - 0.45];
+  const colZs = [-halfD + 0.45, -halfD / 3, halfD / 3, halfD - 0.45];
+
+  const coreW = 6.2;
+  const coreD = 4.6;
+  const coreX = -1.5;
+  const coreZ = -1.2;
+
+  // 2. Stacked Storeys (Slabs, Columns, Core, Fire Stairs, Interiors, MEP, Curtain Wall)
+  for (let i = 0; i < visibleLevels; i++) {
+    const y0 = levelBaseY(i);
+    const h = levelHeight(i);
+    const slabT = 0.24;
+
+    // Post-tensioned floor slab + interior warm floor finish
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(W, slabT, D), slabMat);
+    slab.position.set(0, y0 + slabT / 2, 0);
+    slab.castShadow = true;
+    slab.receiveShadow = true;
+    root.add(slab);
+    addEdges(slab, 0x4a4339, 0.26);
+
+    const floorTop = new THREE.Mesh(new THREE.BoxGeometry(W - 0.4, 0.04, D - 0.4), floorFinishMat);
+    floorTop.position.set(0, y0 + slabT + 0.02, 0);
+    root.add(floorTop);
+
+    // 4x4 Structural RC Columns
+    for (const cx of colXs) {
+      for (const cz of colZs) {
+        // Skip interior columns inside shear core footprint
+        if (Math.abs(cx - coreX) < coreW * 0.52 && Math.abs(cz - coreZ) < coreD * 0.52) continue;
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.45, h - slabT, 0.45), columnMat);
+        col.position.set(cx, y0 + slabT + (h - slabT) / 2, cz);
+        col.castShadow = true;
+        root.add(col);
+      }
+    }
+
+    // Central RC Shear Core (left/back/right walls — front core face cut open when cutaway > 0.25 to show lift + stairs!)
+    const coreH = h - slabT;
+    const coreMidY = y0 + slabT + coreH / 2;
+    const wallT = 0.28;
+    const cBack = new THREE.Mesh(new THREE.BoxGeometry(coreW, coreH, wallT), coreMat);
+    cBack.position.set(coreX, coreMidY, coreZ - coreD / 2);
+    root.add(cBack);
+
+    const cLeft = new THREE.Mesh(new THREE.BoxGeometry(wallT, coreH, coreD), coreMat);
+    cLeft.position.set(coreX - coreW / 2, coreMidY, coreZ);
+    root.add(cLeft);
+
+    const cRight = new THREE.Mesh(new THREE.BoxGeometry(wallT, coreH, coreD), coreMat);
+    cRight.position.set(coreX + coreW / 2, coreMidY, coreZ);
+    root.add(cRight);
+
+    if (cutawayFrac < 0.2) {
+      const cFront = new THREE.Mesh(new THREE.BoxGeometry(coreW, coreH, wallT), coreMat);
+      cFront.position.set(coreX, coreMidY, coreZ + coreD / 2);
+      root.add(cFront);
+    } else {
+      // Exposed twin lift doors on left half of shear core + internal fire-isolated dog-leg stair flight on right half!
+      const liftDoor = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, Math.min(2.2, coreH - 0.4), 0.08),
+        mullionMat
+      );
+      liftDoor.position.set(coreX - 1.5, y0 + slabT + Math.min(2.2, coreH - 0.4) / 2, coreZ + coreD / 2 - 0.15);
+      root.add(liftDoor);
+
+      // Dog-leg fire stair ramp flight 1 & flight 2 + mid-landing
+      const flightLen = Math.hypot(2.2, coreH * 0.5);
+      const flightPitch = Math.atan2(coreH * 0.5, 2.2);
+      const flight1 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, flightLen), stairMat);
+      flight1.position.set(coreX + 1.4, y0 + slabT + coreH * 0.25, coreZ + 0.1);
+      flight1.rotation.x = -flightPitch;
+      root.add(flight1);
+
+      const landing = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.16, 1.1), slabMat);
+      landing.position.set(coreX + 1.4, y0 + slabT + coreH * 0.5, coreZ - coreD / 2 + 0.75);
+      root.add(landing);
+
+      const flight2 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, flightLen), stairMat);
+      flight2.position.set(coreX + 0.55, y0 + slabT + coreH * 0.75, coreZ + 0.1);
+      flight2.rotation.x = flightPitch;
+      root.add(flight2);
+    }
+
+    // Interior Architectural Fitout Partitions (visible inside sliced front-right & side bays)
+    const partH = h - slabT - 0.35;
+    const partY = y0 + slabT + partH / 2;
+    const accentMat = i % 3 === 0 ? terracottaWallMat : i % 3 === 1 ? timberPartitionMat : plasterPartitionMat;
+
+    // Cross partition wall in East wing
+    const pEast = new THREE.Mesh(new THREE.BoxGeometry(5.6, partH, 0.16), accentMat);
+    pEast.position.set(halfW - 3.8, partY, 0.4);
+    root.add(pEast);
+
+    // Feature timber/terracotta room wall in South-East cutaway zone
+    const pSouth = new THREE.Mesh(new THREE.BoxGeometry(0.16, partH, 4.4), i % 2 === 0 ? timberPartitionMat : terracottaWallMat);
+    pSouth.position.set(3.4, partY, halfD - 3.6);
+    root.add(pSouth);
+
+    // Interior partition in North-West bay
+    const pWest = new THREE.Mesh(new THREE.BoxGeometry(4.8, partH, 0.16), plasterPartitionMat);
+    pWest.position.set(-halfW + 3.4, partY, -2.2);
+    root.add(pWest);
+
+    // Ceiling MEP Distribution (HVAC trunk, Fire sprinkler main, Electrical tray)
+    if (params.showMepRisers) {
+      const mepY = y0 + h - 0.38;
+      // Teal rectangular HVAC trunk running from core into East & South bays
+      const hvacBranch = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.24, 0.48), hvacMat);
+      hvacBranch.position.set(coreX + coreW / 2 + 4.4, mepY, coreZ + 0.6);
+      root.add(hvacBranch);
+
+      const hvacSouth = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 6.2), hvacMat);
+      hvacSouth.position.set(5.4, mepY, coreZ + 3.8);
+      root.add(hvacSouth);
+
+      // Amber electrical ceiling cable tray
+      const elecTray = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.08, 0.32), elecMat);
+      elecTray.position.set(coreX + coreW / 2 + 4.2, mepY + 0.14, coreZ + 1.5);
+      root.add(elecTray);
+
+      // Crimson Fire Sprinkler branch mains (toggles with hasSprinklers!)
+      if (params.hasSprinklers) {
+        const sprMain = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 10.0, 8), fireMat);
+        sprMain.rotation.z = Math.PI / 2;
+        sprMain.position.set(coreX + coreW / 2 + 4.8, mepY - 0.14, coreZ + 2.4);
+        root.add(sprMain);
+      }
+    }
+
+    // Glazed Curtain-Wall Facade + 950mm Solid Spandrel Bands (with Archicad-style Corner Cutaway!)
+    if (params.showFacade) {
+      const spandrelH = 0.92;
+      const glassH = Math.max(0.8, h - spandrelH);
+      const spandrelY = y0 + spandrelH / 2;
+      const glassY = y0 + spandrelH + glassH / 2;
+
+      // North (-Z) full facade
+      const nSpandrel = new THREE.Mesh(new THREE.BoxGeometry(W, spandrelH, 0.16), spandrelMat);
+      nSpandrel.position.set(0, spandrelY, -halfD);
+      root.add(nSpandrel);
+      const nGlass = new THREE.Mesh(new THREE.PlaneGeometry(W, glassH), glassMat);
+      nGlass.position.set(0, glassY, -halfD);
+      root.add(nGlass);
+
+      // West (-X) full facade
+      const wSpandrel = new THREE.Mesh(new THREE.BoxGeometry(0.16, spandrelH, D), spandrelMat);
+      wSpandrel.position.set(-halfW, spandrelY, 0);
+      root.add(wSpandrel);
+      const wGlass = new THREE.Mesh(new THREE.PlaneGeometry(D, glassH), glassMat);
+      wGlass.rotation.y = Math.PI / 2;
+      wGlass.position.set(-halfW, glassY, 0);
+      root.add(wGlass);
+
+      // South (+Z) facade — sliced at cutStartX so front-right exposes interior rooms & stairs
+      const southKeepW = Math.max(0, cutStartX - -halfW);
+      if (southKeepW > 0.4) {
+        const sCenterX = -halfW + southKeepW / 2;
+        const sSpandrel = new THREE.Mesh(new THREE.BoxGeometry(southKeepW, spandrelH, 0.16), spandrelMat);
+        sSpandrel.position.set(sCenterX, spandrelY, halfD);
+        root.add(sSpandrel);
+        const sGlass = new THREE.Mesh(new THREE.PlaneGeometry(southKeepW, glassH), glassMat);
+        sGlass.position.set(sCenterX, glassY, halfD);
+        root.add(sGlass);
+      }
+
+      // East (+X) facade — sliced at cutStartZ
+      const eastKeepD = Math.max(0, cutStartZ - -halfD);
+      if (eastKeepD > 0.4) {
+        const eCenterZ = -halfD + eastKeepD / 2;
+        const eSpandrel = new THREE.Mesh(new THREE.BoxGeometry(0.16, spandrelH, eastKeepD), spandrelMat);
+        eSpandrel.position.set(halfW, spandrelY, eCenterZ);
+        root.add(eSpandrel);
+        const eGlass = new THREE.Mesh(new THREE.PlaneGeometry(eastKeepD, glassH), glassMat);
+        eGlass.rotation.y = Math.PI / 2;
+        eGlass.position.set(halfW, glassY, eCenterZ);
+        root.add(eGlass);
+      }
+
+      // Architectural Vertical Mullions on visible facade faces (every 2.5 m)
+      for (let mx = -halfW; mx <= halfW + 0.01; mx += 2.5) {
+        const mNorth = new THREE.Mesh(new THREE.BoxGeometry(0.09, h, 0.18), mullionMat);
+        mNorth.position.set(mx, y0 + h / 2, -halfD);
+        root.add(mNorth);
+        if (mx <= cutStartX + 0.05) {
+          const mSouth = new THREE.Mesh(new THREE.BoxGeometry(0.09, h, 0.18), mullionMat);
+          mSouth.position.set(mx, y0 + h / 2, halfD);
+          root.add(mSouth);
+        }
+      }
+      for (let mz = -halfD; mz <= halfD + 0.01; mz += 2.5) {
+        const mWest = new THREE.Mesh(new THREE.BoxGeometry(0.18, h, 0.09), mullionMat);
+        mWest.position.set(-halfW, y0 + h / 2, mz);
+        root.add(mWest);
+        if (mz <= cutStartZ + 0.05) {
+          const mEast = new THREE.Mesh(new THREE.BoxGeometry(0.18, h, 0.09), mullionMat);
+          mEast.position.set(halfW, y0 + h / 2, mz);
+          root.add(mEast);
+        }
+      }
+    }
+  }
+
+  // 3. Full-height Vertical MEP Riser Shafts (HVAC + Fire Sprinkler Wet-Riser + Electrical Busbar)
+  const topVisibleY = levelBaseY(visibleLevels);
+  if (params.showMepRisers) {
+    const shaftH = topVisibleY + basementH;
+    const shaftMidY = (topVisibleY - basementH) / 2;
+
+    const hvacRiser = new THREE.Mesh(new THREE.BoxGeometry(0.55, shaftH, 0.55), hvacMat);
+    hvacRiser.position.set(coreX + coreW / 2 + 0.48, shaftMidY, coreZ - 0.6);
+    root.add(hvacRiser);
+
+    const elecRiser = new THREE.Mesh(new THREE.BoxGeometry(0.32, shaftH, 0.32), elecMat);
+    elecRiser.position.set(coreX + coreW / 2 + 0.45, shaftMidY, coreZ + 0.3);
+    root.add(elecRiser);
+
+    if (params.hasSprinklers) {
+      const fireRiser = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, shaftH, 12), fireMat);
+      fireRiser.position.set(coreX + coreW / 2 + 0.45, shaftMidY, coreZ + 1.15);
+      root.add(fireRiser);
+    }
+  }
+
+  // 4. Roof Slab, Parapet, Lift Overrun Penthouse & Rooftop Mechanical Plant (shown when unsliced at top)
+  if (visibleLevels === storeys) {
+    const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(W + 0.3, 0.28, D + 0.3), slabMat);
+    roofSlab.position.set(0, topVisibleY + 0.14, 0);
+    root.add(roofSlab);
+    addEdges(roofSlab, 0x3b352c, 0.35);
+
+    // 1.2m Architectural Roof Parapet around North & West edges (cut back on front-right cutaway)
+    const pN = new THREE.Mesh(new THREE.BoxGeometry(W + 0.3, 1.2, 0.28), spandrelMat);
+    pN.position.set(0, topVisibleY + 0.85, -halfD);
+    root.add(pN);
+    const pW = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.2, D + 0.3), spandrelMat);
+    pW.position.set(-halfW, topVisibleY + 0.85, 0);
+    root.add(pW);
+
+    // RC Lift-Motor Overrun Penthouse
+    const overrun = new THREE.Mesh(new THREE.BoxGeometry(coreW + 0.4, 3.4, coreD + 0.4), coreMat);
+    overrun.position.set(coreX, topVisibleY + 1.95, coreZ);
+    overrun.castShadow = true;
+    root.add(overrun);
+    addEdges(overrun, 0x26221c, 0.35);
+
+    // Twin Rooftop HVAC Cooling Chillers + Acoustic Louver Screen
+    const chillerMat = new THREE.MeshStandardMaterial({ color: 0x6b6256, roughness: 0.55, metalness: 0.35, wireframe: isWire });
+    for (const offsetZ of [-2.4, 1.4]) {
+      const chiller = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.9, 2.2), chillerMat);
+      chiller.position.set(-halfW + 4.2, topVisibleY + 1.2, offsetZ);
+      root.add(chiller);
+      addEdges(chiller, 0x26221c, 0.3);
+    }
+
+    // Rooftop Solar PV Array Banks (East roof wing)
+    const pvMat = new THREE.MeshStandardMaterial({ color: 0x3f4c59, roughness: 0.3, metalness: 0.55, wireframe: isWire });
+    for (const pz of [-5.2, -2.0, 1.2]) {
+      const pv = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.1, 1.8), pvMat);
+      pv.position.set(halfW - 4.4, topVisibleY + 0.65, pz);
+      pv.rotation.x = 0.2;
+      root.add(pv);
+    }
+  }
+
+  return {
+    cameraDir: [0.82, 0.48, 0.86],
+    gridSize: 48,
+    gridDivisions: 24,
+    distanceFactor: 1.72,
+  };
 }

@@ -30,15 +30,19 @@ const PANEL_STYLE: CSSProperties = {
   flexDirection: "column",
   gap: "12px",
   maxWidth: "100%",
+  minWidth: 0,
   overflowWrap: "anywhere",
+  boxSizing: "border-box",
 };
 
 const CARD_STYLE: CSSProperties = {
-  border: "1px solid var(--color-line, #334155)",
+  border: "1px solid var(--color-line, #d4cbb8)",
   borderRadius: "6px",
   padding: "10px 12px",
   maxWidth: "100%",
+  minWidth: 0,
   overflowWrap: "anywhere",
+  boxSizing: "border-box",
 };
 
 const CONTROLS_STYLE: CSSProperties = {
@@ -47,15 +51,18 @@ const CONTROLS_STYLE: CSSProperties = {
   gap: "8px",
   alignItems: "center",
   maxWidth: "100%",
+  minWidth: 0,
 };
 
 const TABLE_WRAP_STYLE: CSSProperties = {
   overflowX: "auto",
   maxWidth: "100%",
+  minWidth: 0,
 };
 
 const INPUT_STYLE: CSSProperties = {
   maxWidth: "100%",
+  minWidth: 0,
   boxSizing: "border-box",
 };
 
@@ -374,6 +381,23 @@ export function GeospatialSurveyPanel() {
         Draft geospatial, surveying &amp; reality capture calculations (G-01..G-14); requires registered surveyor
         review before field sign-off.
       </p>
+
+      <aside
+        data-g-authority-note="true"
+        style={{
+          ...CARD_STYLE,
+          background: "var(--color-context-surface, #faf8f3)",
+          color: "var(--color-ink, #1c1812)",
+          fontSize: "0.85rem",
+        }}
+      >
+        <strong>Jurisdiction &amp; Authority Reference Aid (Australia vs New Zealand):</strong>{" "}
+        <strong>Australia:</strong>{" "}
+        ICSM SP1 v2.2:2020 (Australia), ICSM GDA2020 Technical Manual v1.8:2024 &amp; AUSGeoid2020 (Australia) to AHD, AS 5488.1:2019 (Australia/New Zealand) Subsurface Utilities, CASA Part 101 MOS (Australia) UAV, State Survey Regulations (NSW Surveying &amp; Spatial Information Regulation 2024, QLD Surveyors Act 2003, TMR MRTS56, TfNSW G71), and Registered Cadastral Surveyor / Land Registry lodgement.{" "}
+        <strong>New Zealand:</strong>{" "}
+        LINZ Rules for Cadastral Survey 2021 (New Zealand), NZGD2000 horizontal &amp; NZVD2016 / NZGeoid2016 (New Zealand) vertical datum (never AHD or GDA2020), CAA Part 101/102 (New Zealand) UAV (never CASA for New Zealand), Waka Kotahi NZTA set-out specs, and Licensed Cadastral Surveyor (CSLB / LINZ Landonline) / RMA s223–s224c / BCA site datum verification.{" "}
+        This module is a draft survey reference aid only and does not certify cadastral boundaries, datum transformations, or statutory plans without Licensed Cadastral Surveyor sign-off.
+      </aside>
 
       <section data-g01-panel="true" style={CARD_STYLE}>
         <h3>G-01: CRS, datum and geoid management</h3>

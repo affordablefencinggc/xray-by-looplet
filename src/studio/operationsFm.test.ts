@@ -3,11 +3,13 @@ import assert from "node:assert/strict";
 import {
   analyzeMeterSeries,
   appendConditionAssessment,
+  COBIE_SHEET_NAMES,
   decommissionInstalledAsset,
   evaluateAssetManualsAndWarranties,
   evaluateBmsFeedStatus,
   evaluatePracticalCompletion,
   evaluateSlaEscalation,
+  exportCobieSpreadsheetPackage,
   forecastLifecycleRenewals,
   generatePreventiveWorkOrders,
   queryAssetRegister,
@@ -535,5 +537,123 @@ test("O-14: decommissionInstalledAsset retires active asset, records disposal, a
         0,
       ),
     /manifestRef/,
+  );
+});
+
+test("O-15: exportCobieSpreadsheetPackage produces valid 10-sheet COBie v2.4 SpreadsheetML and CSV bundle with XML/CSV escaping", () => {
+  const pkg = exportCobieSpreadsheetPackage({
+    facilityName: "Block A & Plant",
+    siteName: "North <Campus>",
+    projectName: 'X-Ray "FM" Handover',
+    createdBy: "fm@xray.example",
+    createdOnIso: "2026-12-06T00:00:00Z",
+    locations: LOCATIONS,
+    assets: ASSETS,
+    manuals: [
+      {
+        assetId: "A-1",
+        manualId: "OM-AHU-1",
+        manualRevision: "Rev B",
+        warrantyStart: "2025-01-01",
+        warrantyEnd: "2027-01-01",
+        vendor: "Temperzone & Co",
+        isCurrent: true,
+      },
+    ],
+    pmPlans: [
+      {
+        planId: "PM-AHU-Q",
+        assetId: "A-1",
+        taskTitle: "Filter check, coil wash & belt inspect",
+        intervalDays: 90,
+        firstDueDay: 0,
+        horizonDay: 360,
+      },
+    ],
+    spares: [
+      {
+        partId: "PART-1",
+        name: 'Filter "F7", 592x592',
+        unit: "ea",
+        initialQty: 12,
+        reorderThreshold: 4,
+      },
+    ],
+  });
+
+  assert.equal(pkg.version, "COBie v2.4");
+  assert.deepEqual(pkg.sheetNames, COBIE_SHEET_NAMES);
+  assert.equal(pkg.sheetNames.length, 10);
+  assert.equal(pkg.sheetCounts.Facility, 1);
+  assert.equal(pkg.sheetCounts.Floor, 2);
+  assert.equal(pkg.sheetCounts.Space, 2);
+  assert.equal(pkg.sheetCounts.Zone, 2);
+  assert.equal(pkg.sheetCounts.Type, 3);
+  assert.equal(pkg.sheetCounts.Component, 3);
+  assert.equal(pkg.sheetCounts.System, 3);
+  assert.equal(pkg.sheetCounts.Document, 1);
+  assert.equal(pkg.sheetCounts.Spare, 1);
+  assert.equal(pkg.sheetCounts.Job, 1);
+
+  // Verify SpreadsheetML contains all 10 Worksheet tabs and proper XML escaping
+  assert.match(pkg.spreadsheetMlXml, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
+  assert.match(pkg.spreadsheetMlXml, /<\?mso-application progid="Excel\.Sheet"\?>/);
+  for (const sheet of COBIE_SHEET_NAMES) {
+    assert.ok(
+      pkg.spreadsheetMlXml.includes(`<Worksheet ss:Name="${sheet}">`),
+      `Missing Worksheet tab ${sheet}`,
+    );
+    assert.ok(pkg.csvSheets[sheet].length > 0, `Missing CSV content for ${sheet}`);
+    assert.ok(pkg.combinedCsvBundle.includes(`=== COBie Sheet: ${sheet}`), `Missing combined CSV section ${sheet}`);
+  }
+  assert.ok(pkg.spreadsheetMlXml.includes("Block A &amp; Plant"));
+  assert.ok(pkg.spreadsheetMlXml.includes("North &lt;Campus&gt;"));
+  assert.ok(pkg.spreadsheetMlXml.includes("X-Ray &quot;FM&quot; Handover"));
+
+  // Verify CSV escaping for commas & quotes in Spare and Job sheets
+  assert.ok(pkg.csvSheets.Spare.includes('"Filter ""F7"", 592x592"'));
+  assert.ok(pkg.csvSheets.Job.includes('"Filter check, coil wash & belt inspect (Asset A-1)"'));
+
+  // Fail-closed validation on unknown spaceId
+  assert.throws(
+    () =>
+      exportCobieSpreadsheetPackage({
+        facilityName: "F1",
+        siteName: "S1",
+        projectName: "P1",
+        createdBy: "u@x.example",
+        createdOnIso: "2026-12-06",
+        locations: LOCATIONS,
+        assets: [{ ...ASSETS[0], spaceId: "MISSING-SP" }],
+      }),
+    /unknown spaceId/i,
+  );
+});
+
+test("O-15: exportCobieSpreadsheetPackage neutralizes CSV formula triggers (=, +, -, @) per I-09", () => {
+  const pkg = exportCobieSpreadsheetPackage({
+    facilityName: "=CMD('calc')",
+    siteName: "+1+1",
+    projectName: "-2+3",
+    createdBy: "@SUM(1,1)",
+    createdOnIso: "2026-12-06T00:00:00Z",
+    locations: LOCATIONS,
+    assets: [
+      {
+        ...ASSETS[0],
+        name: '=HYPERLINK("http://evil","click")',
+      },
+    ],
+  });
+
+  const facilityDataRow = pkg.csvSheets.Facility.split("\r\n")[1];
+  const componentDataRow = pkg.csvSheets.Component.split("\r\n")[1];
+  assert.ok(facilityDataRow.includes("'=CMD('calc')"), `Expected neutralized '=' trigger in: ${facilityDataRow}`);
+  assert.ok(facilityDataRow.includes("'+1+1"), `Expected neutralized '+' trigger in: ${facilityDataRow}`);
+  assert.ok(facilityDataRow.includes("'-2+3"), `Expected neutralized '-' trigger in: ${facilityDataRow}`);
+  assert.ok(facilityDataRow.includes("'@SUM(1,1)"), `Expected neutralized '@' trigger in: ${facilityDataRow}`);
+  assert.ok(
+    componentDataRow.includes("'=HYPERLINK("),
+    `Expected neutralized '=HYPERLINK' trigger in: ${componentDataRow}`,
   );
 });

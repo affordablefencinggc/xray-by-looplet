@@ -7,6 +7,9 @@ import { McpChatDialog } from "./McpChatDialog";
 import { activePlanForCurrentProject } from "./activePlanScope";
 import { renderDesignSha256, renderViewTarget } from "./renderViewTarget";
 import { clearLatestRender, currentRenderDisplayScope, latestRenderMatchesScope, storedArchitectDesignRevision, useLatestRender } from "./assistant/renderTool";
+import { useLiveAssistant } from "./liveAssistantState";
+
+type RenderAiStatusProbe = { provider: string; model: string; configured: boolean; available: boolean; message: string };
 
 const emptyView = () => null;
 const cameraSummary = (snapshot: ModelViewSnapshot) => `${snapshot.camera.projection} · position ${snapshot.camera.position.map(value => value.toFixed(2)).join(", ")} · zoom ${snapshot.camera.zoom.toFixed(2)}`;
@@ -18,7 +21,18 @@ export function RenderStudio() {
   const [snapshotNote, setSnapshotNote] = useState("");
   const [unreadable, setUnreadable] = useState(false);
   const [discarded, setDiscarded] = useState(false);
+  const [renderAi, setRenderAi] = useState<RenderAiStatusProbe | null>(null);
   const renderRegionRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/render-ai")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data && typeof data.available === "boolean") setRenderAi(data as RenderAiStatusProbe);
+      })
+      .catch(() => { /* Keep fallback status when server status probe is unreachable */ });
+    return () => { active = false; };
+  }, []);
   const materials = renderMaterialsForProject(s);
   const latest = useSyncExternalStore(subscribeModelViews, latestModelView, emptyView);
   const saved = useSyncExternalStore(subscribeModelViews, recordedModelView, emptyView);
@@ -113,9 +127,10 @@ export function RenderStudio() {
         <div className="kicker">Camera / reference brief</div>
         <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">Render</h1>
         <p className="mt-1 max-w-3xl text-xs leading-relaxed text-muted">
-          Record the last source-matched Model camera and an appearance direction. This brief contains structured
-          camera data and source identity. This page does not generate images and reference-photo import is unavailable; the
-          assistant's render tool can place an AI visualisation of a captured 3D view below when the operator has enabled it.
+          Record the last source-matched Model camera and an appearance direction, open the local browser{" "}
+          <strong>4K Render (3840×2160 PNG)</strong> in Design → 3D View, or request an AI visualisation via the
+          Live Assistant when the operator has enabled the Gemini image renderer. Visualisations are illustrations,
+          not verified geometry.
         </p>
       </div>
 
@@ -123,7 +138,23 @@ export function RenderStudio() {
         <StatusCard label="Verified plan bytes" value={source ? "Ready" : "Missing"} note={source?.name ?? "Open a plan first"} />
         <StatusCard label="Selected sheet" value={`Sheet ${s.sheet + 1}`} note="Local workbench selection" />
         <StatusCard label="Camera brief" value={captured ? "Recorded" : "Not recorded"} note={(target?.designed ? "Authored design · " : "") + (captured ? cameraSummary(captured) : "Visit Model with this source, then record its camera")} />
-        <StatusCard label="Image renderer" value={renderMatches && latestRender ? "AI visualisation via assistant" : "Unavailable"} note={renderMatches && latestRender ? `${latestRender.model} · ${new Date(latestRender.at).toLocaleTimeString()} · session memory only` : "No image renderer is implemented on this page"} />
+        <StatusCard
+          label="Image renderer"
+          value={
+            renderMatches && latestRender
+              ? "AI visualisation via assistant"
+              : renderAi?.available
+                ? "AI ready + 4K local"
+                : "4K local (Design 3D)"
+          }
+          note={
+            renderMatches && latestRender
+              ? `${latestRender.model} · ${new Date(latestRender.at).toLocaleTimeString()} · session memory only`
+              : renderAi?.available
+                ? `${renderAi.model} enabled via Live Assistant · local 3840×2160 PNG in Design → 3D View`
+                : `Local 3840×2160 PNG in Design → 3D View · AI render: ${renderAi?.message ?? "disabled"}`
+          }
+        />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -220,10 +251,29 @@ export function RenderStudio() {
       </section>
 
       <div className="flex flex-wrap gap-2" aria-label="Render actions and assistant tools">
-        <button type="button" className="pill inline-flex items-center gap-1.5" disabled title="No reference-photo importer is connected">
-          <ImageIcon className="size-3.5" /> Reference import unavailable
+        <button
+          type="button"
+          className="pill inline-flex items-center gap-1.5 border-blue/50 text-blue hover:border-blue hover:bg-cyan/10 transition"
+          onClick={() => s.setPane("sketch")}
+          title="Open Design → 3D View to export a local 3840×2160 4K PNG render with sun/sky lighting"
+        >
+          <Camera className="size-3.5 text-blue" /> Open 4K Render (Design 3D)
         </button>
-        <button type="button" className="pill" disabled title="No image renderer is implemented">Generate unavailable</button>
+        <button
+          type="button"
+          className="pill inline-flex items-center gap-1.5"
+          disabled={!renderAi?.available}
+          onClick={() => {
+            useLiveAssistant.setState({
+              open: true,
+              draft: "Generate a photorealistic AI render of the current 3D view using the recorded camera and appearance brief.",
+              draftProjectId: s.job.id,
+            });
+          }}
+          title={renderAi?.available ? `Generate an AI visualisation with ${renderAi.model} via Live Assistant` : (renderAi?.message ?? "AI rendering is disabled on this workspace")}
+        >
+          <ImageIcon className="size-3.5 text-blue" /> {renderAi?.available ? "Generate AI render via assistant" : "AI render disabled"}
+        </button>
         <button
           type="button"
           className="pill inline-flex items-center gap-1.5 border-blue/50 text-blue hover:border-blue hover:bg-cyan/10 transition"

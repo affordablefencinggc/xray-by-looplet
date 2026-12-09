@@ -279,6 +279,15 @@ async function runViewportSuite(browser, vp) {
         "Hierarchical CSV export button should be enabled"
       );
 
+      // Warm Studio check on .qs-hierarchy-section (not #0f172a / #1e293b)
+      const qsHier = report.locator(".qs-hierarchy-section").first();
+      await qsHier.waitFor({ state: "visible", timeout: 10_000 });
+      const qsHierBg = await qsHier.evaluate((el) => getComputedStyle(el).backgroundColor);
+      assert(
+        qsHierBg !== "rgb(15, 23, 42)" && qsHierBg !== "rgb(30, 41, 59)" && qsHierBg !== "#0f172a" && qsHierBg !== "#1e293b",
+        `Expected Warm Studio background on .qs-hierarchy-section, got ${qsHierBg}`
+      );
+
       // Verify QS-03 binding ledger fails closed for unbound manual rows
       const ledger = qs.getByTestId("qs-item-binding-ledger");
       await ledger.waitFor({ state: "visible", timeout: 10_000 });
@@ -582,6 +591,27 @@ async function runViewportSuite(browser, vp) {
       const restored = await readCamMetrics();
       assert(restored.audit === "PASS", "Expected G-Code audit PASS after restoring valid bore");
 
+      // CAM-GAP-01: CNC Radial Stepover slider mutation (50% -> 25% -> 50%)
+      const stepoverSlider = rail.locator('input[aria-label="CNC Radial Stepover"]');
+      await stepoverSlider.waitFor({ state: "visible", timeout: 10_000 });
+      const readCutDistance = async () => {
+        const kpiText = await rail.locator(".engineering-kpi-grid").innerText();
+        const m = kpiText.match(/Cut Distance\s+([\d.]+)\s*mm/i);
+        return m ? Number(m[1]) : NaN;
+      };
+      const cut50 = await readCutDistance();
+      await setRangeValue(stepoverSlider, 25);
+      await page.waitForTimeout(250);
+      const cut25 = await readCutDistance();
+      const svgStep25 = (await svgPanel.textContent()) || "";
+      assert(
+        Number.isFinite(cut50) && Number.isFinite(cut25) && cut25 > cut50,
+        `Expected tighter 25% stepover to increase Cut Distance (${cut50} -> ${cut25})`
+      );
+      assert(svgStep25.includes("25% / 2.5 mm"), `Expected 25% / 2.5 mm stepover in SVG, got: ${svgStep25.slice(0, 300)}`);
+      await setRangeValue(stepoverSlider, 50);
+      await page.waitForTimeout(200);
+
       return {
         beforeVolumeMm3: before.volumeMm3,
         beforeMassKg: before.massKg,
@@ -589,7 +619,7 @@ async function runViewportSuite(browser, vp) {
         afterMassKg: after.massKg,
         gcodePlungeUpdatedTo: "Z-20.000",
         edgeMarginGuardVerified: true,
-        gapNote: "EngineeringStudio3D CAM exposes Bore Ø, Corner Fillet R, Plate Thickness T (stepover not yet exposed; kerf tested in Module M-08).",
+        stepoverCutDistanceMm: { at50Pct: cut50, at25Pct: cut25 },
       };
     });
 
@@ -696,7 +726,23 @@ async function runViewportSuite(browser, vp) {
       assert((await panel.locator("[data-j14-state]").getAttribute("data-j14-state")) === "active", "J-14 failed to reopen");
       assert((await panel.locator("[data-j14-issues-count]").getAttribute("data-j14-issues-count")) === "2", "J-14 issue history lost");
 
-      return { scopeRev: 2, cpmSensitivityTested: true, overClaimRefused: true, portfolioAclVerified: true, closeoutRoundTrip: true };
+      // J-15 EVM & Cashflow S-Curve (PRG-GAP-01)
+      const j15 = panel.locator('section[data-j15-panel="true"]');
+      await j15.waitFor({ state: "visible", timeout: 10_000 });
+      await j15.locator('svg[data-j15-scurve="true"]').waitFor({ state: "visible", timeout: 10_000 });
+      const spiBefore = Number(await j15.locator("[data-j15-spi]").getAttribute("data-j15-spi"));
+      const cpiBefore = Number(await j15.locator("[data-j15-cpi]").getAttribute("data-j15-cpi"));
+      assert(Number.isFinite(spiBefore) && spiBefore > 0, `J-15 invalid initial SPI: ${spiBefore}`);
+      assert(Number.isFinite(cpiBefore) && cpiBefore > 0, `J-15 invalid initial CPI: ${cpiBefore}`);
+      const evInput = j15.locator('input[aria-label="EVM period earned value"]');
+      const evBeforeVal = await evInput.inputValue();
+      await evInput.fill("12000");
+      await page.waitForTimeout(150);
+      const spiAfter = Number(await j15.locator("[data-j15-spi]").getAttribute("data-j15-spi"));
+      assert(spiAfter !== spiBefore, `J-15 SPI did not update after EV edit (${spiBefore} -> ${spiAfter})`);
+      await evInput.fill(evBeforeVal);
+
+      return { scopeRev: 2, cpmSensitivityTested: true, overClaimRefused: true, portfolioAclVerified: true, closeoutRoundTrip: true, j15EvmVerified: { spiBefore, cpiBefore, spiAfter } };
     });
 
     await step("MOD-W", "Sustainability / Carbon Assessor", "Settings -> Administration -> Discipline modules -> W (Whole-life & Sustainability W-01..W-14)", async () => {
@@ -856,7 +902,21 @@ async function runViewportSuite(browser, vp) {
       const preserved = Number(await panel.locator("[data-o14-preserved-history]").getAttribute("data-o14-preserved-history"));
       assert(preserved > 0, "O-14 should preserve asset history");
 
-      return { pcReady: true, woState: "verified", renewBefore, renewAfter, decommissionedPreservedHistory: preserved };
+      // O-15 COBie v2.4 Handover Spreadsheet Package Export (FM-GAP-01)
+      const cobie = panel.locator('section[data-o-cobie-export="true"]');
+      await cobie.waitFor({ state: "visible", timeout: 10_000 });
+      const cobieStatusEl = cobie.locator("[data-o-cobie-status]");
+      const cobieSheets = Number(await cobieStatusEl.getAttribute("data-o-cobie-sheets"));
+      const cobieRows = Number(await cobieStatusEl.getAttribute("data-o-cobie-rows"));
+      assert(cobieSheets >= 10 && cobieRows >= 10, `Expected COBie v2.4 >=10 sheets and >=10 rows, got sheets=${cobieSheets}, rows=${cobieRows}`);
+      const [cobieDl] = await Promise.all([
+        page.waitForEvent("download", { timeout: 15_000 }),
+        cobie.locator('[data-o-cobie-download-xml="true"]').click(),
+      ]);
+      const cobieFileName = cobieDl.suggestedFilename();
+      assert(cobieFileName.endsWith(".xml"), `Expected COBie .xml download, got ${cobieFileName}`);
+
+      return { pcReady: true, woState: "verified", renewBefore, renewAfter, decommissionedPreservedHistory: preserved, cobieSheets, cobieRows, cobieFileName };
     });
 
     await step("MOD-M", "Manufacturing / CNC Engineer", "Settings -> Administration -> Discipline modules -> M (Manufacturing & CAM M-01..M-14) + 3D Studio launch", async () => {

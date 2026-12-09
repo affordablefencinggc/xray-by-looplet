@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { OCR_MIN_CONFIDENCE, ocrLines, suggestSheetName, suggestSheetNameFromOcr } from "./sheetSuggestions.ts";
+import { OCR_MIN_CONFIDENCE, ocrLines, suggestSheetName, suggestSheetNameFromOcr, suggestSheetNamesForDocument, type PageTextItem } from "./sheetSuggestions.ts";
 
 // D-11: a suggestion is the largest usable printed text, labelled as from the page text; a page without text says so; nothing is invented.
 test("the largest usable printed text is suggested, first in reading order on a tie, and carries no confidence score", () => {
@@ -53,4 +53,48 @@ test("OCR is asked only for pages with no text layer, its result is labelled OCR
   assert.ok(!suggestFn.includes("mutate("), "reading the pages, by text or by OCR, renames nothing");
   const ocr = readFileSync(new URL("./sheetOcr.ts", import.meta.url), "utf8");
   for (const local of ['"/ocr/worker.min.js"', 'corePath: new URL("/ocr"', 'langPath: new URL("/ocr"']) assert.ok(ocr.includes(local), `the bundled OCR files are used (${local}), nothing is fetched from elsewhere`);
+});
+
+// Finding #9 regression: 12-sheet architectural drawing set with huge repeated project headers + lot numbers
+test("multi-page title-block parser ignores repeated project headers & lot numbers and extracts A0.0-A2.2 titles", () => {
+  const ebdenSheets: Array<{ code: string; title: string; extra?: string }> = [
+    { code: "A0.0", title: "Cover page", extra: "PROPOSED NEW DWELLING" },
+    { code: "A0.1", title: "General notes", extra: "STANDARD SPECIFICATIONS" },
+    { code: "A0.2", title: "Existing site plan", extra: "(SP145328)" },
+    { code: "A0.3", title: "Proposed site plan", extra: "(SP145328)" },
+    { code: "A0.4", title: "Driveway and carpark", extra: "(P145329)" },
+    { code: "A0.5", title: "Stormwater layout" },
+    { code: "A1.0", title: "Roof plan" },
+    { code: "A1.1", title: "Floor plan" },
+    { code: "A1.2", title: "Schedule" },
+    { code: "A2.0", title: "Elevations" },
+    { code: "A2.1", title: "Elevations" },
+    { code: "A2.2", title: "Perspectives" },
+  ];
+
+  const pages: PageTextItem[][] = ebdenSheets.map((sheet) => {
+    const items: PageTextItem[] = [
+      // Huge repeated project banner at top of every sheet (height 26)
+      { str: "NEW DWELLING", height: 26, x: 80, y: 780, pageWidth: 1191, pageHeight: 842 },
+      { str: "27 EBDEN STREET", height: 18, x: 80, y: 750, pageWidth: 1191, pageHeight: 842 },
+      { str: "SCALE 1:100 @ A3", height: 10, x: 960, y: 70, pageWidth: 1191, pageHeight: 842 },
+      // Bottom-right title block (smaller font than banner, height 13-14)
+      { str: "DRAWING TITLE", height: 8, x: 950, y: 120, pageWidth: 1191, pageHeight: 842 },
+      { str: sheet.title, height: 13, x: 950, y: 102, pageWidth: 1191, pageHeight: 842 },
+      { str: "SHEET NO.", height: 8, x: 1100, y: 120, pageWidth: 1191, pageHeight: 842 },
+      { str: sheet.code, height: 14, x: 1100, y: 102, pageWidth: 1191, pageHeight: 842 },
+    ];
+    if (sheet.extra) {
+      items.push({ str: sheet.extra, height: 22, x: 120, y: 650, pageWidth: 1191, pageHeight: 842 });
+    }
+    return items;
+  });
+
+  const results = suggestSheetNamesForDocument(pages);
+  assert.equal(results.length, 12);
+  ebdenSheets.forEach((sheet, idx) => {
+    const res = results[idx];
+    assert.equal(res.state, "suggested", `Page ${idx + 1} should suggest a title`);
+    assert.equal(res.text, `${sheet.code} — ${sheet.title}`, `Page ${idx + 1} expected ${sheet.code} — ${sheet.title}, got ${res.text}`);
+  });
 });

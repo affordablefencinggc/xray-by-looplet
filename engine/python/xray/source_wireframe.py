@@ -24,7 +24,7 @@ import sys
 from xml.sax.saxutils import escape
 
 from xray.dimension_strings import read_page_dimension_strings
-from xray.opening_tags import read_page_tags
+from xray.opening_tags import read_page_bare_marks, read_page_tags, read_wall_schedule
 
 MAX_BYTES = 30 * 1024 * 1024
 MAX_PAGES = 100
@@ -70,7 +70,45 @@ def page_matrix(crop, rotation):
     }[rotation]
 
 
-def extract_pdf(path, pages=None):
+def _clip_contains_object(raw, clip, obj_raw):
+    """True only when a single axis-aligned rectangular clip completely contains the object's own bounds (a no-op CAD viewport/page frame clip).
+    Any partial clip, curved clip, or multi-path clip returns False so the object stays honestly omitted."""
+    try:
+        if raw.FPDFClipPath_CountPaths(clip) != 1:
+            return False
+        seg_count = raw.FPDFClipPath_CountPathSegments(clip, 0)
+        if not 4 <= seg_count <= 5:
+            return False
+        pts = []
+        for s in range(seg_count):
+            seg = raw.FPDFClipPath_GetPathSegment(clip, 0, s)
+            if not seg:
+                return False
+            kind = raw.FPDFPathSegment_GetType(seg)
+            if kind == raw.FPDF_SEGMENT_BEZIERTO:
+                return False
+            cx = ctypes.c_float()
+            cy = ctypes.c_float()
+            if not raw.FPDFPathSegment_GetPoint(seg, cx, cy):
+                return False
+            pts.append((float(cx.value), float(cy.value)))
+        xs = [p[0] for p in pts]
+        ys = [p[1] for p in pts]
+        cl, cr, cb, ct = min(xs), max(xs), min(ys), max(ys)
+        if cr - cl <= 0 or ct - cb <= 0:
+            return False
+        # Confirm every vertex lies on one of the rectangle's four corners
+        if any(min(abs(px - cl), abs(px - cr)) > 0.5 or min(abs(py - cb), abs(py - ct)) > 0.5 for px, py in pts):
+            return False
+        ol = ctypes.c_float(); ob = ctypes.c_float(); or_ = ctypes.c_float(); ot = ctypes.c_float()
+        if not raw.FPDFPageObj_GetBounds(obj_raw, ol, ob, or_, ot):
+            return False
+        return (cl - 1.0 <= ol.value and cb - 1.0 <= ob.value and or_.value <= cr + 1.0 and ot.value <= ct + 1.0)
+    except Exception:
+        return False
+
+
+def extract_pdf(path, pages=None, extra_schedule_marks=None):
     import pypdfium2 as pdfium
     from pypdfium2 import raw
     source = Path(path)
@@ -121,7 +159,7 @@ def extract_pdf(path, pages=None):
                         identity = ancestry + (index,)
                         clip = raw.FPDFPageObj_GetClipPath(obj)
                         clip_count = raw.FPDFClipPath_CountPaths(clip) if clip else -1
-                        if clip_count > 0:
+                        if clip_count > 0 and not _clip_contains_object(raw, clip, obj):
                             omissions['clippedObjects'] += 1
                             continue
                         matrix = compose(parent_matrix, obj.get_matrix().get())
@@ -195,11 +233,22 @@ def extract_pdf(path, pages=None):
                 walk(page, IDENTITY)
                 # The window and door tags in the page's text (text is otherwise left out): small, and only read for a page that has paths to trace.
                 opening_tags = []
+                bare_marks = []
                 dimension_strings = []
+                wall_schedule = None
                 if records:
                     try:
                         text_page = page.get_textpage()
-                        opening_tags = read_page_tags(text_page, view, transform)
+                        opening_tags = read_page_tags(text_page, view, transform, extra_marks=extra_schedule_marks)
+                        if not opening_tags:
+                            try:
+                                bare_marks = read_page_bare_marks(text_page, view, transform)
+                            except Exception:
+                                bare_marks = []
+                        try:
+                            wall_schedule = read_wall_schedule(text_page.get_text_range(), page=page_number)
+                        except Exception:
+                            wall_schedule = None
                         # The numbers on the sheet that state a length in millimetres, with their position: the model's overall size is checked against them. Losing them loses only that check.
                         try:
                             dimension_strings = read_page_dimension_strings(text_page, view, transform)
@@ -207,9 +256,14 @@ def extract_pdf(path, pages=None):
                             dimension_strings = []
                     except Exception:
                         omissions['textUnreadable'] = 1
-                result_pages.append({'page': page_number, 'widthPt': width, 'heightPt': height, 'cropBox': crop, 'rotation': rotation, 'coordinateSystem': 'display-page-top-left-points',
+                page_record = {'page': page_number, 'widthPt': width, 'heightPt': height, 'cropBox': crop, 'rotation': rotation, 'coordinateSystem': 'display-page-top-left-points',
                     'status': 'partial' if records else 'unsupported', 'pathCount': len(records), 'counts': page_counts, 'omissions': omissions, 'paths': records,
-                    'openingTags': opening_tags, 'dimensionStrings': dimension_strings})
+                    'openingTags': opening_tags, 'dimensionStrings': dimension_strings}
+                if bare_marks:
+                    page_record['bareMarks'] = bare_marks
+                if wall_schedule is not None:
+                    page_record['wallSchedule'] = wall_schedule
+                result_pages.append(page_record)
             finally:
                 page.close()
         source_pages = len(doc)

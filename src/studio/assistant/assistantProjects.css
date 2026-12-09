@@ -10,7 +10,7 @@
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: thin;
-  scrollbar-color: #cbd1da transparent;
+  scrollbar-color: var(--assistant-edge, #aea493) transparent;
 }
 .assistant-project-pill {
   display: inline-flex;
@@ -20,15 +20,15 @@
   max-width: min(62%, 220px);
   height: var(--assistant-pill-height, 28px);
   padding: 0 4px 0 var(--assistant-pill-padding, 10px);
-  border: 1px solid #c3cbd6;
+  border: 1px solid var(--assistant-edge, #aea493);
   border-radius: var(--radius-pill, 6px);
-  background: linear-gradient(180deg, #fff, var(--assistant-soft, #edf0f4));
-  color: var(--assistant-ink, #28303a);
+  background: linear-gradient(180deg, var(--color-card, #ffffff), var(--assistant-soft, #f3ece0));
+  color: var(--assistant-ink, #1c1812);
   font-size: var(--assistant-pill-font-size, 11px);
 }
 .assistant-project-pill > svg {
   flex-shrink: 0;
-  color: var(--assistant-muted, #566170);
+  color: var(--assistant-muted, #6b6256);
 }
 .assistant-project-pill:has(.assistant-project-close) {
   padding-right: 0;
@@ -53,11 +53,11 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--assistant-muted, #566170);
+  color: var(--assistant-muted, #6b6256);
 }
 .live-assistant .assistant-project-close:hover:not(:disabled) {
-  color: var(--assistant-ink, #28303a);
-  background: #8997ac20;
+  color: var(--assistant-ink, #1c1812);
+  background: rgb(28 24 18 / 8%);
 }
 .assistant-project-tabs {
   display: flex;
@@ -87,21 +87,21 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   padding: 0 var(--assistant-pill-padding, 10px);
-  border: 1px solid var(--assistant-line, #e1e5eb);
-  border-bottom-color: #c3cbd6;
+  border: 1px solid var(--assistant-line, #d4cbb8);
+  border-bottom-color: var(--assistant-edge, #aea493);
   border-radius: var(--radius-pill, 6px);
-  background: var(--assistant-soft, #edf0f4);
-  color: var(--assistant-ink, #28303a);
+  background: var(--assistant-soft, #f3ece0);
+  color: var(--assistant-ink, #1c1812);
   font-size: var(--assistant-pill-font-size, 11px);
   line-height: calc(var(--assistant-pill-height, 28px) - 2px);
 }
 .assistant-project-tab:hover:not(:disabled) > span {
-  background: #dce3ec;
+  background: var(--assistant-bg, #ebe4d4);
 }
 .assistant-project-tab[aria-selected="true"] > span {
-  background: var(--assistant-ink, #28303a);
-  border-color: var(--assistant-ink, #28303a);
-  color: #fff;
+  background: var(--assistant-ink, #1c1812);
+  border-color: var(--assistant-ink, #1c1812);
+  color: var(--color-on-navy, #faf8f3);
 }
 
 .assistant-project-drawer {
@@ -111,7 +111,7 @@
 .assistant-project-drawer > p {
   font-size: 11px;
   line-height: 1.65;
-  color: var(--assistant-muted, #566170);
+  color: var(--assistant-muted, #6b6256);
   margin: 4px 0 2px;
 }
 .live-assistant .assistant-project-new {
@@ -121,14 +121,14 @@
   gap: 7px;
   min-height: 44px;
   padding: 7px 10px;
-  border: 1px dashed #9aa6b5;
+  border: 1px dashed var(--assistant-edge, #aea493);
   border-radius: 9px;
-  background: #fff;
+  background: var(--color-card, #ffffff);
   font-size: 11px;
   font-weight: 600;
 }
 .live-assistant .assistant-project-new:hover:not(:disabled) {
-  background: var(--assistant-soft, #edf0f4);
+  background: var(--assistant-soft, #f3ece0);
 }
 .assistant-project-list {
   list-style: none;
@@ -143,13 +143,13 @@
   gap: 8px;
   min-width: 0;
   padding: 4px 4px 4px 10px;
-  border: 1px solid var(--assistant-line, #e1e5eb);
+  border: 1px solid var(--assistant-line, #d4cbb8);
   border-radius: 9px;
-  background: #fff;
+  background: var(--color-card, #ffffff);
 }
 .assistant-project-list > li.is-current {
-  border-color: #9fb0c6;
-  background: var(--assistant-soft, #edf0f4);
+  border-color: var(--assistant-edge, #aea493);
+  background: var(--assistant-soft, #f3ece0);
 }
 .assistant-project-meta {
   display: grid;
@@ -165,7 +165,7 @@
 }
 .assistant-project-meta small {
   font-size: 9px;
-  color: var(--assistant-muted, #566170);
+  color: var(--assistant-muted, #6b6256);
 }
 .assistant-project-actions {
   display: flex;
@@ -180,9 +180,9 @@
   background: transparent;
   font-size: 10px;
   font-weight: 600;
-  color: #345479;
+  color: var(--color-action, #075985);
   white-space: nowrap;
 }
 .live-assistant .assistant-project-actions button:hover:not(:disabled) {
-  background: #8997ac20;
+  background: rgb(28 24 18 / 8%);
 }

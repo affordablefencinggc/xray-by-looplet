@@ -91,6 +91,7 @@ export function FramingSettingsSection() {
   const changed = changedFields(values);
   const [legacyAvailable, setLegacyAvailable] = useState(false);
   const [legacyMessage, setLegacyMessage] = useState("");
+  const [jurisdiction, setJurisdiction] = useState<"AU" | "NZ">("AU");
 
   // Read localStorage only after hydration. This also clears the message when
   // a person switches projects, so no project's status appears in another.
@@ -117,6 +118,27 @@ export function FramingSettingsSection() {
       </p>
       <p className="takeoff-muted">Your framing rules are defaults for visual framing and recipe estimates. They do not verify compliance with local building codes, standards, engineering or the project drawings.</p>
       <p className="takeoff-muted">This is a recipe estimate for ordering, not a structural design. Lintel sizes come from your own table and are not checked against AS 1684 or an engineer.</p>
+      <div className="my-2 rounded-panel border border-line bg-context-surface p-3" data-framing-jurisdiction-aid={jurisdiction}>
+        <label className="flex flex-wrap items-center gap-2 text-xs font-medium text-ink" htmlFor="framing-jurisdiction-select">
+          <span>Jurisdiction reference</span>
+          <select
+            id="framing-jurisdiction-select"
+            aria-label="Framing jurisdiction reference"
+            className="min-w-0"
+            style={touch}
+            value={jurisdiction}
+            onChange={(event) => setJurisdiction(event.target.value === "NZ" ? "NZ" : "AU")}
+          >
+            <option value="AU">Australia (NCC 2022 Vol 2 · AS 1684.2/.3:2021 · BYDA)</option>
+            <option value="NZ">New Zealand (NZBC B1/B2/E2 · NZS 3604:2011 · beforeUdig)</option>
+          </select>
+        </label>
+        <p className="takeoff-muted mt-2 mb-0">
+          {jurisdiction === "AU"
+            ? "Reference aid only (Australia) — does not verify compliance or structural adequacy: NCC 2022 Vol 2 + Housing Provisions (Australia), AS 1684.2:2021 (Non-Cyclonic, Australia) & AS 1684.3:2021 (Cyclonic, Australia), AS 4440:2004 (Australia) truss bracing, BYDA utility clearance, and State Builder Regulator (QBCC / VBA / NSW) & Registered Certifier stage inspections."
+            : "Reference aid only (New Zealand) — does not verify compliance or structural adequacy: NZBC Clauses B1, B2 & E2/AS1 (4th Edition July 2025, New Zealand), NZS 3604:2011 (New Zealand) Timber-Framed Buildings, beforeUdig utility clearance (New Zealand), Health and Safety at Work Act 2015 (New Zealand), and Territorial Authority / BCA inspections & LBP Record of Work."}
+        </p>
+      </div>
       {saveError && <p role="alert" className="takeoff-warning" data-testid="framing-save-error">Your last change was not made: the setting is as it was. {saveError}</p>}
       <div className="takeoff-actions">
         <button type="button" className="pill" style={touch} disabled={changed.length === 0} onClick={resetAllFramingDefaults} data-testid="framing-reset-all">

@@ -1,0 +1,1014 @@
+import {
+  emptyProject,
+  newWall,
+  uuid,
+  validateProject,
+  type ArchitectProject,
+  type Layer,
+  type Point,
+} from "../architect/model.ts";
+
+export interface IfcMeshPart {
+  id: string;
+  globalId: string;
+  ifcType: string;
+  category: string;
+  name: string;
+  storey: string;
+  color: string;
+  /** Flat XYZ vertex positions in metres (Y-up for Three.js). */
+  positions: number[];
+  /** Triangle vertex indices. */
+  indices: number[];
+  surfaceAreaM2: number;
+  volumeM3: number;
+  bounds: { min: [number, number, number]; max: [number, number, number] };
+}
+
+export interface IfcStoreySummary {
+  id: string;
+  name: string;
+  elevationMm: number;
+  elementCount: number;
+}
+
+export interface ParsedIfcModel {
+  schema: string;
+  projectName: string;
+  lengthScaleToMeters: number;
+  lengthUnitLabel: string;
+  storeys: IfcStoreySummary[];
+  parts: IfcMeshPart[];
+  totalTriangles: number;
+  totalSurfaceAreaM2: number;
+  totalVolumeM3: number;
+  bounds: { min: [number, number, number]; max: [number, number, number] };
+  categorySummary: Array<{
+    category: string;
+    count: number;
+    surfaceAreaM2: number;
+    volumeM3: number;
+  }>;
+  warnings: string[];
+}
+
+type StepValue = string | number | boolean | null | { ref: number } | { typed: string; value: StepValue } | StepValue[];
+interface StepEntity {
+  id: number;
+  type: string;
+  args: StepValue[];
+}
+
+type Vec3 = [number, number, number];
+type Mat4 = number[]; // 16-element column-major matrix
+
+const CATEGORY_MAP: Record<string, { category: string; color: string }> = {
+  IFCWALL: { category: "Walls", color: "#d6cab8" },
+  IFCWALLSTANDARDCASE: { category: "Walls", color: "#d6cab8" },
+  IFCWALLELEMENTEDCASE: { category: "Walls", color: "#d6cab8" },
+  IFCCURTAINWALL: { category: "Curtain Walls", color: "#7ba7bc" },
+  IFCSLAB: { category: "Slabs & Floors", color: "#9da3a8" },
+  IFCSLABSTANDARDCASE: { category: "Slabs & Floors", color: "#9da3a8" },
+  IFCROOF: { category: "Roofs", color: "#687a6f" },
+  IFCDOOR: { category: "Doors", color: "#9c6b43" },
+  IFCDOORSTANDARDCASE: { category: "Doors", color: "#9c6b43" },
+  IFCWINDOW: { category: "Windows", color: "#6aa8cf" },
+  IFCWINDOWSTANDARDCASE: { category: "Windows", color: "#6aa8cf" },
+  IFCCOLUMN: { category: "Columns", color: "#7a8591" },
+  IFCCOLUMNSTANDARDCASE: { category: "Columns", color: "#7a8591" },
+  IFCBEAM: { category: "Beams", color: "#5e768c" },
+  IFCBEAMSTANDARDCASE: { category: "Beams", color: "#5e768c" },
+  IFCMEMBER: { category: "Structural Framing", color: "#6d8499" },
+  IFCPLATE: { category: "Structural Plates", color: "#7d8b96" },
+  IFCFOOTING: { category: "Footings & Foundations", color: "#73706a" },
+  IFCPILE: { category: "Piles & Foundations", color: "#66635d" },
+  IFCSTAIR: { category: "Stairs", color: "#b59a7a" },
+  IFCSTAIRFLIGHT: { category: "Stairs", color: "#b59a7a" },
+  IFCRAILING: { category: "Balustrades & Railings", color: "#4d5966" },
+  IFCRAMP: { category: "Ramps", color: "#a69c8e" },
+  IFCCOVERING: { category: "Linings & Finishes", color: "#dfd7c8" },
+  IFCSPACE: { category: "Spaces / Rooms", color: "#b9d4c7" },
+  IFCFURNISHINGELEMENT: { category: "Fixtures & Furniture", color: "#c29e74" },
+  IFCFLOWSEGMENT: { category: "MEP Services", color: "#c97b4b" },
+  IFCFLOWTERMINAL: { category: "MEP Fixtures", color: "#4f8fa8" },
+  IFCFLOWFITTING: { category: "MEP Fittings", color: "#b87449" },
+  IFCBUILDINGELEMENTPROXY: { category: "Building Elements", color: "#8c968e" },
+};
+
+function decodeStepString(raw: string): string {
+  const unescaped = raw.replace(/''/g, "'");
+  return unescaped.replace(/\\X2\\([0-9A-Fa-f]+)\\X0\\/g, (_m, hex: string) => {
+    let out = "";
+    for (let i = 0; i + 4 <= hex.length; i += 4) {
+      out += String.fromCharCode(parseInt(hex.slice(i, i + 4), 16));
+    }
+    return out;
+  });
+}
+
+function parseStepArgList(src: string, startIndex: number): [StepValue[], number] {
+  const out: StepValue[] = [];
+  let i = startIndex;
+  const n = src.length;
+
+  const skipWs = () => {
+    while (i < n && (src[i] === " " || src[i] === "\t" || src[i] === "\r" || src[i] === "\n")) i++;
+  };
+
+  const parseValue = (): StepValue => {
+    skipWs();
+    if (i >= n) return null;
+    const ch = src[i];
+    if (ch === "$" || ch === "*") {
+      i++;
+      return null;
+    }
+    if (ch === "(") {
+      i++;
+      const [list, next] = parseStepArgList(src, i);
+      i = next;
+      return list;
+    }
+    if (ch === "'") {
+      i++;
+      let buf = "";
+      while (i < n) {
+        if (src[i] === "'") {
+          if (src[i + 1] === "'") {
+            buf += "''";
+            i += 2;
+            continue;
+          }
+          i++;
+          break;
+        }
+        buf += src[i++];
+      }
+      return decodeStepString(buf);
+    }
+    if (ch === "#") {
+      i++;
+      let numStr = "";
+      while (i < n && src[i] >= "0" && src[i] <= "9") numStr += src[i++];
+      return { ref: parseInt(numStr, 10) };
+    }
+    if (ch === ".") {
+      i++;
+      let enumStr = "";
+      while (i < n && src[i] !== ".") enumStr += src[i++];
+      if (src[i] === ".") i++;
+      if (enumStr === "T") return true;
+      if (enumStr === "F") return false;
+      return enumStr;
+    }
+    let token = "";
+    while (i < n && src[i] !== "," && src[i] !== ")" && src[i] !== "(" && src[i] !== " " && src[i] !== "\t" && src[i] !== "\r" && src[i] !== "\n") {
+      token += src[i++];
+    }
+    skipWs();
+    if (src[i] === "(") {
+      i++;
+      const [inner, next] = parseStepArgList(src, i);
+      i = next;
+      return { typed: token.toUpperCase(), value: inner.length === 1 ? inner[0] : inner };
+    }
+    const num = Number(token);
+    if (token.length > 0 && Number.isFinite(num)) return num;
+    return token || null;
+  };
+
+  skipWs();
+  if (src[i] === ")") return [out, i + 1];
+
+  while (i < n) {
+    out.push(parseValue());
+    skipWs();
+    if (src[i] === ",") {
+      i++;
+      continue;
+    }
+    if (src[i] === ")") {
+      i++;
+      break;
+    }
+    break;
+  }
+  return [out, i];
+}
+
+function parseStepEntities(text: string): { schema: string; entities: Map<number, StepEntity> } {
+  const schemaMatch = text.match(/FILE_SCHEMA\s*\(\s*\(\s*'([^']+)'/i);
+  const schema = schemaMatch ? schemaMatch[1] : "IFC4";
+  const dataStart = text.indexOf("DATA;");
+  const body = dataStart >= 0 ? text.slice(dataStart + 5) : text;
+  const endSec = body.indexOf("ENDSEC;");
+  const dataSection = endSec >= 0 ? body.slice(0, endSec) : body;
+
+  // Strip /* ... */ comments safely outside quotes
+  const cleanChars: string[] = [];
+  let inStr = false;
+  for (let i = 0; i < dataSection.length; i++) {
+    const ch = dataSection[i];
+    if (ch === "'") {
+      inStr = !inStr;
+      cleanChars.push(ch);
+      continue;
+    }
+    if (!inStr && ch === "/" && dataSection[i + 1] === "*") {
+      i += 2;
+      while (i < dataSection.length && !(dataSection[i] === "*" && dataSection[i + 1] === "/")) i++;
+      i++;
+      continue;
+    }
+    cleanChars.push(ch);
+  }
+  const clean = cleanChars.join("");
+
+  const entities = new Map<number, StepEntity>();
+  let pos = 0;
+  const len = clean.length;
+
+  while (pos < len) {
+    const hash = clean.indexOf("#", pos);
+    if (hash < 0) break;
+    let i = hash + 1;
+    let idStr = "";
+    while (i < len && clean[i] >= "0" && clean[i] <= "9") idStr += clean[i++];
+    if (!idStr) {
+      pos = i;
+      continue;
+    }
+    while (i < len && (clean[i] === " " || clean[i] === "\t" || clean[i] === "\r" || clean[i] === "\n")) i++;
+    if (clean[i] !== "=") {
+      pos = i;
+      continue;
+    }
+    i++;
+    while (i < len && (clean[i] === " " || clean[i] === "\t" || clean[i] === "\r" || clean[i] === "\n")) i++;
+    let type = "";
+    while (i < len && /[A-Za-z0-9_]/.test(clean[i])) type += clean[i++];
+    while (i < len && (clean[i] === " " || clean[i] === "\t" || clean[i] === "\r" || clean[i] === "\n")) i++;
+    if (clean[i] !== "(") {
+      pos = i;
+      continue;
+    }
+    const [args, nextPos] = parseStepArgList(clean, i + 1);
+    entities.set(parseInt(idStr, 10), { id: parseInt(idStr, 10), type: type.toUpperCase(), args });
+    const semi = clean.indexOf(";", nextPos);
+    pos = semi >= 0 ? semi + 1 : nextPos;
+  }
+
+  return { schema, entities };
+}
+
+function asRef(val: StepValue | undefined): number | null {
+  return val && typeof val === "object" && !Array.isArray(val) && "ref" in val ? val.ref : null;
+}
+
+function asNum(val: StepValue | undefined, fallback = 0): number {
+  if (typeof val === "number" && Number.isFinite(val)) return val;
+  if (val && typeof val === "object" && !Array.isArray(val) && "typed" in val) {
+    return asNum(val.value, fallback);
+  }
+  return fallback;
+}
+
+function asStr(val: StepValue | undefined, fallback = ""): string {
+  if (typeof val === "string") return val;
+  if (val && typeof val === "object" && !Array.isArray(val) && "typed" in val) {
+    return asStr(val.value, fallback);
+  }
+  return fallback;
+}
+
+function asList(val: StepValue | undefined): StepValue[] {
+  return Array.isArray(val) ? val : [];
+}
+
+function matIdentity(): Mat4 {
+  return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+}
+
+function matMul(a: Mat4, b: Mat4): Mat4 {
+  const out = new Array<number>(16).fill(0);
+  for (let col = 0; col < 4; col++) {
+    for (let row = 0; row < 4; row++) {
+      let s = 0;
+      for (let k = 0; k < 4; k++) s += a[k * 4 + row]! * b[col * 4 + k]!;
+      out[col * 4 + row] = s;
+    }
+  }
+  return out;
+}
+
+function vecNorm(v: Vec3): Vec3 {
+  const l = Math.hypot(v[0], v[1], v[2]);
+  return l > 1e-12 ? [v[0] / l, v[1] / l, v[2] / l] : [0, 0, 1];
+}
+
+function vecCross(a: Vec3, b: Vec3): Vec3 {
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+}
+
+function vecDot(a: Vec3, b: Vec3): number {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+function transformPt(m: Mat4, p: Vec3): Vec3 {
+  return [
+    m[0]! * p[0] + m[4]! * p[1] + m[8]! * p[2] + m[12]!,
+    m[1]! * p[0] + m[5]! * p[1] + m[9]! * p[2] + m[13]!,
+    m[2]! * p[0] + m[6]! * p[1] + m[10]! * p[2] + m[14]!,
+  ];
+}
+
+/** Convert IFC Z-up coordinates (in IFC length units) into Three.js Y-up metres: (x, z, -y). */
+function toThreeMeters(p: Vec3, scale: number): Vec3 {
+  return [p[0] * scale, p[2] * scale, -p[1] * scale];
+}
+
+/** Simple robust ear-clipping triangulation in 2D for simple polygons (handles concave rooms/walls/slabs). */
+function triangulate2D(pts: Array<[number, number]>): number[] {
+  const n = pts.length;
+  if (n < 3) return [];
+  if (n === 3) return [0, 1, 2];
+
+  // Ensure CCW winding for ear test
+  let signed = 0;
+  for (let i = 0; i < n; i++) {
+    const a = pts[i]!;
+    const b = pts[(i + 1) % n]!;
+    signed += a[0] * b[1] - b[0] * a[1];
+  }
+  const indices = pts.map((_, i) => i);
+  if (signed < 0) indices.reverse();
+
+  const cross2 = (a: [number, number], b: [number, number], c: [number, number]) =>
+    (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+
+  const pointInTri = (p: [number, number], a: [number, number], b: [number, number], c: [number, number]) => {
+    const c1 = cross2(a, b, p);
+    const c2 = cross2(b, c, p);
+    const c3 = cross2(c, a, p);
+    return c1 >= -1e-9 && c2 >= -1e-9 && c3 >= -1e-9;
+  };
+
+  const tris: number[] = [];
+  let guard = indices.length * 4;
+  while (indices.length > 3 && guard-- > 0) {
+    let clipped = false;
+    for (let i = 0; i < indices.length; i++) {
+      const prev = indices[(i + indices.length - 1) % indices.length]!;
+      const curr = indices[i]!;
+      const next = indices[(i + 1) % indices.length]!;
+      const a = pts[prev]!;
+      const b = pts[curr]!;
+      const c = pts[next]!;
+      if (cross2(a, b, c) <= 1e-9) continue;
+      let contains = false;
+      for (let j = 0; j < indices.length; j++) {
+        const idx = indices[j]!;
+        if (idx === prev || idx === curr || idx === next) continue;
+        if (pointInTri(pts[idx]!, a, b, c)) {
+          contains = true;
+          break;
+        }
+      }
+      if (!contains) {
+        tris.push(prev, curr, next);
+        indices.splice(i, 1);
+        clipped = true;
+        break;
+      }
+    }
+    if (!clipped) break;
+  }
+  if (indices.length === 3) tris.push(indices[0]!, indices[1]!, indices[2]!);
+  else if (indices.length > 3) {
+    for (let i = 1; i < indices.length - 1; i++) tris.push(indices[0]!, indices[i]!, indices[i + 1]!);
+  }
+  return tris;
+}
+
+function projectFaceTo2D(loop: Vec3[]): Array<[number, number]> {
+  if (loop.length < 3) return [];
+  // Newell normal
+  let nx = 0, ny = 0, nz = 0;
+  for (let i = 0; i < loop.length; i++) {
+    const a = loop[i]!;
+    const b = loop[(i + 1) % loop.length]!;
+    nx += (a[1] - b[1]) * (a[2] + b[2]);
+    ny += (a[2] - b[2]) * (a[0] + b[0]);
+    nz += (a[0] - b[0]) * (a[1] + b[1]);
+  }
+  const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz);
+  if (az >= ax && az >= ay) return loop.map((p) => [p[0], p[1]]);
+  if (ax >= ay && ax >= az) return loop.map((p) => [p[1], p[2]]);
+  return loop.map((p) => [p[0], p[2]]);
+}
+
+export function parseIfc(ifcText: string): ParsedIfcModel {
+  if (!ifcText || !ifcText.includes("ISO-10303-21")) {
+    throw new Error("This file is not a valid IFC STEP Part 21 (ISO-10303-21) model.");
+  }
+
+  const { schema, entities } = parseStepEntities(ifcText);
+  const warnings: string[] = [];
+
+  const get = (refVal: StepValue | undefined): StepEntity | undefined => {
+    const id = asRef(refVal);
+    return id !== null ? entities.get(id) : undefined;
+  };
+
+  // Detect length unit scale
+  let lengthScaleToMeters = 1.0;
+  let lengthUnitLabel = "m";
+  for (const ent of entities.values()) {
+    if (ent.type === "IFCSIUNIT" && asStr(ent.args[1]) === "LENGTHUNIT") {
+      const prefix = asStr(ent.args[2]);
+      if (prefix === "MILLI") {
+        lengthScaleToMeters = 0.001;
+        lengthUnitLabel = "mm";
+      } else if (prefix === "CENTI") {
+        lengthScaleToMeters = 0.01;
+        lengthUnitLabel = "cm";
+      } else {
+        lengthScaleToMeters = 1.0;
+        lengthUnitLabel = "m";
+      }
+      break;
+    }
+    if (ent.type === "IFCCONVERSIONBASEDUNIT" && asStr(ent.args[1]) === "LENGTHUNIT") {
+      const unitName = asStr(ent.args[2]).toUpperCase();
+      if (unitName.includes("FOOT") || unitName.includes("FEET")) {
+        lengthScaleToMeters = 0.3048;
+        lengthUnitLabel = "ft";
+      } else if (unitName.includes("INCH")) {
+        lengthScaleToMeters = 0.0254;
+        lengthUnitLabel = "in";
+      }
+    }
+  }
+
+  let projectName = "Imported IFC Model";
+  for (const ent of entities.values()) {
+    if (ent.type === "IFCPROJECT") {
+      const n = asStr(ent.args[2]);
+      if (n) projectName = n;
+      break;
+    }
+  }
+
+  // Build spatial containment lookup: elementId -> storeyName
+  const storeyInfo = new Map<number, IfcStoreySummary>();
+  for (const ent of entities.values()) {
+    if (ent.type === "IFCBUILDINGSTOREY") {
+      storeyInfo.set(ent.id, {
+        id: asStr(ent.args[0]) || `storey-${ent.id}`,
+        name: asStr(ent.args[2]) || `Level ${storeyInfo.size + 1}`,
+        elevationMm: Math.round(asNum(ent.args[9], 0) * lengthScaleToMeters * 1000),
+        elementCount: 0,
+      });
+    }
+  }
+  const elementStorey = new Map<number, number>();
+  for (const ent of entities.values()) {
+    if (ent.type === "IFCRELCONTAINEDINSPATIALSTRUCTURE") {
+      const targetRef = asRef(ent.args[5]);
+      if (targetRef !== null && storeyInfo.has(targetRef)) {
+        for (const item of asList(ent.args[4])) {
+          const itemRef = asRef(item);
+          if (itemRef !== null) elementStorey.set(itemRef, targetRef);
+        }
+      }
+    }
+  }
+
+  const readPoint = (ent: StepEntity | undefined): Vec3 => {
+    if (!ent || ent.type !== "IFCCARTESIANPOINT") return [0, 0, 0];
+    const coords = asList(ent.args[0]);
+    return [asNum(coords[0], 0), asNum(coords[1], 0), asNum(coords[2], 0)];
+  };
+
+  const readDir = (ent: StepEntity | undefined, fallback: Vec3): Vec3 => {
+    if (!ent || ent.type !== "IFCDIRECTION") return fallback;
+    const ratios = asList(ent.args[0]);
+    return vecNorm([asNum(ratios[0], fallback[0]), asNum(ratios[1], fallback[1]), asNum(ratios[2], fallback[2])]);
+  };
+
+  const readAxis2Placement = (ent: StepEntity | undefined): Mat4 => {
+    if (!ent) return matIdentity();
+    const loc = readPoint(get(ent.args[0]));
+    if (ent.type === "IFCAXIS2PLACEMENT2D") {
+      const refDir = readDir(get(ent.args[1]), [1, 0, 0]);
+      const xAxis = vecNorm([refDir[0], refDir[1], 0]);
+      const yAxis: Vec3 = [-xAxis[1], xAxis[0], 0];
+      return [
+        xAxis[0], xAxis[1], 0, 0,
+        yAxis[0], yAxis[1], 0, 0,
+        0, 0, 1, 0,
+        loc[0], loc[1], 0, 1,
+      ];
+    }
+    if (ent.type === "IFCAXIS2PLACEMENT3D") {
+      const zAxis = readDir(get(ent.args[1]), [0, 0, 1]);
+      let xRaw = readDir(get(ent.args[2]), Math.abs(zAxis[2]) < 0.99 ? [0, 0, 1] : [1, 0, 0]);
+      // Orthogonalize x against z
+      const d = vecDot(xRaw, zAxis);
+      xRaw = [xRaw[0] - d * zAxis[0], xRaw[1] - d * zAxis[1], xRaw[2] - d * zAxis[2]];
+      const xAxis = Math.hypot(xRaw[0], xRaw[1], xRaw[2]) > 1e-6 ? vecNorm(xRaw) : vecNorm(vecCross([0, 1, 0], zAxis));
+      const yAxis = vecNorm(vecCross(zAxis, xAxis));
+      return [
+        xAxis[0], xAxis[1], xAxis[2], 0,
+        yAxis[0], yAxis[1], yAxis[2], 0,
+        zAxis[0], zAxis[1], zAxis[2], 0,
+        loc[0], loc[1], loc[2], 1,
+      ];
+    }
+    return matIdentity();
+  };
+
+  const placementCache = new Map<number, Mat4>();
+  const readPlacement = (ent: StepEntity | undefined, depth = 0): Mat4 => {
+    if (!ent || depth > 24) return matIdentity();
+    const cached = placementCache.get(ent.id);
+    if (cached) return cached;
+    if (ent.type === "IFCLOCALPLACEMENT") {
+      const parent = readPlacement(get(ent.args[0]), depth + 1);
+      const local = readAxis2Placement(get(ent.args[1]));
+      const m = matMul(parent, local);
+      placementCache.set(ent.id, m);
+      return m;
+    }
+    return matIdentity();
+  };
+
+  const readCurvePoints2D = (ent: StepEntity | undefined): Array<[number, number]> => {
+    if (!ent) return [];
+    if (ent.type === "IFCPOLYLINE") {
+      const pts = asList(ent.args[0]).map((r) => {
+        const p = readPoint(get(r));
+        return [p[0], p[1]] as [number, number];
+      });
+      if (pts.length > 2 && Math.hypot(pts[0]![0] - pts.at(-1)![0], pts[0]![1] - pts.at(-1)![1]) < 1e-4) {
+        pts.pop();
+      }
+      return pts;
+    }
+    if (ent.type === "IFCINDEXEDPOLYCURVE") {
+      const pointList = get(ent.args[0]);
+      if (pointList && (pointList.type === "IFCCARTESIANPOINTLIST2D" || pointList.type === "IFCCARTESIANPOINTLIST3D")) {
+        const pts = asList(pointList.args[0]).map((row) => {
+          const coords = asList(row);
+          return [asNum(coords[0], 0), asNum(coords[1], 0)] as [number, number];
+        });
+        if (pts.length > 2 && Math.hypot(pts[0]![0] - pts.at(-1)![0], pts[0]![1] - pts.at(-1)![1]) < 1e-4) {
+          pts.pop();
+        }
+        return pts;
+      }
+    }
+    if (ent.type === "IFCCOMPOSITECURVE") {
+      const pts: Array<[number, number]> = [];
+      for (const segRef of asList(ent.args[0])) {
+        const seg = get(segRef);
+        if (seg) pts.push(...readCurvePoints2D(get(seg.args[2])));
+      }
+      return pts;
+    }
+    return [];
+  };
+
+  const readProfile2D = (ent: StepEntity | undefined): Array<[number, number]> => {
+    if (!ent) return [];
+    if (ent.type === "IFCRECTANGLEPROFILEDEF" || ent.type === "IFCRECTANGLEHOLLOWPROFILEDEF") {
+      const posMat = readAxis2Placement(get(ent.args[2]));
+      const hx = asNum(ent.args[3], 100) / 2;
+      const hy = asNum(ent.args[4], 100) / 2;
+      const corners: Vec3[] = [[-hx, -hy, 0], [hx, -hy, 0], [hx, hy, 0], [-hx, hy, 0]];
+      return corners.map((c) => {
+        const t = transformPt(posMat, c);
+        return [t[0], t[1]];
+      });
+    }
+    if (ent.type === "IFCCIRCLEPROFILEDEF" || ent.type === "IFCCIRCLEHOLLOWPROFILEDEF") {
+      const posMat = readAxis2Placement(get(ent.args[2]));
+      const r = asNum(ent.args[3], 100);
+      const segs = 16;
+      const out: Array<[number, number]> = [];
+      for (let i = 0; i < segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const t = transformPt(posMat, [Math.cos(a) * r, Math.sin(a) * r, 0]);
+        out.push([t[0], t[1]]);
+      }
+      return out;
+    }
+    if (ent.type === "IFCARBITRARYCLOSEDPROFILEDEF" || ent.type === "IFCARBITRARYPROFILEDEFWITHVOIDS") {
+      return readCurvePoints2D(get(ent.args[2]));
+    }
+    if (ent.type === "IFCISHAPEPROFILEDEF") {
+      const posMat = readAxis2Placement(get(ent.args[2]));
+      const hw = asNum(ent.args[3], 150) / 2;
+      const hd = asNum(ent.args[4], 300) / 2;
+      const corners: Vec3[] = [[-hw, -hd, 0], [hw, -hd, 0], [hw, hd, 0], [-hw, hd, 0]];
+      return corners.map((c) => {
+        const t = transformPt(posMat, c);
+        return [t[0], t[1]];
+      });
+    }
+    return [];
+  };
+
+  const addTrianglesFromItem = (
+    item: StepEntity | undefined,
+    worldMat: Mat4,
+    positions: number[],
+    indices: number[],
+    depth = 0,
+  ) => {
+    if (!item || depth > 16) return;
+
+    const pushFace = (loop: Vec3[]) => {
+      if (loop.length < 3) return;
+      const worldPts = loop.map((p) => toThreeMeters(transformPt(worldMat, p), lengthScaleToMeters));
+      const baseIndex = positions.length / 3;
+      for (const p of worldPts) positions.push(p[0], p[1], p[2]);
+      if (worldPts.length === 3) {
+        indices.push(baseIndex, baseIndex + 1, baseIndex + 2);
+      } else {
+        const tris = triangulate2D(projectFaceTo2D(worldPts));
+        for (const t of tris) indices.push(baseIndex + t);
+      }
+    };
+
+    if (item.type === "IFCEXTRUDEDAREASOLID") {
+      const profile = readProfile2D(get(item.args[0]));
+      if (profile.length < 3) return;
+      const localMat = matMul(worldMat, readAxis2Placement(get(item.args[1])));
+      const dir = readDir(get(item.args[2]), [0, 0, 1]);
+      const depthVal = asNum(item.args[3], 0);
+      if (Math.abs(depthVal) < 1e-6) return;
+      const dVec: Vec3 = [dir[0] * depthVal, dir[1] * depthVal, dir[2] * depthVal];
+
+      const bot = profile.map(([x, y]): Vec3 => [x, y, 0]);
+      const top = profile.map(([x, y]): Vec3 => [x + dVec[0], y + dVec[1], dVec[2]]);
+
+      // Bottom & top caps via 2D triangulation
+      const capTris = triangulate2D(profile);
+      const baseBot = positions.length / 3;
+      for (const p of bot) {
+        const w = toThreeMeters(transformPt(localMat, p), lengthScaleToMeters);
+        positions.push(w[0], w[1], w[2]);
+      }
+      const baseTop = positions.length / 3;
+      for (const p of top) {
+        const w = toThreeMeters(transformPt(localMat, p), lengthScaleToMeters);
+        positions.push(w[0], w[1], w[2]);
+      }
+      for (let i = 0; i < capTris.length; i += 3) {
+        // Bottom reversed winding, top forward
+        indices.push(baseBot + capTris[i]!, baseBot + capTris[i + 2]!, baseBot + capTris[i + 1]!);
+        indices.push(baseTop + capTris[i]!, baseTop + capTris[i + 1]!, baseTop + capTris[i + 2]!);
+      }
+      // Side quads
+      const n = profile.length;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        indices.push(baseBot + i, baseBot + j, baseTop + j);
+        indices.push(baseBot + i, baseTop + j, baseTop + i);
+      }
+      return;
+    }
+
+    if (item.type === "IFCFACEBASEDSURFACEMODEL" || item.type === "IFCSHELLBASEDSURFACEMODEL") {
+      for (const shellRef of asList(item.args[0])) {
+        const shell = get(shellRef);
+        if (!shell) continue;
+        for (const faceRef of asList(shell.args[0])) {
+          const face = get(faceRef);
+          if (!face) continue;
+          const boundRef = asList(face.args[0])[0];
+          const bound = get(boundRef);
+          const loopEnt = get(bound?.args[0]);
+          if (loopEnt && loopEnt.type === "IFCPOLYLOOP") {
+            const loop = asList(loopEnt.args[0]).map((r) => readPoint(get(r)));
+            pushFace(loop);
+          }
+        }
+      }
+      return;
+    }
+
+    if (item.type === "IFCFACETEDBREP") {
+      const shell = get(item.args[0]);
+      if (!shell) return;
+      for (const faceRef of asList(shell.args[0])) {
+        const face = get(faceRef);
+        if (!face) continue;
+        const bound = get(asList(face.args[0])[0]);
+        const loopEnt = get(bound?.args[0]);
+        if (loopEnt && loopEnt.type === "IFCPOLYLOOP") {
+          pushFace(asList(loopEnt.args[0]).map((r) => readPoint(get(r))));
+        }
+      }
+      return;
+    }
+
+    if (item.type === "IFCTRIANGULATEDFACESET") {
+      const coordListEnt = get(item.args[0]);
+      if (!coordListEnt) return;
+      const pts: Vec3[] = asList(coordListEnt.args[0]).map((row) => {
+        const c = asList(row);
+        return toThreeMeters(transformPt(worldMat, [asNum(c[0]), asNum(c[1]), asNum(c[2])]), lengthScaleToMeters);
+      });
+      const base = positions.length / 3;
+      for (const p of pts) positions.push(p[0], p[1], p[2]);
+      for (const triVal of asList(item.args[3])) {
+        const tri = asList(triVal);
+        const i0 = asNum(tri[0], 1) - 1;
+        const i1 = asNum(tri[1], 1) - 1;
+        const i2 = asNum(tri[2], 1) - 1;
+        if (i0 >= 0 && i1 >= 0 && i2 >= 0 && i0 < pts.length && i1 < pts.length && i2 < pts.length) {
+          indices.push(base + i0, base + i1, base + i2);
+        }
+      }
+      return;
+    }
+
+    if (item.type === "IFCPOLYGONALFACESET") {
+      const coordListEnt = get(item.args[0]);
+      if (!coordListEnt) return;
+      const pts: Vec3[] = asList(coordListEnt.args[0]).map((row) => {
+        const c = asList(row);
+        return [asNum(c[0]), asNum(c[1]), asNum(c[2])];
+      });
+      for (const faceRef of asList(item.args[2])) {
+        const faceEnt = get(faceRef);
+        if (!faceEnt) continue;
+        const loop = asList(faceEnt.args[0])
+          .map((idx) => pts[asNum(idx, 1) - 1])
+          .filter((p): p is Vec3 => Boolean(p));
+        pushFace(loop);
+      }
+      return;
+    }
+
+    if (item.type === "IFCBOOLEANCLIPPINGRESULT" || item.type === "IFCBOOLEANRESULT") {
+      addTrianglesFromItem(get(item.args[1]), worldMat, positions, indices, depth + 1);
+      return;
+    }
+
+    if (item.type === "IFCMAPPEDITEM") {
+      const repMap = get(item.args[0]);
+      if (!repMap) return;
+      const mapOrigin = readAxis2Placement(get(repMap.args[0]));
+      const targetOp = get(item.args[1]);
+      let targetMat = matIdentity();
+      if (targetOp && targetOp.type.startsWith("IFCCARTESIANTRANSFORMATIONOPERATOR")) {
+        const loc = readPoint(get(targetOp.args[2]));
+        const scale = asNum(targetOp.args[3], 1);
+        targetMat = [scale, 0, 0, 0, 0, scale, 0, 0, 0, 0, scale, 0, loc[0], loc[1], loc[2], 1];
+      }
+      const nextWorld = matMul(worldMat, matMul(targetMat, mapOrigin));
+      const rep = get(repMap.args[1]);
+      if (rep) {
+        for (const subItem of asList(rep.args[3])) {
+          addTrianglesFromItem(get(subItem), nextWorld, positions, indices, depth + 1);
+        }
+      }
+    }
+  };
+
+  const parts: IfcMeshPart[] = [];
+  const globalMin: Vec3 = [Infinity, Infinity, Infinity];
+  const globalMax: Vec3 = [-Infinity, -Infinity, -Infinity];
+  let skippedNoGeom = 0;
+
+  for (const ent of entities.values()) {
+    const meta = CATEGORY_MAP[ent.type];
+    if (!meta) continue;
+    const globalId = asStr(ent.args[0]) || `ifc-${ent.id}`;
+    const name = asStr(ent.args[2]) || `${ent.type.replace(/^IFC/, "")} #${ent.id}`;
+    const worldMat = readPlacement(get(ent.args[5]));
+    const prodShape = get(ent.args[6]);
+    if (!prodShape || prodShape.type !== "IFCPRODUCTDEFINITIONSHAPE") {
+      skippedNoGeom++;
+      continue;
+    }
+
+    const positions: number[] = [];
+    const indices: number[] = [];
+    for (const repRef of asList(prodShape.args[2])) {
+      const rep = get(repRef);
+      if (!rep) continue;
+      const repId = asStr(rep.args[1]).toLowerCase();
+      if (repId === "axis" || repId === "footprint" || repId === "box") continue;
+      for (const itemRef of asList(rep.args[3])) {
+        addTrianglesFromItem(get(itemRef), worldMat, positions, indices);
+      }
+    }
+
+    if (indices.length < 3 || positions.length < 9) {
+      skippedNoGeom++;
+      continue;
+    }
+
+    // Compute exact mesh surface area, signed volume, and bounds
+    let areaM2 = 0;
+    let signedVol6 = 0;
+    const min: Vec3 = [Infinity, Infinity, Infinity];
+    const max: Vec3 = [-Infinity, -Infinity, -Infinity];
+
+    for (let i = 0; i < positions.length; i += 3) {
+      const x = positions[i]!, y = positions[i + 1]!, z = positions[i + 2]!;
+      if (x < min[0]) min[0] = x;
+      if (y < min[1]) min[1] = y;
+      if (z < min[2]) min[2] = z;
+      if (x > max[0]) max[0] = x;
+      if (y > max[1]) max[1] = y;
+      if (z > max[2]) max[2] = z;
+    }
+    for (let axis = 0; axis < 3; axis++) {
+      if (min[axis]! < globalMin[axis]!) globalMin[axis] = min[axis]!;
+      if (max[axis]! > globalMax[axis]!) globalMax[axis] = max[axis]!;
+    }
+
+    for (let i = 0; i < indices.length; i += 3) {
+      const i0 = indices[i]! * 3, i1 = indices[i + 1]! * 3, i2 = indices[i + 2]! * 3;
+      const ax = positions[i0]!, ay = positions[i0 + 1]!, az = positions[i0 + 2]!;
+      const bx = positions[i1]!, by = positions[i1 + 1]!, bz = positions[i1 + 2]!;
+      const cx = positions[i2]!, cy = positions[i2 + 1]!, cz = positions[i2 + 2]!;
+      const ux = bx - ax, uy = by - ay, uz = bz - az;
+      const vx = cx - ax, vy = cy - ay, vz = cz - az;
+      areaM2 += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) * 0.5;
+      signedVol6 += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
+    }
+
+    const storeyRef = elementStorey.get(ent.id);
+    const storeyEntry = storeyRef !== undefined ? storeyInfo.get(storeyRef) : undefined;
+    if (storeyEntry) storeyEntry.elementCount++;
+
+    parts.push({
+      id: `ifc-${ent.id}`,
+      globalId,
+      ifcType: ent.type,
+      category: meta.category,
+      name,
+      storey: storeyEntry?.name ?? "Unassigned Level",
+      color: meta.color,
+      positions,
+      indices,
+      surfaceAreaM2: Math.round(areaM2 * 1000) / 1000,
+      volumeM3: Math.round((Math.abs(signedVol6) / 6) * 1000) / 1000,
+      bounds: { min, max },
+    });
+  }
+
+  if (skippedNoGeom > 0) {
+    warnings.push(`${skippedNoGeom} IFC element(s) had non-mesh or symbolic-only representations and were omitted from 3D geometry.`);
+  }
+  if (!parts.length) {
+    warnings.push("No 3D building geometry solids or surface meshes were found in this IFC file.");
+  }
+
+  const catMap = new Map<string, { category: string; count: number; surfaceAreaM2: number; volumeM3: number }>();
+  for (const part of parts) {
+    const existing = catMap.get(part.category) ?? { category: part.category, count: 0, surfaceAreaM2: 0, volumeM3: 0 };
+    existing.count++;
+    existing.surfaceAreaM2 += part.surfaceAreaM2;
+    existing.volumeM3 += part.volumeM3;
+    catMap.set(part.category, existing);
+  }
+
+  const categorySummary = [...catMap.values()]
+    .map((c) => ({
+      ...c,
+      surfaceAreaM2: Math.round(c.surfaceAreaM2 * 100) / 100,
+      volumeM3: Math.round(c.volumeM3 * 100) / 100,
+    }))
+    .sort((a, b) => b.volumeM3 - a.volumeM3 || b.surfaceAreaM2 - a.surfaceAreaM2);
+
+  const bounds = parts.length
+    ? { min: globalMin, max: globalMax }
+    : { min: [0, 0, 0] as Vec3, max: [0, 0, 0] as Vec3 };
+
+  return {
+    schema,
+    projectName,
+    lengthScaleToMeters,
+    lengthUnitLabel,
+    storeys: [...storeyInfo.values()].sort((a, b) => a.elevationMm - b.elevationMm),
+    parts,
+    totalTriangles: parts.reduce((sum, p) => sum + p.indices.length / 3, 0),
+    totalSurfaceAreaM2: Math.round(parts.reduce((sum, p) => sum + p.surfaceAreaM2, 0) * 100) / 100,
+    totalVolumeM3: Math.round(parts.reduce((sum, p) => sum + p.volumeM3, 0) * 100) / 100,
+    bounds,
+    categorySummary,
+    warnings,
+  };
+}
+
+/** Convert parsed IFC storeys, walls, slabs, and roofs into an editable X-Ray ArchitectProject. */
+export function ifcToArchitectProject(parsed: ParsedIfcModel, projectId: string): ArchitectProject {
+  const project = emptyProject(projectId);
+  project.name = parsed.projectName || "Imported IFC Project";
+
+  const levelByName = new Map<string, string>();
+  if (parsed.storeys.length > 0) {
+    project.levels = parsed.storeys.map((s, idx) => {
+      const nextElev = parsed.storeys[idx + 1]?.elevationMm;
+      const height = nextElev && nextElev > s.elevationMm ? Math.min(12000, Math.max(1800, nextElev - s.elevationMm)) : 2700;
+      const id = uuid();
+      levelByName.set(s.name, id);
+      return { id, name: s.name, elevation: s.elevationMm, height };
+    });
+  }
+  const defaultLevelId = project.levels[0]!.id;
+
+  const round1 = (v: number) => Math.round(v * 10) / 10;
+
+  for (const part of parsed.parts) {
+    const levelId = levelByName.get(part.storey) ?? defaultLevelId;
+    // Three.js (x, y, z) -> Plan (x_mm, z_mm) because toThreeMeters mapped (x, y, z) -> (x, z, -y), so plan Y = z_three
+    const minX = round1(part.bounds.min[0] * 1000);
+    const maxX = round1(part.bounds.max[0] * 1000);
+    const minY = round1(part.bounds.min[2] * 1000);
+    const maxY = round1(part.bounds.max[2] * 1000);
+    const minZ = round1(part.bounds.min[1] * 1000);
+    const maxZ = round1(part.bounds.max[1] * 1000);
+    const dx = Math.abs(maxX - minX);
+    const dy = Math.abs(maxY - minY);
+    const dz = Math.max(100, Math.abs(maxZ - minZ));
+
+    if (part.ifcType.startsWith("IFCWALL") && Math.max(dx, dy) >= 200) {
+      const alongX = dx >= dy;
+      const thickness = Math.min(800, Math.max(50, Math.round(alongX ? dy : dx)));
+      const midY = round1((minY + maxY) / 2);
+      const midX = round1((minX + maxX) / 2);
+      const a: Point = alongX ? [minX, midY] : [midX, minY];
+      const b: Point = alongX ? [maxX, midY] : [midX, maxY];
+      const layers: Layer[] = [
+        {
+          id: uuid(),
+          name: "IFC Imported Wall",
+          thickness,
+          kind: "solid",
+          hatch: thickness >= 200 ? "brick" : "timber",
+          densityKgM3: null,
+          rateM2: null,
+          supplierReference: part.globalId,
+          rateRevision: "",
+          wastePercent: 0,
+        },
+      ];
+      const wall = newWall(project, levelId, a, b, layers);
+      wall.name = part.name.slice(0, 120) || wall.name;
+      wall.height = Math.min(20000, Math.max(300, round1(dz)));
+      project.walls.push(wall);
+    } else if (part.ifcType.startsWith("IFCSLAB") && dx >= 200 && dy >= 200) {
+      const levelElev = project.levels.find((l) => l.id === levelId)?.elevation ?? 0;
+      const pts: Point[] = [
+        [minX, minY],
+        [maxX, minY],
+        [maxX, maxY],
+        [minX, maxY],
+      ];
+      project.slabs.push({
+        id: uuid(),
+        revision: 1,
+        levelId,
+        name: (part.name || "IFC Slab").slice(0, 120),
+        points: pts,
+        thickness: Math.min(2000, Math.max(50, Math.round(dz))),
+        offset: round1(maxZ - levelElev),
+        material: "IFC Imported Concrete",
+      });
+    } else if (part.ifcType === "IFCROOF" && dx >= 400 && dy >= 400) {
+      const levelElev = project.levels.find((l) => l.id === levelId)?.elevation ?? 0;
+      const pts: Point[] = [
+        [minX, minY],
+        [maxX, minY],
+        [maxX, maxY],
+        [minX, maxY],
+      ];
+      project.roofs.push({
+        id: uuid(),
+        revision: 1,
+        levelId,
+        name: (part.name || "IFC Roof").slice(0, 120),
+        points: pts,
+        offset: Math.max(0, round1(minZ - levelElev)),
+        eaves: 0,
+        fasciaHeight: 140,
+        fasciaThickness: 20,
+        gutterEnabled: true,
+        gutterWidth: 125,
+        gutterDepth: 90,
+        gutterThickness: 1.2,
+        edges: pts.map(() => ({ pitch: 15, gable: false })),
+      });
+    }
+  }
+
+  return validateProject(project);
+}

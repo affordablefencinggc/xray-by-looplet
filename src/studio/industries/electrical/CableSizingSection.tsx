@@ -53,10 +53,11 @@ function CandidateCard({ title, candidate }: { title: string; candidate: CableSi
   </section>;
 }
 
-export function CableSizingSection({ value, disabled, onChange }: {
+export function CableSizingSection({ value, disabled, onChange, jurisdiction = "AU" }: {
   value: CableSizingFormState;
   disabled: boolean;
   onChange: (next: CableSizingFormState) => void;
+  jurisdiction?: "AU" | "NZ";
 }) {
   const prefix = useId();
   const table = useMemo(
@@ -77,6 +78,7 @@ export function CableSizingSection({ value, disabled, onChange }: {
   return <fieldset className="electrical-cable-sizing" disabled={disabled} data-electrical-cable-sizing="true">
     <legend>Cable sizing from your table</legend>
     <p className="industry-note">This calculation uses the cable values, source, edition, and assumptions you supply. It does not check those values against another source.</p>
+    <p className="industry-note">{jurisdiction === "NZ" ? "New Zealand cable table basis: import ampacity and mV/A/m rows from AS/NZS 3008.1.2:2017 (New Zealand) ambient/soil conditions and Electricity (Safety) Regulations 2010 (New Zealand); this check does not verify table selection." : "Australia cable table basis: import ampacity and mV/A/m rows from AS/NZS 3008.1.1:2017 (Australia) ambient/soil conditions and AS/NZS 3000:2018 (Australia/New Zealand); this check does not verify table selection."}</p>
     <CsvImportBox marker="cable-sizing-import" legend="Import a cable table from CSV" pasteLabel="Cable table CSV (paste)" uploadLabel="Or upload a cable table CSV file" buttonLabel="Import or replace cable table" maxChars={MAX_CABLE_TABLE_CHARS} existingSources={[]}
       note="Required columns: size_mm2, installation_method, capacity_a, mv_per_a_m, source, edition. Every row must have positive numeric values and source and edition text. A valid import replaces the current table; a rejected import leaves it unchanged."
       run={(text, fileName) => {

@@ -1,4 +1,4 @@
-import { suggestSheetName, type PageTextItem, type SheetSuggestion } from "./sheetSuggestions";
+import { suggestSheetNamesForDocument, type PageTextItem, type SheetSuggestion } from "./sheetSuggestions";
 import { ocrSuggestions } from "./sheetOcr";
 
 /** At most this many pages with no text layer are read by OCR in one go (each takes a few seconds); the rest say so. */
@@ -18,15 +18,26 @@ export async function suggestNamesFromPdf(bytes: Uint8Array, signal?: AbortSigna
   });
   try {
     const doc = await task.promise;
-    const out: SheetSuggestion[] = [];
+    const allPagesItems: PageTextItem[][] = [];
     for (let n = 1; n <= doc.numPages; n++) {
       if (signal?.aborted) throw Error("Suggestion cancelled. Nothing was changed.");
-      const content = await (await doc.getPage(n)).getTextContent();
+      const page = await doc.getPage(n);
+      const viewport = page.getViewport({ scale: 1 });
+      const content = await page.getTextContent();
       const items: PageTextItem[] = content.items
-        .filter((item): item is typeof item & { str: string; transform: number[] } => "str" in item)
-        .map(item => ({ str: item.str, height: Math.abs(item.transform?.[3] ?? 0) }));
-      out.push(suggestSheetName(items));
+        .filter((item): item is typeof item & { str: string; transform: number[]; width?: number } => "str" in item)
+        .map((item) => ({
+          str: item.str,
+          height: Math.abs(item.transform?.[3] ?? 0) || Math.abs(item.transform?.[0] ?? 0),
+          x: item.transform?.[4],
+          y: item.transform?.[5],
+          width: item.width,
+          pageWidth: viewport.width,
+          pageHeight: viewport.height,
+        }));
+      allPagesItems.push(items);
     }
+    const out = suggestSheetNamesForDocument(allPagesItems);
     // Only a page with no text layer at all is read by OCR; a page with text keeps its page-text answer, and OCR text is never mixed into it.
     const scanned = out.flatMap((entry, index) => entry.state === "none" && entry.reason === "no text found on this page" ? [index] : []);
     const read = scanned.slice(0, OCR_PAGE_LIMIT);

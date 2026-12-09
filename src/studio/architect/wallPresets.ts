@@ -1,0 +1,143 @@
+import { uuid, wallThickness, type ArchitectProject, type Layer } from "./model.ts";
+
+export interface WallTypePreset {
+  id: string;
+  label: string;
+  thicknessMm: number;
+  summary: string;
+  buildLayers: () => Layer[];
+}
+
+const makeLayer = (
+  name: string,
+  thickness: number,
+  kind: Layer["kind"],
+  hatch: Layer["hatch"],
+): Layer => ({
+  id: uuid(),
+  name,
+  thickness,
+  kind,
+  hatch,
+  densityKgM3: null,
+  rateM2: null,
+  supplierReference: "",
+  rateRevision: "",
+  wastePercent: 0,
+});
+
+export const WALL_TYPE_PRESETS: readonly WallTypePreset[] = [
+  {
+    id: "timber-stud-90",
+    label: "90 mm timber stud",
+    thicknessMm: 90,
+    summary: "90 mm single timber stud frame (internal / light frame)",
+    buildLayers: () => [makeLayer("90 mm timber stud", 90, "solid", "timber")],
+  },
+  {
+    id: "timber-stud-70",
+    label: "70 mm timber stud",
+    thicknessMm: 70,
+    summary: "70 mm non-loadbearing timber stud partition",
+    buildLayers: () => [makeLayer("70 mm timber stud", 70, "solid", "timber")],
+  },
+  {
+    id: "single-brick-110",
+    label: "110 mm single brick",
+    thicknessMm: 110,
+    summary: "110 mm single-skin clay brickwork",
+    buildLayers: () => [makeLayer("Brickwork", 110, "solid", "brick")],
+  },
+  {
+    id: "blockwork-140",
+    label: "140 mm concrete block",
+    thicknessMm: 140,
+    summary: "140 mm core-filled masonry blockwork",
+    buildLayers: () => [makeLayer("Concrete blockwork", 140, "solid", "concrete")],
+  },
+  {
+    id: "concrete-200",
+    label: "200 mm concrete wall",
+    thicknessMm: 200,
+    summary: "200 mm reinforced precast / in-situ concrete",
+    buildLayers: () => [makeLayer("Concrete", 200, "solid", "concrete")],
+  },
+  {
+    id: "double-brick-230",
+    label: "230 mm double brick",
+    thicknessMm: 230,
+    summary: "110 mm brick + 10 mm cavity + 110 mm brick",
+    buildLayers: () => [
+      makeLayer("Outer brickwork", 110, "solid", "brick"),
+      makeLayer("Cavity", 10, "void", "none"),
+      makeLayer("Inner brickwork", 110, "solid", "brick"),
+    ],
+  },
+  {
+    id: "brick-veneer-260",
+    label: "260 mm brick veneer",
+    thicknessMm: 260,
+    summary: "110 mm brick + 50 mm cavity + 90 mm stud + 10 mm plasterboard",
+    buildLayers: () => [
+      makeLayer("Brickwork", 110, "solid", "brick"),
+      makeLayer("Cavity", 50, "void", "none"),
+      makeLayer("Stud frame", 90, "assembly", "timber"),
+      makeLayer("Plasterboard", 10, "solid", "none"),
+    ],
+  },
+];
+
+export const DEFAULT_WALL_PRESET_ID = "brick-veneer-260";
+
+export function layersForWallPreset(presetId: string): Layer[] {
+  const preset = WALL_TYPE_PRESETS.find((p) => p.id === presetId) ?? WALL_TYPE_PRESETS[WALL_TYPE_PRESETS.length - 1]!;
+  return preset.buildLayers();
+}
+
+export function detectWallPresetId(layers: readonly Layer[]): string {
+  const total = layers.reduce((sum, l) => sum + l.thickness, 0);
+  if (layers.length === 4 && Math.abs(total - 260) < 0.01 && layers[0]?.hatch === "brick") return "brick-veneer-260";
+  if (layers.length === 3 && Math.abs(total - 230) < 0.01 && layers[0]?.hatch === "brick") return "double-brick-230";
+  if (layers.length === 1) {
+    if (Math.abs(total - 90) < 0.01 && layers[0]?.hatch === "timber") return "timber-stud-90";
+    if (Math.abs(total - 70) < 0.01 && layers[0]?.hatch === "timber") return "timber-stud-70";
+    if (Math.abs(total - 110) < 0.01 && layers[0]?.hatch === "brick") return "single-brick-110";
+    if (Math.abs(total - 140) < 0.01 && layers[0]?.hatch === "concrete") return "blockwork-140";
+    if (Math.abs(total - 200) < 0.01 && layers[0]?.hatch === "concrete") return "concrete-200";
+  }
+  return "custom";
+}
+
+/** Build a draft project with the chosen wall-type preset applied to every selected wall. */
+export function applyWallPresetToSelection(
+  project: ArchitectProject,
+  wallIds: readonly string[],
+  presetId: string,
+): ArchitectProject {
+  const wanted = new Set(wallIds);
+  const next = structuredClone(project);
+  for (const w of next.walls) {
+    if (wanted.has(w.id)) {
+      w.layers = layersForWallPreset(presetId);
+    }
+  }
+  return next;
+}
+
+export function wallPresetSummaryForSelection(
+  project: ArchitectProject,
+  wallIds: readonly string[],
+): { presetId: string; mixed: boolean; thicknessLabel: string } {
+  const wanted = new Set(wallIds);
+  const walls = project.walls.filter((w) => wanted.has(w.id));
+  if (!walls.length) return { presetId: "custom", mixed: false, thicknessLabel: "" };
+  const detected = walls.map((w) => detectWallPresetId(w.layers));
+  const first = detected[0]!;
+  const mixed = detected.some((id) => id !== first);
+  const thicknesses = [...new Set(walls.map((w) => Math.round(wallThickness(w) * 10) / 10))];
+  return {
+    presetId: mixed ? "mixed" : first,
+    mixed,
+    thicknessLabel: thicknesses.length === 1 ? `${thicknesses[0]} mm` : `${Math.min(...thicknesses)}–${Math.max(...thicknesses)} mm`,
+  };
+}

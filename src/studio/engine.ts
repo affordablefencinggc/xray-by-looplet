@@ -7,6 +7,7 @@ import {
 } from "./documentContract.ts";
 import { inspectPlanBytes, PlanInspectionError } from "./documents.ts";
 import { requestCadView, type CadView } from "./cadView.ts";
+import { convertRasterPlanImageToPdf, isRasterPlanImageName } from "./formats/rasterPlanToPdf.ts";
 
 export type XRayHost = "tauri" | "web";
 
@@ -247,6 +248,19 @@ async function inspectWebPlanFile(file: File): Promise<ImportedPlan> {
     );
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
+  if (isRasterPlanImageName(file.name)) {
+    const converted = await convertRasterPlanImageToPdf(file.name, bytes, file.type);
+    const imported = await inspectPlanBytes({
+      name: converted.pdfName,
+      bytes: converted.pdfBytes,
+      source: "web",
+      takeoff: null,
+    });
+    return {
+      ...imported,
+      note: `${imported.note} Converted raster image (${converted.pixelWidth}×${converted.pixelHeight} px) to a calibrated 1-page PDF.`,
+    };
+  }
   return inspectPlanBytes({ name: file.name, bytes, source: "web", takeoff: null });
 }
 
@@ -292,7 +306,7 @@ function pickWebPlan(): Promise<File> {
   return new Promise((resolve, reject) => {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = "application/pdf,.pdf,.dxf,.svg,.dwg,image/svg+xml,application/acad";
+    input.accept = "application/pdf,.pdf,.dxf,.svg,.dwg,.png,.jpg,.jpeg,.webp,.bmp,.gif,image/svg+xml,image/png,image/jpeg,image/webp,application/acad";
     input.hidden = true;
     document.body.append(input);
 
@@ -316,7 +330,7 @@ function pickWebPlans(): Promise<File[]> {
     const input = document.createElement("input");
     input.type = "file";
     input.multiple = true;
-    input.accept = "application/pdf,.pdf,.dxf,.svg,.dwg,image/svg+xml,application/acad";
+    input.accept = "application/pdf,.pdf,.dxf,.svg,.dwg,.png,.jpg,.jpeg,.webp,.bmp,.gif,image/svg+xml,image/png,image/jpeg,image/webp,application/acad";
     input.hidden = true;
     document.body.append(input);
 

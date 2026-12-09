@@ -23,8 +23,8 @@ export function HVACNetworkViewer({ runs, fittings = [], beams = [], label = "HV
     try { renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: true }); } catch { setStatus("unavailable"); return; }
     canvas.setAttribute("role", "img"); canvas.setAttribute("aria-label", label); element.append(canvas);
     const scene = new T.Scene(), model = new T.Group(); scene.add(model);
-    scene.add(new T.HemisphereLight(0xffffff, 0x334155, 3));
-    const light = new T.DirectionalLight(0xffffff, 3); light.position.set(4, 8, 6); scene.add(light);
+    scene.add(new T.HemisphereLight(0xfaf8f3, 0x7a6f5f, 2.2));
+    const light = new T.DirectionalLight(0xfffaf0, 2.2); light.position.set(4, 8, 6); scene.add(light);
     const add = (geometry: T.BufferGeometry, color: number, opacity = 1) => { const mesh = new T.Mesh(geometry, new T.MeshStandardMaterial({ color, transparent: opacity < 1, opacity, roughness: .6, depthWrite: opacity === 1 })); model.add(mesh); return mesh; };
     for (const run of data.runs) {
       const frame = hvacRunFrame(run.a, run.b);
@@ -32,15 +32,15 @@ export function HVACNetworkViewer({ runs, fittings = [], beams = [], label = "HV
       const { length } = frame;
       const geometry = (t: number) => run.round ? new T.CylinderGeometry(run.width / 2 + t, run.width / 2 + t, length, 32).rotateX(Math.PI / 2) : new T.BoxGeometry(run.width + 2 * t, run.height + 2 * t, length);
       const place = (mesh: T.Mesh) => { mesh.position.copy(frame.center); mesh.quaternion.setFromRotationMatrix(frame.rotation); };
-      const core = add(geometry(0), run.clash ? 0xef4444 : run.service === "pipe" ? 0x34d399 : 0x38bdf8); core.userData.runId = run.id; place(core);
-      if (run.insulation > 0) place(add(geometry(run.insulation), 0xfbbf24, .28));
+      const core = add(geometry(0), run.clash ? 0x8f352f : run.service === "pipe" ? 0x567674 : 0x075985); core.userData.runId = run.id; place(core);
+      if (run.insulation > 0) place(add(geometry(run.insulation), 0xc9a227, .28));
     }
     for (const fitting of data.fittings) for (const surface of fitting.surfaces) {
       const geometry = (insulated: boolean) => { const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(fittingSurfacePositions(surface, insulated), 3)); g.computeVertexNormals(); return g; };
-      add(geometry(false), fitting.clash ? 0xef4444 : fitting.service === "pipe" ? 0x34d399 : 0x38bdf8);
-      if (surface.some(r => r.insulation > 0)) add(geometry(true), 0xfbbf24, .28);
+      add(geometry(false), fitting.clash ? 0x8f352f : fitting.service === "pipe" ? 0x567674 : 0x075985);
+      if (surface.some(r => r.insulation > 0)) add(geometry(true), 0xc9a227, .28);
     }
-    for (const beam of data.beams) { const size = beam.max.map((v, i) => v - beam.min[i]); const mesh = add(new T.BoxGeometry(...size as [number, number, number]), 0x94a3b8, .45); mesh.position.set(...beam.min.map((v, i) => (v + beam.max[i]) / 2) as [number, number, number]); }
+    for (const beam of data.beams) { const size = beam.max.map((v, i) => v - beam.min[i]); const mesh = add(new T.BoxGeometry(...size as [number, number, number]), 0x3b352c, .45); mesh.position.set(...beam.min.map((v, i) => (v + beam.max[i]) / 2) as [number, number, number]); }
     const bounds = new T.Box3().setFromObject(model), center = bounds.isEmpty() ? new T.Vector3() : bounds.getCenter(new T.Vector3());
     const span = Math.max(1, bounds.isEmpty() ? 1 : bounds.getSize(new T.Vector3()).length());
     const camera = new T.PerspectiveCamera(40, 1, .01, span * 20); camera.position.copy(center).add(new T.Vector3(1, .8, 1).multiplyScalar(span * 1.2));
@@ -57,6 +57,6 @@ export function HVACNetworkViewer({ runs, fittings = [], beams = [], label = "HV
   return <section className="hvac-preview" aria-label={label} data-graphics-status={status} data-run-count={runs.length} data-fitting-count={fittings.length} data-fitting-clash-count={fittings.filter(f => f.clash).length} data-pipe-count={runs.filter(r => r.service === "pipe").length} data-clash-count={runs.filter(r => r.clash).length}>
     <div ref={host} className="hvac-preview-canvas" />
     {(status === "unavailable" || status === "lost") && <div role="status"><p>3D preview {status}. Your worksheet is unchanged.</p><button type="button" onClick={() => setAttempt(n => n + 1)}>Retry HVAC preview</button></div>}
-    <p className="industry-note">Blue: duct core · Green: pipe · Gold: insulation envelope · Red: clearance review · Grey: beam. Drag to orbit; scroll to zoom. Display only.</p>
+    <p className="industry-note">Steel blue: duct core · Sage: pipe · Amber: insulation envelope · Terracotta: clearance review · Charcoal: beam. Drag to orbit; scroll to zoom. Display only.</p>
   </section>;
 }

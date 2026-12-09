@@ -50,6 +50,8 @@ export function TransformPanel({
   onSelection?: (ids: string[]) => void;
 }) {
   const [moveBy, setMoveBy] = useState(""), [about, setAbout] = useState(""), [degrees, setDegrees] = useState(""), [factor, setFactor] = useState("");
+  const [stretchJoined, setStretchJoined] = useState(true);
+  const [lastAppliedStatus, setLastAppliedStatus] = useState<string | null>(null);
   const [mode, setMode] = useState<CopyMode>("row"), [copies, setCopies] = useState("1"), [step, setStep] = useState(""), [columns, setColumns] = useState("2"), [rows, setRows] = useState("2"), [spacing, setSpacing] = useState(""), [angle, setAngle] = useState("");
   const [toLevel, setToLevel] = useState(""), [levelShift, setLevelShift] = useState("");
   const [pending, setPending] = useState<Pending | null>(null), [problem, setProblem] = useState<string | null>(null);
@@ -69,13 +71,23 @@ export function TransformPanel({
       setProblem(error instanceof Error ? error.message : String(error));
     }
   };
-  const result = useMemo(() => (!pending ? null : pending.type === "transform" ? transformSelection(project, ids, pending.transform) : copySelection(project, ids, pending.plan)), [pending, project, ids]);
+  const result = useMemo(
+    () =>
+      !pending
+        ? null
+        : pending.type === "transform"
+          ? transformSelection(project, ids, pending.transform, { stretchJoined })
+          : copySelection(project, ids, pending.plan),
+    [pending, project, ids, stretchJoined],
+  );
   const preview = useMemo(() => (!result ? null : result.refusal ? { items: [], notes: result.notes, refusal: result.refusal, draft: result.draft } : namePreview(project, previewDraft(project, result.draft, result.notes))), [result, project]);
   const apply = () => {
     if (!preview || preview.refusal || !result) return;
     const made = pending?.type === "copy" ? result.created : [];
+    const summaryTitle = title;
     if (onChange(preview.draft)) {
       setPending(null);
+      setLastAppliedStatus(`Applied: ${summaryTitle}.`);
       if (made.length && onSelection) onSelection(made);
     }
   };
@@ -93,10 +105,35 @@ export function TransformPanel({
         <legend>Move</legend>
         <label className="arch-field">
           Move by (x,y in mm, or distance&lt;angle)
-          <input type="text" aria-label="Move by" placeholder="500,0 or 1200<45" value={moveBy} onChange={(e) => setMoveBy(e.target.value)} />
+          <input
+            type="text"
+            aria-label="Move by"
+            data-testid="transform-move-by"
+            placeholder="-32.4,-12.7 or 500,0 or 1200<45"
+            value={moveBy}
+            onChange={(e) => setMoveBy(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                ask(() => {
+                  const [dx, dy] = parseStep(moveBy);
+                  return { type: "transform", transform: { kind: "move", dx, dy } };
+                });
+              }
+            }}
+          />
         </label>
-        <button type="button" onClick={() => ask(() => { const [dx, dy] = parseStep(moveBy); return { type: "transform", transform: { kind: "move", dx, dy } }; })}>Move…</button>
+        <label className="arch-field" style={{ flexDirection: "row", alignItems: "center", gap: "6px" }}>
+          <input
+            type="checkbox"
+            checked={stretchJoined}
+            onChange={(e) => setStretchJoined(e.target.checked)}
+          />
+          Keep joined walls connected
+        </label>
+        <button type="button" data-testid="transform-move-btn" onClick={() => ask(() => { const [dx, dy] = parseStep(moveBy); return { type: "transform", transform: { kind: "move", dx, dy } }; })}>Move…</button>
       </fieldset>
+      {lastAppliedStatus && <p className="arch-note" role="status" data-testid="transform-applied-status">{lastAppliedStatus}</p>}
       <fieldset className="arch-multi-kind">
         <legend>Rotate or scale</legend>
         <label className="arch-field">

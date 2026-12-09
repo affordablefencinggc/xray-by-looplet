@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assembleTurn, chooseBase, readCarriedContext, type ContextReaders } from "./contextTurn.ts";
+import { assembleTurn, chooseBase, readCarriedContext, rollbackFailedTurnContents, type ContextReaders } from "./contextTurn.ts";
+import { measureContext } from "./contextBudget.ts";
 import { assistantRequestSchema, type AssistantContent } from "./contract.ts";
 import { isPinnedUserEntry, PINNED_SENTINEL } from "./pinnedContext.ts";
 import { DEFAULT_TRIGGER_AT } from "./compactTranscript.ts";
@@ -178,4 +179,17 @@ test("a second turn upserts onto the same pinned pair instead of growing a new o
 
   const pairs = second.assembled.contents.filter(entry => isPinnedUserEntry(entry)).length;
   assert.equal(pairs, 1, "the pinned pair must be replaced, never appended twice");
+});
+
+test("audit regression: refused turns before any provider response roll back contents so token count stays 0", () => {
+  const initial: AssistantContent[] = [];
+  const sentAttempt: AssistantContent[] = [
+    userEntry("Current X-Ray project ID: demo\nReview sheet 8 and extract all materials.\n" + "x".repeat(3200)),
+  ];
+  assert.ok(measureContext(sentAttempt).tokens > 500, "sanity check: unsent attempt has measurable tokens");
+  const afterFailure = rollbackFailedTurnContents(initial, sentAttempt, false);
+  assert.deepEqual(afterFailure, []);
+  assert.equal(measureContext(afterFailure).tokens, 0, "refused request must leave token counter at 0");
+  const afterSuccess = rollbackFailedTurnContents(initial, sentAttempt, true);
+  assert.equal(afterSuccess, sentAttempt, "completed turn retains transcript contents");
 });

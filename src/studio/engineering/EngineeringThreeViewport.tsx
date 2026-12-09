@@ -105,8 +105,8 @@ export function EngineeringThreeViewport({
     controls.maxPolarAngle = Math.PI * 0.495;
     controlsRef.current = controls;
 
-    // Studio three-point lighting
-    scene.add(new THREE.HemisphereLight(0xf8fafc, 0x64748b, style === "wireframe" ? 0.95 : 1.15));
+    // Studio three-point lighting (Warm Architectural Studio)
+    scene.add(new THREE.HemisphereLight(0xfaf8f3, 0x7a6f5f, style === "wireframe" ? 0.95 : 1.15));
     const keyLight = new THREE.DirectionalLight(0xfffbeb, style === "wireframe" ? 0.65 : 1.35);
     keyLight.position.set(22, 34, 24);
     keyLight.castShadow = true;
@@ -117,7 +117,7 @@ export function EngineeringThreeViewport({
     keyLight.shadow.camera.bottom = -40;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xbae6fd, 0.5);
+    const rimLight = new THREE.DirectionalLight(0xe8dfd0, 0.5);
     rimLight.position.set(-20, 14, -22);
     scene.add(rimLight);
 
@@ -154,7 +154,7 @@ export function EngineeringThreeViewport({
 
     const ro = new ResizeObserver(() => {
       const nw = Math.max(container.clientWidth, 260);
-      const nh = Math.max(container.clientHeight, height);
+      const nh = Math.max(container.clientHeight, 220);
       camera.aspect = nw / nh;
       camera.updateProjectionMatrix();
       renderer.setSize(nw, nh);
@@ -184,7 +184,7 @@ export function EngineeringThreeViewport({
       renderer.dispose();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sceneKey, style, height]);
+  }, [sceneKey, style]);
 
   return (
     <div

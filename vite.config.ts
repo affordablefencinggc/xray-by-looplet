@@ -153,6 +153,10 @@ export default defineConfig(({ command, isPreview }) => ({
     host: process.env.VITE_DEV_HOST ?? "0.0.0.0",
     port: 8080,
     strictPort: true,
+    allowedHosts: ["localhost", "127.0.0.1"],
+    cors: {
+      origin: [/^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/],
+    },
     fs: {
       // Keep Vite's default sensitive-file denials and prevent direct HTTP
       // access to repository evidence, engine sources and the legacy gallery.

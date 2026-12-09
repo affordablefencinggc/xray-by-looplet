@@ -229,15 +229,15 @@ function node(kind: NodeKind, id: string, y: number, label: string, detail: stri
 }
 
 function arrowLine(x1: number, y1: number, x2: number, y2: number, circuitId: string): string {
-  return `<line data-circuit-id="${escapeXml(circuitId)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8293a5" stroke-width="2" marker-end="url(#arrow)"/>`;
+  return `<line data-circuit-id="${escapeXml(circuitId)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#5c5347" stroke-width="2" marker-end="url(#arrow)"/>`;
 }
 
 function path(d: string, circuitId: string, arrow = false): string {
-  return `<path data-circuit-id="${escapeXml(circuitId)}" d="${d}" fill="none" stroke="#8293a5" stroke-width="2"${arrow ? ' marker-end="url(#arrow)"' : ""}/>`;
+  return `<path data-circuit-id="${escapeXml(circuitId)}" d="${d}" fill="none" stroke="#5c5347" stroke-width="2"${arrow ? ' marker-end="url(#arrow)"' : ""}/>`;
 }
 
 function displayNotice(line: string): string {
-  return `<text class="diagram-summary" x="20" y="0" font-size="11" fill="#18324b"><title>${escapeXml(line)}</title>${escapeXml(short(line, 150))}</text>`;
+  return `<text class="diagram-summary" x="20" y="0" font-size="11" fill="#1c1812"><title>${escapeXml(line)}</title>${escapeXml(short(line, 150))}</text>`;
 }
 
 /** Creates a draft-only SVG view of the supplied circuit, board/way and load records. */
@@ -445,7 +445,7 @@ export function buildElectricalSingleLineDiagram(input: unknown): ElectricalSing
     const supplyX = 20;
     const supplyWidth = 95;
     const supplyY = supplyCenterY - nodeHeight / 2;
-    feedNodes.push(`<g data-feed-node="supply" aria-label="Supply"><title>Supply</title><rect x="${supplyX}" y="${supplyY}" width="${supplyWidth}" height="${nodeHeight}" rx="7" fill="#fff" stroke="#227a72" stroke-width="1.5"/><text x="${supplyX + supplyWidth / 2}" y="${supplyY + 22}" text-anchor="middle" font-size="11" font-weight="700" fill="#18324b">Supply</text></g>`);
+    feedNodes.push(`<g data-feed-node="supply" aria-label="Supply"><title>Supply</title><rect x="${supplyX}" y="${supplyY}" width="${supplyWidth}" height="${nodeHeight}" rx="7" fill="#ffffff" stroke="#567674" stroke-width="1.5"/><text x="${supplyX + supplyWidth / 2}" y="${supplyY + 22}" text-anchor="middle" font-size="11" font-weight="700" fill="#1c1812">Supply</text></g>`);
     for (const feed of roots) {
       const boardX = xForBoard(feed.boardId);
       const boardY = yForBoard(feed.boardId);
@@ -453,7 +453,7 @@ export function buildElectricalSingleLineDiagram(input: unknown): ElectricalSing
       const route = rootCount === 1
         ? `M${supplyX + supplyWidth},${supplyCenterY} H${boardX}`
         : `M${supplyX + supplyWidth},${supplyCenterY} H125 V${boardY + nodeHeight / 2} H${boardX}`;
-      feedConnectors.push(`<path data-feed-edge="supply-to-board" data-board-id="${escapeXml(feed.boardId)}" d="${route}" fill="none" stroke="#227a72" stroke-width="2" marker-end="url(#arrow)"/>`);
+      feedConnectors.push(`<path data-feed-edge="supply-to-board" data-board-id="${escapeXml(feed.boardId)}" d="${route}" fill="none" stroke="#567674" stroke-width="2" marker-end="url(#arrow)"/>`);
     }
     for (const boardId of feedBoardOrder) {
       const feed = feedByBoard.get(boardId)!;
@@ -462,7 +462,7 @@ export function buildElectricalSingleLineDiagram(input: unknown): ElectricalSing
       const label = `Board ${boardId}`;
       const visible = shortNodeText(label, boardNodeWidth - 12, 11, { primary: "Board", identity: boardId, identitySeparator: " " }, true);
       const fit = svgTextFitAttributes(visible, boardNodeWidth - 10, 11, true);
-      feedNodes.push(`<g data-feed-node="board" data-board-id="${escapeXml(boardId)}" aria-label="${escapeXml(label)}"><title>${escapeXml(label)}</title><rect x="${x}" y="${y}" width="${boardNodeWidth}" height="${nodeHeight}" rx="7" fill="#fff" stroke="#31577a" stroke-width="1.5"/><text x="${x + boardNodeWidth / 2}" y="${y + 22}" text-anchor="middle" font-size="11" font-weight="700" fill="#18324b"${fit}>${escapeXml(visible)}</text></g>`);
+      feedNodes.push(`<g data-feed-node="board" data-board-id="${escapeXml(boardId)}" aria-label="${escapeXml(label)}"><title>${escapeXml(label)}</title><rect x="${x}" y="${y}" width="${boardNodeWidth}" height="${nodeHeight}" rx="7" fill="#ffffff" stroke="#075985" stroke-width="1.5"/><text x="${x + boardNodeWidth / 2}" y="${y + 22}" text-anchor="middle" font-size="11" font-weight="700" fill="#1c1812"${fit}>${escapeXml(visible)}</text></g>`);
       if (feed.feedType === "board" && supplyPathBoardIds.has(feed.feedFromBoardId)) {
         const parentX = xForBoard(feed.feedFromBoardId);
         const parentY = yForBoard(feed.feedFromBoardId) + nodeHeight / 2;
@@ -470,7 +470,7 @@ export function buildElectricalSingleLineDiagram(input: unknown): ElectricalSing
         const childY = y + nodeHeight / 2;
         const bendX = Math.min(childX - 6, parentX + boardNodeWidth + 18);
         const edge = `M${parentX + boardNodeWidth},${parentY} H${bendX} V${childY} H${childX}`;
-        feedConnectors.push(`<path data-feed-edge="board-to-board" data-board-id="${escapeXml(boardId)}" data-parent-board-id="${escapeXml(feed.feedFromBoardId)}" d="${edge}" fill="none" stroke="#31577a" stroke-width="2" marker-end="url(#arrow)"/>`);
+        feedConnectors.push(`<path data-feed-edge="board-to-board" data-board-id="${escapeXml(boardId)}" data-parent-board-id="${escapeXml(feed.feedFromBoardId)}" d="${edge}" fill="none" stroke="#075985" stroke-width="2" marker-end="url(#arrow)"/>`);
       }
     }
   }
@@ -598,9 +598,9 @@ export function buildElectricalSingleLineDiagram(input: unknown): ElectricalSing
   const summaryStartY = 34 + feedLaneHeight + rowCount * ROW_HEIGHT + 18;
   const summaries = noticeLines.map((line, index) => displayNotice(line).replace('y="0"', `y="${summaryStartY + index * 20}"`));
   const feedLane = feedBoardOrder.length > 0
-    ? `<rect x="12" y="8" width="1076" height="${feedLaneHeight - 12}" rx="8" fill="#edf4fa"/><text x="20" y="20" font-size="10" font-weight="700" fill="#52677e">Stated supply-to-board path</text>${feedConnectors.join("")}${feedNodes.join("")}`
+    ? `<rect x="12" y="8" width="1076" height="${feedLaneHeight - 12}" rx="8" fill="#f3ece0" stroke="#d4cbb8" stroke-width="1"/><text x="20" y="20" font-size="10" font-weight="700" fill="#5c5347">Stated supply-to-board path</text>${feedConnectors.join("")}${feedNodes.join("")}`
     : "";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}" role="img" aria-labelledby="electrical-diagram-title electrical-diagram-desc"><title id="electrical-diagram-title">Electrical single-line view from entered records</title><desc id="electrical-diagram-desc">Each circuit and connected load is drawn once. Stated supply-to-board feeds are shown above circuit branches. Boards are shown once and schedule records without a circuit-list entry are identified in the notes. This draft view does not read or verify a drawing.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8293a5"/></marker><style>text{font-family:Arial,sans-serif}.node-shape{fill:#fff;stroke:#52677e;stroke-width:1.5}.source-shape{stroke:#227a72}.board-shape{stroke:#31577a}.way-shape{stroke:#8b6b25}.circuit-shape{stroke:#694b8a}.load-shape{stroke:#227a72}.node-label{font-size:12px;font-weight:700;fill:#18324b}.node-detail{font-size:10px;fill:#52677e}.diagram-summary{font-size:11px;font-weight:600}</style></defs><rect width="100%" height="100%" fill="#f6f8fb"/>${feedLane}${connectors.join("")}${nodes.join("")}${summaries.join("")}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}" role="img" aria-labelledby="electrical-diagram-title electrical-diagram-desc"><title id="electrical-diagram-title">Electrical single-line view from entered records</title><desc id="electrical-diagram-desc">Each circuit and connected load is drawn once. Stated supply-to-board feeds are shown above circuit branches. Boards are shown once and schedule records without a circuit-list entry are identified in the notes. This draft view does not read or verify a drawing.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#5c5347"/></marker><style>text{font-family:Arial,sans-serif}.node-shape{fill:#ffffff;stroke:#d4cbb8;stroke-width:1.5}.source-shape{stroke:#567674}.board-shape{stroke:#075985}.way-shape{stroke:#8a641f}.circuit-shape{stroke:#5c5347}.load-shape{stroke:#567674}.node-label{font-size:12px;font-weight:700;fill:#1c1812}.node-detail{font-size:10px;fill:#5c5347}.diagram-summary{font-size:11px;font-weight:600}</style></defs><rect width="100%" height="100%" fill="#faf8f3"/>${feedLane}${connectors.join("")}${nodes.join("")}${summaries.join("")}</svg>`;
   const boardOnlyCount = groups.filter(group => group.branches.length === 0).length;
   const nodeCount = boards.length + branches.length * 4 + boardOnlyCount + (feedBoardOrder.length > 0 ? feedBoardOrder.length + 1 : 0);
   return { status: "ready", svg, rowCount, nodeCount, loadTotalKw: Number(diagramLoadKw.toFixed(3)) };

@@ -10,12 +10,16 @@ import {
   area,
   perimeter,
   pointInPolygon,
+  projectPoint,
   wallThickness,
   type Point,
   type Wall,
   type ArchitectProject,
   type Roof,
+  type Slab,
+  type Stair,
 } from "./model.ts";
+import { Earcut } from "three/src/extras/Earcut.js";
 export type Polygon = Point[][];
 export type MultiPolygon = Polygon[];
 // Boolean intersections can produce coordinates a few floating-point bits apart.
@@ -123,8 +127,197 @@ export type WallSolid = {
   polygons: MultiPolygon;
   bottom: number;
   top: number;
+  /** CR-06: Optional exact roof-plane height function (world mm) for raked/gabled top surfaces. */
+  topAt?: (pt: Point) => number;
   volumeM3: number;
 };
+
+/** Evaluate a planar RoofFace height (mm above roof bearing) at any plan point (x, y). */
+export function evalRoofFaceHeight(face: RoofFace, pt: Point): number {
+  const pts = face.points;
+  const hs = face.heights;
+  if (pts.length < 3) return hs[0] ?? 0;
+  const p0 = pts[0]!;
+  const h0 = hs[0]!;
+  let bestArea = 0;
+  let i1 = 1;
+  let i2 = 2;
+  for (let a = 1; a < pts.length - 1; a++) {
+    for (let b = a + 1; b < pts.length; b++) {
+      const det = Math.abs(
+        (pts[a]![0] - p0[0]) * (pts[b]![1] - p0[1]) - (pts[a]![1] - p0[1]) * (pts[b]![0] - p0[0]),
+      );
+      if (det > bestArea) {
+        bestArea = det;
+        i1 = a;
+        i2 = b;
+      }
+    }
+  }
+  if (bestArea < 1e-6) return h0;
+  const p1 = pts[i1]!;
+  const p2 = pts[i2]!;
+  const h1 = hs[i1]!;
+  const h2 = hs[i2]!;
+  const det = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0]);
+  const u = ((pt[0] - p0[0]) * (p2[1] - p0[1]) - (pt[1] - p0[1]) * (p2[0] - p0[0])) / det;
+  const v = ((p1[0] - p0[0]) * (pt[1] - p0[1]) - (p1[1] - p0[1]) * (pt[0] - p0[0])) / det;
+  return h0 + u * (h1 - h0) + v * (h2 - h0);
+}
+
+function pointNearPolygon(pt: Point, ring: Point[], margin = 60): boolean {
+  if (pointInPolygon(pt, ring)) return true;
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i]!;
+    const b = ring[(i + 1) % ring.length]!;
+    const foot = projectPoint(pt, a, b, true);
+    if (distance(pt, foot) <= margin) return true;
+  }
+  return false;
+}
+
+/**
+ * CR-06: Exact roof underside elevation (mm above `levelId` floor elevation) at plan point `pt`,
+ * or null if no roof on `levelId` covers `pt`.
+ */
+export function roofElevationAt(p: ArchitectProject, levelId: string, pt: Point, margin = 60): number | null {
+  let best: number | null = null;
+  for (const r of p.roofs) {
+    if (r.levelId !== levelId) continue;
+    for (const face of roofFaces(r)) {
+      if (!pointNearPolygon(pt, face.points, margin)) continue;
+      const h = r.offset + evalRoofFaceHeight(face, pt);
+      if (best === null || h < best) best = h;
+    }
+  }
+  return best;
+}
+
+/** CR-06: Wall top height above its level elevation at plan point `pt` (raked when attached to roof). */
+export function wallTopAt(w: Wall, p: ArchitectProject, pt: Point): number {
+  if (!w.attachTopToRoof) return w.height;
+  const roofH = roofElevationAt(p, w.levelId, pt, wallThickness(w) + 60);
+  if (roofH === null) return w.height;
+  return Math.max(100, roofH);
+}
+
+/** Exact volume (m³) of a MultiPolygon prism whose bottom is flat `bottomMm` and top varies linearly via `topAt`. */
+function rakedPolygonVolumeM3(polys: MultiPolygon, bottomMm: number, topAt: (pt: Point) => number): number {
+  let volMm3 = 0;
+  for (const poly of polys) {
+    const flat: number[] = [];
+    const holes: number[] = [];
+    const pts: Point[] = [];
+    poly.forEach((rawRing, idx) => {
+      const ring = rawRing.length > 1 && distance(rawRing[0]!, rawRing[rawRing.length - 1]!) < 0.001
+        ? rawRing.slice(0, -1)
+        : rawRing;
+      if (ring.length < 3) return;
+      if (idx > 0) holes.push(flat.length / 2);
+      for (const pt of ring) {
+        flat.push(pt[0], pt[1]);
+        pts.push(pt);
+      }
+    });
+    if (pts.length < 3) continue;
+    const tris = Earcut.triangulate(flat, holes.length ? holes : undefined, 2);
+    for (let i = 0; i < tris.length; i += 3) {
+      const p0 = pts[tris[i]!]!;
+      const p1 = pts[tris[i + 1]!]!;
+      const p2 = pts[tris[i + 2]!]!;
+      const triArea = Math.abs((p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0])) / 2;
+      const h0 = Math.max(0, topAt(p0) - bottomMm);
+      const h1 = Math.max(0, topAt(p1) - bottomMm);
+      const h2 = Math.max(0, topAt(p2) - bottomMm);
+      volMm3 += triArea * ((h0 + h1 + h2) / 3);
+    }
+  }
+  return volMm3 / 1e9;
+}
+
+/** CR-06 (Defect #19): Detects roof zones with no supporting walls or columns beneath their footprint. */
+export function roofSupportWarnings(p: ArchitectProject): Array<{ roofId: string; roofName: string; message: string }> {
+  const warnings: Array<{ roofId: string; roofName: string; message: string }> = [];
+  for (const r of p.roofs) {
+    const margin = Math.max(300, r.eaves + 300);
+    const levelWalls = p.walls.filter((w) => w.levelId === r.levelId);
+    const hasWall = levelWalls.some((w) => {
+      const mid = mul(add(w.a, w.b), 0.5);
+      return pointNearPolygon(w.a, r.points, margin) || pointNearPolygon(w.b, r.points, margin) || pointNearPolygon(mid, r.points, margin);
+    });
+    const hasCol = (p.columns ?? []).some((c) => c.levelId === r.levelId && pointNearPolygon(c.center, r.points, margin));
+    if (!hasWall && !hasCol) {
+      warnings.push({
+        roofId: r.id,
+        roofName: r.name,
+        message: `Roof "${r.name}" has no supporting walls or columns beneath it — verify bearing structure.`,
+      });
+    }
+  }
+  return warnings;
+}
+
+/** CR-10: Stair riser/going geometry and 2D footprint for plan drawing and upper-slab void cutouts. */
+export function stairMetrics(stair: Stair) {
+  const riserCount = stair.riserCount ?? Math.max(2, Math.round(stair.riseMm / 180));
+  const treadCount = Math.max(1, riserCount - 1);
+  const riserHeightMm = Math.round((stair.riseMm / riserCount) * 10) / 10;
+  const goingMm = Math.round((stair.goingMm ?? Math.max(220, stair.length / treadCount)) * 10) / 10;
+  const slopeDeg = Math.round((Math.atan2(riserHeightMm, goingMm) * 180) / Math.PI * 10) / 10;
+  return { riserCount, treadCount, riserHeightMm, goingMm, slopeDeg };
+}
+
+export function stairFootprint(stair: Stair): Point[] {
+  const ang = ((stair.angleDeg ?? 0) * Math.PI) / 180;
+  const dx = Math.cos(ang), dy = Math.sin(ang);
+  const nx = -dy, ny = dx;
+  const o = stair.origin;
+  const w = stair.layout === "U" ? stair.width * 2 + 120 : stair.width;
+  const l = stair.layout === "U" ? stair.length / 2 + stair.width : stair.length;
+  return [
+    [o[0], o[1]],
+    [o[0] + dx * l, o[1] + dy * l],
+    [o[0] + dx * l + nx * w, o[1] + dy * l + ny * w],
+    [o[0] + nx * w, o[1] + ny * w],
+  ];
+}
+
+/** CR-10: Returns slab polygon(s) with upper-floor stairwell voids cut out automatically. */
+export function slabPolygonsWithVoids(slab: Slab, p: ArchitectProject): MultiPolygon {
+  const base: MultiPolygon = [[close(slab.points)]];
+  const stairs = p.stairs ?? [];
+  if (!stairs.length) return base;
+  const sortedLevels = [...p.levels].sort((a, b) => a.elevation - b.elevation);
+  const slabLevelIdx = sortedLevels.findIndex((l) => l.id === slab.levelId);
+  const voids: MultiPolygon[] = [];
+  for (const st of stairs) {
+    if (st.cutUpperSlab === false) continue;
+    const targetsThisSlab =
+      st.toLevelId === slab.levelId ||
+      (!st.toLevelId && slabLevelIdx > 0 && sortedLevels[slabLevelIdx - 1]?.id === st.levelId);
+    if (!targetsThisSlab) continue;
+    voids.push([[close(stairFootprint(st))]]);
+  }
+  if (!voids.length) return base;
+  return difference(base, union(...voids));
+}
+
+/** CR-11: Computes timber deck m² and lineal metres (lm) from authored board width and gap. */
+export function timberDeckTakeoff(slab: Slab, areaM2: number): {
+  isDeck: boolean;
+  boardWidthMm: number;
+  boardThicknessMm: number;
+  gapMm: number;
+  linealMetres: number;
+} {
+  const isDeck = slab.slabType === "timber-deck" || /deck/i.test(slab.material) || /deck/i.test(slab.name);
+  const boardWidthMm = slab.deckBoardWidthMm ?? 140;
+  const boardThicknessMm = slab.deckBoardThicknessMm ?? 19;
+  const gapMm = slab.deckBoardGapMm ?? 5;
+  const pitchM = (boardWidthMm + gapMm) / 1000;
+  const linealMetres = isDeck && pitchM > 0 ? Math.round((areaM2 / pitchM) * 100) / 100 : 0;
+  return { isDeck, boardWidthMm, boardThicknessMm, gapMm, linealMetres };
+}
 /**
  * Junction overlap belongs to the wall that sorts first, so the order must come from the plan itself.
  * Generated ids are fresh on every load and must never decide which wall owns a corner. Walls order
@@ -146,22 +339,40 @@ export function wallSolids(p: ArchitectProject): WallSolid[] {
   for (const level of p.levels) {
     const walls = p.walls
         .filter((w) => w.levelId === level.id)
-        .sort(compareWallsByPlan),
-      cuts = [
-        0,
-        ...walls.map((w) => w.height),
-        ...p.openings
-          .filter((o) => walls.some((w) => w.id === o.wallId))
-          .flatMap((o) => [o.sill, o.sill + o.height]),
-      ]
-        .filter((v, i, a) => a.indexOf(v) === i)
-        .sort((a, b) => a - b);
+        .sort(compareWallsByPlan);
+    // CR-06: Collect raked walls (attachTopToRoof) separately for their top-most segment above openings
+    const rakedWalls = new Map<string, { minRoof: number; maxRoof: number; topAtWorld: (pt: Point) => number }>();
+    for (const w of walls) {
+      if (!w.attachTopToRoof) continue;
+      const samples = [0, 0.25, 0.5, 0.75, 1].map((t) => {
+        const pt: Point = [w.a[0] + (w.b[0] - w.a[0]) * t, w.a[1] + (w.b[1] - w.a[1]) * t];
+        return roofElevationAt(p, level.id, pt, wallThickness(w) + 60);
+      }).filter((v): v is number => v !== null);
+      if (samples.length) {
+        const minRoof = Math.max(100, Math.min(...samples));
+        const maxRoof = Math.max(100, Math.max(...samples));
+        rakedWalls.set(w.id, {
+          minRoof,
+          maxRoof,
+          topAtWorld: (pt) => level.elevation + wallTopAt(w, p, pt),
+        });
+      }
+    }
+    const cuts = [
+      0,
+      ...walls.map((w) => rakedWalls.get(w.id)?.minRoof ?? w.height),
+      ...p.openings
+        .filter((o) => walls.some((w) => w.id === o.wallId))
+        .flatMap((o) => [o.sill, o.sill + o.height]),
+    ]
+      .filter((v, i, a) => a.indexOf(v) === i)
+      .sort((a, b) => a - b);
     for (let i = 0; i < cuts.length - 1; i++) {
-      const bottom = cuts[i],
-        top = cuts[i + 1],
+      const bottom = cuts[i]!,
+        top = cuts[i + 1]!,
         mid = (bottom + top) / 2;
       let occupied: MultiPolygon = [];
-      for (const w of walls.filter((w) => w.height >= top - 0.001)) {
+      for (const w of walls.filter((w) => (rakedWalls.get(w.id)?.minRoof ?? w.height) >= top - 0.001)) {
         let offset = -wallThickness(w) / 2;
         for (const layer of w.layers) {
           const raw = wallAtHeight(w, p, mid, offset, offset + layer.thickness),
@@ -181,6 +392,40 @@ export function wallSolids(p: ArchitectProject): WallSolid[] {
               top: top + level.elevation,
               volumeM3: (polygonArea(polygons) * (top - bottom)) / 1e9,
             });
+        }
+      }
+    }
+    // Emit exact raked triangular/trapezoidal top prisms from minRoof up to the roof plane(s)
+    if (rakedWalls.size > 0) {
+      let rakedOccupied: MultiPolygon = [];
+      for (const w of walls) {
+        const rake = rakedWalls.get(w.id);
+        if (!rake || rake.maxRoof <= rake.minRoof + 0.5) continue;
+        const bottomWorld = rake.minRoof + level.elevation;
+        let offset = -wallThickness(w) / 2;
+        for (const layer of w.layers) {
+          const raw = wallOutline(w, p, offset, offset + layer.thickness);
+          const polygons = difference(raw, rakedOccupied);
+          rakedOccupied = union(rakedOccupied, raw);
+          offset += layer.thickness;
+          if (polygons.length) {
+            const vol = rakedPolygonVolumeM3(polygons, bottomWorld, rake.topAtWorld);
+            if (vol > 1e-9) {
+              solids.push({
+                wallId: w.id,
+                layerId: layer.id,
+                name: layer.name,
+                kind: layer.kind,
+                hatch: layer.hatch,
+                levelId: level.id,
+                polygons,
+                bottom: bottomWorld,
+                top: rake.maxRoof + level.elevation,
+                topAt: rake.topAtWorld,
+                volumeM3: vol,
+              });
+            }
+          }
         }
       }
     }
@@ -365,19 +610,23 @@ export function designQuantities(p: ArchitectProject) {
         }),
     );
   for (const slab of p.slabs) {
-    const areaM2 = area(slab.points) / 1e6;
+    const netPolys = slabPolygonsWithVoids(slab, p);
+    const areaM2 = polygonArea(netPolys) / 1e6;
+    const deck = timberDeckTakeoff(slab, areaM2);
     rows.push({
       id: slab.id,
       wallId: slab.id,
       layerId: "slab",
-      name: slab.name + " / " + slab.material,
+      name: deck.isDeck
+        ? `${slab.name} / ${slab.material || "Timber deck"} (${deck.boardWidthMm}×${deck.boardThicknessMm} mm · ${deck.linealMetres.toFixed(1)} lm)`
+        : slab.name + " / " + slab.material,
       areaM2,
       materialVolumeM3: (areaM2 * slab.thickness) / 1000,
       weightKg: null,
       allowancePercent: 0,
       orderAreaM2: areaM2,
       cost: null,
-      supplierReference: "",
+      supplierReference: deck.isDeck ? `${deck.linealMetres.toFixed(1)} lm @ ${deck.boardWidthMm}×${deck.boardThicknessMm}` : "",
       rateRevision: "",
     });
   }

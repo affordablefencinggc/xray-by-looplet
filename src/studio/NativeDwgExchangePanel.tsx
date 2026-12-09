@@ -105,7 +105,7 @@ export function NativeDwgExchangePanel() {
     <section
       className="native-dwg-exchange-panel"
       data-native-dwg-panel="true"
-      style={{ marginTop: "14px", paddingTop: "12px", borderTop: "1px solid var(--border-subtle, #334155)", maxWidth: "100%", overflowWrap: "anywhere" }}
+      style={{ marginTop: "14px", paddingTop: "12px", borderTop: "1px solid var(--color-line, #d4cbb8)", maxWidth: "100%", overflowWrap: "anywhere" }}
     >
       <h3>Native Windows DWG exchange (ACadSharp)</h3>
       <p data-dwg-status="true" role="status">{status}</p>

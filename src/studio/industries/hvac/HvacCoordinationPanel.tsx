@@ -16,7 +16,7 @@ const example: HvacNetwork = { reference: "SAMPLE - replace with your drawing re
     { id: "S-2", from: "J-1", to: "GR-1", shape: "rectangular", widthM: .2, heightM: .2, insulationM: .025, availablePlenumM: .4, airflowLs: 450, pressureAllowancePaPerM: 1.2 }],
   beams: [{ id: "B-1", min: [1.5, 2.65, -.5], max: [2, 3.1, .5] }] };
 
-export function HvacCoordinationPanel({ text, onChange, disabled, stale, projectId, binding, packagesJson, onPackagesChange }: { text: string; onChange: (text: string) => void; disabled: boolean; stale: boolean; projectId: string; binding: IndustrySourceBinding | null; packagesJson?: string; onPackagesChange: (text: string) => void }) {
+export function HvacCoordinationPanel({ text, onChange, disabled, stale, projectId, binding, packagesJson, onPackagesChange, jurisdiction = "AU" }: { text: string; onChange: (text: string) => void; disabled: boolean; stale: boolean; projectId: string; binding: IndustrySourceBinding | null; packagesJson?: string; onPackagesChange: (text: string) => void; jurisdiction?: "AU" | "NZ" }) {
   const [error, setError] = useState("");
   const [review, setReview] = useState<{ key: string; result: ReturnType<typeof calculateHvacSchedules> } | null>(null);
   const [pack, setPack] = useState<{ key: string; value: HvacPackage; csv: string; pdf: Uint8Array } | null>(null);
@@ -83,6 +83,7 @@ export function HvacCoordinationPanel({ text, onChange, disabled, stale, project
     <h3>Network and commissioning</h3>
     <p className="industry-note">{HVAC_ESTIMATE_LABEL}. Round runs and fittings use conservative clearance envelopes; potential clashes require review.</p>
     <p className="industry-note">Connect equipment and terminals across zones. Coordinates and sizes use metres; separate air and pipe flows use L/s. Pipe outside diameter controls clearance; inside diameter controls velocity. Checks remain a draft for professional review.</p>
+    <p className="industry-note">{jurisdiction === "NZ" ? "New Zealand commissioning basis (NZBC Clauses G4, H1 & C/AS2, NZS 4303:1990, New Zealand): record CPEng PS1/PS3/PS4, Building Consent Authority (BCA) Specified Systems SS9/SS11, and IQP BWoF Form 12A logs separately; nothing here certifies commissioning." : "Australia commissioning basis (NCC 2022 Volume One Section J, AS 1668.1:2015, AS 1668.2:2024, Australia): record mechanical RPEQ, Registered Building Certifier, and State Fire Brigade smoke-control test logs separately; nothing here certifies commissioning."}</p>
     <fieldset disabled={disabled || busy}>
       <legend>Network schedule</legend>
       {!text && <button type="button" onClick={() => update(structuredClone(example))}>Start with labelled sample network</button>}

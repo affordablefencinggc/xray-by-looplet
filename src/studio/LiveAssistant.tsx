@@ -1,4 +1,5 @@
 import { safeErrorText } from "../lib/credentialShapes";
+import { isUploadDisabled } from "./demo/engineerDemoMode";
 import { useDiagramPreferences } from './assistant/diagramPreferences';
 import { setDeveloperMode, useDeveloperMode } from './assistant/developerPreferences';
 import { MonkeyPanel } from './assistant/MonkeyPanel';
@@ -53,7 +54,14 @@ import { inspectPlanBytes } from "./documents";
 import "./assistantPanel.css";
 import { LiveAssistantVoice } from "./LiveAssistantVoice";
 import { assistantStatus } from "./assistant/transport";
-import { providerLabel, useAssistantProvider, type AssistantProvider } from "./assistant/provider";
+import {
+  deriveAssistantStatusDisplay,
+  hasExplicitStoredProvider,
+  providerLabel,
+  resolveAvailableDefaultProvider,
+  useAssistantProvider,
+  type AssistantProvider,
+} from "./assistant/provider";
 import { callAssistantTool, getAssistantMcp, useAssistantConnection } from "./assistant/session";
 import { useAssistantChat } from "./assistant/useAssistantChat";
 import { WorkPacketPanel } from "./assistant/WorkPacketPanel";
@@ -193,6 +201,8 @@ export function LiveAssistant() {
   const panel = useAssistantPanel();
   const [statusResult, setStatusResult] = useState<{ provider: AssistantProvider; value: MaterialAiStatus } | null>(null);
   const status = statusResult?.provider === selectedProvider ? statusResult.value : null;
+  const autoSwitchedProvider = useRef(false);
+  const [acknowledgedError, setAcknowledgedError] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [continued, setContinued] = useState(0);
   // Focus the composer after "Continue this in a new chat" once React has re-enabled it.
@@ -263,13 +273,44 @@ export function LiveAssistant() {
     element.addEventListener('load',follow,true);
     return ()=>{observer.disconnect();element.removeEventListener('load',follow,true);cancelAnimationFrame(frame);};
   },[open,drawer,chat.id,chat.loadingHistory]);
+  // Clear a previous provider failure badge when switching providers or when the chat error clears.
+  useEffect(() => {
+    setAcknowledgedError(chat.error ?? null);
+  }, [selectedProvider]);
+  useEffect(() => {
+    if (!chat.error) setAcknowledgedError(null);
+  }, [chat.error]);
   // The connection light on the collapsed rail needs the probe on mount, not only once the panel opens.
   useEffect(() => {
     let active = true;
     setStatusResult(null);
     assistantStatus(selectedProvider)
-      .then((value) => {
-        if (active) setStatusResult({ provider: selectedProvider, value });
+      .then(async (value) => {
+        if (!active) return;
+        const explicit = hasExplicitStoredProvider(typeof localStorage === "undefined" ? null : localStorage);
+        if (!explicit && !value.available && !autoSwitchedProvider.current) {
+          const fallbackProvider: AssistantProvider = selectedProvider === "minimax" ? "gemini" : "minimax";
+          try {
+            const fallbackStatus = await assistantStatus(fallbackProvider);
+            if (!active) return;
+            const resolved = resolveAvailableDefaultProvider({
+              explicit,
+              selected: selectedProvider,
+              selectedAvailable: value.available,
+              fallbackProvider,
+              fallbackAvailable: fallbackStatus.available,
+            });
+            if (resolved !== selectedProvider) {
+              autoSwitchedProvider.current = true;
+              setStatusResult({ provider: resolved, value: fallbackStatus });
+              useAssistantProvider.setState({ provider: resolved });
+              return;
+            }
+          } catch {
+            // Keep the current provider status if probing the alternate provider fails.
+          }
+        }
+        setStatusResult({ provider: selectedProvider, value });
       })
       .catch(() => {
         if (active) setStatusResult({ provider: selectedProvider, value: {
@@ -785,15 +826,14 @@ export function LiveAssistant() {
   };
   if (!panel.rect) return null;
   const rect = panel.rect;
-  const statusLabel = chat.busy
-    ? "Working"
-    : status?.available
-      ? connection.connected
-        ? "Configured"
-        : "Connecting tools"
-      : status
-        ? "Connection needed"
-        : "Connecting";
+  const activeProviderError = chat.error && chat.error !== acknowledgedError ? chat.error : null;
+  const statusDisplay = deriveAssistantStatusDisplay({
+    busy: chat.busy,
+    status,
+    connected: connection.connected,
+    lastError: activeProviderError,
+  });
+  const statusLabel = statusDisplay.label;
   const skills = ASSISTANT_SKILLS;
   return createPortal(
     <aside
@@ -815,6 +855,7 @@ export function LiveAssistant() {
         event.preventDefault();
         event.stopPropagation();
         setDragOver(false);
+        if (isUploadDisabled()) return;
         useLiveAssistant.setState({ open: true });
         void attachImages(
           event.dataTransfer.files,
@@ -823,6 +864,7 @@ export function LiveAssistant() {
         );
       }}
     >
+      {!isUploadDisabled() && (
       <input
         ref={fileInput}
         className="assistant-file-input"
@@ -837,6 +879,7 @@ export function LiveAssistant() {
           event.target.value = "";
         }}
       />
+      )}
       {open && (
         <section
           className="live-assistant-panel"
@@ -899,7 +942,7 @@ export function LiveAssistant() {
               <span>
                 <strong>Live assistant</strong>
                 <small>
-                  <i className={status?.available ? "is-ready" : ""} />
+                  <i className={statusDisplay.ready ? "is-ready" : ""} />
                   {statusLabel}
                 </small>
               </span>
@@ -1254,9 +1297,11 @@ export function LiveAssistant() {
                   <strong>AI provider</strong>
                   <br />
                   {status
-                    ? status.available
-                      ? `${status.provider} · ${status.model}`
-                      : status.message
+                    ? statusDisplay.failed
+                      ? `${status.provider} · ${status.model} — ${statusDisplay.detail}`
+                      : status.available
+                        ? `${status.provider} · ${status.model} (key configured; live access is verified on first request)`
+                        : status.message
                     : "Checking connection…"}
                 </p>
                 <p>
@@ -1271,6 +1316,7 @@ export function LiveAssistant() {
                   className="assistant-text-action"
                   onClick={() => {
                     setMessage("");
+                    setAcknowledgedError(chat.error ?? null);
                     setRefresh((v) => v + 1);
                   }}
                 >
@@ -1603,10 +1649,10 @@ export function LiveAssistant() {
         <strong>Live assistant</strong>
         {!monkey.error&&monkey.records.some(r=>r.projectId===jobId&&r.status==='recording')&&<small>● Recording</small>}
         <i
-          className={`assistant-status-light ${status?.available ? "is-on" : "is-off"}`}
+          className={`assistant-status-light ${statusDisplay.ready ? "is-on" : "is-off"}`}
           role="img"
-          aria-label={status?.available ? "Assistant provider configured" : "Assistant provider not ready"}
-          title={status?.available ? status.message : statusLabel}
+          aria-label={statusDisplay.failed ? "Assistant provider request failed" : statusDisplay.ready ? "Assistant provider configured" : "Assistant provider not ready"}
+          title={statusDisplay.detail}
         />
         <ChevronUp size={14} className={open ? "is-flipped" : ""} />
       </button>

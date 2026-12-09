@@ -32,7 +32,7 @@ const EDGE_COLORS: Record<string, { stroke: string; label: string; bg: string }>
   ridge: { stroke: "#a855f7", label: "Ridge (Apex)", bg: "rgba(168, 85, 247, 0.15)" },
   eave: { stroke: "#10b981", label: "Eaves (Gutter)", bg: "rgba(16, 185, 129, 0.15)" },
   rake: { stroke: "#f43f5e", label: "Rake / Verge", bg: "rgba(244, 63, 94, 0.15)" },
-  boundary: { stroke: "#94a3b8", label: "Boundary", bg: "rgba(148, 163, 184, 0.15)" },
+  boundary: { stroke: "#aea493", label: "Boundary", bg: "rgba(174, 164, 147, 0.15)" },
   abutment: { stroke: "#3b82f6", label: "Abutment Wall", bg: "rgba(59, 130, 246, 0.15)" },
 };
 
@@ -119,18 +119,18 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
   const svgHeight = unfoldedRows * 195 + 30;
 
   return (
-    <div className="roofing-worksheet" style={{ marginTop: "1.5rem", borderTop: "2px solid var(--color-line, #cbd5e1)", paddingTop: "1.25rem", color: "var(--color-ink, #0f172a)" }}>
+    <div className="roofing-worksheet" style={{ marginTop: "1.5rem", borderTop: "2px solid var(--color-line, #d4cbb8)", paddingTop: "1.25rem", color: "var(--color-ink, #1c1812)" }}>
       <header style={{ marginBottom: "1rem" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.75rem" }}>
           <div>
-            <h3 style={{ margin: 0, fontSize: "1.15rem", color: "var(--color-ink, #0f172a)", display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
-              <span style={{ color: "#0284c7" }}>❖</span>
+            <h3 style={{ margin: 0, fontSize: "1.15rem", color: "var(--color-ink, #1c1812)", display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
+              <span style={{ color: "var(--color-action, #075985)" }}>❖</span>
               3D Roof Inspector &amp; True Surface Development
-              <span style={{ fontSize: "0.72rem", background: "#0369a1", color: "#f0f9ff", padding: "2px 8px", borderRadius: "9999px", fontWeight: 600 }}>
+              <span style={{ fontSize: "0.72rem", background: "var(--color-action, #075985)", color: "var(--color-context-surface, #faf8f3)", padding: "2px 8px", borderRadius: "9999px", fontWeight: 600 }}>
                 ROOF-02 / ROOF-03
               </span>
             </h3>
-            <p style={{ margin: "0.25rem 0 0", fontSize: "0.85rem", color: "var(--color-muted, #475569)" }}>
+            <p style={{ margin: "0.25rem 0 0", fontSize: "0.85rem", color: "var(--color-muted, #6b6256)" }}>
               Interactive Three.js 3D timber framing, watertight asymmetrical valley intersections, and true-area 2D surface unfolding.
             </p>
           </div>
@@ -228,7 +228,7 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
 
         {/* Preset Selector */}
         <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
-          <label htmlFor={`${prefix}-preset`} style={{ fontSize: "0.85rem", color: "var(--color-ink, #0f172a)", fontWeight: 600 }}>
+          <label htmlFor={`${prefix}-preset`} style={{ fontSize: "0.85rem", color: "var(--color-ink, #1c1812)", fontWeight: 600 }}>
             Roof Model Preset:
           </label>
           <select
@@ -238,9 +238,9 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
             disabled={disabled}
             style={{
               padding: "5px 10px",
-              background: "var(--color-paper, #ffffff)",
-              color: "var(--color-ink, #0f172a)",
-              border: "1px solid var(--color-line, #94a3b8)",
+              background: "var(--color-field, #ffffff)",
+              color: "var(--color-ink, #1c1812)",
+              border: "1px solid var(--color-line, #d4cbb8)",
               borderRadius: "6px",
               fontSize: "0.85rem",
               fontWeight: 500,
@@ -254,19 +254,19 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
 
           {activePreset === "standard-hip" && (
             <div style={{ display: "flex", gap: "0.65rem", alignItems: "center", flexWrap: "wrap" }}>
-              <label style={{ fontSize: "0.8rem", color: "var(--color-ink, #0f172a)", fontWeight: 500 }}>
+              <label style={{ fontSize: "0.8rem", color: "var(--color-ink, #1c1812)", fontWeight: 500 }}>
                 Length (m):
                 <input
                   type="number"
                   value={hipLength}
                   onChange={(e) => setHipLength(Math.max(hipSpan, Number(e.target.value) || hipSpan))}
-                  style={{ width: "60px", marginLeft: "4px", background: "var(--color-paper, #ffffff)", color: "var(--color-ink, #0f172a)", border: "1px solid var(--color-line, #94a3b8)", borderRadius: "4px", padding: "3px 6px" }}
+                  style={{ width: "60px", marginLeft: "4px", background: "var(--color-field, #ffffff)", color: "var(--color-ink, #1c1812)", border: "1px solid var(--color-line, #d4cbb8)", borderRadius: "4px", padding: "3px 6px" }}
                   step="0.5"
                   min={hipSpan}
                   max="40"
                 />
               </label>
-              <label style={{ fontSize: "0.8rem", color: "var(--color-ink, #0f172a)", fontWeight: 500 }}>
+              <label style={{ fontSize: "0.8rem", color: "var(--color-ink, #1c1812)", fontWeight: 500 }}>
                 Span (m):
                 <input
                   type="number"
@@ -276,19 +276,19 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
                     setHipSpan(nextSpan);
                     if (hipLength < nextSpan) setHipLength(nextSpan);
                   }}
-                  style={{ width: "60px", marginLeft: "4px", background: "var(--color-paper, #ffffff)", color: "var(--color-ink, #0f172a)", border: "1px solid var(--color-line, #94a3b8)", borderRadius: "4px", padding: "3px 6px" }}
+                  style={{ width: "60px", marginLeft: "4px", background: "var(--color-field, #ffffff)", color: "var(--color-ink, #1c1812)", border: "1px solid var(--color-line, #d4cbb8)", borderRadius: "4px", padding: "3px 6px" }}
                   step="0.5"
                   min="4"
                   max="20"
                 />
               </label>
-              <label style={{ fontSize: "0.8rem", color: "var(--color-ink, #0f172a)", fontWeight: 500 }}>
+              <label style={{ fontSize: "0.8rem", color: "var(--color-ink, #1c1812)", fontWeight: 500 }}>
                 Pitch:
                 <input
                   type="number"
                   value={hipPitch}
                   onChange={(e) => setHipPitch(Math.max(5, Math.min(70, Number(e.target.value) || 22.5)))}
-                  style={{ width: "60px", marginLeft: "4px", background: "var(--color-paper, #ffffff)", color: "var(--color-ink, #0f172a)", border: "1px solid var(--color-line, #94a3b8)", borderRadius: "4px", padding: "3px 6px" }}
+                  style={{ width: "60px", marginLeft: "4px", background: "var(--color-field, #ffffff)", color: "var(--color-ink, #1c1812)", border: "1px solid var(--color-line, #d4cbb8)", borderRadius: "4px", padding: "3px 6px" }}
                   step="0.5"
                   min="5"
                   max="70"
@@ -300,26 +300,26 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
 
           {activePreset === "unequal-valley" && (
             <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
-              <label style={{ fontSize: "0.8rem", color: "var(--color-ink, #0f172a)", fontWeight: 500 }}>
+              <label style={{ fontSize: "0.8rem", color: "var(--color-ink, #1c1812)", fontWeight: 500 }}>
                 Main Pitch:
                 <input
                   type="number"
                   value={valleyPitch1}
                   onChange={(e) => setValleyPitch1(Math.max(5, Math.min(60, Number(e.target.value) || 22.5)))}
-                  style={{ width: "60px", marginLeft: "4px", background: "var(--color-paper, #ffffff)", color: "var(--color-ink, #0f172a)", border: "1px solid var(--color-line, #94a3b8)", borderRadius: "4px", padding: "3px 6px" }}
+                  style={{ width: "60px", marginLeft: "4px", background: "var(--color-field, #ffffff)", color: "var(--color-ink, #1c1812)", border: "1px solid var(--color-line, #d4cbb8)", borderRadius: "4px", padding: "3px 6px" }}
                   step="0.5"
                   min="5"
                   max="60"
                 />
                 °
               </label>
-              <label style={{ fontSize: "0.8rem", color: "var(--color-ink, #0f172a)", fontWeight: 500 }}>
+              <label style={{ fontSize: "0.8rem", color: "var(--color-ink, #1c1812)", fontWeight: 500 }}>
                 Wing Pitch:
                 <input
                   type="number"
                   value={valleyPitch2}
                   onChange={(e) => setValleyPitch2(Math.max(5, Math.min(60, Number(e.target.value) || 30)))}
-                  style={{ width: "60px", marginLeft: "4px", background: "var(--color-paper, #ffffff)", color: "var(--color-ink, #0f172a)", border: "1px solid var(--color-line, #94a3b8)", borderRadius: "4px", padding: "3px 6px" }}
+                  style={{ width: "60px", marginLeft: "4px", background: "var(--color-field, #ffffff)", color: "var(--color-ink, #1c1812)", border: "1px solid var(--color-line, #d4cbb8)", borderRadius: "4px", padding: "3px 6px" }}
                   step="0.5"
                   min="5"
                   max="60"
@@ -524,7 +524,7 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
                         width={cellW}
                         height={cellH}
                         rx={8}
-                        fill={isSelected ? "#e0f2fe" : "#faf8f3"}
+                        fill={isSelected ? "#f3ece0" : "#faf8f3"}
                         stroke={isSelected ? "#075985" : "#d4cbb8"}
                         strokeWidth={isSelected ? 1.8 : 1}
                       />
@@ -537,7 +537,7 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
                       <polygon
                         points={pointsSvg}
                         fill={isSelected ? "rgba(7, 89, 133, 0.2)" : "rgba(7, 89, 133, 0.08)"}
-                        stroke={isSelected ? "#075985" : "#475569"}
+                        stroke={isSelected ? "#075985" : "#5c5347"}
                         strokeWidth="1.6"
                       />
                       {mapped.map(([x1, y1], ei) => {
@@ -570,7 +570,7 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
           )}
 
       {/* Comprehensive Takeoff Data Tables — Warm Architectural Studio Surfaces */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "1rem" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: "1rem" }}>
         {/* Table 1: Roof Plane Takeoff */}
         <div
           className="industry-table-wrap"
@@ -601,7 +601,7 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
                   onClick={() => setSelectedFaceId(face.id === selectedFaceId ? null : face.id)}
                   style={{
                     borderBottom: "1px solid #ebe4d4",
-                    background: face.id === selectedFaceId ? "#e0f2fe" : "transparent",
+                    background: face.id === selectedFaceId ? "#f3ece0" : "transparent",
                     cursor: "pointer",
                   }}
                 >

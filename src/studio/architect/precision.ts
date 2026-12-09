@@ -1,4 +1,4 @@
-﻿import {
+import {
   add,
   sub,
   mul,
@@ -7,11 +7,22 @@
   intersection,
   projectPoint,
   cross,
+  wallThickness,
   type Point,
   type ArchitectProject,
 } from "./model.ts";
 export type SnapKind =
-  "endpoint" | "midpoint" | "center" | "intersection" | "perpendicular" | "tangent" | "extension";
+  | "endpoint"
+  | "midpoint"
+  | "center"
+  | "intersection"
+  | "perpendicular"
+  | "tangent"
+  | "extension"
+  | "centreline"
+  | "wall-face"
+  | "origin"
+  | "grid";
 export const SNAP_KINDS: SnapKind[] = [
   "endpoint",
   "midpoint",
@@ -20,7 +31,30 @@ export const SNAP_KINDS: SnapKind[] = [
   "perpendicular",
   "tangent",
   "extension",
+  "centreline",
+  "wall-face",
+  "origin",
+  "grid",
 ];
+export const SNAP_LABELS: Record<SnapKind, string> = {
+  endpoint: "Endpoint",
+  midpoint: "Midpoint",
+  center: "Centre",
+  intersection: "Intersection",
+  perpendicular: "Perpendicular",
+  tangent: "Tangent",
+  extension: "Extension",
+  centreline: "Wall centreline",
+  "wall-face": "Wall face",
+  origin: "Origin (0,0)",
+  grid: "Grid",
+};
+export interface SnapOptions {
+  /** Settable grid snap interval in mm (0 disables grid snapping). */
+  gridMm?: number;
+  /** Prefer outer/inner wall face corners when tracing roofs and slabs. */
+  preferOuterFace?: boolean;
+}
 export function snapPoint(
   p: Point,
   project: ArchitectProject,
@@ -28,25 +62,56 @@ export function snapPoint(
   tolerance: number,
   kinds: SnapKind[],
   anchor: Point | null = null,
+  options: SnapOptions = {},
 ) {
-  const candidates: { point: Point; kind: SnapKind }[] = [],
-    segments = [...project.walls, ...project.lines].filter((e) => e.levelId === levelId),
-    push = (point: Point, kind: SnapKind) => {
-      if (kinds.includes(kind) && distance(point, p) <= tolerance) candidates.push({ point, kind });
+  const candidates: { point: Point; kind: SnapKind; priority: number }[] = [],
+    walls = project.walls.filter((e) => e.levelId === levelId),
+    segments = [...walls, ...project.lines.filter((e) => e.levelId === levelId)],
+    push = (point: Point, kind: SnapKind, priority = 2) => {
+      if (kinds.includes(kind) && distance(point, p) <= tolerance) candidates.push({ point, kind, priority });
     };
+
+  // Origin (0, 0) snap (CR-04)
+  push([0, 0], "origin", 1);
+
   for (const e of segments) {
-    push(e.a, "endpoint");
-    push(e.b, "endpoint");
-    push(mul(add(e.a, e.b), 0.5), "midpoint");
+    push(e.a, "endpoint", 1);
+    push(e.b, "endpoint", 1);
+    push(mul(add(e.a, e.b), 0.5), "midpoint", 1);
+    // Wall centreline / segment snap (on-segment projection, excluding endpoints already covered)
+    const onSeg = projectPoint(p, e.a, e.b, true);
+    if (distance(onSeg, e.a) > 0.5 && distance(onSeg, e.b) > 0.5) {
+      push(onSeg, "centreline", 3);
+    }
     const foot = projectPoint(p, e.a, e.b, false);
     if (distance(e.a, foot) + distance(foot, e.b) > distance(e.a, e.b) + 0.01)
-      push(foot, "extension");
-    if (anchor) push(projectPoint(anchor, e.a, e.b, false), "perpendicular");
+      push(foot, "extension", 4);
+    if (anchor) push(projectPoint(anchor, e.a, e.b, false), "perpendicular", 2);
+  }
+
+  // Wall outer & inner face snaps + face corner vertices (CR-04)
+  const faceCornerPriority = options.preferOuterFace ? 0 : 2;
+  const faceEdgePriority = options.preferOuterFace ? 1 : 3;
+  for (const w of walls) {
+    const halfT = wallThickness(w) / 2;
+    if (halfT <= 0) continue;
+    const d = unit(w.a, w.b);
+    const n: Point = [-d[1], d[0]];
+    for (const sign of [-1, 1]) {
+      const fa = add(w.a, mul(n, halfT * sign));
+      const fb = add(w.b, mul(n, halfT * sign));
+      push(fa, "wall-face", faceCornerPriority);
+      push(fb, "wall-face", faceCornerPriority);
+      const onFace = projectPoint(p, fa, fb, true);
+      if (distance(onFace, fa) > 0.5 && distance(onFace, fb) > 0.5) {
+        push(onFace, "wall-face", faceEdgePriority);
+      }
+    }
   }
   for (let i = 0; i < segments.length; i++)
     for (let j = i + 1; j < segments.length; j++) {
       const hit = intersection(segments[i].a, segments[i].b, segments[j].a, segments[j].b);
-      if (hit) push(hit, "intersection");
+      if (hit) push(hit, "intersection", 1);
     }
   const circles: {
       center: Point;
@@ -64,10 +129,10 @@ export function snapPoint(
         : normalize(angle - c.startAngle) <= normalize(c.endAngle - c.startAngle) + 1e-7;
     };
   for (const c of circles) {
-    push(c.center, "center");
+    push(c.center, "center", 1);
     if (c.startAngle !== undefined && c.endAngle !== undefined)
       for (const angle of [c.startAngle, c.endAngle])
-        push(add(c.center, [Math.cos(angle) * c.radius, Math.sin(angle) * c.radius]), "endpoint");
+        push(add(c.center, [Math.cos(angle) * c.radius, Math.sin(angle) * c.radius]), "endpoint", 1);
     if (anchor) {
       const d = distance(anchor, c.center),
         angle = Math.atan2(anchor[1] - c.center[1], anchor[0] - c.center[0]);
@@ -77,14 +142,14 @@ export function snapPoint(
             Math.cos(angle) * c.radius * sign,
             Math.sin(angle) * c.radius * sign,
           ]);
-          if (inArc(c, pt)) push(pt, "perpendicular");
+          if (inArc(c, pt)) push(pt, "perpendicular", 2);
         }
       }
       if (d > c.radius) {
         const delta = Math.acos(c.radius / d);
         for (const a of [angle + delta, angle - delta]) {
           const pt = add(c.center, [Math.cos(a) * c.radius, Math.sin(a) * c.radius]);
-          if (inArc(c, pt)) push(pt, "tangent");
+          if (inArc(c, pt)) push(pt, "tangent", 2);
         }
       }
     }
@@ -100,7 +165,7 @@ export function snapPoint(
           const t = (-B + sign * Math.sqrt(discriminant)) / (2 * A);
           if (t >= 0 && t <= 1) {
             const pt = add(segment.a, mul(v, t));
-            if (inArc(c, pt)) push(pt, "intersection");
+            if (inArc(c, pt)) push(pt, "intersection", 1);
           }
         }
     }
@@ -117,19 +182,29 @@ export function snapPoint(
         mid = add(a.center, mul(u, along));
       for (const sign of [-1, 1]) {
         const pt = add(mid, mul([-u[1], u[0]], height * sign));
-        if (inArc(a, pt) && inArc(b, pt)) push(pt, "intersection");
+        if (inArc(a, pt) && inArc(b, pt)) push(pt, "intersection", 1);
       }
     }
   // An extension is a guide, not a connection. Near an existing endpoint,
   // prefer joining it even when the pointer is closer to its extended line.
-  const hasEndpoint = candidates.some(candidate => candidate.kind === "endpoint");
-  return (
-    candidates.filter(candidate => !hasEndpoint || candidate.kind !== "extension")
-      .sort((a, b) => distance(a.point, p) - distance(b.point, p))[0] ?? {
-      point: p,
-      kind: null,
-    }
-  );
+  const hasEndpoint = candidates.some((candidate) => candidate.kind === "endpoint");
+  const filtered = candidates.filter((candidate) => !hasEndpoint || candidate.kind !== "extension");
+  if (filtered.length > 0) {
+    filtered.sort((a, b) => a.priority - b.priority || distance(a.point, p) - distance(b.point, p));
+    const best = filtered[0]!;
+    return { point: best.point, kind: best.kind };
+  }
+  // Grid snap fallback when no geometric snap hit (CR-04)
+  const gridMm = options.gridMm ?? 0;
+  if (gridMm > 0 && kinds.includes("grid")) {
+    const gx = Math.round(p[0] / gridMm) * gridMm;
+    const gy = Math.round(p[1] / gridMm) * gridMm;
+    return {
+      point: [Math.round(gx * 10) / 10, Math.round(gy * 10) / 10] as Point,
+      kind: "grid" as SnapKind,
+    };
+  }
+  return { point: p, kind: null };
 }
 export function constrainPoint(
   anchor: Point,

@@ -48,6 +48,82 @@ export function providerLabel(provider: AssistantProvider): string {
   return (PROVIDERS.find(entry => entry.provider === provider) ?? PROVIDERS[0]).label;
 }
 
+/** True only when the user has explicitly persisted a provider choice in storage. */
+export function hasExplicitStoredProvider(storage: Pick<Storage, "getItem"> | null | undefined): boolean {
+  try { return isAssistantProvider(storage?.getItem(PROVIDER_KEY)); }
+  catch { return false; }
+}
+
+/**
+ * When the user has not explicitly picked a provider and the default is unconfigured/unavailable
+ * on this workspace, prefer the alternate provider if it is configured and available.
+ */
+export function resolveAvailableDefaultProvider(args: {
+  explicit: boolean;
+  selected: AssistantProvider;
+  selectedAvailable: boolean;
+  fallbackProvider: AssistantProvider;
+  fallbackAvailable: boolean;
+}): AssistantProvider {
+  if (!args.explicit && !args.selectedAvailable && args.fallbackAvailable) return args.fallbackProvider;
+  return args.selected;
+}
+
+const PROVIDER_FAILURE_RE = /HTTP\s+(\d{3})|rejected|quota|billing|balance|credentials|not configured|disabled|timed out|invalid JSON|incomplete response|connection failed|provider/i;
+
+/**
+ * Honest header/rail status label: never reports "Configured" while the most recent request to the
+ * active provider failed (e.g. HTTP 402 billing/quota refusal or HTTP 401/403/502 error).
+ */
+export function deriveAssistantStatusDisplay(args: {
+  busy: boolean;
+  status: { available: boolean; message: string } | null;
+  connected: boolean;
+  lastError: string | null;
+}): { label: string; ready: boolean; detail: string; failed: boolean } {
+  if (args.busy) {
+    return {
+      label: "Working",
+      ready: Boolean(args.status?.available),
+      detail: args.status?.message ?? "Working…",
+      failed: false,
+    };
+  }
+  const err = (args.lastError ?? "").trim();
+  const isUserStop = /^assistant stopped\b/i.test(err);
+  if (err && !isUserStop && PROVIDER_FAILURE_RE.test(err)) {
+    const httpMatch = /HTTP\s+(\d{3})/i.exec(err);
+    return {
+      label: httpMatch ? `Provider error (HTTP ${httpMatch[1]})` : "Provider error",
+      ready: false,
+      detail: err,
+      failed: true,
+    };
+  }
+  if (args.status?.available) {
+    return {
+      label: args.connected ? "Configured (unverified)" : "Connecting tools",
+      ready: true,
+      detail: args.status.message,
+      failed: false,
+    };
+  }
+  if (args.status) {
+    return {
+      label: "Connection needed",
+      ready: false,
+      detail: args.status.message,
+      failed: false,
+    };
+  }
+  return {
+    label: "Connecting",
+    ready: false,
+    detail: "Checking provider connection…",
+    failed: false,
+  };
+}
+
 /** A throwing or unavailable storage must never stop the panel from rendering. */
 function load(): AssistantProvider {
   try { return readProvider(typeof localStorage === "undefined" ? null : localStorage.getItem(PROVIDER_KEY)); }

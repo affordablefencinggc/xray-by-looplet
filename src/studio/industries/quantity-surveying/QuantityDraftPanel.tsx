@@ -57,6 +57,7 @@ export function QuantityDraftPanel({ value, onChange, disabled, source: reported
   const geometryEntities = suppliedGeometry ?? scopedGeometry;
   const [error, setError] = useState("");
   const [geometryError, setGeometryError] = useState("");
+  const [jurisdiction, setJurisdiction] = useState<"AU" | "NZ">("AU");
   const [draft, setDraft] = useState<QuantityBindingDraft>(() => createEmptyQuantityBindingDraft());
   const source: IndustrySourceState = reportedSource ?? MISSING_SOURCE;
   const pricing = useMemo(() => value.pricing ?? (source.projectId ? createEmptyQsWorksheetState(source.projectId) : null), [value.pricing, source.projectId]);
@@ -254,6 +255,30 @@ export function QuantityDraftPanel({ value, onChange, disabled, source: reported
 
   return <section className="industry-form" aria-label="Quantity surveying draft">
     <p className="industry-note">Manual draft quantities. Binding records the source you pointed at; it does not verify the quantity. Classifications do not create prices or an issued cost plan.</p>
+    <div className="industry-result" data-qs-jurisdiction-aid="true">
+      <div className="industry-fields">
+        <label>
+          Cost-plan jurisdiction reference
+          <select
+            aria-label="Cost-plan jurisdiction reference"
+            value={jurisdiction}
+            onChange={event => setJurisdiction(event.target.value === "NZ" ? "NZ" : "AU")}
+          >
+            <option value="AU">Australia (AIQS ACMM 2022 · 10% GST · AS 4000:1997)</option>
+            <option value="NZ">New Zealand (NZIQS · 15% GST · NZS 3910:2023)</option>
+          </select>
+        </label>
+      </div>
+      {jurisdiction === "AU" ? (
+        <p className="industry-note">
+          Reference aid only (Australia) — does not verify quantities, prices, tax treatment, or statutory compliance. Costing &amp; measurement: AIQS Australian Cost Management Manual (ACMM, 2022, Australia) and ANZSMM:2022 (Australia/New Zealand). Tax &amp; contract basis: 10% GST under A New Tax System (Goods and Services Tax) Act 1999 (Australia), AS 4000:1997 (Australia), State Security of Payment (SOP) Acts, and Local Council developer contributions. Requires independent review by an AIQS CQS or project quantity surveyor.
+        </p>
+      ) : (
+        <p className="industry-note">
+          Reference aid only (New Zealand) — does not verify quantities, prices, tax treatment, or statutory compliance. Costing &amp; measurement: NZIQS Elementary/Elemental Cost Planning and ANZSMM:2022 (Australia/New Zealand). Tax &amp; contract basis: 15% GST under the Goods and Services Tax Act 1985 (New Zealand), NZS 3910:2023 (New Zealand), Construction Contracts Act 2002 (New Zealand), and Territorial Authority development contributions. Requires independent review by an NZIQS RegQS or project quantity surveyor.
+        </p>
+      )}
+    </div>
     <fieldset disabled={disabled}>
       <legend>Source binding</legend>
       {binding === null

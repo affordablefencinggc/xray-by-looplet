@@ -24,9 +24,22 @@ import {
   type PerformanceTargetMetric,
 } from "./wholeLifeSustainability";
 
-const wrapStyle = { display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center", maxWidth: "100%" } as const;
-const panelStyle = { maxWidth: "100%", overflowWrap: "anywhere" } as const;
-const tableWrapStyle = { overflowX: "auto", maxWidth: "100%" } as const;
+const wrapStyle = { display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center", maxWidth: "100%", minWidth: 0 } as const;
+const panelStyle = { maxWidth: "100%", minWidth: 0, overflowWrap: "anywhere", boxSizing: "border-box" } as const;
+const tableWrapStyle = { overflowX: "auto", maxWidth: "100%", minWidth: 0 } as const;
+const noteCardStyle = {
+  border: "1px solid var(--color-line, #d4cbb8)",
+  borderRadius: "6px",
+  padding: "10px 12px",
+  margin: "8px 0 12px",
+  background: "var(--color-context-surface, #faf8f3)",
+  color: "var(--color-ink, #1c1812)",
+  fontSize: "0.85rem",
+  maxWidth: "100%",
+  minWidth: 0,
+  overflowWrap: "anywhere",
+  boxSizing: "border-box",
+} as const;
 
 const SOURCE_ZONES: readonly EnergyZoneSnapshot[] = [
   {
@@ -344,6 +357,23 @@ export function WholeLifeSustainabilityPanel() {
   return (
     <div className="whole-life-panel" data-whole-life-panel="true" style={panelStyle}>
       <p>Draft sustainability &amp; whole-life engineering models (reference formulas only; not externally certified).</p>
+
+      <aside data-w-authority-note="true" style={noteCardStyle}>
+        <strong>Jurisdiction &amp; Authority Reference Aid (Australia vs New Zealand):</strong>{" "}
+        <strong>Australia:</strong> NCC 2022 Volume One Section J (J1V3) &amp; Volume Two Part H6
+        (Australia), NABERS Energy v5.0 &amp; NABERS Embodied Carbon (2024, Australia), Green Star
+        Buildings v1.0 (GBCA, Australia), AS 1668.2:2024 (Australia), AS/NZS 2107:2016
+        (Australia/New Zealand), AS 5334:2013 (Australia) Climate Adaptation, EN 15978:2011 + EN
+        15804+A2:2019 (Module D segregated), and Council DA ESD (BASIX NSW / BESS Victoria) /
+        Section J Energy Assessor review.{" "}
+        <strong>New Zealand:</strong> NZBC Clause H1 (H1/AS1, H1/AS2, H1/VM1–3, New Zealand) &amp;
+        Clause G4, MBIE Building for Climate Change (BfCC) Whole-of-Life Embodied Carbon Framework
+        (2024, New Zealand), NABERSNZ &amp; NZGBC Green Star / Homestar v5 (New Zealand), NIWA
+        Climate Projections (New Zealand), EPD Australasia (2025, Australia/New Zealand), and BCA H1
+        Energy Modelling / RMA coastal freeboard review. Do not apply Australia NCC Section J or GBCA
+        rules as statutory in New Zealand. These models are reference aids only and do not certify
+        NABERS, Green Star, NatHERS, or BCA outcomes without independent assessor review.
+      </aside>
 
       <section data-w01-panel="true">
         <h3>W-01: Energy modeling exchange</h3>

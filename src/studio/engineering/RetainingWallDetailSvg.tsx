@@ -8,6 +8,7 @@ export interface RetainingWallDetailSvgProps {
   stemThicknessM?: number;
   footingWidthM?: number;
   footingDepthM?: number;
+  jurisdiction?: "AU" | "NZ";
   onOpen3D?: () => void;
 }
 
@@ -27,8 +28,10 @@ export function RetainingWallDetailSvg({
   stemThicknessM = 0.25,
   footingWidthM = 1.1,
   footingDepthM = 0.35,
+  jurisdiction = "AU",
   onOpen3D,
 }: RetainingWallDetailSvgProps) {
+  const isNz = jurisdiction === "NZ";
   // Scale geometry proportionally into viewBox 0 0 460 280
   const H = Math.max(0.6, Math.min(4.5, retainedHeightM));
   const pxPerM = Math.min(82, 148 / (H + footingDepthM));
@@ -61,8 +64,8 @@ export function RetainingWallDetailSvg({
       style={{
         marginTop: "8px",
         borderRadius: "8px",
-        border: "1px solid var(--color-line, #cbd5e1)",
-        background: "#ffffff",
+        border: "1px solid var(--color-line, #d4cbb8)",
+        background: "var(--color-card, #ffffff)",
         overflow: "hidden",
       }}
     >
@@ -74,13 +77,17 @@ export function RetainingWallDetailSvg({
           alignItems: "center",
           gap: "6px",
           padding: "6px 10px",
-          background: "#f8fafc",
-          borderBottom: "1px solid #e2e8f0",
+          background: "#faf8f3",
+          borderBottom: "1px solid #d4cbb8",
           fontSize: "11px",
-          color: "#0f172a",
+          color: "#1c1812",
         }}
       >
-        <strong>AS 4678 Cantilever Retaining Wall — Section Detail A-A</strong>
+        <strong>
+          {isNz
+            ? "NZBC B1 / NZS 3101.1:2006 (New Zealand) Retaining Wall — Section Detail A-A"
+            : "AS 4678:2002 (Australia) Cantilever Retaining Wall — Section Detail A-A"}
+        </strong>
         {onOpen3D && (
           <button
             type="button"
@@ -88,9 +95,9 @@ export function RetainingWallDetailSvg({
             style={{
               padding: "3px 8px",
               borderRadius: "5px",
-              border: "1px solid #0284c7",
-              background: "#0284c7",
-              color: "#ffffff",
+              border: "1px solid #075985",
+              background: "#075985",
+              color: "#faf8f3",
               fontSize: "10.5px",
               fontWeight: 600,
               cursor: "pointer",
@@ -101,18 +108,19 @@ export function RetainingWallDetailSvg({
         )}
       </div>
 
+      <div style={{ background: "#faf8f3", display: "flex", justifyContent: "center" }}>
       <svg
         viewBox="0 0 460 282"
-        style={{ width: "100%", height: "auto", display: "block" }}
+        style={{ width: "100%", maxWidth: "660px", maxHeight: "340px", height: "auto", display: "block" }}
         aria-label="Retaining wall section"
       >
         <defs>
           {/* Concrete aggregate hatch */}
           <pattern id="rw-concrete" width="12" height="12" patternUnits="userSpaceOnUse">
-            <rect width="12" height="12" fill="#e2e8f0" />
-            <path d="M2 3 L4 1 L5 4 Z M8 9 L10 7 L11 10 Z" fill="#94a3b8" opacity="0.65" />
-            <circle cx="9" cy="3" r="0.8" fill="#64748b" />
-            <circle cx="3" cy="9" r="0.8" fill="#64748b" />
+            <rect width="12" height="12" fill="#e6dfd1" />
+            <path d="M2 3 L4 1 L5 4 Z M8 9 L10 7 L11 10 Z" fill="#aea493" opacity="0.65" />
+            <circle cx="9" cy="3" r="0.8" fill="#6b6256" />
+            <circle cx="3" cy="9" r="0.8" fill="#6b6256" />
           </pattern>
           {/* Compacted earth soil hatch */}
           <pattern id="rw-soil" width="16" height="16" patternUnits="userSpaceOnUse">
@@ -129,7 +137,7 @@ export function RetainingWallDetailSvg({
             <circle cx="8" cy="2.5" r="1" fill="#60a5fa" opacity="0.5" />
           </pattern>
           <marker id="rw-arrow" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-            <path d="M0 1 L8 4 L0 7 z" fill="#0f172a" />
+            <path d="M0 1 L8 4 L0 7 z" fill="#1c1812" />
           </marker>
         </defs>
 
@@ -190,7 +198,7 @@ export function RetainingWallDetailSvg({
               L ${stemLeftX - 4} ${footingBotY}
               L ${footLeftX} ${footingBotY} Z`}
           fill="url(#rw-concrete)"
-          stroke="#1e293b"
+          stroke="#26221c"
           strokeWidth="2"
           strokeLinejoin="miter"
         />
@@ -284,66 +292,69 @@ export function RetainingWallDetailSvg({
 
         {/* Datum RL Triangles & Elevation Callouts */}
         {/* Top RL */}
-        <polygon points={`${stemRightX + 46},${stemTopY} ${stemRightX + 41},${stemTopY - 8} ${stemRightX + 51},${stemTopY - 8}`} fill="#0f172a" />
-        <line x1={stemRightX + 4} y1={stemTopY} x2={stemRightX + 135} y2={stemTopY} stroke="#0f172a" strokeWidth="0.8" />
-        <text x={stemRightX + 55} y={stemTopY - 4} fill="#0f172a" fontSize="9.5" fontWeight="700" style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}>
-          Top {topElevationM.toFixed(2)} m AHD
+        <polygon points={`${stemRightX + 46},${stemTopY} ${stemRightX + 41},${stemTopY - 8} ${stemRightX + 51},${stemTopY - 8}`} fill="#1c1812" />
+        <line x1={stemRightX + 4} y1={stemTopY} x2={stemRightX + 135} y2={stemTopY} stroke="#1c1812" strokeWidth="0.8" />
+        <text x={stemRightX + 55} y={stemTopY - 4} fill="#1c1812" fontSize="9.5" fontWeight="700" style={{ paintOrder: "stroke", stroke: "#faf8f3", strokeWidth: "3px" }}>
+          Top {topElevationM.toFixed(2)} m {isNz ? "NZVD2016" : "AHD"}
         </text>
 
         {/* Base RL */}
-        <polygon points={`${footRightX + 24},${footingTopY} ${footRightX + 19},${footingTopY - 8} ${footRightX + 29},${footingTopY - 8}`} fill="#0f172a" />
-        <line x1={footRightX + 4} y1={footingTopY} x2={footRightX + 115} y2={footingTopY} stroke="#0f172a" strokeWidth="0.8" />
-        <text x={footRightX + 33} y={footingTopY - 4} fill="#0f172a" fontSize="9.5" fontWeight="700" style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}>
-          Base {baseElevationM.toFixed(2)} m AHD
+        <polygon points={`${footRightX + 24},${footingTopY} ${footRightX + 19},${footingTopY - 8} ${footRightX + 29},${footingTopY - 8}`} fill="#1c1812" />
+        <line x1={footRightX + 4} y1={footingTopY} x2={footRightX + 115} y2={footingTopY} stroke="#1c1812" strokeWidth="0.8" />
+        <text x={footRightX + 33} y={footingTopY - 4} fill="#1c1812" fontSize="9.5" fontWeight="700" style={{ paintOrder: "stroke", stroke: "#faf8f3", strokeWidth: "3px" }}>
+          Base {baseElevationM.toFixed(2)} m {isNz ? "NZVD2016" : "AHD"}
         </text>
 
         {/* Left Dimension Line: Retained Height H */}
-        <line x1="68" y1={stemTopY} x2="68" y2={footingTopY} stroke="#0f172a" strokeWidth="1" markerStart="url(#rw-arrow)" markerEnd="url(#rw-arrow)" />
-        <line x1="60" y1={stemTopY} x2={stemLeftX - 4} y2={stemTopY} stroke="#64748b" strokeWidth="0.7" strokeDasharray="2 2" />
-        <line x1="60" y1={footingTopY} x2={footLeftX - 4} y2={footingTopY} stroke="#64748b" strokeWidth="0.7" strokeDasharray="2 2" />
-        <text x="63" y={(stemTopY + footingTopY) / 2 + 3} fill="#0f172a" fontSize="9.5" fontWeight="700" textAnchor="end">
+        <line x1="68" y1={stemTopY} x2="68" y2={footingTopY} stroke="#1c1812" strokeWidth="1" markerStart="url(#rw-arrow)" markerEnd="url(#rw-arrow)" />
+        <line x1="60" y1={stemTopY} x2={stemLeftX - 4} y2={stemTopY} stroke="#6b6256" strokeWidth="0.7" strokeDasharray="2 2" />
+        <line x1="60" y1={footingTopY} x2={footLeftX - 4} y2={footingTopY} stroke="#6b6256" strokeWidth="0.7" strokeDasharray="2 2" />
+        <text x="63" y={(stemTopY + footingTopY) / 2 + 3} fill="#1c1812" fontSize="9.5" fontWeight="700" textAnchor="end">
           H = {retainedHeightM.toFixed(2)}m
         </text>
 
-        {/* Callouts with crisp white halos so labels never clash with hatching */}
+        {/* Callouts with crisp warm ivory halos so labels never clash with hatching */}
         <text
           x={stemRightX + drainW + 8}
           y={footingTopY - 30}
           fill="#1d4ed8"
           fontSize="8.3"
           fontWeight="700"
-          style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3.5px" }}
+          style={{ paintOrder: "stroke", stroke: "#faf8f3", strokeWidth: "3.5px" }}
         >
           20mm Gravel + Geotextile Wrap + Ø100 Ag-Pipe
         </text>
         <text
           x={lowGroundX + 4}
           y={lowGroundY - 12}
-          fill="#0369a1"
+          fill="#075985"
           fontSize="8.2"
           fontWeight="700"
-          style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}
+          style={{ paintOrder: "stroke", stroke: "#faf8f3", strokeWidth: "3px" }}
         >
           Ø50 Weephole @ 1200–1500
         </text>
         <text
-          x={(footLeftX + footRightX) / 2}
+          x="230"
           y={footingBotY + 26}
-          fill="#334155"
-          fontSize="8.2"
+          fill="#3b352c"
+          fontSize="7.3"
           fontWeight="700"
           textAnchor="middle"
-          style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}
+          style={{ paintOrder: "stroke", stroke: "#faf8f3", strokeWidth: "3px" }}
         >
-          RC Footing ({footingWidthM.toFixed(2)}m × {footingDepthM.toFixed(2)}m) · 50mm Earth / 40mm Exposed Cover (AS 3600:2018 AU)
+          {isNz
+            ? `RC Footing (${footingWidthM.toFixed(2)}m × ${footingDepthM.toFixed(2)}m) · 50mm Cover (NZS 3101.1:2006 NZ · CPEng PS1 / BCA)`
+            : `RC Footing (${footingWidthM.toFixed(2)}m × ${footingDepthM.toFixed(2)}m) · 50mm Earth / 40mm Exposed Cover (AS 3600:2018 AU)`}
         </text>
 
         {/* Bottom Quantity Strip */}
-        <rect x="0" y="258" width="460" height="24" fill="#f1f5f9" />
-        <text x="12" y="274" fill="#334155" fontSize="9" fontWeight="600">
+        <rect x="0" y="258" width="460" height="24" fill="#f3ece0" />
+        <text x="12" y="274" fill="#3b352c" fontSize="9" fontWeight="600">
           Stem: {stemVolumeM3.toFixed(2)} m³ · Footing: {footingVolumeM3.toFixed(2)} m³ · Total Concrete: {totalConcreteVolumeM3.toFixed(2)} m³
         </text>
       </svg>
+      </div>
     </div>
   );
 }

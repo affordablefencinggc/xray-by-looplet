@@ -107,8 +107,8 @@ const object = z
         statedWidthMm: z.number().finite().positive().max(20000).optional(),
         statedHeightMm: z.number().finite().positive().max(20000).optional(),
         tag: z.string().max(100).optional(),
-        /** How the sheet tagged it: a printed size tag ("1200H -1510W ASW"), a mark and its schedule row ("D1"), or a drawing office's shorthand ("12-30asw"). */
-        tagForm: z.enum(["printed", "schedule", "shorthand"]).optional(),
+        /** How the sheet tagged it: a printed size tag ("1200H -1510W ASW"), a mark and its schedule row ("D1"), a drawing office's shorthand ("12-30asw"), or a bare plan mark ("D01"). */
+        tagForm: z.enum(["printed", "schedule", "shorthand", "mark"]).optional(),
         /** The tag's code (ASW, ROLLER DOOR) or, for a mark, the mark itself, and the type the code usually means ("sliding window"); the sheet may print no legend. */
         tagCode: z.string().max(20).optional(),
         tagType: z.string().max(60).optional(),
@@ -209,6 +209,8 @@ const sceneSchema = z
           fromSchedule: z.number().int().positive().optional(),
           /** Present when the sheet's tags are a drawing office's shorthand ("21-24SD": height and width in decimetres, then a type): how many were read (every tag counted here is one). No opening is made from such a tag. */
           shorthand: z.number().int().positive().optional(),
+          /** Present when bare architectural marks ("D01", "W01") were read without a size schedule: kind only, never inventing widths or heights. */
+          bareMarks: z.number().int().positive().optional(),
           unmatchedWindows: z.number().int().nonnegative(),
           unmatchedDoors: z.number().int().nonnegative(),
           /** Of the unmatched tags, those that stand within reach only of openings of another width (counted by kind): not called missing, since such an opening may be theirs, read differently. */
@@ -233,6 +235,13 @@ const sceneSchema = z
           min: z.number().positive().nullable(),
           median: z.number().positive().nullable(),
           max: z.number().positive().nullable(),
+        }).strict().optional(),
+        /** Explicit timber wall framing spec printed on the drawing set (e.g. '90 x 45 MGP10'). */
+        wallSchedule: z.object({
+          studSize: z.enum(["90x45", "70x35"]),
+          thicknessMm: z.number().positive(),
+          text: z.string().min(1).max(120),
+          page: z.number().int().min(1).max(1000).optional(),
         }).strict().optional(),
         readMode: z.enum(["poche", "outline", "shape", "stroke", "tinted", "thick"]).optional(),
         /** Set only when the plan is drawn tilted on the sheet: how many degrees off square it is. The sheet was turned back to square to be read, so the model is square. */

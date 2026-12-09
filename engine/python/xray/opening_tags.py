@@ -36,9 +36,15 @@ MAX_MARK_RANGE = 9
 _MARK_WORD = re.compile(r'\bMARK\b')
 _HEIGHT_WORD = re.compile(r'\bHEIGHT\b')
 _WIDTH_WORD = re.compile(r'\bWIDTH\b')
+_SIZE_WORD = re.compile(r'\bSIZE\b')
+_SCHEDULE_HEADING = re.compile(r'\b(DOOR|WINDOW|OPENING)\s+SCHEDULE\b')
 _MARK = re.compile(r'([A-Z]{1,4})-?(\d{1,3})')
+_BARE_OPENING_MARK = re.compile(r'^(D|SD|GD|W)-?(0?[1-9]|[1-9]\d)$')
 _ROW = re.compile(r'([A-Z]{1,4})-?(\d{1,3})(?:\s*-\s*(\d{1,3}))?\s+(.*)')
 _NUMBER = re.compile(r'(?<![\w.])(\d{2,4})(?:\s*MM)?(?![\w.])')
+_DIM_PAIR = re.compile(r'(?<!\d)(\d{3,4})\s*[xX×]\s*(\d{3,4})(?!\d)')
+_WALL_STUD_SPEC = re.compile(r'\b(90|70)\s*[xX×]\s*(45|35)(?:\s*(?:mm\b)?\s*(MGP\d+|F\d+|H2|T2|STUD|FRAME|FRAMING)?)?', re.IGNORECASE)
+_WALL_MM_STUD = re.compile(r'\b(90|70)\s*mm\s+(?:timber\s+)?(?:stud|wall\s+frame|wall\s+framing|internal\s+wall|external\s+wall)\b', re.IGNORECASE)
 
 # Shorthand tags: some drawing offices tag an opening "<height>-<width><code>" in decimetres, "12-30asw" being a window 1200 high and 3000 wide ("21-24SD" a door 2100 high and
 # 2400 wide), or a door's width alone with its code on the next line ("870" then "CSD"). Read on the public Ruffles drawing set (pages 5 to 8, 11 to 14, 20 and 21) and nowhere else:
@@ -191,47 +197,161 @@ def _schedule_kind(type_text, key):
         return None
     if door or window:
         return 'door' if door else 'window'
-    return {'D': 'door', 'W': 'window'}.get(re.match(r'[A-Z]+', key).group(0))
+    return {'D': 'door', 'SD': 'door', 'GD': 'door', 'W': 'window'}.get(re.match(r'[A-Z]+', key).group(0))
+
+
+def _dimension_pair_row(text, section_kind=None):
+    """Parse an Australian schedule row such as 'D01 ENTRY DOOR 920 x 2040' or 'W01 SLIDING 1800 x 1200'."""
+    row = _ROW.match(text)
+    if row is None:
+        return None
+    pair = _DIM_PAIR.search(row.group(4))
+    if pair is None:
+        return None
+    prefix, first, last = row.group(1), row.group(2), row.group(3)
+    keys = [prefix + first]
+    if last is not None:
+        if not 0 < int(last) - int(first) <= MAX_MARK_RANGE:
+            return None
+        keys = [prefix + str(number).zfill(len(first)) for number in range(int(first), int(last) + 1)]
+    type_text = row.group(4)[:pair.start()].strip()
+    a, b = int(pair.group(1)), int(pair.group(2))
+    # Infer W x H vs H x W when explicit H/W markers exist, else standard AU W x H (except doors where height >= 1800)
+    tail = row.group(4)[pair.start():pair.end() + 4]
+    kind = _schedule_kind(type_text, keys[0]) or section_kind
+    if kind is None:
+        return None
+    if re.search(r'\d+\s*H\s*[xX×]\s*\d+\s*W', tail):
+        height, width = a, b
+    elif re.search(r'\d+\s*W\s*[xX×]\s*\d+\s*H', tail):
+        width, height = a, b
+    elif kind == 'door' and 1800 <= a <= 2700 and b < 1800:
+        height, width = a, b
+    else:
+        width, height = a, b
+    return keys, kind, type_text, width, height
 
 
 def schedule_marks(texts):
     """The marks an opening schedule defines, as ({mark: {kind, widthMm, heightMm, type}}, the indices of the lines that are the schedule).
 
-    A schedule is a header line that names MARK, HEIGHT and WIDTH (in either order; the order says which number is which) followed by one row per mark. The rows stop at the first
-    line that is not one. A row whose type says door or window (or, with no such word, whose mark starts with D or W) gives its mark that kind; a size that is not an opening's, or a
-    mark the schedule defines twice with different sizes, is left out. Without a header that names all three there is no schedule, so a sheet that merely has marks reads as before.
+    A schedule is a header line that names MARK, HEIGHT and WIDTH (in either order; the order says which number is which), OR a DOOR/WINDOW/OPENING SCHEDULE
+    section with WxH dimension rows, followed by one row per mark. A row whose type says door or window (or whose mark starts with D/SD/GD/W) gives its mark
+    that kind; a size that is not an opening's, or a mark the schedule defines twice with different sizes, is left out.
     """
     marks, conflicts, table = {}, set(), set()
     index = 0
     while index < len(texts):
         header = ' '.join(texts[index].upper().split())
         height_word, width_word = _HEIGHT_WORD.search(header), _WIDTH_WORD.search(header)
-        if 'MARK' not in header or not (_MARK_WORD.search(header) and height_word and width_word):
-            index += 1
+        if 'MARK' in header and _MARK_WORD.search(header) and height_word and width_word:
+            height_first = height_word.start() < width_word.start()
+            table.add(index)
+            cursor = index + 1
+            while cursor < len(texts) and cursor - index <= MAX_SCHEDULE_ROWS:
+                row = _schedule_row(' '.join(texts[cursor].upper().split()))
+                if row is None:
+                    break
+                table.add(cursor)
+                keys, type_text, (first, second) = row
+                height, width = (first, second) if height_first else (second, first)
+                for key in keys:
+                    kind = _schedule_kind(type_text, key)
+                    if kind is None or not (_within(width, SCHEDULE_WIDTH_MM) and _within(height, SCHEDULE_HEIGHT_MM)):
+                        continue
+                    entry = {'kind': kind, 'widthMm': float(width), 'heightMm': float(height), 'type': type_text[:40]}
+                    if key in marks and (marks[key]['kind'], marks[key]['widthMm'], marks[key]['heightMm']) != (kind, entry['widthMm'], entry['heightMm']):
+                        conflicts.add(key)
+                    marks.setdefault(key, entry)
+                cursor += 1
+            index = cursor
             continue
-        height_first = height_word.start() < width_word.start()
-        table.add(index)
-        cursor = index + 1
-        while cursor < len(texts) and cursor - index <= MAX_SCHEDULE_ROWS:
-            row = _schedule_row(' '.join(texts[cursor].upper().split()))
-            if row is None:
-                break
-            table.add(cursor)
-            keys, type_text, (first, second) = row
-            height, width = (first, second) if height_first else (second, first)
-            for key in keys:
-                kind = _schedule_kind(type_text, key)
-                if kind is None or not (_within(width, SCHEDULE_WIDTH_MM) and _within(height, SCHEDULE_HEIGHT_MM)):
+        sched_match = _SCHEDULE_HEADING.search(header)
+        has_size_hdr = 'MARK' in header and _MARK_WORD.search(header) and _SIZE_WORD.search(header)
+        next_has_hw = any(
+            'MARK' in ' '.join(texts[k].upper().split())
+            and _MARK_WORD.search(' '.join(texts[k].upper().split()))
+            and _HEIGHT_WORD.search(' '.join(texts[k].upper().split()))
+            and _WIDTH_WORD.search(' '.join(texts[k].upper().split()))
+            for k in range(index + 1, min(len(texts), index + 3))
+        )
+        if (sched_match and not next_has_hw) or has_size_hdr:
+            section_kind = 'door' if (sched_match and sched_match.group(1) == 'DOOR') else ('window' if (sched_match and sched_match.group(1) == 'WINDOW') else None)
+            table.add(index)
+            cursor = index + 1
+            blank_skip = 0
+            while cursor < len(texts) and cursor - index <= MAX_SCHEDULE_ROWS:
+                line_text = ' '.join(texts[cursor].upper().split())
+                if not line_text or (_MARK_WORD.search(line_text) and (_SIZE_WORD.search(line_text) or _WIDTH_WORD.search(line_text))):
+                    cursor += 1
                     continue
-                entry = {'kind': kind, 'widthMm': float(width), 'heightMm': float(height), 'type': type_text[:40]}
-                if key in marks and (marks[key]['kind'], marks[key]['widthMm'], marks[key]['heightMm']) != (kind, entry['widthMm'], entry['heightMm']):
-                    conflicts.add(key)
-                marks.setdefault(key, entry)
-            cursor += 1
-        index = cursor
+                parsed = _dimension_pair_row(line_text, section_kind)
+                if parsed is None:
+                    blank_skip += 1
+                    if blank_skip > 2:
+                        break
+                    cursor += 1
+                    continue
+                blank_skip = 0
+                table.add(cursor)
+                keys, kind, type_text, width, height = parsed
+                for key in keys:
+                    if not (_within(width, SCHEDULE_WIDTH_MM) and _within(height, SCHEDULE_HEIGHT_MM)):
+                        continue
+                    entry = {'kind': kind, 'widthMm': float(width), 'heightMm': float(height), 'type': type_text[:40]}
+                    if key in marks and (marks[key]['kind'], marks[key]['widthMm'], marks[key]['heightMm']) != (kind, entry['widthMm'], entry['heightMm']):
+                        conflicts.add(key)
+                    marks.setdefault(key, entry)
+                cursor += 1
+            index = cursor
+            continue
+        index += 1
     for key in conflicts:
         marks.pop(key, None)
     return (marks, table) if marks else ({}, set())
+
+
+def extract_schedule_marks_from_pages(texts_by_page):
+    """Combine opening schedule rows across all pages of a PDF set (e.g. a dedicated Schedule sheet alongside a Floor Plan)."""
+    combined, conflicts = {}, set()
+    for page_num in sorted(texts_by_page):
+        raw_text = str(texts_by_page[page_num] or '')
+        lines = [' '.join(line.split()) for line in raw_text.splitlines() if line.strip()]
+        marks, _ = schedule_marks(lines)
+        for key, entry in marks.items():
+            if key in combined and (combined[key]['kind'], combined[key]['widthMm'], combined[key]['heightMm']) != (entry['kind'], entry['widthMm'], entry['heightMm']):
+                conflicts.add(key)
+            else:
+                combined.setdefault(key, dict(entry, schedulePage=int(page_num)))
+    for key in conflicts:
+        combined.pop(key, None)
+    return combined
+
+
+def read_wall_schedule(text, page=None):
+    """Read an explicit timber stud framing specification printed on the sheet (e.g. '90 x 45 MGP10', '70 x 35', '90mm stud')."""
+    if not text:
+        return None
+    flat = ' '.join(str(text).split())
+    match = _WALL_STUD_SPEC.search(flat)
+    if match:
+        depth, thick = int(match.group(1)), int(match.group(2))
+        if (depth, thick) in ((90, 45), (70, 35)):
+            grade = (match.group(3) or '').strip().upper()
+            label = f"{depth} x {thick}" + (f" {grade}" if grade else "")
+            out = {'studSize': f'{depth}x{thick}', 'thicknessMm': depth, 'text': label}
+            if page is not None:
+                out['page'] = int(page)
+            return out
+    mm_match = _WALL_MM_STUD.search(flat)
+    if mm_match:
+        depth = int(mm_match.group(1))
+        thick = 45 if depth == 90 else 35
+        out = {'studSize': f'{depth}x{thick}', 'thicknessMm': depth, 'text': mm_match.group(0).strip()}
+        if page is not None:
+            out['page'] = int(page)
+        return out
+    return None
 
 
 def _mark_key(token):
@@ -347,12 +467,13 @@ def _read_shorthand(textpage, pieces, flats, box_of, view, transform):
     return shorthand_tags_from_lines(candidates)
 
 
-def read_page_tags(textpage, view, transform):
+def read_page_tags(textpage, view, transform, extra_marks=None):
     """The opening tags of one pdfium text page. `view` is the page's display matrix and `transform` the function that applies it (source_wireframe's).
 
     The text is split at line ends; only lines that can be part of a tag get their character boxes read, so a sheet with thousands of characters costs a few hundred calls.
-    A sheet that prints no size tag may list its openings in a schedule and mark each on the plan ("D1"): then the marks the schedule defines are the tags. A sheet that does print
-    size tags keeps only those.
+    A sheet that prints no size tag may list its openings in a schedule (on this sheet or another sheet of the same PDF) and mark each on the plan ("D01"): then the marks
+    the schedule defines are the tags. If no size tag, schedule, or shorthand is found, bare architectural opening marks ("D01", "W01") are returned as kind-only tags
+    so traced wall gaps beside them can still be classified as doors or windows without inventing widths or heights.
     """
     lines = []
     # pdfium's text keeps the line ends as characters, so a match's offset in the text is the index of its first character box.
@@ -374,17 +495,29 @@ def read_page_tags(textpage, view, transform):
     tags = tags_from_lines(lines)
     if tags:
         return tags
-    # No size tag is printed: an opening schedule's marks come next, and only when they size nothing a drawing office's shorthand ("21-24SD"), so one
-    # shorthand-shaped note on a schedule sheet never throws the schedule away.
-    marked = _read_marks(textpage, pieces, flats, view, transform)
+    # No size tag is printed: an opening schedule's marks come next (same sheet or cross-sheet schedule), then shorthand.
+    marked = _read_marks(textpage, pieces, flats, view, transform, extra_marks=extra_marks)
     if marked:
         return marked
     return _read_shorthand(textpage, pieces, flats, box_of, view, transform)
 
 
-def _read_marks(textpage, pieces, flats, view, transform):
-    """The marks on the plan that the page's opening schedule defines, as tags (see `schedule_marks` and `tags_from_marks`), or [] when it has no schedule or no mark on the plan."""
+def read_page_bare_marks(textpage, view, transform):
+    """Bare architectural marks printed beside openings on a floor plan (D01..D99, W01..W99, SD1, GD1).
+    Kept separate from `read_page_tags` so sheets without a size schedule never report fabricated sizes;
+    `plan_trace.build_scene` uses them ONLY to classify already-traced unclassified gaps as door or window."""
+    pieces = list(re.finditer(r'[^\r\n]+', textpage.get_text_range()))
+    flats = [' '.join(piece.group(0).split()) for piece in pieces]
+    return _read_bare_marks(textpage, pieces, flats, view, transform)
+
+
+def _read_marks(textpage, pieces, flats, view, transform, extra_marks=None):
+    """The marks on the plan that the page's (or PDF set's) opening schedule defines, as tags (`scheduled` is true)."""
     marks, table = schedule_marks(flats)
+    if extra_marks:
+        merged = dict(extra_marks)
+        merged.update(marks)
+        marks = merged
     if not marks:
         return []
     mark_lines = []
@@ -399,14 +532,56 @@ def _read_marks(textpage, pieces, flats, view, transform):
     return tags_from_marks(mark_lines, marks)
 
 
+def _read_bare_marks(textpage, pieces, flats, view, transform):
+    """Bare architectural marks printed beside openings on a floor plan (D01..D99, W01..W99, SD1, GD1) when no size schedule was read.
+    Used ONLY to classify already-traced gaps as door or window; widthMm and heightMm stay None so nothing is guessed."""
+    tags = []
+    for piece, flat in zip(pieces, flats):
+        tokens = flat.split()
+        if len(tokens) > 3:
+            continue
+        for token in re.finditer(r'\S+', piece.group(0)):
+            raw_tok = token.group(0).strip('()[],.:;')
+            match = _BARE_OPENING_MARK.fullmatch(raw_tok.upper())
+            if not match:
+                continue
+            prefix, num = match.group(1), match.group(2)
+            kind = 'window' if prefix == 'W' else 'door'
+            box = _text_box(textpage, piece.start() + token.start(), token.group(0), view, transform)
+            if not box:
+                continue
+            code = f'{prefix}{num}'
+            tags.append({
+                'kind': kind,
+                'widthMm': None,
+                'heightMm': None,
+                'code': code,
+                'text': code,
+                'bareMark': True,
+                'x': round((box[0] + box[2]) / 2.0, 2),
+                'y': round((box[1] + box[3]) / 2.0, 2),
+                'box': [round(value, 2) for value in box],
+            })
+            if len(tags) >= MAX_TAGS:
+                return tags
+    return tags
+
+
 def clean_tags(raw):
     """The well-formed tags in whatever a page's `openingTags` holds (an extraction that did not read text has none; a hand-edited one may be wrong), at most MAX_TAGS."""
     tags = []
     for tag in raw if isinstance(raw, list) else []:
         try:
             box = [float(value) for value in tag['box']]
-            # A shorthand door may state no height ("870" then "CSD"); every other tag needs one.
+            bare = tag.get('bareMark') is True and tag.get('widthMm') is None and tag.get('heightMm') is None
+            # A shorthand door may state no height ("870" then "CSD"); a bare mark states neither width nor height; every other tag needs both.
             unheighted = tag.get('heightMm') is None and tag.get('shorthand') is True and tag['kind'] == 'door'
+            if bare:
+                xy = [float(tag['x']), float(tag['y'])]
+                if tag['kind'] in ('door', 'window') and isinstance(tag['text'], str) and len(box) == 4 and all(math.isfinite(value) for value in box + xy):
+                    tags.append({'kind': tag['kind'], 'widthMm': None, 'heightMm': None, 'code': tag.get('code'), 'text': tag['text'][:60],
+                                 'x': xy[0], 'y': xy[1], 'box': box, 'bareMark': True})
+                continue
             numbers = [float(tag[key]) for key in ('widthMm', 'x', 'y')] + ([] if unheighted else [float(tag['heightMm'])])
             if (tag['kind'] in ('door', 'window') and isinstance(tag['text'], str) and len(box) == 4 and all(math.isfinite(value) for value in box + numbers)
                     and numbers[0] > 0 and (unheighted or numbers[3] > 0)):
@@ -429,6 +604,8 @@ def distance_to_gap_mm(tag, gap, mm_per_pt):
 
 
 def width_fits(tag, gap):
+    if tag.get('bareMark') and tag.get('widthMm') is None:
+        return True
     return abs(gap['widthMm'] - tag['widthMm']) <= max(WIDTH_FRACTION * tag['widthMm'], WIDTH_SLACK_MM)
 
 
@@ -466,12 +643,13 @@ def opening_levels(tag, door_head, default_head_mm):
     """(head mm, sill mm) of an opening above the floor.
 
     A tagged door's head is its stated height. A window's head is level with the sheet's door heads (or the default head when no door is tagged), and its sill is
-    that head less its stated height; a window as tall as the doors starts at the floor. An opening nobody tagged takes the door head the sheet gives, if any, and no sill.
+    that head less its stated height; a window as tall as the doors starts at the floor. An opening nobody tagged (or with a bare mark only) takes the door head
+    the sheet gives, if any, and no sill.
     """
     head = door_head if door_head is not None else default_head_mm
-    if tag is None:
+    if tag is None or tag.get('heightMm') is None:
         return head, 0.0
     if tag['kind'] == 'door':
-        return (head if tag['heightMm'] is None else tag['heightMm']), 0.0
+        return tag['heightMm'], 0.0
     sill = head - tag['heightMm']
     return head, (sill if sill >= MIN_SILL_MM else 0.0)

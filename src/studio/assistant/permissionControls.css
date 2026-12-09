@@ -10,9 +10,9 @@
   align-items: center;
   gap: 4px;
   padding: 3px;
-  border: 1px solid #cfd7df;
+  border: 1px solid var(--assistant-line, #d4cbb8);
   border-radius: var(--radius-pill, 6px);
-  background: #f3f5f8;
+  background: var(--assistant-soft, #f3ece0);
   width: max-content;
   max-width: 100%;
 }
@@ -33,20 +33,20 @@
   border: 0;
   border-radius: var(--radius-pill, 6px);
   background: transparent;
-  color: #3b4a58;
+  color: var(--assistant-muted, #6b6256);
   font-size: var(--assistant-pill-font-size, 11px);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
 }
 .assistant-permission-mode.is-active {
-  background: #fff;
-  color: #0f5c8c;
+  background: var(--color-card, #ffffff);
+  color: var(--color-action, #075985);
   font-weight: 600;
-  box-shadow: 0 1px 2px rgba(23, 35, 48, 0.12);
+  box-shadow: 0 1px 2px rgb(28 24 18 / 12%);
 }
 .assistant-permission-mode:focus-visible {
-  outline: 2px solid #0f5c8c;
+  outline: 2px solid var(--color-action, #075985);
   outline-offset: 1px;
 }
 /* The decision card is pinned inside the viewport whatever size or state the assistant panel is in (docked rail or the small
@@ -62,16 +62,16 @@
   max-height: calc(100vh - 16px);
   max-height: calc(100dvh - 16px);
   overflow-y: auto;
-  box-shadow: 0 10px 30px rgba(18, 32, 53, 0.35);
+  box-shadow: 0 10px 30px rgb(28 24 18 / 28%);
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 10px 12px;
-  border: 1px solid #d9c48a;
-  border-left: 3px solid #b7860b;
+  border: 1px solid #d4cbb8;
+  border-left: 3px solid var(--color-warn, #8a641f);
   border-radius: 10px;
-  background: #fff8e6;
-  color: #3b3020;
+  background: var(--color-context-surface, #faf8f3);
+  color: var(--color-ink, #1c1812);
 }
 .assistant-permission-card-text {
   display: grid;
@@ -79,8 +79,8 @@
   font-size: 12px;
   line-height: 1.45;
 }
-.assistant-permission-card-text strong { font-weight: 650; color: #2b2416; }
-.assistant-permission-card-text span { color: #5b4d2c; }
+.assistant-permission-card-text strong { font-weight: 650; color: var(--color-ink, #1c1812); }
+.assistant-permission-card-text span { color: var(--color-muted, #6b6256); }
 .assistant-permission-card-actions {
   display: flex;
   flex-wrap: wrap;
@@ -92,18 +92,18 @@
   gap: 6px;
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid #cfd7df;
+  border: 1px solid var(--assistant-line, #d4cbb8);
   border-radius: var(--radius-pill, 6px);
-  background: #fff;
-  color: #28303a;
+  background: var(--color-card, #ffffff);
+  color: var(--assistant-ink, #1c1812);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
-.assistant-permission-allow { border-color: #2f9e5f !important; color: #1f6f43 !important; }
-.assistant-permission-allow-chat { border-color: #0f5c8c !important; color: #0f5c8c !important; }
-.assistant-permission-deny { color: #8a1c1c !important; }
-.assistant-permission-card-actions button:hover { background: #f3f5f8; }
+.assistant-permission-allow { border-color: #2f7a53 !important; color: #1d5a35 !important; }
+.assistant-permission-allow-chat { border-color: var(--color-action, #075985) !important; color: var(--color-action, #075985) !important; }
+.assistant-permission-deny { color: var(--color-danger, #8f352f) !important; }
+.assistant-permission-card-actions button:hover { background: var(--assistant-soft, #f3ece0); }
 
 /* [PROVIDER] Modes on the left, the model switch pushed to the right edge of the same row. */
 .assistant-controls-row {
@@ -121,8 +121,8 @@
 .is-compact .assistant-permission { padding: 0; border: 0; border-radius: 0; background: transparent; flex: 0 1 122px; min-width: 0; }
 .live-assistant .is-compact select {
   width: 100%; min-width: 0; min-height: 28px; height: 28px;
-  padding: 0 4px; border: 1px solid #cfd7df; border-radius: 6px;
-  font-size: 11px; color: #3b4a58; background: #f3f5f8;
+  padding: 0 4px; border: 1px solid var(--assistant-line, #d4cbb8); border-radius: 6px;
+  font-size: 11px; color: var(--assistant-ink, #1c1812); background: var(--assistant-soft, #f3ece0);
   text-overflow: ellipsis;
 }
 .assistant-project-compact { display: flex; align-items: center; min-width: 0; flex: 1 1 90px; }
@@ -140,13 +140,13 @@
   width: 100%;
   height: 150px;
   box-sizing: border-box;
-  background: #fffdf5;
-  border: 1px solid #e6d9b0;
+  background: var(--color-context-surface, #faf8f3);
+  border: 1px solid var(--color-line, #d4cbb8);
   border-radius: 6px;
 }
-.assistant-proposal-preview figcaption { font-size: 11px; line-height: 1.4; color: #5b4d2c; }
-.assistant-proposal-preview figcaption strong { color: #2b2416; font-weight: 650; }
-.assistant-proposal-refusal { margin: 0; font-size: 11.5px; line-height: 1.45; color: #8a1c1c; }
+.assistant-proposal-preview figcaption { font-size: 11px; line-height: 1.4; color: var(--color-muted, #6b6256); }
+.assistant-proposal-preview figcaption strong { color: var(--color-ink, #1c1812); font-weight: 650; }
+.assistant-proposal-refusal { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--color-danger, #8f352f); }
 
 /* The decision card lives inside the assistant panel's stacking context, which sits below the rail's own toggle (z-index 36). With a prompt
    pending the panel is lifted above it, so the toggle is never drawn over the preview or the buttons and never takes a pointer meant for them. */

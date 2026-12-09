@@ -21,11 +21,25 @@ import {
   wallThickness,
   newWall,
 } from "./model";
-import { rooms, designQuantities } from "./geometry";
+import { rooms, designQuantities, roofSupportWarnings, stairMetrics, timberDeckTakeoff } from "./geometry";
+import {
+  DOOR_TYPE_PRESETS,
+  WINDOW_TYPE_PRESETS,
+  SKYLIGHT_PRESETS,
+  effectiveOpeningType,
+  effectivePanelCount,
+  isOpeningGlazed,
+  openingHasSwing,
+} from "./openingLibrary.ts";
 import { AlterationPanel } from "./AlterationPanel";
 import { MultiSelectionPanel, SelectAllOfKind } from "./MultiSelectionPanel";
 import { TransformPanel } from "./TransformPanel";
-import { shownMm } from "./displayNumbers.ts";
+import { roundCoordMm, shownMm } from "./displayNumbers.ts";
+import {
+  WALL_TYPE_PRESETS,
+  detectWallPresetId,
+  layersForWallPreset,
+} from "./wallPresets.ts";
 import { combineSelection, designObjects } from "./selection.ts";
 import { describeAnchor, detachAnchors } from "./dimensionAnchors.ts";
 import { DraftingEditor } from "./DraftingEditor";
@@ -183,12 +197,17 @@ export function TextField({
   className?: string;
 }) {
   const { scope, text, setDraft, isHandlerCurrent } = useInspectorDraft(value);
+  const fieldId = useId(), problem = useContext(InspectorProblemContext);
+  const refusal = problem?.message && problem.owner === fieldId ? problem.message : null;
   return (
+    <>
     <label className={`arch-field ${className ?? ""}`.trim()}>
       {label}
       <input
         className={className}
         value={text}
+        aria-invalid={refusal ? true : undefined}
+        aria-describedby={refusal ? fieldId + "-problem" : undefined}
         onChange={(e) => {
           if (!isHandlerCurrent()) return;
           setDraft({ scope, text: e.target.value });
@@ -196,7 +215,7 @@ export function TextField({
         onBlur={(e) => {
           if (!isHandlerCurrent()) return;
           const committed = e.currentTarget.value.trim();
-          if (committed !== value) onCommit(committed);
+          if (committed !== value) { problem?.claim(fieldId); onCommit(committed); }
         }}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
@@ -206,6 +225,8 @@ export function TextField({
         }}
       />
     </label>
+    {refusal ? <p id={fieldId + "-problem"} className="arch-field-problem">{refusal}</p> : null}
+    </>
   );
 }
 export function ArchitectInspector({
@@ -252,8 +273,14 @@ export function ArchitectInspector({
     arc = p.arcs.find((a) => a.id === selected),
     curve = curveOf(p, selected),
     block = (p.blockInstances ?? []).find((i) => i.id === selected),
+    skylight = (p.skylights ?? []).find((s) => s.id === selected),
+    stair = (p.stairs ?? []).find((s) => s.id === selected),
+    column = (p.columns ?? []).find((c) => c.id === selected),
+    beam = (p.beams ?? []).find((b) => b.id === selected),
+    balustrade = (p.balustrades ?? []).find((b) => b.id === selected),
     room = rooms(p, levelId).find((r) => r.id === selected),
-    level = p.levels.find((l) => l.id === levelId)!;
+    level = p.levels.find((l) => l.id === levelId)!,
+    roofWarnings = roofSupportWarnings(p);
   const change = (key: keyof ArchitectProject, id: string, patch: Record<string, unknown>) => {
     const next = structuredClone(p),
       list = next[key] as { id: string }[];
@@ -263,7 +290,7 @@ export function ArchitectInspector({
     );
     onChange(next);
   };
-  const entity = w ?? o ?? slab ?? roof ?? line ?? circle ?? grid ?? dimension ?? freeDimension ?? arc ?? block ?? curve?.object;
+  const entity = w ?? o ?? slab ?? roof ?? skylight ?? stair ?? column ?? beam ?? balustrade ?? line ?? circle ?? grid ?? dimension ?? freeDimension ?? arc ?? block ?? curve?.object;
   const draftScope = createArchitectInspectorDraftScope(
     p.id,
     entity?.id ?? room?.id ?? "design-settings:" + level.id,
@@ -350,6 +377,24 @@ export function ArchitectInspector({
     <InspectorDraftScopeBoundary scope={draftScope}>
       <InspectorProblemContext.Provider value={{ message: problem, owner: problemOwner, claim: setProblemOwner }}>
       <aside className="arch-inspector">
+      {problem && (
+        <div
+          className="arch-field-problem"
+          role="alert"
+          data-testid="inspector-problem-banner"
+          style={{
+            marginBottom: "8px",
+            padding: "8px 10px",
+            borderRadius: "8px",
+            border: "1px solid #c54834",
+            background: "#fff2ef",
+            color: "#7f1d1d",
+            fontSize: "0.82rem",
+          }}
+        >
+          {problem}
+        </div>
+      )}
       <AlterationPanel project={p} selected={selected} onChange={onChange} onSelect={onSelect} />
       <header>
         <span className="kicker">PARAMETRIC INSPECTOR</span>
@@ -358,6 +403,11 @@ export function ArchitectInspector({
             o?.tag ??
             slab?.name ??
             roof?.name ??
+            (skylight ? `Skylight ${skylight.tag}` : null) ??
+            stair?.name ??
+            column?.name ??
+            beam?.name ??
+            balustrade?.name ??
             (line
               ? "Reference line"
               : circle
@@ -389,38 +439,75 @@ export function ArchitectInspector({
             value={w.name}
             onCommit={(v) => change("walls", w.id, { name: v })}
           />
+          <label className="arch-field">
+            Wall type preset
+            <select
+              aria-label="Wall type preset"
+              data-testid="wall-preset-select"
+              value={detectWallPresetId(w.layers)}
+              onChange={(e) => {
+                if (e.target.value !== "custom") {
+                  change("walls", w.id, { layers: layersForWallPreset(e.target.value) });
+                }
+              }}
+            >
+              {WALL_TYPE_PRESETS.map((preset) => (
+                <option key={preset.id} value={preset.id}>
+                  {preset.label}
+                </option>
+              ))}
+              <option value="custom">Custom ({roundCoordMm(wallThickness(w))} mm)</option>
+            </select>
+          </label>
           <div className="arch-field-pair">
             <NumberField
               label="Start X mm"
-              value={w.a[0]}
-              onCommit={(v) => change("walls", w.id, { a: [v, w.a[1]] })}
+              value={roundCoordMm(w.a[0])}
+              step={0.1}
+              onCommit={(v) => change("walls", w.id, { a: [roundCoordMm(v), w.a[1]] })}
             />
             <NumberField
               label="Start Y mm"
-              value={w.a[1]}
-              onCommit={(v) => change("walls", w.id, { a: [w.a[0], v] })}
+              value={roundCoordMm(w.a[1])}
+              step={0.1}
+              onCommit={(v) => change("walls", w.id, { a: [w.a[0], roundCoordMm(v)] })}
             />
             <NumberField
               label="End X mm"
-              value={w.b[0]}
-              onCommit={(v) => change("walls", w.id, { b: [v, w.b[1]] })}
+              value={roundCoordMm(w.b[0])}
+              step={0.1}
+              onCommit={(v) => change("walls", w.id, { b: [roundCoordMm(v), w.b[1]] })}
             />
             <NumberField
               label="End Y mm"
-              value={w.b[1]}
-              onCommit={(v) => change("walls", w.id, { b: [w.b[0], v] })}
+              value={roundCoordMm(w.b[1])}
+              step={0.1}
+              onCommit={(v) => change("walls", w.id, { b: [w.b[0], roundCoordMm(v)] })}
             />
           </div>
           <NumberField
             label="Wall length mm"
-            value={shownMm(distance(w.a, w.b))}
-            onCommit={(v) => change("walls", w.id, { b: add(w.a, mul(unit(w.a, w.b), v)) })}
+            value={roundCoordMm(distance(w.a, w.b))}
+            step={0.1}
+            onCommit={(v) => {
+              const target = add(w.a, mul(unit(w.a, w.b), v));
+              change("walls", w.id, { b: [roundCoordMm(target[0]), roundCoordMm(target[1])] });
+            }}
           />
           <NumberField
             label="Wall height mm"
             value={w.height}
             onCommit={(v) => change("walls", w.id, { height: v })}
           />
+          <label className="arch-field" style={{ flexDirection: "row", alignItems: "center", gap: "8px" }}>
+            <input
+              type="checkbox"
+              data-testid="wall-attach-roof"
+              checked={Boolean(w.attachTopToRoof)}
+              onChange={(e) => change("walls", w.id, { attachTopToRoof: e.target.checked })}
+            />
+            Attach wall top to roof (raked / gable)
+          </label>
           <p className="arch-note">
             {wallThickness(w)} mm assembly · openings move with this wall. Edits that would strand
             an opening are rejected.
@@ -443,10 +530,52 @@ export function ArchitectInspector({
       {o && (
         <>
           <TextField
-            label="Opening tag"
-            value={o.tag}
-            onCommit={(v) => change("openings", o.id, { tag: v })}
+            label="Type mark / tag (repeatable e.g. D04, W01)"
+            value={o.typeMark ?? o.tag}
+            onCommit={(v) => change("openings", o.id, { tag: v, typeMark: v })}
           />
+          {o.kind !== "void" && (
+            <label className="arch-field">
+              Opening type
+              <select
+                aria-label="Opening type"
+                data-testid="inspector-opening-type"
+                value={effectiveOpeningType(o)}
+                onChange={(e) => {
+                  const nextType = e.target.value;
+                  const preset = [...DOOR_TYPE_PRESETS, ...WINDOW_TYPE_PRESETS].find((x) => x.type === nextType);
+                  change("openings", o.id, {
+                    openingType: nextType,
+                    ...(preset ? { glazed: preset.glazed, panelCount: preset.defaultPanels } : {}),
+                  });
+                }}
+              >
+                {(o.kind === "door" ? DOOR_TYPE_PRESETS : WINDOW_TYPE_PRESETS).map((preset) => (
+                  <option key={preset.type} value={preset.type}>
+                    {preset.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {o.kind !== "void" && (
+            <div className="arch-field-pair">
+              <NumberField
+                label="Panel count"
+                value={effectivePanelCount(o)}
+                step={1}
+                onCommit={(v) => change("openings", o.id, { panelCount: Math.max(0, Math.min(12, Math.round(v))) })}
+              />
+              <label className="arch-field" style={{ flexDirection: "row", alignItems: "center", gap: "6px" }}>
+                <input
+                  type="checkbox"
+                  checked={isOpeningGlazed(o)}
+                  onChange={(e) => change("openings", o.id, { glazed: e.target.checked })}
+                />
+                Glazed (3D glass)
+              </label>
+            </div>
+          )}
           <label className="arch-field">
             Host wall
             <select
@@ -462,8 +591,9 @@ export function ArchitectInspector({
           </label>
           <NumberField
             label="Opening centre along wall mm"
-            value={o.offset}
-            onCommit={(v) => change("openings", o.id, { offset: v })}
+            value={roundCoordMm(o.offset)}
+            step={0.1}
+            onCommit={(v) => change("openings", o.id, { offset: roundCoordMm(v) })}
           />
           <NumberField
             label="Opening width mm"
@@ -483,9 +613,47 @@ export function ArchitectInspector({
             />
           )}
           <p className="arch-note">
-            Head height {o.sill + o.height} mm · deleting or moving heals the host wall.
+            Head height {o.sill + o.height} mm · dist. from wall end {roundCoordMm(Math.max(0, o.offset - o.width / 2))} mm · deleting or moving heals the host wall.
           </p>
-          {o.kind === "door" && (
+          {(() => {
+            const hostWall = p.walls.find((wall) => wall.id === o.wallId);
+            if (!hostWall) return null;
+            const hostLen = distance(hostWall.a, hostWall.b);
+            const maxSill = Math.max(0, roundCoordMm(hostWall.height - o.height));
+            const minOffset = roundCoordMm(Math.min(hostLen / 2, o.width / 2));
+            const maxOffset = roundCoordMm(Math.max(hostLen / 2, hostLen - o.width / 2));
+            const showFitOffer = Boolean(problem && /does not fit within host wall|exceeds wall|extends past/i.test(problem));
+            return (
+              <div className="arch-opening-bounds" style={{ marginBottom: "8px" }}>
+                <p className="arch-note" style={{ marginBottom: showFitOffer ? "6px" : 0 }}>
+                  Host wall bounds: {roundCoordMm(hostLen)} mm long × {roundCoordMm(hostWall.height)} mm high · max sill {maxSill} mm · allowed centre offset {minOffset}–{maxOffset} mm.
+                </p>
+                {showFitOffer && (
+                  <button
+                    type="button"
+                    className="arch-btn"
+                    data-testid="fit-opening-to-wall"
+                    onClick={() => {
+                      const nextWidth = Math.max(100, Math.min(o.width, roundCoordMm(hostLen)));
+                      const nextHeight = Math.max(100, Math.min(o.height, roundCoordMm(hostWall.height)));
+                      const nextSill = o.kind === "door" ? 0 : Math.max(0, Math.min(o.sill, roundCoordMm(hostWall.height - nextHeight)));
+                      const half = nextWidth / 2;
+                      const nextOffset = roundCoordMm(Math.max(half, Math.min(hostLen - half, o.offset)));
+                      change("openings", o.id, {
+                        width: nextWidth,
+                        height: nextHeight,
+                        sill: nextSill,
+                        offset: nextOffset,
+                      });
+                    }}
+                  >
+                    Fit opening inside host wall
+                  </button>
+                )}
+              </div>
+            );
+          })()}
+          {openingHasSwing(o) && (
             <>
               <label className="arch-field">
                 Hinge
@@ -511,32 +679,217 @@ export function ArchitectInspector({
           )}
         </>
       )}
-      {slab && (
+      {skylight && (
         <>
-          <TextField
-            label="Slab name"
-            value={slab.name}
-            onCommit={(v) => change("slabs", slab.id, { name: v })}
-          />
-          <NumberField
-            label="Slab thickness mm"
-            value={slab.thickness}
-            onCommit={(v) => change("slabs", slab.id, { thickness: v })}
-          />
-          <NumberField
-            label="Slab step / level offset mm"
-            value={slab.offset}
-            onCommit={(v) => change("slabs", slab.id, { offset: v })}
-          />
-          <TextField
-            label="Slab material"
-            value={slab.material}
-            onCommit={(v) => change("slabs", slab.id, { material: v })}
-          />
+          <TextField label="Skylight / sunroof tag" value={skylight.tag} onCommit={(v) => change("skylights", skylight.id, { tag: v, typeMark: v })} />
+          <label className="arch-field">
+            Skylight / sunroof type
+            <select
+              value={skylight.kind}
+              onChange={(e) => change("skylights", skylight.id, { kind: e.target.value })}
+            >
+              {SKYLIGHT_PRESETS.map((sp) => (
+                <option key={sp.kind} value={sp.kind}>{sp.label}</option>
+              ))}
+            </select>
+          </label>
+          <div className="arch-field-pair">
+            <NumberField label="Width mm" value={skylight.width} onCommit={(v) => change("skylights", skylight.id, { width: v })} />
+            <NumberField label="Length mm" value={skylight.length} onCommit={(v) => change("skylights", skylight.id, { length: v })} />
+            <NumberField label="Centre X mm" value={roundCoordMm(skylight.center[0])} onCommit={(v) => change("skylights", skylight.id, { center: [roundCoordMm(v), skylight.center[1]] })} />
+            <NumberField label="Centre Y mm" value={roundCoordMm(skylight.center[1])} onCommit={(v) => change("skylights", skylight.id, { center: [skylight.center[0], roundCoordMm(v)] })} />
+          </div>
+          <label className="arch-field" style={{ flexDirection: "row", alignItems: "center", gap: "8px" }}>
+            <input type="checkbox" checked={Boolean(skylight.operable)} onChange={(e) => change("skylights", skylight.id, { operable: e.target.checked })} />
+            Operable / opening roof window or louvre
+          </label>
         </>
       )}
+      {stair && (() => {
+        const m = stairMetrics(stair);
+        return (
+          <>
+            <TextField label="Stair name" value={stair.name} onCommit={(v) => change("stairs", stair.id, { name: v })} />
+            <label className="arch-field">
+              Layout
+              <select value={stair.layout} onChange={(e) => change("stairs", stair.id, { layout: e.target.value })}>
+                <option value="straight">Straight flight</option>
+                <option value="L">L-shaped winder / landing</option>
+                <option value="U">U-shaped half-turn</option>
+              </select>
+            </label>
+            <div className="arch-field-pair">
+              <NumberField label="Width mm" value={stair.width} onCommit={(v) => change("stairs", stair.id, { width: v })} />
+              <NumberField label="Run length mm" value={stair.length} onCommit={(v) => change("stairs", stair.id, { length: v })} />
+              <NumberField label="Total rise mm" value={stair.riseMm} onCommit={(v) => change("stairs", stair.id, { riseMm: v })} />
+              <NumberField label="Riser count" value={m.riserCount} onCommit={(v) => change("stairs", stair.id, { riserCount: Math.max(2, Math.round(v)) })} />
+            </div>
+            <label className="arch-field" style={{ flexDirection: "row", alignItems: "center", gap: "8px" }}>
+              <input type="checkbox" checked={stair.cutUpperSlab !== false} onChange={(e) => change("stairs", stair.id, { cutUpperSlab: e.target.checked })} />
+              Cut stairwell void in upper floor slab
+            </label>
+            <p className="arch-note">
+              {m.riserCount} risers @ {m.riserHeightMm} mm · {m.treadCount} treads @ {m.goingMm} mm going · pitch {m.slopeDeg}°
+            </p>
+          </>
+        );
+      })()}
+      {column && (
+        <>
+          <TextField label="Column / post name" value={column.name} onCommit={(v) => change("columns", column.id, { name: v })} />
+          <label className="arch-field">
+            Section shape
+            <select value={column.shape} onChange={(e) => change("columns", column.id, { shape: e.target.value })}>
+              <option value="square">Square timber / concrete post</option>
+              <option value="round">Round column</option>
+              <option value="steel-shs">Steel SHS post</option>
+              <option value="steel-uc">Steel UC column</option>
+            </select>
+          </label>
+          <div className="arch-field-pair">
+            <NumberField label="Width mm" value={column.widthMm} onCommit={(v) => change("columns", column.id, { widthMm: v })} />
+            <NumberField label="Depth mm" value={column.depthMm} onCommit={(v) => change("columns", column.id, { depthMm: v })} />
+            <NumberField label="Height mm" value={column.heightMm} onCommit={(v) => change("columns", column.id, { heightMm: v })} />
+          </div>
+          <TextField label="Material" value={column.material} onCommit={(v) => change("columns", column.id, { material: v })} />
+        </>
+      )}
+      {beam && (
+        <>
+          <TextField label="Beam name" value={beam.name} onCommit={(v) => change("beams", beam.id, { name: v })} />
+          <div className="arch-field-pair">
+            <NumberField label="Width mm" value={beam.widthMm} onCommit={(v) => change("beams", beam.id, { widthMm: v })} />
+            <NumberField label="Depth mm" value={beam.depthMm} onCommit={(v) => change("beams", beam.id, { depthMm: v })} />
+            <NumberField label="Underside height mm" value={beam.elevationMm} onCommit={(v) => change("beams", beam.id, { elevationMm: v })} />
+          </div>
+          <TextField label="Material" value={beam.material} onCommit={(v) => change("beams", beam.id, { material: v })} />
+        </>
+      )}
+      {balustrade && (
+        <>
+          <TextField label="Balustrade name" value={balustrade.name} onCommit={(v) => change("balustrades", balustrade.id, { name: v })} />
+          <label className="arch-field">
+            Style
+            <select value={balustrade.style} onChange={(e) => change("balustrades", balustrade.id, { style: e.target.value })}>
+              <option value="glass">Frameless / semi-frameless glass</option>
+              <option value="baluster">Vertical balusters</option>
+              <option value="wire">Horizontal stainless wire</option>
+              <option value="solid">Solid parapet</option>
+            </select>
+          </label>
+          <NumberField label="Height mm" value={balustrade.heightMm} onCommit={(v) => change("balustrades", balustrade.id, { heightMm: v })} />
+        </>
+      )}
+      {slab && (() => {
+        const deck = timberDeckTakeoff(slab, 1);
+        return (
+          <>
+            <TextField
+              label="Slab / floor name"
+              value={slab.name}
+              onCommit={(v) => change("slabs", slab.id, { name: v })}
+            />
+            <label className="arch-field">
+              Floor / slab type
+              <select
+                aria-label="Slab type"
+                data-testid="inspector-slab-type"
+                value={slab.slabType ?? (deck.isDeck ? "timber-deck" : "concrete")}
+                onChange={(e) => {
+                  const st = e.target.value;
+                  change("slabs", slab.id, {
+                    slabType: st,
+                    ...(st === "timber-deck"
+                      ? { material: "Timber deck, 140 × 19 boards", deckBoardWidthMm: slab.deckBoardWidthMm ?? 140, deckBoardThicknessMm: slab.deckBoardThicknessMm ?? 19, deckBoardGapMm: slab.deckBoardGapMm ?? 5 }
+                      : st === "timber-floor"
+                        ? { material: "Timber floor framing" }
+                        : st === "paving"
+                          ? { material: "External paving" }
+                          : st === "pool"
+                            ? { material: "Recessed pool basin" }
+                            : { material: "Concrete" }),
+                  });
+                }}
+              >
+                <option value="concrete">Concrete slab</option>
+                <option value="timber-floor">Timber framed floor</option>
+                <option value="timber-deck">Timber deck (boards + lm takeoff)</option>
+                <option value="paving">External paving / driveway</option>
+                <option value="pool">Recessed pool</option>
+              </select>
+            </label>
+            <div className="arch-field-pair">
+              <NumberField
+                label="Slab thickness mm"
+                value={slab.thickness}
+                onCommit={(v) => change("slabs", slab.id, { thickness: v })}
+              />
+              <NumberField
+                label="Level offset mm"
+                value={slab.offset}
+                onCommit={(v) => change("slabs", slab.id, { offset: v })}
+              />
+            </div>
+            {(slab.slabType === "concrete" || !slab.slabType) && (
+              <NumberField
+                label="Edge beam thickening mm"
+                value={slab.edgeThickeningMm ?? 0}
+                onCommit={(v) => change("slabs", slab.id, { edgeThickeningMm: Math.max(0, v) })}
+              />
+            )}
+            {(slab.slabType === "timber-deck" || deck.isDeck) && (
+              <div className="arch-field-pair">
+                <NumberField
+                  label="Deck board width mm"
+                  value={slab.deckBoardWidthMm ?? 140}
+                  onCommit={(v) => change("slabs", slab.id, { deckBoardWidthMm: v })}
+                />
+                <NumberField
+                  label="Board thickness mm"
+                  value={slab.deckBoardThicknessMm ?? 19}
+                  onCommit={(v) => change("slabs", slab.id, { deckBoardThicknessMm: v })}
+                />
+                <NumberField
+                  label="Board gap mm"
+                  value={slab.deckBoardGapMm ?? 5}
+                  onCommit={(v) => change("slabs", slab.id, { deckBoardGapMm: v })}
+                />
+                <NumberField
+                  label="Joist direction °"
+                  value={slab.joistDirectionDeg ?? 0}
+                  onCommit={(v) => change("slabs", slab.id, { joistDirectionDeg: ((v % 360) + 360) % 360 })}
+                />
+              </div>
+            )}
+            <TextField
+              label="Slab material"
+              value={slab.material}
+              onCommit={(v) => change("slabs", slab.id, { material: v })}
+            />
+          </>
+        );
+      })()}
       {roof && (
         <>
+          {roofWarnings.filter((rw) => rw.roofId === roof.id).map((rw) => (
+            <p key={rw.roofId} className="arch-field-problem" role="alert" data-testid="roof-support-warning">
+              {rw.message}
+            </p>
+          ))}
+          <button
+            type="button"
+            className="arch-secondary"
+            data-testid="attach-walls-to-roof-btn"
+            onClick={() => {
+              const next = structuredClone(p);
+              for (const wall of next.walls) {
+                if (wall.levelId === roof.levelId) wall.attachTopToRoof = true;
+              }
+              onChange(next);
+            }}
+          >
+            Attach walls on this level to roof (rake tops)
+          </button>
           <TextField
             label="Roof name"
             value={roof.name}

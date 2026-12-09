@@ -1,0 +1,573 @@
+import * as THREE from "three";
+import { parseIfc, type ParsedIfcModel } from "./ifcImport.ts";
+import { inspectRevitFile, type RvtInspectionResult } from "./rvtInspector.ts";
+
+export type UniversalFormatGroup = "BIM" | "3D CAD & Mesh" | "Point Cloud / LiDAR" | "2D Vector CAD";
+
+export interface UniversalFormatSpec {
+  ext: string;
+  label: string;
+  group: UniversalFormatGroup;
+  mode: "3d-mesh" | "bim-ifc" | "bim-rvt" | "point-cloud" | "vector-2d";
+  notes: string;
+}
+
+export const UNIVERSAL_MODEL_FORMATS: readonly UniversalFormatSpec[] = [
+  { ext: ".ifc", label: "IFC2x3 / IFC4", group: "BIM", mode: "bim-ifc", notes: "Native BIM 3D, storeys, quantities & Architect import" },
+  { ext: ".rvt", label: "Autodesk Revit", group: "BIM", mode: "bim-rvt", notes: "OLE2 metadata, links, embedded 3D preview & APS hook" },
+  { ext: ".rfa", label: "Revit Family", group: "BIM", mode: "bim-rvt", notes: "OLE2 family metadata & embedded preview" },
+  { ext: ".rte", label: "Revit Template", group: "BIM", mode: "bim-rvt", notes: "OLE2 template metadata & embedded preview" },
+  { ext: ".glb", label: "glTF 2.0 Binary", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "Full PBR 3D mesh & takeoff" },
+  { ext: ".gltf", label: "glTF 2.0 JSON", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "Embedded glTF 3D mesh & takeoff" },
+  { ext: ".fbx", label: "Autodesk FBX", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "Native Revit / 3ds Max / Maya export" },
+  { ext: ".obj", label: "Wavefront OBJ", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "Universal 3D mesh & takeoff" },
+  { ext: ".stl", label: "STL (ASCII/Bin)", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "Fabrication / CAD solid mesh & volume" },
+  { ext: ".ply", label: "Stanford PLY", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "3D scan mesh or coloured point cloud" },
+  { ext: ".dae", label: "COLLADA DAE", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "SketchUp / ArchiCAD / BIM exchange" },
+  { ext: ".3ds", label: "Autodesk 3DS", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "Legacy 3D studio meshes" },
+  { ext: ".3mf", label: "3MF Manufacturing", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "3D manufacturing / additive solid" },
+  { ext: ".amf", label: "AMF Mesh", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "Additive manufacturing format" },
+  { ext: ".usdz", label: "Apple USDZ", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "iOS LiDAR / Polycam / Pixar USD" },
+  { ext: ".kmz", label: "Google Earth KMZ", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "Geolocated 3D site & building massing" },
+  { ext: ".wrl", label: "VRML 2.0", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "Legacy 3D engineering scene" },
+  { ext: ".gcode", label: "CAM G-Code", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "CNC / additive toolpath geometry" },
+  { ext: ".las", label: "LiDAR LAS", group: "Point Cloud / LiDAR", mode: "point-cloud", notes: "ASPRS LAS 1.2–1.4 binary point cloud" },
+  { ext: ".pcd", label: "Point Cloud PCD", group: "Point Cloud / LiDAR", mode: "point-cloud", notes: "PCL point cloud data" },
+  { ext: ".xyz", label: "Survey XYZ", group: "Point Cloud / LiDAR", mode: "point-cloud", notes: "Survey ASCII XYZ points" },
+  { ext: ".pts", label: "Leica PTS", group: "Point Cloud / LiDAR", mode: "point-cloud", notes: "Laser scan ASCII PTS points" },
+  { ext: ".svg", label: "Vector SVG", group: "2D Vector CAD", mode: "vector-2d", notes: "Extrudable 2D vector drawing" },
+  { ext: ".dxf", label: "AutoCAD DXF", group: "2D Vector CAD", mode: "vector-2d", notes: "CAD linework preview (full edit in Design)" },
+  { ext: ".dwg", label: "AutoCAD DWG", group: "2D Vector CAD", mode: "vector-2d", notes: "Converted via local ACadSharp on Windows" },
+];
+
+export const UNIVERSAL_ACCEPT_STRING = UNIVERSAL_MODEL_FORMATS.map((f) => f.ext).join(",");
+
+export interface MeshCategoryTakeoffRow {
+  category: string;
+  count: number;
+  triangles: number;
+  surfaceAreaM2: number;
+  volumeM3: number;
+}
+
+export interface UniversalModelStats {
+  fileName: string;
+  extension: string;
+  formatLabel: string;
+  sizeBytes: number;
+  meshCount: number;
+  triangleCount: number;
+  vertexCount: number;
+  pointCount: number;
+  surfaceAreaM2: number;
+  volumeM3: number;
+  dimensionsM: { width: number; depth: number; height: number };
+  categories: MeshCategoryTakeoffRow[];
+  warnings: string[];
+}
+
+export interface UniversalLoadedModel {
+  kind: "three-scene" | "rvt-inspection";
+  stats: UniversalModelStats;
+  root?: THREE.Group;
+  ifc?: ParsedIfcModel;
+  rvt?: RvtInspectionResult;
+}
+
+/** Native binary ASPRS LAS 1.2–1.4 point cloud parser (samples up to 250k points for smooth WebGL). */
+export function parseLasPointCloud(bytes: Uint8Array): { positions: Float32Array; colors: Float32Array; totalPoints: number } {
+  if (bytes.byteLength < 227) throw new Error("LAS file header is truncated.");
+  const magic = String.fromCharCode(bytes[0]!, bytes[1]!, bytes[2]!, bytes[3]!);
+  if (magic !== "LASF") throw new Error("Not a valid ASPRS LAS binary file (missing LASF header).");
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const offsetToPointData = view.getUint32(96, true);
+  const pointDataFormat = view.getUint8(104) & 0x3f;
+  const recordLength = view.getUint16(105, true);
+  let totalPoints = view.getUint32(107, true);
+  if (totalPoints === 0 && bytes.byteLength >= 255) {
+    // LAS 1.4 64-bit extended point count at byte 247
+    const lo = view.getUint32(247, true);
+    const hi = view.getUint32(251, true);
+    totalPoints = hi * 0x100000000 + lo;
+  }
+  const scaleX = view.getFloat64(131, true) || 0.001;
+  const scaleY = view.getFloat64(139, true) || 0.001;
+  const scaleZ = view.getFloat64(147, true) || 0.001;
+  const offX = view.getFloat64(155, true);
+  const offY = view.getFloat64(163, true);
+  const offZ = view.getFloat64(171, true);
+
+  if (recordLength < 12 || offsetToPointData >= bytes.byteLength) {
+    throw new Error("LAS point data record header is invalid.");
+  }
+
+  const maxRecordsInFile = Math.floor((bytes.byteLength - offsetToPointData) / recordLength);
+  const actualCount = Math.min(totalPoints || maxRecordsInFile, maxRecordsInFile);
+  const MAX_RENDER_POINTS = 250_000;
+  const stride = Math.max(1, Math.ceil(actualCount / MAX_RENDER_POINTS));
+  const outCount = Math.ceil(actualCount / stride);
+
+  const positions = new Float32Array(outCount * 3);
+  const colors = new Float32Array(outCount * 3);
+
+  // RGB offset for LAS formats 2, 3, 5, 7, 8, 10
+  const rgbOffset =
+    pointDataFormat === 2 ? 20 : pointDataFormat === 3 || pointDataFormat === 5 ? 28 : pointDataFormat === 7 || pointDataFormat === 8 ? 30 : -1;
+
+  let minX = Infinity, minY = Infinity, minZ = Infinity;
+  let maxZ = -Infinity;
+  const rawPts = new Float64Array(outCount * 3);
+  let k = 0;
+
+  for (let i = 0; i < actualCount && k < outCount; i += stride) {
+    const base = offsetToPointData + i * recordLength;
+    const x = view.getInt32(base, true) * scaleX + offX;
+    const y = view.getInt32(base + 4, true) * scaleY + offY;
+    const z = view.getInt32(base + 8, true) * scaleZ + offZ;
+    rawPts[k * 3] = x;
+    rawPts[k * 3 + 1] = y;
+    rawPts[k * 3 + 2] = z;
+    if (x < minX) minX = x;
+    if (y < minY) minY = y;
+    if (z < minZ) minZ = z;
+    if (z > maxZ) maxZ = z;
+
+    if (rgbOffset >= 0 && base + rgbOffset + 6 <= bytes.byteLength) {
+      colors[k * 3] = view.getUint16(base + rgbOffset, true) / 65535;
+      colors[k * 3 + 1] = view.getUint16(base + rgbOffset + 2, true) / 65535;
+      colors[k * 3 + 2] = view.getUint16(base + rgbOffset + 4, true) / 65535;
+    } else {
+      colors[k * 3] = -1; // mark for height-ramp colouring
+    }
+    k++;
+  }
+
+  const zSpan = Math.max(0.01, maxZ - minZ);
+  for (let i = 0; i < k; i++) {
+    // Re-center near origin for WebGL float32 precision; map survey (X, Y, Z_up) -> Three (x, z_up, -y)
+    positions[i * 3] = rawPts[i * 3]! - minX;
+    positions[i * 3 + 1] = rawPts[i * 3 + 2]! - minZ;
+    positions[i * 3 + 2] = -(rawPts[i * 3 + 1]! - minY);
+    if (colors[i * 3]! < 0) {
+      const t = (rawPts[i * 3 + 2]! - minZ) / zSpan;
+      colors[i * 3] = 0.16 + 0.65 * t;
+      colors[i * 3 + 1] = 0.44 + 0.36 * (1 - Math.abs(t - 0.5) * 2);
+      colors[i * 3 + 2] = 0.56 - 0.34 * t;
+    }
+  }
+
+  return { positions: positions.subarray(0, k * 3), colors: colors.subarray(0, k * 3), totalPoints: actualCount };
+}
+
+/** Native Leica ASCII PTS point cloud parser. */
+export function parsePtsPointCloud(text: string): { positions: Float32Array; colors: Float32Array; totalPoints: number } {
+  const lines = text.split(/\r?\n/);
+  const pts: number[] = [];
+  const cols: number[] = [];
+  for (let idx = 0; idx < lines.length; idx++) {
+    const line = lines[idx]!.trim();
+    if (!line || (idx === 0 && /^\d+$/.test(line))) continue;
+    const parts = line.split(/\s+/);
+    if (parts.length < 3) continue;
+    const x = Number(parts[0]), y = Number(parts[1]), z = Number(parts[2]);
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) continue;
+    pts.push(x, z, -y);
+    if (parts.length >= 7) {
+      cols.push(Number(parts[4]) / 255, Number(parts[5]) / 255, Number(parts[6]) / 255);
+    } else if (parts.length >= 6) {
+      cols.push(Number(parts[3]) / 255, Number(parts[4]) / 255, Number(parts[5]) / 255);
+    } else {
+      cols.push(0.22, 0.56, 0.52);
+    }
+    if (pts.length >= 250_000 * 3) break;
+  }
+  if (!pts.length) throw new Error("No valid XYZ points were found in this PTS file.");
+  return {
+    positions: new Float32Array(pts),
+    colors: new Float32Array(cols),
+    totalPoints: pts.length / 3,
+  };
+}
+
+function computeGroupTakeoff(root: THREE.Group): {
+  meshCount: number;
+  triangleCount: number;
+  vertexCount: number;
+  pointCount: number;
+  surfaceAreaM2: number;
+  volumeM3: number;
+  dimensionsM: { width: number; depth: number; height: number };
+  categories: MeshCategoryTakeoffRow[];
+} {
+  root.updateMatrixWorld(true);
+  let meshCount = 0;
+  let triangleCount = 0;
+  let vertexCount = 0;
+  let pointCount = 0;
+  let totalArea = 0;
+  let totalVol = 0;
+  const catMap = new Map<string, MeshCategoryTakeoffRow>();
+
+  const vA = new THREE.Vector3();
+  const vB = new THREE.Vector3();
+  const vC = new THREE.Vector3();
+  const ab = new THREE.Vector3();
+  const ac = new THREE.Vector3();
+  const cross = new THREE.Vector3();
+
+  root.traverse((obj) => {
+    if (obj instanceof THREE.Points) {
+      const pos = obj.geometry.getAttribute("position");
+      if (pos) pointCount += pos.count;
+      return;
+    }
+    if (!(obj instanceof THREE.Mesh)) return;
+    const geom = obj.geometry;
+    const pos = geom.getAttribute("position");
+    if (!pos) return;
+    meshCount++;
+    vertexCount += pos.count;
+
+    const index = geom.getIndex();
+    const tris = index ? Math.floor(index.count / 3) : Math.floor(pos.count / 3);
+    triangleCount += tris;
+
+    let meshArea = 0;
+    let signedVol6 = 0;
+    const world = obj.matrixWorld;
+    for (let t = 0; t < tris; t++) {
+      const i0 = index ? index.getX(t * 3) : t * 3;
+      const i1 = index ? index.getX(t * 3 + 1) : t * 3 + 1;
+      const i2 = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+      vA.fromBufferAttribute(pos, i0).applyMatrix4(world);
+      vB.fromBufferAttribute(pos, i1).applyMatrix4(world);
+      vC.fromBufferAttribute(pos, i2).applyMatrix4(world);
+      ab.subVectors(vB, vA);
+      ac.subVectors(vC, vA);
+      cross.crossVectors(ab, ac);
+      meshArea += cross.length() * 0.5;
+      signedVol6 += vA.dot(vB.clone().cross(vC));
+    }
+
+    const meshVol = Math.abs(signedVol6) / 6;
+    totalArea += meshArea;
+    totalVol += meshVol;
+
+    const cat = (obj.userData?.category as string) || obj.name || "Imported Mesh";
+    const row = catMap.get(cat) ?? { category: cat, count: 0, triangles: 0, surfaceAreaM2: 0, volumeM3: 0 };
+    row.count++;
+    row.triangles += tris;
+    row.surfaceAreaM2 += meshArea;
+    row.volumeM3 += meshVol;
+    catMap.set(cat, row);
+  });
+
+  const box = new THREE.Box3().setFromObject(root);
+  const size = box.isEmpty() ? new THREE.Vector3(0, 0, 0) : box.getSize(new THREE.Vector3());
+
+  const categories = [...catMap.values()]
+    .map((r) => ({
+      ...r,
+      surfaceAreaM2: Math.round(r.surfaceAreaM2 * 100) / 100,
+      volumeM3: Math.round(r.volumeM3 * 100) / 100,
+    }))
+    .sort((a, b) => b.surfaceAreaM2 - a.surfaceAreaM2)
+    .slice(0, 40);
+
+  return {
+    meshCount,
+    triangleCount,
+    vertexCount,
+    pointCount,
+    surfaceAreaM2: Math.round(totalArea * 100) / 100,
+    volumeM3: Math.round(totalVol * 100) / 100,
+    dimensionsM: {
+      width: Math.round(size.x * 100) / 100,
+      depth: Math.round(size.z * 100) / 100,
+      height: Math.round(size.y * 100) / 100,
+    },
+    categories,
+  };
+}
+
+function applyDefaultMaterialIfMissing(root: THREE.Object3D) {
+  const defaultMat = new THREE.MeshStandardMaterial({
+    color: 0xc8bfb0,
+    roughness: 0.72,
+    metalness: 0.08,
+    side: THREE.DoubleSide,
+  });
+  root.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      if (!obj.geometry.getAttribute("normal")) obj.geometry.computeVertexNormals();
+      if (!obj.material) obj.material = defaultMat.clone();
+      else if (Array.isArray(obj.material)) {
+        obj.material.forEach((m) => { m.side = THREE.DoubleSide; });
+      } else {
+        obj.material.side = THREE.DoubleSide;
+      }
+    }
+  });
+}
+
+/** Load ANY supported 3D, BIM, CAD, or Point-Cloud file directly into X-Ray. */
+export async function loadUniversalModelFile(file: File): Promise<UniversalLoadedModel> {
+  const extMatch = file.name.toLowerCase().match(/(\.[a-z0-9]+)$/);
+  const ext = extMatch ? extMatch[1]! : "";
+  const spec = UNIVERSAL_MODEL_FORMATS.find((f) => f.ext === ext);
+  const warnings: string[] = [];
+
+  if (!spec) {
+    throw new Error(
+      `Unsupported model format "${ext || "unknown"}". Supported formats: ${UNIVERSAL_MODEL_FORMATS.map((f) => f.ext).join(", ")}.`,
+    );
+  }
+
+  const buffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+
+  // 1. Autodesk Revit (.rvt / .rfa / .rte) — OLE2 metadata & thumbnail inspector
+  if (spec.mode === "bim-rvt") {
+    const rvt = await inspectRevitFile(bytes, file.name);
+    return {
+      kind: "rvt-inspection",
+      rvt,
+      stats: {
+        fileName: file.name,
+        extension: ext,
+        formatLabel: spec.label,
+        sizeBytes: bytes.byteLength,
+        meshCount: 0,
+        triangleCount: 0,
+        vertexCount: 0,
+        pointCount: 0,
+        surfaceAreaM2: 0,
+        volumeM3: 0,
+        dimensionsM: { width: 0, depth: 0, height: 0 },
+        categories: [],
+        warnings: [rvt.geometryNote],
+      },
+    };
+  }
+
+  const root = new THREE.Group();
+  root.name = file.name;
+
+  // 2. Native IFC2x3 / IFC4 BIM Parser
+  if (spec.mode === "bim-ifc") {
+    const text = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+    const ifc = parseIfc(text);
+    warnings.push(...ifc.warnings);
+
+    for (const part of ifc.parts) {
+      const geom = new THREE.BufferGeometry();
+      geom.setAttribute("position", new THREE.Float32BufferAttribute(part.positions, 3));
+      geom.setIndex(part.indices);
+      geom.computeVertexNormals();
+      const isGlass = part.category === "Windows" || part.category === "Curtain Walls";
+      const mat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(part.color),
+        roughness: isGlass ? 0.15 : 0.72,
+        metalness: isGlass ? 0.1 : 0.08,
+        transparent: isGlass,
+        opacity: isGlass ? 0.42 : 1,
+        side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.name = part.name;
+      mesh.userData = {
+        ifcId: part.id,
+        globalId: part.globalId,
+        ifcType: part.ifcType,
+        category: part.category,
+        storey: part.storey,
+      };
+      root.add(mesh);
+    }
+
+    const metrics = computeGroupTakeoff(root);
+    return {
+      kind: "three-scene",
+      root,
+      ifc,
+      stats: {
+        fileName: file.name,
+        extension: ext,
+        formatLabel: `${spec.label} (${ifc.schema})`,
+        sizeBytes: bytes.byteLength,
+        ...metrics,
+        categories: ifc.categorySummary.map((c) => ({
+          category: c.category,
+          count: c.count,
+          triangles: ifc.parts.filter((p) => p.category === c.category).reduce((s, p) => s + p.indices.length / 3, 0),
+          surfaceAreaM2: c.surfaceAreaM2,
+          volumeM3: c.volumeM3,
+        })),
+        warnings,
+      },
+    };
+  }
+
+  // 3. Three.js 3D CAD / Mesh / Point Cloud / Vector Loaders
+  if (ext === ".glb" || ext === ".gltf") {
+    const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
+    const gltf = await new GLTFLoader().parseAsync(buffer, "");
+    root.add(gltf.scene);
+  } else if (ext === ".fbx") {
+    const { FBXLoader } = await import("three/examples/jsm/loaders/FBXLoader.js");
+    const obj = new FBXLoader().parse(buffer, "");
+    root.add(obj);
+  } else if (ext === ".obj") {
+    const { OBJLoader } = await import("three/examples/jsm/loaders/OBJLoader.js");
+    const obj = new OBJLoader().parse(new TextDecoder().decode(bytes));
+    root.add(obj);
+  } else if (ext === ".stl") {
+    const { STLLoader } = await import("three/examples/jsm/loaders/STLLoader.js");
+    const geom = new STLLoader().parse(buffer);
+    geom.computeVertexNormals();
+    const mesh = new THREE.Mesh(
+      geom,
+      new THREE.MeshStandardMaterial({ color: 0xb8afa0, roughness: 0.55, metalness: 0.15, side: THREE.DoubleSide }),
+    );
+    mesh.name = file.name;
+    mesh.userData = { category: "STL Solid" };
+    root.add(mesh);
+  } else if (ext === ".ply") {
+    const { PLYLoader } = await import("three/examples/jsm/loaders/PLYLoader.js");
+    const geom = new PLYLoader().parse(buffer);
+    if (geom.getIndex() || (geom.getAttribute("position")?.count ?? 0) % 3 === 0) {
+      geom.computeVertexNormals();
+      const hasColor = Boolean(geom.getAttribute("color"));
+      const mesh = new THREE.Mesh(
+        geom,
+        new THREE.MeshStandardMaterial({ color: hasColor ? 0xffffff : 0xb8afa0, vertexColors: hasColor, roughness: 0.65, side: THREE.DoubleSide }),
+      );
+      mesh.userData = { category: "PLY Mesh" };
+      root.add(mesh);
+    } else {
+      const pts = new THREE.Points(geom, new THREE.PointsMaterial({ size: 0.05, vertexColors: Boolean(geom.getAttribute("color")), color: 0x2f7b72 }));
+      root.add(pts);
+    }
+  } else if (ext === ".dae") {
+    const { ColladaLoader } = await import("three/examples/jsm/loaders/ColladaLoader.js");
+    const res = new ColladaLoader().parse(new TextDecoder().decode(bytes), "");
+    if (res?.scene) root.add(res.scene);
+  } else if (ext === ".3ds") {
+    const { TDSLoader } = await import("three/examples/jsm/loaders/TDSLoader.js");
+    root.add(new TDSLoader().parse(buffer, ""));
+  } else if (ext === ".3mf") {
+    const { ThreeMFLoader } = await import("three/examples/jsm/loaders/3MFLoader.js");
+    root.add(new ThreeMFLoader().parse(buffer));
+  } else if (ext === ".amf") {
+    const { AMFLoader } = await import("three/examples/jsm/loaders/AMFLoader.js");
+    root.add(new AMFLoader().parse(buffer));
+  } else if (ext === ".usdz" || ext === ".usd") {
+    const { USDZLoader } = await import("three/examples/jsm/loaders/USDZLoader.js");
+    const grp = new USDZLoader().parse(buffer);
+    root.add(grp);
+  } else if (ext === ".kmz") {
+    const { KMZLoader } = await import("three/examples/jsm/loaders/KMZLoader.js");
+    const res = new KMZLoader().parse(buffer);
+    root.add(res.scene);
+  } else if (ext === ".wrl") {
+    const { VRMLLoader } = await import("three/examples/jsm/loaders/VRMLLoader.js");
+    root.add(new VRMLLoader().parse(new TextDecoder().decode(bytes), ""));
+  } else if (ext === ".gcode") {
+    const { GCodeLoader } = await import("three/examples/jsm/loaders/GCodeLoader.js");
+    root.add(new GCodeLoader().parse(new TextDecoder().decode(bytes)));
+  } else if (ext === ".pcd") {
+    const { PCDLoader } = await import("three/examples/jsm/loaders/PCDLoader.js");
+    root.add(new PCDLoader().parse(buffer));
+  } else if (ext === ".xyz") {
+    const { XYZLoader } = await import("three/examples/jsm/loaders/XYZLoader.js");
+    let geom: THREE.BufferGeometry | null = null;
+    new XYZLoader().parse(new TextDecoder().decode(bytes), (parsedGeom) => {
+      geom = parsedGeom as THREE.BufferGeometry;
+    });
+    if (geom) {
+      const g = geom as THREE.BufferGeometry;
+      root.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 0.08, vertexColors: Boolean(g.getAttribute("color")), color: 0x2f7b72 })));
+    }
+  } else if (ext === ".las") {
+    const cloud = parseLasPointCloud(bytes);
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute("position", new THREE.BufferAttribute(cloud.positions, 3));
+    geom.setAttribute("color", new THREE.BufferAttribute(cloud.colors, 3));
+    root.add(new THREE.Points(geom, new THREE.PointsMaterial({ size: 0.08, vertexColors: true })));
+    if (cloud.totalPoints > cloud.positions.length / 3) {
+      warnings.push(`Downsampled ${cloud.totalPoints.toLocaleString()} LAS points to ${(cloud.positions.length / 3).toLocaleString()} for smooth real-time 3D navigation.`);
+    }
+  } else if (ext === ".pts") {
+    const cloud = parsePtsPointCloud(new TextDecoder().decode(bytes));
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute("position", new THREE.BufferAttribute(cloud.positions, 3));
+    geom.setAttribute("color", new THREE.BufferAttribute(cloud.colors, 3));
+    root.add(new THREE.Points(geom, new THREE.PointsMaterial({ size: 0.08, vertexColors: true })));
+  } else if (ext === ".svg") {
+    const { SVGLoader } = await import("three/examples/jsm/loaders/SVGLoader.js");
+    const svgData = new SVGLoader().parse(new TextDecoder().decode(bytes));
+    const svgGroup = new THREE.Group();
+    svgGroup.rotation.x = -Math.PI / 2;
+    svgGroup.scale.setScalar(0.01);
+    for (const path of svgData.paths) {
+      const mat = new THREE.MeshStandardMaterial({ color: path.color, side: THREE.DoubleSide });
+      for (const shape of SVGLoader.createShapes(path)) {
+        const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), mat);
+        mesh.userData = { category: "SVG Vector Path" };
+        svgGroup.add(mesh);
+      }
+    }
+    root.add(svgGroup);
+  } else if (ext === ".dxf" || ext === ".dwg") {
+    let dxfText = "";
+    if (ext === ".dwg") {
+      const base64 = (() => {
+        let bin = "";
+        for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        return btoa(bin);
+      })();
+      const res = await fetch("/api/cad-dwg", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "to-dxf", bytesBase64: base64 }),
+      });
+      const json = (await res.json()) as { ok: boolean; bytesBase64?: string; error?: string };
+      if (!json.ok || !json.bytesBase64) throw new Error(json.error || "DWG conversion failed on this host.");
+      dxfText = atob(json.bytesBase64);
+    } else {
+      dxfText = new TextDecoder().decode(bytes);
+    }
+    const { default: DxfParser } = await import("dxf-parser");
+    const parsed = new DxfParser().parseSync(dxfText);
+    const lineVerts: number[] = [];
+    for (const entity of ((parsed?.entities ?? []) as unknown as Array<Record<string, unknown>>)) {
+      const verts = entity.vertices as Array<{ x: number; y: number; z?: number }> | undefined;
+      if (verts && verts.length >= 2) {
+        for (let i = 0; i < verts.length - 1; i++) {
+          const a = verts[i]!, b = verts[i + 1]!;
+          lineVerts.push(a.x / 1000, (a.z ?? 0) / 1000, -a.y / 1000, b.x / 1000, (b.z ?? 0) / 1000, -b.y / 1000);
+        }
+      }
+    }
+    if (!lineVerts.length) throw new Error("No 2D/3D vector line entities found in this CAD file.");
+    const lineGeom = new THREE.BufferGeometry();
+    lineGeom.setAttribute("position", new THREE.Float32BufferAttribute(lineVerts, 3));
+    root.add(new THREE.LineSegments(lineGeom, new THREE.LineBasicMaterial({ color: 0x1b4f56 })));
+    warnings.push("Displayed CAD vector linework in 3D preview. Use Design → Import DXF / DWG for full parametric editing.");
+  }
+
+  applyDefaultMaterialIfMissing(root);
+  const metrics = computeGroupTakeoff(root);
+  return {
+    kind: "three-scene",
+    root,
+    stats: {
+      fileName: file.name,
+      extension: ext,
+      formatLabel: spec.label,
+      sizeBytes: bytes.byteLength,
+      ...metrics,
+      warnings,
+    },
+  };
+}

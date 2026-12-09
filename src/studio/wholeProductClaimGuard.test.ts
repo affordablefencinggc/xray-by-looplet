@@ -68,14 +68,8 @@ export const ALLOWED: ReadonlyArray<{ file: string; contains: string; why: strin
   { file: "src/studio/industries/residential-building/ResidentialBuildingDraftPanel.tsx", contains: "a PCBU must comply with an approved code", why: "states the legal duty of the person using the draft (WHS Act 2011 s26A, Queensland references section); not a claim about what the product's output meets" },
 ];
 
-/** Named criteria without an edition and a jurisdiction that are a known, pending owner decision (ROAD 205): roofing's schedule names AS 4055, AS 1170.2 and AS 1562.1. */
-export const PENDING_EXCEPTION: ReadonlyArray<{ file: string; names: string; why: string }> = [
-  { file: "src/studio/industries/roofing/FlashingFixingsPanel.tsx", names: "AS 4055", why: "panel text: wind classification and fixing schedule named per AS 4055" },
-  { file: "src/studio/industries/roofing/FlashingFixingsPanel.tsx", names: "AS 1170.2", why: "panel text: fastener schedule named per AS 1170.2" },
-  { file: "src/studio/industries/roofing/flashingSchedules.ts", names: "AS 4055", why: "schedule text and CSV transmittal line: wind classification (AS 4055)" },
-  { file: "src/studio/industries/roofing/flashingSchedules.ts", names: "AS 1170.2", why: "CSV transmittal heading: FASTENER SCHEDULE (AS 1170.2)" },
-  { file: "src/studio/industries/roofing/flashingSchedules.ts", names: "AS 1562.1", why: "comment naming the sheet roofing standard" },
-];
+/** Named criteria without an edition and a jurisdiction that were a known, pending owner decision (ROAD 205), now resolved with exact editions & jurisdictions. */
+export const PENDING_EXCEPTION: ReadonlyArray<{ file: string; names: string; why: string }> = [];
 
 function sourceFiles(): string[] {
   const out: string[] = [];

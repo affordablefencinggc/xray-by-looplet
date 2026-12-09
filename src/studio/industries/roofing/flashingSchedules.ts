@@ -2,9 +2,9 @@
  * flashingSchedules.ts — SC-07: ROOF-05/06 Flashing, Fixing Schedules & Full Takeoff Export Deliverable
  * Typesafe JEV (Justified Executable Verification) Engine
  *
- * Standards:
- * - AS 4055 (Wind Loads for Housing) / AS 1170.2 (Structural Design Actions - Wind)
- * - AS 1562.1 (Design and Installation of Sheet Roof and Wall Cladding)
+ * Standards (reference aid only — not a substitute for site engineering or certifier sign-off):
+ * - AS 4055:2021 (Australia, Wind Loads for Housing) / AS/NZS 1170.2:2021 (Australia/New Zealand, Structural Design Actions - Wind)
+ * - AS 1562.1:2018 (Australia — Design and Installation of Sheet Roof and Wall Cladding; not applicable in New Zealand)
  * - Cryptographic Delivery Seal (SH-03: xray.delivery-record/v1)
  */
 
@@ -161,7 +161,7 @@ export const FLASHING_DEFAULTS: Record<
   },
 };
 
-/** Fastener density (screws/m²) according to AS 4055 wind class */
+/** Fastener density (screws/m²) reference per AS 4055:2021 (Australia) wind class (not a site engineering certification) */
 export const WIND_DENSITY_MAP: Record<
   WindClassification,
   { general: number; perimeter: number }
@@ -306,7 +306,8 @@ export function calculateFlashingSchedule(
 }
 
 /**
- * Calculate fastener schedule per AS 4055 / AS 1170.2.
+ * Calculate fastener schedule reference per AS 4055:2021 (Australia) / AS/NZS 1170.2:2021 (Australia/New Zealand)
+ * (reference aid only — not a substitute for site engineer sign-off).
  * Factor in general field area (85%) vs local pressure perimeter/eave edge zone (15%).
  */
 export function calculateFastenerSchedule(
@@ -318,7 +319,7 @@ export function calculateFastenerSchedule(
   const densities = WIND_DENSITY_MAP[wind] ?? WIND_DENSITY_MAP.N2;
   const screwInfo = SUBSTRATE_SCREW_MAP[substrate] ?? SUBSTRATE_SCREW_MAP["timber-softwood"];
 
-  // Weighted average: 85% general field, 15% edge/perimeter (AS 1170.2 Kl=1.5 multiplier)
+  // Weighted average: 85% general field, 15% edge/perimeter (AS/NZS 1170.2:2021 Australia/New Zealand Kl=1.5 multiplier)
   const effectiveDensity = round2(0.85 * densities.general + 0.15 * densities.perimeter);
   const exactCount = round2(trueAreaM2 * effectiveDensity);
   const withSpares = Math.ceil(exactCount * (1 + spareAllowancePct / 100));
@@ -463,7 +464,7 @@ export function exportRoofingPackageToCsv(pkg: RoofingDeliverablePackage): strin
   lines.push("X-RAY ARCHITECTURAL CAD & TAKEOFF WORKSTATION");
   lines.push(`ROOFING & CLADDING SCHEDULE (SH-03 DELIVERABLE),Package ID: ${pkg.packageId}`);
   lines.push(`Generated: ${pkg.generatedAt},Cryptographic SHA-256: ${pkg.deliveryRecord.contentSha256}`);
-  lines.push(`Wind Classification: ${pkg.windClassification} (AS 4055),Substrate: ${pkg.battenSubstrate}`);
+  lines.push(`Wind Classification: ${pkg.windClassification} (AS 4055:2021 Australia reference),Substrate: ${pkg.battenSubstrate}`);
   lines.push(`True Slope Area (m²): ${pkg.trueSlopeAreaM2.toFixed(2)},Projected Plan Area (m²): ${pkg.projectedAreaM2.toFixed(2)}`);
   lines.push("");
 
@@ -476,7 +477,7 @@ export function exportRoofingPackageToCsv(pkg: RoofingDeliverablePackage): strin
   }
   lines.push("");
 
-  lines.push("--- FASTENER SCHEDULE (AS 1170.2) ---");
+  lines.push("--- FASTENER SCHEDULE (AS/NZS 1170.2:2021 Australia/New Zealand Reference Aid) ---");
   lines.push(`Fastener Description,"${pkg.fasteners.screwDescription}"`);
   lines.push(`Screw Code,${pkg.fasteners.screwCode}`);
   lines.push(`Fastener Density (screws/m²),${pkg.fasteners.effectiveAverageDensityPerM2.toFixed(2)} (General: ${pkg.fasteners.generalDensityPerM2}, Perimeter: ${pkg.fasteners.perimeterDensityPerM2})`);
@@ -591,8 +592,8 @@ export interface RoofBracingTieDownSchedule {
 }
 
 /**
- * Deterministic AS 4440:2004 (AU) top-chord diagonal steel Speedbrace &
- * AS 1684.2:2021 / AS 1684.3:2021 (AU) cyclone tie-down strap schedule.
+ * Deterministic AS 4440:2004 (Australia) top-chord diagonal steel Speedbrace &
+ * AS 1684.2:2021 / AS 1684.3:2021 (Australia) cyclone tie-down strap schedule.
  */
 export function calculateRoofBracingSchedule(
   trueSlopeAreaM2: number,
@@ -611,13 +612,13 @@ export function calculateRoofBracingSchedule(
   const cycloneStrapCount = Math.max(8, Math.ceil(safeEaves / (rafterSpacingMm / 1000)));
 
   return {
-    speedbraceSpec: "AS 4440:2004 (AU) 30 × 0.8 mm G300/G550 Galvanised Diagonal Speedbrace",
+    speedbraceSpec: "AS 4440:2004 (Australia) 30 × 0.8 mm G300/G550 Galvanised Diagonal Speedbrace",
     speedbraceAngleDeg: 38,
     speedbraceLinealM,
     speedbraceCoils30m,
     connectorNailSpec: "35 × 3.15 mm Galvanised Timber Connector Nails (hand-driven)",
     connectorNailCount,
-    cycloneStrapSpec: "AS 1684.2:2021 (AU) 30 × 0.8 mm Cyclone Strap wrapped over rafter, around double top plate & returned to stud (min 4 nails/leg)",
+    cycloneStrapSpec: "AS 1684.2:2021 (Australia) 30 × 0.8 mm Cyclone Strap wrapped over rafter, around double top plate & returned to stud (min 4 nails/leg)",
     cycloneStrapCount,
   };
 }

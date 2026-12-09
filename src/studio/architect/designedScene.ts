@@ -1,7 +1,8 @@
 import { Earcut } from "three/src/extras/Earcut.js";
 import { SURFACE_APPEARANCES, surfaceMaterialKey } from './surfaceAppearance.ts';
 import { parseSourceBuilding, type SourceBuilding } from "../sourceBuilding.ts";
-import { roofFaces, roofTrims, wallSolids } from "./geometry.ts";
+import { roofElevationAt, roofFaces, roofTrims, slabPolygonsWithVoids, stairFootprint, stairMetrics, wallSolids } from "./geometry.ts";
+import { effectiveOpeningType, effectivePanelCount, isOpeningGlazed } from "./openingLibrary.ts";
 import { add, cross, distance, mul, unit, wallThickness, type ArchitectProject, type Point } from "./model.ts";
 import { designedPartFacets, registerDesignedFacets, type DesignedPartOwner } from "../designedFacets.ts";
 
@@ -49,19 +50,23 @@ const oriented = (ring: Point[], counterClockwise: boolean) => (signedArea(ring)
 const planCross = (flat: number[], a: number, b: number, c: number) =>
   (flat[b * 2] - flat[a * 2]) * (flat[c * 2 + 1] - flat[a * 2 + 1]) - (flat[b * 2 + 1] - flat[a * 2 + 1]) * (flat[c * 2] - flat[a * 2]);
 
-/** Vertical prism between two heights from a polygon with optional holes (outer ring first). Caps face ±Y, sides face outward. */
-function extrude(m: Mesh, polygon: Point[][], bottom: number, top: number) {
+/** Vertical prism between flat bottom and optional variable topAt(pt) (CR-06 raked/gabled walls). */
+function extrude(m: Mesh, polygon: Point[][], bottom: number, top: number, topAt?: (pt: Point) => number) {
   const rings = polygon.map((ring, index) => oriented(openRing(ring), index === 0)).filter((ring) => ring.length >= 3);
-  if (!rings.length || top - bottom <= 0) return;
+  if (!rings.length || (!topAt && top - bottom <= 0)) return;
   const flat: number[] = [], holes: number[] = [];
   rings.forEach((ring, index) => {
     if (index) holes.push(flat.length / 2);
     for (const [x, y] of ring) flat.push(x, y);
   });
   const count = flat.length / 2, topBase = m.positions.length / 3;
-  for (let i = 0; i < count; i++) vertex(m, flat[i * 2], top, flat[i * 2 + 1]);
+  for (let i = 0; i < count; i++) {
+    const x = flat[i * 2]!, y = flat[i * 2 + 1]!;
+    const zTop = topAt ? Math.max(bottom + 1, topAt([x, y])) : top;
+    vertex(m, x, zTop, y);
+  }
   const bottomBase = m.positions.length / 3;
-  for (let i = 0; i < count; i++) vertex(m, flat[i * 2], bottom, flat[i * 2 + 1]);
+  for (let i = 0; i < count; i++) vertex(m, flat[i * 2]!, bottom, flat[i * 2 + 1]!);
   const triangles = Earcut.triangulate(flat, holes.length ? holes : undefined, 2);
   for (let i = 0; i < triangles.length; i += 3) {
     const [a, b, c] = [triangles[i], triangles[i + 1], triangles[i + 2]];
@@ -166,7 +171,7 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
     let entry = wallMeshes.get(key);
     if (!entry) wallMeshes.set(key, (entry = { mesh: { positions: [], indices: [] }, wallId: solid.wallId, hatch: solid.hatch, levelId: solid.levelId, layers: new Set() }));
     entry.layers.add(solid.name);
-    for (const polygon of solid.polygons) extrude(entry.mesh, polygon, solid.bottom, solid.top);
+    for (const polygon of solid.polygons) extrude(entry.mesh, polygon, solid.bottom, solid.top, solid.topAt);
   }
   for (const [key, entry] of wallMeshes) {
     owner = { id: entry.wallId, kind: "wall" };
@@ -177,7 +182,9 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
   for (const slab of p.slabs) {
     owner = { id: slab.id, kind: "slab" };
     const elevation = (levelById.get(slab.levelId)?.elevation ?? lowest) + slab.offset, m: Mesh = { positions: [], indices: [] };
-    extrude(m, [slab.points], elevation - slab.thickness, elevation);
+    for (const polyRings of slabPolygonsWithVoids(slab, p)) {
+      extrude(m, polyRings, elevation - slab.thickness, elevation);
+    }
     part(`slab-${slab.id}`, "slab", slab.name, surfaceMaterialKey(slab.material), slab.levelId, levelOf(slab.levelId), m, `Authored slab ${slab.thickness} mm thick${slab.material ? `, ${slab.material}` : ""}.`);
   }
   for (const o of p.openings) {
@@ -188,18 +195,84 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
     const y = (levelById.get(w.levelId)?.elevation ?? lowest) + o.sill, d = unit(w.a, w.b), t = wallThickness(w),
       a = add(w.a, mul(d, o.offset - o.width / 2)), b = add(a, mul(d, o.width)),
       frame: Mesh = { positions: [], indices: [] }, leaf: Mesh = { positions: [], indices: [] },
-      jamb = Math.min(40, o.width / 2), head = Math.min(40, o.height), kind = o.kind === "door" ? "Door" : "Window";
+      jamb = Math.min(40, o.width / 2), head = Math.min(40, o.height), kind = o.kind === "door" ? "Door" : "Window",
+      oType = effectiveOpeningType(o), glazed = isOpeningGlazed(o), panels = effectivePanelCount(o);
     beam(frame, a, add(a, mul(d, jamb)), y, o.height, t);
     beam(frame, add(b, mul(d, -jamb)), b, y, o.height, t);
     beam(frame, a, b, y + o.height - head, head, t);
-    if (o.kind === "window") {
-      beam(frame, a, b, y, head, t);
-      beam(leaf, a, b, y + head, o.height - head * 2, 12);
-    } else beam(leaf, add(a, mul(d, jamb)), add(b, mul(d, -jamb)), y + 5, o.height - 45, 40);
+    if (oType === "cased-opening") {
+      // Cased opening has jambs and head only — open walk-through void
+    } else if (o.kind === "window" || glazed) {
+      if (o.kind === "window") beam(frame, a, b, y, head, t);
+      const count = Math.max(1, panels);
+      for (let k = 1; k < count; k++) {
+        const mull = add(a, mul(d, (o.width * k) / count));
+        beam(frame, add(mull, mul(d, -18)), add(mull, mul(d, 18)), y + (o.kind === "window" ? head : 0), o.height - (o.kind === "window" ? head * 2 : head), Math.min(50, t));
+      }
+      beam(leaf, add(a, mul(d, jamb)), add(b, mul(d, -jamb)), y + (o.kind === "window" ? head : 10), o.height - (o.kind === "window" ? head * 2 : head + 10), 14);
+    } else {
+      beam(leaf, add(a, mul(d, jamb)), add(b, mul(d, -jamb)), y + 5, o.height - 45, 40);
+    }
     const level = levelOf(w.levelId);
     part(`${o.id}-frame`, o.kind, `${kind} ${o.tag} frame`, "frame", w.levelId, level, frame, `Authored ${o.kind} ${o.width} × ${o.height} mm in ${w.name}; nominal 40 mm frame.`);
-    part(o.id, o.kind, `${kind} ${o.tag}`, o.kind === "window" ? "glass" : "leaf", w.levelId, level, leaf,
-      o.kind === "window" ? "Nominal 12 mm glazing panel; no glass assembly is specified." : `Nominal 40 mm leaf hinged ${o.hinge}, swinging ${o.swing}.`);
+    if (leaf.indices.length >= 3) {
+      part(o.id, o.kind, `${kind} ${o.tag}`, glazed ? "glass" : "leaf", w.levelId, level, leaf,
+        glazed ? `Glazed ${oType} (${panels}-panel) nominal glazing panel.` : `Nominal 40 mm leaf (${oType}).`);
+    }
+  }
+  // CR-07: Skylights / Roof Windows / Louvred Sunroofs in Designed Model
+  for (const sk of p.skylights ?? []) {
+    const levelElev = levelById.get(sk.levelId)?.elevation ?? lowest;
+    const ang = ((sk.angleDeg ?? 0) * Math.PI) / 180;
+    const dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx;
+    const hw = sk.width / 2, hl = sk.length / 2;
+    const corners: Point[] = [
+      [sk.center[0] - dx * hw - nx * hl, sk.center[1] - dy * hw - ny * hl],
+      [sk.center[0] + dx * hw - nx * hl, sk.center[1] + dy * hw - ny * hl],
+      [sk.center[0] + dx * hw + nx * hl, sk.center[1] + dy * hw + ny * hl],
+      [sk.center[0] - dx * hw + nx * hl, sk.center[1] - dy * hw + ny * hl],
+    ];
+    const zCorner = (pt: Point) => (levelElev + (roofElevationAt(p, sk.levelId, pt, 200) ?? (levelById.get(sk.levelId)?.height ?? 2700)) + 35) * MM;
+    const glassMesh: Mesh = { positions: [], indices: [] };
+    face(glassMesh, corners.map((pt) => [pt[0] * MM, zCorner(pt), pt[1] * MM]));
+    part(`skylight-${sk.id}`, "window", `Skylight ${sk.tag}`, sk.kind === "sunroof-louvre" ? "frame" : "glass", sk.levelId, "roof", glassMesh, `Roof-hosted ${sk.kind} (${sk.width} × ${sk.length} mm).`);
+  }
+  // CR-10: Stairs, Columns, Beams, Balustrades in Designed Model
+  for (const st of p.stairs ?? []) {
+    const levelElev = levelById.get(st.levelId)?.elevation ?? lowest;
+    const fp = stairFootprint(st);
+    const metrics = stairMetrics(st);
+    const stairMesh: Mesh = { positions: [], indices: [] };
+    for (let i = 0; i < metrics.riserCount; i++) {
+      const t0 = i / metrics.riserCount, t1 = (i + 1) / metrics.riserCount;
+      const stepQuad: Point[] = [
+        [fp[0]![0] + (fp[1]![0] - fp[0]![0]) * t0, fp[0]![1] + (fp[1]![1] - fp[0]![1]) * t0],
+        [fp[0]![0] + (fp[1]![0] - fp[0]![0]) * t1, fp[0]![1] + (fp[1]![1] - fp[0]![1]) * t1],
+        [fp[3]![0] + (fp[2]![0] - fp[3]![0]) * t1, fp[3]![1] + (fp[2]![1] - fp[3]![1]) * t1],
+        [fp[3]![0] + (fp[2]![0] - fp[3]![0]) * t0, fp[3]![1] + (fp[2]![1] - fp[3]![1]) * t0],
+      ];
+      extrude(stairMesh, [stepQuad], levelElev + i * metrics.riserHeightMm, levelElev + (i + 1) * metrics.riserHeightMm);
+    }
+    part(`stair-${st.id}`, "slab", st.name, "timber", st.levelId, levelOf(st.levelId), stairMesh, `${metrics.riserCount} risers @ ${metrics.riserHeightMm} mm, going ${metrics.goingMm} mm.`);
+  }
+  for (const col of p.columns ?? []) {
+    const levelElev = levelById.get(col.levelId)?.elevation ?? lowest;
+    const hw = col.widthMm / 2, hd = col.depthMm / 2;
+    const colMesh: Mesh = { positions: [], indices: [] };
+    extrude(colMesh, [[[col.center[0] - hw, col.center[1] - hd], [col.center[0] + hw, col.center[1] - hd], [col.center[0] + hw, col.center[1] + hd], [col.center[0] - hw, col.center[1] + hd]]], levelElev, levelElev + col.heightMm);
+    part(`column-${col.id}`, "wall", col.name, surfaceMaterialKey(col.material), col.levelId, levelOf(col.levelId), colMesh, `Column ${col.widthMm}×${col.depthMm}×${col.heightMm} mm.`);
+  }
+  for (const bm of p.beams ?? []) {
+    const levelElev = (levelById.get(bm.levelId)?.elevation ?? lowest) + bm.elevationMm;
+    const bmMesh: Mesh = { positions: [], indices: [] };
+    beam(bmMesh, bm.a, bm.b, levelElev, bm.depthMm, bm.widthMm);
+    part(`beam-${bm.id}`, "wall", bm.name, surfaceMaterialKey(bm.material), bm.levelId, levelOf(bm.levelId), bmMesh, `Beam ${bm.widthMm}×${bm.depthMm} mm.`);
+  }
+  for (const bal of p.balustrades ?? []) {
+    const levelElev = (levelById.get(bal.levelId)?.elevation ?? lowest) + (bal.offsetMm ?? 0);
+    const balMesh: Mesh = { positions: [], indices: [] };
+    beam(balMesh, bal.a, bal.b, levelElev, bal.heightMm, bal.style === "glass" ? 16 : 50);
+    part(`balustrade-${bal.id}`, "window", bal.name, bal.style === "glass" ? "glass" : "frame", bal.levelId, levelOf(bal.levelId), balMesh, `${bal.style} balustrade ${bal.heightMm} mm high.`);
   }
   let roofFaceCount = 0;
   for (const r of p.roofs) {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PROVIDERS, PROVIDER_KEY, isAssistantProvider, providerEndpoint, providerLabel, readProvider, providerSupportsTool, providerToolError } from "./provider.ts";
+import { PROVIDERS, PROVIDER_KEY, deriveAssistantStatusDisplay, hasExplicitStoredProvider, isAssistantProvider, providerEndpoint, providerLabel, readProvider, resolveAvailableDefaultProvider, providerSupportsTool, providerToolError } from "./provider.ts";
 
 test('MiniMax cannot silently use Gemini-only tools', () => {
   for (const name of ['web_search', 'generate_render_visualisation']) {
@@ -52,4 +52,53 @@ test("every provider carries a label and a hint that states its limits", () => {
 
 test("the storage key is versioned so a later format cannot be misread", () => {
   assert.match(PROVIDER_KEY, /:v\d+$/);
+});
+
+test("audit regressions: auto-fallback to available provider when no explicit choice was saved", () => {
+  const emptyStorage = { getItem: () => null };
+  const explicitStorage = { getItem: () => "minimax" };
+  assert.equal(hasExplicitStoredProvider(emptyStorage), false);
+  assert.equal(hasExplicitStoredProvider(explicitStorage), true);
+  assert.equal(
+    resolveAvailableDefaultProvider({
+      explicit: false,
+      selected: "minimax",
+      selectedAvailable: false,
+      fallbackProvider: "gemini",
+      fallbackAvailable: true,
+    }),
+    "gemini",
+  );
+  assert.equal(
+    resolveAvailableDefaultProvider({
+      explicit: true,
+      selected: "minimax",
+      selectedAvailable: false,
+      fallbackProvider: "gemini",
+      fallbackAvailable: true,
+    }),
+    "minimax",
+    "an explicit user selection is respected",
+  );
+});
+
+test("audit regressions: status never shows Configured after an HTTP 402 or provider rejection", () => {
+  const rejected = deriveAssistantStatusDisplay({
+    busy: false,
+    status: { available: true, message: "Gemini is configured." },
+    connected: true,
+    lastError: "Gemini rejected the assistant request (HTTP 402). Check provider access, balance and quota.",
+  });
+  assert.equal(rejected.failed, true);
+  assert.equal(rejected.ready, false);
+  assert.equal(rejected.label, "Provider error (HTTP 402)");
+
+  const stopped = deriveAssistantStatusDisplay({
+    busy: false,
+    status: { available: true, message: "Gemini is configured." },
+    connected: true,
+    lastError: "Assistant stopped. Completed tool actions remain in the project.",
+  });
+  assert.equal(stopped.failed, false);
+  assert.equal(stopped.ready, true);
 });

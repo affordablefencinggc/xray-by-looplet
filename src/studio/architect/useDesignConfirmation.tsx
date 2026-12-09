@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { WorkspaceDialog } from "../WorkspaceDialog";
 
+/**
+ * CR-02: Non-modal visible inline confirmation bar rendered beside the inspector / top of the workspace
+ * so design state and the drawing canvas are never hidden behind a blocking dialog.
+ */
 export function useDesignConfirmation() {
   const [message, setMessage] = useState<{ text: string; detail?: ReactNode } | null>(null);
   const pending = useRef<((accepted: boolean) => void) | null>(null);
-  // React also runs this when it hides the tree (and only the setup when it shows it again, with the state kept): a question still open is answered no here, so its dialog closes with it.
-  // Left on screen, its Confirm button would resolve nothing and the change would silently not be made.
   useEffect(() => () => { pending.current?.(false); setMessage(null); }, []);
   const finish = (accepted: boolean) => {
     pending.current?.(accepted);
@@ -19,16 +20,35 @@ export function useDesignConfirmation() {
     setMessage({ text, detail });
   });
   const confirmation = message === null ? null : (
-    <WorkspaceDialog title="Review design change" onClose={() => finish(false)}>
-      <div className="arch-confirmation">
-        <p>{message.text}</p>
-        {message.detail}
-        <div className="arch-button-row">
-          <button autoFocus onClick={() => finish(false)}>Cancel change</button>
-          <button onClick={() => finish(true)}>Confirm design change</button>
-        </div>
+    <div
+      className="arch-confirmation arch-inline-confirm"
+      role="region"
+      aria-label="Review design change"
+      data-testid="inline-design-confirmation"
+      style={{
+        margin: "8px 0",
+        padding: "12px 14px",
+        borderRadius: "10px",
+        border: "2px solid #ad553d",
+        background: "#fffaf2",
+        color: "#1f2421",
+        boxShadow: "0 4px 16px rgba(28, 24, 18, 0.12)",
+      }}
+    >
+      <strong style={{ display: "block", marginBottom: "4px", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.06em", color: "#9c4128" }}>
+        Review design change
+      </strong>
+      <p>{message.text}</p>
+      {message.detail}
+      <div className="arch-button-row" style={{ marginTop: "8px" }}>
+        <button type="button" autoFocus onClick={() => finish(true)} data-testid="confirm-design-change">
+          Confirm design change
+        </button>
+        <button type="button" onClick={() => finish(false)} data-testid="cancel-design-change">
+          Cancel change
+        </button>
       </div>
-    </WorkspaceDialog>
+    </div>
   );
   return { confirmDesign, confirmation };
 }

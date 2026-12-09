@@ -470,6 +470,36 @@ test("L-08: accessible path evaluator distinguishes ramp, walkway, landing and A
     "ISO-21542-2021-INT",
   );
   assert.equal(shortIsoLanding.withinSelectedCriteria, false);
+
+  // NZS 4121:2001 / NZBC D1/AS1 (New Zealand): 1:12 max ramp gradient, 1200 mm min clear width
+  const ramp12Nz = evaluateAccessiblePathSegment(
+    {
+      segmentId: "RMP-NZ-12",
+      kind: "ramp",
+      runM: 6.0,
+      riseM: 0.5,
+      clearWidthMm: 1200,
+      landingLengthMm: 1200,
+    },
+    "NZS-4121-2001-NZ",
+  );
+  assert.equal(ramp12Nz.withinSelectedCriteria, true);
+  assert.ok(ramp12Nz.basisNote.includes("NZS 4121:2001"));
+  assert.ok(ramp12Nz.basisNote.includes("New Zealand"));
+
+  const ramp11NzSteep = evaluateAccessiblePathSegment(
+    {
+      segmentId: "RMP-NZ-11",
+      kind: "ramp",
+      runM: 5.5,
+      riseM: 0.5,
+      clearWidthMm: 1100,
+      landingLengthMm: 1200,
+    },
+    "NZS-4121-2001-NZ",
+  );
+  assert.equal(ramp11NzSteep.withinSelectedCriteria, false);
+  assert.equal(ramp11NzSteep.findings.length, 2);
 });
 
 test("L-09: reconciles street furniture schedule, missing/unscheduled IDs, and luminaire watts", () => {

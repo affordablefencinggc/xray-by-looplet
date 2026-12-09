@@ -440,6 +440,8 @@ type StudioState = {
   setHeight: (h: number) => void;
   setScale: (m: number) => void;
   applyPrintedSheetScale: (denominator: number, evidence: string, expectedRevision: number, recoveryKey: string) => void;
+  /** Syncs a verified engine calibration discovered in Visualise into Takeoff for the matching sheet without overwriting existing locked scales or geometry. */
+  syncVerifiedEngineScale: (sheetIndex: number, mmPerPt: number, label: string, sourceDoc: { documentId: string; sha256: string }) => void;
   /** Lock the exact scale of a CAD sheet drawn by the engine (see DocumentRevision.cadView). */
   applyCadViewScale: (expectedRevision: number, recoveryKey: string) => void;
   /** With { secondReference: true } the capture is a second reference, kept beside the first (T-02). Anything else starts the usual one. */
@@ -1302,10 +1304,50 @@ function readiness(
 
 function jobForImportedPlan(job: FencingJob, imported: ImportedPlan, sheet = 0): FencingJob {
   const captured = captureDocumentWorkspace(job, sheet);
-  const restored = restoreDocumentWorkspace(
+  let restored = restoreDocumentWorkspace(
     { ...captured, documents: [...captured.documents, imported.revision] },
     imported.revision,
   );
+  // Register verified imported drawings once on open so Drawings, Takeoff, and Material Register share one lineage instead of requiring three registrations.
+  if (
+    imported.revision.source !== "sample" &&
+    imported.revision.sha256 &&
+    /^[a-f0-9]{64}$/.test(imported.revision.sha256)
+  ) {
+    const existingDrawings = restored.sourceDrawingRegister?.drawings ?? [];
+    const alreadyRegistered = existingDrawings.some((drawing) =>
+      drawing.revisions.some((rev) => rev.documentId === imported.revision.id),
+    );
+    if (!alreadyRegistered) {
+      const cleanTitle = imported.revision.name.replace(/\.[^/.]+$/, "").trim() || imported.revision.name;
+      restored = {
+        ...restored,
+        sourceDrawingRegister: {
+          schemaVersion: 1,
+          drawings: [
+            ...existingDrawings,
+            {
+              id: createId("drawing"),
+              title: cleanTitle,
+              drawingNumber: null,
+              discipline: null,
+              currentDocumentId: imported.revision.id,
+              revisions: [
+                {
+                  documentId: imported.revision.id,
+                  sourceSha256: imported.revision.sha256,
+                  revisionLabel: "Issue 1",
+                  issueDateText: null,
+                  metadataConfirmed: true,
+                  supersedesDocumentId: null,
+                },
+              ],
+            },
+          ],
+        },
+      };
+    }
+  }
   return appendJobRevision(
     restored,
     {
@@ -1322,16 +1364,21 @@ function appendSourceMarkup(job: FencingJob, markup: Markup): FencingJob {
   const document = job.documents.find((item) => item.id === job.activeDocumentId);
   if (!document || (markup.kind !== "area" && markup.kind !== "sketch" && markup.kind !== "marker" && markup.kind !== "angle"))
     throw Error("A source document is required for this annotation.");
+  const coordinateSpace =
+    activeCalibration(job, markup.sheet).coordinateSpace === "source-page-v1" && document.sha256
+      ? ("source-page-v1" as const)
+      : ("legacy-unverified" as const);
   const annotation = {
     ...markup,
     kind: markup.kind,
     quantityOrigin: "manual" as const,
     documentId: document.id,
     sourceSha256: document.sha256 ?? null,
-    coordinateSpace:
-      activeCalibration(job, markup.sheet).coordinateSpace === "source-page-v1" && document.sha256
-        ? ("source-page-v1" as const)
-        : ("legacy-unverified" as const),
+    coordinateSpace,
+    // Newly drawn rectangles, circles and polygons on calibrated sheets default to plan/room area so area (m2) and perimeter (m) are both immediately available; users can still reclassify to a sloped roof plane anytime.
+    ...(markup.kind === "area" && coordinateSpace === "source-page-v1"
+      ? { measurement: { entityType: "room-area" as const, revision: 1, holes: [], roofSlope: null } }
+      : {}),
   };
   return appendJobRevision(
     { ...job, annotations: [...(job.annotations ?? []), annotation] },
@@ -1739,6 +1786,47 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const next = lockCalibration(unlockedCalibrationWithCandidates(fresh, [candidate]), candidate.id);
       set({ job: revisedCalibration(state.job, next, `Applied printed 1:${denominator} on sheet ${state.sheet + 1}; prior calibration preserved in ${recoveryKey}.`), currentCalibration: next, scaleM: next.metresPerUnit, calibrationError: null, calibrationCapture: null, pending: [], tool: 'none', traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null, traceRedoStack: [] });
     } catch (error) { set(calibrationFailure(error instanceof Error ? error.message : String(error))); }
+  },
+  syncVerifiedEngineScale: (sheetIndex, mmPerPt, label, sourceDoc) => {
+    try {
+      if (!Number.isInteger(sheetIndex) || sheetIndex < 0 || !Number.isFinite(mmPerPt) || mmPerPt <= 0) return;
+      const state = get();
+      const document = state.job.documents.find((item) => item.id === state.job.activeDocumentId);
+      if (
+        !document ||
+        document.source === "sample" ||
+        document.id !== sourceDoc.documentId ||
+        document.sha256 !== sourceDoc.sha256 ||
+        state.activePlanBinary?.documentId !== document.id ||
+        state.activePlanBinary?.sha256 !== document.sha256
+      ) return;
+      const prior = activeCalibration(state.job, sheetIndex);
+      if (prior.locked || calibrationHasGeometry(state.job, sheetIndex)) return;
+      const metresPerUnit = mmPerPt / 1000;
+      const safeLabel = label.trim() || `1:${Math.round(metresPerUnit * 72 / 0.0254)}`;
+      const candidate = createScaleCalibrationCandidate({
+        id: `engine-verified-${sheetIndex}-${Math.round(mmPerPt * 100)}`,
+        pageRotationDeg: prior.pageRotationDeg,
+        source: "declared",
+        metresPerUnit,
+        confidence: 0.98,
+        provenance: {
+          method: "X-Ray engine verified scale",
+          evidence: `Verified ${safeLabel} (${mmPerPt.toFixed(4)} mm/pt) by X-Ray engine on sheet ${sheetIndex + 1}; synced across Visualise and Takeoff.`,
+          documentId: document.id,
+          sourceSha256: document.sha256,
+        },
+      });
+      const fresh = { ...createUnverifiedCalibration(sheetIndex), pageRotationDeg: prior.pageRotationDeg, coordinateSpace: "source-page-v1" as const };
+      const next = lockCalibration(unlockedCalibrationWithCandidates(fresh, [candidate]), candidate.id);
+      const nextJob = revisedCalibration(state.job, next, `Synced verified engine scale ${safeLabel} on sheet ${sheetIndex + 1}.`);
+      set({
+        job: nextJob,
+        ...(state.sheet === sheetIndex ? { currentCalibration: next, scaleM: next.metresPerUnit, calibrationError: null } : {}),
+      });
+    } catch {
+      // Fail closed: leave existing sheet calibration untouched.
+    }
   },
   applyCadViewScale: (expectedRevision, recoveryKey) => {
     try {

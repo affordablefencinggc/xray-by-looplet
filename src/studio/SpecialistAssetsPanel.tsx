@@ -24,15 +24,19 @@ const PANEL_STYLE: CSSProperties = {
   flexDirection: "column",
   gap: "12px",
   maxWidth: "100%",
+  minWidth: 0,
   overflowWrap: "anywhere",
+  boxSizing: "border-box",
 };
 
 const CARD_STYLE: CSSProperties = {
-  border: "1px solid var(--color-line, #334155)",
+  border: "1px solid var(--color-line, #d4cbb8)",
   borderRadius: "6px",
   padding: "10px 12px",
   maxWidth: "100%",
+  minWidth: 0,
   overflowWrap: "anywhere",
+  boxSizing: "border-box",
 };
 
 const WRAP_ROW_STYLE: CSSProperties = {
@@ -41,11 +45,13 @@ const WRAP_ROW_STYLE: CSSProperties = {
   gap: "8px",
   alignItems: "center",
   maxWidth: "100%",
+  minWidth: 0,
 };
 
 const TABLE_WRAP_STYLE: CSSProperties = {
   overflowX: "auto",
   maxWidth: "100%",
+  minWidth: 0,
 };
 
 function parseNumOr(raw: string, fallback: number, minExclusive?: number): number {
@@ -348,6 +354,31 @@ export function SpecialistAssetsPanel() {
       <p style={{ margin: 0, opacity: 0.85 }}>
         Draft engineering workspace for infrastructure, yards, linear corridors, and brownfield assets; requires registered engineer review before issue.
       </p>
+
+      <aside
+        data-y-authority-note="true"
+        style={{
+          ...CARD_STYLE,
+          background: "var(--color-context-surface, #faf8f3)",
+          color: "var(--color-ink, #1c1812)",
+          fontSize: "0.85rem",
+        }}
+      >
+        <strong>Jurisdiction &amp; Authority Reference Aid (Australia vs New Zealand):</strong>{" "}
+        <strong>Australia:</strong> Austroads AGRD Part 3:2021 / Part 4A:2023 (Australia/New
+        Zealand), AS 7633:2022 &amp; AS 7635:2022 (Australia) Rail (ONRSR), AS 4997:2005 (Australia)
+        Maritime, CASA Part 139 MOS (Australia) Aerodromes, WSA 02-2014-3.1 (Australia) Sewerage, AS
+        4041:2006 (Australia) Piping, JORC Code 2012 (Australia), AS/NZS 7000:2016 (Australia/New
+        Zealand) Overhead Lines, AS/CA S009:2020 (Australia) Telecoms, AS 4084.1:2023 &amp; AS
+        2890.2:2018 (Australia), AS 1725.1:2010 (Australia), AS 2601:2001 (Australia) Demolition,
+        plus TMR/TfNSW/DTP &amp; RPEQ review.{" "}
+        <strong>New Zealand:</strong> Waka Kotahi NZTA &amp; KiwiRail T200 (New Zealand), CAA Part
+        139 (New Zealand) Aerodromes, NZS 4404:2010 (New Zealand) Sewerage/Stormwater, AS/NZS
+        7000:2016 + NZECP 34 (New Zealand), AS/NZS 2890.1:2004 (Australia/New Zealand), WorkSafe
+        New Zealand temporary structures, and RCA / RMA / CPEng PS1–PS4 review. Do not apply
+        Australia-only AS 7633, CASA, WSA 02, or AS/CA S009 rules to New Zealand assets. These
+        models are draft reference aids only and do not certify statutory or authority approval.
+      </aside>
 
       <section data-y01-panel="true" style={CARD_STYLE}>
         <h4>Y-01: Road alignments and corridors</h4>

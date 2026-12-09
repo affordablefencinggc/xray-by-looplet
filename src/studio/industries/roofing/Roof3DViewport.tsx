@@ -17,6 +17,7 @@ export interface Roof3DViewportProps {
   battenSpacingMm?: number;
   eavesOverhangMm?: number;
   showSpeedbrace?: boolean;
+  jurisdiction?: "AU" | "NZ";
   onBattenTypeChange?: (next: RoofBattenType) => void;
   onBattenSpacingChange?: (nextMm: number) => void;
   onEavesOverhangChange?: (nextMm: number) => void;
@@ -30,7 +31,7 @@ const EDGE_HEX: Record<string, number> = {
   ridge: 0xa855f7,
   eave: 0x10b981,
   rake: 0xf43f5e,
-  boundary: 0x94a3b8,
+  boundary: 0xaea493,
   abutment: 0x3b82f6,
 };
 
@@ -272,12 +273,14 @@ export function Roof3DViewport({
   battenSpacingMm: controlledBattenSpacingMm,
   eavesOverhangMm: controlledEavesOverhangMm,
   showSpeedbrace: controlledShowSpeedbrace,
+  jurisdiction = "AU",
   onBattenTypeChange,
   onBattenSpacingChange,
   onEavesOverhangChange,
   onSpeedbraceChange,
   title = "Interactive Three.js 3D Roof Structural & Cladding Model",
 }: Roof3DViewportProps) {
+  const isNz = jurisdiction === "NZ";
   const mountRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
@@ -372,8 +375,8 @@ export function Roof3DViewport({
     controls.maxPolarAngle = Math.PI * 0.49;
     controlsRef.current = controls;
 
-    // Studio Lighting
-    scene.add(new THREE.HemisphereLight(0xf8fafc, 0x94a3b8, mode === "wireframe" ? 0.9 : 1.15));
+    // Warm Architectural Studio Lighting
+    scene.add(new THREE.HemisphereLight(0xfaf8f3, 0x7a6f5f, mode === "wireframe" ? 0.9 : 1.15));
     const sun = new THREE.DirectionalLight(0xfffbeb, mode === "wireframe" ? 0.6 : 1.35);
     sun.position.set(16, 26, 18);
     sun.castShadow = true;
@@ -384,7 +387,7 @@ export function Roof3DViewport({
     sun.shadow.camera.bottom = -22;
     scene.add(sun);
 
-    const rim = new THREE.DirectionalLight(0xbae6fd, 0.45);
+    const rim = new THREE.DirectionalLight(0xe8dfd0, 0.45);
     rim.position.set(-14, 10, -16);
     scene.add(rim);
 
@@ -417,7 +420,7 @@ export function Roof3DViewport({
     const faceById = new Map(takeoff.faces.map((f) => [f.id, f]));
 
     const wallMat = new THREE.MeshStandardMaterial({
-      color: mode === "wireframe" ? 0x334155 : 0xf4f0e8,
+      color: mode === "wireframe" ? 0x3b352c : 0xf4f0e8,
       roughness: 0.85,
       metalness: 0.05,
       transparent: true,
@@ -425,7 +428,7 @@ export function Roof3DViewport({
       side: THREE.DoubleSide,
     });
     const wallEdgeMat = new THREE.LineBasicMaterial({
-      color: mode === "wireframe" ? 0x475569 : 0x64748b,
+      color: mode === "wireframe" ? 0x5c5347 : 0x6b6256,
       transparent: true,
       opacity: mode === "wireframe" ? 0.55 : 0.72,
     });
@@ -434,7 +437,7 @@ export function Roof3DViewport({
       roughness: 0.68,
     });
     const soffitMat = new THREE.MeshStandardMaterial({
-      color: 0xe2e8f0,
+      color: 0xe8e1d3,
       roughness: 0.8,
       transparent: true,
       opacity: mode === "solid" ? 0.85 : 0.22,
@@ -559,10 +562,10 @@ export function Roof3DViewport({
       color:
         battenType === "bluescope-tophat-40mm"
           ? mode === "wireframe"
-            ? 0x38bdf8
-            : 0xdbe3ec
+            ? 0x075985
+            : 0xd8d2c7
           : mode === "wireframe"
-            ? 0x64748b
+            ? 0x6b6256
             : 0xe2be8a,
       roughness: battenType === "bluescope-tophat-40mm" ? 0.26 : 0.75,
       metalness: battenType === "bluescope-tophat-40mm" ? 0.8 : 0.05,
@@ -571,7 +574,7 @@ export function Roof3DViewport({
 
     // Primary structural members along ridges, hips, valleys, rakes, eaves fascia
     for (const edge of takeoff.edges) {
-      const col = EDGE_HEX[edge.kind] ?? 0x94a3b8;
+      const col = EDGE_HEX[edge.kind] ?? 0xaea493;
       const a = toWorld(edge.start, -0.04);
       const b = toWorld(edge.end, -0.04);
       const isPrimary = edge.kind === "ridge" || edge.kind === "hip" || edge.kind === "valley";
@@ -831,7 +834,7 @@ export function Roof3DViewport({
         if (val > maxC) maxC = val;
       }
       const ribMat = new THREE.LineBasicMaterial({
-        color: mode === "wireframe" ? 0x64748b : 0x2c3e4c,
+        color: mode === "wireframe" ? 0x6b6256 : 0x3b352c,
         transparent: true,
         opacity: mode === "framing" ? 0.25 : 0.45,
       });
@@ -1027,7 +1030,7 @@ export function Roof3DViewport({
               checked={showSpeedbrace}
               onChange={(e) => setShowSpeedbrace(e.target.checked)}
             />
-            AS 4440 Speedbrace (30×0.8mm)
+            {isNz ? "NZS 3604:2011 Roof Bracing (30×0.8mm)" : "AS 4440 Speedbrace (30×0.8mm)"}
           </label>
           <select
             aria-label="Roof batten material"
@@ -1042,8 +1045,10 @@ export function Roof3DViewport({
               fontSize: "11px",
             }}
           >
-            <option value="bluescope-tophat-40mm">BlueScope 40mm Steel Top-Hat (AU)</option>
-            <option value="timber-batten">MGP10 Timber Batten</option>
+            <option value="bluescope-tophat-40mm">
+              {isNz ? "40mm Steel Top-Hat (NZ)" : "BlueScope 40mm Steel Top-Hat (AU)"}
+            </option>
+            <option value="timber-batten">{isNz ? "SG8 Timber Purlin/Batten" : "MGP10 Timber Batten"}</option>
           </select>
           <select
             aria-label="Colorbond batten spacing"
@@ -1058,9 +1063,9 @@ export function Roof3DViewport({
               fontSize: "11px",
             }}
           >
-            <option value={900}>@ 900mm max (Colorbond)</option>
-            <option value={750}>@ 750mm (End/High Wind)</option>
-            <option value={600}>@ 600mm (Cyclonic)</option>
+            <option value={900}>{isNz ? "@ 900mm max (MRM COP)" : "@ 900mm max (Colorbond)"}</option>
+            <option value={750}>{isNz ? "@ 750mm (High/Very High)" : "@ 750mm (End/High Wind)"}</option>
+            <option value={600}>{isNz ? "@ 600mm (Extra High/SED)" : "@ 600mm (Cyclonic)"}</option>
           </select>
           <select
             aria-label="Truss eaves overhang"
@@ -1075,7 +1080,7 @@ export function Roof3DViewport({
               fontSize: "11px",
             }}
           >
-            <option value={450}>Eaves 450mm (AU Std)</option>
+            <option value={450}>{isNz ? "Eaves 450mm (NZ Std)" : "Eaves 450mm (AU Std)"}</option>
             <option value={600}>Eaves 600mm</option>
             <option value={750}>Eaves 750mm</option>
             <option value={900}>Eaves 900mm</option>
@@ -1135,12 +1140,17 @@ export function Roof3DViewport({
           <span><b style={{ color: "#0e7490" }}>■</b> Valley Troughs</span>
           <span><b style={{ color: "#7c3aed" }}>■</b> Ridge Beams</span>
           <span><b style={{ color: "#15803d" }}>■</b> Eaves / Fascia ({eavesOverhangMm}mm overhang)</span>
-          <span><b style={{ color: "#c68b53" }}>■</b> MGP10 Timber Rafters</span>
-          <span><b style={{ color: "#b91c1c" }}>■</b> AS 4440 Diagonal Speedbrace (30×0.8mm @ 38°)</span>
+          <span><b style={{ color: "#c68b53" }}>■</b> {isNz ? "SG8 Timber Rafters" : "MGP10 Timber Rafters"}</span>
           <span>
-            <b style={{ color: battenType === "bluescope-tophat-40mm" ? "#64748b" : "#e2be8a" }}>■</b>{" "}
+            <b style={{ color: "#b91c1c" }}>■</b>{" "}
+            {isNz ? "NZS 3604:2011 Diagonal Bracing (30×0.8mm @ 38°)" : "AS 4440 Diagonal Speedbrace (30×0.8mm @ 38°)"}
+          </span>
+          <span>
+            <b style={{ color: battenType === "bluescope-tophat-40mm" ? "#6b6256" : "#e2be8a" }}>■</b>{" "}
             {battenType === "bluescope-tophat-40mm"
-              ? `BlueScope 40mm Steel Top-Hat Battens (@ ${battenSpacingMm}mm ≤ 900mm max)`
+              ? isNz
+                ? `40mm Steel Top-Hat Battens (@ ${battenSpacingMm}mm ≤ 900mm max)`
+                : `BlueScope 40mm Steel Top-Hat Battens (@ ${battenSpacingMm}mm ≤ 900mm max)`
               : `Timber Battens (@ ${battenSpacingMm}mm)`}
           </span>
         </div>

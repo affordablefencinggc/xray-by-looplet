@@ -4,6 +4,7 @@ import {
   analyzeResourceCapacity,
   archiveCloseoutRecord,
   auditDeliverablesAtDay,
+  calculateEvmAndSCurve,
   calculateProgrammeSchedule,
   issueScopeBaseline,
   mutateScopeInPlace,
@@ -383,5 +384,63 @@ test("J-14: closeout archive requires complete records, computes digest, and reo
         lessonsLearned: ["   "],
       }),
     /lesson learned/i,
+  );
+});
+
+test("J-15: calculateEvmAndSCurve computes PV/EV/AC, CV/SV, SPI/CPI, EAC, cumulative S-curves, and fail-closed zero guards", () => {
+  const periods = [
+    { periodLabel: "M1", plannedValueCents: 100000, earnedValueCents: 90000, actualCostCents: 100000 },
+    { periodLabel: "M2", plannedValueCents: 200000, earnedValueCents: 160000, actualCostCents: 200000 },
+    { periodLabel: "M3", plannedValueCents: 300000, earnedValueCents: 250000, actualCostCents: 325000 },
+    { periodLabel: "M4", plannedValueCents: 400000, earnedValueCents: 0, actualCostCents: 0 },
+  ];
+
+  // As-of M3 (index 2): PV=600k, EV=500k, AC=625k, BAC=1000k
+  const m3 = calculateEvmAndSCurve(periods, { asOfPeriodIndex: 2 });
+  assert.equal(m3.asOfPeriodLabel, "M3");
+  assert.equal(m3.bacCents, 1000000);
+  assert.equal(m3.pvCents, 600000);
+  assert.equal(m3.evCents, 500000);
+  assert.equal(m3.acCents, 625000);
+  assert.equal(m3.cvCents, -125000);
+  assert.equal(m3.svCents, -100000);
+  assert.ok(m3.spi !== null && Math.abs(m3.spi - 500000 / 600000) < 1e-9);
+  assert.ok(m3.cpi !== null && Math.abs(m3.cpi - 0.8) < 1e-9);
+  assert.equal(m3.eacCents, 1250000); // BAC / 0.8 = 1,250,000
+  assert.equal(m3.etcCents, 625000);
+  assert.equal(m3.vacCents, -250000);
+  assert.deepEqual(m3.pvCurve, [100000, 300000, 600000, 1000000]);
+  assert.deepEqual(m3.evCurve, [90000, 250000, 500000]);
+  assert.deepEqual(m3.acCurve, [100000, 300000, 625000]);
+
+  // Fail-closed zero guards: PV=0, AC=0, EV=0 -> spi=null, cpi=null, eac=null (never NaN/Infinity)
+  const zeroAll = calculateEvmAndSCurve([
+    { periodLabel: "M1", plannedValueCents: 0, earnedValueCents: 0, actualCostCents: 0 },
+  ]);
+  assert.equal(zeroAll.spi, null);
+  assert.equal(zeroAll.cpi, null);
+  assert.equal(zeroAll.eacCents, null);
+  assert.equal(zeroAll.etcCents, null);
+
+  // Zero EV with positive AC -> cpi=0 -> eacCents=null (guards against division by zero)
+  const zeroEv = calculateEvmAndSCurve([
+    { periodLabel: "M1", plannedValueCents: 100000, earnedValueCents: 0, actualCostCents: 50000 },
+  ]);
+  assert.equal(zeroEv.spi, 0);
+  assert.equal(zeroEv.cpi, 0);
+  assert.equal(zeroEv.eacCents, null);
+
+  // Validation guards
+  assert.throws(() => calculateEvmAndSCurve([]), /at least one/i);
+  assert.throws(
+    () =>
+      calculateEvmAndSCurve([
+        { periodLabel: "M1", plannedValueCents: -100, earnedValueCents: 0, actualCostCents: 0 },
+      ]),
+    /non-negative/i,
+  );
+  assert.throws(
+    () => calculateEvmAndSCurve(periods, { asOfPeriodIndex: 99 }),
+    /asOfPeriodIndex/i,
   );
 });

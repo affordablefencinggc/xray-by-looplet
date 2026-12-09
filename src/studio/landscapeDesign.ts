@@ -709,7 +709,10 @@ export function calculateRetainingWallQuantities(wall: RetainingWallInput): Reta
 
 // --- L-08: Accessible paths and ramps ---
 
-export type AccessibleCriteriaId = "AS-1428.1-2021-AU" | "ISO-21542-2021-INT";
+export type AccessibleCriteriaId =
+  | "AS-1428.1-2021-AU"
+  | "NZS-4121-2001-NZ"
+  | "ISO-21542-2021-INT";
 
 export interface AccessiblePathSegmentInput {
   readonly segmentId: string;
@@ -746,8 +749,9 @@ export function evaluateAccessiblePathSegment(
   const findings: string[] = [];
 
   const isAu = criteriaId === "AS-1428.1-2021-AU";
+  const isNz = criteriaId === "NZS-4121-2001-NZ";
   const minClearWidthMm = isAu ? 1000 : 1200;
-  const minLandingLengthMm = isAu ? 1200 : 1500;
+  const minLandingLengthMm = isAu || isNz ? 1200 : 1500;
   const maxRampDenom = isAu ? 14 : 12;
   const maxFlightRiseM = 0.75;
   const maxWalkwayDenom = 20;
@@ -785,7 +789,9 @@ export function evaluateAccessiblePathSegment(
 
   const basisNote = isAu
     ? "Draft geometry check referencing AS 1428.1:2021 (Australia); requires qualified access review."
-    : "Draft geometry check referencing ISO 21542:2021 (international); requires qualified access review.";
+    : isNz
+      ? "Draft geometry check referencing NZS 4121:2001 and NZBC D1/AS1 (New Zealand); requires qualified access and BCA review."
+      : "Draft geometry check referencing ISO 21542:2021 (international); requires qualified access review.";
 
   return {
     segmentId,

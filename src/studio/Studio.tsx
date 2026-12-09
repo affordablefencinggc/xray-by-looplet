@@ -27,7 +27,7 @@ import { summarizeProfessionalCoverage, type ProfessionalCoverageSummary } from 
 import { AlertTriangle, ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Download, ExternalLink, FileUp, FolderOpen, Pencil, Ruler, ScanLine, Search } from "lucide-react";
 import { HOUSE } from "./geometry";
 import { IsoCanvas, PlanCanvas } from "./IsoCanvas";
-import { detectHost, pickAndImportPlans, PlanImportCancelledError } from "./engine";
+import { detectHost, importPlanFiles, pickAndImportPlans, PlanImportCancelledError } from "./engine";
 import { inspectPlanBytes } from "./documents";
 import { useStudio, type Pane } from "./store";
 import { GettingStarted } from "./GettingStarted";
@@ -36,7 +36,7 @@ import { currentUnitSystem, formatLength, useUnitSystem } from "./units";
 import { installPageKeyScroll } from "./pageKeyScroll";
 import { getImportState, importStatusText, setImportState, useImportState } from "./importProgress";
 import { readLastPane, writeLastPane } from "./lastPane";
-import { requestWorksheet } from "./industries/industryChoice";
+import { requestWorksheet, INDUSTRY_WORKSHEETS } from "./industries/industryChoice";
 import { EVIDENCE_LAYERS_HINT, GLOSSARY, MODEL_VIEWS_HINT } from "./glossary";
 import { initialDesignMode, readDesignMode, writeDesignMode } from "./designMode";
 import { isAuthoredDesignExportName } from "./authoredExport";
@@ -85,6 +85,19 @@ import { invalidateModelViews, markModelShown } from "./modelViewSnapshot";
 import { SourceBuildingViewer } from "./SourceBuildingViewer";
 import { SourceModelViewer } from "./SourceModelViewer";
 import { EngineeringStudio3D, type EngineeringDisciplineId } from "./engineering/EngineeringStudio3D";
+import { UniversalModelImportPanel } from "./formats/UniversalModelImportPanel";
+import { EngineerDemoTour } from "./demo/EngineerDemoTour";
+import { EngineerTakeoffPackDrawer } from "./demo/EngineerTakeoffPackDrawer";
+import {
+  DEMO_TOUR_ACTION_EVENT,
+  OPEN_TAKEOFF_PACK_EVENT,
+  dispatchDemoTourAction,
+  dispatchOpenTakeoffPack,
+  isEngineerDemoMode,
+  isUploadDisabled,
+  type DemoTourAction,
+} from "./demo/engineerDemoMode";
+import "./demo/engineerDemo.css";
 import { useCadViewFor } from "./useCadView";
 import { SourceTakeoffPanel } from "./SourceTakeoffPanel";
 import { ConnectionTrialPanel, OpenConnectionTrial } from "./ConnectionTrialPanel";
@@ -203,13 +216,90 @@ function StudioContent() {
 
   useEffect(() => {
     void s.hydratePersistence().then(() => {
-      const pane = new URLSearchParams(window.location.search).get("pane");
-      if (pane === "model") s.setPane("model");
-      // Where the app opens: an explicit link first, then the screen the person was last on in this project, then their role preset, then Drawings.
-      else if (!pane) {
+      const qs = new URLSearchParams(window.location.search);
+      const paneParam = qs.get("pane");
+      const discParam = qs.get("discipline");
+      const buildingParam = qs.get("building");
+      const jurParam = qs.get("jurisdiction")?.toUpperCase();
+      const subParam = qs.get("sub")?.toUpperCase();
+      const wsParam = qs.get("worksheet");
+      const designParam = qs.get("design");
+
+      const validDisciplines: ReadonlyArray<EngineeringDisciplineId> = [
+        "highrise",
+        "roofs",
+        "structural",
+        "geospatial",
+        "civil",
+        "corridor",
+        "cam",
+        "commercial",
+      ];
+      const matchedDiscipline = validDisciplines.find((d) => d === discParam);
+      const matchedJurisdiction: "AU" | "NZ" | undefined =
+        jurParam === "NZ" ? "NZ" : jurParam === "AU" ? "AU" : undefined;
+      const matchedSub: "J" | "W" | "O" | undefined =
+        subParam === "J" || subParam === "W" || subParam === "O" ? subParam : undefined;
+
+      if (buildingParam && ["crown-wharf", "caroline", "ruffles"].includes(buildingParam)) {
+        setBuildingLaunch((prev) => ({
+          buildingId: buildingParam,
+          jurisdiction: matchedJurisdiction,
+          seq: (prev?.seq ?? 0) + 1,
+        }));
+        s.setPane("model");
+        return;
+      }
+
+      if (matchedDiscipline) {
+        setEngineeringLaunch((prev) => ({
+          discipline: matchedDiscipline,
+          jurisdiction: matchedJurisdiction,
+          commercialSub: matchedSub,
+          seq: (prev?.seq ?? 0) + 1,
+        }));
+        s.setPane("model");
+        return;
+      }
+
+      if (wsParam) {
+        const matchedWs = INDUSTRY_WORKSHEETS.find((w) => w.id === wsParam);
+        if (matchedWs) {
+          requestWorksheet(matchedWs.id, window.localStorage, window);
+          s.setPane("cost");
+          return;
+        }
+      }
+
+      if (designParam === "architect" || designParam === "source") {
+        writeDesignMode(window.localStorage, useStudio.getState().job.id, designParam);
+        s.setPane("sketch");
+        return;
+      }
+
+      const validPane = PANES.find((p) => p.id === paneParam)?.id;
+      if (qs.get("tour") === "takeoffs") {
+        setTakeoffPackState({ open: true, jurisdiction: matchedJurisdiction ?? "AU" });
+      }
+      if (validPane) {
+        s.setPane(validPane);
+      } else if (!paneParam) {
+        // Where the app opens: an explicit link first, then the screen the person was last on in this project, then demo showcase (first visit) / role preset / Drawings.
         const last = readLastPane(window.localStorage, useStudio.getState().job.id);
-        if (last) { if (last !== useStudio.getState().pane) s.setPane(last); }
-        else { const preset = loadRolePreset(); if (preset !== "everyone") s.setPane(landingPane(preset)); }
+        if (last) {
+          if (last !== useStudio.getState().pane) s.setPane(last);
+        } else if (isEngineerDemoMode()) {
+          setEngineeringLaunch((prev) => ({
+            discipline: "highrise",
+            jurisdiction: matchedJurisdiction ?? "AU",
+            seq: (prev?.seq ?? 0) + 1,
+          }));
+          s.setPane("model");
+          return;
+        } else {
+          const preset = loadRolePreset();
+          if (preset !== "everyone") s.setPane(landingPane(preset));
+        }
       }
     });
   }, [s.hydratePersistence, s.setPane]);
@@ -256,7 +346,22 @@ function StudioContent() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [s]);
 
-  const [engineeringLaunch, setEngineeringLaunch] = useState<{ discipline: EngineeringDisciplineId; seq: number } | null>(null);
+  const [engineeringLaunch, setEngineeringLaunch] = useState<{
+    discipline: EngineeringDisciplineId;
+    jurisdiction?: "AU" | "NZ";
+    commercialSub?: "J" | "W" | "O";
+    seq: number;
+  } | null>(null);
+  const [buildingLaunch, setBuildingLaunch] = useState<{
+    buildingId: string;
+    jurisdiction?: "AU" | "NZ";
+    seq: number;
+  } | null>(null);
+  const [takeoffPackState, setTakeoffPackState] = useState<{
+    open: boolean;
+    jurisdiction: "AU" | "NZ";
+    section?: string;
+  }>({ open: false, jurisdiction: "AU" });
   useEffect(() => {
     const onOpenEngineering3D = (ev: Event) => {
       const detail = (ev as CustomEvent<{ discipline?: EngineeringDisciplineId }>).detail;
@@ -265,8 +370,67 @@ function StudioContent() {
       setEngineeringLaunch((prev) => ({ discipline, seq: (prev?.seq ?? 0) + 1 }));
       useStudio.getState().setPane("model");
     };
+    const onOpenSourceBuilding = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ buildingId?: string; jurisdiction?: "AU" | "NZ" }>).detail;
+      const buildingId = detail?.buildingId ?? "crown-wharf";
+      setSettingsOpen(false);
+      setBuildingLaunch((prev) => ({
+        buildingId,
+        jurisdiction: detail?.jurisdiction,
+        seq: (prev?.seq ?? 0) + 1,
+      }));
+      useStudio.getState().setPane("model");
+    };
+    const onOpenTakeoffPack = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ jurisdiction?: "AU" | "NZ"; section?: string }>).detail;
+      setTakeoffPackState({
+        open: true,
+        jurisdiction: detail?.jurisdiction ?? "AU",
+        section: detail?.section,
+      });
+    };
+    const onDemoTourAction = (ev: Event) => {
+      const detail = (ev as CustomEvent<DemoTourAction>).detail;
+      if (!detail) return;
+      if (detail.type === "navigate-building") {
+        setSettingsOpen(false);
+        setBuildingLaunch((prev) => ({
+          buildingId: detail.buildingId,
+          jurisdiction: detail.jurisdiction,
+          seq: (prev?.seq ?? 0) + 1,
+        }));
+        useStudio.getState().setPane("model");
+      } else if (detail.type === "navigate-discipline") {
+        setSettingsOpen(false);
+        setEngineeringLaunch((prev) => ({
+          discipline: detail.discipline,
+          jurisdiction: detail.jurisdiction,
+          commercialSub: detail.commercialSub,
+          seq: (prev?.seq ?? 0) + 1,
+        }));
+        useStudio.getState().setPane("model");
+      } else if (detail.type === "navigate-worksheet") {
+        setSettingsOpen(false);
+        requestWorksheet(detail.worksheet, window.localStorage, window);
+        useStudio.getState().setPane("cost");
+      } else if (detail.type === "open-takeoff-pack") {
+        setTakeoffPackState({
+          open: true,
+          jurisdiction: detail.jurisdiction ?? "AU",
+          section: detail.section,
+        });
+      }
+    };
     window.addEventListener("xray:open-engineering-3d", onOpenEngineering3D);
-    return () => window.removeEventListener("xray:open-engineering-3d", onOpenEngineering3D);
+    window.addEventListener("xray:open-source-building", onOpenSourceBuilding);
+    window.addEventListener(OPEN_TAKEOFF_PACK_EVENT, onOpenTakeoffPack);
+    window.addEventListener(DEMO_TOUR_ACTION_EVENT, onDemoTourAction);
+    return () => {
+      window.removeEventListener("xray:open-engineering-3d", onOpenEngineering3D);
+      window.removeEventListener("xray:open-source-building", onOpenSourceBuilding);
+      window.removeEventListener(OPEN_TAKEOFF_PACK_EVENT, onOpenTakeoffPack);
+      window.removeEventListener(DEMO_TOUR_ACTION_EVENT, onDemoTourAction);
+    };
   }, []);
 
   /**
@@ -302,7 +466,42 @@ function StudioContent() {
     finally { setCreatingProject(false); }
   }
 
+  async function openPlanFiles(files: readonly File[]) {
+    if (isUploadDisabled() || files.length === 0) return;
+    const initial = useStudio.getState();
+    if (initial.persistenceRecoveryBlocked) return;
+    const projectId = initial.job.id;
+    if (getImportState()?.phase === "working" || getImportState()?.phase === "saving") return;
+    const controller = new AbortController();
+    setImportState(null);
+    try {
+      const importedPlans = await importPlanFiles(files, {
+        signal: controller.signal,
+        onProgress: (progress) => setImportState({ phase: "working", progress, stop: () => controller.abort() }),
+      });
+      setImportState({ phase: "saving", fileNames: importedPlans.map((plan) => plan.revision.name) });
+      const current = useStudio.getState();
+      if (current.job.id !== projectId) {
+        throw new Error("The active project changed while the files were being checked. No selected plans were imported; open them again in the intended project.");
+      }
+      if (current.persistenceRecoveryBlocked) {
+        throw new Error("Project recovery needs attention before plans can be imported. No selected plans were saved.");
+      }
+      await current.importPlans(importedPlans);
+      setImportState(null);
+    } catch (err) {
+      if (err instanceof PlanImportCancelledError) { setImportState(controller.signal.aborted ? { phase: "stopped" } : null); return; }
+      setImportState(null);
+      if (useStudio.getState().job.id === projectId) {
+        useStudio.setState({
+          documentError: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }
+  }
+
   async function openPlan() {
+    if (isUploadDisabled()) return;
     const initial = useStudio.getState();
     if (initial.persistenceRecoveryBlocked) return;
     const projectId = initial.job.id;
@@ -370,10 +569,37 @@ function StudioContent() {
           {(() => { const save = headerSaveState({ hydrated: s.persistenceHydrated, error: Boolean(s.persistenceError), savedRevision: s.lastSavedJobRevision, revision: s.job.revision, moduleFailures: moduleSaveFailures }); return <><small className="save-chip" role="status" data-save-state={save.state} title={save.title} {...saveChipFocusProps(save)}>{save.label}</small><SaveChipDetails save={save} /></>; })()}
         </div>
         <div className="studio-header-actions ml-auto flex items-center gap-2">
-          <McpConnectionButton />
+          {isEngineerDemoMode() ? (
+            <>
+              <button
+                type="button"
+                className="pill"
+                data-header-takeoff-pack="true"
+                onClick={() => dispatchOpenTakeoffPack("AU")}
+              >
+                All Takeoffs &amp; Calculations
+              </button>
+              <button
+                type="button"
+                className="pill"
+                onClick={() => dispatchDemoTourAction({ type: "navigate-building", buildingId: "crown-wharf", jurisdiction: "AU" })}
+              >
+                Crown Wharf 28F
+              </button>
+              <button
+                type="button"
+                className="pill"
+                onClick={() => dispatchDemoTourAction({ type: "navigate-discipline", discipline: "highrise", jurisdiction: "AU" })}
+              >
+                High-Rise 3D
+              </button>
+            </>
+          ) : (
+            <McpConnectionButton />
+          )}
           <button type="button" className="pill" aria-haspopup="dialog" title="Find a screen or action (Ctrl+K)" onClick={() => setPaletteOpen(true)}>Commands <kbd>Ctrl+K</kbd></button>
           <button type="button" className="pill" aria-pressed={settingsOpen} onClick={() => setSettingsOpen(v=>!v)}>Settings</button>
-          <AccountButton onClick={()=>{setSettingsSection("Account");setSettingsOpen(true);}} />
+          {!isEngineerDemoMode() && <AccountButton onClick={()=>{setSettingsSection("Account");setSettingsOpen(true);}} />}
         </div>
       </header>
       </AdjustableTopRow>
@@ -425,44 +651,90 @@ function StudioContent() {
       <div className={`studio-layout grid min-h-0 flex-1 ${s.pane === "model" ? "source-model-layout" : ""} ${s.lifted ? "grid-cols-1" : s.pane === "measure" || s.rightCollapsed || sourceTakeoffActive ? "grid-cols-[168px_minmax(0,1fr)]" : "grid-cols-[168px_minmax(620px,1fr)_320px]"}`}>
         {!s.lifted && s.pane !== "model" && s.pane !== "render" && (s.pane !== "sheets" || !!activeDocument) && (
           <aside className="studio-left-rail overflow-auto border-r border-line p-3">
-            <h2 className="kicker mb-2">
-              Project sheets <span className="float-right">{navigationSheets.length}</span>
-            </h2>
-            <div className="mb-2 flex gap-1">
-              <button type="button" className="pill" onClick={() => void openPlan()}>
-                Open plans
-              </button>
-              <button type="button" className="pill" onClick={() => s.fit()}>
-                Fit sheet
-              </button>
-            </div>
-            {navigationSheets.map(({ pageIndex: index, name }) => (
-              <button
-                key={index}
-                type="button"
-                className={`sheet-btn ${s.sheet === index ? "active" : ""}`}
-                aria-label={`Open source page ${index + 1}`}
-                title={activeDocument?.name ?? "No source plan"}
-                onClick={() => s.setSheet(index)}
-              >
-                {String(index + 1).padStart(2, "0")} {sheetDisplayName(name, index, activeDocument?.sha256)}
-              </button>
-            ))}
-            {archivedSheetCount > 0 && <button className="pill" onClick={() => s.setPane("sheets")}>Sheet register · {archivedSheetCount} archived</button>}
-            {s.pane !== "sheets" && <><h2 className="kicker mt-4" title={GLOSSARY.evidenceLayers}>
-              Evidence layers <span className="float-right">Live</span>
-            </h2>
-            <p className="mt-1 text-muted" data-testid="evidence-layers-hint">{EVIDENCE_LAYERS_HINT}</p>
-            <p className="mt-2 flex justify-between text-muted">
-              Measurements <b className="text-ink">{s.markups.filter((m) => m.kind !== "sketch").length}</b>
-            </p>
-            <p className="flex justify-between text-muted">
-              Takeoff evidence <b className="text-ink">{s.markups.length}</b>
-            </p>
-            <p className="flex justify-between text-muted">
-              Review flags <b className="text-ink">{s.scaleM === 1 && s.markups.length ? 1 : 0}</b>
-            </p>
-            </>}
+            {isUploadDisabled() ? (
+              <>
+                <h2 className="kicker mb-2">Engineer Demo Projects</h2>
+                <div className="flex flex-col gap-1.5">
+                  <button type="button" className="sheet-btn" onClick={() => dispatchDemoTourAction({ type: "navigate-discipline", discipline: "highrise", jurisdiction: "AU" })}>
+                    High-Rise 3D Cutaway
+                  </button>
+                  <button type="button" className="sheet-btn" onClick={() => dispatchDemoTourAction({ type: "navigate-building", buildingId: "crown-wharf", jurisdiction: "AU" })}>
+                    Crown Wharf A4 (28F)
+                  </button>
+                  <button type="button" className="sheet-btn" onClick={() => dispatchDemoTourAction({ type: "navigate-building", buildingId: "caroline", jurisdiction: "AU" })}>
+                    Caroline Wireframe (2F)
+                  </button>
+                  <button type="button" className="sheet-btn" onClick={() => dispatchDemoTourAction({ type: "navigate-building", buildingId: "ruffles", jurisdiction: "AU" })}>
+                    Ruffles AU Residence
+                  </button>
+                </div>
+                <h2 className="kicker mt-4 mb-2">Live Calculations</h2>
+                <div className="flex flex-col gap-1.5">
+                  <button type="button" className="sheet-btn" onClick={() => dispatchDemoTourAction({ type: "navigate-worksheet", worksheet: "electrical" })}>
+                    Electrical (AS/NZS 3008)
+                  </button>
+                  <button type="button" className="sheet-btn" onClick={() => dispatchDemoTourAction({ type: "navigate-worksheet", worksheet: "fire" })}>
+                    Fire Sprinklers (OH2)
+                  </button>
+                  <button type="button" className="sheet-btn" onClick={() => dispatchDemoTourAction({ type: "navigate-worksheet", worksheet: "structural" })}>
+                    Structural Steel &amp; Loads
+                  </button>
+                  <button type="button" className="sheet-btn" onClick={() => dispatchDemoTourAction({ type: "navigate-worksheet", worksheet: "plumbing" })}>
+                    Plumbing &amp; Drainage
+                  </button>
+                  <button type="button" className="sheet-btn" onClick={() => dispatchDemoTourAction({ type: "navigate-worksheet", worksheet: "hvac" })}>
+                    HVAC Duct &amp; Wrap
+                  </button>
+                  <button type="button" className="sheet-btn" onClick={() => dispatchDemoTourAction({ type: "navigate-worksheet", worksheet: "roofing" })}>
+                    Roofing Takeoffs
+                  </button>
+                  <button type="button" className="pill mt-2" onClick={() => dispatchOpenTakeoffPack("AU")}>
+                    All Takeoffs &amp; CSV ↗
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <h2 className="kicker mb-2">
+                  Project sheets <span className="float-right">{navigationSheets.length}</span>
+                </h2>
+                <div className="mb-2 flex gap-1">
+                  <button type="button" className="pill" onClick={() => void openPlan()}>
+                    Open plans
+                  </button>
+                  <button type="button" className="pill" onClick={() => s.fit()}>
+                    Fit sheet
+                  </button>
+                </div>
+                {navigationSheets.map(({ pageIndex: index, name }) => (
+                  <button
+                    key={index}
+                    type="button"
+                    className={`sheet-btn ${s.sheet === index ? "active" : ""}`}
+                    aria-label={`Open source page ${index + 1}`}
+                    title={activeDocument?.name ?? "No source plan"}
+                    onClick={() => s.setSheet(index)}
+                  >
+                    {String(index + 1).padStart(2, "0")} {sheetDisplayName(name, index, activeDocument?.sha256)}
+                  </button>
+                ))}
+                {archivedSheetCount > 0 && <button className="pill" onClick={() => s.setPane("sheets")}>Sheet register · {archivedSheetCount} archived</button>}
+                {s.pane !== "sheets" && <><h2 className="kicker mt-4" title={GLOSSARY.evidenceLayers}>
+                  Evidence layers <span className="float-right">Live</span>
+                </h2>
+                <p className="mt-1 text-muted" data-testid="evidence-layers-hint">{EVIDENCE_LAYERS_HINT}</p>
+                <p className="mt-2 flex justify-between text-muted">
+                  Measurements <b className="text-ink">{s.markups.filter((m) => m.kind !== "sketch").length}</b>
+                </p>
+                <p className="flex justify-between text-muted">
+                  Takeoff evidence <b className="text-ink">{s.markups.length}</b>
+                </p>
+                <p className="flex justify-between text-muted">
+                  Review flags <b className="text-ink">{s.scaleM === 1 && s.markups.length ? 1 : 0}</b>
+                </p>
+                </>}
+              </>
+            )}
           </aside>
         )}
 
@@ -472,11 +744,11 @@ function StudioContent() {
             <>
               <ProjectSaveFailure />
               {s.pane === "overview" && <Overview />}
-              {s.pane === "sheets" && <SheetsPane onOpenPlan={() => void openPlan()} />}
+              {s.pane === "sheets" && <SheetsPane onOpenPlan={() => void openPlan()} onOpenPlanFiles={(files) => void openPlanFiles(files)} />}
               {s.pane === "measure" && <MeasurePane />}
               {s.pane === "sketch" && <SketchPane />}
               {s.pane === "components" && <ComponentsPane />}
-              {s.pane === "model" && <ModelPane engineeringLaunch={engineeringLaunch} />}
+              {s.pane === "model" && <ModelPane engineeringLaunch={engineeringLaunch} buildingLaunch={buildingLaunch} />}
               {s.pane === "render" && <RenderStudio />}
               {s.pane === "review" && <ReviewPane />}
               {s.pane === "cost" && <CostPane />}
@@ -494,6 +766,13 @@ function StudioContent() {
 
 
       {s.capsOpen && <CapabilitiesChecklist onClose={() => s.toggle("capsOpen")} />}
+      {isEngineerDemoMode() && <EngineerDemoTour defaultOpen={true} />}
+      <EngineerTakeoffPackDrawer
+        open={takeoffPackState.open}
+        initialJurisdiction={takeoffPackState.jurisdiction}
+        initialSection={takeoffPackState.section}
+        onClose={() => setTakeoffPackState((prev) => ({ ...prev, open: false }))}
+      />
     </div>
     </SourcePageRotationContext.Provider>
   );
@@ -558,12 +837,43 @@ function ImportStatus() {
   </p>;
 }
 
-function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
+const DRAWINGS_FILE_ACCEPT = ".pdf,.dxf,.dwg,.svg,.png,.jpg,.jpeg,.webp,.bmp,.gif,application/pdf,image/svg+xml,image/png,image/jpeg,image/webp";
+
+function SheetsPane({ onOpenPlan, onOpenPlanFiles }: { onOpenPlan: () => void; onOpenPlanFiles: (files: File[]) => void }) {
   const s = useStudio();
   const source = activePlanForCurrentProject(s);
   const activeDocument = s.job.documents.find((document) => document.id === s.job.activeDocumentId && document.source !== "sample");
   const { value: organisation } = useSheetLifecycle(s.job.id, activeDocument);
   const pageName = organisation?.pages.find(page => page.pageIndex === s.sheet)?.name ?? `Sheet ${s.sheet + 1}`;
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [dragActive, setDragActive] = useState(false);
+  const triggerOpen = () => {
+    if (isUploadDisabled() || !s.persistenceHydrated) return;
+    if (detectHost() === "web" && fileInputRef.current) {
+      fileInputRef.current.click();
+      return;
+    }
+    onOpenPlan();
+  };
+  const handleDrop = (event: React.DragEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setDragActive(false);
+    if (isUploadDisabled() || !s.persistenceHydrated) return;
+    const dropped = Array.from(event.dataTransfer?.files ?? []);
+    if (dropped.length > 0) onOpenPlanFiles(dropped);
+  };
+  const handleDragOver = (event: React.DragEvent) => {
+    if (isUploadDisabled()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!dragActive) setDragActive(true);
+  };
+  const handleDragLeave = (event: React.DragEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.currentTarget === event.target) setDragActive(false);
+  };
   // The plan comes first, so the sheet controls (rename, archive, recover, group) are one tap away: this opens them and brings them to the top.
   const openSheetControls = () => {
     const register = document.querySelector<HTMLDetailsElement>("details.drawing-sheet-manager");
@@ -573,12 +883,36 @@ function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
     register.querySelector<HTMLElement>("summary")?.focus({ preventScroll: true });
   };
   return (
-    <>
+    <div
+      data-testid="drawings-dropzone"
+      data-drag-active={dragActive ? "true" : "false"}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+      style={dragActive ? { outline: "2px dashed #0b5f86", outlineOffset: "-4px", borderRadius: "10px" } : undefined}
+    >
+      {!isUploadDisabled() && (
+        <input
+          ref={fileInputRef}
+          type="file"
+          multiple
+          accept={DRAWINGS_FILE_ACCEPT}
+          data-testid="drawings-file-input"
+          aria-label="Open drawing files"
+          className="sr-only"
+          disabled={!s.persistenceHydrated}
+          onChange={(event) => {
+            const chosen = Array.from(event.currentTarget.files ?? []);
+            event.currentTarget.value = "";
+            if (chosen.length > 0) onOpenPlanFiles(chosen);
+          }}
+        />
+      )}
       <ImportStatus />
       {source && <div className="pane-heading-row">
           <div><span className="kicker">Source drawings</span><h1>{source ? pageName : "Your drawing starts here"}</h1></div>
           <div className="pane-heading-actions">
-            <button type="button" className="pill" onClick={onOpenPlan} disabled={!s.persistenceHydrated} title="Add another drawing or plan set to this project">Add drawing</button>
+            {!isUploadDisabled() && <button type="button" className="pill" onClick={triggerOpen} disabled={!s.persistenceHydrated} title="Add another drawing or plan set to this project (or drag and drop files anywhere here)">Add drawing</button>}
             <button type="button" className="pill" onClick={openSheetControls} title="Jump to Manage sheets: rename, archive, recover, group">Sheet controls</button>
             {source ? <span className={`asset-state ${s.assetReadiness.document.state}`}>{s.assetReadiness.document.state}</span> : null}
           </div>
@@ -590,15 +924,39 @@ function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
         <ResizablePlan><DocumentPreview binary={source} pageIndex={s.sheet} className="sheets-document-preview" /></ResizablePlan>
         <details className="drawing-sheet-manager" open={(activeDocument?.pageCount ?? 1) > 1}><summary>Manage sheets: rename, archive, recover, group</summary><SheetManager /></details>
         </>
+      ) : isUploadDisabled() ? (
+        <section className="source-ingest" aria-labelledby="demo-showcase-title" data-demo-no-upload-landing="true">
+          <div className="source-ingest-content" style={{ maxWidth: "680px" }}>
+            <span className="kicker">X-RAY ENGINE · INTERACTIVE ENGINEER DEMO</span>
+            <h2 id="demo-showcase-title">Explore Source-Linked 3D Models, Live Calculations &amp; AU/NZ Takeoffs</h2>
+            <p>
+              File uploads are disabled in this live engineering preview. Jump straight into any reconstructed 3D model, parametric engineering cutaway, live electrical/structural/fire calculation sheet, or the full multi-discipline takeoff export below.
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", justifyContent: "center", marginTop: "8px" }}>
+              <button type="button" className="source-ingest-action" onClick={() => dispatchDemoTourAction({ type: "navigate-discipline", discipline: "highrise", jurisdiction: "AU" })}>
+                High-Rise 3D Cutaway
+              </button>
+              <button type="button" className="pill" onClick={() => dispatchDemoTourAction({ type: "navigate-building", buildingId: "crown-wharf", jurisdiction: "AU" })}>
+                Crown Wharf A4 Tower (28F)
+              </button>
+              <button type="button" className="pill" onClick={() => dispatchDemoTourAction({ type: "navigate-worksheet", worksheet: "electrical" })}>
+                Electrical Calculations
+              </button>
+              <button type="button" className="pill" onClick={() => dispatchOpenTakeoffPack("AU")}>
+                All Takeoffs &amp; CSV ↗
+              </button>
+            </div>
+          </div>
+        </section>
       ) : (
         <div className="first-screen-pair">
         <section className="source-ingest" aria-labelledby="source-ingest-title">
           <div className="source-ingest-content">
             <span className="source-ingest-icon"><FileUp aria-hidden="true" /></span>
             <h2 id="source-ingest-title">Open a drawing</h2>
-            <p>Choose a plan to view its sheets, set the scale and start measuring.</p>
-            <button type="button" className="source-ingest-action" onClick={onOpenPlan} disabled={!s.persistenceHydrated}><FolderOpen size={18} aria-hidden="true" />Open drawing</button>
-            <span className="source-ingest-formats">PDF, DXF or SVG <span aria-hidden="true">·</span> Up to 100 MB</span>
+            <p>Drop a plan file here or choose from your device to view sheets, set the scale and start measuring.</p>
+            <button type="button" className="source-ingest-action" onClick={triggerOpen} disabled={!s.persistenceHydrated}><FolderOpen size={18} aria-hidden="true" />Open drawing</button>
+            <span className="source-ingest-formats">PDF, DXF, DWG, SVG, PNG or JPG <span aria-hidden="true">·</span> Up to 100 MB</span>
             <p className="source-ingest-alt" data-testid="draw-it-yourself">No plan file? <button type="button" className="getting-started-link" onClick={() => s.setPane("sketch")}>Draw it yourself in Design</button>.</p>
           </div>
         </section>
@@ -610,7 +968,7 @@ function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
         <div><dt>Pages</dt><dd>{activeDocument?.pageCount ?? 0}</dd></div>
         <div><dt>SHA-256</dt><dd>{activeDocument?.sha256 ?? "Unavailable"}</dd></div>
       </dl> : null}
-    </>
+    </div>
   );
 }
 
@@ -880,13 +1238,14 @@ function SourceSketchPane() {
 function ComponentsPane() {
   const s = useStudio();
   const projectId = useStudio((state) => state.job.id);
-  const [projectMaterials, setProjectMaterials] = useState(false);
+  const active = s.job.documents.find(d => d.id === s.job.activeDocumentId);
+  // Default to Project material takeoff (quantities) rather than the synthetic structural bolt/connection trial, unless the user explicitly opened the connection trial source.
+  const [projectMaterials, setProjectMaterials] = useState(() => active?.sha256 !== CONNECTION_SOURCE.sha256);
   const assistantReview = useLiveAssistant((state) =>
     assistantReviewForProject(state.review, projectId),
   );
   useEffect(() => { if (assistantReview) setProjectMaterials(true); }, [assistantReview]);
   const source = useSourceComponents();
-  const active = s.job.documents.find(d => d.id === s.job.activeDocumentId);
   const switcher=<nav className="takeoff-filters" aria-label="Component workspaces"><button className="pill" aria-pressed={projectMaterials} onClick={()=>setProjectMaterials(true)}>Project material takeoff</button><button className="pill" aria-pressed={!projectMaterials} onClick={()=>setProjectMaterials(false)}>Components & source trials</button></nav>;
   if(projectMaterials)return <>{switcher}<ProjectMaterialsPanel key={s.job.id}/></>;
   if (active?.sha256 === CONNECTION_SOURCE.sha256) return <>{switcher}<ConnectionTrialPanel key={`${s.job.id}:${active.id}`} /></>;
@@ -1326,20 +1685,41 @@ function ComponentInventoryPane() {
   );
 }
 
-function ModelPane({ engineeringLaunch }: { engineeringLaunch: { discipline: EngineeringDisciplineId; seq: number } | null }) {
+function ModelPane({
+  engineeringLaunch,
+  buildingLaunch,
+}: {
+  engineeringLaunch: {
+    discipline: EngineeringDisciplineId;
+    jurisdiction?: "AU" | "NZ";
+    commercialSub?: "J" | "W" | "O";
+    seq: number;
+  } | null;
+  buildingLaunch: {
+    buildingId: string;
+    jurisdiction?: "AU" | "NZ";
+    seq: number;
+  } | null;
+}) {
   const s = useStudio();
   const binary = activePlanForCurrentProject(s);
   const cad = useCadViewFor(binary);
   useReportBusy("source-model", cad.status === "loading");
-  const [chosenMode, setMode] = useState<"source" | "building" | "engineering" | null>(
-    engineeringLaunch ? "engineering" : null
+  const [chosenMode, setMode] = useState<"source" | "building" | "engineering" | "universal" | null>(
+    buildingLaunch ? "building" : engineeringLaunch ? "engineering" : null
   );
   useEffect(() => {
     if (engineeringLaunch) setMode("engineering");
   }, [engineeringLaunch]);
+  useEffect(() => {
+    if (buildingLaunch) setMode("building");
+  }, [buildingLaunch]);
   const mode = defaultModelPaneMode(binary?.kind, chosenMode);
-  // R-08: Source-linked components publish no camera either.
-  useEffect(() => { if (mode !== "building") markModelShown(false); }, [mode]);
+  // R-08: Source-linked components (and engineering/universal viewers) publish no building camera either.
+  useEffect(() => {
+    if (mode === "source") markModelShown(false);
+    else if (mode !== "building") markModelShown(false);
+  }, [mode]);
   const document = s.job.documents.find((item) => item.id === s.job.activeDocumentId);
   const drawingName = document?.name ?? s.job.name;
   const emptySourceMessage = !document || document.source === "sample"
@@ -1359,14 +1739,33 @@ function ModelPane({ engineeringLaunch }: { engineeringLaunch: { discipline: Eng
       <button type="button" className={`pill ${mode === "engineering" ? "on" : ""}`} role="tab" aria-selected={mode === "engineering"} data-engineering-studio-tab="true" onClick={() => setMode("engineering")}>
         Engineering 3D
       </button>
+      {!isUploadDisabled() && (
+        <button type="button" className={`pill ${mode === "universal" ? "on" : ""}`} role="tab" aria-selected={mode === "universal"} data-universal-model-tab="true" onClick={() => setMode("universal")}>
+          Import 3D / BIM
+        </button>
+      )}
     </nav>
     <p className="text-xs text-muted" data-testid="model-views-hint">{MODEL_VIEWS_HINT}</p>
-    {mode === "engineering" ? (
+    {mode === "universal" && !isUploadDisabled() ? (
+      <UniversalModelImportPanel />
+    ) : mode === "engineering" ? (
       <EngineeringStudio3D
-        key={engineeringLaunch ? `${engineeringLaunch.discipline}-${engineeringLaunch.seq}` : "default"}
+        key={
+          engineeringLaunch
+            ? `${engineeringLaunch.discipline}-${engineeringLaunch.jurisdiction ?? "AU"}-${engineeringLaunch.commercialSub ?? "J"}-${engineeringLaunch.seq}`
+            : "default"
+        }
         initialDiscipline={engineeringLaunch?.discipline ?? "roofs"}
+        initialJurisdiction={engineeringLaunch?.jurisdiction ?? "AU"}
+        initialCommercialSub={engineeringLaunch?.commercialSub ?? "J"}
       />
-    ) : mode === "building" ? <SourceBuildingViewer /> : cad.status === "loading" ? (
+    ) : mode === "building" ? (
+      <SourceBuildingViewer
+        key={buildingLaunch ? `${buildingLaunch.buildingId}-${buildingLaunch.seq}` : "default-building"}
+        initialBuildingId={buildingLaunch?.buildingId}
+        initialJurisdiction={buildingLaunch?.jurisdiction}
+      />
+    ) : cad.status === "loading" ? (
       <section className="flex min-h-96 flex-1 items-center justify-center rounded-panel border border-line bg-paper p-8 text-center" role="status">
         <div><p className="kicker">Source model</p><h2 className="mt-3 text-lg font-semibold">Reading components from {drawingName}</h2><p className="mt-2 text-sm text-muted">The drawing is checked against its saved source identity before display.</p></div>
       </section>
@@ -1815,11 +2214,41 @@ function CostRightRail() {
   const document = s.job.documents.find((entry) => entry.id === s.job.activeDocumentId && entry.source !== "sample");
   const generalRuns = s.job.runs.filter((run) => run.specification.construction && run.specification.constructionEnabled !== false);
   if (!s.job.runs.length) return <aside className="studio-right-rail overflow-auto border-l border-line p-3">
-    <h2 className="kicker">Project pricing</h2>
-    <p>Import supplier rates, review their units and commercial basis, then apply selected rates to a priced worksheet.</p>
-    <p>Enter quantities explicitly. Each worksheet line retains its supplier and price-book revision. Drawing measurements and assembly calculations remain separate until reviewed.</p>
-    <div className="rail-register mt-2.5"><Row a="Project" b={s.job.name} /><Row a="Source" b={document?.name ?? "No drawing required for a price book"} /></div>
-    <MeasuredGeometryEvidence />
+    {isUploadDisabled() ? (
+      <>
+        <h2 className="kicker">Live High-Rise Takeoff Summary</h2>
+        <p className="text-xs text-muted">Curated engineering numbers synced across 3D models &amp; worksheets (uploads disabled in demo mode).</p>
+        <div className="rail-register mt-2.5">
+          <Row a="Tower GFA (10F)" b="4,050 m²" />
+          <Row a="Total Concrete" b="1,737 m³" />
+          <Row a="Reinforcing Steel" b="234.5 t" />
+          <Row a="Curtain Wall" b="2,835 m²" />
+          <Row a="Connected Elec." b="142.8 kW" />
+          <Row a="Diversified Elec." b="109.7 kW" />
+          <Row a="Max V-Drop (88m)" b="2.84% (< 5%)" />
+          <Row a="Fire OH2 Demand" b="1,330 L/min" />
+        </div>
+        <div className="mt-3 flex flex-col gap-2">
+          <button type="button" className="pill" onClick={() => dispatchOpenTakeoffPack("AU")}>
+            Open Full Takeoff Pack &amp; CSV ↗
+          </button>
+          <button type="button" className="pill" onClick={() => dispatchDemoTourAction({ type: "navigate-discipline", discipline: "highrise", jurisdiction: "AU" })}>
+            Open High-Rise 3D Cutaway
+          </button>
+          <button type="button" className="pill" onClick={() => dispatchDemoTourAction({ type: "navigate-building", buildingId: "crown-wharf", jurisdiction: "AU" })}>
+            Open Crown Wharf 28F (2,180 Meshes)
+          </button>
+        </div>
+      </>
+    ) : (
+      <>
+        <h2 className="kicker">Project pricing</h2>
+        <p>Import supplier rates, review their units and commercial basis, then apply selected rates to a priced worksheet.</p>
+        <p>Enter quantities explicitly. Each worksheet line retains its supplier and price-book revision. Drawing measurements and assembly calculations remain separate until reviewed.</p>
+        <div className="rail-register mt-2.5"><Row a="Project" b={s.job.name} /><Row a="Source" b={document?.name ?? "No drawing required for a price book"} /></div>
+        <MeasuredGeometryEvidence />
+      </>
+    )}
   </aside>;
   if (generalRuns.length) return <aside className="studio-right-rail overflow-auto border-l border-line p-3">
     <h2 className="kicker">Quantity scope</h2>

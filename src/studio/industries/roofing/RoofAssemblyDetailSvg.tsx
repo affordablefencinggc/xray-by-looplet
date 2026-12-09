@@ -1,26 +1,31 @@
 import type { TopHatBattenSchedule } from "./flashingSchedules";
+import type { JurisdictionCode } from "../../engineering/standardsLawPack";
 
 export interface RoofAssemblyDetailSvgProps {
   pitchDegrees: number;
   battenSchedule: TopHatBattenSchedule;
   trueSlopeAreaM2: number;
   eavesOverhangMm?: number;
+  jurisdiction?: JurisdictionCode;
 }
 
 /**
- * Australian Standard Roof, Birdsmouth & Ridge Construction Section Detail B-B.
- * Illustrates Colorbond corrugated roof sheeting fixed with 12-14 x 20mm AutoTek
- * Class 4 screws onto BlueScope ZINCALUME 40mm steel top-hat roof battens
- * (<= 900 mm max span, pinned at both eave and top ridge/apex) over birdsmouthed
- * MGP10 timber rafters (AS 1684.2 seat cut <= 1/3 depth + triple-grip tie-down)
- * with 450mm+ truss overhang, Anticon foil blanket, ridge beam & roll-top ridge capping.
+ * Standard Roof, Birdsmouth & Ridge Construction Section Detail B-B.
+ * Illustrates corrugated metal roof sheeting fixed with 12-14 x 50mm Class 4/5
+ * screws onto 40mm steel top-hat roof battens (<= 900 mm max span, pinned at both
+ * eave and top ridge/apex) over birdsmouthed timber rafters (<= 1/3 depth seat cut
+ * + continuous tie-down strap) with 450mm+ overhang, insulation blanket, ridge beam
+ * & roll-top ridge capping (AU: AS 1684.2:2021 / AS 4440:2004 / AS 1562.1:2018 / NCC 2022;
+ * NZ: NZS 3604:2011 / MRM COP 2024 / NZBC E2/AS1 4th Ed 2025).
  */
 export function RoofAssemblyDetailSvg({
   pitchDegrees,
   battenSchedule,
   trueSlopeAreaM2,
   eavesOverhangMm = 450,
+  jurisdiction = "AU",
 }: RoofAssemblyDetailSvgProps) {
+  const isNz = jurisdiction === "NZ";
   const isTopHat = battenSchedule.battenProfile === "bluescope-tophat-40mm";
   const clampedPitch = Math.max(12, Math.min(32, pitchDegrees));
   const rad = (clampedPitch * Math.PI) / 180;
@@ -159,6 +164,7 @@ export function RoofAssemblyDetailSvg({
   return (
     <div
       data-roof-assembly-detail="true"
+      data-roof-detail-jurisdiction={jurisdiction}
       style={{
         borderRadius: "10px",
         border: "1px solid var(--color-line, #d4cbb8)",
@@ -181,17 +187,25 @@ export function RoofAssemblyDetailSvg({
         }}
       >
         <strong>
-          Australian Roof, Birdsmouth &amp; Ridge Detail B-B — {isTopHat ? "BlueScope 40mm Steel Top-Hat Battens" : "Timber Battens"} over MGP10 Framing
+          {isNz
+            ? `New Zealand Roof, Birdsmouth & Ridge Detail B-B — ${isTopHat ? "40mm Steel Top-Hat Battens" : "Timber Purlins/Battens"} over SG8 Framing`
+            : `Australian Roof, Birdsmouth & Ridge Detail B-B — ${isTopHat ? "BlueScope 40mm Steel Top-Hat Battens" : "Timber Battens"} over MGP10 Framing`}
         </strong>
-        <span style={{ fontSize: "11px", color: "#0369a1", fontWeight: 600 }}>
-          Colorbond® Span: {battenSchedule.battenSpacingMm} mm (≤ 900 mm max) · Eave + Top Ridge Battens · Pitch {pitchDegrees.toFixed(1)}°
+        <span style={{ fontSize: "11px", color: "#075985", fontWeight: 600 }}>
+          {isNz
+            ? `MRM COP / NZS 3604 Span: ${battenSchedule.battenSpacingMm} mm (≤ 900 mm max) · Eave + Top Ridge Battens · Pitch ${pitchDegrees.toFixed(1)}°`
+            : `Colorbond® Span: ${battenSchedule.battenSpacingMm} mm (≤ 900 mm max) · Eave + Top Ridge Battens · Pitch ${pitchDegrees.toFixed(1)}°`}
         </span>
       </div>
 
       <svg
         viewBox="0 0 640 336"
-        style={{ width: "100%", height: "auto", display: "block" }}
-        aria-label="Australian Colorbond roof section detail with AS 1684 birdsmouth cut, BlueScope steel top-hat battens, top ridge batten, and roll-top ridge capping"
+        style={{ width: "100%", maxWidth: "820px", maxHeight: "360px", height: "auto", margin: "0 auto", display: "block" }}
+        aria-label={
+          isNz
+            ? "New Zealand profiled metal roof section detail with NZS 3604:2011 birdsmouth cut, steel top-hat battens, top ridge batten, and roll-top ridge capping"
+            : "Australian Colorbond roof section detail with AS 1684.2:2021 birdsmouth cut, BlueScope steel top-hat battens, top ridge batten, and roll-top ridge capping"
+        }
       >
         <defs>
           <pattern id="rf-timber" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
@@ -248,14 +262,14 @@ export function RoofAssemblyDetailSvg({
           y={plateTopY}
           width={ridgeFaceX + ridgeBeamW - wallRightX}
           height="5"
-          fill="#f1f5f9"
-          stroke="#475569"
+          fill="#faf8f3"
+          stroke="#5c5347"
           strokeWidth="1"
         />
 
         {/* === EAVES SOFFIT LINING & EAVE FRAMING === */}
-        <line x1={eaveX} y1={soffitY} x2={wallLeftX} y2={soffitY} stroke="#475569" strokeWidth="3.2" />
-        <line x1={eaveX} y1={soffitY - 5} x2={wallLeftX} y2={soffitY - 5} stroke="#94a3b8" strokeWidth="1" strokeDasharray="3 2" />
+        <line x1={eaveX} y1={soffitY} x2={wallLeftX} y2={soffitY} stroke="#5c5347" strokeWidth="3.2" />
+        <line x1={eaveX} y1={soffitY - 5} x2={wallLeftX} y2={soffitY - 5} stroke="#aea493" strokeWidth="1" strokeDasharray="3 2" />
 
         {/* === TIMBER RIDGE BEAM AT APEX === */}
         <rect
@@ -269,7 +283,7 @@ export function RoofAssemblyDetailSvg({
         />
         <line x1={ridgeFaceX} y1={ridgeBeamTopY} x2={ridgeFaceX + ridgeBeamW} y2={ridgeBeamBotY} stroke="#7c4a1d" strokeWidth="0.7" opacity="0.6" />
         <line x1={ridgeFaceX + ridgeBeamW} y1={ridgeBeamTopY} x2={ridgeFaceX} y2={ridgeBeamBotY} stroke="#7c4a1d" strokeWidth="0.7" opacity="0.6" />
-        <line x1={apexCenterX} y1={Math.max(12, apexCapY - 10)} x2={apexCenterX} y2={ridgeBeamBotY + 12} stroke="#64748b" strokeWidth="0.9" strokeDasharray="6 3 2 3" />
+        <line x1={apexCenterX} y1={Math.max(12, apexCapY - 10)} x2={apexCenterX} y2={ridgeBeamBotY + 12} stroke="#6b6256" strokeWidth="0.9" strokeDasharray="6 3 2 3" />
 
         {/* === BIRDSMOUTHED MGP10 TIMBER ROOF RAFTER (AS 1684.2 SEAT & PLUMB CUT) === */}
         <polygon
@@ -372,16 +386,16 @@ export function RoofAssemblyDetailSvg({
               <g key={idx}>
                 <polyline
                   points={[pL1, pL2, pTL, pTR, pR2, pR1].map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")}
-                  fill="rgba(203, 213, 225, 0.65)"
+                  fill="rgba(212, 203, 184, 0.65)"
                   stroke="#1c1812"
                   strokeWidth="2.2"
                   strokeLinejoin="miter"
                 />
-                <line x1={pTL[0]} y1={pTL[1]} x2={pTR[0]} y2={pTR[1]} stroke="#0284c7" strokeWidth="1.3" />
+                <line x1={pTL[0]} y1={pTL[1]} x2={pTR[0]} y2={pTR[1]} stroke="#075985" strokeWidth="1.3" />
                 <line x1={flangeScrewL1x} y1={flangeScrewL1y} x2={flangeScrewL2x} y2={flangeScrewL2y} stroke="#dc2626" strokeWidth="1.4" />
                 <line x1={flangeScrewR1x} y1={flangeScrewR1y} x2={flangeScrewR2x} y2={flangeScrewR2y} stroke="#dc2626" strokeWidth="1.4" />
-                <line x1={tek1x} y1={tek1y} x2={tek2x} y2={tek2y} stroke="#0284c7" strokeWidth="1.9" />
-                <circle cx={tek1x} cy={tek1y} r="2.5" fill="#0284c7" stroke="#ffffff" strokeWidth="0.8" />
+                <line x1={tek1x} y1={tek1y} x2={tek2x} y2={tek2y} stroke="#075985" strokeWidth="1.9" />
+                <circle cx={tek1x} cy={tek1y} r="2.5" fill="#075985" stroke="#ffffff" strokeWidth="0.8" />
               </g>
             );
           }
@@ -404,11 +418,11 @@ export function RoofAssemblyDetailSvg({
           );
         })}
 
-        {/* === COLORBOND CORRUGATED STEEL ROOF SHEETING === */}
+        {/* === PROFILED METAL ROOF SHEETING === */}
         <path d={sheetPath} fill="none" stroke="#1c1812" strokeWidth="3.1" strokeLinecap="round" />
-        <path d={sheetPath} fill="none" stroke="#64748b" strokeWidth="1.1" strokeLinecap="round" />
+        <path d={sheetPath} fill="none" stroke="#6b6256" strokeWidth="1.1" strokeLinecap="round" />
 
-        {/* === COLORBOND 300mm ROLL-TOP RIDGE CAPPING FIXED INTO TOP RIDGE BATTEN === */}
+        {/* === 300mm ROLL-TOP RIDGE CAPPING FIXED INTO TOP RIDGE BATTEN === */}
         <path
           d={`M ${ridgeApronX.toFixed(1)} ${(ridgeApronY - 2).toFixed(1)} L ${(apexCenterX - 9).toFixed(1)} ${(apexCapY + 5).toFixed(1)} Q ${apexCenterX.toFixed(1)} ${(apexCapY - 6).toFixed(1)} ${(apexCenterX + 9).toFixed(1)} ${(apexCapY + 5).toFixed(1)} L ${(apexCenterX + 26).toFixed(1)} ${(apexCapY + 12).toFixed(1)}`}
           fill="none"
@@ -417,23 +431,23 @@ export function RoofAssemblyDetailSvg({
           strokeLinecap="round"
         />
 
-        {/* === COLORBOND FASCIA BOARD & QUAD GUTTER AT EAVE === */}
-        <rect x={eaveX - 6} y={fasciaTopY} width="7" height={Math.max(36, soffitY - fasciaTopY + 5)} fill="#334155" stroke="#1c1812" strokeWidth="1.2" />
+        {/* === FASCIA BOARD & QUAD GUTTER / SPOUTING AT EAVE === */}
+        <rect x={eaveX - 6} y={fasciaTopY} width="7" height={Math.max(36, soffitY - fasciaTopY + 5)} fill="#3b352c" stroke="#1c1812" strokeWidth="1.2" />
         <path
           d={`M ${eaveX - 6} ${fasciaTopY + 7} L ${eaveX - 24} ${fasciaTopY + 7} Q ${eaveX - 24} ${fasciaTopY + 26} ${eaveX - 14} ${fasciaTopY + 26} L ${eaveX - 6} ${fasciaTopY + 26} Z`}
-          fill="#cbd5e1"
+          fill="#d4cbb8"
           stroke="#1c1812"
           strokeWidth="1.5"
         />
 
-        {/* === WITNESS DIMENSION LINE: <= 900 mm MAX COLORBOND BATTEN SPAN === */}
-        <line x1={d0BaseX} y1={d0BaseY} x2={d0x} y2={d0y} stroke="#475569" strokeWidth="0.8" strokeDasharray="2 2" />
-        <line x1={d1BaseX} y1={d1BaseY} x2={d1x} y2={d1y} stroke="#475569" strokeWidth="0.8" strokeDasharray="2 2" />
+        {/* === WITNESS DIMENSION LINE: <= 900 mm MAX BATTEN SPAN === */}
+        <line x1={d0BaseX} y1={d0BaseY} x2={d0x} y2={d0y} stroke="#5c5347" strokeWidth="0.8" strokeDasharray="2 2" />
+        <line x1={d1BaseX} y1={d1BaseY} x2={d1x} y2={d1y} stroke="#5c5347" strokeWidth="0.8" strokeDasharray="2 2" />
         <line x1={d0x} y1={d0y} x2={d1x} y2={d1y} stroke="#1c1812" strokeWidth="1.3" markerStart="url(#rf-arr)" markerEnd="url(#rf-arr)" />
         <text
           x={dimMidX - 6}
           y={dimMidY - 8}
-          fill="#0369a1"
+          fill="#075985"
           fontSize="9.6"
           fontWeight="700"
           textAnchor="middle"
@@ -443,35 +457,49 @@ export function RoofAssemblyDetailSvg({
         </text>
 
         {/* === NON-OVERLAPPING ARCHITECTURAL CALLOUTS === */}
-        {/* Upper-left sky: Colorbond sheeting */}
+        {/* Upper-left sky: Roof sheeting */}
         <line x1={sheetCallX} y1={sheetCallY} x2="270" y2="27" stroke="#1c1812" strokeWidth="0.9" />
-        <text x="18" y="26" fill="#1c1812" fontSize="9.1" fontWeight="700">
-          COLORBOND® Custom Orb® (0.42–0.48 BMT) · Crest-Fixed
+        <text x="18" y="26" fill="#1c1812" fontSize="8.8" fontWeight="700">
+          {isNz
+            ? "Corrugate Metal Cladding (0.40–0.55 BMT, MRM COP 2024)"
+            : "COLORBOND® Custom Orb® (0.42–0.48 BMT, AS 1562.1:2018 Australia)"}
         </text>
-        <text x="18" y="38" fill="#0369a1" fontSize="8.3" fontWeight="600">
-          {isTopHat
-            ? "12-14 × 50mm AutoTek Crest Screw + EPDM (over Anticon®; 35mm w/o)"
-            : "12-11 × 65mm Type 17 Crest Screw + EPDM (over Anticon®)"}
+        <text x="18" y="38" fill="#075985" fontSize="8.0" fontWeight="600">
+          {isNz
+            ? isTopHat
+              ? "12-14×50mm Class 4/5 Screw + EPDM (AS 3566.2:2002 AU/NZ)"
+              : "12-11×65mm Class 4/5 Timber Screw + EPDM (AS 3566.2:2002)"
+            : isTopHat
+              ? "12-14 × 50mm AutoTek Crest Screw + EPDM (over Anticon®; 35mm w/o)"
+              : "12-11 × 65mm Type 17 Crest Screw + EPDM (over Anticon®)"}
         </text>
 
-        {/* Upper-left sky row 2: BlueScope Steel Top-Hat + AS 4440 Speedbrace */}
+        {/* Upper-left sky row 2: Steel Top-Hat + Diagonal Bracing */}
         <line x1={bMidCrestX} y1={bMidCrestY} x2="296" y2="62" stroke="#1c1812" strokeWidth="0.85" strokeDasharray="2 2" />
-        <text x="18" y="59" fill="#1c1812" fontSize="9.0" fontWeight="700">
-          {isTopHat ? "BlueScope Topspan® 40 Steel Top-Hat (TS40048/55 G550)" : "70×35 MGP10 Timber Roof Batten"}
+        <text x="18" y="59" fill="#1c1812" fontSize="8.8" fontWeight="700">
+          {isNz
+            ? isTopHat
+              ? "40mm Steel Top-Hat Batten (G550, MRM COP 2024 NZ)"
+              : "90×45 SG8 Timber Purlin (NZS 3604:2011 NZ)"
+            : isTopHat
+              ? "BlueScope Topspan® 40 Steel Top-Hat (TS40048/55 G550)"
+              : "70×35 MGP10 Timber Roof Batten"}
         </text>
-        <text x="18" y="71" fill="#dc2626" fontSize="8.2" fontWeight="600">
+        <text x="18" y="71" fill="#dc2626" fontSize="8.0" fontWeight="600">
           {battenSchedule.battenToRafterScrewDesc}
         </text>
-        <text x="18" y="83" fill="#991b1b" fontSize="8.2" fontWeight="700">
-          AS 4440:2004 (AU) 30×0.8mm Diagonal Speedbrace (30°–45°, under battens)
+        <text x="18" y="83" fill="#991b1b" fontSize="8.0" fontWeight="700">
+          {isNz
+            ? "NZS 3604:2011 (New Zealand) 30×0.8mm Bracing Strap (30°–45°)"
+            : "AS 4440:2004 (Australia) 30×0.8mm Diagonal Speedbrace (30°–45°)"}
         </text>
 
         {/* Upper-right: Top Ridge Batten + Roll-Top Ridge Cap */}
-        <line x1={topBatX} y1={topBatY - 4} x2="472" y2="26" stroke="#075985" strokeWidth="0.9" />
-        <text x="468" y="25" fill="#075985" fontSize="8.8" fontWeight="700" textAnchor="end" style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}>
+        <line x1={topBatX} y1={topBatY - 4} x2="554" y2="41" stroke="#075985" strokeWidth="0.9" />
+        <text x="622" y="25" fill="#075985" fontSize="8.5" fontWeight="700" textAnchor="end" style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}>
           Top Ridge Batten (110mm from Apex)
         </text>
-        <text x="468" y="37" fill="#075985" fontSize="8.3" fontWeight="600" textAnchor="end" style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}>
+        <text x="622" y="37" fill="#075985" fontSize="8.1" fontWeight="600" textAnchor="end" style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: "3px" }}>
           + 300mm Roll-Top Ridge Capping
         </text>
 
@@ -483,25 +511,31 @@ export function RoofAssemblyDetailSvg({
           Beam
         </text>
 
-        {/* Lower zone (below ceiling): Birdsmouth + Cyclone Strap Wrap & Stud Return + Timber Rafter */}
+        {/* Lower zone (below ceiling): Birdsmouth + Strap Wrap & Stud Return + Timber Rafter */}
         <line x1={wallLeftX + 14} y1={plateTopY + 18} x2="226" y2="242" stroke="#0f766e" strokeWidth="1" />
-        <text x="230" y="241" fill="#0f766e" fontSize="8.3" fontWeight="700">
-          30×0.8mm Cyclone Strap: OVER rafter, AROUND top plate &amp; RETURN to stud (AS 1684.2:2021 AU)
+        <text x="230" y="241" fill="#0f766e" fontSize="7.8" fontWeight="700">
+          {isNz
+            ? "30×0.8mm Uplift Strap: OVER rafter, AROUND plate & RETURN to stud (NZS 3604:2011)"
+            : "30×0.8mm Cyclone Strap: OVER rafter, AROUND plate & RETURN to stud (AS 1684.2:2021)"}
         </text>
-        <text x="230" y="255" fill="#92400e" fontSize="8.3" fontWeight="700">
+        <text x="230" y="255" fill="#92400e" fontSize="7.9" fontWeight="700">
           Birdsmouth Seat Cut ({Math.round((plumbCutDepth / rafterVertDepth) * 100)}% ≤ ⅓ D, full bearing) · 4+ × 35×3.15mm nails/leg
         </text>
-        <text x="230" y="270" fill="#7c4a1d" fontSize="8.2" fontWeight="600">
-          MGP10 Timber Rafter (@ {battenSchedule.rafterSpacingMm}mm) + Anticon® Blanket · ≥ 50mm Gutter Drop (NCC 2022 Cl. 7.2.8 AU)
+        <text x="230" y="270" fill="#7c4a1d" fontSize="7.8" fontWeight="600">
+          {isNz
+            ? `SG8 Rafter (@ ${battenSchedule.rafterSpacingMm}mm) + Underlay · ≥50mm Spouting Drop (NZBC E2/AS1 4th Ed 2025)`
+            : `MGP10 Rafter (@ ${battenSchedule.rafterSpacingMm}mm) + Anticon® · ≥50mm Gutter Drop (NCC 2022 Cl. 7.2.8 AU)`}
         </text>
-        <text x="230" y="284" fill="#475569" fontSize="8.0" fontWeight="600">
-          R4.0 Ceiling Batts + 10mm Plasterboard · Reference detail (AU) — site engineering required
+        <text x="230" y="284" fill="#5c5347" fontSize="7.8" fontWeight="600">
+          {isNz
+            ? "Ceiling Batts + Plasterboard · Reference detail (New Zealand, BCA/LBP) — eng. sign-off"
+            : "R4.0 Ceiling Batts + 10mm Plasterboard · Reference detail (Australia) — eng. sign-off"}
         </text>
 
         {/* Left side eave overhang witness dimension + wall labels */}
         <line x1={eaveX} y1={soffitY + 14} x2={wallLeftX} y2={soffitY + 14} stroke="#1c1812" strokeWidth="1.1" markerStart="url(#rf-arr)" markerEnd="url(#rf-arr)" />
-        <line x1={eaveX} y1={soffitY + 2} x2={eaveX} y2={soffitY + 18} stroke="#64748b" strokeWidth="0.7" />
-        <line x1={wallLeftX} y1={soffitY + 2} x2={wallLeftX} y2={soffitY + 18} stroke="#64748b" strokeWidth="0.7" />
+        <line x1={eaveX} y1={soffitY + 2} x2={eaveX} y2={soffitY + 18} stroke="#6b6256" strokeWidth="0.7" />
+        <line x1={wallLeftX} y1={soffitY + 2} x2={wallLeftX} y2={soffitY + 18} stroke="#6b6256" strokeWidth="0.7" />
         <text
           x={(eaveX + wallLeftX) / 2}
           y={soffitY + 26}
@@ -514,10 +548,10 @@ export function RoofAssemblyDetailSvg({
           {eavesOverhangMm}mm Overhang
         </text>
         <text x="16" y={fasciaTopY + 16} fill="#1c1812" fontSize="8.6" fontWeight="600">
-          Colorbond® Fascia
+          {isNz ? "Metal Fascia" : "Colorbond® Fascia"}
         </text>
-        <text x="16" y={fasciaTopY + 27} fill="#475569" fontSize="8">
-          &amp; Quad Gutter
+        <text x="16" y={fasciaTopY + 27} fill="#5c5347" fontSize="8">
+          {isNz ? "& Spouting" : "& Quad Gutter"}
         </text>
         <text x="16" y={plateTopY + 58} fill="#5c3614" fontSize="8.5" fontWeight="600">
           90×45 Timber Wall

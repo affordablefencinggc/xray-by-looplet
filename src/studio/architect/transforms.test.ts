@@ -95,7 +95,7 @@ test("C-08: scaling changes where things are, not what they are: positions and c
   assert.deepEqual([draft.lines[0].a, draft.lines[0].b], [[1500, 1500], [4500, 1500]]);
   assert.doesNotThrow(() => validateProject(draft));
   const tooShort = previewDraft(p, transformSelection(p, [p.walls[0].id], { kind: "scale", about: [0, 0], factor: 0.2 }).draft);
-  assert.equal(tooShort.refusal, "Opening must fit within its host wall.", "a 9000 mm wall scaled to 1800 mm cannot hold a 2400 mm window");
+  assert.match(tooShort.refusal ?? "", /does not fit within host wall.*exceeds wall length/i, "a 9000 mm wall scaled to 1800 mm cannot hold a 2400 mm window");
 });
 
 test("C-08: a door, a window or a hosted dimension selected without its wall stays where it is and is named, and a selection of nothing else is refused in words", () => {

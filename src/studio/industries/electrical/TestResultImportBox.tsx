@@ -2,6 +2,7 @@ import { safeErrorText } from "../../../lib/credentialShapes";
 import { useId, useState } from "react";
 import { IMPORT_COLUMNS, MAX_IMPORT_CHARS, OPTIONAL_IMPORT_COLUMNS, importSourceName, parseTestResultCsv, type ImportedTestResult } from "./testResultImport.ts";
 import { nextPastedCsvName } from "./csvTable.ts";
+import { isUploadDisabled } from "../../demo/engineerDemoMode";
 
 /**
  * N-14: paste or upload a plain CSV of test results into the test records section. The file is checked in plain sentences; if any
@@ -13,6 +14,7 @@ export function TestResultImportBox({ existingResultIds, existingSources, onImpo
   const [fileName, setFileName] = useState("");
   const [testedBy, setTestedBy] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; lines: string[] } | null>(null);
+  if (isUploadDisabled()) return null;
   const read = async (file: File | undefined) => {
     if (!file) return;
     if (file.size > MAX_IMPORT_CHARS) { setText(""); setFileName(""); setMessage({ ok: false, lines: [`${importSourceName(file.name)} is larger than ${MAX_IMPORT_CHARS.toLocaleString("en-AU")} characters, which is more than this import reads. Nothing was imported.`] }); return; }

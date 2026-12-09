@@ -14,6 +14,7 @@ export function InformationRequirementsPanel({ projectId, design }: { projectId:
   const read = () => (typeof localStorage === "undefined" ? null : readSelection(localStorage, projectId));
   const [selected, setSelected] = useState<RuleSet | null>(read);
   const [unsaved, setUnsaved] = useState(false);
+  const [jurisdiction, setJurisdiction] = useState<"AU" | "NZ">("AU");
   useEffect(() => { setSelected(read()); setUnsaved(false); }, [projectId]);
   const choose = (value: string) => {
     const next = RULE_SETS.find((r) => key(r) === value) ?? null;
@@ -32,6 +33,22 @@ export function InformationRequirementsPanel({ projectId, design }: { projectId:
           {RULE_SETS.map((r) => <option key={key(r)} value={key(r)}>{ruleSetLabel(r)}</option>)}
         </select>
       </label>
+      <label style={{ marginTop: "0.5rem" }}>
+        Jurisdiction reference
+        <select
+          aria-label="Information requirements jurisdiction reference"
+          value={jurisdiction}
+          onChange={(e) => setJurisdiction(e.target.value === "NZ" ? "NZ" : "AU")}
+        >
+          <option value="AU">Australia (NCC 2022 / AS ISO 19650)</option>
+          <option value="NZ">New Zealand (NZBC / NZS / BCA)</option>
+        </select>
+      </label>
+      <p className="information-requirements-source" data-ir-jurisdiction-aid={jurisdiction}>
+        {jurisdiction === "AU"
+          ? "Reference aid only (Australia) — built-in rule sets do not verify statutory compliance or replace project BIM protocols: NCC 2022 Vol 1 & Vol 2 (Amendment 1 May 2025 & Amendment 2, Australia), AS 1428.1:2021 (Australia), AS ISO 19650.1/.2:2019 (Australia). Authority pathway: Local Council / Registered Building Surveyor / Private Certifier."
+          : "Reference aid only (New Zealand) — built-in rule sets do not verify statutory compliance or replace project BIM protocols: NZBC Clauses D1, E2/AS1 (4th Edition July 2025), G4, G7 & H1 (New Zealand), NZS 4121:2001 (New Zealand), NZS 4223 (New Zealand). Authority pathway (New Zealand): Territorial Authority / Building Consent Authority (BCA) Building Consent & LBP Design AoP record."}
+      </p>
       {unsaved && <p role="alert">This browser did not save the choice, so it applies only until the page is reloaded.</p>}
       {!selected && <p>Choose the rule set this project must meet to check that the saved design carries every property it requires.</p>}
       {selected && result && <>

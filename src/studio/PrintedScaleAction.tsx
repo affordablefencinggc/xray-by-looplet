@@ -43,7 +43,7 @@ export function PrintedScaleAction({ part = "all" }: { part?: "all" | "apply" | 
   const sourceIdentity = { documentId: source.documentId, sha256: source.sha256 };
   if (s.currentCalibration.locked && s.currentCalibration.coordinateSpace === 'source-page-v1') {
     const candidate = s.currentCalibration.candidates.find(item => item.id === s.currentCalibration.selectedCandidateId);
-    if (candidate?.provenance.method !== 'printed PDF scale') return null;
+    if (candidate?.provenance.method !== 'printed PDF scale' && candidate?.provenance.method !== 'X-Ray engine verified scale') return null;
     if (part === "apply") return null;
     const drawing = s.pane === 'sketch';
     return <section className="integrity-notice printed-scale-ready" role="status">

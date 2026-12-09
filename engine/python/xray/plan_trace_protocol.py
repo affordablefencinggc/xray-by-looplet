@@ -20,6 +20,7 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
+from xray.opening_tags import extract_schedule_marks_from_pages, read_wall_schedule
 from xray.plan_trace import (FILL_LUMINANCE_MAX, MAX_SHAPES, MAX_WALLS, WALL_MAX_MM, WALL_MIN_MM, MIN_TILTED_WALL_RUNS, PlanTraceError, accept_straightened, angle_profile, build_scene,
                              build_scene_with_stroked_walls, stack_scenes, straighten_page, straightened_extraction, stroked_wall_runs, tilt_evidence, with_angled_walls)
 from xray.source_wireframe import MAX_BYTES, MAX_PAGES, MAX_PATHS, MAX_SEGMENTS, WireframeError, extract_pdf
@@ -434,7 +435,7 @@ def _pages_text(pages: list[int]) -> str:
     return f"Pages {', '.join(str(page) for page in pages[:-1])} and {pages[-1]}"
 
 
-def _extract_within_limits(pdf_path: Path, candidates: list[int], mode: str) -> tuple[dict, list[int]]:
+def _extract_within_limits(pdf_path: Path, candidates: list[int], mode: str, extra_schedule_marks=None) -> tuple[dict, list[int]]:
     """The extraction of the candidate sheets, and the sheets it was made of.
 
     The extractor holds a bounded number of drawing shapes in all. A set of heavy sheets can be over it: when the sheets were not asked for one by one (automatic mode), the most plan-like half
@@ -443,6 +444,8 @@ def _extract_within_limits(pdf_path: Path, candidates: list[int], mode: str) -> 
     attempt = list(candidates)
     while True:
         try:
+            if extra_schedule_marks:
+                return extract_pdf(str(pdf_path), attempt, extra_schedule_marks=extra_schedule_marks), attempt
             return extract_pdf(str(pdf_path), attempt), attempt
         except WireframeError as error:
             if "limit" not in str(error) and "exceeded" not in str(error):
@@ -545,10 +548,21 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
             mode = "automatic"
 
         roof_spec = _roof_spec(texts, pdf_path)
+        extra_schedule_marks = extract_schedule_marks_from_pages(texts)
+        doc_wall_schedule = None
+        for page_num, page_txt in sorted(texts.items()):
+            found_ws = read_wall_schedule(page_txt, page=page_num)
+            if found_ws is not None:
+                doc_wall_schedule = found_ws
+                break
 
         started = time.monotonic()
         with redirect_stdout(sys.stderr):
-            extracted, candidates = _extract_within_limits(pdf_path, candidates, mode)
+            extracted, candidates = _extract_within_limits(pdf_path, candidates, mode, extra_schedule_marks=extra_schedule_marks or None)
+            if doc_wall_schedule is not None:
+                for p_rec in extracted.get("pages") or []:
+                    if "wallSchedule" not in p_rec:
+                        p_rec["wallSchedule"] = doc_wall_schedule
             scenes: list[tuple[int, int, dict]] = []
             failures = 0
             checked = 0

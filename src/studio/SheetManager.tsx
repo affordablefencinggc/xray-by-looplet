@@ -29,10 +29,12 @@ export function SheetManager() {
       const list = await suggestNamesFromPdf(planBinary.bytes, undefined, setMessage);
       setSuggestions(Object.fromEntries(list.map((entry, index) => [index, entry])));
       const found = list.filter(entry => entry.state === "suggested").length;
+      const distinct = new Set(list.filter((entry): entry is Extract<SheetSuggestion, { state: "suggested" }> => entry.state === "suggested").map(entry => entry.text.trim().toLowerCase())).size;
+      const repeatWarning = found > 0 && distinct < found ? ` (${distinct} distinct; review repeated titles before accepting)` : found > 0 ? ` (${distinct} distinct)` : "";
       const byOcr = list.filter(entry => entry.state === "suggested" && entry.basis === "OCR").length;
       const unread = list.filter(entry => entry.state === "none" && entry.reason === "no text found on this page").length;
-      setMessage(byOcr === 0 && unread === 0 ? `${found} of ${list.length} pages have a suggested name from their printed text. Nothing was renamed.`
-        : `${found} of ${list.length} pages have a suggested name: ${found - byOcr} from their printed text, ${byOcr} read by OCR from a scanned page image.${unread ? ` ${unread} more ${unread === 1 ? "page has" : "pages have"} no text and ${unread === 1 ? "was" : "were"} not read by OCR (at most 20 pages are read at a time).` : ""} Nothing was renamed.`);
+      setMessage(byOcr === 0 && unread === 0 ? `${found} of ${list.length} pages have a suggested name${repeatWarning} from their printed text. Nothing was renamed.`
+        : `${found} of ${list.length} pages have a suggested name${repeatWarning}: ${found - byOcr} from their printed text, ${byOcr} read by OCR from a scanned page image.${unread ? ` ${unread} more ${unread === 1 ? "page has" : "pages have"} no text and ${unread === 1 ? "was" : "were"} not read by OCR (at most 20 pages are read at a time).` : ""} Nothing was renamed.`);
     } catch (failure) { setError(failure instanceof Error ? failure.message : "Suggestions could not be read from this drawing."); }
     finally { setSuggesting(false); }
   }

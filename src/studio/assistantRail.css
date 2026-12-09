@@ -39,8 +39,8 @@
     width: 100%;
     border-radius: 0;
     border-width: 0 0 0 1px;
-    border-color: var(--menu-edge, #45484c);
-    box-shadow: -3px 0 7px -4px #0005;
+    border-color: var(--assistant-line, #d4cbb8);
+    box-shadow: -3px 0 7px -4px rgb(28 24 18 / 22%);
     animation: none;
   }
   :root[data-assistant-rail="true"] .live-assistant.is-open .live-assistant-launcher {
@@ -80,7 +80,7 @@
   justify-content: center;
   border: 0;
   background: transparent;
-  color: var(--assistant-ink, #28303a);
+  color: var(--assistant-ink, #1c1812);
   cursor: pointer;
   touch-action: none;
 }
@@ -89,8 +89,8 @@
   position: absolute;
   inset: 1px;
   border-radius: 5px;
-  background: linear-gradient(180deg, var(--assistant-paper, #fff), var(--assistant-bg, #e2e6eb));
-  box-shadow: 0 0 0 1px var(--assistant-edge, #a7afb8), 0 2px 5px #14203624;
+  background: linear-gradient(180deg, var(--assistant-paper, #faf8f3), var(--assistant-bg, #ebe4d4));
+  box-shadow: 0 0 0 1px var(--assistant-edge, #aea493), 0 2px 5px rgb(28 24 18 / 14%);
 }
 .rail-assistant-toggle svg {
   position: relative;
@@ -98,33 +98,33 @@
 }
 .rail-assistant-toggle:hover::before,
 .rail-assistant-toggle:focus-visible::before {
-  background: var(--assistant-soft, #edf0f4);
-  box-shadow: 0 0 0 2px var(--assistant-edge, #a7afb8), 0 2px 5px #14203624;
+  background: var(--assistant-soft, #f3ece0);
+  box-shadow: 0 0 0 2px var(--assistant-edge, #aea493), 0 2px 5px rgb(28 24 18 / 14%);
 }
 .rail-assistant-toggle[aria-expanded="true"] {
-  color: var(--color-paper, #fff);
+  color: var(--color-on-navy, #faf8f3);
 }
 .rail-assistant-toggle[aria-expanded="true"]::before {
-  background: var(--assistant-ink, #28303a);
-  box-shadow: 0 0 0 1px var(--assistant-edge, #a7afb8), 0 2px 6px #0004;
+  background: var(--assistant-ink, #1c1812);
+  box-shadow: 0 0 0 1px var(--assistant-edge, #aea493), 0 2px 6px rgb(28 24 18 / 25%);
 }
 /* Both right-rail controls share the assistant palette and the actual column seam. */
 .workspace-rails .rail-controls-right .rail-toggle {
-  color: var(--assistant-ink, #28303a);
+  color: var(--assistant-ink, #1c1812);
   width: 20px;
   height: 24px;
 }
 .workspace-rails .rail-controls-right .rail-toggle::before {
   inset: 1px;
   border-radius: 4px;
-  background: linear-gradient(180deg, var(--assistant-paper, #fff), var(--assistant-bg, #e2e6eb));
-  border-color: var(--assistant-edge, #a7afb8);
-  box-shadow: 0 2px 5px #14203624;
+  background: linear-gradient(180deg, var(--assistant-paper, #faf8f3), var(--assistant-bg, #ebe4d4));
+  border-color: var(--assistant-edge, #aea493);
+  box-shadow: 0 2px 5px rgb(28 24 18 / 14%);
 }
 .workspace-rails .rail-controls-right .rail-toggle:hover::before,
 .workspace-rails .rail-controls-right .rail-toggle:focus-visible::before {
-  background: var(--assistant-soft, #edf0f4);
-  box-shadow: 0 0 0 2px var(--assistant-edge, #a7afb8), 0 2px 5px #14203624;
+  background: var(--assistant-soft, #f3ece0);
+  box-shadow: 0 0 0 2px var(--assistant-edge, #aea493), 0 2px 5px rgb(28 24 18 / 14%);
 }
 @media (min-width: 941px) {
   .workspace-rails[data-right-collapsed="false"] .rail-assistant-toggle {
@@ -173,5 +173,5 @@
   height: 100%;
   width: 1px;
   border-radius: 0;
-  background: #000;
+  background: var(--color-ink, #1c1812);
 }

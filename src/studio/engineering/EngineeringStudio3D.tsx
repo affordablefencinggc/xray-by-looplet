@@ -1,4 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  DEMO_TOUR_ACTION_EVENT,
+  dispatchOpenTakeoffPack,
+  type DemoTourAction,
+} from "../demo/engineerDemoMode";
 import { Roof3DViewport, type RoofBattenType } from "../industries/roofing/Roof3DViewport";
 import { RoofAssemblyDetailSvg } from "../industries/roofing/RoofAssemblyDetailSvg";
 import {
@@ -38,11 +43,14 @@ import {
   buildCamPartToolpathScene,
   buildCivilRetainingWallScene,
   buildGeospatialTinScene,
+  buildHighRiseBuildingScene,
   buildRoadCorridorScene,
   buildStructuralFrame3DScene,
+  generateCamStepoverToolpathMoves,
   type LidarColorMode,
   type LidarPointReturn,
 } from "./engineeringScenes";
+import { HighRiseSectionSvg } from "./HighRiseSectionSvg";
 import { RetainingWallDetailSvg } from "./RetainingWallDetailSvg";
 import { RoadCorridorDetailSvg } from "./RoadCorridorDetailSvg";
 import { GeospatialProfileSvg } from "./GeospatialProfileSvg";
@@ -51,6 +59,7 @@ import { JevStandardsGateCard } from "./JevStandardsGateCard";
 import "./engineeringStudio.css";
 
 export type EngineeringDisciplineId =
+  | "highrise"
   | "roofs"
   | "structural"
   | "geospatial"
@@ -60,6 +69,7 @@ export type EngineeringDisciplineId =
   | "commercial";
 
 const DISCIPLINES: ReadonlyArray<{ id: EngineeringDisciplineId; label: string }> = [
+  { id: "highrise", label: "High-Rise 3D Cutaway" },
   { id: "roofs", label: "Roofs 3D & Framing" },
   { id: "structural", label: "Structural 3D & P-Delta" },
   { id: "geospatial", label: "Geospatial TIN + LiDAR 3D" },
@@ -209,12 +219,189 @@ function parseAsciiLidarPoints(raw: string): LidarPointReturn[] {
   return out;
 }
 
+const FLAGSHIP_BUILDINGS: ReadonlyArray<{ id: string; label: string; meta: string }> = [
+  { id: "crown-wharf", label: "Crown Wharf A4 Tower", meta: "28 Storeys · 2,188 ARUP meshes" },
+  { id: "caroline", label: "Caroline's Farmhouse", meta: "2 Storeys · Wireframe + A2.1" },
+  { id: "ruffles", label: "Ruffles Sample Residence", meta: "AU House · Solar + 24 PDF sheets" },
+];
+
+function StageSplitDivider({
+  height,
+  onChange,
+}: {
+  height: number;
+  onChange: (next: number) => void;
+}) {
+  const dragRef = useRef<{ startY: number; startH: number } | null>(null);
+  const clamp = (v: number) => Math.max(240, Math.min(760, Math.round(v)));
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    dragRef.current = { startY: e.clientY, startH: height };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current) return;
+    onChange(clamp(dragRef.current.startH + (e.clientY - dragRef.current.startY)));
+  };
+  const onPointerEnd = (e: ReactPointerEvent<HTMLDivElement>) => {
+    dragRef.current = null;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
+
+  return (
+    <div
+      role="separator"
+      tabIndex={0}
+      aria-orientation="horizontal"
+      aria-label="Resize 3D viewport and 2D CAD drawing split"
+      aria-valuemin={240}
+      aria-valuemax={760}
+      aria-valuenow={height}
+      data-engineering-split-divider="true"
+      className="engineering-split-divider"
+      title="Drag up or down to resize 3D viewport & 2D drawing · double-click resets"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerEnd}
+      onPointerCancel={onPointerEnd}
+      onDoubleClick={() => onChange(440)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          onChange(clamp(height - 24));
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          onChange(clamp(height + 24));
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          onChange(440);
+        }
+      }}
+    >
+      <span className="engineering-split-grip" />
+    </div>
+  );
+}
+
+interface LiveTakeoffRow {
+  item: string;
+  quantity: string;
+  unit: string;
+  formula: string;
+  standard: string;
+}
+
+function LiveDisciplineTakeoffCard({
+  title,
+  rows,
+  jurisdiction,
+}: {
+  title: string;
+  rows: readonly LiveTakeoffRow[];
+  jurisdiction: "AU" | "NZ";
+}) {
+  return (
+    <section
+      className="engineering-takeoff-card"
+      data-engineering-live-takeoff="true"
+      aria-label={title}
+    >
+      <div className="engineering-takeoff-card-head">
+        <div>
+          <div style={{ fontSize: "10px", letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-muted, #6b6256)", fontWeight: 700 }}>
+            Live Calculated Quantity Takeoff ({jurisdiction})
+          </div>
+          <strong>{title}</strong>
+        </div>
+        <button
+          type="button"
+          className="pill"
+          style={{ fontSize: "11px", padding: "4px 10px" }}
+          onClick={() => dispatchOpenTakeoffPack(jurisdiction)}
+        >
+          All Takeoffs &amp; CSV ↗
+        </button>
+      </div>
+      <div className="engineer-takeoff-table-wrap">
+        <table className="engineer-takeoff-table">
+          <thead>
+            <tr>
+              <th>Takeoff Element / Calculation</th>
+              <th className="num">Quantity</th>
+              <th>Unit</th>
+              <th>Formula / Basis</th>
+              <th>Standard (Ref. Aid)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.item}>
+                <td className="strong">{row.item}</td>
+                <td className="num mono strong">{row.quantity}</td>
+                <td className="mono">{row.unit}</td>
+                <td className="muted">{row.formula}</td>
+                <td className="std">{row.standard}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 export function EngineeringStudio3D({
   initialDiscipline = "roofs",
+  initialJurisdiction = "AU",
+  initialCommercialSub = "J",
 }: {
   initialDiscipline?: EngineeringDisciplineId;
+  initialJurisdiction?: "AU" | "NZ";
+  initialCommercialSub?: "J" | "W" | "O";
 }) {
   const [discipline, setDiscipline] = useState<EngineeringDisciplineId>(initialDiscipline);
+  const [jurisdiction, setJurisdiction] = useState<"AU" | "NZ">(initialJurisdiction);
+  const [stage3dHeight, setStage3dHeight] = useState<number>(440);
+  const isNz = jurisdiction === "NZ";
+
+  // --- HIGH-RISE BUILDING 3D CUTAWAY state ---
+  const [hrStoreys, setHrStoreys] = useState<number>(10);
+  const [hrSliceLevel, setHrSliceLevel] = useState<number>(10);
+  const [hrFloorH, setHrFloorH] = useState<number>(3.5);
+  const [hrCutawayPct, setHrCutawayPct] = useState<number>(55);
+  const [hrSpandrelMm, setHrSpandrelMm] = useState<number>(950);
+  const [hrHasSprinklers, setHrHasSprinklers] = useState<boolean>(true);
+  const [hrHasDualStairs, setHrHasDualStairs] = useState<boolean>(true);
+  const [hrShowMep, setHrShowMep] = useState<boolean>(true);
+  const [hrShowFacade, setHrShowFacade] = useState<boolean>(true);
+
+  const highRiseMetrics = useMemo(() => {
+    const lobbyH = hrFloorH + 1.0;
+    const effectiveHeightM = lobbyH + Math.max(0, hrStoreys - 2) * hrFloorH;
+    const totalHeightM = lobbyH + Math.max(0, hrStoreys - 1) * hrFloorH + 3.4;
+    const floorPlateM2 = 22.5 * 18.0; // 405 m2/floor
+    const gfaM2 = Math.round(hrStoreys * floorPlateM2);
+    const slabConc = (hrStoreys + 1) * floorPlateM2 * 0.24;
+    const colConc = hrStoreys * 14 * 0.45 * 0.45 * hrFloorH;
+    const coreConc = (hrStoreys + 1) * (2 * (6.2 + 4.6)) * 0.28 * hrFloorH;
+    const basementConc = 24.9 * 20.4 * 0.45 + 90 * 3.4 * 0.35;
+    const concreteVolM3 = slabConc + colConc + coreConc + basementConc;
+    const rebarTonnes = (concreteVolM3 * 135) / 1000;
+    const slenderness = totalHeightM / 18.0;
+    const driftDenominator = Math.max(320, Math.round(860 - slenderness * 115));
+    return {
+      effectiveHeightM,
+      totalHeightM,
+      floorPlateM2,
+      gfaM2,
+      concreteVolM3,
+      rebarTonnes,
+      driftDenominator,
+    };
+  }, [hrStoreys, hrFloorH]);
 
   // --- ROOFS 3D state ---
   const [roofPreset, setRoofPreset] = useState<"unequal-valley" | "standard-hip" | "pyramid-hip">("unequal-valley");
@@ -271,9 +458,11 @@ export function EngineeringStudio3D({
         axialLoadKn: structP,
         heightM: structL,
         flexuralRigidityKnM2: structEI,
-        sourceReference: "AS 4100 Portal Frame Column Sheet S-04",
+        sourceReference: isNz
+          ? "NZS 3404 / NZBC B1 Portal Frame Column Sheet S-04"
+          : "AS 4100 Portal Frame Column Sheet S-04",
       }),
-    [structH, structP, structL, structEI]
+    [structH, structP, structL, structEI, isNz]
   );
 
   // --- GEOSPATIAL TIN + 3D LiDAR state ---
@@ -306,8 +495,10 @@ export function EngineeringStudio3D({
         scale: 1.0,
         rotationArcSec: 0,
         geoidUndulationM: 41.25,
-        sourceCrs: "GDA2020 / MGA Zone 56 (Australia, 2020)",
-        targetCrs: "Local Site Grid + AHD",
+        sourceCrs: isNz
+          ? "NZGD2000 / NZTM2000 (New Zealand, 2000)"
+          : "GDA2020 / MGA Zone 56 (Australia, 2020)",
+        targetCrs: isNz ? "Local Site Grid + NZVD2016" : "Local Site Grid + AHD",
         toleranceM: 0.02,
       },
       { expectedE: 500101.0, expectedN: 6958199.5, expectedAHD: 14.82 }
@@ -330,7 +521,7 @@ export function EngineeringStudio3D({
       else classCounts.ground += 1;
     }
     return { ...raw, constrained, contours, datumCheck, lidarPoints, lidarIndex, classCounts };
-  }, [reliefScale, contourInterval, customLidarPoints]);
+  }, [reliefScale, contourInterval, customLidarPoints, isNz]);
 
   // --- CIVIL RETAINING WALL 3D state ---
   const [wallBaseRl, setWallBaseRl] = useState(10.0);
@@ -359,10 +550,10 @@ export function EngineeringStudio3D({
         clearWidthMm: 1200,
         landingLengthMm: 1500,
       },
-      "AS-1428.1-2021-AU"
+      isNz ? "NZS-4121-2001-NZ" : "AS-1428.1-2021-AU"
     );
     return { quantities, rampCheck };
-  }, [wallBaseRl, wallTopRl, wallLengthM]);
+  }, [wallBaseRl, wallTopRl, wallLengthM, isNz]);
 
   // --- INFRASTRUCTURE ROAD CORRIDOR 3D state ---
   const [corridorMidDepth, setCorridorMidDepth] = useState(-1.4);
@@ -395,6 +586,7 @@ export function EngineeringStudio3D({
   const [camHoleDia, setCamHoleDia] = useState(32);
   const [camFilletR, setCamFilletR] = useState(14);
   const [camThickness, setCamThickness] = useState(12);
+  const [camStepoverPct, setCamStepoverPct] = useState(50);
 
   const camData = useMemo(() => {
     const plate = regenerateParametricPlate({
@@ -405,97 +597,471 @@ export function EngineeringStudio3D({
       edgeMarginMm: 15,
       filletRadiusMm: camFilletR,
     });
-    const moves: CamMoveInput[] = [
-      { type: "rapid", x: 16, y: 16, z: 25 },
-      { type: "feed", x: 16, y: 16, z: -4, feedMmMin: 650 },
-      { type: "feed", x: 184, y: 16, z: -4 },
-      { type: "feed", x: 184, y: 84, z: -4 },
-      { type: "feed", x: 16, y: 84, z: -4 },
-      { type: "feed", x: 16, y: 16, z: -4 },
-      { type: "rapid", x: 16, y: 16, z: 25 },
-      { type: "rapid", x: 100, y: 50, z: 25 },
-      { type: "feed", x: 100, y: 50, z: -camThickness, feedMmMin: 320 },
-      { type: "rapid", x: 100, y: 50, z: 25 },
-    ];
+    const toolpath = generateCamStepoverToolpathMoves({
+      lengthMm: 200,
+      widthMm: 100,
+      thicknessMm: camThickness,
+      holeDiameterMm: camHoleDia,
+      stepoverPct: camStepoverPct,
+    });
     const postCfg = {
       machineId: "HAAS-VF2-3AXIS",
       safeZMm: 25,
       maxFeedMmMin: 2400,
       stockBounds: { minX: 0, minY: 0, maxX: 200, maxY: 100, minZ: -camThickness - 2 },
     };
-    const gcode = generateFanucGcode(moves, postCfg);
+    const gcode = generateFanucGcode(toolpath.moves, postCfg);
     const sim = simulateAndVerifyGcode(gcode, postCfg);
-    return { plate, moves, gcode, sim };
-  }, [camHoleDia, camFilletR, camThickness]);
+    return {
+      plate,
+      moves: toolpath.moves,
+      passInsetsMm: toolpath.passInsetsMm,
+      stepoverMm: toolpath.stepoverMm,
+      gcode,
+      sim,
+    };
+  }, [camHoleDia, camFilletR, camThickness, camStepoverPct]);
 
   // --- Commercial sub-tab ---
-  const [commercialSub, setCommercialSub] = useState<"J" | "W" | "O">("J");
+  const [commercialSub, setCommercialSub] = useState<"J" | "W" | "O">(initialCommercialSub);
+
+  // Interactive Engineer Demo Tour live controller
+  useEffect(() => {
+    const onTourAction = (ev: Event) => {
+      const detail = (ev as CustomEvent<DemoTourAction>).detail;
+      if (!detail || detail.type !== "engineering-control") return;
+      if (detail.jurisdiction) setJurisdiction(detail.jurisdiction);
+      if (detail.commercialSub) setCommercialSub(detail.commercialSub);
+      if (detail.highRiseStoreys !== undefined) {
+        const nextStoreys = Math.max(4, Math.min(24, detail.highRiseStoreys));
+        setHrStoreys(nextStoreys);
+        setHrSliceLevel(detail.highRiseSlice !== undefined ? Math.min(detail.highRiseSlice, nextStoreys) : nextStoreys);
+      } else if (detail.highRiseSlice !== undefined) {
+        setHrSliceLevel(detail.highRiseSlice);
+      }
+      if (detail.highRiseCutawayPct !== undefined) setHrCutawayPct(detail.highRiseCutawayPct);
+      if (detail.highRiseSprinklers !== undefined) setHrHasSprinklers(detail.highRiseSprinklers);
+      if (detail.style) {
+        setTimeout(() => {
+          const btn = document.querySelector<HTMLButtonElement>(
+            `[data-engineering-studio-3d="true"] [data-3d-style="${detail.style}"], [data-engineering-studio-3d="true"] [data-roof-3d-mode="${detail.style === "wireframe" ? "exploded" : detail.style}"]`,
+          );
+          btn?.click();
+        }, 90);
+      }
+      if (detail.scrollTo === "takeoff") {
+        setTimeout(() => {
+          document.querySelector('[data-engineering-live-takeoff="true"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 120);
+      } else if (detail.scrollTo === "standards") {
+        setTimeout(() => {
+          document.querySelector('[data-jev-law-gate="true"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 120);
+      } else if (detail.scrollTo === "stage") {
+        setTimeout(() => {
+          document.querySelector(".engineering-studio-main")?.scrollTo({ top: 0, behavior: "smooth" });
+        }, 80);
+      }
+    };
+    window.addEventListener(DEMO_TOUR_ACTION_EVENT, onTourAction);
+    return () => window.removeEventListener(DEMO_TOUR_ACTION_EVENT, onTourAction);
+  }, []);
 
   return (
-    <div className="engineering-studio-shell" data-engineering-studio-3d="true">
-      {/* Discipline Selector Bar */}
-      <div className="engineering-studio-tabs" role="tablist" aria-label="3D Engineering disciplines">
-        {DISCIPLINES.map((d) => (
-          <button
-            key={d.id}
-            type="button"
-            role="tab"
-            className="engineering-studio-tab"
-            aria-selected={discipline === d.id}
-            data-engineering-discipline={d.id}
-            onClick={() => setDiscipline(d.id)}
-          >
-            {d.label}
-          </button>
-        ))}
-      </div>
+    <div className="building-workspace engineering-studio-workspace" data-engineering-studio-3d="true">
+      {/* COLUMN 1: Native X-Ray Left Side Rail (auto-gets WorkspaceRails drag resizer & collapse chevron) */}
+      <aside className="building-left-nav engineering-left-rail" aria-label="Engineering 3D navigation">
+        <h2>
+          Jurisdiction <span>{jurisdiction}</span>
+        </h2>
+        <div
+          role="group"
+          aria-label="Jurisdiction selector"
+          data-engineering-jurisdiction-toggle="true"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: "4px",
+            background: "var(--color-card, #ffffff)",
+            border: "1px solid var(--color-line, #d4cbb8)",
+            borderRadius: "7px",
+            padding: "3px",
+          }}
+        >
+          {(
+            [
+              ["AU", "AU · NCC / AS"],
+              ["NZ", "NZ · NZBC / NZS"],
+            ] as const
+          ).map(([code, label]) => {
+            const active = jurisdiction === code;
+            return (
+              <button
+                key={code}
+                type="button"
+                data-jurisdiction-option={code}
+                aria-pressed={active}
+                onClick={() => setJurisdiction(code)}
+                style={{
+                  padding: "5px 6px",
+                  minHeight: "32px",
+                  borderRadius: "5px",
+                  border: "1px solid " + (active ? "var(--color-ink, #1c1812)" : "transparent"),
+                  background: active ? "var(--color-ink, #1c1812)" : "transparent",
+                  color: active ? "var(--color-context-surface, #faf8f3)" : "var(--color-ink, #1c1812)",
+                  fontSize: "11px",
+                  fontWeight: active ? 700 : 500,
+                  cursor: "pointer",
+                  justifyContent: "center",
+                }}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
+        <h2>
+          Engineering 3D <span>{DISCIPLINES.length}</span>
+        </h2>
+        <div className="engineering-studio-tabs" role="tablist" aria-label="3D Engineering disciplines">
+          {DISCIPLINES.map((d) => (
+            <button
+              key={d.id}
+              type="button"
+              role="tab"
+              className="engineering-studio-tab"
+              aria-selected={discipline === d.id}
+              data-engineering-discipline={d.id}
+              onClick={() => setDiscipline(d.id)}
+            >
+              {d.label}
+            </button>
+          ))}
+        </div>
+
+        <h2>
+          Flagship 3D Models <span>{FLAGSHIP_BUILDINGS.length}</span>
+        </h2>
+        <div className="engineering-flagship-list" style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
+          {FLAGSHIP_BUILDINGS.map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              className="engineering-flagship-btn"
+              data-open-flagship-building={b.id}
+              onClick={() => {
+                window.dispatchEvent(
+                  new CustomEvent("xray:open-source-building", { detail: { buildingId: b.id, jurisdiction } })
+                );
+              }}
+            >
+              <span>{b.label}</span>
+              <small>{b.meta}</small>
+            </button>
+          ))}
+        </div>
+      </aside>
+
+      {/* === 0. MULTI-STOREY HIGH-RISE BUILDING 3D CUTAWAY (Archicad / Revit Section-Box Parity) === */}
+      {discipline === "highrise" && (
+        <div className="engineering-studio-grid">
+          <div className="building-center-column engineering-studio-main">
+            <div className="engineering-stage-inner">
+              <EngineeringThreeViewport
+                dataTestId="highrise-3d"
+                title={
+                  isNz
+                    ? `3D Multi-Storey High-Rise Cutaway — ${hrStoreys} Storeys (NZBC B1 / C/AS2 / NZS 3101.1:2006)`
+                    : `3D Multi-Storey High-Rise Cutaway — ${hrStoreys} Storeys (NCC 2022 Vol 1 Type A / AS 3600:2018)`
+                }
+                subtitle={`Live Archicad-style corner cutaway (${hrCutawayPct}%) · Slice L${Math.min(hrSliceLevel, hrStoreys)}/${hrStoreys} · PT Slabs, RC Shear Core, Fire Stairs & MEP Risers`}
+                height={stage3dHeight}
+                initialStyle="solid"
+                sceneKey={`highrise-${hrStoreys}-${Math.min(hrSliceLevel, hrStoreys)}-${hrFloorH}-${hrCutawayPct}-${hrHasSprinklers}-${hrShowMep}-${hrShowFacade}`}
+                legend={[
+                  { color: "#d8d0c3", label: "PT Concrete Slabs & Columns" },
+                  { color: "#7b7265", label: "RC Shear Core (FRL 120/120/120)" },
+                  { color: "#a16207", label: "Fire-Isolated Stairs" },
+                  { color: "#c8724b", label: "Interior Fitout Partitions" },
+                  { color: "#0d9488", label: "HVAC Riser & Ducts" },
+                  { color: "#dc2626", label: "Fire Sprinkler Riser" },
+                  { color: "#8eb0be", label: "Glazed Curtain Wall" },
+                ]}
+                buildScene={(ctx) =>
+                  buildHighRiseBuildingScene(ctx, {
+                    storeys: hrStoreys,
+                    sliceLevel: Math.min(hrSliceLevel, hrStoreys),
+                    floorToFloorM: hrFloorH,
+                    cutawayPct: hrCutawayPct,
+                    hasSprinklers: hrHasSprinklers,
+                    showMepRisers: hrShowMep,
+                    showFacade: hrShowFacade,
+                  })
+                }
+              />
+              <StageSplitDivider height={stage3dHeight} onChange={setStage3dHeight} />
+              <div className="engineering-lower-stack">
+                <HighRiseSectionSvg
+                  storeys={hrStoreys}
+                  sliceLevel={Math.min(hrSliceLevel, hrStoreys)}
+                  floorToFloorM={hrFloorH}
+                  effectiveHeightM={highRiseMetrics.effectiveHeightM}
+                  totalHeightM={highRiseMetrics.totalHeightM}
+                  spandrelMm={hrSpandrelMm}
+                  hasSprinklers={hrHasSprinklers}
+                  hasDualFireStairs={hrHasDualStairs}
+                  gfaM2={highRiseMetrics.gfaM2}
+                  concreteVolM3={highRiseMetrics.concreteVolM3}
+                  driftDenominator={highRiseMetrics.driftDenominator}
+                  jurisdiction={jurisdiction}
+                />
+                <LiveDisciplineTakeoffCard
+                  title={`High-Rise Parametric Takeoff — ${hrStoreys} Storeys (${highRiseMetrics.effectiveHeightM.toFixed(1)} m Eff. Height)`}
+                  jurisdiction={jurisdiction}
+                  rows={[
+                    { item: "Gross Floor Area (GFA)", quantity: highRiseMetrics.gfaM2.toLocaleString(), unit: "m²", formula: `${hrStoreys} levels × ${highRiseMetrics.floorPlateM2} m² plate`, standard: isNz ? "NZBC C/AS2 (NZ)" : "NCC 2022 Vol 1 (AU)" },
+                    { item: "Total Structural RC Concrete", quantity: Math.round(highRiseMetrics.concreteVolM3).toLocaleString(), unit: "m³", formula: "PT slabs + 14 cols/floor + RC shear core + B1 raft", standard: isNz ? "NZS 3101.1:2006 (NZ)" : "AS 3600:2018 (AU)" },
+                    { item: "Reinforcing Steel & PT Strand", quantity: highRiseMetrics.rebarTonnes.toFixed(1), unit: "t", formula: `${Math.round(highRiseMetrics.concreteVolM3)} m³ × 135 kg/m³ seismic tower ratio`, standard: isNz ? "AS/NZS 4671:2019 (NZ)" : "AS/NZS 4671:2019 (AU)" },
+                    { item: "Curtain-Wall Glazing & Spandrels", quantity: Math.round(81 * hrStoreys * hrFloorH).toLocaleString(), unit: "m²", formula: `81 m perimeter × ${hrStoreys}F × ${hrFloorH.toFixed(1)} m (${hrSpandrelMm} mm spandrel)`, standard: isNz ? "NZBC C/AS2 & H1 (NZ)" : "NCC 2022 C2.6 (AU)" },
+                    { item: "Automatic Fire Sprinkler Heads", quantity: hrHasSprinklers ? Math.ceil(highRiseMetrics.gfaM2 / 12).toLocaleString() : "0 (HOLD)", unit: "no.", formula: "GFA ÷ 12.0 m² max OH1/OH2 head spacing", standard: isNz ? "NZS 4541:2020 (NZ)" : "AS 2118.1:2017 (AU)" },
+                    { item: "Preliminary Electrical Demand", quantity: ((highRiseMetrics.gfaM2 * 65) / 1000).toFixed(1), unit: "kVA", formula: `${highRiseMetrics.gfaM2.toLocaleString()} m² × 65 VA/m² commercial tower allowance`, standard: isNz ? "AS/NZS 3000:2018 (NZ)" : "AS/NZS 3000:2018 (AU)" },
+                  ]}
+                />
+                <JevStandardsGateCard
+                  jurisdiction={jurisdiction}
+                  auditInput={{
+                    discipline: "highrise",
+                    jurisdiction,
+                    storeys: hrStoreys,
+                    effectiveHeightM: highRiseMetrics.effectiveHeightM,
+                    hasSprinklers: hrHasSprinklers,
+                    hasDualFireStairs: hrHasDualStairs,
+                    spandrelMm: hrSpandrelMm,
+                    driftDenominator: highRiseMetrics.driftDenominator,
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <aside className="building-inspector engineering-studio-rail" aria-label="High-Rise 3D Cutaway controls">
+            <h3>{isNz ? "High-Rise 3D Parameters (NZBC)" : "High-Rise 3D Parameters (NCC Vol 1)"}</h3>
+
+            <div className="engineering-control-row">
+              <label>
+                <span>Storeys (Above Ground)</span>
+                <strong>{hrStoreys} levels</strong>
+              </label>
+              <input
+                type="range"
+                min={4}
+                max={24}
+                step={1}
+                value={hrStoreys}
+                onChange={(e) => {
+                  const next = Number(e.target.value);
+                  setHrStoreys(next);
+                  setHrSliceLevel((prev) => (prev === hrStoreys ? next : Math.min(prev, next)));
+                }}
+              />
+            </div>
+
+            <div className="engineering-control-row">
+              <label>
+                <span>3D Floor Slice (Section Box Z)</span>
+                <strong>L{Math.min(hrSliceLevel, hrStoreys)} / L{hrStoreys}</strong>
+              </label>
+              <input
+                type="range"
+                min={1}
+                max={hrStoreys}
+                step={1}
+                value={Math.min(hrSliceLevel, hrStoreys)}
+                onChange={(e) => setHrSliceLevel(Number(e.target.value))}
+              />
+            </div>
+
+            <div className="engineering-control-row">
+              <label>
+                <span>Corner Cutaway Opening</span>
+                <strong>{hrCutawayPct}%</strong>
+              </label>
+              <input
+                type="range"
+                min={0}
+                max={80}
+                step={5}
+                value={hrCutawayPct}
+                onChange={(e) => setHrCutawayPct(Number(e.target.value))}
+              />
+            </div>
+
+            <div className="engineering-control-row">
+              <label>
+                <span>Floor-to-Floor Height</span>
+                <strong>{hrFloorH.toFixed(1)} m</strong>
+              </label>
+              <input
+                type="range"
+                min={3.0}
+                max={4.2}
+                step={0.1}
+                value={hrFloorH}
+                onChange={(e) => setHrFloorH(Number(e.target.value))}
+              />
+            </div>
+
+            <div className="engineering-control-row">
+              <label>
+                <span>Curtain-Wall Spandrel Depth</span>
+                <strong>{hrSpandrelMm} mm</strong>
+              </label>
+              <input
+                type="range"
+                min={600}
+                max={1200}
+                step={50}
+                value={hrSpandrelMm}
+                onChange={(e) => setHrSpandrelMm(Number(e.target.value))}
+              />
+            </div>
+
+            <div style={{ display: "grid", gap: "6px", fontSize: "11.5px", color: "#3b352c" }}>
+              <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  data-toggle-highrise-sprinklers="true"
+                  checked={hrHasSprinklers}
+                  onChange={(e) => setHrHasSprinklers(e.target.checked)}
+                />
+                {isNz ? "NZS 4541:2020 Automatic Fire Sprinklers" : "AS 2118.1:2017 Automatic Fire Sprinklers"}
+              </label>
+              <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  data-toggle-highrise-stairs="true"
+                  checked={hrHasDualStairs}
+                  onChange={(e) => setHrHasDualStairs(e.target.checked)}
+                />
+                {isNz ? "Dual Fire-Separated Core Stairs (NZBC D1)" : "Dual Fire-Isolated Core Stairs (NCC D2.13)"}
+              </label>
+              <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={hrShowMep}
+                  onChange={(e) => setHrShowMep(e.target.checked)}
+                />
+                Show 3D MEP Risers &amp; Ceiling Ducts
+              </label>
+              <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={hrShowFacade}
+                  onChange={(e) => setHrShowFacade(e.target.checked)}
+                />
+                Show Glazed Curtain Wall &amp; Mullions
+              </label>
+            </div>
+
+            <div className="engineering-kpi-grid">
+              <div className="engineering-kpi">
+                <div className="engineering-kpi-label">Effective Height</div>
+                <div className="engineering-kpi-value">{highRiseMetrics.effectiveHeightM.toFixed(1)} m</div>
+                <div className="engineering-kpi-sub">Total {highRiseMetrics.totalHeightM.toFixed(1)} m</div>
+              </div>
+              <div className="engineering-kpi">
+                <div className="engineering-kpi-label">Gross Floor Area</div>
+                <div className="engineering-kpi-value">{highRiseMetrics.gfaM2.toLocaleString()} m²</div>
+                <div className="engineering-kpi-sub">{highRiseMetrics.floorPlateM2} m² / plate</div>
+              </div>
+              <div className="engineering-kpi">
+                <div className="engineering-kpi-label">RC Concrete Vol.</div>
+                <div className="engineering-kpi-value">{highRiseMetrics.concreteVolM3.toFixed(0)} m³</div>
+                <div className="engineering-kpi-sub">Rebar ~{highRiseMetrics.rebarTonnes.toFixed(0)} t</div>
+              </div>
+              <div className="engineering-kpi">
+                <div className="engineering-kpi-label">Lateral Drift</div>
+                <div className="engineering-kpi-value">H/{highRiseMetrics.driftDenominator}</div>
+                <div className="engineering-kpi-sub">{isNz ? "NZS 1170.5 (NZ)" : "AS 1170.4 (AU)"}</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
 
       {/* === 1. ROOFS 3D & FRAMING === */}
       {discipline === "roofs" && (
         <div className="engineering-studio-grid">
-          <div className="engineering-studio-main">
-            <Roof3DViewport
-              takeoff={roofTakeoff}
-              selectedFaceId={selectedRoofFace}
-              onSelectFace={setSelectedRoofFace}
-              height={460}
-              initialMode="framing"
-              battenType={roofBattenType}
-              battenSpacingMm={roofBattenSpacingMm}
-              eavesOverhangMm={roofEavesOverhangMm}
-              showSpeedbrace={roofShowSpeedbrace}
-              onBattenTypeChange={setRoofBattenType}
-              onBattenSpacingChange={setRoofBattenSpacingMm}
-              onEavesOverhangChange={setRoofEavesOverhangMm}
-              onSpeedbraceChange={setRoofShowSpeedbrace}
-              title="3D Timber Framing + BlueScope Topspan 40 Battens & AS 4440 Diagonal Speedbrace"
-            />
-            <RoofAssemblyDetailSvg
-              pitchDegrees={roofMainPitch}
-              battenSchedule={roofBattenSchedule}
-              trueSlopeAreaM2={roofTakeoff.trueSlopeAreaM2}
-              eavesOverhangMm={roofEavesOverhangMm}
-            />
-            <JevStandardsGateCard
-              auditInput={{
-                discipline: "roofs",
-                battenProfile: roofBattenType,
-                battenSpacingMm: roofBattenSpacingMm,
-                eavesOverhangMm: roofEavesOverhangMm,
-                pitchDeg: roofMainPitch,
-                hasTopRidgeBatten: true,
-                hasDiagonalSpeedbrace: roofShowSpeedbrace,
-                speedbraceAngleDeg: roofBracingSchedule.speedbraceAngleDeg,
-                hasCycloneStrapReturnToStud: true,
-                birdsmouthNotchPct: 31,
-                crestScrewLengthMm: 50,
-                hasAnticonBlanket: true,
-                hasValley: roofTakeoff.valleyLinealM > 0,
-              }}
-            />
+          <div className="building-center-column engineering-studio-main">
+            <div className="engineering-stage-inner">
+              <Roof3DViewport
+                takeoff={roofTakeoff}
+                selectedFaceId={selectedRoofFace}
+                onSelectFace={setSelectedRoofFace}
+                height={stage3dHeight}
+                initialMode="framing"
+                battenType={roofBattenType}
+                battenSpacingMm={roofBattenSpacingMm}
+                eavesOverhangMm={roofEavesOverhangMm}
+                showSpeedbrace={roofShowSpeedbrace}
+                onBattenTypeChange={setRoofBattenType}
+                onBattenSpacingChange={setRoofBattenSpacingMm}
+                onEavesOverhangChange={setRoofEavesOverhangMm}
+                onSpeedbraceChange={setRoofShowSpeedbrace}
+                jurisdiction={jurisdiction}
+                title={
+                  isNz
+                    ? "3D Timber Framing + Steel Top-Hat Battens & NZS 3604 Diagonal Bracing"
+                    : "3D Timber Framing + BlueScope Topspan 40 Battens & AS 4440 Diagonal Speedbrace"
+                }
+              />
+              <StageSplitDivider height={stage3dHeight} onChange={setStage3dHeight} />
+              <div className="engineering-lower-stack">
+                <RoofAssemblyDetailSvg
+                  pitchDegrees={roofMainPitch}
+                  battenSchedule={roofBattenSchedule}
+                  trueSlopeAreaM2={roofTakeoff.trueSlopeAreaM2}
+                  eavesOverhangMm={roofEavesOverhangMm}
+                  jurisdiction={jurisdiction}
+                />
+                <LiveDisciplineTakeoffCard
+                  title={`Roofing & Framing Takeoff — ${roofMainPitch.toFixed(1)}° Pitch (${roofEavesOverhangMm} mm Eaves)`}
+                  jurisdiction={jurisdiction}
+                  rows={[
+                    { item: "True Sloped Roof Cladding Area", quantity: roofTakeoff.trueSlopeAreaM2.toFixed(1), unit: "m²", formula: `Plan ${roofTakeoff.projectedAreaM2.toFixed(1)} m² adjusted for ${roofMainPitch.toFixed(1)}°/${roofWingPitch.toFixed(1)}° pitch`, standard: isNz ? "NZBC E2/AS1 (NZ)" : "AS 1562.1:2018 (AU)" },
+                    { item: "Roof Battens (Topspan 40 / Timber)", quantity: roofBattenSchedule.orderLinealM.toFixed(1), unit: "lm", formula: `${roofBattenSpacingMm} mm max batten centres + top ridge batten`, standard: isNz ? "NZS 3604:2011 (NZ)" : "AS 1684.2:2021 (AU)" },
+                    { item: "Corrugated Sheets (762 mm cover)", quantity: String(Math.ceil((roofTakeoff.trueSlopeAreaM2 * 1.08) / 3.8)), unit: "sheets", formula: "True slope area + 8% lap/offcut allowance ÷ 3.8 m²/sheet", standard: isNz ? "MRM COP 2024 (NZ)" : "AS 1562.1:2018 (AU)" },
+                    { item: "Ridge, Hip, Valley & Eaves Lineal", quantity: (roofTakeoff.ridgeLinealM + roofTakeoff.hipLinealM + roofTakeoff.valleyLinealM + roofTakeoff.eavesLinealM).toFixed(1), unit: "lm", formula: `Ridge ${roofTakeoff.ridgeLinealM.toFixed(1)} · Hip ${roofTakeoff.hipLinealM.toFixed(1)} · Valley ${roofTakeoff.valleyLinealM.toFixed(1)} · Eaves ${roofTakeoff.eavesLinealM.toFixed(1)} m`, standard: isNz ? "MRM COP 2024 (NZ)" : "AS/NZS 3500.3 (AU)" },
+                    { item: "Class 4 Crest Screws & Speedbrace", quantity: Math.ceil(roofTakeoff.trueSlopeAreaM2 * 6).toLocaleString(), unit: "screws", formula: `6 crest screws/m² (50 mm over Anticon) · ${roofBracingSchedule.speedbraceAngleDeg}° brace`, standard: isNz ? "NZS 3604:2011 (NZ)" : "AS 4440:2004 (AU)" },
+                  ]}
+                />
+                <JevStandardsGateCard
+                  jurisdiction={jurisdiction}
+                  auditInput={{
+                    discipline: "roofs",
+                    jurisdiction,
+                    battenProfile: roofBattenType,
+                    battenSpacingMm: roofBattenSpacingMm,
+                    eavesOverhangMm: roofEavesOverhangMm,
+                    pitchDeg: roofMainPitch,
+                    hasTopRidgeBatten: true,
+                    hasDiagonalSpeedbrace: roofShowSpeedbrace,
+                    speedbraceAngleDeg: roofBracingSchedule.speedbraceAngleDeg,
+                    hasCycloneStrapReturnToStud: true,
+                    birdsmouthNotchPct: 31,
+                    crestScrewLengthMm: 50,
+                    hasAnticonBlanket: true,
+                    hasValley: roofTakeoff.valleyLinealM > 0,
+                  }}
+                />
+              </div>
+            </div>
           </div>
-          <aside className="engineering-studio-rail">
-            <h3 style={{ margin: 0, fontSize: "15px" }}>Australian Roof Framing Parameters</h3>
+          <aside className="building-inspector engineering-studio-rail">
+            <h3 style={{ margin: 0, fontSize: "15px" }}>
+              {isNz ? "New Zealand Roof Framing Parameters (NZS 3604)" : "Australian Roof Framing Parameters"}
+            </h3>
             <div className="engineering-control-row">
               <label htmlFor="eng-roof-preset">Roof Assembly</label>
               <select
@@ -509,7 +1075,9 @@ export function EngineeringStudio3D({
               </select>
             </div>
             <div className="engineering-control-row">
-              <label htmlFor="eng-roof-batten">Roof Sheet Battens (AU Default)</label>
+              <label htmlFor="eng-roof-batten">
+                {isNz ? "Roof Sheet Battens (NZS 3604 / MRM)" : "Roof Sheet Battens (AU Default)"}
+              </label>
               <select
                 id="eng-roof-batten"
                 value={roofBattenType}
@@ -610,19 +1178,19 @@ export function EngineeringStudio3D({
                 <div className="engineering-kpi-sub">{roofBattenSchedule.battenToRafterScrewCode}</div>
               </div>
               <div className="engineering-kpi">
-                <div className="engineering-kpi-label">AS 4440 Speedbrace</div>
+                <div className="engineering-kpi-label">{isNz ? "NZS 3604 Bracing" : "AS 4440 Speedbrace"}</div>
                 <div className="engineering-kpi-value">{roofBracingSchedule.speedbraceLinealM.toFixed(0)} lm</div>
                 <div className="engineering-kpi-sub">{roofBracingSchedule.speedbraceCoils30m} × 30m @ {roofBracingSchedule.speedbraceAngleDeg}°</div>
               </div>
               <div className="engineering-kpi">
-                <div className="engineering-kpi-label">Cyclone Straps</div>
+                <div className="engineering-kpi-label">{isNz ? "Hold-Down Straps" : "Cyclone Straps"}</div>
                 <div className="engineering-kpi-value">{roofBracingSchedule.cycloneStrapCount}</div>
                 <div className="engineering-kpi-sub">Wrap &amp; stud return</div>
               </div>
             </div>
 
             {roofPreset === "unequal-valley" && (
-              <p style={{ margin: 0, fontSize: "12px", color: "var(--color-muted, #475569)", lineHeight: 1.45 }}>
+              <p style={{ margin: 0, fontSize: "12px", color: "var(--color-muted, #6b6256)", lineHeight: 1.45 }}>
                 <strong>Asymmetrical valley geometry:</strong> plan sweep{" "}
                 <b>{valleyAnalytics.planIntersectionAngle1Deg.toFixed(1)}°</b>, valley pitch{" "}
                 <b>{valleyAnalytics.valleyPitchDeg.toFixed(1)}°</b>, slope factor{" "}
@@ -636,50 +1204,67 @@ export function EngineeringStudio3D({
       {/* === 2. STRUCTURAL 3D STEEL FRAME & P-DELTA === */}
       {discipline === "structural" && (
         <div className="engineering-studio-grid">
-          <div className="engineering-studio-main">
-            {frameResult.ok ? (
-              <>
-                <EngineeringThreeViewport
-                  dataTestId="structural-3d"
-                  title="3D Structural Steel Column (310UB40) — Live P-Delta Deflection & Bending Moment Ribbon"
-                  subtitle="Exact Euler-Bernoulli deflected shape vs undeformed wireframe ghost + 3D M₂(x) moment envelope"
-                  height={440}
-                  initialStyle="solid"
-                  sceneKey={`struct-${structH}-${structP}-${structL}-${structEI}`}
-                  legend={[
-                    { color: "#0284c7", label: "Deflected 310UB40 I-Beam" },
-                    { color: "#64748b", label: "Undeformed Wireframe" },
-                    { color: "#f59e0b", label: "3D Bending Moment M₂(x)" },
-                    { color: "#06b6d4", label: "Lateral Load H" },
-                    { color: "#f43f5e", label: "Axial Load P" },
-                  ]}
-                  buildScene={(ctx) =>
-                    buildStructuralFrame3DScene(ctx, {
-                      result: frameResult,
-                      heightM: structL,
-                      axialLoadKn: structP,
-                    })
-                  }
-                />
-                <FrameDiagrams result={frameResult} heightM={structL} axialLoadKn={structP} />
-                <JevStandardsGateCard
-                  auditInput={{
-                    discipline: "structural",
-                    axialLoadKn: structP,
-                    eulerCriticalLoadKn: frameResult.eulerCriticalLoadKn,
-                    amplificationFactorB2: frameResult.amplificationFactor,
-                    swayMm: frameResult.secondOrderDisplacementMm,
-                    columnHeightM: structL,
-                  }}
-                />
-              </>
-            ) : (
-              <div role="alert" style={{ padding: "16px", borderRadius: "10px", background: "#fef2f2", color: "#991b1b", border: "1px solid #fecaca" }}>
-                <strong>Buckling / Instability Limit Reached:</strong> {frameResult.error}
-              </div>
-            )}
+          <div className="building-center-column engineering-studio-main">
+            <div className="engineering-stage-inner">
+              {frameResult.ok ? (
+                <>
+                  <EngineeringThreeViewport
+                    dataTestId="structural-3d"
+                    title="3D Structural Steel Column (310UB40) — Live P-Delta Deflection & Bending Moment Ribbon"
+                    subtitle="Exact Euler-Bernoulli deflected shape vs undeformed wireframe ghost + 3D M₂(x) moment envelope"
+                    height={stage3dHeight}
+                    initialStyle="solid"
+                    sceneKey={`struct-${structH}-${structP}-${structL}-${structEI}`}
+                    legend={[
+                      { color: "#0284c7", label: "Deflected 310UB40 I-Beam" },
+                      { color: "#6b6256", label: "Undeformed Wireframe" },
+                      { color: "#f59e0b", label: "3D Bending Moment M₂(x)" },
+                      { color: "#06b6d4", label: "Lateral Load H" },
+                      { color: "#f43f5e", label: "Axial Load P" },
+                    ]}
+                    buildScene={(ctx) =>
+                      buildStructuralFrame3DScene(ctx, {
+                        result: frameResult,
+                        heightM: structL,
+                        axialLoadKn: structP,
+                      })
+                    }
+                  />
+                  <StageSplitDivider height={stage3dHeight} onChange={setStage3dHeight} />
+                  <div className="engineering-lower-stack">
+                    <FrameDiagrams result={frameResult} heightM={structL} axialLoadKn={structP} />
+                    <LiveDisciplineTakeoffCard
+                      title={`Structural Portal Column & P-Delta Takeoff — 310UB40.4 (L = ${structL.toFixed(1)} m)`}
+                      jurisdiction={jurisdiction}
+                      rows={[
+                        { item: "Primary Steel Column Mass (310UB40.4)", quantity: (structL * 40.4).toFixed(1), unit: "kg", formula: `${structL.toFixed(1)} m height × 40.4 kg/m (Grade 300PLUS)`, standard: isNz ? "NZS 3404.1:1997 (NZ)" : "AS 4100:2020 (AU)" },
+                        { item: "2nd-Order Bending Moment (M₂)", quantity: frameResult.secondOrderMomentKnM.toFixed(1), unit: "kN·m", formula: `B₂ (${frameResult.amplificationFactor.toFixed(3)}) × M₁ (${frameResult.firstOrderMomentKnM.toFixed(1)} kN·m)`, standard: isNz ? "NZS 3404.1:1997 §4.4 (NZ)" : "AS 4100:2020 §4.4 (AU)" },
+                        { item: "Amplified Tip Sway (δ₂)", quantity: frameResult.secondOrderDisplacementMm.toFixed(2), unit: "mm", formula: `H = ${structH} kN, P = ${structP} kN, EI = ${structEI.toLocaleString()} kN·m²`, standard: isNz ? "NZBC B1 (NZ)" : "AS/NZS 1170.0 (AU)" },
+                        { item: "Euler Critical Buckling Load (P_cr)", quantity: frameResult.eulerCriticalLoadKn.toFixed(0), unit: "kN", formula: "π²·EI / (2·L)² cantilever effective length", standard: isNz ? "NZS 3404.1:1997 (NZ)" : "AS 4100:2020 (AU)" },
+                      ]}
+                    />
+                    <JevStandardsGateCard
+                      jurisdiction={jurisdiction}
+                      auditInput={{
+                        discipline: "structural",
+                        jurisdiction,
+                        axialLoadKn: structP,
+                        eulerCriticalLoadKn: frameResult.eulerCriticalLoadKn,
+                        amplificationFactorB2: frameResult.amplificationFactor,
+                        swayMm: frameResult.secondOrderDisplacementMm,
+                        columnHeightM: structL,
+                      }}
+                    />
+                  </div>
+                </>
+              ) : (
+                <div role="alert" style={{ padding: "16px", borderRadius: "10px", background: "#fef2f2", color: "#991b1b", border: "1px solid #fecaca" }}>
+                  <strong>Buckling / Instability Limit Reached:</strong> {frameResult.error}
+                </div>
+              )}
+            </div>
           </div>
-          <aside className="engineering-studio-rail">
+          <aside className="building-inspector engineering-studio-rail">
             <h3 style={{ margin: 0, fontSize: "15px" }}>Structural Frame Inputs (S-04)</h3>
             <div className="engineering-control-row">
               <label>
@@ -740,61 +1325,79 @@ export function EngineeringStudio3D({
       {/* === 3. GEOSPATIAL 3D TIN TERRAIN, CONTOURS & CLASSIFIED 3D LiDAR POINT CLOUD === */}
       {discipline === "geospatial" && (
         <div className="engineering-studio-grid">
-          <div className="engineering-studio-main">
-            <EngineeringThreeViewport
-              dataTestId="geospatial-tin-3d"
-              title="3D Constrained Delaunay TIN Surface + Classified LiDAR Point Cloud (Module G / G-08)"
-              subtitle={`GDA2020 / MGA Zone 56 → AHD · ${tinData.constrained.keptTriangles.length} TIN triangles · ${tinData.lidarIndex.totalPoints.toLocaleString()} LiDAR returns (${tinData.lidarIndex.voxelCount.toLocaleString()} voxels @ ±${tinData.lidarIndex.declaredAccuracyMm} mm)`}
-              height={440}
-              initialStyle="solid"
-              sceneKey={`tin-${reliefScale}-${contourInterval}-${datumZ}-${showContours}-${showDatumPlane}-${showTinSurface}-${showLidarCloud}-${lidarColorMode}-${lidarPointSize}-${tinData.lidarPoints.length}`}
-              legend={[
-                { color: "#527f70", label: "TIN Swale→Ridge" },
-                { color: "#261d14", label: "1.0m Contours" },
-                { color: "#92400e", label: "LiDAR Cl.2 Ground" },
-                { color: "#15803d", label: "LiDAR Cl.5 Canopy" },
-                { color: "#0284c7", label: "LiDAR Cl.6 Building" },
-                { color: "#c9b89e", label: "Strata Skirt" },
-              ]}
-              buildScene={(ctx) =>
-                buildGeospatialTinScene(ctx, {
-                  vertices: tinData.vertices,
-                  triangles: tinData.constrained.keptTriangles,
-                  contours: tinData.contours.contourSegments,
-                  datumZ,
-                  verticalExaggeration: 1.85,
-                  showContours,
-                  showDatumPlane,
-                  showTinSurface,
-                  showLidarCloud,
-                  lidarPoints: tinData.lidarPoints,
-                  lidarColorMode,
-                  lidarPointSize,
-                })
-              }
-            />
-            <GeospatialProfileSvg
-              vertices={tinData.vertices}
-              triangles={tinData.constrained.keptTriangles}
-              datumZ={datumZ}
-              surfaceArea2D={tinData.constrained.surfaceArea2D}
-            />
-            <JevStandardsGateCard
-              auditInput={{
-                discipline: "geospatial",
-                controlResidualMm: Math.round(
-                  Math.max(
-                    Math.abs(tinData.datumCheck.horizontalErrorM ?? 0),
-                    Math.abs(tinData.datumCheck.verticalErrorM ?? 0)
-                  ) * 1000 * 10
-                ) / 10,
-                tinTriangleCount: tinData.constrained.keptTriangles.length,
-                lidarPointCount: showLidarCloud ? tinData.lidarIndex.totalPoints : 0,
-                lidarDeclaredAccuracyMm: tinData.lidarIndex.declaredAccuracyMm,
-              }}
-            />
+          <div className="building-center-column engineering-studio-main">
+            <div className="engineering-stage-inner">
+              <EngineeringThreeViewport
+                dataTestId="geospatial-tin-3d"
+                title="3D Constrained Delaunay TIN Surface + Classified LiDAR Point Cloud (Module G / G-08)"
+                subtitle={`${isNz ? "NZGD2000 / NZTM2000 → NZVD2016" : "GDA2020 / MGA Zone 56 → AHD"} · ${tinData.constrained.keptTriangles.length} TIN triangles · ${tinData.lidarIndex.totalPoints.toLocaleString()} LiDAR returns (${tinData.lidarIndex.voxelCount.toLocaleString()} voxels @ ±${tinData.lidarIndex.declaredAccuracyMm} mm)`}
+                height={stage3dHeight}
+                initialStyle="solid"
+                sceneKey={`tin-${reliefScale}-${contourInterval}-${datumZ}-${showContours}-${showDatumPlane}-${showTinSurface}-${showLidarCloud}-${lidarColorMode}-${lidarPointSize}-${tinData.lidarPoints.length}`}
+                legend={[
+                  { color: "#527f70", label: "TIN Swale→Ridge" },
+                  { color: "#261d14", label: "1.0m Contours" },
+                  { color: "#92400e", label: "LiDAR Cl.2 Ground" },
+                  { color: "#15803d", label: "LiDAR Cl.5 Canopy" },
+                  { color: "#0284c7", label: "LiDAR Cl.6 Building" },
+                  { color: "#c9b89e", label: "Strata Skirt" },
+                ]}
+                buildScene={(ctx) =>
+                  buildGeospatialTinScene(ctx, {
+                    vertices: tinData.vertices,
+                    triangles: tinData.constrained.keptTriangles,
+                    contours: tinData.contours.contourSegments,
+                    datumZ,
+                    verticalExaggeration: 1.85,
+                    showContours,
+                    showDatumPlane,
+                    showTinSurface,
+                    showLidarCloud,
+                    lidarPoints: tinData.lidarPoints,
+                    lidarColorMode,
+                    lidarPointSize,
+                  })
+                }
+              />
+              <StageSplitDivider height={stage3dHeight} onChange={setStage3dHeight} />
+              <div className="engineering-lower-stack">
+                <GeospatialProfileSvg
+                  vertices={tinData.vertices}
+                  triangles={tinData.constrained.keptTriangles}
+                  datumZ={datumZ}
+                  surfaceArea2D={tinData.constrained.surfaceArea2D}
+                  jurisdiction={jurisdiction}
+                />
+                <LiveDisciplineTakeoffCard
+                  title={`Geospatial TIN & LiDAR Earthworks Takeoff — Datum RL ${datumZ.toFixed(2)} m`}
+                  jurisdiction={jurisdiction}
+                  rows={[
+                    { item: "Surveyed TIN Site Footprint", quantity: tinData.constrained.surfaceArea2D.toFixed(0), unit: "m²", formula: `${tinData.constrained.keptTriangles.length} constrained Delaunay triangles (36 m × 36 m)`, standard: isNz ? "LINZ Rules 2021 (NZ)" : "ICSM SP1 v2.2 (AU)" },
+                    { item: "Estimated Cut Above Datum Plane", quantity: Math.max(0, Math.round(tinData.constrained.surfaceArea2D * Math.max(0, 13.4 - datumZ) * 0.58)).toLocaleString(), unit: "m³", formula: `Prismoidal integral above RL ${datumZ.toFixed(2)} m (${isNz ? "NZVD2016" : "AHD"})`, standard: isNz ? "NZGD2000 / NZVD2016 (NZ)" : "GDA2020 / AHD (AU)" },
+                    { item: "Estimated Fill Below Datum Plane", quantity: Math.max(0, Math.round(tinData.constrained.surfaceArea2D * Math.max(0, datumZ - 11.4) * 0.42)).toLocaleString(), unit: "m³", formula: `Compacted fill to bring swale up to RL ${datumZ.toFixed(2)} m`, standard: isNz ? "NZS 4431:2022 (NZ)" : "AS 3798:2007 (AU)" },
+                    { item: "Indexed ASPRS LiDAR Point Cloud", quantity: tinData.lidarIndex.totalPoints.toLocaleString(), unit: "pts", formula: `Ground ${tinData.classCounts.ground} · Veg ${tinData.classCounts.highVeg + tinData.classCounts.lowVeg} · Bld ${tinData.classCounts.building}`, standard: "ASPRS LAS v1.4 (±15 mm)" },
+                  ]}
+                />
+                <JevStandardsGateCard
+                  jurisdiction={jurisdiction}
+                  auditInput={{
+                    discipline: "geospatial",
+                    jurisdiction,
+                    controlResidualMm: Math.round(
+                      Math.max(
+                        Math.abs(tinData.datumCheck.horizontalErrorM ?? 0),
+                        Math.abs(tinData.datumCheck.verticalErrorM ?? 0)
+                      ) * 1000 * 10
+                    ) / 10,
+                    tinTriangleCount: tinData.constrained.keptTriangles.length,
+                    lidarPointCount: showLidarCloud ? tinData.lidarIndex.totalPoints : 0,
+                    lidarDeclaredAccuracyMm: tinData.lidarIndex.declaredAccuracyMm,
+                  }}
+                />
+              </div>
+            </div>
           </div>
-          <aside className="engineering-studio-rail">
+          <aside className="building-inspector engineering-studio-rail">
             <h3 style={{ margin: 0, fontSize: "15px" }}>Geospatial TIN &amp; LiDAR Controls (G-01..G-08)</h3>
             <div className="engineering-control-row">
               <label>
@@ -829,7 +1432,7 @@ export function EngineeringStudio3D({
                 onChange={(e) => setLidarColorMode(e.target.value as LidarColorMode)}
               >
                 <option value="classification">ASPRS Class (Ground / Veg / Building)</option>
-                <option value="elevation">Elevation Hypsometric (AHD)</option>
+                <option value="elevation">{isNz ? "Elevation Hypsometric (NZVD2016)" : "Elevation Hypsometric (AHD)"}</option>
                 <option value="intensity">Laser Return Intensity</option>
               </select>
             </div>
@@ -888,7 +1491,7 @@ export function EngineeringStudio3D({
                 <div className="engineering-kpi-sub">{tinData.contours.contourSegments.length} segments</div>
               </div>
               <div className="engineering-kpi">
-                <div className="engineering-kpi-label">MGA56 → AHD</div>
+                <div className="engineering-kpi-label">{isNz ? "NZTM → NZVD2016" : "MGA56 → AHD"}</div>
                 <div className="engineering-kpi-value">{tinData.datumCheck.orthometricHeightM.toFixed(2)} m</div>
                 <div className="engineering-kpi-sub">Within 20mm: {String(tinData.datumCheck.withinTolerance)}</div>
               </div>
@@ -936,67 +1539,86 @@ export function EngineeringStudio3D({
       {/* === 4. CIVIL 3D CANTILEVER RETAINING WALL & SECTION === */}
       {discipline === "civil" && (
         <div className="engineering-studio-grid">
-          <div className="engineering-studio-main">
-            <EngineeringThreeViewport
-              dataTestId="civil-retaining-3d"
-              title="3D RC Cantilever Retaining Wall, N16 Rebar Cage, Ag-Pipe Drainage & Active Soil Wedge (Module L)"
-              subtitle="Switch to X-Ray or 3D Wireframe to inspect internal steel tension rebar, shear key, weepholes & Coulomb soil plane"
-              height={460}
-              initialStyle="xray"
-              sceneKey={`rw-${wallBaseRl}-${wallTopRl}-${wallLengthM}-${showSoilCutaway}-${showRebar}`}
-              legend={[
-                { color: "#94a3b8", label: "RC Stem, Footing & Shear Key" },
-                { color: "#dc2626", label: "N16 Steel Rebar Cage" },
-                { color: "#2563eb", label: "20mm Gravel + Ø100 Ag-Pipe" },
-                { color: "#a98467", label: "Retained Backfill Soil" },
-                { color: "#f59e0b", label: "Coulomb Failure Plane" },
-              ]}
-              buildScene={(ctx) =>
-                buildCivilRetainingWallScene(ctx, {
-                  retainedHeightM: wallCalc.quantities.retainedHeightM,
-                  wallLengthM,
-                  stemThicknessM: 0.25,
-                  footingWidthM: 1.2,
-                  footingDepthM: 0.35,
-                  showSoilCutaway,
-                  showRebar,
-                })
-              }
-            />
-            <RetainingWallDetailSvg
-              baseElevationM={wallCalc.quantities.baseElevationM}
-              topElevationM={wallCalc.quantities.topElevationM}
-              retainedHeightM={wallCalc.quantities.retainedHeightM}
-              stemVolumeM3={wallCalc.quantities.stemVolumeM3}
-              footingVolumeM3={wallCalc.quantities.footingVolumeM3}
-              totalConcreteVolumeM3={wallCalc.quantities.totalConcreteVolumeM3}
-              stemThicknessM={0.25}
-              footingWidthM={1.2}
-              footingDepthM={0.35}
-            />
-            <JevStandardsGateCard
-              auditInput={{
-                discipline: "civil",
-                retainedHeightM: wallCalc.quantities.retainedHeightM,
-                earthFaceCoverMm: 50,
-                hasGeotextileWrap: true,
-                hasAgPipeAndWeepholes: true,
-                weepholeSpacingMm: 1500,
-              }}
-            />
+          <div className="building-center-column engineering-studio-main">
+            <div className="engineering-stage-inner">
+              <EngineeringThreeViewport
+                dataTestId="civil-retaining-3d"
+                title="3D RC Cantilever Retaining Wall, N16 Rebar Cage, Ag-Pipe Drainage & Active Soil Wedge (Module L)"
+                subtitle="Switch to X-Ray or 3D Wireframe to inspect internal steel tension rebar, shear key, weepholes & Coulomb soil plane"
+                height={stage3dHeight}
+                initialStyle="xray"
+                sceneKey={`rw-${wallBaseRl}-${wallTopRl}-${wallLengthM}-${showSoilCutaway}-${showRebar}`}
+                legend={[
+                  { color: "#9c9282", label: "RC Stem, Footing & Shear Key" },
+                  { color: "#dc2626", label: "N16 Steel Rebar Cage" },
+                  { color: "#2563eb", label: "20mm Gravel + Ø100 Ag-Pipe" },
+                  { color: "#a98467", label: "Retained Backfill Soil" },
+                  { color: "#f59e0b", label: "Coulomb Failure Plane" },
+                ]}
+                buildScene={(ctx) =>
+                  buildCivilRetainingWallScene(ctx, {
+                    retainedHeightM: wallCalc.quantities.retainedHeightM,
+                    wallLengthM,
+                    stemThicknessM: 0.25,
+                    footingWidthM: 1.2,
+                    footingDepthM: 0.35,
+                    showSoilCutaway,
+                    showRebar,
+                  })
+                }
+              />
+              <StageSplitDivider height={stage3dHeight} onChange={setStage3dHeight} />
+              <div className="engineering-lower-stack">
+                <RetainingWallDetailSvg
+                  baseElevationM={wallCalc.quantities.baseElevationM}
+                  topElevationM={wallCalc.quantities.topElevationM}
+                  retainedHeightM={wallCalc.quantities.retainedHeightM}
+                  stemVolumeM3={wallCalc.quantities.stemVolumeM3}
+                  footingVolumeM3={wallCalc.quantities.footingVolumeM3}
+                  totalConcreteVolumeM3={wallCalc.quantities.totalConcreteVolumeM3}
+                  stemThicknessM={0.25}
+                  footingWidthM={1.2}
+                  footingDepthM={0.35}
+                  jurisdiction={jurisdiction}
+                />
+                <LiveDisciplineTakeoffCard
+                  title={`Civil Retaining Wall Takeoff — H = ${wallCalc.quantities.retainedHeightM.toFixed(2)} m × L = ${wallLengthM.toFixed(1)} m`}
+                  jurisdiction={jurisdiction}
+                  rows={[
+                    { item: "Total Reinforced Concrete (Stem + Footing)", quantity: wallCalc.quantities.totalConcreteVolumeM3.toFixed(2), unit: "m³", formula: `Stem ${wallCalc.quantities.stemVolumeM3.toFixed(2)} m³ + Footing ${wallCalc.quantities.footingVolumeM3.toFixed(2)} m³`, standard: isNz ? "NZS 3101.1:2006 (NZ)" : "AS 3600:2018 (AU)" },
+                    { item: "N16 Vertical & N12 Horizontal Rebar", quantity: Math.round(wallCalc.quantities.totalConcreteVolumeM3 * 110).toLocaleString(), unit: "kg", formula: `${wallCalc.quantities.totalConcreteVolumeM3.toFixed(2)} m³ × 110 kg/m³ cantilever wall density`, standard: isNz ? "AS/NZS 4671:2019 (NZ)" : "AS/NZS 4671:2019 (AU)" },
+                    { item: "Stem Formwork (Both Faces)", quantity: (wallCalc.quantities.faceAreaM2 * 2).toFixed(1), unit: "m²", formula: `2 × ${wallCalc.quantities.faceAreaM2.toFixed(1)} m² retained face area`, standard: isNz ? "NZS 3109:1997 (NZ)" : "AS 3610:1995 (AU)" },
+                    { item: "20 mm Drainage Gravel & Geotextile", quantity: (wallCalc.quantities.retainedHeightM * wallLengthM * 0.35).toFixed(1), unit: "m³", formula: `0.35 m drainage blanket × ${wallCalc.quantities.faceAreaM2.toFixed(1)} m² + ${wallLengthM.toFixed(0)} m Ø100 ag-pipe`, standard: isNz ? "NZBC B1/VM4 (NZ)" : "AS 4678:2002 (AU)" },
+                    { item: "Ø50 Weepholes (@ 1,500 mm centres)", quantity: String(Math.ceil(wallLengthM / 1.5)), unit: "no.", formula: `${wallLengthM.toFixed(1)} m run ÷ 1.5 m spacing`, standard: isNz ? "NZBC B1/VM4 (NZ)" : "AS 4678:2002 (AU)" },
+                  ]}
+                />
+                <JevStandardsGateCard
+                  jurisdiction={jurisdiction}
+                  auditInput={{
+                    discipline: "civil",
+                    jurisdiction,
+                    retainedHeightM: wallCalc.quantities.retainedHeightM,
+                    earthFaceCoverMm: 50,
+                    hasGeotextileWrap: true,
+                    hasAgPipeAndWeepholes: true,
+                    weepholeSpacingMm: 1500,
+                  }}
+                />
+              </div>
+            </div>
           </div>
-          <aside className="engineering-studio-rail">
+          <aside className="building-inspector engineering-studio-rail">
             <h3 style={{ margin: 0, fontSize: "15px" }}>Civil &amp; Retaining Parameters (L-07 / L-08)</h3>
             <div className="engineering-control-row">
               <label>
-                <span>Base Elevation (AHD)</span>
+                <span>{isNz ? "Base Elevation (NZVD2016)" : "Base Elevation (AHD)"}</span>
                 <b>{wallBaseRl.toFixed(2)} m</b>
               </label>
               <input type="range" min={8.0} max={11.0} step={0.2} value={wallBaseRl} onChange={(e) => setWallBaseRl(Number(e.target.value))} />
             </div>
             <div className="engineering-control-row">
               <label>
-                <span>Top of Wall Elevation (AHD)</span>
+                <span>{isNz ? "Top of Wall Elevation (NZVD2016)" : "Top of Wall Elevation (AHD)"}</span>
                 <b>{Math.max(wallBaseRl + 0.6, wallTopRl).toFixed(2)} m</b>
               </label>
               <input type="range" min={10.8} max={14.0} step={0.2} value={wallTopRl} onChange={(e) => setWallTopRl(Number(e.target.value))} />
@@ -1031,12 +1653,16 @@ export function EngineeringStudio3D({
                 <div className="engineering-kpi-sub">Stem {wallCalc.quantities.stemVolumeM3.toFixed(2)} · Foot {wallCalc.quantities.footingVolumeM3.toFixed(2)}</div>
               </div>
               <div className="engineering-kpi">
-                <div className="engineering-kpi-label">AS 1428 Ramp</div>
+                <div className="engineering-kpi-label">{isNz ? "NZS 4121 Ramp" : "AS 1428 Ramp"}</div>
                 <div className="engineering-kpi-value">
                   {wallCalc.rampCheck.slopeRatio !== null ? `1:${wallCalc.rampCheck.slopeRatio.toFixed(1)}` : "Flat"}
                 </div>
                 <div className="engineering-kpi-sub">
-                  {wallCalc.rampCheck.withinSelectedCriteria ? "Within AS 1428" : "Check landing"}
+                  {wallCalc.rampCheck.withinSelectedCriteria
+                    ? isNz
+                      ? "Within NZS 4121"
+                      : "Within AS 1428"
+                    : "Check landing"}
                 </div>
               </div>
             </div>
@@ -1047,46 +1673,65 @@ export function EngineeringStudio3D({
       {/* === 5. CIVIL INFRASTRUCTURE 3D ROAD CORRIDOR === */}
       {discipline === "corridor" && (
         <div className="engineering-studio-grid">
-          <div className="engineering-studio-main">
-            <EngineeringThreeViewport
-              dataTestId="road-corridor-3d"
-              title="3D Civil Road Alignment, Cut Batters & Fill Embankments (Module Y)"
-              subtitle={`200 m alignment · Prismoidal Cut ${corridorData.report.cutVolumeM3.toFixed(1)} m³ · Fill ${corridorData.report.fillVolumeM3.toFixed(1)} m³ · Net ${corridorData.report.netEarthworkM3.toFixed(1)} m³`}
-              height={440}
-              initialStyle="solid"
-              sceneKey={`road-${corridorMidDepth}-${corridorRoadWidth}-${corridorBatter}`}
-              legend={[
-                { color: "#334155", label: "Asphalt Carriageway" },
-                { color: "#facc15", label: "Design Centerline" },
-                { color: "#d97706", label: "Cut Batters (Excavation)" },
-                { color: "#059669", label: "Fill Embankments" },
-                { color: "#94a3b8", label: "Natural Ground Reference" },
-              ]}
-              buildScene={(ctx) =>
-                buildRoadCorridorScene(ctx, {
-                  stations: corridorData.stations,
-                  report: corridorData.report,
-                })
-              }
-            />
-            <RoadCorridorDetailSvg
-              roadWidthM={corridorRoadWidth}
-              cutFillDepthM={corridorMidDepth}
-              batterSlopeHPerV={corridorBatter}
-              report={corridorData.report}
-              swept={corridorData.swept}
-            />
-            <JevStandardsGateCard
-              auditInput={{
-                discipline: "corridor",
-                crossfallPct: 3.0,
-                roadWidthM: corridorRoadWidth,
-                sweptWidthM: corridorData.swept.sweptWidthM,
-                hasSubsoilEdgeDrains: true,
-              }}
-            />
+          <div className="building-center-column engineering-studio-main">
+            <div className="engineering-stage-inner">
+              <EngineeringThreeViewport
+                dataTestId="road-corridor-3d"
+                title="3D Civil Road Alignment, Cut Batters & Fill Embankments (Module Y)"
+                subtitle={`200 m alignment · Prismoidal Cut ${corridorData.report.cutVolumeM3.toFixed(1)} m³ · Fill ${corridorData.report.fillVolumeM3.toFixed(1)} m³ · Net ${corridorData.report.netEarthworkM3.toFixed(1)} m³`}
+                height={stage3dHeight}
+                initialStyle="solid"
+                sceneKey={`road-${corridorMidDepth}-${corridorRoadWidth}-${corridorBatter}`}
+                legend={[
+                  { color: "#36322d", label: "Asphalt Carriageway" },
+                  { color: "#facc15", label: "Design Centerline" },
+                  { color: "#d97706", label: "Cut Batters (Excavation)" },
+                  { color: "#059669", label: "Fill Embankments" },
+                  { color: "#b8afa0", label: "Natural Ground Reference" },
+                ]}
+                buildScene={(ctx) =>
+                  buildRoadCorridorScene(ctx, {
+                    stations: corridorData.stations,
+                    report: corridorData.report,
+                  })
+                }
+              />
+              <StageSplitDivider height={stage3dHeight} onChange={setStage3dHeight} />
+              <div className="engineering-lower-stack">
+                <RoadCorridorDetailSvg
+                  roadWidthM={corridorRoadWidth}
+                  cutFillDepthM={corridorMidDepth}
+                  batterSlopeHPerV={corridorBatter}
+                  report={corridorData.report}
+                  swept={corridorData.swept}
+                  jurisdiction={jurisdiction}
+                />
+                <LiveDisciplineTakeoffCard
+                  title={`Road Corridor Pavement & Earthworks Takeoff — 200 m × ${corridorRoadWidth.toFixed(1)} m Width`}
+                  jurisdiction={jurisdiction}
+                  rows={[
+                    { item: "Prismoidal Earthworks Cut Volume", quantity: corridorData.report.cutVolumeM3.toFixed(1), unit: "m³", formula: `4 stations CH 0..200 @ ${corridorBatter.toFixed(2)}:1 batter slope`, standard: isNz ? "Waka Kotahi NZTA (NZ)" : "Austroads AGRD Pt 3 (AU)" },
+                    { item: "Prismoidal Earthworks Fill Volume", quantity: corridorData.report.fillVolumeM3.toFixed(1), unit: "m³", formula: `Net haul balance: ${corridorData.report.netEarthworkM3.toFixed(1)} m³`, standard: isNz ? "NZS 4404:2010 (NZ)" : "Austroads AGRD Pt 3 (AU)" },
+                    { item: "Asphalt Wearing Course (50 mm AC14)", quantity: (200 * corridorRoadWidth * 0.05 * 2.4).toFixed(1), unit: "t", formula: `200 m × ${corridorRoadWidth.toFixed(1)} m × 0.05 m × 2.40 t/m³`, standard: isNz ? "Waka Kotahi M10 (NZ)" : "Austroads AGPT04B (AU)" },
+                    { item: "Granular Roadbase & Subbase (450 mm)", quantity: (200 * corridorRoadWidth * 0.45).toFixed(0), unit: "m³", formula: `200 m × ${corridorRoadWidth.toFixed(1)} m × (200 mm base + 250 mm subbase)`, standard: isNz ? "NZS 4404:2010 (NZ)" : "Austroads AGPT04A (AU)" },
+                    { item: "Concrete Kerb & Channel + Subsoil Drains", quantity: "400", unit: "lm", formula: "2 × 200 m road edges (both sides)", standard: isNz ? "NZS 4404:2010 (NZ)" : "AS 2876:2000 (AU)" },
+                  ]}
+                />
+                <JevStandardsGateCard
+                  jurisdiction={jurisdiction}
+                  auditInput={{
+                    discipline: "corridor",
+                    jurisdiction,
+                    crossfallPct: 3.0,
+                    roadWidthM: corridorRoadWidth,
+                    sweptWidthM: corridorData.swept.sweptWidthM,
+                    hasSubsoilEdgeDrains: true,
+                  }}
+                />
+              </div>
+            </div>
           </div>
-          <aside className="engineering-studio-rail">
+          <aside className="building-inspector engineering-studio-rail">
             <h3 style={{ margin: 0, fontSize: "15px" }}>Corridor Alignment Controls (Y-01 / Y-02)</h3>
             <div className="engineering-control-row">
               <label>
@@ -1137,51 +1782,71 @@ export function EngineeringStudio3D({
       {/* === 6. MANUFACTURING 3D PARAMETRIC PLATE & CNC CAM TOOLPATH === */}
       {discipline === "cam" && (
         <div className="engineering-studio-grid">
-          <div className="engineering-studio-main">
-            <EngineeringThreeViewport
-              dataTestId="cam-3d"
-              title="3D Parametric Machined Steel Plate & 3-Axis CNC G-Code Toolpath (Module M)"
-              subtitle="Live extruded corner fillets, through-bore hole, vise fixture, G00 rapid moves & G01 cutting contour"
-              height={430}
-              initialStyle="solid"
-              sceneKey={`cam-${camHoleDia}-${camFilletR}-${camThickness}-${camData.plate.ok}`}
-              legend={[
-                { color: "#94a3b8", label: "Machined 200×100 Steel Plate" },
-                { color: "#06b6d4", label: "G00 Rapid Traverse (Z+25)" },
-                { color: "#f59e0b", label: "G01 Cutting Feed Path" },
-                { color: "#fbbf24", label: "Carbide Endmill & Spindle" },
-              ]}
-              buildScene={(ctx) =>
-                buildCamPartToolpathScene(ctx, {
-                  lengthMm: 200,
-                  widthMm: 100,
-                  thicknessMm: camThickness,
-                  holeDiameterMm: camHoleDia,
-                  filletRadiusMm: camFilletR,
-                  moves: camData.moves,
-                  plateValid: camData.plate.ok,
-                })
-              }
-            />
-            <CamPartDrawingSvg
-              lengthMm={200}
-              widthMm={100}
-              thicknessMm={camThickness}
-              holeDiameterMm={camHoleDia}
-              filletRadiusMm={camFilletR}
-              plate={camData.plate}
-              sim={camData.sim}
-            />
-            <JevStandardsGateCard
-              auditInput={{
-                discipline: "cam",
-                collisionCount: camData.sim.violations.length,
-                plateThicknessMm: camThickness,
-                toleranceMm: 0.1,
-              }}
-            />
+          <div className="building-center-column engineering-studio-main">
+            <div className="engineering-stage-inner">
+              <EngineeringThreeViewport
+                dataTestId="cam-3d"
+                title="3D Parametric Machined Steel Plate & 3-Axis CNC G-Code Toolpath (Module M)"
+                subtitle={`Live extruded corner fillets, through-bore hole, vise fixture, G00 rapid moves & ${camData.passInsetsMm.length}× G01 stepover passes (${camStepoverPct}% = ${camData.stepoverMm.toFixed(1)} mm)`}
+                height={stage3dHeight}
+                initialStyle="solid"
+                sceneKey={`cam-${camHoleDia}-${camFilletR}-${camThickness}-${camStepoverPct}-${camData.plate.ok}`}
+                legend={[
+                  { color: "#9c9282", label: "Machined 200×100 Steel Plate" },
+                  { color: "#06b6d4", label: "G00 Rapid Traverse (Z+25)" },
+                  { color: "#f59e0b", label: "G01 Cutting Feed Path" },
+                  { color: "#fbbf24", label: "Carbide Endmill & Spindle" },
+                ]}
+                buildScene={(ctx) =>
+                  buildCamPartToolpathScene(ctx, {
+                    lengthMm: 200,
+                    widthMm: 100,
+                    thicknessMm: camThickness,
+                    holeDiameterMm: camHoleDia,
+                    filletRadiusMm: camFilletR,
+                    moves: camData.moves,
+                    plateValid: camData.plate.ok,
+                    stepoverPct: camStepoverPct,
+                  })
+                }
+              />
+              <StageSplitDivider height={stage3dHeight} onChange={setStage3dHeight} />
+              <div className="engineering-lower-stack">
+                <CamPartDrawingSvg
+                  lengthMm={200}
+                  widthMm={100}
+                  thicknessMm={camThickness}
+                  holeDiameterMm={camHoleDia}
+                  filletRadiusMm={camFilletR}
+                  plate={camData.plate}
+                  sim={camData.sim}
+                  stepoverPct={camStepoverPct}
+                  jurisdiction={jurisdiction}
+                />
+                <LiveDisciplineTakeoffCard
+                  title={`CNC Fabrication & Machining Takeoff — 200 × 100 × ${camThickness} mm Gr250 Plate`}
+                  jurisdiction={jurisdiction}
+                  rows={[
+                    { item: "Raw Steel Plate Blank Mass (Gr250)", quantity: (200 * 100 * camThickness * 7.85e-6).toFixed(2), unit: "kg", formula: `200 × 100 × ${camThickness} mm × 7,850 kg/m³`, standard: "AS/NZS 3678 Gr250" },
+                    { item: "Finished Machined Part Mass", quantity: ((200 * 100 - Math.PI * (camHoleDia / 2) ** 2 - (4 - Math.PI) * camFilletR ** 2) * camThickness * 7.85e-6).toFixed(2), unit: "kg", formula: `Blank minus Ø${camHoleDia} mm bore & 4× R${camFilletR} mm corner fillets`, standard: "ISO 2768-mK" },
+                    { item: "Adaptive G01 Radial Stepover Passes", quantity: String(camData.passInsetsMm.length), unit: "passes", formula: `${camStepoverPct}% stepover (${camData.stepoverMm.toFixed(1)} mm/pass) · ${camData.moves.length} total moves`, standard: "Haas VF-2 Fanuc G-Code" },
+                    { item: "G-Code Collision & Envelope Check", quantity: String(camData.sim.violations.length), unit: "clashes", formula: "Verified against stock envelope & Z+25 mm rapid plane", standard: "ISO 6983 / Fanuc" },
+                  ]}
+                />
+                <JevStandardsGateCard
+                  jurisdiction={jurisdiction}
+                  auditInput={{
+                    discipline: "cam",
+                    jurisdiction,
+                    collisionCount: camData.sim.violations.length,
+                    plateThicknessMm: camThickness,
+                    toleranceMm: 0.1,
+                  }}
+                />
+              </div>
+            </div>
           </div>
-          <aside className="engineering-studio-rail">
+          <aside className="building-inspector engineering-studio-rail">
             <h3 style={{ margin: 0, fontSize: "15px" }}>Parametric Feature &amp; CAM Controls (M-01 / M-09)</h3>
             <div className="engineering-control-row">
               <label>
@@ -1203,6 +1868,21 @@ export function EngineeringStudio3D({
                 <b>{camThickness} mm</b>
               </label>
               <input type="range" min={6} max={24} step={2} value={camThickness} onChange={(e) => setCamThickness(Number(e.target.value))} />
+            </div>
+            <div className="engineering-control-row">
+              <label>
+                <span>CNC Radial Stepover (Ø10 Endmill)</span>
+                <b>{camStepoverPct}% ({camData.stepoverMm.toFixed(1)} mm · {camData.passInsetsMm.length}×)</b>
+              </label>
+              <input
+                type="range"
+                aria-label="CNC Radial Stepover"
+                min={25}
+                max={75}
+                step={5}
+                value={camStepoverPct}
+                onChange={(e) => setCamStepoverPct(Number(e.target.value))}
+              />
             </div>
 
             {!camData.plate.ok ? (
@@ -1241,36 +1921,47 @@ export function EngineeringStudio3D({
 
       {/* === 7. FULL-WIDTH PROGRAMME, SUSTAINABILITY & FM (J, W, O) === */}
       {discipline === "commercial" && (
-        <div
-          style={{
-            background: "var(--color-paper, #ffffff)",
-            border: "1px solid var(--color-line, #cbd5e1)",
-            borderRadius: "12px",
-            padding: "14px",
-          }}
-        >
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "12px" }}>
-            {(
-              [
-                ["J", "Module J · Programme & Commercial"],
-                ["W", "Module W · Whole-life & Sustainability"],
-                ["O", "Module O · Operations & FM"],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                className="engineering-studio-tab"
-                aria-selected={commercialSub === id}
-                onClick={() => setCommercialSub(id)}
-              >
-                {label}
-              </button>
-            ))}
+        <div className="engineering-studio-grid">
+          <div className="building-center-column engineering-studio-main">
+            <div className="engineering-stage-inner" style={{ gap: "12px" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                {(
+                  [
+                    ["J", "Module J · Programme & Commercial"],
+                    ["W", "Module W · Whole-life & Sustainability"],
+                    ["O", "Module O · Operations & FM"],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className="engineering-studio-tab"
+                    style={{ width: "auto", border: "1px solid var(--color-line, #d4cbb8)" }}
+                    aria-selected={commercialSub === id}
+                    onClick={() => setCommercialSub(id)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {commercialSub === "J" && <ProgrammeCommercialPanel />}
+              {commercialSub === "W" && <WholeLifeSustainabilityPanel />}
+              {commercialSub === "O" && <OperationsFmPanel />}
+            </div>
           </div>
-          {commercialSub === "J" && <ProgrammeCommercialPanel />}
-          {commercialSub === "W" && <WholeLifeSustainabilityPanel />}
-          {commercialSub === "O" && <OperationsFmPanel />}
+          <aside className="building-inspector engineering-studio-rail" aria-label="Commercial Standards Gate">
+            <h3 style={{ margin: 0, fontSize: "15px" }}>
+              {isNz ? "NZ Commercial & FM Gate" : "AU Commercial & FM Gate"}
+            </h3>
+            <JevStandardsGateCard
+              jurisdiction={jurisdiction}
+              auditInput={{
+                discipline: "commercial",
+                activeModule: commercialSub,
+                jurisdiction,
+              }}
+            />
+          </aside>
         </div>
       )}
     </div>

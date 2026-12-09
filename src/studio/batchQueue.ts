@@ -107,6 +107,20 @@ export function runNextBatchJob(
   };
 }
 
+export function dedupeQueuedBatchJobs(state: BatchQueueState): BatchQueueState {
+  const seenQueued = new Set<string>();
+  const jobs: BatchJobRecord[] = [];
+  for (const job of state.jobs) {
+    if (job.status === "queued") {
+      const key = `${job.kind}:${job.label.trim().toLowerCase()}`;
+      if (seenQueued.has(key)) continue;
+      seenQueued.add(key);
+    }
+    jobs.push(job);
+  }
+  return jobs.length === state.jobs.length ? state : { ...state, jobs };
+}
+
 export function loadBatchQueue(storage?: Pick<Storage, "getItem"> | null): BatchQueueState {
   try {
     const store = storage ?? (typeof localStorage !== "undefined" ? localStorage : null);
@@ -114,11 +128,11 @@ export function loadBatchQueue(storage?: Pick<Storage, "getItem"> | null): Batch
     if (!raw) return createEmptyBatchQueue();
     const parsed = JSON.parse(raw) as Partial<BatchQueueState>;
     if (parsed.version !== 1 || !Array.isArray(parsed.jobs)) return createEmptyBatchQueue();
-    return {
+    return dedupeQueuedBatchJobs({
       version: 1,
       paused: Boolean(parsed.paused),
       jobs: parsed.jobs,
-    };
+    });
   } catch {
     return createEmptyBatchQueue();
   }

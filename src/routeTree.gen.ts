@@ -14,6 +14,7 @@ import { Route as FloorLabRouteImport } from './routes/floor-lab'
 import { Route as ApiArchitectAiRouteImport } from './routes/api.architect-ai'
 import { Route as ApiAssistantAiRouteImport } from './routes/api.assistant-ai'
 import { Route as ApiCadDwgRouteImport } from './routes/api.cad-dwg'
+import { Route as ApiCadRvtRouteImport } from './routes/api.cad-rvt'
 import { Route as ApiCadViewRouteImport } from './routes/api.cad-view'
 import { Route as ApiJevStandardsReviewRouteImport } from './routes/api.jev-standards-review'
 import { Route as ApiLoopletSiteRenderRouteImport } from './routes/api.looplet-site-render'
@@ -52,6 +53,11 @@ const ApiAssistantAiRoute = ApiAssistantAiRouteImport.update({
 const ApiCadDwgRoute = ApiCadDwgRouteImport.update({
   id: '/api/cad-dwg',
   path: '/api/cad-dwg',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCadRvtRoute = ApiCadRvtRouteImport.update({
+  id: '/api/cad-rvt',
+  path: '/api/cad-rvt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiCadViewRoute = ApiCadViewRouteImport.update({
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/api/architect-ai': typeof ApiArchitectAiRoute
   '/api/assistant-ai': typeof ApiAssistantAiRoute
   '/api/cad-dwg': typeof ApiCadDwgRoute
+  '/api/cad-rvt': typeof ApiCadRvtRoute
   '/api/cad-view': typeof ApiCadViewRoute
   '/api/jev-standards-review': typeof ApiJevStandardsReviewRoute
   '/api/looplet-site-render': typeof ApiLoopletSiteRenderRoute
@@ -152,6 +159,7 @@ export interface FileRoutesByTo {
   '/api/architect-ai': typeof ApiArchitectAiRoute
   '/api/assistant-ai': typeof ApiAssistantAiRoute
   '/api/cad-dwg': typeof ApiCadDwgRoute
+  '/api/cad-rvt': typeof ApiCadRvtRoute
   '/api/cad-view': typeof ApiCadViewRoute
   '/api/jev-standards-review': typeof ApiJevStandardsReviewRoute
   '/api/looplet-site-render': typeof ApiLoopletSiteRenderRoute
@@ -174,6 +182,7 @@ export interface FileRoutesById {
   '/api/architect-ai': typeof ApiArchitectAiRoute
   '/api/assistant-ai': typeof ApiAssistantAiRoute
   '/api/cad-dwg': typeof ApiCadDwgRoute
+  '/api/cad-rvt': typeof ApiCadRvtRoute
   '/api/cad-view': typeof ApiCadViewRoute
   '/api/jev-standards-review': typeof ApiJevStandardsReviewRoute
   '/api/looplet-site-render': typeof ApiLoopletSiteRenderRoute
@@ -197,6 +206,7 @@ export interface FileRouteTypes {
     | '/api/architect-ai'
     | '/api/assistant-ai'
     | '/api/cad-dwg'
+    | '/api/cad-rvt'
     | '/api/cad-view'
     | '/api/jev-standards-review'
     | '/api/looplet-site-render'
@@ -218,6 +228,7 @@ export interface FileRouteTypes {
     | '/api/architect-ai'
     | '/api/assistant-ai'
     | '/api/cad-dwg'
+    | '/api/cad-rvt'
     | '/api/cad-view'
     | '/api/jev-standards-review'
     | '/api/looplet-site-render'
@@ -239,6 +250,7 @@ export interface FileRouteTypes {
     | '/api/architect-ai'
     | '/api/assistant-ai'
     | '/api/cad-dwg'
+    | '/api/cad-rvt'
     | '/api/cad-view'
     | '/api/jev-standards-review'
     | '/api/looplet-site-render'
@@ -261,6 +273,7 @@ export interface RootRouteChildren {
   ApiArchitectAiRoute: typeof ApiArchitectAiRoute
   ApiAssistantAiRoute: typeof ApiAssistantAiRoute
   ApiCadDwgRoute: typeof ApiCadDwgRoute
+  ApiCadRvtRoute: typeof ApiCadRvtRoute
   ApiCadViewRoute: typeof ApiCadViewRoute
   ApiJevStandardsReviewRoute: typeof ApiJevStandardsReviewRoute
   ApiLoopletSiteRenderRoute: typeof ApiLoopletSiteRenderRoute
@@ -312,6 +325,13 @@ declare module '@tanstack/react-router' {
       path: '/api/cad-dwg'
       fullPath: '/api/cad-dwg'
       preLoaderRoute: typeof ApiCadDwgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cad-rvt': {
+      id: '/api/cad-rvt'
+      path: '/api/cad-rvt'
+      fullPath: '/api/cad-rvt'
+      preLoaderRoute: typeof ApiCadRvtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/cad-view': {
@@ -421,6 +441,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiArchitectAiRoute: ApiArchitectAiRoute,
   ApiAssistantAiRoute: ApiAssistantAiRoute,
   ApiCadDwgRoute: ApiCadDwgRoute,
+  ApiCadRvtRoute: ApiCadRvtRoute,
   ApiCadViewRoute: ApiCadViewRoute,
   ApiJevStandardsReviewRoute: ApiJevStandardsReviewRoute,
   ApiLoopletSiteRenderRoute: ApiLoopletSiteRenderRoute,

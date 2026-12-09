@@ -54,3 +54,21 @@ test("X-05: jobs are individually diagnosed, cancellable, pausable and resumable
   // Completed job-1 remains intact despite job-3 failure
   assert.equal(q.jobs[0].status, "completed");
 });
+
+test("Finding #5: loading a queue with duplicate queued batches collapses identical queued entries while keeping history", () => {
+  const storage = memoryStorage();
+  let q = createEmptyBatchQueue();
+  for (let i = 1; i <= 3; i++) {
+    q = enqueueBatchJob(q, { id: `bm-${i}`, label: "Engineering benchmarks", kind: "benchmark" });
+    q = enqueueBatchJob(q, { id: `cc-${i}`, label: "Clash check", kind: "clash-check" });
+    q = enqueueBatchJob(q, { id: `ev-${i}`, label: "Export verification", kind: "export-verify" });
+  }
+  assert.equal(q.jobs.length, 9);
+  saveBatchQueue(q, storage);
+  const reloaded = loadBatchQueue(storage);
+  assert.equal(reloaded.jobs.length, 3, "Duplicate queued jobs must collapse to 1 per (kind, label)");
+  assert.deepEqual(
+    reloaded.jobs.map((j) => j.kind),
+    ["benchmark", "clash-check", "export-verify"],
+  );
+});

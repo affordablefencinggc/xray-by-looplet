@@ -1180,6 +1180,221 @@ def open_wall_bands(page, mm_per_pt):
     return bands, gaps, stats
 
 
+def _stitched_open_wall_bands(page, mm_per_pt):
+    """Enhanced double-line wall pairing for CAD plans where strokes are fragmented across separate PDF paths
+    or emitted as non-filled closed room/wall polylines.
+
+    1. Stitches collinear touching/overlapping stroked segments across separate paths.
+    2. Never lets a distant parallel line (e.g. an eave overhang) jump across a nearer parallel wall face.
+    3. Tracks paired intervals per stroke so one wall face is not double-paired on opposite sides.
+    """
+    if not (0 < mm_per_pt < 1000):
+        raise PlanTraceError('Unusable calibration.')
+    allowed = math.cos(math.radians(AXIS_TOL_DEG))
+    collinear_pt = max(0.75, min(2.0, 12.0 / mm_per_pt))
+    raw_segs = {'h': [], 'v': []}
+    for path in page.get('paths') or []:
+        if path.get('fill') is True and path.get('stroke') is not True:
+            continue
+        if path.get('fill') is True:
+            lvl = _luminance(path.get('fillColor'))
+            if lvl is not None and lvl < FILL_LUMINANCE_MAX:
+                continue
+        runs, points = [], []
+        for command in path.get('commands') or []:
+            op = command[0]
+            if op == 'M':
+                if len(points) >= 2:
+                    runs.append((points, False))
+                points = [(_fin(command[1]), _fin(command[2]))]
+            elif op == 'L':
+                if points:
+                    points.append((_fin(command[1]), _fin(command[2])))
+            elif op == 'C':
+                if len(points) >= 2:
+                    runs.append((points, False))
+                points = [(_fin(command[5]), _fin(command[6]))]
+            elif op == 'Z':
+                if len(points) >= 2:
+                    runs.append((points, True))
+                points = []
+        if len(points) >= 2:
+            runs.append((points, False))
+        for pts, closed in runs:
+            pts = _dedupe(pts) if len(pts) > 1 else pts
+            pairs = list(zip(pts, pts[1:])) + ([(pts[-1], pts[0])] if closed and len(pts) > 2 else [])
+            for a, b in pairs:
+                dx, dy = b[0] - a[0], b[1] - a[1]
+                length = math.hypot(dx, dy)
+                if length <= 1e-4:
+                    continue
+                if abs(dx) / length >= allowed:
+                    raw_segs['h'].append(((a[1] + b[1]) / 2.0, min(a[0], b[0]), max(a[0], b[0])))
+                elif abs(dy) / length >= allowed:
+                    raw_segs['v'].append(((a[0] + b[0]) / 2.0, min(a[1], b[1]), max(a[1], b[1])))
+                if len(raw_segs['h']) + len(raw_segs['v']) > MAX_SHAPES:
+                    raise PlanTraceError('Run limit exceeded.')
+
+    # Stitch collinear touching or overlapping segments across separate PDF paths
+    viable = []
+    for axis in ('h', 'v'):
+        segs = sorted(raw_segs[axis], key=lambda s: (s[0], s[1]))
+        lanes = []
+        for perp, low, high in segs:
+            if lanes and abs(perp - lanes[-1][0]) <= collinear_pt:
+                lanes[-1][1].append((low, high, perp))
+            else:
+                lanes.append([perp, [(low, high, perp)]])
+        for _, entries in lanes:
+            entries.sort(key=lambda e: (e[0], e[1]))
+            merged_lane = []
+            for low, high, perp in entries:
+                if merged_lane and low <= merged_lane[-1][1] + collinear_pt:
+                    prev_low, prev_high, prev_perp, prev_w = merged_lane[-1]
+                    w = max(high - low, 1e-3)
+                    merged_lane[-1] = (prev_low, max(prev_high, high), (prev_perp * prev_w + perp * w) / (prev_w + w), prev_w + w)
+                else:
+                    merged_lane.append((low, high, perp, max(high - low, 1e-3)))
+            for low, high, perp, _ in merged_lane:
+                if (high - low) * mm_per_pt >= MIN_WALL_LENGTH_MM:
+                    viable.append((axis, perp, low, high))
+
+    by_direction = {}
+    for pos, run in enumerate(viable):
+        by_direction.setdefault(run[0], []).append((run[1], pos))
+    for items in by_direction.values():
+        items.sort()
+    centre_lines = {d: [c for c, _ in items] for d, items in by_direction.items()}
+
+    nearest_pt, farthest_pt = WALL_MIN_MM / mm_per_pt - 1.0, WALL_MAX_MM / mm_per_pt + 1.0
+    bands, gaps = [], []
+    used_spans = {}  # stroke_index -> [(low, high)]
+
+    def span_taken(idx, low, high):
+        spans = used_spans.get(idx)
+        if not spans:
+            return False
+        overlap = sum(max(0.0, min(high, sh) - max(low, sl)) for sl, sh in spans)
+        return overlap >= 0.45 * (high - low)
+
+    def has_intervening_line(axis, p0, p1, low, high):
+        lo_p, hi_p = (p0, p1) if p0 < p1 else (p1, p0)
+        if hi_p - lo_p <= 2.0 * collinear_pt:
+            return False
+        centres, items = centre_lines[axis], by_direction[axis]
+        s_idx = bisect_right(centres, lo_p + collinear_pt)
+        e_idx = bisect_left(centres, hi_p - collinear_pt)
+        span = high - low
+        for _, mid_idx in items[s_idx:e_idx]:
+            mid = viable[mid_idx]
+            ov = min(high, mid[3]) - max(low, mid[2])
+            if ov >= 0.5 * span:
+                return True
+        return False
+
+    for index in sorted(range(len(viable)), key=lambda i: -(viable[i][3] - viable[i][2])):
+        run = viable[index]
+        for side in (-1, 1):
+            centres, items = centre_lines[run[0]], by_direction[run[0]]
+            first = bisect_left(centres, run[1] + nearest_pt) if side > 0 else bisect_left(centres, run[1] - farthest_pt)
+            last = bisect_right(centres, run[1] + farthest_pt) if side > 0 else bisect_right(centres, run[1] - nearest_pt)
+            candidates = []
+            for _, other_index in items[first:last]:
+                if other_index == index:
+                    continue
+                other = viable[other_index]
+                delta = other[1] - run[1]
+                if delta == 0 or (delta > 0) != (side > 0):
+                    continue
+                gap_mm = abs(delta) * mm_per_pt
+                if gap_mm < WALL_MIN_MM or gap_mm > WALL_MAX_MM:
+                    continue
+                low, high = max(run[2], other[2]), min(run[3], other[3])
+                overlap_mm = (high - low) * mm_per_pt
+                shorter_mm = min(run[3] - run[2], other[3] - other[2]) * mm_per_pt
+                if overlap_mm < MIN_WALL_LENGTH_MM or overlap_mm < shorter_mm * PAIR_OVERLAP_RATIO:
+                    continue
+                if span_taken(index, low, high) or span_taken(other_index, low, high):
+                    continue
+                if has_intervening_line(run[0], run[1], other[1], low, high):
+                    continue
+                # Prefer closer standard wall face (e.g. 90 mm stud wall over 350 mm eave line) when overlaps are comparable
+                candidates.append((gap_mm, -overlap_mm, overlap_mm, other_index, other, low, high))
+            candidates.sort(key=lambda item: (item[0] > 260.0, item[1], item[0]))
+            accepted = []
+            for gap_mm, _, overlap_mm, other_index, other, low, high in candidates:
+                if any(not (high <= taken[3] or low >= taken[4]) for taken in accepted):
+                    continue
+                accepted.append((overlap_mm, other_index, other, low, high, gap_mm))
+            if not accepted:
+                continue
+            by_pos = sorted(accepted, key=lambda item: item[3])
+            for prev, nxt in zip(by_pos, by_pos[1:]):
+                width_mm = (nxt[3] - prev[4]) * mm_per_pt
+                if OPENING_MIN_MM <= width_mm <= OPENING_MAX_MM:
+                    mean_gap = (prev[5] + nxt[5]) / 2.0
+                    gaps.append({'axis': run[0], 'perp': run[1] + side * (mean_gap / mm_per_pt) / 2.0,
+                                 'a': prev[4], 'b': nxt[3], 'thicknessMm': max(prev[5], nxt[5]), 'widthMm': width_mm})
+            for overlap_mm, other_index, other, low, high, gap_mm in accepted:
+                used_spans.setdefault(index, []).append((low, high))
+                used_spans.setdefault(other_index, []).append((low, high))
+                perp = (run[1] + other[1]) / 2.0
+                half = gap_mm / mm_per_pt / 2.0
+                rect = (low, perp - half, high, perp + half) if run[0] == 'h' else (perp - half, low, perp + half, high)
+                bands.append({'axis': run[0], 'perp': perp, 'a': low, 'b': high,
+                              'thicknessMm': gap_mm, 'lengthMm': overlap_mm, 'rect': rect, 'paired': True})
+                if len(bands) > MAX_WALLS:
+                    raise PlanTraceError('Wall band limit exceeded.')
+    return bands, gaps, {'runs': len(raw_segs['h']) + len(raw_segs['v']), 'viableRuns': len(viable), 'paired': len(bands), 'faces': len(used_spans)}
+
+
+def _building_network_metrics(bands, mm_per_pt):
+    """Measure whether a set of wall bands looks like a 2D building plan rather than a few stray title-block bars."""
+    if not bands:
+        return {'count': 0, 'h': 0, 'v': 0, 'spanXMm': 0.0, 'spanYMm': 0.0, 'totalMm': 0.0}
+    merged = merge_bands(bands, mm_per_pt)
+    h = sum(1 for b in merged if b['axis'] == 'h')
+    v = sum(1 for b in merged if b['axis'] == 'v')
+    xs = [b['rect'][0] for b in merged] + [b['rect'][2] for b in merged]
+    ys = [b['rect'][1] for b in merged] + [b['rect'][3] for b in merged]
+    return {
+        'count': len(merged),
+        'h': h,
+        'v': v,
+        'spanXMm': (max(xs) - min(xs)) * mm_per_pt if xs else 0.0,
+        'spanYMm': (max(ys) - min(ys)) * mm_per_pt if ys else 0.0,
+        'totalMm': sum(b['lengthMm'] for b in merged),
+    }
+
+
+def _neutral_grey_internal_bands(page, mm_per_pt, region):
+    """Neutral-grey filled wall bands inside an existing dark-poche footprint (e.g. dark external walls + grey 90 mm internal stud walls).
+    Excludes coloured fills (such as cyan window pans) and near-white panels."""
+    if region is None:
+        return []
+    found = []
+    for band, luminance, _ in _filled_wall_like(page, mm_per_pt, WALL_MAX_MM):
+        if luminance < FILL_LUMINANCE_MAX or luminance >= TINT_LUMINANCE_MAX:
+            continue
+        if not within_region(region, band['axis'], band['perp'], band['a'], band['b']):
+            continue
+        found.append(band)
+    # Require a neutral grey colour (check fillColor saturation) and at least 4 internal bands totalling >= 6 m
+    neutral = []
+    records, _ = rectangles_with_paint(page)
+    grey_rects = set()
+    for rect, ev in records:
+        if ev['filled'] is True and isinstance(ev['fillColor'], (list, tuple)) and len(ev['fillColor']) >= 3:
+            rgb = ev['fillColor'][:3]
+            lvl = _luminance(rgb)
+            if lvl is not None and FILL_LUMINANCE_MAX <= lvl < TINT_LUMINANCE_MAX and max(rgb) - min(rgb) <= 24:
+                grey_rects.add(rect)
+    neutral = [b for b in found if b['rect'] in grey_rects]
+    if len(neutral) >= MIN_SECOND_CHANCE_BANDS and sum(b['lengthMm'] for b in neutral) >= MIN_SECOND_CHANCE_LENGTH_MM:
+        return neutral
+    return []
+
+
 def rule_confirmed_window_openings(page, mm_per_pt, paired_bands, region=None):
     """Recover short wall gaps only when paired rules confirm a window symbol.
 
@@ -1561,7 +1776,7 @@ def _quarter_arc(p0, c1, c2, p3):
 
 def _polyline_arc(points):
     """A run of short straight segments that traces a quarter circle (69 to 112 degrees, one way round, every point on one circle), as {cx, cy, r, ends}, or None."""
-    if len(points) < 5:
+    if len(points) < 4:
         return None
     a, b, c = points[0], points[len(points) // 2], points[-1]
     d = 2.0 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1]))
@@ -1570,7 +1785,7 @@ def _polyline_arc(points):
     ux = ((a[0] ** 2 + a[1] ** 2) * (b[1] - c[1]) + (b[0] ** 2 + b[1] ** 2) * (c[1] - a[1]) + (c[0] ** 2 + c[1] ** 2) * (a[1] - b[1])) / d
     uy = ((a[0] ** 2 + a[1] ** 2) * (c[0] - b[0]) + (b[0] ** 2 + b[1] ** 2) * (a[0] - c[0]) + (c[0] ** 2 + c[1] ** 2) * (b[0] - a[0])) / d
     radius = math.hypot(a[0] - ux, a[1] - uy)
-    if radius < 1e-6 or any(abs(math.hypot(point[0] - ux, point[1] - uy) - radius) > 0.04 * radius for point in points):
+    if radius < 1e-6 or any(abs(math.hypot(point[0] - ux, point[1] - uy) - radius) > 0.05 * radius for point in points):
         return None
     angles = [math.atan2(point[1] - uy, point[0] - ux) for point in points]
     steps = [(second - first + math.pi) % (2.0 * math.pi) - math.pi for first, second in zip(angles, angles[1:])]
@@ -1582,28 +1797,58 @@ def _polyline_arc(points):
     return {'cx': ux, 'cy': uy, 'r': radius, 'ends': (points[0], points[-1])}
 
 
+def _sample_cubic_run(segments):
+    """Sample consecutive cubic Bezier segments [(p0, c1, c2, p3), ...] into points so multi-segment quarter-circle door arcs are detected."""
+    pts = [segments[0][0]]
+    for p0, c1, c2, p3 in segments:
+        for step in (0.25, 0.5, 0.75, 1.0):
+            u = 1.0 - step
+            x = (u ** 3) * p0[0] + 3 * (u ** 2) * step * c1[0] + 3 * u * (step ** 2) * c2[0] + (step ** 3) * p3[0]
+            y = (u ** 3) * p0[1] + 3 * (u ** 2) * step * c1[1] + 3 * u * (step ** 2) * c2[1] + (step ** 3) * p3[1]
+            pts.append((x, y))
+    return pts
+
+
 def door_arcs(page, mm_per_pt):
     """Quarter-circle arcs drawn as stroked curves on a page: the swing arcs of doors, as {cx, cy, r, ends} in page points (the hinge is the centre).
 
-    Only a stroked path counts; a filled one is a symbol or a wall. mm_per_pt is accepted so callers read in the same units as the other readers.
+    Recognizes single-cubic quarter circles, multi-cubic quarter circles (e.g. two 45-degree Beziers from Revit/ArchiCAD/Cairo), and polyline quarter arcs.
+    Only a stroked path counts; a filled one is a symbol or a wall.
     """
     arcs = []
     for path in page.get('paths') or []:
         if path.get('fill') is True:
             continue
         current = None
+        cubic_run = []
+
+        def flush_cubic_run():
+            if len(cubic_run) >= 2:
+                multi = _polyline_arc(_sample_cubic_run(cubic_run))
+                if multi:
+                    arcs.append(multi)
+            cubic_run.clear()
+
         for command in path.get('commands') or []:
             op = command[0]
             if op in ('M', 'L'):
+                flush_cubic_run()
                 current = (_fin(command[1]), _fin(command[2]))
             elif op == 'C' and current is not None:
+                c1 = (_fin(command[1]), _fin(command[2]))
+                c2 = (_fin(command[3]), _fin(command[4]))
                 end = (_fin(command[5]), _fin(command[6]))
-                arc = _quarter_arc(current, (_fin(command[1]), _fin(command[2])), (_fin(command[3]), _fin(command[4])), end)
+                arc = _quarter_arc(current, c1, c2, end)
                 if arc:
+                    flush_cubic_run()
                     arcs.append(arc)
+                else:
+                    cubic_run.append((current, c1, c2, end))
                 current = end
             elif op == 'Z':
+                flush_cubic_run()
                 current = None
+        flush_cubic_run()
         if not any(command[0] == 'C' for command in path.get('commands') or []):
             runs, _ = subpaths({'paths': [path]})
             for run in runs:
@@ -2128,6 +2373,44 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
     paired, face_gaps, pair_stats = open_wall_bands(page, mm_per_pt)
     read_mode = stats['readMode']
     second = None
+    # When a sheet has only a few stray dark-filled shapes (e.g. title-block banner bars) while its real walls
+    # are tinted grey poche or paired parallel strokes (like 90 mm CAD stud walls), do not let the stray dark
+    # shapes hijack the whole sheet and discard the actual building plan.
+    if read_mode == 'poche' and stroked_thickness_mm is None:
+        dark_metrics = _building_network_metrics(raw, mm_per_pt)
+        dark_degenerate = (
+            dark_metrics['h'] < 2
+            or dark_metrics['v'] < 2
+            or min(dark_metrics['spanXMm'], dark_metrics['spanYMm']) < 2000.0
+            or (dark_metrics['count'] <= 8 and dark_metrics['totalMm'] < 25000.0)
+        )
+        tinted_bands, tinted_info = second_chance_wall_bands(page, mm_per_pt)
+        if tinted_bands and tinted_info and tinted_info.get('tinted'):
+            tinted_metrics = _building_network_metrics(tinted_bands, mm_per_pt)
+            if (dark_degenerate and tinted_metrics['h'] >= 2 and tinted_metrics['v'] >= 2
+                    and min(tinted_metrics['spanXMm'], tinted_metrics['spanYMm']) >= 2000.0
+                    and tinted_metrics['totalMm'] > dark_metrics['totalMm'] * 2.0):
+                raw, second = tinted_bands, tinted_info
+                stats = dict(stats, readMode='poche', secondChance=second['kind'])
+        if not second and dark_degenerate:
+            stitched_bands, stitched_gaps, stitched_stats = _stitched_open_wall_bands(page, mm_per_pt)
+            cand_paired = stitched_bands if len(stitched_bands) > len(paired) else paired
+            cand_gaps = stitched_gaps if len(stitched_bands) > len(paired) else face_gaps
+            cand_stats = stitched_stats if len(stitched_bands) > len(paired) else pair_stats
+            probe_region = plan_region(page)
+            probe_in = [b for b in cand_paired if within_region(probe_region, b['axis'], b['perp'], b['a'], b['b'])]
+            pm = _building_network_metrics(probe_in, mm_per_pt)
+            if (pm['h'] >= 2 and pm['v'] >= 2
+                    and min(pm['spanXMm'], pm['spanYMm']) >= 2500.0
+                    and pm['count'] >= max(10, dark_metrics['count'] * 2)):
+                read_mode = 'outline'
+                stats = dict(stats, readMode='outline')
+                raw = []
+                paired, face_gaps, pair_stats = cand_paired, cand_gaps, cand_stats
+    if read_mode == 'outline' and stroked_thickness_mm is None:
+        stitched_bands, stitched_gaps, stitched_stats = _stitched_open_wall_bands(page, mm_per_pt)
+        if len(stitched_bands) > len(paired):
+            paired, face_gaps, pair_stats = stitched_bands, stitched_gaps, stitched_stats
     if not raw and not paired and stroked_thickness_mm is None:
         second_bands, second = second_chance_wall_bands(page, mm_per_pt)
         if second_bands:
@@ -2142,7 +2425,10 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
         # plan into scattered rectangles. The region is then the extent of the
         # poche rather than a density guess.
         region = band_region(raw)
-        candidates = raw
+        # If the plan draws dark exterior walls and neutral-grey internal stud partitions inside that footprint, include those grey partitions.
+        internal_grey = ([] if second or stroked_thickness_mm is not None
+                         else _neutral_grey_internal_bands(page, mm_per_pt, region))
+        candidates = raw + internal_grey if internal_grey else raw
         paired_used = []
     else:
         region = plan_region(page)
@@ -2177,19 +2463,23 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
     # The window and door tags printed on the sheet: a tag beside an opening of about its stated width says what it is and how big. Heights are the tag's, or
     # (for a window's head and for an opening nobody tagged) the door height the sheet's door tags give.
     tags = clean_tags(page.get('openingTags'))
+    if not tags and page.get('bareMarks'):
+        tags = clean_tags(page.get('bareMarks'))
     # A sheet that prints no size tags may mark each opening ("D1") and list the marks in an opening schedule: those marks are the tags, and they say so (`scheduled`).
     scheduled = bool(tags) and all(tag.get('scheduled') for tag in tags)
     # A sheet whose tags are a drawing office's shorthand ("21-24SD", height and width in decimetres then a type) has no other size tag: those are read only then. No gap is made from one
     # (the recoveries below are for printed tags and marks): a shorthand tag only says what a gap the wall reader found is.
     shorthand = bool(tags) and all(tag.get('shorthand') for tag in tags)
+    bare_marks = bool(tags) and all(tag.get('bareMark') for tag in tags)
     tag_source = ("the marks on the plan and the sheet's opening schedule" if scheduled
                   else "the sheet's shorthand tags (height and width in decimetres, then a code: \"21-24SD\" reads as a door 2100 high and 2400 wide)" if shorthand
+                  else "the door and window marks printed on the plan (kind only; no size schedule was read)" if bare_marks
                   else 'the window and door tags printed on the sheet')
-    tag_word = 'mark' if scheduled else 'tag'
+    tag_word = 'mark' if (scheduled or bare_marks) else 'tag'
     tagged, unmatched_tags = match_tags(tags, gaps, mm_per_pt)
     # A tag nothing was found for may stand beside a door whose wall piece is too short for the wall reader: only then are the short pieces looked at.
     recovered = 0
-    if unmatched_tags and stroked_thickness_mm is None and not shorthand:
+    if unmatched_tags and stroked_thickness_mm is None and not shorthand and not bare_marks:
         found = recover_tagged_openings(unmatched_tags, bands, short_wall_pieces(page, mm_per_pt, read_mode), gaps, mm_per_pt)
         for tag_index, gap, stubs in found:
             gaps.append(dict(gap, kind=unmatched_tags[tag_index]['kind'], recovered=True))
@@ -2199,7 +2489,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
         recovered = len(found)
     # What is still unmatched may stand beside the side of a wall that crosses its line (a door or window against a corner): wall on one side only along its own line.
     at_wall = 0
-    if unmatched_tags and stroked_thickness_mm is None and not shorthand:
+    if unmatched_tags and stroked_thickness_mm is None and not shorthand and not bare_marks:
         corner = recover_corner_openings(unmatched_tags, bands, short_wall_pieces(page, mm_per_pt, read_mode), gaps, mm_per_pt)
         for tag_index, gap in corner:
             gaps.append(dict(gap, kind=unmatched_tags[tag_index]['kind'], atWall=True))
@@ -2286,7 +2576,10 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             note = (f'Traced {gap["widthMm"]:.0f} mm gap beside a wall piece shorter than the wall reader\'s minimum: found only because the sheet\'s {tag_word} points to it '
                     '(the wall reader had dropped that piece, so it saw no gap). ')
         if tag:
-            if tag.get('scheduled'):
+            if tag.get('bareMark'):
+                note += (f'The sheet marks it "{tag["code"]}" ({tag["kind"]} mark; no opening size schedule was read, so the gap width {gap["widthMm"]:.0f} mm is measured from the walls). ')
+                note += f'Head {gap["headMm"]:.0f} mm (inferred presentation default; no height stated).'
+            elif tag.get('scheduled'):
                 note += (f'The sheet marks it "{tag["code"]}" and its opening schedule lists that mark ({tag["kind"]}, {tag["widthMm"]:.0f} mm wide and {tag["heightMm"]:.0f} mm high as listed; '
                          f'the gap measures {gap["widthMm"]:.0f} mm). ')
             elif tag.get('shorthand'):
@@ -2297,18 +2590,19 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             else:
                 note += (f'The sheet tags it "{tag["text"]}" ({tag["kind"]}, {tag["widthMm"]:.0f} mm wide and {tag["heightMm"]:.0f} mm high as stated; the gap measures '
                          f'{gap["widthMm"]:.0f} mm). ')
-            if tag['kind'] == 'door' and tag['heightMm'] is None:
-                note += (f'Head {gap["headMm"]:.0f} mm, ' + ('level with the door heights tagged on this sheet' if sheet_door_head is not None else 'the default head')
-                         + ': the tag states no height.')
-            elif tag['kind'] == 'door' and tag['heightMm'] - gap['headMm'] > 0.5:
-                # A garage or shed door can be taller than the walls the model assumes: its head is drawn under their top, and the note says so instead of calling it the stated height.
-                note += (f'Head {gap["headMm"]:.0f} mm: the stated {tag["heightMm"]:.0f} mm is taller than the walls, which are drawn {float(wall_height_m) * 1000:.0f} mm high '
-                         '(a presentation assumption, not read from the sheet), so the head is drawn 100 mm below their top.')
-            elif tag['kind'] == 'door':
-                note += f'Head {gap["headMm"]:.0f} mm, the stated door height.'
-            else:
-                note += (f'Head {gap["headMm"]:.0f} mm, level with the ' + (f'door heights tagged on this sheet; ' if sheet_door_head is not None else 'default head; ')
-                         + (f'sill {gap["sillMm"]:.0f} mm, the head less the stated height.' if gap['sillMm'] else 'as tall as the head, so it starts at the floor.'))
+            if not tag.get('bareMark'):
+                if tag['kind'] == 'door' and tag['heightMm'] is None:
+                    note += (f'Head {gap["headMm"]:.0f} mm, ' + ('level with the door heights tagged on this sheet' if sheet_door_head is not None else 'the default head')
+                             + ': the tag states no height.')
+                elif tag['kind'] == 'door' and tag['heightMm'] - gap['headMm'] > 0.5:
+                    # A garage or shed door can be taller than the walls the model assumes: its head is drawn under their top, and the note says so instead of calling it the stated height.
+                    note += (f'Head {gap["headMm"]:.0f} mm: the stated {tag["heightMm"]:.0f} mm is taller than the walls, which are drawn {float(wall_height_m) * 1000:.0f} mm high '
+                             '(a presentation assumption, not read from the sheet), so the head is drawn 100 mm below their top.')
+                elif tag['kind'] == 'door':
+                    note += f'Head {gap["headMm"]:.0f} mm, the stated door height.'
+                else:
+                    note += (f'Head {gap["headMm"]:.0f} mm, level with the ' + (f'door heights tagged on this sheet; ' if sheet_door_head is not None else 'default head; ')
+                             + (f'sill {gap["sillMm"]:.0f} mm, the head less the stated height.' if gap['sillMm'] else 'as tall as the head, so it starts at the floor.'))
         elif gap['kind'] == 'door':
             note += ('Classified as a door: a swing arc of about its width sits on this gap. The head height '
                      'shown is inferred, not measured.')
@@ -2327,17 +2621,20 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             number, rect, note, 'inferred', page_w, page_h, frame=frame)]
         if tag:
             tag_reference = _reference(number, tag.get('pageBox') or tag['box'],
-                                       f'Mark on the plan, sized by the sheet\'s opening schedule: {tag["text"]}.' if tag.get('scheduled') else f'Tag printed on the sheet: {tag["text"]}.',
-                                       'dimensioned', page_w, page_h, frame=None if tag.get('pageBox') else frame)
-            tag_reference['dimension'] = {'value': tag['widthMm'], 'unit': 'mm', 'text': tag['text']}
+                                       f'Mark on the plan, sized by the sheet\'s opening schedule: {tag["text"]}.' if tag.get('scheduled')
+                                       else f'Opening mark printed on the plan: {tag["text"]}.' if tag.get('bareMark')
+                                       else f'Tag printed on the sheet: {tag["text"]}.',
+                                       'inferred' if tag.get('bareMark') else 'dimensioned', page_w, page_h, frame=None if tag.get('pageBox') else frame)
+            if tag.get('widthMm') is not None:
+                tag_reference['dimension'] = {'value': tag['widthMm'], 'unit': 'mm', 'text': tag['text']}
             references.append(tag_reference)
         info = {'kind': gap['kind'], 'source': 'tag' if tag else 'arc' if gap['kind'] == 'door' else 'rule' if gap['kind'] == 'window' else 'none',
                 'widthMm': round(gap['widthMm'], 1), 'headMm': round(gap['headMm'], 1), 'sillMm': round(gap['sillMm'], 1)}
         if tag:
-            info.update({'statedWidthMm': tag['widthMm'], **({'statedHeightMm': tag['heightMm']} if tag['heightMm'] is not None else {}), 'tag': tag['text'],
-                         # How the sheet said it (a printed size tag, a mark and its schedule row, or a drawing office's shorthand) and the code and the type that code usually
-                         # means, so the view can show each tag beside its opening.
-                         'tagForm': 'schedule' if tag.get('scheduled') else 'shorthand' if tag.get('shorthand') else 'printed',
+            info.update({**({'statedWidthMm': tag['widthMm']} if tag.get('widthMm') is not None else {}),
+                         **({'statedHeightMm': tag['heightMm']} if tag.get('heightMm') is not None else {}),
+                         'tag': tag['text'],
+                         'tagForm': 'schedule' if tag.get('scheduled') else 'shorthand' if tag.get('shorthand') else 'mark' if tag.get('bareMark') else 'printed',
                          **({'tagCode': str(tag['code'])[:20]} if tag.get('code') else {}),
                          **({'tagType': str(tag['type'])[:60]} if tag.get('type') else {})})
         objects.append({
@@ -2497,6 +2794,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
     else:
         mins, maxs = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
 
+    wall_schedule = page.get('wallSchedule') if isinstance(page.get('wallSchedule'), dict) else None
     calibration = dict(scale or {})
     verified = bool(calibration.get('verified'))
     calibration_source = calibration.get('source') or 'caller-supplied'
@@ -2606,10 +2904,12 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             **({'glazingWindows': glazed_windows} if glazed_windows else {}),
             'openingTags': {'found': len(tags), 'matched': len(tagged), 'recovered': recovered + at_wall, **({'atWall': at_wall} if at_wall else {}),
                             **({'fromSchedule': len(tags)} if scheduled else {}), **({'shorthand': len(tags)} if shorthand else {}),
+                            **({'bareMarks': len(tags)} if bare_marks else {}),
                             'unmatchedWindows': sum(1 for tag in unmatched_tags if tag['kind'] == 'window'),
                             'unmatchedDoors': sum(1 for tag in unmatched_tags if tag['kind'] == 'door'),
                             **({'besideWindows': beside_windows} if beside_windows else {}), **({'besideDoors': beside_doors} if beside_doors else {}),
                             'doorHeadMm': sheet_door_head},
+            **({'wallSchedule': wall_schedule} if wall_schedule else {}),
             **({'dimensionCheck': dimension_check} if dimension_check else {}),
             'roofFaces': roof_mesh['faces'] if roof_mesh else 0,
             'roofForm': roof_form if roof_mesh else None,

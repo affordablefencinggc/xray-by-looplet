@@ -16,6 +16,7 @@ export function FireDraftPanel({ value, onChange, disabled }: IndustryDraftPanel
   const [reviewer, setReviewer] = useState("");
   const [reviewedAt, setReviewedAt] = useState("");
   const [reviewError, setReviewError] = useState("");
+  const [refJurisdiction, setRefJurisdiction] = useState<"AU" | "NZ">("AU");
 
   const operandFields = (id: string, label: string, operand: OperandForm, set: (next: OperandForm) => void) => (
     <div className="industry-fields" key={id}>
@@ -71,6 +72,15 @@ export function FireDraftPanel({ value, onChange, disabled }: IndustryDraftPanel
     <fieldset disabled={disabled}>
       <legend>Design basis</legend>
       <p className="industry-note">Name the standard, its edition and the jurisdiction these figures are worked to. The worksheet knows no standard: it keeps your words with the result and with any review.</p>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }} role="group" aria-label="Fire design basis presets">
+        <button type="button" aria-pressed={refJurisdiction === "AU"} onClick={() => { setRefJurisdiction("AU"); change({ ...value, basis: { standard: "AS 2118.1 / AS 2419.1 / AS 1670.1", edition: "2017 (Amdt 3:2024) / 2021 / 2024 (4th Ed)", jurisdiction: "Australia — NCC 2022 Volume One" } }); }} style={{ background: refJurisdiction === "AU" ? "var(--color-navy, #26221c)" : "var(--color-header, #f3ece0)", color: refJurisdiction === "AU" ? "var(--color-on-navy, #faf8f3)" : "var(--color-ink, #1c1812)" }}>Apply Australia preset (AS 2118.1:2017 / AS 2419.1:2021 / AS 1670.1:2024)</button>
+        <button type="button" aria-pressed={refJurisdiction === "NZ"} onClick={() => { setRefJurisdiction("NZ"); change({ ...value, basis: { standard: "NZS 4541 / NZS 4510 / NZS 4512", edition: "2020 / 2022 / 2021", jurisdiction: "New Zealand — NZBC C/AS2 & C/VM2" } }); }} style={{ background: refJurisdiction === "NZ" ? "var(--color-navy, #26221c)" : "var(--color-header, #f3ece0)", color: refJurisdiction === "NZ" ? "var(--color-on-navy, #faf8f3)" : "var(--color-ink, #1c1812)" }}>Apply New Zealand preset (NZS 4541:2020 / NZS 4510:2022 / NZS 4512:2021)</button>
+      </div>
+      {refJurisdiction === "AU" ? (
+        <p className="industry-note" data-jurisdiction-reference="AU">Australia reference basis: NCC 2022 Volume One Parts E1, E2 &amp; C (Australia), AS 2118.1:2017 (Amdt 3:2024, Australia), AS 2419.1:2021 (Australia), and AS 1670.1:2024 (4th Ed, Australia). Local authority pathway: State Fire Brigade Referral (QFES, FRNSW, FRV/CFA, MFS/CFS, DFES), Registered Fire Engineer (RPEQ/C10), and Building Certifier sign-off; nothing here certifies a system.</p>
+      ) : (
+        <p className="industry-note" data-jurisdiction-reference="NZ">New Zealand reference basis: NZBC Clauses C1–C6 (C/AS2 &amp; C/VM2, New Zealand, 2022/current), NZS 4541:2020 (New Zealand), NZS 4510:2022 (New Zealand), and NZS 4512:2021 (New Zealand). Local authority pathway: FENZ Design Review Unit, Building Consent Authority (BCA), CPEng Fire PS1/PS2/PS4, and Specified Systems SS1–SS4 (IQP BWoF); nothing here certifies a system.</p>
+      )}
       <div className="industry-fields">
         {textField("basis-standard", "Standard", basis.standard, next => change({ ...value, basis: { ...basis, standard: next } }))}
         {textField("basis-edition", "Edition", basis.edition, next => change({ ...value, basis: { ...basis, edition: next } }))}

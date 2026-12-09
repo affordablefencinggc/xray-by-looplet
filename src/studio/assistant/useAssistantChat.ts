@@ -23,7 +23,7 @@ import { HANDOVER_CONTINUED_PREFIX, applyContextFloor, buildHandover, contextSta
 // [SC-22 context] begin
 import { beginGovernedWork, readLiveProjectSnapshot, shortInteraction } from './workPacketRuntime';
 import type { WorkPacket } from './workPacket';
-import { assembleTurn, chooseBase, readCarriedContext } from './contextTurn';
+import { assembleTurn, chooseBase, readCarriedContext, rollbackFailedTurnContents } from './contextTurn';
 import { readContextLog, readContextProfile } from './contextLogStore';
 
 /** Shown when the carried profile and digest could not be read, so the loss is visible not silent. */
@@ -149,6 +149,7 @@ function update(jobId: string, action: (record: Conversation) => Conversation) {
   persist(jobId,useChats.getState().records[jobId]);
 }
 export const HANDOVER_ACKNOWLEDGEMENT = 'Understood. I have the handover; tell me what to do next.';
+export { rollbackFailedTurnContents };
 export function useAssistantChat(jobId: string) {
   const workspaceReady = useStudio(state => state.persistenceHydrated && !state.persistenceRecoveryBlocked);
   const record = useChats(state => state.records[jobId] || blank);
@@ -204,6 +205,7 @@ export function useAssistantChat(jobId: string) {
     // [SC-22 context] end
     let governed: Awaited<ReturnType<typeof beginGovernedWork>> | undefined;
     let failure: string | null = null;
+    let providerResponded = false;
     let finalText = '', finalResponse = false, reviewRequested = false;
     // A failed carried-context read is reported, never silent: the message was still sent, so this
     // is a notice rather than an error that would imply nothing happened.
@@ -238,6 +240,7 @@ export function useAssistantChat(jobId: string) {
               if (error instanceof AssistantTransportError && error.capRefusal) await governed!.noteCapRefusal(error.capRefusal, error.message);
               throw error;
             });
+          providerResponded = true;
           finalResponse = !response.content.parts.some(part=>part.functionCall);
           finalText = response.content.parts.filter(part=>!part.thought).map(part=>part.text||'').join('\n');
           await governed!.response(response);
@@ -271,7 +274,13 @@ export function useAssistantChat(jobId: string) {
     } catch (error) {
       // Z-08: whatever failed, the line shown and saved in the task record never carries a credential-shaped string.
       failure = safeErrorText(error instanceof Error ? error.message : '', 'Assistant failed.');
-      update(jobId, value => ({ ...value, error: controller.signal.aborted ? 'Assistant stopped. Completed tool actions remain in the project; review the activity below before retrying.' : failure }));
+      update(jobId, value => ({
+        ...value,
+        contents: rollbackFailedTurnContents(initial.contents, value.contents, providerResponded),
+        error: controller.signal.aborted
+          ? 'Assistant stopped. Completed tool actions remain in the project; review the activity below before retrying.'
+          : failure,
+      }));
       return false;
     } finally {
       if (governed) {

@@ -1,6 +1,7 @@
 import { safeErrorText } from "../../../lib/credentialShapes";
 import { useId, useState } from "react";
 import { importSourceName, nextPastedCsvName } from "./csvTable.ts";
+import { isUploadDisabled } from "../../demo/engineerDemoMode";
 
 /**
  * A paste-or-upload box for one bounded CSV import. The parent supplies what the file is called in words and a `run` that parses the
@@ -24,6 +25,7 @@ export function CsvImportBox({ marker, legend, note, pasteLabel, uploadLabel, bu
   const [text, setText] = useState("");
   const [fileName, setFileName] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; lines: string[] } | null>(null);
+  if (isUploadDisabled()) return null;
   const read = async (file: File | undefined) => {
     if (!file) return;
     if (file.size > maxChars) { setText(""); setFileName(""); setMessage({ ok: false, lines: [`${importSourceName(file.name)} is larger than ${maxChars.toLocaleString("en-AU")} characters, which is more than this import reads. Nothing was imported.`] }); return; }

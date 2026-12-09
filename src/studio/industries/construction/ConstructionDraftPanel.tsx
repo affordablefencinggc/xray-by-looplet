@@ -73,6 +73,7 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectId, p
   const [fieldBusy, setFieldBusy] = useState(false);
   const [fieldMessage, setFieldMessage] = useState("");
   const [fieldError, setFieldError] = useState("");
+  const [jurisdiction, setJurisdiction] = useState<"AU" | "NZ">("AU");
   const fieldFailed = (failure: unknown) => setFieldError(failure instanceof Error ? failure.message : "The field copy could not be read.");
   const saveCopy = () => {
     if (!projectId || fieldBusy) return;
@@ -144,6 +145,31 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectId, p
   }}>
     <p className="industry-note">Construction draft. Enter your records as they stand. Nothing here approves a response, releases work or replaces the project's own register.</p>
     <p className="industry-note">{records.drawings.length > 0 ? `An RFI can be linked to one of the ${records.drawings.length} ${records.drawings.length === 1 ? "drawing" : "drawings"} in this project's drawing register; the register then decides that drawing's current issue. Other values are the ones you type.` : "This project's drawing register is empty, so RFIs name their drawing and revision as typed. Register drawings under Project to link them."} Dates are YYYY-MM-DD.</p>
+    <div className="industry-result" data-construction-jurisdiction-aid={jurisdiction}>
+      <div className="industry-fields">
+        <label htmlFor={`${prefix}-jurisdiction`}>
+          Construction jurisdiction reference
+          <select
+            id={`${prefix}-jurisdiction`}
+            aria-label="Construction jurisdiction reference"
+            value={jurisdiction}
+            onChange={event => setJurisdiction(event.target.value === "NZ" ? "NZ" : "AU")}
+          >
+            <option value="AU">Australia (AS 4000:1997 · State SOP · NCC 2022 Inspections)</option>
+            <option value="NZ">New Zealand (NZS 3910:2023 · CCA 2002 · BCA PS3/PS4)</option>
+          </select>
+        </label>
+      </div>
+      {jurisdiction === "AU" ? (
+        <p className="industry-note">
+          Reference aid only (Australia) — does not certify work, release hold points, or determine statutory entitlements. Criteria: AS 4000:1997 (Australia) / AS 2124:1992 (Australia), State Security of Payment (SOP) Acts (e.g. BIF Act 2017 QLD, SOP Act 1999 NSW), NCC 2022 Mandatory Stage Inspections (Australia), AS 2550.1:2011 &amp; AS 2550.5:2019 (Australia) cranes, AS 3610.1:2018 (Australia) formwork, and State WHS Regulations. ITP hold points and occupancy require release by a Registered Certifier / Building Surveyor or RPEQ.
+        </p>
+      ) : (
+        <p className="industry-note">
+          Reference aid only (New Zealand) — does not certify work, release hold points, or determine statutory entitlements. Criteria: NZS 3910:2023 (New Zealand), Construction Contracts Act 2002 (New Zealand), NZBC Territorial Authority / BCA Mandatory Inspections (New Zealand), Health and Safety at Work Act 2015 (New Zealand), and Approved Code of Practice for Cranes (New Zealand). ITP hold points and final sign-off require LBP Record of Work and CPEng Producer Statements (PS3 Construction / PS4 Construction Review) submitted to the New Zealand BCA.
+        </p>
+      )}
+    </div>
 
     <fieldset disabled={disabled}>
       <legend>RFI register</legend>

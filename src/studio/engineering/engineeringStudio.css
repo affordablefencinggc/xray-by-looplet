@@ -1,35 +1,74 @@
-.engineering-studio-shell {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+/* Engineering 3D Studio — Native 3-Column Resizable Rail Layout (Warm Architectural Studio) */
+.engineering-studio-workspace {
+  display: grid;
+  grid-template-columns: var(--left-menu-track, 232px) minmax(0, 1fr) var(--right-menu-track, 340px);
+  flex: 1;
+  min-height: 0;
   min-width: 0;
   max-width: 100%;
+  border-top: 1px solid var(--color-line, #d4cbb8);
+  background: var(--color-paper, #f2ede3);
   color: var(--color-ink, #1c1812);
+}
+
+/* Native X-Ray Left Side Rail (.building-left-nav gets WorkspaceRails drag resizer & collapse chevron) */
+.engineering-left-rail {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 10px;
+  background: var(--color-paper, #f2ede3);
+  border-right: 1px solid var(--color-line, #d4cbb8);
+  overflow-y: auto;
+  min-width: 0;
+}
+
+.engineering-left-rail h2 {
+  margin: 8px 4px 4px;
+  font: 600 10px var(--font-mono, monospace);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--color-muted, #6b6256);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.engineering-left-rail h2:first-child {
+  margin-top: 2px;
 }
 
 .engineering-studio-tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-  max-width: 100%;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 
 .engineering-studio-tab {
-  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  min-height: 36px;
   border-radius: 6px;
-  border: 1px solid var(--color-line, #d4cbb8);
-  background: var(--color-card, #ffffff);
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--color-ink, #1c1812);
   font-size: 12.5px;
   font-weight: 500;
+  line-height: 1.25;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .engineering-studio-tab:hover {
   background: var(--color-context-surface, #faf8f3);
-  border-color: var(--color-heading-line, #aea493);
+  border-color: var(--color-line, #d4cbb8);
 }
 
 .engineering-studio-tab[aria-selected="true"] {
@@ -39,39 +78,118 @@
   font-weight: 600;
 }
 
-.engineering-studio-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 370px;
-  gap: 14px;
-  align-items: start;
-  min-width: 0;
-  max-width: 100%;
+.engineering-flagship-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  min-height: 44px;
+  border-radius: 6px;
+  border: 1px solid var(--color-line, #d4cbb8);
+  background: var(--color-card, #ffffff);
+  color: var(--color-ink, #1c1812);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-@media (max-width: 1080px) {
-  .engineering-studio-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.engineering-flagship-btn:hover {
+  background: var(--color-context-surface, #faf8f3);
+  border-color: var(--color-ink, #1c1812);
+}
+
+.engineering-flagship-btn small {
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--color-muted, #6b6256);
+}
+
+/* On desktop, display: contents lifts .engineering-studio-main (col 2) & .engineering-studio-rail (col 3)
+   directly into the 3-column .building-workspace grid managed by WorkspaceRails */
+.engineering-studio-grid {
+  display: contents;
 }
 
 .engineering-studio-main {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 18px 20px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-y: auto;
+  background: var(--color-paper, #f2ede3);
+}
+
+.engineering-stage-inner {
+  width: 100%;
+  max-width: 1460px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+/* Tactile draggable middle horizontal splitter between 3D Viewport and 2D CAD Section */
+.engineering-split-divider {
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ns-resize;
+  user-select: none;
+  touch-action: none;
+  margin: 2px 0;
+  border-radius: 6px;
+}
+
+.engineering-split-divider:hover,
+.engineering-split-divider:focus-visible {
+  background: rgba(28, 24, 18, 0.06);
+  outline: none;
+}
+
+.engineering-split-grip {
+  width: 56px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-heading-line, #b8afa0);
+  transition: background 0.15s ease, width 0.15s ease;
+}
+
+.engineering-split-divider:hover .engineering-split-grip,
+.engineering-split-divider:focus-visible .engineering-split-grip {
+  background: var(--color-ink, #1c1812);
+  width: 76px;
+}
+
+.engineering-lower-stack {
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
-  max-width: 100%;
 }
 
+/* Native X-Ray Right Inspector Rail (.building-inspector gets WorkspaceRails drag resizer & Live Assistant dock) */
 .engineering-studio-rail {
+  grid-column: 3;
+  grid-row: 1;
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
   max-width: 100%;
   background: var(--color-card, #ffffff);
-  border: 1px solid var(--color-line, #d4cbb8);
-  border-radius: 10px;
-  padding: 14px;
+  border-left: 1px solid var(--color-line, #d4cbb8);
+  padding: 14px 16px;
+  overflow-y: auto;
 }
 
 .engineering-kpi-grid {
@@ -126,7 +244,7 @@
 
 .engineering-control-row input[type="range"] {
   width: 100%;
-  accent-color: #075985;
+  accent-color: var(--color-action, #075985);
 }
 
 .engineering-control-row input[type="number"],
@@ -153,4 +271,139 @@
   line-height: 1.45;
   overflow-x: auto;
   max-height: 185px;
+}
+
+/* Collapse left/right rails gracefully when WorkspaceRails toggles collapse */
+.workspace-rails[data-left-collapsed="true"] .engineering-left-rail {
+  display: none;
+}
+
+.workspace-rails[data-right-collapsed="true"] .engineering-studio-rail {
+  display: none;
+}
+
+/* Keep 3-column desktop grid intact across 941px..1179px despite sourceBuilding.css max-width: 1179px flex rule */
+@media (min-width: 941px) {
+  .building-workspace.engineering-studio-workspace {
+    display: grid;
+    grid-template-columns: var(--left-menu-track, 232px) minmax(0, 1fr) var(--right-menu-track, 340px);
+    height: 100%;
+    min-height: 0;
+  }
+
+  .building-workspace.engineering-studio-workspace > .building-left-nav.engineering-left-rail {
+    order: 0;
+    height: 100%;
+    max-height: none;
+    border-top: 0;
+  }
+
+  .building-workspace.engineering-studio-workspace .building-inspector.engineering-studio-rail {
+    order: 0;
+    height: 100%;
+    border-top: 0;
+  }
+}
+
+/* Tablet & Phone stack cleanly with 0px horizontal overflow and zero vertical rail overlap */
+@media (max-width: 940px) {
+  .building-workspace.engineering-studio-workspace {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    flex: none;
+    gap: 10px;
+    border-top: 0;
+    overflow: visible;
+  }
+
+  .building-workspace.engineering-studio-workspace > .building-left-nav.engineering-left-rail {
+    order: 0;
+    flex: 0 0 auto;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    position: static;
+    border-right: 0 !important;
+    border-top: 0;
+    border-bottom: 1px solid var(--color-line, #d4cbb8);
+    box-shadow: none;
+    padding: 8px 6px 10px;
+  }
+
+  .building-workspace.engineering-studio-workspace .engineering-studio-tabs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .building-workspace.engineering-studio-workspace .engineering-studio-tab {
+    width: auto;
+    flex: 0 1 auto;
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 1px solid var(--color-line, #d4cbb8);
+    background: var(--color-card, #ffffff);
+  }
+
+  .building-workspace.engineering-studio-workspace .engineering-studio-tab[aria-selected="true"] {
+    background: var(--color-ink, #1c1812);
+    color: var(--color-context-surface, #faf8f3);
+    border-color: var(--color-ink, #1c1812);
+  }
+
+  .building-workspace.engineering-studio-workspace .engineering-flagship-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 6px;
+  }
+
+  .building-workspace.engineering-studio-workspace .engineering-flagship-btn {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    width: 100%;
+    height: auto !important;
+    min-height: 44px;
+    padding: 6px 10px !important;
+    text-align: left;
+  }
+
+  .building-workspace.engineering-studio-workspace > .engineering-studio-grid {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    height: auto;
+    gap: 12px;
+    order: 1;
+  }
+
+  .building-workspace.engineering-studio-workspace .engineering-studio-main {
+    order: 1;
+    flex: 0 0 auto;
+    height: auto;
+    padding: 0 4px;
+    overflow: visible;
+  }
+
+  .building-workspace.engineering-studio-workspace .building-inspector.engineering-studio-rail {
+    order: 2;
+    flex: 0 0 auto;
+    height: auto;
+    border-left: 0 !important;
+    border: 1px solid var(--color-line, #d4cbb8);
+    border-radius: 10px;
+    box-shadow: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .engineering-studio-tab,
+  .engineering-control-row input[type="number"],
+  .engineering-control-row select {
+    min-height: 44px;
+  }
 }

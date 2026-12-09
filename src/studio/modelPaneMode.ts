@@ -1,4 +1,4 @@
-export type ModelPaneMode = "source" | "building" | "engineering";
+export type ModelPaneMode = "source" | "building" | "engineering" | "universal";
 
 /**
  * Which Visualise view opens first. Source-linked components exist only for CAD drawings, so a PDF

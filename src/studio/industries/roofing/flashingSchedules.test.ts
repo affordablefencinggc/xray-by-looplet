@@ -183,7 +183,7 @@ describe("flashingSchedules — SC-07 Typesafe JEV Engine", () => {
     const csv = exportRoofingPackageToCsv(deliverable);
     assert.ok(csv.includes("X-RAY ARCHITECTURAL CAD & TAKEOFF WORKSTATION"));
     assert.ok(csv.includes("--- FLASHING SCHEDULE ---"));
-    assert.ok(csv.includes("--- FASTENER SCHEDULE (AS 1170.2) ---"));
+    assert.ok(csv.includes("--- FASTENER SCHEDULE (AS/NZS 1170.2:2021 Australia/New Zealand Reference Aid) ---"));
     assert.ok(csv.includes("CRYPTOGRAPHIC VERIFICATION SEAL"));
     assert.ok(csv.includes(deliverable.deliveryRecord.contentSha256));
   });

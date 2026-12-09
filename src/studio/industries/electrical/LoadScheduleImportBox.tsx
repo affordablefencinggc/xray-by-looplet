@@ -5,6 +5,7 @@ import {
   type ImportedLoad, type ImportedWay,
 } from "./loadScheduleImport.ts";
 import { nextPastedCsvName } from "./csvTable.ts";
+import { isUploadDisabled } from "../../demo/engineerDemoMode";
 
 /**
  * N-02 and N-07: paste or upload a plain CSV of circuit loads and board ways. One row is one circuit: its board, its way, its connected
@@ -20,6 +21,7 @@ export function LoadScheduleImportBox({ existingLoadSources, existingAssignmentC
   const [text, setText] = useState("");
   const [fileName, setFileName] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; lines: string[] } | null>(null);
+  if (isUploadDisabled()) return null;
   const read = async (file: File | undefined) => {
     if (!file) return;
     if (file.size > MAX_LOAD_IMPORT_CHARS) { setText(""); setFileName(""); setMessage({ ok: false, lines: [`${importSourceName(file.name)} is larger than ${MAX_LOAD_IMPORT_CHARS.toLocaleString("en-AU")} characters, which is more than this import reads. Nothing was imported.`] }); return; }

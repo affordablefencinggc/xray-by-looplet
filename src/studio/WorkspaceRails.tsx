@@ -311,6 +311,12 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
       });
     };
     const remeasureScope = () => {
+      // Never unmount the active drag handle via invalidateScope() while the user is dragging it;
+      // keep pointer capture alive and smoothly re-measure its position instead.
+      if (drag.current) {
+        measure();
+        return;
+      }
       invalidateScope();
       measure();
     };
@@ -321,7 +327,7 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
     ) ?? [])
       observer.observe(n);
     const mutation = new MutationObserver((records) => {
-      if (railScopeChanged(records)) invalidateScope();
+      if (!drag.current && railScopeChanged(records)) invalidateScope();
       measure();
     });
     if (ref.current) mutation.observe(ref.current, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-settings-open", "data-wide"] });

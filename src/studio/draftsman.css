@@ -1,25 +1,25 @@
 /* Magic Pencil / Draftsman Control Dock Styling */
-/* Compact, draggable dock: dark slate container, white/teal pills, Facebook Blue on the primary play + phase fill. */
+/* Compact, draggable dock: warm charcoal container, ivory/stone pills, studio action accent on primary play + phase fill. */
 /* Every interactive control is a transparent 44x44 hit area; the visible "face" inside is 28-30px. */
 
 .draftsman-control-dock {
   container-type: inline-size;
   --draftsman-hit: 44px;
   --draftsman-face: 30px;
-  --draftsman-teal: #2dd4bf;
+  --draftsman-teal: var(--color-cbar, #8fb3cc);
   position: absolute;
   bottom: 12px;
   left: 8px;
   transform: none;
   width: min(520px, calc(100% - 16px));
   box-sizing: border-box;
-  background: rgba(30, 41, 59, 0.95);
+  background: rgba(38, 34, 28, 0.95);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(71, 85, 105, 0.5);
+  border: 1px solid rgba(174, 164, 147, 0.42);
   box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.4),
-    0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+    0 12px 32px rgba(28, 24, 18, 0.4),
+    0 0 0 1px rgba(250, 248, 243, 0.08) inset;
   border-radius: 12px;
   padding: 2px 6px;
   display: flex;
@@ -27,7 +27,7 @@
   gap: 0;
   z-index: 40;
   pointer-events: auto;
-  color: #f1f5f9;
+  color: var(--color-on-navy, #faf8f3);
   font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
   animation: draftsman-slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   max-height: calc(100% - 24px);
@@ -47,8 +47,8 @@
 
 .draftsman-control-dock[data-dock-dragging="true"] {
   box-shadow:
-    0 16px 40px rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(45, 212, 191, 0.55) inset;
+    0 16px 40px rgba(28, 24, 18, 0.5),
+    0 0 0 1px rgba(143, 179, 204, 0.55) inset;
 }
 
 @keyframes draftsman-slide-up {
@@ -78,7 +78,7 @@
 
 .draftsman-row-phases,
 .draftsman-row-tools {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(250, 248, 243, 0.1);
 }
 
 .draftsman-row-tools {
@@ -118,7 +118,7 @@
 
 .draftsman-control-dock button:focus-visible > .draftsman-face {
   box-shadow:
-    0 0 0 2px rgba(15, 23, 42, 1),
+    0 0 0 2px #1c1812,
     0 0 0 4px var(--draftsman-teal);
 }
 
@@ -153,66 +153,66 @@
 }
 
 .draftsman-face-white {
-  background: #ffffff;
-  color: #1e293b;
-  border: 1px solid rgba(226, 232, 240, 0.8);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+  background: var(--color-context-surface, #faf8f3);
+  color: var(--color-ink, #1c1812);
+  border: 1px solid rgba(212, 203, 184, 0.85);
+  box-shadow: 0 2px 5px rgba(28, 24, 18, 0.14);
 }
 
 .draftsman-control-dock button:hover:not(:disabled) > .draftsman-face-white {
-  background: #f8fafc;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+  background: #ffffff;
+  box-shadow: 0 4px 10px rgba(28, 24, 18, 0.18);
   transform: translateY(-1px);
 }
 
 .draftsman-control-dock button:active:not(:disabled) > .draftsman-face-white {
   transform: translateY(0);
-  background: #f1f5f9;
+  background: var(--color-header, #f3ece0);
 }
 
 .draftsman-face-white.active {
-  background: #e2e8f0;
-  color: #0f172a;
-  border-color: #94a3b8;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+  background: var(--color-bg, #ebe4d4);
+  color: var(--color-ink, #1c1812);
+  border-color: var(--color-heading-line, #aea493);
+  box-shadow: inset 0 2px 4px rgba(28, 24, 18, 0.12);
 }
 
 .draftsman-face-finish {
-  color: #0f766e;
+  color: var(--color-action, #075985);
 }
 
 .draftsman-control-dock button:hover > .draftsman-face-finish {
-  color: #1877F2;
+  color: var(--color-action-hover, #0c6b99);
 }
 
 .draftsman-face-primary {
-  background: #1877F2;
-  border: 1px solid #1877F2;
-  color: #ffffff;
-  box-shadow: 0 2px 8px rgba(24, 119, 242, 0.45);
+  background: var(--color-action, #075985);
+  border: 1px solid var(--color-action, #075985);
+  color: var(--color-on-action, #ffffff);
+  box-shadow: 0 2px 8px rgba(7, 89, 133, 0.42);
   font-weight: 700;
 }
 
 .draftsman-control-dock button:hover:not(:disabled) > .draftsman-face-primary {
-  background: #166fe5;
-  box-shadow: 0 0 14px rgba(24, 119, 242, 0.6);
+  background: var(--color-action-hover, #0c6b99);
+  box-shadow: 0 0 14px rgba(7, 89, 133, 0.55);
 }
 
 .draftsman-face-ghost {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #cbd5e1;
+  background: rgba(250, 248, 243, 0.08);
+  border: 1px solid rgba(250, 248, 243, 0.14);
+  color: #d4cbb8;
 }
 
 .draftsman-control-dock button:hover > .draftsman-face-ghost {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
+  background: rgba(250, 248, 243, 0.15);
+  color: #faf8f3;
 }
 
 .draftsman-close-btn:hover > .draftsman-face-ghost {
-  background: rgba(239, 68, 68, 0.2);
-  color: #f87171;
-  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(143, 53, 47, 0.28);
+  color: #e18d84;
+  border-color: rgba(225, 141, 132, 0.45);
 }
 
 /* Grip */
@@ -224,7 +224,7 @@
 .draftsman-grip:hover > .draftsman-face-ghost,
 .draftsman-control-dock[data-dock-dragging="true"] .draftsman-grip > .draftsman-face-ghost {
   color: var(--draftsman-teal);
-  border-color: rgba(45, 212, 191, 0.5);
+  border-color: rgba(143, 179, 204, 0.5);
 }
 
 .draftsman-control-dock[data-dock-dragging="true"] .draftsman-grip {
@@ -239,15 +239,15 @@
   height: var(--draftsman-face);
   padding: 0 8px;
   margin: 0 2px;
-  background: rgba(15, 23, 42, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(28, 24, 18, 0.85);
+  border: 1px solid rgba(250, 248, 243, 0.14);
   border-radius: 8px;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 .draftsman-badge-icon {
-  color: #1877F2;
+  color: var(--color-cbar, #8fb3cc);
   animation: draftsman-pencil-spin 4s ease-in-out infinite alternate;
 }
 
@@ -260,7 +260,7 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #ffffff;
+  color: #faf8f3;
 }
 
 /* Scrubber: the wrapper is the 44px hit area; the rail is 6px centred inside it. */
@@ -279,7 +279,7 @@
   left: 0;
   right: 0;
   height: 6px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(250, 248, 243, 0.14);
   border-radius: 3px;
   overflow: hidden;
   pointer-events: none;
@@ -287,7 +287,7 @@
 
 .draftsman-scrubber-fill {
   height: 100%;
-  background: linear-gradient(90deg, #1877F2, #60a5fa);
+  background: linear-gradient(90deg, var(--color-action, #075985), var(--color-cbar, #8fb3cc));
   border-radius: 3px;
   transition: width 0.05s linear;
 }
@@ -297,12 +297,12 @@
   top: 0;
   width: 2px;
   height: 100%;
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(250, 248, 243, 0.3);
   pointer-events: none;
 }
 
 .draftsman-phase-marker.passed {
-  background: rgba(96, 165, 250, 0.9);
+  background: rgba(143, 179, 204, 0.9);
 }
 
 .draftsman-scrubber {
@@ -328,7 +328,7 @@
   font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: #60a5fa;
+  color: var(--color-cbar, #8fb3cc);
   min-width: 30px;
   text-align: right;
   margin-right: 2px;
@@ -342,7 +342,7 @@
 }
 
 .draftsman-speed-cycle svg {
-  color: #64748b;
+  color: #aea493;
 }
 
 /* Phase tabs */
@@ -364,9 +364,9 @@
   height: 28px;
   padding: 0 6px;
   gap: 4px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #94a3b8;
+  background: rgba(250, 248, 243, 0.05);
+  border: 1px solid rgba(250, 248, 243, 0.1);
+  color: #d4cbb8;
   border-radius: 6px;
   font-size: 10px;
   font-weight: 500;
@@ -375,30 +375,30 @@
 }
 
 .draftsman-phase-tab:hover > .draftsman-face-tab {
-  background: rgba(255, 255, 255, 0.09);
-  color: #ffffff;
+  background: rgba(250, 248, 243, 0.1);
+  color: #faf8f3;
 }
 
 .draftsman-phase-tab.active > .draftsman-face-tab {
-  background: rgba(24, 119, 242, 0.2);
-  border-color: #1877F2;
-  color: #ffffff;
+  background: rgba(7, 89, 133, 0.28);
+  border-color: var(--color-cbar, #8fb3cc);
+  color: #faf8f3;
   font-weight: 600;
-  box-shadow: 0 0 10px rgba(24, 119, 242, 0.35);
+  box-shadow: 0 0 10px rgba(143, 179, 204, 0.3);
 }
 
 .draftsman-phase-tab.done > .draftsman-face-tab {
-  border-color: rgba(45, 212, 191, 0.35);
-  color: #cbd5e1;
+  border-color: rgba(143, 179, 204, 0.45);
+  color: #f3ece0;
 }
 
 .draftsman-pill-icon {
-  color: #60a5fa;
+  color: var(--color-cbar, #8fb3cc);
 }
 
 .draftsman-tools-toggle[aria-expanded="true"] > .draftsman-face-ghost {
   color: var(--draftsman-teal);
-  border-color: rgba(45, 212, 191, 0.5);
+  border-color: rgba(143, 179, 204, 0.55);
 }
 
 /* Tools strip readout */
@@ -407,19 +407,19 @@
   align-items: center;
   gap: 5px;
   height: var(--draftsman-face);
-  background: rgba(15, 23, 42, 0.75);
+  background: rgba(28, 24, 18, 0.8);
   padding: 0 9px;
   border-radius: 8px;
-  color: #f1f5f9;
+  color: #faf8f3;
   font-size: 11px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(250, 248, 243, 0.1);
 }
 
 .draftsman-category-badge {
-  background: rgba(24, 119, 242, 0.18);
-  color: #60a5fa;
+  background: rgba(143, 179, 204, 0.18);
+  color: var(--color-cbar, #8fb3cc);
   padding: 0 8px;
   height: 24px;
   display: inline-flex;
@@ -433,7 +433,7 @@
 
 .draftsman-mesh-count {
   font-size: 10px;
-  color: #94a3b8;
+  color: #aea493;
   font-variant-numeric: tabular-nums;
   margin-right: 4px;
 }
@@ -442,22 +442,22 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: rgba(15, 23, 42, 0.85);
+  background: rgba(28, 24, 18, 0.85);
   padding: 0 8px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(250, 248, 243, 0.12);
   min-height: var(--draftsman-hit);
 }
 
 .draftsman-storey-icon {
-  color: #60a5fa;
+  color: var(--color-cbar, #8fb3cc);
   flex-shrink: 0;
 }
 
 .draftsman-storey-select {
   background: transparent;
   border: none;
-  color: #f1f5f9;
+  color: #faf8f3;
   font-size: 11px;
   font-weight: 500;
   font-family: inherit;
@@ -475,12 +475,12 @@
 }
 
 .draftsman-storey-select option {
-  background: #1e293b;
-  color: #f1f5f9;
+  background: #26221c;
+  color: #faf8f3;
 }
 
 .draftsman-pulse-icon {
-  color: #1877F2;
+  color: var(--color-cbar, #8fb3cc);
   animation: draftsman-pulse 1.2s infinite ease-in-out;
 }
 
@@ -495,10 +495,10 @@
   display: inline-flex;
   align-items: center;
   gap: 0;
-  background: rgba(15, 23, 42, 0.8);
+  background: rgba(28, 24, 18, 0.85);
   padding: 0 4px 0 8px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(250, 248, 243, 0.12);
   min-height: var(--draftsman-hit);
 }
 
@@ -508,7 +508,7 @@
   gap: 4px;
   font-size: 10px;
   font-weight: 600;
-  color: #94a3b8;
+  color: #aea493;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-right: 2px;
@@ -518,7 +518,7 @@
   font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: #ffffff;
+  color: #faf8f3;
   min-width: 36px;
   text-align: center;
 }

@@ -1317,3 +1317,526 @@ export function decommissionInstalledAsset(
     preservedHistoryCount: historyCount,
   };
 }
+
+// --- O-15: COBie v2.4 SpreadsheetML & CSV Package Export (FM-GAP-01) ---
+
+export type CobieSheetName =
+  | "Facility"
+  | "Floor"
+  | "Space"
+  | "Zone"
+  | "Type"
+  | "Component"
+  | "System"
+  | "Document"
+  | "Spare"
+  | "Job";
+
+export const COBIE_SHEET_NAMES: readonly CobieSheetName[] = [
+  "Facility",
+  "Floor",
+  "Space",
+  "Zone",
+  "Type",
+  "Component",
+  "System",
+  "Document",
+  "Spare",
+  "Job",
+];
+
+export interface CobieZoneInput {
+  readonly zoneName: string;
+  readonly category: string;
+  readonly spaceIds: readonly string[];
+  readonly description?: string;
+}
+
+export interface CobieExportInput {
+  readonly facilityName: string;
+  readonly siteName: string;
+  readonly projectName: string;
+  readonly createdBy: string;
+  readonly createdOnIso: string;
+  readonly category?: string;
+  readonly linearUnits?: string;
+  readonly areaUnits?: string;
+  readonly volumeUnits?: string;
+  readonly currencyUnit?: string;
+  readonly locations: readonly LocationNode[];
+  readonly assets: readonly InstalledAsset[];
+  readonly manuals?: readonly ManualWarrantyLink[];
+  readonly pmPlans?: readonly PmSchedulePlan[];
+  readonly spares?: readonly SparePartStock[];
+  readonly zones?: readonly CobieZoneInput[];
+}
+
+export interface CobieSpreadsheetPackage {
+  readonly version: "COBie v2.4";
+  readonly sheetNames: readonly CobieSheetName[];
+  readonly sheetRows: Readonly<Record<CobieSheetName, readonly (readonly string[])[]>>;
+  readonly sheetCounts: Readonly<Record<CobieSheetName, number>>;
+  readonly csvSheets: Readonly<Record<CobieSheetName, string>>;
+  readonly combinedCsvBundle: string;
+  readonly spreadsheetMlXml: string;
+  readonly totalEntityRows: number;
+}
+
+function escapeXmlValue(raw: string): string {
+  return raw
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+// Built from a string: Node's TypeScript stripper breaks on the line-separator escape inside a regex literal.
+const CSV_FORMULA_TRIGGER = new RegExp(
+  "^[\\s\\u0000-\\u001f\\u007f-\\u009f\\u00a0\\u200b-\\u200f\\u2028\\u2029\\u2060\\ufeff]*[=+\\-@'\\t\\r]",
+  "u",
+);
+
+function escapeCsvCell(raw: string): string {
+  const safe = CSV_FORMULA_TRIGGER.test(raw) ? `'${raw}` : raw;
+  if (/[",\r\n]/.test(safe)) {
+    return `"${safe.replace(/"/g, '""')}"`;
+  }
+  return safe;
+}
+
+function toCsvTable(rows: readonly (readonly string[])[]): string {
+  return rows.map((row) => row.map((cell) => escapeCsvCell(cell)).join(",")).join("\r\n");
+}
+
+export function exportCobieSpreadsheetPackage(input: CobieExportInput): CobieSpreadsheetPackage {
+  const facilityName = input.facilityName.trim();
+  const siteName = input.siteName.trim();
+  const projectName = input.projectName.trim();
+  const createdBy = input.createdBy.trim();
+  const createdOn = input.createdOnIso.trim();
+
+  if (!facilityName || !siteName || !projectName || !createdBy || !createdOn) {
+    throw new Error(
+      "COBie export requires non-empty facilityName, siteName, projectName, createdBy, and createdOnIso.",
+    );
+  }
+  if (!Number.isFinite(Date.parse(createdOn))) {
+    throw new Error(`COBie createdOnIso ("${createdOn}") must be a valid ISO-8601 date/time.`);
+  }
+
+  const locationMap = new Map<string, LocationNode>();
+  for (const loc of input.locations) {
+    const id = loc.spaceId.trim();
+    if (!id) throw new Error("COBie export LocationNode spaceId must be non-empty.");
+    if (locationMap.has(id)) throw new Error(`Duplicate spaceId "${id}" in COBie export.`);
+    if (!Number.isFinite(loc.floorAreaM2) || loc.floorAreaM2 <= 0) {
+      throw new Error(`Location "${id}" floorAreaM2 must be finite and positive.`);
+    }
+    locationMap.set(id, loc);
+  }
+
+  const assetMap = validateInstalledAssets(input.assets);
+  for (const asset of input.assets) {
+    if (!locationMap.has(asset.spaceId)) {
+      throw new Error(
+        `COBie export asset "${asset.assetId}" references unknown spaceId "${asset.spaceId}".`,
+      );
+    }
+  }
+
+  const manuals = input.manuals ?? [];
+  for (const m of manuals) {
+    if (!assetMap.has(m.assetId)) {
+      throw new Error(`COBie export manual "${m.manualId}" references unknown assetId "${m.assetId}".`);
+    }
+  }
+
+  const pmPlans = input.pmPlans ?? [];
+  for (const p of pmPlans) {
+    if (!assetMap.has(p.assetId)) {
+      throw new Error(`COBie export PM plan "${p.planId}" references unknown assetId "${p.assetId}".`);
+    }
+  }
+
+  const spares = input.spares ?? [];
+
+  const category = input.category?.trim() || "Non-Residential Building";
+  const linearUnits = input.linearUnits?.trim() || "millimeters";
+  const areaUnits = input.areaUnits?.trim() || "square meters";
+  const volumeUnits = input.volumeUnits?.trim() || "cubic meters";
+  const currencyUnit = input.currencyUnit?.trim() || "AUD";
+  const extSys = "X-Ray Engine";
+
+  // 1. Facility
+  const facilityRows: string[][] = [
+    [
+      "Name",
+      "CreatedBy",
+      "CreatedOn",
+      "Category",
+      "ProjectName",
+      "SiteName",
+      "LinearUnits",
+      "AreaUnits",
+      "VolumeUnits",
+      "CurrencyUnit",
+      "ExtSystem",
+      "Description",
+    ],
+    [
+      facilityName,
+      createdBy,
+      createdOn,
+      category,
+      projectName,
+      siteName,
+      linearUnits,
+      areaUnits,
+      volumeUnits,
+      currencyUnit,
+      extSys,
+      "Draft COBie v2.4 handover register generated by X-Ray Engine (reference aid only).",
+    ],
+  ];
+
+  // 2. Floor
+  const uniqueFloors = Array.from(new Set(input.locations.map((l) => l.level.trim()).filter(Boolean)));
+  const floorRows: string[][] = [
+    ["Name", "CreatedBy", "CreatedOn", "Category", "ExtSystem", "Description"],
+    ...uniqueFloors.map((floor) => [
+      floor,
+      createdBy,
+      createdOn,
+      "Floor",
+      extSys,
+      `Building level ${floor}`,
+    ]),
+  ];
+
+  // 3. Space
+  const spaceRows: string[][] = [
+    [
+      "Name",
+      "CreatedBy",
+      "CreatedOn",
+      "Category",
+      "FloorName",
+      "Description",
+      "ExtSystem",
+      "NetArea",
+    ],
+    ...input.locations.map((loc) => [
+      loc.spaceId,
+      createdBy,
+      createdOn,
+      "Space",
+      loc.level,
+      `${loc.building} - ${loc.spaceName}`,
+      extSys,
+      loc.floorAreaM2.toFixed(2),
+    ]),
+  ];
+
+  // 4. Zone
+  const resolvedZones: readonly CobieZoneInput[] =
+    input.zones && input.zones.length > 0
+      ? input.zones
+      : Array.from(
+          input.locations.reduce((acc, loc) => {
+            const key = `${loc.building} / ${loc.level}`;
+            const list = acc.get(key) ?? [];
+            list.push(loc.spaceId);
+            acc.set(key, list);
+            return acc;
+          }, new Map<string, string[]>()),
+        ).map(([key, spaceIds]) => ({
+          zoneName: `Zone-${key.replace(/\s+/g, "-")}`,
+          category: "Operational Zone",
+          spaceIds,
+          description: `Spaces in ${key}`,
+        }));
+
+  const zoneRows: string[][] = [
+    ["Name", "CreatedBy", "CreatedOn", "Category", "SpaceNames", "ExtSystem", "Description"],
+  ];
+  for (const z of resolvedZones) {
+    for (const spId of z.spaceIds) {
+      if (!locationMap.has(spId)) {
+        throw new Error(`COBie export zone "${z.zoneName}" references unknown spaceId "${spId}".`);
+      }
+    }
+    zoneRows.push([
+      z.zoneName,
+      createdBy,
+      createdOn,
+      z.category,
+      z.spaceIds.join(","),
+      extSys,
+      z.description ?? z.zoneName,
+    ]);
+  }
+
+  // 5. Type
+  const manualByAsset = new Map<string, ManualWarrantyLink>();
+  for (const m of manuals) {
+    if (!manualByAsset.has(m.assetId) || m.isCurrent === true) {
+      manualByAsset.set(m.assetId, m);
+    }
+  }
+  const typeNameByAsset = new Map<string, string>();
+  const seenTypes = new Set<string>();
+  const typeRows: string[][] = [
+    [
+      "Name",
+      "CreatedBy",
+      "CreatedOn",
+      "Category",
+      "Description",
+      "AssetType",
+      "Manufacturer",
+      "ModelNumber",
+      "WarrantyGuarantorParts",
+      "WarrantyDurationParts",
+      "ExtSystem",
+    ],
+  ];
+  for (const asset of input.assets) {
+    const typeName = `TYPE-${asset.system.toUpperCase()}-${asset.tag}`;
+    typeNameByAsset.set(asset.assetId, typeName);
+    if (seenTypes.has(typeName)) continue;
+    seenTypes.add(typeName);
+    const man = manualByAsset.get(asset.assetId);
+    const warrantyDuration = man
+      ? String(
+          Math.max(
+            0,
+            Math.round(
+              (parseIsoDateUtcDays(man.warrantyEnd, "warrantyEnd") -
+                parseIsoDateUtcDays(man.warrantyStart, "warrantyStart")) /
+                365,
+            ),
+          ),
+        )
+      : "";
+    typeRows.push([
+      typeName,
+      createdBy,
+      createdOn,
+      asset.system,
+      asset.name,
+      asset.status === "retired" ? "Fixed (Retired)" : "Fixed",
+      man?.vendor ?? "Unspecified",
+      asset.tag,
+      man?.vendor ?? "",
+      warrantyDuration,
+      extSys,
+    ]);
+  }
+
+  // 6. Component
+  const componentRows: string[][] = [
+    [
+      "Name",
+      "CreatedBy",
+      "CreatedOn",
+      "TypeName",
+      "Space",
+      "Description",
+      "TagNumber",
+      "BarCode",
+      "AssetIdentifier",
+      "ExtSystem",
+    ],
+    ...input.assets.map((asset) => [
+      asset.assetId,
+      createdBy,
+      createdOn,
+      typeNameByAsset.get(asset.assetId) ?? asset.tag,
+      asset.spaceId,
+      asset.name,
+      asset.tag,
+      asset.qrCode,
+      `${asset.system}:${asset.status}`,
+      extSys,
+    ]),
+  ];
+
+  // 7. System
+  const assetsBySystem = new Map<AssetSystem, string[]>();
+  for (const asset of input.assets) {
+    const list = assetsBySystem.get(asset.system) ?? [];
+    list.push(asset.assetId);
+    assetsBySystem.set(asset.system, list);
+  }
+  const systemRows: string[][] = [
+    ["Name", "CreatedBy", "CreatedOn", "Category", "ComponentNames", "ExtSystem", "Description"],
+    ...Array.from(assetsBySystem.entries()).map(([sys, ids]) => [
+      `SYS-${sys.toUpperCase()}`,
+      createdBy,
+      createdOn,
+      sys,
+      ids.join(","),
+      extSys,
+      `${sys} facility system (${ids.length} component(s))`,
+    ]),
+  ];
+
+  // 8. Document
+  const documentRows: string[][] = [
+    [
+      "Name",
+      "CreatedBy",
+      "CreatedOn",
+      "Category",
+      "ApprovalBy",
+      "Stage",
+      "SheetName",
+      "RowName",
+      "File",
+      "ExtSystem",
+      "Description",
+    ],
+    ...manuals.map((m) => [
+      `${m.manualId}-${m.manualRevision}`,
+      createdBy,
+      createdOn,
+      "O&M Manual & Warranty",
+      m.vendor,
+      m.isCurrent === false ? "Superseded" : "Handover",
+      "Component",
+      m.assetId,
+      `${m.manualId}_${m.manualRevision.replace(/\s+/g, "_")}.pdf`,
+      extSys,
+      `Vendor: ${m.vendor}; Warranty ${m.warrantyStart} to ${m.warrantyEnd}`,
+    ]),
+  ];
+
+  // 9. Spare
+  const spareRows: string[][] = [
+    [
+      "Name",
+      "CreatedBy",
+      "CreatedOn",
+      "Category",
+      "PartNumber",
+      "SetNumber",
+      "ExtSystem",
+      "Description",
+    ],
+    ...spares.map((s) => [
+      s.name,
+      createdBy,
+      createdOn,
+      "Maintenance Spare",
+      s.partId,
+      `${s.initialQty} ${s.unit}`,
+      extSys,
+      `Initial stock ${s.initialQty} ${s.unit}; reorder threshold ${s.reorderThreshold} ${s.unit}`,
+    ]),
+  ];
+
+  // 10. Job
+  const jobRows: string[][] = [
+    [
+      "Name",
+      "CreatedBy",
+      "CreatedOn",
+      "Category",
+      "Status",
+      "TypeName",
+      "Description",
+      "Start",
+      "TaskStartUnit",
+      "Frequency",
+      "FrequencyUnit",
+      "ExtSystem",
+    ],
+    ...pmPlans.map((p) => [
+      p.planId,
+      createdBy,
+      createdOn,
+      "Preventive Maintenance",
+      "Active",
+      typeNameByAsset.get(p.assetId) ?? p.assetId,
+      `${p.taskTitle} (Asset ${p.assetId})`,
+      String(p.firstDueDay),
+      "Day",
+      String(p.intervalDays),
+      "Day",
+      extSys,
+    ]),
+  ];
+
+  const sheetRows: Record<CobieSheetName, readonly (readonly string[])[]> = {
+    Facility: facilityRows,
+    Floor: floorRows,
+    Space: spaceRows,
+    Zone: zoneRows,
+    Type: typeRows,
+    Component: componentRows,
+    System: systemRows,
+    Document: documentRows,
+    Spare: spareRows,
+    Job: jobRows,
+  };
+
+  const sheetCounts = {} as Record<CobieSheetName, number>;
+  const csvSheets = {} as Record<CobieSheetName, string>;
+  let totalEntityRows = 0;
+
+  for (const name of COBIE_SHEET_NAMES) {
+    const rows = sheetRows[name];
+    const entityCount = Math.max(0, rows.length - 1);
+    sheetCounts[name] = entityCount;
+    totalEntityRows += entityCount;
+    csvSheets[name] = toCsvTable(rows);
+  }
+
+  const combinedCsvBundle = COBIE_SHEET_NAMES.map(
+    (name) => `=== COBie Sheet: ${name} (${sheetCounts[name]} row(s)) ===\r\n${csvSheets[name]}`,
+  ).join("\r\n\r\n");
+
+  const worksheetsXml = COBIE_SHEET_NAMES.map((name) => {
+    const rows = sheetRows[name];
+    const rowsXml = rows
+      .map((row, rowIdx) => {
+        const styleAttr = rowIdx === 0 ? ' ss:StyleID="Header"' : "";
+        const cellsXml = row
+          .map(
+            (cell) =>
+              `<Cell><Data ss:Type="String">${escapeXmlValue(cell)}</Data></Cell>`,
+          )
+          .join("");
+        return `      <Row${styleAttr}>${cellsXml}</Row>`;
+      })
+      .join("\n");
+    return `  <Worksheet ss:Name="${escapeXmlValue(name)}">\n    <Table>\n${rowsXml}\n    </Table>\n  </Worksheet>`;
+  }).join("\n");
+
+  const spreadsheetMlXml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<?mso-application progid="Excel.Sheet"?>',
+    '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"',
+    ' xmlns:o="urn:schemas-microsoft-com:office:office"',
+    ' xmlns:x="urn:schemas-microsoft-com:office:excel"',
+    ' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">',
+    "  <Styles>",
+    '    <Style ss:ID="Header"><Font ss:Bold="1"/><Interior ss:Color="#F3ECE0" ss:Pattern="Solid"/></Style>',
+    "  </Styles>",
+    worksheetsXml,
+    "</Workbook>",
+  ].join("\n");
+
+  return {
+    version: "COBie v2.4",
+    sheetNames: COBIE_SHEET_NAMES,
+    sheetRows,
+    sheetCounts,
+    csvSheets,
+    combinedCsvBundle,
+    spreadsheetMlXml,
+    totalEntityRows,
+  };
+}

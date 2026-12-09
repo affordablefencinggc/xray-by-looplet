@@ -184,6 +184,7 @@ function scheduleCurrentSuggestion(
 
 export function ElectricalDraftPanel({ value, onChange, disabled, projectId = "", projectName = "Untitled project", draftRevision = 0, draftPending = false, planRoutes }: IndustryDraftPanelProps<ElectricalForm>) {
   const prefix = useId();
+  const [jurisdiction, setJurisdiction] = useState<"AU" | "NZ">("AU");
   const circuitRenameDraftRef = useRef<{ index: number; value: string } | null>(null);
   const [circuitRenameDraft, setCircuitRenameDraft] = useState<{ index: number; value: string } | null>(null);
   const [circuitRenameMessage, setCircuitRenameMessage] = useState<{ index: number; message: string } | null>(null);
@@ -415,6 +416,20 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
     <p className="industry-note">Electrical draft. Enter each value with the reference it came from. Nothing here selects a cable, sizes protection or certifies a design.</p>
     <p className="industry-note">{ELECTRICAL_SCOPE_RULE}</p>
     <p className="industry-note">This worksheet is not tied to a drawing yet: the values are the ones you type.</p>
+    <section className="industry-result" aria-label="Electrical standards and authority reference" data-jurisdiction-reference={jurisdiction}>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+        <strong>Standards &amp; local authority reference (draft aid only)</strong>
+        <div role="group" aria-label="Electrical jurisdiction reference" style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+          <button type="button" aria-pressed={jurisdiction === "AU"} onClick={() => setJurisdiction("AU")} style={{ background: jurisdiction === "AU" ? "var(--color-navy, #26221c)" : "var(--color-header, #f3ece0)", color: jurisdiction === "AU" ? "var(--color-on-navy, #faf8f3)" : "var(--color-ink, #1c1812)" }}>Australia (AS/NZS 3008.1.1 / NCC)</button>
+          <button type="button" aria-pressed={jurisdiction === "NZ"} onClick={() => setJurisdiction("NZ")} style={{ background: jurisdiction === "NZ" ? "var(--color-navy, #26221c)" : "var(--color-header, #f3ece0)", color: jurisdiction === "NZ" ? "var(--color-on-navy, #faf8f3)" : "var(--color-ink, #1c1812)" }}>New Zealand (AS/NZS 3008.1.2 / NZBC)</button>
+        </div>
+      </div>
+      {jurisdiction === "AU" ? (
+        <p className="industry-note">Australia reference basis: AS/NZS 3000:2018 (Australia/New Zealand), AS/NZS 3008.1.1:2017 (Australia) cable ratings, and NCC 2022 Part J6/J9 (Australia). Local authority pathway: DNSP connection approval, State Electrical Regulator, and licensed electrician CoC/CCEW inspection records; nothing here certifies an installation.</p>
+      ) : (
+        <p className="industry-note">New Zealand reference basis: Electricity (Safety) Regulations 2010 (New Zealand), AS/NZS 3000:2018 (Australia/New Zealand), AS/NZS 3008.1.2:2017 (New Zealand) cable ratings, and NZBC Clauses G8/H1 (New Zealand, 2022/current). Local authority pathway: EWRB CoC/ESC/RoI safety records, WorkSafe NZ Energy Safety, and Lines Company approval; nothing here certifies an installation.</p>
+      )}
+    </section>
 
     <fieldset className="electrical-circuit-entry" disabled={disabled}>
       <legend>One row per circuit</legend>
@@ -565,7 +580,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
       <div className="industry-actions"><button type="button" disabled={disabled} onClick={calculateVoltageDrop}>Calculate voltage drop</button></div>
     </fieldset>
 
-    <CableSizingSection value={value.cableSizing} disabled={disabled} onChange={(cableSizing) => onChange({ ...value, cableSizing })} />
+    <CableSizingSection value={value.cableSizing} disabled={disabled} jurisdiction={jurisdiction} onChange={(cableSizing) => onChange({ ...value, cableSizing })} />
 
     <fieldset disabled={disabled}>
       <legend>Load schedule</legend>

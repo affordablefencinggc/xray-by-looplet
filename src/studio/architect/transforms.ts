@@ -182,19 +182,54 @@ function roomNotes(p: ArchitectProject, q: ArchitectProject, levelIds: Iterable<
   return notes;
 }
 
-/** A draft of the design with the selected objects moved, turned or scaled. */
-export function transformSelection(p: ArchitectProject, ids: readonly string[], t: Transform): TransformResult {
+/** A draft of the design with the selected objects moved, turned or scaled. Optional `stretchJoined` drags touching endpoints of joined walls when moving (CR-14). */
+export function transformSelection(
+  p: ArchitectProject,
+  ids: readonly string[],
+  t: Transform,
+  options: { stretchJoined?: boolean } = {},
+): TransformResult {
   const wrong = checkTransform(t);
   if (wrong) return empty(p, [], wrong);
   const { wallIds, notes, moving } = sort(p, ids, false);
   if (!moving.size) return empty(p, notes, notes.length ? "Nothing selected can be changed on its own. Select the wall that carries it as well." : "Nothing is selected that can be changed. Select something first.");
   const q = structuredClone(p), at = mapper(t), radians = t.kind === "rotate" ? (t.degrees * Math.PI) / 180 : 0;
   const take = (id: string) => moving.has(id);
+  // Capture original endpoints of moving walls so joined walls can stretch cleanly when requested (CR-14)
+  const movedWallEnds: Array<{ levelId: string; oldPt: Point; newPt: Point }> = [];
   for (const w of q.walls) {
     if (!take(w.id)) continue;
+    const oldA: Point = [w.a[0], w.a[1]];
+    const oldB: Point = [w.b[0], w.b[1]];
     w.a = at(w.a);
     w.b = at(w.b);
+    if (options.stretchJoined && t.kind === "move") {
+      movedWallEnds.push({ levelId: w.levelId, oldPt: oldA, newPt: w.a });
+      movedWallEnds.push({ levelId: w.levelId, oldPt: oldB, newPt: w.b });
+    }
     if (t.kind === "scale") for (const o of q.openings) if (o.wallId === w.id) o.offset = r6(o.offset * t.factor);
+  }
+  if (options.stretchJoined && t.kind === "move" && movedWallEnds.length) {
+    let stretched = 0;
+    for (const w of q.walls) {
+      if (take(w.id)) continue;
+      let changed = false;
+      for (const end of movedWallEnds) {
+        if (end.levelId !== w.levelId) continue;
+        if (Math.hypot(w.a[0] - end.oldPt[0], w.a[1] - end.oldPt[1]) < 1) {
+          w.a = [end.newPt[0], end.newPt[1]];
+          changed = true;
+        }
+        if (Math.hypot(w.b[0] - end.oldPt[0], w.b[1] - end.oldPt[1]) < 1) {
+          w.b = [end.newPt[0], end.newPt[1]];
+          changed = true;
+        }
+      }
+      if (changed) stretched++;
+    }
+    if (stretched > 0) {
+      notes.push(`Stretched ${stretched} joined ${stretched === 1 ? "wall" : "walls"} to keep corners closed.`);
+    }
   }
   for (const s of [...q.slabs, ...q.roofs]) if (take(s.id)) s.points = s.points.map(at);
   for (const l of q.lines) if (take(l.id)) { l.a = at(l.a); l.b = at(l.b); }

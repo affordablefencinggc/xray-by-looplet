@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import * as T from "three";
 import { SURFACE_APPEARANCES, surfaceMaterialKey } from './surfaceAppearance';
 import { useState } from "react";
@@ -16,7 +16,9 @@ import { createWalkDoors, type WalkDoorState } from "../WalkDoors";
 import { WalkDoorPrompt } from "../WalkDoorPrompt";
 import { createFirstPersonArm } from "../FirstPersonArm";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { wallSolids, roofFaces, roofTrims, type Polygon } from "./geometry";
+import { wallSolids, roofElevationAt, roofFaces, roofTrims, slabPolygonsWithVoids, stairFootprint, stairMetrics, type Polygon } from "./geometry";
+import { effectiveOpeningType, effectivePanelCount, isOpeningGlazed } from "./openingLibrary.ts";
+import { Earcut } from "three/src/extras/Earcut.js";
 import { unit, add, mul, wallThickness, type ArchitectProject, type Point } from "./model";
 import { LIFECYCLE_APPEARANCE, LIFECYCLE_STATUSES, lifecycleElementCounts } from "./lifecycleAppearance.ts";
 import type { LifecycleStatus } from "./lifecycle.ts";
@@ -25,6 +27,7 @@ import { ModelVisibilityControls } from "../ModelVisibilityControls.tsx";
 import { EMPTY_MODEL_VISIBILITY, alterationStageFacets, collectVisibilityFacets, readStoredModelVisibility, visibilityFacet, visibleObjectIds, writeStoredModelVisibility, type ModelVisibility, type VisibilityFacet, type VisibilityObject } from "../modelVisibility.ts";
 import { createModelSection, modelSectionPlanes, readStoredModelSection, sectionCapSurfaces, threeSectionPlanes, writeStoredModelSection, type ModelBounds, type ModelSection } from "../modelSection.ts";
 import { ModelSectionControls } from "../ModelSectionControls.tsx";
+import { computeSunPosition, SITE_LATITUDE_PRESETS, type SunSkyInput } from "./sunSky.ts";
 
 type Architect3DScope = { projectId: string; revision: number; generation: number };
 type ProjectScoped<T> = { projectId: string; value: T };
@@ -45,8 +48,13 @@ function architectVisibilityObjects(project: ArchitectProject): VisibilityObject
   return [
     ...project.walls.map((wall) => ({ id: wall.id, facets: facetsFor("wall", "Walls", wall.lifecycle?.status, wall.layers.map((layer) => layer.name)) })),
     ...project.openings.filter((opening) => opening.kind !== "void").map((opening) => ({ id: opening.id, facets: facetsFor("opening", "Openings", opening.lifecycle?.status) })),
+    ...(project.skylights ?? []).map((sk) => ({ id: sk.id, facets: facetsFor("opening", "Skylights", sk.lifecycle?.status) })),
     ...project.slabs.map((slab) => ({ id: slab.id, facets: facetsFor("slab", "Slabs", slab.lifecycle?.status) })),
     ...project.roofs.map((roof) => ({ id: roof.id, facets: facetsFor("roof", "Roofs", roof.lifecycle?.status) })),
+    ...(project.stairs ?? []).map((st) => ({ id: st.id, facets: facetsFor("slab", "Stairs", st.lifecycle?.status) })),
+    ...(project.columns ?? []).map((c) => ({ id: c.id, facets: facetsFor("wall", "Columns", c.lifecycle?.status) })),
+    ...(project.beams ?? []).map((b) => ({ id: b.id, facets: facetsFor("wall", "Beams", b.lifecycle?.status) })),
+    ...(project.balustrades ?? []).map((b) => ({ id: b.id, facets: facetsFor("opening", "Balustrades", b.lifecycle?.status) })),
   ];
 }
 
@@ -121,13 +129,60 @@ export async function navigateArchitect3DInScope(
   }
 }
 
-function extrude(poly: Polygon, bottom: number, top: number) {
-  const shape = new T.Shape(poly[0].map(([x, y]) => new T.Vector2(x / 1000, -y / 1000)));
-  for (const h of poly.slice(1))
-    shape.holes.push(new T.Path(h.map(([x, y]) => new T.Vector2(x / 1000, -y / 1000))));
-  const g = new T.ExtrudeGeometry(shape, { depth: (top - bottom) / 1000, bevelEnabled: false });
-  g.rotateX(-Math.PI / 2);
-  g.translate(0, bottom / 1000, 0);
+function extrude(poly: Polygon, bottom: number, top: number, topAt?: (pt: Point) => number) {
+  if (!topAt) {
+    const shape = new T.Shape(poly[0].map(([x, y]) => new T.Vector2(x / 1000, -y / 1000)));
+    for (const h of poly.slice(1))
+      shape.holes.push(new T.Path(h.map(([x, y]) => new T.Vector2(x / 1000, -y / 1000))));
+    const g = new T.ExtrudeGeometry(shape, { depth: (top - bottom) / 1000, bevelEnabled: false });
+    g.rotateX(-Math.PI / 2);
+    g.translate(0, bottom / 1000, 0);
+    return g;
+  }
+  // CR-06: Exact sloped-top / raked prism geometry matching the exact roof plane at every vertex (no gap, no poke-through!)
+  const flat: number[] = [];
+  const holes: number[] = [];
+  const rings: Point[][] = [];
+  poly.forEach((rawRing, idx) => {
+    const ring =
+      rawRing.length > 1 && Math.hypot(rawRing[0]![0] - rawRing[rawRing.length - 1]![0], rawRing[0]![1] - rawRing[rawRing.length - 1]![1]) < 0.001
+        ? rawRing.slice(0, -1)
+        : rawRing;
+    if (ring.length < 3) return;
+    if (idx > 0) holes.push(flat.length / 2);
+    rings.push(ring);
+    for (const [x, y] of ring) flat.push(x, y);
+  });
+  const count = flat.length / 2;
+  const positions: number[] = [];
+  const indices: number[] = [];
+  for (let i = 0; i < count; i++) {
+    const x = flat[i * 2]!, y = flat[i * 2 + 1]!;
+    const zTop = Math.max(bottom + 1, topAt([x, y]));
+    positions.push(x / 1000, zTop / 1000, y / 1000);
+  }
+  const bottomBase = count;
+  for (let i = 0; i < count; i++) {
+    positions.push(flat[i * 2]! / 1000, bottom / 1000, flat[i * 2 + 1]! / 1000);
+  }
+  const tris = Earcut.triangulate(flat, holes.length ? holes : undefined, 2);
+  for (let i = 0; i < tris.length; i += 3) {
+    indices.push(tris[i]!, tris[i + 2]!, tris[i + 1]!);
+    indices.push(bottomBase + tris[i]!, bottomBase + tris[i + 1]!, bottomBase + tris[i + 2]!);
+  }
+  let offset = 0;
+  for (const ring of rings) {
+    for (let i = 0; i < ring.length; i++) {
+      const a = offset + i;
+      const b = offset + ((i + 1) % ring.length);
+      indices.push(bottomBase + a, b, bottomBase + b, bottomBase + a, a, b);
+    }
+    offset += ring.length;
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+  g.setIndex(indices);
+  g.computeVertexNormals();
   return g;
 }
 export function Architect3D({
@@ -158,6 +213,15 @@ export function Architect3D({
   const [sectionState, setSectionState] = useState<ProjectRevisionScoped<ModelSection> | null>(null);
   const [visibilitySaveWarning, setVisibilitySaveWarning] = useState<string | null>(null);
   const [sectionSaveWarning, setSectionSaveWarning] = useState<string | null>(null);
+  // CR-16: Astronomical sun/sky settings (default 10:00 am on 21 June winter solstice at Hobart/Claremont -42.8°)
+  const [sunConfig, setSunConfig] = useState<SunSkyInput>({
+    dateIso: "2026-06-21",
+    hourLocal: 10,
+    latitudeDeg: -42.8,
+    northAngleDeg: 0,
+  });
+  const [render4kNotice, setRender4kNotice] = useState<string | null>(null);
+  const sunState = useMemo(() => computeSunPosition(sunConfig), [sunConfig]);
   const visibilityScopeMatches = visibilityState?.projectId === project.id && visibilityState.revision === project.revision;
   const visibility = visibilityScopeMatches ? visibilityState.value : EMPTY_MODEL_VISIBILITY;
   const sectionScopeMatches = sectionState?.projectId === project.id && sectionState.revision === project.revision;
@@ -186,6 +250,8 @@ export function Architect3D({
       stop: (scope: Architect3DScope) => boolean;
       interactDoor: (scope: Architect3DScope) => boolean;
       png: (scope: Architect3DScope) => string | null;
+      applySun: (input: SunSkyInput) => void;
+      render4k: (scope: Architect3DScope, input: SunSkyInput) => { ok: boolean; width: number; height: number; summary: string; error?: string };
     } | null>(null),
     pick = useRef({ projectId: project.id, onSelect });
   pick.current = { projectId: project.id, onSelect };
@@ -392,17 +458,47 @@ export function Architect3D({
       ))
         for (const poly of solid.polygons) {
           const wall = wallsById.get(solid.wallId);
+          const layerColor =
+            solid.hatch === "brick"
+              ? "#a87058"
+              : solid.hatch === "timber"
+                ? "#c9b38f"
+                : solid.hatch === "concrete"
+                  ? "#b6b8b3"
+                  : solid.hatch === "insulation"
+                    ? "#d8d1a8"
+                    : "#e6e2d8";
           mesh(
-            extrude(poly, solid.bottom, solid.top),
+            extrude(poly, solid.bottom, solid.top, solid.topAt),
             solid.wallId,
-            solid.hatch === "brick" ? "#bba58c" : solid.hatch === "timber" ? "#bba581" : "#dedbd1",
-            1, 0.7, 0, wall?.lifecycle?.status,
+            layerColor,
+            1,
+            solid.hatch === "brick" ? 0.85 : 0.72,
+            0,
+            wall?.lifecycle?.status,
           );
         }
       for (const slab of p.slabs.filter((s) => l === "all" || s.levelId === l)) {
         const elevation = p.levels.find((l) => l.id === slab.levelId)!.elevation + slab.offset;
-        const appearance = SURFACE_APPEARANCES[surfaceMaterialKey(slab.material)];
-        supports.push(mesh(extrude([slab.points], elevation - slab.thickness, elevation), slab.id, appearance.color, appearance.opacity, appearance.roughness, appearance.metalness, slab.lifecycle?.status));
+        const appearance =
+          slab.slabType === "timber-deck"
+            ? { color: "#9c7248", opacity: 1, roughness: 0.78, metalness: 0 }
+            : slab.slabType === "pool"
+              ? { color: "#4da3c4", opacity: 0.72, roughness: 0.15, metalness: 0.1 }
+              : SURFACE_APPEARANCES[surfaceMaterialKey(slab.material)];
+        for (const polyRings of slabPolygonsWithVoids(slab, p)) {
+          supports.push(
+            mesh(
+              extrude(polyRings, elevation - slab.thickness, elevation),
+              slab.id,
+              appearance.color,
+              appearance.opacity,
+              appearance.roughness,
+              appearance.metalness,
+              slab.lifecycle?.status,
+            ),
+          );
+        }
       }
       const beam = (
         a: Point,
@@ -432,19 +528,127 @@ export function Architect3D({
           d = unit(w.a, w.b),
           a = add(w.a, mul(d, o.offset - o.width / 2)),
           b = add(a, mul(d, o.width));
-        beam(a, add(a, mul(d, 40)), y, o.height, wallThickness(w), o.id, "#717e81", 1, o.lifecycle?.status);
-        beam(add(b, mul(d, -40)), b, y, o.height, wallThickness(w), o.id, "#717e81", 1, o.lifecycle?.status);
-        beam(a, b, y + o.height - 40, 40, wallThickness(w), o.id, "#717e81", 1, o.lifecycle?.status);
-        if (o.kind === "window") {
-          beam(a, b, y, 40, wallThickness(w), o.id, "#717e81", 1, o.lifecycle?.status);
-          beam(a, b, y + 40, o.height - 80, 12, o.id, "#aac6c9", 0.5, null);
+        const oType = effectiveOpeningType(o);
+        const panels = effectivePanelCount(o);
+        const glazed = isOpeningGlazed(o);
+        beam(a, add(a, mul(d, 40)), y, o.height, wallThickness(w), o.id, "#58666b", 1, o.lifecycle?.status);
+        beam(add(b, mul(d, -40)), b, y, o.height, wallThickness(w), o.id, "#58666b", 1, o.lifecycle?.status);
+        beam(a, b, y + o.height - 40, 40, wallThickness(w), o.id, "#58666b", 1, o.lifecycle?.status);
+        if (oType === "cased-opening") {
+          // Open walk-through cased opening — no leaf or glazing
+        } else if (o.kind === "window" || glazed) {
+          if (o.kind === "window") {
+            beam(a, b, y, 40, wallThickness(w), o.id, "#58666b", 1, o.lifecycle?.status);
+          } else {
+            // Sliding/stacker/bifold sill track
+            beam(a, b, y, 25, wallThickness(w), o.id, "#4c585d", 1, o.lifecycle?.status);
+          }
+          const count = Math.max(1, panels);
+          for (let k = 1; k < count; k++) {
+            const mPt = add(a, mul(d, (o.width * k) / count));
+            beam(add(mPt, mul(d, -18)), add(mPt, mul(d, 18)), y + 30, o.height - 70, Math.min(48, wallThickness(w)), o.id, "#58666b", 1, o.lifecycle?.status);
+          }
+          beam(
+            add(a, mul(d, 40)),
+            add(b, mul(d, -40)),
+            y + (o.kind === "window" ? 40 : 25),
+            o.height - (o.kind === "window" ? 80 : 65),
+            14,
+            o.id,
+            "#8cc0cf",
+            0.42,
+            null,
+          );
+        } else if (oType === "garage-sectional") {
+          beam(add(a, mul(d, 40)), add(b, mul(d, -40)), y + 5, o.height - 45, 45, o.id, "#b7b3a9", 1, o.lifecycle?.status);
         } else {
           const hinge = o.hinge === "left" ? a : b;
           const leaf = beam(add(a, mul(d, 40)), add(b, mul(d, -40)), y + 5, o.height - 45, 40, o.id, "#c6c1b6", 1, o.lifecycle?.status);
-          if (visibleEntityIds.has(o.id)) doorLeaves.push({ id: o.id, label: "Door", meshes: [leaf], motion: "swing",
-            hinge: new T.Vector3(hinge[0] / 1000, y / 1000, hinge[1] / 1000),
-            swingAngle: (o.hinge === "left" ? -1 : 1) * (o.swing === "in" ? 1 : -1) * Math.PI / 2 });
+          if (visibleEntityIds.has(o.id) && oType === "hinged") {
+            doorLeaves.push({
+              id: o.id,
+              label: "Door",
+              meshes: [leaf],
+              motion: "swing",
+              hinge: new T.Vector3(hinge[0] / 1000, y / 1000, hinge[1] / 1000),
+              swingAngle: (o.hinge === "left" ? -1 : 1) * (o.swing === "in" ? 1 : -1) * Math.PI / 2,
+            });
+          }
         }
+      }
+      // CR-07: 3D Skylights, Roof Windows & Operable Louvred Sunroofs pitched flush on roof plane
+      if (roofs)
+        for (const sk of (p.skylights ?? []).filter((item) => l === "all" || item.levelId === l)) {
+          const lvl = p.levels.find((lv) => lv.id === sk.levelId) ?? p.levels[0]!;
+          const ang = ((sk.angleDeg ?? 0) * Math.PI) / 180;
+          const dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx;
+          const hw = sk.width / 2, hl = sk.length / 2;
+          const corners: Point[] = [
+            [sk.center[0] - dx * hw - nx * hl, sk.center[1] - dy * hw - ny * hl],
+            [sk.center[0] + dx * hw - nx * hl, sk.center[1] + dy * hw - ny * hl],
+            [sk.center[0] + dx * hw + nx * hl, sk.center[1] + dy * hw + ny * hl],
+            [sk.center[0] - dx * hw + nx * hl, sk.center[1] - dy * hw + ny * hl],
+          ];
+          const zAt = (pt: Point) => (lvl.elevation + (roofElevationAt(p, sk.levelId, pt, 300) ?? lvl.height) + 45) / 1000;
+          const pos = [
+            corners[0]![0] / 1000, zAt(corners[0]!), corners[0]![1] / 1000,
+            corners[1]![0] / 1000, zAt(corners[1]!), corners[1]![1] / 1000,
+            corners[2]![0] / 1000, zAt(corners[2]!), corners[2]![1] / 1000,
+            corners[0]![0] / 1000, zAt(corners[0]!), corners[0]![1] / 1000,
+            corners[2]![0] / 1000, zAt(corners[2]!), corners[2]![1] / 1000,
+            corners[3]![0] / 1000, zAt(corners[3]!), corners[3]![1] / 1000,
+          ];
+          const g = new T.BufferGeometry();
+          g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+          g.computeVertexNormals();
+          mesh(g, sk.id, sk.kind === "sunroof-louvre" ? "#556166" : "#7ec4de", sk.kind === "sunroof-louvre" ? 0.88 : 0.48, 0.2, 0.15, sk.lifecycle?.status);
+          // Frame curb perimeter
+          for (let i = 0; i < 4; i++) {
+            const cA = corners[i]!, cB = corners[(i + 1) % 4]!;
+            const avgZ = (zAt(cA) + zAt(cB)) * 500;
+            beam(cA, cB, avgZ - 35, 70, 55, sk.id, "#3c474c", 1, sk.lifecycle?.status);
+          }
+        }
+      // CR-10: 3D Stairs, Columns, Beams & Balustrades
+      for (const st of (p.stairs ?? []).filter((item) => l === "all" || item.levelId === l)) {
+        const lvlElev = p.levels.find((lv) => lv.id === st.levelId)?.elevation ?? 0;
+        const fp = stairFootprint(st);
+        const metrics = stairMetrics(st);
+        for (let i = 0; i < metrics.riserCount; i++) {
+          const t0 = i / metrics.riserCount, t1 = (i + 1) / metrics.riserCount;
+          const stepQuad: Point[] = [
+            [fp[0]![0] + (fp[1]![0] - fp[0]![0]) * t0, fp[0]![1] + (fp[1]![1] - fp[0]![1]) * t0],
+            [fp[0]![0] + (fp[1]![0] - fp[0]![0]) * t1, fp[0]![1] + (fp[1]![1] - fp[0]![1]) * t1],
+            [fp[3]![0] + (fp[2]![0] - fp[3]![0]) * t1, fp[3]![1] + (fp[2]![1] - fp[3]![1]) * t1],
+            [fp[3]![0] + (fp[2]![0] - fp[3]![0]) * t0, fp[3]![1] + (fp[2]![1] - fp[3]![1]) * t0],
+          ];
+          supports.push(mesh(extrude([stepQuad], lvlElev + i * metrics.riserHeightMm, lvlElev + (i + 1) * metrics.riserHeightMm), st.id, "#b59168", 1, 0.72, 0, st.lifecycle?.status));
+        }
+      }
+      for (const col of (p.columns ?? []).filter((item) => l === "all" || item.levelId === l)) {
+        const lvlElev = p.levels.find((lv) => lv.id === col.levelId)?.elevation ?? 0;
+        const hw = col.widthMm / 2, hd = col.depthMm / 2;
+        const g =
+          col.shape === "round"
+            ? (() => {
+                const cyl = new T.CylinderGeometry(hw / 1000, hw / 1000, col.heightMm / 1000, 20);
+                cyl.translate(col.center[0] / 1000, (lvlElev + col.heightMm / 2) / 1000, col.center[1] / 1000);
+                return cyl;
+              })()
+            : extrude(
+                [[[col.center[0] - hw, col.center[1] - hd], [col.center[0] + hw, col.center[1] - hd], [col.center[0] + hw, col.center[1] + hd], [col.center[0] - hw, col.center[1] + hd]]],
+                lvlElev,
+                lvlElev + col.heightMm,
+              );
+        mesh(g, col.id, col.shape.startsWith("steel") ? "#586875" : "#8d867c", 1, 0.55, col.shape.startsWith("steel") ? 0.5 : 0.05, col.lifecycle?.status);
+      }
+      for (const bm of (p.beams ?? []).filter((item) => l === "all" || item.levelId === l)) {
+        const lvlElev = (p.levels.find((lv) => lv.id === bm.levelId)?.elevation ?? 0) + bm.elevationMm;
+        beam(bm.a, bm.b, lvlElev, bm.depthMm, bm.widthMm, bm.id, "#586875", 1, bm.lifecycle?.status);
+      }
+      for (const bal of (p.balustrades ?? []).filter((item) => l === "all" || item.levelId === l)) {
+        const lvlElev = (p.levels.find((lv) => lv.id === bal.levelId)?.elevation ?? 0) + (bal.offsetMm ?? 0);
+        beam(bal.a, bal.b, lvlElev, bal.heightMm, bal.style === "glass" ? 16 : 45, bal.id, bal.style === "glass" ? "#8cc0cf" : "#4b555c", bal.style === "glass" ? 0.42 : 1, bal.lifecycle?.status);
       }
       if (roofs)
         for (const r of p.roofs.filter((r) => l === "all" || r.levelId === l)) {
@@ -635,6 +839,55 @@ export function Architect3D({
         anchor.click();
         return null;
       },
+      // CR-16: Apply real astronomical sun direction, shadows, and sky tone
+      applySun: (input: SunSkyInput) => {
+        const s = computeSunPosition(input);
+        const box = new T.Box3().setFromObject(group);
+        const center = box.isEmpty() ? new T.Vector3(5, 1.5, 4) : box.getCenter(new T.Vector3());
+        sun.position.set(center.x + s.sunPosition[0], center.y + s.sunPosition[1], center.z + s.sunPosition[2]);
+        sun.target.position.copy(center);
+        sun.target.updateMatrixWorld();
+        sun.color.set(s.sunColor);
+        sun.intensity = s.sunIntensity;
+        hemi.intensity = s.hemiIntensity;
+        scene.background = new T.Color(s.skyColor);
+        invalidate();
+      },
+      // CR-16: Browser-native 4K (3840 × 2160) PNG architectural render export
+      render4k: (scope, input) => {
+        if (!sceneIsCurrent(scope)) return { ok: false, width: 0, height: 0, summary: "", error: "The 3D view changed while rendering. Try again." };
+        const s = computeSunPosition(input);
+        const prevSize = new T.Vector2();
+        renderer.getSize(prevSize);
+        const prevRatio = renderer.getPixelRatio();
+        const prevAspect = camera.aspect;
+        try {
+          const targetW = 3840;
+          const targetH = 2160;
+          renderer.setPixelRatio(1);
+          renderer.setSize(targetW, targetH, false);
+          camera.aspect = targetW / targetH;
+          camera.updateProjectionMatrix();
+          renderer.render(scene, camera);
+          if (canvasIsBlank(renderer.domElement)) {
+            return { ok: false, width: targetW, height: targetH, summary: s.summary, error: BLANK_VIEW_MESSAGE };
+          }
+          const dataUrl = renderer.domElement.toDataURL("image/png");
+          const a = document.createElement("a");
+          a.download = `${(latest.current.name || "xray-design").replace(/[^a-zA-Z0-9_-]+/g, "-").toLowerCase()}-4k-3840x2160.png`;
+          a.href = dataUrl;
+          a.click();
+          return { ok: true, width: targetW, height: targetH, summary: `Exported 3840×2160 PNG (${s.summary})` };
+        } catch (err) {
+          return { ok: false, width: 0, height: 0, summary: s.summary, error: err instanceof Error ? err.message : "4K WebGL render failed." };
+        } finally {
+          renderer.setPixelRatio(prevRatio);
+          renderer.setSize(Math.max(1, prevSize.x), Math.max(1, prevSize.y), false);
+          camera.aspect = prevAspect;
+          camera.updateProjectionMatrix();
+          invalidate();
+        }
+      },
     };
     // R-14: the canvas takes focus, and orbit, pan, zoom and fit work from the keyboard while the orbit controls own the view (not during fly or walk).
     const detachKeyboard = attachOrbitKeyboard({ canvas: renderer.domElement, camera: () => camera, controls: () => controls, fit: () => { const scope = currentSceneScope; if (scope) fit(scope); }, invalidate, hintBottomPx: 100, active: () => controls.enabled });
@@ -713,6 +966,9 @@ export function Architect3D({
     const scope = createArchitect3DScope(project, scopeGeneration.current);
     if (scopeIsCurrentRef.current(scope)) api.current?.fit(scope);
   }, [fitToken, project]);
+  useEffect(() => {
+    api.current?.applySun(sunConfig);
+  }, [sunConfig, sceneScope]);
   const activeSceneScope = architect3DScopedStateForProject(sceneScope, project.id);
   const sceneReady = Boolean(activeSceneScope && scopeIsCurrentRef.current(activeSceneScope));
   const mode = architect3DScopedStateForProject(modeState, project.id)?.value ?? "orbit";
@@ -786,11 +1042,78 @@ export function Architect3D({
           setNavigationErrorState(problem ? { projectId: scope.projectId, value: problem } : null);
         }}
       >PNG</button>
+      <button
+        disabled={!sceneReady}
+        data-testid="export-4k-render-btn"
+        aria-label="Export 4K Render 3840x2160 PNG"
+        onClick={() => {
+          const scope = currentInteractionScope();
+          if (!scope) return;
+          const res = api.current?.render4k(scope, sunConfig);
+          if (res?.ok) {
+            setRender4kNotice(res.summary);
+            setNavigationErrorState(null);
+          } else if (res?.error) {
+            setNavigationErrorState({ projectId: scope.projectId, value: res.error });
+          }
+        }}
+      >4K Render</button>
       {mode !== "orbit" && capture === "drag" && <button onClick={() => {
         const scope = currentInteractionScope();
         if (scope) void api.current?.capture(scope);
       }}>Capture mouse</button>}
     </div>
+    <details className="px-3 py-1.5 text-xs" data-testid="sun-sky-panel">
+      <summary className="cursor-pointer font-semibold">
+        Sun &amp; sky lighting · {sunState.summary}
+      </summary>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <label className="inline-flex items-center gap-1">
+          Date
+          <input
+            type="date"
+            aria-label="Sun date"
+            value={sunConfig.dateIso}
+            onChange={(e) => setSunConfig((prev) => ({ ...prev, dateIso: e.target.value || "2026-06-21" }))}
+          />
+        </label>
+        <label className="inline-flex items-center gap-1">
+          Time ({String(Math.floor(sunConfig.hourLocal)).padStart(2, "0")}:{String(Math.round((sunConfig.hourLocal % 1) * 60)).padStart(2, "0")})
+          <input
+            type="range"
+            aria-label="Sun local hour"
+            min={6}
+            max={18}
+            step={0.5}
+            value={sunConfig.hourLocal}
+            onChange={(e) => setSunConfig((prev) => ({ ...prev, hourLocal: Number(e.target.value) }))}
+          />
+        </label>
+        <label className="inline-flex items-center gap-1">
+          Site
+          <select
+            aria-label="Site latitude preset"
+            value={String(sunConfig.latitudeDeg)}
+            onChange={(e) => setSunConfig((prev) => ({ ...prev, latitudeDeg: Number(e.target.value) }))}
+          >
+            {SITE_LATITUDE_PRESETS.map((site) => (
+              <option key={site.label} value={String(site.latitudeDeg)}>{site.label}</option>
+            ))}
+          </select>
+        </label>
+        <label className="inline-flex items-center gap-1">
+          North °
+          <input
+            type="number"
+            aria-label="Project north offset degrees"
+            style={{ width: "6ch" }}
+            value={sunConfig.northAngleDeg}
+            onChange={(e) => setSunConfig((prev) => ({ ...prev, northAngleDeg: Number(e.target.value) || 0 }))}
+          />
+        </label>
+      </div>
+      {render4kNotice && <p className="mt-1 text-emerald-800" role="status" data-testid="render-4k-status">{render4kNotice}</p>}
+    </details>
     {visibilityScopeMatches && <div data-testid="architect-model-visibility">
       <ModelVisibilityControls facets={visibilityFacets} value={visibility} disabled={!sceneReady} onChange={(next) => setVisibilityState({ projectId: project.id, revision: project.revision, value: next })} />
       <p className="px-3 text-xs text-muted" data-testid="architect-visibility-phase-limit">Lifecycle filters select before/proposed membership; they do not rebuild a separate before/proposed geometry model.</p>
