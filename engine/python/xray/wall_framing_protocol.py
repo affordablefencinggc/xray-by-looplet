@@ -48,7 +48,7 @@ MAX_JUNCTIONS = 50
 MAX_EXACT_PACK_PIECES = 12
 MAX_COMPONENTS_SHOWN = 6000      # the response stays small; the counting is always done on every wall
 MAX_STOCK_M = max(AU_TIMBER_STOCK_M)
-_ALLOWED_KEYS = {"schema", "walls", "heightM", "studSize", "doubleTopPlate", "staggerStuds", "staggerNoggings", "noggingRows", "kerfM", "cornerStuds", "junctionStuds"}
+_ALLOWED_KEYS = {"schema", "walls", "heightM", "studSize", "plateStyle", "doubleTopPlate", "staggerStuds", "staggerNoggings", "noggingRows", "kerfM", "cornerStuds", "junctionStuds"}
 # The builder's rule: 600 mm centres for 90 mm studs, 450 mm centres for 70 mm studs. It lives here once; the studio shows what came back.
 STUD_SIZES = {
     "90x45": {"centreM": 0.6, "thicknessM": 0.045, "depthM": 0.09, "minimumPlateWidthM": 0.14, "recipe": "external_wall_90x45_MGP10"},
@@ -120,17 +120,26 @@ def _build_config(raw: dict) -> dict:
     if size not in STUD_SIZES:
         raise ProtocolError("Stud size must be 90x45 or 70x35.")
     chosen = STUD_SIZES[size]
-    config.update(section=size, stud_centre_m=chosen["centreM"], stud_thickness_m=chosen["thicknessM"], stud_depth_m=chosen["depthM"],
-                  minimum_frame_depth_m=chosen["minimumPlateWidthM"], frame_depth_m=chosen["minimumPlateWidthM"],
-                  plate_section=f"{round(chosen['minimumPlateWidthM'] * 1000):d}x{round(chosen['thicknessM'] * 1000):d}", recipe=chosen["recipe"])
+    plate_style = raw.get("plateStyle", "staggered")
+    if plate_style not in ("staggered", "single"):
+        raise ProtocolError("plateStyle must be staggered or single.")
+    min_plate = chosen["depthM"] if plate_style == "single" else chosen["minimumPlateWidthM"]
+    config.update(section=size, plate_style=plate_style, stud_centre_m=chosen["centreM"], stud_thickness_m=chosen["thicknessM"], stud_depth_m=chosen["depthM"],
+                  minimum_frame_depth_m=min_plate, frame_depth_m=min_plate,
+                  plate_section=f"{round(min_plate * 1000):d}x{round(chosen['thicknessM'] * 1000):d}", recipe=chosen["recipe"])
     double = raw.get("doubleTopPlate", config["double_top_plate"])
     if double is not True:
         raise ProtocolError("The ribbon plate is a fixed framing rule; doubleTopPlate must be true.")
     config["double_top_plate"] = double
-    stagger_studs = raw.get("staggerStuds", config["stagger_studs"])
-    if stagger_studs is not True:
-        raise ProtocolError("Staggered stud rows are a fixed framing rule; staggerStuds must be true.")
-    config["stagger_studs"] = stagger_studs
+    stagger_studs = raw.get("staggerStuds", False if plate_style == "single" else config["stagger_studs"])
+    if plate_style == "single":
+        if not isinstance(stagger_studs, bool):
+            raise ProtocolError("staggerStuds must be boolean.")
+        config["stagger_studs"] = False
+    else:
+        if stagger_studs is not True:
+            raise ProtocolError("Staggered stud rows are a fixed framing rule; staggerStuds must be true.")
+        config["stagger_studs"] = stagger_studs
     stagger = raw.get("staggerNoggings", config["stagger_noggings"])
     if stagger is not True:
         raise ProtocolError("Staggered noggings are a fixed framing rule; staggerNoggings must be true.")
@@ -164,9 +173,10 @@ def parse_request(raw) -> tuple[list[dict], float, dict]:
         seen.add(wall_id)
         label = _text(wall.get("label", wall_id), f"Wall {n} label", 200)
         length = _number(wall["lengthM"], f"Wall {n} length", MIN_WALL_M, 200.0)
-        frame_depth = _number(wall["frameDepthM"], f"Wall {n} framing plate width", 0.12, 0.5)
+        frame_depth = _number(wall["frameDepthM"], f"Wall {n} framing plate width", 0.07, 0.5)
         if frame_depth + 1e-9 < config["minimum_frame_depth_m"]:
-            raise ProtocolError(f"Wall {n}: {config['section']} staggered rows need an inferred plate at least {config['minimum_frame_depth_m'] * 1000:g} mm wide.")
+            style_words = "single-plate walls" if config.get("plate_style") == "single" else "staggered rows"
+            raise ProtocolError(f"Wall {n}: {config['section']} {style_words} need an inferred plate at least {config['minimum_frame_depth_m'] * 1000:g} mm wide.")
         openings_in = wall.get("openings", [])
         if not isinstance(openings_in, list) or len(openings_in) > MAX_OPENINGS_PER_WALL:
             raise ProtocolError(f"Wall {n} can have at most {MAX_OPENINGS_PER_WALL} openings.")
@@ -410,6 +420,7 @@ def work_out(walls: list[dict], height_m: float, config: dict) -> dict:
         "recipe": {
             "name": config["recipe"], "defaultsDate": config["date"], "heightM": height_m, "studSize": section, "studCentreM": centre,
             "studThicknessM": thickness, "centreRule": CENTRE_RULE,
+            "plateStyle": config.get("plate_style", "staggered"),
             "doubleTopPlate": bool(config["double_top_plate"]), "staggerStuds": bool(config["stagger_studs"]), "staggerNoggings": bool(config["stagger_noggings"]),
             "noggingRows": int(config["noggin_rows"]), "kerfM": float(config["kerf_m"]),
             "stockLengthsM": list(config["stud_stock_m"]),

@@ -18,7 +18,7 @@ import { createHash } from "node:crypto";
  * text, pieces shorter than a fragment sent out of order). The upstream already holds the key, so the real protection is
  * which upstream is configured; this is the last check on what reaches the browser.
  */
-export const SECRET_ENV_NAMES = ["GEMINI_API_KEY", "GOOGLE_API_KEY", "MINIMAX_API_KEY", "FIRECRAWL_API_KEY"] as const;
+export const SECRET_ENV_NAMES = ["GEMINI_API_KEY", "GOOGLE_API_KEY", "MINIMAX_API_KEY", "XRAY_MINIMAX_EDGE_TOKEN", "FIRECRAWL_API_KEY"] as const;
 const MIN_SECRET_LENGTH = 6;
 /** Shortest reduced spelling that is matched loosely. Below this, plain spellings would collide with ordinary words. */
 const MIN_LOOSE_LENGTH = 12;

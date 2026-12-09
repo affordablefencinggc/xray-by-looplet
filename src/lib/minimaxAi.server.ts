@@ -31,10 +31,25 @@ const MODEL = /^[A-Za-z0-9][A-Za-z0-9._-]{0,100}$/;
 const DEFAULT_MODEL = "MiniMax-M3";
 const DEFAULT_BASE_URL = "https://api.minimax.io/v1";
 
+function resolveEdgeProxy(env: Environment): { url: string; token: string } | null {
+  const url = (env.XRAY_MINIMAX_EDGE_URL ?? "").trim();
+  const token = (env.XRAY_MINIMAX_EDGE_TOKEN ?? "").trim();
+  if (!url || token.length < 32 || token.length > 256 || /\s/.test(token)) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" || !parsed.hostname.endsWith(".supabase.co")) return null;
+    return { url, token };
+  } catch {
+    return null;
+  }
+}
+
 /** Reported to the panel. Mirrors assistantAiStatus so the client needs no special case. */
 export function minimaxAiStatus(env: Environment = process.env) {
   const model = env.MINIMAX_MODEL || DEFAULT_MODEL;
-  const configured = Boolean(env.MINIMAX_API_KEY) && MODEL.test(model);
+  const direct = Boolean(env.MINIMAX_API_KEY);
+  const edge = !direct && Boolean(resolveEdgeProxy(env));
+  const configured = (direct || edge) && MODEL.test(model);
   return {
     provider: "MiniMax",
     model,
@@ -44,7 +59,9 @@ export function minimaxAiStatus(env: Environment = process.env) {
       ? "MiniMax is not configured on this workspace. Switch the assistant provider to Gemini, or ask your workspace administrator to enable MiniMax."
       : env.XRAY_AI_WEB_ENABLED !== "true"
         ? "The operator has disabled web assistant access."
-        : "MiniMax is configured. A request is sent only when you submit a message; configuration does not verify credentials.",
+        : edge
+          ? "MiniMax is configured via secure edge proxy. A request is sent only when you submit a message."
+          : "MiniMax is configured. A request is sent only when you submit a message; configuration does not verify credentials.",
   };
 }
 
@@ -180,11 +197,16 @@ export async function minimaxAiTurn(raw: string, options: { env?: Environment; f
   const budget = request.execution ?? DEFAULT_EXECUTION_BUDGET;
   const signal = options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(budget.timeoutMs)]) : AbortSignal.timeout(budget.timeoutMs);
   try {
+    const edge = env.MINIMAX_API_KEY ? null : resolveEdgeProxy(env);
     const base = (env.MINIMAX_BASE_URL || DEFAULT_BASE_URL).replace(/\/+$/, "");
+    const targetUrl = edge ? edge.url : `${base}/chat/completions`;
+    const authHeaders: Record<string, string> = edge
+      ? { "Content-Type": "application/json", "x-xray-minimax-key": edge.token }
+      : { "Content-Type": "application/json", Authorization: `Bearer ${env.MINIMAX_API_KEY!}` };
     const tools = request.declarations.map(d => ({ type: "function", function: { name: d.name, description: d.description, parameters: d.parametersJsonSchema } }));
-    const response = await (options.fetcher ?? fetch)(`${base}/chat/completions`, {
+    const response = await (options.fetcher ?? fetch)(targetUrl, {
       method: "POST", redirect: "error", signal,
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.MINIMAX_API_KEY!}` },
+      headers: authHeaders,
       body: JSON.stringify({
         model: status.model,
         messages: [{ role: "system", content: ASSISTANT_SYSTEM_INSTRUCTION }, ...toChatMessages(request.contents, status.model)],

@@ -256,7 +256,7 @@ const sceneSchema = z
           source: z.string().min(1).max(100),
         }).strict().optional(),
         roofFaces: z.number().int().nonnegative(),
-        roofForm: z.enum(["hip", "gable"]).nullable().optional(),
+        roofForm: z.enum(["hip", "gable", "skillion"]).nullable().optional(),
         roofFormEvidence: z.enum(["inferred", "dimensioned", "ambiguous"]).nullable().optional(),
         roofPitchDeg: z.number().finite().min(5).max(60).nullable().optional(),
         roofPitchRatio: z.string().regex(/^\d{1,2}(?:\.\d+)?:12$/).nullable().optional(),

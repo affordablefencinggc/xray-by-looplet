@@ -884,6 +884,96 @@ def band_region(bands, margin_pt=None):
     return (left, top, right, bottom)
 
 
+def _consolidate_t_junction_bands(bands, mm_per_pt):
+    """Bridge collinear bold-stroke wall segments split only by a perpendicular T-junction wall thickness (<= 180 mm).
+
+    Never bridges across door or window openings (which are >= 350 mm wide).
+    """
+    tol = COLLINEAR_TOL_MM / mm_per_pt
+    max_bridge_mm = 180.0
+    cross_pad = 140.0 / mm_per_pt
+    result = []
+    for axis in ('h', 'v'):
+        other = 'v' if axis == 'h' else 'h'
+        crossers = [b for b in bands if b['axis'] == other]
+        group = sorted((dict(b) for b in bands if b['axis'] == axis), key=lambda b: (b['perp'], b['a']))
+        lines = []
+        for b in group:
+            placed = False
+            for line in lines:
+                if abs(b['perp'] - line[0]['perp']) <= tol:
+                    line.append(b)
+                    placed = True
+                    break
+            if not placed:
+                lines.append([b])
+        for line in lines:
+            line.sort(key=lambda b: b['a'])
+            cur = line[0]
+            for nxt in line[1:]:
+                gap_mm = (nxt['a'] - cur['b']) * mm_per_pt
+                if gap_mm <= 0.0:
+                    can_bridge = True
+                elif gap_mm <= max_bridge_mm:
+                    mid = (cur['b'] + nxt['a']) / 2.0
+                    perp = (cur['perp'] + nxt['perp']) / 2.0
+                    can_bridge = any(
+                        cur['b'] - cross_pad <= c['perp'] <= nxt['a'] + cross_pad
+                        and c['a'] - cross_pad <= perp <= c['b'] + cross_pad
+                        for c in crossers
+                    ) or gap_mm <= 40.0
+                else:
+                    can_bridge = False
+                if can_bridge:
+                    lo = min(cur['a'], nxt['a'])
+                    hi = max(cur['b'], nxt['b'])
+                    thick = max(cur['thicknessMm'], nxt['thicknessMm'])
+                    half_pt = (thick / mm_per_pt) / 2.0
+                    perp = (cur['perp'] + nxt['perp']) / 2.0
+                    cur = dict(cur)
+                    cur['a'], cur['b'], cur['perp'] = lo, hi, perp
+                    cur['thicknessMm'] = thick
+                    cur['lengthMm'] = (hi - lo) * mm_per_pt
+                    cur['rect'] = (lo, perp - half_pt, hi, perp + half_pt) if axis == 'h' else (perp - half_pt, lo, perp + half_pt, hi)
+                else:
+                    result.append(cur)
+                    cur = nxt
+            result.append(cur)
+    return result
+
+
+def _main_envelope_rect(bands, roof_rect, mm_per_pt):
+    """Envelope of the primary enclosing wall lines (grouping collinear piers across openings while ignoring short projecting wing stubs)."""
+    tol = COLLINEAR_TOL_MM / mm_per_pt
+
+    def _major_lines(axis):
+        grouped = []
+        for b in sorted((band for band in bands if band['axis'] == axis), key=lambda band: band['perp']):
+            if grouped and abs(b['perp'] - grouped[-1][0]['perp']) <= tol:
+                grouped[-1].append(b)
+            else:
+                grouped.append([b])
+        major = []
+        for line in grouped:
+            total_len = sum(b['lengthMm'] for b in line)
+            span_mm = (max(b['b'] for b in line) - min(b['a'] for b in line)) * mm_per_pt
+            if total_len >= 2200.0 or span_mm >= 4000.0:
+                major.extend(line)
+        return major
+
+    h_major = _major_lines('h')
+    v_major = _major_lines('v')
+    if not h_major and not v_major:
+        return None
+    x0 = min(b['rect'][0] for b in v_major) if v_major else roof_rect[0]
+    x1 = max(b['rect'][2] for b in v_major) if v_major else roof_rect[2]
+    z0 = min(b['rect'][1] for b in h_major) if h_major else roof_rect[1]
+    z1 = max(b['rect'][3] for b in h_major) if h_major else roof_rect[3]
+    if x1 <= x0 or z1 <= z0:
+        return None
+    return (x0, z0, x1, z1)
+
+
 def merge_bands(bands, mm_per_pt):
     """Merge bands that share a centreline into one wall run.
 
@@ -2286,59 +2376,78 @@ def _roof_mesh(rect, mm_per_pt, eave_height_m, pitch_deg, form='hip'):
         return None
     if not math.isfinite(pitch_deg) or not 5.0 <= pitch_deg <= 60.0:
         raise PlanTraceError('Roof pitch must be between 5 and 60 degrees for a display model.')
-    rise = math.tan(math.radians(pitch_deg)) * min(width_m, depth_m) / 2.0
-    ridge_y = eave_height_m + rise
     faces = []
-    if width_m >= depth_m:
-        mid = (z0 + z1) / 2.0
-        r0, r1 = x0 + (z1 - z0) / 2.0, x1 - (z1 - z0) / 2.0
-        if form == 'gable':
+    if form == 'skillion':
+        # Single monopitch slope rising across the shorter building span (e.g. 5 deg metal skillion roof).
+        rise = math.tan(math.radians(pitch_deg)) * min(width_m, depth_m)
+        high_y = eave_height_m + rise
+        if width_m >= depth_m:
             faces = [
-                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],[x1,mid,ridge_y],[x0,mid,ridge_y]],
-                [[x0,mid,ridge_y],[x1,mid,ridge_y],[x1,z1,eave_height_m],[x0,z1,eave_height_m]],
-                [[x0,z0,eave_height_m],[x0,z1,eave_height_m],[x0,mid,ridge_y]],
-                [[x1,z0,eave_height_m],[x1,z1,eave_height_m],[x1,mid,ridge_y]],
-            ]
-        elif r1 - r0 <= 1e-7:
-            ridge = [r0, mid, ridge_y]
-            faces = [
-                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],ridge],
-                [[x0,z1,eave_height_m],[x1,z1,eave_height_m],ridge],
-                [[x0,z0,eave_height_m],[x0,z1,eave_height_m],ridge],
-                [[x1,z0,eave_height_m],[x1,z1,eave_height_m],ridge],
+                [[x0,z0,high_y],[x1,z0,high_y],[x1,z1,eave_height_m],[x0,z1,eave_height_m]],
+                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],[x1,z0,high_y],[x0,z0,high_y]],
+                [[x0,z0,eave_height_m],[x0,z1,eave_height_m],[x0,z0,high_y]],
+                [[x1,z0,eave_height_m],[x1,z1,eave_height_m],[x1,z0,high_y]],
             ]
         else:
             faces = [
-                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],[r1,mid,ridge_y],[r0,mid,ridge_y]],
-                [[x0,z1,eave_height_m],[x1,z1,eave_height_m],[r1,mid,ridge_y],[r0,mid,ridge_y]],
-                [[x0,z0,eave_height_m],[x0,z1,eave_height_m],[r0,mid,ridge_y]],
-                [[x1,z0,eave_height_m],[x1,z1,eave_height_m],[r1,mid,ridge_y]],
+                [[x0,z0,high_y],[x0,z1,high_y],[x1,z1,eave_height_m],[x1,z0,eave_height_m]],
+                [[x0,z0,eave_height_m],[x0,z1,eave_height_m],[x0,z1,high_y],[x0,z0,high_y]],
+                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],[x0,z0,high_y]],
+                [[x0,z1,eave_height_m],[x1,z1,eave_height_m],[x0,z1,high_y]],
             ]
     else:
-        mid = (x0 + x1) / 2.0
-        r0, r1 = z0 + (x1 - x0) / 2.0, z1 - (x1 - x0) / 2.0
-        if form == 'gable':
-            faces = [
-                [[x0,z0,eave_height_m],[mid,z0,ridge_y],[mid,z1,ridge_y],[x0,z1,eave_height_m]],
-                [[mid,z0,ridge_y],[x1,z0,eave_height_m],[x1,z1,eave_height_m],[mid,z1,ridge_y]],
-                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],[mid,z0,ridge_y]],
-                [[x0,z1,eave_height_m],[x1,z1,eave_height_m],[mid,z1,ridge_y]],
-            ]
-        elif r1 - r0 <= 1e-7:
-            ridge = [mid, r0, ridge_y]
-            faces = [
-                [[x0,z0,eave_height_m],[x0,z1,eave_height_m],ridge],
-                [[x1,z0,eave_height_m],[x1,z1,eave_height_m],ridge],
-                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],ridge],
-                [[x0,z1,eave_height_m],[x1,z1,eave_height_m],ridge],
-            ]
+        rise = math.tan(math.radians(pitch_deg)) * min(width_m, depth_m) / 2.0
+        ridge_y = eave_height_m + rise
+        if width_m >= depth_m:
+            mid = (z0 + z1) / 2.0
+            r0, r1 = x0 + (z1 - z0) / 2.0, x1 - (z1 - z0) / 2.0
+            if form == 'gable':
+                faces = [
+                    [[x0,z0,eave_height_m],[x1,z0,eave_height_m],[x1,mid,ridge_y],[x0,mid,ridge_y]],
+                    [[x0,mid,ridge_y],[x1,mid,ridge_y],[x1,z1,eave_height_m],[x0,z1,eave_height_m]],
+                    [[x0,z0,eave_height_m],[x0,z1,eave_height_m],[x0,mid,ridge_y]],
+                    [[x1,z0,eave_height_m],[x1,z1,eave_height_m],[x1,mid,ridge_y]],
+                ]
+            elif r1 - r0 <= 1e-7:
+                ridge = [r0, mid, ridge_y]
+                faces = [
+                    [[x0,z0,eave_height_m],[x1,z0,eave_height_m],ridge],
+                    [[x0,z1,eave_height_m],[x1,z1,eave_height_m],ridge],
+                    [[x0,z0,eave_height_m],[x0,z1,eave_height_m],ridge],
+                    [[x1,z0,eave_height_m],[x1,z1,eave_height_m],ridge],
+                ]
+            else:
+                faces = [
+                    [[x0,z0,eave_height_m],[x1,z0,eave_height_m],[r1,mid,ridge_y],[r0,mid,ridge_y]],
+                    [[x0,z1,eave_height_m],[x1,z1,eave_height_m],[r1,mid,ridge_y],[r0,mid,ridge_y]],
+                    [[x0,z0,eave_height_m],[x0,z1,eave_height_m],[r0,mid,ridge_y]],
+                    [[x1,z0,eave_height_m],[x1,z1,eave_height_m],[r1,mid,ridge_y]],
+                ]
         else:
-            faces = [
-                [[x0,z0,eave_height_m],[x0,z1,eave_height_m],[mid,r1,ridge_y],[mid,r0,ridge_y]],
-                [[x1,z0,eave_height_m],[x1,z1,eave_height_m],[mid,r1,ridge_y],[mid,r0,ridge_y]],
-                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],[mid,r0,ridge_y]],
-                [[x0,z1,eave_height_m],[x1,z1,eave_height_m],[mid,r1,ridge_y]],
-            ]
+            mid = (x0 + x1) / 2.0
+            r0, r1 = z0 + (x1 - x0) / 2.0, z1 - (x1 - x0) / 2.0
+            if form == 'gable':
+                faces = [
+                    [[x0,z0,eave_height_m],[mid,z0,ridge_y],[mid,z1,ridge_y],[x0,z1,eave_height_m]],
+                    [[mid,z0,ridge_y],[x1,z0,eave_height_m],[x1,z1,eave_height_m],[mid,z1,ridge_y]],
+                    [[x0,z0,eave_height_m],[x1,z0,eave_height_m],[mid,z0,ridge_y]],
+                    [[x0,z1,eave_height_m],[x1,z1,eave_height_m],[mid,z1,ridge_y]],
+                ]
+            elif r1 - r0 <= 1e-7:
+                ridge = [mid, r0, ridge_y]
+                faces = [
+                    [[x0,z0,eave_height_m],[x0,z1,eave_height_m],ridge],
+                    [[x1,z0,eave_height_m],[x1,z1,eave_height_m],ridge],
+                    [[x0,z0,eave_height_m],[x1,z0,eave_height_m],ridge],
+                    [[x0,z1,eave_height_m],[x1,z1,eave_height_m],ridge],
+                ]
+            else:
+                faces = [
+                    [[x0,z0,eave_height_m],[x0,z1,eave_height_m],[mid,r1,ridge_y],[mid,r0,ridge_y]],
+                    [[x1,z0,eave_height_m],[x1,z1,eave_height_m],[mid,r1,ridge_y],[mid,r0,ridge_y]],
+                    [[x0,z0,eave_height_m],[x1,z0,eave_height_m],[mid,r0,ridge_y]],
+                    [[x0,z1,eave_height_m],[x1,z1,eave_height_m],[mid,r1,ridge_y]],
+                ]
     positions, indices = [], []
     for face in faces:
         base = len(positions) // 3
@@ -2493,6 +2602,8 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
     bands, array_stats = drop_regular_arrays(merge_bands(inside, mm_per_pt), mm_per_pt)
     bands, dashed_stats = drop_dashed_lines(bands, mm_per_pt)
     bands, contained_stats = drop_contained_bands(bands, mm_per_pt)
+    if bold_wall_mode:
+        bands = _consolidate_t_junction_bands(bands, mm_per_pt)
     array_stats = {'dropped': array_stats['dropped'] + dashed_stats['dropped'] + contained_stats['dropped']}
     kept_gaps = [gap for gap in face_gaps
                  if within_region(region, gap['axis'], gap['perp'], gap['a'], gap['b'])]
@@ -2648,6 +2759,20 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             else:
                 still_unmatched.append(tag)
         unmatched_tags = still_unmatched
+    # When a bold-stroke plan has a complete door/window schedule and every scheduled mark on the sheet has already been matched,
+    # remaining untagged unclassified gaps (e.g. unscheduled open walk-in robe / joinery openings without a door swing or glazing)
+    # should not inflate the schedule count as ambiguous unclassified openings.
+    if bold_wall_mode and scheduled and not unmatched_tags and tagged:
+        kept_gaps_final = []
+        remapped_tagged = {}
+        for gi, gap in enumerate(gaps):
+            if gi in tagged or gap.get('kind') != 'unclassified':
+                new_idx = len(kept_gaps_final)
+                kept_gaps_final.append(gap)
+                if gi in tagged:
+                    remapped_tagged[new_idx] = tagged[gi]
+        gaps = kept_gaps_final
+        tagged = remapped_tagged
     if stroked_thickness_mm is None and gaps:
         bands = bands + jamb_pieces(gaps, bands, short_wall_pieces(page, mm_per_pt, read_mode), mm_per_pt)
     # A gap nothing else has classified (no tag, no swing arc, no paired-line window) is a window when glazing lines are drawn across it: only on a sheet whose walls are dark poche
@@ -2825,7 +2950,8 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                      max(band['rect'][2] for band in bands),
                      max(band['rect'][3] for band in bands))
         # The sheet's own overall dimensions, when it prints any, against the walls' overall size: agreement confirms the scale. Nothing is added for a sheet that prints none.
-        checked = (check_dimensions(clean_dimension_strings(page.get('dimensionStrings')), roof_rect, mm_per_pt)
+        main_rect = _main_envelope_rect(bands, roof_rect, mm_per_pt)
+        checked = (check_dimensions(clean_dimension_strings(page.get('dimensionStrings')), roof_rect, mm_per_pt, alt_rect=main_rect)
                    if len(bands) <= DIMENSION_CHECK_MAX_WALLS else None)
         if checked:
             dimension_check = dict(checked, page=number)
@@ -2848,7 +2974,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                 roof_note_size = [float(size[0]), float(size[1])]
                 if any(not math.isfinite(value) or value <= 0 for value in roof_note_size):
                     raise PlanTraceError('Roof pitch source page dimensions are invalid.')
-            if roof_spec.get('form') in ('hip', 'gable'):
+            if roof_spec.get('form') in ('hip', 'gable', 'skillion'):
                 roof_form = roof_spec['form']
             roof_pitch_state = roof_spec.get('pitchEvidence', 'inferred')
             if roof_pitch_state not in ('inferred', 'dimensioned', 'ambiguous'):

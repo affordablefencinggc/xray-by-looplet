@@ -366,3 +366,32 @@ test("X-10 fourth pass: a MiniMax reply that carries the key re-encoded once ins
   const ordinary = await outcome(async () => reply({ content: Buffer.from("x" + Buffer.from("Walls are 3.6 m and 2.7 m high.").toString("hex")).toString("base64") }));
   assert.equal(ordinary.ok, true, "a base64 text of a hex dump with no key in it is delivered");
 });
+
+test("Supabase Edge Function proxy fallback authenticates with x-xray-minimax-key and redacts its token", async () => {
+  const edgeToken = "e".repeat(64);
+  const edgeEnv = {
+    XRAY_AI_WEB_ENABLED: "true",
+    XRAY_MINIMAX_EDGE_URL: "https://aulmqnykpfqnmvjpfyaz.supabase.co/functions/v1/minimax-assistant",
+    XRAY_MINIMAX_EDGE_TOKEN: edgeToken,
+  };
+  assert.equal(minimaxAiStatus(edgeEnv).configured, true);
+  assert.equal(minimaxAiStatus(edgeEnv).available, true);
+  assert.equal(minimaxAiStatus({ ...edgeEnv, XRAY_MINIMAX_EDGE_URL: "https://evil.example.com/fn" }).configured, false);
+  let seenUrl = "";
+  let seenHeader = "";
+  const result = await minimaxAiTurn(raw(), {
+    env: edgeEnv,
+    fetcher: async (url, init) => {
+      seenUrl = String(url);
+      seenHeader = (init?.headers as Record<string, string>)["x-xray-minimax-key"] ?? "";
+      return reply({ content: "Edge proxy answer" });
+    },
+  });
+  assert.equal(seenUrl, edgeEnv.XRAY_MINIMAX_EDGE_URL);
+  assert.equal(seenHeader, edgeToken);
+  assert.equal(result.content.parts[0]?.text, "Edge proxy answer");
+  await assert.rejects(
+    () => minimaxAiTurn(raw(), { env: edgeEnv, fetcher: async () => reply({ content: `leaked ${edgeToken}` }) }),
+    /output validation/,
+  );
+});

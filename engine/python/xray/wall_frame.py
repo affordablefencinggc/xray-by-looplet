@@ -34,7 +34,7 @@ from __future__ import annotations
 import math
 
 from xray.assemblies import WallInput
-from xray.wall_grid import staggered_stud_rows
+from xray.wall_grid import single_stud_row, staggered_stud_rows
 
 PREFIX = {"stud": "s", "corner": "c", "junction": "j", "king": "k", "jack": "jk", "crip_over": "ca", "crip_under": "cb",
           "sill": "sl", "lintel": "l", "plate": "p", "noggin": "n", "fixing": "f"}
@@ -83,14 +83,22 @@ def lintel_for(width_m: float, cfg: dict) -> tuple[float, str, bool]:
     return float(cfg["engineered_lintel_depth_m"]), "LINTEL_ENGINEERED_NOT_SIZED", True
 
 
+def _stud_along_m(cfg: dict) -> float:
+    return float(cfg["stud_thickness_m"]) if cfg.get("plate_style") == "single" else float(cfg["stud_depth_m"])
+
+
 def _zone(opening, cfg: dict) -> float:
     """Width of the jack and king studs on each side of an opening."""
+    if cfg.get("plate_style") == "single":
+        return (int(opening.jacks_per_side) + int(cfg.get("king_studs_per_side", 1))) * float(cfg["stud_thickness_m"])
     return (int(opening.jacks_per_side) + int(cfg.get("king_studs_per_side", 1))) * float(cfg["stud_depth_m"])
 
 
 def validate_openings(length: float, height: float, openings, cfg: dict, junctions=()) -> None:
     """Raises ValueError, in words a builder can act on, when an opening cannot be framed as asked."""
     t = float(cfg["stud_depth_m"])
+    if cfg.get("plate_style") == "single":
+        t = float(cfg["stud_thickness_m"])
     previous, previous_label = 0.0, ""
     for o in sorted(openings, key=lambda item: item.at_m):
         depth, _, _ = lintel_for(o.width_m, cfg)
@@ -115,7 +123,7 @@ def generate_wall(wall: WallInput, cfg: dict, counter: dict[str, int]) -> tuple[
     """Every component of one wall, tagged from `counter` (which carries the running numbers from earlier walls), and a summary of how the
     straight-run grid came out: {"bays", "positions", "merged", "inside", "touching"}."""
     length, height = float(wall.length_m), float(wall.height_m)
-    thick, stud_width, centre = float(cfg["stud_thickness_m"]), float(cfg["stud_depth_m"]), float(cfg["stud_centre_m"])
+    thick, stud_width, centre = float(cfg["stud_thickness_m"]), _stud_along_m(cfg), float(cfg["stud_centre_m"])
     per_stud = int(cfg["fixings_per_stud"])
     corner_each, junction_each = int(cfg.get("corner_studs", 2)), int(cfg.get("junction_studs", 2))
     king_each = int(cfg.get("king_studs_per_side", 1))
@@ -182,7 +190,8 @@ def generate_wall(wall: WallInput, cfg: dict, counter: dict[str, int]) -> tuple[
     # Each wall gets a near and far stud row. The far row is offset by half a
     # centre; both rows keep their own end studs and their own opening members.
     face_grids: list[tuple[str, list[float], list[tuple[str, dict | None]]]] = []
-    for face, xs in staggered_stud_rows(length, centre, stud_width):
+    stud_rows = single_stud_row(length, centre, stud_width) if cfg.get("plate_style") == "single" else staggered_stud_rows(length, centre, stud_width)
+    for face, xs in stud_rows:
         status: list[tuple[str, dict | None]] = []
         for x in xs:
             owner = next((z for z in info if z["zl"] - stud_width / 2 - 1e-9 <= x <= z["a"] + 1e-9 or z["b"] - 1e-9 <= x <= z["zr"] + stud_width / 2 + 1e-9), None)

@@ -23,6 +23,20 @@ struct Config {
     key: String,
     model: String,
     base_url: String,
+    edge_url: String,
+    edge_token: String,
+}
+enum MinimaxTarget {
+    Direct {
+        url: String,
+        key: String,
+        model: String,
+    },
+    EdgeProxy {
+        url: String,
+        token: String,
+        model: String,
+    },
 }
 pub struct MinimaxState {
     inner: Mutex<Config>,
@@ -31,11 +45,19 @@ pub struct MinimaxState {
 impl Default for MinimaxState {
     fn default() -> Self {
         let env = |name: &str| std::env::var(name).ok().filter(|v| !v.trim().is_empty());
+        let edge_url = env("XRAY_MINIMAX_EDGE_URL")
+            .or_else(|| option_env!("XRAY_MINIMAX_EDGE_URL").map(str::to_string))
+            .unwrap_or_default();
+        let edge_token = env("XRAY_MINIMAX_EDGE_TOKEN")
+            .or_else(|| option_env!("XRAY_MINIMAX_EDGE_TOKEN").map(str::to_string))
+            .unwrap_or_default();
         Self {
             inner: Mutex::new(Config {
                 key: env("MINIMAX_API_KEY").unwrap_or_default(),
                 model: env("MINIMAX_MODEL").unwrap_or_else(|| DEFAULT_MODEL.into()),
                 base_url: env("MINIMAX_BASE_URL").unwrap_or_else(|| DEFAULT_BASE_URL.into()),
+                edge_url: edge_url.trim().into(),
+                edge_token: edge_token.trim().into(),
             }),
             config_path: Mutex::new(None),
         }
@@ -72,25 +94,39 @@ impl MinimaxState {
             inner.base_url = url.into();
         }
     }
-    fn credentials(&self) -> Result<(String, String, String), String> {
+    fn resolve_target(&self) -> Result<MinimaxTarget, String> {
         let inner = self.inner.lock().map_err(|_| "MiniMax state unavailable")?;
-        if inner.key.is_empty() || !valid_model(&inner.model) || !valid_base_url(&inner.base_url) {
-            return Err(
-                "MiniMax is not configured. Add your MiniMax API key in the assistant settings."
-                    .into(),
-            );
+        if !valid_model(&inner.model) {
+            return Err("MiniMax model configuration is invalid.".into());
         }
-        Ok((
-            inner.key.clone(),
-            inner.model.clone(),
-            inner.base_url.trim_end_matches('/').into(),
-        ))
+        if !inner.key.is_empty() && valid_base_url(&inner.base_url) {
+            return Ok(MinimaxTarget::Direct {
+                url: format!("{}/chat/completions", inner.base_url.trim_end_matches('/')),
+                key: inner.key.clone(),
+                model: inner.model.clone(),
+            });
+        }
+        if valid_edge_url(&inner.edge_url) && valid_edge_token(&inner.edge_token) {
+            return Ok(MinimaxTarget::EdgeProxy {
+                url: inner.edge_url.clone(),
+                token: inner.edge_token.clone(),
+                model: inner.model.clone(),
+            });
+        }
+        Err(
+            "MiniMax is not configured. Add your MiniMax API key in the assistant settings."
+                .into(),
+        )
     }
 }
 
 fn valid_key(key: &str) -> bool {
     let k = key.trim();
     !k.is_empty() && k.len() <= 1024 && !k.chars().any(|c| c.is_control() || c.is_whitespace())
+}
+fn valid_edge_token(token: &str) -> bool {
+    let t = token.trim();
+    t.len() >= 32 && t.len() <= 256 && !t.chars().any(|c| c.is_control() || c.is_whitespace())
 }
 fn valid_model(model: &str) -> bool {
     let mut chars = model.chars();
@@ -107,11 +143,27 @@ fn valid_base_url(url: &str) -> bool {
             && u.query().is_none()
     })
 }
+fn valid_edge_url(url: &str) -> bool {
+    reqwest::Url::parse(url).is_ok_and(|u| {
+        u.scheme() == "https"
+            && u.host_str().is_some_and(|h| h.ends_with(".supabase.co"))
+            && u.username().is_empty()
+            && u.password().is_none()
+            && u.query().is_none()
+    })
+}
 fn status_value(inner: &Config) -> Value {
-    let configured =
-        !inner.key.is_empty() && valid_model(&inner.model) && valid_base_url(&inner.base_url);
-    json!({"provider":"MiniMax","model":inner.model,"configured":configured,"available":configured,
-        "message": if configured { "MiniMax configured. A request is sent only when you submit a message; configuration does not verify credentials." } else { "MiniMax is not configured. Add your MiniMax API key in the assistant settings." }})
+    let direct = !inner.key.is_empty() && valid_base_url(&inner.base_url);
+    let edge = valid_edge_url(&inner.edge_url) && valid_edge_token(&inner.edge_token);
+    let configured = (direct || edge) && valid_model(&inner.model);
+    let message = if direct {
+        "MiniMax configured. A request is sent only when you submit a message; configuration does not verify credentials."
+    } else if edge && configured {
+        "MiniMax configured via secure edge proxy. A request is sent only when you submit a message."
+    } else {
+        "MiniMax is not configured. Add your MiniMax API key in the assistant settings."
+    };
+    json!({"provider":"MiniMax","model":inner.model,"configured":configured,"available":configured,"message":message})
 }
 
 /// Removes MiniMax `<think>` reasoning. Every removed block leaves one space so words never weld.
@@ -292,12 +344,7 @@ fn response_envelope(body: &Value, request: &Value, model: &str) -> Result<Value
     Ok(result)
 }
 
-async fn request_minimax(
-    request: &Value,
-    key: &str,
-    model: &str,
-    base_url: &str,
-) -> Result<Value, String> {
+async fn request_minimax(request: &Value, target: &MinimaxTarget) -> Result<Value, String> {
     if request["webSearch"] == true {
         return Err(
             "Grounded web search is not available on MiniMax. Switch the provider to use it."
@@ -311,9 +358,19 @@ async fn request_minimax(
         .redirect(reqwest::redirect::Policy::none())
         .build()
         .map_err(|_| "Assistant HTTPS client unavailable.")?;
-    let mut response = client
-        .post(format!("{base_url}/chat/completions"))
-        .bearer_auth(key)
+    let (model, secret_for_check, builder) = match target {
+        MinimaxTarget::Direct { url, key, model } => (
+            model.as_str(),
+            key.as_str(),
+            client.post(url).bearer_auth(key),
+        ),
+        MinimaxTarget::EdgeProxy { url, token, model } => (
+            model.as_str(),
+            token.as_str(),
+            client.post(url).header("x-xray-minimax-key", token),
+        ),
+    };
+    let mut response = builder
         .json(&provider_body(request, model))
         .send()
         .await
@@ -335,7 +392,7 @@ async fn request_minimax(
     let body: Value =
         serde_json::from_slice(&bytes).map_err(|_| "Assistant returned invalid JSON.")?;
     let result = response_envelope(&body, request, model)?;
-    if contains_secret(&result, key) {
+    if contains_secret(&result, secret_for_check) {
         return Err("Assistant returned protected configuration data; response withheld.".into());
     }
     if result.to_string().len() > MAX_RESPONSE {
@@ -405,15 +462,12 @@ pub async fn xray_minimax_turn(
 ) -> Result<Value, String> {
     let request = check_request(&request_json)?;
     let id = request["requestId"].as_str().unwrap();
-    let (key, model, base_url) = provider.credentials()?;
+    let target = provider.resolve_target()?;
     let registration = state.begin(id)?;
     let _active = ActiveTurn { state: &state, id };
-    Abortable::new(
-        request_minimax(&request, &key, &model, &base_url),
-        registration,
-    )
-    .await
-    .unwrap_or_else(|_| Err("Assistant request cancelled.".into()))
+    Abortable::new(request_minimax(&request, &target), registration)
+        .await
+        .unwrap_or_else(|_| Err("Assistant request cancelled.".into()))
 }
 
 #[cfg(test)]
@@ -485,5 +539,21 @@ mod tests {
             valid_base_url("https://api.minimax.io/v1")
                 && !valid_base_url("http://api.minimax.io/v1")
         );
+        assert!(
+            valid_edge_url("https://aulmqnykpfqnmvjpfyaz.supabase.co/functions/v1/minimax-assistant")
+                && !valid_edge_url("http://aulmqnykpfqnmvjpfyaz.supabase.co/functions/v1/minimax-assistant")
+                && !valid_edge_url("https://evil.example.com/functions/v1/minimax-assistant")
+        );
+        assert!(valid_edge_token(&"a".repeat(64)) && !valid_edge_token("short-token"));
+        let edge_cfg = Config {
+            key: String::new(),
+            model: "MiniMax-M3".into(),
+            base_url: DEFAULT_BASE_URL.into(),
+            edge_url: "https://aulmqnykpfqnmvjpfyaz.supabase.co/functions/v1/minimax-assistant".into(),
+            edge_token: "a".repeat(64),
+        };
+        let status = status_value(&edge_cfg);
+        assert_eq!(status["configured"], json!(true));
+        assert_eq!(status["available"], json!(true));
     }
 }

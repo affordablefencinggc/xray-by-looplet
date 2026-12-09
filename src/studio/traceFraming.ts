@@ -116,6 +116,7 @@ function boxOf(part: BuildingPart): Box {
 const round3 = (value: number) => Math.round(value * 1000) / 1000 + 0;
 const studClass = (thicknessM: number): StudSizeId => (thicknessM < 0.08 ? "70x35" : "90x45");
 const studThicknessM = (stud: StudSizeId) => STUD_SIZES.find((entry) => entry.id === stud)!.thicknessMm / 1000;
+const studDepthM = (stud: StudSizeId) => STUD_SIZES.find((entry) => entry.id === stud)!.depthMm / 1000;
 const minimumPlateDepthM = (stud: StudSizeId) => STUD_SIZES.find((entry) => entry.id === stud)!.plateWidthMm / 1000;
 
 interface Piece { id: string; axis: Axis; centre: number; a: number; b: number; t: number; h: number; refs: SourceRef[] }
@@ -269,15 +270,25 @@ export interface FramingBatch {
 }
 
 /** One request per stud size (90 mm and 70 mm walls follow different rules). The wall height is the traced one and includes the plates, so the studs are shorter by the plates. */
-export function framingBatches(runs: readonly TraceRun[], wallHeightM: number, defaults: FramingDefaults): FramingBatch[] {
+export function framingBatches(
+  runs: readonly TraceRun[],
+  wallHeightM: number,
+  defaults: FramingDefaults,
+  options?: { plateStyle?: "staggered" | "single"; scheduleStudSize?: StudSizeId },
+): FramingBatch[] {
+  const plateStyle = options?.plateStyle ?? "staggered";
   if (defaults.doubleTopPlate !== true || defaults.staggerStuds !== true || defaults.staggerNoggings !== true) {
     throw new Error("Ribbon plates, staggered studs and staggered noggings are fixed framing rules. Reload the Framing settings before generating this wall frame.");
   }
+  const effectiveRuns = options?.scheduleStudSize
+    ? runs.map((run) => ({ ...run, stud: options.scheduleStudSize! }))
+    : runs;
   const batches: FramingBatch[] = [];
   for (const stud of ["90x45", "70x35"] as const) {
-    const chosen = runs.filter((run) => run.stud === stud && lengthOf(run) >= MIN_RUN_M);
+    const chosen = effectiveRuns.filter((run) => run.stud === stud && lengthOf(run) >= MIN_RUN_M);
     if (!chosen.length) continue;
     const studLengthM = studHeightFor(stud, wallHeightM, defaults);
+    const plateDepth = plateStyle === "single" ? studDepthM(stud) : minimumPlateDepthM(stud);
     batches.push({
       stud,
       runIds: chosen.map((run) => run.id),
@@ -289,9 +300,8 @@ export function framingBatches(runs: readonly TraceRun[], wallHeightM: number, d
             id: run.id,
             label: run.label,
             lengthM,
-            // Wall lines give the traced wall centre/thickness, not the stud-face layout.
-            // The fixed display recipe supplies a standard inferred wide plate per stud size.
-            frameDepthM: round3(minimumPlateDepthM(stud)),
+            // Single-plate framing follows the drawing's wall schedule depth (90/70 mm); staggered display framing uses the wider plate (140/120 mm).
+            frameDepthM: round3(plateDepth),
             corners: [...run.corners],
             junctions: run.junctions.filter((j) => j >= 0 && j <= lengthM),
             openings: run.openings.map((o, i) => {
@@ -302,8 +312,9 @@ export function framingBatches(runs: readonly TraceRun[], wallHeightM: number, d
         }),
         heightM: studLengthM,
         studSize: stud,
+        ...(plateStyle === "single" ? { plateStyle: "single" as const } : {}),
         doubleTopPlate: true,
-        staggerStuds: true,
+        staggerStuds: plateStyle !== "single",
         staggerNoggings: true,
         noggingRows: noggingRowsFor(studLengthM, defaults),
         kerfM: defaults.kerfM,
@@ -612,6 +623,9 @@ export function framedScene(scene: SourceBuilding, runs: readonly TraceRun[], me
       }
     }
   }
+  const isSinglePlate = merged.recipes.length > 0 && merged.recipes.every((entry) => entry.plateStyle === "single");
+  const primaryStud = merged.recipes[0]?.studSize ?? "90x45";
+  const plateWidthMm = Math.round((isSinglePlate ? studDepthM(primaryStud) : minimumPlateDepthM(primaryStud)) * 1000);
   const next: SourceBuilding = {
     ...scene,
     bounds,
@@ -619,10 +633,12 @@ export function framedScene(scene: SourceBuilding, runs: readonly TraceRun[], me
     objects,
     assumptions: [
       ...scene.assumptions,
-      `Framing parts (${parts.length}) are generated from this drawing's traced wall runs by the rules in Settings > Framing: near and far stud rows staggered by half a centre, with the ${merged.recipes[0]?.studSize ?? "selected"} timber's deep dimension running along each wall and its narrow face across an inferred ${minimumPlateDepthM(merged.recipes[0]?.studSize ?? "90x45") * 1000} mm plate; centres are maximums for each face (90 mm studs 600 mm, 70 mm studs 450 mm); ${merged.recipes[0]?.cornerStuds ?? 2} extra studs per face at each corner, ${merged.recipes[0]?.junctionStuds ?? 2} extra studs per face at each junction, and jack studs from opening widths. ` +
-        `${merged.recipes[0]?.doubleTopPlate ? "The configured user rule adds two top members; the upper member is the ribbon plate." : "The configured recipe uses one top member."} ` +
-        `${merged.recipes[0]?.staggerNoggings ? "The configured user rule alternates nogging heights above and below each row centreline." : "Nogging members use a common row height."} ` +
-        "Staggered stud framing is an inferred display assembly; it is not assumed to provide acoustic performance and is not a structural or code-compliance design. Wall and opening heights are trace assumptions. The drawing does not show these framing members: they remain inferred presentation geometry, not source-proven construction details, takeoff quantities or priced work.",
+      isSinglePlate
+        ? `Framing parts (${parts.length}) are generated from this drawing's traced wall runs matching the drawing wall schedule (${scene.summary.wallSchedule?.text ?? primaryStud}) on a ${plateWidthMm} mm single plate: single-row ${primaryStud} studs at maximum ${primaryStud === "70x35" ? 450 : 600} mm centres, ${merged.recipes[0]?.cornerStuds ?? 2} extra studs at each corner, ${merged.recipes[0]?.junctionStuds ?? 2} extra studs at each junction, double top plate, staggered noggings, and jack studs from opening widths. Wall and opening heights are trace assumptions. The drawing does not show individual framing members: they remain inferred presentation geometry, not engineered design, takeoff quantities or priced work.`
+        : `Framing parts (${parts.length}) are generated from this drawing's traced wall runs by the rules in Settings > Framing: near and far stud rows staggered by half a centre, with the ${primaryStud} timber's deep dimension running along each wall and its narrow face across an inferred ${plateWidthMm} mm plate; centres are maximums for each face (90 mm studs 600 mm, 70 mm studs 450 mm); ${merged.recipes[0]?.cornerStuds ?? 2} extra studs per face at each corner, ${merged.recipes[0]?.junctionStuds ?? 2} extra studs per face at each junction, and jack studs from opening widths. ` +
+          `${merged.recipes[0]?.doubleTopPlate ? "The configured user rule adds two top members; the upper member is the ribbon plate." : "The configured recipe uses one top member."} ` +
+          `${merged.recipes[0]?.staggerNoggings ? "The configured user rule alternates nogging heights above and below each row centreline." : "Nogging members use a common row height."} ` +
+          "Staggered stud framing is an inferred display assembly; it is not assumed to provide acoustic performance and is not a structural or code-compliance design. Wall and opening heights are trace assumptions. The drawing does not show these framing members: they remain inferred presentation geometry, not source-proven construction details, takeoff quantities or priced work.",
       ...records.slice(0, Math.max(0, 99 - scene.assumptions.length)).map((text) => text.slice(0, 3000)),
     ],
     summary: { ...scene.summary, objects: objects.length },
@@ -739,20 +755,33 @@ export function assertWithinFramingLimit(batches: readonly FramingBatch[], total
 }
 
 /** Frame the walls of an automatic trace and return the scene with the tagged parts in it. Throws a plain-words error when nothing can be framed. */
-export async function frameTrace(scene: SourceBuilding, defaults: FramingDefaults, framer: Framer = requestWallFraming): Promise<FramingOutcome> {
+export async function frameTrace(
+  scene: SourceBuilding,
+  defaults: FramingDefaults,
+  framer: Framer = requestWallFraming,
+  options?: { respectWallSchedule?: boolean },
+): Promise<FramingOutcome> {
   const traced = runsFromTrace(scene);
   const notes: FramingNote[] = [];
   for (const item of traced.unframed) notes.push({ level: "warning", text: `${item.what === "opening" ? "Opening" : "Wall"} ${item.id} was not framed: ${item.reason}.` });
   if (traced.angledWalls > 0) notes.push({ level: "warning", text: `${traced.angledWalls} wall${traced.angledWalls === 1 ? " is" : "s are"} drawn at another angle than the rest of the plan and ${traced.angledWalls === 1 ? "is" : "are"} shown as traced, not framed: the framing builds walls square to the plan's axes.` });
+  // When the drawing explicitly prints a single-stud wall schedule (e.g. 90 x 45 MGP10 / 70 x 35) and the user has not saved a custom project override in Settings > Framing,
+  // follow the drawing's wall schedule on a matching single plate instead of inflating walls to a 140 mm staggered acoustic plate.
+  const schedule = options?.respectWallSchedule !== false ? scene.summary.wallSchedule : undefined;
+  const scheduleStudSize: StudSizeId | undefined = schedule
+    ? (schedule.studSize === "70x35" || schedule.thicknessMm <= 75 ? "70x35" : schedule.thicknessMm <= 100 ? "90x45" : undefined)
+    : undefined;
+  const plateStyle: "staggered" | "single" = scheduleStudSize ? "single" : "staggered";
+  const runsForSchedule = scheduleStudSize ? traced.runs.map((run) => ({ ...run, stud: scheduleStudSize })) : traced.runs;
   // An opening too tall to frame through is never sent (the engine would refuse the request); its wall is framed either side of it.
   const nameOf = openingNameIn(scene);
-  const split = splitTallOpenings(traced.runs, traced.wallHeightM, defaults, nameOf);
+  const split = splitTallOpenings(runsForSchedule, traced.wallHeightM, defaults, nameOf);
   // A junction on an opening's jack and king studs is refused by the engine too: it is dropped alone, so the opening and the wall's other junctions stay framed.
-  const junctions = dropJunctionsOnOpenings(split.runs, traced.runs, traced.wallHeightM, defaults, nameOf);
+  const junctions = dropJunctionsOnOpenings(split.runs, runsForSchedule, traced.wallHeightM, defaults, nameOf);
   const framedRuns = junctions.runs;
   const results: WallFramingResult[] = [];
   const engineNotes: FramingNote[] = [];
-  const batches = framingBatches(framedRuns, traced.wallHeightM, defaults);
+  const batches = framingBatches(framedRuns, traced.wallHeightM, defaults, { plateStyle, scheduleStudSize });
   assertWithinFramingLimit(batches, scene.summary.wallRuns - (scene.summary.angledWalls ?? 0));
   for (const batch of batches) {
     const result = await framedBatch(batch, framer, engineNotes);

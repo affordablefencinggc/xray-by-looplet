@@ -47,8 +47,8 @@ export const wallFramingRequestSchema = z
             id: z.string().min(1).max(160),
             label: z.string().min(1).max(200),
             lengthM: z.number().finite().min(MIN_WALL_LENGTH_M).max(200),
-            /** The display plate width; inferred from source thickness with a 140 mm (90x45) or 120 mm (70x35) minimum. */
-            frameDepthM: z.number().finite().min(0.12).max(0.5),
+            /** The display plate width; inferred from source thickness with a 140 mm (90x45) or 120 mm (70x35) minimum for staggered walls, or stud depth (90/70 mm) for single-plate drawing-schedule framing. */
+            frameDepthM: z.number().finite().min(0.07).max(0.5),
             /** The ends of this wall that turn a corner (each carries the corner studs). */
             corners: z.array(z.enum(["start", "end"])).max(2).optional(),
             /** Where other walls join this one, in metres along it. */
@@ -61,9 +61,11 @@ export const wallFramingRequestSchema = z
       .max(MAX_FRAMING_WALLS),
     heightM: z.number().finite().min(1.8).max(6),
     studSize: z.enum(["90x45", "70x35"]),
-    // These two settings are locked user rules; they cannot be turned off per request.
+    /** Optional framing plate style: defaults to "staggered" (140/120 mm plate); "single" follows an explicit 90/70 mm drawing wall schedule. */
+    plateStyle: z.enum(["staggered", "single"]).optional(),
+    // These settings are locked user rules unless plateStyle is explicitly "single" from a drawing wall schedule.
     doubleTopPlate: z.literal(true),
-    staggerStuds: z.literal(true),
+    staggerStuds: z.boolean(),
     staggerNoggings: z.literal(true),
     noggingRows: z.number().int().min(0).max(4),
     kerfM: z.number().finite().min(0).max(0.01),
@@ -72,13 +74,22 @@ export const wallFramingRequestSchema = z
   })
   .strict()
   .superRefine((request, context) => {
-    const minimumPlateWidthM = STUD_SIZES.find((entry) => entry.id === request.studSize)!.plateWidthMm / 1000;
+    const isSingle = request.plateStyle === "single";
+    if (!isSingle && request.staggerStuds !== true) {
+      context.addIssue({
+        code: "custom",
+        path: ["staggerStuds"],
+        message: "Staggered stud rows are a fixed framing rule unless following a single-plate drawing wall schedule.",
+      });
+    }
+    const studEntry = STUD_SIZES.find((entry) => entry.id === request.studSize)!;
+    const minimumPlateWidthM = (isSingle ? studEntry.depthMm : studEntry.plateWidthMm) / 1000;
     request.walls.forEach((wall, index) => {
       if (wall.frameDepthM + 1e-9 < minimumPlateWidthM) {
         context.addIssue({
           code: "custom",
           path: ["walls", index, "frameDepthM"],
-          message: `${request.studSize} staggered rows require an inferred plate at least ${minimumPlateWidthM * 1000} mm wide.`,
+          message: `${request.studSize} ${isSingle ? "single-plate walls" : "staggered rows"} require an inferred plate at least ${minimumPlateWidthM * 1000} mm wide.`,
         });
       }
     });
@@ -140,8 +151,9 @@ export const wallFramingResultSchema = z
         studCentreM: z.number(),
         studThicknessM: z.number(),
         centreRule: z.string(),
+        plateStyle: z.enum(["staggered", "single"]).optional(),
         doubleTopPlate: z.literal(true),
-        staggerStuds: z.literal(true),
+        staggerStuds: z.boolean(),
         staggerNoggings: z.literal(true),
         noggingRows: z.number().int(),
         kerfM: z.number(),

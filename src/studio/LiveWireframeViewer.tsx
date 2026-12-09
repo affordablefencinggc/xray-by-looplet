@@ -17,6 +17,7 @@ import { openingTagHighlight, openingTagRows } from "./openingTagReadoutModel";
 import { OpeningTagPlanLabels, OpeningTagReadout } from "./OpeningTagReadout";
 import { dimensionCheckNote, openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText, thinnedOutlineNote } from "./planTraceNotes";
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
+import { hasProjectFramingDefaults } from "./framingDefaults";
 import { useFramingDefaults } from "./framingDefaultsStore";
 import { frameTrace, FramingTooLarge, NothingFramed, type FramingOutcome } from "./traceFraming";
 import { FramingOpeningsSummary } from "./FramingOpeningsSummary";
@@ -258,8 +259,9 @@ export function LiveWireframeViewer({
       return;
     }
     let active = true;
+    const hasProjectOverride = hasProjectFramingDefaults(jobId);
     const defaultsKey = JSON.stringify(framingDefaults);
-    const key = `${trace.scene.source.sha256}:${trace.selection.page}:${defaultsKey}:${framingAttempt}`;
+    const key = `${trace.scene.source.sha256}:${trace.selection.page}:${defaultsKey}:${hasProjectOverride ? "override" : "schedule"}:${framingAttempt}`;
     setFramingOutcome(null);
     setFramingError(null);
     setFramingFinal(null);
@@ -267,7 +269,7 @@ export function LiveWireframeViewer({
     setShowFraming(true);
     let pending = pendingFraming.current.get(key);
     if (!pending) {
-      pending = frameTrace(trace.scene, framingDefaults);
+      pending = frameTrace(trace.scene, framingDefaults, undefined, { respectWallSchedule: !hasProjectOverride });
       pendingFraming.current.set(key, pending);
     }
     void pending
@@ -289,7 +291,7 @@ export function LiveWireframeViewer({
         if (pendingFraming.current.get(key) === pending) pendingFraming.current.delete(key);
       });
     return () => { active = false; };
-  }, [trace, framingDefaults, framingAttempt, sourceIsCurrent]);
+  }, [trace, framingDefaults, framingAttempt, sourceIsCurrent, jobId]);
 
   const displayedModel = useMemo(() => {
     if (trace && showFraming && framingOutcome) {
@@ -363,11 +365,16 @@ export function LiveWireframeViewer({
   const wallSchedule = trace?.scene.summary.wallSchedule ?? null;
   const tracedWallMm = trace?.scene.summary.thicknessMm?.median ?? null;
   const plateMm = framingOutcome ? Math.round(Math.max(...framingOutcome.merged.walls.map((wall) => wall.frameDepthM)) * 1000) : null;
+  const framingIsSinglePlate = Boolean(
+    framingOutcome && framingOutcome.merged.recipes.length > 0 && framingOutcome.merged.recipes.every((entry) => entry.plateStyle === "single"),
+  );
+  const framingStudSize = framingOutcome?.merged.recipes[0]?.studSize ?? "90x45";
+  const framingCentreMm = framingOutcome?.merged.recipes[0] ? Math.round(framingOutcome.merged.recipes[0].studCentreM * 1000) : 600;
   const scheduleVsPlateNote =
-    wallSchedule && plateMm && wallSchedule.thicknessMm < plateMm
-      ? ` Drawing wall schedule specifies ${wallSchedule.text} (${wallSchedule.thicknessMm} mm walls${wallSchedule.page ? `, sheet ${wallSchedule.page}` : ""}); the ${plateMm} mm plate shown here comes from your staggered-stud acoustic rule in Settings > Framing, not the drawing.`
-      : tracedWallMm && plateMm && tracedWallMm < plateMm - 15
-        ? ` Traced plan walls measure ${Math.round(tracedWallMm)} mm thick; the ${plateMm} mm plate shown here comes from your staggered-stud acoustic rule in Settings > Framing, not the drawing.`
+    !framingIsSinglePlate && wallSchedule && plateMm && wallSchedule.thicknessMm < plateMm
+      ? ` Drawing wall schedule specifies ${wallSchedule.text} (${wallSchedule.thicknessMm} mm walls${wallSchedule.page ? `, sheet ${wallSchedule.page}` : ""}); the ${plateMm} mm staggered-stud plate shown here comes from your project override in Settings > Framing.`
+      : !framingIsSinglePlate && tracedWallMm && plateMm && tracedWallMm < plateMm - 15
+        ? ` Traced plan walls measure ${Math.round(tracedWallMm)} mm thick; the ${plateMm} mm plate shown here comes from your staggered-stud framing rule in Settings > Framing, not the drawing.`
         : "";
   const textUsedParts: string[] = [];
   if (trace?.scene.summary.openingTags?.found) {
@@ -383,7 +390,9 @@ export function LiveWireframeViewer({
     <>
       {framingOutcome && showFraming && (
         <p role="note" className="live-wireframe-notice" data-testid="live-trace-framing-summary">
-          {framingOutcome.counts.parts.toLocaleString()} individually tagged timber parts · two stud faces staggered by half a centre across an inferred {plateMm} mm plate · a separate ribbon plate above the top plate · noggings alternating above and below the row centreline, applied from saved framing defaults.{scheduleVsPlateNote} Inferred presentation geometry; not an engineered design or takeoff.
+          {framingIsSinglePlate
+            ? `${framingOutcome.counts.parts.toLocaleString()} individually tagged timber parts · single-row ${framingStudSize} studs at ${framingCentreMm} mm centres on a ${plateMm} mm single plate matching the drawing wall schedule (${wallSchedule?.text ?? framingStudSize}${wallSchedule?.page ? `, sheet ${wallSchedule.page}` : ""}) · double top plate · staggered noggings. Edit Settings > Framing to override for this project. Inferred presentation geometry; not an engineered design or takeoff.`
+            : `${framingOutcome.counts.parts.toLocaleString()} individually tagged timber parts · two stud faces staggered by half a centre across an inferred ${plateMm} mm plate · a separate ribbon plate above the top plate · noggings alternating above and below the row centreline, applied from saved framing defaults.${scheduleVsPlateNote} Inferred presentation geometry; not an engineered design or takeoff.`}
         </p>
       )}
       {framingOutcome && showFraming && <FramingOpeningsSummary notes={framingOutcome.notes} />}

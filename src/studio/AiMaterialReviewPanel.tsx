@@ -415,7 +415,12 @@ export function AiMaterialReviewPanel({
             </label>
           </div>
           <div className="material-ai-proposals">
-            {run.result.proposals.map((p, index) => {
+            {(() => {
+              const scoredConfs = run.result.proposals
+                .filter((item) => item.quantity !== null && item.confidence !== null)
+                .map((item) => Math.round((item.confidence ?? 0) * 100));
+              const uniformConfidence = scoredConfs.length >= 3 && new Set(scoredConfs).size === 1;
+              return run.result.proposals.map((p, index) => {
               const decision = run.decisions.find((d) => d.index === index);
               return (
                 <article className="material-ai-proposal" key={index} data-ai-proposal={index}>
@@ -435,9 +440,13 @@ export function AiMaterialReviewPanel({
                   <blockquote>{p.evidence.quote}</blockquote>
                   {p.unresolved.length > 0 && <p>Unresolved: {p.unresolved.join("; ")}</p>}
                   <p className="text-muted">
-                    {p.confidence === null
-                      ? "No confidence estimate"
-                      : `Model confidence ${(p.confidence * 100).toFixed(0)}% — uncalibrated, not accuracy`}
+                    {p.quantity === null
+                      ? "Confidence omitted — quantity not established"
+                      : p.confidence === null
+                        ? "No confidence estimate"
+                        : uniformConfidence
+                          ? `Uniform model estimate (${(p.confidence * 100).toFixed(0)}% on every item) — uncalibrated; verify counts against plan`
+                          : `Model confidence ${(p.confidence * 100).toFixed(0)}% — uncalibrated, verify against plan`}
                   </p>
                   <div className="material-ai-actions">
                     <button
@@ -489,7 +498,8 @@ export function AiMaterialReviewPanel({
                   )}
                 </article>
               );
-            })}
+            });
+            })()}
           </div>
           <details className="material-ai-section">
             <summary>Measure this run against checked quantities</summary>

@@ -195,6 +195,45 @@ class AuditRegressionTests(unittest.TestCase):
             self.assertEqual(data['pathCount'], 1, 'Viewport-contained wall path must be preserved')
             self.assertEqual(data['omissions']['clippedObjects'], 1, 'Truly clipped line must still be omitted')
 
+    def test_skillion_5o_pitch_and_mesh_and_single_plate_framing(self):
+        """Lowercase '5o PITCH' reads as 5.0 deg dimensioned skillion roof and single-plate 90x45 framing reconciles."""
+        from xray.plan_trace import _roof_mesh
+        from xray.plan_trace_protocol import _roof_spec
+        from xray.wall_framing_protocol import parse_request, work_out
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'roof.pdf'
+            pdf = pikepdf.Pdf.new()
+            pdf.add_blank_page(page_size=(842, 595))
+            pdf.save(path)
+            spec = _roof_spec({1: 'proposed roof plan\nroof sheeting at 5o pitch\n'}, path)
+            self.assertIsNotNone(spec)
+            self.assertEqual(spec['pitchDeg'], 5.0)
+            self.assertEqual(spec['pitchEvidence'], 'dimensioned')
+            self.assertEqual(spec['form'], 'skillion')
+
+        mesh = _roof_mesh((0.0, 0.0, 411.0, 238.0), MM_PER_PT, 2.7, 5.0, form='skillion')
+        self.assertIsNotNone(mesh)
+        self.assertEqual(mesh['faces'], 4)
+
+        walls, height, cfg = parse_request({
+            'schema': 'xray.wall-framing-request/v2',
+            'walls': [{'id': 'w1', 'label': 'Schedule wall', 'lengthM': 6.0, 'frameDepthM': 0.09, 'corners': ['start']}],
+            'heightM': 2.565,
+            'studSize': '90x45',
+            'plateStyle': 'single',
+            'doubleTopPlate': True,
+            'staggerStuds': False,
+            'staggerNoggings': True,
+            'noggingRows': 1,
+            'kerfM': 0.0,
+        })
+        framed = work_out(walls, height, cfg)
+        self.assertEqual(framed['recipe']['plateStyle'], 'single')
+        self.assertEqual(framed['recipe']['staggerStuds'], False)
+        self.assertEqual(framed['walls'][0]['frameDepthM'], 0.09)
+        self.assertTrue(any(row['item'] == 'wall plates 90x45' for row in framed['totals']))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -204,18 +204,20 @@ def _roof_spec(texts: dict[int, str], pdf_path: Path) -> dict | None:
     forms = []
     degree = re.compile(
         r'\b(?:roof\s+(?:pitch|slope)|pitch|slope)\s*(?:is|of|=|:)?\s*'
-        r'(\d{1,2}(?:\.\d+)?)\s*(?:°(?![\w])|deg(?:ree)?s?\b)')
+        r'(\d{1,2}(?:\.\d+)?)\s*(?:[°º](?![\w])|o(?![\w])|deg(?:ree)?s?\b)')
     ratio = re.compile(
         r'\b(?:roof\s+(?:pitch|slope)|pitch|slope)\s*(?:is|of|=|:)?\s*'
         r'(\d{1,2}(?:\.\d+)?)\s*:\s*12\b')
     reverse = re.compile(
-        r'\b(\d{1,2}(?:\.\d+)?)\s*(?:°(?![\w])|deg(?:ree)?s?\b)\s*'
+        r'\b(\d{1,2}(?:\.\d+)?)\s*(?:[°º](?![\w])|o(?=\s+(?:roof\s+)?(?:pitch|slope)\b)|deg(?:ree)?s?\b)\s*'
         r'(?:roof\s+)?(?:pitch|slope)\b')
     for page, text in sorted(texts.items()):
         if re.search(r'\bhip(?:ped)?\s+roof\b', text):
             forms.append(('hip', page, 'hip roof'))
         if re.search(r'\bgable\s+roof\b', text):
             forms.append(('gable', page, 'gable roof'))
+        if re.search(r'\b(?:skillion|mono[\s-]?pitch)\s+roof\b', text):
+            forms.append(('skillion', page, 'skillion roof'))
         for pattern, is_degree in ((degree, True), (ratio, False), (reverse, True)):
             for match in pattern.finditer(text):
                 value = float(match.group(1))
@@ -258,6 +260,9 @@ def _roof_spec(texts: dict[int, str], pdf_path: Path) -> dict | None:
         source_notes.extend({'page': page, 'kind': 'form', 'text': form[2]}
                             for page, form in sorted(unique_forms.items()))
         spec['text'] = (str(spec.get('text') or '') + '; conflicting roof-form notes; hip form assumed').strip('; ')
+    elif spec.get('pitchEvidence') == 'dimensioned' and float(spec.get('pitchDeg', 99.0)) <= 10.0:
+        # Low-pitch metal sheeting roofs (<= 10 deg, e.g. 5 deg) with no hip/gable note are monopitch skillion roofs.
+        spec.update({'form': 'skillion', 'formEvidence': 'inferred'})
     for source_note in source_notes:
         source_note['pageSizePt'] = list(_page_size(pdf_path, int(source_note['page'])))
     if source_notes:

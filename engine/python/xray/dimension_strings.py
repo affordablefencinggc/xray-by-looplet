@@ -50,21 +50,32 @@ def dimension_strings_from_lines(lines, limit=MAX_STRINGS):
 def read_page_dimension_strings(textpage, view, transform):
     """The dimension strings of one pdfium text page. `view` is the page's display matrix and `transform` the function that applies it (source_wireframe's).
 
-    Only lines that are a whole number get their character boxes read, so a sheet with thousands of characters costs a few hundred calls at most.
+    Extracts whole-line dimensions ("14510") and individual 4–6 digit dimension tokens on pure numeric dimension-chain lines
+    ("90 3220 90 11020 90 8410 ..."), so CAD dimension chains on one PDF text line are not missed.
     """
     lines = []
-    for piece in re.finditer(r'[^\r\n]+', textpage.get_text_range()):
-        if parse_dimension(piece.group(0)) is None:
-            continue
-        corners = []
-        for offset, char in enumerate(piece.group(0)):
-            if not char.isspace():
-                left, bottom, right, top = textpage.get_charbox(piece.start() + offset, loose=False)
-                corners.extend([transform(view, left, bottom), transform(view, right, top)])
-        if corners:
-            lines.append({'text': piece.group(0), 'box': (min(p[0] for p in corners), min(p[1] for p in corners), max(p[0] for p in corners), max(p[1] for p in corners))})
-        if len(lines) >= MAX_STRINGS:
-            break
+    chain_line = re.compile(r'[\d\s]+')
+    chain_token = re.compile(r'\d{4,6}')
+    full_text = textpage.get_text_range()
+    for piece in re.finditer(r'[^\r\n]+', full_text):
+        raw_line = piece.group(0)
+        spans = []
+        if parse_dimension(raw_line) is not None:
+            spans.append((piece.start(), raw_line))
+        elif chain_line.fullmatch(raw_line.strip()):
+            for tok in chain_token.finditer(raw_line):
+                if parse_dimension(tok.group(0)) is not None:
+                    spans.append((piece.start() + tok.start(), tok.group(0)))
+        for start_idx, text in spans:
+            corners = []
+            for offset, char in enumerate(text):
+                if not char.isspace():
+                    left, bottom, right, top = textpage.get_charbox(start_idx + offset, loose=False)
+                    corners.extend([transform(view, left, bottom), transform(view, right, top)])
+            if corners:
+                lines.append({'text': text, 'box': (min(p[0] for p in corners), min(p[1] for p in corners), max(p[0] for p in corners), max(p[1] for p in corners))})
+            if len(lines) >= MAX_STRINGS:
+                return dimension_strings_from_lines(lines)
     return dimension_strings_from_lines(lines)
 
 
@@ -89,30 +100,44 @@ def _agrees(value_mm, model_mm):
     return abs(value_mm - model_mm) <= max(DIMENSION_TOLERANCE_MIN_MM, DIMENSION_TOLERANCE * model_mm)
 
 
-def check_dimensions(strings, rect, mm_per_pt):
+def check_dimensions(strings, rect, mm_per_pt, alt_rect=None):
     """Whether the sheet's dimension strings agree with the model's overall size, or None when the sheet has no dimension strings.
 
     `rect` is the walls' bounding box in page points (left, top, right, bottom). The width is the walls' extent across the sheet and the depth their extent down it. A string agrees with
     the width when it is within tolerance of it and sits above or below the walls with its centre along their span; it agrees with the depth the same way from the left or the right. The
-    closest string wins each axis. Returns {'checked': strings read, 'agree': [{'axis', 'modelMm', 'sheetMm', 'text'}]}, the agreeing list empty when none does.
+    closest string wins each axis. If `alt_rect` (main building envelope excluding projecting wing walls/porches) is given and `rect` finds no match on an axis, `alt_rect` is checked for
+    that axis. Returns {'checked': strings read, 'agree': [{'axis', 'modelMm', 'sheetMm', 'text'}]}, the agreeing list empty when none does.
     """
     if not strings:
         return None
     x0, z0, x1, z1 = rect
     margin = OUTSIDE_MARGIN_MM / mm_per_pt
-    spans = {'width': (x0, x1, (x1 - x0) * mm_per_pt), 'depth': (z0, z1, (z1 - z0) * mm_per_pt)}
-    agree = []
-    for axis, (low, high, model_mm) in spans.items():
+
+    def _match_axis(axis, box):
+        bx0, bz0, bx1, bz1 = box
+        low, high = (bx0, bx1) if axis == 'width' else (bz0, bz1)
+        model_mm = (high - low) * mm_per_pt
+        if model_mm <= 0:
+            return None
         slack = SPAN_SLACK * (high - low)
+        low_across, high_across = (bz0, bz1) if axis == 'width' else (bx0, bx1)
         best = None
         for item in strings:
             along, across = (item['x'], item['y']) if axis == 'width' else (item['y'], item['x'])
-            low_across, high_across = (z0, z1) if axis == 'width' else (x0, x1)
             outside = across <= low_across + margin or across >= high_across - margin
             if not (_agrees(item['valueMm'], model_mm) and low - slack <= along <= high + slack and outside):
                 continue
             if best is None or abs(item['valueMm'] - model_mm) < abs(best['valueMm'] - model_mm):
                 best = item
-        if best is not None:
-            agree.append({'axis': axis, 'modelMm': int(round(model_mm)), 'sheetMm': int(round(best['valueMm'])), 'text': best['text']})
+        if best is None:
+            return None
+        return {'axis': axis, 'modelMm': int(round(model_mm)), 'sheetMm': int(round(best['valueMm'])), 'text': best['text']}
+
+    agree = []
+    for axis in ('width', 'depth'):
+        matched = _match_axis(axis, rect)
+        if matched is None and alt_rect is not None and alt_rect != rect:
+            matched = _match_axis(axis, alt_rect)
+        if matched is not None:
+            agree.append(matched)
     return {'checked': len(strings), 'agree': agree}

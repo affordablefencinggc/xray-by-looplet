@@ -37,7 +37,7 @@ import math
 from dataclasses import dataclass, field
 
 from xray.quantify import Quantity
-from xray.wall_grid import staggered_stud_rows
+from xray.wall_grid import single_stud_row, staggered_stud_rows
 from xray.orders import (
     StockProfile, Allowance, OrderResult,
     convert_uniform, convert_linear, pack_cutlist,
@@ -168,8 +168,10 @@ def expand_wall(wall: WallInput, config: dict | None = None) -> list[Quantity]:
     ev = list(wall.evidence) + [rule_id]
     out: list[Quantity] = []
 
-    # --- studs: two staggered faces, each at the configured maximum centres -
-    face_rows = staggered_stud_rows(L, centre, float(cfg["stud_depth_m"]))
+    # --- studs: single-row plate (drawing wall schedule) or staggered dual-face -
+    is_single = cfg.get("plate_style") == "single"
+    stud_along = float(cfg["stud_thickness_m"]) if is_single else float(cfg["stud_depth_m"])
+    face_rows = single_stud_row(L, centre, stud_along) if is_single else staggered_stud_rows(L, centre, stud_along)
     raw_studs = sum(len(positions) for _, positions in face_rows)
     bays = sum(max(0, len(positions) - 1) for _, positions in face_rows)
     allowances = list(cfg.get("stud_allowances", ()))
@@ -182,16 +184,22 @@ def expand_wall(wall: WallInput, config: dict | None = None) -> list[Quantity]:
         "stud", preferred=tuple(cfg["stud_stock_m"]), kerf_m=kerf,
         kg_per_m=kgm)
     stud_res = convert_uniform(H, stud_count, stud_profile)
-    stud_formula = (f"{len(face_rows[0][1])} near-face + {len(face_rows[1][1])} far-face positions "
-                    f"= {raw_studs} staggered studs @ {_fmt(H)} m")
+    stud_formula = (
+        f"{len(face_rows[0][1])} single-row positions = {raw_studs} studs @ {_fmt(H)} m"
+        if is_single
+        else f"{len(face_rows[0][1])} near-face + {len(face_rows[1][1])} far-face positions = {raw_studs} staggered studs @ {_fmt(H)} m"
+    )
     if allowances:
         stud_formula += f" -> {stud_count} after allowances"
     q = Quantity(
         id=f"qty-{lbl}-studs", trade="carpentry", item="wall studs 90x45",
         qty=_r1(stud_count), unit="ea", formula=stud_formula, tier="reconciled",
         evidence=list(ev),
-        notes=(f"staggered near/far stud rows at {int(centre * 1000)} mm centres per face on {_fmt(cfg['frame_depth_m'] * 1000)} mm plates (recipe {recipe}, "
-               f"default {date}); {stud_res.notes}"),
+        notes=(
+            f"single-row studs at {int(centre * 1000)} mm centres on {_fmt(cfg['frame_depth_m'] * 1000)} mm plates (recipe {recipe}, default {date}); {stud_res.notes}"
+            if is_single
+            else f"staggered near/far stud rows at {int(centre * 1000)} mm centres per face on {_fmt(cfg['frame_depth_m'] * 1000)} mm plates (recipe {recipe}, default {date}); {stud_res.notes}"
+        ),
         order_qty=stud_res.order_qty,
         allowances=stud_alw_records,
         purchase=_purchase_rows(
@@ -213,14 +221,17 @@ def expand_wall(wall: WallInput, config: dict | None = None) -> list[Quantity]:
                  f"({'double' if cfg['double_top_plate'] else 'single'} top + "
                  f"bottom) = {_fmt(plate_lm)} lm"),
         tier="reconciled", evidence=list(ev),
-        notes=(f"inferred wide plates {cfg.get('plate_section', '140x45')} run the wall length (recipe {recipe}, default {date}); "
-               f"{plate_res.notes}"),
+        notes=(
+            f"plates {cfg.get('plate_section', '90x45')} run the wall length (recipe {recipe}, default {date}); {plate_res.notes}"
+            if is_single
+            else f"inferred wide plates {cfg.get('plate_section', '140x45')} run the wall length (recipe {recipe}, default {date}); {plate_res.notes}"
+        ),
         order_qty=plate_res.order_qty,
         purchase=_purchase_rows(
             plate_res, f"plate stock {list(cfg['plate_stock_m'])} (default {date})")))
 
     # --- noggins: one per bay per row, each (centre - stud thickness) long --
-    noggin_len = centre - float(cfg["stud_depth_m"])
+    noggin_len = centre - stud_along
     noggin_count = bays * int(cfg["noggin_rows"])
     noggin_profile = StockProfile(
         "noggin", preferred=tuple(cfg["noggin_stock_m"]), kerf_m=kerf, kg_per_m=kgm)
