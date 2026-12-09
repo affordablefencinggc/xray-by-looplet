@@ -27,20 +27,20 @@ export interface Env {
 
 const BUILD = {
   version: "0.1.0",
-  commit: "8465e23ac545",
+  commit: "e4bceb87cbe2",
   channel: "Eric's Early Access",
   publishedDate: "9 December 2026",
   aiProvider: "MiniMax (MiniMax-M2.7 via Looplet Edge Proxy)",
   exe: {
     key: "X-Ray-by-Looplet-0.1.0-x64-setup.exe",
-    sizeLabel: "252.27 MB",
-    sha256: "9cc1268fb62450053e3972a58e49d80d61d3a45a651157b5cc1012bff0e026a1",
+    sizeLabel: "252.33 MB",
+    sha256: "b90d333d2f49ebbe146736072ba5bb3205c614d119320c6ff58ee87d7fd29cdd",
     contentType: "application/vnd.microsoft.portable-executable",
   },
   msi: {
     key: "X-Ray-by-Looplet-0.1.0-x64_en-US.msi",
     sizeLabel: "252.55 MB",
-    sha256: "68a938d85911ddba34e13fc1d4898634b64f9ead093a527f74e49174ccb8c9d1",
+    sha256: "f0c08e52765a091e661a01d744921ef0dcb96d10e5f2c7a736da0562f93f4e39",
     contentType: "application/x-msi",
   },
 } as const;
@@ -1093,19 +1093,19 @@ function renderPageHtml(): string {
       <section class="card">
         <h2>What's been added <span class="tag-added">In ${BUILD.commit}</span></h2>
         <ul class="clean">
+          <li><strong>High-Rise &amp; Basement Design Engine (#151–#160):</strong> Up to <strong>250 levels</strong> with live level counter, FFL-sorted level picker, Delete level with element-count confirmation (1-click Undo), non-compounding slab copy naming, translucent FFL 0 grade plane with below-grade 3D orbiting, instant multi-select wall height edits on Enter, rectangular arrays (e.g. 6&times;6 pier grids) &amp; Select All for columns, remembered column sizes with live Material labels, and sub-150 ms commits on 100-storey / 1,000-element designs.</li>
+          <li><strong>Revit IFC4 BIM Importer &amp; Plan Trace Checks (#162–#163):</strong> Memory-safe 100 MB IFC4 parser reporting levels, building element counts, and class quantities (reading Revit <code>IfcElementQuantity</code> areas/lengths while keeping <code>IfcFurniture</code> &amp; <code>IfcBuildingElementProxy</code> strictly out of takeoff — <strong>0 furniture in takeoff</strong>), plus clear untraced-scope notes and traced-vs-scheduled opening count checks.</li>
+          <li><strong>Global Back &amp; Forward Navigation (<code>Alt+&larr;</code> / <code>Alt+&rarr;</code>):</strong> Step straight back through workspace screens from the top bar, plus obvious Back pills inside Live Assistant drawers, a click-only guard on walkthrough videos (#161), and a non-overlapping guided tour exit bar.</li>
           <li><strong>MiniMax Live Assistant pre-wired:</strong> Connected securely via Looplet's cloud proxy (no raw keys on device) with one-step <code>build_design_from_plan_trace</code> plan reconstruction and locked conversation view while running.</li>
-          <li><strong>38 CAD, BIM, GIS &amp; LiDAR formats (100% local):</strong> PDF, DXF, DWG (native ACadSharp), IFC, STEP/STP, IGES, Rhino <code>.3dm</code>, ASTM <code>.e57</code> &amp; <code>.laz</code> scans, KML, zipped Shapefile, GeoTIFF DEM, GLTF/OBJ/FBX/STL, SketchUp <code>.skp</code> inspector, and Revit <code>.rvt</code> conversion guidance.</li>
-          <li><strong>Accurate Takeoff, GST Quotes &amp; Clean Exports:</strong> Unified AUD Quote PDF (Subtotal ex GST, GST 10%, Total inc GST), zero-double-counting Summary CSV (<code>RowType</code> + separate Per-sheet CSV), frozen-pane formula XLSX, AutoCAD-clean <code>ezdxf</code> DXF export, and IFC/BCF with 480&times;360 plan snapshots.</li>
-          <li><strong>Architectural Design &amp; Plan-to-3D:</strong> Exact coordinate entry (<code>9000,0</code> &amp; <code>@3000,0</code>), remembered wall types, sliding doors, stair going/level checks, 5&deg; skillion roof &amp; 90&times;45 MGP10 framing trace, and taller drag-resizable 2D/3D previews.</li>
-          <li><strong>Multi-Project Folder Tabs &amp; Interactive Help Tour:</strong> Keep multiple jobs open side-by-side (<code>+</code>), filter screens by 13 trades, and run the pulsing-highlight <strong>Help?</strong> guided tour with cursor-highlighted walkthrough videos + full-size lightbox.</li>
+          <li><strong>38 CAD, BIM, GIS &amp; LiDAR Formats + Clean AU Quotes &amp; Exports:</strong> PDF, DXF, DWG (ACadSharp), IFC, STEP/STP, IGES, Rhino <code>.3dm</code>, ASTM <code>.e57</code> &amp; <code>.laz</code> scans, KML, Shapefile, GeoTIFF, unified AUD Quote PDF (Subtotal ex GST, GST 10%, Total inc GST), zero-double-counting CSV, formula XLSX, AutoCAD-clean <code>ezdxf</code> DXF, and BCF with 480&times;360 plan snapshots.</li>
         </ul>
       </section>
 
       <section class="card">
         <h2>What's being added next <span class="tag-next">Up next</span></h2>
         <ul class="clean">
-          <li><strong>Global Back &amp; Forward Navigation (<code>Alt+&larr;</code> / <code>Alt+&rarr;</code>):</strong> Built and ready for the very next bundle — step straight back to your previous workspace screen from the top bar, plus a clearer Back button inside Live Assistant drawers and a non-overlapping tour exit bar.</li>
-          <li><strong>Round 6 Live AI Audit Polish:</strong> Final live verification pass on MiniMax plan reconstruction, faithful exterior renders, and Australian standards edition/state citations across Engineering 3D panels.</li>
+          <li><strong>Interactive Portal Feedback Loop:</strong> Every pinned comment you drop on the 8 screen previews above flows directly into the next weekly build queue.</li>
+          <li><strong>Full Standards Edition &amp; State Citations:</strong> Completing state-by-state NCC 2022 / NCC 2025 &amp; AS/NZS edition badges across every Engineering 3D demonstration card.</li>
           <li><strong>Code-Signed Installer &amp; In-App Auto-Updates:</strong> Removing the Windows SmartScreen warning and adding automatic update prompts so new builds install in one click.</li>
           <li><strong>macOS Apple Silicon Build &amp; Optional Project Sync:</strong> Native <code>.dmg</code> desktop release plus optional cross-device project sharing for engineer &amp; builder handoffs.</li>
         </ul>
