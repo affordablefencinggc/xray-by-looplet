@@ -20,6 +20,9 @@ import { calibrateSheet, calibrateSheetSchema, removeTrace, removeTraceSchema, r
 import { browserPriceImportDeps, importPriceBook, notifyPriceBooksChanged, priceImportInputSchema, type PriceImportDeps } from "./priceImportTool.ts";
 import { browserDownload, describeExportReceipt, exportDesign, exportDesignSchema, exportFormats, type ExportDeliveryDeps } from "./exportTools.ts";
 import { RENDER_TOOL_DESCRIPTION, RENDER_TOOL_INPUT_SCHEMA, RENDER_TOOL_NAME, requestRender } from "./renderTool.ts";
+import { generatePlanTrace, getLastPlanTrace } from "../planTrace.ts";
+import { lockedTraceScales } from "../planTraceGate.ts";
+import { planTraceToArchitectOperations } from "./planTraceToDesign.ts";
 import type { ArchitectProject } from "../architect/model.ts";
 import { readBrowserPriceBooks, type PriceBookSession } from "../pricing/priceBooks.ts";
 import type { BackupSummary } from "../projectBackupStorage.ts";
@@ -234,7 +237,10 @@ export async function captureCanvasImage(target: "architect" | "source-building"
   const hasUsableRect = (c: HTMLCanvasElement | null): c is HTMLCanvasElement =>
     Boolean(c && c.width > 0 && c.height > 0 && c.getBoundingClientRect().width > 0 && c.getBoundingClientRect().height > 0);
   const findCanvas = (): HTMLCanvasElement | null => {
-    const primarySelector = target === "architect" ? 'canvas[aria-label="Live architectural 3D model"]' : ".building-canvas canvas";
+    const primarySelector =
+      target === "architect"
+        ? 'canvas[aria-label="Live architectural 3D model"]'
+        : '.building-canvas canvas, .live-wireframe-canvas canvas, canvas[data-capture-target="source-building"]:not([data-render-capture-canvas="true"])';
     const primary = doc.querySelector<HTMLCanvasElement>(primarySelector);
     if (hasUsableRect(primary)) return primary;
     const stageSpecific = doc.querySelector<HTMLCanvasElement>(`canvas[data-render-capture-canvas="true"][data-capture-target="${target}"]`);
@@ -389,8 +395,9 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       const args = architectRevisionSchema.parse(input); checkProject(await port.getState(), args.expectedJobId);
       return text(await port.architect("undo", args));
     }),
-    tool("capture_workspace_image", "Capture actual visible architectural or source-building 3D canvas pixels as a PNG (up to1536px). Does not capture HTML controls or invent an image.", objectSchema({ expectedJobId: id, target: { enum: ["architect", "source-building"] } }), async input => {
+    tool("capture_workspace_image", "Capture actual visible architectural or source-building 3D canvas pixels as a PNG (up to1536px). Automatically mounts the target 3D viewer if not already visible. Does not capture HTML controls or invent an image.", objectSchema({ expectedJobId: id, target: { enum: ["architect", "source-building"] } }), async input => {
       const args = captureSchema.parse(input); checkProject(await port.getState(), args.expectedJobId);
+      if (port.ensureViewer) await port.ensureViewer(args.target, args.expectedJobId);
       const result = await port.capture(args.target);
       checkProject(await port.getState(), args.expectedJobId);
       return result;
@@ -590,6 +597,118 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       checkProject(await port.getState(), args.expectedJobId);
       return text({ mounted: false, building: DESIGNED_SCENE_ENTRY.id, origin: "designed", note: "The Model viewer returned to its catalogued source reconstructions." });
     }),
+    tool("build_design_from_plan_trace", "Trace a floor-plan PDF sheet with the Python plan-trace engine and build its walls, hosted doors and windows (with schedule tags), room tags, perimeter slab and roof directly in Design (Sketch) in one step. Use this first when asked to rebuild or reconstruct an attached PDF floor plan in Design rather than looping over read_source_geometry. Pass the 1-based sheet page number (or omit to auto-detect the plan sheet) and optional wallThicknessMm (e.g. 90 for 90 mm stud walls).", objectSchema({
+      expectedJobId: id,
+      page: { type: "integer", minimum: 1, maximum: 100 },
+      wallThicknessMm: { type: "number", minimum: 60, maximum: 400 },
+      wallHeightMm: { type: "number", minimum: 1800, maximum: 6000 },
+      includeSlab: { type: "boolean" },
+      includeRoof: { type: "boolean" },
+    }, ["expectedJobId"]), async input => {
+      const args = z.object({
+        expectedJobId: idSchema,
+        page: z.number().int().min(1).max(100).optional(),
+        wallThicknessMm: z.number().finite().min(60).max(400).optional(),
+        wallHeightMm: z.number().finite().min(1800).max(6000).optional(),
+        includeSlab: z.boolean().optional(),
+        includeRoof: z.boolean().optional(),
+      }).strict().parse(input);
+      const state = await port.getState();
+      checkProject(state, args.expectedJobId);
+      const binary = state.activePlanBinary ?? null;
+      if (!binary || binary.kind !== "pdf" || state.activePlanProjectId !== state.job.id) {
+        throw Error("Open a source PDF drawing in this project before running build_design_from_plan_trace.");
+      }
+      const requestedPage = args.page ?? null;
+      const cached = getLastPlanTrace(binary.sha256);
+      const trace =
+        cached && (requestedPage === null || cached.selection.page === requestedPage)
+          ? cached
+          : await generatePlanTrace(
+              binary,
+              requestedPage,
+              undefined,
+              fetch,
+              lockedTraceScales(state.job.calibrations),
+              args.wallThicknessMm,
+            );
+      const afterTrace = await port.getState();
+      checkProject(afterTrace, args.expectedJobId);
+      if (afterTrace.pane !== "sketch") {
+        afterTrace.setPane("sketch");
+      }
+      if (port.openArchitectWorkspace) {
+        await port.openArchitectWorkspace(args.expectedJobId);
+      }
+      const readDesign = async () => {
+        const res = await port.architect("read", { expectedJobId: args.expectedJobId }) as {
+          ready?: boolean;
+          blocked?: boolean;
+          error?: string;
+          pendingDraft?: boolean;
+          project?: ArchitectProject;
+        };
+        if (res.ready === false || res.blocked || res.error || !res.project) {
+          throw Error(res.error || "Architectural design workspace is not ready.");
+        }
+        if (res.pendingDraft) {
+          throw Error("Finish or cancel the pending architectural draft before rebuilding from plan trace.");
+        }
+        return res.project;
+      };
+      let project = await readDesign();
+      const levelId = project.levels[0]?.id;
+      if (!levelId) throw Error("The active architectural design has no level to build on.");
+      const existingTags = new Set(project.openings.map(o => o.tag));
+      const plan = planTraceToArchitectOperations(trace.scene, {
+        levelId,
+        wallThicknessMm: args.wallThicknessMm,
+        wallHeightMm: args.wallHeightMm,
+        includeSlab: args.includeSlab,
+        includeRoof: args.includeRoof,
+        existingTags,
+      });
+      if (plan.operations.length === 0) {
+        throw Error(`Plan trace on sheet ${trace.selection.page} found no buildable walls for Design.`);
+      }
+      // Submit walls first (then openings/rooms/slab/roof) within the 200-operation batch limit.
+      if (plan.operations.length <= ARCHITECT_BATCH_LIMIT) {
+        await port.architect("draw", {
+          expectedJobId: args.expectedJobId,
+          expectedRevision: project.revision,
+          operations: plan.operations,
+        });
+      } else {
+        // Chunk carefully keeping walls with their openings inside the first batch when possible.
+        for (let offset = 0; offset < plan.operations.length; offset += ARCHITECT_BATCH_LIMIT) {
+          project = await readDesign();
+          await port.architect("draw", {
+            expectedJobId: args.expectedJobId,
+            expectedRevision: project.revision,
+            operations: plan.operations.slice(offset, offset + ARCHITECT_BATCH_LIMIT),
+          });
+        }
+      }
+      const finalProject = await readDesign();
+      return text({
+        built: true,
+        sourceFile: binary.name,
+        sourceSha256: binary.sha256,
+        tracedPage: trace.selection.page,
+        footprintMm: plan.footprintMm,
+        wallsCreated: plan.wallCount,
+        doorsCreated: plan.doorCount,
+        windowsCreated: plan.windowCount,
+        roomsCreated: plan.roomCount,
+        slabCreated: plan.slabIncluded,
+        roofCreated: plan.roofIncluded,
+        roofPitchDeg: plan.roofPitchDeg,
+        skippedOpenings: plan.skippedOpenings,
+        designRevision: finalProject.revision,
+        openingSchedule: plan.openingSchedule,
+        note: "Built in Design from the Python plan trace. Verify opening tags, wall thicknesses and room labels against the drawing schedule.",
+      });
+    }),
     ...[roofDraftTool, ductDraftTool, quantityDraftTool, plumbingDraftTool, roofSheetTool, ductWrapTool].map(adapter => tool(adapter.name, adapter.description,
       objectSchema({ expectedJobId: id, input: adapter.inputSchema }, ['expectedJobId', 'input']), async input => {
         const args = z.object({ expectedJobId: idSchema, input: z.unknown() }).strict().parse(input);
@@ -647,7 +766,9 @@ export const appTools: AppTool[] = createAppTools({
     if (typeof document === "undefined") return;
     const findReadyCanvas = (): HTMLCanvasElement | null => {
       const primary = document.querySelector<HTMLCanvasElement>(
-        target === "architect" ? 'canvas[aria-label="Live architectural 3D model"]' : ".building-canvas canvas",
+        target === "architect"
+          ? 'canvas[aria-label="Live architectural 3D model"]'
+          : '.building-canvas canvas, .live-wireframe-canvas canvas, canvas[data-capture-target="source-building"]:not([data-render-capture-canvas="true"])',
       );
       const stage =
         document.querySelector<HTMLCanvasElement>(`canvas[data-render-capture-canvas="true"][data-capture-target="${target}"]`) ??

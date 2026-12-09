@@ -183,6 +183,23 @@ function encodeBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
+/** Session-only in-memory cache of the latest traced source building per PDF SHA-256 (never persisted to localStorage). */
+const lastPlanTraceCache = new Map<string, LivePlanTrace>();
+
+export function recordLastPlanTrace(sourceSha256: string, trace: LivePlanTrace): void {
+  if (!sourceSha256) return;
+  if (lastPlanTraceCache.size >= 8 && !lastPlanTraceCache.has(sourceSha256)) {
+    const oldest = lastPlanTraceCache.keys().next().value;
+    if (oldest) lastPlanTraceCache.delete(oldest);
+  }
+  lastPlanTraceCache.set(sourceSha256, trace);
+}
+
+export function getLastPlanTrace(sourceSha256: string | null | undefined): LivePlanTrace | null {
+  if (!sourceSha256) return null;
+  return lastPlanTraceCache.get(sourceSha256) ?? null;
+}
+
 /** Run a bounded, deterministic local-Python trace on this source; null page discovers the plan sheet. */
 export async function generatePlanTrace(
   source: PlanBinary,
@@ -260,5 +277,7 @@ export async function generatePlanTrace(
         (page !== null && (output.selection.mode !== "selected" || output.selection.page !== page)))
   )
     throw Error("The generated scene does not belong to this drawing and page.");
-  return { selection: output.selection, scene, model: sourceBuildingToPresentationModel(scene) };
+  const trace: LivePlanTrace = { selection: output.selection, scene, model: sourceBuildingToPresentationModel(scene) };
+  recordLastPlanTrace(source.sha256, trace);
+  return trace;
 }

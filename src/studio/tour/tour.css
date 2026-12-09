@@ -13,6 +13,23 @@
   pointer-events: auto;
 }
 
+@keyframes xrayTourPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 9999px rgba(15, 23, 42, 0.45),
+      0 0 0 4px #dc2626,
+      0 0 0 9px rgba(220, 38, 38, 0.34),
+      0 0 22px rgba(220, 38, 38, 0.55);
+  }
+  50% {
+    box-shadow:
+      0 0 0 9999px rgba(15, 23, 42, 0.45),
+      0 0 0 4px #ef4444,
+      0 0 0 15px rgba(239, 68, 68, 0.16),
+      0 0 28px rgba(220, 38, 38, 0.72);
+  }
+}
+
 .xray-tour-spotlight {
   position: fixed;
   z-index: 10021;
@@ -20,8 +37,9 @@
   pointer-events: none;
   box-shadow:
     0 0 0 9999px rgba(15, 23, 42, 0.45),
-    0 0 0 3px #f59e0b,
-    0 0 0 7px rgba(245, 158, 11, 0.25);
+    0 0 0 4px #dc2626,
+    0 0 0 9px rgba(220, 38, 38, 0.34);
+  animation: xrayTourPulse 1.5s ease-in-out infinite;
   transition:
     top 200ms ease,
     left 200ms ease,
@@ -30,11 +48,52 @@
     box-shadow 180ms ease;
 }
 
+.xray-tour-spotlight-badge {
+  position: absolute;
+  top: -32px;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.36);
+}
+
+.xray-tour-spotlight-badge::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background: #dc2626;
+  transform: rotate(45deg);
+}
+
+.xray-tour-spotlight-badge.is-below {
+  top: auto;
+  bottom: -32px;
+}
+
+.xray-tour-spotlight-badge.is-below::after {
+  bottom: auto;
+  top: -5px;
+}
+
 .xray-tour-spotlight.is-advancing {
+  animation: none;
   box-shadow:
     0 0 0 9999px rgba(15, 23, 42, 0.45),
     0 0 0 4px #10b981,
-    0 0 0 10px rgba(16, 185, 129, 0.35);
+    0 0 0 11px rgba(16, 185, 129, 0.38);
 }
 
 /* Top bar anchored at the top of the viewport with prominent (Press ESC) exit control */
@@ -347,8 +406,8 @@
 }
 
 .xray-tour-target-dot.is-live {
-  background: #f59e0b;
-  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+  background: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.28);
 }
 
 .xray-tour-video-cta {

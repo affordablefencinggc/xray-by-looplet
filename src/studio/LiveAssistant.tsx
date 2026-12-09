@@ -204,6 +204,9 @@ export function LiveAssistant() {
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const pendingVideoRef = useRef<string | null>(null);
   const walkthroughVideoRef = useRef<HTMLVideoElement | null>(null);
+  const walkthroughCardRef = useRef<HTMLDivElement | null>(null);
+  const [expandedVideoId, setExpandedVideoId] = useState<string | null>(null);
+  const [loadedVideoDurations, setLoadedVideoDurations] = useState<Record<string, string>>({});
   useEffect(() => {
     setSelectedTrade(readSelectedTrade());
     return subscribeSelectedTrade((next) => {
@@ -284,12 +287,26 @@ export function LiveAssistant() {
     if (pendingVideoRef.current !== activeVideoId) return;
     pendingVideoRef.current = null;
     try {
+      if (body.current) body.current.scrollTop = 0;
+      walkthroughCardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       walkthroughVideoRef.current.currentTime = 0;
       void walkthroughVideoRef.current.play().catch(() => {});
     } catch {
       // Autoplay may be blocked in headless/restricted environments; user controls remain interactive.
     }
   }, [open, drawer, activeVideoId]);
+
+  useEffect(() => {
+    if (!expandedVideoId) return;
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        setExpandedVideoId(null);
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [expandedVideoId]);
   useEffect(() => {
     if (!open) return;
     if (drawer) {
@@ -737,7 +754,14 @@ export function LiveAssistant() {
     setMenu(false);
     fileInput.current?.click();
   };
+  // #150: Keep the conversation visible while an assistant task is actively running (never switch away to Skills mid-task).
+  useEffect(() => {
+    if (chat.busy && drawer === "skills") {
+      setDrawer(null);
+    }
+  }, [chat.busy, drawer]);
   const openDrawer = (value: typeof drawer) => {
+    if (chat.busy && value === "skills") return;
     setDrawer(value);
     setMenu(false);
     followMessages.current = true;
@@ -1333,7 +1357,32 @@ export function LiveAssistant() {
                     )}
                   </div>
                   {activeVideo && (
-                    <div style={{ display: "grid", gap: "6px", marginBottom: "10px", padding: "8px", borderRadius: "10px", border: "1px solid var(--assistant-line, #d4cbb8)", background: "var(--color-card, #ffffff)" }}>
+                    <div
+                      ref={walkthroughCardRef}
+                      style={{
+                        display: "grid",
+                        gap: "6px",
+                        marginBottom: "10px",
+                        padding: "8px",
+                        borderRadius: "10px",
+                        border: "1px solid var(--assistant-line, #d4cbb8)",
+                        background: "var(--color-card, #ffffff)",
+                        scrollMarginTop: "8px",
+                      }}
+                    >
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" }}>
+                        <strong style={{ fontSize: "12px" }}>
+                          {activeVideo.title} ({loadedVideoDurations[activeVideo.id] ?? activeVideo.durationLabel})
+                        </strong>
+                        <button
+                          type="button"
+                          className="assistant-pill"
+                          data-testid="walkthrough-video-expand"
+                          onClick={() => setExpandedVideoId(activeVideo.id)}
+                        >
+                          Watch full size
+                        </button>
+                      </div>
                       <video
                         ref={walkthroughVideoRef}
                         key={activeVideo.id}
@@ -1343,15 +1392,97 @@ export function LiveAssistant() {
                         preload="metadata"
                         data-testid="walkthrough-video-player"
                         aria-label={`Walkthrough video: ${activeVideo.title}`}
-                        style={{ width: "100%", borderRadius: "8px", background: "#0f172a", aspectRatio: "16 / 9" }}
+                        onLoadedMetadata={(ev) => {
+                          const dur = ev.currentTarget.duration;
+                          if (Number.isFinite(dur) && dur > 0) {
+                            const secs = Math.round(dur);
+                            const label = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+                            setLoadedVideoDurations((prev) => (prev[activeVideo.id] === label ? prev : { ...prev, [activeVideo.id]: label }));
+                          }
+                        }}
+                        style={{
+                          width: "100%",
+                          maxHeight: "260px",
+                          objectFit: "contain",
+                          borderRadius: "8px",
+                          background: "#0f172a",
+                          aspectRatio: "16 / 9",
+                        }}
                       />
-                      <strong style={{ fontSize: "12px" }}>{activeVideo.title} ({activeVideo.durationLabel})</strong>
                       <p style={{ margin: 0, fontSize: "11px" }}>{activeVideo.description}</p>
                       <small style={{ fontSize: "11px", color: "var(--assistant-muted, #6b6256)" }}>
                         <strong>End result:</strong> {activeVideo.endResult}
                       </small>
                     </div>
                   )}
+                  {expandedVideoId && (() => {
+                    const modalVideo = findWalkthroughVideoById(expandedVideoId);
+                    if (!modalVideo) return null;
+                    return (
+                      <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={`Full-size walkthrough video: ${modalVideo.title}`}
+                        data-testid="walkthrough-video-lightbox"
+                        onClick={(ev) => { if (ev.target === ev.currentTarget) setExpandedVideoId(null); }}
+                        style={{
+                          position: "fixed",
+                          inset: 0,
+                          zIndex: 2147483000,
+                          background: "rgba(15, 23, 42, 0.78)",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          padding: "20px",
+                        }}
+                      >
+                        <div
+                          style={{
+                            width: "min(1120px, 94vw)",
+                            maxHeight: "90vh",
+                            display: "grid",
+                            gap: "10px",
+                            padding: "14px",
+                            borderRadius: "14px",
+                            background: "var(--color-card, #ffffff)",
+                            border: "1px solid var(--assistant-line, #d4cbb8)",
+                            boxShadow: "0 24px 60px rgba(0,0,0,0.35)",
+                          }}
+                        >
+                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
+                            <div>
+                              <strong style={{ fontSize: "15px" }}>
+                                {modalVideo.title} ({loadedVideoDurations[modalVideo.id] ?? modalVideo.durationLabel})
+                              </strong>
+                              <div style={{ fontSize: "12px", color: "var(--assistant-muted, #6b6256)" }}>{modalVideo.endResult}</div>
+                            </div>
+                            <button
+                              type="button"
+                              className="assistant-pill"
+                              onClick={() => setExpandedVideoId(null)}
+                            >
+                              Close (ESC)
+                            </button>
+                          </div>
+                          <video
+                            key={`modal-${modalVideo.id}`}
+                            src={modalVideo.videoUrl}
+                            controls
+                            autoPlay
+                            playsInline
+                            style={{
+                              width: "100%",
+                              maxHeight: "72vh",
+                              objectFit: "contain",
+                              borderRadius: "10px",
+                              background: "#0f172a",
+                              aspectRatio: "16 / 9",
+                            }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })()}
                   <div style={{ display: "grid", gap: "6px", marginBottom: "12px" }}>
                     {walkthroughVideos.map((video) => {
                       const selected = activeVideo?.id === video.id;

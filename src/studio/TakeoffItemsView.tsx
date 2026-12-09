@@ -130,6 +130,7 @@ export type TakeoffItemsViewProps = {
   onRemoveModelPartAssociation: (id: string) => void;
   onOpenModel: () => void;
   onExport: () => void;
+  onExportBySheet?: () => void;
   onExportXlsx: () => void;
   onExportEvidence: () => void;
   onExportEvidenceXlsx: () => void;
@@ -589,6 +590,11 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
         <button type="button" className="pill" onClick={props.onExport} disabled={items.length === 0 && measurements.length === 0}>
           Download summary CSV
         </button>
+        {props.onExportBySheet && (
+          <button type="button" className="pill" onClick={props.onExportBySheet} disabled={items.length === 0 && measurements.length === 0}>
+            Download per-sheet CSV
+          </button>
+        )}
         <button type="button" className="pill" onClick={props.onExportXlsx} disabled={items.length === 0 && measurements.length === 0}>
           Download summary XLSX
         </button>

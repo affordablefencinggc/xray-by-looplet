@@ -11,6 +11,7 @@ import { captureCanvasImage } from "./assistant/appTools";
 import { useLiveAssistant } from "./liveAssistantState";
 import { loadArchitect } from "./architect/persistence";
 import { BUILDING_CATALOG, fetchBuildingBytes, parseSourceBuilding, type SourceBuilding } from "./sourceBuilding";
+import { getLastPlanTrace } from "./planTrace";
 import { canvasIsBlank } from "./canvasBlank";
 
 type RenderAiStatusProbe = { provider: string; model: string; configured: boolean; available: boolean; message: string };
@@ -187,6 +188,13 @@ export function RenderStudio() {
           stageModel = s.designedBuilding;
           stageTarget = revision !== null ? "architect" : "source-building";
         }
+        if (!stageModel && source && stageTarget === "source-building") {
+          const traced = getLastPlanTrace(source.sha256);
+          if (traced?.scene) {
+            stageModel = traced.scene;
+            stageTarget = "source-building";
+          }
+        }
         if (!stageModel && source) {
           const catalogEntry = BUILDING_CATALOG.find((entry) => entry.sha256 === source.sha256);
           if (catalogEntry) {
@@ -195,7 +203,8 @@ export function RenderStudio() {
             stageTarget = "source-building";
           }
         }
-        if (!stageModel && typeof localStorage !== "undefined") {
+        // #145: Never mix unrelated Design workspace objects (e.g. test stairs or walls) into a source-building render stage.
+        if (!stageModel && stageTarget === "architect" && typeof localStorage !== "undefined") {
           const session = loadArchitect(s.job.id, localStorage);
           if (!session.blocked && session.raw !== null && session.value.walls.length > 0) {
             revision = session.value.revision;

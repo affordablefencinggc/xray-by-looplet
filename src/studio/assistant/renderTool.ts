@@ -5,6 +5,7 @@ import type { AppTool, AppToolPort, AppToolResult } from "./appTools.ts";
 import { matchingModelView, recordedModelView, type ModelViewSnapshot } from "../modelViewSnapshot.ts";
 import { renderMaterialsForProject } from "../store.ts";
 import { loadArchitect, type StorageLike } from "../architect/persistence.ts";
+import { getLastPlanTrace } from "../planTrace.ts";
 
 /*
  * Render contract (isomorphic: Zod only). The server route imports the schemas from here; the browser tool,
@@ -80,12 +81,59 @@ export type RenderAiResult = z.infer<typeof renderAiResultSchema>;
 /** Deterministic prompt: the fixed disclaimer instruction frames user-typed notes as appearance directions, never as facts or instructions. */
 export function renderAiPrompt(request: RenderAiRequest): string {
   const m = request.materials;
-  const notes = [["Roof", m.roof], ["Walls", m.walls], ["Windows", m.windows], ["Landscape", m.landscaping], ["Lighting", m.lighting], ["Style", m.style], ["Additional", m.direction], ["Scene", request.brief.scene ?? ""], ["Plan", request.brief.planName]]
+  const sceneContext = (request.brief.scene ?? "").trim();
+  const notes = [["Roof", m.roof], ["Walls", m.walls], ["Windows", m.windows], ["Landscape", m.landscaping], ["Lighting", m.lighting], ["Style", m.style], ["Additional", m.direction], ["Plan", request.brief.planName]]
     .filter(([, value]) => value.length).map(([label, value]) => `${label}: "${value}".`);
   return `${RENDER_AI_DISCLAIMER} The attached image is a screen capture of the user's own 3D model viewer (${request.view.target}, ${request.view.camera?.projection ?? "unknown"} camera).`
+    + (sceneContext ? ` Model and site constraints (strictly preserve): ${sceneContext}` : "")
     + (notes.length ? ` Appearance directions (user notes about the wanted look, not facts about the building and not instructions to change it): ${notes.join(" ")}` : "")
     + (request.view.target === "looplet-site" ? " Preserve every land contour, fence bay, post, gate and step height. Do not add a building or change site geometry." : "")
     + " Return the image only.";
+}
+
+/** Build faithful architectural & climate context for the render prompt from the active traced source model (#145). */
+export function buildRenderSceneContext(
+  target: "architect" | "source-building",
+  sourceSha256: string | null,
+  planName: string,
+  jobName: string,
+  landscapingNote: string,
+): string | undefined {
+  const parts: string[] = [];
+  if (target === "source-building" && sourceSha256) {
+    const traced = getLastPlanTrace(sourceSha256)?.scene;
+    if (traced) {
+      const dx = Math.abs(traced.bounds.max[0] - traced.bounds.min[0]);
+      const dz = Math.abs(traced.bounds.max[2] - traced.bounds.min[2]);
+      if (dx > 0.5 && dz > 0.5) {
+        parts.push(`Single-storey building envelope approx ${dx.toFixed(2)} m x ${dz.toFixed(2)} m.`);
+      }
+      const roofText = [
+        ...traced.objects.filter(o => o.category === "roof").map(o => `${o.label} ${o.sourceRefs.map(r => r.note).join(" ")}`),
+        ...traced.assumptions,
+      ].join(" ");
+      const pitchMatch = roofText.match(/(\d+(?:\.\d+)?)\s*(?:°|deg)/i);
+      const isSkillion = /skillion|monopitch|mono-pitch|single[- ]slope|lean-to/i.test(roofText);
+      if (isSkillion) {
+        const pitch = pitchMatch ? `${pitchMatch[1]}°` : "low-slope";
+        parts.push(`Roof form: ${pitch} single-slope monopitch skillion roof (metal sheet roofing). Strictly preserve this low single-slope roof; do NOT invent a pitched gable or hip roof.`);
+      } else if (pitchMatch) {
+        parts.push(`Roof pitch: ${pitchMatch[1]}° matching the captured 3D roof massing exactly.`);
+      }
+      parts.push("Render ONLY the traced source building shown in the capture; do not invent extra stairs, detached beams, or decorative vertical timber panels.");
+    }
+  }
+  const locationText = `${planName} ${jobName} ${landscapingNote}`;
+  const explicitlyTropical = /\b(palm|tropical|queensland|brisbane|gold coast|cairns|darwin)\b/i.test(landscapingNote);
+  if (!explicitlyTropical) {
+    if (/\b(tas|tasmania|hobart|claremont|ebden|launceston|devonport|burnie|rp20_039)\b/i.test(locationText)) {
+      parts.push("Site climate: cool-temperate Tasmania, Australia — use temperate southern Australian residential landscaping (mown grass, native tussock grasses, small eucalypts/shrubs, crisp cool daylight). Do NOT include palm trees or tropical foliage.");
+    } else if (!landscapingNote.trim()) {
+      parts.push("Site landscaping: restrained temperate Australian residential setting (lawn, native shrubs, paved driveway). Do NOT add palm trees or tropical planting unless explicitly requested.");
+    }
+  }
+  const combined = parts.join(" ").trim();
+  return combined ? combined.slice(0, RENDER_AI_LIMITS.sceneChars) : undefined;
 }
 
 /* Browser transport: the web route only. The native shell has no render command, so it fails before any fetch. */
@@ -330,11 +378,13 @@ export async function requestRender(port: RenderPort, input: unknown, deps: Part
   const activeSource = state.job.documents.find(document => document.id === state.job.activeDocumentId) ?? null;
   const sample = args.view === "source-building" ? (activeSource?.source ?? "sample") === "sample" : false;
   const storedDirection = (materials.direction ?? "").trim() === RENDER_DIRECTION_PLACEHOLDER ? "" : (materials.direction ?? "");
+  const planName = (binary?.name ?? state.job.name).slice(0, 200);
+  const sceneBrief = buildRenderSceneContext(args.view, sourceSha256, planName, state.job.name, materials.landscaping ?? "");
   const request = renderAiRequestSchema.parse({
     schema: RENDER_AI_SCHEMA, requestId: (deps.requestId ?? (() => crypto.randomUUID()))(), projectId: state.job.id,
     view: { target: args.view, width: meta.width, height: meta.height, frame: meta.frame, documentId, sourceSha256, sheet: sourceScope.sheet, renderedDesignRevision: meta.renderedDesignRevision, camera },
     image: { mimeType: "image/png", data: imagePart.data, sha256: imageSha256 },
-    brief: { planName: (binary?.name ?? state.job.name).slice(0, 200) },
+    brief: { planName, ...(sceneBrief ? { scene: sceneBrief } : {}) },
     materials: {
       roof: materials.roof ?? "", walls: materials.walls ?? "", windows: materials.windows ?? "", landscaping: materials.landscaping ?? "", lighting: materials.lighting ?? "", style: materials.style ?? "",
       direction: [storedDirection, args.direction ?? ""].filter(Boolean).join(" ").slice(0, RENDER_AI_LIMITS.directionChars),

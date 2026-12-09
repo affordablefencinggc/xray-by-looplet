@@ -446,6 +446,10 @@ export function SourceModelViewer({ model, planName, message, mode = "components
           : "Interactive CAD component model. Drag to orbit, scroll to zoom, and select a component to inspect its drawing source.",
     );
     renderer.domElement.setAttribute("role", "application");
+    renderer.domElement.dataset.sourceSha256 = model.source.sha256;
+    renderer.domElement.dataset.captureTarget = "source-building";
+    renderer.domElement.dataset.modelReady = "false";
+    renderer.domElement.dataset.frameCount = "0";
     host.replaceChildren(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -765,6 +769,8 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         const moving = orbit.update();
         applySections();
         renderer.render(scene, camera);
+        renderer.domElement.dataset.frameCount = String(Number(renderer.domElement.dataset.frameCount ?? 0) + 1);
+        renderer.domElement.dataset.modelReady = "true";
         publishTraceView();
         if (moving) draw();
       });

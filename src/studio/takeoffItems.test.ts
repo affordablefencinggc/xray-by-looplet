@@ -801,11 +801,44 @@ describe("csv export", () => {
       "house.dxf",
     );
     const lines = csv.trim().split("\r\n");
-    assert.equal(lines[0], '"Drawing","Item","Measures","Unit","Sheet","Measurements","Quantity (m or m2 or ea per Unit)","WastePercent","OrderQuantity (m or m2 or ea per Unit)","Uncounted","OverlapHeldMeasurements","OverlapHeldQuantity (m or m2 or ea per Unit)","OverlapExcludedMeasurements","OverlapExcludedQuantity (m or m2 or ea per Unit)","PackSize (m or m2 or ea per Unit)","PacksToBuy","PurchasedQuantity (m or m2 or ea per Unit)","SurplusQuantity (m or m2 or ea per Unit)"');
-    assert.match(lines[1], /^"house\.dxf","Boundary fence","length","m","1",2,15,/);
-    assert.match(lines[2], /^"house\.dxf","Boundary fence","length","m","all",2,15,10,16\.5,0,2,6,1,3,/);
-    assert.match(lines[3], /^"house\.dxf","\(unassigned\)","length","m","2",1,20,/);
+    assert.equal(lines[0], '"Drawing","Item","Measures","Unit","Sheet","Measurements","Quantity (m or m2 or ea per Unit)","WastePercent","OrderQuantity (m or m2 or ea per Unit)","Uncounted","OverlapHeldMeasurements","OverlapHeldQuantity (m or m2 or ea per Unit)","OverlapExcludedMeasurements","OverlapExcludedQuantity (m or m2 or ea per Unit)","PackSize (m or m2 or ea per Unit)","PacksToBuy","PurchasedQuantity (m or m2 or ea per Unit)","SurplusQuantity (m or m2 or ea per Unit)","RowType"');
+    assert.match(lines[1], /^"house\.dxf","Boundary fence","length","m","1",2,15,.*,"item-sheet"$/);
+    assert.match(lines[2], /^"house\.dxf","Boundary fence","length","m","all",2,15,10,16\.5,0,2,6,1,3,.*,"item-total"$/);
+    assert.match(lines[3], /^"house\.dxf","\(unassigned\)","length","m","2",1,20,.*,"unassigned"$/);
     assert.ok(!csv.startsWith("﻿"), "typed CSV uses the shared UTF-8 table writer");
+
+    // #148: totals-only and by-sheet modes never mix per-sheet rows with "all" totals, so summing never double-counts.
+    const totalsOnly = takeoffItemsCsv(
+      {
+        items: [{
+          item, unit: "m", quantity: 15, orderQuantity: 16.5,
+          bySheet: [{ sheet: 0, quantity: 15, measurements: 2 }], measurements: 2, uncounted: 0,
+          overlapHeld: 0, overlapHeldQuantity: 0, overlapExcluded: 0, overlapExcludedQuantity: 0, countedMeasurements: 2,
+        }],
+        unassigned: [], uncounted: [], overlapPairs: [], overlapIssues: [],
+      },
+      "house.dxf",
+      undefined,
+      { rowMode: "totals-only" },
+    ).trim().split("\r\n");
+    assert.equal(totalsOnly.length, 2, "totals-only summary CSV writes header + 1 item-total row (no double-counting)");
+    assert.match(totalsOnly[1], /"all",2,15,10,16\.5,.*,"item-total"$/);
+
+    const bySheetOnly = takeoffItemsCsv(
+      {
+        items: [{
+          item, unit: "m", quantity: 15, orderQuantity: 16.5,
+          bySheet: [{ sheet: 0, quantity: 15, measurements: 2 }], measurements: 2, uncounted: 0,
+          overlapHeld: 0, overlapHeldQuantity: 0, overlapExcluded: 0, overlapExcludedQuantity: 0, countedMeasurements: 2,
+        }],
+        unassigned: [], uncounted: [], overlapPairs: [], overlapIssues: [],
+      },
+      "house.dxf",
+      undefined,
+      { rowMode: "by-sheet" },
+    ).trim().split("\r\n");
+    assert.equal(bySheetOnly.length, 2, "by-sheet CSV writes header + 1 item-sheet row (no 'all' row)");
+    assert.match(bySheetOnly[1], /"1",2,15,.*,"item-sheet"$/);
   });
 
   it("defuses names that a spreadsheet would run as a formula", () => {

@@ -222,6 +222,8 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
       '[data-tour-id="design-tools"]',
       ".arch-toolbar",
       ".architect-workspace",
+      '[role="tablist"][aria-label*="Design"]',
+      ".studio-main",
     ],
     advanceOnTargetClick: true,
     trades: ["architect", "residential-builder", "structural"],
@@ -268,7 +270,7 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
   },
   {
     id: "engineering-3d-demo",
-    category: "checks-standards",
+    category: "measure-design",
     stageOrder: 10,
     title: "Engineering 3D & Section Stiffness Demo",
     instruction:

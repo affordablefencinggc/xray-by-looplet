@@ -286,13 +286,13 @@ export function XRayGuidedTour({
       }
     };
 
-    // Retry briefly while lazy-loaded panes mount after onNavigatePane.
+    // Keep retrying while lazy-loaded panes mount after onNavigatePane.
     const pollForTarget = () => {
       if (cancelled) return;
       bindAndMeasure();
-      if (!targetRef.current && attempts < 18) {
+      if (!targetRef.current) {
         attempts += 1;
-        rafId = window.setTimeout(pollForTarget, 100);
+        rafId = window.setTimeout(pollForTarget, attempts < 35 ? 100 : 400);
       }
     };
 
@@ -369,6 +369,7 @@ export function XRayGuidedTour({
       {spotlight ? (
         <div
           className={`xray-tour-spotlight ${clickArmedFlash ? "is-advancing" : ""}`}
+          data-testid="xray-tour-spotlight"
           aria-hidden="true"
           style={{
             top: spotlight.top,
@@ -376,9 +377,19 @@ export function XRayGuidedTour({
             width: spotlight.width,
             height: spotlight.height,
           }}
-        />
+        >
+          <span
+            className={`xray-tour-spotlight-badge ${spotlight.top < 78 ? "is-below" : ""}`}
+          >
+            {clickArmedFlash
+              ? "Opening next step..."
+              : currentStep.advanceOnTargetClick !== false
+                ? "Click this control"
+                : "Look here"}
+          </span>
+        </div>
       ) : (
-        <div className="xray-tour-backdrop" aria-hidden="true" onClick={onClose} />
+        <div className="xray-tour-backdrop" aria-hidden="true" />
       )}
 
       {/* Guided tour card */}

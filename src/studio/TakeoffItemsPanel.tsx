@@ -214,11 +214,24 @@ export function TakeoffItemsPanel() {
   }
 
   function exportCsv() {
-    const csv = takeoffItemsCsv(totals, drawingName, csvClassification(job.takeoffItems ?? []));
+    // #148: Export one total row per item + unassigned rows (tagged with RowType) so summing Quantity never double-counts.
+    const csv = takeoffItemsCsv(totals, drawingName, csvClassification(job.takeoffItems ?? []), { rowMode: "totals-only" });
     const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
     const link = window.document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = `takeoff-items-${safeFileName(drawingName)}.csv`;
+    link.click();
+    logExport("takeoff-summary-csv", job.id, link.download, job.revision, csv);
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
+  function exportPerSheetCsv() {
+    // #148: Separate per-sheet breakdown CSV (RowType = "item-sheet" | "unassigned") with no "all" total rows.
+    const csv = takeoffItemsCsv(totals, drawingName, csvClassification(job.takeoffItems ?? []), { rowMode: "by-sheet" });
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+    const link = window.document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `takeoff-items-by-sheet-${safeFileName(drawingName)}.csv`;
     link.click();
     logExport("takeoff-summary-csv", job.id, link.download, job.revision, csv);
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
@@ -376,6 +389,7 @@ export function TakeoffItemsPanel() {
       onRemoveModelPartAssociation={(id) => { removeTakeoffModelPartAssociation(id, job.id); }}
       onOpenModel={() => useStudio.getState().setPane("model")}
       onExport={exportCsv}
+      onExportBySheet={exportPerSheetCsv}
       onExportXlsx={exportXlsx}
       onExportEvidence={exportEvidenceCsv}
       onExportEvidenceXlsx={exportEvidenceXlsx}

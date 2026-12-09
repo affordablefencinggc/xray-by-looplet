@@ -1472,7 +1472,7 @@ export function ArchitectWorkspace() {
       {panel === "draw" && (
         <>
           <AdjustableTopRow id="design-tools" label="Drawing tools" minHeight={48} contains="Select, Wall, Door, Window, Slab, Roof, Line, Circle, Polyline, Spline, Dimension, Free dimension, Room tag, Section, Grid, Undo, Redo, Fit, tracking and exact entry">
-          <div className="arch-toolbar" aria-label="Architectural drawing tools">
+          <div className="arch-toolbar" data-tour-id="design-tools" aria-label="Architectural drawing tools">
             {(Object.keys(toolNames) as Tool[]).map((t) => (
               <button
                 key={t}

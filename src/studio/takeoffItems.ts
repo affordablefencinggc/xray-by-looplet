@@ -1164,31 +1164,54 @@ function purchaseCells(total: ItemTotal, round: (n: number) => number): unknown[
  * project has a classification hierarchy; the exports then gain two columns, and earlier exports keep their exact columns. */
 export type TakeoffCsvClassification = (itemId: string | null) => [string, string];
 
-/** One row per item per sheet, plus an item total and the unassigned remainder. */
-export function takeoffItemsTable(totals: TakeoffTotals, drawingName: string, classification?: TakeoffCsvClassification): Table {
+export type TakeoffSummaryRowMode = "all" | "totals-only" | "by-sheet";
+
+export type TakeoffSummaryCsvOptions = {
+  /**
+   * Controls which row kinds appear in the summary table (#148):
+   * - `"totals-only"`: one `"item-total"` row per item + `"unassigned"` rows (summing Quantity never double-counts).
+   * - `"by-sheet"`: per-sheet `"item-sheet"` rows + `"unassigned"` rows (summing Quantity never double-counts).
+   * - `"all"` (legacy default): both `"item-sheet"` and `"item-total"` rows, distinguished by the `RowType` column.
+   */
+  rowMode?: TakeoffSummaryRowMode;
+};
+
+/** One row per item per sheet, plus an item total and the unassigned remainder (or filtered by rowMode). */
+export function takeoffItemsTable(
+  totals: TakeoffTotals,
+  drawingName: string,
+  classification?: TakeoffCsvClassification,
+  options?: TakeoffSummaryCsvOptions,
+): Table {
+  const rowMode: TakeoffSummaryRowMode = options?.rowMode ?? "all";
   const rows: unknown[][] = [
     // U-11: values are always metric; each quantity column names its unit (the Unit column says which, row by row).
-    ["Drawing", "Item", "Measures", "Unit", "Sheet", "Measurements", "Quantity (m or m2 or ea per Unit)", "WastePercent", "OrderQuantity (m or m2 or ea per Unit)", "Uncounted", "OverlapHeldMeasurements", "OverlapHeldQuantity (m or m2 or ea per Unit)", "OverlapExcludedMeasurements", "OverlapExcludedQuantity (m or m2 or ea per Unit)", "PackSize (m or m2 or ea per Unit)", "PacksToBuy", "PurchasedQuantity (m or m2 or ea per Unit)", "SurplusQuantity (m or m2 or ea per Unit)"],
+    ["Drawing", "Item", "Measures", "Unit", "Sheet", "Measurements", "Quantity (m or m2 or ea per Unit)", "WastePercent", "OrderQuantity (m or m2 or ea per Unit)", "Uncounted", "OverlapHeldMeasurements", "OverlapHeldQuantity (m or m2 or ea per Unit)", "OverlapExcludedMeasurements", "OverlapExcludedQuantity (m or m2 or ea per Unit)", "PackSize (m or m2 or ea per Unit)", "PacksToBuy", "PurchasedQuantity (m or m2 or ea per Unit)", "SurplusQuantity (m or m2 or ea per Unit)", "RowType"],
   ];
   const rowItems: (string | null)[] = [null];
   const round = (n: number) => Math.round(n * 1000) / 1000;
   for (const total of totals.items) {
-    for (const row of total.bySheet) {
-      rows.push([drawingName, total.item.name, total.item.kind, total.unit, row.sheet + 1, row.measurements, round(row.quantity), "", "", "", "", "", "", ""]);
+    if (rowMode === "all" || rowMode === "by-sheet") {
+      for (const row of total.bySheet) {
+        rows.push([drawingName, total.item.name, total.item.kind, total.unit, row.sheet + 1, row.measurements, round(row.quantity), "", "", "", "", "", "", "", "", "", "", "", "item-sheet"]);
+        rowItems.push(total.item.id);
+      }
+    }
+    if (rowMode === "all" || rowMode === "totals-only") {
+      rows.push([
+        drawingName, total.item.name, total.item.kind, total.unit, "all", total.countedMeasurements,
+        round(total.quantity), total.item.wastePercent, round(total.orderQuantity), total.uncounted,
+        total.overlapHeld, round(total.overlapHeldQuantity), total.overlapExcluded, round(total.overlapExcludedQuantity),
+        ...purchaseCells(total, round),
+        "item-total",
+      ]);
       rowItems.push(total.item.id);
     }
-    rows.push([
-      drawingName, total.item.name, total.item.kind, total.unit, "all", total.countedMeasurements,
-      round(total.quantity), total.item.wastePercent, round(total.orderQuantity), total.uncounted,
-      total.overlapHeld, round(total.overlapHeldQuantity), total.overlapExcluded, round(total.overlapExcludedQuantity),
-      ...purchaseCells(total, round),
-    ]);
-    rowItems.push(total.item.id);
   }
   for (const measurement of totals.unassigned) {
     rows.push([
       drawingName, "(unassigned)", measurement.kind, measurement.unit, measurement.sheet + 1, 1,
-      measurement.quantity === null ? "" : round(measurement.quantity), "", "", measurement.quantity === null ? 1 : 0, "", "", "", "",
+      measurement.quantity === null ? "" : round(measurement.quantity), "", "", measurement.quantity === null ? 1 : 0, "", "", "", "", "", "", "", "", "unassigned",
     ]);
     rowItems.push(null);
   }
@@ -1222,8 +1245,13 @@ export function takeoffItemsTable(totals: TakeoffTotals, drawingName: string, cl
   return { columns, rows: typedRows };
 }
 
-export function takeoffItemsCsv(totals: TakeoffTotals, drawingName: string, classification?: TakeoffCsvClassification): string {
-  return tableCsv(takeoffItemsTable(totals, drawingName, classification));
+export function takeoffItemsCsv(
+  totals: TakeoffTotals,
+  drawingName: string,
+  classification?: TakeoffCsvClassification,
+  options?: TakeoffSummaryCsvOptions,
+): string {
+  return tableCsv(takeoffItemsTable(totals, drawingName, classification, options));
 }
 
 /** T-06: each item's trade and work package, or null when no item has either, so earlier exports keep their exact columns. */

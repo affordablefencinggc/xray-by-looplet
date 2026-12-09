@@ -146,7 +146,7 @@ test("SDK-free tools expose strict schemas; project context reports real recover
     "read_workbench_structure", "read_source_building",
     "read_source_sheets", "manage_source_sheet", "read_takeoff_evidence", "read_price_books", "capture_project_backup",
     "edit_architect_elements", "calibrate_source_sheet", "trace_takeoff_run", "review_takeoff_item", "remove_takeoff_trace", "import_price_book", "export_design_file", "generate_render_visualisation",
-    "show_design_in_model", "hide_designed_model",
+    "show_design_in_model", "hide_designed_model", "build_design_from_plan_trace",
     'calculate_draft_roof_area', 'calculate_draft_duct_material', 'classify_draft_quantities',
     'calculate_draft_plumbing',
     'calculate_draft_roof_sheet_coverage', 'calculate_draft_duct_wrap',
