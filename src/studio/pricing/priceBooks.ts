@@ -160,9 +160,16 @@ export const scenarioSchema = z.object({ id: z.string().uuid(), name: z.string()
   adds: z.array(z.object({ bookId: z.string().uuid(), bookRevision: z.number().int().positive(), sourceLine: z.number().int().positive(),
     quantity: z.string().regex(/^\d{1,10}(?:\.\d{1,6})?$/).refine(v => Number(v) <= 1e9 && Number(v) > 0) }).strict()).max(200),
   omits: z.array(z.string().uuid()).max(200), createdAt: z.string().datetime(), decision: scenarioDecisionSchema.optional() }).strict();
+/** Project-level tax setting (#96), defaulting to Australian GST 10%. */
+export const projectTaxModeSchema = z.enum(["au-gst-10", "gst-free", "custom"]);
+export type ProjectTaxMode = z.infer<typeof projectTaxModeSchema>;
+export const DEFAULT_PROJECT_TAX_MODE: ProjectTaxMode = "au-gst-10";
+
 /** Where a priced line's quantity came from in the takeoff, so a later change to that item can be seen (walk 37 L2, walk 42 L1). Optional: lines without it are as they always were. */
 export const takeoffLinkSchema = z.object({ itemId: z.string().min(1).max(120), label: z.string().trim().min(1).max(300), unit: z.string().min(1).max(20),
-  quantity: z.string().regex(/^\d{1,10}(?:\.\d{1,6})?$/) }).strict();
+  quantity: z.string().regex(/^\d{1,10}(?:\.\d{1,6})?$/),
+  wastePercent: z.number().finite().min(0).max(1000).optional(),
+  measuredQuantity: z.string().regex(/^\d{1,10}(?:\.\d{1,6})?$/).optional() }).strict();
 export type TakeoffLink = z.infer<typeof takeoffLinkSchema>;
 const worksheetLineSchema = z.object({ id: z.string().uuid(), bookId: z.string().uuid(), bookRevision: z.number().int().positive(),
   sourceLine: z.number().int().positive(), quantity: z.string().regex(/^\d{1,10}(?:\.\d{1,6})?$/).refine(v => Number(v) <= 1e9),
@@ -195,6 +202,9 @@ export const priceBookLibrarySchema = z.object({
   issuedQuotes: z.array(issuedQuoteSchema).max(100).optional(),
   /** P-04 and the procurement rows: requested items and their matched supplier products (procurement.ts). */
   procurement: procurementSchema.optional(),
+  /** #96: project-level tax mode (defaults to "au-gst-10" when omitted). */
+  taxMode: projectTaxModeSchema.optional(),
+  customTaxPercent: z.number().finite().min(0).max(100).optional(),
 }).strict().superRefine((v, ctx) => {
   if (v.procurement) for (const message of procurementIssues(v.procurement, (bookId, bookRevision, sourceLine) =>
     v.books.find(b => b.id === bookId)?.revisions.find(r => r.revision === bookRevision)?.rows.find(row => row.sourceLine === sourceLine))) ctx.addIssue({ code: "custom", message });
@@ -250,6 +260,35 @@ export type PriceBookLibrary = z.infer<typeof priceBookLibrarySchema>;
 export type PriceBook = PriceBookLibrary["books"][number];
 export function priceBookKey(jobId: string) { return `xray:price-books:v1:${encodeURIComponent(jobId)}`; }
 export function emptyPriceBookLibrary(jobId: string): PriceBookLibrary { return priceBookLibrarySchema.parse({ schema: "xray.price-books/v1", jobId, revision: 0, books: [], worksheet: [] }); }
+export function resolveProjectTaxSetting(library: Pick<PriceBookLibrary, "taxMode" | "customTaxPercent">): {
+  taxMode: ProjectTaxMode;
+  taxPercent: number;
+  label: string;
+} {
+  const taxMode: ProjectTaxMode = library.taxMode ?? DEFAULT_PROJECT_TAX_MODE;
+  if (taxMode === "gst-free") return { taxMode, taxPercent: 0, label: "GST-free (0%)" };
+  if (taxMode === "custom") {
+    const pct = library.customTaxPercent ?? 10;
+    return { taxMode, taxPercent: pct, label: `Custom tax (${pct}%)` };
+  }
+  return { taxMode: "au-gst-10", taxPercent: 10, label: "AU GST (10%)" };
+}
+export function setProjectTaxSetting(
+  library: PriceBookLibrary,
+  taxMode: ProjectTaxMode,
+  customTaxPercent?: number,
+): PriceBookLibrary {
+  const current = priceBookLibrarySchema.parse(library);
+  const { customTaxPercent: _prevCustom, ...rest } = current;
+  void _prevCustom;
+  const nextCustom = taxMode === "custom" ? (customTaxPercent ?? current.customTaxPercent ?? 10) : undefined;
+  return priceBookLibrarySchema.parse({
+    ...rest,
+    revision: current.revision + 1,
+    taxMode,
+    ...(nextCustom !== undefined ? { customTaxPercent: nextCustom } : {}),
+  });
+}
 export function parsePriceBookLibrary(raw: string, jobId: string): PriceBookLibrary {
   if (new TextEncoder().encode(raw).length > PRICE_LIBRARY_LIMIT) throw Error("Price book library exceeds 4 MB.");
   const value = priceBookLibrarySchema.parse(JSON.parse(raw));

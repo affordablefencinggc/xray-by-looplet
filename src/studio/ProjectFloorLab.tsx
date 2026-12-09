@@ -1,18 +1,34 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { LoopletMark } from "./LoopletMark";
 import { useReportBusy } from "./busyIndicator";
-import { SourceModelViewer } from "./SourceModelViewer";
-import { sourceBuildingToPresentationModel, generatePlanTrace, PlanTraceNeedsWallThickness, type LivePlanTrace } from "./planTrace.ts";
-import { frameTrace, type FramingOutcome } from "./traceFraming.ts";
-import { getFramingDefaults, useFramingDefaults } from "./framingDefaultsStore.ts";
+import type { FramingDefaults } from "./framingDefaults.ts";
+import type { LivePlanTrace } from "./planTrace.ts";
+import type { PresentationModel } from "./sourceModel.ts";
+import type { FramingOutcome } from "./traceFraming.ts";
 import { useStudio } from "./store";
 import { floorLabBindingForRender, resolveFloorLabSource, sameFloorLabBinding, type FloorLabBinding, type FloorLabState } from "./floorLabSource.ts";
 import { buildFloorConstructionSequence, visibleFloorConstructionPartIds } from "./floorConstructionSequence.ts";
 import "./projectFloorLab.css";
 
+const SourceModelViewer = lazy(() =>
+  import("./SourceModelViewer").then((mod) => ({ default: mod.SourceModelViewer })),
+);
+
+const FramingDefaultsSync = lazy(() =>
+  import("./framingDefaultsStore.ts").then((mod) => ({
+    default: function FramingDefaultsSyncInner({ onChange }: { onChange: (value: FramingDefaults) => void }) {
+      const value = mod.useFramingDefaults();
+      useEffect(() => {
+        onChange(value);
+      }, [value, onChange]);
+      return null;
+    },
+  })),
+);
+
 type TraceResult = { binding: FloorLabBinding; trace: LivePlanTrace };
-type FramingResult = { binding: FloorLabBinding; outcome: FramingOutcome };
+type FramingResult = { binding: FloorLabBinding; outcome: FramingOutcome; model: PresentationModel | null };
 
 function resolveCurrentSource(): ReturnType<typeof resolveFloorLabSource> {
   const state = useStudio.getState();
@@ -30,8 +46,8 @@ export function ProjectFloorLab() {
   const projectWriteStale = useStudio((state) => state.projectWriteStale);
   const assetReadiness = useStudio((state) => state.assetReadiness);
   const hydratePersistence = useStudio((state) => state.hydratePersistence);
-  const defaults = useFramingDefaults();
-  const defaultsKey = JSON.stringify(defaults);
+  const [defaults, setDefaults] = useState<FramingDefaults | null>(null);
+  const defaultsKey = defaults ? JSON.stringify(defaults) : "";
   const sourceState = useMemo(
     () => resolveFloorLabSource({
       job,
@@ -89,8 +105,9 @@ export function ProjectFloorLab() {
     setFramingError(null);
     setTraceBusy(true);
     setFramingBusy(false);
-    void generatePlanTrace(sourceBinding.binary, sourceBinding.page, controller.signal)
-      .then((trace) => {
+    void import("./planTrace.ts")
+      .then(async (planTraceMod) => {
+        const trace = await planTraceMod.generatePlanTrace(sourceBinding.binary, sourceBinding.page, controller.signal);
         const current = resolveCurrentSource();
         if (controller.signal.aborted || current.status !== "ready" || !sameFloorLabBinding(sourceBinding, current.binding)) return;
         if (trace.scene.source.sha256.toLowerCase() !== sourceBinding.sourceSha256)
@@ -99,11 +116,19 @@ export function ProjectFloorLab() {
           throw new Error("The generated model names a different drawing than the active project source.");
         setTraceResult({ binding: sourceBinding, trace });
       })
-      .catch((cause) => {
-        if (!controller.signal.aborted)
-          setTraceError(cause instanceof PlanTraceNeedsWallThickness
+      .catch(async (cause) => {
+        if (controller.signal.aborted) return;
+        const isNeedsThickness =
+          cause instanceof Error &&
+          (cause.name === "PlanTraceNeedsWallThickness" ||
+            cause instanceof (await import("./planTrace.ts")).PlanTraceNeedsWallThickness);
+        setTraceError(
+          isNeedsThickness
             ? "This sheet draws its walls as single lines, which do not say how thick they are. Open Visualise > Existing building visualisation and type the wall thickness there."
-            : cause instanceof Error ? cause.message : "The current drawing could not be traced.");
+            : cause instanceof Error
+              ? cause.message
+              : "The current drawing could not be traced.",
+        );
       })
       .finally(() => {
         if (!controller.signal.aborted) setTraceBusy(false);
@@ -114,7 +139,7 @@ export function ProjectFloorLab() {
   const currentTrace = renderBinding && traceResult && sameFloorLabBinding(traceResult.binding, renderBinding) ? traceResult.trace : null;
 
   useEffect(() => {
-    if (!binding || !currentTrace) {
+    if (!binding || !currentTrace || !defaults) {
       setFramingResult(null);
       setFramingBusy(false);
       setFramingError(null);
@@ -125,13 +150,18 @@ export function ProjectFloorLab() {
     setFramingResult(null);
     setFramingError(null);
     setFramingBusy(true);
-    void frameTrace(currentTrace.scene, getFramingDefaults())
-      .then((outcome) => {
+    void Promise.all([import("./traceFraming.ts"), import("./planTrace.ts")])
+      .then(async ([{ frameTrace }, { sourceBuildingToPresentationModel }]) => {
+        const outcome = await frameTrace(currentTrace.scene, defaults);
         const current = resolveCurrentSource();
         if (!active || current.status !== "ready" || !sameFloorLabBinding(sourceBinding, current.binding)) return;
         if (outcome.framed.scene.source.sha256.toLowerCase() !== sourceBinding.sourceSha256)
           throw new Error("Generated framing was discarded because its source drawing changed.");
-        setFramingResult({ binding: sourceBinding, outcome });
+        setFramingResult({
+          binding: sourceBinding,
+          outcome,
+          model: sourceBuildingToPresentationModel(outcome.framed.scene),
+        });
       })
       .catch((cause) => {
         if (active) setFramingError(cause instanceof Error ? cause.message : "Wall framing could not be generated from this drawing.");
@@ -140,13 +170,11 @@ export function ProjectFloorLab() {
         if (active) setFramingBusy(false);
       });
     return () => { active = false; };
-  }, [binding, currentTrace, defaultsKey]);
+  }, [binding, currentTrace, defaults, defaultsKey]);
 
-  const currentFraming = renderBinding && framingResult && sameFloorLabBinding(framingResult.binding, renderBinding) ? framingResult.outcome : null;
-  const framedModel = useMemo(
-    () => currentFraming ? sourceBuildingToPresentationModel(currentFraming.framed.scene) : null,
-    [currentFraming],
-  );
+  const currentFramingEntry = renderBinding && framingResult && sameFloorLabBinding(framingResult.binding, renderBinding) ? framingResult : null;
+  const currentFraming = currentFramingEntry?.outcome ?? null;
+  const framedModel = currentFramingEntry?.model ?? null;
   const stages = useMemo(
     () => buildFloorConstructionSequence(currentTrace?.model ?? null, framedModel),
     [currentTrace?.model, framedModel],
@@ -205,6 +233,9 @@ export function ProjectFloorLab() {
 
   return (
     <main className="project-floor-lab" data-project-id={renderBinding?.projectId ?? ""} data-source-id={renderBinding?.documentId ?? ""}>
+      <Suspense fallback={null}>
+        <FramingDefaultsSync onChange={setDefaults} />
+      </Suspense>
       <header className="project-floor-header">
         <Link to="/" aria-label="Back to X-Ray">← <span>X-RAY</span><small>/ FLOOR LAB</small></Link>
         <div className="project-floor-heading">
@@ -276,14 +307,16 @@ export function ProjectFloorLab() {
             {traceError && <div className="project-floor-error" role="alert"><strong>This drawing did not produce a model.</strong><span>{traceError}</span></div>}
             {framingError && currentTrace && <p className="project-floor-note" role="status">Framing was not substituted from another source: {framingError}</p>}
 
-            <SourceModelViewer
-              model={modelIsCurrent ? model : null}
-              planName={sourceTitle}
-              mode={viewerMode}
-              visibleNodeIds={visibleNodeIds}
-              modelRevision={`${renderBinding.key}:${viewerMode}:${defaultsKey}`}
-              message={traceBusy ? "The current drawing is being traced. No existing model is shown while this runs." : traceError ?? stage.description}
-            />
+            <Suspense fallback={<div className="project-floor-loading" role="status"><LoopletMark size={22} spinning />Loading 3D viewer…</div>}>
+              <SourceModelViewer
+                model={modelIsCurrent ? model : null}
+                planName={sourceTitle}
+                mode={viewerMode}
+                visibleNodeIds={visibleNodeIds}
+                modelRevision={`${renderBinding.key}:${viewerMode}:${defaultsKey}`}
+                message={traceBusy ? "The current drawing is being traced. No existing model is shown while this runs." : traceError ?? stage.description}
+              />
+            </Suspense>
 
             {currentTrace && <footer className="project-floor-evidence">
               <span>Selected source sheet {currentTrace.selection.page}</span>

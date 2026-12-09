@@ -54,7 +54,7 @@ test("Design remembers its part per project, and the Visualise viewer shows an a
   assert.match(viewer, /const authoredExport = isAuthoredDesignExportName\(binary\?\.name\);/);
   assert.match(viewer, /useStudio\.getState\(\)\.setDesignedBuilding\(buildDesignedScene\(saved\.value\)\)/);
   assert.match(viewer, /const canBuildFromActiveDrawing = !authoredExport && supportsLiveTraceSource\(/);
-  assert.match(viewer, /const content = kind === "live" && binary && !authoredExport/, "an authored export is never handed to the tracer");
+  assert.match(viewer, /const content = (!explicitCatalogRequested && )?kind === "live" && binary && !authoredExport/, "an authored export is never handed to the tracer");
   assert.match(viewer, /isAuthoredDesignExportName\(binary\?\.name\) \? "designed" : undefined/, "it opens on the designed model");
 });
 

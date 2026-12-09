@@ -5,6 +5,7 @@ import { authoredSheets, changeAuthoredSheets, editActiveSheet, resizeSheetPaper
 import { DrawingPrimitives } from "./DrawingPrimitives";
 import { RevisionOverlay } from "./RevisionOverlay.tsx";
 import {
+  DIMENSION_BASIS_NOTE,
   paperSize,
   sheetViewports,
   viewportBox,
@@ -1278,7 +1279,7 @@ export function ArchitectSheets({
         </svg>}
         <p className="arch-note">
           {inspectingSheet ? "Read-only historical issue. Return to the live design to edit." : <>Drag a viewport to position it. Each viewport prints at its labelled scale; content
-          outside its frame is clipped. Changing paper size fits frames to the paper and preserves their scales. Print the PDF at 100%, without fit-to-page.</>}
+          outside its frame is clipped. Changing paper size fits frames to the paper and preserves their scales. Print the PDF at 100%, without fit-to-page. {DIMENSION_BASIS_NOTE}</>}
         </p>
       </div>
       {inspectingIssue && inspectingSheet ? <aside className="arch-inspector">

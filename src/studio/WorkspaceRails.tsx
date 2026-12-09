@@ -18,6 +18,7 @@ import {
 import {
   ASSISTANT_RAIL_KEY,
   ASSISTANT_RAIL_TOGGLE_EVENT,
+  assistantRailAllowed,
   assistantRailBox,
   assistantRailDockReady,
   assistantRailVars,
@@ -37,33 +38,16 @@ const ASSISTANT_RAIL_VARS = ["--assistant-rail-left", "--assistant-rail-top", "-
 type RailRect = { side: keyof RailWidths; left: number; top: number; height: number; collapsed: boolean };
 type DockSnapshot = { pane: string; scope: number; box: AssistantRailBox };
 const EMPTY_RAIL_RECTS: RailRect[] = [];
-// The architectural workspace has its own inspector inside the studio main pane. It is still the
-// actual right-hand rail for assistant docking, so it must be measured before a synthetic rail is
-// considered. Otherwise a saved generic rail width puts the seam through the design canvas.
+// The architectural workspace has its own inspector inside the studio main pane.
 const RIGHT_RAIL_SELECTOR = ".studio-right-rail, .building-inspector, .measure-inspector, .arch-inspector";
-const RAIL_SCOPE_SELECTOR = `${RIGHT_RAIL_SELECTOR}, .workspace-settings, .architect-workspace, .studio-layout`;
 
 function clearAssistantRailDock(root = document.documentElement) {
   root.removeAttribute("data-assistant-rail");
   for (const name of ASSISTANT_RAIL_VARS) root.style.removeProperty(name);
 }
 
-function hasRailScopeNode(node: Node): boolean {
-  if (!(node instanceof Element)) return false;
-  return node.matches(RAIL_SCOPE_SELECTOR) || Boolean(node.querySelector(RAIL_SCOPE_SELECTOR));
-}
-
-function railScopeChanged(records: MutationRecord[]): boolean {
-  return records.some((record) =>
-    record.type === "attributes" ||
-    [...record.addedNodes, ...record.removedNodes].some(hasRailScopeNode),
-  );
-}
-
 /**
- * Choose the actual visual right column, rather than the first matching DOM node. The architectural
- * inspector is nested beside a design canvas and must win over any mounted generic studio rail;
- * otherwise a stale generic rail measurement can put the assistant seam through the Design canvas.
+ * Choose the actual visual right column, rather than the first matching DOM node.
  */
 function rightRailNode(root: HTMLElement | null): HTMLElement | null {
   if (!root) return null;
@@ -148,8 +132,7 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
   // stale measurements render as empty until the newly mounted workspace is measured.
   const [rects, setRects] = useState<RailRect[]>([]);
   const [measuredPane, setMeasuredPane] = useState<string | null>(null);
-  const railScopeRef = useRef(0);
-  const [railScope, setRailScope] = useState(0);
+  const railScope = 0;
   const [measuredRailScope, setMeasuredRailScope] = useState(-1);
   const currentRects = measuredPane === pane && measuredRailScope === railScope ? rects : EMPTY_RAIL_RECTS;
   // A nested design layout can change while its outer workspace pane remains
@@ -205,143 +188,163 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
     }
     assistantWasOpen.current = assistantOpen;
   }, [assistantOpen, railMode, rightCollapsed]);
+  const fittedRef = useRef(fitted);
+  fittedRef.current = fitted;
+  const measureRef = useRef<() => void>(() => {});
   // Publish the dock box for the portaled panel (assistantRail.css reads these on <html>).
-  // This is a layout effect so a route or nested workspace transition removes the old global
-  // geometry before the browser can paint the new pane beneath it.
+  // Keep data-assistant-rail steady while railMode && !rightCollapsed so pane transitions,
+  // scrolling, or inner resizes never flash the panel back to floating coordinates.
+  useEffect(() => () => {
+    const root = document.documentElement;
+    clearAssistantRailDock(root);
+    root.style.removeProperty(ASSISTANT_SEAM_VAR);
+    root.style.removeProperty("--assistant-column-top");
+    root.style.removeProperty("--assistant-column-bottom");
+  }, []);
   useLayoutEffect(() => {
     const root = document.documentElement;
-    // Only a rect measured while the menu was expanded is the dock box; a stale collapsed rect waits for the re-measure.
+    const activeDock = railMode && !rightCollapsed && assistantRailAllowed(viewportWidth);
+    if (!activeDock) {
+      clearAssistantRailDock(root);
+      setDock((previous) => (previous === null ? previous : null));
+      return;
+    }
     const rail = currentRects.find((r) => r.side === "right" && !r.collapsed);
-    const box = railMode && !rightCollapsed
-      ? assistantRailBox(rail ? { left: rail.left + 2, top: rail.top, height: rail.height } : null, innerWidth, innerHeight)
-      : null;
+    const layout = ref.current?.querySelector<HTMLElement>(".studio-layout")?.getBoundingClientRect();
+    const fallbackTop = Math.max(0, Math.round(layout?.top ?? 90));
+    const fallbackHeight = Math.max(240, Math.round(Math.min(layout?.bottom ?? innerHeight, innerHeight) - fallbackTop));
+    const railBox = rail
+      ? { left: rail.left + 2, top: rail.top, height: rail.height }
+      : { left: Math.max(0, viewportWidth - fitted.right), top: fallbackTop, height: fallbackHeight };
+    const box = assistantRailBox(railBox, viewportWidth, innerHeight);
     const docked = assistantRailDockReady({ pane, measuredPane, scope: railScope, measuredScope: measuredRailScope, rail: railMode, rightCollapsed, box });
     const nextDock = docked && box ? { pane, scope: railScope, box } : null;
     const vars = assistantRailVars(box);
     setDock((previous) => (JSON.stringify(previous) === JSON.stringify(nextDock) ? previous : nextDock));
-    if (docked) root.setAttribute("data-assistant-rail", "true");
-    else clearAssistantRailDock(root);
+    root.setAttribute("data-assistant-rail", "true");
     for (const name of ASSISTANT_RAIL_VARS) {
-      if (vars[name]) root.style.setProperty(name, vars[name]);
-      else root.style.removeProperty(name);
+      if (vars[name] && root.style.getPropertyValue(name) !== vars[name]) {
+        root.style.setProperty(name, vars[name]);
+      }
     }
-    return () => {
-      clearAssistantRailDock(root);
-    };
-  }, [pane, measuredPane, railScope, measuredRailScope, railMode, rightCollapsed, currentRects]);
+  }, [pane, measuredPane, railScope, measuredRailScope, railMode, rightCollapsed, currentRects, viewportWidth, fitted.right]);
   // [SC-19 seam] begin: publish the right column's inner edge for the portaled panel.
-  // Deliberately separate from the effect above, which only runs in rail mode: the collapsed rail
-  // renders after rail mode has been cleared, so it needs a measurement that does not depend on it.
-  // A collapsed column reports its own narrow box, which is the correct seam for that state too.
   useLayoutEffect(() => {
     const root = document.documentElement;
-    // `rect.left` for the right side is the RESIZER HANDLE position, not the column edge: the
-    // measurement at line 166 subtracts 2px so the drag separator straddles the seam. Using it raw
-    // put the rail 2px inside the menu, overlapping it. The rail-mode dock at line 118 already
-    // corrects the same way, so the +2 is the established convention rather than a magic number.
-    // Keep the stored column width while the column is hidden or awaiting measurement.
     const right = currentRects.find((r) => r.side === "right" && !r.collapsed);
-    if (right && right.left > 0) root.style.setProperty(ASSISTANT_SEAM_VAR, `${Math.round(right.left + 2)}px`);
-    else root.style.setProperty(ASSISTANT_SEAM_VAR, `max(0px, calc(100vw - ${fitted.right}px))`);
+    const nextSeam = right && right.left > 0
+      ? `${Math.round(right.left + 2)}px`
+      : `max(0px, calc(100vw - ${fitted.right}px))`;
+    if (root.style.getPropertyValue(ASSISTANT_SEAM_VAR) !== nextSeam) {
+      root.style.setProperty(ASSISTANT_SEAM_VAR, nextSeam);
+    }
     const layout = ref.current?.querySelector<HTMLElement>(".studio-layout")?.getBoundingClientRect();
-    root.style.setProperty("--assistant-column-top", `${Math.max(0, layout?.top ?? right?.top ?? 90)}px`);
-    root.style.setProperty("--assistant-column-bottom", `${Math.max(0, innerHeight - (layout?.bottom ?? innerHeight))}px`);
-    // Braced: removeProperty returns the old value, and a cleanup must return void or a destructor.
-    return () => {
-      root.style.removeProperty(ASSISTANT_SEAM_VAR);
-      root.style.removeProperty("--assistant-column-top");
-      root.style.removeProperty("--assistant-column-bottom");
-    };
+    const nextTop = `${Math.max(0, Math.round(layout?.top ?? right?.top ?? 90))}px`;
+    const nextBottom = `${Math.max(0, Math.round(innerHeight - (layout?.bottom ?? innerHeight)))}px`;
+    if (root.style.getPropertyValue("--assistant-column-top") !== nextTop) {
+      root.style.setProperty("--assistant-column-top", nextTop);
+    }
+    if (root.style.getPropertyValue("--assistant-column-bottom") !== nextBottom) {
+      root.style.setProperty("--assistant-column-bottom", nextBottom);
+    }
   }, [pane, currentRects, fitted.right]);
   // [SC-19 seam] end
   useEffect(() => {
     let frame = 0;
-    const invalidateScope = () => {
-      const next = ++railScopeRef.current;
-      clearAssistantRailDock();
-      // The closed launcher and seam toggle intentionally remain available outside
-      // the open-panel dock selector. Replace their old nested-layout seam in the
-      // same microtask with the safe current-width fallback while measurement waits
-      // for the incoming layout. This prevents a stale mid-workspace seam flash.
-      const root = document.documentElement;
-      root.style.setProperty(ASSISTANT_SEAM_VAR, `max(0px, calc(100vw - ${fitted.right}px))`);
-      root.style.setProperty("--assistant-column-top", "0px");
-      root.style.setProperty("--assistant-column-bottom", "0px");
-      setRailScope((current) => (current === next ? current : next));
-      return next;
-    };
     const measure = () => {
       cancelAnimationFrame(frame);
-      const scope = railScopeRef.current;
       frame = requestAnimationFrame(() => {
+        const currentFitted = fittedRef.current;
         const next: RailRect[] = [];
-        if (innerWidth > 940)
-          for (const side of ["left", "right"] as const) {
-            // Settings replaces the inspector; measure the visible drawer, not its hidden predecessor.
-            const node = side === "right"
-              ? ref.current?.querySelector<HTMLElement>(".workspace-settings") ?? rightRailNode(ref.current)
-              : ref.current?.querySelector<HTMLElement>(".studio-left-rail, .building-left-nav");
-            if (node) {
-              // A collapsed rail still needs a handle even though its own box is hidden.
-              if (side === "left" && node.matches(".studio-left-rail") && innerWidth < 1180) continue;
-              const r = collapsed[side] ? node.closest(".building-workspace,.studio-layout,.measure-workspace")!.getBoundingClientRect() : node.getBoundingClientRect();
-              if (r.height > 0)
-                next.push({
-                  side,
-                  left: collapsed[side] ? (side === "left" ? r.left : r.right - 10) : side === "left" ? r.right - 8 : r.left - 2,
-                  top: Math.max(r.top, 0),
-                  height: Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)),
-                  collapsed: collapsed[side],
-                });
+        let isStandaloneRight = false;
+        if (innerWidth > 940) {
+          const leftNode = ref.current?.querySelector<HTMLElement>(".studio-left-rail, .building-left-nav");
+          if (leftNode && !(leftNode.matches(".studio-left-rail") && innerWidth < 1180)) {
+            const r = collapsed.left
+              ? leftNode.closest(".building-workspace,.studio-layout,.measure-workspace")?.getBoundingClientRect()
+              : leftNode.getBoundingClientRect();
+            if (r && r.height > 0) {
+              const top = Math.max(Math.round(r.top), 0);
+              const bottom = Math.min(Math.round(r.bottom), innerHeight);
+              next.push({
+                side: "left",
+                left: collapsed.left ? Math.round(r.left) : Math.round(r.right - 8),
+                top,
+                height: Math.max(0, bottom - top),
+                collapsed: collapsed.left,
+              });
             }
           }
-        const hasNativeRight = next.some(r => r.side === "right");
-        setNativeRight(current => (current === hasNativeRight ? current : hasNativeRight));
-        // Drawings has no inspector DOM. Only an open assistant or an explicitly
-        // collapsed rail needs synthetic seam controls; the closed bottom launcher
-        // alone must not leave a floating divider button over the drawing canvas.
-        if (innerWidth > 940 && needsSyntheticRightControl({ rail: railMode, rightCollapsed, assistantOpen }) && !next.some(r => r.side === "right")) {
-          const layout=ref.current?.querySelector('.studio-layout')?.getBoundingClientRect();
-          const top=Math.max(0,layout?.top??90),bottom=Math.min(innerHeight,layout?.bottom??innerHeight);
-          next.push({side:'right',left:rightCollapsed?innerWidth-10:innerWidth-fitted.right-2,top,height:Math.max(0,bottom-top),collapsed:rightCollapsed});
+          const settingsNode = ref.current?.querySelector<HTMLElement>(".workspace-settings") ?? null;
+          const nativeCandidate = settingsNode ?? rightRailNode(ref.current);
+          isStandaloneRight = Boolean(settingsNode || nativeCandidate?.matches(".studio-right-rail"));
+          if (railMode && assistantOpen && !rightCollapsed && !isStandaloneRight) {
+            const layout = ref.current?.querySelector<HTMLElement>(".studio-layout")?.getBoundingClientRect();
+            const top = Math.max(0, Math.round(layout?.top ?? 90));
+            const bottom = Math.min(innerHeight, Math.round(layout?.bottom ?? innerHeight));
+            next.push({
+              side: "right",
+              left: Math.round(innerWidth - currentFitted.right - 2),
+              top,
+              height: Math.max(0, bottom - top),
+              collapsed: false,
+            });
+          } else if (nativeCandidate) {
+            const r = collapsed.right
+              ? nativeCandidate.closest(".building-workspace,.studio-layout,.measure-workspace")?.getBoundingClientRect()
+              : nativeCandidate.getBoundingClientRect();
+            if (r && r.height > 0) {
+              const top = Math.max(Math.round(r.top), 0);
+              const bottom = Math.min(Math.round(r.bottom), innerHeight);
+              next.push({
+                side: "right",
+                left: collapsed.right ? Math.round(r.right - 10) : Math.round(r.left - 2),
+                top,
+                height: Math.max(0, bottom - top),
+                collapsed: collapsed.right,
+              });
+            }
+          } else if (needsSyntheticRightControl({ rail: railMode, rightCollapsed, assistantOpen })) {
+            const layout = ref.current?.querySelector<HTMLElement>(".studio-layout")?.getBoundingClientRect();
+            const top = Math.max(0, Math.round(layout?.top ?? 90));
+            const bottom = Math.min(innerHeight, Math.round(layout?.bottom ?? innerHeight));
+            next.push({
+              side: "right",
+              left: rightCollapsed ? innerWidth - 10 : Math.round(innerWidth - currentFitted.right - 2),
+              top,
+              height: Math.max(0, bottom - top),
+              collapsed: rightCollapsed,
+            });
+          }
         }
+        setNativeRight((current) => (current === isStandaloneRight ? current : isStandaloneRight));
         setRects((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
         setMeasuredPane((current) => (current === pane ? current : pane));
-        setMeasuredRailScope((current) => (current === scope ? current : scope));
+        setMeasuredRailScope((current) => (current === railScope ? current : railScope));
       });
     };
-    const remeasureScope = () => {
-      // Never unmount the active drag handle via invalidateScope() while the user is dragging it;
-      // keep pointer capture alive and smoothly re-measure its position instead.
-      if (drag.current) {
-        measure();
-        return;
-      }
-      invalidateScope();
-      measure();
-    };
-    const observer = new ResizeObserver(remeasureScope);
+    measureRef.current = measure;
+    const observer = new ResizeObserver(measure);
     if (ref.current) observer.observe(ref.current);
     for (const n of ref.current?.querySelectorAll(
-      ".studio-layout,.building-workspace,.measure-workspace",
+      ".studio-layout,.building-workspace,.measure-workspace,.studio-main",
     ) ?? [])
       observer.observe(n);
-    const mutation = new MutationObserver((records) => {
-      if (!drag.current && railScopeChanged(records)) invalidateScope();
-      measure();
-    });
-    if (ref.current) mutation.observe(ref.current, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-settings-open", "data-wide"] });
-    window.addEventListener("resize", remeasureScope);
-    window.addEventListener("scroll", remeasureScope, true);
+    const workbench = ref.current?.querySelector<HTMLElement>(".workbench");
+    const mutation = new MutationObserver(measure);
+    if (workbench) mutation.observe(workbench, { attributes: true, attributeFilter: ["data-settings-open"] });
+    window.addEventListener("resize", measure);
     measure();
     return () => {
       observer.disconnect();
       mutation.disconnect();
-      window.removeEventListener("resize", remeasureScope);
-      window.removeEventListener("scroll", remeasureScope, true);
+      window.removeEventListener("resize", measure);
       cancelAnimationFrame(frame);
     };
-  }, [pane, fitted, leftCollapsed, rightCollapsed, assistantOpen, railMode]);
+  }, [pane, leftCollapsed, rightCollapsed, assistantOpen, railMode, viewportWidth]);
+  useEffect(() => {
+    measureRef.current();
+  }, [fitted.left, fitted.right]);
   const change = (side: keyof RailWidths, value: number) =>
     setWidths((v) => ({
       ...v,

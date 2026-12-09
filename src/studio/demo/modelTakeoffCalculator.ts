@@ -62,7 +62,8 @@ function categoryDisplayName(category: string): string {
 
 /**
  * Computes exact triangle surface area, signed closed-mesh volume, and plan footprint
- * straight from every mesh in a SourceBuilding reconstruction (Crown Wharf, Caroline, Ruffles).
+ * straight from every mesh in a SourceBuilding demonstration reconstruction (Illustrative 28F Tower Demo, Caroline, Ruffles).
+ * DEMO ONLY — Synthetic sample, not for construction or customer output.
  */
 export function computeSourceBuildingTakeoff(
   model: SourceBuilding,
@@ -266,7 +267,7 @@ export function computeSourceBuildingTakeoff(
   }
 
   return {
-    title: model.source.title || "Reconstructed 3D Model",
+    title: model.source.title || "Illustrative 3D Demo Model (Synthetic Sample)",
     totalMeshes: model.objects.length,
     storeyCount,
     boundsWidthM,
@@ -277,12 +278,13 @@ export function computeSourceBuildingTakeoff(
     categories,
     derivedItems,
     basisNotice:
-      "Preliminary quantities computed directly from reconstructed 3D triangle meshes (reference aid only — verify against issued-for-construction drawings before tender or sign-off).",
+      "DEMO ONLY — Synthetic sample, not for construction or customer output. Preliminary quantities computed from demonstration 3D triangle meshes (reference aid only — excluded from customer outputs).",
   };
 }
 
 export interface MasterTakeoffGroup {
   id: string;
+  demoOnly: true;
   title: string;
   subtitle: string;
   launchUrl: string;
@@ -290,18 +292,20 @@ export interface MasterTakeoffGroup {
 }
 
 /**
- * Unified Master Engineer Takeoff & Calculations Pack covering all 3D models +
+ * Unified Master Engineer Takeoff & Calculations Pack covering all demonstration 3D models +
  * Electrical, Structural, Fire, Plumbing, HVAC, Roofing, Civil, Corridor, CAM, and Commercial (J/W/O).
+ * DEMO ONLY — Synthetic sample, not for construction or customer output.
  */
 export function buildMasterEngineerTakeoffPack(jurisdiction: JurisdictionCode): MasterTakeoffGroup[] {
   const isNz = jurisdiction === "NZ";
   return [
     {
       id: "highrise",
-      title: "1. Multi-Storey High-Rise 3D Cutaway (10 Storeys · 32.5 m Eff. Height)",
+      demoOnly: true,
+      title: "1. Multi-Storey High-Rise 3D Cutaway (10 Storeys · 32.5 m Eff. Height) (DEMO ONLY)",
       subtitle: isNz
-        ? "NZBC C/AS2 · NZS 3101.1:2006 · NZS 1170.5:2004 · NZS 4541:2020 (New Zealand)"
-        : "NCC 2022 Vol 1 Type A · AS 3600:2018 · AS 1170.4:2024 · AS 2118.1:2017 (Australia)",
+        ? "DEMO ONLY — Synthetic sample, not for construction or customer output · NZBC C/AS2 · NZS 3101.1:2006 · NZS 1170.5:2004 · NZS 4541:2020 (New Zealand)"
+        : "DEMO ONLY — Synthetic sample, not for construction or customer output · NCC 2022 Vol 1 Type A · AS 3600:2018 · AS 1170.4:2024 · AS 2118.1:2017 (Australia)",
       launchUrl: `/?pane=model&discipline=highrise&jurisdiction=${jurisdiction}`,
       items: [
         { code: "HR-01", discipline: "Architecture", item: "Gross Floor Area (10 plates × 22.5 m × 18.0 m)", quantity: 4050, unit: "m²", formulaBasis: "10 storeys × 405 m² typical floor plate", standardRef: isNz ? "NZBC C/AS2 (NZ)" : "NCC 2022 Vol 1 (AU)" },
@@ -317,10 +321,11 @@ export function buildMasterEngineerTakeoffPack(jurisdiction: JurisdictionCode): 
     },
     {
       id: "electrical",
-      title: "2. High-Rise Electrical Engineering Calculations (MSB-01 -> DB-L01 / DB-L10 / DB-L25)",
+      demoOnly: true,
+      title: "2. High-Rise Electrical Engineering Calculations (MSB-01 -> DB-L01 / DB-L10 / DB-L25) (DEMO ONLY)",
       subtitle: isNz
-        ? "AS/NZS 3000:2018 · AS/NZS 3008.1.2:2017 (New Zealand) · Live Voltage Drop, Load & 3-Phase Imbalance"
-        : "AS/NZS 3000:2018 · AS/NZS 3008.1.1:2017 (Australia) · Live Voltage Drop, Load & 3-Phase Imbalance",
+        ? "DEMO ONLY — Synthetic sample, not for construction or customer output · AS/NZS 3000:2018 · AS/NZS 3008.1.2:2017 (New Zealand)"
+        : "DEMO ONLY — Synthetic sample, not for construction or customer output · AS/NZS 3000:2018 · AS/NZS 3008.1.1:2017 (Australia)",
       launchUrl: "/?pane=measure&worksheet=electrical",
       items: [
         { code: "EL-01", discipline: "Electrical", item: "Total Connected Load (6 Primary Tower Circuits)", quantity: 142.8, unit: "kW", formulaBasis: "L01 Lighting + Power + L10 Tenancies + L25 Plant + Lift + Chiller", standardRef: isNz ? "AS/NZS 3000:2018 (NZ)" : "AS/NZS 3000:2018 (AU)" },
@@ -333,21 +338,23 @@ export function buildMasterEngineerTakeoffPack(jurisdiction: JurisdictionCode): 
     },
     {
       id: "crown-wharf",
-      title: "3. Crown Wharf A4 Tower — 28-Storey Source-Linked ARUP Model (2,180 Meshes)",
-      subtitle: "Exact 3D mesh reconstruction linked to 36-page ARUP structural drawings (open 3D model for live mesh breakdown)",
+      demoOnly: true,
+      title: "3. Illustrative 28F Tower Demo (Synthetic Sample) — 2,180 Meshes (DEMO ONLY)",
+      subtitle: "DEMO ONLY — Synthetic sample, not for construction or customer output · 36 synthetic structural demo sheets (excluded from customer deliverables)",
       launchUrl: `/?pane=model&building=crown-wharf&jurisdiction=${jurisdiction}`,
       items: [
-        { code: "CW-01", discipline: "Structural", item: "Source-Linked 3D Structural Meshes", quantity: 2180, unit: "meshes", formulaBasis: "Traced slabs, columns, balconies & shear core from ARUP sheets p27–p36", standardRef: isNz ? "NZS 3101.1:2006 (NZ)" : "AS 3600:2018 (AU)" },
-        { code: "CW-02", discipline: "Architecture", item: "Storey Levels (Ground to Roof Plant)", quantity: 28, unit: "storeys", formulaBasis: "Full 28-level vertical tower structural review reconstruction", standardRef: isNz ? "NZBC C/AS2 (NZ)" : "NCC 2022 Vol 1 (AU)" },
-        { code: "CW-03", discipline: "Evidence", item: "Cryptographically Bound Source PDF Sheets", quantity: 36, unit: "sheets", formulaBasis: "SHA-256 verified drawing index with click-to-sheet region highlight", standardRef: "ISO 19650-2:2018 (AU/NZ)" },
+        { code: "CW-01", discipline: "Structural", item: "Source-Linked 3D Structural Demo Meshes", quantity: 2180, unit: "meshes", formulaBasis: "Traced slabs, columns, balconies & shear core from synthetic demo sheets p27–p36 (DEMO ONLY)", standardRef: isNz ? "NZS 3101.1:2006 (NZ)" : "AS 3600:2018 (AU)" },
+        { code: "CW-02", discipline: "Architecture", item: "Storey Levels (Ground to Roof Plant)", quantity: 28, unit: "storeys", formulaBasis: "Full 28-level vertical tower synthetic demo reconstruction", standardRef: isNz ? "NZBC C/AS2 (NZ)" : "NCC 2022 Vol 1 (AU)" },
+        { code: "CW-03", discipline: "Evidence", item: "Cryptographically Bound Demo PDF Sheets", quantity: 36, unit: "sheets", formulaBasis: "SHA-256 verified synthetic drawing index (excluded from customer output)", standardRef: "ISO 19650-2:2018 (AU/NZ)" },
       ],
     },
     {
       id: "structural-civil",
-      title: "4. Structural P-Delta Frame, Civil Retaining Wall & Road Corridor",
+      demoOnly: true,
+      title: "4. Structural P-Delta Frame, Civil Retaining Wall & Road Corridor (DEMO ONLY)",
       subtitle: isNz
-        ? "NZS 3404.1:1997 · NZBC B1 / NZS 3101.1:2006 · Waka Kotahi NZTA / NZS 4404:2010"
-        : "AS 4100:2020 · AS 4678:2002 / AS 3600:2018 · Austroads AGRD Pt 3/4A",
+        ? "DEMO ONLY — Synthetic sample, not for construction or customer output · NZS 3404.1:1997 · NZBC B1 / NZS 3101.1:2006 · Waka Kotahi NZTA / NZS 4404:2010"
+        : "DEMO ONLY — Synthetic sample, not for construction or customer output · AS 4100:2020 · AS 4678:2002 / AS 3600:2018 · Austroads AGRD Pt 3/4A",
       launchUrl: `/?pane=model&discipline=structural&jurisdiction=${jurisdiction}`,
       items: [
         { code: "ST-01", discipline: "Structural", item: "Portal Frame Steelwork (310UB40.4 · 12 m Span × 6 m Eaves)", quantity: 1454, unit: "kg", formulaBasis: "2 × 6 m columns + 2 × 6.2 m rafters + haunches @ 40.4 kg/m", standardRef: isNz ? "NZS 3404.1:1997 (NZ)" : "AS 4100:2020 (AU)" },
@@ -362,8 +369,9 @@ export function buildMasterEngineerTakeoffPack(jurisdiction: JurisdictionCode): 
     },
     {
       id: "roof-mep-cam-fm",
-      title: "5. Roofing, Fire, Plumbing, HVAC, CNC CAM & Commercial Programme / Carbon / FM",
-      subtitle: "Live synchronized quantities across worksheets and Engineering 3D studio modules",
+      demoOnly: true,
+      title: "5. Roofing, Fire, Plumbing, HVAC, CNC CAM & Commercial Programme / Carbon / FM (DEMO ONLY)",
+      subtitle: "DEMO ONLY — Synthetic sample, not for construction or customer output · Live synchronized demo quantities across worksheets and Engineering 3D modules",
       launchUrl: `/?pane=model&discipline=roofs&jurisdiction=${jurisdiction}`,
       items: [
         { code: "RF-01", discipline: "Roofing", item: "True Sloped Corrugated Roof Area (22.5° Pitch, Opening Deducted)", quantity: 268.4, unit: "m²", formulaBasis: "Gross plan 254.0 m² ÷ cos(22.5°) − 6.5 m² skylight/penetration", standardRef: isNz ? "NZBC E2/AS1 4th Ed 2025 (NZ)" : "AS 1562.1:2018 / AS 4055:2021 (AU)" },
@@ -382,11 +390,23 @@ export function takeoffPackToCsv(groups: MasterTakeoffGroup[], jurisdiction: Jur
   const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
   const lines = [
     ["Jurisdiction", "Group", "Code", "Discipline", "Takeoff Item", "Quantity", "Unit", "Calculation Basis / Formula", "Standards Reference (Reference Aid Only)"].map(esc).join(","),
+    [
+      jurisdiction,
+      "DEMO ONLY — Synthetic sample, not for construction or customer output",
+      "DEMO-NOTICE",
+      "Notice",
+      "Excluded from customer deliverables",
+      0,
+      "note",
+      "DEMO ONLY — Synthetic sample, not for construction or customer output",
+      "Reference aid only — does not verify structural compliance or statutory approval",
+    ].map(esc).join(","),
   ];
   for (const group of groups) {
+    const groupLabel = /\(DEMO ONLY\)/i.test(group.title) ? group.title : `${group.title} (DEMO ONLY)`;
     for (const item of group.items) {
       lines.push(
-        [jurisdiction, group.title, item.code, item.discipline, item.item, item.quantity, item.unit, item.formulaBasis, item.standardRef]
+        [jurisdiction, groupLabel, item.code, item.discipline, item.item, item.quantity, item.unit, item.formulaBasis, item.standardRef]
           .map(esc)
           .join(","),
       );

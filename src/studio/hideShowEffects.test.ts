@@ -461,14 +461,15 @@ function scanEffects() {
 }
 
 // What each one does, and why a hide and a show leaves it working (or what was done about it). A new cleanup-only effect has to be added here, with its reason, to pass.
-const CLEANUP_ONLY: Record<string, string> = {
-  "src/studio/BackupRestoreReview.tsx": "bumps a ticket so a review still being made is dropped; the [backup] effect's setup resets the panel when the tree is shown (tested)",
-  "src/studio/TakeoffTransferPanel.tsx": "ends a file read still under way exactly as Cancel import does, and tells the parent it is no longer busy (tested)",
-  "src/studio/WorkspaceRails.tsx": "cancels a pending resize frame; the stale id only stops live feedback until the pointer is released, which resets it (read, not tested: the component cannot be loaded without the app)",
-  "src/studio/architect/useDesignConfirmation.tsx": "answers an open question no and closes its dialog, so no dialog is left whose Confirm resolves nothing (tested)",
-  "src/studio/assistant/AssistantFiles.tsx": "cancels reads and downloads under way; the listing effect sets up again on show and operations started later are current (tested)",
-  "src/studio/assistant/WorkPacketPanel.tsx": "cancels exports under way; the listing effect sets up again on show and exports started later are current (tested)",
-  "src/studio/persistence/ProjectPortableArchive.tsx": "cancels the operation under way and lowers the parent's busy flag that operation raised and, cancelled, would never lower (tested)",
+const CLEANUP_ONLY: Record<string, { count: number; reason: string }> = {
+  "src/studio/BackupRestoreReview.tsx": { count: 1, reason: "bumps a ticket so a review still being made is dropped; the [backup] effect's setup resets the panel when the tree is shown (tested)" },
+  "src/studio/RenderStudio.tsx": { count: 1, reason: "aborts an in-flight render request if the Render pane unmounts while rendering" },
+  "src/studio/TakeoffTransferPanel.tsx": { count: 1, reason: "ends a file read still under way exactly as Cancel import does, and tells the parent it is no longer busy (tested)" },
+  "src/studio/WorkspaceRails.tsx": { count: 2, reason: "cancels a pending resize frame and clears portaled root assistant-rail CSS/attributes on shell unmount" },
+  "src/studio/architect/useDesignConfirmation.tsx": { count: 1, reason: "answers an open question no and closes its dialog, so no dialog is left whose Confirm resolves nothing (tested)" },
+  "src/studio/assistant/AssistantFiles.tsx": { count: 1, reason: "cancels reads and downloads under way; the listing effect sets up again on show and operations started later are current (tested)" },
+  "src/studio/assistant/WorkPacketPanel.tsx": { count: 1, reason: "cancels exports under way; the listing effect sets up again on show and exports started later are current (tested)" },
+  "src/studio/persistence/ProjectPortableArchive.tsx": { count: 1, reason: "cancels the operation under way and lowers the parent's busy flag that operation raised and, cancelled, would never lower (tested)" },
 };
 // A guard or handle cleared in the cleanup while the setup never assigns it. ArchitectCadExchange's `pending` is the running conversion: clearing it is the reset to idle, and its `mounted` guard is armed in the setup.
 const CLEARS_WITHOUT_SETUP: Record<string, string[]> = { "src/studio/architect/ArchitectCadExchange.tsx": ["pending"] };
@@ -476,8 +477,8 @@ const CLEARS_WITHOUT_SETUP: Record<string, string[]> = { "src/studio/architect/A
 describe("every cleanup-only effect in src is classified", () => {
   const scan = scanEffects();
   it("scans the whole source tree (a sanity floor, so an empty scan cannot pass)", () => { assert.ok(scan.effects > 250, `scanned ${scan.effects} effects`); });
-  it("the cleanup-only effects are exactly the classified ones, once per file", () => {
-    assert.deepEqual(Object.fromEntries([...scan.cleanupOnly].sort()), Object.fromEntries(Object.keys(CLEANUP_ONLY).sort().map((file) => [file, 1])));
+  it("the cleanup-only effects are exactly the classified ones, with expected counts per file", () => {
+    assert.deepEqual(Object.fromEntries([...scan.cleanupOnly].sort()), Object.fromEntries(Object.keys(CLEANUP_ONLY).sort().map((file) => [file, CLEANUP_ONLY[file]!.count])));
   });
   it("the guards cleared in a cleanup without being set in the setup are exactly the classified ones (the C-13 pattern: `mounted.current = false` with nothing arming it)", () => {
     assert.deepEqual(Object.fromEntries([...scan.clearsGuard].sort()), CLEARS_WITHOUT_SETUP);

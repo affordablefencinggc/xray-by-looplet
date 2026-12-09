@@ -1,4 +1,4 @@
-import { sha256Hex } from "../architect/designedScene.ts";
+import { sha256Hex } from "../sha256Hex.ts";
 import { ORIGINAL_RETENTION_DAYS, retentionOf, type Retention } from "./retention.ts";
 
 /**

@@ -402,6 +402,9 @@ describe("totals from real measurements", () => {
     useStudio.getState().setTool("area");
     useStudio.setState({ pending: [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }] });
     useStudio.getState().commitPending();
+    // Simulate a legacy/unclassified area annotation (post-#87 calibrated areas auto-default to room-area).
+    const j = useStudio.getState().job;
+    useStudio.setState({ job: { ...j, annotations: (j.annotations ?? []).map((a) => (a.kind === "area" ? { ...a, measurement: undefined } : a)) } });
     const area = listTakeoffMeasurements(useStudio.getState().job, { sourceReady: true }).find((m) => m.entityType === "area")!;
     assert.equal(area.quantity, null);
     assert.match(area.reason ?? "", /classify/i);

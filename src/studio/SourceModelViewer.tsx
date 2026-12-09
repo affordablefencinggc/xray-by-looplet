@@ -210,6 +210,97 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     const label = typeof selectedPart.source.attributes.sourceLabel === "string" ? selectedPart.source.attributes.sourceLabel : selectedPart.type;
     return planHighlightFor(selectedPart.source.attributes, label);
   }, [selectedPart, onShowOnPlan]);
+  const outlineSummary = useMemo(() => {
+    if (!model || (!isPlanTrace && !isFraming)) return null;
+    const unitToMm = model.source.units === "m" ? 1000 : model.source.units === "cm" ? 10 : 1;
+    const walls = model.objects.filter((part) => part.type === "wall");
+    const targetParts = walls.length > 0 ? walls : model.objects;
+    if (targetParts.length === 0) return null;
+    let minX = Number.POSITIVE_INFINITY;
+    let maxX = Number.NEGATIVE_INFINITY;
+    let minY = Number.POSITIVE_INFINITY;
+    let maxY = Number.NEGATIVE_INFINITY;
+    const vPerps: number[] = [];
+    const hPerps: number[] = [];
+    for (const part of targetParts) {
+      const [x0, y0, , x1, y1] = part.box;
+      if (x0 < minX) minX = x0;
+      if (x1 > maxX) maxX = x1;
+      if (y0 < minY) minY = y0;
+      if (y1 > maxY) maxY = y1;
+      if (part.type === "wall") {
+        const dx = Math.abs(x1 - x0);
+        const dy = Math.abs(y1 - y0);
+        if (dx >= dy) hPerps.push((y0 + y1) / 2);
+        else vPerps.push((x0 + x1) / 2);
+      }
+    }
+    if (!Number.isFinite(minX) || !Number.isFinite(minY)) return null;
+    const calibExtra = measurementCalibration as
+      | {
+          dimensionCheck?: { agree?: Array<{ axis?: string; sheetMm?: number; statedMm?: number; modelMm?: number }> };
+          outlineMetadata?: {
+            outlineBasis?: "outside-face" | "centreline";
+            outsideSizeMm?: { width: number; depth: number };
+            centrelineSizeMm?: { width: number; depth: number };
+          };
+        }
+      | null
+      | undefined;
+    const dimCheck = calibExtra?.dimensionCheck;
+    const agreedW = dimCheck?.agree?.find((e) => e.axis === "width" || e.axis === "x");
+    const agreedD = dimCheck?.agree?.find((e) => e.axis === "depth" || e.axis === "y");
+    const outsideWidthMm =
+      calibExtra?.outlineMetadata?.outsideSizeMm?.width ??
+      (typeof agreedW?.modelMm === "number" ? agreedW.modelMm : Math.round((maxX - minX) * unitToMm * 10) / 10);
+    const outsideDepthMm =
+      calibExtra?.outlineMetadata?.outsideSizeMm?.depth ??
+      (typeof agreedD?.modelMm === "number" ? agreedD.modelMm : Math.round((maxY - minY) * unitToMm * 10) / 10);
+    const centrelineWidthMm =
+      calibExtra?.outlineMetadata?.centrelineSizeMm?.width ??
+      (vPerps.length >= 2
+        ? Math.round((Math.max(...vPerps) - Math.min(...vPerps)) * unitToMm * 10) / 10
+        : outsideWidthMm);
+    const centrelineDepthMm =
+      calibExtra?.outlineMetadata?.centrelineSizeMm?.depth ??
+      (hPerps.length >= 2
+        ? Math.round((Math.max(...hPerps) - Math.min(...hPerps)) * unitToMm * 10) / 10
+        : outsideDepthMm);
+    const comparisons = (dimCheck?.agree ?? [])
+      .map((entry) => {
+        const statedMm = Number(entry.sheetMm ?? entry.statedMm);
+        if (!Number.isFinite(statedMm) || statedMm <= 0) return null;
+        const axis = entry.axis === "width" || entry.axis === "x" ? ("width" as const) : ("depth" as const);
+        const modelMm =
+          typeof entry.modelMm === "number"
+            ? entry.modelMm
+            : axis === "width"
+              ? outsideWidthMm
+              : outsideDepthMm;
+        const diffMm = Math.round((modelMm - statedMm) * 10) / 10;
+        const diffPct = Math.round((Math.abs(diffMm) / statedMm) * 10000) / 100;
+        const allowedMm = Math.max(10, statedMm * 0.001);
+        return {
+          axis,
+          statedMm,
+          modelMm,
+          diffMm,
+          diffPct,
+          withinTarget: Math.abs(diffMm) <= allowedMm,
+        };
+      })
+      .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+    return {
+      outlineBasis: "outside-face" as const,
+      outsideWidthMm,
+      outsideDepthMm,
+      centrelineWidthMm,
+      centrelineDepthMm,
+      comparisons,
+      withinTarget: comparisons.length > 0 ? comparisons.every((c) => c.withinTarget) : null,
+      tolerancesText: "±3.0° axis · 45 mm collinear · 25 mm corner snap · ±10 mm / 0.1% target",
+    };
+  }, [model, isPlanTrace, isFraming, measurementCalibration]);
   const typeSummary = useMemo(() => {
     if (!model) return "";
     const visibleByType = new Map<string, number>();
@@ -960,6 +1051,17 @@ export function SourceModelViewer({ model, planName, message, mode = "components
           </p>
         </div>}
       </div>
+      {outlineSummary && <div className="sm:col-span-2 rounded-panel border border-line bg-card/50 p-2 text-xs" data-testid="plan-outline-tolerance">
+        <p>
+          <strong>Outline basis</strong> · Outside face of wall band ({Math.round(outlineSummary.outsideWidthMm)} × {Math.round(outlineSummary.outsideDepthMm)} mm; centreline {Math.round(outlineSummary.centrelineWidthMm)} × {Math.round(outlineSummary.centrelineDepthMm)} mm)
+        </p>
+        {outlineSummary.comparisons.length > 0 && <p>
+          <strong>Measured size difference</strong> · {outlineSummary.comparisons.map((c) => `${c.axis === "width" ? "W" : "D"} ${c.diffMm >= 0 ? "+" : ""}${c.diffMm} mm (${c.diffPct}%) vs sheet ${Math.round(c.statedMm)} mm`).join(" · ")} · {outlineSummary.withinTarget ? "Within ±10 mm / 0.1% target" : "Exceeds ±10 mm / 0.1% target"}
+        </p>}
+        <p className="text-muted">
+          <strong>Tolerance used</strong> · {outlineSummary.tolerancesText}
+        </p>
+      </div>}
       {planTarget && onShowOnPlan && <div className="sm:col-span-2"><button type="button" className="pill" data-testid="show-on-plan" onClick={() => onShowOnPlan(planTarget)}>Show on the plan · sheet {planTarget.page}</button></div>}
       <div className="sm:col-span-2">
         <label className="flex flex-wrap items-center gap-2">

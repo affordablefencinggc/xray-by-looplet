@@ -100,8 +100,8 @@ test("XLSX: control characters a workbook cannot hold are replaced, not dropped 
 test("the design opening schedule and quantities are typed tables: dimensions are numbers, an unknown weight is empty, not the word Unknown", () => {
   const p = demonstration("job-i09");
   const openings = openingScheduleTable(p);
-  assert.deepEqual(openings.columns.map((c) => c.type), ["text", "text", "text", "text", "number", "number", "number", "number", "text", "text"]);
-  assert.deepEqual(openings.rows[0].slice(4, 8), [1800, 2400, 0, 2400]);
+  assert.deepEqual(openings.columns.map((c) => c.type), ["text", "text", "text", "text", "text", "text", "number", "number", "number", "number", "number", "text"]);
+  assert.deepEqual(openings.rows[0].slice(7, 11), [1800, 2400, 0, 2400]);
   const q = designQuantitiesTable(p);
   const weight = q.columns.findIndex((c) => c.header === "Weight");
   assert.equal(q.columns[weight].type, "number");

@@ -47,6 +47,7 @@ import {
   revise,
   removeEntity,
   newWall,
+  computeStairRiseAndRisers,
   uuid,
   distance,
   projectPoint,
@@ -92,8 +93,12 @@ import {
   DEFAULT_WALL_PRESET_ID,
   WALL_TYPE_PRESETS,
   layersForWallPreset,
+  loadProjectWallPresetId,
+  resolveUpdatedWallPresetId,
+  saveProjectWallPresetId,
+  wallPresetLabel,
 } from "./wallPresets.ts";
-import { primitives, projectBounds, type View } from "./drawing";
+import { isPointInsideBuilding, primitives, projectBounds, type View } from "./drawing";
 import { rooms, designQuantities } from "./geometry";
 import { designAssemblyBreakdown } from "./assemblyBreakdown";
 import { modelLineProvenance, modelProvenanceSummary, registerStatusLabel } from "./quantityProvenance";
@@ -250,13 +255,9 @@ export function ArchitectWorkspace() {
     [length, setLength] = useState(""),
     [snaps, setSnaps] = useState<SnapKind[]>(SNAP_KINDS),
     [gridSnapMm, setGridSnapMm] = useState(5),
-    [wallPresetId, setWallPresetId] = useState<string>(() => {
-      try {
-        return window.localStorage.getItem("xray:architect:wallPreset") || DEFAULT_WALL_PRESET_ID;
-      } catch {
-        return DEFAULT_WALL_PRESET_ID;
-      }
-    }),
+    [wallPresetId, setWallPresetId] = useState<string>(() =>
+      loadProjectWallPresetId(typeof window !== "undefined" ? window.localStorage : null, jobId),
+    ),
     [viewBox, setViewBox] = useState([-1500, -1500, 12000, 9000]),
     [operationDistance, setOperationDistance] = useState(1500),
     [boundary, setBoundary] = useState(""),
@@ -317,6 +318,7 @@ export function ArchitectWorkspace() {
     sessionRef.current = s;
     setSession(s);
     setLevelId(s.value.levels[0].id);
+    setWallPresetId(loadProjectWallPresetId(window.localStorage, jobId, s.value));
     setReady(true);
     const restoredHistory = loadArchitectHistory(s.value, window.localStorage);
     undo.current = restoredHistory.undo;
@@ -376,6 +378,13 @@ export function ArchitectWorkspace() {
       }
       sessionRef.current = saved;
       setSession(saved);
+      if (history && !replace) {
+        const detectedPreset = resolveUpdatedWallPresetId(currentSession.value, value);
+        if (detectedPreset) {
+          setWallPresetId(detectedPreset);
+          saveProjectWallPresetId(window.localStorage, value.id, detectedPreset);
+        }
+      }
       setLevelId((current) =>
         value.levels.some((level) => level.id === current) ? current : value.levels[0].id,
       );
@@ -730,10 +739,11 @@ export function ArchitectWorkspace() {
     }
     if (tool === "stair") {
       const id = uuid();
-      const lvl = p.levels.find((l) => l.id === levelId)!;
-      const sortedLevels = [...p.levels].sort((a, b) => a.elevation - b.elevation);
-      const nextLvl = sortedLevels[sortedLevels.findIndex((l) => l.id === levelId) + 1];
-      const riseMm = nextLvl ? Math.max(500, nextLvl.elevation - lvl.elevation) : lvl.height;
+      const stairLength = 3600;
+      const { riseMm, riserCount, riserHeightMm, goingMm, nextLevel, hasUpperLevel } =
+        computeStairRiseAndRisers(p, levelId, stairLength);
+      const cutUpperSlab = hasUpperLevel;
+      const insideBuilding = isPointInsideBuilding(p, levelId, pt);
       if (
         apply((q) => {
           q.stairs = [
@@ -742,27 +752,38 @@ export function ArchitectWorkspace() {
               id,
               revision: 1,
               levelId,
-              ...(nextLvl ? { toLevelId: nextLvl.id } : {}),
+              ...(nextLevel ? { toLevelId: nextLevel.id } : {}),
               name: `Stair ${(q.stairs?.length ?? 0) + 1}`,
               layout: "straight",
               origin: pt,
               width: 1000,
-              length: 3600,
+              length: stairLength,
               riseMm,
+              goingMm,
+              riserCount,
               angleDeg: 0,
-              cutUpperSlab: true,
+              cutUpperSlab,
             },
           ];
         })
       ) {
         setSelected(id);
-        setNotice(`Placed Stair (${riseMm} mm rise) with automatic upper-slab void cutout.`);
+        const warnings: string[] = [];
+        if (!hasUpperLevel) {
+          warnings.push("Single-level design: stair placed without upper floor slab cutout — add Level 2 to connect.");
+        }
+        if (!insideBuilding) {
+          warnings.push("Stair placed outside enclosed floor/building footprint — verify exterior stair intent.");
+        }
+        const summary = `Placed Stair (${riseMm} mm rise, ${riserCount} risers @ ${riserHeightMm} mm, ${goingMm} mm going)${cutUpperSlab ? " with automatic upper-slab void cutout" : ""}.`;
+        setNotice(warnings.length ? `${warnings.join(" ")} ${summary}` : summary);
       }
       return;
     }
     if (tool === "column") {
       const id = uuid();
       const lvl = p.levels.find((l) => l.id === levelId)!;
+      const columnName = `Column ${(p.columns?.length ?? 0) + 1}`;
       if (
         apply((q) => {
           q.columns = [
@@ -771,7 +792,7 @@ export function ArchitectWorkspace() {
               id,
               revision: 1,
               levelId,
-              name: `Column ${(q.columns?.length ?? 0) + 1}`,
+              name: columnName,
               center: pt,
               shape: "steel-shs",
               widthMm: 90,
@@ -783,6 +804,7 @@ export function ArchitectWorkspace() {
         })
       ) {
         setSelected(id);
+        setNotice(`Placed ${columnName} (90×90 mm) at ${pt[0]}, ${pt[1]} mm.`);
       }
       return;
     }
@@ -893,6 +915,9 @@ export function ArchitectWorkspace() {
       setSelected(tool === "section" ? "section" : id);
       setAnchor(tool === "wall" ? pt : null);
       setLength("");
+      if (tool === "section") {
+        setNotice("Updated Section A–A line; switch to Section view to inspect cut.");
+      }
     }
   }
   const pan = useRef<{ x: number; y: number; box: number[] } | null>(null);
@@ -1482,6 +1507,9 @@ export function ArchitectWorkspace() {
             <span className="arch-active-tool" role="status" aria-live="polite">
               Active tool: {toolNames[tool]}
             </span>
+            <span className="arch-active-wall-preset" data-testid="active-wall-preset">
+              Wall: {wallPresetLabel(wallPresetId)}
+            </span>
             <button
               onClick={() => historyStep(true)}
               disabled={!undo.current.length || session.blocked}
@@ -1635,9 +1663,7 @@ export function ArchitectWorkspace() {
                 onChange={(e) => {
                   const id = e.target.value;
                   setWallPresetId(id);
-                  try {
-                    window.localStorage.setItem("xray:architect:wallPreset", id);
-                  } catch { /* ignore storage errors */ }
+                  saveProjectWallPresetId(window.localStorage, jobId, id);
                 }}
               >
                 {WALL_TYPE_PRESETS.map((preset) => (
@@ -1909,11 +1935,32 @@ export function ArchitectWorkspace() {
                       y1={anchor[1]}
                       x2={cursor[0]}
                       y2={cursor[1]}
-                      stroke="#ad553d"
+                      stroke={tool === "section" ? "#364449" : "#ad553d"}
                       strokeWidth="15"
                       strokeDasharray="70 35"
                     />
                   )}
+                  {anchor && tool === "section" && distance(anchor, cursor) >= 1 && (() => {
+                    const secDir = unit(anchor, cursor);
+                    const lookDir: Point = [secDir[1], -secDir[0]];
+                    return (
+                      <g pointerEvents="none" data-section-preview="true">
+                        {[anchor, cursor].map((endPt, idx) => {
+                          const bubbleAt = add(endPt, mul(lookDir, -200));
+                          const tip = add(endPt, mul(lookDir, 300));
+                          return (
+                            <g key={idx}>
+                              <line x1={endPt[0]} y1={endPt[1]} x2={tip[0]} y2={tip[1]} stroke="#364449" strokeWidth="14" />
+                              <circle cx={bubbleAt[0]} cy={bubbleAt[1]} r={175} fill="#fffefa" stroke="#364449" strokeWidth="14" />
+                              <text x={bubbleAt[0]} y={bubbleAt[1] + 50} textAnchor="middle" fontSize="165" fontWeight="700" fill="#26343d">
+                                A
+                              </text>
+                            </g>
+                          );
+                        })}
+                      </g>
+                    );
+                  })()}
                   {snapKind && (
                     // The snap marker is a mark only: its outline must never take a click (or an Enter) meant for the object under it.
                     <g pointerEvents="none" data-snap-badge={snapKind}>

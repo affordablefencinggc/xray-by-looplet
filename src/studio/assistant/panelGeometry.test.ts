@@ -11,7 +11,7 @@ test("compact default sits at bottom right and survives dragging/resizing at vie
   const viewport = { width: 1440, height: 900 },
     rect = defaultAssistantRect(viewport);
   assert.equal(rect.x + rect.width, viewport.width - 16);
-  assert.equal(rect.width, 360);
+  assert.equal(rect.width, 420);
   assert.equal(rect.height, 520, "tall enough to leave room for the conversation above the composer");
   assert.equal(rect.y + rect.height + 52, 884);
   for (const mode of ["move", "resize"] as const)

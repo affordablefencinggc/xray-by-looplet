@@ -155,8 +155,9 @@ export function latestRenderFromResult(result: RenderAiResult, scopeSourceSha256
 }
 
 /* Assistant tool. The coordinator wires it into appTools.ts (after checkProject) and skills.ts VIEW_TOOLS. */
+export const MAX_CAPTURE_RETRIES = 2;
 export const RENDER_TOOL_NAME = "generate_render_visualisation";
-export const RENDER_TOOL_DESCRIPTION = "Generate an AI real-life visualisation from the currently visible architectural or source-building 3D canvas using the operator-configured Gemini image model. Web only. The 3D viewer must be open first (navigate to model or sketch). Output is an illustration shown on the Render pane, not a measurement, geometry change or compliance claim.";
+export const RENDER_TOOL_DESCRIPTION = "Generate an AI real-life visualisation from the architectural or source-building 3D model using the operator-configured Gemini image model. Web only. Automatically opens or mounts the 3D viewer stage if not already visible, waits for a model-ready frame, and stops cleanly after 2 failed capture attempts. Output is an illustration shown on the Render pane, not a measurement, geometry change or compliance claim.";
 export const RENDER_TOOL_INPUT_SCHEMA = { type: "object", properties: { expectedJobId: { type: "string", minLength: 1, maxLength: 100 }, view: { enum: ["architect", "source-building"] }, direction: { type: "string", maxLength: RENDER_AI_LIMITS.directionChars } }, required: ["expectedJobId", "view"], additionalProperties: false } as const;
 export const renderToolSchema = z.object({ expectedJobId: id, view: z.enum(["architect", "source-building"]), direction: clean(RENDER_AI_LIMITS.directionChars).optional() }).strict();
 export type RenderToolInput = z.infer<typeof renderToolSchema>;
@@ -167,7 +168,11 @@ export type RenderState = AppState & {
   renderMaterials?: Partial<RenderMaterials>;
   renderMaterialsProjectId?: string | null;
 };
-export type RenderPort = { getState(): RenderState | Promise<RenderState>; capture: AppToolPort["capture"] };
+export type RenderPort = {
+  getState(): RenderState | Promise<RenderState>;
+  capture: AppToolPort["capture"];
+  ensureViewer?: (target: "architect" | "source-building", expectedJobId: string) => Promise<void>;
+};
 export type RenderDeps = {
   transport: (request: RenderAiRequest, signal: AbortSignal) => Promise<RenderAiResult>;
   sha256: (bytes: Uint8Array) => Promise<string>;
@@ -274,9 +279,30 @@ export async function requestRender(port: RenderPort, input: unknown, deps: Part
   const signal = deps.signal ?? new AbortController().signal;
   const before = await port.getState(); checkProject(before, args.expectedJobId);
   const beforeSourceScope = activeRenderSourceScope(before);
-  // No navigation here: the assistant must open the viewer with navigate_workspace first, so capture fails visibly when it is not mounted.
-  const captured = await port.capture(args.view);
-  if (captured.isError) throw Error(captured.content.map(part => part.type === "text" ? part.text : "").join(" ").trim() || "Canvas capture failed.");
+  let captured: AppToolResult | null = null;
+  let lastCaptureError: Error | null = null;
+  for (let attempt = 1; attempt <= MAX_CAPTURE_RETRIES; attempt++) {
+    signal.throwIfAborted();
+    try {
+      if (port.ensureViewer) {
+        await port.ensureViewer(args.view, args.expectedJobId);
+      }
+      const candidate = await port.capture(args.view);
+      if (candidate.isError) {
+        const msg = candidate.content.map(part => part.type === "text" ? part.text : "").join(" ").trim() || "Canvas capture failed.";
+        lastCaptureError = Error(msg);
+        continue;
+      }
+      captured = candidate;
+      break;
+    } catch (error) {
+      lastCaptureError = error instanceof Error ? error : Error(String(error));
+    }
+  }
+  if (!captured) {
+    const reason = lastCaptureError?.message || "Canvas capture failed.";
+    throw Error(`3D viewer canvas failed to produce a rendered frame after ${MAX_CAPTURE_RETRIES} attempts (${reason}). Open Design → 3D View or Model and try again.`);
+  }
   const [metaPart, imagePart] = captured.content;
   if (metaPart?.type !== "text" || imagePart?.type !== "image" || imagePart.mimeType !== "image/png") throw Error("Canvas capture returned an unexpected result.");
   let meta;

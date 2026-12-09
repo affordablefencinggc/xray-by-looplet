@@ -462,8 +462,9 @@ test("AI proposal requires review-time revision binding and validates bounds, ro
   bad.walls = result.walls.slice(0, 3);
   assert.throws(() => validateLayoutProposal(p, request, bad));
   const opening = structuredClone(result);
-  opening.openings[0].width = 10000;
-  assert.throws(() => validateLayoutProposal(p, request, opening), /fit/);
+  opening.openings[0].width = 1200;
+  opening.openings[0].offset = 9500;
+  assert.throws(() => validateLayoutProposal(p, request, opening), /fit|within/);
 });
 import { roofTrims } from "./geometry.ts";
 test("fascia and gutter profiles share real mitered geometry with finite volume; disabled gutters disappear", () => {

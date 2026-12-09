@@ -148,8 +148,9 @@ test("the printed breakdown, including the conversion lines, sums exactly to the
   const text = (await pdfText(await quoteDraftPdf(quote))).join(" ");
   // The PDF writes the currency once, in the amount, so "Subtotal AUD" and "Total AUD" are printed as "Subtotal" and "Total" beside AUD amounts.
   const printed = (label: string) => label.replace(/^(Subtotal|Total) [A-Z]{3}$/, "$1");
-  for (const row of rows) { assert.ok(text.includes(printed(row.label)), "missing " + row.label); assert.ok(text.includes("AUD " + row.amount), "missing AUD " + row.amount); }
-  assert.match(text, /Total\s+AUD 1574\.06/);
+  const fmtMoney = (amt: string) => { const n = Number(amt); const sign = amt.startsWith("+") ? "+" : amt.startsWith("-") ? "-" : ""; return sign + Math.abs(n).toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  for (const row of rows) { assert.ok(text.includes(printed(row.label)), "missing " + row.label); assert.ok(text.includes("AUD " + fmtMoney(row.amount)), "missing AUD " + fmtMoney(row.amount)); }
+  assert.match(text, /Total\s+AUD 1,574\.06/);
   assert.ok(!/Subtotal \(plus tax/.test(text), "legacy per-currency subtotal lines are not printed on a sealed quote");
   assert.ok(text.includes("integrity, not identity"));
 });
@@ -236,16 +237,17 @@ test("draft quote total: the draft PDF prints the composed breakdown and the sam
   const text = (await pdfText(await quoteDraftPdf(draft, estimate))).join(" ");
   const printed = (label: string) => label.replace(/^(Subtotal|Total) [A-Z]{3}$/, "$1");
   assert.ok(text.includes("Estimate - draft, not yet approved"), "the breakdown is headed as a draft");
+  const fmtMoney = (amt: string) => { const n = Number(amt); const sign = amt.startsWith("+") ? "+" : amt.startsWith("-") ? "-" : ""; return sign + Math.abs(n).toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   for (const row of breakdownRows(group).rows.filter(r => !/^[+-]?0+(\.0+)?$/.test(r.amount))) {
-    assert.ok(text.includes(printed(row.label)), "missing " + row.label); assert.ok(text.includes(`${row.currency ?? "AUD"} ${row.amount}`), "missing " + row.amount);
+    assert.ok(text.includes(printed(row.label)), "missing " + row.label); assert.ok(text.includes(`${row.currency ?? "AUD"} ${fmtMoney(row.amount)}`), "missing " + fmtMoney(row.amount));
   }
   const flat = (value: string) => value.split(" ").filter(Boolean).join(" ");
-  assert.ok(flat(text).includes(`Total AUD ${group.total}`), "the draft total is the composed total");
+  assert.ok(flat(text).includes(`Total AUD ${fmtMoney(group.total)}`), "the draft total is the composed total");
   assert.ok(!text.includes("Subtotal (") && !text.includes("Total with tax"), "the measured-line totals are not printed as the quote's total");
   assert.ok(!text.includes("Approved estimate"), "a draft is not called approved");
   const sealed = issueQuote(lib, details("Q-DRAFT-TOTAL-SEALED"), null, now, makeId, seal()).issuedQuotes!.at(-1)!;
   assert.equal(sealed.seal!.composed.groups[0].total, group.total, "the sealed total is the draft total");
-  assert.ok(flat((await pdfText(await quoteDraftPdf(sealed))).join(" ")).includes(`Total AUD ${group.total}`), "the sealed PDF prints the same total");
+  assert.ok(flat((await pdfText(await quoteDraftPdf(sealed))).join(" ")).includes(`Total AUD ${fmtMoney(group.total)}`), "the sealed PDF prints the same total");
   // A currency with no reviewed conversion is printed as its own group with the note that says why, on a draft as on a sealed quote.
   const unconverted = library([["AUD", 100, "10"], ["USD", 20, "10"]]), toAud = composeEstimate(unconverted, "AUD");
   const draftText = flat((await pdfText(await quoteDraftPdf(buildQuoteDraft(unconverted, details("Q-DRAFT-USD"), null, now), toAud))).join(" "));

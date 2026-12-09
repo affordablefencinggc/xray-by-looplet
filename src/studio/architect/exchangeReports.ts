@@ -56,10 +56,10 @@ export function bcfReport(p: ArchitectProject, issues: readonly BcfIssue[]): Exc
       entry("comments", comments, plural(comments, "comment"), "author, date and text"),
       entry("viewpoints", viewpoints, plural(viewpoints, "viewpoint"), "a plan-view camera over the design and the selected parts"),
       entry("parts", refs.size, plural(refs.size, "IFC part reference"), "IFC GlobalIds, matching this design's IFC export"),
+      entry("snapshots", viewpoints, plural(viewpoints, "viewpoint snapshot picture"), "snapshot.png written beside each viewpoint"),
       entry("attachments", attachments, plural(attachments, "attached file"), "carried inside the package"),
     ]),
     lost: present([
-      entry("snapshots", viewpoints, plural(viewpoints, "viewpoint snapshot picture"), "no picture is written beside a viewpoint: the receiving application shows the camera and selection, not the screen you saw"),
       entry("stale-parts", stale, plural(stale, "referenced part") + " no longer in the design", "the stored GlobalId is still written, but an IFC file exported now does not hold that part, so the receiving application cannot match it"),
     ]),
   };

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ARCHITECT_BATCH_LIMIT } from './architectBridge.ts';
 import { WORKFLOWS, WORKFLOW_VERSION } from './workflowRouting.ts';
 import { BUILDING_CATALOG, buildingPartOnFloor, parseSourceBuilding, type SourceBuilding } from "../sourceBuilding.ts";
-import { DESIGNED_SCENE_ID, DESIGNED_SCENE_TITLE } from "../architect/designedScene.ts";
+import { DESIGNED_SCENE_ID, DESIGNED_SCENE_TITLE } from "../architect/designedSceneIdentity.ts";
 
 /** Model mode: the designed scene is not a catalog entry; it is read under this identity and is never a sample nor verified. */
 export const DESIGNED_SCENE_ENTRY = { id: DESIGNED_SCENE_ID, title: DESIGNED_SCENE_TITLE, sample: false, origin: "designed" } as const;

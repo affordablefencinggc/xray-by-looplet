@@ -1,6 +1,6 @@
 import type { ArchitectProject } from "./architect/model.ts";
-import { buildDesignedScene, sha256Hex } from "./architect/designedScene.ts";
 import { isDesignedBuildingCurrent, type DesignedBuildingScope } from "./designedBuildingScope.ts";
+import { sha256Hex } from "./sha256Hex.ts";
 import type { SourceBuilding } from "./sourceBuilding.ts";
 
 /**
@@ -48,6 +48,7 @@ export async function showDesignInViewer(ports: ShowDesignPorts): Promise<{ scen
   if (read.ready === false || read.blocked || read.error || !read.project) throw Error(read.error || SHOW_DESIGN_REFUSALS.recovery);
   if (read.pendingDraft) throw Error(SHOW_DESIGN_REFUSALS.pendingDraft);
   if (read.project.id !== state.job.id) throw Error(SHOW_DESIGN_REFUSALS.otherProject);
+  const { buildDesignedScene } = await import("./architect/designedScene.ts");
   const scene = buildDesignedScene(read.project);
   const before = ports.getState();
   if (!isDesignedBuildingCurrent(expectedScope, before.job.id, before.job.activeDocumentId, before.activePlanSha256)) throw Error(SHOW_DESIGN_REFUSALS.drawingChanged);

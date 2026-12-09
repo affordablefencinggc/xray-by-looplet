@@ -97,6 +97,24 @@ export function projectBounds(p: ArchitectProject) {
       }
     : { min: [0, 0] as Point, max: [9000, 6000] as Point };
 }
+export function isPointInsideBuilding(p: ArchitectProject, levelId: string, pt: Point): boolean {
+  if (rooms(p, levelId).some((r) => pointInPolygon(pt, r.ring))) return true;
+  return p.slabs.some(
+    (s) =>
+      s.levelId === levelId &&
+      s.slabType !== "pool" &&
+      s.slabType !== "paving" &&
+      s.slabType !== "timber-deck" &&
+      pointInPolygon(pt, s.points),
+  );
+}
+
+function columnShortLabel(name: string, index: number): string {
+  const m = /^Column\s+(\d+)$/i.exec(name.trim());
+  if (m) return `C${m[1]}`;
+  return name.trim() || `C${index + 1}`;
+}
+
 function drawPrimitives(p: ArchitectProject, levelId: string, view: View, noteScale: number): Primitive[] {
   const out: Primitive[] = [],
     level = p.levels.find((l) => l.id === levelId)!,
@@ -334,19 +352,26 @@ function drawPrimitives(p: ArchitectProject, levelId: string, view: View, noteSc
       line("dimension", midA, midB, st.id, 10);
       text(mul(add(midA, midB), 0.5), `${st.name} UP · ${metrics.riserCount}R/${metrics.goingMm}G`, 115, st.id);
     }
-    for (const col of (p.columns ?? []).filter((c) => c.levelId === levelId)) {
+    const levelColumns = (p.columns ?? []).filter((c) => c.levelId === levelId);
+    levelColumns.forEach((col, colIndex) => {
+      const hw = col.widthMm / 2, hd = col.depthMm / 2;
+      const haloRadius = Math.max(hw, hd) + 95;
+      out.push({ kind: "circle", id: col.id, center: col.center, radius: haloRadius, fill: "none", stroke: "#395b49", width: 10, dash: true, role: "drawn" });
       if (col.shape === "round") {
-        out.push({ kind: "circle", id: col.id, center: col.center, radius: col.widthMm / 2, fill: "#7a8591", stroke: "#2c353d", width: 10, role: "wall" });
+        out.push({ kind: "circle", id: col.id, center: col.center, radius: hw, fill: "#9aa5b1", stroke: "#26343d", width: 14, role: "wall" });
       } else {
-        const hw = col.widthMm / 2, hd = col.depthMm / 2;
         poly(
           [[[col.center[0] - hw, col.center[1] - hd], [col.center[0] + hw, col.center[1] - hd], [col.center[0] + hw, col.center[1] + hd], [col.center[0] - hw, col.center[1] + hd]]],
           col.id,
-          "#7a8591",
-          10,
+          "#9aa5b1",
+          14,
         );
       }
-    }
+      const crossHw = Math.max(hw, 65), crossHd = Math.max(hd, 65);
+      out.push({ kind: "line", id: col.id, points: [[col.center[0] - crossHw, col.center[1] - crossHd], [col.center[0] + crossHw, col.center[1] + crossHd]], stroke: "#1f2930", width: 12, role: "drawn" });
+      out.push({ kind: "line", id: col.id, points: [[col.center[0] + crossHw, col.center[1] - crossHd], [col.center[0] - crossHw, col.center[1] + crossHd]], stroke: "#1f2930", width: 12, role: "drawn" });
+      text(add(col.center, [0, -haloRadius - 120]), columnShortLabel(col.name, colIndex), 140, col.id);
+    });
     for (const bm of (p.beams ?? []).filter((b) => b.levelId === levelId)) {
       line("drawn", bm.a, bm.b, bm.id, 14, true);
       text(mul(add(bm.a, bm.b), 0.5), `${bm.name} (${bm.widthMm}×${bm.depthMm})`, 105, bm.id);
@@ -459,10 +484,24 @@ function drawPrimitives(p: ArchitectProject, levelId: string, view: View, noteSc
       });
       text(add(a, [0, 45]), g.label, 140, g.id);
     }
-    // CR-13 (Defect #29): Keep section line visually subtle so it never obscures wall edges or hijacks centre clicks
-    out.push({ kind: "line", points: [p.section.a, p.section.b], id: "section", width: 8, dash: true, stroke: "#8a949b", role: "section" });
-    text(add(p.section.a, [0, -180]), "A", 145, "section");
-    text(add(p.section.b, [0, -180]), "A", 145, "section");
+    // High-contrast section line with directional look arrows & A bubbles at both ends
+    out.push({ kind: "line", points: [p.section.a, p.section.b], id: "section", width: 14, dash: true, stroke: "#364449", role: "section" });
+    if (distance(p.section.a, p.section.b) >= 1) {
+      const secDir = unit(p.section.a, p.section.b);
+      const lookDir: Point = [secDir[1], -secDir[0]];
+      for (const endPt of [p.section.a, p.section.b]) {
+        const tip = add(endPt, mul(lookDir, 300));
+        out.push({ kind: "line", points: [endPt, tip], id: "section", width: 14, stroke: "#364449", role: "section" });
+        out.push({ kind: "line", points: [tip, add(tip, add(mul(lookDir, -110), mul(secDir, 80)))], id: "section", width: 14, stroke: "#364449", role: "section" });
+        out.push({ kind: "line", points: [tip, add(tip, add(mul(lookDir, -110), mul(secDir, -80)))], id: "section", width: 14, stroke: "#364449", role: "section" });
+        const bubbleAt = add(endPt, mul(lookDir, -200));
+        out.push({ kind: "circle", id: "section", center: bubbleAt, radius: 175, fill: "#fffefa", stroke: "#364449", width: 14, role: "section" });
+        text(add(bubbleAt, [0, 50]), "A", 165, "section");
+      }
+    } else {
+      text(add(p.section.a, [0, -180]), "A", 145, "section");
+      text(add(p.section.b, [0, -180]), "A", 145, "section");
+    }
     return out;
   }
   if (view === "section") {

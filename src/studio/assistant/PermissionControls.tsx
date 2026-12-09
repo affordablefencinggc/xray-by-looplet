@@ -1,12 +1,15 @@
-import { useEffect, useMemo, useRef } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef } from "react";
 import { Check, ShieldCheck, ShieldQuestion, Eye, X } from "lucide-react";
 import { PERMISSION_MODES, usePermissions, type PermissionMode } from "./permissions";
 import "./permissionControls.css";
 import { ProviderSwitch } from "./ProviderSwitch";
-import { ProposalPreviewFigure } from "./ProposalPreviewFigure";
 import { previewProposal } from "./proposalPreview";
 import { loadArchitect } from "../architect/persistence";
 import { useStudio } from "../store";
+
+const ProposalPreviewFigure = lazy(() =>
+  import("./ProposalPreviewFigure").then((mod) => ({ default: mod.ProposalPreviewFigure })),
+);
 
 const ICONS: Record<PermissionMode, (props: { size?: number }) => React.ReactNode> = { ask: ShieldQuestion, auto: ShieldCheck, readonly: Eye };
 
@@ -46,7 +49,11 @@ export function PermissionControls({ disabled = false, compact = false, projectC
           <strong id={`perm-${pending.id}`}>The assistant wants to: {pending.title}</strong>
           <span id={`perm-${pending.id}-summary`}>{pending.summary}</span>
         </div>
-        {preview && <ProposalPreviewFigure preview={preview} />}
+        {preview && (
+          <Suspense fallback={<p className="assistant-proposal-refusal">Loading change preview…</p>}>
+            <ProposalPreviewFigure preview={preview} />
+          </Suspense>
+        )}
         <div className="assistant-permission-card-actions">
           <button type="button" className="assistant-permission-allow" aria-label="Allow once" onClick={() => decide(pending.id, "once")}><Check size={14} />Allow once</button>
           <button type="button" className="assistant-permission-allow-chat" aria-label="Allow for this chat" onClick={() => decide(pending.id, "chat")}><ShieldCheck size={14} />Allow for this chat</button>

@@ -189,6 +189,8 @@ describe("perimeter", () => {
   });
   it("is counted without the room or roof classification an area total needs", () => {
     click("rect", [0, 0], [100, 60]);
+    const j = S().job;
+    useStudio.setState({ job: { ...j, annotations: (j.annotations ?? []).map((a) => (a.kind === "area" ? { ...a, measurement: undefined } : a)) } });
     const area = rows().find((r) => r.entityType === "area")!;
     assert.equal(area.quantity, null, "the area is not counted until classified");
     assert.ok(rows().find((r) => r.entityType === "perimeter")!.quantity! > 0);

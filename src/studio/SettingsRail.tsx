@@ -1,12 +1,15 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Expand, Minimize, X, UserRound } from "lucide-react";
 import { useStudio } from "./store";
 import { RAIL_WIDTHS_CHANGED_EVENT, DEFAULT_RAILS, RAIL_LAYOUT_KEY, readRailWidths } from "./railLayout";
 import { useCurrentUserState } from "../lib/auth/use-current-user";
 import { authEnabled, signOut } from "../lib/auth/client";
 import { getDiscipline, listDisciplines } from "../lib/disciplines";
-import { FramingSettingsSection } from "./FramingSettings";
 import { UnitChoice } from "./UnitChoice";
+
+const FramingSettingsSection = lazy(() =>
+  import("./FramingSettings").then((mod) => ({ default: mod.FramingSettingsSection })),
+);
 import { AboutBuildSection } from "./AboutBuildSection";
 import { AdminVerificationPanel } from "./AdminVerificationPanel";
 import { ROLE_PRESETS, loadRolePreset, saveRolePreset, type RolePreset } from "./rolePreset";
@@ -278,7 +281,11 @@ export function SettingsRail({
             </p>
           </>
         )}
-        {section === "Framing" && <FramingSettingsSection />}
+        {section === "Framing" && (
+          <Suspense fallback={<p role="status">Loading framing settings…</p>}>
+            <FramingSettingsSection />
+          </Suspense>
+        )}
         {section === "Discipline" && (
           <>
             <h3>Takeoff discipline</h3>

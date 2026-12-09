@@ -1,14 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { PlanBinary } from "./documentContract.ts";
 import { useStudio } from "./store";
 import { activePlanForCurrentProject, type ActivePlanScopeState } from "./activePlanScope";
 import { AdjustableTopRow } from "./AdjustableTopRow";
 import { DocumentPreview } from "./DocumentPreview";
-import { SourceModelViewer } from "./SourceModelViewer";
 import { WaitingStatus } from "./WaitingStatus";
 import { useReportBusy } from "./busyIndicator";
 import { lockedTraceScales, noModelStatusLine } from "./planTraceGate";
-import { generatePlanTrace, PlanTraceNeedsWallThickness, sourceBuildingToPresentationModel, type LivePlanTrace } from "./planTrace";
+import type { LivePlanTrace, PlanTraceNeedsWallThickness as PlanTraceNeedsWallThicknessError } from "./planTrace";
 import { WallThicknessForm } from "./WallThicknessForm";
 import { strokedWallsNote } from "./wallThickness";
 import { nextFloorName, offerText, sheetsToStack, stackedText, type PlanSheet } from "./planTraceFloors";
@@ -16,15 +15,31 @@ import { planTraceProgressText, planTraceRequestPage } from "./planTraceDiscover
 import { openingTagHighlight, openingTagRows } from "./openingTagReadoutModel";
 import { OpeningTagPlanLabels, OpeningTagReadout } from "./OpeningTagReadout";
 import { dimensionCheckNote, openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText, thinnedOutlineNote } from "./planTraceNotes";
-import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
-import { hasProjectFramingDefaults } from "./framingDefaults";
-import { useFramingDefaults } from "./framingDefaultsStore";
-import { frameTrace, FramingTooLarge, NothingFramed, type FramingOutcome } from "./traceFraming";
+import { pathData, type LiveWireframe } from "./liveWireframe";
+import type { FramingDefaults } from "./framingDefaults";
+import type { FramingOutcome } from "./traceFraming";
+import type { PresentationModel } from "./sourceModel";
 import { FramingOpeningsSummary } from "./FramingOpeningsSummary";
 import { planHighlightRect, type PlanHighlight } from "./planTraceHighlight";
 import "./liveWireframe.css";
 import { GLOSSARY } from "./glossary";
 import { projectNameLabel } from "./projectIdentity";
+
+const SourceModelViewer = lazy(() =>
+  import("./SourceModelViewer").then((mod) => ({ default: mod.SourceModelViewer })),
+);
+
+const FramingDefaultsSync = lazy(() =>
+  import("./framingDefaultsStore").then((mod) => ({
+    default: function FramingDefaultsSyncInner({ onChange }: { onChange: (value: FramingDefaults) => void }) {
+      const value = mod.useFramingDefaults();
+      useEffect(() => {
+        onChange(value);
+      }, [value, onChange]);
+      return null;
+    },
+  })),
+);
 
 type ViewMode = "model" | "outlines";
 
@@ -68,7 +83,7 @@ export function LiveWireframeViewer({
   const [traceError, setTraceError] = useState<string | null>(null);
   // A sheet that draws its walls as single lines carries no thickness. The tracer asks, the person answers once per drawing, and the answer is
   // sent with every later trace of that drawing; it is never defaulted and the drawn line weight is only offered as something to check.
-  const [thicknessAsk, setThicknessAsk] = useState<PlanTraceNeedsWallThickness | null>(null);
+  const [thicknessAsk, setThicknessAsk] = useState<PlanTraceNeedsWallThicknessError | null>(null);
   const [typedThickness, setTypedThickness] = useState<{ sha256: string; mm: number } | null>(null);
   const wallThicknessMm = typedThickness && typedThickness.sha256 === source.sha256 ? typedThickness.mm : undefined;
   // The thickness the model on screen was built with: the note must describe that model, not a figure typed a moment ago for the next trace.
@@ -85,8 +100,9 @@ export function LiveWireframeViewer({
   const [planHighlight, setPlanHighlight] = useState<PlanHighlight | null>(null);
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("model");
-  const framingDefaults = useFramingDefaults();
+  const [framingDefaults, setFramingDefaults] = useState<FramingDefaults | null>(null);
   const [framingOutcome, setFramingOutcome] = useState<FramingOutcome | null>(null);
+  const [framedPresentationModel, setFramedPresentationModel] = useState<PresentationModel | null>(null);
   const [framingRunning, setFramingRunning] = useState(false);
   useReportBusy("plan-trace", running);
   useReportBusy("plan-framing", framingRunning);
@@ -155,7 +171,10 @@ export function LiveWireframeViewer({
     const timer = setTimeout(() => {
       void (async () => {
         let currentTrace: LivePlanTrace;
+        let PlanTraceNeedsWallThickness: typeof PlanTraceNeedsWallThicknessError | undefined;
         try {
+          const { generatePlanTrace, PlanTraceNeedsWallThickness: NeedsThickness } = await import("./planTrace");
+          PlanTraceNeedsWallThickness = NeedsThickness;
           currentTrace =
             cached ??
             (await generatePlanTrace(
@@ -196,6 +215,7 @@ export function LiveWireframeViewer({
             current.setSheet(currentTrace.selection.page - 1);
           setPhase("outlines");
           try {
+            const { generateLiveWireframe } = await import("./liveWireframe");
             const outlines = await generateLiveWireframe(
               source,
               currentTrace.selection.page,
@@ -209,6 +229,9 @@ export function LiveWireframeViewer({
               setOutlineError(cause instanceof Error ? cause.message : String(cause));
           }
         } catch (cause) {
+          if (!PlanTraceNeedsWallThickness) {
+            PlanTraceNeedsWallThickness = (await import("./planTrace")).PlanTraceNeedsWallThickness;
+          }
           if (floors && !controller.signal.aborted && liveWireframeSourceIsCurrent(useStudio.getState(), source, jobId)) {
             // A refused stacking leaves the one-sheet model as it was, with the reason beside it.
             setStackError(cause instanceof Error ? cause.message : String(cause));
@@ -223,6 +246,7 @@ export function LiveWireframeViewer({
             setViewMode("outlines");
             setPhase("outlines");
             try {
+              const { generateLiveWireframe } = await import("./liveWireframe");
               const outlines = await generateLiveWireframe(source, page, controller.signal);
               const after = useStudio.getState();
               if (!controller.signal.aborted && liveWireframeSourceIsCurrent(after, source, jobId))
@@ -250,8 +274,9 @@ export function LiveWireframeViewer({
   // trace. Rebuild it whenever that trace or its saved rules change so a stale
   // single-plate model can never survive regeneration or settings changes.
   useEffect(() => {
-    if (!sourceIsCurrent || !trace) {
+    if (!sourceIsCurrent || !trace || !framingDefaults) {
       setFramingOutcome(null);
+      setFramedPresentationModel(null);
       setFramingError(null);
       setFramingFinal(null);
       setFramingRunning(false);
@@ -259,50 +284,61 @@ export function LiveWireframeViewer({
       return;
     }
     let active = true;
-    const hasProjectOverride = hasProjectFramingDefaults(jobId);
     const defaultsKey = JSON.stringify(framingDefaults);
-    const key = `${trace.scene.source.sha256}:${trace.selection.page}:${defaultsKey}:${hasProjectOverride ? "override" : "schedule"}:${framingAttempt}`;
     setFramingOutcome(null);
+    setFramedPresentationModel(null);
     setFramingError(null);
     setFramingFinal(null);
     setFramingRunning(true);
     setShowFraming(true);
-    let pending = pendingFraming.current.get(key);
-    if (!pending) {
-      pending = frameTrace(trace.scene, framingDefaults, undefined, { respectWallSchedule: !hasProjectOverride });
-      pendingFraming.current.set(key, pending);
-    }
-    void pending
-      .then((outcome) => {
+    void (async () => {
+      const [{ hasProjectFramingDefaults }, { frameTrace, FramingTooLarge, NothingFramed }, { sourceBuildingToPresentationModel }] =
+        await Promise.all([
+          import("./framingDefaults"),
+          import("./traceFraming"),
+          import("./planTrace"),
+        ]);
+      if (!active) return;
+      const hasProjectOverride = hasProjectFramingDefaults(jobId);
+      const key = `${trace.scene.source.sha256}:${trace.selection.page}:${defaultsKey}:${hasProjectOverride ? "override" : "schedule"}:${framingAttempt}`;
+      let pending = pendingFraming.current.get(key);
+      if (!pending) {
+        pending = frameTrace(trace.scene, framingDefaults, undefined, { respectWallSchedule: !hasProjectOverride });
+        pendingFraming.current.set(key, pending);
+      }
+      try {
+        const outcome = await pending;
         if (!active) return;
         if (outcome.framed.scene.source.sha256 !== trace.scene.source.sha256) {
           throw new Error("The generated framing belongs to a different source drawing and was discarded.");
         }
+        let presentation: PresentationModel | null = null;
+        try {
+          presentation = sourceBuildingToPresentationModel(outcome.framed.scene);
+        } catch {
+          presentation = null;
+        }
         setFramingOutcome(outcome);
-      })
-      .catch((cause) => {
+        setFramedPresentationModel(presentation);
+      } catch (cause) {
         if (active) {
           setFramingFinal(cause instanceof FramingTooLarge ? "too-large" : cause instanceof NothingFramed ? "nothing" : null);
           setFramingError(cause instanceof Error ? cause.message : String(cause));
         }
-      })
-      .finally(() => {
+      } finally {
         if (active) setFramingRunning(false);
         if (pendingFraming.current.get(key) === pending) pendingFraming.current.delete(key);
-      });
+      }
+    })();
     return () => { active = false; };
   }, [trace, framingDefaults, framingAttempt, sourceIsCurrent, jobId]);
 
   const displayedModel = useMemo(() => {
-    if (trace && showFraming && framingOutcome) {
-      try {
-        return sourceBuildingToPresentationModel(framingOutcome.framed.scene);
-      } catch {
-        return trace.model;
-      }
+    if (trace && showFraming && framedPresentationModel) {
+      return framedPresentationModel;
     }
     return trace?.model ?? null;
-  }, [trace, showFraming, framingOutcome]);
+  }, [trace, showFraming, framedPresentationModel]);
 
   const drawingPage = drawing?.pages[0];
   const paths = useMemo(
@@ -504,6 +540,9 @@ export function LiveWireframeViewer({
       data-document-id={source.documentId}
       data-page={tracedPage ?? page}
     >
+      <Suspense fallback={null}>
+        <FramingDefaultsSync onChange={setFramingDefaults} />
+      </Suspense>
       <AdjustableTopRow id="live-wireframe" label="Automatic plan model controls" minHeight={88}>
         <div className="live-wireframe-heading">
           <div>
@@ -643,20 +682,22 @@ export function LiveWireframeViewer({
 
       {viewMode === "model" && trace && (
         <div className="live-wireframe-model">
-          <SourceModelViewer
-            mode={framingOutcome && showFraming ? "framing" : "plan-trace"}
-            model={displayedModel}
-            planName={source.name}
-            modelRevision={`${trace.selection.page}:${framingOutcome?.framed.parts ?? 0}:${showFraming ? "framed" : "trace"}`}
-            message={modelMessage}
-            onShowOnPlan={(target) => { setPlanHighlight(target); setViewMode("outlines"); }}
-            initialSelectedId={pickedId}
-            onSelectedChange={setPickedId}
-            measurementCalibration={trace.scene.summary.calibration
-              ? { ...trace.scene.summary.calibration, dimensionCheck: trace.scene.summary.dimensionCheck }
-              : null}
-            recordBinding={{ projectId: jobId, documentId: source.documentId, sourceSha256: source.sha256 }}
-          />
+          <Suspense fallback={<div className="live-wireframe-status" role="status">Loading 3D viewer…</div>}>
+            <SourceModelViewer
+              mode={framingOutcome && showFraming ? "framing" : "plan-trace"}
+              model={displayedModel}
+              planName={source.name}
+              modelRevision={`${trace.selection.page}:${framingOutcome?.framed.parts ?? 0}:${showFraming ? "framed" : "trace"}`}
+              message={modelMessage}
+              onShowOnPlan={(target) => { setPlanHighlight(target); setViewMode("outlines"); }}
+              initialSelectedId={pickedId}
+              onSelectedChange={setPickedId}
+              measurementCalibration={trace.scene.summary.calibration
+                ? { ...trace.scene.summary.calibration, dimensionCheck: trace.scene.summary.dimensionCheck }
+                : null}
+              recordBinding={{ projectId: jobId, documentId: source.documentId, sourceSha256: source.sha256 }}
+            />
+          </Suspense>
           {statusLine}
           {framingInfo}
           {framingProgress}

@@ -2,6 +2,15 @@ import { useEffect, useState } from "react";
 import "./informationRequirements.css";
 import type { ArchitectProject } from "./architect/model";
 import { evaluate, readSelection, RULE_SETS, ruleSetLabel, writeSelection, type RuleSet } from "./architect/informationRequirements";
+import {
+  isAuStateOrNz,
+  NCC_JURISDICTION_OPTIONS,
+  normalizeReferenceDateIso,
+  readProjectNccSelection,
+  resolveNccEdition,
+  writeProjectNccSelection,
+  type AuStateOrNz,
+} from "./engineering/nccByState";
 
 const key = (r: RuleSet) => r.id + "@" + r.version;
 
@@ -14,8 +23,16 @@ export function InformationRequirementsPanel({ projectId, design }: { projectId:
   const read = () => (typeof localStorage === "undefined" ? null : readSelection(localStorage, projectId));
   const [selected, setSelected] = useState<RuleSet | null>(read);
   const [unsaved, setUnsaved] = useState(false);
-  const [jurisdiction, setJurisdiction] = useState<"AU" | "NZ">("AU");
-  useEffect(() => { setSelected(read()); setUnsaved(false); }, [projectId]);
+  const [jurisdiction, setJurisdiction] = useState<AuStateOrNz>(() => readProjectNccSelection(projectId).jurisdiction);
+  const [referenceDateIso, setReferenceDateIso] = useState<string>(() => readProjectNccSelection(projectId).referenceDateIso);
+  useEffect(() => {
+    setSelected(read());
+    setUnsaved(false);
+    const saved = readProjectNccSelection(projectId);
+    setJurisdiction(saved.jurisdiction);
+    setReferenceDateIso(saved.referenceDateIso);
+  }, [projectId]);
+  const ncc = resolveNccEdition(jurisdiction, referenceDateIso);
   const choose = (value: string) => {
     const next = RULE_SETS.find((r) => key(r) === value) ?? null;
     setUnsaved(!writeSelection(localStorage, projectId, next));
@@ -34,20 +51,42 @@ export function InformationRequirementsPanel({ projectId, design }: { projectId:
         </select>
       </label>
       <label style={{ marginTop: "0.5rem" }}>
-        Jurisdiction reference
+        State / jurisdiction
         <select
           aria-label="Information requirements jurisdiction reference"
           value={jurisdiction}
-          onChange={(e) => setJurisdiction(e.target.value === "NZ" ? "NZ" : "AU")}
+          onChange={(e) => {
+            if (isAuStateOrNz(e.target.value)) {
+              const next = e.target.value;
+              setJurisdiction(next);
+              writeProjectNccSelection(projectId, { jurisdiction: next, referenceDateIso });
+            }
+          }}
         >
-          <option value="AU">Australia (NCC 2022 / AS ISO 19650)</option>
-          <option value="NZ">New Zealand (NZBC / NZS / BCA)</option>
+          {NCC_JURISDICTION_OPTIONS.map((opt) => (
+            <option key={opt.code} value={opt.code}>{opt.label}</option>
+          ))}
         </select>
       </label>
-      <p className="information-requirements-source" data-ir-jurisdiction-aid={jurisdiction}>
-        {jurisdiction === "AU"
-          ? "Reference aid only (Australia) — built-in rule sets do not verify statutory compliance or replace project BIM protocols: NCC 2022 Vol 1 & Vol 2 (Amendment 1 May 2025 & Amendment 2, Australia), AS 1428.1:2021 (Australia), AS ISO 19650.1/.2:2019 (Australia). Authority pathway: Local Council / Registered Building Surveyor / Private Certifier."
-          : "Reference aid only (New Zealand) — built-in rule sets do not verify statutory compliance or replace project BIM protocols: NZBC Clauses D1, E2/AS1 (4th Edition July 2025), G4, G7 & H1 (New Zealand), NZS 4121:2001 (New Zealand), NZS 4223 (New Zealand). Authority pathway (New Zealand): Territorial Authority / Building Consent Authority (BCA) Building Consent & LBP Design AoP record."}
+      <label style={{ marginTop: "0.5rem" }}>
+        Project / approval date
+        <input
+          type="date"
+          aria-label="Information requirements code reference date"
+          value={referenceDateIso}
+          onChange={(e) => {
+            const nextDate = normalizeReferenceDateIso(e.target.value);
+            setReferenceDateIso(nextDate);
+            writeProjectNccSelection(projectId, { jurisdiction, referenceDateIso: nextDate });
+          }}
+        />
+      </label>
+      <p className="information-requirements-source" data-ir-jurisdiction-aid={jurisdiction} data-ir-ncc-edition={ncc.codeLabel}>
+        {ncc.referenceAidSummary}{" "}
+        {jurisdiction === "NZ"
+          ? "BIM & accessibility reference in New Zealand: NZS 4121:2001 (New Zealand) & NZS 4223 (New Zealand)."
+          : `BIM & accessibility reference in ${ncc.jurisdictionName}: AS 1428.1:2021 (Australia) & AS ISO 19650.1/.2:2019 (Australia).`}{" "}
+        {ncc.sourceNote}
       </p>
       {unsaved && <p role="alert">This browser did not save the choice, so it applies only until the page is reloaded.</p>}
       {!selected && <p>Choose the rule set this project must meet to check that the saved design carries every property it requires.</p>}

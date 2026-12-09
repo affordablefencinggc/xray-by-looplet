@@ -29,7 +29,14 @@ test("fitting does not touch the saved values: reading them back gives what was 
 
 test("the workspace draws with the fitted widths and persists the saved ones", () => {
   const source = readFileSync(new URL("./WorkspaceRails.tsx", import.meta.url), "utf8");
+  assert.equal(DEFAULT_RAILS.right, 400);
   assert.match(source, /const fitted = fitRails\(widths, viewportWidth\);/);
   assert.match(source, /"--left-menu-track": leftCollapsed \? "0px" : `\$\{fitted\.left\}px`/);
   assert.match(source, /localStorage\.setItem\(RAIL_LAYOUT_KEY, JSON\.stringify\(widths\)\)/);
+  assert.doesNotMatch(source, /addEventListener\(["']scroll["']/);
+  assert.doesNotMatch(source, /invalidateScope\s*=/);
+  const railCss = readFileSync(new URL("./assistantRail.css", import.meta.url), "utf8");
+  assert.doesNotMatch(railCss, /\.arch-inspector\s*\{[\s\S]*?visibility:\s*hidden/);
+  assert.doesNotMatch(railCss, /\.measure-inspector[\s\S]*?visibility:\s*hidden/);
+  assert.doesNotMatch(railCss, /\.building-inspector[\s\S]*?visibility:\s*hidden/);
 });

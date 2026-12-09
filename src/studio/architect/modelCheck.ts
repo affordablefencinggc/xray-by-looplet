@@ -14,7 +14,8 @@ import { area, intersection, pointInPolygon, validateProject, wallThickness, typ
  */
 export type ModelIssueCode =
   | "duplicate-wall" | "overlapping-walls" | "open-room" | "room-not-enclosed" | "room-tag-in-wall"
-  | "overlapping-slabs" | "overlapping-roofs" | "room-no-floor" | "wall-no-material" | "overlapping-wall-solids";
+  | "overlapping-slabs" | "overlapping-roofs" | "room-no-floor" | "wall-no-material" | "overlapping-wall-solids"
+  | "no-slab" | "no-roof" | "door-width-limit" | "room-no-door" | "external-wall-no-openings";
 export type ModelIssue = { code: ModelIssueCode; elements: string[]; message: string; numbers?: Record<string, number> };
 
 const TOL = 1; // mm
@@ -51,7 +52,7 @@ const ring = (points: Point[]): Point[] => points.length && (points[0][0] !== po
 const footprint = (points: Point[]) => [[ring(points)]];
 const name = (w: { name: string }) => `"${w.name}"`;
 
-export function checkModel(project: ArchitectProject): ModelIssue[] {
+export function checkModel(project: ArchitectProject, options: { includeAdvisories?: boolean } = {}): ModelIssue[] {
   const issues: ModelIssue[] = [];
   const levelName = new Map(project.levels.map(l => [l.id, l.name]));
   const levelElevation = new Map(project.levels.map(l => [l.id, l.elevation]));
@@ -202,6 +203,159 @@ export function checkModel(project: ArchitectProject): ModelIssue[] {
   // A wall with nothing but void layers produces no area, volume or cost.
   for (const w of walls) if (!demolished(w) && w.layers.length && w.layers.every(l => l.kind === "void"))
     issues.push({ code: "wall-no-material", elements: [w.id], message: `Wall ${name(w)} on level ${levelOf(w.levelId)} has only void layers (cavity), so it has no material: no area, volume or cost is counted for it. Give it a solid or assembly layer, or delete it.` });
+  if (options.includeAdvisories) {
+    issues.push(...checkDesignCompleteness(project));
+  }
+  return issues;
+}
+
+const SINGLE_HINGED_DOOR_MAX_MM = 1200;
+const DOOR_MIN_WIDTH_MM = 600;
+
+/**
+ * #100 design completeness & advisory checks:
+ * (a) missing slab or roof when walls exist,
+ * (b) door leaf width limits (> 1,200 mm single hinged or < 600 mm),
+ * (c) enclosed rooms without a door or cased opening, and
+ * (d) external perimeter walls without any door or window openings.
+ * Geometry and completeness checks only — not a building-code verification claim.
+ */
+export function checkDesignCompleteness(project: ArchitectProject): ModelIssue[] {
+  const issues: ModelIssue[] = [];
+  const levelName = new Map(project.levels.map(l => [l.id, l.name]));
+  const levelOf = (id: string) => levelName.get(id) ?? id;
+  const liveWalls = project.walls.filter(w => !demolished(w) && lengthOf(w) >= 1);
+  const liveSlabs = project.slabs.filter(s => !demolished(s));
+  const liveRoofs = project.roofs.filter(r => !demolished(r));
+  const liveOpenings = project.openings.filter(o => !demolished(o));
+
+  // (a) No slab or roof in the design
+  if (liveWalls.length > 0 && liveSlabs.length === 0) {
+    issues.push({
+      code: "no-slab",
+      elements: [],
+      message: "The design has walls but no floor slab. Add a floor slab so floor areas and slab quantities are included.",
+    });
+  }
+  if (liveWalls.length > 0 && liveRoofs.length === 0) {
+    issues.push({
+      code: "no-roof",
+      elements: [],
+      message: "The design has walls but no roof. Add a roof if roof framing, covering, or eaves are part of this project.",
+    });
+  }
+
+  // (b) Door leaf width limits (> 1,200 mm single hinged or < 600 mm)
+  for (const opening of liveOpenings) {
+    if (opening.kind !== "door") continue;
+    const type = opening.openingType ?? "hinged";
+    if (type === "hinged" && opening.width > SINGLE_HINGED_DOOR_MAX_MM) {
+      issues.push({
+        code: "door-width-limit",
+        elements: [opening.id],
+        numbers: { widthMm: r4(opening.width), maxLeafMm: SINGLE_HINGED_DOOR_MAX_MM },
+        message: `Door "${opening.tag}" is a single hinged door ${Math.round(opening.width)} mm wide (exceeds ${SINGLE_HINGED_DOOR_MAX_MM} mm single-leaf limit). Use a double, sliding, stacker, or bifold door for wider openings.`,
+      });
+    } else if (opening.width < DOOR_MIN_WIDTH_MM) {
+      issues.push({
+        code: "door-width-limit",
+        elements: [opening.id],
+        numbers: { widthMm: r4(opening.width), minWidthMm: DOOR_MIN_WIDTH_MM },
+        message: `Door "${opening.tag}" is ${Math.round(opening.width)} mm wide (below ${DOOR_MIN_WIDTH_MM} mm clear width). Widen the door or verify intended use.`,
+      });
+    }
+  }
+
+  const wallsById = new Map(liveWalls.map(w => [w.id, w]));
+  const spacesByLevel = new Map<string, Point[][]>();
+  const getSpaces = (levelId: string): Point[][] => {
+    if (!spacesByLevel.has(levelId)) {
+      try {
+        spacesByLevel.set(
+          levelId,
+          rooms({ ...project, walls: liveWalls.filter(w => w.levelId === levelId) }, levelId).map(r => r.ring),
+        );
+      } catch {
+        spacesByLevel.set(levelId, []);
+      }
+    }
+    return spacesByLevel.get(levelId)!;
+  };
+
+  // Helper: two perpendicular probe points on either side of a wall point at clearance inside adjacent rooms
+  const sideProbes = (wall: Wall, tFraction: number, clearanceMm: number): [Point, Point] | null => {
+    const len = lengthOf(wall);
+    if (len < 1) return null;
+    const ux = (wall.b[0] - wall.a[0]) / len;
+    const uy = (wall.b[1] - wall.a[1]) / len;
+    const nx = -uy;
+    const ny = ux;
+    const cx = wall.a[0] + (wall.b[0] - wall.a[0]) * tFraction;
+    const cy = wall.a[1] + (wall.b[1] - wall.a[1]) * tFraction;
+    const offset = wallThickness(wall) / 2 + clearanceMm;
+    return [
+      [cx + nx * offset, cy + ny * offset],
+      [cx - nx * offset, cy - ny * offset],
+    ];
+  };
+
+  // (c) Rooms without a door
+  for (const tag of project.roomTags) {
+    const spaces = getSpaces(tag.levelId);
+    const roomRing = spaces.find(poly => pointInPolygon(tag.point, poly));
+    if (!roomRing) continue;
+    const hasDoor = liveOpenings.some(opening => {
+      if (opening.kind !== "door") return false;
+      const host = wallsById.get(opening.wallId);
+      if (!host || host.levelId !== tag.levelId) return false;
+      const len = lengthOf(host);
+      if (len < 1) return false;
+      const t = Math.max(0, Math.min(1, opening.offset / len));
+      for (const clearance of [80, 180]) {
+        const probes = sideProbes(host, t, clearance);
+        if (probes && (pointInPolygon(probes[0], roomRing) || pointInPolygon(probes[1], roomRing))) {
+          return true;
+        }
+      }
+      return false;
+    });
+    if (!hasDoor) {
+      issues.push({
+        code: "room-no-door",
+        elements: [tag.id],
+        message: `Room "${tag.name}" on level ${levelOf(tag.levelId)} has no door or cased opening on its enclosing walls. Add an access door or verify layout.`,
+      });
+    }
+  }
+
+  // (d) External walls without openings
+  for (const wall of liveWalls) {
+    if (lengthOf(wall) < 1000) continue;
+    const spaces = getSpaces(wall.levelId);
+    if (!spaces.length) continue;
+    let exteriorSample = false;
+    let internalSample = false;
+    for (const frac of [0.25, 0.5, 0.75]) {
+      const probes = sideProbes(wall, frac, 150);
+      if (!probes) continue;
+      const inA = spaces.some(poly => pointInPolygon(probes[0], poly));
+      const inB = spaces.some(poly => pointInPolygon(probes[1], poly));
+      if (inA && inB) internalSample = true;
+      else if (inA || inB) exteriorSample = true;
+    }
+    if (exteriorSample && !internalSample) {
+      const hasOpening = liveOpenings.some(o => o.wallId === wall.id);
+      if (!hasOpening) {
+        issues.push({
+          code: "external-wall-no-openings",
+          elements: [wall.id],
+          numbers: { lengthMm: Math.round(lengthOf(wall)) },
+          message: `External wall ${name(wall)} on level ${levelOf(wall.levelId)} (${Math.round(lengthOf(wall))} mm) has no doors or windows. Verify whether openings are intended.`,
+        });
+      }
+    }
+  }
+
   return issues;
 }
 

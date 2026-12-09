@@ -221,7 +221,7 @@ test("E-15 items: the sealed quote PDF prints each preliminary item, indented un
   const quote = issueQuote(itemized(), details, null, new Date("2027-01-05T10:00:00.000Z"), makeId,
     { approvedBy: "QA approver", basis: "Synthetic", exclusions: ["None"], revisionLabel: "Rev A", targetCurrency: "AUD" }).issuedQuotes![0];
   const text = (await pdfTexts(await quoteDraftPdf(quote))).join(" ").replace(/\s+/g, " ");
-  for (const wanted of ["of which: Site establishment (fixed) AUD 500.00", "of which: Site supervision (1200.00 per week x 2.5 weeks) AUD 3000.00",
+  for (const wanted of ["of which: Site establishment (fixed) AUD 500.00", "of which: Site supervision (1200.00 per week x 2.5 weeks) AUD 3,000.00",
     "of which: Scaffolding allowance (3.33% of measured AUD 1040.00) AUD 34.64", "of which: Crane hire (fixed; USD, before conversion) USD 100.00"])
     assert.ok(text.includes(wanted), `missing "${wanted}"`);
 });

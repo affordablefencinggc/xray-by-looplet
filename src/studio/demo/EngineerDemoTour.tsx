@@ -66,19 +66,19 @@ export const PROJECT_DEMO_TOURS: readonly ProjectDemoTour[] = [
   {
     id: "crown-wharf",
     group: "Flagship 3D Models",
-    name: "Crown Wharf A4 Tower (28 Storeys)",
-    badge: "2,180 ARUP Meshes",
+    name: "Illustrative 28F Tower Demo (Synthetic Sample)",
+    badge: "DEMO ONLY · 2,180 Synthetic Meshes",
     steps: [
       {
-        title: "28-Storey Source-Linked Structural Review Model",
-        whatYouSee: "Real 28-storey residential/commercial tower reconstructed from 36 pages of ARUP structural drawings (2,180 individual clickable Three.js meshes).",
-        howItWorks: "Unlike static BIM viewers, every slab, column, shear wall, and balcony links directly back to its SHA-256 verified drawing page and coordinate region.",
+        title: "28-Storey Illustrative Tower Demo (Synthetic Sample)",
+        whatYouSee: "DEMO ONLY — Synthetic sample, not for construction or customer output. 28-storey demonstration tower reconstructed from 36 pages of synthetic structural drawings (2,180 clickable Three.js meshes), excluded from customer deliverables.",
+        howItWorks: "Every slab, column, shear wall, and balcony links back to its SHA-256 verified sample drawing page and coordinate region for demonstration review.",
         action: { type: "navigate-building", buildingId: "crown-wharf", jurisdiction: "AU" },
       },
       {
-        title: "Click Any Element -> Instant ARUP Sheet Evidence",
-        whatYouSee: "Selecting a slab/balcony highlights it in 3D and opens the exact ARUP drawing sheet in the right inspector with a bounding region box and source notes.",
-        howItWorks: "Engineers can verify geometry against the original structural PDF sheet without hunting across 36 separate pages.",
+        title: "Click Any Element -> Instant Synthetic Sheet Evidence",
+        whatYouSee: "Selecting a slab or balcony highlights it in 3D and opens the synthetic structural drawing sheet in the right inspector with a bounding region box and demo notes.",
+        howItWorks: "Engineers can inspect how geometry links back to source PDF sheets without hunting across 36 pages (DEMO ONLY — excluded from customer outputs).",
         action: { type: "building-control", wireframe: false, cutaway: false, selectCategory: "slab", scrollTo: "stage" },
       },
       {
@@ -88,9 +88,9 @@ export const PROJECT_DEMO_TOURS: readonly ProjectDemoTour[] = [
         action: { type: "building-control", wireframe: true, cutaway: false },
       },
       {
-        title: "Exact 3D Mesh Quantity Takeoff + AU/NZ Standards Check",
-        whatYouSee: "In the right inspector, X-Ray computes closed-mesh concrete volumes (m³), soffit formwork (m²), estimated rebar (t), and live AU/NZ high-rise statutory checks straight from the 2,180 meshes.",
-        howItWorks: "Click 'All Takeoffs' at any time to export the full multi-discipline engineering CSV schedule.",
+        title: "Demo Mesh Quantity Takeoff + AU/NZ Standards Check",
+        whatYouSee: "In the right inspector, X-Ray computes closed-mesh concrete volumes (m³), soffit formwork (m²), estimated rebar (t), and AU/NZ reference checks from the 2,180 demo meshes (DEMO ONLY — not for construction or customer output).",
+        howItWorks: "Click 'All Takeoffs' at any time to inspect the demonstration engineering CSV schedule.",
         action: { type: "building-control", wireframe: false, jurisdiction: "AU", scrollTo: "takeoff" },
       },
     ],
@@ -121,7 +121,7 @@ export const PROJECT_DEMO_TOURS: readonly ProjectDemoTour[] = [
       },
       {
         title: "Master Multi-Discipline Takeoff Pack (CSV & Print Ready)",
-        whatYouSee: "Opens the consolidated Engineer Takeoff & Calculations Pack covering High-Rise, Electrical, Crown Wharf, Structural, Civil, Roofing, Fire, Plumbing, HVAC, CAM, and FM.",
+        whatYouSee: "Opens the consolidated Engineer Takeoff & Calculations Pack covering High-Rise, Electrical, Illustrative 28F Tower Demo, Structural, Civil, Roofing, Fire, Plumbing, HVAC, CAM, and FM (DEMO ONLY — excluded from customer outputs).",
         howItWorks: "Switch AU/NZ standards and click Export CSV or Print/PDF to share directly with engineers or quantity surveyors.",
         action: { type: "open-takeoff-pack", jurisdiction: "AU" },
       },
@@ -200,9 +200,9 @@ export const PROJECT_DEMO_TOURS: readonly ProjectDemoTour[] = [
     badge: "AS 4100 / NZS 3404",
     steps: [
       {
-        title: "3D Portal Frame with Live 2nd-Order P-Delta Solver",
-        whatYouSee: "310UB40.4 portal frame showing amplified lateral sway (δ₂), 2nd-order bending moment (M₂), Euler critical load (Pcr), and amplification ratio (B₂).",
-        howItWorks: "Closed-form Euler-Bernoulli solver updates the 3D deflected shape, synchronized SFD/BMD SVG diagrams, and steel tonnage takeoff at 60 fps.",
+        title: "3D Portal Frame Demo with Live 2nd-Order P-Delta Solver",
+        whatYouSee: "DEMO ONLY — Synthetic sample, not for construction or customer output. 310UB40.4 (Ix strong axis, E = 200 GPa) cantilever column demo showing amplified lateral sway (δ₂), 2nd-order bending moment (M₂), Euler critical load (Pcr), and amplification ratio (B₂).",
+        howItWorks: "Closed-form Euler-Bernoulli solver updates the 3D deflected shape, synchronized SFD/BMD SVG diagrams, and steel tonnage takeoff at 60 fps (reference aid only).",
         action: { type: "navigate-discipline", discipline: "structural", jurisdiction: "AU" },
       },
       {

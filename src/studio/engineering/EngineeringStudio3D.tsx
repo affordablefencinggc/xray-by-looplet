@@ -17,7 +17,17 @@ import {
   generatePyramidHipRoof,
   generateStandardHipRoof,
 } from "../industries/roofing/roofGeometry";
-import { solveCantileverFrameAnalysis } from "../industries/structural/frameAnalysis";
+import {
+  AS_NZS_3679_1_SECTIONS,
+  DEFAULT_STRUCTURAL_SECTION_ID,
+  STEEL_BENDING_AXIS_LABEL,
+  STEEL_MODULUS_GPA,
+  STEEL_SECTION_DISCLAIMER,
+  STEEL_SECTION_STANDARD,
+  getStructuralSection,
+  solveCantileverFrameAnalysis,
+  type StructuralSectionId,
+} from "../industries/structural/frameAnalysis";
 import { FrameDiagrams } from "../industries/structural/FrameDiagrams";
 import {
   buildConstrainedTinSurface,
@@ -220,9 +230,13 @@ function parseAsciiLidarPoints(raw: string): LidarPointReturn[] {
 }
 
 const FLAGSHIP_BUILDINGS: ReadonlyArray<{ id: string; label: string; meta: string }> = [
-  { id: "crown-wharf", label: "Crown Wharf A4 Tower", meta: "28 Storeys · 2,188 ARUP meshes" },
-  { id: "caroline", label: "Caroline's Farmhouse", meta: "2 Storeys · Wireframe + A2.1" },
-  { id: "ruffles", label: "Ruffles Sample Residence", meta: "AU House · Solar + 24 PDF sheets" },
+  {
+    id: "crown-wharf",
+    label: "Illustrative 28F Tower Demo (Synthetic Sample)",
+    meta: "DEMO ONLY · 28 Storeys · 2,188 synthetic meshes · excluded from customer output",
+  },
+  { id: "caroline", label: "Caroline's Farmhouse", meta: "2 Storeys · Wireframe + A2.1 (Demo)" },
+  { id: "ruffles", label: "Ruffles Sample Residence", meta: "AU House · Solar + 24 PDF sheets (Demo)" },
 ];
 
 function StageSplitDivider({
@@ -448,21 +462,34 @@ export function EngineeringStudio3D({
   const [structH, setStructH] = useState(14);
   const [structP, setStructP] = useState(180);
   const [structL, setStructL] = useState(3.6);
-  const [structEI, setStructEI] = useState(10000);
+  const [structSectionId, setStructSectionId] = useState<StructuralSectionId | "custom">(DEFAULT_STRUCTURAL_SECTION_ID);
+  const [structCustomEI, setStructCustomEI] = useState(17280);
+  const selectedStructSection = useMemo(
+    () => (structSectionId === "custom" ? null : getStructuralSection(structSectionId)),
+    [structSectionId],
+  );
+  const structEI = selectedStructSection ? selectedStructSection.eiKnM2 : structCustomEI;
+  const structMassPerM = selectedStructSection ? selectedStructSection.massKgPerM : 40.4;
+  const structSectionLabel = selectedStructSection
+    ? selectedStructSection.designation
+    : `Custom EI (${structCustomEI.toLocaleString()} kN·m²)`;
 
   const frameResult = useMemo(
     () =>
       solveCantileverFrameAnalysis({
-        memberId: "COL-310UB40",
+        memberId: selectedStructSection ? `COL-${selectedStructSection.designation}` : "COL-CUSTOM",
+        sectionId: structSectionId,
         lateralLoadKn: structH,
         axialLoadKn: structP,
         heightM: structL,
         flexuralRigidityKnM2: structEI,
+        ixMm4: selectedStructSection?.ixMm4,
+        youngsModulusGpa: STEEL_MODULUS_GPA,
         sourceReference: isNz
-          ? "NZS 3404 / NZBC B1 Portal Frame Column Sheet S-04"
-          : "AS 4100 Portal Frame Column Sheet S-04",
+          ? "NZS 3404.1:1997 / AS/NZS 3679.1:2016 (New Zealand) Demo Sheet S-04"
+          : "AS 4100:2020 / AS/NZS 3679.1:2016 (Australia) Demo Sheet S-04",
       }),
-    [structH, structP, structL, structEI, isNz]
+    [selectedStructSection, structSectionId, structH, structP, structL, structEI, isNz]
   );
 
   // --- GEOSPATIAL TIN + 3D LiDAR state ---
@@ -743,6 +770,21 @@ export function EngineeringStudio3D({
         <h2>
           Flagship 3D Models <span>{FLAGSHIP_BUILDINGS.length}</span>
         </h2>
+        <div
+          data-demo-only-badge="true"
+          style={{
+            fontSize: "10.5px",
+            lineHeight: 1.35,
+            padding: "6px 8px",
+            borderRadius: "6px",
+            border: "1px solid #d97706",
+            background: "#fffbeb",
+            color: "#92400e",
+            fontWeight: 600,
+          }}
+        >
+          DEMO ONLY — Synthetic sample, not for construction or customer output. Excluded from Quote PDFs, DXF/IFC, Takeoff exports &amp; evidence.
+        </div>
         <div className="engineering-flagship-list" style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
           {FLAGSHIP_BUILDINGS.map((b) => (
             <button
@@ -1210,13 +1252,13 @@ export function EngineeringStudio3D({
                 <>
                   <EngineeringThreeViewport
                     dataTestId="structural-3d"
-                    title="3D Structural Steel Column (310UB40) — Live P-Delta Deflection & Bending Moment Ribbon"
-                    subtitle="Exact Euler-Bernoulli deflected shape vs undeformed wireframe ghost + 3D M₂(x) moment envelope"
+                    title={`3D Structural Steel Column (${structSectionLabel}) — Live P-Delta Deflection & Bending Moment Ribbon (DEMO ONLY)`}
+                    subtitle={`Illustrative 1-bay cantilever demo · ${STEEL_BENDING_AXIS_LABEL} · E = ${STEEL_MODULUS_GPA} GPa · EI = ${structEI.toLocaleString()} kN·m²`}
                     height={stage3dHeight}
                     initialStyle="solid"
-                    sceneKey={`struct-${structH}-${structP}-${structL}-${structEI}`}
+                    sceneKey={`struct-${structSectionId}-${structH}-${structP}-${structL}-${structEI}`}
                     legend={[
-                      { color: "#0284c7", label: "Deflected 310UB40 I-Beam" },
+                      { color: "#0284c7", label: `Deflected ${structSectionLabel} I-Beam` },
                       { color: "#6b6256", label: "Undeformed Wireframe" },
                       { color: "#f59e0b", label: "3D Bending Moment M₂(x)" },
                       { color: "#06b6d4", label: "Lateral Load H" },
@@ -1234,13 +1276,37 @@ export function EngineeringStudio3D({
                   <div className="engineering-lower-stack">
                     <FrameDiagrams result={frameResult} heightM={structL} axialLoadKn={structP} />
                     <LiveDisciplineTakeoffCard
-                      title={`Structural Portal Column & P-Delta Takeoff — 310UB40.4 (L = ${structL.toFixed(1)} m)`}
+                      title={`Illustrative Structural Column & P-Delta Demo — ${structSectionLabel} (L = ${structL.toFixed(1)} m)`}
                       jurisdiction={jurisdiction}
                       rows={[
-                        { item: "Primary Steel Column Mass (310UB40.4)", quantity: (structL * 40.4).toFixed(1), unit: "kg", formula: `${structL.toFixed(1)} m height × 40.4 kg/m (Grade 300PLUS)`, standard: isNz ? "NZS 3404.1:1997 (NZ)" : "AS 4100:2020 (AU)" },
-                        { item: "2nd-Order Bending Moment (M₂)", quantity: frameResult.secondOrderMomentKnM.toFixed(1), unit: "kN·m", formula: `B₂ (${frameResult.amplificationFactor.toFixed(3)}) × M₁ (${frameResult.firstOrderMomentKnM.toFixed(1)} kN·m)`, standard: isNz ? "NZS 3404.1:1997 §4.4 (NZ)" : "AS 4100:2020 §4.4 (AU)" },
-                        { item: "Amplified Tip Sway (δ₂)", quantity: frameResult.secondOrderDisplacementMm.toFixed(2), unit: "mm", formula: `H = ${structH} kN, P = ${structP} kN, EI = ${structEI.toLocaleString()} kN·m²`, standard: isNz ? "NZBC B1 (NZ)" : "AS/NZS 1170.0 (AU)" },
-                        { item: "Euler Critical Buckling Load (P_cr)", quantity: frameResult.eulerCriticalLoadKn.toFixed(0), unit: "kN", formula: "π²·EI / (2·L)² cantilever effective length", standard: isNz ? "NZS 3404.1:1997 (NZ)" : "AS 4100:2020 (AU)" },
+                        {
+                          item: `Primary Steel Column Mass (${structSectionLabel})`,
+                          quantity: (structL * structMassPerM).toFixed(1),
+                          unit: "kg",
+                          formula: `${structL.toFixed(1)} m height × ${structMassPerM.toFixed(1)} kg/m · ${STEEL_BENDING_AXIS_LABEL}${selectedStructSection ? ` = ${(selectedStructSection.ixMm4 / 1e6).toFixed(1)}×10⁶ mm⁴` : ""}`,
+                          standard: isNz ? "NZS 3404.1:1997 / AS/NZS 3679.1:2016 (NZ)" : "AS 4100:2020 / AS/NZS 3679.1:2016 (AU)",
+                        },
+                        {
+                          item: "2nd-Order Bending Moment (M₂)",
+                          quantity: frameResult.secondOrderMomentKnM.toFixed(1),
+                          unit: "kN·m",
+                          formula: `B₂ (${frameResult.amplificationFactor.toFixed(3)}) × M₁ (${frameResult.firstOrderMomentKnM.toFixed(1)} kN·m)`,
+                          standard: isNz ? "NZS 3404.1:1997 §4.4 (NZ)" : "AS 4100:2020 §4.4 (AU)",
+                        },
+                        {
+                          item: "Amplified Tip Sway (δ₂)",
+                          quantity: frameResult.secondOrderDisplacementMm.toFixed(2),
+                          unit: "mm",
+                          formula: `H = ${structH} kN, P = ${structP} kN, E = ${STEEL_MODULUS_GPA} GPa, ${STEEL_BENDING_AXIS_LABEL}, EI = ${structEI.toLocaleString()} kN·m²`,
+                          standard: isNz ? "NZBC B1 (NZ)" : "AS/NZS 1170.0 (AU)",
+                        },
+                        {
+                          item: "Euler Critical Buckling Load (P_cr, K=2)",
+                          quantity: frameResult.eulerCriticalLoadKn.toFixed(0),
+                          unit: "kN",
+                          formula: "π²·EI / (2·L)² cantilever effective length",
+                          standard: isNz ? "NZS 3404.1:1997 (NZ)" : "AS 4100:2020 (AU)",
+                        },
                       ]}
                     />
                     <JevStandardsGateCard
@@ -1265,7 +1331,64 @@ export function EngineeringStudio3D({
             </div>
           </div>
           <aside className="building-inspector engineering-studio-rail">
-            <h3 style={{ margin: 0, fontSize: "15px" }}>Structural Frame Inputs (S-04)</h3>
+            <h3 style={{ margin: 0, fontSize: "15px" }}>Structural Frame Demo Inputs (S-04)</h3>
+            <div
+              data-structural-demo-disclaimer="true"
+              style={{
+                fontSize: "11px",
+                lineHeight: 1.4,
+                padding: "7px 9px",
+                borderRadius: "6px",
+                border: "1px solid #d97706",
+                background: "#fffbeb",
+                color: "#92400e",
+              }}
+            >
+              <strong>DEMO ONLY — Synthetic sample, not for construction or customer output.</strong>{" "}
+              Illustrative 1-bay cantilever demo — not a certified structural design. {STEEL_SECTION_STANDARD}: {STEEL_SECTION_DISCLAIMER}
+            </div>
+            <div className="engineering-control-row">
+              <label htmlFor="eng-struct-section">
+                <span>Steel Section ({STEEL_SECTION_STANDARD})</span>
+              </label>
+              <select
+                id="eng-struct-section"
+                data-structural-section-select="true"
+                value={structSectionId}
+                onChange={(e) => setStructSectionId(e.target.value as StructuralSectionId | "custom")}
+              >
+                {AS_NZS_3679_1_SECTIONS.map((sec) => (
+                  <option key={sec.id} value={sec.id}>
+                    {sec.designation} (Ix = {(sec.ixMm4 / 1e6).toFixed(1)}×10⁶ mm⁴ · EI = {sec.eiKnM2.toLocaleString()} kN·m²)
+                  </option>
+                ))}
+                <option value="custom">Custom EI (explicit override)</option>
+              </select>
+            </div>
+            <div
+              data-structural-stiffness-basis="true"
+              style={{
+                fontSize: "11px",
+                lineHeight: 1.4,
+                padding: "6px 8px",
+                borderRadius: "6px",
+                border: "1px solid var(--color-line, #d4cbb8)",
+                background: "var(--color-context-surface, #faf8f3)",
+                color: "var(--color-ink, #1c1812)",
+              }}
+            >
+              <div><strong>Axis:</strong> {STEEL_BENDING_AXIS_LABEL} · <strong>E = {STEEL_MODULUS_GPA} GPa</strong></div>
+              <div>
+                {selectedStructSection ? (
+                  <>
+                    <strong>Ix = {(selectedStructSection.ixMm4 / 1e6).toFixed(1)} × 10⁶ mm⁴</strong> ·{" "}
+                    <strong>EI = E × Ix = {structEI.toLocaleString()} kN·m²</strong>
+                  </>
+                ) : (
+                  <><strong>Custom EI = {structEI.toLocaleString()} kN·m²</strong></>
+                )}
+              </div>
+            </div>
             <div className="engineering-control-row">
               <label>
                 <span>Lateral Load H</span>
@@ -1287,13 +1410,22 @@ export function EngineeringStudio3D({
               </label>
               <input type="range" min={2.0} max={6.0} step={0.2} value={structL} onChange={(e) => setStructL(Number(e.target.value))} />
             </div>
-            <div className="engineering-control-row">
-              <label>
-                <span>Flexural Rigidity EI</span>
-                <b>{structEI} kN·m²</b>
-              </label>
-              <input type="range" min={4000} max={24000} step={500} value={structEI} onChange={(e) => setStructEI(Number(e.target.value))} />
-            </div>
+            {structSectionId === "custom" && (
+              <div className="engineering-control-row">
+                <label>
+                  <span>Custom Flexural Rigidity EI (Ix strong axis)</span>
+                  <b>{structCustomEI.toLocaleString()} kN·m²</b>
+                </label>
+                <input
+                  type="range"
+                  min={4000}
+                  max={80000}
+                  step={200}
+                  value={structCustomEI}
+                  onChange={(e) => setStructCustomEI(Number(e.target.value))}
+                />
+              </div>
+            )}
 
             {frameResult.ok && (
               <div className="engineering-kpi-grid">

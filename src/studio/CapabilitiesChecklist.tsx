@@ -194,7 +194,7 @@ export function CapabilitiesChecklist({ onClose }: { onClose: () => void }) {
       "Model & locate",
       "prepared",
       "Prepared source 3D",
-      "Crown Wharf, Caroline and Ruffles have curated source-linked reconstructions.",
+      "Illustrative 28F Tower Demo, Caroline and Ruffles have curated demo reconstructions.",
       "Available",
       "model",
     );

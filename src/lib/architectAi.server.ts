@@ -73,15 +73,23 @@ export async function proposeArchitectAi(
     }
     text += decoder.decode();
     const candidate = JSON.parse(text).candidates?.[0];
-    if (candidate?.finishReason !== "STOP") throw Error("AI response incomplete; no design saved.");
-    const result = layoutResultSchema.parse(
-      JSON.parse(
-        candidate.content.parts
-          .filter((p: { thought?: boolean; text?: string }) => p.text && !p.thought)
-          .map((p: { text: string }) => p.text)
-          .join(""),
-      ),
-    );
+    if (candidate?.finishReason !== "STOP") {
+      const reason = candidate?.finishReason ? String(candidate.finishReason) : "empty";
+      throw Error(
+        reason === "MAX_TOKENS"
+          ? "AI response incomplete (MAX_TOKENS: output truncated before finishing JSON); no design saved. Simplify the brief or retry."
+          : `AI response incomplete (${reason}); no design saved.`,
+      );
+    }
+    const rawJsonText = candidate.content.parts
+      .filter((p: { thought?: boolean; text?: string }) => p.text && !p.thought)
+      .map((p: { text: string }) => p.text)
+      .join("")
+      .trim()
+      .replace(/^```(?:json)?\s*\r?\n?/i, "")
+      .replace(/\r?\n?```\s*$/i, "")
+      .trim();
+    const result = layoutResultSchema.parse(JSON.parse(rawJsonText));
     // No provider key, in any common spelling, may be returned to the browser (X-10).
     if (containsSecret(result, env)) throw Error("AI response failed output validation. No design saved.");
     return {

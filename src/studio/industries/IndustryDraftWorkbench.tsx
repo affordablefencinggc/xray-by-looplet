@@ -27,6 +27,7 @@ import { createBrowserPlanStore, readVerifiedProjectPlan } from '../documents';
 import { useStudio } from '../store';
 import type { IndustryDraftId } from './draftStorage';
 import { OPEN_WORKSHEET_EVENT, readIndustryChoice, writeIndustryChoice } from './industryChoice';
+import { getRelevantWorksheets, readSelectedTrade, subscribeSelectedTrade, type TradeId } from './tradeFilter';
 import './industryDrafts.css';
 
 export type IndustryDraftWorkbenchProps = {
@@ -47,10 +48,38 @@ export type IndustryDraftWorkbenchProps = {
 export function IndustryDraftWorkbench({ projectId, projectName, documents, activeDocumentId, activeSheet, calibrations }: IndustryDraftWorkbenchProps) {
   // The section opens on the worksheet the person last used or asked for (the command list can ask for one by name).
   const [choice] = useState(() => readIndustryChoice(typeof localStorage === 'undefined' ? undefined : localStorage));
-  const [industry, setIndustry] = useState<IndustryDraftId>(choice?.industry ?? 'roofing');
+  const [selectedTrade, setSelectedTrade] = useState<TradeId>(() => readSelectedTrade());
+  const [industry, setIndustry] = useState<IndustryDraftId>(() => {
+    const initialTrade = readSelectedTrade();
+    if (choice?.industry) {
+      if (initialTrade === 'all') return choice.industry;
+      const relevant = getRelevantWorksheets(initialTrade, false);
+      if (relevant.length === 0 || relevant.some((w) => w.id === choice.industry)) return choice.industry;
+      return relevant[0].id;
+    }
+    if (initialTrade !== 'all') {
+      const relevant = getRelevantWorksheets(initialTrade, false);
+      if (relevant.length > 0) return relevant[0].id;
+    }
+    return 'roofing';
+  });
   const [open, setOpen] = useState(choice?.open ?? false);
+  const [showAllWorksheets, setShowAllWorksheets] = useState(false);
   const section = useRef<HTMLDetailsElement>(null);
   const remember = (next: { industry: IndustryDraftId; open: boolean }) => writeIndustryChoice(typeof localStorage === 'undefined' ? undefined : localStorage, next);
+  useEffect(() => {
+    setSelectedTrade(readSelectedTrade());
+    return subscribeSelectedTrade((nextTrade) => {
+      setSelectedTrade(nextTrade);
+      setShowAllWorksheets(false);
+      if (nextTrade !== 'all') {
+        const relevant = getRelevantWorksheets(nextTrade, false);
+        if (relevant.length > 0 && !relevant.some(w => w.id === industry)) {
+          setIndustry(relevant[0].id);
+        }
+      }
+    });
+  }, [industry]);
   useEffect(() => {
     const asked = (event: Event) => {
       const requested = (event as CustomEvent<{ industry?: IndustryDraftId }>).detail?.industry;
@@ -122,19 +151,33 @@ export function IndustryDraftWorkbench({ projectId, projectName, documents, acti
   return <details ref={section} open={open} onToggle={event => { const now = event.currentTarget.open; if (now !== open) { setOpen(now); remember({ industry, open: now }); } }} className="industry-workbench" data-topic-proof-surface="RBL.LAY.004">
     <summary aria-label="Industry worksheets" data-topic-control-id="RBL.TOP.004.WORKSHEET.TOGGLE">Industry worksheets <span>Roofing, duct material, quantity classification, residential building stages, plumbing, electrical, structural, construction and fire</span></summary>
     <div className="industry-workbench-body">
+      <div className="flex flex-wrap items-center gap-2">
       <label className="industry-picker">Worksheet
         <select value={industry} onChange={event => { const next = event.target.value as IndustryDraftId; setIndustry(next); remember({ industry: next, open }); }} aria-label="Industry worksheet" data-topic-control-id="RBL.TOP.004.WORKSHEET.SELECT">
-          <option value="roofing">Roofing areas</option>
-          <option value="hvac">HVAC duct material</option>
-          <option value="quantity-surveying">Quantity classification</option>
-          <option value="residential-building">Residential building — site, survey, excavation and underground services (RBL.TOP.002 / RBL.TOP.003 / RBL.TOP.004 · RBL.STG.009)</option>
-          <option value="plumbing">Plumbing and drainage — schedule, demand, velocity, falls, stormwater and gas</option>
-          <option value="construction">Construction — RFIs, submittals, inspections, as-built, deliveries, timesheets, permits, claims, temporary works, offline package, sync, daily reports and punch list</option>
-          <option value="fire">Fire — sprinkler and hydrant schedule</option>
-          <option value="structural">Structural — member schedule</option>
-          <option value="electrical">Electrical — voltage drop, load schedule, board ways and spares, lighting, protection, earthing, test records, solar and charging</option>
+          {(() => {
+            const labels: Record<IndustryDraftId, string> = {
+              roofing: 'Roofing areas',
+              hvac: 'HVAC duct material',
+              'quantity-surveying': 'Quantity classification',
+              'residential-building': 'Residential building — site, survey, excavation and underground services (RBL.TOP.002 / RBL.TOP.003 / RBL.TOP.004 · RBL.STG.009)',
+              plumbing: 'Plumbing and drainage — schedule, demand, velocity, falls, stormwater and gas',
+              construction: 'Construction — RFIs, submittals, inspections, as-built, deliveries, timesheets, permits, claims, temporary works, offline package, sync, daily reports and punch list',
+              fire: 'Fire — sprinkler and hydrant schedule',
+              structural: 'Structural — member schedule',
+              electrical: 'Electrical — voltage drop, load schedule, board ways and spares, lighting, protection, earthing, test records, solar and charging',
+            };
+            const list = getRelevantWorksheets(selectedTrade, showAllWorksheets);
+            const ids = list.some(w => w.id === industry) ? list.map(w => w.id) : [industry, ...list.map(w => w.id)];
+            return ids.map(id => <option key={id} value={id}>{labels[id]}</option>);
+          })()}
         </select>
       </label>
+      {selectedTrade !== 'all' && (
+        <button type="button" className="pill" onClick={() => setShowAllWorksheets(v => !v)}>
+          {showAllWorksheets ? 'Filter by trade' : 'Show all worksheets'}
+        </button>
+      )}
+      </div>
       {industry === 'roofing' && <IndustryDraftHost key={`${projectId}:roofing`} projectId={projectId} projectName={projectName} industry="roofing" schema={roofFormSchema} createEmpty={createEmptyRoofForm} Panel={RoofingDraftPanel} {...records} />}
       {industry === 'hvac' && <IndustryDraftHost key={`${projectId}:hvac`} projectId={projectId} projectName={projectName} industry="hvac" schema={ductFormSchema} createEmpty={createEmptyDuctForm} Panel={HvacDraftPanel} {...records} />}
       {industry === 'quantity-surveying' && <IndustryDraftHost key={`${projectId}:quantity-surveying`} projectId={projectId} projectName={projectName} industry="quantity-surveying" schema={quantityFormSchema} createEmpty={createEmptyQuantityForm} Panel={QuantityDraftPanel} classificationInUse={classificationInUse} {...records} />}

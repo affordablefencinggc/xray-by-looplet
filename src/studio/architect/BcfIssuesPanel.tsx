@@ -35,6 +35,25 @@ function downloadBcf(bytes: Uint8Array, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function captureBcfCanvasSnapshotBase64(): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  const candidates = Array.from(
+    document.querySelectorAll<HTMLCanvasElement>('canvas[aria-label*="3D"], .building-canvas canvas, canvas'),
+  );
+  for (const canvas of candidates) {
+    if (canvas.width <= 0 || canvas.height <= 0) continue;
+    try {
+      const dataUrl = canvas.toDataURL("image/png");
+      if (dataUrl.startsWith("data:image/png;base64,") && dataUrl.length > 64) {
+        return dataUrl;
+      }
+    } catch {
+      // ignore tainted or uncapturable canvas and fall back cleanly
+    }
+  }
+  return undefined;
+}
+
 
 export function BcfIssuesPanel({ project, selectedElementIds }: Props) {
   const [store, setStore] = useState<BcfIssueStore | null>(null),
@@ -103,6 +122,7 @@ export function BcfIssuesPanel({ project, selectedElementIds }: Props) {
         description: description.trim(),
         createdBy: "X-Ray user",
         componentRefs: selectedReferences,
+        snapshotBase64: captureBcfCanvasSnapshotBase64(),
       });
       if (persist({ kind: "create", issue }, `Created BCF topic ${issue.guid}.`)) {
         setActiveGuid(issue.guid);
@@ -248,10 +268,17 @@ function IssueDetail({ issue, onAddComment, comment, setComment, disabled }: {
   setComment: (value: string) => void;
   disabled: boolean;
 }) {
+  const snapshot = issue.attachments.find((item) => item.path.toLowerCase() === "snapshot.png") ??
+    issue.attachments.find((item) => /\.png$/i.test(item.path));
   return (
     <article className="bcf-detail" aria-label={`BCF topic ${issue.title}`}>
       <h3>{issue.title}</h3>
       <p className="bcf-topic-status">{issue.topicType} · {issue.topicStatus}</p>
+      {snapshot && (
+        <figure className="bcf-snapshot">
+          <img src={`data:image/png;base64,${snapshot.base64}`} alt={`Viewpoint snapshot for ${issue.title}`} style={{ maxWidth: 240, height: "auto", border: "1px solid var(--color-line)" }} />
+        </figure>
+      )}
       {issue.description && <p className="bcf-description">{issue.description}</p>}
       <h4>Referenced IFC parts</h4>
       {issue.componentRefs.length ? (

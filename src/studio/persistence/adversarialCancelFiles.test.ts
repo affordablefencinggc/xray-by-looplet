@@ -77,6 +77,9 @@ const VIEW_ONLY: Record<string, string> = {
   "studio/sourceBuilding.ts": "fetches a building model for display",
   "studio/ModelFederationControls.tsx": "loads a second bundled model for an on-screen alignment preview; aborted late results are ignored and no project data is written",
   "routes/api.jev-standards-review.ts": "server-side read-only Australian standards & TypeSafe Jev review check; writes nothing to project records",
+  "lib/architectDxf.server.ts": "runs server-side ezdxf DXF export/audit with an AbortSignal timeout; writes nothing to project records",
+  "studio/architect/exchange.ts": "forwards optional AbortSignal during client-to-server DXF conversion before falling back to local TS writer; writes nothing to project records",
+  "studio/RenderStudio.tsx": "captures 3D frames and calls /api/render-ai with AbortController cleanup on unmount or cancel; writes nothing to project records",
 };
 // The operations above that store the person's work and have no test of their own that proves a cancelled run leaves it untouched. This list can only shrink.
 // (The price sheet import stores nothing until the explicit save click, so cancelling its reading has nothing to protect and is not on this list.)
@@ -256,6 +259,8 @@ function bytesOf(buffer: ArrayBuffer): ArrayBuffer { return buffer; }
 // an unlisted file fails the census. "covered" names a test that feeds that parser malformed or tampered input; "this file" is the hostile test above; "gap" is named with its reason.
 const FILE_ENTRIES: Record<string, { opens: string; parser: string; covered: string }> = {
   "studio/engine.ts": { opens: "drawings (PDF, DXF, SVG, DWG)", parser: "inspectPlanBytes", covered: "studio/documents.test.ts, studio/persistence/adversarialCancelFiles.test.ts" },
+  "studio/Studio.tsx": { opens: "drawings and models (PDF, DXF, SVG, DWG, IFC, RVT)", parser: "openPlanFiles -> splitIfcPlanFiles / importIfcModelFile / inspectPlanBytes", covered: "studio/documents.test.ts, studio/rvtMigration.test.ts, studio/persistence/adversarialCancelFiles.test.ts" },
+  "studio/formats/UniversalModelImportPanel.tsx": { opens: "3D CAD/BIM files (.ifc, .obj, .stl, .glb/.gltf, .rvt)", parser: "loadUniversalModelFile", covered: "studio/rvtMigration.test.ts" },
   "studio/PhotoEvidencePanel.tsx": { opens: "site photos", parser: "importPhotoFile", covered: "studio/evidence.test.ts" },
   "studio/ProjectBackups.tsx": { opens: "a project backup (.json)", parser: "parseProjectBackup", covered: "studio/persistence/adversarialCancelFiles.test.ts" },
   "studio/persistence/ProjectPortableArchive.tsx": { opens: "a portable archive (.xray, .zip, .json)", parser: "parseProjectArchive", covered: "studio/persistence/projectArchive.test.ts, studio/persistence/adversarialCancelFiles.test.ts" },

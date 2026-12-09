@@ -73,7 +73,7 @@ function designWithIssues() {
   return { p, issues: [addBcfComment(first, { author: "X-Ray user", text: "A comment" }), second] };
 }
 
-test("BCF report: what it keeps is counted in the package, and no snapshot picture is in it", () => {
+test("BCF report: what it keeps is counted in the package, including snapshot.png beside each viewpoint", () => {
   const { p, issues } = designWithIssues();
   const files = unzipSync(exportBcf21(p, issues, []));
   const names = Object.keys(files);
@@ -89,10 +89,10 @@ test("BCF report: what it keeps is counted in the package, and no snapshot pictu
   assert.equal(report.kept.find((e) => e.id === "viewpoints")?.count, views);
   const guids = new Set(viewpoints.flatMap((n) => [...decoder.decode(files[n]).matchAll(/IfcGuid="([^"]+)"/g)].map((m) => m[1])));
   assert.equal(report.kept.find((e) => e.id === "parts")?.count, guids.size, "the IFC part references are the GlobalIds in the viewpoints");
-  // lost: a viewpoint is a plan-view camera and a selection; no picture is written
-  assert.equal(names.some((n) => /\.(png|jpe?g)$/i.test(n)), false, "no snapshot picture is in the package");
-  assert.equal(count(report, "snapshots"), views, "every viewpoint is told it has no picture");
-  assert.match(exchangeLossSummary(report), /^BCF 2.1 export does not carry: .*snapshot/);
+  // kept (#104): exportBcf21 writes snapshot.png beside each viewpoint
+  assert.equal(names.some((n) => /\.(png|jpe?g)$/i.test(n)), true, "snapshot picture is in the package");
+  assert.equal(report.kept.find((e) => e.id === "snapshots")?.count, views, "every viewpoint reports its snapshot picture");
+  assert.match(exchangeLossSummary(report), /^BCF 2\.1 export: no loss detected for this design\./);
 });
 
 test("BCF report: a part removed from the design since the topic was made is named as a stale reference, and its GlobalId is still written", () => {

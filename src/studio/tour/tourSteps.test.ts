@@ -1,0 +1,57 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  TOUR_CATEGORIES,
+  XRAY_TOUR_STEPS,
+  getTourCategoriesForTrade,
+  getTourStepsForTrade,
+} from "./tourSteps.ts";
+import { findWalkthroughVideoById } from "../assistant/walkthroughVideos.ts";
+
+test("guided tour steps follow chronological end-to-end industry order", () => {
+  const allSteps = getTourStepsForTrade("all");
+  assert.equal(allSteps.length, XRAY_TOUR_STEPS.length);
+
+  for (let i = 1; i < allSteps.length; i++) {
+    const prev = allSteps[i - 1];
+    const curr = allSteps[i];
+    const prevCatOrder = TOUR_CATEGORIES.find((c) => c.id === prev.category)!.order;
+    const currCatOrder = TOUR_CATEGORIES.find((c) => c.id === curr.category)!.order;
+    assert.ok(
+      prevCatOrder < currCatOrder || (prevCatOrder === currCatOrder && prev.stageOrder < curr.stageOrder),
+      `step ${prev.id} (${prev.category}:${prev.stageOrder}) precedes ${curr.id} (${curr.category}:${curr.stageOrder})`,
+    );
+  }
+});
+
+test("every guided tour step has valid targets and matching walkthrough video when specified", () => {
+  for (const step of XRAY_TOUR_STEPS) {
+    assert.ok(step.targetSelectors.length > 0, `${step.id} has target selectors`);
+    assert.ok(step.instruction.length > 10, `${step.id} has plain-English instruction`);
+    if (step.videoId) {
+      assert.ok(findWalkthroughVideoById(step.videoId), `${step.id} videoId ${step.videoId} exists in manifest`);
+    }
+  }
+});
+
+test("trade filtering scopes guided tour steps and categories while retaining showAll", () => {
+  const fencingSteps = getTourStepsForTrade("fencing");
+  assert.ok(fencingSteps.some((s) => s.id === "measure-runs-areas"));
+  assert.ok(fencingSteps.some((s) => s.id === "estimate-pricing-quote"));
+  assert.ok(!fencingSteps.some((s) => s.id === "design-sketch-3d"), "fencing tour skips architectural sketching");
+  assert.ok(!fencingSteps.some((s) => s.id === "visualise-ai-render"), "fencing tour skips AI renders");
+
+  const architectSteps = getTourStepsForTrade("architect");
+  assert.ok(architectSteps.some((s) => s.id === "design-sketch-3d"));
+  assert.ok(architectSteps.some((s) => s.id === "visualise-ai-render"));
+  assert.ok(!architectSteps.some((s) => s.id === "estimate-pricing-quote"), "architect tour skips supplier pricing");
+
+  const allViaFlag = getTourStepsForTrade("fencing", { showAll: true });
+  assert.equal(allViaFlag.length, XRAY_TOUR_STEPS.length);
+
+  const categories = getTourCategoriesForTrade("fencing");
+  assert.deepEqual(
+    categories.map((c) => c.id),
+    ["upload-open", "calibrate-scale", "measure-design", "checks-standards", "takeoff-quote-export"],
+  );
+});

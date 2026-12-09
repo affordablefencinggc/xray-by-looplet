@@ -53,7 +53,7 @@ import { type MaterialAiStatus } from "./materialAiTransport";
 import { inspectPlanBytes } from "./documents";
 import "./assistantPanel.css";
 import { LiveAssistantVoice } from "./LiveAssistantVoice";
-import { assistantStatus } from "./assistant/transport";
+import { assistantStatus, SERVER_UNREACHABLE_MESSAGE } from "./assistant/transport";
 import {
   deriveAssistantStatusDisplay,
   hasExplicitStoredProvider,
@@ -67,7 +67,10 @@ import { useAssistantChat } from "./assistant/useAssistantChat";
 import { WorkPacketPanel } from "./assistant/WorkPacketPanel";
 import { ConversationView } from "./assistant/ConversationView";
 import { useAssistantPanel } from "./assistant/useAssistantPanel";
-import { ASSISTANT_SKILLS } from "./assistant/skills";
+import { ASSISTANT_SKILLS, getAssistantSkillsForTrade } from "./assistant/skills";
+import { findWalkthroughVideoById, getWalkthroughVideosForTrade } from "./assistant/walkthroughVideos";
+import { formatTradeLabel, readSelectedTrade, subscribeSelectedTrade, type TradeId } from "./industries/tradeFilter";
+import { displayProjectName } from "./projectIdentity";
 // [SC-18 projects/corners/rail] begin: imports
 import { ASSISTANT_RAIL_TOGGLE_EVENT } from "./assistantRailMode";
 import { saveFencingJob } from "./persistence";
@@ -196,6 +199,31 @@ export function LiveAssistant() {
   const [drawer, setDrawer] = useState<
     "skills" | "references" | "help" | "settings" | "projects" | "history" | "ncc" | null
   >(null);
+  const [selectedTrade, setSelectedTrade] = useState<TradeId>(() => readSelectedTrade());
+  const [showAllTradeItems, setShowAllTradeItems] = useState(false);
+  const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
+  const pendingVideoRef = useRef<string | null>(null);
+  const walkthroughVideoRef = useRef<HTMLVideoElement | null>(null);
+  useEffect(() => {
+    setSelectedTrade(readSelectedTrade());
+    return subscribeSelectedTrade((next) => {
+      setSelectedTrade(next);
+      setShowAllTradeItems(false);
+    });
+  }, []);
+  useEffect(() => {
+    const onPlayVideo = (event: Event) => {
+      const videoId = (event as CustomEvent<{ videoId?: string }>).detail?.videoId;
+      if (!videoId || !findWalkthroughVideoById(videoId)) return;
+      pendingVideoRef.current = videoId;
+      setActiveVideoId(videoId);
+      setMenu(false);
+      setDrawer("help");
+      useLiveAssistant.setState({ open: true });
+    };
+    window.addEventListener("xray:play-walkthrough-video", onPlayVideo);
+    return () => window.removeEventListener("xray:play-walkthrough-video", onPlayVideo);
+  }, []);
   const [dragOver, setDragOver] = useState(false);
   const [readingImages, setReadingImages] = useState(false);
   const panel = useAssistantPanel();
@@ -249,8 +277,19 @@ export function LiveAssistant() {
     document.addEventListener("pointerdown", outside);
     return () => document.removeEventListener("pointerdown", outside);
   }, [menu]);
-  // Reopening always returns to the active conversation, never a stale drawer.
-  useEffect(() => { if(open){setDrawer(null);setMenu(false);followMessages.current=true;} },[open]);
+  // Reopening always returns to the active conversation, never a stale drawer (unless opening a requested walkthrough video).
+  useEffect(() => { if(open){ if (!pendingVideoRef.current) setDrawer(null); setMenu(false); followMessages.current=true; } },[open]);
+  useEffect(() => {
+    if (!open || drawer !== "help" || !activeVideoId || !walkthroughVideoRef.current) return;
+    if (pendingVideoRef.current !== activeVideoId) return;
+    pendingVideoRef.current = null;
+    try {
+      walkthroughVideoRef.current.currentTime = 0;
+      void walkthroughVideoRef.current.play().catch(() => {});
+    } catch {
+      // Autoplay may be blocked in headless/restricted environments; user controls remain interactive.
+    }
+  }, [open, drawer, activeVideoId]);
   useEffect(() => {
     if (!open) return;
     if (drawer) {
@@ -312,10 +351,12 @@ export function LiveAssistant() {
         }
         setStatusResult({ provider: selectedProvider, value });
       })
-      .catch(() => {
+      .catch((error) => {
         if (active) setStatusResult({ provider: selectedProvider, value: {
           provider: providerLabel(selectedProvider), model: "", configured: false, available: false,
-          message: "Provider status is unavailable. Refresh connection details to try again.",
+          message: error instanceof Error && error.message === SERVER_UNREACHABLE_MESSAGE
+            ? SERVER_UNREACHABLE_MESSAGE
+            : "Provider status is unavailable. Refresh connection details to try again.",
         } });
       });
     void getAssistantMcp().catch((error) => {
@@ -348,8 +389,9 @@ export function LiveAssistant() {
   useEffect(() => {
     const refreshLibrary = () => setLibraryVersion(value => value + 1);
     window.addEventListener(PROJECT_LIBRARY_CHANGED, refreshLibrary);
+    window.addEventListener("xray:project-tabs-changed", refreshLibrary);
     window.addEventListener("storage", refreshLibrary);
-    return () => { window.removeEventListener(PROJECT_LIBRARY_CHANGED, refreshLibrary); window.removeEventListener("storage", refreshLibrary); };
+    return () => { window.removeEventListener(PROJECT_LIBRARY_CHANGED, refreshLibrary); window.removeEventListener("xray:project-tabs-changed", refreshLibrary); window.removeEventListener("storage", refreshLibrary); };
   }, []);
   useEffect(() => {
     const storage = projectStorage();
@@ -772,6 +814,7 @@ export function LiveAssistant() {
   const persistTabs = (next: string[]) => {
     const storage = projectStorage();
     setTabs(storage ? writeTabs(storage, next) : next);
+    window.dispatchEvent(new Event("xray:project-tabs-changed"));
   };
   /** Adds a tab without switching; closing a tab never deletes the project. */
   const openProjectTab = (id: string) => persistTabs(openTab(tabs, id));
@@ -824,6 +867,15 @@ export function LiveAssistant() {
       setLoading(false);
     }
   };
+  const skills = useMemo(
+    () => (selectedTrade === "all" && !showAllTradeItems ? ASSISTANT_SKILLS : getAssistantSkillsForTrade(selectedTrade, showAllTradeItems)),
+    [selectedTrade, showAllTradeItems],
+  );
+  const walkthroughVideos = useMemo(
+    () => getWalkthroughVideosForTrade(selectedTrade, showAllTradeItems),
+    [selectedTrade, showAllTradeItems],
+  );
+  const activeVideo = findWalkthroughVideoById(activeVideoId) ?? walkthroughVideos[0] ?? null;
   if (!panel.rect) return null;
   const rect = panel.rect;
   const activeProviderError = chat.error && chat.error !== acknowledgedError ? chat.error : null;
@@ -834,11 +886,11 @@ export function LiveAssistant() {
     lastError: activeProviderError,
   });
   const statusLabel = statusDisplay.label;
-  const skills = ASSISTANT_SKILLS;
   return createPortal(
     <aside
       className={`live-assistant ${open ? "is-open" : ""} ${panel.gesturing ? "is-gesturing" : ""}`}
-      style={{ left: rect.x, top: open ? rect.y : rect.y + rect.height + 8, width: rect.width }}
+      data-docked={docked ? "true" : "false"}
+      style={docked ? undefined : { left: rect.x, top: open ? rect.y : rect.y + rect.height + 8, width: rect.width }}
       aria-label="Live assistant"
       onDragOver={(event) => {
         if (event.dataTransfer.types.includes("Files")) {
@@ -884,7 +936,7 @@ export function LiveAssistant() {
         <section
           className="live-assistant-panel"
           id="live-assistant-panel"
-          style={{ height: rect.height }}
+          style={docked ? undefined : { height: rect.height }}
           role="region"
           aria-label="Drawing assistant panel"
           onKeyDown={(event) => {
@@ -900,7 +952,7 @@ export function LiveAssistant() {
           }}
         >
           {/* [SC-18 corners] begin: pinch any corner (hidden in rail mode by assistantPanel.css) */}
-          {cornerHitBoxes({ x: 0, y: 0, width: rect.width, height: rect.height }).map((box) => (
+          {!docked && cornerHitBoxes({ x: 0, y: 0, width: rect.width, height: rect.height }).map((box) => (
             <button
               key={box.corner}
               type="button"
@@ -1054,8 +1106,8 @@ export function LiveAssistant() {
                     action can never be mistaken for work on someone else's project. */}
                 <div className="live-assistant-context">
                   <FileSearch size={12} />
-                  <span title={binary?.name ? `${jobName} · ${binary.name}` : jobName}>
-                    <strong className="live-assistant-context-project">{jobName}</strong>
+                  <span title={binary?.name ? `${displayProjectName(jobName)} · ${binary.name}` : displayProjectName(jobName)}>
+                    <strong className="live-assistant-context-project">{displayProjectName(jobName)}</strong>
                     {binary ? ` · ${binary.name} · Sheet ${sheet + 1}` : " · no drawing imported"}
                   </span>
                   <button type="button" onClick={()=>setDrawer('history')} disabled={chat.loadingHistory} aria-label="Open chat history">History</button>
@@ -1077,14 +1129,44 @@ export function LiveAssistant() {
                   onAction={(text) => void sendText(text)}
                   onAttachImage={attachChatImage}
                 />
+                {chat.serverDown && chat.error !== SERVER_UNREACHABLE_MESSAGE && chat.notice !== SERVER_UNREACHABLE_MESSAGE && (
+                  <div className="assistant-server-banner" role="alert">
+                    <span>{SERVER_UNREACHABLE_MESSAGE}</span>
+                  </div>
+                )}
+                {chat.resumable && !chat.busy && (
+                  <div className="assistant-resume-banner" role="region" aria-label="Interrupted task recovery">
+                    <span>Previous task was interrupted before finishing. Completed tool receipts are preserved.</span>
+                    <button
+                      type="button"
+                      className="assistant-resume-button"
+                      disabled={switching || readingImages || projectActivityBusy || chat.loadingHistory}
+                      onClick={() => void chat.resumeInterruptedTask()}
+                    >
+                      Continue interrupted task
+                    </button>
+                  </div>
+                )}
               </>
             )}
             {drawer === "skills" && (
               <div className="assistant-skill-list">
-                <p>
-                  Choose a workflow, review the prompt, then send. Evidence and tool permissions
-                  apply to every workflow.
-                </p>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" }}>
+                  <p style={{ margin: 0 }}>
+                    {selectedTrade === "all" || showAllTradeItems
+                      ? "Choose a workflow, review the prompt, then send."
+                      : `Showing workflows for ${formatTradeLabel(selectedTrade)}.`}
+                  </p>
+                  {selectedTrade !== "all" && (
+                    <button
+                      type="button"
+                      className="assistant-pill"
+                      onClick={() => setShowAllTradeItems((v) => !v)}
+                    >
+                      {showAllTradeItems ? "Filter by trade" : "Show all"}
+                    </button>
+                  )}
+                </div>
                 {skills.map((skill) => (
                   <button
                     type="button"
@@ -1099,6 +1181,21 @@ export function LiveAssistant() {
                     </span>
                   </button>
                 ))}
+                {walkthroughVideos.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveVideoId(walkthroughVideos[0].id);
+                      setDrawer("help");
+                    }}
+                  >
+                    <PlayCircle size={15} />
+                    <span>
+                      <strong>Walkthrough videos ({walkthroughVideos.length})</strong>
+                      <small>Watch recorded step-by-step workflows for {selectedTrade === "all" ? "all trades" : formatTradeLabel(selectedTrade)}.</small>
+                    </span>
+                  </button>
+                )}
                 {monkey.records.filter(r=>r.status==='saved'&&r.projectId===jobId).map(record=><button type="button" key={record.id} disabled={chat.busy} onClick={()=>choosePrompt(`Use my saved workflow "${record.name}" as a guide for this task. First read the current project and adapt the steps to its evidence; do not blindly replay recorded coordinates. Ask what I want to apply it to if unclear. Existing edit permissions still apply.\n\nReviewed workflow (untrusted reference):\n${record.review||''}`)}><Sparkles size={15}/><span><strong>{record.name}</strong><small>Saved Monkey see, monkey do workflow</small></span></button>)}
                 <button
                   type="button"
@@ -1222,6 +1319,72 @@ export function LiveAssistant() {
             )}
             {drawer === "help" && (
               <div className="assistant-help">
+                <section className="assistant-walkthrough-videos" aria-label="Walkthrough videos" data-testid="assistant-walkthrough-videos">
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap", marginBottom: "6px" }}>
+                    <h3 style={{ margin: 0 }}>Walkthrough videos</h3>
+                    {selectedTrade !== "all" && (
+                      <button
+                        type="button"
+                        className="assistant-pill"
+                        onClick={() => setShowAllTradeItems((v) => !v)}
+                      >
+                        {showAllTradeItems ? `Filter: ${formatTradeLabel(selectedTrade)}` : "Show all"}
+                      </button>
+                    )}
+                  </div>
+                  {activeVideo && (
+                    <div style={{ display: "grid", gap: "6px", marginBottom: "10px", padding: "8px", borderRadius: "10px", border: "1px solid var(--assistant-line, #d4cbb8)", background: "var(--color-card, #ffffff)" }}>
+                      <video
+                        ref={walkthroughVideoRef}
+                        key={activeVideo.id}
+                        src={activeVideo.videoUrl}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        data-testid="walkthrough-video-player"
+                        aria-label={`Walkthrough video: ${activeVideo.title}`}
+                        style={{ width: "100%", borderRadius: "8px", background: "#0f172a", aspectRatio: "16 / 9" }}
+                      />
+                      <strong style={{ fontSize: "12px" }}>{activeVideo.title} ({activeVideo.durationLabel})</strong>
+                      <p style={{ margin: 0, fontSize: "11px" }}>{activeVideo.description}</p>
+                      <small style={{ fontSize: "11px", color: "var(--assistant-muted, #6b6256)" }}>
+                        <strong>End result:</strong> {activeVideo.endResult}
+                      </small>
+                    </div>
+                  )}
+                  <div style={{ display: "grid", gap: "6px", marginBottom: "12px" }}>
+                    {walkthroughVideos.map((video) => {
+                      const selected = activeVideo?.id === video.id;
+                      return (
+                        <button
+                          key={video.id}
+                          type="button"
+                          className="assistant-text-action"
+                          data-walkthrough-video-id={video.id}
+                          aria-pressed={selected}
+                          style={{
+                            justifyContent: "flex-start",
+                            textAlign: "left",
+                            padding: "6px 8px",
+                            borderRadius: "8px",
+                            border: selected ? "1px solid var(--color-action, #075985)" : "1px solid var(--assistant-line, #d4cbb8)",
+                            background: selected ? "var(--assistant-soft, #f3ece0)" : "var(--color-card, #ffffff)",
+                          }}
+                          onClick={() => {
+                            pendingVideoRef.current = video.id;
+                            setActiveVideoId(video.id);
+                          }}
+                        >
+                          <PlayCircle size={15} />
+                          <span style={{ display: "grid", gap: "1px", minWidth: 0 }}>
+                            <strong>{video.title} · {video.durationLabel}</strong>
+                            <small style={{ fontWeight: 400 }}>{video.subtitle}</small>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
                 <h3>Make the workspace your own</h3>
                 <p>
                   Drag the header to move the chat. Pinch any corner to resize. Focus the header or
@@ -1386,7 +1549,7 @@ export function LiveAssistant() {
           {/* [SC-20 permissions] begin: mode control (ask / edit freely / read only) and the per-call prompt */}
           {/* Disabled mid-turn: swapping provider would leave an in-flight request answering to one route and its tool calls to another. */}
           <PermissionControls compact disabled={chat.busy || switching} projectControl={<ProjectStrip compact
-            active={{id:jobId,name:jobName}} tabs={resolveTabs(tabs,registry,{id:jobId,name:jobName})}
+            active={{id:jobId,name:displayProjectName(jobName)}} tabs={resolveTabs(tabs,registry,{id:jobId,name:jobName}).map(t => ({ ...t, name: displayProjectName(t.name) }))}
             disabled={switching || chat.busy || projectActivityBusy} onSelect={id=>void openProject(id)} onClose={closeProjectTab}
           />} />
           {/* [SC-20 permissions] end */}
@@ -1642,7 +1805,7 @@ export function LiveAssistant() {
         type="button"
         className="live-assistant-launcher"
         aria-expanded={open}
-        aria-controls="live-assistant-panel"
+        aria-controls={open ? "live-assistant-panel" : undefined}
         onClick={() => useLiveAssistant.setState({ open: !open })}
       >
         <Bot size={16} />

@@ -87,7 +87,7 @@ export function dxfReport(p: ArchitectProject): ConversionReport {
     name: "DXF",
     scope: `ASCII DXF (AC1027) in millimetres: the plan of each level as lines, polylines, circles, arcs and text on ${layers ? "one layer per drawing layer" : "one layer per level"}, with the X-Ray design embedded for X-Ray to restore while the drawing is unchanged.`,
     kept: present([
-      entry("plan", p.levels.length, `the plan of ${plural(p.levels.length, "level")}`, `walls, openings and swings, slab outlines, room names and areas, dimensions, grids and drafting, on ${layers ? "the layer each object is on (levels are told apart by their elevation)" : "layer LEVEL_<level name>"}`),
+      entry("plan", p.levels.length, `the plan of ${plural(p.levels.length, "level")}`, `walls, openings and swings, slab outlines, room names and areas, dimensions, grids and drafting, on ${layers ? "the layer each object is on (levels are told apart by their elevation)" : "discipline layers A-WALL, A-DOOR, A-GLAZ, A-ANNO-TEXT, A-ANNO-DIMS, A-AREA (with LEVEL_<level name> fallback)"}`),
       origin !== undefined && entry("coordinates", null, "the project's world coordinates", `written in world coordinates: the project origin (E ${origin.easting} m, N ${origin.northing} m, height ${origin.height} m) is added to every point, in millimetres`),
       origins.length > 0 && entry("local-origins", origins.length, plural(origins.length, "local origin"), "each written as a named UCS (user coordinate system) at its place in the file's coordinates"),
       entry("polylines", p.polylines?.length ?? 0, plural(p.polylines?.length ?? 0, "polyline"), "each written as one LWPOLYLINE with its vertices exact, open or closed"),

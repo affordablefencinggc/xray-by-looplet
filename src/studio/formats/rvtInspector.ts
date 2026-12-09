@@ -303,11 +303,11 @@ export async function inspectRevitFile(bytes: Uint8Array, fileName: string): Pro
     streams: entries.map((e) => ({ name: e.name, sizeBytes: e.size, kind: e.kind })),
     previewPngDataUrl,
     geometryNote:
-      "Autodesk .rvt files store parametric 3D solids inside proprietary closed binary streams (ElemTable/Partitions). X-Ray inspects the OLE2 container, Revit version, linked files, and embedded 3D preview directly in-browser. For full interactive 3D geometry and automated takeoffs, configure Autodesk Platform Services (APS_CLIENT_ID / APS_CLIENT_SECRET) on the server OR export an open .ifc / .fbx / .dwg file from Revit (10 seconds).",
+      "Revit .rvt is a closed proprietary format (ElemTable/Partitions binary streams). X-Ray inspects the OLE2 container, Revit version, linked files, and embedded 3D preview directly in-browser with zero external APIs. In Revit, export as open IFC4 (.ifc) (File → Export → IFC), DXF/DWG, or vector PDF, then drop that file here to import your full model into X-Ray.",
     exportGuide: [
-      "Best for full BIM + Takeoff + Architect CAD: In Revit, click File → Export → IFC (.ifc) — X-Ray reads IFC2x3 and IFC4 natively into 3D, storeys, and schedules.",
-      "Best for 3D visual mesh: In Revit, click File → Export → FBX (.fbx) or export .glb / .obj — opens immediately in X-Ray 3D Viewer.",
-      "Best for 2D drafting & plans: In Revit, click File → Export → CAD Formats → DWG (.dwg) or Print → PDF (.pdf) — X-Ray converts DWG natively via local ACadSharp.",
+      "Best for full BIM + Takeoff + Architect CAD: In Revit, click File → Export → IFC (.ifc, IFC4) — X-Ray reads IFC2x3 and IFC4 natively into 3D, storeys, and schedules.",
+      "Best for 2D drafting & plans: In Revit, click File → Export → CAD Formats → DXF/DWG (.dxf / .dwg) or Print → vector PDF (.pdf), then drop that file into X-Ray.",
+      "Best for 3D visual mesh: In Revit, export .glb / .obj / .fbx if using an external mesh workflow.",
     ],
   };
 }

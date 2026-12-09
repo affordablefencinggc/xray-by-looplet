@@ -10,7 +10,7 @@ import { create } from 'zustand';
 import { browserSingleton } from '../browserSingleton';
 import { withProjectActivity } from '../projectActivity.ts';
 import { useStudio } from '../store';
-import { assistantTurn, providerCountsInput } from './transport';
+import { assistantTurn, checkServerHealth, providerCountsInput, SERVER_UNREACHABLE_MESSAGE } from './transport';
 import { providerSupportsTool, useAssistantProvider } from './provider';
 import { callAssistantTool, getAssistantMcp } from './session';
 import { appendChatEvent, runConversation, recordActions, type ChatEvent, type ChatImage, type GuardedState } from './conversation';
@@ -35,7 +35,7 @@ import { captureScreenContext } from './screenContext';
 import { useDeveloperMode } from './developerPreferences';
 import { developerReviewInstruction, hasDeveloperReview } from './developerMode';
 import { worksheetExplanationGuidance } from './worksheetExplanationGuidance';
-import { archiveChat, chatTitle, putChat, readChatArchive, recoverTaskChat, restoreChat, saveChatArchive, type ChatArchive, type SavedChat } from './chatHistory';
+import { archiveChat, chatTitle, clearPendingChatSync, putChat, readChatArchive, readPendingChatSync, recoverTaskChat, restoreChat, saveChatArchive, savePendingChatSync, type ChatArchive, type SavedChat } from './chatHistory';
 import { listWorkPackets, readWorkEvents, verifyWorkJournal } from './workPacketStore';
 // [SC-22 capture] end
 export type ChatEntry = Omit<ChatEvent, 'kind'> & { id: string; kind: 'user' | 'assistant' | 'tool';
@@ -46,8 +46,11 @@ export type ChatEntry = Omit<ChatEvent, 'kind'> & { id: string; kind: 'user' | '
   rejected?: RejectedMark };
 /** `tokens`/`context` are derived from `contents` on every update so the panel can meter the provider transcript. */
 /** `notice` is the visible wait before an automatic retry after a provider outage (X-14); it is never saved with the chat. */
-type Conversation = SavedChat & { estimate: ContextMeasure; tokens: number; context: ContextState; notice?: string | null };
-export const retryNoticeText = (notice: RetryNotice) => `The provider was unavailable: ${notice.reason} Trying again in ${Math.round(notice.delayMs / 100) / 10} s (attempt ${notice.attempt} of ${notice.of}). Press Stop to cancel.`;
+type Conversation = SavedChat & { estimate: ContextMeasure; tokens: number; context: ContextState; notice?: string | null; serverDown?: boolean };
+export const retryNoticeText = (notice: RetryNotice) =>
+  notice.reason === SERVER_UNREACHABLE_MESSAGE
+    ? `${SERVER_UNREACHABLE_MESSAGE} Trying again in ${Math.round(notice.delayMs / 100) / 10} s (attempt ${notice.attempt} of ${notice.of}). Press Stop to cancel.`
+    : `The provider was unavailable: ${notice.reason} Trying again in ${Math.round(notice.delayMs / 100) / 10} s (attempt ${notice.attempt} of ${notice.of}). Press Stop to cancel.`;
 const empty = (): Conversation => ({ id: crypto.randomUUID(), startedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), entries: [], contents: [], busy: false, error: null, estimate: { tokens: 0, bytes: 0, count: 0 }, tokens: 0, context: contextState(0) });
 const blank = empty();
 // A panel remount or hot module replacement must not create a second, empty chat
@@ -58,14 +61,92 @@ const runtime = browserSingleton('xray.assistant-chat-runtime.v1', () => ({
   histories: new Map<string, { archive: ChatArchive; revision: number; queue: Promise<void>; failure: string | null }>(),
   loads: new Map<string, Promise<void>>(),
   changingChats: new Set<string>(),
+  watchdogs: new Map<string, number>(),
 }));
-const { useChats, controllers, histories, loads, changingChats } = runtime.value;
+const { useChats, controllers, histories, loads, changingChats, watchdogs } = runtime.value;
+const saved = (value: Conversation): SavedChat => ({
+  id: value.id,
+  startedAt: value.startedAt,
+  updatedAt: new Date().toISOString(),
+  entries: value.entries,
+  contents: value.contents,
+  busy: value.busy,
+  ...(value.resumable ? { resumable: true } : {}),
+  error: value.error,
+  ...(value.workPacket ? { workPacket: value.workPacket } : {}),
+  ...(value.actions ? { actions: value.actions } : {}),
+});
 if (runtime.created && typeof window !== 'undefined') {
   useStudio.subscribe(state => {
     for (const [projectId, controller] of controllers) {
       if (state.job.id !== projectId || state.persistenceRecoveryBlocked) controller.abort();
     }
   });
+  const flushPendingOnUnload = () => {
+    const { records } = useChats.getState();
+    for (const [projectId, conversation] of Object.entries(records)) {
+      if (conversation.busy || controllers.has(projectId)) {
+        savePendingChatSync(projectId, saved(conversation));
+      }
+    }
+  };
+  window.addEventListener('beforeunload', flushPendingOnUnload);
+  window.addEventListener('pagehide', flushPendingOnUnload);
+}
+function stopHealthWatchdog(jobId: string) {
+  const timer = watchdogs.get(jobId);
+  if (timer !== undefined) {
+    window.clearInterval(timer);
+    watchdogs.delete(jobId);
+  }
+}
+function startHealthWatchdog(jobId: string) {
+  if (typeof window === 'undefined' || watchdogs.has(jobId)) return;
+  const poll = async () => {
+    const record = useChats.getState().records[jobId];
+    const active = controllers.has(jobId);
+    if (!active && !record?.serverDown) {
+      stopHealthWatchdog(jobId);
+      return;
+    }
+    const health = await checkServerHealth();
+    if (!health.ok) {
+      useChats.setState(s => {
+        const current = s.records[jobId];
+        if (!current) return s;
+        if (current.serverDown && current.notice === SERVER_UNREACHABLE_MESSAGE) return s;
+        return {
+          records: {
+            ...s.records,
+            [jobId]: {
+              ...current,
+              serverDown: true,
+              notice: controllers.has(jobId) ? SERVER_UNREACHABLE_MESSAGE : current.notice,
+            },
+          },
+        };
+      });
+    } else if (record?.serverDown) {
+      useChats.setState(s => {
+        const current = s.records[jobId];
+        if (!current) return s;
+        return {
+          records: {
+            ...s.records,
+            [jobId]: {
+              ...current,
+              serverDown: false,
+              notice: current.notice === SERVER_UNREACHABLE_MESSAGE ? null : current.notice,
+              error: current.error === SERVER_UNREACHABLE_MESSAGE ? null : current.error,
+            },
+          },
+        };
+      });
+      if (!controllers.has(jobId)) stopHealthWatchdog(jobId);
+    }
+  };
+  const id = window.setInterval(() => { void poll(); }, 5000);
+  watchdogs.set(jobId, id);
 }
 /**
  * X-14: the live revision of the state a guarded action changes (conversation.ts REPLAY_GUARDS): the design, the project record
@@ -76,7 +157,6 @@ function liveRevision(projectId: string, state: GuardedState): number | null {
   const snapshot = readLiveProjectSnapshot(projectId);
   return state === 'design' ? snapshot.designRevision : snapshot.projectRevision;
 }
-const saved = (value: Conversation): SavedChat => ({id:value.id,startedAt:value.startedAt,updatedAt:new Date().toISOString(),entries:value.entries,contents:value.contents,busy:value.busy,error:value.error,...(value.workPacket?{workPacket:value.workPacket}:{}),...(value.actions?{actions:value.actions}:{})});
 const restored = (value: SavedChat): Conversation => {
   const thread = restoreChat(value), estimate = measureContext(thread.contents);
   return {...thread,estimate,tokens:estimate.tokens,context:contextState(estimate.tokens,{count:estimate.count,bytes:estimate.bytes})};
@@ -101,6 +181,20 @@ async function ensureChat(jobId: string) {
       if(!threads.length) threads.push(saved(empty()));
       archive = {projectId:jobId,revision:0,activeId:threads.at(-1)!.id,threads};
     }
+    const pending = readPendingChatSync(jobId);
+    if (pending) {
+      const existing = archive.threads.find(t => t.id === pending.id);
+      const pendingNewer = !existing
+        || pending.updatedAt > existing.updatedAt
+        || pending.entries.length > existing.entries.length
+        || pending.contents.length > existing.contents.length;
+      if (pendingNewer) {
+        archive = putChat(archive, pending);
+        const nextRevision = await saveChatArchive(archive, archive.revision);
+        archive = { ...archive, revision: nextRevision };
+      }
+      clearPendingChatSync(jobId);
+    }
     histories.set(jobId,{archive,revision:archive.revision,queue:Promise.resolve(),failure:null});
     useChats.setState(s=>({records:{...s.records,[jobId]:restored(archive!.threads.find(t=>t.id===archive!.activeId)!)},ready:{...s.ready,[jobId]:true}}));
   })();
@@ -108,10 +202,16 @@ async function ensureChat(jobId: string) {
   try { await loading; } catch(e) { persistenceError(jobId,e); throw e; } finally { loads.delete(jobId); }
 }
 function persist(jobId: string, value: Conversation) {
+  const thread = saved(value);
+  if (thread.busy || controllers.has(jobId)) savePendingChatSync(jobId, thread);
   const h = histories.get(jobId); if(!h || h.failure) return;
-  h.archive = putChat(h.archive,saved(value));
+  h.archive = putChat(h.archive,thread);
   const snapshot = structuredClone(h.archive);
-  h.queue = h.queue.then(async()=>{ if(h.failure)return; h.revision = await saveChatArchive(snapshot,h.revision); }).catch(e=>persistenceError(jobId,e));
+  h.queue = h.queue.then(async()=>{
+    if(h.failure)return;
+    h.revision = await saveChatArchive(snapshot,h.revision);
+    if (!thread.busy && !controllers.has(jobId)) clearPendingChatSync(jobId);
+  }).catch(e=>persistenceError(jobId,e));
 }
 async function flushChat(jobId: string) {
   const h=histories.get(jobId); if(!h)throw Error('Chat history is still loading.');
@@ -126,6 +226,7 @@ async function activateChat(jobId: string, next: Conversation): Promise<boolean>
     const archive=putChat(h.archive,saved(next));
     const revision=await saveChatArchive(archive,h.revision);
     h.archive={...archive,revision};h.revision=revision;
+    clearPendingChatSync(jobId);
     // Only replace the visible conversation once the new active thread is durable.
     useChats.setState(s=>({records:{...s.records,[jobId]:restored(next)}}));
     return true;
@@ -216,8 +317,9 @@ export function useAssistantChat(jobId: string) {
     // is a notice rather than an error that would imply nothing happened.
     // X-14: what the chat has already executed, from the ledger and the transcript as it stands, before the transcript is replaced by its shortened copy.
     const known = recordActions(initial.actions, initial.contents);
-    update(jobId, value => ({ ...value, busy: true, error: carried.failed ? CONTEXT_CARRIED_UNAVAILABLE : null, contents:savedContents(contents), actions: known,
+    update(jobId, value => ({ ...value, busy: true, resumable: false, serverDown: false, notice: null, error: carried.failed ? CONTEXT_CARRIED_UNAVAILABLE : null, contents:savedContents(contents), actions: known,
       entries: [...value.entries.map(entry => rejection?.ids.includes(entry.id) && entry.rejected ? { ...entry, rejected: { ...entry.rejected, told: true } } : entry), { id: crypto.randomUUID(), kind: 'user', text, images }] }));
+    startHealthWatchdog(jobId);
 
     try {
       // The user entry is already visible. Release the composer before any model or tool work.
@@ -278,10 +380,18 @@ export function useAssistantChat(jobId: string) {
       return true;
     } catch (error) {
       // Z-08: whatever failed, the line shown and saved in the task record never carries a credential-shaped string.
-      failure = safeErrorText(error instanceof Error ? error.message : '', 'Assistant failed.');
+      const rawFailure = safeErrorText(error instanceof Error ? error.message : '', 'Assistant failed.');
+      let isServerDown = rawFailure.includes(SERVER_UNREACHABLE_MESSAGE);
+      if (!isServerDown && !controller.signal.aborted) {
+        const health = await checkServerHealth().catch(() => ({ ok: true }));
+        if (!health.ok) isServerDown = true;
+      }
+      failure = isServerDown ? SERVER_UNREACHABLE_MESSAGE : rawFailure;
       update(jobId, value => ({
         ...value,
         contents: rollbackFailedTurnContents(initial.contents, value.contents, providerResponded),
+        serverDown: isServerDown,
+        notice: null,
         error: controller.signal.aborted
           ? 'Assistant stopped. Completed tool actions remain in the project; review the activity below before retrying.'
           : failure,
@@ -293,6 +403,7 @@ export function useAssistantChat(jobId: string) {
         catch (error) { update(jobId, value => ({ ...value, error: error instanceof Error ? error.message : 'Task checkpoint could not be saved. Review before retrying.' })); }
       }
       controllers.delete(jobId); update(jobId, value => ({ ...value, busy: false }));
+      if (!useChats.getState().records[jobId]?.serverDown) stopHealthWatchdog(jobId);
       await histories.get(jobId)?.queue;
       // [SC-22 capture] begin
       // One entry per completed turn. Only the entries this turn added are read, so a long chat
@@ -387,8 +498,25 @@ export function useAssistantChat(jobId: string) {
     };
     return activateChat(jobId,next);
   };
+  const resumeInterruptedTask = async () => {
+    const current = useChats.getState().records[jobId];
+    if (!current || current.busy || controllers.has(jobId) || !current.resumable) return false;
+    update(jobId, value => ({ ...value, resumable: false, error: null }));
+    return send(
+      'Continue the interrupted task from where it stopped. Review the preserved work packet and completed tool receipts above, do not repeat actions already completed, and finish the remaining steps.',
+      [],
+      usePermissions.getState().mode === 'auto',
+    );
+  };
   return {
-    ...record, send, postLocalExchange, rejectChange, loadingHistory: !historyReady,
+    ...record,
+    resumable: Boolean(record.resumable),
+    serverDown: Boolean(record.serverDown),
+    send,
+    resumeInterruptedTask,
+    postLocalExchange,
+    rejectChange,
+    loadingHistory: !historyReady,
     latestReply: () => useChats.getState().records[jobId]?.entries.filter(e=>e.kind==='assistant').at(-1)?.text || '',
     history: (histories.get(jobId)?.archive.threads || []).slice().reverse().map(t=>({id:t.id,title:chatTitle(t),updatedAt:t.updatedAt,active:t.id===record.id,archived:!!t.archivedAt,messages:t.entries.filter(e=>e.kind!=='tool').length,tools:t.entries.filter(e=>e.kind==='tool').length,request:t.entries.find(e=>e.kind==='user')?.text.slice(0,1200)||'',reply:t.entries.filter(e=>e.kind==='assistant').at(-1)?.text.slice(0,1800)||''})),
     restoreHistory: async (id: string) => withProjectActivity(async () => {

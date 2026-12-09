@@ -6,23 +6,112 @@ import { latestModelView, loadRecordedModelView, recordedModelView, recordedView
 import { McpChatDialog } from "./McpChatDialog";
 import { activePlanForCurrentProject } from "./activePlanScope";
 import { renderDesignSha256, renderViewTarget } from "./renderViewTarget";
-import { clearLatestRender, currentRenderDisplayScope, latestRenderMatchesScope, storedArchitectDesignRevision, useLatestRender } from "./assistant/renderTool";
+import { clearLatestRender, currentRenderDisplayScope, latestRenderMatchesScope, requestRender, storedArchitectDesignRevision, useLatestRender } from "./assistant/renderTool";
+import { captureCanvasImage } from "./assistant/appTools";
 import { useLiveAssistant } from "./liveAssistantState";
+import { loadArchitect } from "./architect/persistence";
+import { BUILDING_CATALOG, fetchBuildingBytes, parseSourceBuilding, type SourceBuilding } from "./sourceBuilding";
+import { canvasIsBlank } from "./canvasBlank";
 
 type RenderAiStatusProbe = { provider: string; model: string; configured: boolean; available: boolean; message: string };
 
 const emptyView = () => null;
 const cameraSummary = (snapshot: ModelViewSnapshot) => `${snapshot.camera.projection} · position ${snapshot.camera.position.map(value => value.toFixed(2)).join(", ")} · zoom ${snapshot.camera.zoom.toFixed(2)}`;
 
+function fallbackStageMassing(sourceSha256: string | null, planName: string): SourceBuilding {
+  // Simple gable massing (10 x 7 x 3 m) in metres for when an uploaded plan has no authored walls or catalog scene yet.
+  const positions = [
+    -5, 0, -3.5,  5, 0, -3.5,  5, 3, -3.5,  -5, 3, -3.5,
+    -5, 0, 3.5,   5, 0, 3.5,   5, 3, 3.5,   -5, 3, 3.5,
+    0, 4.4, -3.5, 0, 4.4, 3.5,
+  ];
+  const wallIndices = [
+    0, 1, 2, 0, 2, 3,
+    5, 4, 7, 5, 7, 6,
+    4, 0, 3, 4, 3, 7,
+    1, 5, 6, 1, 6, 2,
+  ];
+  const roofIndices = [
+    3, 2, 8, 2, 6, 9, 2, 9, 8,
+    7, 3, 8, 7, 8, 9, 6, 7, 9,
+  ];
+  const ref = { page: 1, region: [0, 0, 1, 1] as [number, number, number, number], evidenceState: "inferred" as const, note: "Fallback render stage massing" };
+  return {
+    schema: "xray.source-building/v1",
+    source: {
+      name: planName || "Active source",
+      sha256: sourceSha256 ?? "0".repeat(64),
+      pageCount: 1,
+      title: planName || "Building massing",
+    },
+    units: "m",
+    coordinateSystem: "right-handed Y-up metres",
+    bounds: { min: [-5, 0, -3.5], max: [5, 4.4, 3.5] },
+    materials: {
+      walls: { color: "#d5d0c5", roughness: 0.8 },
+      roof: { color: "#6c767a", roughness: 0.65 },
+    },
+    objects: [
+      {
+        id: "stage-walls",
+        label: "Envelope walls",
+        category: "wall",
+        level: "ground",
+        material: "walls",
+        positions,
+        indices: wallIndices,
+        evidenceState: "inferred",
+        sourceRefs: [ref],
+      },
+      {
+        id: "stage-roof",
+        label: "Envelope roof",
+        category: "roof",
+        level: "roof",
+        material: "roof",
+        positions,
+        indices: roofIndices,
+        evidenceState: "inferred",
+        sourceRefs: [ref],
+      },
+    ],
+    assumptions: ["Illustrative massing stage only when no authored design or catalog scene is mounted."],
+    sourceSheets: [
+      {
+        page: 1,
+        title: planName || "Active source",
+        width: 841,
+        height: 594,
+        role: "plan",
+      },
+    ],
+    summary: {
+      floors: 1,
+      wallRuns: 4,
+      openings: 0,
+      roofFaces: 2,
+      objects: 2,
+      visibleNamedRooms: 0,
+      method: "render-stage-fallback",
+      status: "inferred",
+    },
+  };
+}
+
 export function RenderStudio() {
   const s = useStudio();
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [renderError, setRenderError] = useState<string | null>(null);
+  const [generatingRender, setGeneratingRender] = useState(false);
   const [mcpOpen, setMcpOpen] = useState(false);
   const [snapshotNote, setSnapshotNote] = useState("");
   const [unreadable, setUnreadable] = useState(false);
   const [discarded, setDiscarded] = useState(false);
   const [renderAi, setRenderAi] = useState<RenderAiStatusProbe | null>(null);
+  const [stageReady, setStageReady] = useState(false);
   const renderRegionRef = useRef<HTMLElement>(null);
+  const captureStageRef = useRef<HTMLDivElement>(null);
+  const renderAbortRef = useRef<AbortController | null>(null);
   useEffect(() => {
     let active = true;
     fetch("/api/render-ai")
@@ -63,6 +152,209 @@ export function RenderStudio() {
   useEffect(() => { if (latestRender) setDiscarded(false); }, [latestRender]);
   useEffect(() => { if (discarded) renderRegionRef.current?.focus(); }, [discarded]);
   const handleDiscard = () => { clearLatestRender(); setStatusMsg("AI render discarded from session memory."); setDiscarded(true); };
+
+  const storedDesignRevision = storedArchitectDesignRevision(s.job.id);
+  const preferredCaptureTarget: "architect" | "source-building" =
+    (target?.designed || (!source && storedDesignRevision !== null)) ? "architect" : "source-building";
+
+  // Mount an offscreen live 3D WebGL stage inside RenderStudio so captures work without manual pane juggling.
+  useEffect(() => {
+    const host = captureStageRef.current;
+    if (!host || typeof window === "undefined") return;
+    let active = true;
+    const abort = new AbortController();
+    let disposeRenderer: (() => void) | null = null;
+    setStageReady(false);
+
+    const mountStage = async () => {
+      try {
+        let stageModel: SourceBuilding | null = null;
+        let stageTarget: "architect" | "source-building" = preferredCaptureTarget;
+        let revision: number | null = storedDesignRevision;
+
+        if (typeof localStorage !== "undefined") {
+          const session = loadArchitect(s.job.id, localStorage);
+          if (!session.blocked && session.raw !== null && session.value.walls.length > 0) {
+            revision = session.value.revision;
+            if (target?.designed || !source) {
+              const { buildDesignedScene } = await import("./architect/designedScene");
+              stageModel = buildDesignedScene(session.value);
+              stageTarget = "architect";
+            }
+          }
+        }
+        if (!stageModel && s.designedBuilding && target?.designed) {
+          stageModel = s.designedBuilding;
+          stageTarget = revision !== null ? "architect" : "source-building";
+        }
+        if (!stageModel && source) {
+          const catalogEntry = BUILDING_CATALOG.find((entry) => entry.sha256 === source.sha256);
+          if (catalogEntry) {
+            const bytes = await fetchBuildingBytes(catalogEntry.sceneUrl, 20 * 1024 * 1024, abort.signal);
+            stageModel = parseSourceBuilding(JSON.parse(new TextDecoder().decode(bytes)));
+            stageTarget = "source-building";
+          }
+        }
+        if (!stageModel && typeof localStorage !== "undefined") {
+          const session = loadArchitect(s.job.id, localStorage);
+          if (!session.blocked && session.raw !== null && session.value.walls.length > 0) {
+            revision = session.value.revision;
+            const { buildDesignedScene } = await import("./architect/designedScene");
+            stageModel = buildDesignedScene(session.value);
+          }
+        }
+        if (!stageModel) {
+          stageModel = fallbackStageMassing(source?.sha256 ?? null, source?.name ?? s.job.name);
+        }
+        if (!active || !host) return;
+
+        const THREE = await import("three");
+        if (!active || !host) return;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+        renderer.setPixelRatio(1);
+        renderer.setSize(1280, 720, false);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.1;
+
+        const canvas = renderer.domElement;
+        canvas.style.width = "1280px";
+        canvas.style.height = "720px";
+        canvas.style.display = "block";
+        canvas.dataset.renderCaptureCanvas = "true";
+        canvas.dataset.captureTarget = stageTarget;
+        canvas.dataset.modelReady = "false";
+        canvas.dataset.frameCount = "0";
+        if (revision !== null) canvas.dataset.projectRevision = String(revision);
+        if (source?.sha256) canvas.dataset.sourceSha256 = source.sha256;
+
+        host.innerHTML = "";
+        host.appendChild(canvas);
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color("#e4e6e9");
+        const hemi = new THREE.HemisphereLight("#ffffff", "#96968c", 2.0);
+        const sun = new THREE.DirectionalLight("#fff7e7", 2.6);
+        sun.position.set(-12, 22, 15);
+        scene.add(hemi, sun);
+
+        const ground = new THREE.Mesh(
+          new THREE.PlaneGeometry(500, 500),
+          new THREE.MeshStandardMaterial({ color: "#e3e4df", roughness: 1 }),
+        );
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.y = -0.05;
+        scene.add(ground);
+
+        const disposables: Array<{ dispose(): void }> = [ground.geometry, ground.material];
+        for (const obj of stageModel.objects) {
+          const geom = new THREE.BufferGeometry();
+          geom.setAttribute("position", new THREE.Float32BufferAttribute(obj.positions, 3));
+          geom.setIndex(obj.indices);
+          geom.computeVertexNormals();
+          const matSpec = stageModel.materials[obj.material] ?? { color: "#c9c4b8", roughness: 0.75 };
+          const mat = new THREE.MeshStandardMaterial({
+            color: matSpec.color ?? "#c9c4b8",
+            roughness: matSpec.roughness ?? 0.75,
+            metalness: matSpec.metalness ?? 0.05,
+            transparent: (matSpec.opacity ?? 1) < 1,
+            opacity: matSpec.opacity ?? 1,
+            side: THREE.DoubleSide,
+          });
+          disposables.push(geom, mat);
+          scene.add(new THREE.Mesh(geom, mat));
+        }
+
+        const bounds = new THREE.Box3(
+          new THREE.Vector3(...stageModel.bounds.min),
+          new THREE.Vector3(...stageModel.bounds.max),
+        );
+        const center = bounds.getCenter(new THREE.Vector3());
+        const size = bounds.getSize(new THREE.Vector3());
+        const span = Math.max(4, size.x, size.y, size.z);
+        const camera = new THREE.PerspectiveCamera(38, 1280 / 720, 0.05, span * 20);
+        if (captured?.camera) {
+          camera.position.set(...captured.camera.position);
+          camera.lookAt(...captured.camera.target);
+          camera.zoom = captured.camera.zoom || 1;
+          camera.updateProjectionMatrix();
+        } else {
+          camera.position.set(center.x + span * 0.95, center.y + span * 0.65, center.z + span * 1.05);
+          camera.lookAt(center);
+        }
+
+        renderer.render(scene, camera);
+        canvas.dataset.frameCount = "1";
+        if (!canvasIsBlank(canvas)) {
+          canvas.dataset.modelReady = "true";
+          setStageReady(true);
+          const readyDetail = { target: stageTarget, frameCount: 1 };
+          canvas.dispatchEvent(new CustomEvent("model-ready", { detail: readyDetail }));
+          window.dispatchEvent(new CustomEvent("model-ready", { detail: readyDetail }));
+        }
+
+        disposeRenderer = () => {
+          for (const d of disposables) d.dispose();
+          renderer.dispose();
+          if (canvas.parentElement === host) host.removeChild(canvas);
+        };
+      } catch {
+        // Offscreen capture stage is optional enrichment; RenderStudio stays usable if WebGL is unavailable.
+      }
+    };
+
+    void mountStage();
+    return () => {
+      active = false;
+      abort.abort();
+      disposeRenderer?.();
+    };
+  }, [s.job.id, s.job.name, source?.sha256, source?.name, target?.designed, s.designedBuilding, storedDesignRevision, preferredCaptureTarget, captured?.capturedAt]);
+
+  useEffect(() => () => renderAbortRef.current?.abort(), []);
+
+  const handleGenerateAiRender = async () => {
+    if (!renderAi?.available || generatingRender) return;
+    renderAbortRef.current?.abort();
+    const controller = new AbortController();
+    renderAbortRef.current = controller;
+    setGeneratingRender(true);
+    setRenderError(null);
+    setStatusMsg("Capturing 3D view and generating AI render…");
+    try {
+      const stageCanvas = captureStageRef.current?.querySelector<HTMLCanvasElement>('canvas[data-render-capture-canvas="true"]');
+      const viewTarget = (stageCanvas?.dataset.captureTarget === "architect" || stageCanvas?.dataset.captureTarget === "source-building")
+        ? stageCanvas.dataset.captureTarget
+        : preferredCaptureTarget;
+      await requestRender(
+        {
+          getState: () => useStudio.getState(),
+          capture: (view) => captureCanvasImage(view),
+          ensureViewer: async () => {
+            const findReady = () => captureStageRef.current?.querySelector<HTMLCanvasElement>('canvas[data-render-capture-canvas="true"][data-model-ready="true"]');
+            if (findReady()) return;
+            await new Promise<void>((resolve) => {
+              const timer = setTimeout(resolve, 4000);
+              const onReady = () => { clearTimeout(timer); window.removeEventListener("model-ready", onReady); resolve(); };
+              window.addEventListener("model-ready", onReady, { once: true });
+            });
+          },
+        },
+        { expectedJobId: s.job.id, view: viewTarget },
+        { signal: controller.signal },
+      );
+      setStatusMsg("AI render generated (illustration only, session memory).");
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        const msg = error instanceof Error ? error.message : String(error);
+        setRenderError(msg);
+        setStatusMsg(null);
+      }
+    } finally {
+      setGeneratingRender(false);
+    }
+  };
 
   const handleCaptureCamera = () => {
     if (!target || !available) return;
@@ -122,15 +414,30 @@ export function RenderStudio() {
 
   return (
     <div className="render-workspace flex flex-1 flex-col gap-3 overflow-y-auto pr-1">
+      <div
+        ref={captureStageRef}
+        data-render-capture-stage="true"
+        data-stage-ready={stageReady ? "true" : "false"}
+        aria-hidden="true"
+        style={{
+          position: "fixed",
+          left: "-9999px",
+          top: 0,
+          width: "1280px",
+          height: "720px",
+          pointerEvents: "none",
+          opacity: 0.001,
+        }}
+      />
       <SiteImport key={s.job.id} projectId={s.job.id} />
       <div>
         <div className="kicker">Camera / reference brief</div>
         <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">Render</h1>
         <p className="mt-1 max-w-3xl text-xs leading-relaxed text-muted">
           Record the last source-matched Model camera and an appearance direction, export a local browser{" "}
-          <strong>4K viewport image (3840×2160 PNG)</strong> in Design → 3D View, or request an AI visualisation via the
-          Live Assistant when the operator has enabled the Gemini image renderer. Visualisations are illustrations,
-          not verified geometry.
+          <strong>4K viewport image (3840×2160 PNG)</strong> in Design → 3D View, or generate an AI visualisation
+          directly (or via the Live Assistant) when the operator has enabled the Gemini image renderer. Visualisations are
+          illustrations, not verified geometry.
         </p>
       </div>
 
@@ -151,7 +458,7 @@ export function RenderStudio() {
             renderMatches && latestRender
               ? `${latestRender.model} · ${new Date(latestRender.at).toLocaleTimeString()} · session memory only`
               : renderAi?.available
-                ? `${renderAi.model} enabled via Live Assistant · local 3840×2160 PNG in Design → 3D View`
+                ? `${renderAi.model} enabled · 3D capture stage ${stageReady ? "ready" : "initializing"}`
                 : `Local 3840×2160 PNG in Design → 3D View · AI render: ${renderAi?.message ?? "disabled"}`
           }
         />
@@ -178,7 +485,8 @@ export function RenderStudio() {
         <button type="button" className="pill inline-flex items-center gap-1.5" onClick={handleExportBrief} disabled={!captured}>
           <Download className="size-3.5 text-blue" /> Download local brief
         </button>
-        {statusMsg && (captured || latestRender !== null) && <span className="ml-2 font-mono text-xs text-blue" role="status">{statusMsg}</span>}
+        {statusMsg && (captured || latestRender !== null || generatingRender) && <span className="ml-2 font-mono text-xs text-blue" role="status">{statusMsg}</span>}
+        {renderError && <p className="basis-full text-xs text-red-700" role="alert" data-testid="render-ai-error">{renderError}</p>}
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -226,7 +534,7 @@ export function RenderStudio() {
             <div className="mt-2 flex flex-1 flex-col items-center justify-center rounded-xl border border-line bg-paper p-6 text-center">
               <Shield className="mb-2 size-9 text-muted" />
               <div className="text-sm font-medium text-ink">{latestRender ? "Last render is from another project, drawing, sheet or design revision" : "No AI render in this session"}</div>
-              <p className="mt-1 max-w-sm text-xs text-muted">{latestRender ? "It is kept in session memory only. Discard it or restore the exact project, drawing, sheet and design revision that produced it." : "This page exports a camera and appearance brief and does not create an image. With a Model or Sketch 3D view open, the assistant can generate an AI visualisation here when the operator has enabled the Gemini image model."}</p>
+              <p className="mt-1 max-w-sm text-xs text-muted">{latestRender ? "It is kept in session memory only. Discard it or restore the exact project, drawing, sheet and design revision that produced it." : "Click Generate AI render below to capture the 3D stage and generate an illustration, or use the Live Assistant when the Gemini image model is enabled."}</p>
               {discarded && !latestRender && <p role="status" className="mt-2 text-xs font-medium text-ink">AI render discarded from session memory.</p>}
               {latestRender && <button type="button" className="pill mt-3" onClick={handleDiscard}>Discard</button>}
             </div>
@@ -261,6 +569,16 @@ export function RenderStudio() {
         </button>
         <button
           type="button"
+          className="pill inline-flex items-center gap-1.5 border-blue/50 text-blue hover:border-blue hover:bg-cyan/10 transition"
+          data-testid="generate-ai-render-btn"
+          disabled={!renderAi?.available || generatingRender}
+          onClick={() => void handleGenerateAiRender()}
+          title={renderAi?.available ? `Capture 3D view and generate AI visualisation with ${renderAi.model}` : (renderAi?.message ?? "AI rendering is disabled on this workspace")}
+        >
+          <ImageIcon className="size-3.5 text-blue" /> {generatingRender ? "Generating AI render…" : renderAi?.available ? "Generate AI render" : "AI render disabled"}
+        </button>
+        <button
+          type="button"
           className="pill inline-flex items-center gap-1.5"
           disabled={!renderAi?.available}
           onClick={() => {
@@ -272,7 +590,7 @@ export function RenderStudio() {
           }}
           title={renderAi?.available ? `Generate an AI visualisation with ${renderAi.model} via Live Assistant` : (renderAi?.message ?? "AI rendering is disabled on this workspace")}
         >
-          <ImageIcon className="size-3.5 text-blue" /> {renderAi?.available ? "Generate AI render via assistant" : "AI render disabled"}
+          <ImageIcon className="size-3.5 text-blue" /> {renderAi?.available ? "Generate AI render via assistant" : "Assistant render disabled"}
         </button>
         <button
           type="button"

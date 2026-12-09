@@ -183,8 +183,8 @@
 .live-assistant .assistant-corner {
   position: absolute;
   z-index: 4;
-  min-width: 0;
-  min-height: 0;
+  min-width: 24px;
+  min-height: 24px;
   padding: 0;
   border: 0;
   border-radius: 12px;
@@ -655,9 +655,12 @@
   border-radius: 8px;
   min-width: 0;
 }
+.assistant-reference-grid img,
 .assistant-reference-grid article > img {
+  display: block;
   width: 100%;
-  height: 80px;
+  height: 96px;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: 5px;
 }
@@ -691,8 +694,10 @@
   flex: 1;
 }
 .assistant-reference-grid .live-assistant-icon {
-  width: 26px;
+  width: 28px;
+  min-width: 28px;
   height: 36px;
+  min-height: 36px;
 }
 .assistant-reference-empty {
   border: 1px dashed var(--assistant-line);
@@ -735,6 +740,8 @@
 .assistant-attachments img {
   width: 32px;
   height: 32px;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
   object-fit: cover;
   border-radius: 5px;
 }
@@ -753,8 +760,14 @@
   color: var(--assistant-muted);
 }
 .assistant-attachments .live-assistant-icon {
-  width: 24px;
-  height: 32px;
+  width: 28px;
+  min-width: 28px;
+  height: 36px;
+  min-height: 36px;
+}
+.live-assistant .assistant-suggestions {
+  min-height: var(--assistant-pill-height, 28px);
+  contain: layout style;
 }
 .assistant-drop-target {
   position: absolute;
@@ -884,7 +897,7 @@
   outline-offset: -4px;
 }
 .live-assistant.is-open .live-assistant-launcher {
-  width: 170px;
+  display: none;
 }
 .assistant-status-light {
   display: inline-block;

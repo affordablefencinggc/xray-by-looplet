@@ -8,6 +8,11 @@ export function projectNameLabel(name: string): { text: string; untitled: boolea
   return !trimmed || trimmed === DEFAULT_PROJECT_NAME ? { text: "Untitled project", untitled: true } : { text: trimmed, untitled: false };
 }
 
+/** Canonical display name shared across workspace header, proof manifest, and Live Assistant. */
+export function displayProjectName(name: string | null | undefined): string {
+  return projectNameLabel(name ?? "").text;
+}
+
 export type SaveState = "saved" | "unsaved" | "error" | "restoring";
 
 /** A module record that did not save, in words. `plural` is set for a name such as "the fencing recipes", so the sentence agrees with it. */

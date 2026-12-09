@@ -10,7 +10,7 @@ import type { Pane } from "../store.ts";
 import { ARCHITECT_BATCH_LIMIT, architectDrawSchema, architectReadSchema, architectRevisionSchema, hasArchitectController, requestArchitectTool } from "./architectBridge.ts";
 import { draftsmanControlSchema, draftsmanMcpActions, draftsmanMcpSchema, hasDraftsmanController, requestDraftsmanTool, type DraftsmanAction, type DraftsmanScopeExpectation } from "./draftsmanBridge.ts";
 import { DESIGNED_SCENE_ENTRY, WORKBENCH_STRUCTURE, loadCatalogScene, sourceBuildingQuerySchema, summariseSourceBuilding, type SourceBuildingQuery } from "./workbenchStructure.ts";
-import { buildDesignedScene } from "../architect/designedScene.ts";
+import { isFeatureless } from "../canvasBlank.ts";
 import type { SourceBuilding } from "../sourceBuilding.ts";
 import { isDesignedBuildingCurrent, type DesignedBuildingScope } from "../designedBuildingScope.ts";
 import { applySheetAction, backupSchema, describePriceBooks, describeSourceSheets, describeTakeoffEvidence, sheetActionSchema, sheetReadSchema, takeoffReadSchema } from "./workbenchTools.ts";
@@ -23,6 +23,7 @@ import { RENDER_TOOL_DESCRIPTION, RENDER_TOOL_INPUT_SCHEMA, RENDER_TOOL_NAME, re
 import type { ArchitectProject } from "../architect/model.ts";
 import { readBrowserPriceBooks, type PriceBookSession } from "../pricing/priceBooks.ts";
 import type { BackupSummary } from "../projectBackupStorage.ts";
+import { displayProjectName } from "../projectIdentity.ts";
 import { listWorkPackets, readWorkEvents } from "./workPacketStore.ts";
 import * as roofDraftTool from '../industries/roofing/assistantTool.ts';
 import * as ductDraftTool from '../industries/hvac/assistantTool.ts';
@@ -49,6 +50,7 @@ export type AppToolPort = {
   architect(action: "read" | "draw" | "undo" | "edit", args: unknown): Promise<unknown>;
   architectAvailable(): boolean;
   capture(target: "architect" | "source-building"): Promise<AppToolResult>;
+  ensureViewer?(target: "architect" | "source-building", expectedJobId: string): Promise<void>;
   openArchitectWorkspace?(expectedJobId: string): Promise<void>;
   draftsman?(scope: DraftsmanScopeExpectation, action: DraftsmanAction, args?: unknown): Promise<unknown>;
   draftsmanAvailable?(scope: DraftsmanScopeExpectation): boolean;
@@ -186,14 +188,70 @@ export async function openArchitectWorkspace(expectedJobId: string): Promise<voi
   });
 }
 
+async function waitForModelReadyCanvas(
+  find: () => HTMLCanvasElement | null,
+  timeoutMs: number,
+): Promise<HTMLCanvasElement | null> {
+  const immediate = find();
+  if (immediate && immediate.dataset.modelReady !== "false" && Number(immediate.dataset.frameCount ?? 0) >= 1) {
+    return immediate;
+  }
+  if (typeof window === "undefined") return immediate;
+  return new Promise<HTMLCanvasElement | null>((resolve) => {
+    let settled = false;
+    const finish = (canvas: HTMLCanvasElement | null) => {
+      if (settled) return;
+      settled = true;
+      observer?.disconnect();
+      clearTimeout(timer);
+      window.removeEventListener("model-ready", check);
+      resolve(canvas);
+    };
+    const check = () => {
+      const candidate = find();
+      if (candidate && candidate.dataset.modelReady !== "false" && Number(candidate.dataset.frameCount ?? 0) >= 1) {
+        finish(candidate);
+      }
+    };
+    const observer = typeof MutationObserver !== "undefined" && document.body
+      ? new MutationObserver(check)
+      : null;
+    observer?.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["data-model-ready", "data-frame-count"],
+    });
+    window.addEventListener("model-ready", check);
+    const timer = setTimeout(() => finish(find()), timeoutMs);
+    check();
+  });
+}
+
 /** Captures actual preserved renderer pixels only; never synthesizes an HTML/UI screenshot. */
 export async function captureCanvasImage(target: "architect" | "source-building", doc: Document = document): Promise<AppToolResult> {
   if (doc.visibilityState === "hidden") throw Error("Bring this workspace into view before capturing its renderer.");
+  const hasUsableRect = (c: HTMLCanvasElement | null): c is HTMLCanvasElement =>
+    Boolean(c && c.width > 0 && c.height > 0 && c.getBoundingClientRect().width > 0 && c.getBoundingClientRect().height > 0);
+  const findCanvas = (): HTMLCanvasElement | null => {
+    const primarySelector = target === "architect" ? 'canvas[aria-label="Live architectural 3D model"]' : ".building-canvas canvas";
+    const primary = doc.querySelector<HTMLCanvasElement>(primarySelector);
+    if (hasUsableRect(primary)) return primary;
+    const stageSpecific = doc.querySelector<HTMLCanvasElement>(`canvas[data-render-capture-canvas="true"][data-capture-target="${target}"]`);
+    if (hasUsableRect(stageSpecific)) return stageSpecific;
+    const stageAny = doc.querySelector<HTMLCanvasElement>('canvas[data-render-capture-canvas="true"]');
+    if (hasUsableRect(stageAny)) return stageAny;
+    return primary ?? stageSpecific ?? stageAny;
+  };
+  let source = findCanvas();
+  if (source?.dataset.modelReady === "false" && doc.defaultView) {
+    source = await waitForModelReadyCanvas(findCanvas, 5000);
+  }
   // Allow pending React/renderer invalidations to reach the framebuffer; no timed retry.
   if (doc.defaultView) await new Promise<void>(resolve => doc.defaultView!.requestAnimationFrame(() => doc.defaultView!.requestAnimationFrame(() => resolve())));
-  const selector = target === "architect" ? 'canvas[aria-label="Live architectural 3D model"]' : ".building-canvas canvas";
-  const source = doc.querySelector<HTMLCanvasElement>(selector);
-  if (!source || !source.width || !source.height || !source.getBoundingClientRect().width || !source.getBoundingClientRect().height) throw Error("The requested 3D canvas is not visible. Open its viewer first.");
+  source = findCanvas();
+  if (!hasUsableRect(source)) throw Error("The requested 3D canvas is not visible. Open its viewer first.");
+  if (source.dataset.modelReady === "false") throw Error("Wait for the 3D viewer to render before capturing it.");
   if (Number(source.dataset.frameCount ?? 0) < 1) throw Error("Wait for the 3D viewer to render before capturing it.");
   const scale = Math.min(1, 1536 / Math.max(source.width, source.height));
   const output = doc.createElement("canvas");
@@ -205,6 +263,9 @@ export async function captureCanvasImage(target: "architect" | "source-building"
   let visible = false;
   for (let index = 3; index < pixels.length; index += 4) if (pixels[index]) { visible = true; break; }
   if (!visible) throw Error("The renderer returned no visible pixels. Wait for a rendered frame and retry.");
+  if (output.width >= 32 && output.height >= 32 && pixels.length >= output.width * output.height * 4 && isFeatureless(pixels, output.width, 0.001, 16)) {
+    throw Error("The renderer returned a blank frame. Wait for a rendered frame and retry.");
+  }
   const url = output.toDataURL("image/png"), prefix = "data:image/png;base64,";
   if (!url.startsWith(prefix) || url.length > 12_000_000) throw Error("The captured image is invalid or too large.");
   return { content: [
@@ -271,7 +332,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
     }),
     tool("read_project_context", "Read the current local project identity/revision, source list and save/recovery status. No external data is fetched.", objectSchema({}), async args => {
       emptySchema.parse(args); const state = await port.getState();
-      return text({ projectId: state.job.id, projectName: state.job.name, projectRevision: state.job.revision, pane: state.pane, sourcePage: state.sheet + 1,
+      return text({ projectId: state.job.id, projectName: displayProjectName(state.job.name), projectRevision: state.job.revision, pane: state.pane, sourcePage: state.sheet + 1,
         documents: state.job.documents.map(doc => ({ id: doc.id, name: doc.name, kind: doc.kind, pageCount: doc.pageCount, sha256: doc.sha256 })), activeDocumentId: state.job.activeDocumentId,
         counts: { annotations: state.job.annotations?.length ?? 0, measuredTraces: state.job.runs.length, locatedItems: state.job.gates.length },
         hydration: state.hydrationStatus, recoveryBlocked: state.persistenceRecoveryBlocked, saveError: state.persistenceError,
@@ -506,6 +567,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       if (read.pendingDraft) throw Error("Finish or cancel the pending draft before showing the design in Model.");
       if (read.project.id !== args.expectedJobId) throw Error("The mounted design belongs to another project. Read project context again.");
       if (args.expectedRevision !== undefined && read.project.revision !== args.expectedRevision) throw Error("The design revision changed. Read the design again before showing it in Model.");
+      const { buildDesignedScene } = await import("../architect/designedScene.ts");
       const scene = buildDesignedScene(read.project);
       const before = await port.getState(); checkProject(before, args.expectedJobId);
       if (!isDesignedBuildingCurrent(expectedScope, before.job.id, before.job.activeDocumentId, before.activePlanBinary?.sha256 ?? null))
@@ -578,6 +640,46 @@ export const appTools: AppTool[] = createAppTools({
   architect: requestArchitectTool,
   architectAvailable: hasArchitectController,
   capture: captureCanvasImage,
+  ensureViewer: async (target, expectedJobId) => {
+    studioModule ??= await import("../store.ts");
+    const state = studioModule.useStudio.getState();
+    if (state.job.id !== expectedJobId) throw Error("The active project changed. Read project context again.");
+    if (typeof document === "undefined") return;
+    const findReadyCanvas = (): HTMLCanvasElement | null => {
+      const primary = document.querySelector<HTMLCanvasElement>(
+        target === "architect" ? 'canvas[aria-label="Live architectural 3D model"]' : ".building-canvas canvas",
+      );
+      const stage =
+        document.querySelector<HTMLCanvasElement>(`canvas[data-render-capture-canvas="true"][data-capture-target="${target}"]`) ??
+        document.querySelector<HTMLCanvasElement>('canvas[data-render-capture-canvas="true"]');
+      for (const c of [primary, stage]) {
+        if (
+          c &&
+          c.width > 0 &&
+          c.height > 0 &&
+          c.getBoundingClientRect().width > 0 &&
+          c.getBoundingClientRect().height > 0 &&
+          c.dataset.modelReady !== "false" &&
+          Number(c.dataset.frameCount ?? 0) >= 1
+        ) {
+          return c;
+        }
+      }
+      return null;
+    };
+    if (findReadyCanvas()) return;
+    if (state.pane === "render" && document.querySelector('[data-render-capture-stage="true"]')) {
+      const stageReady = await waitForModelReadyCanvas(findReadyCanvas, 4000);
+      if (stageReady && stageReady.dataset.modelReady !== "false" && Number(stageReady.dataset.frameCount ?? 0) >= 1) return;
+    }
+    if (target === "architect") {
+      state.setPane("sketch");
+      await openArchitectWorkspace(expectedJobId);
+    } else {
+      state.setPane("model");
+    }
+    await waitForModelReadyCanvas(findReadyCanvas, 6000);
+  },
   openArchitectWorkspace,
   draftsman: (scope, action, args) => requestDraftsmanTool(action, args, scope),
   draftsmanAvailable: scope => hasDraftsmanController(scope),

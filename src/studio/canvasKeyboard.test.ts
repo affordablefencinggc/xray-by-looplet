@@ -90,7 +90,7 @@ test("U-05 Design: the Design plan is focusable, described, announces in a live 
   // A click in the Select tool ends in pickAt too, so the keyboard and the mouse select alike.
   assert.match(source, /if \(!g\.dragging\) \{\s*pickAt\(g\.target, g\.how\);/);
   // The snap marker sits on the pick point; at small zoom its outline is within 2 px of it and took picks meant for the wall below.
-  assert.match(source, /stroke="#287e75"\s*strokeWidth="14"\s*pointerEvents="none"/);
+  assert.match(source, /<g pointerEvents="none"[^>]*>\s*<rect[\s\S]*?stroke="#287e75"\s*strokeWidth="14"/);
   // A drag on the plan selected its "A" section labels, and the next drag became the browser's drag-and-drop, cancelling the marquee.
   assert.match(readFileSync(new URL("./canvasKeyboard.css", import.meta.url), "utf8"), /\.architect-plan \{ -webkit-user-select: none; user-select: none; \}/);
   assert.match(source, /import "\.\.\/canvasKeyboard\.css";/);

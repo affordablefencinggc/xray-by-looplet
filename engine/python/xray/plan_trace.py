@@ -60,7 +60,11 @@ from xray.source_wireframe import WireframeError, extract_pdf
 WALL_MIN_MM = 60.0
 WALL_MAX_MM = 400.0
 # Bands are merged when their centrelines sit within this distance (mm).
-COLLINEAR_TOL_MM = 30.0
+COLLINEAR_TOL_MM = 45.0
+# Near-touching perpendicular wall corners within this gap (mm) are snapped closed.
+CORNER_SNAP_TOL_MM = 25.0
+# Doubled glazing strokes closer than this (mm) collapse to one track; distinct panes stay separate.
+GLAZING_TRACK_TOL_MM = 25.0
 # A traced gap is reported as an opening only inside this width band (mm).
 OPENING_MIN_MM = 600.0
 OPENING_MAX_MM = 3600.0
@@ -68,7 +72,7 @@ OPENING_MAX_MM = 3600.0
 # ticks, grid bubbles and hatch remnants.
 MIN_WALL_LENGTH_MM = 500.0
 # An edge counts as axis-aligned when its direction is within this angle.
-AXIS_TOL_DEG = 1.5
+AXIS_TOL_DEG = 3.0
 # A FILLED closed band is only read as wall poche when its fill luminance is at
 # or below this value: black lines on this drawing, not the white text panels and
 # tinted window pans that share the shape.
@@ -942,6 +946,151 @@ def _consolidate_t_junction_bands(bands, mm_per_pt):
     return result
 
 
+def _trim_bold_cladding_to_frame(bands, page, mm_per_pt):
+    """On bold-line CAD drawings where exterior walls include an outer cladding strip (20-50 mm)
+    drawn in bold around an inner structural stud frame drawn with thin linework (70-115 mm core),
+    trim the exterior cladding lip so the wall envelope aligns to the structural framing face
+    that overall plan dimensions measure to."""
+    if not bands:
+        return bands
+    stroked = [p for p in (page.get('paths') or []) if p.get('stroke') is True and float(p.get('strokeWidth') or 0) > 0]
+    if not stroked:
+        return bands
+    max_w = max(float(p.get('strokeWidth') or 0) for p in stroked)
+    if max_w < 0.72:
+        return bands
+    thin_cut = max_w * 0.52
+    thin_paths = [p for p in stroked if float(p.get('strokeWidth') or 0) <= thin_cut]
+    if not thin_paths:
+        return bands
+
+    allowed = math.cos(math.radians(AXIS_TOL_DEG))
+    thin_lines = {'h': [], 'v': []}
+    for path in thin_paths:
+        runs, points = [], []
+        for command in path.get('commands') or []:
+            op = command[0]
+            if op == 'M':
+                if len(points) >= 2:
+                    runs.append((points, False))
+                points = [(_fin(command[1]), _fin(command[2]))]
+            elif op == 'L' and points:
+                points.append((_fin(command[1]), _fin(command[2])))
+            elif op == 'C':
+                if len(points) >= 2:
+                    runs.append((points, False))
+                points = [(_fin(command[5]), _fin(command[6]))]
+            elif op == 'Z':
+                if len(points) >= 2:
+                    runs.append((points, True))
+                points = []
+        if len(points) >= 2:
+            runs.append((points, False))
+        for pts, closed in runs:
+            pts = _dedupe(pts) if len(pts) > 1 else pts
+            pairs = list(zip(pts, pts[1:])) + ([(pts[-1], pts[0])] if closed and len(pts) > 2 else [])
+            for a, b in pairs:
+                dx, dy = b[0] - a[0], b[1] - a[1]
+                length = math.hypot(dx, dy)
+                if length <= 1e-4:
+                    continue
+                if abs(dx) / length >= allowed:
+                    lo, hi = min(a[0], b[0]), max(a[0], b[0])
+                    if (hi - lo) * mm_per_pt >= 200.0:
+                        thin_lines['h'].append(((a[1] + b[1]) / 2.0, lo, hi))
+                elif abs(dy) / length >= allowed:
+                    lo, hi = min(a[1], b[1]), max(a[1], b[1])
+                    if (hi - lo) * mm_per_pt >= 200.0:
+                        thin_lines['v'].append(((a[0] + b[0]) / 2.0, lo, hi))
+
+    # Group thin segments by collinear perp (within 1.5 mm) for coverage lookup
+    grouped_thin = {'h': [], 'v': []}
+    thin_tol = 1.5 / mm_per_pt
+    for axis in ('h', 'v'):
+        for perp, lo, hi in sorted(thin_lines[axis], key=lambda item: (item[0], item[1])):
+            if grouped_thin[axis] and abs(perp - grouped_thin[axis][-1][0]) <= thin_tol:
+                grouped_thin[axis][-1][1].append((lo, hi))
+            else:
+                grouped_thin[axis].append([perp, [(lo, hi)]])
+
+    def thin_coverage(axis, target_perp, lo, hi):
+        total = 0.0
+        for perp, spans in grouped_thin[axis]:
+            if abs(perp - target_perp) <= thin_tol:
+                for slo, shi in spans:
+                    ov = min(hi, shi) - max(lo, slo)
+                    if ov > 0:
+                        total += ov
+        return total
+
+    # Group wall bands into collinear lines so short opening piers align with long walls on the same run
+    col_tol = 6.0 / mm_per_pt
+    out = [dict(b) for b in bands]
+    for axis in ('h', 'v'):
+        lines = []
+        for idx, b in enumerate(out):
+            if b['axis'] != axis or not (115.0 <= b['thicknessMm'] <= 185.0):
+                continue
+            placed = False
+            for line in lines:
+                if abs(b['perp'] - out[line[0]]['perp']) <= col_tol and abs(b['thicknessMm'] - out[line[0]]['thicknessMm']) <= 12.0:
+                    line.append(idx)
+                    placed = True
+                    break
+            if not placed:
+                lines.append([idx])
+        for line in lines:
+            rep = out[line[0]]
+            half_pt = rep['thicknessMm'] / mm_per_pt / 2.0
+            face_lo = rep['perp'] - half_pt
+            face_hi = rep['perp'] + half_pt
+            total_wall_pt = sum(out[i]['b'] - out[i]['a'] for i in line)
+            if total_wall_pt * mm_per_pt < 600.0:
+                continue
+
+            # Collect candidate thin lines inside [face_lo, face_hi] with meaningful overlap against these wall bands
+            cands = []
+            for perp, spans in grouped_thin[axis]:
+                if not (face_lo - thin_tol <= perp <= face_hi + thin_tol):
+                    continue
+                ov = 0.0
+                for idx in line:
+                    b = out[idx]
+                    for slo, shi in spans:
+                        delta = min(b['b'], shi) - max(b['a'], slo)
+                        if delta > 0:
+                            ov += delta
+                if ov >= 0.35 * total_wall_pt:
+                    cands.append((perp, ov))
+
+            # Look for asymmetric cladding strip (20..50 mm on exterior side, <= 18 mm lining on interior side, 70..115 mm stud core)
+            best_trim = None
+            for lo_perp, lo_ov in cands:
+                for hi_perp, hi_ov in cands:
+                    core_mm = (hi_perp - lo_perp) * mm_per_pt
+                    if not (70.0 <= core_mm <= 115.0):
+                        continue
+                    d_lo = (lo_perp - face_lo) * mm_per_pt
+                    d_hi = (face_hi - hi_perp) * mm_per_pt
+                    if 20.0 <= d_lo <= 50.0 and 0.0 <= d_hi <= 18.0:
+                        score = lo_ov + hi_ov
+                        if best_trim is None or score > best_trim[0]:
+                            best_trim = (score, lo_perp, face_hi)
+                    elif 20.0 <= d_hi <= 50.0 and 0.0 <= d_lo <= 18.0:
+                        score = lo_ov + hi_ov
+                        if best_trim is None or score > best_trim[0]:
+                            best_trim = (score, face_lo, hi_perp)
+            if best_trim is not None:
+                _, new_lo, new_hi = best_trim
+                new_perp = (new_lo + new_hi) / 2.0
+                new_thick = (new_hi - new_lo) * mm_per_pt
+                for idx in line:
+                    out[idx]['perp'] = new_perp
+                    out[idx]['thicknessMm'] = new_thick
+                    out[idx]['rect'] = _extents_rect(out[idx], mm_per_pt)
+    return out
+
+
 def _main_envelope_rect(bands, roof_rect, mm_per_pt):
     """Envelope of the primary enclosing wall lines (grouping collinear piers across openings while ignoring short projecting wing stubs)."""
     tol = COLLINEAR_TOL_MM / mm_per_pt
@@ -978,11 +1127,12 @@ def merge_bands(bands, mm_per_pt):
     """Merge bands that share a centreline into one wall run.
 
     A cavity wall and a poche wall describe the same wall with different
-    linework; unmerged they would double-count it. Bands merge only when their
-    centrelines are within COLLINEAR_TOL_MM and their extents overlap, so two
-    genuinely separate walls a room apart are never fused.
+    linework; unmerged they would double-count it. Collinear continuation bands
+    merge up to COLLINEAR_TOL_MM, while nested/co-extensive side-by-side offset
+    pieces beyond 25 mm are left separate so contained-band checks handle them.
     """
     tolerance = COLLINEAR_TOL_MM / mm_per_pt
+    contained_strict_tol = min(COLLINEAR_TOL_MM, 25.0) / mm_per_pt
     merged = []
     for axis in ('h', 'v'):
         group = sorted((b for b in bands if b['axis'] == axis), key=lambda b: (b['perp'], b['a']))
@@ -991,9 +1141,15 @@ def merge_bands(bands, mm_per_pt):
             for candidate in merged:
                 if candidate['axis'] != axis:
                     continue
-                if abs(candidate['perp'] - band['perp']) > tolerance:
+                perp_diff = abs(candidate['perp'] - band['perp'])
+                if perp_diff > tolerance:
                     continue
                 if band['a'] > candidate['b'] or band['b'] < candidate['a']:
+                    continue
+                if perp_diff > contained_strict_tol and (
+                    (band['a'] >= candidate['a'] - 1e-6 and band['b'] <= candidate['b'] + 1e-6)
+                    or (candidate['a'] >= band['a'] - 1e-6 and candidate['b'] <= band['b'] + 1e-6)
+                ):
                     continue
                 target = candidate
                 break
@@ -1009,11 +1165,48 @@ def merge_bands(bands, mm_per_pt):
                 target['_n'] = count
                 if band['thicknessMm'] > target['thicknessMm']:
                     target['thicknessMm'] = band['thicknessMm']
-                    target['rect'] = band['rect']
+                target['rect'] = _extents_rect(target, mm_per_pt)
                 target['lengthMm'] = (high - low) * mm_per_pt
     for band in merged:
         band.pop('_n', None)
     return merged
+
+
+def _snap_wall_corners(bands, mm_per_pt, snap_tol_mm=CORNER_SNAP_TOL_MM):
+    """Bridge small endpoint gaps (up to snap_tol_mm) at perpendicular wall corners so near-touching faces close cleanly."""
+    if not bands or snap_tol_mm <= 0:
+        return bands
+    tol_pt = float(snap_tol_mm) / mm_per_pt
+    snapped = [dict(b) for b in bands]
+    by_axis = {'h': [b for b in snapped if b['axis'] == 'h'],
+               'v': [b for b in snapped if b['axis'] == 'v']}
+    for band in snapped:
+        cross_axis = 'v' if band['axis'] == 'h' else 'h'
+        for cross in by_axis[cross_axis]:
+            cross_half = cross['thicknessMm'] / mm_per_pt / 2.0
+            if not (cross['a'] - cross_half - tol_pt <= band['perp'] <= cross['b'] + cross_half + tol_pt):
+                continue
+            outer_lo = cross['perp'] - cross_half
+            outer_hi = cross['perp'] + cross_half
+            # Snap 'a' (start) leftward to crossing wall outer face if a small positive gap exists
+            gap_a = band['a'] - outer_lo
+            if 0.0 < gap_a <= tol_pt:
+                band['a'] = outer_lo
+            else:
+                gap_a_inner = band['a'] - outer_hi
+                if 0.0 < gap_a_inner <= tol_pt:
+                    band['a'] = outer_lo
+            # Snap 'b' (end) rightward to crossing wall outer face if a small positive gap exists
+            gap_b = outer_hi - band['b']
+            if 0.0 < gap_b <= tol_pt:
+                band['b'] = outer_hi
+            else:
+                gap_b_inner = outer_lo - band['b']
+                if 0.0 < gap_b_inner <= tol_pt:
+                    band['b'] = outer_hi
+        band['lengthMm'] = (band['b'] - band['a']) * mm_per_pt
+        band['rect'] = _extents_rect(band, mm_per_pt)
+    return snapped
 
 
 def traced_openings(bands, mm_per_pt, by_line=False, max_width_mm=None):
@@ -2102,7 +2295,7 @@ def _glazing_track_count(lines, gap, mm_per_pt):
     width = high - low
     reach = (max(gap.get('thicknessMm', 0.0) / mm_per_pt, GLAZING_MIN_BAND_PT) / 2.0) + GLAZING_BAND_PT
     keys = lines[axis + 'keys']
-    tolerance = COLLINEAR_TOL_MM / mm_per_pt
+    tolerance = GLAZING_TRACK_TOL_MM / mm_per_pt
     tracks = []
     for line_perp, line_low, line_high in lines[axis][bisect_left(keys, perp - reach):bisect_right(keys, perp + reach)]:
         if line_low < low - GLAZING_REACH_PT or line_high > high + GLAZING_REACH_PT:
@@ -2604,6 +2797,8 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
     bands, contained_stats = drop_contained_bands(bands, mm_per_pt)
     if bold_wall_mode:
         bands = _consolidate_t_junction_bands(bands, mm_per_pt)
+        bands = _trim_bold_cladding_to_frame(bands, page, mm_per_pt)
+    bands = _snap_wall_corners(bands, mm_per_pt)
     array_stats = {'dropped': array_stats['dropped'] + dashed_stats['dropped'] + contained_stats['dropped']}
     kept_gaps = [gap for gap in face_gaps
                  if within_region(region, gap['axis'], gap['perp'], gap['a'], gap['b'])]
@@ -2944,13 +3139,41 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
     roof_pitch_state, roof_form_state = 'inferred', 'inferred'
     roof_note_page, roof_note_text = None, None
     roof_note_sources, roof_note_sheets = [], []
+    outline_check = None
     if bands:
-        roof_rect = (min(band['rect'][0] for band in bands),
-                     min(band['rect'][1] for band in bands),
-                     max(band['rect'][2] for band in bands),
-                     max(band['rect'][3] for band in bands))
+        ext_rects = [_extents_rect(band, mm_per_pt) for band in bands]
+        roof_rect = (min(r[0] for r in ext_rects),
+                     min(r[1] for r in ext_rects),
+                     max(r[2] for r in ext_rects),
+                     max(r[3] for r in ext_rects))
         # The sheet's own overall dimensions, when it prints any, against the walls' overall size: agreement confirms the scale. Nothing is added for a sheet that prints none.
         main_rect = _main_envelope_rect(bands, roof_rect, mm_per_pt)
+        outline_rect = main_rect if main_rect is not None else roof_rect
+        env_pad = 1e-3
+        v_perps = [band['perp'] for band in bands if band['axis'] == 'v' and outline_rect[0] - env_pad <= band['perp'] <= outline_rect[2] + env_pad]
+        h_perps = [band['perp'] for band in bands if band['axis'] == 'h' and outline_rect[1] - env_pad <= band['perp'] <= outline_rect[3] + env_pad]
+        if len(v_perps) < 2:
+            v_perps = [band['perp'] for band in bands if band['axis'] == 'v']
+        if len(h_perps) < 2:
+            h_perps = [band['perp'] for band in bands if band['axis'] == 'h']
+        centre_xs = v_perps if len(v_perps) >= 2 else ([band['a'] for band in bands if band['axis'] == 'h'] + [band['b'] for band in bands if band['axis'] == 'h'] + v_perps)
+        centre_ys = h_perps if len(h_perps) >= 2 else ([band['a'] for band in bands if band['axis'] == 'v'] + [band['b'] for band in bands if band['axis'] == 'v'] + h_perps)
+        outside_w_mm = (outline_rect[2] - outline_rect[0]) * mm_per_pt
+        outside_d_mm = (outline_rect[3] - outline_rect[1]) * mm_per_pt
+        centre_w_mm = (max(centre_xs) - min(centre_xs)) * mm_per_pt if centre_xs else outside_w_mm
+        centre_d_mm = (max(centre_ys) - min(centre_ys)) * mm_per_pt if centre_ys else outside_d_mm
+        outline_check = {
+            'outlineBasis': 'outside-face',
+            'outsideSizeMm': {'width': round(outside_w_mm, 1), 'depth': round(outside_d_mm, 1)},
+            'centrelineSizeMm': {'width': round(centre_w_mm, 1), 'depth': round(centre_d_mm, 1)},
+            'tolerancesUsed': {
+                'axisTolDeg': AXIS_TOL_DEG,
+                'collinearTolMm': COLLINEAR_TOL_MM,
+                'cornerSnapTolMm': CORNER_SNAP_TOL_MM,
+                'targetDiffMm': 10.0,
+                'targetDiffPct': 0.1,
+            },
+        }
         checked = (check_dimensions(clean_dimension_strings(page.get('dimensionStrings')), roof_rect, mm_per_pt, alt_rect=main_rect)
                    if len(bands) <= DIMENSION_CHECK_MAX_WALLS else None)
         if checked:
@@ -3223,7 +3446,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                             'verified': verified,
                             'source': calibration_source},
         },
-        'diagnostics': dict(stats),
+        'diagnostics': {**stats, **({'outlineCheck': outline_check} if outline_check is not None else {})},
     }
     if len(objects) > 20_000:
         raise PlanTraceError('Object limit exceeded.')

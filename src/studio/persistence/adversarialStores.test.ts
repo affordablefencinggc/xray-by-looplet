@@ -324,6 +324,10 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     // Q-05: which information-requirement rule set a project is checked against: losing it costs choosing it again. Hostile bytes, a foreign
     // project, an unknown rule set and a store that refuses reads or writes all read as no selection and never throw (informationRequirements.test.ts).
     "xray:information-requirements",
+    // M1-M7 DOM CustomEvent names, ephemeral pre-reload chat handoff, and UI preference keys (losing one resets a UI filter or optional field, not saved project work).
+    "xray:assistant-chat-pending", "xray:demo-tour-action", "xray:open-takeoff-pack", "xray:open-engineering-3d", "xray:open-source-building",
+    "xray:ncc-jurisdiction", "xray:selected-trade", "xray:selected-trade-changed", "xray:play-walkthrough-video", "xray:project-tabs-changed",
+    "xray:quote-abn", "xray:quote-licence",
   ]);
   // Data stores NOT yet under this suite: the honest gap. Each leaves this list by getting an adapter.
   // scale-recovery and project-shelf left this list when adversarialScaleShelf.test.ts covered them; the list is empty and a store that cannot yet be covered goes here by name.

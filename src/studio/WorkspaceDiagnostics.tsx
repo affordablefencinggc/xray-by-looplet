@@ -261,7 +261,7 @@ export function WorkspaceDiagnostics() {
               id={tabId(name)}
               tabIndex={tab === name ? 0 : -1}
               aria-selected={tab === name}
-              aria-controls="workspace-diagnostics-content"
+              aria-controls={expanded ? "workspace-diagnostics-content" : undefined}
               onClick={() => {
                 if (suppressClick.current) {
                   suppressClick.current = false;
@@ -298,14 +298,14 @@ export function WorkspaceDiagnostics() {
           ))}
         </div>}
         {expanded && <span className="workspace-build-label" data-xray-build={buildId || "development"} title="Identifies the application build currently running">{buildLabel}</span>}
-        {!expanded && <button type="button" className="workspace-report-problem" aria-controls="workspace-diagnostics-content" onClick={openReport}>
+        {!expanded && <button type="button" className="workspace-report-problem" onClick={openReport}>
           Report a problem
         </button>}
         <button
           type="button"
           className="workspace-diagnostics-toggle"
           aria-expanded={expanded}
-          aria-controls="workspace-diagnostics-content"
+          aria-controls={expanded ? "workspace-diagnostics-content" : undefined}
           aria-label={expanded ? "Collapse workspace diagnostics" : "Expand workspace diagnostics"}
           onClick={toggleDrawer}
         >

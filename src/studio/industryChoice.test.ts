@@ -48,7 +48,7 @@ test("asking for a worksheet saves the choice, so a section not on screen yet op
 
 test("the section opens on the remembered worksheet, remembers each change, and the Studio sends the command to it", () => {
   const workbench = read("./industries/IndustryDraftWorkbench.tsx");
-  assert.match(workbench, /useState<IndustryDraftId>\(choice\?\.industry \?\? 'roofing'\)/);
+  assert.match(workbench, /useState<IndustryDraftId>\(\(\) => \{[\s\S]*?readSelectedTrade\(\)[\s\S]*?choice\?\.industry[\s\S]*?return 'roofing';/);
   assert.match(workbench, /useState\(choice\?\.open \?\? false\)/);
   assert.match(workbench, /<details ref=\{section\} open=\{open\} onToggle=/);
   assert.match(workbench, /remember\(\{ industry: next, open \}\)/);

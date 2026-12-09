@@ -89,6 +89,67 @@ export const WALL_TYPE_PRESETS: readonly WallTypePreset[] = [
 
 export const DEFAULT_WALL_PRESET_ID = "brick-veneer-260";
 
+export function wallPresetStorageKey(projectId: string): string {
+  return "xray:architect:wallPreset:v2:" + encodeURIComponent(projectId);
+}
+
+export function isValidWallPresetId(id: string | null | undefined): id is string {
+  return Boolean(id && WALL_TYPE_PRESETS.some((p) => p.id === id));
+}
+
+export function wallPresetLabel(presetId: string): string {
+  return WALL_TYPE_PRESETS.find((p) => p.id === presetId)?.label ?? WALL_TYPE_PRESETS[WALL_TYPE_PRESETS.length - 1]!.label;
+}
+
+export function loadProjectWallPresetId(
+  storage: Pick<Storage, "getItem"> | null | undefined,
+  projectId: string,
+  project?: ArchitectProject | null,
+): string {
+  try {
+    const saved = storage?.getItem(wallPresetStorageKey(projectId));
+    if (isValidWallPresetId(saved)) return saved;
+  } catch {
+    /* Storage unavailable; inspect project walls or use default. */
+  }
+  const lastWall = project?.walls.at(-1);
+  if (lastWall) {
+    const detected = detectWallPresetId(lastWall.layers);
+    if (isValidWallPresetId(detected)) return detected;
+  }
+  return DEFAULT_WALL_PRESET_ID;
+}
+
+export function saveProjectWallPresetId(
+  storage: Pick<Storage, "setItem"> | null | undefined,
+  projectId: string,
+  presetId: string,
+): void {
+  if (!isValidWallPresetId(presetId)) return;
+  try {
+    storage?.setItem(wallPresetStorageKey(projectId), presetId);
+  } catch {
+    /* Storage unavailable. */
+  }
+}
+
+/** Detect a known wall preset whenever a wall is added or its layers change in the inspector. */
+export function resolveUpdatedWallPresetId(
+  previous: ArchitectProject,
+  next: ArchitectProject,
+): string | null {
+  const previousById = new Map(previous.walls.map((w) => [w.id, w]));
+  for (let i = next.walls.length - 1; i >= 0; i--) {
+    const wall = next.walls[i]!;
+    const prev = previousById.get(wall.id);
+    if (!prev || JSON.stringify(prev.layers) !== JSON.stringify(wall.layers)) {
+      const detected = detectWallPresetId(wall.layers);
+      if (isValidWallPresetId(detected)) return detected;
+    }
+  }
+  return null;
+}
+
 export function layersForWallPreset(presetId: string): Layer[] {
   const preset = WALL_TYPE_PRESETS.find((p) => p.id === presetId) ?? WALL_TYPE_PRESETS[WALL_TYPE_PRESETS.length - 1]!;
   return preset.buildLayers();

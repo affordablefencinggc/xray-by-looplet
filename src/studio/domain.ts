@@ -1643,8 +1643,24 @@ export function getJobBlockers(job: FencingJob): JobBlocker[] {
       });
     }
   }
-  if (job.runs.length === 0)
-    blockers.push({ code: "runs", message: "Trace at least one takeoff run." });
+  const areaAnnotations = (job.annotations ?? []).filter((annotation) => annotation.kind === "area");
+  if (job.runs.length === 0 && areaAnnotations.length === 0)
+    blockers.push({ code: "runs", message: "Trace at least one takeoff run or area measurement." });
+  for (const area of areaAnnotations) {
+    if (
+      activeDocument?.source !== "sample" &&
+      activeDocument &&
+      (!activeDocument.sha256 ||
+        area.documentId !== activeDocument.id ||
+        area.sourceSha256 !== activeDocument.sha256)
+    ) {
+      blockers.push({
+        code: "document",
+        message: `${area.label || "Area measurement"} is not bound to the active drawing revision. Recreate or review this measurement on the current source.`,
+        entityId: area.id,
+      });
+    }
+  }
   for (const run of job.runs) {
     if (activeDocument?.source !== "sample" && activeDocument && (
       !activeDocument.sha256 || run.sourceRef?.documentId !== activeDocument.id ||

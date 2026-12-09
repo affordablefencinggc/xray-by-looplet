@@ -55,9 +55,9 @@ export function AdjustableTopRow({ id, label, minHeight, compact = false, defaul
   const visibleCollapsed = projectStateReady && collapsed;
   const visibleHeight = projectStateReady ? height : null;
   return <div ref={row} className="adjustable-top-row" data-top-row={id} data-collapsed={visibleCollapsed} data-compact={compact}
-    style={{ height: visibleCollapsed ? 28 : visibleHeight ?? undefined, minHeight: visibleCollapsed ? 28 : "max-content" }}>
+    style={{ height: visibleCollapsed ? 28 : "auto", minHeight: visibleCollapsed ? 28 : "max-content" }}>
     <div id={`top-row-${id}`} className="adjustable-top-content" hidden={visibleCollapsed}
-      style={{ minHeight: visibleCollapsed ? undefined : expandedMinimum }}>{children}</div>
+      style={{ minHeight: visibleCollapsed ? undefined : Math.max(expandedMinimum, visibleHeight ?? 0) }}>{children}</div>
     {visibleCollapsed ? <button type="button" className="top-row-expand" aria-label={`Expand ${label.toLowerCase()}`}
       aria-expanded={false} aria-controls={`top-row-${id}`} aria-description={contains ? `Holds ${contains}` : undefined} onClick={() => setCollapsed(false)}>
       <span className="top-row-caption">{label}{contains ? <span className="top-row-contains" data-testid="top-row-contains"> · {contains}</span> : null}</span><ChevronDown className="top-row-chevron" size={12} />

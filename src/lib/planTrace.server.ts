@@ -68,11 +68,137 @@ export type PlanTraceNeedsWallThickness = {
   suggestedThicknessMm: number | null;
 };
 
+export type PlanTraceOutlineAxisComparison = {
+  axis: "width" | "depth";
+  sheetMm: number;
+  modelMm: number;
+  centrelineMm: number;
+  sizeDiffMm: number;
+  sizeDiffPct: number;
+  withinTarget: boolean;
+};
+
+export type PlanTraceOutlineMetadata = {
+  outlineBasis: "outside-face" | "centreline";
+  outsideSizeMm: { width: number; depth: number };
+  centrelineSizeMm: { width: number; depth: number };
+  comparisons: PlanTraceOutlineAxisComparison[];
+  maxDiffMm: number | null;
+  maxDiffPct: number | null;
+  withinTarget: boolean | null;
+  tolerancesUsed: {
+    axisTolDeg: number;
+    collinearTolMm: number;
+    cornerSnapTolMm: number;
+    targetDiffMm: number;
+    targetDiffPct: number;
+  };
+};
+
 export type PlanTraceResult = {
   schema: "xray.plan-trace-result/v1";
   selection: z.infer<typeof outputSchema>["selection"];
   scene: SourceBuilding;
 };
+
+function wallExtentsFromScene(scene: SourceBuilding): {
+  outsideWidthMm: number;
+  outsideDepthMm: number;
+} {
+  const unitToMm = scene.units === "m" ? 1000 : scene.units === "cm" ? 10 : 1;
+  const walls = scene.objects.filter((part) => part.category === "wall" && part.positions.length >= 3);
+  if (walls.length === 0) {
+    return {
+      outsideWidthMm: Math.round((scene.bounds.max[0] - scene.bounds.min[0]) * unitToMm * 10) / 10,
+      outsideDepthMm: Math.round((scene.bounds.max[2] - scene.bounds.min[2]) * unitToMm * 10) / 10,
+    };
+  }
+  let minX = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let minZ = Number.POSITIVE_INFINITY;
+  let maxZ = Number.NEGATIVE_INFINITY;
+  for (const wall of walls) {
+    for (let i = 0; i < wall.positions.length; i += 3) {
+      const x = wall.positions[i]!;
+      const z = wall.positions[i + 2]!;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (z < minZ) minZ = z;
+      if (z > maxZ) maxZ = z;
+    }
+  }
+  return {
+    outsideWidthMm: Math.round((maxX - minX) * unitToMm * 10) / 10,
+    outsideDepthMm: Math.round((maxZ - minZ) * unitToMm * 10) / 10,
+  };
+}
+
+export function extractPlanTraceOutlineMetadata(scene: SourceBuilding): PlanTraceOutlineMetadata {
+  const diagOutline = (scene.diagnostics as { outlineCheck?: Record<string, unknown> } | undefined)?.outlineCheck;
+  const fallback = wallExtentsFromScene(scene);
+  const rawOutside = diagOutline?.outsideSizeMm as { width?: number; depth?: number } | undefined;
+  const rawCentre = diagOutline?.centrelineSizeMm as { width?: number; depth?: number } | undefined;
+  const rawTol = diagOutline?.tolerancesUsed as
+    | { axisTolDeg?: number; collinearTolMm?: number; cornerSnapTolMm?: number }
+    | undefined;
+  const outlineBasis =
+    diagOutline?.outlineBasis === "centreline" ? "centreline" : "outside-face";
+  const outsideSizeMm = {
+    width: typeof rawOutside?.width === "number" ? rawOutside.width : fallback.outsideWidthMm,
+    depth: typeof rawOutside?.depth === "number" ? rawOutside.depth : fallback.outsideDepthMm,
+  };
+  const centrelineSizeMm = {
+    width: typeof rawCentre?.width === "number" ? rawCentre.width : outsideSizeMm.width,
+    depth: typeof rawCentre?.depth === "number" ? rawCentre.depth : outsideSizeMm.depth,
+  };
+  const tolerancesUsed = {
+    axisTolDeg: typeof rawTol?.axisTolDeg === "number" ? rawTol.axisTolDeg : 3.0,
+    collinearTolMm: typeof rawTol?.collinearTolMm === "number" ? rawTol.collinearTolMm : 45.0,
+    cornerSnapTolMm: typeof rawTol?.cornerSnapTolMm === "number" ? rawTol.cornerSnapTolMm : 25.0,
+    targetDiffMm: 10.0,
+    targetDiffPct: 0.1,
+  };
+
+  const comparisons: PlanTraceOutlineAxisComparison[] = [];
+  const agree = scene.summary.dimensionCheck?.agree ?? [];
+  for (const item of agree) {
+    const isWidth = item.axis === "width";
+    const sheetMm = Number(item.sheetMm);
+    if (!Number.isFinite(sheetMm) || sheetMm <= 0) continue;
+    const modelMm = isWidth ? outsideSizeMm.width : outsideSizeMm.depth;
+    const centrelineMm = isWidth ? centrelineSizeMm.width : centrelineSizeMm.depth;
+    const sizeDiffMm = Math.round((modelMm - sheetMm) * 10) / 10;
+    const sizeDiffPct = Math.round((Math.abs(sizeDiffMm) / sheetMm) * 10000) / 100;
+    const allowedMm = Math.max(tolerancesUsed.targetDiffMm, sheetMm * (tolerancesUsed.targetDiffPct / 100));
+    comparisons.push({
+      axis: isWidth ? "width" : "depth",
+      sheetMm,
+      modelMm,
+      centrelineMm,
+      sizeDiffMm,
+      sizeDiffPct,
+      withinTarget: Math.abs(sizeDiffMm) <= allowedMm,
+    });
+  }
+
+  return {
+    outlineBasis,
+    outsideSizeMm,
+    centrelineSizeMm,
+    comparisons,
+    maxDiffMm:
+      comparisons.length > 0
+        ? Math.max(...comparisons.map((entry) => Math.abs(entry.sizeDiffMm)))
+        : null,
+    maxDiffPct:
+      comparisons.length > 0
+        ? Math.max(...comparisons.map((entry) => entry.sizeDiffPct))
+        : null,
+    withinTarget:
+      comparisons.length > 0 ? comparisons.every((entry) => entry.withinTarget) : null,
+    tolerancesUsed,
+  };
+}
 
 export function validatePlanTraceResult(
   raw: unknown,
@@ -110,7 +236,15 @@ export function validatePlanTraceResult(
       422,
     );
   }
-  return { ...output, scene };
+  const outlineMetadata = extractPlanTraceOutlineMetadata(scene);
+  const enrichedScene: SourceBuilding = {
+    ...scene,
+    diagnostics: {
+      ...(scene.diagnostics ?? {}),
+      outlineMetadata,
+    },
+  };
+  return { ...output, scene: enrichedScene };
 }
 
 export function planTraceAccess(

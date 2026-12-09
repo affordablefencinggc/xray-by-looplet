@@ -1,5 +1,4 @@
 import { safeErrorText } from "../lib/credentialShapes";
-import {ArchitectWorkspace} from './architect/ArchitectWorkspace';
 import { McpConnectionButton } from './McpConnectionButton';
 import { PrintedScaleAction } from './PrintedScaleAction';
 import { measureNotice } from "./measureNotice";
@@ -7,7 +6,6 @@ import { showScaleCard } from "./scaleCardLink";
 import { measuringBlockedReason } from "./measureGate";
 import { CadViewScaleAction } from './CadViewScaleAction';
 import { CadEngineQuantities } from './CadEngineQuantities';
-import { TakeoffItemsPanel } from './TakeoffItemsPanel';
 import { EvidenceHighlightNotice } from './CadSheetProvider';
 import { CLOSE_SETTINGS_EVENT } from "./railLayout";
 import { WorkspaceRails } from "./WorkspaceRails";
@@ -22,13 +20,13 @@ import { CapabilitiesChecklist } from "./CapabilitiesChecklist";
 import { SettingsRail, AccountButton, type SettingsSection } from "./SettingsRail";
 import "./workspacePanels.css";
 import "./surfaceContrast.css";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { summarizeProfessionalCoverage, type ProfessionalCoverageSummary } from "./professionalCoverageSummary";
-import { AlertTriangle, ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Download, ExternalLink, FileUp, FolderOpen, Pencil, Ruler, ScanLine, Search } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Download, ExternalLink, FileUp, FolderOpen, HelpCircle, Pencil, Ruler, ScanLine, Search, X } from "lucide-react";
 import { HOUSE } from "./geometry";
 import { IsoCanvas, PlanCanvas } from "./IsoCanvas";
-import { detectHost, importPlanFiles, pickAndImportPlans, PlanImportCancelledError } from "./engine";
-import { inspectPlanBytes } from "./documents";
+import { detectHost, importIfcModelFile, importPlanFiles, pickAndImportPlans, PlanImportCancelledError, splitIfcPlanFiles } from "./engine";
+import { inspectPlanBytes, isRevitFileName, RVT_MIGRATION_NOTE } from "./documents";
 import { useStudio, type Pane } from "./store";
 import { GettingStarted } from "./GettingStarted";
 import { NextSteps } from "./NextStepsCard";
@@ -37,16 +35,19 @@ import { installPageKeyScroll } from "./pageKeyScroll";
 import { getImportState, importStatusText, setImportState, useImportState } from "./importProgress";
 import { readLastPane, writeLastPane } from "./lastPane";
 import { requestWorksheet, INDUSTRY_WORKSHEETS } from "./industries/industryChoice";
+import { TRADE_DEFINITIONS, readSelectedTrade, subscribeSelectedTrade, writeSelectedTrade, type TradeId } from "./industries/tradeFilter";
 import { EVIDENCE_LAYERS_HINT, GLOSSARY, MODEL_VIEWS_HINT } from "./glossary";
 import { initialDesignMode, readDesignMode, writeDesignMode } from "./designMode";
 import { isAuthoredDesignExportName } from "./authoredExport";
-import { projectNameLabel } from "./projectIdentity";
+import { displayProjectName, projectNameLabel } from "./projectIdentity";
 import { headerSaveState, saveChipFocusProps, SaveChipDetails } from "./saveChip";
 import { currentBomIssues, REVIEWER_NEEDED_TO_ACCEPT } from "./bomCurrentIssues";
 import "./saveChip.css";
 import { useModuleSaveFailures } from "./persistence/moduleSaveStatus";
 import { ExportLogPanel } from "./ExportLogPanel";
 import { ModelCheckPanel } from "./ModelCheckPanel";
+import { loadArchitect } from "./architect/persistence";
+import { checkModel } from "./architect/modelCheck";
 import { logExport } from "./exportLogBrowser";
 import { CommandPalette } from "./CommandPalette";
 import { landingPane, loadRolePreset } from "./rolePreset";
@@ -63,16 +64,13 @@ import { ProjectRecoveryNotice, ProjectSaveFailure } from "./ProjectRecoveryNoti
 import { SheetManager } from "./SheetManager";
 import { ResizablePlan } from "./SheetsResize";
 import { useSheetLifecycle } from "./useSheetLifecycle.ts";
-import { PriceBookPanel } from "./pricing/PriceBookPanel";
 import { bomLineKey } from "./pricing/bomPricing";
 import { sheetDisplayName } from "./sourceSheetTitles";
 import type { PriceBookSession } from "./pricing/priceBooks";
-import { IndustryDraftWorkbench } from "./industries/IndustryDraftWorkbench";
 import { readIndustryDraftLibrary } from "./industries/draftStorage.ts";
 import { electricalFormSchema, evaluateElectricalForm } from "./industries/electrical/electricalForm.ts";
 import { buildElectricalSummary, localElectricalSummaryDate } from "./industries/electrical/electricalSummary.ts";
 import { QS_HIGHLIGHT_EVENT, qsHighlightRequestSchema } from "./industries/quantity-surveying/qsEntityHighlight";
-import { QsMeasuredGeometryPreview } from "./industries/quantity-surveying/QsMeasuredGeometryPreview";
 import { QsMeasuredGeometryScope } from "./industries/quantity-surveying/QsMeasuredGeometryScope";
 import { qsMeasuredGeometry } from "./industries/quantity-surveying/qsMeasuredGeometry";
 import { SourceAreaEditor } from "./SourceAreaEditor";
@@ -82,12 +80,7 @@ import { MarkupAreaBasis } from "./takeoffAreaBasis.ts";
 import { takeoffQuantityOffers } from "./pricing/takeoffQuantities.ts";
 import { MarkupQuantity, markupQuantityMeasurements } from "./MarkupQuantity.tsx";
 import { invalidateModelViews, markModelShown } from "./modelViewSnapshot";
-import { SourceBuildingViewer } from "./SourceBuildingViewer";
-import { SourceModelViewer } from "./SourceModelViewer";
-import { EngineeringStudio3D, type EngineeringDisciplineId } from "./engineering/EngineeringStudio3D";
-import { UniversalModelImportPanel } from "./formats/UniversalModelImportPanel";
-import { EngineerDemoTour } from "./demo/EngineerDemoTour";
-import { EngineerTakeoffPackDrawer } from "./demo/EngineerTakeoffPackDrawer";
+import type { EngineeringDisciplineId } from "./engineering/EngineeringStudio3D";
 import {
   DEMO_TOUR_ACTION_EVENT,
   OPEN_TAKEOFF_PACK_EVENT,
@@ -106,7 +99,6 @@ import { assistantReviewForProject, useLiveAssistant } from "./liveAssistantStat
 import { isProjectActivityBusy, PROJECT_ACTIVITY_BUSY_MESSAGE, useProjectActivity } from "./projectActivity.ts";
 import { CONNECTION_SOURCE } from "./construction/connectionTrial";
 import { ALTITUDE_SHA } from "./construction/altitudeTakeoff";
-import { RenderStudio } from "./RenderStudio";
 import { CalibrationPanel, checkKnownDistance } from "./CalibrationPanel";
 import { calibrationLineageForSheet } from "./calibrationRevision.ts";
 import type { CalibrationLineage } from "./calibrationRevision.ts";
@@ -129,7 +121,10 @@ import { runBomTransport, sameBomSourceBinding } from "./bomTransport";
 import { loadFencingRecipeSet, saveFencingRecipeSet } from "./fencingRecipePersistence";
 import { storeFailureText } from "../lib/storageFailure";
 // [PROVENANCE] Header "New" button: starts a genuinely empty project.
-import { switchProject } from "./assistant/projectSwitch";
+import { resolveTabs, switchProject } from "./assistant/projectSwitch";
+import { closeTab, emptyRegistry, nextTabAfterClose, openTab, readRegistry, readTabs, writeTabs } from "./projectRegistry";
+import { PROJECT_LIBRARY_CHANGED } from "./projectArchive";
+import { XRayGuidedTour } from "./tour/XRayGuidedTour";
 import { saveFencingJob } from "./persistence";
 import { LineworkStatus } from "./LineworkStatus";
 import { selectionIds } from "./store";
@@ -137,6 +132,25 @@ import { POLAR_STEPS } from "./linework.ts";
 import { isShapeTool, SHAPE_CLICKS } from "./shapes.ts";
 import { activePlanForCurrentProject } from "./activePlanScope.ts";
 import { defaultModelPaneMode } from "./modelPaneMode.ts";
+
+const ArchitectWorkspace = lazy(() => import("./architect/ArchitectWorkspace").then((m) => ({ default: m.ArchitectWorkspace })));
+const SourceBuildingViewer = lazy(() => import("./SourceBuildingViewer").then((m) => ({ default: m.SourceBuildingViewer })));
+const SourceModelViewer = lazy(() => import("./SourceModelViewer").then((m) => ({ default: m.SourceModelViewer })));
+const EngineeringStudio3D = lazy(() => import("./engineering/EngineeringStudio3D").then((m) => ({ default: m.EngineeringStudio3D })));
+const RenderStudio = lazy(() => import("./RenderStudio").then((m) => ({ default: m.RenderStudio })));
+const PriceBookPanel = lazy(() => import("./pricing/PriceBookPanel").then((m) => ({ default: m.PriceBookPanel })));
+const IndustryDraftWorkbench = lazy(() => import("./industries/IndustryDraftWorkbench").then((m) => ({ default: m.IndustryDraftWorkbench })));
+const UniversalModelImportPanel = lazy(() => import("./formats/UniversalModelImportPanel").then((m) => ({ default: m.UniversalModelImportPanel })));
+const EngineerDemoTour = lazy(() => import("./demo/EngineerDemoTour").then((m) => ({ default: m.EngineerDemoTour })));
+const EngineerTakeoffPackDrawer = lazy(() => import("./demo/EngineerTakeoffPackDrawer").then((m) => ({ default: m.EngineerTakeoffPackDrawer })));
+const TakeoffItemsPanel = lazy(() => import("./TakeoffItemsPanel").then((m) => ({ default: m.TakeoffItemsPanel })));
+const QsMeasuredGeometryPreview = lazy(() =>
+  import("./industries/quantity-surveying/QsMeasuredGeometryPreview").then((m) => ({ default: m.QsMeasuredGeometryPreview })),
+);
+
+function LazyPaneFallback({ label = "Loading workspace…" }: { label?: string }) {
+  return <div className="workbench-loading" role="status">{label}</div>;
+}
 
 const PANES: { id: Pane; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -163,6 +177,46 @@ function StudioContent() {
   const projectActivityBusy = useProjectActivity(state => state.activeActivities > 0 || state.switching);
   const hydrating = (!s.persistenceHydrated && s.hydrationStatus !== "error") || s.hydrationStatus === "loading";
   const busy = useAnyBusy() || projectActivityBusy || hydrating;
+  const [tourOpen, setTourOpen] = useState(false);
+  const [selectedTrade, setSelectedTrade] = useState<TradeId>(() => readSelectedTrade());
+  const [headerTabs, setHeaderTabs] = useState<string[]>([]);
+  const [headerRegistry, setHeaderRegistry] = useState(() => {
+    try {
+      return typeof localStorage === "undefined" ? emptyRegistry() : readRegistry(localStorage);
+    } catch {
+      return emptyRegistry();
+    }
+  });
+  const [tabLibraryVersion, setTabLibraryVersion] = useState(0);
+  const [switchingTab, setSwitchingTab] = useState(false);
+  useEffect(() => {
+    setSelectedTrade(readSelectedTrade());
+    return subscribeSelectedTrade((next) => setSelectedTrade(next));
+  }, []);
+  useEffect(() => {
+    const bump = () => setTabLibraryVersion((v) => v + 1);
+    window.addEventListener(PROJECT_LIBRARY_CHANGED, bump);
+    window.addEventListener("xray:project-tabs-changed", bump);
+    window.addEventListener("storage", bump);
+    return () => {
+      window.removeEventListener(PROJECT_LIBRARY_CHANGED, bump);
+      window.removeEventListener("xray:project-tabs-changed", bump);
+      window.removeEventListener("storage", bump);
+    };
+  }, []);
+  useEffect(() => {
+    if (typeof localStorage === "undefined") return;
+    try {
+      const storedRegistry = readRegistry(localStorage);
+      const storedTabs = readTabs(localStorage);
+      const kept = resolveTabs(storedTabs, storedRegistry, { id: s.job.id, name: s.job.name }).map((t) => t.id);
+      const ensured = kept.includes(s.job.id) ? kept : openTab(kept, s.job.id);
+      setHeaderRegistry(storedRegistry);
+      setHeaderTabs(ensured.length === storedTabs.length && ensured.every((id, i) => storedTabs[i] === id) ? storedTabs : writeTabs(localStorage, ensured));
+    } catch {
+      // Storage blocked; keep single active tab in memory
+    }
+  }, [s.job.id, s.job.name, tabLibraryVersion]);
   const [projectMenuOpen, setProjectMenuOpen] = useState(false);
   const [renameOnOpen, setRenameOnOpen] = useState(false);
   // U-13: the page never scrolls, the main panel does, so page keys with nothing focused go to it.
@@ -286,9 +340,8 @@ function StudioContent() {
       } else if (!paneParam) {
         // Where the app opens: an explicit link first, then the screen the person was last on in this project, then demo showcase (first visit) / role preset / Drawings.
         const last = readLastPane(window.localStorage, useStudio.getState().job.id);
-        if (last) {
-          if (last !== useStudio.getState().pane) s.setPane(last);
-        } else if (isEngineerDemoMode()) {
+        if (last) { if (last !== useStudio.getState().pane) s.setPane(last); }
+        else if (isEngineerDemoMode()) {
           setEngineeringLaunch((prev) => ({
             discipline: "highrise",
             jurisdiction: matchedJurisdiction ?? "AU",
@@ -296,10 +349,7 @@ function StudioContent() {
           }));
           s.setPane("model");
           return;
-        } else {
-          const preset = loadRolePreset();
-          if (preset !== "everyone") s.setPane(landingPane(preset));
-        }
+        } else { const preset = loadRolePreset(); if (preset !== "everyone") s.setPane(landingPane(preset)); }
       }
     });
   }, [s.hydratePersistence, s.setPane]);
@@ -433,6 +483,62 @@ function StudioContent() {
     };
   }, []);
 
+  async function switchToProjectTab(targetId: string | null) {
+    const state = useStudio.getState();
+    if (state.persistenceRecoveryBlocked || creatingProject || switchingTab) return;
+    if (targetId !== null && targetId === state.job.id) return;
+    if (isProjectActivityBusy()) {
+      setNewProjectError(PROJECT_ACTIVITY_BUSY_MESSAGE);
+      return;
+    }
+    const storage = typeof localStorage === "undefined" ? null : localStorage;
+    if (!storage) {
+      setNewProjectError("Browser storage is unavailable, so a project cannot be switched.");
+      return;
+    }
+    if (targetId === null) setCreatingProject(true);
+    else setSwitchingTab(true);
+    setNewProjectError("");
+    try {
+      const result = await switchProject(targetId, {
+        store: { getState: () => useStudio.getState(), setState: (patch) => useStudio.setState(patch) },
+        storage,
+        saveJob: (job, options) => saveFencingJob(job, undefined, options),
+        busy: projectActivityBusy,
+      });
+      if (!result.ok) {
+        setNewProjectError(result.error);
+      } else {
+        setHeaderTabs(result.tabs);
+        setHeaderRegistry(result.registry);
+        window.dispatchEvent(new Event("xray:project-tabs-changed"));
+        setNewProjectOpen(false);
+      }
+    } catch (error) {
+      setNewProjectError(error instanceof Error ? error.message : "The project could not be switched. Your current project remains open.");
+    } finally {
+      if (targetId === null) setCreatingProject(false);
+      else setSwitchingTab(false);
+    }
+  }
+
+  async function closeProjectHeaderTab(id: string) {
+    if (typeof localStorage === "undefined") return;
+    const currentTabs = headerTabs.includes(s.job.id) ? headerTabs : openTab(headerTabs, s.job.id);
+    if (id === s.job.id) {
+      const nextId = nextTabAfterClose(currentTabs, id);
+      if (!nextId) return;
+      await switchToProjectTab(nextId);
+      const after = closeTab(readTabs(localStorage), id);
+      setHeaderTabs(writeTabs(localStorage, after));
+      window.dispatchEvent(new Event("xray:project-tabs-changed"));
+      return;
+    }
+    const nextTabs = closeTab(currentTabs, id);
+    setHeaderTabs(writeTabs(localStorage, nextTabs));
+    window.dispatchEvent(new Event("xray:project-tabs-changed"));
+  }
+
   /**
    * [PROVENANCE] Header "New" button: starts a genuinely empty project.
    *
@@ -441,29 +547,7 @@ function StudioContent() {
    * any write fails, so a refused save can never lose the current work.
    */
   async function startNewProject() {
-    const state = useStudio.getState();
-    if (state.persistenceRecoveryBlocked || creatingProject) return;
-    if (isProjectActivityBusy()) {
-      setNewProjectError(PROJECT_ACTIVITY_BUSY_MESSAGE);
-      return;
-    }
-    const storage = typeof localStorage === "undefined" ? null : localStorage;
-    if (!storage) {
-      setNewProjectError("Browser storage is unavailable, so a new project cannot be created.");
-      return;
-    }
-    setCreatingProject(true); setNewProjectError("");
-    try {
-      const result = await switchProject(null, {
-        store: { getState: () => useStudio.getState(), setState: (patch) => useStudio.setState(patch) },
-        storage,
-        saveJob: (job, options) => saveFencingJob(job, undefined, options),
-        busy: projectActivityBusy,
-      });
-      if (!result.ok) setNewProjectError(result.error);
-      else setNewProjectOpen(false);
-    } catch (error) { setNewProjectError(error instanceof Error ? error.message : "The project could not be created. Your current project remains open."); }
-    finally { setCreatingProject(false); }
+    await switchToProjectTab(null);
   }
 
   async function openPlanFiles(files: readonly File[]) {
@@ -472,10 +556,56 @@ function StudioContent() {
     if (initial.persistenceRecoveryBlocked) return;
     const projectId = initial.job.id;
     if (getImportState()?.phase === "working" || getImportState()?.phase === "saving") return;
+
+    const revitFiles = files.filter((file) => isRevitFileName(file.name));
+    const remainingFiles = files.filter((file) => !isRevitFileName(file.name));
+    if (revitFiles.length > 0 && remainingFiles.length === 0) {
+      useStudio.setState({ documentError: RVT_MIGRATION_NOTE });
+      return;
+    }
+
+    const { ifcFiles, planFiles } = splitIfcPlanFiles(remainingFiles);
     const controller = new AbortController();
     setImportState(null);
     try {
-      const importedPlans = await importPlanFiles(files, {
+      if (ifcFiles.length > 0) {
+        let lastIfcScene = null as Awaited<ReturnType<typeof importIfcModelFile>>["scene"] | null;
+        for (const [index, ifcFile] of ifcFiles.entries()) {
+          setImportState({
+            phase: "working",
+            progress: {
+              fileName: ifcFile.name,
+              index: index + 1,
+              count: ifcFiles.length,
+              sizeBytes: ifcFile.size,
+              step: "reading",
+            },
+            stop: () => controller.abort(),
+          });
+          const importedIfc = await importIfcModelFile(ifcFile, projectId);
+          if (useStudio.getState().job.id !== projectId) {
+            throw new Error("The active project changed while the IFC model was being imported. No model was loaded.");
+          }
+          lastIfcScene = importedIfc.scene;
+        }
+        if (lastIfcScene) {
+          useStudio.getState().setDesignedBuilding(lastIfcScene);
+          useStudio.setState({ documentError: revitFiles.length > 0 ? RVT_MIGRATION_NOTE : null });
+          if (planFiles.length === 0) {
+            useStudio.getState().setPane("model");
+            setImportState(null);
+            return;
+          }
+        }
+      }
+
+      if (planFiles.length === 0) {
+        if (revitFiles.length > 0) useStudio.setState({ documentError: RVT_MIGRATION_NOTE });
+        setImportState(null);
+        return;
+      }
+
+      const importedPlans = await importPlanFiles(planFiles, {
         signal: controller.signal,
         onProgress: (progress) => setImportState({ phase: "working", progress, stop: () => controller.abort() }),
       });
@@ -488,6 +618,9 @@ function StudioContent() {
         throw new Error("Project recovery needs attention before plans can be imported. No selected plans were saved.");
       }
       await current.importPlans(importedPlans);
+      if (revitFiles.length > 0) {
+        useStudio.setState({ documentError: RVT_MIGRATION_NOTE });
+      }
       setImportState(null);
     } catch (err) {
       if (err instanceof PlanImportCancelledError) { setImportState(controller.signal.aborted ? { phase: "stopped" } : null); return; }
@@ -500,6 +633,25 @@ function StudioContent() {
     }
   }
 
+  function pickWebPlanFilesWithAccept(accept: string): Promise<File[]> {
+    return new Promise((resolve) => {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.multiple = true;
+      input.accept = accept;
+      let settled = false;
+      const done = (files: File[]) => {
+        if (settled) return;
+        settled = true;
+        resolve(files);
+      };
+      input.onchange = () => done(Array.from(input.files ?? []));
+      input.addEventListener("cancel", () => done([]));
+      window.addEventListener("focus", () => window.setTimeout(() => done([]), 600), { once: true });
+      input.click();
+    });
+  }
+
   async function openPlan() {
     if (isUploadDisabled()) return;
     const initial = useStudio.getState();
@@ -507,6 +659,11 @@ function StudioContent() {
     const projectId = initial.job.id;
     // U-08: one import at a time, said in words, and stoppable until saving starts.
     if (getImportState()?.phase === "working" || getImportState()?.phase === "saving") return;
+    if (detectHost() === "web") {
+      const chosen = await pickWebPlanFilesWithAccept(DRAWINGS_FILE_ACCEPT);
+      if (chosen.length > 0) await openPlanFiles(chosen);
+      return;
+    }
     const controller = new AbortController();
     setImportState(null);
     try {
@@ -556,19 +713,95 @@ function StudioContent() {
     <SourcePageRotationContext.Provider value={sourcePageRotationControls}>
     <div className="workbench flex h-dvh flex-col bg-bg text-ink" data-hydration-status={s.hydrationStatus} data-skin={s.skin} data-settings-open={settingsOpen}>
       <AdjustableTopRow id="header" label="Header" minHeight={54}>
-      <header className="studio-header flex items-center gap-2.5 border-b border-line bg-header px-3 py-2">
+      <header className="studio-header flex flex-wrap items-center gap-2.5 border-b border-line bg-header px-3 py-2">
         <div className="studio-brand flex min-w-0 items-center gap-2 font-mono text-[11px] tracking-[0.12em]">
           <LoopletMark spinning={busy} />
           <span className="truncate font-semibold">X-RAY BY LOOPLET</span>
         </div>
         <button type="button" className="pill project-menu-trigger" aria-haspopup="dialog" aria-expanded={projectMenuOpen} onClick={() => setProjectMenuOpen(true)}>Project <ChevronDown size={13} /></button>
         <div className="project-identity">
-          <button type="button" className="project-name" data-untitled={projectNameLabel(s.job.name).untitled ? "true" : undefined} title="Rename this project" aria-label={`Project name: ${projectNameLabel(s.job.name).text}. Click to rename.`} onClick={() => { setRenameOnOpen(true); setProjectMenuOpen(true); }}>
-            <span>{projectNameLabel(s.job.name).text}</span><Pencil size={12} aria-hidden="true" />
+          <button type="button" className="project-name" data-untitled={projectNameLabel(s.job.name).untitled ? "true" : undefined} title="Rename this project" aria-label={`Project name: ${displayProjectName(s.job.name)}. Click to rename.`} onClick={() => { setRenameOnOpen(true); setProjectMenuOpen(true); }}>
+            <span>{displayProjectName(s.job.name)}</span><Pencil size={12} aria-hidden="true" />
           </button>
           {(() => { const save = headerSaveState({ hydrated: s.persistenceHydrated, error: Boolean(s.persistenceError), savedRevision: s.lastSavedJobRevision, revision: s.job.revision, moduleFailures: moduleSaveFailures }); return <><small className="save-chip" role="status" data-save-state={save.state} title={save.title} {...saveChipFocusProps(save)}>{save.label}</small><SaveChipDetails save={save} /></>; })()}
         </div>
-        <div className="studio-header-actions ml-auto flex items-center gap-2">
+        {(() => {
+          const tabIds = headerTabs.includes(s.job.id) ? headerTabs : [s.job.id, ...headerTabs];
+          const resolvedTabs = resolveTabs(tabIds, headerRegistry, { id: s.job.id, name: s.job.name });
+          return (
+            <nav className="project-tabs-bar" data-tour-id="project-tabs" aria-label="Open project tabs">
+              {resolvedTabs.map((tab) => {
+                const isActive = tab.id === s.job.id;
+                const labelInfo = projectNameLabel(tab.name);
+                const canClose = resolvedTabs.length > 1 || !isActive;
+                return (
+                  <div key={tab.id} className={`project-tab ${isActive ? "is-active" : ""}`}>
+                    <button
+                      type="button"
+                      aria-current={isActive ? "page" : undefined}
+                      className="project-tab-switch"
+                      disabled={switchingTab || creatingProject}
+                      title={displayProjectName(tab.name)}
+                      onClick={() => void switchToProjectTab(tab.id)}
+                    >
+                      <span className="project-tab-label" data-untitled={labelInfo.untitled ? "true" : undefined}>
+                        {labelInfo.text}
+                      </span>
+                    </button>
+                    {canClose && (
+                      <button
+                        type="button"
+                        className="project-tab-close"
+                        aria-label={`Close project tab ${labelInfo.text}`}
+                        title="Close tab (keeps project saved in library)"
+                        disabled={switchingTab || creatingProject}
+                        onClick={() => void closeProjectHeaderTab(tab.id)}
+                      >
+                        <X size={13} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+              <button
+                type="button"
+                className="project-tab-add"
+                aria-label="New project tab"
+                title="Open a new project tab"
+                disabled={creatingProject || switchingTab || projectActivityBusy || s.persistenceRecoveryBlocked}
+                onClick={() => void startNewProject()}
+              >
+                +
+              </button>
+            </nav>
+          );
+        })()}
+        <div className="studio-header-actions ml-auto flex flex-wrap items-center gap-2">
+          <label className="trade-selector-pill" data-tour-id="trade-selector">
+            <span className="sr-only">Industry or trade filter</span>
+            <select
+              className="trade-selector-select"
+              aria-label="Industry or trade"
+              value={selectedTrade}
+              onChange={(e) => setSelectedTrade(writeSelectedTrade(e.target.value as TradeId))}
+            >
+              {TRADE_DEFINITIONS.map((def) => (
+                <option key={def.id} value={def.id}>
+                  {def.shortLabel}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className="tour-help-button"
+            data-tour-id="help-tour-trigger"
+            onClick={() => setTourOpen(true)}
+            title="Open step-by-step guided tour for your trade"
+          >
+            <HelpCircle size={15} aria-hidden="true" />
+            <span>Help?</span>
+          </button>
           {isEngineerDemoMode() ? (
             <>
               <button
@@ -584,7 +817,7 @@ function StudioContent() {
                 className="pill"
                 onClick={() => dispatchDemoTourAction({ type: "navigate-building", buildingId: "crown-wharf", jurisdiction: "AU" })}
               >
-                Crown Wharf 28F
+                Illustrative 28F Tower Demo
               </button>
               <button
                 type="button"
@@ -648,7 +881,15 @@ function StudioContent() {
         </div>
       </WorkspaceDialog>}
       <WorkflowNavigation pane={s.pane} onSelect={s.setPane} />
-      <div className={`studio-layout grid min-h-0 flex-1 ${s.pane === "model" ? "source-model-layout" : ""} ${s.lifted ? "grid-cols-1" : s.pane === "measure" || s.rightCollapsed || sourceTakeoffActive ? "grid-cols-[168px_minmax(0,1fr)]" : "grid-cols-[168px_minmax(620px,1fr)_320px]"}`}>
+      {(() => {
+        const hasRightRail = !sourceTakeoffActive && ["review", "proof", "cost", "components"].includes(s.pane);
+        const gridCols = s.lifted
+          ? "grid-cols-1"
+          : !hasRightRail || s.rightCollapsed
+            ? "grid-cols-[168px_minmax(0,1fr)]"
+            : "grid-cols-[168px_minmax(620px,1fr)_320px]";
+        return (
+      <div className={`studio-layout grid min-h-0 flex-1 ${s.pane === "model" ? "source-model-layout" : ""} ${gridCols}`}>
         {!s.lifted && s.pane !== "model" && s.pane !== "render" && (s.pane !== "sheets" || !!activeDocument) && (
           <aside className="studio-left-rail overflow-auto border-r border-line p-3">
             {isUploadDisabled() ? (
@@ -659,7 +900,7 @@ function StudioContent() {
                     High-Rise 3D Cutaway
                   </button>
                   <button type="button" className="sheet-btn" onClick={() => dispatchDemoTourAction({ type: "navigate-building", buildingId: "crown-wharf", jurisdiction: "AU" })}>
-                    Crown Wharf A4 (28F)
+                    Illustrative 28F Tower Demo
                   </button>
                   <button type="button" className="sheet-btn" onClick={() => dispatchDemoTourAction({ type: "navigate-building", buildingId: "caroline", jurisdiction: "AU" })}>
                     Caroline Wireframe (2F)
@@ -738,7 +979,7 @@ function StudioContent() {
           </aside>
         )}
 
-        <section className={`studio-main flex min-w-0 flex-col gap-2.5 ${s.pane === "model" ? "source-model-main" : ""} ${s.lifted ? "overflow-hidden p-0" : "overflow-auto p-3"}`}>
+        <main className={`studio-main flex min-w-0 flex-col gap-2.5 ${s.pane === "model" ? "source-model-main" : ""} ${s.lifted ? "overflow-hidden p-0" : "overflow-auto p-3"}`}>
           <div className="workspace-central-content">
           {!s.persistenceHydrated ? <HydrationState /> : s.persistenceRecoveryBlocked ? <ProjectRecoveryNotice /> : (
             <>
@@ -749,7 +990,13 @@ function StudioContent() {
               {s.pane === "sketch" && <SketchPane />}
               {s.pane === "components" && <ComponentsPane />}
               {s.pane === "model" && <ModelPane engineeringLaunch={engineeringLaunch} buildingLaunch={buildingLaunch} />}
-              {s.pane === "render" && <RenderStudio />}
+              {s.pane === "render" && (
+                <div data-tour-id="render-studio" className="flex min-h-0 flex-1 flex-col">
+                  <Suspense fallback={<LazyPaneFallback label="Loading render studio…" />}>
+                    <RenderStudio />
+                  </Suspense>
+                </div>
+              )}
               {s.pane === "review" && <ReviewPane />}
               {s.pane === "cost" && <CostPane />}
               {s.pane === "proof" && <ProofPane />}
@@ -757,21 +1004,39 @@ function StudioContent() {
           )}
           </div>
           <WorkspaceDiagnostics />
-        </section>
+        </main>
 
         {!sourceTakeoffActive && ["review", "proof", "cost", "components"].includes(s.pane) && <RightRail />}
         {settingsOpen && <SettingsRail section={settingsSection} setSection={setSettingsSection} onClose={()=>setSettingsOpen(false)} onOpenPlan={()=>void openPlan()} />}
       </div>
-
-
+        );
+      })()}
 
       {s.capsOpen && <CapabilitiesChecklist onClose={() => s.toggle("capsOpen")} />}
-      {isEngineerDemoMode() && <EngineerDemoTour defaultOpen={true} />}
-      <EngineerTakeoffPackDrawer
-        open={takeoffPackState.open}
-        initialJurisdiction={takeoffPackState.jurisdiction}
-        initialSection={takeoffPackState.section}
-        onClose={() => setTakeoffPackState((prev) => ({ ...prev, open: false }))}
+      {isEngineerDemoMode() && (
+        <Suspense fallback={null}>
+          <EngineerDemoTour defaultOpen={true} />
+        </Suspense>
+      )}
+      <Suspense fallback={null}>
+        <EngineerTakeoffPackDrawer
+          open={takeoffPackState.open}
+          initialJurisdiction={takeoffPackState.jurisdiction}
+          initialSection={takeoffPackState.section}
+          onClose={() => setTakeoffPackState((prev) => ({ ...prev, open: false }))}
+        />
+      </Suspense>
+      <XRayGuidedTour
+        open={tourOpen}
+        onClose={() => setTourOpen(false)}
+        trade={selectedTrade}
+        onTradeChange={(next) => setSelectedTrade(writeSelectedTrade(next))}
+        activePane={s.pane}
+        onNavigatePane={s.setPane}
+        onPlayStageVideo={(videoId) => {
+          setTourOpen(false);
+          window.dispatchEvent(new CustomEvent("xray:play-walkthrough-video", { detail: { videoId } }));
+        }}
       />
     </div>
     </SourcePageRotationContext.Provider>
@@ -837,7 +1102,7 @@ function ImportStatus() {
   </p>;
 }
 
-const DRAWINGS_FILE_ACCEPT = ".pdf,.dxf,.dwg,.svg,.png,.jpg,.jpeg,.webp,.bmp,.gif,application/pdf,image/svg+xml,image/png,image/jpeg,image/webp";
+const DRAWINGS_FILE_ACCEPT = ".pdf,.dxf,.dwg,.svg,.ifc,.rvt,.png,.jpg,.jpeg,.webp,.bmp,.gif,application/pdf,image/svg+xml,image/png,image/jpeg,image/webp";
 
 function SheetsPane({ onOpenPlan, onOpenPlanFiles }: { onOpenPlan: () => void; onOpenPlanFiles: (files: File[]) => void }) {
   const s = useStudio();
@@ -912,7 +1177,7 @@ function SheetsPane({ onOpenPlan, onOpenPlanFiles }: { onOpenPlan: () => void; o
       {source && <div className="pane-heading-row">
           <div><span className="kicker">Source drawings</span><h1>{source ? pageName : "Your drawing starts here"}</h1></div>
           <div className="pane-heading-actions">
-            {!isUploadDisabled() && <button type="button" className="pill" onClick={triggerOpen} disabled={!s.persistenceHydrated} title="Add another drawing or plan set to this project (or drag and drop files anywhere here)">Add drawing</button>}
+            {!isUploadDisabled() && <button type="button" className="pill" data-tour-id="open-drawing" onClick={triggerOpen} disabled={!s.persistenceHydrated} title="Add another drawing or plan set to this project (or drag and drop files anywhere here)">Add drawing</button>}
             <button type="button" className="pill" onClick={openSheetControls} title="Jump to Manage sheets: rename, archive, recover, group">Sheet controls</button>
             {source ? <span className={`asset-state ${s.assetReadiness.document.state}`}>{s.assetReadiness.document.state}</span> : null}
           </div>
@@ -937,7 +1202,7 @@ function SheetsPane({ onOpenPlan, onOpenPlanFiles }: { onOpenPlan: () => void; o
                 High-Rise 3D Cutaway
               </button>
               <button type="button" className="pill" onClick={() => dispatchDemoTourAction({ type: "navigate-building", buildingId: "crown-wharf", jurisdiction: "AU" })}>
-                Crown Wharf A4 Tower (28F)
+                Illustrative 28F Tower Demo
               </button>
               <button type="button" className="pill" onClick={() => dispatchDemoTourAction({ type: "navigate-worksheet", worksheet: "electrical" })}>
                 Electrical Calculations
@@ -955,8 +1220,8 @@ function SheetsPane({ onOpenPlan, onOpenPlanFiles }: { onOpenPlan: () => void; o
             <span className="source-ingest-icon"><FileUp aria-hidden="true" /></span>
             <h2 id="source-ingest-title">Open a drawing</h2>
             <p>Drop a plan file here or choose from your device to view sheets, set the scale and start measuring.</p>
-            <button type="button" className="source-ingest-action" onClick={triggerOpen} disabled={!s.persistenceHydrated}><FolderOpen size={18} aria-hidden="true" />Open drawing</button>
-            <span className="source-ingest-formats">PDF, DXF, DWG, SVG, PNG or JPG <span aria-hidden="true">·</span> Up to 100 MB</span>
+            <button type="button" className="source-ingest-action" data-tour-id="open-drawing" onClick={triggerOpen} disabled={!s.persistenceHydrated}><FolderOpen size={18} aria-hidden="true" />Open drawing</button>
+            <span className="source-ingest-formats">PDF, DXF, DWG, IFC, SVG, PNG or JPG <span aria-hidden="true">·</span> Up to 100 MB</span>
             <p className="source-ingest-alt" data-testid="draw-it-yourself">No plan file? <button type="button" className="getting-started-link" onClick={() => s.setPane("sketch")}>Draw it yourself in Design</button>.</p>
           </div>
         </section>
@@ -1007,7 +1272,7 @@ function MeasurePane() {
         <LineworkStatus />
         {s.historyNote ? <p className="linework-status text-muted" role="status" data-state="history">{s.historyNote}</p> : null}
         <AdjustableTopRow id="measure-tools" label="Measurement tools" minHeight={34} defaultCollapsed={!calibration.locked} contains="Run, Area, Gate, Marker, Rectangle, Circle, Arc, Angle, Snap">
-          <fieldset className="measure-tools" aria-label="Measurement tools" title={measuringBlockedReason(calibration.locked, calibrationLineage.measurementIssue) ?? undefined} disabled={!sourceReady || !sourceIdentityReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)}>
+          <fieldset className="measure-tools" aria-label="Measurement tools" title={measuringBlockedReason(calibration.locked, calibrationLineage.measurementIssue) ?? undefined} disabled={!sourceReady || !sourceIdentityReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)} data-tour-id="measure-tools">
             <button type="button" className="pill" aria-pressed={s.tool === "length"} title={GLOSSARY.run} onClick={() => s.setTool("length")}>Run <kbd>L</kbd></button>
             <button type="button" className="pill" aria-pressed={s.tool === "area"} onClick={() => s.setTool("area")}>Area <kbd>A</kbd></button>
             <button type="button" className="pill" aria-pressed={s.tool === "count"} title={GLOSSARY.gate} onClick={() => s.setTool("count")}>Gate <kbd>C</kbd></button>
@@ -1063,7 +1328,11 @@ function MeasurePane() {
         </DocumentPreview>
         <MarkupList />
         <SourceAreaEditor sourceReady={sourceReady && sourceIdentityReady && !legacyReadOnly} editing={editMode === "move"} onEdit={() => { s.setTool("none"); setEditMode("move"); }} />
-        <TakeoffItemsPanel />
+        <div data-tour-id="quantities-panel">
+          <Suspense fallback={<LazyPaneFallback label="Loading quantities…" />}>
+            <TakeoffItemsPanel />
+          </Suspense>
+        </div>
       </div>
       <fieldset className="measure-inspector-boundary" disabled={!sourceReady || !sourceIdentityReady || legacyReadOnly}><MeasureInspector selectedRun={selectedRun} sourceReady={sourceReady && sourceIdentityReady} legacyReadOnly={legacyReadOnly} lineage={calibrationLineage} editMode={editMode} onEditModeChange={(mode) => { s.setTool("none"); setEditMode(mode); }} verifiedRunQuantity={selectedRunMeasurement?.quantity ?? null} runQuantityReason={selectedRunMeasurement?.reason ?? null} /></fieldset>
     </div>
@@ -1117,7 +1386,7 @@ function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = f
   }
 
   return (
-    <aside className="measure-inspector" aria-label="Measure inspector">
+    <aside className="measure-inspector" data-tour-id="calibration-panel" aria-label="Measure inspector">
       <CalibrationPanel
         disabled={!sourceReady || legacyReadOnly}
         compatibilityBlocked={legacyReadOnly}
@@ -1195,7 +1464,7 @@ function SketchPane() {
   useEffect(() => { if (modeFor.current !== s.job.id) { modeFor.current = s.job.id; setArchitectMode(startMode() === "architect"); } // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.job.id]);
   const setArchitect = (next: boolean) => { setArchitectMode(next); writeDesignMode(window.localStorage, s.job.id, next ? "architect" : "source"); };
-  return <><nav className="takeoff-filters" aria-label="Sketch workspaces"><button className="pill" aria-pressed={architect} onClick={()=>setArchitect(true)}>Architectural workspace</button><button className="pill" aria-pressed={!architect} onClick={()=>setArchitect(false)}>Source annotations</button></nav>{architect?<ArchitectWorkspace/>:<SourceSketchPane/>}</>;
+  return <><nav className="takeoff-filters" aria-label="Sketch workspaces"><button className="pill" aria-pressed={architect} onClick={()=>setArchitect(true)}>Architectural workspace</button><button className="pill" aria-pressed={!architect} onClick={()=>setArchitect(false)}>Source annotations</button></nav>{architect?<Suspense fallback={<LazyPaneFallback label="Loading architectural workspace…" />}><ArchitectWorkspace/></Suspense>:<SourceSketchPane/>}</>;
 }
 
 function SourceSketchPane() {
@@ -1247,7 +1516,7 @@ function ComponentsPane() {
   useEffect(() => { if (assistantReview) setProjectMaterials(true); }, [assistantReview]);
   const source = useSourceComponents();
   const switcher=<nav className="takeoff-filters" aria-label="Component workspaces"><button className="pill" aria-pressed={projectMaterials} onClick={()=>setProjectMaterials(true)}>Project material takeoff</button><button className="pill" aria-pressed={!projectMaterials} onClick={()=>setProjectMaterials(false)}>Components & source trials</button></nav>;
-  if(projectMaterials)return <>{switcher}<ProjectMaterialsPanel key={s.job.id}/></>;
+  if(projectMaterials)return <>{switcher}<div data-tour-id="quantities-panel"><ProjectMaterialsPanel key={s.job.id}/></div></>;
   if (active?.sha256 === CONNECTION_SOURCE.sha256) return <>{switcher}<ConnectionTrialPanel key={`${s.job.id}:${active.id}`} /></>;
   if (active?.sha256 === ALTITUDE_SHA) return <>{switcher}<OpenConnectionTrial /><SourceTakeoffPanel key={`${s.job.id}:${active.id}`} /></>;
   if (active?.cadView) return <>{switcher}<CadEngineQuantities key={`${s.job.id}:${active.id}`} /></>;
@@ -1383,7 +1652,7 @@ function ComponentInventoryPane() {
         <div>
           <div className="flex items-center gap-2">
             <span className="font-mono text-xs font-semibold uppercase tracking-wider text-muted">Component inventory</span>
-            <span className="rounded bg-navy/10 px-1.5 py-0.5 text-[10px] font-medium text-ink">{s.job.name}</span>
+            <span className="rounded bg-navy/10 px-1.5 py-0.5 text-[10px] font-medium text-ink">{displayProjectName(s.job.name)}</span>
           </div>
           <p className="mt-1 text-xs text-muted">
             Project-bound records only. Add components from this project's reviewed source evidence.
@@ -1721,14 +1990,14 @@ function ModelPane({
     else if (mode !== "building") markModelShown(false);
   }, [mode]);
   const document = s.job.documents.find((item) => item.id === s.job.activeDocumentId);
-  const drawingName = document?.name ?? s.job.name;
+  const drawingName = document?.name ?? displayProjectName(s.job.name);
   const emptySourceMessage = !document || document.source === "sample"
     ? "No source drawing is open in this project. Import a drawing to see its sheets and build a source-linked model."
     : cad.view?.presentationModelError ?? (binary?.kind === "dxf" && cad.status === "none"
       ? "This CAD sheet has no saved engine view yet. Re-import it to generate a source-linked model from its own components."
       : null);
 
-  return <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5">
+  return <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5" data-tour-id="model-viewer">
     <nav className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Model views">
       <button type="button" className={`pill ${mode === "source" ? "on" : ""}`} role="tab" aria-selected={mode === "source"} title={GLOSSARY.sourceLinked} onClick={() => setMode("source")}>
         Source-linked components
@@ -1747,24 +2016,32 @@ function ModelPane({
     </nav>
     <p className="text-xs text-muted" data-testid="model-views-hint">{MODEL_VIEWS_HINT}</p>
     {mode === "universal" && !isUploadDisabled() ? (
-      <UniversalModelImportPanel />
+      <Suspense fallback={<LazyPaneFallback label="Loading BIM importer…" />}>
+        <UniversalModelImportPanel />
+      </Suspense>
     ) : mode === "engineering" ? (
-      <EngineeringStudio3D
-        key={
-          engineeringLaunch
-            ? `${engineeringLaunch.discipline}-${engineeringLaunch.jurisdiction ?? "AU"}-${engineeringLaunch.commercialSub ?? "J"}-${engineeringLaunch.seq}`
-            : "default"
-        }
-        initialDiscipline={engineeringLaunch?.discipline ?? "roofs"}
-        initialJurisdiction={engineeringLaunch?.jurisdiction ?? "AU"}
-        initialCommercialSub={engineeringLaunch?.commercialSub ?? "J"}
-      />
+      <div data-tour-id="engineering-studio" className="flex min-h-0 flex-1 flex-col">
+        <Suspense fallback={<LazyPaneFallback label="Loading Engineering 3D…" />}>
+          <EngineeringStudio3D
+            key={
+              engineeringLaunch
+                ? `${engineeringLaunch.discipline}-${engineeringLaunch.jurisdiction ?? "AU"}-${engineeringLaunch.commercialSub ?? "J"}-${engineeringLaunch.seq}`
+                : "default"
+            }
+            initialDiscipline={engineeringLaunch?.discipline ?? "roofs"}
+            initialJurisdiction={engineeringLaunch?.jurisdiction ?? "AU"}
+            initialCommercialSub={engineeringLaunch?.commercialSub ?? "J"}
+          />
+        </Suspense>
+      </div>
     ) : mode === "building" ? (
-      <SourceBuildingViewer
-        key={buildingLaunch ? `${buildingLaunch.buildingId}-${buildingLaunch.seq}` : "default-building"}
-        initialBuildingId={buildingLaunch?.buildingId}
-        initialJurisdiction={buildingLaunch?.jurisdiction}
-      />
+      <Suspense fallback={<LazyPaneFallback label="Loading 3D building viewer…" />}>
+        <SourceBuildingViewer
+          key={buildingLaunch ? `${buildingLaunch.buildingId}-${buildingLaunch.seq}` : "default-building"}
+          initialBuildingId={buildingLaunch?.buildingId}
+          initialJurisdiction={buildingLaunch?.jurisdiction}
+        />
+      </Suspense>
     ) : cad.status === "loading" ? (
       <section className="flex min-h-96 flex-1 items-center justify-center rounded-panel border border-line bg-paper p-8 text-center" role="status">
         <div><p className="kicker">Source model</p><h2 className="mt-3 text-lg font-semibold">Reading components from {drawingName}</h2><p className="mt-2 text-sm text-muted">The drawing is checked against its saved source identity before display.</p></div>
@@ -1774,11 +2051,13 @@ function ModelPane({
         <p className="kicker">Source model unavailable</p><h2 className="mt-3 text-lg font-semibold">The drawing could not be verified for this view</h2><p className="mt-2 max-w-xl text-sm text-muted">{cad.error}</p>
       </section>
     ) : (
-      <SourceModelViewer
-        model={cad.view?.presentationModel ?? null}
-        planName={drawingName}
-        message={emptySourceMessage}
-      />
+      <Suspense fallback={<LazyPaneFallback label="Loading source 3D model…" />}>
+        <SourceModelViewer
+          model={cad.view?.presentationModel ?? null}
+          planName={drawingName}
+          message={emptySourceMessage}
+        />
+      </Suspense>
     )}
   </div>;
 }
@@ -2236,7 +2515,7 @@ function CostRightRail() {
             Open High-Rise 3D Cutaway
           </button>
           <button type="button" className="pill" onClick={() => dispatchDemoTourAction({ type: "navigate-building", buildingId: "crown-wharf", jurisdiction: "AU" })}>
-            Open Crown Wharf 28F (2,180 Meshes)
+            Open Illustrative 28F Tower Demo
           </button>
         </div>
       </>
@@ -2245,7 +2524,7 @@ function CostRightRail() {
         <h2 className="kicker">Project pricing</h2>
         <p>Import supplier rates, review their units and commercial basis, then apply selected rates to a priced worksheet.</p>
         <p>Enter quantities explicitly. Each worksheet line retains its supplier and price-book revision. Drawing measurements and assembly calculations remain separate until reviewed.</p>
-        <div className="rail-register mt-2.5"><Row a="Project" b={s.job.name} /><Row a="Source" b={document?.name ?? "No drawing required for a price book"} /></div>
+        <div className="rail-register mt-2.5"><Row a="Project" b={displayProjectName(s.job.name)} /><Row a="Source" b={document?.name ?? "No drawing required for a price book"} /></div>
         <MeasuredGeometryEvidence />
       </>
     )}
@@ -2345,7 +2624,9 @@ function MeasuredGeometryEvidence() {
         <div>
           <span className="evidence-surface-label">3D measured model</span>
           <div className="evidence-surface-frame">
-            <QsMeasuredGeometryPreview runs={visibleRuns} areas={areas} selectedRunId={present ? highlighted : null} onSelectEntity={chooseEntity} />
+            <Suspense fallback={<LazyPaneFallback label="Loading 3D preview…" />}>
+              <QsMeasuredGeometryPreview runs={visibleRuns} areas={areas} selectedRunId={present ? highlighted : null} onSelectEntity={chooseEntity} />
+            </Suspense>
           </div>
         </div>
       </div>
@@ -2455,25 +2736,70 @@ function ReviewPane() {
   // A job with no drawing has nothing for the drawing checks to check: say so instead of listing blockers for steps that cannot have happened yet.
   const reviewedDocument = s.job.documents.find((document) => document.id === s.job.activeDocumentId);
   const noDrawing = !reviewedDocument || reviewedDocument.source === "sample";
+  const geometryCheckCount = useMemo(() => {
+    try {
+      if (typeof localStorage === "undefined") return 0;
+      const session = loadArchitect(s.job.id, localStorage);
+      if (session.blocked) return 1;
+      if (session.raw === null) return 0;
+      return checkModel(session.value, { includeAdvisories: true }).length;
+    } catch {
+      return 0;
+    }
+  }, [s.job.id, s.job.revision]);
+  const readinessBlockerCount = noDrawing ? 0 : s.quoteReadiness.blockers.length;
+  const combinedBlockerCount = geometryCheckCount + readinessBlockerCount;
+  const jumpToBlocker = (blocker: (typeof s.quoteReadiness.blockers)[number]) => {
+    const run = blocker.entityId && s.job.runs.find((entry) => entry.id === blocker.entityId);
+    const gate = blocker.entityId && s.job.gates.find((entry) => entry.id === blocker.entityId);
+    if (run) { s.selectRun(run.id); s.setSheet(run.sheet); s.setPane("measure"); return; }
+    if (gate) { s.selectGate(gate.id); s.setSheet(gate.sheet); s.setPane("measure"); return; }
+    if (blocker.code === "document-original" || blocker.code === "document") { s.setPane("sheets"); return; }
+    if (blocker.code === "photo-original") { s.setPane("proof"); return; }
+    if (blocker.code === "calibration" || blocker.code === "runs" || blocker.code === "run-specification") { s.setPane("measure"); return; }
+    s.setPane("cost");
+  };
   return (
-    <div className="review-workspace">
-      <ModelCheckPanel />
-      {noDrawing ? <section className="review-blockers" data-testid="review-no-drawing">
-        <div className="pane-heading-row"><div><span className="kicker">Readiness</span><h1>No drawing yet</h1></div><span className="asset-state">not applicable</span></div>
+    <div className="review-workspace" data-tour-id="review-checks">
+      <section className="review-summary-banner rounded-2xl border border-line bg-card p-3" aria-label="Checks summary">
+        <div className="pane-heading-row">
+          <div>
+            <span className="kicker">Unified checks overview</span>
+            <h1>{combinedBlockerCount} total check {combinedBlockerCount === 1 ? "issue" : "issues"}</h1>
+          </div>
+          <span className={`asset-state ${combinedBlockerCount === 0 ? "ready" : "unverified"}`}>
+            {combinedBlockerCount === 0 ? "all clear" : `${combinedBlockerCount} to review`}
+          </span>
+        </div>
+        <p className="text-xs text-muted">
+          (1) Design geometry check: <strong>{geometryCheckCount}</strong> · (2) Takeoff &amp; quote evidence readiness: <strong>{noDrawing ? "No drawing" : readinessBlockerCount}</strong>
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button type="button" className="pill" onClick={() => s.setPane("sketch")}>Open Design geometry</button>
+          <button type="button" className="pill" onClick={() => s.setPane(noDrawing ? "sheets" : "measure")}>
+            {noDrawing ? "Open Drawings" : "Open Measure & takeoff"}
+          </button>
+          <button type="button" className="pill" onClick={() => s.setPane("cost")}>Open Estimate &amp; quote</button>
+        </div>
+      </section>
+      <div className="review-check-group" data-check-group="design-geometry">
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <span className="kicker">1. Design geometry check</span>
+          <button type="button" className="pill" onClick={() => s.setPane("sketch")}>Fix in Design</button>
+        </div>
+        <ModelCheckPanel />
+      </div>
+      {noDrawing ? <section className="review-blockers" data-testid="review-no-drawing" data-check-group="takeoff-readiness">
+        <div className="pane-heading-row"><div><span className="kicker">2. Takeoff &amp; quote evidence readiness</span><h1>No drawing yet</h1></div><span className="asset-state">not applicable</span></div>
         <p>No drawing yet, so the drawing checks do not apply. Open a drawing and the checks start. Prices and other worksheets are checked where you enter them.</p>
         <button type="button" className="pill" onClick={() => s.setPane("sheets")}>Go to Drawings to open one</button>
-      </section> : <section className="review-blockers">
-        <div className="pane-heading-row"><div><span className="kicker">Canonical readiness</span><h1>{s.quoteReadiness.blockers.length} blockers</h1></div><span className={`asset-state ${s.quoteReadiness.ready ? "ready" : "unverified"}`}>{s.quoteReadiness.ready ? "ready" : "blocked"}</span></div>
+      </section> : <section className="review-blockers" data-check-group="takeoff-readiness">
+        <div className="pane-heading-row"><div><span className="kicker">2. Takeoff &amp; quote evidence readiness</span><h1>{s.quoteReadiness.blockers.length} blockers</h1></div><span className={`asset-state ${s.quoteReadiness.ready ? "ready" : "unverified"}`}>{s.quoteReadiness.ready ? "ready" : "blocked"}</span></div>
         <p>Every issue below comes from the saved job plus runtime verification of the original document and photo bytes.</p>
         <ul>
           {s.quoteReadiness.blockers.map((blocker, index) => (
             <li key={`${blocker.code}-${blocker.entityId ?? index}`}>
-              <button type="button" onClick={() => {
-                const run = blocker.entityId && s.job.runs.find((entry) => entry.id === blocker.entityId);
-                const gate = blocker.entityId && s.job.gates.find((entry) => entry.id === blocker.entityId);
-                if (run) { s.selectRun(run.id); s.setSheet(run.sheet); s.setPane("measure"); }
-                else if (gate) { s.selectGate(gate.id); s.setSheet(gate.sheet); s.setPane("measure"); }
-              }}>
+              <button type="button" onClick={() => jumpToBlocker(blocker)}>
                 <span>{blocker.code}</span><strong>{blocker.message}</strong>
               </button>
             </li>
@@ -2774,10 +3100,19 @@ function CostPane() {
   return (
     <div className="cost-workspace">
       {s.persistenceHydrated && !s.persistenceError && <QsMeasuredGeometryScope job={s.job} activeSheet={s.sheet} priceBookSession={priceBookSession} sourceReady={hasVerifiedActivePlanIdentity(s)}>
-        <IndustryDraftWorkbench key={s.job.id} projectId={s.job.id} projectName={s.job.name} documents={s.job.documents} activeDocumentId={s.job.activeDocumentId ?? null} activeSheet={s.sheet} calibrations={s.job.calibrations} />
+        <div data-tour-id="industry-worksheets">
+          <Suspense fallback={<LazyPaneFallback label="Loading industry worksheets…" />}>
+            <IndustryDraftWorkbench key={s.job.id} projectId={s.job.id} projectName={displayProjectName(s.job.name)} documents={s.job.documents} activeDocumentId={s.job.activeDocumentId ?? null} activeSheet={s.sheet} calibrations={s.job.calibrations} />
+          </Suspense>
+        </div>
       </QsMeasuredGeometryScope>}
-      {s.persistenceHydrated && !s.persistenceError ? <PriceBookPanel key={s.job.id} jobId={s.job.id} onSessionChange={setPriceBookSession} bom={pricingBom} stockRequest={stockRequest} takeoffOffers={takeoffOffers} />
-        : <IntegrityNotice title="Project storage needs attention" message={s.persistenceError ?? "Restoring the project before opening its price books."} />}
+      {s.persistenceHydrated && !s.persistenceError ? (
+        <div data-tour-id="price-book-panel">
+          <Suspense fallback={<LazyPaneFallback label="Loading price book & quotes…" />}>
+            <PriceBookPanel key={s.job.id} jobId={s.job.id} onSessionChange={setPriceBookSession} bom={pricingBom} stockRequest={stockRequest} takeoffOffers={takeoffOffers} />
+          </Suspense>
+        </div>
+      ) : <IntegrityNotice title="Project storage needs attention" message={s.persistenceError ?? "Restoring the project before opening its price books."} />}
       {generalRuns.length && s.job.runs.some(run => !(run.specification.construction && run.specification.constructionEnabled !== false)) ? <IntegrityNotice title="Fence materials are paused"
         message={`Fence materials, bay layout and recipe review are built only when every run is a fence run. ${generalRuns.map(run => run.label).join(", ")} ${generalRuns.length === 1 ? "is a" : "are"} general construction ${generalRuns.length === 1 ? "run" : "runs"}; change ${generalRuns.length === 1 ? "it" : "them"} to fencing or remove ${generalRuns.length === 1 ? "it" : "them"} in Takeoff to build fence materials.`} /> : null}
       {generalRuns.length ? <section className="specification-panel" aria-label="General construction quantities">
@@ -2902,7 +3237,7 @@ function ProofPane() {
             schema: "xray-evidence-manifest/v1",
             product: "xray-by-looplet",
             exportedAt,
-            job: current.job,
+            job: { ...current.job, name: displayProjectName(current.job.name) },
             assetReadiness: current.assetReadiness,
             readiness,
             handover: { electrical: electricalHandover },
@@ -2922,7 +3257,7 @@ function ProofPane() {
     }
   }
   return (
-    <div className="proof-workspace">
+    <div className="proof-workspace" data-tour-id="evidence-exports">
       <div className="proof-heading pane-heading-row"><div><span className="kicker">Revisioned evidence</span><h1>Proof manifest</h1><p>Original availability, SHA-256 metadata, links and revision history stay visible with every export.</p></div><button type="button" className="pill-dark inline-flex items-center gap-2" onClick={download}><Download className="size-4" /> Export current manifest</button></div>
       <details className="proof-revisions">
         <summary>

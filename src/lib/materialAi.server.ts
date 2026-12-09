@@ -53,7 +53,7 @@ export function materialAiStatus(env: Environment = process.env) {
       ? "AI provider not configured. Configure a provider to interpret a sheet."
       : env.XRAY_AI_WEB_ENABLED !== "true"
         ? "AI is configured but web access is disabled by the operator."
-        : "Gemini configured. Selected drawing images will be sent only when you start interpretation.",
+        : "Gemini AI configured. Active sheet images or layout prompts are sent only when you start an AI action.",
   };
 }
 let running = false,

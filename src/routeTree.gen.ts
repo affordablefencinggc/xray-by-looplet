@@ -12,10 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as FloorLabRouteImport } from './routes/floor-lab'
 import { Route as ApiArchitectAiRouteImport } from './routes/api.architect-ai'
+import { Route as ApiArchitectDxfRouteImport } from './routes/api.architect-dxf'
 import { Route as ApiAssistantAiRouteImport } from './routes/api.assistant-ai'
 import { Route as ApiCadDwgRouteImport } from './routes/api.cad-dwg'
 import { Route as ApiCadRvtRouteImport } from './routes/api.cad-rvt'
 import { Route as ApiCadViewRouteImport } from './routes/api.cad-view'
+import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as ApiJevStandardsReviewRouteImport } from './routes/api.jev-standards-review'
 import { Route as ApiLoopletSiteRenderRouteImport } from './routes/api.looplet-site-render'
 import { Route as ApiMaterialAiRouteImport } from './routes/api.material-ai'
@@ -45,6 +47,11 @@ const ApiArchitectAiRoute = ApiArchitectAiRouteImport.update({
   path: '/api/architect-ai',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiArchitectDxfRoute = ApiArchitectDxfRouteImport.update({
+  id: '/api/architect-dxf',
+  path: '/api/architect-dxf',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAssistantAiRoute = ApiAssistantAiRouteImport.update({
   id: '/api/assistant-ai',
   path: '/api/assistant-ai',
@@ -63,6 +70,11 @@ const ApiCadRvtRoute = ApiCadRvtRouteImport.update({
 const ApiCadViewRoute = ApiCadViewRouteImport.update({
   id: '/api/cad-view',
   path: '/api/cad-view',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiJevStandardsReviewRoute = ApiJevStandardsReviewRouteImport.update({
@@ -135,10 +147,12 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/floor-lab': typeof FloorLabRoute
   '/api/architect-ai': typeof ApiArchitectAiRoute
+  '/api/architect-dxf': typeof ApiArchitectDxfRoute
   '/api/assistant-ai': typeof ApiAssistantAiRoute
   '/api/cad-dwg': typeof ApiCadDwgRoute
   '/api/cad-rvt': typeof ApiCadRvtRoute
   '/api/cad-view': typeof ApiCadViewRoute
+  '/api/health': typeof ApiHealthRoute
   '/api/jev-standards-review': typeof ApiJevStandardsReviewRoute
   '/api/looplet-site-render': typeof ApiLoopletSiteRenderRoute
   '/api/material-ai': typeof ApiMaterialAiRoute
@@ -157,10 +171,12 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/floor-lab': typeof FloorLabRoute
   '/api/architect-ai': typeof ApiArchitectAiRoute
+  '/api/architect-dxf': typeof ApiArchitectDxfRoute
   '/api/assistant-ai': typeof ApiAssistantAiRoute
   '/api/cad-dwg': typeof ApiCadDwgRoute
   '/api/cad-rvt': typeof ApiCadRvtRoute
   '/api/cad-view': typeof ApiCadViewRoute
+  '/api/health': typeof ApiHealthRoute
   '/api/jev-standards-review': typeof ApiJevStandardsReviewRoute
   '/api/looplet-site-render': typeof ApiLoopletSiteRenderRoute
   '/api/material-ai': typeof ApiMaterialAiRoute
@@ -180,10 +196,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/floor-lab': typeof FloorLabRoute
   '/api/architect-ai': typeof ApiArchitectAiRoute
+  '/api/architect-dxf': typeof ApiArchitectDxfRoute
   '/api/assistant-ai': typeof ApiAssistantAiRoute
   '/api/cad-dwg': typeof ApiCadDwgRoute
   '/api/cad-rvt': typeof ApiCadRvtRoute
   '/api/cad-view': typeof ApiCadViewRoute
+  '/api/health': typeof ApiHealthRoute
   '/api/jev-standards-review': typeof ApiJevStandardsReviewRoute
   '/api/looplet-site-render': typeof ApiLoopletSiteRenderRoute
   '/api/material-ai': typeof ApiMaterialAiRoute
@@ -204,10 +222,12 @@ export interface FileRouteTypes {
     | '/'
     | '/floor-lab'
     | '/api/architect-ai'
+    | '/api/architect-dxf'
     | '/api/assistant-ai'
     | '/api/cad-dwg'
     | '/api/cad-rvt'
     | '/api/cad-view'
+    | '/api/health'
     | '/api/jev-standards-review'
     | '/api/looplet-site-render'
     | '/api/material-ai'
@@ -226,10 +246,12 @@ export interface FileRouteTypes {
     | '/'
     | '/floor-lab'
     | '/api/architect-ai'
+    | '/api/architect-dxf'
     | '/api/assistant-ai'
     | '/api/cad-dwg'
     | '/api/cad-rvt'
     | '/api/cad-view'
+    | '/api/health'
     | '/api/jev-standards-review'
     | '/api/looplet-site-render'
     | '/api/material-ai'
@@ -248,10 +270,12 @@ export interface FileRouteTypes {
     | '/'
     | '/floor-lab'
     | '/api/architect-ai'
+    | '/api/architect-dxf'
     | '/api/assistant-ai'
     | '/api/cad-dwg'
     | '/api/cad-rvt'
     | '/api/cad-view'
+    | '/api/health'
     | '/api/jev-standards-review'
     | '/api/looplet-site-render'
     | '/api/material-ai'
@@ -271,10 +295,12 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   FloorLabRoute: typeof FloorLabRoute
   ApiArchitectAiRoute: typeof ApiArchitectAiRoute
+  ApiArchitectDxfRoute: typeof ApiArchitectDxfRoute
   ApiAssistantAiRoute: typeof ApiAssistantAiRoute
   ApiCadDwgRoute: typeof ApiCadDwgRoute
   ApiCadRvtRoute: typeof ApiCadRvtRoute
   ApiCadViewRoute: typeof ApiCadViewRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   ApiJevStandardsReviewRoute: typeof ApiJevStandardsReviewRoute
   ApiLoopletSiteRenderRoute: typeof ApiLoopletSiteRenderRoute
   ApiMaterialAiRoute: typeof ApiMaterialAiRoute
@@ -313,6 +339,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiArchitectAiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/architect-dxf': {
+      id: '/api/architect-dxf'
+      path: '/api/architect-dxf'
+      fullPath: '/api/architect-dxf'
+      preLoaderRoute: typeof ApiArchitectDxfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/assistant-ai': {
       id: '/api/assistant-ai'
       path: '/api/assistant-ai'
@@ -339,6 +372,13 @@ declare module '@tanstack/react-router' {
       path: '/api/cad-view'
       fullPath: '/api/cad-view'
       preLoaderRoute: typeof ApiCadViewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/jev-standards-review': {
@@ -439,10 +479,12 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   FloorLabRoute: FloorLabRoute,
   ApiArchitectAiRoute: ApiArchitectAiRoute,
+  ApiArchitectDxfRoute: ApiArchitectDxfRoute,
   ApiAssistantAiRoute: ApiAssistantAiRoute,
   ApiCadDwgRoute: ApiCadDwgRoute,
   ApiCadRvtRoute: ApiCadRvtRoute,
   ApiCadViewRoute: ApiCadViewRoute,
+  ApiHealthRoute: ApiHealthRoute,
   ApiJevStandardsReviewRoute: ApiJevStandardsReviewRoute,
   ApiLoopletSiteRenderRoute: ApiLoopletSiteRenderRoute,
   ApiMaterialAiRoute: ApiMaterialAiRoute,

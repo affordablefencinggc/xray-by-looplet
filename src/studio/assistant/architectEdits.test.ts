@@ -69,7 +69,7 @@ test("moving a wall so its door no longer fits rejects the whole batch unless th
   assert.throws(() => prepareArchitectEdits(p, { ...args, operations: [
     { kind: "set-wall", id: other.id, name: "Renamed first" },
     { kind: "move-wall", id: wall.id, b: [5000, 6000] },
-  ] }), /Opening must fit within its host wall\./);
+  ] }), /does not fit within host wall/);
   untouched(p, before);
   const result = prepareArchitectEdits(p, { ...args, operations: [
     { kind: "move-wall", id: wall.id, b: [5000, 6000] },
@@ -113,7 +113,7 @@ test("set-wall replaces the assembly from a template and enforces hosted opening
   untouched(p, before);
   saved(p, result.draft);
   // The window on wall 0 sits at sill 1000 + height 1400: a 2000 mm wall cannot host it.
-  assert.throws(() => prepareArchitectEdits(p, { ...args, operations: [{ kind: "set-wall", id: wall.id, heightMm: 2000 }] }), /Opening must fit within its host wall\./);
+  assert.throws(() => prepareArchitectEdits(p, { ...args, operations: [{ kind: "set-wall", id: wall.id, heightMm: 2000 }] }), /does not fit within host wall/);
   assert.throws(() => prepareArchitectEdits(p, { ...args, operations: [{ kind: "set-wall", id: wall.id, templateWallId: wall.id }] }), /cannot use itself/);
   assert.throws(() => prepareArchitectEdits(p, { ...args, operations: [{ kind: "set-wall", id: wall.id, templateWallId: "nope" }] }), /template was not found/);
   untouched(p, before);
@@ -156,10 +156,11 @@ test("set-slab and set-opening edit in place with stable identities", () => {
   const next = saved(p, result.draft);
   assert.equal(next.slabs[0].revision, slab.revision + 1);
   assert.equal(next.openings.find(o => o.id === window.id)!.revision, window.revision + 1);
-  // Validator rules still bind: a door cannot get a sill and tags stay unique.
+  // Validator rules still bind: a door cannot get a sill, while CR-08 allows repeatable type marks (tags).
   const door = p.openings.find(o => o.kind === "door")!;
   assert.throws(() => prepareArchitectEdits(p, { ...args, operations: [{ kind: "set-opening", id: door.id, sillMm: 100 }] }), /Door sill must be zero\./);
-  assert.throws(() => prepareArchitectEdits(p, { ...args, operations: [{ kind: "set-opening", id: window.id, tag: "d01" }] }), /tags must be unique/);
+  const repeatableTag = prepareArchitectEdits(p, { ...args, operations: [{ kind: "set-opening", id: window.id, tag: "d01" }] });
+  assert.equal(repeatableTag.draft.openings.find(o => o.id === window.id)!.tag, "d01");
   untouched(p, before);
 });
 

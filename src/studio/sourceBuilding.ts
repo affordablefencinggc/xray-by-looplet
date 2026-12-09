@@ -5,7 +5,7 @@ export const BUILDING_SOURCE_URL = "/models/ruffles/source.pdf";
 export const BUILDING_CATALOG = [
   {
     id: "crown-wharf",
-    title: "Crown Wharf A4 tower",
+    title: "Illustrative 28F Tower Demo (Synthetic Sample)",
     sceneUrl: "/models/crown-wharf/source-building.json",
     sourceUrl: "/models/crown-wharf/source.pdf",
     sha256: "32a99e7680a94f7690bc1639913563f279a3452bcb9f0dd4e4ef63997ab2639a",

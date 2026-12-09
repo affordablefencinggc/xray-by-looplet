@@ -340,3 +340,24 @@ test("hostile-input controls stay refused: a DOCTYPE and entity in any of the th
   assert.throws(() => importBcf21(base.slice(0, base.length - 40), project), /ZIP/, "a package cut short");
   assert.throws(() => importBcf21(base.slice(0, Math.floor(base.length / 2)), project), /ZIP/, "half a package");
 });
+
+test("BCF topics bundle a valid snapshot.png and <Snapshot>snapshot.png</Snapshot> in markup.bcf Viewpoints", () => {
+  const project = demonstration("bcf-snapshot-check");
+  const issue = sampleIssue(project);
+  assert.equal(issue.viewpoints[0]?.snapshotFileName, "snapshot.png");
+  const snapAttachment = issue.attachments.find((a) => a.path === "snapshot.png");
+  assert.ok(snapAttachment && snapAttachment.base64.length > 20, "fallback snapshot PNG is attached on issue creation");
+
+  const zip = exportBcf21(project, [issue]);
+  const files = unzipSync(zip);
+  const markupXml = text(files[`${TOPIC_GUID}/markup.bcf`]);
+  assert.match(markupXml, /<Viewpoints[^>]*>[\s\S]*<Snapshot>snapshot\.png<\/Snapshot>[\s\S]*<\/Viewpoints>/);
+
+  const pngBytes = files[`${TOPIC_GUID}/snapshot.png`];
+  assert.ok(pngBytes && pngBytes.length > 30, "topic snapshot.png is bundled in BCF archive");
+  assert.deepEqual([...pngBytes.slice(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], "snapshot.png has valid PNG header");
+
+  const reimported = importBcf21(zip, project);
+  assert.equal(reimported.issues[0]?.viewpoints[0]?.snapshotFileName, "snapshot.png");
+  assert.ok(reimported.issues[0]?.attachments.some((a) => a.path === "snapshot.png"));
+});

@@ -33,7 +33,7 @@ test("batch edit, batch delete (MultiSelectionPanel) and Move, Rotate, Scale and
   for (const name of ["MultiSelectionPanel.tsx", "TransformPanel.tsx"]) {
     const source = read(name);
     assert.match(source, /import \{ namePreview \} from "\.\/affectedNames\.ts"/, `${name} imports the naming`);
-    assert.match(source, /namePreview\(project, /, `${name} names the preview it shows`);
+    assert.match(source, /namePreview\(\s*project,\s*/, `${name} names the preview it shows`);
   }
 });
 

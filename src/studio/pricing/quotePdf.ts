@@ -2,7 +2,7 @@ import { breakdownRows, type ComposedEstimate } from "./estimateComposition.ts";
 import { sealIssuedQuote, type SealInput } from "./quoteSeal.ts";
 import { PDFDocument, rgb, type PDFPage } from "pdf-lib";
 import { textKit, type TextKit } from "../architect/pdfFonts.ts";
-import { priceBookLibrarySchema, pricedWorksheetTotals, resolvePricedLine, type PriceBookLibrary } from "./priceBooks.ts";
+import { priceBookLibrarySchema, resolveProjectTaxSetting, resolvePricedLine, type PriceBookLibrary } from "./priceBooks.ts";
 import { quoteRecordSchema, quoteRate, quoteTaxLabel, type QuoteDraft } from "./quoteRecord.ts";
 import { materialPriceCoverage, type BomPricingSource } from "./bomPricing.ts";
 import { isTypedRateSupplier } from "./typedRate.ts";
@@ -22,18 +22,36 @@ export type QuoteDraftDetails = {
 export type QuoteDraftLine = QuoteDraft["lines"][number];
 export type QuoteRegister = { commitRevision: number; current: boolean; lines?: BomPricingSource["lines"] };
 
-const decimalTimes = (amount: string, percent: number, decimals: number) => {
-  // amount has `decimals` places; percent up to 6 places. Half-up to `decimals`.
-  const [w, f = ""] = amount.split("."), minor = BigInt(w + f.padEnd(decimals, "0"));
-  const pScaled = BigInt(Math.round(percent * 1_000_000)), raw = minor * pScaled, divisor = 100_000_000n;
-  const rounded = (raw + divisor / 2n) / divisor;
-  const text = rounded.toString().padStart(decimals + 1, "0");
-  return decimals ? `${text.slice(0, -decimals)}.${text.slice(-decimals)}` : text;
+const toMinor = (amount: string, decimals: number): bigint => {
+  const [w, f = ""] = amount.split(".");
+  return BigInt(w + f.slice(0, decimals).padEnd(decimals, "0"));
 };
-const addDecimal = (a: string, b: string, decimals: number) => {
-  const minor = (v: string) => { const [w, f = ""] = v.split("."); return BigInt(w + f.padEnd(decimals, "0")); };
-  const text = (minor(a) + minor(b)).toString().padStart(decimals + 1, "0");
-  return decimals ? `${text.slice(0, -decimals)}.${text.slice(-decimals)}` : text;
+const formatMinor = (minor: bigint, decimals: number): string => {
+  const sign = minor < 0n ? "-" : "";
+  const abs = minor < 0n ? -minor : minor;
+  const text = abs.toString().padStart(decimals + 1, "0");
+  return sign + (decimals ? `${text.slice(0, -decimals)}.${text.slice(-decimals)}` : text);
+};
+const calcExclusiveTax = (exMinor: bigint, percent: number): bigint => {
+  if (percent <= 0) return 0n;
+  const pScaled = BigInt(Math.round(percent * 1_000_000));
+  const divisor = 100_000_000n;
+  return (exMinor * pScaled + divisor / 2n) / divisor;
+};
+const splitInclusiveTax = (incMinor: bigint, percent: number): { exMinor: bigint; gstMinor: bigint } => {
+  if (percent <= 0) return { exMinor: incMinor, gstMinor: 0n };
+  const pScaled = BigInt(Math.round(percent * 1_000_000));
+  const denom = 100_000_000n + pScaled;
+  const exMinor = (incMinor * 100_000_000n + denom / 2n) / denom;
+  return { exMinor, gstMinor: incMinor - exMinor };
+};
+const gstLabelSuffix = (taxLabel: string, fallbackPercent?: number): string => {
+  if (/mixed/i.test(taxLabel)) return " (mixed rates)";
+  const m = /(\d+(?:\.\d+)?)%/.exec(taxLabel);
+  if (m) return ` (${m[1]}%)`;
+  if (/gst-free/i.test(taxLabel)) return " (0%)";
+  if (fallbackPercent !== undefined) return ` (${fallbackPercent}%)`;
+  return "";
 };
 
 /**
@@ -60,17 +78,182 @@ export function buildQuoteDraft(library: PriceBookLibrary, details: QuoteDraftDe
   };
   if (!trimmed.from || !trimmed.customer || !trimmed.reference) throw Error("Enter your business name, the customer and a quote reference.");
   if (!Number.isInteger(trimmed.validDays) || trimmed.validDays < 1 || trimmed.validDays > 365) throw Error("Validity must be 1 to 365 days.");
+  const projectTax = resolveProjectTaxSetting(library);
   const takeoffLinked = library.worksheet.filter(line => line.takeoff && !line.bom);
-  const lines = library.worksheet.map(line => {
+  const taxReviewIssues: string[] = [];
+  const wasteNotes: string[] = [];
+
+  type NormalizedLineInfo = {
+    currency: string;
+    decimals: number;
+    rawMinor: bigint;
+    taxBasis: "exclusive" | "inclusive" | "unspecified";
+    effectivePercent: number | null;
+    declaredPercent: number | null;
+    exMinor: bigint | null;
+    gstMinor: bigint | null;
+    incMinor: bigint | null;
+  };
+  const lineInfos: NormalizedLineInfo[] = [];
+
+  const lines = library.worksheet.map((line, index) => {
     const r = resolvePricedLine(library, line);
-    return { description: r.row.description, stockCode: r.row.stockCode, quantity: line.quantity, unit: r.row.unit, rate: quoteRate(r.row.rate), amount: r.amount, currency: r.revision.metadata.currency,
+    const m = r.revision.metadata;
+    const dec = m.amountDecimals;
+    const rawMinor = toMinor(r.amount, dec);
+
+    if (line.takeoff) {
+      const offer = takeoffOffers?.find(o => o.itemId === line.takeoff!.itemId);
+      const basisMatch = offer?.basis.match(/measured\s+([0-9.]+)\s+plus\s+([0-9.]+)%\s+allowance/i);
+      const wastePct = line.takeoff.wastePercent && line.takeoff.wastePercent > 0
+        ? line.takeoff.wastePercent
+        : basisMatch && Number(basisMatch[2]) > 0
+          ? Number(basisMatch[2])
+          : 0;
+      const measuredQty = line.takeoff.measuredQuantity ?? (basisMatch ? basisMatch[1] : undefined);
+      if (wastePct > 0) {
+        wasteNotes.push(
+          `Includes ${wastePct}% waste from takeoff item ${line.takeoff.label}` +
+            (measuredQty ? ` (measured ${measuredQty} ${line.takeoff.unit}, quoted ${line.quantity} ${line.takeoff.unit})` : ""),
+        );
+      }
+    }
+
+    if (m.taxBasis === "unspecified") {
+      taxReviewIssues.push(
+        `Line ${index + 1} (${r.row.description}): tax status is "not sure" (unspecified) — choose tax excluded, tax included, or GST-free.`,
+      );
+      lineInfos.push({
+        currency: m.currency,
+        decimals: dec,
+        rawMinor,
+        taxBasis: "unspecified",
+        effectivePercent: null,
+        declaredPercent: null,
+        exMinor: null,
+        gstMinor: null,
+        incMinor: null,
+      });
+      return {
+        description: r.row.description,
+        stockCode: r.row.stockCode,
+        quantity: line.quantity,
+        unit: r.row.unit,
+        rate: quoteRate(r.row.rate),
+        amount: r.amount,
+        currency: m.currency,
+        source: line.bom ? `material register ${line.bom.commitRevision} (${line.bom.key})` : line.takeoff ? `takeoff item (${line.takeoff.label})` : "entered",
+        taxLabel: quoteTaxLabel(m.taxBasis, m.taxPercent),
+        taxBasis: m.taxBasis,
+        taxPercent: null,
+      };
+    }
+
+    const effectivePercent = m.taxPercent ?? projectTax.taxPercent;
+    let exMinor: bigint;
+    let gstMinor: bigint;
+    let incMinor: bigint;
+    if (m.taxBasis === "exclusive") {
+      exMinor = rawMinor;
+      gstMinor = calcExclusiveTax(exMinor, effectivePercent);
+      incMinor = exMinor + gstMinor;
+    } else {
+      incMinor = rawMinor;
+      const split = splitInclusiveTax(incMinor, effectivePercent);
+      exMinor = split.exMinor;
+      gstMinor = split.gstMinor;
+    }
+    lineInfos.push({
+      currency: m.currency,
+      decimals: dec,
+      rawMinor,
+      taxBasis: m.taxBasis,
+      effectivePercent,
+      declaredPercent: m.taxPercent,
+      exMinor,
+      gstMinor,
+      incMinor,
+    });
+    const effectiveTaxLabel = m.taxPercent !== null
+      ? quoteTaxLabel(m.taxBasis, m.taxPercent)
+      : quoteTaxLabel(m.taxBasis, effectivePercent);
+    return {
+      description: r.row.description,
+      stockCode: r.row.stockCode,
+      quantity: line.quantity,
+      unit: r.row.unit,
+      rate: quoteRate(r.row.rate),
+      amount: r.amount,
+      currency: m.currency,
       source: line.bom ? `material register ${line.bom.commitRevision} (${line.bom.key})` : line.takeoff ? `takeoff item (${line.takeoff.label})` : "entered",
-      taxLabel: quoteTaxLabel(r.revision.metadata.taxBasis, r.revision.metadata.taxPercent) };
+      taxLabel: effectiveTaxLabel,
+      taxBasis: m.taxBasis,
+      taxPercent: effectivePercent,
+      exGstAmount: formatMinor(exMinor, dec),
+      gstAmount: formatMinor(gstMinor, dec),
+      incGstAmount: formatMinor(incMinor, dec),
+    };
   });
-  const totals = pricedWorksheetTotals(library).map(total => {
-    const taxAmount = total.taxBasis === "exclusive" && total.taxPercent !== null ? decimalTimes(total.amount, total.taxPercent, total.decimals) : null;
-    return { currency: total.currency, amount: total.amount, taxAmount, totalWithTax: taxAmount ? addDecimal(total.amount, taxAmount, total.decimals) : null,
-      taxLabel: quoteTaxLabel(total.taxBasis, total.taxPercent) };
+
+  // Normalize all lines per currency into ONE unified total (never split totals by tax treatment).
+  const byCurrency = new Map<string, NormalizedLineInfo[]>();
+  for (const info of lineInfos) {
+    const arr = byCurrency.get(info.currency) ?? [];
+    arr.push(info);
+    byCurrency.set(info.currency, arr);
+  }
+  const totals = [...byCurrency.entries()].map(([currency, entries]) => {
+    const dec = Math.max(...entries.map(e => e.decimals));
+    const scale = (minor: bigint, fromDec: number) => minor * 10n ** BigInt(dec - fromDec);
+    const hasUnspecified = entries.some(e => e.taxBasis === "unspecified");
+    if (hasUnspecified) {
+      const sumRaw = entries.reduce((s, e) => s + scale(e.rawMinor, e.decimals), 0n);
+      return {
+        currency,
+        amount: formatMinor(sumRaw, dec),
+        taxAmount: null,
+        totalWithTax: null,
+        taxLabel: "tax basis needs review (not sure)",
+      };
+    }
+
+    const totalExMinor = entries.reduce((s, e) => s + scale(e.exMinor!, e.decimals), 0n);
+    // Compute exclusive tax on the summed ex-GST base per rate (matches single-group rounding) + exact inclusive GST.
+    const exclByRate = new Map<number, bigint>();
+    let inclGstMinor = 0n;
+    for (const e of entries) {
+      if (e.taxBasis === "exclusive") {
+        const rate = e.effectivePercent ?? 0;
+        exclByRate.set(rate, (exclByRate.get(rate) ?? 0n) + scale(e.exMinor!, e.decimals));
+      } else {
+        inclGstMinor += scale(e.gstMinor!, e.decimals);
+      }
+    }
+    let exclGstMinor = 0n;
+    for (const [rate, sumEx] of exclByRate.entries()) {
+      exclGstMinor += calcExclusiveTax(sumEx, rate);
+    }
+    const totalGstMinor = exclGstMinor + inclGstMinor;
+    const totalIncMinor = totalExMinor + totalGstMinor;
+
+    const allExclSameDeclared =
+      entries.every(e => e.taxBasis === "exclusive" && e.declaredPercent !== null && e.declaredPercent === entries[0].declaredPercent);
+    const nonZeroRates = [...new Set(entries.map(e => e.effectivePercent ?? 0).filter(r => r > 0))];
+    const totalTaxLabel = allExclSameDeclared
+      ? quoteTaxLabel("exclusive", entries[0].declaredPercent)
+      : totalGstMinor === 0n && nonZeroRates.length === 0
+        ? "GST-free (0%)"
+        : nonZeroRates.length === 1
+          ? `GST (${nonZeroRates[0]}%)`
+          : "GST (mixed rates)";
+
+    return {
+      currency,
+      amount: formatMinor(totalExMinor, dec),
+      taxAmount: formatMinor(totalGstMinor, dec),
+      totalWithTax: formatMinor(totalIncMinor, dec),
+      taxLabel: totalTaxLabel,
+    };
   });
   const books = [...new Set(library.worksheet.map(line => { const r = resolvePricedLine(library, line);
     // A rate the estimator typed has no supplier, file or hash worth showing a customer; say what it is.
@@ -81,13 +264,17 @@ export function buildQuoteDraft(library: PriceBookLibrary, details: QuoteDraftDe
   if (linked.length) qtyNotes.push(`Quantities for ${linked.length} line(s) from material register ${register!.commitRevision}${enteredCount ? "; other quantities entered by the estimator." : "."}`);
   else if (takeoffLinked.length) qtyNotes.push(`Quantities for ${takeoffLinked.length} line(s) linked from Takeoff items${enteredCount ? `; ${enteredCount} line(s) entered by the estimator.` : "."}`);
   else qtyNotes.push("All quantities entered by the estimator.");
-  const provenance = [...books, ...qtyNotes];
+  const provenance = [...books, ...qtyNotes, ...wasteNotes];
   const basis = [...new Map(library.worksheet.map(line => {
     const { book, revision } = resolvePricedLine(library, line);
     return [`${book.id}:${revision.revision}`, { id: book.id, name: book.name, revision: revision.revision, supplier: revision.metadata.supplier,
       effectiveDate: revision.metadata.effectiveDate, sourceReference: revision.metadata.sourceReference, fileName: revision.source.fileName, sha256: revision.source.sha256 }] as const;
   })).values()];
-  return quoteRecordSchema.parse({ ...trimmed, preparedAt: now.toISOString(), lines, totals, provenance,
+  return quoteRecordSchema.parse({ ...trimmed, preparedAt: now.toISOString(), lines, totals,
+    taxMode: projectTax.taxMode, taxPercent: projectTax.taxPercent,
+    ...(taxReviewIssues.length ? { taxReviewIssues } : {}),
+    ...(wasteNotes.length ? { wasteNotes } : {}),
+    provenance,
     ...(register?.lines ? { materialCoverage: { commitRevision: register.commitRevision, lines: materialPriceCoverage(library, { commitRevision: register.commitRevision, lines: register.lines }) } } : {}),
     pricingBasis: { libraryRevision: library.revision, materialRegisterRevision: linked.length ? register!.commitRevision : null, books: basis } });
 }
@@ -96,6 +283,8 @@ export function buildQuoteDraft(library: PriceBookLibrary, details: QuoteDraftDe
 export function issueQuote(library: PriceBookLibrary, details: QuoteDraftDetails, register: QuoteRegister | null,
   now = new Date(), makeId = () => crypto.randomUUID(), seal?: SealInput, takeoffOffers: readonly TakeoffQuantityOffer[] | null = null): PriceBookLibrary {
   const draft = buildQuoteDraft(library, details, register, now, takeoffOffers);
+  if (draft.taxReviewIssues?.length)
+    throw Error("Resolve tax basis ('not sure') on all quote lines before issuing.");
   if (draft.materialCoverage?.lines.some(line => line.status === "unreviewed"))
     throw Error("Review every material: choose a rate or record a current no-rate reason before issuing.");
   if (library.issuedQuotes?.some(q => q.reference.toLowerCase() === draft.reference.toLowerCase()))
@@ -180,24 +369,115 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
   }
   // The rule over the totals. Under it comes the 10 pt Subtotal line of a quote printed with its line totals, or, with an estimate breakdown (a sealed
   // quote, or a draft given its composed estimate), the heading of that breakdown 8 pt lower than that, which leaves room already.
-  const totalsRule = breakdown ? 8 : ruleOver(10);
+  const distinctBreakdownCurrencies = breakdown
+    ? [...new Set(breakdown.groups.map(g => g.currency))]
+    : [];
+  const breakdownHasSameCurrencySplit =
+    !!breakdown && distinctBreakdownCurrencies.length < breakdown.groups.length;
+  const totalsRule = !breakdown || breakdownHasSameCurrencySplit ? ruleOver(10) : 8;
   y -= 4; ensure(20); page.drawLine({ start: { x: PAGE.margin, y: y + totalsRule }, end: { x: PAGE.margin + width, y: y + totalsRule }, thickness: 0.7, color: grey });
+
   if (!breakdown) {
-    const several = draft.totals.length > 1;
-    if (several) para("Totals by tax treatment. These groups are not added together because the lines are taxed differently.", 9, bold);
     for (const total of draft.totals) {
-      const withTax = !!(total.taxAmount && total.totalWithTax);
+      const hasTax = total.taxAmount !== null && total.totalWithTax !== null;
       ensure(48);
-      if (withTax) { text(`Subtotal (${inBrackets(total.taxLabel)})`, cols[3].x - 130, 10, bold); text(`${total.currency} ${formatMoney(total.amount)}`, cols[4].x, 10, bold); y -= 14; }
-      else { text(`${several ? "Subtotal" : "Total"} (${inBrackets(total.taxLabel)})`, cols[3].x - 130, 10, bold); text(`${total.currency} ${formatMoney(total.amount)}`, cols[4].x, 10, bold); y -= 14; }
-      if (withTax) { text(total.currency === "AUD" ? "GST" : "Tax", cols[3].x - 130, 10); text(`${total.currency} ${formatMoney(total.taxAmount!)}`, cols[4].x, 10); y -= 14; text(several ? "Total with tax (these lines)" : "Total (inc GST/tax)", cols[3].x - 130, 11, bold); text(`${total.currency} ${formatMoney(total.totalWithTax!)}`, cols[4].x, 11, bold); y -= 16; }
+      if (hasTax) {
+        const subLabel = total.currency === "AUD" ? "Subtotal (ex GST)" : "Subtotal (ex tax)";
+        const taxLineLabel = total.currency === "AUD" ? `GST${gstLabelSuffix(total.taxLabel, draft.taxPercent)}` : "Tax";
+        const grandLabel = total.currency === "AUD" ? "Total (inc GST)" : "Total (inc tax)";
+        text(subLabel, cols[3].x - 130, 10, bold); text(`${total.currency} ${formatMoney(total.amount)}`, cols[4].x, 10, bold); y -= 14;
+        text(taxLineLabel, cols[3].x - 130, 10); text(`${total.currency} ${formatMoney(total.taxAmount!)}`, cols[4].x, 10); y -= 14;
+        text(grandLabel, cols[3].x - 130, 11, bold); text(`${total.currency} ${formatMoney(total.totalWithTax!)}`, cols[4].x, 11, bold); y -= 16;
+      } else {
+        text(`${draft.totals.length > 1 ? "Subtotal" : "Total"} (${inBrackets(total.taxLabel)})`, cols[3].x - 130, 10, bold);
+        text(`${total.currency} ${formatMoney(total.amount)}`, cols[4].x, 10, bold);
+        y -= 14;
+      }
     }
+  } else if (breakdownHasSameCurrencySplit) {
+    // Normalize mixed-tax breakdown groups within each currency into ONE unified grand total (both draft & sealed/issued).
+    para(breakdown.heading, 11, bold);
+    if (distinctBreakdownCurrencies.length > 1) {
+      para("Totals by currency. Different currencies without a reviewed conversion are shown separately.", 9, bold);
+    }
+    for (const currency of distinctBreakdownCurrencies) {
+      const groupsForCurrency = breakdown.groups.filter(g => g.currency === currency);
+      const maxDec = Math.max(2, ...groupsForCurrency.map(g => g.decimals));
+      const scaleGroup = (minor: number, fromDec: number) => BigInt(minor) * 10n ** BigInt(maxDec - fromDec);
+      const hasUnspecified = groupsForCurrency.some(g => g.taxBasis === "unspecified");
+
+      let sumEx = 0n;
+      let sumGst = 0n;
+      let sumInc = 0n;
+      const nonZeroRates = new Set<number>();
+
+      for (const g of groupsForCurrency) {
+        if (g.taxBasis === "inclusive") {
+          const inc = scaleGroup(g.totalMinor, g.decimals);
+          const rate = g.taxPercent ?? draft.taxPercent ?? 10;
+          if (rate > 0) nonZeroRates.add(rate);
+          const split = splitInclusiveTax(inc, rate);
+          sumEx += split.exMinor;
+          sumGst += split.gstMinor;
+          sumInc += inc;
+        } else if (g.taxBasis === "exclusive" && g.taxPercent === null) {
+          const ex = scaleGroup(g.netMinor, g.decimals);
+          const rate = draft.taxPercent ?? 10;
+          const gst = calcExclusiveTax(ex, rate);
+          if (rate > 0 && gst > 0n) nonZeroRates.add(rate);
+          sumEx += ex;
+          sumGst += gst;
+          sumInc += ex + gst;
+        } else {
+          const ex = scaleGroup(g.netMinor, g.decimals);
+          const gst = scaleGroup(g.taxMinor, g.decimals);
+          const inc = scaleGroup(g.totalMinor, g.decimals);
+          if (g.taxBasis === "exclusive" && (g.taxPercent ?? 0) > 0 && gst > 0n) {
+            nonZeroRates.add(g.taxPercent!);
+          }
+          sumEx += ex;
+          sumGst += gst;
+          sumInc += inc;
+        }
+      }
+
+      if (hasUnspecified) {
+        ensure(28);
+        text(`${distinctBreakdownCurrencies.length > 1 ? "Subtotal" : "Total"} (tax basis needs review, not sure)`, cols[3].x - 130, 10, bold);
+        text(`${currency} ${formatMoney(formatMinor(sumInc, maxDec))}`, cols[4].x, 10, bold);
+        y -= 16;
+      } else {
+        const rateSuffix =
+          sumGst === 0n && nonZeroRates.size === 0
+            ? " (0%)"
+            : nonZeroRates.size === 1
+              ? ` (${[...nonZeroRates][0]}%)`
+              : " (mixed rates)";
+        ensure(48);
+        text(currency === "AUD" ? "Subtotal (ex GST)" : "Subtotal (ex tax)", cols[3].x - 130, 10, bold);
+        text(`${currency} ${formatMoney(formatMinor(sumEx, maxDec))}`, cols[4].x, 10, bold);
+        y -= 14;
+        text(currency === "AUD" ? `GST${rateSuffix}` : "Tax", cols[3].x - 130, 10);
+        text(`${currency} ${formatMoney(formatMinor(sumGst, maxDec))}`, cols[4].x, 10);
+        y -= 14;
+        text(currency === "AUD" ? "Total (inc GST)" : "Total (inc tax)", cols[3].x - 130, 11, bold);
+        text(`${currency} ${formatMoney(formatMinor(sumInc, maxDec))}`, cols[4].x, 11, bold);
+        y -= 16;
+      }
+    }
+    for (const line of breakdown.unconverted) para(`${line.currency} ${line.amount} is shown separately. ${line.reason}`, 9);
+    if (draft.seal) {
+      para("Exclusions", 10, bold);
+      for (const line of draft.seal.exclusions) para(`- ${line}`, 9);
+      para(`Approved by ${draft.seal.approval.approvedBy} on ${localDay(draft.seal.approval.approvedAt)}.${draft.seal.approval.basis ? " Basis: " + draft.seal.approval.basis : ""}`, 9);
+    }
+    y -= 6;
   }
   y -= 8;
-  if (breakdown) {
+  if (breakdown && !breakdownHasSameCurrencySplit) {
     para(breakdown.heading, 11, bold);
     const severalGroups = breakdown.groups.length > 1;
-    if (severalGroups) para("Totals by currency and tax treatment. These groups are not added together.", 9, bold);
+    if (severalGroups) para("Totals by currency. Different currencies without a reviewed conversion are shown separately.", 9, bold);
     for (const group of breakdown.groups) {
       const { rows } = breakdownRows(group);
       // A factor that is nothing (0 percent, +0.00) adds no line to what a customer reads; the rows still add to the total without it.
@@ -225,6 +505,12 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
     }
     y -= 6;
   }
+  if (draft.taxReviewIssues?.length) {
+    para("Tax basis needs review (not sure)", 11, bold, rgb(0.7, 0.1, 0.1));
+    for (const issue of draft.taxReviewIssues) para(`- ${issue}`, 9, regular, rgb(0.7, 0.1, 0.1));
+    para("Resolve tax basis ('not sure') on all quote lines before issuing.", 9, bold, rgb(0.7, 0.1, 0.1));
+    y -= 6;
+  }
   const excluded = draft.materialCoverage?.lines.filter(line => line.status !== "priced") ?? [];
   if (excluded.length) {
     para("Materials without a separate price", 11, bold);
@@ -235,7 +521,11 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
   para(issued ? "Basis of this issued quote" : "Basis of this draft", 10, bold);
   para(`Price library revision: ${draft.pricingBasis.libraryRevision}`, 8, regular, grey);
   for (const line of draft.provenance) para(`- ${line}`, 8, regular, grey);
-  para("- No waste, delivery, labour, margin or site conditions are added unless listed above. Quantities require site verification. This quote is not an engineering or compliance approval.", 8, regular, grey);
+  if (draft.wasteNotes?.length) {
+    para(`- Waste allowance included: ${draft.wasteNotes.join("; ")}. No delivery, labour, margin or site conditions are added unless listed above. Quantities require site verification. This quote is not an engineering or compliance approval.`, 8, regular, grey);
+  } else {
+    para("- No waste, delivery, labour, margin or site conditions are added unless listed above. Quantities require site verification. This quote is not an engineering or compliance approval.", 8, regular, grey);
+  }
   if (draft.issue || draft.seal) {
     y -= 6; para("Record details (for your files; not needed to read the quote)", 8, bold, grey);
     if (draft.issue) { para(`Issue ID: ${draft.issue.id}`, 7, regular, grey); para(`Issued at (UTC): ${draft.issue.issuedAt}`, 7, regular, grey); }

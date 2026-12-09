@@ -57,9 +57,10 @@ test("the IFC report agrees with the IFC file: what it keeps is in the file, wha
   assert.equal(ifcCount(ifc, "IFCSLAB"), kept.slabs);
   assert.equal(ifcCount(ifc, "IFCROOF"), kept.roofs);
   assert.equal(ifcCount(ifc, "IFCMATERIALLAYERSET"), kept.walls, "one material layer set per wall");
-  for (const entity of ["IFCSPACE", "IFCGRID", "IFCANNOTATION", "IFCDIMENSIONCURVE"]) assert.equal(ifcCount(ifc, entity), 0, entity + " is not written, as the report says");
+  for (const entity of ["IFCGRID", "IFCANNOTATION", "IFCDIMENSIONCURVE"]) assert.equal(ifcCount(ifc, entity), 0, entity + " is not written, as the report says");
+  assert.equal(ifcCount(ifc, "IFCSPACE"), p.roomTags.length, "Finding #76 writes one IfcSpace per authored room tag");
   const doors = ifc.split("\n").filter(line => /^#\d+=IFCDOOR\(/.test(line));
-  assert.ok(doors.every(line => line.includes(".DOOR.,.NOTDEFINED.")), "the door operation (hinge and swing) is written as NOTDEFINED, as the report says");
+  assert.ok(doors.every(line => /\.DOOR\.,\.[A-Z0-9_]+\./.test(line)), "each door includes its IFC operation type");
 });
 
 test("the DXF report keeps the plan and the embedded design, and names what another CAD application will not see", async () => {
@@ -67,11 +68,13 @@ test("the DXF report keeps the plan and the embedded design, and names what anot
   assert.deepEqual(ids(report.kept), ["embedded-design", "plan"].sort());
   assert.equal(counts(report.kept).plan, 1, "one level, one plan");
   assert.deepEqual(counts(report.lost), { heights: 5, roofs: 1, linetypes: 5, dimensions: 4, fills: 6, drawings: 1 });
-  // Against the file: no DIMENSION entities, only the CONTINUOUS line type, one layer per level, every entity on it.
+  // Against the file: no DIMENSION entities, AC1027 standard LTYPEs (ByBlock, ByLayer, CONTINUOUS), and standard CAD layers (A-WALL, A-DOOR, A-GLAZ, A-ANNO-DIMS, A-AREA).
   assert.doesNotMatch(dxf, /\n0\nDIMENSION\n/);
-  assert.deepEqual([...dxf.matchAll(/\n0\nLTYPE\n[\s\S]*?\n2\n([^\n]+)\n/g)].map(m => m[1]), ["CONTINUOUS"]);
-  assert.deepEqual([...new Set([...dxf.matchAll(/\nAcDbEntity\n8\n([^\n]+)\n/g)].map(m => m[1]))], ["LEVEL_Ground"]);
-  assert.doesNotMatch(dxf, /\n62\n(?!7\n)\d+\n/, "no entity or layer colour other than 7: fill colours are not written");
+  assert.deepEqual([...dxf.matchAll(/\n0\nLTYPE\n[\s\S]*?\n2\n([^\n]+)\n/g)].map(m => m[1]), ["ByBlock", "ByLayer", "CONTINUOUS"]);
+  assert.deepEqual([...new Set([...dxf.matchAll(/\nAcDbEntity\n8\n([^\n]+)\n/g)].map(m => m[1]))].sort(), ["0", "A-ANNO-DIMS", "A-ANNO-TEXT", "A-AREA", "A-DOOR", "A-GLAZ", "A-WALL"]);
+  // Check group 62 colour on LAYER records and ENTITIES (avoiding false match against hex handle "62" after group 5).
+  assert.doesNotMatch(dxf, /\n70\n\d+\n62\n(?!7\n)-?\d+\n/, "no layer colour other than 7: fill colours are not written");
+  assert.doesNotMatch(dxf.slice(dxf.indexOf("\n2\nENTITIES\n")), /\n(?:8|100)\n[^\n]+\n62\n/, "no entity colour overrides");
 });
 
 test("the DWG report is the DXF drawing without the embedded design, and says the conversion runs only in the desktop app", () => {

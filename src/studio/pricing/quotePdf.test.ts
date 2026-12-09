@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addPricedLine, appendPriceBookRevision, emptyPriceBookLibrary, parsePriceBookLibrary, persistPriceBooks, priceBookKey, readPriceBooks, type PriceImport } from "./priceBooks.ts";
+import { addPricedLine, appendPriceBookRevision, emptyPriceBookLibrary, parsePriceBookLibrary, persistPriceBooks, priceBookKey, readPriceBooks, resolveProjectTaxSetting, setProjectTaxSetting, type PriceImport } from "./priceBooks.ts";
 import { setBomMapping, setBomNoRate, syncBomPricedLines } from "./bomPricing.ts";
 import { quoteHandoverJson, materialCoverageCsv } from "./quoteHandover.ts";
 import { buildQuoteDraft, issueQuote, quoteDraftPdf } from "./quotePdf.ts";
@@ -223,4 +223,179 @@ test("PDF layout: a rule drawn across a quote clears the capitals under it and t
       assert.ok(overClear >= 2.5, `${label}: the rule at ${rule.y.toFixed(2)} is ${overClear.toFixed(2)} pt clear of the descenders of "${above.text.slice(0, 40)}" (${above.size} pt, baseline ${above.y.toFixed(2)}); it needs 2.5`);
     }
   }
+});
+
+// ---- #96: Project tax setting, mixed-tax single AUD grand total, "not sure" issue blocking, takeoff waste basis & collapsed PDF button ----
+
+test("#96: project tax setting defaults to AU GST 10% and persists gst-free and custom modes", () => {
+  const fresh = emptyPriceBookLibrary("job-tax");
+  assert.deepEqual(resolveProjectTaxSetting(fresh), { taxMode: "au-gst-10", taxPercent: 10, label: "AU GST (10%)" });
+
+  const gstFree = setProjectTaxSetting(fresh, "gst-free");
+  assert.deepEqual(resolveProjectTaxSetting(gstFree), { taxMode: "gst-free", taxPercent: 0, label: "GST-free (0%)" });
+
+  const custom = setProjectTaxSetting(gstFree, "custom", 15);
+  assert.deepEqual(resolveProjectTaxSetting(custom), { taxMode: "custom", taxPercent: 15, label: "Custom tax (15%)" });
+
+  const restored = parsePriceBookLibrary(JSON.stringify(custom), "job-tax");
+  assert.deepEqual(resolveProjectTaxSetting(restored), { taxMode: "custom", taxPercent: 15, label: "Custom tax (15%)" });
+});
+
+test("#96: mixed-tax AUD quote normalizes exclusive, inclusive, and GST-free lines into ONE AUD grand total", async () => {
+  const { composeEstimate } = await import("./estimateComposition.ts");
+  const bookExclId = "00000000-0000-4000-8000-000000000201";
+  const bookInclId = "00000000-0000-4000-8000-000000000202";
+  const bookFreeId = "00000000-0000-4000-8000-000000000203";
+  const bookDefaultExclId = "00000000-0000-4000-8000-000000000204";
+
+  const mkImport = (taxBasis: "exclusive" | "inclusive", taxPercent: number | null, desc: string, rate: number): PriceImport => ({
+    metadata: { supplier: "Mixed Supplier", currency: "AUD", amountDecimals: 2, taxBasis, taxPercent, effectiveDate: "2026-09-23", sourceReference: "Mixed fixture" },
+    source: { ...rates.source, sha256: "d".repeat(64) },
+    rows: [{ sourceLine: 2, stockCode: "MX-1", description: desc, unit: "ea", rate }],
+  });
+
+  let lib = emptyPriceBookLibrary("job-mixed");
+  lib = appendPriceBookRevision(lib, mkImport("exclusive", 10, "Timber frame (ex GST 10%)", 100), "Excl 10", null, () => bookExclId, now);
+  lib = appendPriceBookRevision(lib, mkImport("inclusive", 10, "Hardware pack (inc GST 10%)", 110), "Incl 10", null, () => bookInclId, now);
+  lib = appendPriceBookRevision(lib, mkImport("exclusive", 0, "Exempt permit fee (GST-free)", 50), "GST-free", null, () => bookFreeId, now);
+  lib = appendPriceBookRevision(lib, mkImport("exclusive", null, "Labour (project default GST)", 200), "Default Excl", null, () => bookDefaultExclId, now);
+
+  lib = addPricedLine(lib, bookExclId, 1, 2, "1", makeId, now);        // ex 100, gst 10, inc 110
+  lib = addPricedLine(lib, bookInclId, 1, 2, "1", makeId, now);        // ex 100, gst 10, inc 110
+  lib = addPricedLine(lib, bookFreeId, 1, 2, "1", makeId, now);        // ex 50,  gst 0,  inc 50
+  lib = addPricedLine(lib, bookDefaultExclId, 1, 2, "1", makeId, now); // ex 200, gst 20, inc 220 (uses default 10%)
+
+  const draft = buildQuoteDraft(lib, details, null, new Date(now));
+  assert.equal(draft.totals.length, 1, "one unified AUD grand total, never split by tax treatment");
+  assert.deepEqual(draft.totals[0], {
+    currency: "AUD",
+    amount: "450.00",
+    taxAmount: "40.00",
+    totalWithTax: "490.00",
+    taxLabel: "GST (10%)",
+  });
+
+  // Verify both plain draft PDF and composeEstimate-backed draft PDF emit ONE AUD grand total.
+  for (const est of [null, composeEstimate(lib, null)]) {
+    const text = await quoteText(await quoteDraftPdf(draft, est));
+    assert.ok(text.includes("Subtotal (ex GST)"), `missing Subtotal (ex GST): ${text}`);
+    assert.ok(text.includes("AUD 450.00"), `missing AUD 450.00: ${text}`);
+    assert.ok(text.includes("GST (10%)"), `missing GST (10%): ${text}`);
+    assert.ok(text.includes("AUD 40.00"), `missing AUD 40.00: ${text}`);
+    assert.ok(text.includes("Total (inc GST)"), `missing Total (inc GST): ${text}`);
+    assert.ok(text.includes("AUD 490.00"), `missing AUD 490.00: ${text}`);
+    assert.ok(!text.includes("Totals by tax treatment"), "never splits totals by tax treatment");
+    assert.ok(!text.includes("not added together"), "never prints split-group disclaimer");
+  }
+
+  // Issuing succeeds when all lines have resolved tax basis.
+  const issuedLib = issueQuote(lib, details, null, new Date(now), makeId);
+  assert.equal(issuedLib.issuedQuotes![0].totals[0].totalWithTax, "490.00");
+});
+
+test("#96: 'not sure' (unspecified) tax line flags review in draft/PDF and blocks issueQuote()", async () => {
+  const unspecId = "00000000-0000-4000-8000-000000000301";
+  const unspecImport: PriceImport = {
+    metadata: { supplier: "Unknown Tax Co", currency: "AUD", amountDecimals: 2, taxBasis: "unspecified", taxPercent: null, effectiveDate: "2026-09-23", sourceReference: "Unspec fixture" },
+    source: { ...rates.source, sha256: "e".repeat(64) },
+    rows: [{ sourceLine: 2, stockCode: "UN-1", description: "Unspecified tax line", unit: "ea", rate: 75 }],
+  };
+  let lib = appendPriceBookRevision(emptyPriceBookLibrary("job-unspec"), rates, "Taxed Book", null, () => bookId, now);
+  lib = appendPriceBookRevision(lib, unspecImport, "Unspec Book", null, () => unspecId, now);
+  lib = addPricedLine(lib, bookId, 1, 2, "2", makeId, now);
+  lib = addPricedLine(lib, unspecId, 1, 2, "1", makeId, now);
+
+  const draft = buildQuoteDraft(lib, details, null, new Date(now));
+  assert.equal(draft.totals.length, 1);
+  assert.equal(draft.totals[0].taxAmount, null);
+  assert.equal(draft.totals[0].totalWithTax, null);
+  assert.ok(draft.taxReviewIssues && draft.taxReviewIssues.length === 1);
+  assert.match(draft.taxReviewIssues![0], /Unspecified tax line/);
+
+  const text = await quoteText(await quoteDraftPdf(draft));
+  assert.match(text, /Tax basis needs review \(not sure\)/);
+  assert.match(text, /Unspecified tax line/);
+
+  assert.throws(() => issueQuote(lib, details, null, new Date(now), makeId), /Resolve tax basis \('not sure'\) on all quote lines before issuing\./);
+});
+
+test("#96: takeoff waste basis note explicitly names takeoff waste instead of claiming no waste added", async () => {
+  let lib = appendPriceBookRevision(emptyPriceBookLibrary("job-waste"), rates, "AFGC", null, () => bookId, now);
+  lib = addPricedLine(lib, bookId, 1, 2, "105", makeId, now, {
+    itemId: "slab-1",
+    label: "Slab area",
+    unit: "m2",
+    quantity: "105",
+    wastePercent: 5,
+    measuredQuantity: "100",
+  });
+  const draft = buildQuoteDraft(lib, details, null, new Date(now));
+  assert.ok(draft.wasteNotes?.some((n) => /Includes 5% waste from takeoff item Slab area/i.test(n)));
+  const text = await quoteText(await quoteDraftPdf(draft));
+  assert.match(text, /Includes 5% waste from takeoff item Slab area/i);
+  assert.doesNotMatch(text, /No waste, delivery/);
+
+  // Also test detection via takeoffOffers basis string when wastePercent wasn't persisted on the link directly.
+  let lib2 = appendPriceBookRevision(emptyPriceBookLibrary("job-waste-2"), rates, "AFGC", null, () => bookId, now);
+  lib2 = addPricedLine(lib2, bookId, 1, 2, "105", makeId, now, {
+    itemId: "slab-2",
+    label: "Slab area",
+    unit: "m2",
+    quantity: "105",
+  });
+  const draftFromOffers = buildQuoteDraft(lib2, details, null, new Date(now), [
+    { itemId: "slab-2", label: "Slab area", unit: "m2", quantity: "105", basis: "measured 100 plus 5% allowance" },
+  ]);
+  assert.ok(draftFromOffers.wasteNotes?.some((n) => /Includes 5% waste from takeoff item Slab area/i.test(n)));
+});
+
+test("#96: mixed non-zero tax rates label as GST (mixed rates) and sealed mixed-tax PDF prints unified AUD total", async () => {
+  const b10Id = "00000000-0000-4000-8000-000000000401";
+  const b15Id = "00000000-0000-4000-8000-000000000402";
+  const mkImport = (taxPercent: number, desc: string, rate: number): PriceImport => ({
+    metadata: { supplier: "Mixed Rate Supplier", currency: "AUD", amountDecimals: 2, taxBasis: "exclusive", taxPercent, effectiveDate: "2026-09-23", sourceReference: "Mixed rate fixture" },
+    source: { ...rates.source, sha256: "f".repeat(64) },
+    rows: [{ sourceLine: 2, stockCode: `MR-${taxPercent}`, description: desc, unit: "ea", rate }],
+  });
+  let lib = emptyPriceBookLibrary("job-mixed-rates");
+  lib = appendPriceBookRevision(lib, mkImport(10, "AU item (10%)", 100), "Rate 10", null, () => b10Id, now);
+  lib = appendPriceBookRevision(lib, mkImport(15, "Custom item (15%)", 200), "Rate 15", null, () => b15Id, now);
+  lib = addPricedLine(lib, b10Id, 1, 2, "1", makeId, now); // ex 100, gst 10
+  lib = addPricedLine(lib, b15Id, 1, 2, "1", makeId, now); // ex 200, gst 30
+
+  const draft = buildQuoteDraft(lib, details, null, new Date(now));
+  assert.equal(draft.totals[0].taxLabel, "GST (mixed rates)");
+  assert.equal(draft.totals[0].amount, "300.00");
+  assert.equal(draft.totals[0].taxAmount, "40.00");
+  assert.equal(draft.totals[0].totalWithTax, "340.00");
+
+  const draftText = await quoteText(await quoteDraftPdf(draft));
+  assert.match(draftText, /Subtotal \(ex GST\)\s+AUD 300\.00/);
+  assert.match(draftText, /GST \(mixed rates\)\s+AUD 40\.00/);
+  assert.match(draftText, /Total \(inc GST\)\s+AUD 340\.00/);
+  assert.doesNotMatch(draftText, /GST \(10%\)/);
+
+  const sealedLib = issueQuote(lib, details, null, new Date(now), makeId, {
+    approvedBy: "QA approver",
+    basis: "Mixed-rate test",
+    exclusions: ["None"],
+    revisionLabel: "Rev A",
+    targetCurrency: "AUD",
+  });
+  const sealedText = await quoteText(await quoteDraftPdf(sealedLib.issuedQuotes![0]));
+  assert.match(sealedText, /Subtotal \(ex GST\)\s+AUD 300\.00/);
+  assert.match(sealedText, /GST \(mixed rates\)\s+AUD 40\.00/);
+  assert.match(sealedText, /Total \(inc GST\)\s+AUD 340\.00/);
+  assert.doesNotMatch(sealedText, /Totals by currency and tax treatment|not added together/);
+});
+
+test("#96: PriceBookPanel renders Download draft quote PDF outside the collapsed Draft quote details with disabled reason & tax alert", () => {
+  const panel = readFileSync(new URL("./PriceBookPanel.tsx", import.meta.url), "utf8");
+  const quickIdx = panel.indexOf('data-testid="quote-tax-and-quick-actions"');
+  const btnIdx = panel.indexOf('data-testid="download-draft-quote-pdf"');
+  const detailsIdx = panel.indexOf('<details className="price-review" aria-label="Draft quote">');
+  assert.ok(quickIdx > 0 && btnIdx > quickIdx && detailsIdx > btnIdx, "Download draft quote PDF sits outside the collapsed Draft quote <details>");
+  assert.match(panel, /data-quote-disabled-reason="true"/);
+  assert.match(panel, /data-tax-review-alert="true"/);
+  assert.match(panel, /data-testid="project-tax-mode"/);
 });

@@ -5,9 +5,13 @@ import {
   type DesktopPlanPayload,
   type ImportedPlan,
 } from "./documentContract.ts";
-import { inspectPlanBytes, PlanInspectionError } from "./documents.ts";
+import { inspectPlanBytes, isIfcFileName, isRevitFileName, PlanInspectionError, RVT_MIGRATION_NOTE } from "./documents.ts";
 import { requestCadView, type CadView } from "./cadView.ts";
-import { convertRasterPlanImageToPdf, isRasterPlanImageName } from "./formats/rasterPlanToPdf.ts";
+
+const RASTER_IMAGE_EXT_RE = /\.(png|jpe?g|webp|bmp|gif|tiff?)$/i;
+function isRasterPlanImageName(name: string): boolean {
+  return RASTER_IMAGE_EXT_RE.test(name.trim());
+}
 
 export type XRayHost = "tauri" | "web";
 
@@ -64,9 +68,28 @@ export async function pickAndImportPlan(): Promise<ImportedPlan> {
  * Pick and fully inspect every selected source before returning any candidate
  * to the project store. The browser picker preserves file selection order.
  */
+export class IfcPlanSelectionError extends PlanInspectionError {
+  readonly ifcFiles: readonly File[];
+  readonly planFiles: readonly File[];
+
+  constructor(ifcFiles: readonly File[], planFiles: readonly File[]) {
+    super(
+      "unsupported",
+      "IFC models are imported directly into the 3D Architectural workspace & Model viewer via importIfcModelFile.",
+    );
+    this.name = "IfcPlanSelectionError";
+    this.ifcFiles = ifcFiles;
+    this.planFiles = planFiles;
+  }
+}
+
 /** U-08: what the import is doing now, so the screen can say it, and a signal to stop it. */
 export type PlanImportProgress = { fileName: string; index: number; count: number; sizeBytes: number; step: "reading" | "preparing" };
-export type PlanImportOptions = { onProgress?: (progress: PlanImportProgress) => void; signal?: AbortSignal };
+export type PlanImportOptions = {
+  onProgress?: (progress: PlanImportProgress) => void;
+  signal?: AbortSignal;
+  onIfcFiles?: (files: readonly File[]) => Promise<void> | void;
+};
 const stopIfAsked = (signal?: AbortSignal) => { if (signal?.aborted) throw new PlanImportCancelledError(); };
 
 export async function pickAndImportPlans(options: PlanImportOptions = {}): Promise<ImportedPlan[]> {
@@ -209,13 +232,23 @@ export async function importPlanFiles(files: readonly File[], options: PlanImpor
     }]);
   }
 
+  const { ifcFiles, planFiles } = splitIfcPlanFiles(files);
+  if (ifcFiles.length > 0) {
+    if (options.onIfcFiles) {
+      await options.onIfcFiles(ifcFiles);
+      if (planFiles.length === 0) return [];
+    } else {
+      throw new IfcPlanSelectionError(ifcFiles, planFiles);
+    }
+  }
+
   const inspected: ImportedPlan[] = [];
   const issues: PlanImportBatchIssue[] = [];
   // Keep file reading and PDF validation sequential to avoid multiplying the
   // per-file 100 MB allowance into a burst of concurrent reads.
-  for (const [index, file] of files.entries()) {
+  for (const [index, file] of planFiles.entries()) {
     stopIfAsked(options.signal);
-    options.onProgress?.({ fileName: file.name || "Unnamed file", index: index + 1, count: files.length, sizeBytes: file.size, step: "reading" });
+    options.onProgress?.({ fileName: file.name || "Unnamed file", index: index + 1, count: planFiles.length, sizeBytes: file.size, step: "reading" });
     try {
       inspected.push(await inspectWebPlanFile(file));
     } catch (error) {
@@ -232,14 +265,69 @@ export async function importPlanFiles(files: readonly File[], options: PlanImpor
   const imported: ImportedPlan[] = [];
   for (const [index, plan] of inspected.entries()) {
     stopIfAsked(options.signal);
-    options.onProgress?.({ fileName: plan.revision.name, index: index + 1, count: inspected.length, sizeBytes: files[index]?.size ?? 0, step: "preparing" });
+    options.onProgress?.({ fileName: plan.revision.name, index: index + 1, count: inspected.length, sizeBytes: planFiles[index]?.size ?? 0, step: "preparing" });
     imported.push(await attachCadView(plan));
   }
   stopIfAsked(options.signal);
   return imported;
 }
 
+export function splitIfcPlanFiles(files: readonly File[]): { ifcFiles: File[]; planFiles: File[] } {
+  const ifcFiles: File[] = [];
+  const planFiles: File[] = [];
+  for (const file of files) {
+    if (isIfcFileName(file.name)) ifcFiles.push(file);
+    else planFiles.push(file);
+  }
+  return { ifcFiles, planFiles };
+}
+
+/**
+ * Direct Drawings-dropzone / file-picker IFC importer: parses IFC2x3/IFC4 into an
+ * ArchitectProject, persists it for the active project, and builds a 3D Designed scene
+ * so M7 Studio.tsx can mount it immediately without going through 2D sheet storage.
+ */
+export async function importIfcModelFile(
+  file: File,
+  projectId: string,
+  storage: { getItem(key: string): string | null; setItem(key: string, value: string): void } | null = typeof localStorage === "undefined" ? null : localStorage,
+) {
+  if (file.size === 0) throw new PlanInspectionError("empty", `${file.name} is empty.`);
+  if (file.size > MAX_PLAN_BYTES) {
+    throw new PlanInspectionError(
+      "too-large",
+      `${file.name} is larger than the 100 MB plan limit. Export a smaller IFC model and try again.`,
+    );
+  }
+  const text = await file.text();
+  const [{ parseIfc, ifcToArchitectProject }, { loadArchitect, saveArchitect }, { buildDesignedScene }] =
+    await Promise.all([
+      import("./formats/ifcImport.ts"),
+      import("./architect/persistence.ts"),
+      import("./architect/designedScene.ts"),
+    ]);
+  const parsed = parseIfc(text);
+  const archProject = ifcToArchitectProject(parsed, projectId);
+  if (storage) {
+    const saved = saveArchitect(loadArchitect(projectId, storage), archProject, storage, true);
+    if (saved.error) throw new Error(saved.error);
+  }
+  const scene = buildDesignedScene(archProject);
+  return {
+    project: archProject,
+    scene,
+    parsed,
+    summary: `Imported ${file.name} (${parsed.schema}): ${archProject.walls.length} walls, ${archProject.slabs.length} slabs, ${archProject.roofs.length} roofs.`,
+  };
+}
+
 async function inspectWebPlanFile(file: File): Promise<ImportedPlan> {
+  if (isRevitFileName(file.name)) {
+    throw new PlanInspectionError("unsupported", RVT_MIGRATION_NOTE);
+  }
+  if (isIfcFileName(file.name)) {
+    throw new IfcPlanSelectionError([file], []);
+  }
   if (file.size === 0) throw new PlanInspectionError("empty", `${file.name} is empty.`);
   if (file.size > MAX_PLAN_BYTES) {
     throw new PlanInspectionError(
@@ -249,6 +337,7 @@ async function inspectWebPlanFile(file: File): Promise<ImportedPlan> {
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (isRasterPlanImageName(file.name)) {
+    const { convertRasterPlanImageToPdf } = await import("./formats/rasterPlanToPdf.ts");
     const converted = await convertRasterPlanImageToPdf(file.name, bytes, file.type);
     const imported = await inspectPlanBytes({
       name: converted.pdfName,
@@ -306,7 +395,7 @@ function pickWebPlan(): Promise<File> {
   return new Promise((resolve, reject) => {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = "application/pdf,.pdf,.dxf,.svg,.dwg,.png,.jpg,.jpeg,.webp,.bmp,.gif,image/svg+xml,image/png,image/jpeg,image/webp,application/acad";
+    input.accept = "application/pdf,.pdf,.dxf,.svg,.dwg,.ifc,.rvt,.png,.jpg,.jpeg,.webp,.bmp,.gif,image/svg+xml,image/png,image/jpeg,image/webp,application/acad";
     input.hidden = true;
     document.body.append(input);
 
@@ -325,12 +414,12 @@ function pickWebPlan(): Promise<File> {
   });
 }
 
-function pickWebPlans(): Promise<File[]> {
+export function pickWebPlans(): Promise<File[]> {
   return new Promise((resolve, reject) => {
     const input = document.createElement("input");
     input.type = "file";
     input.multiple = true;
-    input.accept = "application/pdf,.pdf,.dxf,.svg,.dwg,.png,.jpg,.jpeg,.webp,.bmp,.gif,image/svg+xml,image/png,image/jpeg,image/webp,application/acad";
+    input.accept = "application/pdf,.pdf,.dxf,.svg,.dwg,.ifc,.rvt,.png,.jpg,.jpeg,.webp,.bmp,.gif,image/svg+xml,image/png,image/jpeg,image/webp,application/acad";
     input.hidden = true;
     document.body.append(input);
 

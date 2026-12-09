@@ -265,7 +265,8 @@ test("C-01 and C-02: the DXF holds a polyline as one LWPOLYLINE with its vertice
   const kinds = entities.map((e) => e.type);
   assert.equal(kinds.filter((k) => k === "LWPOLYLINE").length, 2, "two polylines are two entities");
   assert.equal(kinds.filter((k) => k === "SPLINE").length, 1);
-  assert.equal(kinds.filter((k) => k === "LINE").length, 1, "only the section line A-A is a line: the polylines' and the spline's own pieces are not written as lines");
+  // Section line A-A emits 1 main shaft + 6 directional arrow segments (M4 #108) = 7 lines; neither polyline nor spline pieces are written as lines.
+  assert.equal(kinds.filter((k) => k === "LINE").length, 7, "only the section line A-A (shaft + 6 arrow segments) is written as lines");
   const closed = entities.find((e) => e.type === "LWPOLYLINE" && e.groups.get("90")![0] === "4")!, open = entities.find((e) => e.type === "LWPOLYLINE" && e.groups.get("90")![0] === "3")!;
   assert.deepEqual([closed.groups.get("70"), open.groups.get("70")], [["1"], ["0"]], "closed and open");
   assert.deepEqual(closed.groups.get("10"), ["1000.5", "4000", "4000", "1000.5"], "x exact");
@@ -300,7 +301,10 @@ test("C-01 and C-02: a changed drawing reads a polyline as its separate lines, e
   q.splines![0]!.controlPoints.forEach((c, i) => assert.ok(Math.abs(c[0] - WAVE[i]![0]) < 1e-6 && Math.abs(c[1] - WAVE[i]![1]) < 1e-6, `control point ${i}`));
   assert.equal(q.splines![0]!.tolerance, 0.25);
   const known = new Set([key(p.section.a, p.section.b), key([100, -100], [200, -100])]);
-  assert.deepEqual(q.lines.filter((x) => !known.has(key(x.a, x.b))), [], "nothing of the curve is left as pieces");
+  const isSectionArrow = (l: { a: Point; b: Point }) =>
+    (Math.abs(l.a[0] - p.section.a[0]) <= 100 && Math.abs(l.b[0] - p.section.a[0]) <= 100 && l.a[1] >= 1400 && l.a[1] <= 1900 && l.b[1] >= 1400 && l.b[1] <= 1900)
+    || (Math.abs(l.a[0] - p.section.b[0]) <= 100 && Math.abs(l.b[0] - p.section.b[0]) <= 100 && l.a[1] >= 1400 && l.a[1] <= 1900 && l.b[1] >= 1400 && l.b[1] <= 1900);
+  assert.deepEqual(q.lines.filter((x) => !known.has(key(x.a, x.b)) && !isSectionArrow(x)), [], "nothing of the curve is left as pieces");
   assert.ok(back.warnings.some((w) => /Splines in X-Ray's own form.*read as splines with their control points/.test(w)));
   // What cannot be evaluated is named and left out.
   assert.match(readSpline({ rational: true, controlPoints: [{ x: 0, y: 0 }] }, 1) as string, /Rational splines.*left out/);

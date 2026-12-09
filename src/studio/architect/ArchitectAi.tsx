@@ -2,7 +2,7 @@
 import { getMaterialAiStatus } from "../materialAiTransport";
 import { NumberField } from "./ArchitectInspector";
 import { requestLayout } from "./layoutTransport";
-import { validateLayoutProposal, type LayoutRequest } from "./layoutAi";
+import { AI_OPENING_TYPES, validateLayoutProposal, type AiOpeningType, type LayoutRequest } from "./layoutAi";
 import { uuid, type ArchitectProject } from "./model";
 import { primitives } from "./drawing";
 import { DrawingPrimitives } from "./DrawingPrimitives";
@@ -63,6 +63,7 @@ export function ArchitectAi({
     ),
     [width, setWidth] = useState(9000),
     [depth, setDepth] = useState(6000),
+    [preferredOpeningType, setPreferredOpeningType] = useState<AiOpeningType | "">(""),
     [status, setStatus] = useState("Checking AI provider…"),
     [available, setAvailable] = useState(false),
     [activeRun, setActiveRun] = useState<ArchitectAiOperation | null>(null),
@@ -131,6 +132,19 @@ export function ArchitectAi({
           <NumberField label="Envelope width mm" value={width} onCommit={setWidth} />
           <NumberField label="Envelope depth mm" value={depth} onCommit={setDepth} />
         </div>
+        <label className="arch-field">
+          Preferred opening type (optional)
+          <select
+            aria-label="Preferred opening type"
+            value={preferredOpeningType}
+            onChange={(e) => setPreferredOpeningType((e.target.value || "") as AiOpeningType | "")}
+          >
+            <option value="">Auto from design brief</option>
+            {AI_OPENING_TYPES.map((t) => (
+              <option key={t} value={t}>{t}</option>
+            ))}
+          </select>
+        </label>
         <p className="arch-note">{status}</p>
         <div className="arch-button-row">
           <button
@@ -160,6 +174,7 @@ export function ArchitectAi({
                   depth,
                   height: p.levels.find((l) => l.id === levelId)!.height,
                   brief,
+                  ...(preferredOpeningType ? { preferredOpeningType } : {}),
                 };
                 const run = await requestLayout(request, controller.signal);
                 if (!architectAiOperationIsCurrent(operation, latest.current.id, operationGeneration.current)) return;

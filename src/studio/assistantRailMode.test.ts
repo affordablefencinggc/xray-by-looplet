@@ -132,4 +132,10 @@ describe("assistantReservesColumn", () => {
     assert.equal(assistantReservesColumn({ ...open, rail: false, nativeRight: false }), false);
     assert.equal(assistantReservesColumn({ ...open, rightCollapsed: true, nativeRight: false }), false);
   });
+
+  it("reserves the 400px docked column beside nested inspectors while docking over standalone RightRail", () => {
+    assert.deepEqual(assistantRailBox({ left: 1040, top: 90, height: 810 }, 1440, 900), { left: 1040, top: 90, width: 400, height: 810 });
+    assert.equal(assistantReservesColumn({ ...open, nativeRight: false }), true);
+    assert.equal(assistantReservesColumn({ ...open, nativeRight: true }), false);
+  });
 });

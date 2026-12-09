@@ -21,20 +21,19 @@ function findLocalRevitExecutable(): string | null {
   return null;
 }
 
-export function getCadRvtStatus(env: Record<string, string | undefined> = process.env): CadRvtStatus {
-  const apsConfigured = Boolean(env.APS_CLIENT_ID && env.APS_CLIENT_SECRET);
+export function getCadRvtStatus(_env: Record<string, string | undefined> = process.env): CadRvtStatus {
   const localRevitPath = findLocalRevitExecutable();
   const localRevitAvailable = Boolean(localRevitPath);
 
   let reason: string | null = null;
-  if (!apsConfigured && !localRevitAvailable) {
+  if (!localRevitAvailable) {
     reason =
-      "OLE2 Revit inspection (version, central path, links, embedded 3D thumbnail) is active. For automated .rvt -> .ifc/.glb 3D solid conversion, set APS_CLIENT_ID and APS_CLIENT_SECRET (Autodesk Platform Services) or export IFC/FBX/DWG from Revit.";
+      "OLE2 Revit metadata inspection (version, central path, links, embedded 3D thumbnail) is active locally with zero external APIs. Revit .rvt is a closed proprietary format. In Revit, export as open IFC4 (.ifc) (File → Export → IFC), DXF/DWG, or vector PDF, then drop that file here to import your full model into X-Ray.";
   }
 
   return {
     ole2InspectorAvailable: true,
-    apsConfigured,
+    apsConfigured: false,
     localRevitAvailable,
     localRevitPath,
     reason,

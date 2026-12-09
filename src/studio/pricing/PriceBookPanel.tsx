@@ -14,8 +14,8 @@ import { describeSaveState, nextSaveState, type PriceBookSaveState } from "./pri
 import { Archive, Download, FileUp, Plus, RefreshCw } from "lucide-react";
 import { addPricedLine, appendPriceBookRevision, editPriceBook, parsePriceCsv, previewPriceRows, priceBookError,
   priceCsvTemplate, priceImportSchema, priceLineAmount, priceRevisionCsv, pricedWorksheetCsv, pricedWorksheetTable, pricedWorksheetTotals, readBrowserPriceBooks, removePricedLine,
-  resolvePricedLine, savePriceBooks, suggestPriceMapping, priceBookKey, priceConditionsText, PRICE_CSV_LIMIT,
-  type CsvTable, type PriceBook, type PriceBookLibrary, type PriceBookSession, type PriceImport, type PriceMapping } from "./priceBooks.ts";
+  resolvePricedLine, resolveProjectTaxSetting, savePriceBooks, setProjectTaxSetting, suggestPriceMapping, priceBookKey, priceConditionsText, PRICE_CSV_LIMIT,
+  type CsvTable, type PriceBook, type PriceBookLibrary, type PriceBookSession, type PriceImport, type PriceMapping, type ProjectTaxMode } from "./priceBooks.ts";
 import "./priceBooks.css";
 import { workbookPriceTable, type PriceWorkbook } from "./priceWorkbookTable.ts";
 import { readPriceWorkbookInWorker } from "./priceWorkbookClient.ts";
@@ -275,7 +275,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
           <option value="">Type it myself</option>{takeoffOffers.map(o => <option key={o.itemId} value={o.itemId}>{o.label}: {shownQuantity(o.quantity, o.unit, units)}</option>)}</select></label>}
         {rate && takeoffItem && (() => { const picked = takeoffOffers?.find(o => o.itemId === takeoffItem); return picked && picked.unit !== rate.unit.trim().toLowerCase().replace("\u00b2", "2") ? <p role="alert" className="price-warning">The takeoff counts this in {picked.unit} but the rate is per {rate.unit}. Check the unit before adding the line.</p> : null; })()}
         {amount && <p className="price-amount">Line amount: {revision.metadata.currency} {amount} · {taxLabel(revision.metadata.taxBasis)}</p>}
-        <div className="price-actions"><button className="pill primary" disabled={disabled || !amount} onClick={() => { if (value && selection) { try { void save(addPricedLine(value, selection.bookId, selection.revision, selection.sourceLine, lineQuantity, undefined, undefined, linkFor(takeoffOffers?.find(o => o.itemId === takeoffItem), lineQuantity)), "Reviewed rate applied to the priced worksheet.").then(ok => { if (ok) setSelection(null); }); } catch (error) { setNotice(priceBookError(error)); } } }}><Plus size={16} />Add reviewed priced line</button><button className="pill" onClick={() => setSelection(null)}>Cancel line</button></div>
+        <div className="price-actions"><button className="pill primary" disabled={disabled || !amount} onClick={() => { if (value && selection) { try { const pickedOffer = takeoffOffers?.find(o => o.itemId === takeoffItem); const baseLink = linkFor(pickedOffer, lineQuantity); const wasteMatch = pickedOffer?.basis.match(/measured\s+([0-9.]+)\s+plus\s+([0-9.]+)%\s+allowance/i); const enrichedLink = baseLink && wasteMatch && Number(wasteMatch[2]) > 0 ? { ...baseLink, wastePercent: Number(wasteMatch[2]), measuredQuantity: wasteMatch[1] } : baseLink; void save(addPricedLine(value, selection.bookId, selection.revision, selection.sourceLine, lineQuantity, undefined, undefined, enrichedLink), "Reviewed rate applied to the priced worksheet.").then(ok => { if (ok) setSelection(null); }); } catch (error) { setNotice(priceBookError(error)); } } }}><Plus size={16} />Add reviewed priced line</button><button className="pill" onClick={() => setSelection(null)}>Cancel line</button></div>
       </div>}
       {!!value?.worksheet.length && value && <p className="price-lines-summary" role="group" aria-label="Priced lines summary" data-testid="price-lines-summary"><strong>{value.worksheet.length} priced line{value.worksheet.length === 1 ? "" : "s"}</strong>{staleCount > 0 && <span role="status" className="price-warning" data-takeoff-stale-count>{staleCount} line{staleCount === 1 ? " is" : "s are"} out of date with the takeoff</span>}{pricedWorksheetTotals(value).map((total, i) => <span key={i}>{total.currency} {total.amount} · {taxLabel(total.taxBasis)}</span>)}<button type="button" className="pill" onClick={() => document.querySelector<HTMLElement>("nav.section-jump")?.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior })}>Go to sections</button></p>}
       {!value?.worksheet.length && <div className="price-empty"><h3>No priced lines yet</h3><p>Type a quantity and your own rate above, or open a price book in the library and choose Use rate. You will review the quantity and amount before adding it.</p><button className="pill" onClick={() => setTab("library")}>Browse price books</button></div>}
@@ -289,7 +289,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
       })}
       {!!value?.worksheet.length && <><button className="pill" onClick={() => { const csv = pricedWorksheetCsv(value); download(csv, "project-priced-worksheet.csv"); logExport("priced-worksheet-csv", value.jobId, "project-priced-worksheet.csv", value.revision, csv); }}><Download size={16} />Export priced worksheet CSV</button>
         <button className="pill" onClick={() => { const workbook = tableXlsx([{ name: "Priced worksheet", table: pricedWorksheetTable(value) }]); downloadWorkbook(workbook, "project-priced-worksheet.xlsx"); logExport("priced-worksheet-xlsx", value.jobId, "project-priced-worksheet.xlsx", value.revision, new Uint8Array(workbook).buffer as ArrayBuffer); }}><Download size={16} />Export priced worksheet XLSX</button>
-        <div className="price-review"><h3>Worksheet subtotals</h3>{pricedWorksheetTotals(value).map((total, i) => <p key={i}><strong>{total.currency} {total.amount}</strong> · {taxLabel(total.taxBasis)}{total.taxPercent !== null ? ` (${total.taxPercent}%)` : ""} · {total.count} {total.count === 1 ? "line" : "lines"}</p>)}<p className="price-help">Subtotals sum rounded line amounts. Different currencies, tax bases and amount precisions stay separate.</p></div></>}
+        <div className="price-review"><h3>Worksheet subtotals</h3>{pricedWorksheetTotals(value).map((total, i) => <p key={i}><strong>{total.currency} {total.amount}</strong> · {taxLabel(total.taxBasis)}{total.taxPercent !== null ? ` (${total.taxPercent}%)` : ""} · {total.count} {total.count === 1 ? "line" : "lines"}</p>)}<p className="price-help">Subtotals sum rounded line amounts by rate group. Draft and issued quotes normalize mixed-tax lines into one grand total per currency.</p></div></>}
       </section>
       {notice && <p className="price-notice" role="status" data-testid="price-notice-below-lines">{notice}</p>}
       {saveState?.kind !== "failed" && statusNodes}
@@ -403,6 +403,53 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
   const [savedTo, setSavedTo] = useState<string | null>(null), [lastDraft, setLastDraft] = useState<QuoteDraft | null>(null);
   const [review, setReview] = useState<{ signature: string; quote: QuoteDraft } | null>(null), [selectedIssue, setSelectedIssue] = useState("");
   const [approvedBy, setApprovedBy] = useState(""), [approvalBasis, setApprovalBasis] = useState(""), [revisionLabel, setRevisionLabel] = useState("Rev A"), [exclusionsText, setExclusionsText] = useState(""), [sealCurrency, setSealCurrency] = useState("");
+  const projectTax = resolveProjectTaxSetting(library);
+  const [customTaxPct, setCustomTaxPct] = useState(() => String(library.customTaxPercent ?? 10));
+  useEffect(() => {
+    setCustomTaxPct(String(library.customTaxPercent ?? 10));
+  }, [library.customTaxPercent]);
+  const unspecifiedTaxLines = useMemo(() => {
+    const out: string[] = [];
+    for (const line of library.worksheet) {
+      try {
+        const r = resolvePricedLine(library, line);
+        if (r.revision.metadata.taxBasis === "unspecified") out.push(r.row.description);
+      } catch {
+        // ignore unresolvable line
+      }
+    }
+    return out;
+  }, [library]);
+  const draftPdfDisabledReason = useMemo(() => {
+    if (!library.worksheet.length) return "Add at least one priced line to download a draft quote PDF.";
+    if (!from.trim() || !customer.trim() || !reference.trim()) {
+      return "Enter your business name, customer, and quote reference in 'Prepare a draft quote PDF' to enable PDF download.";
+    }
+    const days = Number(validDays);
+    if (!Number.isInteger(days) || days < 1 || days > 365) {
+      return "Enter a valid number of validity days (1 to 365).";
+    }
+    return null;
+  }, [library.worksheet.length, from, customer, reference, validDays]);
+  async function updateProjectTaxMode(nextMode: ProjectTaxMode, customPctValue?: string) {
+    if (disabled || working) return;
+    let parsedCustom: number | undefined;
+    if (nextMode === "custom") {
+      const raw = (customPctValue ?? customTaxPct).trim();
+      const num = Number(raw);
+      if (!raw || !Number.isFinite(num) || num < 0 || num > 100) {
+        note("Enter a custom tax percentage between 0 and 100.", true);
+        return;
+      }
+      parsedCustom = num;
+    }
+    try {
+      const next = setProjectTaxSetting(library, nextMode, parsedCustom);
+      await onSave(next, `Project tax setting updated to ${resolveProjectTaxSetting(next).label}.`);
+    } catch (error) {
+      note(priceBookError(error), true);
+    }
+  }
   const sealCurrencies = useMemo(() => [...new Set(library.worksheet.map(line => { try { return resolvePricedLine(library, line).revision.metadata.currency; } catch { return ""; } }).filter(Boolean))], [library]);
   const exclusions = exclusionsText.split(String.fromCharCode(10)).map(line => line.trim()).filter(Boolean);
   const composedPreview = useMemo(() => { try { return composeEstimate(library, sealCurrency || null); } catch { return null; } }, [library, sealCurrency]);
@@ -489,7 +536,69 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
         : `Opened your mail app with quote ${lastDraft.reference}. Attach the PDF, check it and send it yourself; X-Ray sent nothing.`);
     } catch (error) { note(priceBookError(error), true); }
   }
-  return <><details className="price-review" aria-label="Draft quote"><summary>Prepare a draft quote PDF</summary>
+  return <><div className="price-review" data-testid="quote-tax-and-quick-actions">
+    <div className="price-fields">
+      <label>Project tax setting
+        <select
+          aria-label="Project tax setting"
+          data-testid="project-tax-mode"
+          disabled={disabled || working}
+          value={projectTax.taxMode}
+          onChange={e => void updateProjectTaxMode(e.target.value as ProjectTaxMode)}
+        >
+          <option value="au-gst-10">AU GST 10% (Default)</option>
+          <option value="gst-free">GST-free (0%)</option>
+          <option value="custom">Custom tax %</option>
+        </select>
+      </label>
+      {projectTax.taxMode === "custom" && (
+        <label>Custom tax %
+          <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+            <input
+              aria-label="Custom tax percent"
+              inputMode="decimal"
+              value={customTaxPct}
+              disabled={disabled || working}
+              onChange={e => setCustomTaxPct(e.target.value)}
+            />
+            <button type="button" className="pill" disabled={disabled || working} onClick={() => void updateProjectTaxMode("custom", customTaxPct)}>
+              Apply
+            </button>
+          </div>
+        </label>
+      )}
+    </div>
+    {unspecifiedTaxLines.length > 0 && (
+      <p role="alert" className="price-warning" data-tax-review-alert="true">
+        <strong>Tax basis needs review (not sure):</strong> {unspecifiedTaxLines.length} line{unspecifiedTaxLines.length === 1 ? "" : "s"} ({unspecifiedTaxLines.join(", ")}) {unspecifiedTaxLines.length === 1 ? "has" : "have"} tax status &quot;not sure&quot;. Resolve tax basis (&apos;not sure&apos;) on all quote lines before issuing.
+      </p>
+    )}
+    <div className="price-actions" role="group" aria-label="Hand over the draft quote">
+      <button
+        type="button"
+        className="pill primary"
+        data-testid="download-draft-quote-pdf"
+        disabled={working || !!draftPdfDisabledReason}
+        title={draftPdfDisabledReason ?? "Download draft quote PDF"}
+        aria-describedby={draftPdfDisabledReason ? "draft-quote-disabled-reason" : undefined}
+        onClick={() => void run("pdf")}
+      >
+        <Download size={16} />Download draft quote PDF
+      </button>
+      <button type="button" className="pill" disabled={working || !!draftPdfDisabledReason} onClick={() => void run("package")}><Download size={16} />Download handover package (ZIP)</button>
+      {desktop && <button type="button" className="pill" disabled={working || !!draftPdfDisabledReason} onClick={() => void run("folder")}>Save handover to a folder…</button>}
+      {canShare && <button type="button" className="pill" disabled={working || !!draftPdfDisabledReason} onClick={() => void run("share")}>Share PDF…</button>}
+      <button type="button" className="pill" disabled={working || !lastDraft} onClick={() => void openEmail("gmail")}>Email with Gmail</button>
+      <button type="button" className="pill" disabled={working || !lastDraft} onClick={() => void openEmail("app")}>Email with my mail app</button>
+    </div>
+    {draftPdfDisabledReason && (
+      <p id="draft-quote-disabled-reason" className="price-help" data-quote-disabled-reason="true">
+        {draftPdfDisabledReason}
+      </p>
+    )}
+    {here && <p ref={hereRef} role={here.error ? "alert" : "status"} className={here.error ? "price-warning" : "price-help"} data-quote-message>{here.message}</p>}
+  </div>
+  <details className="price-review" aria-label="Draft quote"><summary>Prepare a draft quote PDF</summary>
     {units === "imperial" && <p className="price-help" data-quote-units>The quote lists quantities and rates as saved, in metric (m, m2, m3).</p>}
     <p className="price-help">Uses the current priced worksheet. Review the quote before marking it as issued. An issued quote keeps a frozen copy of its quantities, rates and details; use a new reference for a revision.</p>
     <div className="price-fields">
@@ -506,7 +615,9 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
     {currentReview && <div className="price-review" aria-label="Quote issue review"><QuoteSummary quote={currentReview} hideTotals={!linesAreTheTotal} />
       <h3>Approve and seal</h3>
       <p className="price-help">Issuing freezes one estimate total: escalation, then currency conversion, then discount, contingency and margin, then tax once. The approval, exclusions, revision and every factor used are sealed under a content hash.</p>
-      {composedPreview && composedPreview.groups.map((g, i) => <BreakdownTable key={i} group={g} />)}
+      {composedPreview && (new Set(composedPreview.groups.map(g => g.currency)).size < composedPreview.groups.length
+        ? <UnifiedCurrencyBreakdown groups={composedPreview.groups} defaultTaxPercent={projectTax.taxPercent} />
+        : composedPreview.groups.map((g, i) => <BreakdownTable key={i} group={g} />))}
       {composedPreview?.unconverted.map((u, i) => <p key={i} role="status">{u.currency} {u.amount}: {u.reason}</p>)}
       {sealCurrencies.length > 1 && <label>Show the sealed total in<select aria-label="Sealed total currency" value={sealCurrency} onChange={e => setSealCurrency(e.target.value)}><option value="">Keep each currency separate</option>{sealCurrencies.map(c => <option key={c} value={c}>{c}</option>)}</select></label>}
       <div className="price-actions">
@@ -516,16 +627,12 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
       <label>Approval basis (optional)<input aria-label="Approval basis" maxLength={500} value={approvalBasis} onChange={e => setApprovalBasis(e.target.value)} /></label>
       <label>Exclusions, one per line (write None if there are none)<textarea aria-label="Quote exclusions" rows={3} maxLength={4000} value={exclusionsText} onChange={e => setExclusionsText(e.target.value)} /></label>
       <p className="price-help">Marking as issued saves this quote in the project's issue history. It does not send the quote.</p>
-      <button className="pill primary" disabled={disabled || working || !approvedBy.trim() || !revisionLabel.trim() || !exclusions.length} onClick={() => void markIssued()}>Mark quote as issued</button></div>}
-    <div className="price-actions" role="group" aria-label="Hand over the draft quote">
-      <button className="pill primary" disabled={working} onClick={() => void run("pdf")}><Download size={16} />Download draft quote PDF</button>
-      <button className="pill" disabled={working} onClick={() => void run("package")}><Download size={16} />Download handover package (ZIP)</button>
-      {desktop && <button className="pill" disabled={working} onClick={() => void run("folder")}>Save handover to a folder…</button>}
-      {canShare && <button className="pill" disabled={working} onClick={() => void run("share")}>Share PDF…</button>}
-      <button className="pill" disabled={working || !lastDraft} onClick={() => void openEmail("gmail")}>Email with Gmail</button>
-      <button className="pill" disabled={working || !lastDraft} onClick={() => void openEmail("app")}>Email with my mail app</button>
-    </div>
-    {here && <p ref={hereRef} role={here.error ? "alert" : "status"} className={here.error ? "price-warning" : "price-help"} data-quote-message>{here.message}</p>}
+      {unspecifiedTaxLines.length > 0 && (
+        <p role="alert" className="price-warning">
+          Issuing is blocked: resolve tax basis (&apos;not sure&apos;) on {unspecifiedTaxLines.length} line{unspecifiedTaxLines.length === 1 ? "" : "s"} first.
+        </p>
+      )}
+      <button className="pill primary" disabled={disabled || working || !approvedBy.trim() || !revisionLabel.trim() || !exclusions.length || unspecifiedTaxLines.length > 0} onClick={() => void markIssued()}>Mark quote as issued</button></div>}
     <p className="price-help">Handover package: PDF, <code>-lines.csv</code> and typed <code>-lines.xlsx</code> (one row per line: customer, reference, dates, item code, description, quantity, unit, rate, amount), plus <code>.json</code> (schema xray.quote-handover/v1). If material coverage is present, the package also includes CSV and XLSX copies. Saving to a Dropbox, OneDrive or Google Drive folder lets that service sync the files. Email with Gmail opens Gmail's compose page in your browser; Email with my mail app uses your computer's default email app. Both fill in the subject and message; attach the PDF yourself.</p>
   </details>
   {!!issued.length && <details ref={issuedBox} className="price-review" aria-label="Issued quotes" open><summary>Issued quotes ({issued.length})</summary>
@@ -546,11 +653,71 @@ function BreakdownTable({ group }: { group: ComposedGroup }) {
   </tbody></table></div>;
 }
 
+function UnifiedCurrencyBreakdown({ groups, defaultTaxPercent }: { groups: readonly ComposedGroup[]; defaultTaxPercent: number }) {
+  const currencies = [...new Set(groups.map(g => g.currency))];
+  const fmt = (minor: bigint, decimals: number) => {
+    const sign = minor < 0n ? "-" : "";
+    const abs = minor < 0n ? -minor : minor;
+    const text = abs.toString().padStart(decimals + 1, "0");
+    return sign + (decimals ? `${text.slice(0, -decimals)}.${text.slice(-decimals)}` : text);
+  };
+  return <>{currencies.map(currency => {
+    const forCurrency = groups.filter(g => g.currency === currency);
+    const maxDec = Math.max(2, ...forCurrency.map(g => g.decimals));
+    const scale = (minor: number, fromDec: number) => BigInt(minor) * 10n ** BigInt(maxDec - fromDec);
+    let sumEx = 0n, sumGst = 0n, sumInc = 0n;
+    const nonZeroRates = new Set<number>();
+    for (const g of forCurrency) {
+      if (g.taxBasis === "inclusive") {
+        const inc = scale(g.totalMinor, g.decimals);
+        const rate = g.taxPercent ?? defaultTaxPercent;
+        if (rate > 0) nonZeroRates.add(rate);
+        const pScaled = BigInt(Math.round(rate * 1_000_000));
+        const denom = 100_000_000n + pScaled;
+        const ex = rate > 0 ? (inc * 100_000_000n + denom / 2n) / denom : inc;
+        sumEx += ex;
+        sumGst += inc - ex;
+        sumInc += inc;
+      } else if (g.taxBasis === "exclusive" && g.taxPercent === null) {
+        const ex = scale(g.netMinor, g.decimals);
+        const rate = defaultTaxPercent;
+        const pScaled = BigInt(Math.round(rate * 1_000_000));
+        const gst = rate > 0 ? (ex * pScaled + 50_000_000n) / 100_000_000n : 0n;
+        if (rate > 0 && gst > 0n) nonZeroRates.add(rate);
+        sumEx += ex;
+        sumGst += gst;
+        sumInc += ex + gst;
+      } else {
+        const ex = scale(g.netMinor, g.decimals);
+        const gst = scale(g.taxMinor, g.decimals);
+        const inc = scale(g.totalMinor, g.decimals);
+        if (g.taxBasis === "exclusive" && (g.taxPercent ?? 0) > 0 && gst > 0n) nonZeroRates.add(g.taxPercent!);
+        sumEx += ex;
+        sumGst += gst;
+        sumInc += inc;
+      }
+    }
+    const rateLabel = sumGst === 0n && nonZeroRates.size === 0 ? "0%" : nonZeroRates.size === 1 ? `${[...nonZeroRates][0]}%` : "mixed rates";
+    return <div className="price-table-wrap" key={currency} aria-label={`Estimate breakdown ${currency}`}><table>
+      <thead><tr><th>Unified estimate breakdown ({currency})</th><th>Amount</th></tr></thead>
+      <tbody>
+        <tr><td>Subtotal ({currency === "AUD" ? "ex GST" : "ex tax"})</td><td>{currency} {fmt(sumEx, maxDec)}</td></tr>
+        <tr><td>{currency === "AUD" ? `GST (${rateLabel})` : `Tax (${rateLabel})`}</td><td>{currency} {fmt(sumGst, maxDec)}</td></tr>
+        <tr data-row-kind="total"><td><strong>Total ({currency === "AUD" ? "inc GST" : "inc tax"})</strong></td><td><strong>{currency} {fmt(sumInc, maxDec)}</strong></td></tr>
+      </tbody>
+    </table></div>;
+  })}</>;
+}
+
 function SealSummary({ quote }: { quote: IssuedQuote }) {
   const seal = quote.seal!, check = verifyIssuedQuote(quote);
+  const distinctCurrencies = new Set(seal.composed.groups.map(g => g.currency));
+  const hasSameCurrencySplit = distinctCurrencies.size < seal.composed.groups.length;
   return <div className="price-review" aria-label="Sealed approval"><h3>Approved estimate | {seal.revisionLabel}</h3>
-    {seal.composed.groups.length > 1 && <p className="price-help">Totals by currency and tax treatment. These groups are not added together.</p>}
-    {seal.composed.groups.map((g, i) => <BreakdownTable key={i} group={g} />)}
+    {distinctCurrencies.size > 1 && <p className="price-help">Totals by currency. Different currencies without a reviewed conversion are shown separately.</p>}
+    {hasSameCurrencySplit
+      ? <UnifiedCurrencyBreakdown groups={seal.composed.groups} defaultTaxPercent={quote.taxPercent ?? 10} />
+      : seal.composed.groups.map((g, i) => <BreakdownTable key={i} group={g} />)}
     {seal.composed.unconverted.map((u, i) => <p key={i}>{u.currency} {u.amount}: {u.reason}</p>)}
     <p className="price-help">Order applied: {seal.composed.order.join(", then ")}.</p>
     <p>Exclusions: {seal.exclusions.join("; ")}</p>
@@ -584,8 +751,9 @@ function QuoteSummary({ quote, hideTotals = false }: { quote: QuoteDraft; hideTo
       {quote.lines.map((line, i) => <tr key={i}><td>{line.description}</td><td className="price-scalar">{line.quantity} {line.unit}</td><td className="price-scalar">{line.rate}</td><td className="price-scalar">{line.currency} {line.amount}</td></tr>)}
     </tbody></table></div>
     {hideTotals && !quote.seal && <p className="price-help" data-lines-only>These are the measured lines only. The total to approve is the estimate breakdown below.</p>}
-    {!hideTotals && !quote.seal && quote.totals.length > 1 && <p className="price-help">Totals by tax treatment. These groups are not added together because the lines are taxed differently.</p>}
-    {!hideTotals && !quote.seal && quote.totals.map((total, i) => <p key={i}><strong>{total.currency} {total.totalWithTax ?? total.amount}</strong> · {total.totalWithTax !== null ? `including ${total.currency} ${total.taxAmount} tax (subtotal ${total.amount})` : total.taxLabel}</p>)}
+    {!hideTotals && !quote.seal && quote.totals.map((total, i) => <p key={i}><strong>{total.currency} {total.totalWithTax ?? total.amount}</strong> · {total.totalWithTax !== null ? `Subtotal (ex GST) ${total.currency} ${total.amount}, GST ${total.currency} ${total.taxAmount}` : total.taxLabel}</p>)}
+    {!!quote.taxReviewIssues?.length && <div role="alert" className="price-warning"><strong>Tax basis needs review (not sure):</strong><ul>{quote.taxReviewIssues.map((issue, i) => <li key={i}>{issue}</li>)}</ul></div>}
+    {!!quote.wasteNotes?.length && <p className="price-help">Waste basis: {quote.wasteNotes.join("; ")}</p>}
     {!!quote.materialCoverage?.lines.some(line => line.status !== "priced") && <details open><summary>Materials without a separate price</summary>
       {quote.materialCoverage.lines.filter(line => line.status !== "priced").map(line => <p key={line.key}><strong>{line.key}</strong> · {line.quantity} {line.unit} · {line.status === "unreviewed" ? "Review required" : "No rate"}: {line.reason}</p>)}
     </details>}

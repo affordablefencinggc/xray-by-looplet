@@ -212,28 +212,26 @@ async function pdfPages(bytes: Uint8Array) {
 }
 const quoteDetails = { from: "Synthetic Builder", customer: "Synthetic Client", siteAddress: "", reference: "Q-1", validDays: 30, notes: "" };
 
-test("a quote with lines taxed differently never calls one group the Total, and says the groups are not added together", async () => {
+test("a quote with mixed lines including 'not sure' produces a single AUD total and flags 'not sure' lines for review", async () => {
   const o = opts();
   let library = (await addTypedPricedLine(emptyPriceBookLibrary("job"), { ...walls, description: "Framing", unit: "m", rate: "100", quantity: "2", taxBasis: "exclusive", taxPercent: "10" }, o)).library;
   library = (await addTypedPricedLine(library, { ...walls, description: "Lining", unit: "m2", rate: "50", quantity: "4" }, o)).library;
   const text = await pdfPages(await quoteDraftPdf(buildQuoteDraft(library, quoteDetails, null, new Date(2026, 9, 26, 9, 0))));
-  assert.match(text, /Totals by tax treatment\. These groups are not added together because the lines are taxed differently\./);
-  assert.match(text, /Subtotal \(plus tax 10%\)\s+AUD 200\.00/);
-  assert.match(text, /Tax\s+AUD 20\.00/);
-  assert.match(text, /Total with tax \(these lines\)\s+AUD 220\.00/);
-  assert.match(text, /Subtotal \(tax basis not stated\)\s+AUD 200\.00/); // 4 x 50
-  assert.doesNotMatch(text, /(^|\s)Total\s+AUD 220\.00/); // the bare word Total is not used for one group of several
+  assert.match(text, /Total \(tax basis needs review, not sure\)\s+AUD 400\.00/);
+  assert.match(text, /Tax basis needs review \(not sure\)/);
+  assert.match(text, /Resolve tax basis \('not sure'\) on all quote lines before issuing\./);
 });
 
-test("a quote whose lines all have the tax basis not stated still ends in a Total", async () => {
+test("a quote whose lines all have the tax basis not stated ('not sure') shows the total with review warning", async () => {
   const added = await addTypedPricedLine(emptyPriceBookLibrary("job"), walls, opts());
   const text = await pdfPages(await quoteDraftPdf(buildQuoteDraft(added.library, quoteDetails, null, new Date(2026, 9, 26, 9, 0))));
-  assert.match(text, /Total \(tax basis not stated\)\s+AUD 1881\.05/);
+  assert.match(text, /Total \(tax basis needs review, not sure\)\s+AUD 1,881\.05/);
+  assert.match(text, /Resolve tax basis \('not sure'\) on all quote lines before issuing\./);
   assert.doesNotMatch(text, /Totals by tax treatment/);
 });
 
 test("the quote states where the quantities came from, and dates it by the reader's day", async () => {
-  const added = await addTypedPricedLine(emptyPriceBookLibrary("job"), walls, opts());
+  const added = await addTypedPricedLine(emptyPriceBookLibrary("job"), { ...walls, taxBasis: "exclusive", taxPercent: "10" }, opts());
   const when = new Date(2026, 9, 26, 0, 30); // half past midnight on the 26th, local: the UTC day is the 25th in Brisbane
   const text = await pdfPages(await quoteDraftPdf(buildQuoteDraft(added.library, quoteDetails, null, when)));
   assert.match(text, /All quantities entered by the estimator\./);
@@ -263,16 +261,25 @@ test("a description with no spaces is broken inside its column on the quote, not
   assert.doesNotMatch(text, /#[0-9a-f]{6}/, "the internal fingerprint of a long book name is not printed");
 });
 
-test("a sealed quote over lines taxed differently also labels each total and says the groups are not added together", async () => {
+test("issuing blocks 'not sure' lines, and a sealed quote over resolved mixed tax lines shows unified AUD total", async () => {
   const o = opts();
-  let library = (await addTypedPricedLine(emptyPriceBookLibrary("job"), { ...walls, description: "Framing", unit: "m", rate: "100", quantity: "2", taxBasis: "exclusive", taxPercent: "10" }, o)).library;
-  library = (await addTypedPricedLine(library, { ...walls, description: "Lining", unit: "m2", rate: "50", quantity: "4" }, o)).library;
+  let libWithUnsure = (await addTypedPricedLine(emptyPriceBookLibrary("job"), { ...walls, description: "Framing", unit: "m", rate: "100", quantity: "2", taxBasis: "exclusive", taxPercent: "10" }, o)).library;
+  libWithUnsure = (await addTypedPricedLine(libWithUnsure, { ...walls, description: "Lining", unit: "m2", rate: "50", quantity: "4" }, o)).library;
   const seal = { approvedBy: "Synthetic Approver", basis: "", exclusions: ["Site clearing"], revisionLabel: "Rev A", targetCurrency: null };
-  const issued = issueQuote(library, quoteDetails, null, new Date(2026, 9, 26, 9, 0), () => "00000000-0000-4000-8000-0000000000bb", seal).issuedQuotes![0];
+  assert.throws(() => issueQuote(libWithUnsure, quoteDetails, null, new Date(2026, 9, 26, 9, 0), () => "00000000-0000-4000-8000-0000000000bb", seal), /Resolve tax basis \('not sure'\) on all quote lines before issuing\./);
+
+  let library = (await addTypedPricedLine(emptyPriceBookLibrary("job"), { ...walls, description: "Framing", unit: "m", rate: "100", quantity: "2", taxBasis: "exclusive", taxPercent: "10" }, o)).library;
+  library = (await addTypedPricedLine(library, { ...walls, description: "Lining", unit: "m2", rate: "50", quantity: "4", taxBasis: "exclusive", taxPercent: "0" }, o)).library;
+  const draftText = await pdfPages(await quoteDraftPdf(buildQuoteDraft(library, quoteDetails, null, new Date(2026, 9, 26, 9, 0))));
+  assert.match(draftText, /Subtotal \(ex GST\)\s+AUD 400\.00/);
+  assert.match(draftText, /GST \(10%\)\s+AUD 20\.00/);
+  assert.match(draftText, /Total \(inc GST\)\s+AUD 420\.00/);
+  const issued = issueQuote(library, quoteDetails, null, new Date(2026, 9, 26, 9, 0), () => "00000000-0000-4000-8000-0000000000bc", seal).issuedQuotes![0];
   const text = await pdfPages(await quoteDraftPdf(issued));
-  assert.match(text, /Totals by currency and tax treatment\. These groups are not added together\./);
-  assert.match(text, /Total \(plus tax 10%\)\s+AUD 220\.00/);
-  assert.match(text, /Total \(tax basis not stated\)\s+AUD 200\.00/);
+  assert.match(text, /Subtotal \(ex GST\)\s+AUD 400\.00/);
+  assert.match(text, /GST \(10%\)\s+AUD 20\.00/);
+  assert.match(text, /Total \(inc GST\)\s+AUD 420\.00/);
+  assert.doesNotMatch(text, /Totals by currency and tax treatment|not added together/);
   assert.doesNotMatch(text, /AUD AUD|Escalation AUD \+0\.00|Discount 0%|Contingency 0%|Margin 0%/, "no duplicate currency and no row for a zero factor on what a customer reads");
 });
 

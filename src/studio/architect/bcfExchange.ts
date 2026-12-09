@@ -1,4 +1,4 @@
-import { strToU8, unzipSync, zipSync } from "fflate";
+import { strToU8, unzipSync, zipSync, zlibSync } from "fflate";
 import { ifcGlobalId } from "./ifc.ts";
 import type { ArchitectProject } from "./model.ts";
 
@@ -23,6 +23,7 @@ export type BcfComponentReference = {
 export type BcfViewpoint = {
   guid: string;
   fileName: string;
+  snapshotFileName?: string;
   componentGuids: string[];
   xml: string;
 };
@@ -390,9 +391,17 @@ function validateIssue(value: unknown): BcfIssue {
     const view = asRecord(item, "BCF viewpoint"),
       fileName = validateRelativePath(requireString(view.fileName, "BCF viewpoint filename", 240));
     if (fileName.includes("/") || !/\.bcfv$/i.test(fileName)) fail("BCF viewpoint filename must be a topic-local .bcfv file.");
+    const snapshotFileName =
+      view.snapshotFileName === undefined
+        ? undefined
+        : validateRelativePath(requireString(view.snapshotFileName, "BCF snapshot filename", 240));
+    if (snapshotFileName && (snapshotFileName.includes("/") || !/\.(png|jpg|jpeg)$/i.test(snapshotFileName))) {
+      fail("BCF snapshot filename must be a topic-local image file.");
+    }
     return {
       guid: requireUuid(view.guid, "BCF viewpoint GUID"),
       fileName,
+      ...(snapshotFileName ? { snapshotFileName } : {}),
       componentGuids: (() => {
         if (!Array.isArray(view.componentGuids) || view.componentGuids.length > MAX_COMPONENTS) fail("BCF viewpoint has too many selected components.");
         return view.componentGuids.map((id) => requireIfcGuid(id, "BCF viewpoint component GlobalId"));
@@ -527,7 +536,130 @@ export type CreateBcfIssueInput = {
   createdAt?: string;
   createdBy: string;
   componentRefs?: BcfComponentReference[];
+  snapshotBase64?: string;
 };
+
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[i] = c >>> 0;
+  }
+  return table;
+})();
+
+function pngChunk(type: string, data: Uint8Array): Uint8Array {
+  const out = new Uint8Array(12 + data.length);
+  const view = new DataView(out.buffer);
+  view.setUint32(0, data.length, false);
+  for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+  out.set(data, 8);
+  let crc = 0xffffffff;
+  for (let i = 4; i < 8 + data.length; i++) crc = CRC_TABLE[(crc ^ out[i]!) & 0xff]! ^ (crc >>> 8);
+  view.setUint32(8 + data.length, (crc ^ 0xffffffff) >>> 0, false);
+  return out;
+}
+
+export function createBcfFallbackSnapshotPngBase64(project: ArchitectProject): string {
+  const width = 160;
+  const height = 120;
+  const stride = 1 + width * 3;
+  const raw = new Uint8Array(stride * height);
+  for (let y = 0; y < height; y++) {
+    const row = y * stride;
+    raw[row] = 0;
+    for (let x = 0; x < width; x++) {
+      const i = row + 1 + x * 3;
+      const border = x === 0 || y === 0 || x === width - 1 || y === height - 1;
+      raw[i] = border ? 100 : 244;
+      raw[i + 1] = border ? 112 : 246;
+      raw[i + 2] = border ? 120 : 248;
+    }
+  }
+  const walls = project.walls.filter((w) => w.lifecycle?.status !== "demolished");
+  if (walls.length > 0) {
+    let minX = Number.POSITIVE_INFINITY;
+    let maxX = Number.NEGATIVE_INFINITY;
+    let minY = Number.POSITIVE_INFINITY;
+    let maxY = Number.NEGATIVE_INFINITY;
+    for (const w of walls) {
+      minX = Math.min(minX, w.a[0], w.b[0]);
+      maxX = Math.max(maxX, w.a[0], w.b[0]);
+      minY = Math.min(minY, w.a[1], w.b[1]);
+      maxY = Math.max(maxY, w.a[1], w.b[1]);
+    }
+    const span = Math.max(maxX - minX, maxY - minY, 1000);
+    const pad = 16;
+    const scale = Math.min((width - pad * 2) / span, (height - pad * 2) / span);
+    const ox = (width - (maxX - minX) * scale) / 2 - minX * scale;
+    const oy = (height - (maxY - minY) * scale) / 2 - minY * scale;
+    const plotPx = (px: number, py: number) => {
+      const ix = Math.round(px);
+      const iy = Math.round(py);
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const tx = ix + dx;
+          const ty = iy + dy;
+          if (tx < 1 || ty < 1 || tx >= width - 1 || ty >= height - 1) continue;
+          const idx = ty * stride + 1 + tx * 3;
+          raw[idx] = 52;
+          raw[idx + 1] = 66;
+          raw[idx + 2] = 74;
+        }
+      }
+    };
+    for (const w of walls) {
+      const x0 = w.a[0] * scale + ox;
+      const y0 = w.a[1] * scale + oy;
+      const x1 = w.b[0] * scale + ox;
+      const y1 = w.b[1] * scale + oy;
+      const steps = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        plotPx(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
+      }
+    }
+  }
+  const ihdr = new Uint8Array(13);
+  const ihdrView = new DataView(ihdr.buffer);
+  ihdrView.setUint32(0, width, false);
+  ihdrView.setUint32(4, height, false);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 2; // RGB
+  const idat = zlibSync(raw, { level: 6 });
+  const sig = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const c1 = pngChunk("IHDR", ihdr);
+  const c2 = pngChunk("IDAT", idat);
+  const c3 = pngChunk("IEND", new Uint8Array(0));
+  const png = new Uint8Array(sig.length + c1.length + c2.length + c3.length);
+  let off = 0;
+  for (const part of [sig, c1, c2, c3]) {
+    png.set(part, off);
+    off += part.length;
+  }
+  return toBase64(png);
+}
+
+function normalizeSnapshotPngBase64(value: string | undefined): string | null {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const cleaned = value.trim().replace(/^data:image\/png;base64,/i, "");
+  try {
+    const bytes = fromBase64(cleaned);
+    if (
+      bytes.length >= 8 &&
+      bytes[0] === 0x89 &&
+      bytes[1] === 0x50 &&
+      bytes[2] === 0x4e &&
+      bytes[3] === 0x47
+    ) {
+      return cleaned;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
 
 export function createBcfIssue(project: ArchitectProject, input: CreateBcfIssueInput): BcfIssue {
   const guid = requireUuid(input.guid ?? makeUuid(), "BCF topic GUID"),
@@ -540,9 +672,11 @@ export function createBcfIssue(project: ArchitectProject, input: CreateBcfIssueI
     })),
     componentGuids = [...new Set(componentRefs.map(({ ifcGuid }) => ifcGuid))];
   if (componentGuids.length > MAX_COMPONENTS) fail("BCF topic has too many selected IFC components.");
+  const snapshotBase64 = normalizeSnapshotPngBase64(input.snapshotBase64) ?? createBcfFallbackSnapshotPngBase64(project);
   const viewpoint: BcfViewpoint = {
     guid: viewpointGuid,
     fileName: "viewpoint.bcfv",
+    snapshotFileName: "snapshot.png",
     componentGuids,
     xml: buildViewpointXml(project, viewpointGuid, componentGuids),
   };
@@ -557,7 +691,7 @@ export function createBcfIssue(project: ArchitectProject, input: CreateBcfIssueI
     componentRefs,
     viewpoints: [viewpoint],
     comments: [],
-    attachments: [],
+    attachments: [{ path: "snapshot.png", base64: snapshotBase64 }],
   });
 }
 
@@ -596,7 +730,7 @@ function dateText(value: string, label: string) {
 function generatedMarkup(project: ArchitectProject, issue: BcfIssue) {
   const filename = `${(project.name || "design").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "design"}.ifc`,
     comments = issue.comments.map((comment) => `<Comment Guid="${xmlEscape(comment.guid)}"><Date>${dateText(comment.date, "BCF comment date")}</Date><Author>${xmlEscape(comment.author)}</Author><Comment>${xmlEscape(comment.text)}</Comment>${comment.viewpointGuid ? `<Viewpoint Guid="${xmlEscape(comment.viewpointGuid)}"/>` : ""}</Comment>`).join(""),
-    views = issue.viewpoints.map((view, index) => `<Viewpoints Guid="${xmlEscape(view.guid)}"><Viewpoint>${xmlEscape(view.fileName)}</Viewpoint><Index>${index}</Index></Viewpoints>`).join("");
+    views = issue.viewpoints.map((view, index) => `<Viewpoints Guid="${xmlEscape(view.guid)}"><Viewpoint>${xmlEscape(view.fileName)}</Viewpoint>${view.snapshotFileName ? `<Snapshot>${xmlEscape(view.snapshotFileName)}</Snapshot>` : ""}<Index>${index}</Index></Viewpoints>`).join("");
   return `<?xml version="1.0" encoding="UTF-8"?><Markup><Header><File IfcProject="${ifcGlobalId(project.id)}" isExternal="true"><Filename>${xmlEscape(filename)}</Filename></File></Header><Topic Guid="${xmlEscape(issue.guid)}" TopicType="${xmlEscape(issue.topicType)}" TopicStatus="${xmlEscape(issue.topicStatus)}"><Title>${xmlEscape(issue.title)}</Title><CreationDate>${dateText(issue.createdAt, "BCF topic creation date")}</CreationDate><CreationAuthor>${xmlEscape(issue.createdBy)}</CreationAuthor><Description>${xmlEscape(issue.description)}</Description></Topic>${comments}${views}</Markup>`;
 }
 
@@ -628,7 +762,11 @@ function markupWithNewComments(issue: BcfIssue) {
   const viewNodes = newViewpoints.map((view, index): XmlNode => ({
     name: "Viewpoints",
     attributes: { Guid: view.guid },
-    content: [textNode("Viewpoint", view.fileName), textNode("Index", String(firstNewIndex + index))],
+    content: [
+      textNode("Viewpoint", view.fileName),
+      ...(view.snapshotFileName ? [textNode("Snapshot", view.snapshotFileName)] : []),
+      textNode("Index", String(firstNewIndex + index)),
+    ],
   }));
   let lastViewpointAt = -1;
   root.content.forEach((entry, index) => { if (typeof entry !== "string" && entry.name === "Viewpoints") lastViewpointAt = index; });
@@ -734,7 +872,15 @@ function parseTopic(folder: string, files: Record<string, Uint8Array>, projectCo
       viewBytes = files[path];
     if (!viewBytes) fail(`BCF topic ${folder} references a missing viewpoint file.`);
     const parsedView = parseViewpoint(viewBytes, viewpointGuid);
-    viewpoints.push({ guid: viewpointGuid, fileName, componentGuids: parsedView.componentGuids, xml: parsedView.xml });
+    const snapshotNode = xmlChild(viewNode, "Snapshot");
+    const snapshotFileName = snapshotNode ? validateRelativePath(xmlText(snapshotNode).trim()) : undefined;
+    viewpoints.push({
+      guid: viewpointGuid,
+      fileName,
+      ...(snapshotFileName ? { snapshotFileName } : {}),
+      componentGuids: parsedView.componentGuids,
+      xml: parsedView.xml,
+    });
   }
   if (!viewpoints.length) fail(`BCF topic ${folder} has no viewpoint; nothing was imported.`);
   const componentGuids = [...new Set(viewpoints.flatMap((view) => view.componentGuids))],

@@ -751,12 +751,67 @@ export function newWall(
     layers: structuredClone(layers),
   };
 }
+export const DEFAULT_UPPER_FLOOR_DEPTH_MM = 300;
+
+/**
+ * Compute stair vertical rise from level-to-level difference (ceiling height + floor/slab depth,
+ * e.g. 2,700 + 300 = 3,000 mm) and matching riser count / going.
+ */
+export function computeStairRiseAndRisers(
+  p: ArchitectProject,
+  levelId: string,
+  lengthMm = 3600,
+): {
+  riseMm: number;
+  riserCount: number;
+  treadCount: number;
+  riserHeightMm: number;
+  goingMm: number;
+  nextLevel: ArchitectProject["levels"][number] | null;
+  hasUpperLevel: boolean;
+} {
+  const lvl = p.levels.find((l) => l.id === levelId) ?? p.levels[0]!;
+  const sortedLevels = [...p.levels].sort((a, b) => a.elevation - b.elevation);
+  const idx = sortedLevels.findIndex((l) => l.id === lvl.id);
+  const nextLevel = idx >= 0 && idx + 1 < sortedLevels.length ? sortedLevels[idx + 1]! : null;
+  const hasUpperLevel = p.levels.length >= 2 && nextLevel !== null;
+  const riseMm = nextLevel
+    ? Math.max(500, nextLevel.elevation - lvl.elevation)
+    : Math.max(500, lvl.height + DEFAULT_UPPER_FLOOR_DEPTH_MM);
+  const riserCount = Math.max(2, Math.round(riseMm / 180));
+  const treadCount = Math.max(1, riserCount - 1);
+  const riserHeightMm = Math.round((riseMm / riserCount) * 10) / 10;
+  const goingMm = Math.round(Math.max(220, lengthMm / treadCount) * 10) / 10;
+  return { riseMm, riserCount, treadCount, riserHeightMm, goingMm, nextLevel, hasUpperLevel };
+}
+
+function syncStairMetricsOnEdit(previous: ArchitectProject, draft: ArchitectProject): void {
+  const prevById = new Map((previous.stairs ?? []).map((s) => [s.id, s]));
+  for (const st of draft.stairs ?? []) {
+    const old = prevById.get(st.id);
+    if (!old) continue;
+    const riseChanged = Math.abs(st.riseMm - old.riseMm) > 0.001;
+    const lengthChanged = Math.abs(st.length - old.length) > 0.001;
+    const riserManuallyChanged = st.riserCount !== old.riserCount;
+    const goingManuallyChanged = st.goingMm !== old.goingMm;
+    if (riseChanged && !riserManuallyChanged) {
+      st.riserCount = Math.max(2, Math.round(st.riseMm / 180));
+    }
+    if ((riseChanged || lengthChanged || riserManuallyChanged) && !goingManuallyChanged) {
+      const risers = st.riserCount ?? Math.max(2, Math.round(st.riseMm / 180));
+      const treads = Math.max(1, risers - 1);
+      st.goingMm = Math.round(Math.max(220, st.length / treads) * 10) / 10;
+    }
+  }
+}
+
 /**
  * The next revision of a design. A change to an object on a locked layer (C-06), a delete included, is refused with a message naming the object and the layer; `ignoreLocks` is for undo and redo,
  * which put an earlier state back whatever the layers say now.
  */
 export function revise(previous: ArchitectProject, draft: ArchitectProject, options: { ignoreLocks?: boolean } = {}) {
   const p = structuredClone(draft);
+  syncStairMetricsOnEdit(previous, p);
   // C-11: a wall a constraint drives follows what it depends on, or the edit of its ends is refused (before the locks are looked at, so a wall that would move on a locked layer is refused too).
   settleConstraints(previous, p);
   if (!options.ignoreLocks) {

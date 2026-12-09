@@ -7,7 +7,7 @@ import type { ActionLedger } from './conversation.ts';
 import type { WorkEvent } from './workPacketStore.ts';
 
 /** `actions`: every tool call ID and saved guarded action the chat has executed (conversation.ts recordActions); the transcript is shortened each message and forgets them. */
-export type SavedChat = { id: string; startedAt?: string; updatedAt: string; entries: ChatEntry[]; contents: AssistantContent[]; error: string | null; busy: boolean; workPacket?: WorkPacket; archivedAt?: string; actions?: ActionLedger };
+export type SavedChat = { id: string; startedAt?: string; updatedAt: string; entries: ChatEntry[]; contents: AssistantContent[]; error: string | null; busy: boolean; resumable?: boolean; workPacket?: WorkPacket; archivedAt?: string; actions?: ActionLedger };
 export type ChatArchive = { projectId: string; revision: number; activeId: string; threads: SavedChat[] };
 const entrySchema = z.object({ id: z.string(), kind: z.enum(['user','assistant','tool']), text: z.string(),
   timestamp: z.string().datetime().optional(),
@@ -23,8 +23,48 @@ const entrySchema = z.object({ id: z.string(), kind: z.enum(['user','assistant',
 const actionLedgerSchema = z.object({ callIds: z.array(z.string().max(200)).max(2000),
   changes: z.array(z.object({ tool: z.string().min(1).max(100), fingerprint: z.string().regex(/^sha256:[0-9a-f]{64}$/), revision: z.number().int().nonnegative() }).strict()).max(500).optional(),
   draws: z.array(z.object({ fingerprint: z.string().max(400000), designRevision: z.number().int().positive() }).strict()).max(500).optional() }).strict();
-const threadSchema = z.object({ id: z.string(), startedAt: z.string().datetime().optional(), updatedAt: z.string(), entries: z.array(entrySchema), contents: z.array(assistantContentSchema), error: z.string().nullable(), busy: z.boolean(), workPacket: workPacketSchema.optional(), archivedAt: z.string().optional(), actions: actionLedgerSchema.optional() });
+const threadSchema = z.object({ id: z.string(), startedAt: z.string().datetime().optional(), updatedAt: z.string(), entries: z.array(entrySchema), contents: z.array(assistantContentSchema), error: z.string().nullable(), busy: z.boolean(), resumable: z.boolean().optional(), workPacket: workPacketSchema.optional(), archivedAt: z.string().optional(), actions: actionLedgerSchema.optional() });
 const archiveSchema = z.object({ projectId: z.string(), revision: z.number().int().nonnegative(), activeId: z.string(), threads: z.array(threadSchema) });
+
+const PRE_RELOAD_CHAT_KEY_PREFIX = 'xray:assistant-chat-pending:v1:';
+
+export function savePendingChatSync(projectId: string, thread: SavedChat): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(
+      `${PRE_RELOAD_CHAT_KEY_PREFIX}${projectId}`,
+      JSON.stringify({ projectId, thread }),
+    );
+  } catch {
+    // Best-effort synchronous checkpoint for sudden reloads or quota limits.
+  }
+}
+
+export function readPendingChatSync(projectId: string): SavedChat | null {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const raw = localStorage.getItem(`${PRE_RELOAD_CHAT_KEY_PREFIX}${projectId}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { projectId?: unknown; thread?: unknown };
+    if (!parsed || parsed.projectId !== projectId) return null;
+    const checked = threadSchema.safeParse(parsed.thread);
+    if (!checked.success) return null;
+    const thread = checked.data as SavedChat;
+    if (thread.workPacket && thread.workPacket.projectId !== projectId) return null;
+    return thread;
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingChatSync(projectId: string): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.removeItem(`${PRE_RELOAD_CHAT_KEY_PREFIX}${projectId}`);
+  } catch {
+    // Storage cleanup is best-effort.
+  }
+}
 
 export function parseChatArchive(value: unknown, projectId: string): ChatArchive {
   const archive = archiveSchema.parse(value) as ChatArchive;
@@ -35,7 +75,7 @@ export function parseChatArchive(value: unknown, projectId: string): ChatArchive
 }
 export function restoreChat(thread: SavedChat): SavedChat {
   if (!thread.busy) return thread;
-  return { ...thread, busy: false, error: 'This response was interrupted by a reload. Completed actions remain; review the saved task before continuing.',
+  return { ...thread, busy: false, resumable: true, error: 'This response was interrupted by a reload. Completed actions remain; review the saved task before continuing.',
     entries: thread.entries.map(e => e.kind === 'tool' && /^(?:App preflight: )?Running .*…$/.test(e.text)
       ? { ...e, failed: true, text: 'Response interrupted. Check the saved task and current state before retrying.' } : e) };
 }

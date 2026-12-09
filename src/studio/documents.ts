@@ -24,6 +24,17 @@ const MIME_BY_KIND: Record<SupportedPlanKind, string> = {
 };
 const DWG_SIGNATURES = ["AC1014", "AC1015", "AC1018", "AC1021", "AC1024", "AC1027", "AC1032"];
 
+export const RVT_MIGRATION_NOTE =
+  "Revit .rvt is a closed proprietary format. In Revit, export as open IFC4 (.ifc) (File → Export → IFC), DXF/DWG, or vector PDF, then drop that file here to import your full model into X-Ray.";
+
+export function isRevitFileName(name: string): boolean {
+  return /\.rvt$/i.test(name.trim());
+}
+
+export function isIfcFileName(name: string): boolean {
+  return /\.ifc$/i.test(name.trim());
+}
+
 let fallbackId = 0;
 
 export class PlanInspectionError extends Error {
@@ -242,6 +253,15 @@ export async function inspectPlanBytes(
   const name = input.name.trim();
   if (!name || name.length > 300) {
     throw new PlanInspectionError("unsupported", "Choose a plan with a filename between 1 and 300 characters.");
+  }
+  if (isRevitFileName(name)) {
+    throw new PlanInspectionError("unsupported", RVT_MIGRATION_NOTE);
+  }
+  if (isIfcFileName(name)) {
+    throw new PlanInspectionError(
+      "unsupported",
+      "IFC models are imported directly into the 3D Architectural workspace & Model viewer.",
+    );
   }
   if (!(input.bytes instanceof Uint8Array)) {
     throw new PlanInspectionError("malformed", "The selected plan did not provide readable binary bytes.");

@@ -1,7 +1,15 @@
+import { useEffect, useState } from 'react';
 import { AdjustableTopRow } from './AdjustableTopRow';
 import type { Pane } from './store';
 import './workflowNavigation.css';
 import { GLOSSARY } from "./glossary";
+import {
+  getTradeDefinition,
+  isWorkflowRelevantToTrade,
+  readSelectedTrade,
+  subscribeSelectedTrade,
+  type TradeId,
+} from "./industries/tradeFilter";
 
 const workflows: { label: string; panes: { id: Pane; label: string }[]; hint: string }[] = [
   { label: 'Drawings', panes: [{ id: 'sheets', label: 'Sheets & files' }], hint: 'Open and organise your source drawings' },
@@ -13,15 +21,44 @@ const workflows: { label: string; panes: { id: Pane; label: string }[]; hint: st
 const checks: { id: Pane; label: string }[] = [{ id: 'review', label: 'Review issues' }, { id: 'proof', label: 'Evidence & exports' }];
 
 export function WorkflowNavigation({ pane, onSelect }: { pane: Pane; onSelect: (pane: Pane) => void }) {
+  const [trade, setTrade] = useState<TradeId>(() => readSelectedTrade());
+  const [showAll, setShowAll] = useState(false);
+  useEffect(() => {
+    setTrade(readSelectedTrade());
+    return subscribeSelectedTrade((next) => {
+      setTrade(next);
+      setShowAll(false);
+    });
+  }, []);
   const workflow = workflows.find(w => w.panes.some(p => p.id === pane));
   const checking = checks.some(p => p.id === pane);
-  const items = checking ? checks : workflow?.panes ?? [{ id: 'overview' as Pane, label: 'Project overview' }];
+  const rawItems = checking ? checks : workflow?.panes ?? [{ id: 'overview' as Pane, label: 'Project overview' }];
+  const visibleWorkflows = trade === 'all' || showAll
+    ? workflows
+    : workflows.filter(w => isWorkflowRelevantToTrade(trade, w.label) || w.panes.some(p => p.id === pane));
+  const items = trade === 'all' || showAll || checking
+    ? rawItems
+    : rawItems.filter(p => isWorkflowRelevantToTrade(trade, p.id) || p.id === pane);
+  const tradeDef = getTradeDefinition(trade);
   const select = (next: Pane) => { window.dispatchEvent(new CustomEvent("xray:expand-top-row", { detail: "mode" })); onSelect(next); };
   return <>
     <AdjustableTopRow id="navigation" label="Navigation" minHeight={44}>
       <nav className="workflow-nav" aria-label="Main workflow">
-        <div className="workflow-main-tabs">{workflows.map(w => <button key={w.label} type="button" aria-current={workflow === w ? 'page' : undefined}
-          onClick={() => select(workflow === w ? pane : w.panes[0].id)}>{w.label}</button>)}</div>
+        <div className="workflow-main-tabs">
+          {visibleWorkflows.map(w => <button key={w.label} type="button" aria-current={workflow === w ? 'page' : undefined}
+            onClick={() => select(workflow === w ? pane : w.panes[0].id)}>{w.label}</button>)}
+          {trade !== 'all' && (
+            <button
+              type="button"
+              className="workflow-trade-toggle"
+              aria-pressed={showAll}
+              title={showAll ? `Showing all workflows (click to filter to ${tradeDef.shortLabel})` : `Filtered for ${tradeDef.label} (click to show all workflows)`}
+              onClick={() => setShowAll(v => !v)}
+            >
+              {showAll ? `Filter: ${tradeDef.shortLabel}` : 'Show all'}
+            </button>
+          )}
+        </div>
         <button type="button" className="workflow-checks" aria-current={checking ? 'page' : undefined}
           title={GLOSSARY.checks} onClick={() => select(checking ? pane : 'review')}>Checks</button>
       </nav>

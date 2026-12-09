@@ -53,12 +53,12 @@ test("X-Ray's own polylines are written as LWPOLYLINEs carrying the mark after t
     assert.equal(rows.filter((r) => r === "1001").length, 1);
   }
   const tables = dxf.slice(dxf.indexOf("2\nTABLES\n"), dxf.indexOf("0\nENDSEC", dxf.indexOf("2\nTABLES\n")));
-  assert.match(tables, /0\nTABLE\n2\nAPPID\n100\nAcDbSymbolTable\n70\n1\n0\nAPPID\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n2\nXRAY\n70\n0\n0\nENDTAB/, "the application XRAY is registered");
+  assert.match(tables, /0\nTABLE\n2\nAPPID\n(?:5\n[^\n]+\n)?(?:330\n[^\n]+\n)?100\nAcDbSymbolTable\n70\n\d+[\s\S]*?0\nAPPID\n(?:5\n[^\n]+\n)?(?:330\n[^\n]+\n)?100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n2\nXRAY\n70\n0/, "the application XRAY is registered");
 });
 
-test("a design with no polyline is written exactly as before: no mark, no APPID table", async () => {
+test("a design with no polyline writes no polyline mark and no extended data (only standard AC1027 ACAD APPID)", async () => {
   const dxf = await exportDxf(validateProject(demonstration("no-polyline")));
-  assert.ok(!dxf.includes("APPID"), "no application table");
+  assert.ok(dxf.includes("\n2\nACAD\n"), "AC1027 registers ACAD");
   assert.ok(!lwpolylines(dxf).some(marked), "no mark");
   assert.ok(!/\n1001\n/.test(dxf), "no extended data at all");
 });

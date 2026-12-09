@@ -12,7 +12,9 @@ import {
 } from "pdf-lib";
 import { primitives, arcPath, ringsPath, type Primitive } from "./drawing.ts";
 import { applyPlotStyles, describePlotStyles } from "./plotStyles.ts";
-import { validateProject, type ArchitectProject, type Point } from "./model.ts";
+import { wallThickness, validateProject, type ArchitectProject, type Point } from "./model.ts";
+import { hiddenIds } from "./drawingLayers.ts";
+import { rooms } from "./geometry.ts";
 import { fitTextMeasured } from "./titleBlock.ts";
 import { authoredSheets } from "./authoredSheetSet.ts";
 import { assertIssueReviewCurrent, issueRegister, type IssueSetReview } from "./issueSet.ts";
@@ -22,6 +24,13 @@ import type { CalloutPlacement } from "./sheetCalloutPlacements.ts";
 import type { SheetReference } from "./sheetReferenceRules.ts";
 export const paperSize = (p: ArchitectProject): Point =>
   p.sheet.size === "A1" ? [841, 594] : [420, 297];
+export const DIMENSION_BASIS_NOTE =
+  "DIMENSION BASIS: Wall runs & overall dims to wall centreline; openings (width x height @ offset) to frame/opening.";
+
+function approxTextHalfBox(text: string, size: number): [number, number] {
+  return [Math.max(size, text.length * size * 0.31), size * 0.72];
+}
+
 export function drawingBounds(items: Primitive[]) {
   const pts = items.flatMap(
     (i) =>
@@ -30,6 +39,15 @@ export function drawingBounds(items: Primitive[]) {
       (i.center
         ? [
             i.center,
+            ...(i.kind === "text" && i.text
+              ? (() => {
+                  const [hw, hh] = approxTextHalfBox(i.text, i.size ?? 130);
+                  return [
+                    [i.center[0] - hw, i.center[1] - hh] as Point,
+                    [i.center[0] + hw, i.center[1] + hh] as Point,
+                  ];
+                })()
+              : []),
             ...(i.radius
               ? ([
                   [i.center[0] - i.radius, i.center[1] - i.radius],
@@ -45,6 +63,280 @@ export function drawingBounds(items: Primitive[]) {
         max: [Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))] as Point,
       }
     : { min: [0, 0] as Point, max: [9000, 6000] as Point };
+}
+
+/**
+ * Automated plan dimensions & opening chains (Finding #94):
+ * - Emits per-wall dimension chains and opening position + size callouts with >= 10 pt wall clearance.
+ * - Emits overall building width and depth on outer tiers.
+ * - Emits an explicit measurement-basis note inside `drawingBounds`.
+ * Uses `role: "dimension"` (`stroke: "#414952"`) and `role: "text"` (`fill: "#26343d"`) before plot styles
+ * so on-screen preview and exported PDF render identically through `viewportBox`.
+ */
+export function planDimensionPrimitives(p: ArchitectProject, levelId: string, scale: number): Primitive[] {
+  const hidden = hiddenIds(p);
+  const walls = p.walls.filter(
+    (w) => w.levelId === levelId && w.lifecycle?.status !== "demolished" && !hidden.has(w.id),
+  );
+  if (walls.length === 0) return [];
+
+  const safeScale = Number.isFinite(scale) && scale > 0 ? scale : 100;
+  const ptModel = (pt: number) => pt * (25.4 / 72) * safeScale;
+  const out: Primitive[] = [];
+  const labelBoxes: { cx: number; cy: number; hw: number; hh: number }[] = [];
+  const textSize = Math.max(115, Math.round(ptModel(3.4)));
+  const noteSize = Math.max(110, Math.round(ptModel(3.0)));
+  const tickHalf = ptModel(2.1);
+
+  const dimLine = (a: Point, b: Point, id: string, width = 7) =>
+    out.push({ kind: "line", points: [a, b], id, width, stroke: "#414952", role: "dimension" });
+
+  const seedBox = (at: Point, text: string, size: number) => {
+    const [hw, hh] = approxTextHalfBox(text, size);
+    labelBoxes.push({ cx: at[0], cy: at[1], hw, hh });
+  };
+
+  for (const room of rooms(p, levelId)) {
+    seedBox(room.point, room.name, 190);
+  }
+  for (const o of p.openings) {
+    const w = walls.find((wall) => wall.id === o.wallId);
+    if (!w || o.lifecycle?.status === "demolished" || hidden.has(o.id)) continue;
+    const len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1;
+    const dx = (w.b[0] - w.a[0]) / len;
+    const dy = (w.b[1] - w.a[1]) / len;
+    const t = wallThickness(w) / 2;
+    const at: Point = [w.a[0] + dx * o.offset - dy * (t + 210), w.a[1] + dy * o.offset + dx * (t + 210)];
+    seedBox(at, o.tag, 130);
+  }
+
+  const placeLabel = (base: Point, value: string, size: number, stepDir: Point, id: string) => {
+    const [hw, hh] = approxTextHalfBox(value, size);
+    let at: Point = [base[0], base[1]];
+    const step = Math.max(size * 1.45, ptModel(5.5));
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const collides = labelBoxes.some(
+        (box) =>
+          Math.abs(box.cx - at[0]) < box.hw + hw + ptModel(1.5) &&
+          Math.abs(box.cy - at[1]) < box.hh + hh + ptModel(1.0),
+      );
+      if (!collides) break;
+      at = [base[0] + stepDir[0] * step * (attempt + 1), base[1] + stepDir[1] * step * (attempt + 1)];
+    }
+    labelBoxes.push({ cx: at[0], cy: at[1], hw, hh });
+    out.push({ kind: "text", center: at, text: value, size, id, fill: "#26343d", role: "text" });
+    return at;
+  };
+
+  let outerMinX = Number.POSITIVE_INFINITY;
+  let outerMaxX = Number.NEGATIVE_INFINITY;
+  let outerMinY = Number.POSITIVE_INFINITY;
+  let outerMaxY = Number.NEGATIVE_INFINITY;
+  let centreMinX = Number.POSITIVE_INFINITY;
+  let centreMaxX = Number.NEGATIVE_INFINITY;
+  let centreMinY = Number.POSITIVE_INFINITY;
+  let centreMaxY = Number.NEGATIVE_INFINITY;
+  let sumX = 0;
+  let sumY = 0;
+
+  for (const w of walls) {
+    const dx = w.b[0] - w.a[0];
+    const dy = w.b[1] - w.a[1];
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len;
+    const ny = dx / len;
+    const ht = wallThickness(w) / 2;
+    for (const end of [w.a, w.b]) {
+      centreMinX = Math.min(centreMinX, end[0]);
+      centreMaxX = Math.max(centreMaxX, end[0]);
+      centreMinY = Math.min(centreMinY, end[1]);
+      centreMaxY = Math.max(centreMaxY, end[1]);
+      for (const s of [-1, 1]) {
+        const px = end[0] + nx * ht * s;
+        const py = end[1] + ny * ht * s;
+        outerMinX = Math.min(outerMinX, px);
+        outerMaxX = Math.max(outerMaxX, px);
+        outerMinY = Math.min(outerMinY, py);
+        outerMaxY = Math.max(outerMaxY, py);
+      }
+    }
+    sumX += (w.a[0] + w.b[0]) / 2;
+    sumY += (w.a[1] + w.b[1]) / 2;
+  }
+
+  const centroidX = sumX / walls.length;
+  const centroidY = sumY / walls.length;
+  let furthestNorth = outerMinY;
+  let furthestSouth = outerMaxY;
+  let furthestWest = outerMinX;
+
+  const trackExt = (pt: Point) => {
+    furthestNorth = Math.min(furthestNorth, pt[1]);
+    furthestSouth = Math.max(furthestSouth, pt[1]);
+    furthestWest = Math.min(furthestWest, pt[0]);
+  };
+
+  for (const d of p.dimensions ?? []) {
+    const w = walls.find((wall) => wall.id === d.wallId);
+    if (!w) continue;
+    const len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1;
+    const nx = -(w.b[1] - w.a[1]) / len;
+    const ny = (w.b[0] - w.a[0]) / len;
+    trackExt([w.a[0] + nx * d.offset, w.a[1] + ny * d.offset]);
+    trackExt([w.b[0] + nx * d.offset, w.b[1] + ny * d.offset]);
+  }
+  for (const d of (p.freeDimensions ?? []).filter((entry) => entry.levelId === levelId)) {
+    const len = Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]) || 1;
+    const nx = -(d.b[1] - d.a[1]) / len;
+    const ny = (d.b[0] - d.a[0]) / len;
+    trackExt([d.a[0] + nx * d.offset, d.a[1] + ny * d.offset]);
+    trackExt([d.b[0] + nx * d.offset, d.b[1] + ny * d.offset]);
+  }
+
+  const minWallClearance = ptModel(12);
+  for (const w of walls) {
+    const dx = w.b[0] - w.a[0];
+    const dy = w.b[1] - w.a[1];
+    const len = Math.hypot(dx, dy);
+    if (len < 100) continue;
+    const dir: Point = [dx / len, dy / len];
+    const rawN: Point = [-dir[1], dir[0]];
+    const midX = (w.a[0] + w.b[0]) / 2;
+    const midY = (w.a[1] + w.b[1]) / 2;
+    const outDot = (midX - centroidX) * rawN[0] + (midY - centroidY) * rawN[1];
+    const n: Point = outDot >= -1e-6 ? rawN : [-rawN[0], -rawN[1]];
+    const nSignVsRaw = outDot >= -1e-6 ? 1 : -1;
+    const halfT = wallThickness(w) / 2;
+    let offsetDist = halfT + minWallClearance;
+    for (const d of (p.dimensions ?? []).filter((entry) => entry.wallId === w.id)) {
+      if ((d.offset >= 0 ? 1 : -1) === nSignVsRaw && Math.abs(Math.abs(d.offset) - offsetDist) < ptModel(11)) {
+        offsetDist = Math.max(offsetDist, Math.abs(d.offset) + ptModel(11));
+      }
+    }
+
+    const wallOpenings = p.openings
+      .filter((o) => o.wallId === w.id && o.lifecycle?.status !== "demolished" && !hidden.has(o.id))
+      .sort((a, b) => a.offset - b.offset);
+
+    const breaks: number[] = [0];
+    for (const o of wallOpenings) {
+      const oStart = Math.max(0, Math.min(len, o.offset - o.width / 2));
+      const oEnd = Math.max(0, Math.min(len, o.offset + o.width / 2));
+      if (oStart - breaks[breaks.length - 1]! > 5) breaks.push(oStart);
+      if (oEnd - breaks[breaks.length - 1]! > 5) breaks.push(oEnd);
+    }
+    if (len - breaks[breaks.length - 1]! > 5) breaks.push(len);
+
+    const chainA: Point = [w.a[0] + n[0] * offsetDist, w.a[1] + n[1] * offsetDist];
+    const chainB: Point = [w.b[0] + n[0] * offsetDist, w.b[1] + n[1] * offsetDist];
+    trackExt(chainA);
+    trackExt(chainB);
+    dimLine(chainA, chainB, `auto-chain-${w.id}`, 7);
+
+    const tickVec: Point = [(dir[0] - n[0]) * tickHalf, (dir[1] - n[1]) * tickHalf];
+    for (const s of breaks) {
+      const extFrom: Point = [
+        w.a[0] + dir[0] * s + n[0] * (halfT + ptModel(2.5)),
+        w.a[1] + dir[1] * s + n[1] * (halfT + ptModel(2.5)),
+      ];
+      const extTo: Point = [
+        w.a[0] + dir[0] * s + n[0] * (offsetDist + ptModel(2.5)),
+        w.a[1] + dir[1] * s + n[1] * (offsetDist + ptModel(2.5)),
+      ];
+      const onChain: Point = [w.a[0] + dir[0] * s + n[0] * offsetDist, w.a[1] + dir[1] * s + n[1] * offsetDist];
+      trackExt(extTo);
+      dimLine(extFrom, extTo, `auto-chain-${w.id}-ext-${Math.round(s)}`, 6);
+      dimLine(
+        [onChain[0] - tickVec[0], onChain[1] - tickVec[1]],
+        [onChain[0] + tickVec[0], onChain[1] + tickVec[1]],
+        `auto-chain-${w.id}-tick-${Math.round(s)}`,
+        12,
+      );
+    }
+
+    const matchedOpenings = new Set<string>();
+    for (let i = 0; i + 1 < breaks.length; i++) {
+      const s0 = breaks[i]!;
+      const s1 = breaks[i + 1]!;
+      const span = Math.round(s1 - s0);
+      if (span < 20) continue;
+      const midS = (s0 + s1) / 2;
+      const opening = wallOpenings.find(
+        (o) => !matchedOpenings.has(o.id) && Math.abs(o.offset - midS) <= 30 && Math.abs(o.width - span) <= 30,
+      );
+      if (opening) matchedOpenings.add(opening.id);
+      const labelText = opening
+        ? `${opening.tag} ${Math.round(opening.width)}x${Math.round(opening.height)} @ ${Math.round(opening.offset)}`
+        : `${span.toLocaleString("en-US")}`;
+      const labelBase: Point = [
+        w.a[0] + dir[0] * midS + n[0] * (offsetDist + ptModel(4.5)),
+        w.a[1] + dir[1] * midS + n[1] * (offsetDist + ptModel(4.5)),
+      ];
+      const placed = placeLabel(labelBase, labelText, textSize, n, `auto-chain-${w.id}-lbl-${i}`);
+      trackExt(placed);
+    }
+    for (const opening of wallOpenings) {
+      if (matchedOpenings.has(opening.id)) continue;
+      const labelText = `${opening.tag} ${Math.round(opening.width)}x${Math.round(opening.height)} @ ${Math.round(opening.offset)}`;
+      const labelBase: Point = [
+        w.a[0] + dir[0] * opening.offset + n[0] * (offsetDist + ptModel(10)),
+        w.a[1] + dir[1] * opening.offset + n[1] * (offsetDist + ptModel(10)),
+      ];
+      const placed = placeLabel(labelBase, labelText, textSize, n, `auto-opening-${opening.id}`);
+      trackExt(placed);
+    }
+  }
+
+  const overallW = Math.round(centreMaxX - centreMinX);
+  const overallD = Math.round(centreMaxY - centreMinY);
+  if (overallW >= 100) {
+    const topY = Math.min(outerMinY - ptModel(24), furthestNorth - ptModel(14));
+    const a: Point = [centreMinX, topY];
+    const b: Point = [centreMaxX, topY];
+    dimLine([centreMinX, outerMinY - ptModel(3)], [centreMinX, topY - ptModel(3)], "auto-overall-w-ext-a", 6);
+    dimLine([centreMaxX, outerMinY - ptModel(3)], [centreMaxX, topY - ptModel(3)], "auto-overall-w-ext-b", 6);
+    dimLine(a, b, "auto-overall-w-line", 7);
+    for (const at of [a, b]) {
+      dimLine([at[0] - tickHalf, at[1] + tickHalf], [at[0] + tickHalf, at[1] - tickHalf], "auto-overall-w-tick", 12);
+    }
+    placeLabel(
+      [(centreMinX + centreMaxX) / 2, topY - ptModel(5)],
+      `OVERALL W ${overallW.toLocaleString("en-US")} mm`,
+      textSize,
+      [0, -1],
+      "auto-overall-w-label",
+    );
+  }
+  if (overallD >= 100) {
+    const leftX = Math.min(outerMinX - ptModel(24), furthestWest - ptModel(14));
+    const a: Point = [leftX, centreMinY];
+    const b: Point = [leftX, centreMaxY];
+    dimLine([outerMinX - ptModel(3), centreMinY], [leftX - ptModel(3), centreMinY], "auto-overall-d-ext-a", 6);
+    dimLine([outerMinX - ptModel(3), centreMaxY], [leftX - ptModel(3), centreMaxY], "auto-overall-d-ext-b", 6);
+    dimLine(a, b, "auto-overall-d-line", 7);
+    for (const at of [a, b]) {
+      dimLine([at[0] - tickHalf, at[1] + tickHalf], [at[0] + tickHalf, at[1] - tickHalf], "auto-overall-d-tick", 12);
+    }
+    const labelText = `OVERALL D ${overallD.toLocaleString("en-US")} mm`;
+    const [hw] = approxTextHalfBox(labelText, textSize);
+    placeLabel(
+      [leftX - hw - ptModel(4), (centreMinY + centreMaxY) / 2],
+      labelText,
+      textSize,
+      [-1, 0],
+      "auto-overall-d-label",
+    );
+  }
+
+  const noteY = Math.max(outerMaxY + ptModel(22), furthestSouth + ptModel(12));
+  placeLabel(
+    [(outerMinX + outerMaxX) / 2, noteY],
+    DIMENSION_BASIS_NOTE,
+    noteSize,
+    [0, 1],
+    "auto-dim-basis-note",
+  );
+  return out;
 }
 export function sheetViewports(p: ArchitectProject) {
   const [w, h] = paperSize(p);
@@ -66,28 +358,34 @@ export function sheetViewports(p: ArchitectProject) {
 export function viewportBox(p: ArchitectProject, v: ReturnType<typeof sheetViewports>[number]) {
   // C-13: the declared plot styles are applied here, once, so the paper preview and the PDF draw from the same marks.
   // C-12 (b): a note is sized at this viewport's scale, so its letters are as tall on paper as it says.
-  const items = applyPlotStyles(primitives(p, v.levelId, v.view, Number(v.scale)), p.plotStyles, Number(v.scale)),
+  const scale = Number(v.scale),
+    base = primitives(p, v.levelId, v.view, scale),
+    withPlanDims = v.view === "plan" ? [...base, ...planDimensionPrimitives(p, v.levelId, scale)] : base,
+    items = applyPlotStyles(withPlanDims, p.plotStyles, scale),
     b = drawingBounds(items),
-    width = v.width * Number(v.scale),
-    height = (v.height - 8) * Number(v.scale);
+    width = v.width * scale,
+    height = (v.height - 8) * scale;
   return {
     items,
     box: [(b.min[0] + b.max[0] - width) / 2, (b.min[1] + b.max[1] - height) / 2, width, height],
   };
 }
-const colour = (hex = "#333333") => {
-  const h = hex.replace("#", "");
+const optionalColour = (hex?: string) => {
+  if (!hex || hex === "none" || hex === "transparent") return undefined;
+  const h = hex.replace("#", "").trim();
+  if (!/^[0-9a-f]{6}$/i.test(h)) return undefined;
   return rgb(
     parseInt(h.slice(0, 2), 16) / 255,
     parseInt(h.slice(2, 4), 16) / 255,
     parseInt(h.slice(4, 6), 16) / 255,
   );
 };
+const colour = (hex = "#333333") => optionalColour(hex) ?? rgb(0.2, 0.2, 0.2);
 /** D-12: draw one callout (a bubble, its divider and its text) where the glyph puts it. Sizes are millimetres; `mm` converts them to points. */
 function drawCallout(page: PDFPage, kit: TextKit, glyph: CalloutGlyph, paperHeight: number, mm: number) {
   const ink = rgb(0.16, 0.19, 0.21), warning = rgb(0.65, 0.12, 0.12), { circle, divider } = glyph;
   const stroke = circle.dashed ? warning : ink;
-  page.drawCircle({ x: circle.cx * mm, y: (paperHeight - circle.cy) * mm, size: circle.r * mm, color: colour(circle.fill), borderColor: stroke, borderWidth: 0.7, borderDashArray: circle.dashed ? [2, 2] : undefined });
+  page.drawCircle({ x: circle.cx * mm, y: (paperHeight - circle.cy) * mm, size: circle.r * mm, color: optionalColour(circle.fill), borderColor: stroke, borderWidth: 0.7, borderDashArray: circle.dashed ? [2, 2] : undefined });
   page.drawLine({ start: { x: divider.x1 * mm, y: (paperHeight - divider.y1) * mm }, end: { x: divider.x2 * mm, y: (paperHeight - divider.y2) * mm }, thickness: 0.5, color: stroke });
   for (const t of glyph.texts) {
     const size = t.size * mm, value = kit.printable(t.text);
@@ -171,7 +469,7 @@ export async function exportDrawingPdf(project: ArchitectProject, options: Sheet
           size: item.radius! * s,
           borderColor: stroke,
           borderWidth: thickness,
-          color: item.fill ? colour(item.fill) : undefined,
+          color: optionalColour(item.fill),
         });
       } else
         page.drawSvgPath(item.kind === "arc" ? arcPath(item) : ringsPath(item.rings!), {
@@ -180,48 +478,8 @@ export async function exportDrawingPdf(project: ArchitectProject, options: Sheet
           scale: s,
           borderColor: stroke,
           borderWidth: thickness / s,
-          color: item.fill ? colour(item.fill) : undefined,
+          color: optionalColour(item.fill),
         });
-    }
-    // Finding #77: draw overall width and depth dimension strings on plan viewports when walls exist and no custom dimension annotations were authored.
-    if (v.view === "plan") {
-      const levelWalls = p.walls.filter((wall) => wall.levelId === v.levelId && wall.lifecycle?.status !== "demolished");
-      const levelWallIds = new Set(levelWalls.map((wall) => wall.id));
-      const hasCustomDims =
-        (p.dimensions ?? []).some((d) => levelWallIds.has(d.wallId)) ||
-        (p.freeDimensions ?? []).some((d) => d.levelId === v.levelId);
-      if (levelWalls.length >= 2 && !hasCustomDims) {
-        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-        for (const wall of levelWalls) {
-          minX = Math.min(minX, wall.a[0], wall.b[0]);
-          maxX = Math.max(maxX, wall.a[0], wall.b[0]);
-          minY = Math.min(minY, wall.a[1], wall.b[1]);
-          maxY = Math.max(maxY, wall.a[1], wall.b[1]);
-        }
-        const spanW = Math.round(maxX - minX);
-        const spanD = Math.round(maxY - minY);
-        const dimColor = rgb(0.22, 0.27, 0.31);
-        const offsetPt = 10;
-        const tickPt = 3.5;
-        if (spanW >= 100) {
-          const x0 = ox + minX * s, x1 = ox + maxX * s, yTop = oy - minY * s + offsetPt;
-          page.drawLine({ start: { x: x0, y: yTop }, end: { x: x1, y: yTop }, thickness: 0.45, color: dimColor });
-          page.drawLine({ start: { x: x0, y: yTop - tickPt }, end: { x: x0, y: yTop + tickPt }, thickness: 0.45, color: dimColor });
-          page.drawLine({ start: { x: x1, y: yTop - tickPt }, end: { x: x1, y: yTop + tickPt }, thickness: 0.45, color: dimColor });
-          const labelW = `${spanW.toLocaleString("en-US")} mm`;
-          const lw = kit.width(labelW, 6.5);
-          kit.draw(page, labelW, { x: (x0 + x1) / 2 - lw / 2, y: yTop + 3, size: 6.5, color: dimColor });
-        }
-        if (spanD >= 100) {
-          const y0 = oy - minY * s, y1 = oy - maxY * s, xLeft = ox + minX * s - offsetPt;
-          page.drawLine({ start: { x: xLeft, y: y0 }, end: { x: xLeft, y: y1 }, thickness: 0.45, color: dimColor });
-          page.drawLine({ start: { x: xLeft - tickPt, y: y0 }, end: { x: xLeft + tickPt, y: y0 }, thickness: 0.45, color: dimColor });
-          page.drawLine({ start: { x: xLeft - tickPt, y: y1 }, end: { x: xLeft + tickPt, y: y1 }, thickness: 0.45, color: dimColor });
-          const labelD = `${spanD.toLocaleString("en-US")} mm`;
-          const ld = kit.width(labelD, 6.5);
-          kit.draw(page, labelD, { x: Math.max(v.x * mm + 2, xLeft - ld - 3), y: (y0 + y1) / 2 - 2, size: 6.5, color: dimColor });
-        }
-      }
     }
     page.pushOperators(popGraphicsState());
     text(

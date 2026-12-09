@@ -38,13 +38,19 @@
 .workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar,
 .workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar button { height: calc(var(--workspace-bottom-bar-height) - 1px); min-height: calc(var(--workspace-bottom-bar-height) - 1px); }
 @media (max-width: 1100px) { .workbench .studio-brand > span:last-child { display: none; } }
-@media (max-width: 700px) { .workflow-nav, .workflow-context { overflow-x: auto; padding-inline: 8px; } .workflow-nav button { padding-inline: 12px; } .project-identity button { max-width: 160px; } }
 
 .workflow-nav { display: grid; grid-template-columns: minmax(80px, 1fr) auto minmax(80px, 1fr); min-height: 44px; gap: 0; }
 .workflow-main-tabs { grid-column: 2; display: flex; align-items: center; gap: 8px; }
 .workflow-main-tabs button { font-size: 16px; line-height: 24px; min-height: 44px; padding: 10px 20px; }
 .workflow-main-tabs button[aria-current] { box-shadow: inset 0 -3px var(--color-ink); background: color-mix(in srgb, var(--color-selected) 65%, var(--color-header)); }
 .workflow-nav .workflow-checks { grid-column: 3; justify-self: end; margin-left: 0; min-width: 44px; min-height: 44px; }
+@media (max-width: 700px) {
+  .workflow-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px; height: auto; overflow-x: visible; padding: 4px 8px; }
+  .workflow-main-tabs { flex-wrap: wrap; gap: 4px; min-width: 0; }
+  .workflow-main-tabs button { font-size: 14px; padding: 8px 10px; min-height: 44px; }
+  .workflow-context { overflow-x: auto; padding-inline: 8px; }
+  .project-identity button { max-width: 160px; }
+}
 .workflow-context { min-height: 44px; }
 .workflow-context button { box-sizing: border-box; min-width: 44px; min-height: 44px; }
 .studio-header .pill,
@@ -72,4 +78,238 @@
   .workflow-nav button[aria-current]::after,
   .workflow-context button[aria-current]::after,
   .settings-actions .pill[aria-pressed="true"]::after { content: ""; position: absolute; inset: 0; border: 2px solid Highlight; border-radius: inherit; pointer-events: none; box-sizing: border-box; }
+}
+
+/* M6 / R4: Browser-folder multi-project tabs, + button, industry/trade selector pill, and red Help? guided tour button */
+.project-tabs-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 0;
+  max-width: min(520px, 46vw);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  padding-top: 2px;
+}
+
+.project-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-width: 44px;
+  max-width: 196px;
+  min-height: 40px;
+  padding: 4px 6px 4px 12px;
+  border: 1px solid var(--color-line);
+  border-bottom-color: transparent;
+  border-radius: 8px 8px 0 0;
+  background: color-mix(in srgb, var(--color-paper) 72%, var(--color-bg));
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.project-tab:hover {
+  background: var(--color-selected);
+  color: var(--color-ink);
+}
+
+.project-tab.is-active {
+  background: var(--color-card);
+  color: var(--color-ink);
+  border-color: var(--color-heading-line);
+  box-shadow: inset 0 2px 0 var(--color-action, #075985);
+}
+
+.project-tab-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.project-tab-label {
+  min-width: 0;
+  max-width: 128px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.project-tab.is-active .project-tab-label[data-untitled="true"] {
+  font-style: italic;
+  font-weight: 500;
+}
+
+.project-tab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.project-tab-close:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  color: var(--color-ink);
+}
+
+.project-tab-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px dashed var(--color-heading-line);
+  border-radius: 8px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.project-tab-add:hover:not(:disabled) {
+  background: var(--color-selected);
+  border-style: solid;
+}
+
+.trade-selector-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--color-heading-line);
+  border-radius: var(--radius-pill, 6px);
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.trade-selector-select {
+  min-height: 36px;
+  max-width: 180px;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tour-help-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #991b1b;
+  border-radius: 999px;
+  background: #b91c1c;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(185, 28, 28, 0.25);
+}
+
+.tour-help-button:hover {
+  background: #991b1b;
+}
+
+.workflow-nav button.is-trade-dimmed,
+.workflow-context button.is-trade-dimmed {
+  opacity: 0.58;
+}
+
+.workflow-trade-toggle {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 10px;
+  border: 1px dashed var(--line-strong, #cbd5e1);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted, #475569);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.workflow-trade-toggle:hover {
+  color: var(--ink, #0f172a);
+  border-color: var(--accent, #2563eb);
+}
+
+@media (max-width: 1200px) {
+  .workbench .studio-header {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .project-tabs-bar {
+    max-width: 100%;
+    flex: 1 1 260px;
+  }
+}
+
+@media (max-width: 940px) {
+  .project-tabs-bar {
+    max-width: 100%;
+    flex: 1 1 220px;
+  }
+  .trade-selector-select {
+    max-width: 132px;
+  }
+}
+
+@media (max-width: 640px) {
+  .project-tabs-bar {
+    order: 4;
+    flex: 1 0 100%;
+    max-width: 100%;
+  }
+  .workbench .studio-header-actions {
+    flex-wrap: wrap;
+    max-width: 100%;
+    gap: 6px;
+  }
+  .trade-selector-select {
+    max-width: 112px;
+  }
 }

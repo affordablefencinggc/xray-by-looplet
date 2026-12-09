@@ -5,7 +5,7 @@ import { parseSourceBuilding, sourceBytesMatch, buildingPartOnFloor } from "./so
 
 const raw = JSON.parse(await readFile(new URL("../../public/models/crown-wharf/source-building.json", import.meta.url), "utf8"));
 const scene = parseSourceBuilding(raw);
-test("Crown Wharf model binds the original 36-page PDF and documented elevation range", async () => {
+test("Illustrative 28F Tower Demo model binds the original 36-page PDF and documented elevation range", async () => {
   const bytes = new Uint8Array(await readFile(new URL("../../public/models/crown-wharf/source.pdf", import.meta.url)));
   assert.equal(await sourceBytesMatch(scene, bytes, scene.source.sha256), true);
   assert.equal(scene.source.pageCount, 36);

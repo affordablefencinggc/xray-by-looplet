@@ -1,5 +1,5 @@
 import { EMPTY_MODEL_VISIBILITY, normaliseModelVisibility, type ModelVisibility } from "./modelVisibility.ts";
-import { createModelSection, normaliseModelSection, type ModelSection } from "./modelSection.ts";
+import { createModelSection, normaliseModelSection, type ModelSection } from "./modelSectionData.ts";
 import { parseBuildingAppearance, type BuildingAppearance } from "./buildingAppearance.ts";
 // B-12: a record is refused over a record another window stored after this window read it (see singleRecordGuard.ts).
 import { CAMERA_NEWER_COPY, writeUnlessChangedElsewhere } from "./singleRecordGuard.ts";

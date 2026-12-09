@@ -57,7 +57,7 @@ test("createBlueprintSheet procedurally draws blueprint borders, title block and
   } as unknown as HTMLCanvasElement;
 
   const metadata: BlueprintSheetMetadata = {
-    projectTitle: "Crown Wharf 32-Level Tower",
+    projectTitle: "Illustrative 28F Tower Demo",
     phaseLabel: "Phase 2: Ascending Wireframe Tracing",
     storeyLabel: "Level 18 (+63.2m)",
     elevationMetres: 63.2,
@@ -76,5 +76,5 @@ test("createBlueprintSheet procedurally draws blueprint borders, title block and
   assert.ok(fillTextCalls >= 10);
 
   // Test download callback
-  assert.doesNotThrow(() => result.download("crown-wharf-test.png"));
+  assert.doesNotThrow(() => result.download("illustrative-tower-test.png"));
 });

@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Download, Plus } from "lucide-react";
 import { MATERIAL_UNITS, materialErrorMessage, materialLineSchema, materialLineTotals, materialRegisterCsv, materialRegisterTable, materialRegisterTotals, newMaterialLine, saveMaterialLine, type MaterialLine } from "./construction/materialRegister";
 import type { SourceTakeoff } from "./construction/altitudeTakeoff";
-import { tableXlsx, XLSX_MIME } from "./tabularXlsx.ts";
 
 const display = (n: number | null, unit = "") => n === null ? "Unknown" : `${n > 0 && n < .001 ? n.toPrecision(3) : n.toLocaleString(undefined, { maximumFractionDigits: 3 })}${unit}`;
 export function MaterialRegisterPanel({ inventory, blocked, onSave, onEditingChange }: {
@@ -16,7 +15,8 @@ export function MaterialRegisterPanel({ inventory, blocked, onSave, onEditingCha
     const url = URL.createObjectURL(new Blob([materialRegisterCsv(inventory.materials, inventory)], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a"); link.href = url; link.download = "altitude-material-register.csv"; link.click(); URL.revokeObjectURL(url);
   }
-  function exportXlsx() {
+  async function exportXlsx() {
+    const { tableXlsx, XLSX_MIME } = await import("./tabularXlsx.ts");
     const bytes = tableXlsx([{ name: "Material register", table: materialRegisterTable(inventory.materials, inventory) }]);
     const url = URL.createObjectURL(new Blob([new Uint8Array(bytes).buffer], { type: XLSX_MIME }));
     const link = document.createElement("a"); link.href = url; link.download = "altitude-material-register.xlsx"; link.click(); URL.revokeObjectURL(url);
@@ -32,7 +32,7 @@ export function MaterialRegisterPanel({ inventory, blocked, onSave, onEditingCha
     <div className="takeoff-heading"><div><h2>Materials & storage</h2><p>Actual stock lines from schedules, orders or suppliers. Inferred door allowances are not added to this list.</p></div>
       <div className="takeoff-actions"><button className="pill" disabled={blocked || editing !== null} onClick={() => { edit(newMaterialLine(crypto.randomUUID())); setStatus(""); }}><Plus size={15} /> Add material</button>
         <button className="pill" disabled={blocked || inventory.materials.length === 0 || editing !== null} onClick={exportCsv}><Download size={15} /> Export materials CSV</button>
-        <button className="pill" disabled={blocked || inventory.materials.length === 0 || editing !== null} onClick={exportXlsx}><Download size={15} /> Export materials XLSX</button></div></div>
+        <button className="pill" disabled={blocked || inventory.materials.length === 0 || editing !== null} onClick={() => void exportXlsx()}><Download size={15} /> Export materials XLSX</button></div></div>
     <div className="takeoff-summary">
       <div><span>Stock lines</span><strong>{totals.lineCount}</strong><small>Each stock code is counted once</small></div>
       <div><span>{totals.volumeComplete ? "Listed stock volume" : "Known stock volume"}</span><strong>{display(totals.knownVolumeM3, " m³")}</strong><small>{totals.volumeCoverage} / {totals.lineCount} lines have calculable volume</small></div>

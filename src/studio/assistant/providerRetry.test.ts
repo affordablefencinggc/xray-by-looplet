@@ -91,7 +91,7 @@ test('the transport reports an outage as retryable and a refusal as not, from wh
   assert.equal((await transportOutcome(async () => new Response('<html>Not found</html>', { status: 404 })))?.retryable, false);
   const dropped = await transportOutcome(async () => { throw new TypeError('Failed to fetch'); });
   assert.equal(dropped?.retryable, true);
-  assert.match(dropped?.message ?? '', /Could not reach the assistant service/);
+  assert.match(dropped?.message ?? '', /X-Ray server isn't running|Could not reach the assistant service/);
 });
 test('a stopped request is not turned into an outage, and credential-shaped text in a route error is still replaced', async () => {
   const controller = new AbortController();

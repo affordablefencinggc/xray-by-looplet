@@ -11,7 +11,7 @@
   font-size: 12px;
   min-width: 0;
 }
-.architect-workspace button,
+.architect-workspace button:not(.top-row-expand):not(.top-row-toggle),
 .arch-file-button {
   display: inline-flex;
   align-items: center;
@@ -27,20 +27,20 @@
   cursor: pointer;
   white-space: nowrap;
 }
-.architect-workspace button:nth-child(even) {
+.architect-workspace button:not(.top-row-expand):not(.top-row-toggle):nth-child(even) {
   background: linear-gradient(#e3e7e4, #d5dcda);
 }
-.architect-workspace button:hover,
+.architect-workspace button:not(.top-row-expand):not(.top-row-toggle):hover,
 .arch-file-button:hover {
   border-color: #657e79;
   background: #dbe5df;
 }
-.architect-workspace button[aria-pressed="true"] {
+.architect-workspace button:not(.top-row-expand):not(.top-row-toggle)[aria-pressed="true"] {
   background: #4f6964;
   color: white;
   border-color: #4f6964;
 }
-.architect-workspace button:disabled {
+.architect-workspace button:not(.top-row-expand):not(.top-row-toggle):disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -131,6 +131,16 @@
   font-size: 11px;
   font-weight: 700;
   margin-inline: 5px;
+  white-space: nowrap;
+}
+.arch-active-wall-preset {
+  color: #26343d;
+  background: #e5ece7;
+  border: 1px solid #b9c8bf;
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 600;
   white-space: nowrap;
 }
 .arch-precision {
@@ -687,7 +697,7 @@
     gap: 4px;
     padding: 8px;
   }
-  .architect-workspace button {
+  .architect-workspace button:not(.top-row-expand):not(.top-row-toggle) {
     font-size: 10px;
     padding: 5px 8px;
   }

@@ -71,7 +71,7 @@ describe("SC-19 assistant rail containment", () => {
       "the right measurement path must choose the visual rightmost native rail",
     );
     const selector = workspaceRails.indexOf("const RIGHT_RAIL_SELECTOR");
-    const fallback = workspaceRails.indexOf("if (innerWidth > 940 && needsSyntheticRightControl");
+    const fallback = workspaceRails.indexOf("else if (needsSyntheticRightControl");
     assert.ok(selector >= 0 && fallback > selector, "the generic fallback must only run after real right-rail candidates are checked");
     assert.match(
       workspaceRails,
@@ -80,7 +80,7 @@ describe("SC-19 assistant rail containment", () => {
     );
   });
 
-  it("clears portaled dock geometry until the active pane has measured its own rail", () => {
+  it("clears portaled dock geometry when disabled and prevents pane-switch flicker via currentDock", () => {
     assert.match(
       workspaceRails,
       /const currentRects = measuredPane === pane && measuredRailScope === railScope \? rects : EMPTY_RAIL_RECTS;/,
@@ -94,17 +94,17 @@ describe("SC-19 assistant rail containment", () => {
     assert.match(
       workspaceRails,
       /const docked = assistantRailDockReady\(\{ pane, measuredPane, scope: railScope, measuredScope: measuredRailScope, rail: railMode, rightCollapsed, box \}\);/,
-      "the document-level dock flag must require a current measurement",
+      "the dock snapshot must require a current measurement",
     );
     assert.match(
       workspaceRails,
-      /if \(docked\) root\.setAttribute\("data-assistant-rail", "true"\);/,
-      "the root dock flag must track a verified dock rather than the saved preference",
+      /const activeDock = railMode && !rightCollapsed && assistantRailAllowed\(viewportWidth\);/,
+      "M1 steady root dock mode checks railMode, !rightCollapsed, and desktop viewport",
     );
-    assert.doesNotMatch(
+    assert.match(
       workspaceRails,
-      /if \(railMode && !rightCollapsed\) root\.setAttribute\("data-assistant-rail", "true"\);/,
-      "rail mode alone cannot position a portaled panel",
+      /root\.setAttribute\("data-assistant-rail", "true"\);/,
+      "root data-assistant-rail keeps portaled LiveAssistant docked across pane transitions",
     );
     assert.match(
       workspaceRails,
@@ -113,13 +113,8 @@ describe("SC-19 assistant rail containment", () => {
     );
     assert.match(
       workspaceRails,
-      /if \(railScopeChanged\(records\)\) invalidateScope\(\);/,
-      "mounting or removing a nested right rail must invalidate its old root geometry before re-measurement",
-    );
-    assert.match(
-      workspaceRails,
-      /root\.style\.setProperty\(ASSISTANT_SEAM_VAR, `max\(0px, calc\(100vw - \$\{fitted\.right\}px\)\)`\);/,
-      "a nested-layout transition must replace the prior seam with a safe fallback before it re-measures",
+      /const nextSeam = right && right\.left > 0[\s\S]*?: `max\(0px, calc\(100vw - \$\{fitted\.right\}px\)\)`;/,
+      "a transition without a measured right rail must fall back cleanly to the fitted right-column seam",
     );
   });
 

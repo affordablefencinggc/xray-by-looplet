@@ -5,6 +5,9 @@ import { roofElevationAt, roofFaces, roofTrims, slabPolygonsWithVoids, stairFoot
 import { effectiveOpeningType, effectivePanelCount, isOpeningGlazed } from "./openingLibrary.ts";
 import { add, cross, distance, mul, unit, wallThickness, type ArchitectProject, type Point } from "./model.ts";
 import { designedPartFacets, registerDesignedFacets, type DesignedPartOwner } from "../designedFacets.ts";
+import { DESIGNED_SCENE_ID, DESIGNED_SCENE_TITLE } from "./designedSceneIdentity.ts";
+
+export { DESIGNED_SCENE_ID, DESIGNED_SCENE_TITLE };
 
 /**
  * Model mode: turns the authored Architectural design into a Model-viewer scene ("Designed model").
@@ -12,8 +15,6 @@ import { designedPartFacets, registerDesignedFacets, type DesignedPartOwner } fr
  * Architect3D). Nothing here is measured from a source drawing, so every part and every source reference
  * is labelled `inferred` and the source identity is a synthetic digest that can never match a catalog sha256.
  */
-export const DESIGNED_SCENE_ID = "designed";
-export const DESIGNED_SCENE_TITLE = "Designed model";
 export const DESIGNED_SOURCE_NAME = "Designed model (no source drawing)";
 export const DESIGNED_SOURCE_NOTE = "Designed in the X-Ray Architectural workspace; no source drawing.";
 const SHEET_WIDTH = 841, SHEET_HEIGHT = 594;

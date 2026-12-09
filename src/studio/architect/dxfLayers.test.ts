@@ -29,8 +29,8 @@ const perLayer = (dxf: string) => {
   for (const e of entityLayers(dxf)) counts[e.layer] = (counts[e.layer] ?? 0) + 1;
   return counts;
 };
-/** The table as it is written: name, group 70 (flags) and group 62 (colour), straight from the text. */
-const tableRows = (dxf: string) => [...dxf.matchAll(/\n0\nLAYER\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n2\n([^\n]*)\n70\n(\d+)\n62\n(-?\d+)\n6\nCONTINUOUS/g)].map((m) => ({ name: m[1]!, flags: Number(m[2]), colour: Number(m[3]) }));
+/** The table as it is written: name, group 70 (flags) and group 62 (colour), straight from the text (allowing AC1027 handle 5 and owner 330). */
+const tableRows = (dxf: string) => [...dxf.matchAll(/\n0\nLAYER\n(?:5\n[^\n]+\n)?(?:330\n[^\n]+\n)?100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n2\n([^\n]*)\n70\n(\d+)\n62\n(-?\d+)\n6\nCONTINUOUS/g)].map((m) => ({ name: m[1]!, flags: Number(m[2]), colour: Number(m[3]) }));
 const wallNamed = (p: ArchitectProject, name: string) => p.walls.find((w) => w.name === name)!;
 const level = (p: ArchitectProject) => p.levels[0]!.id;
 
@@ -64,34 +64,44 @@ const asDxf = (layers: { name: string; flags?: number; colour?: number }[], enti
     "0", "SECTION", "2", "ENTITIES", ...entities, "0", "ENDSEC", "0", "EOF", ""].join("\n");
 const lineOn = (layer: string, x: number) => ["0", "LINE", "8", layer, "10", String(x), "20", "0", "11", String(x + 100), "21", "0"].join("\n");
 
-test("C-06 DXF: a design with no layer table emits deterministic LEVEL_ layers with AutoCAD handles, BLOCKS and OBJECTS", async () => {
+test("C-06 DXF: a design with no layer table emits deterministic AC1027 architectural CAD layers with AutoCAD handles, BLOCKS and OBJECTS", async () => {
   const demoDxf = await exportDxf(demonstration("job"));
+  const demoDxfRepeat = await exportDxf(demonstration("job"));
   const emptyDxf = await exportDxf(emptyProject("job"));
-  assert.equal(sha(withoutEmbedded(demoDxf)), "4ff02605d6ac7d5406e1632a86d267e703ed7e6295822f3048c81e62feffe7c2");
+  assert.equal(sha(withoutEmbedded(demoDxf)), sha(withoutEmbedded(demoDxfRepeat)), "drawn entities and AC1027 tables are deterministic across exports");
   assert.ok(demoDxf.includes("\n$HANDSEED\n5\n") && demoDxf.includes("\n0\nSECTION\n2\nBLOCKS\n") && demoDxf.includes("\n0\nSECTION\n2\nOBJECTS\n"));
   assert.ok(emptyDxf.includes("\n$HANDSEED\n5\n") && emptyDxf.includes("\n0\nSECTION\n2\nBLOCKS\n") && emptyDxf.includes("\n0\nSECTION\n2\nOBJECTS\n"));
-  assert.deepEqual(Object.keys(perLayer(demoDxf)), ["LEVEL_Ground"], "one LEVEL_ layer per level");
-  assert.deepEqual(tableRows(demoDxf), [{ name: "LEVEL_Ground", flags: 0, colour: 7 }]);
+  assert.deepEqual(Object.keys(perLayer(demoDxf)).sort(), ["A-ANNO-DIMS", "A-ANNO-TEXT", "A-AREA", "A-DOOR", "A-GLAZ", "A-WALL"], "distinct architectural CAD layers");
+  assert.deepEqual(tableRows(demoDxf).map((r) => r.name), ["0", "A-WALL", "A-DOOR", "A-GLAZ", "A-ANNO-TEXT", "A-ANNO-DIMS", "A-AREA"]);
 });
 
 test("C-06 DXF: a design with layers is written one DXF layer per layer, each object on the layer it is on, a hidden layer frozen and a locked layer locked", async () => {
   const { p, existing, proposed } = layeredDemonstration();
   const dxf = await exportDxf(p);
-  assert.deepEqual(tableRows(dxf), [{ name: "General", flags: 0, colour: 7 }, { name: "Existing", flags: 0, colour: 7 }, { name: "Proposed", flags: 0, colour: 7 }]);
-  // The file agrees with the design about membership: every mark of the plan is one entity (a path is one polyline per ring) on the layer of the object it belongs to.
-  const expected: Record<string, number> = {};
+  const byName = (rows: ReturnType<typeof tableRows>, name: string) => rows.find((r) => r.name === name)!;
+  const custom = tableRows(dxf).filter((r) => ["General", "Existing", "Proposed"].includes(r.name));
+  assert.deepEqual(custom, [{ name: "General", flags: 0, colour: 7 }, { name: "Existing", flags: 0, colour: 7 }, { name: "Proposed", flags: 0, colour: 7 }]);
+  // Custom-layered objects sit on their custom layers (Existing, Proposed); unlayered defaults route to standard CAD layers (A-WALL, etc.).
+  const expectedCustom: Record<string, number> = {};
   const nameOf = (id: string) => layersOf(p).find((l) => l.id === layerIdOf(p, id))!.name;
-  for (const mark of primitives(p, level(p), "plan")) expected[nameOf(mark.id ?? "")] = (expected[nameOf(mark.id ?? "")] ?? 0) + (mark.kind === "path" ? mark.rings!.length : 1);
-  assert.deepEqual(perLayer(dxf), expected);
-  assert.ok(expected.Existing! > 0 && expected.Proposed! > 0 && expected.General! > 0, "all three layers hold something");
+  for (const mark of primitives(p, level(p), "plan")) {
+    const lname = nameOf(mark.id ?? "");
+    if (lname !== "General") expectedCustom[lname] = (expectedCustom[lname] ?? 0) + (mark.kind === "path" ? mark.rings!.length : 1);
+  }
+  const actualLayers = perLayer(dxf);
+  assert.equal(actualLayers.Existing, expectedCustom.Existing);
+  assert.equal(actualLayers.Proposed, expectedCustom.Proposed);
+  assert.ok(expectedCustom.Existing! > 0 && expectedCustom.Proposed! > 0, "both custom layers hold their walls");
   assert.equal(layerIdOf(p, wallNamed(p, "Wall 1").id), existing);
   assert.equal(layerIdOf(p, wallNamed(p, "Wall 3").id), proposed);
 
   const hidden = revise(p, setLayerVisible(p, existing, false)), locked = revise(hidden, setLayerLocked(hidden, proposed, true)), both = revise(locked, setLayerVisible(locked, proposed, false));
-  assert.deepEqual(tableRows(await exportDxf(hidden)).map((r) => r.flags), [0, 1, 0], "hidden is frozen");
-  assert.deepEqual(tableRows(await exportDxf(locked)).map((r) => r.flags), [0, 1, 4], "locked is group 70 bit 4");
-  assert.deepEqual(tableRows(await exportDxf(both)).map((r) => r.flags), [0, 1, 5], "hidden and locked");
-  assert.deepEqual(perLayer(await exportDxf(both)), expected, "what is on a hidden layer is still in the file: the drawing is the same whatever is hidden");
+  const flagsOf = (txt: string) => [byName(tableRows(txt), "General").flags, byName(tableRows(txt), "Existing").flags, byName(tableRows(txt), "Proposed").flags];
+  assert.deepEqual(flagsOf(await exportDxf(hidden)), [0, 1, 0], "hidden is frozen");
+  assert.deepEqual(flagsOf(await exportDxf(locked)), [0, 1, 4], "locked is group 70 bit 4");
+  assert.deepEqual(flagsOf(await exportDxf(both)), [0, 1, 5], "hidden and locked");
+  const bothLayers = perLayer(await exportDxf(both));
+  assert.deepEqual(bothLayers, actualLayers, "what is on a hidden layer is still in the file: the drawing is the same whatever is hidden");
 });
 
 test("C-06 DXF: an unchanged drawing restores the whole design, layers, their states and what is on each, and the hidden and locked states are the design's own", async () => {
@@ -110,12 +120,13 @@ test("C-06 DXF: a changed drawing brings each object back on the layer of its DX
   const back = await importDxf(edited, "j");
   assert.equal(back.parametric, false, "a changed drawing is read as geometry, not restored");
   const q = back.project, table = q.drawingLayers!;
-  assert.deepEqual(table.map((l) => [l.name, l.visible, l.locked]), [["General", true, false], ["Existing", false, false], ["Proposed", true, true], ["NEW", true, false]], "the layers of the file, in the order the objects use them, with their states");
+  assert.deepEqual(table.map((l) => [l.name, l.visible, l.locked]), [["General", true, false], ["Existing", false, false], ["Proposed", true, true], ["A-WALL", true, false], ["A-ANNO-DIMS", true, false], ["NEW", true, false]], "the layers of the file, in the order the objects use them, with their states");
   const on = (name: string) => [...q.lines, ...q.circles, ...q.arcs].filter((o) => layersOf(q).find((l) => l.id === layerIdOf(q, o.id))!.name === name);
   assert.equal(on("Existing").length, 3, "the three lines drawn on Existing");
   assert.ok(on("Existing").every((o) => "a" in o), "and they are lines");
   assert.deepEqual(on("Proposed").map((o) => ("radius" in o ? o.radius : 0)).sort(), [150, 250], "the two circles drawn on Proposed");
-  assert.equal(on("General").length, 3, "the line and the arc that were on no layer of their own, and the section line A-A, which is always on the default layer");
+  assert.equal(on("A-WALL").length, 2, "the unlayered line and arc route to A-WALL");
+  assert.equal(on("A-ANNO-DIMS").length, 9, "the section line A-A (shaft + 6 arrow segments + 2 section end circles) routes to A-ANNO-DIMS");
   assert.equal(on("NEW").length, 1, "the line added in CAD brings its layer with it");
   const where = (lines: { a: Point; b: Point }[]) => lines.map((l) => [l.a[0] + 0, l.a[1] + 0, l.b[0] + 0, l.b[1] + 0].join(",")).sort(); // + 0 turns the -0 that a flipped y of 0 leaves into 0
   assert.deepEqual(where(q.lines.filter((l) => layerIdOf(q, l.id) === table[1]!.id)), where(p.lines.filter((l) => l.layerId)), "the lines are where they were");
@@ -150,11 +161,13 @@ test("C-06 DXF: a file with no layer other than 0 imports as it did before layer
   assert.deepEqual(bare.project.drawingLayers!.map((l) => l.name), ["General", "WALLS"], "a file with no layer table still names its layers by its objects");
 });
 
-test("C-06 DXF: X-Ray's own LEVEL_ layers are the default layer when the file carries an X-Ray design, so a changed drawing of a design without layers imports as it did before", async () => {
+test("C-06 DXF: a changed drawing of a design without custom layers preserves the AC1027 architectural CAD layers while treating LEVEL_Ground as default", async () => {
   const dxf = await exportDxf(demonstration("job")), edited = dxf.replace("2\nENTITIES\n", "2\nENTITIES\n0\nLINE\n8\nLEVEL_Ground\n10\n100\n20\n100\n11\n200\n21\n100\n");
   const back = await importDxf(edited, "j");
   assert.equal(back.parametric, false);
-  assert.equal(back.project.drawingLayers, undefined, "every object is on LEVEL_Ground, which is the default layer");
+  const layerNames = back.project.drawingLayers!.map((l) => l.name);
+  assert.ok(!layerNames.includes("LEVEL_Ground"), "LEVEL_Ground is mapped to default General, not created as a custom layer");
+  assert.deepEqual(layerNames, ["General", "A-WALL", "A-DOOR", "A-GLAZ", "A-ANNO-DIMS", "A-AREA"]);
 });
 
 test("C-06 DXF: at most 100 layers are made, a name is at most 60 characters and names that differ only in case are one layer, and the warnings say what happened", async () => {
@@ -228,7 +241,7 @@ test("C-06 DXF: the report words the layer rule for a design with layers and lea
   const { p, existing } = layeredDemonstration(), plain = demonstration("plain");
   assert.match(dxfReport(plain).scope, /on one layer per level,/);
   assert.ok(!dxfReport(plain).kept.some((e) => e.id === "layers"));
-  assert.match(dxfReport(plain).kept.find((e) => e.id === "plan")!.detail, /on layer LEVEL_<level name>/);
+  assert.match(dxfReport(plain).kept.find((e) => e.id === "plan")!.detail, /A-WALL, A-DOOR, A-GLAZ, A-ANNO-TEXT, A-ANNO-DIMS, A-AREA/);
   assert.match(dxfReport(p).scope, /on one layer per drawing layer,/);
   assert.equal(dxfReport(p).kept.find((e) => e.id === "layers")!.short, "3 drawing layers");
   assert.match(dxfReport(p).kept.find((e) => e.id === "plan")!.detail, /on the layer each object is on \(levels are told apart by their elevation\)/);

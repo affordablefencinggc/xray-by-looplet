@@ -1254,12 +1254,32 @@ export type TakeoffCsvSourceReference = {
   region: { x: number; y: number; width: number; height: number };
 };
 
+export type TakeoffDrawingIdentity = {
+  name?: string | null;
+  drawingNumber?: string | null;
+  sha256?: string | null;
+};
+
+export function formatDrawingIdentityLabel(identity?: TakeoffDrawingIdentity | null): string {
+  if (!identity) return "Active drawing";
+  const parts: string[] = [];
+  const name = identity.name?.trim();
+  const drawingNumber = identity.drawingNumber?.trim();
+  const sha = identity.sha256?.trim();
+  if (name) parts.push(name);
+  if (drawingNumber) parts.push(drawingNumber);
+  if (sha) parts.push(`sha256:${sha.slice(0, 12)}`);
+  return parts.length ? parts.join(" · ") : "Active drawing";
+}
+
 export type TakeoffEvidenceCsvOptions = {
   measurements: readonly TakeoffMeasurement[];
   sourceLinks: ReadonlyMap<string, TakeoffCsvSourceReference>;
   relatedParts?: ReadonlyMap<string, { ids: readonly string[]; status: string }>;
   /** T-15: present when the project has a classification hierarchy; adds a code and a path column to every row. */
   classification?: TakeoffCsvClassification;
+  /** Verified active source drawing metadata for the Evidence CSV Drawing column. */
+  drawingIdentity?: TakeoffDrawingIdentity | null;
 };
 
 export const TAKEOFF_EVIDENCE_CSV_FILENAME = "takeoff-evidence.csv";
@@ -1280,10 +1300,7 @@ export function takeoffEvidenceTable(
   totals: TakeoffTotals,
   evidence: TakeoffEvidenceCsvOptions,
 ): Table {
-  // Keep this exported artifact independent of customer filenames and project
-  // names. A generic label retains the column's meaning without disclosing the
-  // active source identity in a downloaded file.
-  const drawingLabel = "Active drawing";
+  const drawingLabel = formatDrawingIdentityLabel(evidence.drawingIdentity);
   const rows: unknown[][] = [[
     "Record type", "Drawing", "Item", "Measurement", "Entity type", "Entity ID", "Unit", "Sheet",
     "Measurement count", "Quantity (m or m2 or ea per Unit)", "Waste percent", "Order quantity (m or m2 or ea per Unit)", "Uncounted", "Evidence status",

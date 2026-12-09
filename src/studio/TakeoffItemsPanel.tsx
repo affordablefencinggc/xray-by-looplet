@@ -7,7 +7,7 @@ import type { ModelPartAssociationDisplay } from "./TakeoffItemsView";
 import type { TakeoffMeasurement } from "./takeoffItems.ts";
 import type { SourceModelPartOption } from "./SourceModelPartsContext.tsx";
 import { tableCsv } from "./tabular.ts";
-import { tableXlsx, XLSX_MIME } from "./tabularXlsx.ts";
+import { tableXlsx, takeoffWorkbookXlsx, XLSX_MIME } from "./tabularXlsx.ts";
 import { getModelPartAssociationState, modelPartExportReferences } from "./takeoffModelPartAssociation.ts";
 import { itemAreaBases } from "./takeoffAreaBasis.ts";
 import { WORKSHEET_PLACE, classificationFor, classificationReport, classificationTree, itemClassificationState, classificationCells, orderedTree, readClassificationHierarchy, type ClassificationRead } from "./takeoffClassification.ts";
@@ -19,7 +19,7 @@ import { previewBulkAssignCounted } from "./takeoffBulkCounted.ts";
 import { groupBreakdown, groupNames, previewReclassify } from "./takeoffTrades.ts";
 import type { TakeoffCsvClassification } from "./takeoffItems.ts";
 import type { TakeoffItem } from "./domain.ts";
-import { calibrationLineageForSheet } from "./calibrationRevision.ts";
+import { calibrationLineageForSheet, sourceDrawingRevisionContext } from "./calibrationRevision.ts";
 import { EXPORT_LOGGED_EVENT, EXPORT_NOT_LOGGED_EVENT, EXPORT_NOT_LOGGED_NOTE, logExport } from "./exportLogBrowser.ts";
 import {
   resolveTakeoffSourceTarget,
@@ -225,7 +225,10 @@ export function TakeoffItemsPanel() {
   }
 
   function exportXlsx() {
-    const bytes = tableXlsx([{ name: "Takeoff summary", table: takeoffItemsTable(totals, drawingName, csvClassification(job.takeoffItems ?? [])) }]);
+    const bytes = takeoffWorkbookXlsx(totals, drawingName, {
+      classification: csvClassification(job.takeoffItems ?? []),
+      measurements,
+    });
     const blob = new Blob([new Uint8Array(bytes).buffer], { type: XLSX_MIME });
     const link = window.document.createElement("a");
     link.href = URL.createObjectURL(blob);
@@ -269,11 +272,21 @@ export function TakeoffItemsPanel() {
       currentJob.takeoffModelPartAssociations ?? [], currentMeasurements, currentModel, currentModelSource,
     );
 
+    const revisionContext = sourceDrawingRevisionContext(currentJob, currentDocument?.id ?? null);
+    const drawingIdentity = currentDocument
+      ? {
+          name: currentDocument.name,
+          drawingNumber: revisionContext.drawingNumber,
+          sha256: currentDocument.sha256 ?? null,
+        }
+      : null;
+
     return takeoffEvidenceTable(currentTotals, {
       measurements: currentMeasurements,
       sourceLinks: currentLinks,
       relatedParts,
       classification: csvClassification(currentJob.takeoffItems ?? []),
+      drawingIdentity,
     });
   }
 
