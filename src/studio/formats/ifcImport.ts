@@ -20,6 +20,10 @@ export interface IfcMeshPart {
   positions: number[];
   /** Triangle vertex indices. */
   indices: number[];
+  /** Architectural takeoff area in m² (Qto NetArea/GrossArea or plan/single-face fallback). */
+  takeoffAreaM2: number;
+  /** Linear length in metres (walls, railings, beams, gutters). */
+  lengthM: number;
   surfaceAreaM2: number;
   volumeM3: number;
   bounds: { min: [number, number, number]; max: [number, number, number] };
@@ -32,6 +36,39 @@ export interface IfcStoreySummary {
   elementCount: number;
 }
 
+export interface IfcClassQuantityRow {
+  ifcClass: string;
+  category: string;
+  count: number;
+  lengthM: number;
+  areaM2: number;
+  surfaceAreaM2: number;
+  volumeM3: number;
+}
+
+export interface IfcExcludedNonBuildingSummary {
+  total: number;
+  furnitureCount: number;
+  proxyAndOtherCount: number;
+  byType: Record<string, number>;
+}
+
+export interface IfcElementCounts {
+  levels: number;
+  walls: number;
+  doors: number;
+  windows: number;
+  slabs: number;
+  roofs: number;
+  columns: number;
+  footings: number;
+  railings: number;
+  beams: number;
+  stairs: number;
+  totalBuildingElements: number;
+  furnitureInTakeoff: 0;
+}
+
 export interface ParsedIfcModel {
   schema: string;
   projectName: string;
@@ -40,15 +77,21 @@ export interface ParsedIfcModel {
   storeys: IfcStoreySummary[];
   parts: IfcMeshPart[];
   totalTriangles: number;
+  totalTakeoffAreaM2: number;
   totalSurfaceAreaM2: number;
   totalVolumeM3: number;
   bounds: { min: [number, number, number]; max: [number, number, number] };
   categorySummary: Array<{
     category: string;
     count: number;
+    lengthM: number;
+    areaM2: number;
     surfaceAreaM2: number;
     volumeM3: number;
   }>;
+  classQuantities: IfcClassQuantityRow[];
+  elementCounts: IfcElementCounts;
+  excludedNonBuilding: IfcExcludedNonBuildingSummary;
   warnings: string[];
 }
 
@@ -62,37 +105,61 @@ interface StepEntity {
 type Vec3 = [number, number, number];
 type Mat4 = number[]; // 16-element column-major matrix
 
-const CATEGORY_MAP: Record<string, { category: string; color: string }> = {
-  IFCWALL: { category: "Walls", color: "#d6cab8" },
-  IFCWALLSTANDARDCASE: { category: "Walls", color: "#d6cab8" },
-  IFCWALLELEMENTEDCASE: { category: "Walls", color: "#d6cab8" },
-  IFCCURTAINWALL: { category: "Curtain Walls", color: "#7ba7bc" },
-  IFCSLAB: { category: "Slabs & Floors", color: "#9da3a8" },
-  IFCSLABSTANDARDCASE: { category: "Slabs & Floors", color: "#9da3a8" },
-  IFCROOF: { category: "Roofs", color: "#687a6f" },
-  IFCDOOR: { category: "Doors", color: "#9c6b43" },
-  IFCDOORSTANDARDCASE: { category: "Doors", color: "#9c6b43" },
-  IFCWINDOW: { category: "Windows", color: "#6aa8cf" },
-  IFCWINDOWSTANDARDCASE: { category: "Windows", color: "#6aa8cf" },
-  IFCCOLUMN: { category: "Columns", color: "#7a8591" },
-  IFCCOLUMNSTANDARDCASE: { category: "Columns", color: "#7a8591" },
-  IFCBEAM: { category: "Beams", color: "#5e768c" },
-  IFCBEAMSTANDARDCASE: { category: "Beams", color: "#5e768c" },
-  IFCMEMBER: { category: "Structural Framing", color: "#6d8499" },
-  IFCPLATE: { category: "Structural Plates", color: "#7d8b96" },
-  IFCFOOTING: { category: "Footings & Foundations", color: "#73706a" },
-  IFCPILE: { category: "Piles & Foundations", color: "#66635d" },
-  IFCSTAIR: { category: "Stairs", color: "#b59a7a" },
-  IFCSTAIRFLIGHT: { category: "Stairs", color: "#b59a7a" },
-  IFCRAILING: { category: "Balustrades & Railings", color: "#4d5966" },
-  IFCRAMP: { category: "Ramps", color: "#a69c8e" },
-  IFCCOVERING: { category: "Linings & Finishes", color: "#dfd7c8" },
-  IFCSPACE: { category: "Spaces / Rooms", color: "#b9d4c7" },
-  IFCFURNISHINGELEMENT: { category: "Fixtures & Furniture", color: "#c29e74" },
-  IFCFLOWSEGMENT: { category: "MEP Services", color: "#c97b4b" },
-  IFCFLOWTERMINAL: { category: "MEP Fixtures", color: "#4f8fa8" },
-  IFCFLOWFITTING: { category: "MEP Fittings", color: "#b87449" },
-  IFCBUILDINGELEMENTPROXY: { category: "Building Elements", color: "#8c968e" },
+/** Non-building IFC classes strictly excluded from architectural takeoff quantities (0 furniture/proxies in takeoff). */
+export const IFC_NON_BUILDING_EXCLUDED_TYPES = new Set<string>([
+  "IFCFURNITURE",
+  "IFCFURNISHINGELEMENT",
+  "IFCSYSTEMFURNITUREELEMENT",
+  "IFCBUILDINGELEMENTPROXY",
+  "IFCTRANSPORTELEMENT",
+  "IFCVIRTUALELEMENT",
+  "IFCDISCRETEACCESSORY",
+  "IFCFASTENER",
+  "IFCMECHANICALFASTENER",
+  "IFCGEOGRAPHICELEMENT",
+  "IFCCIVILELEMENT",
+]);
+
+const IFC_FURNITURE_TYPES = new Set<string>([
+  "IFCFURNITURE",
+  "IFCFURNISHINGELEMENT",
+  "IFCSYSTEMFURNITUREELEMENT",
+]);
+
+const CATEGORY_MAP: Record<string, { category: string; ifcClass: string; color: string }> = {
+  IFCWALL: { category: "Walls", ifcClass: "IfcWall", color: "#d6cab8" },
+  IFCWALLSTANDARDCASE: { category: "Walls", ifcClass: "IfcWall", color: "#d6cab8" },
+  IFCWALLELEMENTEDCASE: { category: "Walls", ifcClass: "IfcWall", color: "#d6cab8" },
+  IFCCURTAINWALL: { category: "Curtain Walls", ifcClass: "IfcCurtainWall", color: "#7ba7bc" },
+  IFCSLAB: { category: "Slabs & Floors", ifcClass: "IfcSlab", color: "#9da3a8" },
+  IFCSLABSTANDARDCASE: { category: "Slabs & Floors", ifcClass: "IfcSlab", color: "#9da3a8" },
+  IFCSLABELEMENTEDCASE: { category: "Slabs & Floors", ifcClass: "IfcSlab", color: "#9da3a8" },
+  IFCROOF: { category: "Roofs", ifcClass: "IfcRoof", color: "#687a6f" },
+  IFCDOOR: { category: "Doors", ifcClass: "IfcDoor", color: "#9c6b43" },
+  IFCDOORSTANDARDCASE: { category: "Doors", ifcClass: "IfcDoor", color: "#9c6b43" },
+  IFCWINDOW: { category: "Windows", ifcClass: "IfcWindow", color: "#6aa8cf" },
+  IFCWINDOWSTANDARDCASE: { category: "Windows", ifcClass: "IfcWindow", color: "#6aa8cf" },
+  IFCCOLUMN: { category: "Columns & Posts", ifcClass: "IfcColumn", color: "#7a8591" },
+  IFCCOLUMNSTANDARDCASE: { category: "Columns & Posts", ifcClass: "IfcColumn", color: "#7a8591" },
+  IFCBEAM: { category: "Beams", ifcClass: "IfcBeam", color: "#5e768c" },
+  IFCBEAMSTANDARDCASE: { category: "Beams", ifcClass: "IfcBeam", color: "#5e768c" },
+  IFCMEMBER: { category: "Structural Framing", ifcClass: "IfcMember", color: "#6d8499" },
+  IFCMEMBERSTANDARDCASE: { category: "Structural Framing", ifcClass: "IfcMember", color: "#6d8499" },
+  IFCPLATE: { category: "Structural Plates", ifcClass: "IfcPlate", color: "#7d8b96" },
+  IFCPLATESTANDARDCASE: { category: "Structural Plates", ifcClass: "IfcPlate", color: "#7d8b96" },
+  IFCFOOTING: { category: "Footings & Foundations", ifcClass: "IfcFooting", color: "#73706a" },
+  IFCPILE: { category: "Piles & Foundations", ifcClass: "IfcPile", color: "#66635d" },
+  IFCSTAIR: { category: "Stairs", ifcClass: "IfcStair", color: "#b59a7a" },
+  IFCSTAIRFLIGHT: { category: "Stairs", ifcClass: "IfcStair", color: "#b59a7a" },
+  IFCRAILING: { category: "Balustrades & Railings", ifcClass: "IfcRailing", color: "#4d5966" },
+  IFCRAMP: { category: "Ramps", ifcClass: "IfcRamp", color: "#a69c8e" },
+  IFCRAMPFLIGHT: { category: "Ramps", ifcClass: "IfcRamp", color: "#a69c8e" },
+  IFCCOVERING: { category: "Linings & Finishes", ifcClass: "IfcCovering", color: "#dfd7c8" },
+  IFCSPACE: { category: "Spaces / Rooms", ifcClass: "IfcSpace", color: "#b9d4c7" },
+  IFCFLOWSEGMENT: { category: "MEP Services", ifcClass: "IfcFlowSegment", color: "#c97b4b" },
+  IFCFLOWTERMINAL: { category: "MEP Fixtures", ifcClass: "IfcFlowTerminal", color: "#4f8fa8" },
+  IFCFLOWFITTING: { category: "MEP Fittings", ifcClass: "IfcFlowFitting", color: "#b87449" },
+  IFCPIPESEGMENT: { category: "Gutters & Pipework", ifcClass: "IfcPipeSegment", color: "#6d8b99" },
 };
 
 function decodeStepString(raw: string): string {
@@ -204,25 +271,32 @@ function parseStepEntities(text: string): { schema: string; entities: Map<number
   const endSec = body.indexOf("ENDSEC;");
   const dataSection = endSec >= 0 ? body.slice(0, endSec) : body;
 
-  // Strip /* ... */ comments safely outside quotes
-  const cleanChars: string[] = [];
-  let inStr = false;
-  for (let i = 0; i < dataSection.length; i++) {
-    const ch = dataSection[i];
-    if (ch === "'") {
-      inStr = !inStr;
-      cleanChars.push(ch);
-      continue;
+  // Memory-safe /* ... */ comment stripping for 20+ MB Revit IFC4 files (zero char-array explosion).
+  let clean = dataSection;
+  if (dataSection.includes("/*")) {
+    const chunks: string[] = [];
+    let chunkStart = 0;
+    let inStr = false;
+    for (let i = 0; i < dataSection.length; i++) {
+      const ch = dataSection.charCodeAt(i);
+      if (ch === 39) { // '\''
+        inStr = !inStr;
+        continue;
+      }
+      if (!inStr && ch === 47 && dataSection.charCodeAt(i + 1) === 42) { // '/*'
+        if (i > chunkStart) chunks.push(dataSection.slice(chunkStart, i));
+        const endComment = dataSection.indexOf("*/", i + 2);
+        if (endComment < 0) {
+          chunkStart = dataSection.length;
+          break;
+        }
+        i = endComment + 1;
+        chunkStart = endComment + 2;
+      }
     }
-    if (!inStr && ch === "/" && dataSection[i + 1] === "*") {
-      i += 2;
-      while (i < dataSection.length && !(dataSection[i] === "*" && dataSection[i + 1] === "/")) i++;
-      i++;
-      continue;
-    }
-    cleanChars.push(ch);
+    if (chunkStart < dataSection.length) chunks.push(dataSection.slice(chunkStart));
+    clean = chunks.join("");
   }
-  const clean = cleanChars.join("");
 
   const entities = new Map<number, StepEntity>();
   let pos = 0;
@@ -420,32 +494,117 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
     return id !== null ? entities.get(id) : undefined;
   };
 
-  // Detect length unit scale
+  // Detect length, area & volume unit scales
   let lengthScaleToMeters = 1.0;
   let lengthUnitLabel = "m";
+  let areaScaleToSqMeters = 1.0;
+  let volumeScaleToCuMeters = 1.0;
   for (const ent of entities.values()) {
-    if (ent.type === "IFCSIUNIT" && asStr(ent.args[1]) === "LENGTHUNIT") {
+    if (ent.type === "IFCSIUNIT") {
+      const unitType = asStr(ent.args[1]);
       const prefix = asStr(ent.args[2]);
-      if (prefix === "MILLI") {
-        lengthScaleToMeters = 0.001;
-        lengthUnitLabel = "mm";
-      } else if (prefix === "CENTI") {
-        lengthScaleToMeters = 0.01;
-        lengthUnitLabel = "cm";
-      } else {
-        lengthScaleToMeters = 1.0;
-        lengthUnitLabel = "m";
+      if (unitType === "LENGTHUNIT") {
+        if (prefix === "MILLI") {
+          lengthScaleToMeters = 0.001;
+          lengthUnitLabel = "mm";
+        } else if (prefix === "CENTI") {
+          lengthScaleToMeters = 0.01;
+          lengthUnitLabel = "cm";
+        } else {
+          lengthScaleToMeters = 1.0;
+          lengthUnitLabel = "m";
+        }
+      } else if (unitType === "AREAUNIT") {
+        if (prefix === "MILLI") areaScaleToSqMeters = 1e-6;
+        else if (prefix === "CENTI") areaScaleToSqMeters = 1e-4;
+        else areaScaleToSqMeters = 1.0;
+      } else if (unitType === "VOLUMEUNIT") {
+        if (prefix === "MILLI") volumeScaleToCuMeters = 1e-9;
+        else if (prefix === "CENTI") volumeScaleToCuMeters = 1e-6;
+        else volumeScaleToCuMeters = 1.0;
       }
-      break;
     }
-    if (ent.type === "IFCCONVERSIONBASEDUNIT" && asStr(ent.args[1]) === "LENGTHUNIT") {
+    if (ent.type === "IFCCONVERSIONBASEDUNIT") {
+      const unitType = asStr(ent.args[1]);
       const unitName = asStr(ent.args[2]).toUpperCase();
-      if (unitName.includes("FOOT") || unitName.includes("FEET")) {
-        lengthScaleToMeters = 0.3048;
-        lengthUnitLabel = "ft";
-      } else if (unitName.includes("INCH")) {
-        lengthScaleToMeters = 0.0254;
-        lengthUnitLabel = "in";
+      if (unitType === "LENGTHUNIT") {
+        if (unitName.includes("FOOT") || unitName.includes("FEET")) {
+          lengthScaleToMeters = 0.3048;
+          lengthUnitLabel = "ft";
+        } else if (unitName.includes("INCH")) {
+          lengthScaleToMeters = 0.0254;
+          lengthUnitLabel = "in";
+        }
+      } else if (unitType === "AREAUNIT" && (unitName.includes("FOOT") || unitName.includes("FEET"))) {
+        areaScaleToSqMeters = 0.09290304;
+      } else if (unitType === "VOLUMEUNIT" && (unitName.includes("FOOT") || unitName.includes("FEET"))) {
+        volumeScaleToCuMeters = 0.0283168466;
+      }
+    }
+  }
+
+  // Extract explicit IFC4/IFC2x3 quantities (IfcElementQuantity + IfcPropertySet) per element id.
+  const elementQuantities = new Map<number, { areaM2?: number; lengthM?: number; volumeM3?: number }>();
+  const recordElementQto = (elId: number, patch: { areaM2?: number; lengthM?: number; volumeM3?: number }) => {
+    const cur = elementQuantities.get(elId) ?? {};
+    if (patch.areaM2 !== undefined && patch.areaM2 > 0 && cur.areaM2 === undefined) cur.areaM2 = patch.areaM2;
+    if (patch.lengthM !== undefined && patch.lengthM > 0 && cur.lengthM === undefined) cur.lengthM = patch.lengthM;
+    if (patch.volumeM3 !== undefined && patch.volumeM3 > 0 && cur.volumeM3 === undefined) cur.volumeM3 = patch.volumeM3;
+    elementQuantities.set(elId, cur);
+  };
+  for (const ent of entities.values()) {
+    if (ent.type !== "IFCRELDEFINESBYPROPERTIES") continue;
+    const relTargets = asList(ent.args[4]);
+    const propDef = get(ent.args[5]);
+    if (!propDef) continue;
+    let areaM2: number | undefined;
+    let lengthM: number | undefined;
+    let volumeM3: number | undefined;
+    if (propDef.type === "IFCELEMENTQUANTITY") {
+      const qList = asList(propDef.args[5]);
+      for (const qRef of qList) {
+        const q = get(qRef);
+        if (!q) continue;
+        const qName = asStr(q.args[0]).toLowerCase();
+        const val = asNum(q.args[3], 0);
+        if (!(val > 0)) continue;
+        if (q.type === "IFCQUANTITYAREA") {
+          const m2 = val * areaScaleToSqMeters;
+          if (qName.includes("net") || qName === "area" || qName.includes("projected") || areaM2 === undefined) {
+            areaM2 = m2;
+          }
+        } else if (q.type === "IFCQUANTITYLENGTH") {
+          if (qName === "length" || qName.includes("length") || qName === "perimeter") {
+            const m = val * lengthScaleToMeters;
+            if (qName === "length" || lengthM === undefined) lengthM = m;
+          }
+        } else if (q.type === "IFCQUANTITYVOLUME") {
+          const m3 = val * volumeScaleToCuMeters;
+          if (qName.includes("net") || qName === "volume" || volumeM3 === undefined) {
+            volumeM3 = m3;
+          }
+        }
+      }
+    } else if (propDef.type === "IFCPROPERTYSET") {
+      for (const pRef of asList(propDef.args[4])) {
+        const prop = get(pRef);
+        if (!prop || prop.type !== "IFCPROPERTYSINGLEVALUE") continue;
+        const pName = asStr(prop.args[0]).toLowerCase();
+        const val = asNum(prop.args[2], 0);
+        if (!(val > 0)) continue;
+        if ((pName === "area" || pName === "netarea" || pName === "grossarea" || pName === "netfloorarea") && areaM2 === undefined) {
+          areaM2 = val * areaScaleToSqMeters;
+        } else if (pName === "length" && lengthM === undefined) {
+          lengthM = val * lengthScaleToMeters;
+        } else if ((pName === "volume" || pName === "netvolume") && volumeM3 === undefined) {
+          volumeM3 = val * volumeScaleToCuMeters;
+        }
+      }
+    }
+    if (areaM2 !== undefined || lengthM !== undefined || volumeM3 !== undefined) {
+      for (const target of relTargets) {
+        const tId = asRef(target);
+        if (tId !== null) recordElementQto(tId, { areaM2, lengthM, volumeM3 });
       }
     }
   }
@@ -459,7 +618,7 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
     }
   }
 
-  // Build spatial containment lookup: elementId -> storeyName
+  // Build spatial containment lookup: elementId -> storeyId (including openings hosted in walls & aggregated children)
   const storeyInfo = new Map<number, IfcStoreySummary>();
   for (const ent of entities.values()) {
     if (ent.type === "IFCBUILDINGSTOREY") {
@@ -480,6 +639,46 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
           const itemRef = asRef(item);
           if (itemRef !== null) elementStorey.set(itemRef, targetRef);
         }
+      }
+    }
+  }
+  // Track IFCRELAGGREGATES parent -> children (for composite roofs/stairs so we never double-count AND can inherit storey/geometry)
+  const aggregateChildren = new Map<number, number[]>();
+  const aggregateParent = new Map<number, number>();
+  for (const ent of entities.values()) {
+    if (ent.type === "IFCRELAGGREGATES") {
+      const parentId = asRef(ent.args[4]);
+      if (parentId === null) continue;
+      const kids: number[] = [];
+      for (const item of asList(ent.args[5])) {
+        const kidId = asRef(item);
+        if (kidId !== null) {
+          kids.push(kidId);
+          aggregateParent.set(kidId, parentId);
+          const pStorey = elementStorey.get(parentId);
+          if (pStorey !== undefined && !elementStorey.has(kidId)) elementStorey.set(kidId, pStorey);
+        }
+      }
+      if (kids.length) aggregateChildren.set(parentId, [...(aggregateChildren.get(parentId) ?? []), ...kids]);
+    }
+  }
+  // Propagate storey from host wall -> opening -> door/window (IFCRELVOIDSELEMENT + IFCRELFILLSELEMENT)
+  const openingHost = new Map<number, number>();
+  for (const ent of entities.values()) {
+    if (ent.type === "IFCRELVOIDSELEMENT") {
+      const hostId = asRef(ent.args[4]);
+      const openingId = asRef(ent.args[5]);
+      if (hostId !== null && openingId !== null) openingHost.set(openingId, hostId);
+    }
+  }
+  for (const ent of entities.values()) {
+    if (ent.type === "IFCRELFILLSELEMENT") {
+      const openingId = asRef(ent.args[4]);
+      const fillingId = asRef(ent.args[5]);
+      if (openingId !== null && fillingId !== null && !elementStorey.has(fillingId)) {
+        const hostId = openingHost.get(openingId);
+        const hostStorey = hostId !== undefined ? elementStorey.get(hostId) : undefined;
+        if (hostStorey !== undefined) elementStorey.set(fillingId, hostStorey);
       }
     }
   }
@@ -721,13 +920,18 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
         const c = asList(row);
         return toThreeMeters(transformPt(worldMat, [asNum(c[0]), asNum(c[1]), asNum(c[2])]), lengthScaleToMeters);
       });
+      const pnIndex = asList(item.args[4]).map((v) => asNum(v, 0));
+      const resolveIdx = (oneBased: number) => {
+        const mapped = pnIndex.length > 0 && oneBased >= 1 && oneBased <= pnIndex.length ? pnIndex[oneBased - 1]! : oneBased;
+        return mapped - 1;
+      };
       const base = positions.length / 3;
       for (const p of pts) positions.push(p[0], p[1], p[2]);
       for (const triVal of asList(item.args[3])) {
         const tri = asList(triVal);
-        const i0 = asNum(tri[0], 1) - 1;
-        const i1 = asNum(tri[1], 1) - 1;
-        const i2 = asNum(tri[2], 1) - 1;
+        const i0 = resolveIdx(asNum(tri[0], 1));
+        const i1 = resolveIdx(asNum(tri[1], 1));
+        const i2 = resolveIdx(asNum(tri[2], 1));
         if (i0 >= 0 && i1 >= 0 && i2 >= 0 && i0 < pts.length && i1 < pts.length && i2 < pts.length) {
           indices.push(base + i0, base + i1, base + i2);
         }
@@ -742,11 +946,16 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
         const c = asList(row);
         return [asNum(c[0]), asNum(c[1]), asNum(c[2])];
       });
+      const pnIndex = asList(item.args[3]).map((v) => asNum(v, 0));
+      const resolvePt = (oneBased: number): Vec3 | undefined => {
+        const mapped = pnIndex.length > 0 && oneBased >= 1 && oneBased <= pnIndex.length ? pnIndex[oneBased - 1]! : oneBased;
+        return pts[mapped - 1];
+      };
       for (const faceRef of asList(item.args[2])) {
         const faceEnt = get(faceRef);
         if (!faceEnt) continue;
         const loop = asList(faceEnt.args[0])
-          .map((idx) => pts[asNum(idx, 1) - 1])
+          .map((idx) => resolvePt(asNum(idx, 1)))
           .filter((p): p is Vec3 => Boolean(p));
         pushFace(loop);
       }
@@ -767,7 +976,20 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
       if (targetOp && targetOp.type.startsWith("IFCCARTESIANTRANSFORMATIONOPERATOR")) {
         const loc = readPoint(get(targetOp.args[2]));
         const scale = asNum(targetOp.args[3], 1);
-        targetMat = [scale, 0, 0, 0, 0, scale, 0, 0, 0, 0, scale, 0, loc[0], loc[1], loc[2], 1];
+        const ax1 = readDir(get(targetOp.args[0]), [1, 0, 0]);
+        const ax2Raw = readDir(get(targetOp.args[1]), [0, 1, 0]);
+        const d12 = vecDot(ax2Raw, ax1);
+        const ax2Ortho = vecNorm([ax2Raw[0] - d12 * ax1[0], ax2Raw[1] - d12 * ax1[1], ax2Raw[2] - d12 * ax1[2]]);
+        const ax3 =
+          targetOp.args[4] !== undefined && targetOp.args[4] !== null
+            ? readDir(get(targetOp.args[4]), vecCross(ax1, ax2Ortho))
+            : vecNorm(vecCross(ax1, ax2Ortho));
+        targetMat = [
+          ax1[0] * scale, ax1[1] * scale, ax1[2] * scale, 0,
+          ax2Ortho[0] * scale, ax2Ortho[1] * scale, ax2Ortho[2] * scale, 0,
+          ax3[0] * scale, ax3[1] * scale, ax3[2] * scale, 0,
+          loc[0], loc[1], loc[2], 1,
+        ];
       }
       const nextWorld = matMul(worldMat, matMul(targetMat, mapOrigin));
       const rep = get(repMap.args[1]);
@@ -784,109 +1006,280 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
   const globalMax: Vec3 = [-Infinity, -Infinity, -Infinity];
   let skippedNoGeom = 0;
 
+  // Track excluded non-building objects (furniture, people, vehicles, generic proxies) strictly outside takeoff quantities.
+  const excludedByType: Record<string, number> = {};
+  let excludedFurnitureCount = 0;
+  let excludedProxyAndOtherCount = 0;
+
+  const classMap = new Map<string, IfcClassQuantityRow>();
+  const catMap = new Map<string, { category: string; count: number; lengthM: number; areaM2: number; surfaceAreaM2: number; volumeM3: number }>();
+
+  const collectGeometryForEntity = (targetEnt: StepEntity, positions: number[], indices: number[]) => {
+    const worldMat = readPlacement(get(targetEnt.args[5]));
+    const prodShape = get(targetEnt.args[6]);
+    if (prodShape && prodShape.type === "IFCPRODUCTDEFINITIONSHAPE") {
+      for (const repRef of asList(prodShape.args[2])) {
+        const rep = get(repRef);
+        if (!rep) continue;
+        const repId = asStr(rep.args[1]).toLowerCase();
+        if (repId === "axis" || repId === "footprint" || repId === "box") continue;
+        for (const itemRef of asList(rep.args[3])) {
+          addTrianglesFromItem(get(itemRef), worldMat, positions, indices);
+        }
+      }
+    }
+  };
+
+  // Avoid double-counting decomposed children of an IfcRoof or IfcStair parent when the parent itself is counted.
+  const absorbedChildIds = new Set<number>();
+  for (const [parentId, kids] of aggregateChildren.entries()) {
+    const parentEnt = entities.get(parentId);
+    if (!parentEnt) continue;
+    if (parentEnt.type === "IFCROOF" || parentEnt.type === "IFCSTAIR" || parentEnt.type === "IFCRAMP") {
+      for (const kidId of kids) {
+        const kidEnt = entities.get(kidId);
+        if (kidEnt && (kidEnt.type.startsWith("IFCSLAB") || kidEnt.type === "IFCSTAIRFLIGHT" || kidEnt.type === "IFCRAMPFLIGHT" || kidEnt.type === parentEnt.type)) {
+          absorbedChildIds.add(kidId);
+        }
+      }
+    }
+  }
+
   for (const ent of entities.values()) {
-    const meta = CATEGORY_MAP[ent.type];
-    if (!meta) continue;
-    const globalId = asStr(ent.args[0]) || `ifc-${ent.id}`;
-    const name = asStr(ent.args[2]) || `${ent.type.replace(/^IFC/, "")} #${ent.id}`;
-    const worldMat = readPlacement(get(ent.args[5]));
-    const prodShape = get(ent.args[6]);
-    if (!prodShape || prodShape.type !== "IFCPRODUCTDEFINITIONSHAPE") {
-      skippedNoGeom++;
+    if (IFC_NON_BUILDING_EXCLUDED_TYPES.has(ent.type)) {
+      excludedByType[ent.type] = (excludedByType[ent.type] ?? 0) + 1;
+      if (IFC_FURNITURE_TYPES.has(ent.type)) excludedFurnitureCount++;
+      else excludedProxyAndOtherCount++;
       continue;
     }
+    if (absorbedChildIds.has(ent.id)) continue;
+    const meta = CATEGORY_MAP[ent.type];
+    if (!meta) continue;
 
+    const globalId = asStr(ent.args[0]) || `ifc-${ent.id}`;
+    const name = asStr(ent.args[2]) || `${ent.type.replace(/^IFC/, "")} #${ent.id}`;
     const positions: number[] = [];
     const indices: number[] = [];
-    for (const repRef of asList(prodShape.args[2])) {
-      const rep = get(repRef);
-      if (!rep) continue;
-      const repId = asStr(rep.args[1]).toLowerCase();
-      if (repId === "axis" || repId === "footprint" || repId === "box") continue;
-      for (const itemRef of asList(rep.args[3])) {
-        addTrianglesFromItem(get(itemRef), worldMat, positions, indices);
+    collectGeometryForEntity(ent, positions, indices);
+
+    // If an aggregate parent (e.g. IfcRoof or IfcStair) delegates geometry to child elements, absorb their geometry & quantities.
+    const childIds = aggregateChildren.get(ent.id) ?? [];
+    let qto = elementQuantities.get(ent.id);
+    if (childIds.length > 0 && (ent.type === "IFCROOF" || ent.type === "IFCSTAIR" || ent.type === "IFCRAMP")) {
+      let childArea = 0;
+      let childLen = 0;
+      let childVol = 0;
+      for (const cid of childIds) {
+        if (!absorbedChildIds.has(cid)) continue;
+        const cEnt = entities.get(cid);
+        if (cEnt && positions.length === 0) collectGeometryForEntity(cEnt, positions, indices);
+        const cq = elementQuantities.get(cid);
+        if (cq?.areaM2) childArea += cq.areaM2;
+        if (cq?.lengthM) childLen += cq.lengthM;
+        if (cq?.volumeM3) childVol += cq.volumeM3;
+      }
+      if (!qto && (childArea > 0 || childLen > 0 || childVol > 0)) {
+        qto = {
+          ...(childArea > 0 ? { areaM2: childArea } : {}),
+          ...(childLen > 0 ? { lengthM: childLen } : {}),
+          ...(childVol > 0 ? { volumeM3: childVol } : {}),
+        };
       }
     }
 
-    if (indices.length < 3 || positions.length < 9) {
-      skippedNoGeom++;
-      continue;
-    }
-
-    // Compute exact mesh surface area, signed volume, and bounds
-    let areaM2 = 0;
+    const hasMesh = indices.length >= 3 && positions.length >= 9;
+    let surfaceAreaM2 = 0;
+    let upwardAreaM2 = 0;
+    let verticalAreaM2 = 0;
     let signedVol6 = 0;
     const min: Vec3 = [Infinity, Infinity, Infinity];
     const max: Vec3 = [-Infinity, -Infinity, -Infinity];
 
-    for (let i = 0; i < positions.length; i += 3) {
-      const x = positions[i]!, y = positions[i + 1]!, z = positions[i + 2]!;
-      if (x < min[0]) min[0] = x;
-      if (y < min[1]) min[1] = y;
-      if (z < min[2]) min[2] = z;
-      if (x > max[0]) max[0] = x;
-      if (y > max[1]) max[1] = y;
-      if (z > max[2]) max[2] = z;
-    }
-    for (let axis = 0; axis < 3; axis++) {
-      if (min[axis]! < globalMin[axis]!) globalMin[axis] = min[axis]!;
-      if (max[axis]! > globalMax[axis]!) globalMax[axis] = max[axis]!;
+    if (hasMesh) {
+      for (let i = 0; i < positions.length; i += 3) {
+        const x = positions[i]!, y = positions[i + 1]!, z = positions[i + 2]!;
+        if (x < min[0]) min[0] = x;
+        if (y < min[1]) min[1] = y;
+        if (z < min[2]) min[2] = z;
+        if (x > max[0]) max[0] = x;
+        if (y > max[1]) max[1] = y;
+        if (z > max[2]) max[2] = z;
+      }
+      for (let axis = 0; axis < 3; axis++) {
+        if (min[axis]! < globalMin[axis]!) globalMin[axis] = min[axis]!;
+        if (max[axis]! > globalMax[axis]!) globalMax[axis] = max[axis]!;
+      }
+
+      for (let i = 0; i < indices.length; i += 3) {
+        const i0 = indices[i]! * 3, i1 = indices[i + 1]! * 3, i2 = indices[i + 2]! * 3;
+        const ax = positions[i0]!, ay = positions[i0 + 1]!, az = positions[i0 + 2]!;
+        const bx = positions[i1]!, by = positions[i1 + 1]!, bz = positions[i1 + 2]!;
+        const cx = positions[i2]!, cy = positions[i2 + 1]!, cz = positions[i2 + 2]!;
+        const ux = bx - ax, uy = by - ay, uz = bz - az;
+        const vx = cx - ax, vy = cy - ay, vz = cz - az;
+        const nx = uy * vz - uz * vy;
+        const ny = uz * vx - ux * vz;
+        const nz = ux * vy - uy * vx;
+        const mag = Math.hypot(nx, ny, nz);
+        const triArea = mag * 0.5;
+        surfaceAreaM2 += triArea;
+        if (mag > 1e-12) {
+          const nyNorm = ny / mag;
+          if (nyNorm > 0.25) upwardAreaM2 += triArea;
+          else if (Math.abs(nyNorm) < 0.25) verticalAreaM2 += triArea;
+        }
+        signedVol6 += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
+      }
+    } else {
+      skippedNoGeom++;
     }
 
-    for (let i = 0; i < indices.length; i += 3) {
-      const i0 = indices[i]! * 3, i1 = indices[i + 1]! * 3, i2 = indices[i + 2]! * 3;
-      const ax = positions[i0]!, ay = positions[i0 + 1]!, az = positions[i0 + 2]!;
-      const bx = positions[i1]!, by = positions[i1 + 1]!, bz = positions[i1 + 2]!;
-      const cx = positions[i2]!, cy = positions[i2 + 1]!, cz = positions[i2 + 2]!;
-      const ux = bx - ax, uy = by - ay, uz = bz - az;
-      const vx = cx - ax, vy = cy - ay, vz = cz - az;
-      areaM2 += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) * 0.5;
-      signedVol6 += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
+    const spanX = hasMesh ? Math.abs(max[0] - min[0]) : 0;
+    const spanY = hasMesh ? Math.abs(max[1] - min[1]) : 0;
+    const spanZ = hasMesh ? Math.abs(max[2] - min[2]) : 0;
+    const horizLengthM = Math.max(spanX, spanZ);
+
+    // Determine architectural takeoff area, length and volume (preferring explicit IFC ElementQuantity over mesh fallbacks)
+    let takeoffAreaM2 = qto?.areaM2 ?? 0;
+    let lengthM = qto?.lengthM ?? 0;
+    let volumeM3 = qto?.volumeM3 ?? (hasMesh ? Math.abs(signedVol6) / 6 : 0);
+
+    if (ent.type.startsWith("IFCSLAB") || ent.type === "IFCROOF") {
+      if (takeoffAreaM2 <= 0 && hasMesh) {
+        takeoffAreaM2 = upwardAreaM2 > 0.01 ? upwardAreaM2 : spanX * spanZ;
+      }
+    } else if (ent.type.startsWith("IFCWALL") || ent.type === "IFCCURTAINWALL") {
+      if (lengthM <= 0 && hasMesh) lengthM = horizLengthM;
+      if (takeoffAreaM2 <= 0 && hasMesh) {
+        takeoffAreaM2 = verticalAreaM2 > 0.01 ? verticalAreaM2 * 0.5 : horizLengthM * spanY;
+      }
+    } else if (ent.type.startsWith("IFCDOOR") || ent.type.startsWith("IFCWINDOW")) {
+      const overallH = asNum(ent.args[8], 0) * lengthScaleToMeters;
+      const overallW = asNum(ent.args[9], 0) * lengthScaleToMeters;
+      if (takeoffAreaM2 <= 0) {
+        if (overallW > 0 && overallH > 0) takeoffAreaM2 = overallW * overallH;
+        else if (hasMesh) takeoffAreaM2 = horizLengthM * spanY;
+      }
+      if (lengthM <= 0) lengthM = overallW > 0 ? overallW : horizLengthM;
+    } else if (ent.type === "IFCRAILING" || ent.type.startsWith("IFCBEAM") || ent.type.startsWith("IFCMEMBER") || ent.type === "IFCPIPESEGMENT") {
+      if (lengthM <= 0 && hasMesh) lengthM = Math.hypot(spanX, spanZ);
+      if (takeoffAreaM2 <= 0 && hasMesh) takeoffAreaM2 = surfaceAreaM2;
+    } else if (takeoffAreaM2 <= 0 && hasMesh) {
+      takeoffAreaM2 = surfaceAreaM2;
     }
 
     const storeyRef = elementStorey.get(ent.id);
     const storeyEntry = storeyRef !== undefined ? storeyInfo.get(storeyRef) : undefined;
     if (storeyEntry) storeyEntry.elementCount++;
 
-    parts.push({
-      id: `ifc-${ent.id}`,
-      globalId,
-      ifcType: ent.type,
+    const roundedTakeoffArea = Math.round(takeoffAreaM2 * 1000) / 1000;
+    const roundedLength = Math.round(lengthM * 1000) / 1000;
+    const roundedSurfaceArea = Math.round(surfaceAreaM2 * 1000) / 1000;
+    const roundedVol = Math.round(volumeM3 * 1000) / 1000;
+
+    if (hasMesh) {
+      parts.push({
+        id: `ifc-${ent.id}`,
+        globalId,
+        ifcType: ent.type,
+        category: meta.category,
+        name,
+        storey: storeyEntry?.name ?? "Unassigned Level",
+        color: meta.color,
+        positions,
+        indices,
+        takeoffAreaM2: roundedTakeoffArea,
+        lengthM: roundedLength,
+        surfaceAreaM2: roundedSurfaceArea,
+        volumeM3: roundedVol,
+        bounds: { min, max },
+      });
+    }
+
+    // Aggregate into class quantities and category summary (building elements only — 0 furniture/proxies).
+    const clsRow = classMap.get(meta.ifcClass) ?? {
+      ifcClass: meta.ifcClass,
       category: meta.category,
-      name,
-      storey: storeyEntry?.name ?? "Unassigned Level",
-      color: meta.color,
-      positions,
-      indices,
-      surfaceAreaM2: Math.round(areaM2 * 1000) / 1000,
-      volumeM3: Math.round((Math.abs(signedVol6) / 6) * 1000) / 1000,
-      bounds: { min, max },
-    });
+      count: 0,
+      lengthM: 0,
+      areaM2: 0,
+      surfaceAreaM2: 0,
+      volumeM3: 0,
+    };
+    clsRow.count++;
+    clsRow.lengthM += takeoffAreaM2 >= 0 ? lengthM : 0;
+    clsRow.areaM2 += takeoffAreaM2;
+    clsRow.surfaceAreaM2 += surfaceAreaM2;
+    clsRow.volumeM3 += volumeM3;
+    classMap.set(meta.ifcClass, clsRow);
+
+    const catRow = catMap.get(meta.category) ?? {
+      category: meta.category,
+      count: 0,
+      lengthM: 0,
+      areaM2: 0,
+      surfaceAreaM2: 0,
+      volumeM3: 0,
+    };
+    catRow.count++;
+    catRow.lengthM += lengthM;
+    catRow.areaM2 += takeoffAreaM2;
+    catRow.surfaceAreaM2 += surfaceAreaM2;
+    catRow.volumeM3 += volumeM3;
+    catMap.set(meta.category, catRow);
   }
 
+  const excludedTotal = excludedFurnitureCount + excludedProxyAndOtherCount;
+  if (excludedTotal > 0) {
+    warnings.push(
+      `Excluded ${excludedTotal} non-building item(s) from takeoff quantities (${excludedFurnitureCount} furniture, ${excludedProxyAndOtherCount} proxy/other objects — 0 included in takeoff).`,
+    );
+  }
   if (skippedNoGeom > 0) {
-    warnings.push(`${skippedNoGeom} IFC element(s) had non-mesh or symbolic-only representations and were omitted from 3D geometry.`);
+    warnings.push(`${skippedNoGeom} IFC building element(s) had symbolic or unsupported 3D geometry; counts and IFC property quantities were still retained.`);
   }
-  if (!parts.length) {
-    warnings.push("No 3D building geometry solids or surface meshes were found in this IFC file.");
+  if (!parts.length && classMap.size === 0) {
+    warnings.push("No 3D building geometry solids or building elements were found in this IFC file.");
   }
 
-  const catMap = new Map<string, { category: string; count: number; surfaceAreaM2: number; volumeM3: number }>();
-  for (const part of parts) {
-    const existing = catMap.get(part.category) ?? { category: part.category, count: 0, surfaceAreaM2: 0, volumeM3: 0 };
-    existing.count++;
-    existing.surfaceAreaM2 += part.surfaceAreaM2;
-    existing.volumeM3 += part.volumeM3;
-    catMap.set(part.category, existing);
-  }
+  const round2 = (v: number) => Math.round(v * 100) / 100;
+  const classQuantities = [...classMap.values()]
+    .map((c) => ({
+      ...c,
+      lengthM: round2(c.lengthM),
+      areaM2: round2(c.areaM2),
+      surfaceAreaM2: round2(c.surfaceAreaM2),
+      volumeM3: round2(c.volumeM3),
+    }))
+    .sort((a, b) => b.areaM2 - a.areaM2 || b.count - a.count);
 
   const categorySummary = [...catMap.values()]
     .map((c) => ({
       ...c,
-      surfaceAreaM2: Math.round(c.surfaceAreaM2 * 100) / 100,
-      volumeM3: Math.round(c.volumeM3 * 100) / 100,
+      lengthM: round2(c.lengthM),
+      areaM2: round2(c.areaM2),
+      surfaceAreaM2: round2(c.surfaceAreaM2),
+      volumeM3: round2(c.volumeM3),
     }))
-    .sort((a, b) => b.volumeM3 - a.volumeM3 || b.surfaceAreaM2 - a.surfaceAreaM2);
+    .sort((a, b) => b.areaM2 - a.areaM2 || b.count - a.count);
+
+  const countOf = (ifcClass: string) => classMap.get(ifcClass)?.count ?? 0;
+  const storeysSorted = [...storeyInfo.values()].sort((a, b) => a.elevationMm - b.elevationMm);
+  const elementCounts: IfcElementCounts = {
+    levels: storeysSorted.length,
+    walls: countOf("IfcWall") + countOf("IfcCurtainWall"),
+    doors: countOf("IfcDoor"),
+    windows: countOf("IfcWindow"),
+    slabs: countOf("IfcSlab"),
+    roofs: countOf("IfcRoof"),
+    columns: countOf("IfcColumn"),
+    footings: countOf("IfcFooting") + countOf("IfcPile"),
+    railings: countOf("IfcRailing"),
+    beams: countOf("IfcBeam"),
+    stairs: countOf("IfcStair"),
+    totalBuildingElements: classQuantities.reduce((sum, r) => sum + r.count, 0),
+    furnitureInTakeoff: 0,
+  };
 
   const bounds = parts.length
     ? { min: globalMin, max: globalMax }
@@ -897,15 +1290,48 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
     projectName,
     lengthScaleToMeters,
     lengthUnitLabel,
-    storeys: [...storeyInfo.values()].sort((a, b) => a.elevationMm - b.elevationMm),
+    storeys: storeysSorted,
     parts,
     totalTriangles: parts.reduce((sum, p) => sum + p.indices.length / 3, 0),
-    totalSurfaceAreaM2: Math.round(parts.reduce((sum, p) => sum + p.surfaceAreaM2, 0) * 100) / 100,
-    totalVolumeM3: Math.round(parts.reduce((sum, p) => sum + p.volumeM3, 0) * 100) / 100,
+    totalTakeoffAreaM2: round2(classQuantities.reduce((sum, c) => sum + c.areaM2, 0)),
+    totalSurfaceAreaM2: round2(parts.reduce((sum, p) => sum + p.surfaceAreaM2, 0)),
+    totalVolumeM3: round2(classQuantities.reduce((sum, c) => sum + c.volumeM3, 0)),
     bounds,
     categorySummary,
+    classQuantities,
+    elementCounts,
+    excludedNonBuilding: {
+      total: excludedTotal,
+      furnitureCount: excludedFurnitureCount,
+      proxyAndOtherCount: excludedProxyAndOtherCount,
+      byType: excludedByType,
+    },
     warnings,
   };
+}
+
+/** Human-readable summary of parsed IFC levels, element counts, key class areas, and non-building exclusion. */
+export function formatIfcImportSummary(parsed: ParsedIfcModel, fileName?: string): string {
+  const c = parsed.elementCounts;
+  const slabArea = parsed.classQuantities.find((r) => r.ifcClass === "IfcSlab")?.areaM2 ?? 0;
+  const roofArea = parsed.classQuantities.find((r) => r.ifcClass === "IfcRoof")?.areaM2 ?? 0;
+  const parts: string[] = [
+    `${c.levels} level${c.levels === 1 ? "" : "s"}`,
+    `${c.walls} wall${c.walls === 1 ? "" : "s"}`,
+    `${c.doors} door${c.doors === 1 ? "" : "s"}`,
+    `${c.windows} window${c.windows === 1 ? "" : "s"}`,
+    `${c.slabs} slab${c.slabs === 1 ? "" : "s"}${slabArea > 0 ? ` (${slabArea.toFixed(2)} m²)` : ""}`,
+    `${c.roofs} roof${c.roofs === 1 ? "" : "s"}${roofArea > 0 ? ` (${roofArea.toFixed(2)} m²)` : ""}`,
+  ];
+  if (c.columns > 0) parts.push(`${c.columns} column${c.columns === 1 ? "" : "s"}`);
+  if (c.footings > 0) parts.push(`${c.footings} footing${c.footings === 1 ? "" : "s"}`);
+  if (c.railings > 0) parts.push(`${c.railings} railing${c.railings === 1 ? "" : "s"}`);
+  const ex = parsed.excludedNonBuilding;
+  const exNote =
+    ex.total > 0
+      ? ` · 0 furniture in takeoff (${ex.furnitureCount} furniture, ${ex.proxyAndOtherCount} proxy/other excluded)`
+      : " · 0 furniture in takeoff";
+  return `${fileName ? `Imported ${fileName} ` : ""}(${parsed.schema}): ${parts.join(", ")}${exNote}.`;
 }
 
 /** Convert parsed IFC storeys, walls, slabs, and roofs into an editable X-Ray ArchitectProject. */

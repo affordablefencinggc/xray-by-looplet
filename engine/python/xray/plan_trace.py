@@ -3296,6 +3296,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
         mins, maxs = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
 
     wall_schedule = page.get('wallSchedule') if isinstance(page.get('wallSchedule'), dict) else None
+    opening_schedule = page.get('openingSchedule') if isinstance(page.get('openingSchedule'), dict) else None
     calibration = dict(scale or {})
     verified = bool(calibration.get('verified'))
     calibration_source = calibration.get('source') or 'caller-supplied'
@@ -3411,6 +3412,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                             **({'besideWindows': beside_windows} if beside_windows else {}), **({'besideDoors': beside_doors} if beside_doors else {}),
                             'doorHeadMm': sheet_door_head},
             **({'wallSchedule': wall_schedule} if wall_schedule else {}),
+            **({'openingSchedule': opening_schedule} if opening_schedule else {}),
             **({'dimensionCheck': dimension_check} if dimension_check else {}),
             'roofFaces': roof_mesh['faces'] if roof_mesh else 0,
             'roofForm': roof_form if roof_mesh else None,

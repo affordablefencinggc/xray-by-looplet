@@ -57,9 +57,12 @@ export const UNIVERSAL_MODEL_FORMATS: readonly UniversalFormatSpec[] = [
 export const UNIVERSAL_ACCEPT_STRING = UNIVERSAL_MODEL_FORMATS.map((f) => f.ext).join(",");
 
 export interface MeshCategoryTakeoffRow {
+  ifcClass?: string;
   category: string;
   count: number;
   triangles: number;
+  lengthM?: number;
+  areaM2?: number;
   surfaceAreaM2: number;
   volumeM3: number;
 }
@@ -436,11 +439,16 @@ export async function loadUniversalModelFile(file: File): Promise<UniversalLoade
         formatLabel: `${spec.label} (${ifc.schema})`,
         sizeBytes: bytes.byteLength,
         ...metrics,
-        categories: ifc.categorySummary.map((c) => ({
+        surfaceAreaM2: ifc.totalTakeoffAreaM2 > 0 ? ifc.totalTakeoffAreaM2 : metrics.surfaceAreaM2,
+        volumeM3: ifc.totalVolumeM3 > 0 ? ifc.totalVolumeM3 : metrics.volumeM3,
+        categories: ifc.classQuantities.map((c) => ({
+          ifcClass: c.ifcClass,
           category: c.category,
           count: c.count,
           triangles: ifc.parts.filter((p) => p.category === c.category).reduce((s, p) => s + p.indices.length / 3, 0),
-          surfaceAreaM2: c.surfaceAreaM2,
+          lengthM: c.lengthM,
+          areaM2: c.areaM2,
+          surfaceAreaM2: c.areaM2 > 0 ? c.areaM2 : c.surfaceAreaM2,
           volumeM3: c.volumeM3,
         })),
         warnings,

@@ -204,7 +204,9 @@ export function LiveAssistant() {
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const pendingVideoRef = useRef<string | null>(null);
   const walkthroughVideoRef = useRef<HTMLVideoElement | null>(null);
+  const walkthroughLightboxVideoRef = useRef<HTMLVideoElement | null>(null);
   const walkthroughCardRef = useRef<HTMLDivElement | null>(null);
+  const lastWalkthroughPointerAtRef = useRef<number>(0);
   const [expandedVideoId, setExpandedVideoId] = useState<string | null>(null);
   const [loadedVideoDurations, setLoadedVideoDurations] = useState<Record<string, string>>({});
   useEffect(() => {
@@ -282,6 +284,7 @@ export function LiveAssistant() {
   }, [menu]);
   // Reopening always returns to the active conversation, never a stale drawer (unless opening a requested walkthrough video).
   useEffect(() => { if(open){ if (!pendingVideoRef.current) setDrawer(null); setMenu(false); followMessages.current=true; } },[open]);
+  // #161: Walkthrough videos never autoplay or enter fullscreen without an explicit user click.
   useEffect(() => {
     if (!open || drawer !== "help" || !activeVideoId || !walkthroughVideoRef.current) return;
     if (pendingVideoRef.current !== activeVideoId) return;
@@ -289,12 +292,34 @@ export function LiveAssistant() {
     try {
       if (body.current) body.current.scrollTop = 0;
       walkthroughCardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      walkthroughVideoRef.current.pause();
       walkthroughVideoRef.current.currentTime = 0;
-      void walkthroughVideoRef.current.play().catch(() => {});
     } catch {
-      // Autoplay may be blocked in headless/restricted environments; user controls remain interactive.
+      // Ignore media errors in restricted environments; user controls remain interactive.
     }
   }, [open, drawer, activeVideoId]);
+
+  useEffect(() => {
+    if (!open || drawer !== "help") setExpandedVideoId(null);
+  }, [open, drawer]);
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      const fsEl = document.fullscreenElement;
+      if (!fsEl) return;
+      const isWalkthroughVideo =
+        fsEl === walkthroughVideoRef.current ||
+        fsEl === walkthroughLightboxVideoRef.current ||
+        (fsEl instanceof HTMLElement && fsEl.dataset.testid === "walkthrough-video-player");
+      if (!isWalkthroughVideo) return;
+      const recentClick = Date.now() - lastWalkthroughPointerAtRef.current < 1500;
+      if (!open || drawer !== "help" || !recentClick) {
+        void document.exitFullscreen?.().catch(() => {});
+      }
+    };
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, [open, drawer]);
 
   useEffect(() => {
     if (!expandedVideoId) return;
@@ -1380,7 +1405,12 @@ export function LiveAssistant() {
                           type="button"
                           className="assistant-pill"
                           data-testid="walkthrough-video-expand"
-                          onClick={() => setExpandedVideoId(activeVideo.id)}
+                          onClick={(ev) => {
+                            // #161: Only expand on an explicit pointer/button activation, and blur immediately so typing in Design never re-triggers it.
+                            lastWalkthroughPointerAtRef.current = Date.now();
+                            ev.currentTarget.blur();
+                            setExpandedVideoId(activeVideo.id);
+                          }}
                         >
                           Watch full size
                         </button>
@@ -1391,9 +1421,23 @@ export function LiveAssistant() {
                         src={activeVideo.videoUrl}
                         controls
                         playsInline
+                        disablePictureInPicture
+                        tabIndex={-1}
                         preload="metadata"
                         data-testid="walkthrough-video-player"
                         aria-label={`Walkthrough video: ${activeVideo.title}`}
+                        onPointerDown={() => {
+                          lastWalkthroughPointerAtRef.current = Date.now();
+                        }}
+                        onDoubleClick={(ev) => {
+                          ev.preventDefault();
+                        }}
+                        onKeyDown={(ev) => {
+                          if (ev.key.toLowerCase() === "f" || ev.key === "Enter" || ev.key === " ") {
+                            ev.preventDefault();
+                            ev.stopPropagation();
+                          }
+                        }}
                         onLoadedMetadata={(ev) => {
                           const dur = ev.currentTarget.duration;
                           if (Number.isFinite(dur) && dur > 0) {
@@ -1467,11 +1511,19 @@ export function LiveAssistant() {
                             </button>
                           </div>
                           <video
+                            ref={walkthroughLightboxVideoRef}
                             key={`modal-${modalVideo.id}`}
                             src={modalVideo.videoUrl}
                             controls
-                            autoPlay
                             playsInline
+                            disablePictureInPicture
+                            tabIndex={-1}
+                            onPointerDown={() => {
+                              lastWalkthroughPointerAtRef.current = Date.now();
+                            }}
+                            onDoubleClick={(ev) => {
+                              ev.preventDefault();
+                            }}
                             style={{
                               width: "100%",
                               maxHeight: "72vh",

@@ -113,20 +113,39 @@ export function saveArchitectHistory(
   const { maxSteps, maxChars } = limitsOf(limits);
   const left = undo.filter((snapshot) => isSnapshot(snapshot, project.id)).slice(-maxSteps);
   const right = redo.filter((snapshot) => isSnapshot(snapshot, project.id)).slice(-maxSteps);
-  const payloadFor = (u: ArchitectProject[], r: ArchitectProject[]) =>
-    JSON.stringify({
-      schema: ARCHITECT_HISTORY_SCHEMA,
-      projectId: project.id,
-      baseRevision: project.revision,
-      undo: u,
-      redo: r,
-    } satisfies StoredHistory);
-  let payload = payloadFor(left, right);
-  while (payload.length > maxChars && (right.length > 0 || left.length > 0)) {
-    if (right.length > 0) right.shift();
-    else left.shift();
-    payload = payloadFor(left, right);
+  // #159: Serialize each snapshot once and trim in O(K) instead of re-stringifying the entire stack on every trim step.
+  const envelopePrefix = `{"schema":${JSON.stringify(ARCHITECT_HISTORY_SCHEMA)},"projectId":${JSON.stringify(project.id)},"baseRevision":${project.revision},"undo":[`;
+  const envelopeMid = `],"redo":[`;
+  const envelopeSuffix = `]}`;
+  const baseOverhead = envelopePrefix.length + envelopeMid.length + envelopeSuffix.length;
+  if (baseOverhead > maxChars) return false;
+
+  // Keep newest undo entries first, then newest redo entries if budget remains (drop oldest redo first, then oldest undo).
+  const leftRaw: string[] = [];
+  let usedChars = baseOverhead;
+  for (let i = left.length - 1; i >= 0; i--) {
+    const raw = JSON.stringify(left[i]);
+    const extra = raw.length + (leftRaw.length > 0 ? 1 : 0);
+    if (usedChars + extra > maxChars) break;
+    leftRaw.push(raw);
+    usedChars += extra;
   }
+  leftRaw.reverse();
+
+  const rightRaw: string[] = [];
+  // Only include redo entries if every undo entry fit (preserving exact priority: drop oldest redo before dropping any undo).
+  if (leftRaw.length === left.length) {
+    for (let i = right.length - 1; i >= 0; i--) {
+      const raw = JSON.stringify(right[i]);
+      const extra = raw.length + (rightRaw.length > 0 ? 1 : 0);
+      if (usedChars + extra > maxChars) break;
+      rightRaw.push(raw);
+      usedChars += extra;
+    }
+    rightRaw.reverse();
+  }
+
+  const payload = `${envelopePrefix}${leftRaw.join(",")}${envelopeMid}${rightRaw.join(",")}${envelopeSuffix}`;
   if (payload.length > maxChars) return false;
   try {
     storage.setItem(architectHistoryKey(project.id), payload);

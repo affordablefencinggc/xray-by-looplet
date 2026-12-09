@@ -38,6 +38,7 @@ import {
   Scissors,
   MoveHorizontal,
   FlipHorizontal,
+  Trash2,
 } from "lucide-react";
 import { useStudio } from "../store";
 import {
@@ -48,6 +49,12 @@ import {
   removeEntity,
   newWall,
   computeStairRiseAndRisers,
+  MAX_ARCHITECT_LEVELS,
+  slabCopyName,
+  sortLevelsByElevation,
+  countElementsOnLevel,
+  deleteLevel,
+  formatColumnMaterial,
   uuid,
   distance,
   projectPoint,
@@ -243,6 +250,43 @@ export function ArchitectWorkspace() {
     [skylightPresetKind, setSkylightPresetKind] = useState<SkylightKind>("skylight-pitched"),
     [skylightDefaultWidth, setSkylightDefaultWidth] = useState(980),
     [skylightDefaultLength, setSkylightDefaultLength] = useState(1180),
+    [columnDefaults, setColumnDefaults] = useState<{
+      shape: "square" | "round" | "steel-shs" | "steel-uc";
+      widthMm: number;
+      depthMm: number;
+      material: string;
+    }>(() => {
+      const fallback: {
+        shape: "square" | "round" | "steel-shs" | "steel-uc";
+        widthMm: number;
+        depthMm: number;
+        material: string;
+      } = {
+        shape: "steel-shs",
+        widthMm: 90,
+        depthMm: 90,
+        material: formatColumnMaterial("steel-shs", 90, 90),
+      };
+      if (typeof window === "undefined") return fallback;
+      try {
+        const raw = window.localStorage.getItem(`xray:architect:colDefaults:v1:${encodeURIComponent(jobId)}`);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw) as Partial<typeof fallback>;
+        const shape =
+          parsed.shape === "square" || parsed.shape === "round" || parsed.shape === "steel-shs" || parsed.shape === "steel-uc"
+            ? parsed.shape
+            : fallback.shape;
+        const widthMm = typeof parsed.widthMm === "number" && parsed.widthMm > 0 ? parsed.widthMm : fallback.widthMm;
+        const depthMm = typeof parsed.depthMm === "number" && parsed.depthMm > 0 ? parsed.depthMm : fallback.depthMm;
+        const material =
+          typeof parsed.material === "string" && parsed.material.trim()
+            ? parsed.material
+            : formatColumnMaterial(shape, widthMm, depthMm);
+        return { shape, widthMm, depthMm, material };
+      } catch {
+        return fallback;
+      }
+    }),
     [fitToken, setFitToken] = useState(0),
     [error, setError] = useState<string | null>(null),
     [notice, setNotice] = useState(""),
@@ -278,8 +322,54 @@ export function ArchitectWorkspace() {
     restore = useRef<HTMLInputElement>(null),
     undo = useRef<ArchitectProject[]>([]),
     redo = useRef<ArchitectProject[]>([]),
-    sessionRef = useRef(session);
+    sessionRef = useRef(session),
+    historySaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null),
+    historySaveDirty = useRef(false);
   sessionRef.current = session;
+  function flushArchitectHistory() {
+    if (historySaveTimer.current !== null) {
+      clearTimeout(historySaveTimer.current);
+      historySaveTimer.current = null;
+    }
+    if (!historySaveDirty.current) return;
+    historySaveDirty.current = false;
+    try {
+      saveArchitectHistory(sessionRef.current.value, undo.current, redo.current, window.localStorage);
+    } catch {
+      /* ignore storage errors on unload */
+    }
+  }
+  function scheduleArchitectHistorySave() {
+    historySaveDirty.current = true;
+    if (historySaveTimer.current !== null) clearTimeout(historySaveTimer.current);
+    historySaveTimer.current = setTimeout(() => {
+      historySaveTimer.current = null;
+      if (!historySaveDirty.current) return;
+      historySaveDirty.current = false;
+      saveArchitectHistory(sessionRef.current.value, undo.current, redo.current, window.localStorage);
+    }, 350);
+  }
+  function saveColumnDefaultsForProject(
+    projectId: string,
+    next: { shape: "square" | "round" | "steel-shs" | "steel-uc"; widthMm: number; depthMm: number; material: string },
+  ) {
+    setColumnDefaults(next);
+    try {
+      window.localStorage.setItem(`xray:architect:colDefaults:v1:${encodeURIComponent(projectId)}`, JSON.stringify(next));
+    } catch {
+      /* ignore storage errors */
+    }
+  }
+  useEffect(() => {
+    const onUnload = () => flushArchitectHistory();
+    window.addEventListener("beforeunload", onUnload);
+    window.addEventListener("pagehide", onUnload);
+    return () => {
+      window.removeEventListener("beforeunload", onUnload);
+      window.removeEventListener("pagehide", onUnload);
+      flushArchitectHistory();
+    };
+  }, []);
   const activeSession = architectSessionForJob(session, jobId);
   // The fallback keeps pre-render hooks safe; the render boundary below keeps
   // every visible Design surface hidden until the matching session is ready.
@@ -294,6 +384,7 @@ export function ArchitectWorkspace() {
     if (hiddenNow.size) setSelection((current) => (current.some((id) => hiddenNow.has(id)) ? current.filter((id) => !hiddenNow.has(id)) : current));
   }, [hiddenNow]);
   useEffect(() => {
+    flushArchitectHistory();
     // A nested Project Library switch preserves this component instance. Clear
     // every in-progress drawing and visible status before the replacement
     // project becomes interactive.
@@ -317,8 +408,39 @@ export function ArchitectWorkspace() {
     // following state update has rendered.
     sessionRef.current = s;
     setSession(s);
-    setLevelId(s.value.levels[0].id);
+    const orderedLevels = sortLevelsByElevation(s.value.levels);
+    setLevelId(orderedLevels[0]!.id);
     setWallPresetId(loadProjectWallPresetId(window.localStorage, jobId, s.value));
+    const lastCol = (s.value.columns ?? []).at(-1);
+    const colFallback: {
+      shape: "square" | "round" | "steel-shs" | "steel-uc";
+      widthMm: number;
+      depthMm: number;
+      material: string;
+    } = lastCol
+      ? { shape: lastCol.shape, widthMm: lastCol.widthMm, depthMm: lastCol.depthMm, material: lastCol.material }
+      : { shape: "steel-shs", widthMm: 90, depthMm: 90, material: formatColumnMaterial("steel-shs", 90, 90) };
+    try {
+      const rawCol = window.localStorage.getItem(`xray:architect:colDefaults:v1:${encodeURIComponent(jobId)}`);
+      if (rawCol) {
+        const parsed = JSON.parse(rawCol) as Partial<typeof colFallback>;
+        const shape =
+          parsed.shape === "square" || parsed.shape === "round" || parsed.shape === "steel-shs" || parsed.shape === "steel-uc"
+            ? parsed.shape
+            : colFallback.shape;
+        const widthMm = typeof parsed.widthMm === "number" && parsed.widthMm > 0 ? parsed.widthMm : colFallback.widthMm;
+        const depthMm = typeof parsed.depthMm === "number" && parsed.depthMm > 0 ? parsed.depthMm : colFallback.depthMm;
+        const material =
+          typeof parsed.material === "string" && parsed.material.trim()
+            ? parsed.material
+            : formatColumnMaterial(shape, widthMm, depthMm);
+        setColumnDefaults({ shape, widthMm, depthMm, material });
+      } else {
+        setColumnDefaults(colFallback);
+      }
+    } catch {
+      setColumnDefaults(colFallback);
+    }
     setReady(true);
     const restoredHistory = loadArchitectHistory(s.value, window.localStorage);
     undo.current = restoredHistory.undo;
@@ -356,7 +478,7 @@ export function ArchitectWorkspace() {
       const value = revise(currentSession.value, draft, { ignoreLocks: !history || recovery || replace });
       if (value.id !== currentJobId)
         throw Error("The active architectural project changed. This design cannot be saved into another project.");
-      const saved = saveArchitect(currentSession, value, localStorage, recovery);
+      const saved = saveArchitect(currentSession, value, localStorage, recovery, { prevalidated: true });
       if (saved.error) {
         sessionRef.current = saved;
         setSession(saved);
@@ -370,19 +492,33 @@ export function ArchitectWorkspace() {
         setSession(rejected);
         throw Error(rejected.error);
       }
+      sessionRef.current = saved;
+      setSession(saved);
       if (history) {
         undo.current.push(currentSession.value);
         if (undo.current.length > MAX_ARCHITECT_HISTORY_STEPS) undo.current.shift();
         redo.current = [];
-        saveArchitectHistory(saved.value, undo.current, redo.current, window.localStorage);
+        scheduleArchitectHistorySave();
       }
-      sessionRef.current = saved;
-      setSession(saved);
       if (history && !replace) {
         const detectedPreset = resolveUpdatedWallPresetId(currentSession.value, value);
         if (detectedPreset) {
           setWallPresetId(detectedPreset);
           saveProjectWallPresetId(window.localStorage, value.id, detectedPreset);
+        }
+        // #155: Remember the last edited or placed column section & size for subsequent placements.
+        const prevCols = new Map((currentSession.value.columns ?? []).map((c) => [c.id, c]));
+        const changedCol = (value.columns ?? []).find((c) => {
+          const prev = prevCols.get(c.id);
+          return !prev || prev.shape !== c.shape || prev.widthMm !== c.widthMm || prev.depthMm !== c.depthMm || prev.material !== c.material;
+        });
+        if (changedCol) {
+          saveColumnDefaultsForProject(value.id, {
+            shape: changedCol.shape,
+            widthMm: changedCol.widthMm,
+            depthMm: changedCol.depthMm,
+            material: changedCol.material,
+          });
         }
       }
       setLevelId((current) =>
@@ -418,7 +554,7 @@ export function ArchitectWorkspace() {
     if (next && commit(next, false)) {
       source.pop();
       destination.push(p);
-      saveArchitectHistory(sessionRef.current.value, undo.current, redo.current, window.localStorage);
+      scheduleArchitectHistorySave();
       setSelected(null);
       resetDrawing();
       setNotice(`${back ? "Undid" : "Redid"}: ${action}`);
@@ -783,6 +919,10 @@ export function ArchitectWorkspace() {
       const id = uuid();
       const lvl = p.levels.find((l) => l.id === levelId)!;
       const columnName = `Column ${(p.columns?.length ?? 0) + 1}`;
+      const colShape = columnDefaults.shape;
+      const colWidth = columnDefaults.widthMm;
+      const colDepth = columnDefaults.shape === "round" ? columnDefaults.widthMm : columnDefaults.depthMm;
+      const colMaterial = columnDefaults.material.trim() || formatColumnMaterial(colShape, colWidth, colDepth);
       if (
         apply((q) => {
           q.columns = [
@@ -793,17 +933,17 @@ export function ArchitectWorkspace() {
               levelId,
               name: columnName,
               center: pt,
-              shape: "steel-shs",
-              widthMm: 90,
-              depthMm: 90,
+              shape: colShape,
+              widthMm: colWidth,
+              depthMm: colDepth,
               heightMm: lvl.height,
-              material: "90×90 SHS Steel Post",
+              material: colMaterial,
             },
           ];
         })
       ) {
         setSelected(id);
-        setNotice(`Placed ${columnName} (90×90 mm) at ${pt[0]}, ${pt[1]} mm.`);
+        setNotice(`Placed ${columnName} (${Math.round(colWidth)}×${Math.round(colDepth)} mm) at ${pt[0]}, ${pt[1]} mm.`);
       }
       return;
     }
@@ -1383,90 +1523,157 @@ export function ArchitectWorkspace() {
                     : "Drawing sheets"}
           </button>
         ))}
-        <select
-          aria-label="Design level"
-          value={levelId}
-          onChange={(e) => {
-            setLevelId(e.target.value);
-            setSelected(null);
-            resetDrawing();
-          }}
-        >
-          {p.levels.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.name} · FFL {(l.elevation / 1000).toFixed(3)}
-            </option>
-          ))}
-        </select>
-        <button
-          data-testid="add-level-btn"
-          onClick={() => {
-            const last = p.levels[p.levels.length - 1],
-              id = uuid();
-            if (
-              apply((q) =>
-                q.levels.push({
-                  id,
-                  name: "Level " + p.levels.length,
-                  elevation: last.elevation + last.height + 300,
-                  height: last.height,
-                }),
-              )
-            )
-              setLevelId(id);
-          }}
-        >
-          <Plus size={14} /> Level
-        </button>
-        <button
-          data-testid="copy-level-btn"
-          title="Create a new level above and copy walls, openings, and slabs from the active level"
-          onClick={() => {
-            const cur = p.levels.find((l) => l.id === levelId) ?? p.levels[0]!;
-            const last = p.levels[p.levels.length - 1]!;
-            const newLvlId = uuid();
-            if (
-              apply((q) => {
-                q.levels.push({
-                  id: newLvlId,
-                  name: "Level " + q.levels.length,
-                  elevation: last.elevation + last.height + 300,
-                  height: cur.height,
-                });
-                const wallMap = new Map<string, string>();
-                for (const w of q.walls.filter((x) => x.levelId === cur.id)) {
-                  const copy = structuredClone(w);
-                  copy.id = uuid();
-                  copy.revision = 1;
-                  copy.levelId = newLvlId;
-                  copy.layers = copy.layers.map((lay) => ({ ...lay, id: uuid() }));
-                  wallMap.set(w.id, copy.id);
-                  q.walls.push(copy);
+        {(() => {
+          const orderedLevels = sortLevelsByElevation(p.levels);
+          const atLevelCap = p.levels.length >= MAX_ARCHITECT_LEVELS;
+          const levelCapTooltip = `Maximum of ${MAX_ARCHITECT_LEVELS} levels reached.`;
+          const activeLevel = p.levels.find((l) => l.id === levelId) ?? orderedLevels[0]!;
+          const topLevel = orderedLevels[orderedLevels.length - 1]!;
+          return (
+            <>
+              <select
+                aria-label="Design level"
+                value={levelId}
+                onChange={(e) => {
+                  setLevelId(e.target.value);
+                  setSelected(null);
+                  resetDrawing();
+                }}
+              >
+                {orderedLevels.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name} · FFL {(l.elevation / 1000).toFixed(3)}
+                  </option>
+                ))}
+              </select>
+              <button
+                data-testid="add-level-btn"
+                disabled={session.blocked || atLevelCap}
+                title={atLevelCap ? levelCapTooltip : "Add a new level above the highest level"}
+                onClick={() => {
+                  if (atLevelCap) return;
+                  const id = uuid();
+                  const nextNum = p.levels.length;
+                  if (
+                    apply((q) =>
+                      q.levels.push({
+                        id,
+                        name: "Level " + nextNum,
+                        elevation: topLevel.elevation + topLevel.height + 300,
+                        height: topLevel.height,
+                      }),
+                    )
+                  )
+                    setLevelId(id);
+                }}
+              >
+                <Plus size={14} /> Level
+              </button>
+              <button
+                data-testid="copy-level-btn"
+                disabled={session.blocked || atLevelCap}
+                title={
+                  atLevelCap
+                    ? levelCapTooltip
+                    : "Create a new level above and copy walls, openings, and slabs from the active level"
                 }
-                for (const o of q.openings.filter((x) => wallMap.has(x.wallId))) {
-                  const copy = structuredClone(o);
-                  copy.id = uuid();
-                  copy.revision = 1;
-                  copy.wallId = wallMap.get(o.wallId)!;
-                  q.openings.push(copy);
+                onClick={() => {
+                  if (atLevelCap) return;
+                  const cur = activeLevel;
+                  const newLvlId = uuid();
+                  const newLvlName = "Level " + p.levels.length;
+                  if (
+                    apply((q) => {
+                      q.levels.push({
+                        id: newLvlId,
+                        name: newLvlName,
+                        elevation: topLevel.elevation + topLevel.height + 300,
+                        height: cur.height,
+                      });
+                      const wallMap = new Map<string, string>();
+                      for (const w of q.walls.filter((x) => x.levelId === cur.id)) {
+                        const copy = structuredClone(w);
+                        copy.id = uuid();
+                        copy.revision = 1;
+                        copy.levelId = newLvlId;
+                        copy.layers = copy.layers.map((lay) => ({ ...lay, id: uuid() }));
+                        wallMap.set(w.id, copy.id);
+                        q.walls.push(copy);
+                      }
+                      for (const o of q.openings.filter((x) => wallMap.has(x.wallId))) {
+                        const copy = structuredClone(o);
+                        copy.id = uuid();
+                        copy.revision = 1;
+                        copy.wallId = wallMap.get(o.wallId)!;
+                        q.openings.push(copy);
+                      }
+                      for (const s of q.slabs.filter((x) => x.levelId === cur.id)) {
+                        const copy = structuredClone(s);
+                        copy.id = uuid();
+                        copy.revision = 1;
+                        copy.levelId = newLvlId;
+                        copy.name = slabCopyName(s.name, newLvlName);
+                        q.slabs.push(copy);
+                      }
+                    })
+                  ) {
+                    setLevelId(newLvlId);
+                    setNotice(`Copied ${cur.name} to ${newLvlName}. Ground level shows as faded ghost underlay.`);
+                  }
+                }}
+              >
+                Copy level
+              </button>
+              <span
+                className="arch-level-count"
+                data-testid="level-count-badge"
+                style={{
+                  fontSize: "0.78rem",
+                  color: atLevelCap ? "#991b1b" : "var(--color-muted, #625a4d)",
+                  fontWeight: atLevelCap ? 700 : 500,
+                  padding: "0 4px",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Levels {p.levels.length} / {MAX_ARCHITECT_LEVELS}
+              </span>
+              <button
+                type="button"
+                data-testid="delete-level-btn"
+                disabled={session.blocked || p.levels.length <= 1}
+                title={
+                  p.levels.length <= 1
+                    ? "A design must keep at least one level."
+                    : `Delete level ${activeLevel.name} and its elements (Undo restores it)`
                 }
-                for (const s of q.slabs.filter((x) => x.levelId === cur.id)) {
-                  const copy = structuredClone(s);
-                  copy.id = uuid();
-                  copy.revision = 1;
-                  copy.levelId = newLvlId;
-                  copy.name = `${s.name} (L${q.levels.length - 1})`;
-                  q.slabs.push(copy);
-                }
-              })
-            ) {
-              setLevelId(newLvlId);
-              setNotice(`Copied ${cur.name} to new Level ${p.levels.length}. Ground level shows as faded ghost underlay.`);
-            }
-          }}
-        >
-          Copy level
-        </button>
+                onClick={() => {
+                  if (p.levels.length <= 1) return;
+                  const { total, breakdown } = countElementsOnLevel(p, activeLevel.id);
+                  const fflLabel = `FFL ${(activeLevel.elevation / 1000).toFixed(3)} m`;
+                  const prompt =
+                    total === 0
+                      ? `Delete level "${activeLevel.name}" (${fflLabel})? It has 0 elements. One Undo restores it.`
+                      : `Delete level "${activeLevel.name}" (${fflLabel})? This will remove ${total} element${total === 1 ? "" : "s"} (${breakdown}). One Undo restores the level and all its elements.`;
+                  void (async () => {
+                    if (!(await confirmDesign(prompt))) return;
+                    const idx = orderedLevels.findIndex((l) => l.id === activeLevel.id);
+                    const fallbackLevel = orderedLevels[Math.max(0, idx - 1)] ?? orderedLevels.find((l) => l.id !== activeLevel.id);
+                    const nextDraft = deleteLevel(p, activeLevel.id);
+                    if (commit(nextDraft)) {
+                      setSelection([]);
+                      if (fallbackLevel) setLevelId(fallbackLevel.id);
+                      setNotice(
+                        `Deleted level ${activeLevel.name} (${total} element${total === 1 ? "" : "s"} removed). Undo restores it.`,
+                      );
+                    }
+                  })();
+                }}
+              >
+                <Trash2 size={14} /> Delete level
+              </button>
+            </>
+          );
+        })()}
       </nav>
       <AlterationStagePreview project={p} onChange={commit} />
       {panel === "draw" && (
@@ -1651,6 +1858,79 @@ export function ArchitectWorkspace() {
                   L mm
                   <input type="number" min={300} max={12000} step={50} style={{ width: "8ch" }} value={skylightDefaultLength} onChange={(e) => setSkylightDefaultLength(Number(e.target.value) || 1180)} />
                 </label>
+              </>
+            )}
+            {tool === "column" && (
+              <>
+                <label>
+                  Column section
+                  <select
+                    aria-label="Pre-placement column section"
+                    data-testid="toolbar-column-shape"
+                    value={columnDefaults.shape}
+                    onChange={(e) => {
+                      const nextShape = e.target.value as typeof columnDefaults.shape;
+                      const nextDepth = nextShape === "round" ? columnDefaults.widthMm : columnDefaults.depthMm;
+                      saveColumnDefaultsForProject(jobId, {
+                        shape: nextShape,
+                        widthMm: columnDefaults.widthMm,
+                        depthMm: nextDepth,
+                        material: formatColumnMaterial(nextShape, columnDefaults.widthMm, nextDepth),
+                      });
+                    }}
+                  >
+                    <option value="steel-shs">Steel SHS post</option>
+                    <option value="steel-uc">Steel UC column</option>
+                    <option value="square">Square timber / concrete post</option>
+                    <option value="round">Round column</option>
+                  </select>
+                </label>
+                <label>
+                  W mm
+                  <input
+                    type="number"
+                    aria-label="Column width mm"
+                    data-testid="toolbar-column-width"
+                    min={40}
+                    max={5000}
+                    step={10}
+                    style={{ width: "8ch" }}
+                    value={columnDefaults.widthMm}
+                    onChange={(e) => {
+                      const w = Math.max(40, Number(e.target.value) || 90);
+                      const d = columnDefaults.shape === "round" ? w : columnDefaults.depthMm;
+                      saveColumnDefaultsForProject(jobId, {
+                        ...columnDefaults,
+                        widthMm: w,
+                        depthMm: d,
+                        material: formatColumnMaterial(columnDefaults.shape, w, d),
+                      });
+                    }}
+                  />
+                </label>
+                {columnDefaults.shape !== "round" && (
+                  <label>
+                    D mm
+                    <input
+                      type="number"
+                      aria-label="Column depth mm"
+                      data-testid="toolbar-column-depth"
+                      min={40}
+                      max={5000}
+                      step={10}
+                      style={{ width: "8ch" }}
+                      value={columnDefaults.depthMm}
+                      onChange={(e) => {
+                        const d = Math.max(40, Number(e.target.value) || 90);
+                        saveColumnDefaultsForProject(jobId, {
+                          ...columnDefaults,
+                          depthMm: d,
+                          material: formatColumnMaterial(columnDefaults.shape, columnDefaults.widthMm, d),
+                        });
+                      }}
+                    />
+                  </label>
+                )}
               </>
             )}
             <label>

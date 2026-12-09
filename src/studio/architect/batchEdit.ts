@@ -1,4 +1,4 @@
-import { revise, type ArchitectProject } from "./model.ts";
+import { resolveColumnMaterialOnEdit, revise, type ArchitectProject } from "./model.ts";
 import { describeDesignError } from "./designProblems.ts";
 import { KIND_NAMES, SECTION_ID, collectionKey, entityLabel, groupByKind, type EntityKind } from "./selection.ts";
 import { DEFAULT_LAYER_ID, DEFAULT_LAYER_NAME, layersOf } from "./drawingLayers.ts";
@@ -27,6 +27,12 @@ export const BATCH_FIELDS: Partial<Record<EntityKind, readonly BatchField[]>> = 
     { key: "offset", label: "Roof bearing above level mm", type: "number" },
     { key: "eaves", label: "Eave overhang mm", type: "number" },
   ],
+  column: [
+    { key: "widthMm", label: "Column width mm", type: "number" },
+    { key: "depthMm", label: "Column depth mm", type: "number" },
+    { key: "heightMm", label: "Column height mm", type: "number" },
+    { key: "material", label: "Column material", type: "text" },
+  ],
   circle: [{ key: "radius", label: "Circle radius mm", type: "number" }],
   arc: [{ key: "radius", label: "Arc radius mm", type: "number" }],
   dimension: [{ key: "offset", label: "Dimension offset mm", type: "number" }],
@@ -51,7 +57,29 @@ export function fieldSummary(p: ArchitectProject, ids: readonly string[], kind: 
 /** A draft of the design with one field set on every selected object of a kind. The design given is not changed. */
 export function editSelection(p: ArchitectProject, ids: readonly string[], kind: EntityKind, key: string, value: string | number): ArchitectProject {
   const q = structuredClone(p), wanted = new Set(ids);
-  for (const record of listOf(q, kind)) if (wanted.has(record.id)) record[key] = value;
+  for (const record of listOf(q, kind)) {
+    if (!wanted.has(record.id)) continue;
+    if (kind === "column" && (key === "widthMm" || key === "depthMm") && typeof value === "number") {
+      const shape = record.shape as "square" | "round" | "steel-shs" | "steel-uc";
+      const prevW = Number(record.widthMm);
+      const prevD = Number(record.depthMm);
+      const nextW = key === "widthMm" ? value : prevW;
+      const nextD = key === "depthMm" ? value : shape === "round" ? nextW : prevD;
+      record.widthMm = nextW;
+      record.depthMm = nextD;
+      record.material = resolveColumnMaterialOnEdit(
+        String(record.material ?? ""),
+        shape,
+        prevW,
+        prevD,
+        shape,
+        nextW,
+        nextD,
+      );
+    } else {
+      record[key] = value;
+    }
+  }
   return q;
 }
 
@@ -67,6 +95,7 @@ export function deleteSelection(p: ArchitectProject, ids: readonly string[]): Ar
   if (q.freeDimensions) q.freeDimensions = q.freeDimensions.filter((d) => !gone.has(d.id) && !(d.aRef && gone.has(d.aRef.id)) && !(d.bRef && gone.has(d.bRef.id)));
   for (const key of ["slabs", "roofs", "lines", "circles", "arcs", "grids", "roomTags"] as const)
     (q[key] as { id: string }[]) = (q[key] as { id: string }[]).filter((e) => !gone.has(e.id));
+  if (q.columns) q.columns = q.columns.filter((e) => !gone.has(e.id));
   // C-01, C-02: a selection that holds a polyline or a spline deletes it too.
   if (q.polylines) q.polylines = q.polylines.filter((e) => !gone.has(e.id));
   // C-12: a note goes with a selection that holds it (it follows no element, so nothing else goes with it).

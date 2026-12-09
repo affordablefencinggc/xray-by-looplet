@@ -7,10 +7,10 @@ import { noteTitle } from "./notes.ts";
  * C-07: what a selection holds. A selection is a list of stable ids; this module knows what each id is, which level it is on, what the plan draws for it, and which ids a rectangle on the plan
  * takes. It reads the design and the drawing and changes nothing.
  */
-export type EntityKind = "wall" | "opening" | "slab" | "roof" | "line" | "circle" | "arc" | "polyline" | "spline" | "blockInstance" | "grid" | "roomTag" | "dimension" | "freeDimension" | "note" | "section";
+export type EntityKind = "wall" | "opening" | "slab" | "roof" | "column" | "line" | "circle" | "arc" | "polyline" | "spline" | "blockInstance" | "grid" | "roomTag" | "dimension" | "freeDimension" | "note" | "section";
 
 /** Every kind a selection can hold, in the order the screens list them. */
-export const ENTITY_KINDS: readonly EntityKind[] = ["wall", "opening", "slab", "roof", "line", "circle", "arc", "polyline", "spline", "blockInstance", "grid", "roomTag", "dimension", "freeDimension", "note", "section"];
+export const ENTITY_KINDS: readonly EntityKind[] = ["wall", "opening", "slab", "roof", "column", "line", "circle", "arc", "polyline", "spline", "blockInstance", "grid", "roomTag", "dimension", "freeDimension", "note", "section"];
 
 /** Singular and plural, as a person says them. */
 export const KIND_NAMES: Record<EntityKind, readonly [string, string]> = {
@@ -18,6 +18,7 @@ export const KIND_NAMES: Record<EntityKind, readonly [string, string]> = {
   opening: ["opening", "openings"],
   slab: ["slab", "slabs"],
   roof: ["roof", "roofs"],
+  column: ["column", "columns"],
   line: ["reference line", "reference lines"],
   circle: ["reference circle", "reference circles"],
   arc: ["curve", "curves"],
@@ -32,12 +33,13 @@ export const KIND_NAMES: Record<EntityKind, readonly [string, string]> = {
   section: ["section line", "section lines"],
 };
 
-export type Collection = "walls" | "openings" | "slabs" | "roofs" | "lines" | "circles" | "arcs" | "polylines" | "splines" | "blockInstances" | "grids" | "roomTags" | "dimensions" | "freeDimensions" | "placedNotes";
+export type Collection = "walls" | "openings" | "slabs" | "roofs" | "columns" | "lines" | "circles" | "arcs" | "polylines" | "splines" | "blockInstances" | "grids" | "roomTags" | "dimensions" | "freeDimensions" | "placedNotes";
 const COLLECTIONS: readonly { key: Collection; kind: EntityKind }[] = [
   { key: "walls", kind: "wall" },
   { key: "openings", kind: "opening" },
   { key: "slabs", kind: "slab" },
   { key: "roofs", kind: "roof" },
+  { key: "columns", kind: "column" },
   { key: "lines", kind: "line" },
   { key: "circles", kind: "circle" },
   { key: "arcs", kind: "arc" },

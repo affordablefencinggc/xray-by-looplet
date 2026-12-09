@@ -35,8 +35,9 @@ export function saveArchitect(
   next: ArchitectProject,
   storage: StorageLike,
   recovery = false,
+  options: { prevalidated?: boolean } = {},
 ): ArchitectSession {
-  const result = writeArchitect(session, next, storage, recovery);
+  const result = writeArchitect(session, next, storage, recovery, options.prevalidated === true);
   // B-02: the header reads this, so a design that did not save is never shown as "Saved". A blocked session that was not attempted is not a write.
   if (result.error && result !== session) reportModuleSaveFailure(session.value.id, "design", result.error);
   else if (!result.error && !result.blocked) reportModuleSaved(result.value.id, "design");
@@ -47,10 +48,11 @@ function writeArchitect(
   next: ArchitectProject,
   storage: StorageLike,
   recovery: boolean,
+  prevalidated: boolean,
 ): ArchitectSession {
   if (session.blocked && !recovery) return session;
   try {
-    const value = validateProject(next);
+    const value = prevalidated ? next : validateProject(next);
     if (value.id !== session.value.id) throw Error("Design identity changed.");
     const key = architectKey(value.id);
     if (storage.getItem(key) !== session.raw)

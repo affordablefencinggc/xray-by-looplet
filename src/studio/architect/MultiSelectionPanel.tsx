@@ -14,22 +14,34 @@ type Pending =
   | { type: "delete" };
 
 /**
- * One field of a kind across the selection: the value they share, or an empty box reading "mixed" when they differ. Leaving the box with a new value asks for the preview of what that would change;
- * it changes nothing itself.
+ * One field of a kind across the selection: the value they share, or an empty box reading "mixed" when they differ.
+ * Pressing Enter or leaving the box with a new value commits as one undoable revision (or opens AffectedItemsPreview if refused) (#153).
  */
-function BatchFieldBox({ project, ids, kind, field, onAsk }: { project: ArchitectProject; ids: readonly string[]; kind: EntityKind; field: BatchField; onAsk: (value: string | number) => void }) {
+function BatchFieldBox({ project, ids, kind, field, onCommit }: { project: ArchitectProject; ids: readonly string[]; kind: EntityKind; field: BatchField; onCommit: (value: string | number) => void }) {
   const summary = fieldSummary(project, ids, kind, field.key);
   const current = summary.mixed || summary.value === null ? "" : String(summary.value);
   const [text, setText] = useState(current);
-  useEffect(() => setText(current), [current]);
-  const ask = () => {
-    const entered = text.trim();
-    if (!entered || entered === current) { setText(current); return; }
+  const submittedRef = useRef(false);
+  useEffect(() => {
+    setText(current);
+    submittedRef.current = false;
+  }, [current]);
+  const submit = (rawValue: string) => {
+    const entered = rawValue.trim();
+    if (!entered || entered === current) {
+      setText(current);
+      return;
+    }
     if (field.type === "number") {
       const n = Number(entered);
-      if (!Number.isFinite(n)) { setText(current); return; }
-      onAsk(n);
-    } else onAsk(entered);
+      if (!Number.isFinite(n)) {
+        setText(current);
+        return;
+      }
+      onCommit(n);
+    } else {
+      onCommit(entered);
+    }
   };
   return (
     <label className="arch-field">
@@ -41,11 +53,22 @@ function BatchFieldBox({ project, ids, kind, field, onAsk }: { project: Architec
         placeholder={summary.mixed ? "mixed" : undefined}
         aria-label={`${field.label} (${KIND_NAMES[kind][1]})`}
         data-mixed={summary.mixed ? "true" : undefined}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={ask}
+        onChange={(e) => {
+          submittedRef.current = false;
+          setText(e.target.value);
+        }}
+        onBlur={(e) => {
+          if (submittedRef.current) {
+            submittedRef.current = false;
+            return;
+          }
+          submit(e.currentTarget.value);
+        }}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
             e.preventDefault();
+            submittedRef.current = true;
+            submit(e.currentTarget.value);
             e.currentTarget.blur();
           }
         }}
@@ -148,7 +171,21 @@ export function MultiSelectionPanel({
               );
             })()}
             {fields.map((field) => (
-              <BatchFieldBox key={field.key} project={project} ids={group} kind={kind} field={field} onAsk={(value) => setPending({ type: "edit", kind, field, value })} />
+              <BatchFieldBox
+                key={field.key}
+                project={project}
+                ids={group}
+                kind={kind}
+                field={field}
+                onCommit={(value) => {
+                  const checked = previewEdit(project, group, kind, field.key, value);
+                  if (!checked.refusal && checked.items.length > 0 && onChange(checked.draft)) {
+                    setPending(null);
+                    return;
+                  }
+                  setPending({ type: "edit", kind, field, value });
+                }}
+              />
             ))}
           </fieldset>
         );

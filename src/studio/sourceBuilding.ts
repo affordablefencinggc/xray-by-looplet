@@ -149,7 +149,7 @@ const sceneSchema = z
       id: z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/).refine((id) => !["all", "ground", "upper"].includes(id)),
       label: z.string().min(1).max(100),
       elevation: number,
-    }).strict()).min(1).max(100).optional(),
+    }).strict()).min(1).max(250).optional(),
     materials: z.record(
       z.string().min(1).max(100),
       z
@@ -181,7 +181,7 @@ const sceneSchema = z
       .max(1000),
     summary: z
       .object({
-        floors: z.number().int().min(1).max(100).optional(),
+        floors: z.number().int().min(1).max(250).optional(),
         wallRuns: z.number().int().nonnegative(),
         openings: z.number().int().nonnegative(),
         apertures: z.number().int().nonnegative().optional(),
@@ -241,6 +241,13 @@ const sceneSchema = z
           studSize: z.enum(["90x45", "70x35"]),
           thicknessMm: z.number().positive(),
           text: z.string().min(1).max(120),
+          page: z.number().int().min(1).max(1000).optional(),
+        }).strict().optional(),
+        /** #163: Total wall openings listed in the drawing set's Door & Window Schedule for count reconciliation against traced openings. */
+        openingSchedule: z.object({
+          total: z.number().int().positive(),
+          doors: z.number().int().nonnegative(),
+          windows: z.number().int().nonnegative(),
           page: z.number().int().min(1).max(1000).optional(),
         }).strict().optional(),
         readMode: z.enum(["poche", "outline", "shape", "stroke", "tinted", "thick"]).optional(),

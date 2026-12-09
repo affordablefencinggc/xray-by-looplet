@@ -133,3 +133,36 @@ export function openingsNote(summary: SourceBuilding["summary"]): string | null 
     (beside > 0 ? ` ${beside} ${word}${beside === 1 ? " stands" : "s stand"} within 1.5 m of an opening found but ${beside === 1 ? "states" : "state"} another width, so ${beside === 1 ? "it sizes" : "they size"} nothing: either that opening is ${beside === 1 ? "its" : "theirs"}, measured differently, or ${beside === 1 ? "its own is" : "their own are"} missing from this model.` : "") +
     ` Without a ${scheduled ? "mark and its schedule row" : "tag"}, ${rules}`;
 }
+
+/**
+ * #162: Plain, always-visible note beside a traced 3D plan model naming building elements the 2D wall/opening
+ * tracer does not reconstruct (deck, posts/stumps, railing). Returns null if all three are present.
+ */
+export function untracedScopeNote(scene: Pick<SourceBuilding, "objects">): string | null {
+  const categories = new Set(scene.objects.map((o) => o.category));
+  const missing: string[] = [];
+  if (!categories.has("slab")) missing.push("deck");
+  if (!categories.has("column")) missing.push("posts");
+  if (!categories.has("fence")) missing.push("railing");
+  if (missing.length === 0) return null;
+  return `Not traced: ${missing.join(", ")}. Measure in Takeoff.`;
+}
+
+/**
+ * #163: Reconcile traced wall openings against the drawing set's Door & Window Schedule (or scheduled plan marks),
+ * returning a clear warning whenever the counts differ (e.g. "14 traced vs 17 scheduled").
+ */
+export function openingScheduleReconciliationNote(summary: SourceBuilding["summary"]): string | null {
+  const scheduled =
+    summary.openingSchedule?.total ??
+    (summary.openingTags && (summary.openingTags.fromSchedule ?? 0) > 0 ? summary.openingTags.found : null) ??
+    (summary.openingTags && summary.openingTags.found > summary.openings ? summary.openingTags.found : null);
+  if (scheduled === null || scheduled <= 0 || summary.openings === scheduled) return null;
+  const diff = Math.abs(scheduled - summary.openings);
+  const sheetSuffix = summary.openingSchedule?.page ? ` (sheet ${summary.openingSchedule.page})` : "";
+  const detail =
+    summary.openings < scheduled
+      ? `${diff} opening${diff === 1 ? "" : "s"} missing from the trace — verify against the door and window schedule${sheetSuffix}.`
+      : `${diff} extra gap${diff === 1 ? "" : "s"} traced compared with the door and window schedule${sheetSuffix}.`;
+  return `Opening count mismatch: ${summary.openings} traced vs ${scheduled} scheduled — ${detail}`;
+}

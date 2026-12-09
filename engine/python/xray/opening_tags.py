@@ -382,6 +382,89 @@ def schedule_marks(texts):
     return (marks, table) if marks else ({}, set())
 
 
+def extract_schedule_totals_from_pages(texts_by_page):
+    """Extract total scheduled wall openings (doors + windows) across the PDF set for #163 reconciliation.
+
+    Reads Door Schedule and Window Schedule tables, honouring explicit per-row quantities or 'Grand total'
+    rows when present, and falls back to counting distinct scheduled opening marks. Returns None when no
+    opening schedule is detected.
+    """
+    door_total = 0
+    window_total = 0
+    schedule_page = None
+    row_qty_re = re.compile(r'\b(\d{1,2})\s*$')
+    grand_total_re = re.compile(r'\bGRAND\s+TOTAL\b[:\s]*(\d{1,3})\b', re.IGNORECASE)
+
+    for page_num in sorted(texts_by_page):
+        raw_text = str(texts_by_page[page_num] or '')
+        lines = [' '.join(line.split()) for line in raw_text.splitlines() if line.strip()]
+        marks, table_idx = schedule_marks(lines)
+        if not marks:
+            continue
+        if schedule_page is None:
+            schedule_page = int(page_num)
+        # Check for explicit per-section Grand total lines first
+        section_kind = None
+        explicit_doors = None
+        explicit_windows = None
+        for idx in sorted(table_idx):
+            up = lines[idx].upper()
+            for part in re.split(r'(?=\b(?:DOOR|WINDOW|OPENING)\s+SCHEDULE\b)', up):
+                m_hdr = _SCHEDULE_HEADING.search(part)
+                if m_hdr:
+                    section_kind = 'door' if m_hdr.group(1) == 'DOOR' else ('window' if m_hdr.group(1) == 'WINDOW' else section_kind)
+                m_gt = grand_total_re.search(part)
+                if m_gt:
+                    qty = int(m_gt.group(1))
+                    if 0 < qty <= 200:
+                        if section_kind == 'door':
+                            explicit_doors = (explicit_doors or 0) + qty
+                        elif section_kind == 'window':
+                            explicit_windows = (explicit_windows or 0) + qty
+        # Also inspect trailing small integer quantities on schedule row segments when no Grand total exists
+        row_doors = 0
+        row_windows = 0
+        seen_keys = set()
+        for idx in sorted(table_idx):
+            up = lines[idx].upper()
+            for part in re.split(r'(?=\b(?:DOOR|WINDOW|OPENING)\s+SCHEDULE\b)', up):
+                cut = re.split(r'\b(?:GRAND\s+TOTAL|DOOR\s+NOTES|WINDOW\s+NOTES|NOTES\s*:)\b', part, maxsplit=1)[0]
+                matches = list(_CODE_ROW_START.finditer(cut))
+                for i, m in enumerate(matches):
+                    key = m.group(1) + m.group(2)
+                    if key not in marks or key in seen_keys:
+                        continue
+                    seen_keys.add(key)
+                    seg_end = matches[i + 1].start() if i + 1 < len(matches) else len(cut)
+                    seg = cut[m.end():seg_end].strip()
+                    m_qty = row_qty_re.search(seg)
+                    qty = int(m_qty.group(1)) if m_qty and 1 <= int(m_qty.group(1)) <= 30 else 1
+                    if marks[key]['kind'] == 'door':
+                        row_doors += qty
+                    else:
+                        row_windows += qty
+        # Fall back to mark count for any marks not matched by _CODE_ROW_START
+        for key, info in marks.items():
+            if key in seen_keys:
+                continue
+            if info['kind'] == 'door':
+                row_doors += 1
+            else:
+                row_windows += 1
+        door_total += explicit_doors if explicit_doors is not None else row_doors
+        window_total += explicit_windows if explicit_windows is not None else row_windows
+
+    total = door_total + window_total
+    if total <= 0:
+        return None
+    return {
+        'total': int(total),
+        'doors': int(door_total),
+        'windows': int(window_total),
+        **({'page': int(schedule_page)} if schedule_page is not None else {}),
+    }
+
+
 def extract_schedule_marks_from_pages(texts_by_page):
     """Combine opening schedule rows across all pages of a PDF set (e.g. a dedicated Schedule sheet alongside a Floor Plan)."""
     combined, conflicts = {}, set()

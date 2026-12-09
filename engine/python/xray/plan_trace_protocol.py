@@ -20,7 +20,7 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from xray.opening_tags import extract_schedule_marks_from_pages, read_wall_schedule
+from xray.opening_tags import extract_schedule_marks_from_pages, extract_schedule_totals_from_pages, read_wall_schedule
 from xray.plan_trace import (FILL_LUMINANCE_MAX, MAX_SHAPES, MAX_WALLS, WALL_MAX_MM, WALL_MIN_MM, MIN_TILTED_WALL_RUNS, PlanTraceError, accept_straightened, angle_profile, build_scene,
                              build_scene_with_stroked_walls, stack_scenes, straighten_page, straightened_extraction, stroked_wall_runs, tilt_evidence, with_angled_walls)
 from xray.source_wireframe import MAX_BYTES, MAX_PAGES, MAX_PATHS, MAX_SEGMENTS, WireframeError, extract_pdf
@@ -554,6 +554,7 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
 
         roof_spec = _roof_spec(texts, pdf_path)
         extra_schedule_marks = extract_schedule_marks_from_pages(texts)
+        opening_schedule_totals = extract_schedule_totals_from_pages(texts)
         doc_wall_schedule = None
         for page_num, page_txt in sorted(texts.items()):
             found_ws = read_wall_schedule(page_txt, page=page_num)
@@ -564,10 +565,11 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
         started = time.monotonic()
         with redirect_stdout(sys.stderr):
             extracted, candidates = _extract_within_limits(pdf_path, candidates, mode, extra_schedule_marks=extra_schedule_marks or None)
-            if doc_wall_schedule is not None:
-                for p_rec in extracted.get("pages") or []:
-                    if "wallSchedule" not in p_rec:
-                        p_rec["wallSchedule"] = doc_wall_schedule
+            for p_rec in extracted.get("pages") or []:
+                if doc_wall_schedule is not None and "wallSchedule" not in p_rec:
+                    p_rec["wallSchedule"] = doc_wall_schedule
+                if opening_schedule_totals is not None and "openingSchedule" not in p_rec:
+                    p_rec["openingSchedule"] = opening_schedule_totals
             scenes: list[tuple[int, int, dict]] = []
             failures = 0
             checked = 0

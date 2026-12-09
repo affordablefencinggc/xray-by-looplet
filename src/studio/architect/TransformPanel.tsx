@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "./transformPanel.css";
 import { AffectedItemsPreview } from "../AffectedItemsPreview";
-import type { ArchitectProject, Point } from "./model.ts";
+import { sortLevelsByElevation, type ArchitectProject, type Point } from "./model.ts";
 import { previewDraft } from "./batchEdit.ts";
 import { namePreview } from "./affectedNames.ts";
 import { parseTypedEntry } from "./precision.ts";
@@ -16,6 +16,15 @@ function parseStep(text: string): [number, number] {
   const entry = parseTypedEntry(text, [0, 0]);
   if (entry.kind === "length") throw Error("Give the step as x,y (500,0) or as a distance and an angle (1200<45).");
   return [entry.point[0], entry.point[1]];
+}
+/** Grid spacing accepts either "11480,11480" or a single square bay number "11480" (#154). */
+function parseGridSpacing(text: string): [number, number] {
+  const trimmed = text.trim();
+  const single = Number(trimmed);
+  if (trimmed && Number.isFinite(single) && !trimmed.includes(",") && !trimmed.includes("<")) {
+    return [single, single];
+  }
+  return parseStep(text);
 }
 /** The point to turn or scale about: typed as x,y in millimetres, or the centre of the selection when the box is empty. */
 function parseAbout(text: string, centre: Point | null): Point {
@@ -168,7 +177,7 @@ export function TransformPanel({
             <label className="arch-field">
               Put the copy on level
               <select aria-label="Put the copy on level" value={targetLevel} onChange={(e) => setToLevel(e.target.value)}>
-                {project.levels.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+                {sortLevelsByElevation(project.levels).map((l) => <option key={l.id} value={l.id}>{l.name} · FFL {(l.elevation / 1000).toFixed(3)}</option>)}
               </select>
               {onLevels.length ? <span className="arch-transform-on-level" data-testid="selection-level-note">The selection is on {project.levels.filter((l) => onLevels.includes(l.id)).map((l) => l.name).join(", ")}.</span> : null}
             </label>
@@ -225,7 +234,7 @@ export function TransformPanel({
             ask(() => {
               if (mode === "level") { const [dx, dy] = levelShift.trim() ? parseStep(levelShift) : [0, 0]; return { type: "copy", plan: { kind: "level", toLevelId: targetLevel, dx, dy } }; }
               if (mode === "row") { const [dx, dy] = parseStep(step); return { type: "copy", plan: { kind: "line", dx, dy, copies: parseNumber(copies, "the number of copies") } }; }
-              if (mode === "grid") { const [dx, dy] = parseStep(spacing); return { type: "copy", plan: { kind: "grid", dx, dy, columns: parseNumber(columns, "the number of columns"), rows: parseNumber(rows, "the number of rows") } }; }
+              if (mode === "grid") { const [dx, dy] = parseGridSpacing(spacing); return { type: "copy", plan: { kind: "grid", dx, dy, columns: parseNumber(columns, "the number of columns"), rows: parseNumber(rows, "the number of rows") } }; }
               return { type: "copy", plan: { kind: "around", about: parseAbout(about, centre), copies: parseNumber(copies, "the number of copies"), degrees: parseNumber(angle, "the angle between copies") } };
             })
           }

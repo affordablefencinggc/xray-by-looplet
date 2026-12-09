@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useStudio } from "../store";
 import { exportDxf, importDxf } from "./exchange";
 import { exportIfc } from "./ifc";
-import { ifcToArchitectProject, parseIfc } from "../formats/ifcImport.ts";
+import { formatIfcImportSummary, ifcToArchitectProject, parseIfc } from "../formats/ifcImport.ts";
 import { logExport } from "../exportLogBrowser";
 import type { ArchitectProject } from "./model";
 import { CAD_LIMIT, convertCad, getCadStatus, type CadStatus } from "./cadTransport";
@@ -483,14 +483,14 @@ export function ArchitectCadExchange({
             if (!file) return;
             const snapshot = project;
             void run(snapshot, async (signal, scope) => {
-              if (!file.size || file.size > 40 * 1024 * 1024)
-                throw Error("IFC file is empty or exceeds 40 MB.");
+              if (!file.size || file.size > 100 * 1024 * 1024)
+                throw Error("IFC file is empty or exceeds 100 MB.");
               const text = await file.text();
               assertOperationCurrent(scope, signal);
               const parsed = parseIfc(text);
               const importedProject = ifcToArchitectProject(parsed, snapshot.id);
               const warnings = [
-                `Imported IFC (${parsed.schema}): ${importedProject.walls.length} walls, ${importedProject.slabs.length} slabs, ${importedProject.roofs.length} roofs across ${importedProject.levels.length} level(s).`,
+                formatIfcImportSummary(parsed, file.name),
                 ...parsed.warnings,
               ];
               if (

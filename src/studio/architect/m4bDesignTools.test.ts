@@ -157,7 +157,7 @@ test("#108 column and section primitives are high-contrast with cross, halo, lab
   assert.equal(secPrims.filter((pr) => pr.kind === "text" && pr.text === "A").length, 2);
 
   const workspace = read("ArchitectWorkspace.tsx");
-  assert.match(workspace, /setNotice\(`Placed \$\{columnName\} \(90×90 mm\) at \$\{pt\[0\]\}, \$\{pt\[1\]\} mm\.`\)/);
+  assert.match(workspace, /setNotice\(`Placed \$\{columnName\} \(\$\{Math\.round\(colWidth\)\}×\$\{Math\.round\(colDepth\)\} mm\) at \$\{pt\[0\]\}, \$\{pt\[1\]\} mm\.`\)/);
   assert.match(workspace, /Updated Section A–A line; switch to Section view to inspect cut\./);
   assert.match(workspace, /data-section-preview="true"/);
 });

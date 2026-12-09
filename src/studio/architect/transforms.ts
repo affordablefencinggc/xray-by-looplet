@@ -232,6 +232,7 @@ export function transformSelection(
     }
   }
   for (const s of [...q.slabs, ...q.roofs]) if (take(s.id)) s.points = s.points.map(at);
+  for (const col of q.columns ?? []) if (take(col.id)) col.center = at(col.center);
   for (const l of q.lines) if (take(l.id)) { l.a = at(l.a); l.b = at(l.b); }
   for (const e of q.polylines ?? []) if (take(e.id)) e.points = e.points.map(at);
   for (const e of q.splines ?? []) if (take(e.id)) e.controlPoints = e.controlPoints.map(at);
@@ -287,7 +288,7 @@ const nextGridLabel = (taken: Set<string>, label: string) => {
 /** One set of copies, each placed by `at`. Returns the new objects that correspond to the selected ones. */
 function copyOnce(q: ArchitectProject, p: ArchitectProject, sorted: Sorted, at: (pt: Point) => Point, radians: number, notes: Set<string>, toLevel?: string): string[] {
   const { moving } = sorted, made = new Map<string, string>(), created: string[] = [];
-  const names = new Set([...q.walls.map((w) => w.name), ...q.slabs.map((s) => s.name), ...q.roofs.map((r) => r.name)]);
+  const names = new Set([...q.walls.map((w) => w.name), ...q.slabs.map((s) => s.name), ...q.roofs.map((r) => r.name), ...(q.columns ?? []).map((c) => c.name)]);
   const tags = new Set(q.openings.map((o) => sameCase(o.tag))), labels = new Set(q.grids.map((g) => g.label));
   // A copy to another level: every copy that belongs to a level is put on it (the doors, windows and hosted dimensions of a copied wall have no level of their own: they stand in the copy of their wall).
   const fresh = <T extends { id: string; revision: number }>(item: T): T => { const copy = structuredClone(item); copy.id = uuid(); copy.revision = 1; made.set(item.id, copy.id); if (toLevel && "levelId" in copy) (copy as { levelId: string }).levelId = toLevel; return copy; };
@@ -337,6 +338,16 @@ function copyOnce(q: ArchitectProject, p: ArchitectProject, sorted: Sorted, at: 
       (q[key] as (typeof copy)[]).push(copy);
       created.push(copy.id);
     }
+  for (const col of p.columns ?? []) {
+    if (!moving.has(col.id)) continue;
+    const copy = fresh(col);
+    forget(copy);
+    copy.name = nextName(names, col.name, 120);
+    names.add(copy.name);
+    copy.center = at(col.center);
+    (q.columns ??= []).push(copy);
+    created.push(copy.id);
+  }
   for (const l of p.lines) if (moving.has(l.id)) { const copy = fresh(l); copy.a = at(l.a); copy.b = at(l.b); q.lines.push(copy); created.push(copy.id); }
   for (const e of p.polylines ?? []) if (moving.has(e.id)) { const copy = fresh(e); copy.points = e.points.map(at); (q.polylines ??= []).push(copy); created.push(copy.id); }
   for (const e of p.splines ?? []) if (moving.has(e.id)) { const copy = fresh(e); copy.controlPoints = e.controlPoints.map(at); (q.splines ??= []).push(copy); created.push(copy.id); }
@@ -384,7 +395,7 @@ function copyOnce(q: ArchitectProject, p: ArchitectProject, sorted: Sorted, at: 
 /** The levels the selected objects that belong to a level are on (a door, window or hosted dimension has none of its own). */
 export function levelsOfSelection(p: ArchitectProject, moving: ReadonlySet<string>): string[] {
   const levels = new Set<string>();
-  for (const list of [p.walls, p.slabs, p.roofs, p.lines, p.circles, p.arcs, p.roomTags, p.polylines ?? [], p.splines ?? [], p.blockInstances ?? [], p.freeDimensions ?? [], p.placedNotes ?? []] as { id: string; levelId: string }[][])
+  for (const list of [p.walls, p.slabs, p.roofs, p.columns ?? [], p.lines, p.circles, p.arcs, p.roomTags, p.polylines ?? [], p.splines ?? [], p.blockInstances ?? [], p.freeDimensions ?? [], p.placedNotes ?? []] as { id: string; levelId: string }[][])
     for (const e of list) if (moving.has(e.id)) levels.add(e.levelId);
   return [...levels];
 }
@@ -394,12 +405,13 @@ const countWords = (parts: [string, number][], plural: (kind: string) => string)
 /** What to tell about a copy to another level: copies that lie exactly on objects the level already holds (they are separate objects, nothing is merged), and walls whose height is not the level's. */
 function levelNotes(p: ArchitectProject, q: ArchitectProject, created: readonly string[], level: { id: string; name: string; height: number }): string[] {
   const notes: string[] = [], made = new Set(created), here = <T extends { levelId: string }>(list: T[]) => list.filter((e) => e.levelId === level.id);
-  const wallCopies = q.walls.filter((w) => made.has(w.id)), slabCopies = q.slabs.filter((s) => made.has(s.id)), roofCopies = q.roofs.filter((r) => made.has(r.id)), lineCopies = q.lines.filter((l) => made.has(l.id));
-  const wallsOn = here(p.walls), slabsOn = here(p.slabs), roofsOn = here(p.roofs), linesOn = here(p.lines);
+  const wallCopies = q.walls.filter((w) => made.has(w.id)), slabCopies = q.slabs.filter((s) => made.has(s.id)), roofCopies = q.roofs.filter((r) => made.has(r.id)), columnCopies = (q.columns ?? []).filter((c) => made.has(c.id)), lineCopies = q.lines.filter((l) => made.has(l.id));
+  const wallsOn = here(p.walls), slabsOn = here(p.slabs), roofsOn = here(p.roofs), columnsOn = here(p.columns ?? []), linesOn = here(p.lines);
   const parts: [string, number][] = [
     ["wall", wallCopies.filter((w) => wallsOn.some((o) => sameEnds(w.a, w.b, o.a, o.b))).length],
     ["slab", slabCopies.filter((s) => slabsOn.some((o) => samePoints(s.points, o.points))).length],
     ["roof", roofCopies.filter((r) => roofsOn.some((o) => samePoints(r.points, o.points))).length],
+    ["column", columnCopies.filter((c) => columnsOn.some((o) => samePoints([c.center], [o.center]))).length],
     ["line", lineCopies.filter((l) => linesOn.some((o) => sameEnds(l.a, l.b, o.a, o.b))).length],
   ];
   const lying = parts.filter(([, n]) => n > 0);
@@ -445,6 +457,7 @@ export function selectionCentre(p: ArchitectProject, ids: readonly string[]): Po
   const kinds = kindIndex(p), chosen = new Set(ids.filter((id) => kinds.has(id))), points: Point[] = [];
   for (const w of p.walls) if (chosen.has(w.id)) points.push(w.a, w.b);
   for (const s of [...p.slabs, ...p.roofs]) if (chosen.has(s.id)) points.push(...s.points);
+  for (const col of p.columns ?? []) if (chosen.has(col.id)) points.push(col.center);
   for (const l of p.lines) if (chosen.has(l.id)) points.push(l.a, l.b);
   for (const e of p.polylines ?? []) if (chosen.has(e.id)) points.push(...e.points);
   for (const e of p.splines ?? []) if (chosen.has(e.id)) points.push(...flattenSpline(e));

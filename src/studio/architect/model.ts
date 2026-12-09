@@ -277,6 +277,8 @@ const boundarySchema = {
   name: z.string().min(1).max(120),
   points: z.array(point).min(3).max(200),
 };
+export const MAX_ARCHITECT_LEVELS = 250;
+
 const schema = z
   .object({
     schema: z.literal("xray.architect/v1"),
@@ -291,9 +293,9 @@ const schema = z
         z.object({ id, name: z.string().min(1).max(100), elevation: n, height: positive }).strict(),
       )
       .min(1)
-      .max(100),
-    walls: z.array(wallSchema).max(3000),
-    openings: z.array(openingSchema).max(3000),
+      .max(MAX_ARCHITECT_LEVELS),
+    walls: z.array(wallSchema).max(5000),
+    openings: z.array(openingSchema).max(5000),
     slabs: z
       .array(
         z
@@ -312,16 +314,16 @@ const schema = z
           })
           .strict(),
       )
-      .max(300),
+      .max(1000),
     /** CR-07: Roof-hosted skylights, roof windows & operable louvred sunroofs. Optional so older projects remain valid. */
     skylights: z.array(skylightSchema).max(500).optional(),
     /** CR-10: Structure & circulation objects (stairs with upper-slab void cutouts, columns/posts, beams, balustrades). */
-    stairs: z.array(stairSchema).max(200).optional(),
-    columns: z.array(columnSchema).max(1000).optional(),
-    beams: z.array(beamSchema).max(1000).optional(),
-    balustrades: z.array(balustradeSchema).max(1000).optional(),
+    stairs: z.array(stairSchema).max(500).optional(),
+    columns: z.array(columnSchema).max(3000).optional(),
+    beams: z.array(beamSchema).max(2000).optional(),
+    balustrades: z.array(balustradeSchema).max(2000).optional(),
     /** CR-09: Per-level trace plan underlays (calibrated, lockable, fadable). */
-    underlays: z.array(underlaySchema).max(100).optional(),
+    underlays: z.array(underlaySchema).max(MAX_ARCHITECT_LEVELS).optional(),
     roofs: z
       .array(
         z
@@ -342,7 +344,7 @@ const schema = z
           })
           .strict(),
       )
-      .max(300),
+      .max(1000),
     lines: z.array(z.object({ ...entity, a: point, b: point, levelId: id }).strict()).max(3000),
     circles: z
       .array(z.object({ ...entity, center: point, radius: positive, levelId: id }).strict())
@@ -396,8 +398,8 @@ const schema = z
       .max(100),
     roomTags: z
       .array(z.object({ ...entity, point, levelId: id, name: z.string().min(1).max(100) }).strict())
-      .max(1000),
-    dimensions: z.array(z.object({ ...entity, wallId: id, offset: n }).strict()).max(3000),
+      .max(2000),
+    dimensions: z.array(z.object({ ...entity, wallId: id, offset: n }).strict()).max(5000),
     // C-12: a linear dimension between two picked points, not hosted by a wall. Optional so earlier records stay valid.
     // aRef and bRef (optional too): the wall or line end, circle or curve centre, or curve end that the point was picked on. The point is read from that element again whenever the design is validated (dimensionAnchors.ts).
     freeDimensions: z.array(z.object({ ...entity, levelId: id, a: point, b: point, offset: n, aRef: anchorRefSchema.optional(), bRef: anchorRefSchema.optional() }).strict()).max(3000).optional(),
@@ -498,6 +500,12 @@ export function validateProject(value: unknown): ArchitectProject {
     p.openings,
     p.slabs,
     p.roofs,
+    p.skylights ?? [],
+    p.stairs ?? [],
+    p.columns ?? [],
+    p.beams ?? [],
+    p.balustrades ?? [],
+    p.underlays ?? [],
     p.lines,
     p.circles,
     p.arcs,
@@ -543,8 +551,18 @@ export function validateProject(value: unknown): ArchitectProject {
   for (const line of p.lines)
     if (distance(line.a, line.b) < 1) throw Error("A line must be at least 1 mm long.");
   // CR-08: Multiple openings may share a repeatable type mark (e.g. D04 × 3, W01 × 3); unique entity `id` still enforced above.
+  const wallsById = new Map(p.walls.map((w) => [w.id, w]));
+  const openingsByWall = new Map<string, typeof p.openings>();
   for (const o of p.openings) {
-    const w = p.walls.find((w) => w.id === o.wallId);
+    let bucket = openingsByWall.get(o.wallId);
+    if (!bucket) {
+      bucket = [];
+      openingsByWall.set(o.wallId, bucket);
+    }
+    bucket.push(o);
+  }
+  for (const o of p.openings) {
+    const w = wallsById.get(o.wallId);
     if (!w) throw Error("Opening has no host wall.");
     const wallLen = distance(w.a, w.b);
     const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -578,10 +596,9 @@ export function validateProject(value: unknown): ArchitectProject {
       )
         throw Error("Partial infill remaining void must fit within the opening.");
     }
-    for (const other of p.openings)
+    for (const other of openingsByWall.get(o.wallId) ?? [])
       if (
         other.id < o.id &&
-        other.wallId === o.wallId &&
         Math.abs(other.offset - o.offset) < (other.width + o.width) / 2 - 0.001 &&
         other.sill < o.sill + o.height - 0.001 &&
         o.sill < other.sill + other.height - 0.001
@@ -600,7 +617,7 @@ export function validateProject(value: unknown): ArchitectProject {
   for (const d of p.freeDimensions ?? [])
     if (distance(d.a, d.b) < 1) throw Error("A free dimension must span at least 1 mm.");
   for (const d of p.dimensions)
-    if (!p.walls.some((w) => w.id === d.wallId)) throw Error("Dimension refers to a missing wall.");
+    if (!wallsById.has(d.wallId)) throw Error("Dimension refers to a missing wall.");
   for (const b of [...p.slabs, ...p.roofs]) {
     if (area(b.points) < 1) throw Error("Boundary has no area.");
     for (let i = 0; i < b.points.length; i++) {
@@ -814,6 +831,202 @@ function syncStairMetricsOnEdit(previous: ArchitectProject, draft: ArchitectProj
   }
 }
 
+/** Deep structural equality ignoring top-level `revision`, avoiding O(N) JSON.stringify allocations per edit (#159). */
+function sameValue(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (a === null || b === null || typeof a !== "object" || typeof b !== "object") return false;
+  if (Array.isArray(a)) {
+    if (!Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (!sameValue(a[i], b[i])) return false;
+    return true;
+  }
+  if (Array.isArray(b)) return false;
+  const ao = a as Record<string, unknown>;
+  const bo = b as Record<string, unknown>;
+  const ak = Object.keys(ao);
+  const bk = Object.keys(bo);
+  if (ak.length !== bk.length) return false;
+  for (let i = 0; i < ak.length; i++) {
+    const key = ak[i]!;
+    if (!(key in bo) || !sameValue(ao[key], bo[key])) return false;
+  }
+  return true;
+}
+
+function sameEntityExceptRevision(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
+  const ak = Object.keys(a);
+  const bk = Object.keys(b);
+  let aCount = 0;
+  for (let i = 0; i < ak.length; i++) {
+    const key = ak[i]!;
+    if (key === "revision" || a[key] === undefined) continue;
+    aCount++;
+    if (!sameValue(a[key], b[key])) return false;
+  }
+  let bCount = 0;
+  for (let i = 0; i < bk.length; i++) {
+    const key = bk[i]!;
+    if (key === "revision" || b[key] === undefined) continue;
+    bCount++;
+  }
+  return aCount === bCount;
+}
+
+/** #151: Clean non-compounding slab name when copying a level ("Slab · Level N", always < 40 chars). */
+export function slabCopyName(sourceName: string, targetLevelName: string): string {
+  const cleaned =
+    sourceName
+      .replace(/(?:\s*\(L\d+\))+\s*$/gi, "")
+      .replace(/\s*·\s*[^·]+$/g, "")
+      .trim() || "Slab";
+  const levelLabel = targetLevelName.trim() || "Level";
+  const combined = `${cleaned} · ${levelLabel}`;
+  if (combined.length <= 39) return combined;
+  const maxBase = Math.max(4, 39 - levelLabel.length - 3);
+  return `${cleaned.slice(0, maxBase).trimEnd()} · ${levelLabel}`.slice(0, 39);
+}
+
+/** #158: Sort levels ascending by FFL elevation (lowest basement first). */
+export function sortLevelsByElevation<T extends { elevation: number }>(levels: readonly T[]): T[] {
+  return [...levels].sort((a, b) => a.elevation - b.elevation);
+}
+
+/** #155: Format default column material label from shape and cross-section size. */
+export function formatColumnMaterial(
+  shape: "square" | "round" | "steel-shs" | "steel-uc",
+  widthMm: number,
+  depthMm: number,
+): string {
+  const w = Math.round(widthMm);
+  const d = Math.round(depthMm);
+  if (shape === "round") return `Ø${w} Round Column`;
+  if (shape === "steel-shs") return `${w}×${d} SHS Steel Post`;
+  if (shape === "steel-uc") return `${w}×${d} UC Steel Column`;
+  return `${w}×${d} Square Column`;
+}
+
+/** #155: Rebuild column material label when shape/size changes, preserving explicit custom names without stale size prefixes. */
+export function resolveColumnMaterialOnEdit(
+  currentMaterial: string,
+  prevShape: "square" | "round" | "steel-shs" | "steel-uc",
+  prevW: number,
+  prevD: number,
+  nextShape: "square" | "round" | "steel-shs" | "steel-uc",
+  nextW: number,
+  nextD: number,
+): string {
+  const trimmed = currentMaterial.trim();
+  const prevAuto = formatColumnMaterial(prevShape, prevW, prevD);
+  if (
+    !trimmed ||
+    trimmed === prevAuto ||
+    /^(?:Ø\d+|\d+\s*[×x]\s*\d+)\s+(?:SHS Steel Post|UC Steel Column|Square Column|Round Column)/i.test(trimmed)
+  ) {
+    return formatColumnMaterial(nextShape, nextW, nextD);
+  }
+  const sizePrefix = /^(?:Ø\d+|\d+\s*[×x]\s*\d+)\b/;
+  if (sizePrefix.test(trimmed)) {
+    const dimText = nextShape === "round" ? `Ø${Math.round(nextW)}` : `${Math.round(nextW)}×${Math.round(nextD)}`;
+    return trimmed.replace(sizePrefix, dimText);
+  }
+  return trimmed;
+}
+
+/** #160: Count every element that belongs to a level (for Delete level confirmation). */
+export function countElementsOnLevel(
+  p: ArchitectProject,
+  levelId: string,
+): { total: number; breakdown: string } {
+  const wallIds = new Set(p.walls.filter((w) => w.levelId === levelId).map((w) => w.id));
+  const counts: Array<[string, number]> = [
+    ["wall", wallIds.size],
+    ["opening", p.openings.filter((o) => wallIds.has(o.wallId)).length],
+    ["slab", p.slabs.filter((s) => s.levelId === levelId).length],
+    ["roof", p.roofs.filter((r) => r.levelId === levelId).length],
+    ["column", (p.columns ?? []).filter((c) => c.levelId === levelId).length],
+    ["beam", (p.beams ?? []).filter((b) => b.levelId === levelId).length],
+    ["stair", (p.stairs ?? []).filter((s) => s.levelId === levelId).length],
+    ["balustrade", (p.balustrades ?? []).filter((b) => b.levelId === levelId).length],
+    ["skylight", (p.skylights ?? []).filter((s) => s.levelId === levelId).length],
+    ["room tag", p.roomTags.filter((r) => r.levelId === levelId).length],
+    [
+      "drafting/annotation",
+      p.lines.filter((e) => e.levelId === levelId).length +
+        p.circles.filter((e) => e.levelId === levelId).length +
+        p.arcs.filter((e) => e.levelId === levelId).length +
+        (p.polylines ?? []).filter((e) => e.levelId === levelId).length +
+        (p.splines ?? []).filter((e) => e.levelId === levelId).length +
+        (p.blockInstances ?? []).filter((e) => e.levelId === levelId).length +
+        p.dimensions.filter((d) => wallIds.has(d.wallId)).length +
+        (p.freeDimensions ?? []).filter((d) => d.levelId === levelId).length +
+        (p.placedNotes ?? []).filter((e) => e.levelId === levelId).length +
+        (p.underlays ?? []).filter((e) => e.levelId === levelId).length,
+    ],
+  ];
+  const nonZero = counts.filter(([, n]) => n > 0);
+  const total = nonZero.reduce((sum, [, n]) => sum + n, 0);
+  const breakdown = nonZero.map(([label, n]) => `${n} ${label}${n === 1 ? "" : "s"}`).join(", ");
+  return { total, breakdown };
+}
+
+/** #160: Build a draft removing one level and every element owned by it (1 Undo restores both). */
+export function deleteLevel(p: ArchitectProject, levelId: string): ArchitectProject {
+  if (p.levels.length <= 1) throw Error("A design must keep at least one level.");
+  if (!p.levels.some((l) => l.id === levelId)) throw Error("Level not found.");
+  const q = structuredClone(p);
+  const goneIds = new Set<string>();
+  const keepOnOtherLevels = <T extends { id: string; levelId: string }>(list: T[]): T[] =>
+    list.filter((e) => {
+      if (e.levelId === levelId) {
+        goneIds.add(e.id);
+        return false;
+      }
+      return true;
+    });
+  q.levels = q.levels.filter((l) => l.id !== levelId);
+  q.walls = keepOnOtherLevels(q.walls);
+  q.openings = q.openings.filter((o) => {
+    if (goneIds.has(o.wallId)) {
+      goneIds.add(o.id);
+      return false;
+    }
+    return true;
+  });
+  q.dimensions = q.dimensions.filter((d) => {
+    if (goneIds.has(d.wallId)) {
+      goneIds.add(d.id);
+      return false;
+    }
+    return true;
+  });
+  q.slabs = keepOnOtherLevels(q.slabs);
+  q.roofs = keepOnOtherLevels(q.roofs);
+  q.lines = keepOnOtherLevels(q.lines);
+  q.circles = keepOnOtherLevels(q.circles);
+  q.arcs = keepOnOtherLevels(q.arcs);
+  q.roomTags = keepOnOtherLevels(q.roomTags);
+  if (q.polylines) q.polylines = keepOnOtherLevels(q.polylines);
+  if (q.splines) q.splines = keepOnOtherLevels(q.splines);
+  if (q.blockInstances) q.blockInstances = keepOnOtherLevels(q.blockInstances);
+  if (q.placedNotes) q.placedNotes = keepOnOtherLevels(q.placedNotes);
+  if (q.skylights) q.skylights = keepOnOtherLevels(q.skylights);
+  if (q.stairs) q.stairs = keepOnOtherLevels(q.stairs);
+  if (q.columns) q.columns = keepOnOtherLevels(q.columns);
+  if (q.beams) q.beams = keepOnOtherLevels(q.beams);
+  if (q.balustrades) q.balustrades = keepOnOtherLevels(q.balustrades);
+  if (q.underlays) q.underlays = keepOnOtherLevels(q.underlays);
+  if (q.freeDimensions) {
+    q.freeDimensions = q.freeDimensions.filter(
+      (d) =>
+        d.levelId !== levelId &&
+        !(d.aRef && goneIds.has(d.aRef.id)) &&
+        !(d.bRef && goneIds.has(d.bRef.id)),
+    );
+  }
+  withoutConstraintsOn(q, goneIds);
+  return q;
+}
+
 /**
  * The next revision of a design. A change to an object on a locked layer (C-06), a delete included, is refused with a message naming the object and the layer; `ignoreLocks` is for undo and redo,
  * which put an earlier state back whatever the layers say now.
@@ -821,6 +1034,8 @@ function syncStairMetricsOnEdit(previous: ArchitectProject, draft: ArchitectProj
 export function revise(previous: ArchitectProject, draft: ArchitectProject, options: { ignoreLocks?: boolean } = {}) {
   const p = structuredClone(draft);
   syncStairMetricsOnEdit(previous, p);
+  // #158: Keep levels ordered by elevation ascending (lowest FFL first) so picker and 3D stack stay in vertical order.
+  p.levels = sortLevelsByElevation(p.levels);
   // C-11: a wall a constraint drives follows what it depends on, or the edit of its ends is refused (before the locks are looked at, so a wall that would move on a locked layer is refused too).
   settleConstraints(previous, p);
   if (!options.ignoreLocks) {
@@ -840,20 +1055,31 @@ export function revise(previous: ArchitectProject, draft: ArchitectProject, opti
     "grids",
     "roomTags",
     "dimensions",
-  ] as const)
+  ] as const) {
+    const prevMap = new Map<string, Record<string, unknown>>();
+    for (const o of previous[key]) prevMap.set(o.id, o as unknown as Record<string, unknown>);
     for (const e of p[key]) {
-      const old = previous[key].find((o) => o.id === e.id);
+      const old = prevMap.get(e.id);
       e.revision = old
-        ? JSON.stringify({ ...old, revision: 0 }) === JSON.stringify({ ...e, revision: 0 })
-          ? old.revision
-          : old.revision + 1
+        ? sameEntityExceptRevision(old, e as unknown as Record<string, unknown>)
+          ? (old.revision as number)
+          : (old.revision as number) + 1
         : 1;
     }
-  for (const key of ["polylines", "splines", "blockInstances", "blockDefinitions", "parameters", "constraints", "placedNotes", "skylights", "stairs", "columns", "beams", "balustrades"] as const)
+  }
+  for (const key of ["polylines", "splines", "blockInstances", "blockDefinitions", "parameters", "constraints", "placedNotes", "skylights", "stairs", "columns", "beams", "balustrades"] as const) {
+    const prevList = previous[key] as { id: string; revision: number }[] | undefined;
+    const prevMap = new Map<string, Record<string, unknown>>();
+    if (prevList) for (const o of prevList) prevMap.set(o.id, o as unknown as Record<string, unknown>);
     for (const e of (p[key] ?? []) as { id: string; revision: number }[]) {
-      const old = (previous[key] as { id: string; revision: number }[] | undefined)?.find((o) => o.id === e.id);
-      e.revision = old ? (JSON.stringify({ ...old, revision: 0 }) === JSON.stringify({ ...e, revision: 0 }) ? old.revision : old.revision + 1) : 1;
+      const old = prevMap.get(e.id);
+      e.revision = old
+        ? sameEntityExceptRevision(old, e as unknown as Record<string, unknown>)
+          ? (old.revision as number)
+          : (old.revision as number) + 1
+        : 1;
     }
+  }
   return validateProject(p);
 }
 export function removeEntity(p: ArchitectProject, id: string) {

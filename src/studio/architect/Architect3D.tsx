@@ -291,14 +291,17 @@ export function Architect3D({
     Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, far: 100 });
     sun.shadow.normalBias = 0.025;
     scene.add(hemi, sun, sun.target);
-    const ground = new T.Mesh(
-      new T.PlaneGeometry(2000, 2000),
-      new T.MeshStandardMaterial({ color: "#e3e4df", roughness: 1 }),
-    );
+    const groundMat = new T.MeshStandardMaterial({ color: "#e3e4df", roughness: 1 });
+    const ground = new T.Mesh(new T.PlaneGeometry(2000, 2000), groundMat);
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.3;
     ground.receiveShadow = true;
     scene.add(ground);
+    // #157: FFL 0.000 grade datum grid shown whenever any level or foundation extends below grade.
+    const gradeGrid = new T.GridHelper(240, 48, "#5e7a56", "#a8baa0");
+    gradeGrid.position.y = 0.004;
+    gradeGrid.visible = false;
+    scene.add(gradeGrid);
     let frame = 0,
       disposed = false,
       initial = true;
@@ -740,7 +743,35 @@ export function Architect3D({
         },
         invalidate,
       });
-      ground.position.y = b.isEmpty() ? -0.3 : b.min.y - 0.01;
+      // #157: Draw the grade plane at FFL 0 (translucent with a visible grade grid) and allow orbiting below ground whenever any level or structure sits below FFL 0.
+      const hasBelowGrade =
+        p.levels.some((lv) => lv.elevation < -1) || (!b.isEmpty() && b.min.y < -0.5);
+      if (hasBelowGrade) {
+        ground.position.y = -0.01;
+        groundMat.color.set("#b9cca9");
+        groundMat.transparent = true;
+        groundMat.opacity = 0.34;
+        groundMat.depthWrite = false;
+        groundMat.side = T.DoubleSide;
+        groundMat.needsUpdate = true;
+        gradeGrid.visible = true;
+        const cCenter = b.isEmpty() ? new T.Vector3(0, 0, 0) : b.getCenter(new T.Vector3());
+        gradeGrid.position.set(cCenter.x, 0.004, cCenter.z);
+        controls.maxPolarAngle = Math.PI * 0.96;
+      } else {
+        ground.position.y = b.isEmpty() ? -0.3 : Math.min(0, b.min.y - 0.01);
+        groundMat.color.set("#e3e4df");
+        groundMat.transparent = false;
+        groundMat.opacity = 1;
+        groundMat.depthWrite = true;
+        groundMat.side = T.FrontSide;
+        groundMat.needsUpdate = true;
+        gradeGrid.visible = false;
+        controls.maxPolarAngle = Math.PI * 0.49;
+      }
+      renderer.domElement.dataset.gradePlaneY = String(Number(ground.position.y.toFixed(3)));
+      renderer.domElement.dataset.belowGradeMode = hasBelowGrade ? "on" : "off";
+      renderer.domElement.dataset.maxPolarAngle = String(Number(controls.maxPolarAngle.toFixed(3)));
       navigationBounds.copy(b);
       if (b.isEmpty()) navigationBounds.set(new T.Vector3(0, 0, 0), new T.Vector3(9, 2.7, 6));
       shownLevel = l; shownRoof = roofs;
@@ -904,7 +935,10 @@ export function Architect3D({
       controls.dispose();
       clear();
       ground.geometry.dispose();
-      (ground.material as T.Material).dispose();
+      groundMat.dispose();
+      gradeGrid.geometry.dispose();
+      const gradeMats = Array.isArray(gradeGrid.material) ? gradeGrid.material : [gradeGrid.material];
+      for (const m of gradeMats) m.dispose();
       renderer.dispose();
       renderer.domElement.remove();
       currentSceneScope = null;

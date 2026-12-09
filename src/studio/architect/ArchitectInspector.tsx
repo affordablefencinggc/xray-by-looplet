@@ -20,6 +20,7 @@ import {
   defaultLayers,
   wallThickness,
   newWall,
+  resolveColumnMaterialOnEdit,
 } from "./model";
 import { rooms, designQuantities, roofSupportWarnings, stairMetrics, timberDeckTakeoff } from "./geometry";
 import {
@@ -739,7 +740,23 @@ export function ArchitectInspector({
           <TextField label="Column / post name" value={column.name} onCommit={(v) => change("columns", column.id, { name: v })} />
           <label className="arch-field">
             Section shape
-            <select value={column.shape} onChange={(e) => change("columns", column.id, { shape: e.target.value })}>
+            <select
+              value={column.shape}
+              onChange={(e) => {
+                const nextShape = e.target.value as typeof column.shape;
+                const nextDepth = nextShape === "round" ? column.widthMm : column.depthMm;
+                const nextMaterial = resolveColumnMaterialOnEdit(
+                  column.material,
+                  column.shape,
+                  column.widthMm,
+                  column.depthMm,
+                  nextShape,
+                  column.widthMm,
+                  nextDepth,
+                );
+                change("columns", column.id, { shape: nextShape, depthMm: nextDepth, material: nextMaterial });
+              }}
+            >
               <option value="square">Square timber / concrete post</option>
               <option value="round">Round column</option>
               <option value="steel-shs">Steel SHS post</option>
@@ -747,8 +764,39 @@ export function ArchitectInspector({
             </select>
           </label>
           <div className="arch-field-pair">
-            <NumberField label="Width mm" value={column.widthMm} onCommit={(v) => change("columns", column.id, { widthMm: v })} />
-            <NumberField label="Depth mm" value={column.depthMm} onCommit={(v) => change("columns", column.id, { depthMm: v })} />
+            <NumberField
+              label="Width mm"
+              value={column.widthMm}
+              onCommit={(v) => {
+                const nextDepth = column.shape === "round" ? v : column.depthMm;
+                const nextMaterial = resolveColumnMaterialOnEdit(
+                  column.material,
+                  column.shape,
+                  column.widthMm,
+                  column.depthMm,
+                  column.shape,
+                  v,
+                  nextDepth,
+                );
+                change("columns", column.id, { widthMm: v, depthMm: nextDepth, material: nextMaterial });
+              }}
+            />
+            <NumberField
+              label="Depth mm"
+              value={column.depthMm}
+              onCommit={(v) => {
+                const nextMaterial = resolveColumnMaterialOnEdit(
+                  column.material,
+                  column.shape,
+                  column.widthMm,
+                  column.depthMm,
+                  column.shape,
+                  column.widthMm,
+                  v,
+                );
+                change("columns", column.id, { depthMm: v, material: nextMaterial });
+              }}
+            />
             <NumberField label="Height mm" value={column.heightMm} onCommit={(v) => change("columns", column.id, { heightMm: v })} />
           </div>
           <TextField label="Material" value={column.material} onCommit={(v) => change("columns", column.id, { material: v })} />

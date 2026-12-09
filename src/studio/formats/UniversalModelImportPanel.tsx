@@ -8,7 +8,7 @@ import {
   loadUniversalModelFile,
   type UniversalLoadedModel,
 } from "./universalModelLoader.ts";
-import { ifcToArchitectProject } from "./ifcImport.ts";
+import { formatIfcImportSummary, ifcToArchitectProject } from "./ifcImport.ts";
 import { loadArchitect, saveArchitect } from "../architect/persistence.ts";
 import { useStudio } from "../store.ts";
 
@@ -84,7 +84,9 @@ export function UniversalModelImportPanel() {
           ? `Inspected Autodesk Revit file ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB).`
           : result.kind === "skp-inspection"
             ? `Inspected SketchUp file ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB).`
-            : `Loaded ${file.name} (${result.stats.formatLabel}): ${result.stats.meshCount} meshes, ${result.stats.triangleCount.toLocaleString()} triangles${result.stats.pointCount > 0 ? `, ${result.stats.pointCount.toLocaleString()} points` : ""}.`,
+            : result.ifc
+              ? formatIfcImportSummary(result.ifc, file.name)
+              : `Loaded ${file.name} (${result.stats.formatLabel}): ${result.stats.meshCount} meshes, ${result.stats.triangleCount.toLocaleString()} triangles${result.stats.pointCount > 0 ? `, ${result.stats.pointCount.toLocaleString()} points` : ""}.`,
       );
     } catch (err) {
       setLoaded(null);
@@ -253,10 +255,16 @@ export function UniversalModelImportPanel() {
 
   function downloadTakeoffCsv() {
     if (!loaded) return;
-    const header = "Category,Parts,Triangles,Surface Area (m2),Volume (m3)";
-    const rows = loaded.stats.categories.map(
-      (c) => `"${c.category.replace(/"/g, '""')}",${c.count},${c.triangles},${c.surfaceAreaM2},${c.volumeM3}`,
-    );
+    const header = loaded.ifc
+      ? "IFC Class,Category,Count,Length (m),Takeoff Area (m2),Volume (m3)"
+      : "Category,Parts,Triangles,Surface Area (m2),Volume (m3)";
+    const rows = loaded.ifc
+      ? loaded.ifc.classQuantities.map(
+          (c) => `"${c.ifcClass}","${c.category.replace(/"/g, '""')}",${c.count},${c.lengthM.toFixed(2)},${c.areaM2.toFixed(2)},${c.volumeM3.toFixed(2)}`,
+        )
+      : loaded.stats.categories.map(
+          (c) => `"${c.category.replace(/"/g, '""')}",${c.count},${c.triangles},${c.surfaceAreaM2},${c.volumeM3}`,
+        );
     const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -516,23 +524,52 @@ export function UniversalModelImportPanel() {
               {loaded.stats.meshCount} meshes · {loaded.stats.triangleCount.toLocaleString()} triangles · {loaded.stats.vertexCount.toLocaleString()} vertices
               {loaded.stats.pointCount > 0 ? ` · ${loaded.stats.pointCount.toLocaleString()} scan points` : ""}
             </p>
+            {loaded.ifc && (
+              <div className="rounded-lg border border-line bg-paper p-2.5 text-[11px]" data-testid="ifc-element-summary">
+                <div className="mb-1 font-semibold">
+                  Levels ({loaded.ifc.elementCounts.levels}) &amp; Building Element Counts
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="pill">{loaded.ifc.elementCounts.levels} levels</span>
+                  <span className="pill">{loaded.ifc.elementCounts.walls} walls</span>
+                  <span className="pill">{loaded.ifc.elementCounts.doors} doors</span>
+                  <span className="pill">{loaded.ifc.elementCounts.windows} windows</span>
+                  <span className="pill">{loaded.ifc.elementCounts.slabs} slabs</span>
+                  <span className="pill">{loaded.ifc.elementCounts.roofs} roofs</span>
+                  {loaded.ifc.elementCounts.columns > 0 && <span className="pill">{loaded.ifc.elementCounts.columns} posts/cols</span>}
+                  {loaded.ifc.elementCounts.footings > 0 && <span className="pill">{loaded.ifc.elementCounts.footings} footings</span>}
+                  {loaded.ifc.elementCounts.railings > 0 && <span className="pill">{loaded.ifc.elementCounts.railings} railings</span>}
+                </div>
+                <p className="mt-1.5 text-[10px] text-muted" data-testid="ifc-non-building-excluded">
+                  Takeoff excludes non-building objects: <strong>0 furniture</strong> in quantities
+                  {loaded.ifc.excludedNonBuilding.total > 0
+                    ? ` (${loaded.ifc.excludedNonBuilding.furnitureCount} furniture, ${loaded.ifc.excludedNonBuilding.proxyAndOtherCount} proxy/other excluded)`
+                    : ""}.
+                </p>
+              </div>
+            )}
             {loaded.stats.categories.length > 0 && (
               <div className="overflow-x-auto rounded-lg border border-line bg-paper">
-                <table className="w-full text-left text-[11px]">
+                <table className="w-full text-left text-[11px]" data-testid="ifc-quantities-table">
                   <thead className="border-b border-line bg-cream/50">
                     <tr>
-                      <th className="px-2 py-1.5">Category</th>
+                      <th className="px-2 py-1.5">Class / Category</th>
                       <th className="px-2 py-1.5 text-right">Qty</th>
+                      {loaded.ifc && <th className="px-2 py-1.5 text-right">Len m</th>}
                       <th className="px-2 py-1.5 text-right">Area m²</th>
                       <th className="px-2 py-1.5 text-right">Vol m³</th>
                     </tr>
                   </thead>
                   <tbody>
                     {loaded.stats.categories.map((cat) => (
-                      <tr key={cat.category} className="border-b border-line/50 last:border-0">
-                        <td className="px-2 py-1 font-medium">{cat.category}</td>
+                      <tr key={cat.ifcClass ?? cat.category} className="border-b border-line/50 last:border-0">
+                        <td className="px-2 py-1 font-medium">
+                          {cat.category}
+                          {cat.ifcClass && <span className="ml-1 font-mono text-[10px] text-muted">({cat.ifcClass})</span>}
+                        </td>
                         <td className="px-2 py-1 text-right">{cat.count}</td>
-                        <td className="px-2 py-1 text-right">{cat.surfaceAreaM2.toFixed(2)}</td>
+                        {loaded.ifc && <td className="px-2 py-1 text-right">{(cat.lengthM ?? 0) > 0 ? (cat.lengthM ?? 0).toFixed(2) : "—"}</td>}
+                        <td className="px-2 py-1 text-right">{(cat.areaM2 ?? cat.surfaceAreaM2).toFixed(2)}</td>
                         <td className="px-2 py-1 text-right">{cat.volumeM3.toFixed(2)}</td>
                       </tr>
                     ))}

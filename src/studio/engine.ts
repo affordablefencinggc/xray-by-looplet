@@ -300,7 +300,7 @@ export async function importIfcModelFile(
     );
   }
   const text = await file.text();
-  const [{ parseIfc, ifcToArchitectProject }, { loadArchitect, saveArchitect }, { buildDesignedScene }] =
+  const [{ formatIfcImportSummary, parseIfc, ifcToArchitectProject }, { loadArchitect, saveArchitect }, { buildDesignedScene }] =
     await Promise.all([
       import("./formats/ifcImport.ts"),
       import("./architect/persistence.ts"),
@@ -317,7 +317,7 @@ export async function importIfcModelFile(
     project: archProject,
     scene,
     parsed,
-    summary: `Imported ${file.name} (${parsed.schema}): ${archProject.walls.length} walls, ${archProject.slabs.length} slabs, ${archProject.roofs.length} roofs.`,
+    summary: formatIfcImportSummary(parsed, file.name),
   };
 }
 

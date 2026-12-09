@@ -14,7 +14,7 @@ import { nextFloorName, offerText, sheetsToStack, stackedText, type PlanSheet } 
 import { planTraceProgressText, planTraceRequestPage } from "./planTraceDiscovery";
 import { openingTagHighlight, openingTagRows } from "./openingTagReadoutModel";
 import { OpeningTagPlanLabels, OpeningTagReadout } from "./OpeningTagReadout";
-import { dimensionCheckNote, openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText, thinnedOutlineNote } from "./planTraceNotes";
+import { dimensionCheckNote, openingScheduleReconciliationNote, openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText, thinnedOutlineNote, untracedScopeNote } from "./planTraceNotes";
 import { pathData, type LiveWireframe } from "./liveWireframe";
 import type { FramingDefaults } from "./framingDefaults";
 import type { FramingOutcome } from "./traceFraming";
@@ -456,6 +456,26 @@ export function LiveWireframeViewer({
   // on screen, like the plan summary above: the model is what the first screen shows, and every note is still one scroll away. While no model is shown they stay above, as before.
   const traceNotes = (
     <>
+      {trace && untracedScopeNote(trace.scene) && (
+        <p
+          role="note"
+          className="live-wireframe-notice"
+          data-testid="live-trace-untraced-scope"
+          style={{ borderLeft: "3px solid #b45309", background: "#fffbeb", color: "#78350f", fontWeight: 500 }}
+        >
+          {untracedScopeNote(trace.scene)}
+        </p>
+      )}
+      {trace && openingScheduleReconciliationNote(trace.scene.summary) && (
+        <p
+          role="alert"
+          className="live-wireframe-notice"
+          data-testid="live-trace-opening-reconciliation"
+          style={{ borderLeft: "3px solid #c54834", background: "#fff2ef", color: "#7f1d1d", fontWeight: 600 }}
+        >
+          {openingScheduleReconciliationNote(trace.scene.summary)}
+        </p>
+      )}
       {trace && openingsNote(trace.scene.summary) && (
         <p role="note" className="live-wireframe-notice" data-testid="live-trace-openings">{openingsNote(trace.scene.summary)}</p>
       )}
