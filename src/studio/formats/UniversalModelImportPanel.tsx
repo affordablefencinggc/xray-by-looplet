@@ -14,6 +14,16 @@ import { useStudio } from "../store.ts";
 
 type RenderStyle = "solid" | "xray" | "wireframe";
 
+let pendingUniversalFile: File | null = null;
+const UNIVERSAL_FILE_EVENT = "xray:open-universal-model-file";
+
+export function queueUniversalModelFile(file: File): void {
+  pendingUniversalFile = file;
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(UNIVERSAL_FILE_EVENT, { detail: file }));
+  }
+}
+
 export function UniversalModelImportPanel() {
   const projectId = useStudio((s) => s.job.id);
   const setPane = useStudio((s) => s.setPane);
@@ -44,6 +54,21 @@ export function UniversalModelImportPanel() {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (pendingUniversalFile) {
+      const f = pendingUniversalFile;
+      pendingUniversalFile = null;
+      void handleFile(f);
+    }
+    const onQueued = (ev: Event) => {
+      const f = (ev as CustomEvent<File>).detail ?? pendingUniversalFile;
+      pendingUniversalFile = null;
+      if (f) void handleFile(f);
+    };
+    window.addEventListener(UNIVERSAL_FILE_EVENT, onQueued);
+    return () => window.removeEventListener(UNIVERSAL_FILE_EVENT, onQueued);
+  }, []);
+
   async function handleFile(file: File | undefined) {
     if (!file) return;
     setBusy(true);
@@ -57,7 +82,9 @@ export function UniversalModelImportPanel() {
       setNotice(
         result.kind === "rvt-inspection"
           ? `Inspected Autodesk Revit file ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB).`
-          : `Loaded ${file.name} (${result.stats.formatLabel}): ${result.stats.meshCount} meshes, ${result.stats.triangleCount.toLocaleString()} triangles.`,
+          : result.kind === "skp-inspection"
+            ? `Inspected SketchUp file ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB).`
+            : `Loaded ${file.name} (${result.stats.formatLabel}): ${result.stats.meshCount} meshes, ${result.stats.triangleCount.toLocaleString()} triangles${result.stats.pointCount > 0 ? `, ${result.stats.pointCount.toLocaleString()} points` : ""}.`,
       );
     } catch (err) {
       setLoaded(null);
@@ -253,7 +280,7 @@ export function UniversalModelImportPanel() {
     }
   }
 
-  const groups = ["BIM", "3D CAD & Mesh", "Point Cloud / LiDAR", "2D Vector CAD"] as const;
+  const groups = ["BIM", "3D CAD & Mesh", "Point Cloud / LiDAR", "GIS & Survey", "2D Vector CAD"] as const;
 
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-3 rounded-panel border border-line bg-paper p-4" data-testid="universal-model-import-panel">
@@ -302,6 +329,8 @@ export function UniversalModelImportPanel() {
                 <img
                   src={loaded.rvt.previewPngDataUrl}
                   alt={`Embedded 3D preview from ${loaded.rvt.fileName}`}
+                  width={240}
+                  height={224}
                   className="max-h-56 w-full rounded object-contain"
                 />
                 <span className="mt-2 text-[11px] text-muted">Embedded RevitPreview4.0 PNG extracted directly from file</span>
@@ -346,6 +375,50 @@ export function UniversalModelImportPanel() {
                   Host converter status: APS {rvtServerStatus.apsConfigured ? "configured" : "not configured"} · Local Revit {rvtServerStatus.localRevitAvailable ? "detected" : "not installed"}.
                 </p>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* SketchUp (.skp) Native Binary Inspection Card */}
+      {loaded?.kind === "skp-inspection" && loaded.skp && (
+        <div className="grid gap-4 rounded-xl border border-line bg-cream/40 p-4 md:grid-cols-[260px_1fr]" data-testid="skp-inspection-card">
+          <div className="flex flex-col items-center justify-center rounded-lg border border-line bg-paper p-3">
+            {loaded.skp.previewImageDataUrl ? (
+              <>
+                <img
+                  src={loaded.skp.previewImageDataUrl}
+                  alt={`Embedded preview from ${loaded.skp.fileName}`}
+                  width={240}
+                  height={224}
+                  className="max-h-56 w-full rounded object-contain"
+                />
+                <span className="mt-2 text-[11px] text-muted">Embedded preview thumbnail extracted directly from .skp binary</span>
+              </>
+            ) : (
+              <div className="py-8 text-center text-xs text-muted">
+                <FileCode2 className="mx-auto mb-2 size-8 opacity-60" />
+                No embedded PNG/JPEG preview thumbnail in this SketchUp file.
+              </div>
+            )}
+          </div>
+          <div className="flex flex-col gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <strong className="text-sm">{loaded.skp.fileName}</strong>
+              <span className="pill">{loaded.skp.sketchUpYear ?? "SketchUp Model"}</span>
+              {loaded.skp.sketchUpVersion && <span className="pill font-mono">v{loaded.skp.sketchUpVersion}</span>}
+              <span className="pill">{(loaded.skp.sizeBytes / (1024 * 1024)).toFixed(2)} MB</span>
+            </div>
+            <dl className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
+              <div><dt className="font-semibold text-muted">Binary Signature</dt><dd>{loaded.skp.validSignature ? "Verified SketchUp UTF-16LE header" : "Unverified / non-standard header"}</dd></div>
+              <div><dt className="font-semibold text-muted">SHA-256</dt><dd className="font-mono">{loaded.skp.sha256.slice(0, 20)}…</dd></div>
+            </dl>
+            <div className="rounded-lg border border-amber-300 bg-amber-50/90 p-3 text-amber-950">
+              <p className="font-semibold">Open-format SketchUp workflow (zero Trimble lock-in)</p>
+              <p className="mt-1">{loaded.skp.geometryNote}</p>
+              <ul className="mt-2 list-disc space-y-1 pl-4">
+                {loaded.skp.exportGuide.map((step) => <li key={step}>{step}</li>)}
+              </ul>
             </div>
           </div>
         </div>
@@ -481,7 +554,7 @@ export function UniversalModelImportPanel() {
         <summary className="cursor-pointer font-semibold">
           Supported file formats ({UNIVERSAL_MODEL_FORMATS.length} 3D / BIM / CAD / LiDAR + PDF &amp; raster plan scans)
         </summary>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {groups.map((grp) => (
             <div key={grp} className="rounded-lg border border-line bg-paper p-2.5">
               <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">{grp}</div>

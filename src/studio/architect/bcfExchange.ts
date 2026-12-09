@@ -561,23 +561,30 @@ function pngChunk(type: string, data: Uint8Array): Uint8Array {
   return out;
 }
 
-export function createBcfFallbackSnapshotPngBase64(project: ArchitectProject): string {
-  const width = 160;
-  const height = 120;
+export function createBcfFallbackSnapshotPngBase64(
+  project: ArchitectProject,
+  highlightedElementIds: readonly string[] = [],
+): string {
+  const width = 480;
+  const height = 360;
   const stride = 1 + width * 3;
   const raw = new Uint8Array(stride * height);
   for (let y = 0; y < height; y++) {
     const row = y * stride;
     raw[row] = 0;
+    const gridY = y % 24 === 0;
     for (let x = 0; x < width; x++) {
       const i = row + 1 + x * 3;
-      const border = x === 0 || y === 0 || x === width - 1 || y === height - 1;
-      raw[i] = border ? 100 : 244;
-      raw[i + 1] = border ? 112 : 246;
-      raw[i + 2] = border ? 120 : 248;
+      const border = x < 2 || y < 2 || x >= width - 2 || y >= height - 2;
+      const grid = !border && (gridY || x % 24 === 0);
+      raw[i] = border ? 105 : grid ? 236 : 248;
+      raw[i + 1] = border ? 115 : grid ? 233 : 245;
+      raw[i + 2] = border ? 120 : grid ? 225 : 238;
     }
   }
   const walls = project.walls.filter((w) => w.lifecycle?.status !== "demolished");
+  const openings = project.openings.filter((o) => o.lifecycle?.status !== "demolished");
+  const highlighted = new Set(highlightedElementIds);
   if (walls.length > 0) {
     let minX = Number.POSITIVE_INFINITY;
     let maxX = Number.NEGATIVE_INFINITY;
@@ -589,36 +596,86 @@ export function createBcfFallbackSnapshotPngBase64(project: ArchitectProject): s
       minY = Math.min(minY, w.a[1], w.b[1]);
       maxY = Math.max(maxY, w.a[1], w.b[1]);
     }
-    const span = Math.max(maxX - minX, maxY - minY, 1000);
-    const pad = 16;
-    const scale = Math.min((width - pad * 2) / span, (height - pad * 2) / span);
+    const spanX = Math.max(maxX - minX, 1000);
+    const spanY = Math.max(maxY - minY, 1000);
+    const pad = 36;
+    const scale = Math.min((width - pad * 2) / spanX, (height - pad * 2) / spanY);
     const ox = (width - (maxX - minX) * scale) / 2 - minX * scale;
     const oy = (height - (maxY - minY) * scale) / 2 - minY * scale;
-    const plotPx = (px: number, py: number) => {
-      const ix = Math.round(px);
-      const iy = Math.round(py);
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
-          const tx = ix + dx;
-          const ty = iy + dy;
-          if (tx < 1 || ty < 1 || tx >= width - 1 || ty >= height - 1) continue;
-          const idx = ty * stride + 1 + tx * 3;
-          raw[idx] = 52;
-          raw[idx + 1] = 66;
-          raw[idx + 2] = 74;
-        }
-      }
-    };
-    for (const w of walls) {
-      const x0 = w.a[0] * scale + ox;
-      const y0 = w.a[1] * scale + oy;
-      const x1 = w.b[0] * scale + ox;
-      const y1 = w.b[1] * scale + oy;
+
+    const plotLine = (x0: number, y0: number, x1: number, y1: number, r: number, g: number, b: number, radius: number) => {
       const steps = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
       for (let s = 0; s <= steps; s++) {
         const t = s / steps;
-        plotPx(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
+        const ix = Math.round(x0 + (x1 - x0) * t);
+        const iy = Math.round(y0 + (y1 - y0) * t);
+        for (let dy = -radius; dy <= radius; dy++) {
+          for (let dx = -radius; dx <= radius; dx++) {
+            const tx = ix + dx;
+            const ty = iy + dy;
+            if (tx < 2 || ty < 2 || tx >= width - 2 || ty >= height - 2) continue;
+            const idx = ty * stride + 1 + tx * 3;
+            raw[idx] = r;
+            raw[idx + 1] = g;
+            raw[idx + 2] = b;
+          }
+        }
       }
+    };
+
+    // Draw subtle interior footprint fill
+    const fx0 = Math.max(3, Math.round(minX * scale + ox));
+    const fx1 = Math.min(width - 4, Math.round(maxX * scale + ox));
+    const fy0 = Math.max(3, Math.round(minY * scale + oy));
+    const fy1 = Math.min(height - 4, Math.round(maxY * scale + oy));
+    for (let y = fy0; y <= fy1; y++) {
+      for (let x = fx0; x <= fx1; x++) {
+        const idx = y * stride + 1 + x * 3;
+        raw[idx] = 240;
+        raw[idx + 1] = 236;
+        raw[idx + 2] = 226;
+      }
+    }
+
+    const wallById = new Map(walls.map((w) => [w.id, w]));
+    for (const w of walls) {
+      const isHi = highlighted.has(w.id);
+      plotLine(
+        w.a[0] * scale + ox,
+        w.a[1] * scale + oy,
+        w.b[0] * scale + ox,
+        w.b[1] * scale + oy,
+        isHi ? 210 : 42,
+        isHi ? 38 : 56,
+        isHi ? 38 : 64,
+        isHi ? 3 : 2,
+      );
+    }
+    for (const op of openings) {
+      const host = wallById.get(op.wallId);
+      if (!host) continue;
+      const dx = host.b[0] - host.a[0];
+      const dy = host.b[1] - host.a[1];
+      const len = Math.hypot(dx, dy);
+      if (len < 1) continue;
+      const ux = dx / len;
+      const uy = dy / len;
+      const sx = host.a[0] + ux * op.offset;
+      const sy = host.a[1] + uy * op.offset;
+      const ex = sx + ux * op.width;
+      const ey = sy + uy * op.width;
+      const isHi = highlighted.has(op.id);
+      const isDoor = op.kind === "door";
+      plotLine(
+        sx * scale + ox,
+        sy * scale + oy,
+        ex * scale + ox,
+        ey * scale + oy,
+        isHi ? 220 : isDoor ? 36 : 20,
+        isHi ? 38 : isDoor ? 112 : 148,
+        isHi ? 38 : isDoor ? 196 : 140,
+        isHi ? 4 : 3,
+      );
     }
   }
   const ihdr = new Uint8Array(13);
@@ -672,7 +729,8 @@ export function createBcfIssue(project: ArchitectProject, input: CreateBcfIssueI
     })),
     componentGuids = [...new Set(componentRefs.map(({ ifcGuid }) => ifcGuid))];
   if (componentGuids.length > MAX_COMPONENTS) fail("BCF topic has too many selected IFC components.");
-  const snapshotBase64 = normalizeSnapshotPngBase64(input.snapshotBase64) ?? createBcfFallbackSnapshotPngBase64(project);
+  const highlightedIds = (input.componentRefs ?? []).map((ref) => ref.elementId).filter((id): id is string => Boolean(id));
+  const snapshotBase64 = normalizeSnapshotPngBase64(input.snapshotBase64) ?? createBcfFallbackSnapshotPngBase64(project, highlightedIds);
   const viewpoint: BcfViewpoint = {
     guid: viewpointGuid,
     fileName: "viewpoint.bcfv",

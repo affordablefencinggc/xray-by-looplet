@@ -1154,19 +1154,51 @@
 /* The coordinated plan/model proof surfaces stay beside the QS ledger, so one
    measured entity can be inspected in both views without changing panes. */
 .evidence-geometry-preview { margin-top: 12px; }
-.evidence-geometry-surfaces { display: grid; gap: 8px; margin-top: 8px; }
+.evidence-geometry-surfaces { display: grid; gap: 12px; margin-top: 8px; }
+.evidence-surface-header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.evidence-surface-height-hint { font-size: 11px; color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .evidence-surface-frame {
-  min-height: 176px;
+  min-height: 200px;
+  height: 380px;
   border: 1px solid var(--color-line);
   border-radius: 8px;
   overflow: hidden;
   background: var(--color-navy);
+  display: flex;
+  flex-direction: column;
 }
 .evidence-surface-frame > canvas,
-.evidence-surface-frame > div { display: block; width: 100%; height: 176px; }
-.evidence-surface-frame > .document-preview { display: flex; flex-direction: column; width: 100%; height: 220px; min-height: 0; margin: 0; }
-.qs-measured-model { width: 100%; height: 176px; min-height: 176px; background: var(--color-paper); }
+.evidence-surface-frame > div { display: block; width: 100%; height: 100%; flex: 1 1 auto; min-height: 0; }
+.evidence-surface-frame > .document-preview { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; margin: 0; }
+.qs-measured-model { width: 100%; height: 100%; min-height: 200px; background: var(--color-paper); }
 .evidence-surface-label { display: block; padding: 6px 8px; color: var(--color-muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.evidence-resize-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  margin-top: 2px;
+  cursor: row-resize;
+  border-radius: 6px;
+  touch-action: none;
+  user-select: none;
+  transition: background-color 120ms ease;
+}
+.evidence-resize-handle:hover,
+.evidence-resize-handle:focus-visible {
+  background: color-mix(in srgb, var(--color-accent, #0f5f70) 14%, transparent);
+  outline: none;
+}
+.evidence-resize-grip {
+  width: 44px;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-muted) 55%, transparent);
+}
+.evidence-resize-handle:hover .evidence-resize-grip,
+.evidence-resize-handle:focus-visible .evidence-resize-grip {
+  background: var(--color-accent, #0f5f70);
+}
 .qs-binding-highlight { display: inline-flex; min-height: 44px; align-items: center; margin-top: 6px; border: 1px solid var(--color-line); border-radius: 999px; padding: 8px 12px; background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: 12px; font-weight: 700; }
 
 /* QS evidence uses the active workbench palette. Containment belongs to the

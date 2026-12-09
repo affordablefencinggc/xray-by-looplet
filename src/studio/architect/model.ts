@@ -753,9 +753,12 @@ export function newWall(
 }
 export const DEFAULT_UPPER_FLOOR_DEPTH_MM = 300;
 
+export const NCC_MIN_STAIR_GOING_MM = 240;
+export const NCC_DEFAULT_STAIR_GOING_MM = 250;
+
 /**
  * Compute stair vertical rise from level-to-level difference (ceiling height + floor/slab depth,
- * e.g. 2,700 + 300 = 3,000 mm) and matching riser count / going.
+ * e.g. 2,700 + 300 = 3,000 mm) and riser count / going (minimum 240 mm going).
  */
 export function computeStairRiseAndRisers(
   p: ArchitectProject,
@@ -763,6 +766,7 @@ export function computeStairRiseAndRisers(
   lengthMm = 3600,
 ): {
   riseMm: number;
+  lengthMm: number;
   riserCount: number;
   treadCount: number;
   riserHeightMm: number;
@@ -781,8 +785,10 @@ export function computeStairRiseAndRisers(
   const riserCount = Math.max(2, Math.round(riseMm / 180));
   const treadCount = Math.max(1, riserCount - 1);
   const riserHeightMm = Math.round((riseMm / riserCount) * 10) / 10;
-  const goingMm = Math.round(Math.max(220, lengthMm / treadCount) * 10) / 10;
-  return { riseMm, riserCount, treadCount, riserHeightMm, goingMm, nextLevel, hasUpperLevel };
+  const minCompliantLength = treadCount * NCC_MIN_STAIR_GOING_MM;
+  const effectiveLengthMm = lengthMm < minCompliantLength ? treadCount * NCC_DEFAULT_STAIR_GOING_MM : lengthMm;
+  const goingMm = Math.round(Math.max(NCC_MIN_STAIR_GOING_MM, effectiveLengthMm / treadCount) * 10) / 10;
+  return { riseMm, lengthMm: effectiveLengthMm, riserCount, treadCount, riserHeightMm, goingMm, nextLevel, hasUpperLevel };
 }
 
 function syncStairMetricsOnEdit(previous: ArchitectProject, draft: ArchitectProject): void {
@@ -800,7 +806,10 @@ function syncStairMetricsOnEdit(previous: ArchitectProject, draft: ArchitectProj
     if ((riseChanged || lengthChanged || riserManuallyChanged) && !goingManuallyChanged) {
       const risers = st.riserCount ?? Math.max(2, Math.round(st.riseMm / 180));
       const treads = Math.max(1, risers - 1);
-      st.goingMm = Math.round(Math.max(220, st.length / treads) * 10) / 10;
+      if (riseChanged && !lengthChanged && st.length < treads * NCC_MIN_STAIR_GOING_MM) {
+        st.length = treads * NCC_DEFAULT_STAIR_GOING_MM;
+      }
+      st.goingMm = Math.round(Math.max(NCC_MIN_STAIR_GOING_MM, st.length / treads) * 10) / 10;
     }
   }
 }

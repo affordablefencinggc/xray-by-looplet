@@ -399,3 +399,25 @@ test("#96: PriceBookPanel renders Download draft quote PDF outside the collapsed
   assert.match(panel, /data-tax-review-alert="true"/);
   assert.match(panel, /data-testid="project-tax-mode"/);
 });
+
+test("#126: two exclusive lines without per-line rate use project AU GST 10% in composed PDF", async () => {
+  const { composeEstimate } = await import("./estimateComposition.ts");
+  const b1 = "00000000-0000-4000-8000-000000000401";
+  const b2 = "00000000-0000-4000-8000-000000000402";
+  const mkExcl = (desc: string, rate: number): PriceImport => ({
+    metadata: { supplier: "Typed Estimator Rate", currency: "AUD", amountDecimals: 2, taxBasis: "exclusive", taxPercent: null, effectiveDate: "2026-12-09", sourceReference: "Entered" },
+    source: { ...rates.source, sha256: "f".repeat(64) },
+    rows: [{ sourceLine: 2, stockCode: "T-1", description: desc, unit: "ea", rate }],
+  });
+  let lib = emptyPriceBookLibrary("job-r4-gst");
+  lib = appendPriceBookRevision(lib, mkExcl("Slab area", 180), "Slab Rate", null, () => b1, now);
+  lib = appendPriceBookRevision(lib, mkExcl("Site establishment", 1500), "Site Est", null, () => b2, now);
+  lib = addPricedLine(lib, b1, 1, 2, "88.97", makeId, now); // 16,014.60
+  lib = addPricedLine(lib, b2, 1, 2, "1", makeId, now);     //  1,500.00 -> sub 17,514.60, gst 1,751.46, inc 19,266.06
+  const draft = buildQuoteDraft(lib, details, null, new Date(now));
+  const est = composeEstimate(lib, null);
+  const text = await quoteText(await quoteDraftPdf(draft, est));
+  assert.match(text, /Subtotal \(ex GST\)\s+AUD 17,514\.60/);
+  assert.match(text, /GST \(10%\)\s+AUD 1,751\.46/);
+  assert.match(text, /Total \(inc GST\)\s+AUD 19,266\.06/);
+});

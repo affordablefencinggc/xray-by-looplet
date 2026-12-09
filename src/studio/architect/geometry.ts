@@ -262,7 +262,7 @@ export function stairMetrics(stair: Stair) {
   const riserCount = stair.riserCount ?? Math.max(2, Math.round(stair.riseMm / 180));
   const treadCount = Math.max(1, riserCount - 1);
   const riserHeightMm = Math.round((stair.riseMm / riserCount) * 10) / 10;
-  const goingMm = Math.round((stair.goingMm ?? Math.max(220, stair.length / treadCount)) * 10) / 10;
+  const goingMm = Math.round((stair.goingMm ?? Math.max(240, stair.length / treadCount)) * 10) / 10;
   const slopeDeg = Math.round((Math.atan2(riserHeightMm, goingMm) * 180) / Math.PI * 10) / 10;
   return { riserCount, treadCount, riserHeightMm, goingMm, slopeDeg };
 }

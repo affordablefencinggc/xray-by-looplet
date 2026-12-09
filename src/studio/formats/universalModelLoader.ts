@@ -1,22 +1,29 @@
 import * as THREE from "three";
 import { parseIfc, type ParsedIfcModel } from "./ifcImport.ts";
 import { inspectRevitFile, type RvtInspectionResult } from "./rvtInspector.ts";
+import type { SkpInspectionResult } from "./skpInspector.ts";
 
-export type UniversalFormatGroup = "BIM" | "3D CAD & Mesh" | "Point Cloud / LiDAR" | "2D Vector CAD";
+export type UniversalFormatGroup = "BIM" | "3D CAD & Mesh" | "Point Cloud / LiDAR" | "GIS & Survey" | "2D Vector CAD";
 
 export interface UniversalFormatSpec {
   ext: string;
   label: string;
   group: UniversalFormatGroup;
-  mode: "3d-mesh" | "bim-ifc" | "bim-rvt" | "point-cloud" | "vector-2d";
+  mode: "3d-mesh" | "bim-ifc" | "bim-rvt" | "bim-skp" | "point-cloud" | "gis-survey" | "vector-2d";
   notes: string;
 }
 
 export const UNIVERSAL_MODEL_FORMATS: readonly UniversalFormatSpec[] = [
   { ext: ".ifc", label: "IFC2x3 / IFC4", group: "BIM", mode: "bim-ifc", notes: "Native BIM 3D, storeys, quantities & Architect import" },
-  { ext: ".rvt", label: "Autodesk Revit", group: "BIM", mode: "bim-rvt", notes: "OLE2 metadata, links, embedded 3D preview & APS hook" },
+  { ext: ".rvt", label: "Autodesk Revit", group: "BIM", mode: "bim-rvt", notes: "OLE2 metadata, links & embedded 3D preview" },
   { ext: ".rfa", label: "Revit Family", group: "BIM", mode: "bim-rvt", notes: "OLE2 family metadata & embedded preview" },
   { ext: ".rte", label: "Revit Template", group: "BIM", mode: "bim-rvt", notes: "OLE2 template metadata & embedded preview" },
+  { ext: ".skp", label: "SketchUp Model", group: "BIM", mode: "bim-skp", notes: "Binary version, embedded preview & open-format export guide" },
+  { ext: ".step", label: "STEP B-Rep CAD", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "ISO 10303 B-Rep solid tessellation via OpenCASCADE" },
+  { ext: ".stp", label: "STEP B-Rep CAD", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "ISO 10303 B-Rep solid tessellation via OpenCASCADE" },
+  { ext: ".iges", label: "IGES B-Rep CAD", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "IGES solid/surface tessellation via OpenCASCADE" },
+  { ext: ".igs", label: "IGES B-Rep CAD", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "IGES solid/surface tessellation via OpenCASCADE" },
+  { ext: ".3dm", label: "Rhino 3D", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "OpenNURBS meshes, Brep render meshes, layers & curves" },
   { ext: ".glb", label: "glTF 2.0 Binary", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "Full PBR 3D mesh & takeoff" },
   { ext: ".gltf", label: "glTF 2.0 JSON", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "Embedded glTF 3D mesh & takeoff" },
   { ext: ".fbx", label: "Autodesk FBX", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "Native Revit / 3ds Max / Maya export" },
@@ -28,13 +35,20 @@ export const UNIVERSAL_MODEL_FORMATS: readonly UniversalFormatSpec[] = [
   { ext: ".3mf", label: "3MF Manufacturing", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "3D manufacturing / additive solid" },
   { ext: ".amf", label: "AMF Mesh", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "Additive manufacturing format" },
   { ext: ".usdz", label: "Apple USDZ", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "iOS LiDAR / Polycam / Pixar USD" },
-  { ext: ".kmz", label: "Google Earth KMZ", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "Geolocated 3D site & building massing" },
   { ext: ".wrl", label: "VRML 2.0", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "Legacy 3D engineering scene" },
   { ext: ".gcode", label: "CAM G-Code", group: "3D CAD & Mesh", mode: "3d-mesh", notes: "CNC / additive toolpath geometry" },
+  { ext: ".e57", label: "ASTM E57 Scan", group: "Point Cloud / LiDAR", mode: "point-cloud", notes: "Leica / FARO / Matterport ASTM E2807 laser scan" },
+  { ext: ".laz", label: "LiDAR LAZ", group: "Point Cloud / LiDAR", mode: "point-cloud", notes: "Compressed ASPRS LAZ point cloud via laz-perf" },
   { ext: ".las", label: "LiDAR LAS", group: "Point Cloud / LiDAR", mode: "point-cloud", notes: "ASPRS LAS 1.2–1.4 binary point cloud" },
   { ext: ".pcd", label: "Point Cloud PCD", group: "Point Cloud / LiDAR", mode: "point-cloud", notes: "PCL point cloud data" },
   { ext: ".xyz", label: "Survey XYZ", group: "Point Cloud / LiDAR", mode: "point-cloud", notes: "Survey ASCII XYZ points" },
   { ext: ".pts", label: "Leica PTS", group: "Point Cloud / LiDAR", mode: "point-cloud", notes: "Laser scan ASCII PTS points" },
+  { ext: ".kml", label: "Google Earth KML", group: "GIS & Survey", mode: "gis-survey", notes: "WGS84 site boundaries, polygons & survey markers" },
+  { ext: ".kmz", label: "Google Earth KMZ", group: "GIS & Survey", mode: "gis-survey", notes: "Geolocated 3D site & building massing" },
+  { ext: ".shp", label: "ESRI Shapefile", group: "GIS & Survey", mode: "gis-survey", notes: "Cadastre parcels, boundaries & survey lines" },
+  { ext: ".zip", label: "Zipped Shapefile", group: "GIS & Survey", mode: "gis-survey", notes: "Zipped ESRI Shapefile (.shp + .dbf + .prj)" },
+  { ext: ".tif", label: "GeoTIFF DEM/Ortho", group: "GIS & Survey", mode: "gis-survey", notes: "3D elevation DEM terrain or drone orthomosaic" },
+  { ext: ".tiff", label: "GeoTIFF DEM/Ortho", group: "GIS & Survey", mode: "gis-survey", notes: "3D elevation DEM terrain or drone orthomosaic" },
   { ext: ".svg", label: "Vector SVG", group: "2D Vector CAD", mode: "vector-2d", notes: "Extrudable 2D vector drawing" },
   { ext: ".dxf", label: "AutoCAD DXF", group: "2D Vector CAD", mode: "vector-2d", notes: "CAD linework preview (full edit in Design)" },
   { ext: ".dwg", label: "AutoCAD DWG", group: "2D Vector CAD", mode: "vector-2d", notes: "Converted via local ACadSharp on Windows" },
@@ -67,11 +81,12 @@ export interface UniversalModelStats {
 }
 
 export interface UniversalLoadedModel {
-  kind: "three-scene" | "rvt-inspection";
+  kind: "three-scene" | "rvt-inspection" | "skp-inspection";
   stats: UniversalModelStats;
   root?: THREE.Group;
   ifc?: ParsedIfcModel;
   rvt?: RvtInspectionResult;
+  skp?: SkpInspectionResult;
 }
 
 /** Native binary ASPRS LAS 1.2–1.4 point cloud parser (samples up to 250k points for smooth WebGL). */
@@ -350,6 +365,31 @@ export async function loadUniversalModelFile(file: File): Promise<UniversalLoade
     };
   }
 
+  // 1b. SketchUp (.skp) — native binary header, version & embedded thumbnail inspector
+  if (spec.mode === "bim-skp") {
+    const { inspectSketchUpFile } = await import("./skpInspector.ts");
+    const skp = await inspectSketchUpFile(bytes, file.name);
+    return {
+      kind: "skp-inspection",
+      skp,
+      stats: {
+        fileName: file.name,
+        extension: ext,
+        formatLabel: skp.sketchUpYear ? `${spec.label} (${skp.sketchUpYear})` : spec.label,
+        sizeBytes: bytes.byteLength,
+        meshCount: 0,
+        triangleCount: 0,
+        vertexCount: 0,
+        pointCount: 0,
+        surfaceAreaM2: 0,
+        volumeM3: 0,
+        dimensionsM: { width: 0, depth: 0, height: 0 },
+        categories: [],
+        warnings: [skp.geometryNote],
+      },
+    };
+  }
+
   const root = new THREE.Group();
   root.name = file.name;
 
@@ -408,8 +448,53 @@ export async function loadUniversalModelFile(file: File): Promise<UniversalLoade
     };
   }
 
-  // 3. Three.js 3D CAD / Mesh / Point Cloud / Vector Loaders
-  if (ext === ".glb" || ext === ".gltf") {
+  // 3. Three.js 3D CAD / Mesh / Point Cloud / GIS / Vector Loaders
+  if (ext === ".step" || ext === ".stp" || ext === ".iges" || ext === ".igs") {
+    const { parseStepOrIgesToThreeGroup } = await import("./cadBrepImport.ts");
+    const res = await parseStepOrIgesToThreeGroup(bytes, ext, file.name);
+    root.add(res.group);
+    warnings.push(...res.warnings);
+  } else if (ext === ".3dm") {
+    const { parseRhino3dmToThreeGroup } = await import("./cadBrepImport.ts");
+    const res = await parseRhino3dmToThreeGroup(bytes, file.name);
+    root.add(res.group);
+    warnings.push(...res.warnings);
+  } else if (ext === ".e57") {
+    const { parseE57PointCloud } = await import("./e57Parser.ts");
+    const cloud = parseE57PointCloud(bytes);
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute("position", new THREE.BufferAttribute(cloud.positions, 3));
+    geom.setAttribute("color", new THREE.BufferAttribute(cloud.colors, 3));
+    root.add(new THREE.Points(geom, new THREE.PointsMaterial({ size: 0.08, vertexColors: true })));
+    warnings.push(...cloud.warnings);
+  } else if (ext === ".laz") {
+    const { parseLazPointCloud } = await import("./lazParser.ts");
+    const cloud = await parseLazPointCloud(bytes);
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute("position", new THREE.BufferAttribute(cloud.positions, 3));
+    geom.setAttribute("color", new THREE.BufferAttribute(cloud.colors, 3));
+    root.add(new THREE.Points(geom, new THREE.PointsMaterial({ size: 0.08, vertexColors: true })));
+    if (cloud.totalPoints > cloud.positions.length / 3) {
+      warnings.push(
+        `Decompressed and downsampled ${cloud.totalPoints.toLocaleString()} LAZ points to ${(cloud.positions.length / 3).toLocaleString()} for smooth 3D navigation.`,
+      );
+    }
+  } else if (ext === ".kml") {
+    const { parseKmlToThreeGroup } = await import("./gisFormats.ts");
+    const res = parseKmlToThreeGroup(new TextDecoder("utf-8", { fatal: false }).decode(bytes), file.name);
+    root.add(res.group);
+    warnings.push(...res.warnings);
+  } else if (ext === ".shp" || ext === ".zip") {
+    const { parseShapefileToThreeGroup } = await import("./gisFormats.ts");
+    const res = parseShapefileToThreeGroup(bytes, file.name);
+    root.add(res.group);
+    warnings.push(...res.warnings);
+  } else if (ext === ".tif" || ext === ".tiff") {
+    const { parseGeoTiffToThreeGroup } = await import("./gisFormats.ts");
+    const res = parseGeoTiffToThreeGroup(bytes, file.name);
+    root.add(res.group);
+    warnings.push(...res.warnings);
+  } else if (ext === ".glb" || ext === ".gltf") {
     const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
     const gltf = await new GLTFLoader().parseAsync(buffer, "");
     root.add(gltf.scene);

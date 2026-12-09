@@ -558,8 +558,19 @@ function StudioContent() {
     if (getImportState()?.phase === "working" || getImportState()?.phase === "saving") return;
 
     const revitFiles = files.filter((file) => isRevitFileName(file.name));
-    const remainingFiles = files.filter((file) => !isRevitFileName(file.name));
-    if (revitFiles.length > 0 && remainingFiles.length === 0) {
+    const nonRevitFiles = files.filter((file) => !isRevitFileName(file.name));
+    const universalFiles = nonRevitFiles.filter((file) => isUniversalDropFileName(file.name));
+    const remainingFiles = nonRevitFiles.filter((file) => !isUniversalDropFileName(file.name));
+    if (universalFiles.length > 0 && remainingFiles.length === 0 && revitFiles.length === 0) {
+      const target = universalFiles[0]!;
+      pendingUniversalTabOpen = true;
+      useStudio.setState({ documentError: null });
+      useStudio.getState().setPane("model");
+      window.dispatchEvent(new CustomEvent(OPEN_UNIVERSAL_TAB_EVENT));
+      void import("./formats/UniversalModelImportPanel").then((m) => m.queueUniversalModelFile(target));
+      return;
+    }
+    if (revitFiles.length > 0 && remainingFiles.length === 0 && universalFiles.length === 0) {
       useStudio.setState({ documentError: RVT_MIGRATION_NOTE });
       return;
     }
@@ -1102,7 +1113,16 @@ function ImportStatus() {
   </p>;
 }
 
-const DRAWINGS_FILE_ACCEPT = ".pdf,.dxf,.dwg,.svg,.ifc,.rvt,.png,.jpg,.jpeg,.webp,.bmp,.gif,application/pdf,image/svg+xml,image/png,image/jpeg,image/webp";
+const OPEN_UNIVERSAL_TAB_EVENT = "xray:open-universal-model-tab";
+let pendingUniversalTabOpen = false;
+const UNIVERSAL_DROP_EXT_RE = /\.(e57|laz|las|step|stp|iges|igs|3dm|skp|kml|kmz|shp|tif|tiff|glb|gltf|fbx|obj|stl|ply|dae|3ds|3mf|amf|usdz|wrl|gcode|pcd|xyz|pts)$/i;
+
+function isUniversalDropFileName(name: string): boolean {
+  return UNIVERSAL_DROP_EXT_RE.test(name.trim());
+}
+
+const DRAWINGS_FILE_ACCEPT =
+  ".pdf,.dxf,.dwg,.svg,.ifc,.rvt,.skp,.step,.stp,.iges,.igs,.3dm,.e57,.laz,.las,.kml,.kmz,.shp,.tif,.tiff,.glb,.gltf,.obj,.stl,.fbx,.dae,.png,.jpg,.jpeg,.webp,.bmp,.gif,application/pdf,image/svg+xml,image/png,image/jpeg,image/webp";
 
 function SheetsPane({ onOpenPlan, onOpenPlanFiles }: { onOpenPlan: () => void; onOpenPlanFiles: (files: File[]) => void }) {
   const s = useStudio();
@@ -1221,7 +1241,7 @@ function SheetsPane({ onOpenPlan, onOpenPlanFiles }: { onOpenPlan: () => void; o
             <h2 id="source-ingest-title">Open a drawing</h2>
             <p>Drop a plan file here or choose from your device to view sheets, set the scale and start measuring.</p>
             <button type="button" className="source-ingest-action" data-tour-id="open-drawing" onClick={triggerOpen} disabled={!s.persistenceHydrated}><FolderOpen size={18} aria-hidden="true" />Open drawing</button>
-            <span className="source-ingest-formats">PDF, DXF, DWG, IFC, SVG, PNG or JPG <span aria-hidden="true">·</span> Up to 100 MB</span>
+            <span className="source-ingest-formats">PDF, DXF, DWG, IFC, STEP, 3DM, E57, LAZ, KML, SHP, GeoTIFF, SVG, PNG or JPG <span aria-hidden="true">·</span> Up to 100 MB</span>
             <p className="source-ingest-alt" data-testid="draw-it-yourself">No plan file? <button type="button" className="getting-started-link" onClick={() => s.setPane("sketch")}>Draw it yourself in Design</button>.</p>
           </div>
         </section>
@@ -1975,8 +1995,20 @@ function ModelPane({
   const cad = useCadViewFor(binary);
   useReportBusy("source-model", cad.status === "loading");
   const [chosenMode, setMode] = useState<"source" | "building" | "engineering" | "universal" | null>(
-    buildingLaunch ? "building" : engineeringLaunch ? "engineering" : null
+    pendingUniversalTabOpen ? "universal" : buildingLaunch ? "building" : engineeringLaunch ? "engineering" : null
   );
+  useEffect(() => {
+    if (pendingUniversalTabOpen) {
+      pendingUniversalTabOpen = false;
+      setMode("universal");
+    }
+    const onOpenUniversal = () => {
+      pendingUniversalTabOpen = false;
+      setMode("universal");
+    };
+    window.addEventListener(OPEN_UNIVERSAL_TAB_EVENT, onOpenUniversal);
+    return () => window.removeEventListener(OPEN_UNIVERSAL_TAB_EVENT, onOpenUniversal);
+  }, []);
   useEffect(() => {
     if (engineeringLaunch) setMode("engineering");
   }, [engineeringLaunch]);
@@ -2597,6 +2629,44 @@ function MeasuredGeometryEvidence() {
     return () => window.removeEventListener(QS_HIGHLIGHT_EVENT, onHighlight);
   }, []);
 
+  const [planHeight, setPlanHeight] = useState<number>(() => readStoredSurfaceHeight("xray:evidence-plan-height", 400));
+  const [modelHeight, setModelHeight] = useState<number>(() => readStoredSurfaceHeight("xray:evidence-model-height", 360));
+
+  const startSurfaceDrag = (
+    storageKey: string,
+    currentHeight: number,
+    setHeight: (next: number) => void,
+  ) => (event: React.PointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    const startY = event.clientY;
+    const startH = currentHeight;
+    let latest = startH;
+    const onMove = (moveEvent: PointerEvent) => {
+      latest = Math.max(200, Math.min(900, Math.round(startH + (moveEvent.clientY - startY))));
+      setHeight(latest);
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      writeStoredSurfaceHeight(storageKey, latest);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  };
+
+  const nudgeSurfaceHeight = (
+    storageKey: string,
+    currentHeight: number,
+    setHeight: (next: number) => void,
+    delta: number,
+  ) => {
+    const next = Math.max(200, Math.min(900, currentHeight + delta));
+    setHeight(next);
+    writeStoredSurfaceHeight(storageKey, next);
+  };
+
   return (
     <section className="evidence-geometry-preview" data-testid="qs-evidence-preview">
       <div className="kicker">Measured geometry</div>
@@ -2608,30 +2678,92 @@ function MeasuredGeometryEvidence() {
       {selected?.areaGeometry && <button type="button" className="pill" onClick={() => { s.selectSourceArea(selected.entityId); s.setPane("measure"); }}>Edit highlighted source area</button>}
       <div className="evidence-geometry-surfaces">
         <div>
-          <span className="evidence-surface-label">2D measured plan</span>
+          <div className="evidence-surface-header">
+            <span className="evidence-surface-label">2D measured plan</span>
+            <span className="evidence-surface-height-hint">{planHeight} px · drag bottom edge to resize</span>
+          </div>
           <div
             className="evidence-surface-frame"
             data-qs-highlight-surface="plan-2d"
             data-testid="qs-evidence-plan"
             data-highlighted-entity={present ? highlighted : undefined}
+            style={{ height: `${planHeight}px` }}
           >
             <DocumentPreview binary={source} pageIndex={s.sheet} zoom={s.zoom2d} pan={s.pan2d}>
               {(page) => <PlanCanvas interactive={false} sourceMode="overlay" sourceBounds={page?.bounds ?? null}
                 selectedRunId={present && !selected?.areaGeometry ? highlighted : null} selectedAreaId={present && selected?.areaGeometry ? highlighted : null} />}
             </DocumentPreview>
           </div>
+          <div
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="Resize 2D measured plan height"
+            aria-valuenow={planHeight}
+            aria-valuemin={200}
+            aria-valuemax={900}
+            tabIndex={0}
+            data-testid="qs-evidence-plan-resizer"
+            className="evidence-resize-handle"
+            title="Drag up or down to adjust 2D plan height (double-click to reset)"
+            onPointerDown={startSurfaceDrag("xray:evidence-plan-height", planHeight, setPlanHeight)}
+            onDoubleClick={() => { setPlanHeight(400); writeStoredSurfaceHeight("xray:evidence-plan-height", 400); }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown") { e.preventDefault(); nudgeSurfaceHeight("xray:evidence-plan-height", planHeight, setPlanHeight, 40); }
+              else if (e.key === "ArrowUp") { e.preventDefault(); nudgeSurfaceHeight("xray:evidence-plan-height", planHeight, setPlanHeight, -40); }
+            }}
+          >
+            <span className="evidence-resize-grip" aria-hidden="true" />
+          </div>
         </div>
         <div>
-          <span className="evidence-surface-label">3D measured model</span>
-          <div className="evidence-surface-frame">
+          <div className="evidence-surface-header">
+            <span className="evidence-surface-label">3D measured model</span>
+            <span className="evidence-surface-height-hint">{modelHeight} px · drag bottom edge to resize</span>
+          </div>
+          <div className="evidence-surface-frame" data-testid="qs-evidence-model" style={{ height: `${modelHeight}px` }}>
             <Suspense fallback={<LazyPaneFallback label="Loading 3D preview…" />}>
               <QsMeasuredGeometryPreview runs={visibleRuns} areas={areas} selectedRunId={present ? highlighted : null} onSelectEntity={chooseEntity} />
             </Suspense>
+          </div>
+          <div
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="Resize 3D measured model height"
+            aria-valuenow={modelHeight}
+            aria-valuemin={200}
+            aria-valuemax={900}
+            tabIndex={0}
+            data-testid="qs-evidence-model-resizer"
+            className="evidence-resize-handle"
+            title="Drag up or down to adjust 3D model height (double-click to reset)"
+            onPointerDown={startSurfaceDrag("xray:evidence-model-height", modelHeight, setModelHeight)}
+            onDoubleClick={() => { setModelHeight(360); writeStoredSurfaceHeight("xray:evidence-model-height", 360); }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown") { e.preventDefault(); nudgeSurfaceHeight("xray:evidence-model-height", modelHeight, setModelHeight, 40); }
+              else if (e.key === "ArrowUp") { e.preventDefault(); nudgeSurfaceHeight("xray:evidence-model-height", modelHeight, setModelHeight, -40); }
+            }}
+          >
+            <span className="evidence-resize-grip" aria-hidden="true" />
           </div>
         </div>
       </div>
     </section>
   );
+}
+
+function readStoredSurfaceHeight(key: string, fallback: number): number {
+  try {
+    const raw = typeof window !== "undefined" ? window.localStorage.getItem(key) : null;
+    const n = raw ? Number(raw) : NaN;
+    if (Number.isFinite(n) && n >= 200 && n <= 900) return Math.round(n);
+  } catch { /* ignore */ }
+  return fallback;
+}
+
+function writeStoredSurfaceHeight(key: string, value: number): void {
+  try {
+    if (typeof window !== "undefined") window.localStorage.setItem(key, String(Math.round(value)));
+  } catch { /* ignore */ }
 }
 
 function ProofRightRail() {

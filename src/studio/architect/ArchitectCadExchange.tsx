@@ -325,10 +325,14 @@ export function ArchitectCadExchange({
                 return exportDxf(project);
               },
               (dxf) => {
-                download(dxf, "architect-design.dxf", "application/dxf");
-                logExport("architect-dxf", project.id, "architect-design.dxf", project.revision, dxf);
+                const dxfFileName = `${(project.name || "architect-design").trim().replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "architect-design"}.dxf`;
+                download(dxf, dxfFileName, "application/dxf");
+                logExport("architect-dxf", project.id, dxfFileName, project.revision, dxf);
               },
-              () => writeNotice(scope, afterExport("architect-design.dxf", lossSummary(dxfReport(project)))),
+              () => {
+                const dxfFileName = `${(project.name || "architect-design").trim().replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "architect-design"}.dxf`;
+                writeNotice(scope, afterExport(dxfFileName, lossSummary(dxfReport(project))));
+              },
               (error) => reportError(scope, error),
             );
             if (!delivered && signal.aborted && operationIsCurrent(scope))

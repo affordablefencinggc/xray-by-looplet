@@ -739,9 +739,8 @@ export function ArchitectWorkspace() {
     }
     if (tool === "stair") {
       const id = uuid();
-      const stairLength = 3600;
-      const { riseMm, riserCount, riserHeightMm, goingMm, nextLevel, hasUpperLevel } =
-        computeStairRiseAndRisers(p, levelId, stairLength);
+      const { riseMm, lengthMm: stairLength, riserCount, riserHeightMm, goingMm, nextLevel, hasUpperLevel } =
+        computeStairRiseAndRisers(p, levelId, 3600);
       const cutUpperSlab = hasUpperLevel;
       const insideBuilding = isPointInsideBuilding(p, levelId, pt);
       if (

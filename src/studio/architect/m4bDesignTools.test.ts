@@ -71,7 +71,8 @@ test("#107 stair rise uses level-to-level difference (ceiling + slab depth) and 
   assert.equal(singleMetrics.riseMm, 3000);
   assert.equal(singleMetrics.riserCount, 17);
   assert.equal(singleMetrics.riserHeightMm, 176.5);
-  assert.equal(singleMetrics.goingMm, 225);
+  assert.equal(singleMetrics.goingMm, 250);
+  assert.equal(singleMetrics.lengthMm, 4000);
 
   // Two-level design: Level 1 at 3000 mm elevation (2700 + 300)
   const twoLevel = structuredClone(single);
@@ -80,8 +81,9 @@ test("#107 stair rise uses level-to-level difference (ceiling + slab depth) and 
   assert.equal(twoMetrics.hasUpperLevel, true);
   assert.equal(twoMetrics.riseMm, 3000);
   assert.equal(twoMetrics.riserCount, 17);
+  assert.ok(twoMetrics.goingMm >= 240, "NCC Housing Provisions min going is 240 mm");
 
-  // Editing stair riseMm in revise() automatically recomputes riserCount and goingMm
+  // Editing stair riseMm in revise() automatically recomputes riserCount and NCC-compliant goingMm
   const withStair = structuredClone(twoLevel);
   withStair.stairs = [{
     id: "stair-1",
@@ -92,10 +94,10 @@ test("#107 stair rise uses level-to-level difference (ceiling + slab depth) and 
     layout: "straight",
     origin: [1000, 1000],
     width: 1000,
-    length: 3600,
+    length: 4000,
     riseMm: 3000,
     riserCount: 17,
-    goingMm: 225,
+    goingMm: 250,
     angleDeg: 0,
     cutUpperSlab: true,
   }];
@@ -103,7 +105,7 @@ test("#107 stair rise uses level-to-level difference (ceiling + slab depth) and 
   editedRise.stairs![0]!.riseMm = 3600;
   const revised = revise(validateProject(withStair), editedRise);
   assert.equal(revised.stairs![0]!.riserCount, 20);
-  assert.equal(revised.stairs![0]!.goingMm, 220);
+  assert.ok((revised.stairs![0]!.goingMm ?? 0) >= 240);
 
   // Building footprint check (enclosed room vs outside)
   const boxed = emptyProject("stair-footprint");

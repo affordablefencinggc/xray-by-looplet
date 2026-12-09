@@ -10,6 +10,7 @@ import { SELECT_SHAPE_SUGGESTION, USE_IMAGE_SUGGESTION, latestReplyImage, parseR
 import { HANDOVER_CONTINUED_PREFIX } from './contextBudget';
 import { useCanvasPick } from './canvasReference';
 import { ReplyBlocks } from './ReplyBlocks';
+import { displayProjectName } from '../projectIdentity';
 import { describeToolReceipt } from './toolReceipt';
 import { rejectionRecordNote } from './rejectionJournal';
 import { quoteIntoComposer, referenceEntityById } from './referenceById';
@@ -83,7 +84,7 @@ function ToolRow({ entry, canReject = false, onRejectChange }: { entry: ChatEntr
         completed rows so the transcript itself answers "whose work did this touch?". */}
     {view.status !== 'running' && entry.projectName && (
       <span className="assistant-tool-project" title="The project this action was recorded against">
-        in {entry.projectName}
+        in {displayProjectName(entry.projectName)}
         {typeof entry.projectRevision === 'number' ? ` · revision ${entry.projectRevision}` : ''}
       </span>
     )}

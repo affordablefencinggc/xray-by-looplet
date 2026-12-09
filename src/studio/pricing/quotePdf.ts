@@ -372,9 +372,13 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
   const distinctBreakdownCurrencies = breakdown
     ? [...new Set(breakdown.groups.map(g => g.currency))]
     : [];
-  const breakdownHasSameCurrencySplit =
-    !!breakdown && distinctBreakdownCurrencies.length < breakdown.groups.length;
-  const totalsRule = !breakdown || breakdownHasSameCurrencySplit ? ruleOver(10) : 8;
+  const breakdownUsesUnifiedTaxSummary =
+    !!breakdown &&
+    (distinctBreakdownCurrencies.length < breakdown.groups.length ||
+      breakdown.groups.some(
+        g => (g.taxBasis === "exclusive" && g.taxPercent === null) || g.taxBasis === "inclusive" || g.taxBasis === "unspecified",
+      ));
+  const totalsRule = !breakdown || breakdownUsesUnifiedTaxSummary ? ruleOver(10) : 8;
   y -= 4; ensure(20); page.drawLine({ start: { x: PAGE.margin, y: y + totalsRule }, end: { x: PAGE.margin + width, y: y + totalsRule }, thickness: 0.7, color: grey });
 
   if (!breakdown) {
@@ -394,7 +398,7 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
         y -= 14;
       }
     }
-  } else if (breakdownHasSameCurrencySplit) {
+  } else if (breakdownUsesUnifiedTaxSummary) {
     // Normalize mixed-tax breakdown groups within each currency into ONE unified grand total (both draft & sealed/issued).
     para(breakdown.heading, 11, bold);
     if (distinctBreakdownCurrencies.length > 1) {
@@ -442,9 +446,16 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
       }
 
       if (hasUnspecified) {
-        ensure(28);
-        text(`${distinctBreakdownCurrencies.length > 1 ? "Subtotal" : "Total"} (tax basis needs review, not sure)`, cols[3].x - 130, 10, bold);
-        text(`${currency} ${formatMoney(formatMinor(sumInc, maxDec))}`, cols[4].x, 10, bold);
+        const rawSub = groupsForCurrency.reduce((acc, g) => acc + scaleGroup(g.netMinor, g.decimals), 0n);
+        ensure(48);
+        text(currency === "AUD" ? "Subtotal (ex GST)" : "Subtotal (before tax)", cols[3].x - 130, 10, bold);
+        text(`${currency} ${formatMoney(formatMinor(rawSub, maxDec))}`, cols[4].x, 10, bold);
+        y -= 14;
+        text(currency === "AUD" ? "GST (pending review)" : "Tax (pending review)", cols[3].x - 130, 10);
+        text("TBC", cols[4].x, 10);
+        y -= 14;
+        text("Total (tax basis needs review)", cols[3].x - 130, 11, bold);
+        text(`${currency} ${formatMoney(formatMinor(rawSub, maxDec))}`, cols[4].x, 11, bold);
         y -= 16;
       } else {
         const rateSuffix =
@@ -474,7 +485,7 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
     y -= 6;
   }
   y -= 8;
-  if (breakdown && !breakdownHasSameCurrencySplit) {
+  if (breakdown && !breakdownUsesUnifiedTaxSummary) {
     para(breakdown.heading, 11, bold);
     const severalGroups = breakdown.groups.length > 1;
     if (severalGroups) para("Totals by currency. Different currencies without a reviewed conversion are shown separately.", 9, bold);

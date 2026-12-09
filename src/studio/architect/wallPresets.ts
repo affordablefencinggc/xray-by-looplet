@@ -106,17 +106,30 @@ export function loadProjectWallPresetId(
   projectId: string,
   project?: ArchitectProject | null,
 ): string {
+  const projectUniformPreset = (() => {
+    const walls = project?.walls ?? [];
+    if (!walls.length) return null;
+    const detected = walls.map((w) => detectWallPresetId(w.layers));
+    const first = detected[0]!;
+    if (isValidWallPresetId(first) && detected.every((id) => id === first)) return first;
+    const last = detected[detected.length - 1]!;
+    return isValidWallPresetId(last) ? last : null;
+  })();
+
   try {
     const saved = storage?.getItem(wallPresetStorageKey(projectId));
-    if (isValidWallPresetId(saved)) return saved;
+    if (isValidWallPresetId(saved)) {
+      // If storage only holds the global default (260 mm brick veneer) while every existing wall
+      // in this design uses another known wall type (e.g. 90 mm timber stud), follow the design.
+      if (saved === DEFAULT_WALL_PRESET_ID && projectUniformPreset && projectUniformPreset !== DEFAULT_WALL_PRESET_ID) {
+        return projectUniformPreset;
+      }
+      return saved;
+    }
   } catch {
     /* Storage unavailable; inspect project walls or use default. */
   }
-  const lastWall = project?.walls.at(-1);
-  if (lastWall) {
-    const detected = detectWallPresetId(lastWall.layers);
-    if (isValidWallPresetId(detected)) return detected;
-  }
+  if (projectUniformPreset) return projectUniformPreset;
   return DEFAULT_WALL_PRESET_ID;
 }
 
@@ -157,15 +170,13 @@ export function layersForWallPreset(presetId: string): Layer[] {
 
 export function detectWallPresetId(layers: readonly Layer[]): string {
   const total = layers.reduce((sum, l) => sum + l.thickness, 0);
-  if (layers.length === 4 && Math.abs(total - 260) < 0.01 && layers[0]?.hatch === "brick") return "brick-veneer-260";
-  if (layers.length === 3 && Math.abs(total - 230) < 0.01 && layers[0]?.hatch === "brick") return "double-brick-230";
-  if (layers.length === 1) {
-    if (Math.abs(total - 90) < 0.01 && layers[0]?.hatch === "timber") return "timber-stud-90";
-    if (Math.abs(total - 70) < 0.01 && layers[0]?.hatch === "timber") return "timber-stud-70";
-    if (Math.abs(total - 110) < 0.01 && layers[0]?.hatch === "brick") return "single-brick-110";
-    if (Math.abs(total - 140) < 0.01 && layers[0]?.hatch === "concrete") return "blockwork-140";
-    if (Math.abs(total - 200) < 0.01 && layers[0]?.hatch === "concrete") return "concrete-200";
-  }
+  if (Math.abs(total - 260) < 0.5 && (layers.length === 4 || layers[0]?.hatch === "brick")) return "brick-veneer-260";
+  if (Math.abs(total - 230) < 0.5) return "double-brick-230";
+  if (Math.abs(total - 90) < 0.5) return "timber-stud-90";
+  if (Math.abs(total - 70) < 0.5) return "timber-stud-70";
+  if (Math.abs(total - 110) < 0.5) return "single-brick-110";
+  if (Math.abs(total - 140) < 0.5) return "blockwork-140";
+  if (Math.abs(total - 200) < 0.5) return "concrete-200";
   return "custom";
 }
 

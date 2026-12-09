@@ -319,6 +319,8 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     "xray:onboarding-dismissed",
     // How tall the sheet list and the plan are on Sheets & files: a display preference. Hostile bytes give the defaults (sheetsLayout.test.ts).
     "xray:sheets-layout",
+    // Display preferences for the resizable 2D/3D Measured Geometry heights + CustomEvent channels for dropping 3D/BIM/GIS files on Drawings.
+    "xray:evidence-plan-height", "xray:evidence-model-height", "xray:open-universal-model-file", "xray:open-universal-model-tab",
     // The half-typed line on the Priced worksheet: losing it costs retyping one line. Hostile bytes, a missing store and a full store give an empty form (typedRate.test.ts, "the half-typed line").
     "xray:typed-rate-draft",
     // Q-05: which information-requirement rule set a project is checked against: losing it costs choosing it again. Hostile bytes, a foreign
