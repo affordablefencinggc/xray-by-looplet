@@ -17,6 +17,7 @@ import {
 import { createWorkspaceSessionManager } from "./persistence/workspaceSessionManager";
 import { useStudio } from "./store";
 import { canMountStudio, WorkspaceRecoveryScreen } from "./workspaceRecoveryScreen";
+import { setReadOnlyWindow } from "./persistence/readOnlyWindow";
 import "./workspaceStartup.css";
 
 function download(serialized: string, name: string) {
@@ -159,13 +160,15 @@ export function WorkspaceStartup({ children }: { children: ReactNode }) {
         setForeignHolderId(session.foreignHolderId);
         if (session.mode === "read-only") {
           entered = false;
+          setReadOnlyWindow(true);
           setExclusive(false);
           setReadOnly(true);
           setReady(false);
-          setBoundProjectId(null);
+          setBoundProjectId(projectId);
           if (!takeoverBusy.current) setBusy(false);
           return;
         }
+        setReadOnlyWindow(false);
         setExclusive(true);
         setReadOnly(false);
         if (paused) {
@@ -231,6 +234,26 @@ export function WorkspaceStartup({ children }: { children: ReactNode }) {
     {projectNote && <ProjectNoteCard note={projectNote} onDismiss={() => setProjectNote(null)} />}
   </div>;
   if (canMountStudio({ ready, readOnly, quarantined }) && boundProjectId === projectId) return <>{children}{notice}</>;
+  // #184: Second window opens a real read-only view so users can browse drawings, sheets, and 3D freely without taking over.
+  if (readOnly && !quarantined && !busy && !operation) {
+    return (
+      <div className="workspace-readonly-shell" data-workspace-access="read-only">
+        <div className="workspace-readonly-banner" role="status" data-testid="readonly-workspace-banner">
+          <span>
+            <strong>Read-only view</strong> — this project is open for editing in another window. You can browse drawings, sheets, and 3D freely without taking over.
+          </span>
+          <div className="workspace-readonly-actions">
+            {error && <span role="alert" className="workspace-readonly-error">{error}</span>}
+            <button type="button" onClick={() => void takeOver()} disabled={busy}>
+              Switch editing here
+            </button>
+          </div>
+        </div>
+        <div className="workspace-readonly-body">{children}</div>
+        {notice}
+      </div>
+    );
+  }
   return <>{notice}<WorkspaceRecoveryScreen
     busy={busy}
     error={error}

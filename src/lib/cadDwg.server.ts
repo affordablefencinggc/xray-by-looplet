@@ -66,22 +66,36 @@ export function resolveXRayCadExecutable(repoRoot = REPO_ROOT, platform: string 
       reason: "Native DWG conversion is available on Windows hosts only.",
     };
   }
-  const candidate = path.join(repoRoot, "engine", "cad", "bin", "XRayCad.exe");
-  if (!existsSync(candidate)) {
-    return {
-      available: false,
-      platform,
-      translator: "ACadSharp 3.7.1",
-      executablePath: null,
-      reason: "XRayCad.exe not built in engine/cad/bin. Run `npm run build:cad` on Windows.",
-    };
+  // Search both repoRoot and process.cwd() (walking up from bundled .vercel/output/_ssr paths) so built servers always locate XRayCad.exe (#185).
+  const searchRoots = new Set<string>();
+  for (const seed of [repoRoot, process.cwd()]) {
+    if (!seed) continue;
+    let cur = path.resolve(seed);
+    for (let depth = 0; depth < 7; depth++) {
+      searchRoots.add(cur);
+      const parent = path.dirname(cur);
+      if (parent === cur) break;
+      cur = parent;
+    }
+  }
+  for (const root of searchRoots) {
+    const candidate = path.join(root, "engine", "cad", "bin", "XRayCad.exe");
+    if (existsSync(candidate)) {
+      return {
+        available: true,
+        platform,
+        translator: "ACadSharp 3.7.1",
+        executablePath: candidate,
+        reason: null,
+      };
+    }
   }
   return {
-    available: true,
+    available: false,
     platform,
     translator: "ACadSharp 3.7.1",
-    executablePath: candidate,
-    reason: null,
+    executablePath: null,
+    reason: "Native DWG translation is not available on this host. Export your drawing as DXF or PDF to import directly.",
   };
 }
 

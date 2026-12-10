@@ -641,7 +641,13 @@ function StudioContent() {
       return;
     }
     if (revitFiles.length > 0 && remainingFiles.length === 0 && universalFiles.length === 0) {
-      useStudio.setState({ documentError: RVT_MIGRATION_NOTE });
+      // #185: Open .rvt/.rfa/.rte in the native browser OLE2 Revit inspector (version, central path, links, embedded 3D thumbnail & IFC export guide)
+      const target = revitFiles[0]!;
+      pendingUniversalTabOpen = true;
+      useStudio.setState({ documentError: null });
+      useStudio.getState().setPane("model");
+      window.dispatchEvent(new CustomEvent(OPEN_UNIVERSAL_TAB_EVENT));
+      void import("./formats/UniversalModelImportPanel").then((m) => m.queueUniversalModelFile(target));
       return;
     }
 

@@ -31,6 +31,7 @@ import {
   restoreDocumentWorkspace,
   prepareDocumentSelection,
 } from "./documentWorkspaces.ts";
+import { isReadOnlyWindow } from "./persistence/readOnlyWindow.ts";
 import { FENCING_JOB_STORAGE_KEY, loadOrCreateBrowserProject, saveFencingJob, type JobPersistenceResult } from "./persistence.ts";
 import type { ImportedPlan, PlanBinary, ProjectStoredPlanContent, StoredPlanContent } from "./documentContract.ts";
 import { polygonProblem } from "./polygon.ts";
@@ -4169,7 +4170,7 @@ useStudio.subscribe((state, previous) => {
 
 if (typeof window !== "undefined") {
   useStudio.subscribe((state, previous) => {
-    if (state.job === previous.job || !state.persistenceHydrated || state.persistenceRecoveryBlocked) return;
+    if (isReadOnlyWindow() || state.job === previous.job || !state.persistenceHydrated || state.persistenceRecoveryBlocked) return;
     state.saveCurrentProject();
   });
   // Cross-window detection: 'storage' fires only in other windows, so same-window writes rely on the

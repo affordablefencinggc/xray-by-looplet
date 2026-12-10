@@ -53,9 +53,8 @@ export function WorkspaceRecoveryScreen(props: {
         createElement("h1", null, heading),
       ),
       busy ? createElement("p", { role: "status" }, status) : createElement("div", null,
-        readOnly && !quarantined ? createElement("p", { role: "status" }, foreignHolderId
-          ? `Editing tools stay closed in this window while ${foreignHolderId} holds the session.`
-          : "Editing tools stay closed in this window.") : null,
+        readOnly && !quarantined ? createElement("p", { role: "status" },
+          "This project is currently open for editing in another window. You can browse drawings and 3D in read-only mode here, or take over editing in this window.") : null,
         operation?.message ? createElement("p", { role: "status" }, operation.message) : null,
         error ? createElement("p", { role: "alert" }, error) : null,
         operation?.phase === "recovery-required" ? createElement("p", null, "Keep both packages below. Retry recovery before making further edits.") : null,

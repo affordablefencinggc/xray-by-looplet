@@ -9,3 +9,31 @@
 .workspace-startup button { min-height: 44px; padding: 10px 16px; border: 1px solid #a99d89; border-radius: 6px; background: white; cursor: pointer; }
 .workspace-startup button:first-child { background: #29251f; color: white; }
 .workspace-startup button:disabled { cursor: default; opacity: 0.55; }
+.workspace-readonly-shell { display: flex; flex-direction: column; height: 100dvh; min-height: 0; overflow: hidden; }
+.workspace-readonly-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 14px;
+  background: #1c1812;
+  color: #faf8f3;
+  font-size: 13px;
+  border-bottom: 1px solid #3f3a32;
+  flex: 0 0 auto;
+}
+.workspace-readonly-actions { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.workspace-readonly-actions button {
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid #faf8f3;
+  background: #faf8f3;
+  color: #1c1812;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.workspace-readonly-error { color: #fecaca; font-size: 12px; }
+.workspace-readonly-body { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; overflow: hidden; }

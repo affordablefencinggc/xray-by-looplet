@@ -85,12 +85,17 @@ export interface UniversalModelStats {
 }
 
 export interface UniversalLoadedModel {
-  kind: "three-scene" | "rvt-inspection" | "skp-inspection";
+  kind: "three-scene" | "rvt-inspection" | "skp-inspection" | "vector-2d-redirect";
   stats: UniversalModelStats;
   root?: THREE.Group;
   ifc?: ParsedIfcModel;
   rvt?: RvtInspectionResult;
   skp?: SkpInspectionResult;
+  vector2d?: {
+    fileName: string;
+    extension: string;
+    reason: string;
+  };
 }
 
 /** Native binary ASPRS LAS 1.2–1.4 point cloud parser (samples up to 250k points for smooth WebGL). */
@@ -178,38 +183,139 @@ export function parseLasPointCloud(bytes: Uint8Array): { positions: Float32Array
   return { positions: positions.subarray(0, k * 3), colors: colors.subarray(0, k * 3), totalPoints: actualCount };
 }
 
-/** Native Leica ASCII PTS point cloud parser. */
-export function parsePtsPointCloud(text: string): { positions: Float32Array; colors: Float32Array; totalPoints: number } {
+/** Native Leica ASCII PTS / Survey XYZ point cloud parser (#186): counts all points, preserves true dimensions, height-ramps uncoloured scans. */
+export function parseAsciiPointCloud(
+  text: string,
+  formatLabel: "PTS" | "XYZ",
+): {
+  positions: Float32Array;
+  colors: Float32Array;
+  totalPoints: number;
+  dimensionsM: { width: number; depth: number; height: number };
+} {
   const lines = text.split(/\r?\n/);
-  const pts: number[] = [];
-  const cols: number[] = [];
-  for (let idx = 0; idx < lines.length; idx++) {
-    const line = lines[idx]!.trim();
-    if (!line || (idx === 0 && /^\d+$/.test(line))) continue;
-    const parts = line.split(/\s+/);
-    if (parts.length < 3) continue;
+  // First pass: count valid points and compute exact true bounding box (even for 300k+ point scans)
+  let totalPoints = 0;
+  let minX = Infinity, maxX = -Infinity;
+  let minY = Infinity, maxY = -Infinity;
+  let minZ = Infinity, maxZ = -Infinity;
+
+  const parseLineCoords = (raw: string, idx: number): [number, number, number, string[]] | null => {
+    const line = raw.trim();
+    if (!line || line.startsWith("#") || line.startsWith("//")) return null;
+    if (idx === 0 && /^\d+$/.test(line)) return null;
+    const parts = line.split(/[\s,;]+/);
+    if (parts.length < 3) return null;
     const x = Number(parts[0]), y = Number(parts[1]), z = Number(parts[2]);
-    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) continue;
-    pts.push(x, z, -y);
-    if (parts.length >= 7) {
-      cols.push(Number(parts[4]) / 255, Number(parts[5]) / 255, Number(parts[6]) / 255);
-    } else if (parts.length >= 6) {
-      cols.push(Number(parts[3]) / 255, Number(parts[4]) / 255, Number(parts[5]) / 255);
-    } else {
-      cols.push(0.22, 0.56, 0.52);
-    }
-    if (pts.length >= 250_000 * 3) break;
-  }
-  if (!pts.length) throw new Error("No valid XYZ points were found in this PTS file.");
-  return {
-    positions: new Float32Array(pts),
-    colors: new Float32Array(cols),
-    totalPoints: pts.length / 3,
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return null;
+    return [x, y, z, parts];
   };
+
+  for (let idx = 0; idx < lines.length; idx++) {
+    const parsed = parseLineCoords(lines[idx]!, idx);
+    if (!parsed) continue;
+    const [x, y, z] = parsed;
+    totalPoints++;
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+    if (z < minZ) minZ = z;
+    if (z > maxZ) maxZ = z;
+  }
+
+  if (totalPoints === 0) {
+    throw new Error(`No valid XYZ points were found in this ${formatLabel} point cloud file.`);
+  }
+
+  const MAX_RENDER_POINTS = 250_000;
+  const stride = Math.max(1, Math.ceil(totalPoints / MAX_RENDER_POINTS));
+  const outCount = Math.ceil(totalPoints / stride);
+  const positions = new Float32Array(outCount * 3);
+  const colors = new Float32Array(outCount * 3);
+  const zSpan = Math.max(0.01, maxZ - minZ);
+
+  let seen = 0;
+  let k = 0;
+  for (let idx = 0; idx < lines.length && k < outCount; idx++) {
+    const parsed = parseLineCoords(lines[idx]!, idx);
+    if (!parsed) continue;
+    if (seen % stride !== 0) {
+      seen++;
+      continue;
+    }
+    seen++;
+    const [x, y, z, parts] = parsed;
+    // Recenter near origin for float32 GPU stability while preserving exact true dimensions
+    positions[k * 3] = x - minX;
+    positions[k * 3 + 1] = z - minZ;
+    positions[k * 3 + 2] = -(y - minY);
+
+    let r = -1, g = -1, b = -1;
+    if (parts.length >= 7) {
+      const c1 = Number(parts[4]), c2 = Number(parts[5]), c3 = Number(parts[6]);
+      if (Number.isFinite(c1) && Number.isFinite(c2) && Number.isFinite(c3)) {
+        const scale = c1 > 1 || c2 > 1 || c3 > 1 ? 255 : 1;
+        r = Math.max(0, Math.min(1, c1 / scale));
+        g = Math.max(0, Math.min(1, c2 / scale));
+        b = Math.max(0, Math.min(1, c3 / scale));
+      }
+    } else if (parts.length >= 6) {
+      const c1 = Number(parts[3]), c2 = Number(parts[4]), c3 = Number(parts[5]);
+      if (Number.isFinite(c1) && Number.isFinite(c2) && Number.isFinite(c3)) {
+        const scale = c1 > 1 || c2 > 1 || c3 > 1 ? 255 : 1;
+        r = Math.max(0, Math.min(1, c1 / scale));
+        g = Math.max(0, Math.min(1, c2 / scale));
+        b = Math.max(0, Math.min(1, c3 / scale));
+      }
+    }
+    if (r < 0) {
+      const t = (z - minZ) / zSpan;
+      r = 0.14 + 0.68 * t;
+      g = 0.42 + 0.36 * (1 - Math.abs(t - 0.5) * 2);
+      b = 0.58 - 0.36 * t;
+    }
+    colors[k * 3] = r;
+    colors[k * 3 + 1] = g;
+    colors[k * 3 + 2] = b;
+    k++;
+  }
+
+  return {
+    positions: positions.subarray(0, k * 3),
+    colors: colors.subarray(0, k * 3),
+    totalPoints,
+    dimensionsM: {
+      width: Math.round((maxX - minX) * 100) / 100,
+      depth: Math.round((maxY - minY) * 100) / 100,
+      height: Math.round((maxZ - minZ) * 100) / 100,
+    },
+  };
+}
+
+/** Native Leica ASCII PTS point cloud parser. */
+export function parsePtsPointCloud(text: string): {
+  positions: Float32Array;
+  colors: Float32Array;
+  totalPoints: number;
+  dimensionsM: { width: number; depth: number; height: number };
+} {
+  return parseAsciiPointCloud(text, "PTS");
+}
+
+/** Native Survey ASCII XYZ point cloud parser. */
+export function parseXyzPointCloud(text: string): {
+  positions: Float32Array;
+  colors: Float32Array;
+  totalPoints: number;
+  dimensionsM: { width: number; depth: number; height: number };
+} {
+  return parseAsciiPointCloud(text, "XYZ");
 }
 
 function computeGroupTakeoff(root: THREE.Group): {
   meshCount: number;
+  lineCount: number;
   triangleCount: number;
   vertexCount: number;
   pointCount: number;
@@ -220,6 +326,7 @@ function computeGroupTakeoff(root: THREE.Group): {
 } {
   root.updateMatrixWorld(true);
   let meshCount = 0;
+  let lineCount = 0;
   let triangleCount = 0;
   let vertexCount = 0;
   let pointCount = 0;
@@ -236,8 +343,20 @@ function computeGroupTakeoff(root: THREE.Group): {
 
   root.traverse((obj) => {
     if (obj instanceof THREE.Points) {
+      obj.geometry.computeBoundingBox();
       const pos = obj.geometry.getAttribute("position");
-      if (pos) pointCount += pos.count;
+      const totalPts = typeof obj.userData?.totalPointCount === "number" ? obj.userData.totalPointCount : (pos?.count ?? 0);
+      pointCount += totalPts;
+      if (pos) vertexCount += pos.count;
+      return;
+    }
+    if (obj instanceof THREE.Line || obj instanceof THREE.LineSegments) {
+      obj.geometry.computeBoundingBox();
+      const pos = obj.geometry.getAttribute("position");
+      if (pos && pos.count > 0) {
+        lineCount++;
+        vertexCount += pos.count;
+      }
       return;
     }
     if (!(obj instanceof THREE.Mesh)) return;
@@ -283,6 +402,13 @@ function computeGroupTakeoff(root: THREE.Group): {
 
   const box = new THREE.Box3().setFromObject(root);
   const size = box.isEmpty() ? new THREE.Vector3(0, 0, 0) : box.getSize(new THREE.Vector3());
+  let trueDims: { width: number; depth: number; height: number } | null = null;
+  root.traverse((obj) => {
+    const td = obj.userData?.trueDimensionsM as { width: number; depth: number; height: number } | undefined;
+    if (td && (!trueDims || td.width * td.depth * td.height > trueDims.width * trueDims.depth * trueDims.height)) {
+      trueDims = td;
+    }
+  });
 
   const categories = [...catMap.values()]
     .map((r) => ({
@@ -293,14 +419,25 @@ function computeGroupTakeoff(root: THREE.Group): {
     .sort((a, b) => b.surfaceAreaM2 - a.surfaceAreaM2)
     .slice(0, 40);
 
+  if (categories.length === 0 && pointCount > 0) {
+    categories.push({
+      category: "Point Cloud Scan",
+      count: pointCount,
+      triangles: 0,
+      surfaceAreaM2: 0,
+      volumeM3: 0,
+    });
+  }
+
   return {
     meshCount,
+    lineCount,
     triangleCount,
     vertexCount,
     pointCount,
     surfaceAreaM2: Math.round(totalArea * 100) / 100,
     volumeM3: Math.round(totalVol * 100) / 100,
-    dimensionsM: {
+    dimensionsM: trueDims ?? {
       width: Math.round(size.x * 100) / 100,
       depth: Math.round(size.z * 100) / 100,
       height: Math.round(size.y * 100) / 100,
@@ -447,10 +584,20 @@ export async function loadUniversalModelFile(file: File): Promise<UniversalLoade
   const root = new THREE.Group();
   root.name = file.name;
 
-  // 2. Native IFC2x3 / IFC4 BIM Parser
+  // 2. Native IFC2x3 / IFC4 BIM Parser (#187: reject corrupt/empty IFCs instead of reporting green success!)
   if (spec.mode === "bim-ifc") {
     const text = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+    if (!/ISO-10303-21|DATA\s*;/i.test(text) || !/#\d+\s*=\s*IFC[A-Z0-9_]+\s*\(/i.test(text)) {
+      throw new Error(
+        `Could not read this IFC (${file.name}): file does not contain valid STEP IFC2x3/IFC4 entity data.`,
+      );
+    }
     const ifc = parseIfc(text);
+    if (ifc.parts.length === 0 && ifc.terrainParts.length === 0 && ifc.entourageParts.length === 0) {
+      throw new Error(
+        `Could not read this IFC (${file.name}): no 3D building geometry or IFC elements were found. Check that the file is not truncated or empty.`,
+      );
+    }
     warnings.push(...ifc.warnings);
 
     const materialForIfcPart = (part: ParsedIfcModel["parts"][number], role: "building" | "terrain" | "entourage") => {
@@ -593,7 +740,10 @@ export async function loadUniversalModelFile(file: File): Promise<UniversalLoade
     const geom = new THREE.BufferGeometry();
     geom.setAttribute("position", new THREE.BufferAttribute(cloud.positions, 3));
     geom.setAttribute("color", new THREE.BufferAttribute(cloud.colors, 3));
-    root.add(new THREE.Points(geom, new THREE.PointsMaterial({ size: 0.08, vertexColors: true })));
+    geom.computeBoundingBox();
+    const pts = new THREE.Points(geom, new THREE.PointsMaterial({ size: 3.0, sizeAttenuation: false, vertexColors: true }));
+    pts.userData = { totalPointCount: cloud.totalPoints ?? cloud.positions.length / 3 };
+    root.add(pts);
     warnings.push(...cloud.warnings);
   } else if (ext === ".laz") {
     const { parseLazPointCloud } = await import("./lazParser.ts");
@@ -601,7 +751,10 @@ export async function loadUniversalModelFile(file: File): Promise<UniversalLoade
     const geom = new THREE.BufferGeometry();
     geom.setAttribute("position", new THREE.BufferAttribute(cloud.positions, 3));
     geom.setAttribute("color", new THREE.BufferAttribute(cloud.colors, 3));
-    root.add(new THREE.Points(geom, new THREE.PointsMaterial({ size: 0.08, vertexColors: true })));
+    geom.computeBoundingBox();
+    const pts = new THREE.Points(geom, new THREE.PointsMaterial({ size: 3.0, sizeAttenuation: false, vertexColors: true }));
+    pts.userData = { totalPointCount: cloud.totalPoints };
+    root.add(pts);
     if (cloud.totalPoints > cloud.positions.length / 3) {
       warnings.push(
         `Decompressed and downsampled ${cloud.totalPoints.toLocaleString()} LAZ points to ${(cloud.positions.length / 3).toLocaleString()} for smooth 3D navigation.`,
@@ -690,32 +843,51 @@ export async function loadUniversalModelFile(file: File): Promise<UniversalLoade
     root.add(new GCodeLoader().parse(new TextDecoder().decode(bytes)));
   } else if (ext === ".pcd") {
     const { PCDLoader } = await import("three/examples/jsm/loaders/PCDLoader.js");
-    root.add(new PCDLoader().parse(buffer));
+    const pts = new PCDLoader().parse(buffer);
+    if (pts instanceof THREE.Points) {
+      pts.geometry.computeBoundingBox();
+      if (pts.material instanceof THREE.PointsMaterial) {
+        pts.material.size = 3.0;
+        pts.material.sizeAttenuation = false;
+      }
+    }
+    root.add(pts);
   } else if (ext === ".xyz") {
-    const { XYZLoader } = await import("three/examples/jsm/loaders/XYZLoader.js");
-    let geom: THREE.BufferGeometry | null = null;
-    new XYZLoader().parse(new TextDecoder().decode(bytes), (parsedGeom) => {
-      geom = parsedGeom as THREE.BufferGeometry;
-    });
-    if (geom) {
-      const g = geom as THREE.BufferGeometry;
-      root.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 0.08, vertexColors: Boolean(g.getAttribute("color")), color: 0x2f7b72 })));
+    const cloud = parseXyzPointCloud(new TextDecoder("utf-8", { fatal: false }).decode(bytes));
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute("position", new THREE.BufferAttribute(cloud.positions, 3));
+    geom.setAttribute("color", new THREE.BufferAttribute(cloud.colors, 3));
+    geom.computeBoundingBox();
+    const pts = new THREE.Points(geom, new THREE.PointsMaterial({ size: 3.0, sizeAttenuation: false, vertexColors: true }));
+    pts.userData = { totalPointCount: cloud.totalPoints, trueDimensionsM: cloud.dimensionsM };
+    root.add(pts);
+    if (cloud.totalPoints > cloud.positions.length / 3) {
+      warnings.push(`Showing ${(cloud.positions.length / 3).toLocaleString()} of ${cloud.totalPoints.toLocaleString()} XYZ points for smooth real-time 3D navigation.`);
     }
   } else if (ext === ".las") {
     const cloud = parseLasPointCloud(bytes);
     const geom = new THREE.BufferGeometry();
     geom.setAttribute("position", new THREE.BufferAttribute(cloud.positions, 3));
     geom.setAttribute("color", new THREE.BufferAttribute(cloud.colors, 3));
-    root.add(new THREE.Points(geom, new THREE.PointsMaterial({ size: 0.08, vertexColors: true })));
+    geom.computeBoundingBox();
+    const pts = new THREE.Points(geom, new THREE.PointsMaterial({ size: 3.0, sizeAttenuation: false, vertexColors: true }));
+    pts.userData = { totalPointCount: cloud.totalPoints };
+    root.add(pts);
     if (cloud.totalPoints > cloud.positions.length / 3) {
       warnings.push(`Downsampled ${cloud.totalPoints.toLocaleString()} LAS points to ${(cloud.positions.length / 3).toLocaleString()} for smooth real-time 3D navigation.`);
     }
   } else if (ext === ".pts") {
-    const cloud = parsePtsPointCloud(new TextDecoder().decode(bytes));
+    const cloud = parsePtsPointCloud(new TextDecoder("utf-8", { fatal: false }).decode(bytes));
     const geom = new THREE.BufferGeometry();
     geom.setAttribute("position", new THREE.BufferAttribute(cloud.positions, 3));
     geom.setAttribute("color", new THREE.BufferAttribute(cloud.colors, 3));
-    root.add(new THREE.Points(geom, new THREE.PointsMaterial({ size: 0.08, vertexColors: true })));
+    geom.computeBoundingBox();
+    const pts = new THREE.Points(geom, new THREE.PointsMaterial({ size: 3.0, sizeAttenuation: false, vertexColors: true }));
+    pts.userData = { totalPointCount: cloud.totalPoints, trueDimensionsM: cloud.dimensionsM };
+    root.add(pts);
+    if (cloud.totalPoints > cloud.positions.length / 3) {
+      warnings.push(`Showing ${(cloud.positions.length / 3).toLocaleString()} of ${cloud.totalPoints.toLocaleString()} PTS points for smooth real-time 3D navigation.`);
+    }
   } else if (ext === ".svg") {
     const { SVGLoader } = await import("three/examples/jsm/loaders/SVGLoader.js");
     const svgData = new SVGLoader().parse(new TextDecoder().decode(bytes));
@@ -760,17 +932,65 @@ export async function loadUniversalModelFile(file: File): Promise<UniversalLoade
           const a = verts[i]!, b = verts[i + 1]!;
           lineVerts.push(a.x / 1000, (a.z ?? 0) / 1000, -a.y / 1000, b.x / 1000, (b.z ?? 0) / 1000, -b.y / 1000);
         }
+        if (entity.shape && verts.length >= 3) {
+          const a = verts[verts.length - 1]!, b = verts[0]!;
+          lineVerts.push(a.x / 1000, (a.z ?? 0) / 1000, -a.y / 1000, b.x / 1000, (b.z ?? 0) / 1000, -b.y / 1000);
+        }
+      } else if ((entity.type === "CIRCLE" || entity.type === "ARC") && entity.center && typeof entity.radius === "number") {
+        const c = entity.center as { x: number; y: number; z?: number };
+        const r = entity.radius as number;
+        const startA = entity.type === "ARC" ? Number(entity.startAngle ?? 0) : 0;
+        let endA = entity.type === "ARC" ? Number(entity.endAngle ?? Math.PI * 2) : Math.PI * 2;
+        if (endA <= startA) endA += Math.PI * 2;
+        const segs = 24;
+        for (let i = 0; i < segs; i++) {
+          const a0 = startA + ((endA - startA) * i) / segs;
+          const a1 = startA + ((endA - startA) * (i + 1)) / segs;
+          const x0 = c.x + Math.cos(a0) * r, y0 = c.y + Math.sin(a0) * r;
+          const x1 = c.x + Math.cos(a1) * r, y1 = c.y + Math.sin(a1) * r;
+          lineVerts.push(x0 / 1000, (c.z ?? 0) / 1000, -y0 / 1000, x1 / 1000, (c.z ?? 0) / 1000, -y1 / 1000);
+        }
       }
     }
-    if (!lineVerts.length) throw new Error("No 2D/3D vector line entities found in this CAD file.");
+    if (!lineVerts.length) {
+      // #188: Offer a direct "Open in Drawings" handoff instead of an empty 3D view!
+      return {
+        kind: "vector-2d-redirect",
+        vector2d: {
+          fileName: file.name,
+          extension: ext,
+          reason: `${file.name} is a 2D CAD drawing with no 3D mesh geometry. Open it in Drawings for calibrated 2D viewing, scale locking, and Takeoff.`,
+        },
+        stats: {
+          fileName: file.name,
+          extension: ext,
+          formatLabel: spec.label,
+          sizeBytes: bytes.byteLength,
+          meshCount: 0,
+          triangleCount: 0,
+          vertexCount: 0,
+          pointCount: 0,
+          surfaceAreaM2: 0,
+          volumeM3: 0,
+          dimensionsM: { width: 0, depth: 0, height: 0 },
+          categories: [],
+          warnings: ["2D CAD files work best in Drawings (calibrated sheet viewer & Takeoff) or Design -> CAD Exchange."],
+        },
+      };
+    }
     const lineGeom = new THREE.BufferGeometry();
     lineGeom.setAttribute("position", new THREE.Float32BufferAttribute(lineVerts, 3));
+    lineGeom.computeBoundingBox();
     root.add(new THREE.LineSegments(lineGeom, new THREE.LineBasicMaterial({ color: 0x1b4f56 })));
-    warnings.push("Displayed CAD vector linework in 3D preview. Use Design → Import DXF / DWG for full parametric editing.");
+    warnings.push("2D CAD linework shown in 3D preview. Click 'Open in Drawings' above for calibrated 2D sheet measuring & Takeoff.");
   }
 
   applyDefaultMaterialIfMissing(root);
   const metrics = computeGroupTakeoff(root);
+  // #186 / #187: Never report green "Loaded" on an empty file with zero meshes, points, and lines!
+  if (metrics.meshCount === 0 && metrics.pointCount === 0 && metrics.lineCount === 0) {
+    throw new Error(`Could not read ${file.name}: no 3D meshes, points, or CAD linework were found in this file.`);
+  }
   return {
     kind: "three-scene",
     root,
@@ -779,7 +999,14 @@ export async function loadUniversalModelFile(file: File): Promise<UniversalLoade
       extension: ext,
       formatLabel: spec.label,
       sizeBytes: bytes.byteLength,
-      ...metrics,
+      meshCount: metrics.meshCount,
+      triangleCount: metrics.triangleCount,
+      vertexCount: metrics.vertexCount,
+      pointCount: metrics.pointCount,
+      surfaceAreaM2: metrics.surfaceAreaM2,
+      volumeM3: metrics.volumeM3,
+      dimensionsM: metrics.dimensionsM,
+      categories: metrics.categories,
       warnings,
     },
   };

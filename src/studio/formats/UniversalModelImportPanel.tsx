@@ -13,6 +13,7 @@ import { buildIfcProjectMaterials, sha256HexFromFile } from "./ifcMaterialBridge
 import { checkIfcTakeoffSanity, type TakeoffSanityReport } from "../takeoffSanityCheck.ts";
 import { loadArchitect, saveArchitect } from "../architect/persistence.ts";
 import { restoreMaterialDatabase, saveMaterialDatabase } from "../projectMaterialsPersistence.ts";
+import { inspectPlanBytes } from "../documents.ts";
 import { useStudio } from "../store.ts";
 
 type RenderStyle = "solid" | "xray" | "wireframe";
@@ -90,6 +91,7 @@ export function UniversalModelImportPanel() {
   }, [projectId, loaded, notice, sanity, syncedMaterialCount, style, selectedStorey, showGround, includeEntourage]);
 
   const viewportRef = useRef<HTMLDivElement>(null);
+  const lastFileRef = useRef<File | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
@@ -122,8 +124,29 @@ export function UniversalModelImportPanel() {
     return () => window.removeEventListener(UNIVERSAL_FILE_EVENT, onQueued);
   }, []);
 
+  async function openCurrentInDrawings() {
+    const file = lastFileRef.current;
+    if (!file) {
+      setPane("sheets");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const inspected = await inspectPlanBytes({ name: file.name, bytes, source: "web" });
+      await useStudio.getState().importPlan(inspected);
+      setPane("sheets");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not open this drawing in Drawings.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleFile(file: File | undefined) {
     if (!file) return;
+    lastFileRef.current = file;
     setBusy(true);
     setError(null);
     setNotice(null);
@@ -167,9 +190,13 @@ export function UniversalModelImportPanel() {
           ? `Inspected Autodesk Revit file ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB).`
           : result.kind === "skp-inspection"
             ? `Inspected SketchUp file ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB).`
-            : result.ifc
-              ? `${formatIfcImportSummary(result.ifc, file.name)}${syncSuffix}`
-              : `Loaded ${file.name} (${result.stats.formatLabel}): ${result.stats.meshCount} meshes, ${result.stats.triangleCount.toLocaleString()} triangles${result.stats.pointCount > 0 ? `, ${result.stats.pointCount.toLocaleString()} points` : ""}.`,
+            : result.kind === "vector-2d-redirect"
+              ? `${file.name} is a 2D CAD drawing — open it in Drawings for calibrated sheet viewing and Takeoff.`
+              : result.ifc
+                ? `${formatIfcImportSummary(result.ifc, file.name)}${syncSuffix}`
+                : result.stats.pointCount > 0 && result.stats.meshCount === 0
+                  ? `Loaded ${file.name} (${result.stats.formatLabel}): ${result.stats.pointCount.toLocaleString()} points (${result.stats.dimensionsM.width} × ${result.stats.dimensionsM.depth} × ${result.stats.dimensionsM.height} m).`
+                  : `Loaded ${file.name} (${result.stats.formatLabel}): ${result.stats.meshCount} meshes, ${result.stats.triangleCount.toLocaleString()} triangles${result.stats.pointCount > 0 ? `, ${result.stats.pointCount.toLocaleString()} points` : ""}.`,
       );
     } catch (err) {
       setLoaded(null);
@@ -203,10 +230,14 @@ export function UniversalModelImportPanel() {
     modelGroupRef.current = modelGroup;
     scene.add(modelGroup);
 
-    // Frame camera around building meshes (never zoomed out to 200 m by wide site topography terrain!)
+    // Frame camera around building meshes, point clouds, and CAD linework (never zoomed out by wide site terrain!)
     const buildingBox = new THREE.Box3();
     modelGroup.traverse((obj) => {
-      if (obj instanceof THREE.Mesh && obj.userData?.role !== "terrain" && obj.userData?.role !== "entourage") {
+      if (
+        (obj instanceof THREE.Mesh || obj instanceof THREE.Points || obj instanceof THREE.LineSegments || obj instanceof THREE.Line) &&
+        obj.userData?.role !== "terrain" &&
+        obj.userData?.role !== "entourage"
+      ) {
         buildingBox.expandByObject(obj);
       }
     });
@@ -614,6 +645,26 @@ export function UniversalModelImportPanel() {
         </div>
       )}
 
+      {/* #188: 2D CAD drawing handoff card ("Open in Drawings") */}
+      {loaded?.kind === "vector-2d-redirect" && loaded.vector2d && (
+        <div
+          className="flex flex-col items-start gap-3 rounded-xl border border-line bg-cream/40 p-5 text-xs"
+          data-testid="vector-2d-redirect-card"
+        >
+          <strong className="text-sm">{loaded.vector2d.fileName}</strong>
+          <p className="text-xs text-ink">{loaded.vector2d.reason}</p>
+          <button
+            type="button"
+            className="pill on"
+            data-testid="universal-open-in-drawings"
+            onClick={() => void openCurrentInDrawings()}
+            disabled={busy}
+          >
+            Open in Drawings
+          </button>
+        </div>
+      )}
+
       {/* Interactive 3D Viewport + Live Takeoff */}
       {loaded?.kind === "three-scene" && (
         <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[1fr_320px]">
@@ -673,6 +724,16 @@ export function UniversalModelImportPanel() {
                 </button>
               )}
               <div className="ml-auto flex items-center gap-1.5">
+                {(loaded.stats.extension === ".dxf" || loaded.stats.extension === ".dwg" || loaded.stats.extension === ".svg") && (
+                  <button
+                    type="button"
+                    className="pill on"
+                    onClick={() => void openCurrentInDrawings()}
+                    data-testid="universal-open-in-drawings"
+                  >
+                    Open in Drawings
+                  </button>
+                )}
                 {loaded.ifc && (
                   <>
                     <button
@@ -717,23 +778,34 @@ export function UniversalModelImportPanel() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-lg border border-line bg-paper p-2">
-                <div className="text-[10px] uppercase text-muted">Format</div>
+                <div className="text-xs uppercase text-muted">Format</div>
                 <div className="font-semibold">{loaded.stats.formatLabel}</div>
               </div>
               <div className="rounded-lg border border-line bg-paper p-2">
-                <div className="text-[10px] uppercase text-muted">Envelope (L×D×H)</div>
-                <div className="font-semibold">
+                <div className="text-xs uppercase text-muted">Envelope (L×D×H)</div>
+                <div className="font-semibold" data-testid="universal-model-dimensions">
                   {loaded.stats.dimensionsM.width} × {loaded.stats.dimensionsM.depth} × {loaded.stats.dimensionsM.height} m
                 </div>
               </div>
-              <div className="rounded-lg border border-line bg-paper p-2">
-                <div className="text-[10px] uppercase text-muted">{loaded.ifc ? "Takeoff Area" : "Surface Area"}</div>
-                <div className="font-semibold">{loaded.stats.surfaceAreaM2.toLocaleString()} m²</div>
-              </div>
-              <div className="rounded-lg border border-line bg-paper p-2">
-                <div className="text-[10px] uppercase text-muted">{loaded.ifc ? "Takeoff Volume" : "Enclosed Volume"}</div>
-                <div className="font-semibold">{loaded.stats.volumeM3.toLocaleString()} m³</div>
-              </div>
+              {loaded.stats.pointCount > 0 && loaded.stats.meshCount === 0 ? (
+                <div className="col-span-2 rounded-lg border border-line bg-paper p-2">
+                  <div className="text-xs uppercase text-muted">Scan Points</div>
+                  <div className="font-semibold" data-testid="universal-model-point-count">
+                    {loaded.stats.pointCount.toLocaleString()} points
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="rounded-lg border border-line bg-paper p-2">
+                    <div className="text-xs uppercase text-muted">{loaded.ifc ? "Takeoff Area" : "Surface Area"}</div>
+                    <div className="font-semibold">{loaded.stats.surfaceAreaM2.toLocaleString()} m²</div>
+                  </div>
+                  <div className="rounded-lg border border-line bg-paper p-2">
+                    <div className="text-xs uppercase text-muted">{loaded.ifc ? "Takeoff Volume" : "Enclosed Volume"}</div>
+                    <div className="font-semibold">{loaded.stats.volumeM3.toLocaleString()} m³</div>
+                  </div>
+                </>
+              )}
             </div>
             <p className="text-[11px] text-muted">
               {loaded.stats.meshCount} meshes · {loaded.stats.triangleCount.toLocaleString()} triangles · {loaded.stats.vertexCount.toLocaleString()} vertices

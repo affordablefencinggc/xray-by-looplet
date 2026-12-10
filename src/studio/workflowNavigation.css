@@ -5,17 +5,17 @@
 .workflow-nav .workflow-checks { margin-left: auto; border-left: 1px solid var(--color-line); }
 .workflow-context { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; min-height: 32px; }
 .workflow-context-controls { display: flex; align-items: center; gap: 8px; min-width: 0; overflow-x: auto; }
-.workflow-context-label { font-size: 11px; color: var(--color-muted); padding-right: 12px; border-right: 1px solid var(--color-line); }
+.workflow-context-label { font-size: 12px; color: var(--color-muted); padding-right: 12px; border-right: 1px solid var(--color-line); }
 .workflow-context button { font-size: 12px; padding: 4px 12px; min-height: 32px; border-radius: 5px; }
 .workflow-context button[aria-current] { background: var(--color-card); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-line); }
-.workflow-context-hint { grid-column: 2; text-align: center; color: var(--color-muted); font-size: 11px; line-height: 16px; }
+.workflow-context-hint { grid-column: 2; text-align: center; color: var(--color-muted); font-size: 12px; line-height: 16px; }
 .project-identity { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
 .project-identity button { color: var(--color-ink); font-size: 13px; font-weight: 600; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; cursor: pointer; }
-.project-identity small { color: var(--color-muted); font-size: 10px; }
+.project-identity small { color: var(--color-muted); font-size: 12px; }
 /* The project name is shown as something that can be edited (dotted underline, pencil), and a project not yet named is a placeholder, not a title. */
 .project-identity .project-name { display: inline-flex; align-items: center; gap: 6px; text-decoration: underline dotted; text-underline-offset: 3px; }
 .project-identity .project-name[data-untitled="true"] { font-style: italic; font-weight: 500; }
-.project-identity .save-chip { font-size: 11px; line-height: 14px; color: var(--color-ink); }
+.project-identity .save-chip { font-size: 12px; line-height: 16px; color: var(--color-ink); }
 .project-identity .save-chip[data-save-state="saved"] { color: #1d5e35; }
 .project-identity .save-chip[data-save-state="saved"]::before { content: "\2713  "; font-weight: 700; }
 .project-identity .save-chip[data-save-state="error"] { color: #a1261c; font-weight: 600; }
@@ -107,7 +107,7 @@
   border-bottom-color: transparent;
   border-radius: 8px 8px 0 0;
   background: color-mix(in srgb, var(--color-paper) 72%, var(--color-bg));
-  color: var(--color-muted);
+  color: var(--color-ink);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -265,8 +265,8 @@
   border: 1px dashed var(--line-strong, #cbd5e1);
   border-radius: 999px;
   background: transparent;
-  color: var(--ink-muted, #475569);
-  font-size: 11px;
+  color: var(--color-muted, #433c32);
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;

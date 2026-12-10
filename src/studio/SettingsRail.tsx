@@ -37,6 +37,8 @@ export type SettingsSection =
   "Appearance" | "Layout" | "Measurement" | "Framing" | "Discipline" | "Price sheets" | "Administration" | "Account" | "About this build";
 export function AccountButton({ onClick }: { onClick: () => void }) {
   const { user, isPending } = useCurrentUserState();
+  // #183: Never display a broken "Log in" button when cloud accounts / auth are disabled.
+  if (!authEnabled) return null;
   const real = user && !user.isDevFallback ? user : null;
   return (
     <button
@@ -127,7 +129,7 @@ export function SettingsRail({
             "Discipline",
             "Price sheets",
             "Administration",
-            "Account",
+            ...(authEnabled ? (["Account"] as const) : []),
             "About this build",
           ] as SettingsSection[]
         ).map((name) => (
