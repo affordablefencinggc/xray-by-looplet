@@ -4,13 +4,33 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { area as polygonAreaMm2, emptyProject, newWall, validateProject } from "./architect/model.ts";
-import { designQuantities } from "./architect/geometry.ts";
-import { designMaterialSyncBlockedReason } from "./architect/materialBridge.ts";
-import { createProjectMaterials } from "./construction/projectMaterials.ts";
+import { designQuantities, slabHasSlope, slabSurfaceMetrics } from "./architect/geometry.ts";
+import {
+  designMaterialSyncBlockedReason,
+  designSyncSummary,
+  ifcViewerCoverageForDesign,
+  syncDesignMaterials,
+} from "./architect/materialBridge.ts";
+import {
+  attachMaterialSource,
+  createProjectMaterials,
+  newProjectMaterial,
+  projectMaterialTotals,
+  putProjectMaterial,
+  type ProjectMaterials,
+} from "./construction/projectMaterials.ts";
 import { parseIfc, ifcToArchitectProject } from "./formats/ifcImport.ts";
-import { buildIfcProjectMaterials } from "./formats/ifcMaterialBridge.ts";
+import {
+  buildIfcProjectMaterials,
+  retireBuildingModelMaterials,
+  tagArchitectProjectWithIfcSource,
+} from "./formats/ifcMaterialBridge.ts";
 import { loadUniversalModelFile } from "./formats/universalModelLoader.ts";
-import { checkArchitectTakeoffSanity, checkIfcTakeoffSanity } from "./takeoffSanityCheck.ts";
+import {
+  checkArchitectTakeoffSanity,
+  checkIfcTakeoffSanity,
+  runTakeoffSanityCheck,
+} from "./takeoffSanityCheck.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel: string) => readFileSync(join(here, rel), "utf8");
@@ -209,11 +229,14 @@ test("Real 20.9 MB Revit LT 2026 Ebden Street IFC4 full regression (#165-#172, P
   assert.ok(Math.abs(timberSlab!.offset) < 10, `expected timber floor offset near 0 mm, got ${timberSlab?.offset}`);
   assert.ok(arch.slabs.filter((s) => s.slabType === "timber-deck").length >= 3);
 
-  // #170 Driveways 150 mm thick (~92.7 m² total), Pad:Pad 1 excluded
+  // #170 Driveways 150 mm thick (~92.7 m² sloped surface total), Pad:Pad 1 excluded
   const driveways = arch.slabs.filter((s) => s.name.includes("Generic 150mm"));
   assert.equal(driveways.length, 2);
-  for (const d of driveways) assert.equal(d.thickness, 150);
-  const drivewayAreaM2 = driveways.reduce((s, d) => s + polygonAreaMm2(d.points) / 1_000_000, 0);
+  for (const d of driveways) {
+    assert.equal(d.thickness, 150);
+    assert.equal(slabHasSlope(d), true);
+  }
+  const drivewayAreaM2 = driveways.reduce((s, d) => s + slabSurfaceMetrics(d, arch).areaM2, 0);
   assert.ok(Math.abs(drivewayAreaM2 - 92.71) < 0.5, `Driveway area: ${drivewayAreaM2}`);
   assert.equal(arch.slabs.some((s) => /Pad:Pad/i.test(s.name)), false);
 
@@ -244,4 +267,239 @@ test("Real 20.9 MB Revit LT 2026 Ebden Street IFC4 full regression (#165-#172, P
   const syncedFloor = synced.next.materials.find((m) => /Standard Timber-Wood Finish/i.test(m.stock.description));
   assert.equal(syncedFloor?.stock.unit, "m2");
   assert.equal(syncedFloor?.stock.quantity, 122);
+});
+
+/** Helper: builds a stale 53-line 583 m³ project material register reproducing the pre-fix Ebden register (#196 / #176). */
+function buildStale53Line583M3Register(projectId: string): ProjectMaterials {
+  const oldSource = {
+    sha256: "b".repeat(64),
+    name: "Authored design revision 1.pdf",
+    pageCount: 6,
+    discipline: "Architectural" as const,
+  };
+  let reg = attachMaterialSource(createProjectMaterials(projectId), oldSource);
+
+  const addLine = (
+    idx: number,
+    desc: string,
+    category: string,
+    qtyM2: number,
+    volPerM2: number,
+    physicalKey = `design:${projectId}:stale-${idx}`,
+  ) => {
+    const m = newProjectMaterial(oldSource, 1, crypto.randomUUID());
+    m.physicalKey = physicalKey;
+    m.stock.stockCode = `DES-STALE-${String(idx).padStart(3, "0")}`;
+    m.stock.description = desc;
+    m.stock.quantity = qtyM2;
+    m.stock.unit = "m2";
+    m.stock.reference = `${oldSource.name}, page 1`;
+    m.discipline = "Architectural";
+    m.category = category;
+    m.building = "Authored design / RP20_039";
+    m.floor = "Ground";
+    m.location = desc;
+    m.quantityBasis = "derived";
+    m.calculation = `Design revision 1; ${qtyM2.toFixed(2)} m2 net geometry.`;
+    m.materialVolumePerUnitM3 = volPerM2;
+    m.volumeReference = `Legacy stale geometry ${(qtyM2 * volPerM2).toFixed(2)} m3 / ${qtyM2} m2`;
+    reg = putProjectMaterial(reg, m);
+  };
+
+  // Line 1: old buggy 2,000 mm driveway (210 m² × 2.0 m = 420 m³)
+  addLine(1, "Floor:Generic 150mm:1242629", "Slab", 210, 2.0);
+  // Line 2: old Revit site excavation pad (154 m² × 0.305 m = 46.97 m³)
+  addLine(2, "Pad:Pad 1:1241256", "Slab", 154, 0.305);
+  // Line 3: timber floor (122 m² × 0.209 m = 25.498 m³)
+  addLine(3, "Floor:Standard Timber-Wood Finish", "Slab", 122, 0.209);
+  // Lines 4..53 (50 more stale building wall/roof/slab lines totalling ~90.532 m³ -> grand total ~583.0 m³)
+  for (let i = 4; i <= 53; i++) {
+    addLine(i, `Stale Building Layer ${i}`, "Wall layer", 10, 0.181064);
+  }
+  return reg;
+}
+
+test("#176 & #196 whole-register sanity check blocks a 701.7 m³ mixed/stale register and retireBuildingModelMaterials clears it", () => {
+  const projectId = "ebden-stale-register-701";
+  const stale53 = buildStale53Line583M3Register(projectId);
+  const staleTotals = projectMaterialTotals(stale53);
+  assert.equal(stale53.materials.length, 53);
+  assert.ok(
+    Math.abs((staleTotals.materialVolume.value ?? 0) - 583.0) < 1.0,
+    `expected ~583 m³ stale register, got ${staleTotals.materialVolume.value}`,
+  );
+
+  // Append 27 synthetic IFC lines totalling ~118.7 m³ directly (simulating the pre-#196 bug -> 80 lines, 701.7 m³)
+  const ifcSource = {
+    sha256: "c".repeat(64),
+    name: "RP20_039_DA00_25.06.23.ifc",
+    pageCount: 3,
+    discipline: "Architectural" as const,
+  };
+  let mixed80 = attachMaterialSource(stale53, ifcSource);
+  for (let i = 1; i <= 27; i++) {
+    const m = newProjectMaterial(ifcSource, 1, crypto.randomUUID());
+    m.physicalKey = `ifc:${ifcSource.sha256.slice(0, 12)}:ifcwall:assembly-${i}`;
+    m.stock.stockCode = `IFC-CCCC-${String(i).padStart(3, "0")}`;
+    m.stock.description = `IFC Assembly ${i} (IfcWall)`;
+    m.stock.quantity = 10;
+    m.stock.unit = "m2";
+    m.discipline = "Architectural";
+    m.category = "IfcWall";
+    m.building = "RP20_039";
+    m.floor = "3 levels";
+    m.location = "1 element";
+    m.quantityBasis = "scheduled";
+    m.calculation = `IFC4 Qto takeoff assembly ${i}`;
+    m.materialVolumePerUnitM3 = 0.43963; // 27 × 10 × 0.43963 = 118.70 m³ -> 583.0 + 118.7 = 701.7 m³
+    m.volumeReference = "IFC IfcWall NetVolume";
+    mixed80 = putProjectMaterial(mixed80, m);
+  }
+  assert.equal(mixed80.materials.length, 80);
+  const mixedVol = projectMaterialTotals(mixed80).materialVolume.value ?? 0;
+  assert.ok(Math.abs(mixedVol - 701.7) < 1.0, `expected ~701.7 m³ mixed register, got ${mixedVol}`);
+
+  // Whole-register sanity check MUST BLOCK with explicit plain-English reasons!
+  const blocked = runTakeoffSanityCheck(mixed80);
+  assert.equal(blocked.ok, false);
+  assert.ok(blocked.totalMaterialVolumeM3 > 700, `expected > 700 m³, got ${blocked.totalMaterialVolumeM3}`);
+  assert.ok(blocked.blockers.some((b) => b.code === "volume-impossible-residential"));
+  assert.ok(blocked.blockers.some((b) => b.code === "duplicate-building-sources"));
+  assert.ok(blocked.blockers.some((b) => b.code === "slab-too-thick"));
+  assert.ok(blocked.blockers.some((b) => b.code === "site-pad-in-slabs"));
+  assert.match(blocked.summary, /Blocked by \d+ whole-register takeoff sanity issue/i);
+
+  // Clean retire action removes all 80 stale model lines and passes sanity check
+  const cleaned = retireBuildingModelMaterials(mixed80);
+  assert.equal(cleaned.retired, 80);
+  assert.equal(cleaned.next.materials.length, 0);
+  assert.equal(runTakeoffSanityCheck(cleaned.next).ok, true);
+});
+
+test("#196 & #197 Ebden re-import retires old 53-line 583 m³ lines, double-import stays 27 assemblies (~120 m³), and Design recognises IFC one-source-of-truth", () => {
+  const ebdenIfcPath = "C:\\Users\\danie\\Videos\\RP20_039_DA00_25.06.23.ifc";
+  if (!existsSync(ebdenIfcPath)) return;
+
+  const parsed = parseIfc(readFileSync(ebdenIfcPath, "utf8"));
+  const projectId = "ebden-reimport-196-197";
+  const ifcSource = {
+    sha256: "d".repeat(64),
+    name: "RP20_039_DA00_25.06.23.ifc",
+    pageCount: Math.max(1, parsed.storeys.length),
+    discipline: "Architectural" as const,
+  };
+
+  // (a) Double-importing Ebden on a fresh register leaves EXACTLY 27 assemblies & ~120 m³
+  const first = buildIfcProjectMaterials(parsed, createProjectMaterials(projectId), ifcSource);
+  assert.equal(first.added, 27);
+  assert.equal(first.updated, 0);
+  assert.equal(first.retired, 0);
+  assert.equal(first.next.materials.length, 27);
+  assert.equal(first.registerSanity.ok, true);
+  const firstVol = projectMaterialTotals(first.next).materialVolume.value ?? 0;
+  assert.ok(firstVol > 105 && firstVol < 130, `expected ~120 m³, got ${firstVol}`);
+
+  const second = buildIfcProjectMaterials(parsed, first.next, ifcSource);
+  assert.equal(second.added, 0);
+  assert.equal(second.updated, 27);
+  assert.equal(second.retired, 0);
+  assert.equal(second.next.materials.length, 27);
+  const secondVol = projectMaterialTotals(second.next).materialVolume.value ?? 0;
+  assert.ok(Math.abs(secondVol - firstVol) < 0.01, `double import drifted volume: ${firstVol} vs ${secondVol}`);
+
+  // Re-importing with a new file revision (different SHA-256) replaces the previous 27 lines -> STILL 27!
+  const newSha = buildIfcProjectMaterials(parsed, second.next, {
+    ...ifcSource,
+    sha256: "e".repeat(64),
+    name: "RP20_039_DA00_Rev2.ifc",
+  });
+  assert.equal(newSha.added, 27);
+  assert.equal(newSha.retired, 27);
+  assert.equal(newSha.next.materials.length, 27);
+  assert.equal(newSha.registerSanity.ok, true);
+
+  // (b) Importing Ebden onto an older stale 53-line 583 m³ project retires all 53 old lines -> EXACTLY 27 assemblies & ~120 m³ (NEVER 80 / 701.7 m³)
+  const stale53 = buildStale53Line583M3Register(projectId);
+  const replaced = buildIfcProjectMaterials(parsed, stale53, ifcSource);
+  assert.equal(replaced.retired, 53);
+  assert.equal(replaced.added, 27);
+  assert.equal(replaced.next.materials.length, 27);
+  assert.equal(replaced.registerSanity.ok, true);
+  const replacedVol = projectMaterialTotals(replaced.next).materialVolume.value ?? 0;
+  assert.ok(replacedVol > 105 && replacedVol < 130, `expected ~120 m³ after replacing 583 m³ stale register, got ${replacedVol}`);
+
+  // Manual 2D takeoff items (`takeoff-item:*`) are preserved alongside the 27 IFC assemblies
+  const manualSource = { sha256: "f".repeat(64), name: "site-plan.pdf", pageCount: 1, discipline: "Civil" as const };
+  let withManual = attachMaterialSource(stale53, manualSource);
+  const manualLine = newProjectMaterial(manualSource, 1, crypto.randomUUID());
+  manualLine.physicalKey = "takeoff-item:fence-run-1";
+  manualLine.stock.stockCode = "TKO-001";
+  manualLine.stock.description = "Boundary Colorbond fence";
+  manualLine.stock.quantity = 24;
+  manualLine.stock.unit = "m";
+  manualLine.discipline = "Civil";
+  manualLine.category = "Fencing";
+  manualLine.building = "Site";
+  manualLine.floor = "Ground";
+  manualLine.location = "North boundary";
+  manualLine.quantityBasis = "measured";
+  manualLine.calculation = "Measured on calibrated sheet 1";
+  withManual = putProjectMaterial(withManual, manualLine);
+
+  const replacedKeepManual = buildIfcProjectMaterials(parsed, withManual, ifcSource);
+  assert.equal(replacedKeepManual.retired, 53);
+  assert.equal(replacedKeepManual.next.materials.length, 28, "27 IFC assemblies + 1 preserved manual 2D takeoff line");
+  assert.ok(replacedKeepManual.next.materials.some((m) => m.physicalKey === "takeoff-item:fence-run-1"));
+
+  // (c) #197 One source of truth between IFC Viewer assemblies & Design Materials & cost
+  const rawArch = ifcToArchitectProject(parsed, projectId);
+  const taggedArch = tagArchitectProjectWithIfcSource(rawArch, {
+    sha256: ifcSource.sha256,
+    fileName: ifcSource.name,
+  });
+
+  const coverageTagged = ifcViewerCoverageForDesign(taggedArch, replaced.next);
+  assert.ok(coverageTagged, "tagged IFC-derived design must be recognised as covered by IFC Viewer takeoff");
+  assert.equal(coverageTagged.assemblyCount, 27);
+  assert.equal(coverageTagged.sourceName, ifcSource.name);
+  assert.match(coverageTagged.summary, /Already covered by IFC Viewer takeoff \(27 assemblies synced\)/);
+
+  // Even without the explicit tag, matching IFC building name still detects coverage
+  const coverageByName = ifcViewerCoverageForDesign(rawArch, replaced.next);
+  assert.ok(coverageByName);
+  assert.equal(coverageByName.assemblyCount, 27);
+
+  // designSyncSummary reports 0 unsynced duplicates and syncDesignMaterials refuses to double-count
+  const summary = designSyncSummary(taggedArch, replaced.next);
+  assert.equal(summary.add, 0);
+  assert.equal(summary.update, 0);
+  assert.equal(summary.retire, 0);
+  assert.equal(summary.ifcCovered?.assemblyCount, 27);
+  assert.throws(
+    () => syncDesignMaterials(taggedArch, replaced.next, {
+      sha256: "9".repeat(64),
+      name: "Authored design revision 1.pdf",
+      pageCount: 2,
+      discipline: "Architectural",
+    }),
+    /Already covered by IFC Viewer takeoff \(27 assemblies synced\)/,
+  );
+
+  // A normal user-authored design NOT covered by an IFC Viewer takeoff still syncs normally!
+  const userDesign = emptyProject("user-authored-studio");
+  userDesign.name = "Backyard Studio";
+  userDesign.walls.push(newWall(userDesign, userDesign.levels[0]!.id, [0, 0], [5000, 0]));
+  const userReg = createProjectMaterials("user-authored-studio");
+  assert.equal(ifcViewerCoverageForDesign(userDesign, userReg), null);
+  const userSummary = designSyncSummary(userDesign, userReg);
+  assert.ok(userSummary.add > 0);
+  assert.equal(userSummary.ifcCovered, undefined);
+
+  // Verify UI wiring in SyncDesignMaterials, ArchitectWorkspace, UniversalModelImportPanel, and ProjectMaterialsPanel
+  assert.match(read("architect/SyncDesignMaterials.tsx"), /data-testid="design-ifc-covered-badge"/);
+  assert.match(read("architect/ArchitectWorkspace.tsx"), /ifcViewerCoverageForDesign\(p, register\)/);
+  assert.match(read("formats/UniversalModelImportPanel.tsx"), /data-testid="ifc-retire-resync-btn"/);
+  assert.match(read("formats/UniversalModelImportPanel.tsx"), /tagArchitectProjectWithIfcSource/);
+  assert.match(read("ProjectMaterialsPanel.tsx"), /data-testid="register-sanity-blocker"/);
+  assert.match(read("ProjectMaterialsPanel.tsx"), /data-testid="retire-stale-model-lines-btn"/);
 });

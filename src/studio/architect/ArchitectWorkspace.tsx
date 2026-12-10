@@ -110,6 +110,7 @@ import { isPointInsideBuilding, primitives, projectBounds, type View } from "./d
 import { rooms, designQuantities } from "./geometry";
 import { designAssemblyBreakdown } from "./assemblyBreakdown";
 import { modelLineProvenance, modelProvenanceSummary, registerStatusLabel } from "./quantityProvenance";
+import { ifcViewerCoverageForDesign } from "./materialBridge";
 import { restoreMaterialDatabase } from "../projectMaterialsPersistence";
 import type { ProjectMaterials } from "../construction/projectMaterials";
 import { DrawingPrimitives } from "./DrawingPrimitives";
@@ -2669,7 +2670,7 @@ export function ArchitectWorkspace() {
         <div className="arch-table-panel">
           <header>
             <h2>Design quantities & cost</h2>
-            <SyncDesignMaterials project={p} onError={setError} onSynced={() => setRegisterNonce((n) => n + 1)} />
+            <SyncDesignMaterials project={p} register={register} onError={setError} onSynced={() => setRegisterNonce((n) => n + 1)} />
             <p>
               Net geometry with openings deducted and wall junction overlaps removed. Authored
               design quantities require review.
@@ -2758,6 +2759,10 @@ export function ArchitectWorkspace() {
             </p>
             <p role="status" data-testid="register-status-summary">
               {(() => {
+                const ifcCoverage = ifcViewerCoverageForDesign(p, register);
+                if (ifcCoverage) {
+                  return `${ifcCoverage.summary} · 0 unsynced duplicates`;
+                }
                 const counts = modelProvenanceSummary(
                   p,
                   register,
@@ -2806,7 +2811,12 @@ export function ArchitectWorkspace() {
                         </div>
                       )}
                       <div data-testid="line-origin">
-                        Origin: {modelLineProvenance(p, register, line.id).originLabel} · {registerStatusLabel(modelLineProvenance(p, register, line.id).status)}
+                        {(() => {
+                          const prov = modelLineProvenance(p, register, line.id);
+                          const ifcCoverage = ifcViewerCoverageForDesign(p, register);
+                          const statusText = ifcCoverage ? ifcCoverage.summary : registerStatusLabel(prov.status);
+                          return `Origin: ${prov.originLabel} · ${statusText}`;
+                        })()}
                       </div>
                       <ul aria-label="Assumptions">
                         {line.assumptions.map((text) => (

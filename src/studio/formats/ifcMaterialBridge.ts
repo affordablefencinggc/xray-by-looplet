@@ -7,6 +7,7 @@
  * entourage (0 furniture / 0 vehicles / 0 people).
  */
 import type { ParsedIfcModel, IfcTypeQuantityRow } from "./ifcImport.ts";
+import type { ArchitectProject } from "../architect/model.ts";
 import {
   attachMaterialSource,
   newProjectMaterial,
@@ -15,7 +16,108 @@ import {
   type MaterialSource,
   type ProjectMaterials,
 } from "../construction/projectMaterials.ts";
-import { checkIfcTakeoffSanity } from "../takeoffSanityCheck.ts";
+import {
+  checkIfcTakeoffSanity,
+  runTakeoffSanityCheck,
+  type TakeoffSanityReport,
+} from "../takeoffSanityCheck.ts";
+
+/** True for project material lines synced automatically from an IFC or Design/CAD building model. */
+export function isBuildingModelMaterialKey(physicalKey: string): boolean {
+  return physicalKey.startsWith("ifc:") || physicalKey.startsWith("design:");
+}
+
+export interface IfcSourceModelIdentity {
+  fileName: string;
+  sha12: string;
+}
+
+const IFC_SOURCE_TAG_RE = /\[IFC source:\s*([^\]]+?)\s*·\s*SHA-256\s+([a-f0-9]{12})\]/i;
+
+/** Shared provenance marker written onto an ArchitectProject produced by "Open in Architect CAD". */
+export function formatIfcSourceModelTag(source: { sha256: string; fileName: string }): string {
+  const cleanName = source.fileName.replace(/[\[\]\r\n]/g, " ").trim() || "model.ifc";
+  const sha12 = source.sha256.toLowerCase().slice(0, 12);
+  return `[IFC source: ${cleanName} · SHA-256 ${sha12}]`;
+}
+
+export function parseIfcSourceModelTag(notes: string | undefined | null): IfcSourceModelIdentity | null {
+  if (!notes) return null;
+  const match = notes.match(IFC_SOURCE_TAG_RE);
+  if (!match) return null;
+  return { fileName: match[1]!.trim(), sha12: match[2]!.toLowerCase() };
+}
+
+export function tagArchitectProjectWithIfcSource(
+  project: ArchitectProject,
+  source: { sha256: string; fileName: string },
+): ArchitectProject {
+  const tag = formatIfcSourceModelTag(source);
+  const baseNotes = (project.notes ?? "").replace(IFC_SOURCE_TAG_RE, "").trim();
+  const combined = baseNotes ? `${baseNotes} ${tag}` : tag;
+  return {
+    ...project,
+    notes: combined.slice(0, 5000),
+  };
+}
+
+/**
+ * Replaces or retires all building-model synced lines (`ifc:*` and `design:*`) that are not in `keepKeys`.
+ * Manual 2D takeoff (`takeoff-item:*`) and hand-entered schedule rows are preserved untouched.
+ * Lines referenced by linked sheet discoveries or AI decisions are zeroed instead of deleted so
+ * `projectMaterialsSchema` referential integrity always holds.
+ */
+export function retireBuildingModelMaterials(
+  register: ProjectMaterials,
+  keepKeys: ReadonlySet<string> = new Set(),
+): { next: ProjectMaterials; retired: number } {
+  const referencedIds = new Set<string>();
+  for (const d of register.discoveries) {
+    if (d.status === "linked" && d.materialId) referencedIds.add(d.materialId);
+  }
+  for (const run of register.aiRuns) {
+    for (const dec of run.decisions) {
+      if (dec.materialId) referencedIds.add(dec.materialId);
+    }
+  }
+
+  let retired = 0;
+  const keptMaterials = [];
+  for (const item of register.materials) {
+    const isSupersededModelLine =
+      isBuildingModelMaterialKey(item.physicalKey) && !keepKeys.has(item.physicalKey);
+    if (!isSupersededModelLine) {
+      keptMaterials.push(item);
+      continue;
+    }
+    if (referencedIds.has(item.stock.id)) {
+      if (item.stock.quantity !== 0) {
+        keptMaterials.push({
+          ...item,
+          stock: { ...item.stock, quantity: 0 },
+          calculation: "Retired after building-model re-import or stale-line cleanup.",
+          review: "pending" as const,
+          reviewNote: "",
+        });
+        retired += 1;
+      } else {
+        keptMaterials.push(item);
+      }
+    } else {
+      retired += 1;
+    }
+  }
+
+  if (retired === 0) return { next: register, retired: 0 };
+  return {
+    next: projectMaterialsSchema.parse({
+      ...register,
+      revision: register.revision + 1,
+      materials: keptMaterials,
+    }),
+    retired,
+  };
+}
 
 function slugKey(text: string): string {
   return text
@@ -68,6 +170,7 @@ export interface IfcMaterialSyncResult {
   updated: number;
   retired: number;
   skippedSitePads: number;
+  registerSanity: TakeoffSanityReport;
 }
 
 export function buildIfcProjectMaterials(
@@ -80,16 +183,23 @@ export function buildIfcProjectMaterials(
     throw new Error(sanity.summary);
   }
 
-  let next = attachMaterialSource(register, source);
   const prefix = `ifc:${source.sha256.slice(0, 12)}:`;
 
   // Exclude Revit site excavation pad markers from priced structural quantities
   const activeRows = parsed.typeQuantities.filter((t) => t.ifcClass !== "IfcSlab (Site Pad)");
   const skippedSitePads = parsed.typeQuantities.length - activeRows.length;
+  const activeKeys = new Set<string>(
+    activeRows.map((row) => `${prefix}${slugKey(row.ifcClass)}:${slugKey(row.typeName)}`),
+  );
+
+  // #196: Replace/retire ALL prior building-model synced lines (older IFC imports AND stale Design/CAD lines)
+  // so re-importing never appends duplicates or accumulates stale volume.
+  const cleaned = retireBuildingModelMaterials(register, activeKeys);
+  const retired = cleaned.retired;
+  let next = attachMaterialSource(cleaned.next, source);
 
   let added = 0;
   let updated = 0;
-  const activeKeys = new Set<string>();
   const usedCodes = new Set(next.materials.map((m) => m.stock.stockCode.toLowerCase()));
 
   for (const [idx, row] of activeRows.entries()) {
@@ -166,29 +276,20 @@ export function buildIfcProjectMaterials(
     next = putProjectMaterial(next, draft);
   }
 
-  let retired = 0;
-  for (const m of next.materials.filter(
-    (item) =>
-      item.physicalKey.startsWith(prefix) &&
-      !activeKeys.has(item.physicalKey) &&
-      item.stock.quantity !== 0,
-  )) {
-    next = putProjectMaterial(next, {
-      ...m,
-      stock: { ...m.stock, quantity: 0 },
-      calculation: `Retired from updated IFC import ${source.name}.`,
-      review: "pending",
-      reviewNote: "",
-    });
-    retired += 1;
+  const parsedNext = projectMaterialsSchema.parse(next);
+  // #176 / #196: Run sanity check across the ENTIRE resulting project material register, not just the new batch.
+  const registerSanity = runTakeoffSanityCheck(parsedNext);
+  if (!registerSanity.ok) {
+    throw new Error(registerSanity.summary);
   }
 
   return {
-    next: projectMaterialsSchema.parse(next),
+    next: parsedNext,
     added,
     updated,
     retired,
     skippedSitePads,
+    registerSanity,
   };
 }
 

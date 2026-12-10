@@ -17,6 +17,11 @@ import { scanMaterialImagePage } from "./materialOcr";
 import { scanMaterialDocument } from "./materialDiscovery";
 import { materialErrorMessage, MATERIAL_UNITS } from "./construction/materialRegister";
 import { syncTakeoffItemsToProjectMaterials } from "./construction/syncTakeoffToMaterials";
+import { runTakeoffSanityCheck } from "./takeoffSanityCheck";
+import {
+  isBuildingModelMaterialKey,
+  retireBuildingModelMaterials,
+} from "./formats/ifcMaterialBridge";
 import {
   DISCIPLINES,
   attachMaterialSource,
@@ -222,7 +227,11 @@ export function ProjectMaterialsPanel() {
   const sourceReady = sourceScope !== null;
   const disabled = activeSession.blocked || !!scan || aiBusy,
     totals = projectMaterialTotals(value),
-    coverage = materialCoverage(value);
+    coverage = materialCoverage(value),
+    registerSanity = runTakeoffSanityCheck(value),
+    hasActiveModelLines = value.materials.some(
+      (m) => isBuildingModelMaterialKey(m.physicalKey) && m.stock.quantity !== 0,
+    );
   const sheet = source
     ? value.sheets.find((p) => p.sha256 === source.sha256 && p.page === sheetPage)
     : null;
@@ -489,6 +498,42 @@ export function ProjectMaterialsPanel() {
               Cancel restore
             </button>
           </div>
+        </div>
+      )}
+      {!registerSanity.ok && (
+        <div
+          role="alert"
+          className="takeoff-notice"
+          data-testid="register-sanity-blocker"
+        >
+          <strong>Takeoff sanity check blocked ({registerSanity.totalMaterialVolumeM3.toFixed(1)} m³)</strong>
+          <p>{registerSanity.summary}</p>
+          {registerSanity.blockers.length > 1 && (
+            <ul>
+              {registerSanity.blockers.slice(1).map((b, idx) => (
+                <li key={`${b.code}-${idx}`}>{b.message}</li>
+              ))}
+            </ul>
+          )}
+          {hasActiveModelLines && (
+            <button
+              type="button"
+              className="pill"
+              data-testid="retire-stale-model-lines-btn"
+              disabled={disabled || !!draft || !!backup}
+              onClick={() => {
+                void change(() => retireBuildingModelMaterials(value).next).then((ok) => {
+                  if (ok) {
+                    setStatus(
+                      "Retired stale building-model lines from the project material register. Re-import your IFC or sync Design to rebuild clean quantities.",
+                    );
+                  }
+                });
+              }}
+            >
+              Retire stale building-model lines
+            </button>
+          )}
         </div>
       )}
       <div className="takeoff-summary">

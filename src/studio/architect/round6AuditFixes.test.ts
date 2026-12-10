@@ -915,3 +915,138 @@ test("#39 Open canvas focus mode clears .studio-main containment, fills full wid
   assert.match(focusCss, /\.canvas-focus-exit\s*\{[\s\S]*?bottom:\s*calc\(var\(--workspace-bottom-bar-height, 45px\) \+ 6px\);[\s\S]*?min-height:\s*44px;[\s\S]*?font-size:\s*13px;/);
   assert.match(focusCss, /\.workbench\[data-skin="navy"\] \.canvas-focus-exit/);
 });
+
+test("#170 sloped slabs carry per-vertex elevations, render continuous sloped 3D prisms, compute sloped area/volume, and validate length", async () => {
+  const { designQuantities, slabHasSlope, slabSurfaceMetrics, slabTopElevationAt } = await import("./geometry.ts");
+  const { buildDesignedScene } = await import("./designedScene.ts");
+
+  const p = emptyProject("sloped-driveway");
+  const lid = p.levels[0]!.id;
+  // Two connected 150 mm sloped driveway sections rising 0 -> 2000 -> 4000 mm across 2 x 8 m runs (~14° slope)
+  p.slabs.push(
+    {
+      id: "ramp-lower",
+      revision: 1,
+      levelId: lid,
+      name: "Driveway Lower",
+      points: [[0, 0], [4000, 0], [4000, 8000], [0, 8000]],
+      vertexElevationsMm: [0, 0, 2000, 2000],
+      thickness: 150,
+      offset: 1000,
+      material: "Generic 150mm (sloped 14.0°)",
+      slabType: "concrete",
+    },
+    {
+      id: "ramp-upper",
+      revision: 1,
+      levelId: lid,
+      name: "Driveway Upper",
+      points: [[0, 8000], [4000, 8000], [4000, 16000], [0, 16000]],
+      vertexElevationsMm: [2000, 2000, 4000, 4000],
+      thickness: 150,
+      offset: 3000,
+      material: "Generic 150mm (sloped 14.0°)",
+      slabType: "concrete",
+    },
+  );
+  const valid = validateProject(p);
+  assert.equal(slabHasSlope(valid.slabs[0]!), true);
+  assert.equal(slabTopElevationAt(valid.slabs[0]!, 0)([2000, 4000]), 1000);
+  // Sloped area = 4 m * sqrt(8^2 + 2^2) = 4 * 8.2462 = 32.985 m²; vertical-thickness prism volume = 32 * 0.15 = 4.80 m³
+  const metrics = slabSurfaceMetrics(valid.slabs[0]!, valid);
+  assert.ok(Math.abs(metrics.areaM2 - 32.985) < 0.05, `expected sloped area ~32.985 m², got ${metrics.areaM2}`);
+  assert.ok(Math.abs(metrics.volumeM3 - 4.8) < 0.01, `expected prism volume 4.80 m³, got ${metrics.volumeM3}`);
+
+  const qty = designQuantities(valid);
+  assert.ok(Math.abs(qty.rows[0]!.areaM2 - 32.985) < 0.05);
+  assert.ok(Math.abs((qty.rows[0]!.materialVolumeM3 ?? 0) - 4.8) < 0.01);
+
+  const scene = buildDesignedScene(valid);
+  const lowerMesh = scene.objects.find((o) => o.id === "slab-ramp-lower")!;
+  const upperMesh = scene.objects.find((o) => o.id === "slab-ramp-upper")!;
+  const ySpan = (obj: typeof lowerMesh) => {
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 1; i < obj.positions.length; i += 3) {
+      lo = Math.min(lo, obj.positions[i]!);
+      hi = Math.max(hi, obj.positions[i]!);
+    }
+    return { lo, hi };
+  };
+  const ly = ySpan(lowerMesh);
+  const uy = ySpan(upperMesh);
+  assert.ok(Math.abs(ly.lo - -0.15) < 0.01 && Math.abs(ly.hi - 2.0) < 0.01, `lower ramp Y [${ly.lo}, ${ly.hi}]`);
+  assert.ok(Math.abs(uy.lo - 1.85) < 0.01 && Math.abs(uy.hi - 4.0) < 0.01, `upper ramp Y [${uy.lo}, ${uy.hi}]`);
+
+  // Mismatched vertexElevationsMm length must fail validation cleanly
+  const bad = structuredClone(valid);
+  bad.slabs[0]!.vertexElevationsMm = [0, 100, 200];
+  assert.throws(() => validateProject(bad), /vertex elevations must match/i);
+});
+
+test("#170 & #198 Ebden IFC import preserves genuinely sloped continuous driveway ramps (92.71 m², 13.57 m³) and reconciles internal & external wall net side areas within ±2%", async () => {
+  const { existsSync, readFileSync } = await import("node:fs");
+  const { designQuantities, slabHasSlope } = await import("./geometry.ts");
+  const { buildDesignedScene } = await import("./designedScene.ts");
+  const ifcPath = "C:\\Users\\danie\\Videos\\RP20_039_DA00_25.06.23.ifc";
+  if (!existsSync(ifcPath)) return;
+
+  const parsed = parseIfc(readFileSync(ifcPath, "utf8"));
+  const arch = ifcToArchitectProject(parsed, "ebden-170-198");
+  const qty = designQuantities(arch);
+
+  // #198: Internal walls within ±2% of IFC 93.84 m²; External walls within ±2% of IFC 113.38 m²; doors keep full >= 2040 mm height
+  let ifcExt = 0, ifcInt = 0, desExt = 0, desInt = 0, desWallVol = 0;
+  for (const w of arch.walls) {
+    const part = parsed.parts.find((p) => p.globalId === w.layers[0]!.supplierReference)!;
+    const row = qty.rows.find((r) => r.wallId === w.id)!;
+    desWallVol += row.materialVolumeM3 ?? 0;
+    if (/internal/i.test(part.typeName)) {
+      ifcInt += part.takeoffAreaM2;
+      desInt += row.areaM2;
+    } else {
+      ifcExt += part.takeoffAreaM2;
+      desExt += row.areaM2;
+    }
+  }
+  assert.ok(Math.abs(desInt - ifcInt) / ifcInt <= 0.02, `internal wall net area ${desInt.toFixed(2)} m² vs IFC ${ifcInt.toFixed(2)} m² (> ±2%)`);
+  assert.ok(Math.abs(desExt - ifcExt) / ifcExt <= 0.02, `external wall net area ${desExt.toFixed(2)} m² vs IFC ${ifcExt.toFixed(2)} m² (> ±2%)`);
+  assert.ok(Math.abs(desWallVol - 25.8) / 25.8 <= 0.02, `total wall volume ${desWallVol.toFixed(2)} m³ vs 25.8 m³ (> ±2%)`);
+  assert.ok(arch.openings.filter((o) => o.kind === "door").every((o) => o.height >= 2040), "imported doors must preserve full architectural height");
+
+  // #170: Two 150 mm sloped driveway sections slope continuously with 0 mm vertical seam gap, 92.71 m² ±1%, 13.57 m³ ±1%
+  const upper = arch.slabs.find((s) => s.name.includes("1168113"))!;
+  const lower = arch.slabs.find((s) => s.name.includes("1242629"))!;
+  assert.ok(upper && lower, "expected both Ebden 150 mm driveway ramps");
+  assert.equal(slabHasSlope(upper), true);
+  assert.equal(slabHasSlope(lower), true);
+  assert.equal(upper.thickness, 150);
+  assert.equal(lower.thickness, 150);
+  const upperRow = qty.rows.find((r) => r.wallId === upper.id)!;
+  const lowerRow = qty.rows.find((r) => r.wallId === lower.id)!;
+  const combinedArea = upperRow.areaM2 + lowerRow.areaM2;
+  const combinedVol = (upperRow.materialVolumeM3 ?? 0) + (lowerRow.materialVolumeM3 ?? 0);
+  assert.ok(Math.abs(combinedArea - 92.71) / 92.71 <= 0.01, `driveway area ${combinedArea.toFixed(2)} m² vs 92.71 m²`);
+  assert.ok(Math.abs(combinedVol - 13.57) / 13.57 <= 0.01, `driveway volume ${combinedVol.toFixed(2)} m³ vs 13.57 m³`);
+
+  // Verify shared seam vertices meet with < 1 mm vertical gap
+  let sharedCount = 0;
+  for (let i = 0; i < upper.points.length; i++) {
+    for (let j = 0; j < lower.points.length; j++) {
+      if (Math.hypot(upper.points[i]![0] - lower.points[j]![0], upper.points[i]![1] - lower.points[j]![1]) < 5) {
+        sharedCount++;
+        assert.ok(Math.abs(upper.vertexElevationsMm![i]! - lower.vertexElevationsMm![j]!) < 1);
+      }
+    }
+  }
+  assert.ok(sharedCount >= 2, `expected shared seam between upper & lower driveway ramps, found ${sharedCount}`);
+
+  // Designed 3D scene builds valid sloped driveway meshes spanning > 2 m vertical climb
+  const scene = buildDesignedScene(arch);
+  const lower3d = scene.objects.find((o) => o.label.includes("1242629"))!;
+  let minY = Infinity, maxY = -Infinity;
+  for (let i = 1; i < lower3d.positions.length; i += 3) {
+    minY = Math.min(minY, lower3d.positions[i]!);
+    maxY = Math.max(maxY, lower3d.positions[i]!);
+  }
+  assert.ok(maxY - minY > 2.5, `expected sloped 3D lower driveway ramp spanning > 2.5 m, got ${(maxY - minY).toFixed(3)} m`);
+});

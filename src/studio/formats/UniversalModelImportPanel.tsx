@@ -9,8 +9,17 @@ import {
   type UniversalLoadedModel,
 } from "./universalModelLoader.ts";
 import { formatIfcImportSummary, ifcToArchitectProject } from "./ifcImport.ts";
-import { buildIfcProjectMaterials, sha256HexFromFile } from "./ifcMaterialBridge.ts";
-import { checkIfcTakeoffSanity, type TakeoffSanityReport } from "../takeoffSanityCheck.ts";
+import {
+  buildIfcProjectMaterials,
+  retireBuildingModelMaterials,
+  sha256HexFromFile,
+  tagArchitectProjectWithIfcSource,
+} from "./ifcMaterialBridge.ts";
+import {
+  checkIfcTakeoffSanity,
+  runTakeoffSanityCheck,
+  type TakeoffSanityReport,
+} from "../takeoffSanityCheck.ts";
 import { loadArchitect, saveArchitect } from "../architect/persistence.ts";
 import { restoreMaterialDatabase, saveMaterialDatabase } from "../projectMaterialsPersistence.ts";
 import { inspectPlanBytes } from "../documents.ts";
@@ -27,6 +36,8 @@ interface CachedUniversalSession {
   notice: string | null;
   sanity: TakeoffSanityReport | null;
   syncedMaterialCount: number;
+  retiredMaterialCount: number;
+  ifcSourceSha256: string | null;
   style: RenderStyle;
   selectedStorey: string;
   showGround: boolean;
@@ -58,6 +69,8 @@ export function UniversalModelImportPanel() {
   const [notice, setNotice] = useState<string | null>(() => initialCache?.notice ?? null);
   const [sanity, setSanity] = useState<TakeoffSanityReport | null>(() => initialCache?.sanity ?? null);
   const [syncedMaterialCount, setSyncedMaterialCount] = useState<number>(() => initialCache?.syncedMaterialCount ?? 0);
+  const [retiredMaterialCount, setRetiredMaterialCount] = useState<number>(() => initialCache?.retiredMaterialCount ?? 0);
+  const [ifcSourceSha256, setIfcSourceSha256] = useState<string | null>(() => initialCache?.ifcSourceSha256 ?? null);
   const [style, setStyle] = useState<RenderStyle>(() => initialCache?.style ?? "solid");
   const [selectedStorey, setSelectedStorey] = useState<string>(() => initialCache?.selectedStorey ?? "all");
   const [showGround, setShowGround] = useState<boolean>(() => initialCache?.showGround ?? true);
@@ -72,6 +85,8 @@ export function UniversalModelImportPanel() {
     setNotice(cached?.notice ?? null);
     setSanity(cached?.sanity ?? null);
     setSyncedMaterialCount(cached?.syncedMaterialCount ?? 0);
+    setRetiredMaterialCount(cached?.retiredMaterialCount ?? 0);
+    setIfcSourceSha256(cached?.ifcSourceSha256 ?? null);
     setStyle(cached?.style ?? "solid");
     setSelectedStorey(cached?.selectedStorey ?? "all");
     setShowGround(cached?.showGround ?? true);
@@ -87,12 +102,14 @@ export function UniversalModelImportPanel() {
       notice,
       sanity,
       syncedMaterialCount,
+      retiredMaterialCount,
+      ifcSourceSha256,
       style,
       selectedStorey,
       showGround,
       includeEntourage,
     });
-  }, [projectId, loaded, notice, sanity, syncedMaterialCount, style, selectedStorey, showGround, includeEntourage]);
+  }, [projectId, loaded, notice, sanity, syncedMaterialCount, retiredMaterialCount, ifcSourceSha256, style, selectedStorey, showGround, includeEntourage]);
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const lastFileRef = useRef<File | null>(null);
@@ -231,6 +248,8 @@ export function UniversalModelImportPanel() {
     setNotice(null);
     setSanity(null);
     setSyncedMaterialCount(0);
+    setRetiredMaterialCount(0);
+    setIfcSourceSha256(null);
     setSelectedPart(null);
     setSelectedStorey("all");
     try {
@@ -238,25 +257,42 @@ export function UniversalModelImportPanel() {
       setLoaded(result);
       let syncSuffix = "";
       if (result.ifc) {
+        const sha256 = await sha256HexFromFile(file);
+        setIfcSourceSha256(sha256);
         const report = checkIfcTakeoffSanity(result.ifc);
         setSanity(report);
         if (report.ok) {
           try {
             const activeProjectId = useStudio.getState().job.id;
-            const sha256 = await sha256HexFromFile(file);
             const session = await restoreMaterialDatabase(activeProjectId);
             if (!session.blocked && session.value.projectId === activeProjectId) {
-              const built = buildIfcProjectMaterials(result.ifc, session.value, {
+              const source = {
                 sha256,
                 name: file.name,
                 pageCount: Math.max(1, result.ifc.storeys.length),
-                discipline: "Architectural",
-              });
-              const saved = await saveMaterialDatabase(session, built.next);
-              if (!saved.error) {
-                const count = built.added + built.updated;
-                setSyncedMaterialCount(count);
-                syncSuffix = ` Synced ${count} assemblies to Takeoff -> Project material takeoff.`;
+                discipline: "Architectural" as const,
+              };
+              try {
+                const built = buildIfcProjectMaterials(result.ifc, session.value, source);
+                const saved = await saveMaterialDatabase(session, built.next);
+                if (!saved.error) {
+                  const count = built.added + built.updated;
+                  setSyncedMaterialCount(count);
+                  setRetiredMaterialCount(built.retired);
+                  setSanity(built.registerSanity);
+                  const retiredNote =
+                    built.retired > 0
+                      ? ` (replaced ${built.retired} prior building-model line${built.retired === 1 ? "" : "s"})`
+                      : "";
+                  syncSuffix = ` Synced ${count} assemblies to Takeoff -> Project material takeoff${retiredNote}.`;
+                }
+              } catch {
+                // Whole-register sanity check blocked after syncing against existing register lines.
+                const wholeRegisterReport = runTakeoffSanityCheck(session.value);
+                if (!wholeRegisterReport.ok) {
+                  setSanity(wholeRegisterReport);
+                  syncSuffix = ` Sync blocked by whole-register sanity check: ${wholeRegisterReport.summary}`;
+                }
               }
             }
           } catch {
@@ -511,10 +547,50 @@ export function UniversalModelImportPanel() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  async function retireStaleAndResyncIfc() {
+    if (!loaded?.ifc || !ifcSourceSha256) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const activeProjectId = useStudio.getState().job.id;
+      const session = await restoreMaterialDatabase(activeProjectId);
+      if (session.blocked || session.value.projectId !== activeProjectId) {
+        throw new Error(session.error ?? "Project material register requires recovery before replacing lines.");
+      }
+      const retired = retireBuildingModelMaterials(session.value);
+      const built = buildIfcProjectMaterials(loaded.ifc, retired.next, {
+        sha256: ifcSourceSha256,
+        name: loaded.stats.fileName,
+        pageCount: Math.max(1, loaded.ifc.storeys.length),
+        discipline: "Architectural",
+      });
+      const saved = await saveMaterialDatabase(session, built.next);
+      if (saved.error) throw new Error(saved.error);
+      const count = built.added + built.updated;
+      const totalRetired = retired.retired + built.retired;
+      setSyncedMaterialCount(count);
+      setRetiredMaterialCount(totalRetired);
+      setSanity(built.registerSanity);
+      setNotice(
+        `Retired ${totalRetired} stale building-model line${totalRetired === 1 ? "" : "s"} and synced ${count} assemblies to Takeoff -> Project material takeoff.`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not retire stale lines and re-sync IFC takeoff.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function sendIfcToArchitect() {
     if (!loaded?.ifc) return;
     try {
-      const archProject = ifcToArchitectProject(loaded.ifc, projectId);
+      const baseProject = ifcToArchitectProject(loaded.ifc, projectId);
+      const archProject = ifcSourceSha256
+        ? tagArchitectProjectWithIfcSource(baseProject, {
+            sha256: ifcSourceSha256,
+            fileName: loaded.stats.fileName,
+          })
+        : baseProject;
       const currentSession = loadArchitect(projectId, window.localStorage);
       const saved = saveArchitect(currentSession, archProject, window.localStorage, true);
       if (saved.error) throw new Error(saved.error);
@@ -912,8 +988,28 @@ export function UniversalModelImportPanel() {
                 </div>
                 <div className="mt-0.5 text-xs">
                   {sanity.summary}
-                  {sanity.ok && syncedMaterialCount > 0 ? ` · ${syncedMaterialCount} assemblies synced to Takeoff.` : ""}
+                  {sanity.ok && syncedMaterialCount > 0
+                    ? ` · ${syncedMaterialCount} assemblies synced to Takeoff${retiredMaterialCount > 0 ? ` (replaced ${retiredMaterialCount} prior model lines)` : ""}.`
+                    : ""}
                 </div>
+                {!sanity.ok && sanity.blockers.length > 1 && (
+                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs">
+                    {sanity.blockers.slice(1).map((b, idx) => (
+                      <li key={`${b.code}-${idx}`}>{b.message}</li>
+                    ))}
+                  </ul>
+                )}
+                {!sanity.ok && loaded.ifc && ifcSourceSha256 && (
+                  <button
+                    type="button"
+                    className="pill mt-2"
+                    data-testid="ifc-retire-resync-btn"
+                    disabled={busy}
+                    onClick={() => void retireStaleAndResyncIfc()}
+                  >
+                    Retire stale model lines &amp; re-sync
+                  </button>
+                )}
               </div>
             )}
             {ifcVsPdfCrossCheck && (

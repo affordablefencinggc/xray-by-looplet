@@ -16,7 +16,7 @@ import { createWalkDoors, type WalkDoorState } from "../WalkDoors";
 import { WalkDoorPrompt } from "../WalkDoorPrompt";
 import { createFirstPersonArm } from "../FirstPersonArm";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { wallSolids, roofElevationAt, roofFaces, roofTrims, slabPolygonsWithVoids, stairFootprint, stairMetrics, type Polygon } from "./geometry";
+import { wallSolids, roofElevationAt, roofFaces, roofTrims, slabHasSlope, slabPolygonsWithVoids, slabTopElevationAt, stairFootprint, stairMetrics, type Polygon } from "./geometry";
 import { effectiveOpeningType, effectivePanelCount, isOpeningGlazed } from "./openingLibrary.ts";
 import { Earcut } from "three/src/extras/Earcut.js";
 import { unit, add, mul, wallThickness, type ArchitectProject, type Point } from "./model";
@@ -67,9 +67,23 @@ function architectModelBounds(project: ArchitectProject): ModelBounds {
   ];
   const x = planPoints.map((point) => point[0] / 1000), z = planPoints.map((point) => point[1] / 1000);
   const levels: ArchitectProject["levels"] = project.levels.length ? project.levels : [{ id: "section-fallback", name: "Ground", elevation: 0, height: 2700 }];
-  const bottom = Math.min(...levels.map((level) => level.elevation / 1000), ...project.slabs.map((slab) => (levels.find((level) => level.id === slab.levelId)?.elevation ?? 0) / 1000 - slab.thickness / 1000));
+  const slabElevRange = (slab: ArchitectProject["slabs"][number]) => {
+    const lvlElev = levels.find((level) => level.id === slab.levelId)?.elevation ?? 0;
+    if (slab.vertexElevationsMm?.length === slab.points.length) {
+      return {
+        min: (lvlElev + Math.min(...slab.vertexElevationsMm) - slab.thickness) / 1000,
+        max: (lvlElev + Math.max(...slab.vertexElevationsMm)) / 1000,
+      };
+    }
+    return {
+      min: (lvlElev + slab.offset - slab.thickness) / 1000,
+      max: (lvlElev + slab.offset) / 1000,
+    };
+  };
+  const bottom = Math.min(...levels.map((level) => level.elevation / 1000), ...project.slabs.map((slab) => slabElevRange(slab).min));
   const top = Math.max(
     ...project.walls.map((wall) => ((levels.find((level) => level.id === wall.levelId)?.elevation ?? 0) + wall.height) / 1000),
+    ...project.slabs.map((slab) => slabElevRange(slab).max),
     ...(project.columns ?? []).map((col) => ((levels.find((level) => level.id === col.levelId)?.elevation ?? 0) + col.heightMm) / 1000),
     ...project.roofs.map((roof) => ((levels.find((level) => level.id === roof.levelId)?.elevation ?? 0) + roof.offset + roof.eaves + roof.fasciaHeight) / 1000),
     ...levels.map((level) => (level.elevation + level.height) / 1000),
@@ -135,8 +149,27 @@ export async function navigateArchitect3DInScope(
   }
 }
 
-function extrude(poly: Polygon, bottom: number, top: number, topAt?: (pt: Point) => number) {
-  if (!topAt) {
+function signedPlanArea(ring: Point[]): number {
+  let s = 0;
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i]!, b = ring[(i + 1) % ring.length]!;
+    s += a[0] * b[1] - b[0] * a[1];
+  }
+  return s / 2;
+}
+
+function planTriCross(flat: number[], a: number, b: number, c: number): number {
+  return (flat[b * 2]! - flat[a * 2]!) * (flat[c * 2 + 1]! - flat[a * 2 + 1]!) - (flat[b * 2 + 1]! - flat[a * 2 + 1]!) * (flat[c * 2]! - flat[a * 2]!);
+}
+
+function extrude(
+  poly: Polygon,
+  bottom: number,
+  top: number,
+  topAt?: (pt: Point) => number,
+  bottomAt?: (pt: Point) => number,
+) {
+  if (!topAt && !bottomAt) {
     const shape = new T.Shape(poly[0].map(([x, y]) => new T.Vector2(x / 1000, -y / 1000)));
     for (const h of poly.slice(1))
       shape.holes.push(new T.Path(h.map(([x, y]) => new T.Vector2(x / 1000, -y / 1000))));
@@ -145,16 +178,18 @@ function extrude(poly: Polygon, bottom: number, top: number, topAt?: (pt: Point)
     g.translate(0, bottom / 1000, 0);
     return g;
   }
-  // CR-06: Exact sloped-top / raked prism geometry matching the exact roof plane at every vertex (no gap, no poke-through!)
+  // CR-06 / #170: Exact sloped-top / sloped-slab prism geometry matching per-vertex elevations with outward normals.
   const flat: number[] = [];
   const holes: number[] = [];
   const rings: Point[][] = [];
   poly.forEach((rawRing, idx) => {
-    const ring =
+    const open =
       rawRing.length > 1 && Math.hypot(rawRing[0]![0] - rawRing[rawRing.length - 1]![0], rawRing[0]![1] - rawRing[rawRing.length - 1]![1]) < 0.001
         ? rawRing.slice(0, -1)
         : rawRing;
-    if (ring.length < 3) return;
+    if (open.length < 3) return;
+    const wantCcw = idx === 0;
+    const ring = (signedPlanArea(open) > 0) === wantCcw ? open : [...open].reverse();
     if (idx > 0) holes.push(flat.length / 2);
     rings.push(ring);
     for (const [x, y] of ring) flat.push(x, y);
@@ -162,19 +197,24 @@ function extrude(poly: Polygon, bottom: number, top: number, topAt?: (pt: Point)
   const count = flat.length / 2;
   const positions: number[] = [];
   const indices: number[] = [];
+  const bottomZs: number[] = [];
   for (let i = 0; i < count; i++) {
     const x = flat[i * 2]!, y = flat[i * 2 + 1]!;
-    const zTop = Math.max(bottom + 1, topAt([x, y]));
+    const zBot = bottomAt ? bottomAt([x, y]) : bottom;
+    const zTop = Math.max(zBot + 1, topAt ? topAt([x, y]) : top);
+    bottomZs.push(zBot);
     positions.push(x / 1000, zTop / 1000, y / 1000);
   }
   const bottomBase = count;
   for (let i = 0; i < count; i++) {
-    positions.push(flat[i * 2]! / 1000, bottom / 1000, flat[i * 2 + 1]! / 1000);
+    positions.push(flat[i * 2]! / 1000, bottomZs[i]! / 1000, flat[i * 2 + 1]! / 1000);
   }
   const tris = Earcut.triangulate(flat, holes.length ? holes : undefined, 2);
   for (let i = 0; i < tris.length; i += 3) {
-    indices.push(tris[i]!, tris[i + 2]!, tris[i + 1]!);
-    indices.push(bottomBase + tris[i]!, bottomBase + tris[i + 1]!, bottomBase + tris[i + 2]!);
+    const a = tris[i]!, b = tris[i + 1]!, c = tris[i + 2]!;
+    const up = planTriCross(flat, a, b, c) < 0;
+    indices.push(a, up ? b : c, up ? c : b);
+    indices.push(bottomBase + a, bottomBase + (up ? c : b), bottomBase + (up ? b : c));
   }
   let offset = 0;
   for (const ring of rings) {
@@ -490,7 +530,11 @@ export function Architect3D({
           );
         }
       for (const slab of p.slabs.filter((s) => l === "all" || s.levelId === l)) {
-        const elevation = p.levels.find((l) => l.id === slab.levelId)!.elevation + slab.offset;
+        const levelElev = (p.levels.find((lv) => lv.id === slab.levelId) ?? p.levels[0]!).elevation;
+        const elevation = levelElev + slab.offset;
+        const sloped = slabHasSlope(slab);
+        const topAt = sloped ? slabTopElevationAt(slab, levelElev) : undefined;
+        const bottomAt = topAt ? (pt: Point) => topAt(pt) - slab.thickness : undefined;
         const appearance =
           slab.slabType === "timber-deck"
             ? { color: "#9c7248", opacity: 1, roughness: 0.78, metalness: 0 }
@@ -500,7 +544,7 @@ export function Architect3D({
         for (const polyRings of slabPolygonsWithVoids(slab, p)) {
           supports.push(
             mesh(
-              extrude(polyRings, elevation - slab.thickness, elevation),
+              extrude(polyRings, elevation - slab.thickness, elevation, topAt, bottomAt),
               slab.id,
               appearance.color,
               appearance.opacity,

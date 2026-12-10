@@ -287,6 +287,111 @@ export function stairFootprint(stair: Stair): Point[] {
   ];
 }
 
+/** #170: True when a slab carries genuine per-vertex sloped elevations (> 1 mm rise across its footprint). */
+export function slabHasSlope(slab: Slab): boolean {
+  const elevs = slab.vertexElevationsMm;
+  if (!elevs || elevs.length !== slab.points.length || elevs.length < 3) return false;
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const z of elevs) {
+    if (z < lo) lo = z;
+    if (z > hi) hi = z;
+  }
+  return hi - lo > 1;
+}
+
+/**
+ * #170: Returns a world-elevation (mm) evaluator for a slab's top surface.
+ * Matches boundary vertices exactly (0 mm seam gap between adjacent sloped ramps) and falls back
+ * to a least-squares fitted plane z = a·x + b·y + c for interior or void-cut points.
+ */
+export function slabTopElevationAt(slab: Slab, levelElevationMm: number): (pt: Point) => number {
+  const elevs = slab.vertexElevationsMm;
+  if (!elevs || elevs.length !== slab.points.length || elevs.length < 3) {
+    const flat = levelElevationMm + slab.offset;
+    return () => flat;
+  }
+  const n = slab.points.length;
+  let mx = 0, my = 0, mz = 0;
+  for (let i = 0; i < n; i++) {
+    mx += slab.points[i]![0];
+    my += slab.points[i]![1];
+    mz += elevs[i]!;
+  }
+  mx /= n;
+  my /= n;
+  mz /= n;
+  // Normal equations for centred least-squares plane dz = a*dx + b*dy
+  let sxx = 0, sxy = 0, syy = 0, sxz = 0, syz = 0;
+  for (let i = 0; i < n; i++) {
+    const dx = slab.points[i]![0] - mx;
+    const dy = slab.points[i]![1] - my;
+    const dz = elevs[i]! - mz;
+    sxx += dx * dx;
+    sxy += dx * dy;
+    syy += dy * dy;
+    sxz += dx * dz;
+    syz += dy * dz;
+  }
+  const det = sxx * syy - sxy * sxy;
+  const a = Math.abs(det) > 1e-6 ? (syy * sxz - sxy * syz) / det : 0;
+  const b = Math.abs(det) > 1e-6 ? (sxx * syz - sxy * sxz) / det : 0;
+
+  return (pt: Point) => {
+    for (let i = 0; i < n; i++) {
+      const p = slab.points[i]!;
+      if (Math.hypot(pt[0] - p[0], pt[1] - p[1]) <= 1.5) {
+        return levelElevationMm + elevs[i]!;
+      }
+    }
+    return levelElevationMm + mz + a * (pt[0] - mx) + b * (pt[1] - my);
+  };
+}
+
+/** #170: Computes true 3D sloped surface area (m²), projected plan area (m²), and prism volume (m³) for a slab. */
+export function slabSurfaceMetrics(
+  slab: Slab,
+  p: ArchitectProject,
+): { areaM2: number; projectedAreaM2: number; volumeM3: number } {
+  const netPolys = slabPolygonsWithVoids(slab, p);
+  const projectedAreaM2 = polygonArea(netPolys) / 1e6;
+  const volumeM3 = (projectedAreaM2 * slab.thickness) / 1000;
+  if (!slabHasSlope(slab)) {
+    return { areaM2: projectedAreaM2, projectedAreaM2, volumeM3 };
+  }
+  const topAt = slabTopElevationAt(slab, 0);
+  let slopedAreaMm2 = 0;
+  for (const poly of netPolys) {
+    const flat: number[] = [];
+    const holes: number[] = [];
+    const pts: Array<[number, number, number]> = [];
+    poly.forEach((rawRing, idx) => {
+      const ring =
+        rawRing.length > 1 && distance(rawRing[0]!, rawRing[rawRing.length - 1]!) < 0.001
+          ? rawRing.slice(0, -1)
+          : rawRing;
+      if (ring.length < 3) return;
+      if (idx > 0) holes.push(flat.length / 2);
+      for (const pt of ring) {
+        flat.push(pt[0], pt[1]);
+        pts.push([pt[0], pt[1], topAt(pt)]);
+      }
+    });
+    if (pts.length < 3) continue;
+    const tris = Earcut.triangulate(flat, holes.length ? holes : undefined, 2);
+    for (let i = 0; i + 2 < tris.length; i += 3) {
+      const p0 = pts[tris[i]!]!;
+      const p1 = pts[tris[i + 1]!]!;
+      const p2 = pts[tris[i + 2]!]!;
+      const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2];
+      const vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
+      slopedAreaMm2 += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
+    }
+  }
+  const areaM2 = slopedAreaMm2 > 0 ? slopedAreaMm2 / 1e6 : projectedAreaM2;
+  return { areaM2, projectedAreaM2, volumeM3 };
+}
+
 /** CR-10: Returns slab polygon(s) with upper-floor stairwell voids cut out automatically. */
 export function slabPolygonsWithVoids(slab: Slab, p: ArchitectProject): MultiPolygon {
   const base: MultiPolygon = [[close(slab.points)]];
@@ -625,8 +730,7 @@ export function designQuantities(p: ArchitectProject) {
         }),
     );
   for (const slab of p.slabs) {
-    const netPolys = slabPolygonsWithVoids(slab, p);
-    const areaM2 = polygonArea(netPolys) / 1e6;
+    const { areaM2, volumeM3 } = slabSurfaceMetrics(slab, p);
     const deck = timberDeckTakeoff(slab, areaM2);
     rows.push({
       id: slab.id,
@@ -636,7 +740,7 @@ export function designQuantities(p: ArchitectProject) {
         ? `${slab.name} / ${slab.material || "Timber deck"} (${deck.boardWidthMm}×${deck.boardThicknessMm} mm · ${deck.linealMetres.toFixed(1)} lm)`
         : slab.name + " / " + slab.material,
       areaM2,
-      materialVolumeM3: (areaM2 * slab.thickness) / 1000,
+      materialVolumeM3: volumeM3,
       weightKg: null,
       allowancePercent: 0,
       orderAreaM2: areaM2,

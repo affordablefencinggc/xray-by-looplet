@@ -1,7 +1,7 @@
 import { Earcut } from "three/src/extras/Earcut.js";
 import { SURFACE_APPEARANCES, surfaceMaterialKey } from './surfaceAppearance.ts';
 import { parseSourceBuilding, type SourceBuilding } from "../sourceBuilding.ts";
-import { roofElevationAt, roofFaces, roofTrims, slabPolygonsWithVoids, stairFootprint, stairMetrics, wallSolids } from "./geometry.ts";
+import { roofElevationAt, roofFaces, roofTrims, slabHasSlope, slabPolygonsWithVoids, slabTopElevationAt, stairFootprint, stairMetrics, wallSolids } from "./geometry.ts";
 import { effectiveOpeningType, effectivePanelCount, isOpeningGlazed } from "./openingLibrary.ts";
 import { add, cross, distance, mul, unit, wallThickness, type ArchitectProject, type Point } from "./model.ts";
 import { designedPartFacets, registerDesignedFacets, type DesignedPartOwner } from "../designedFacets.ts";
@@ -51,23 +51,33 @@ const oriented = (ring: Point[], counterClockwise: boolean) => (signedArea(ring)
 const planCross = (flat: number[], a: number, b: number, c: number) =>
   (flat[b * 2] - flat[a * 2]) * (flat[c * 2 + 1] - flat[a * 2 + 1]) - (flat[b * 2 + 1] - flat[a * 2 + 1]) * (flat[c * 2] - flat[a * 2]);
 
-/** Vertical prism between flat bottom and optional variable topAt(pt) (CR-06 raked/gabled walls). */
-function extrude(m: Mesh, polygon: Point[][], bottom: number, top: number, topAt?: (pt: Point) => number) {
+/** Vertical prism between flat or variable bottomAt(pt) and topAt(pt) (CR-06 raked walls & #170 sloped slabs). */
+function extrude(
+  m: Mesh,
+  polygon: Point[][],
+  bottom: number,
+  top: number,
+  topAt?: (pt: Point) => number,
+  bottomAt?: (pt: Point) => number,
+) {
   const rings = polygon.map((ring, index) => oriented(openRing(ring), index === 0)).filter((ring) => ring.length >= 3);
-  if (!rings.length || (!topAt && top - bottom <= 0)) return;
+  if (!rings.length || (!topAt && !bottomAt && top - bottom <= 0)) return;
   const flat: number[] = [], holes: number[] = [];
   rings.forEach((ring, index) => {
     if (index) holes.push(flat.length / 2);
     for (const [x, y] of ring) flat.push(x, y);
   });
   const count = flat.length / 2, topBase = m.positions.length / 3;
+  const bottomZs: number[] = [];
   for (let i = 0; i < count; i++) {
     const x = flat[i * 2]!, y = flat[i * 2 + 1]!;
-    const zTop = topAt ? Math.max(bottom + 1, topAt([x, y])) : top;
+    const zBot = bottomAt ? bottomAt([x, y]) : bottom;
+    const zTop = Math.max(zBot + 1, topAt ? topAt([x, y]) : top);
+    bottomZs.push(zBot);
     vertex(m, x, zTop, y);
   }
   const bottomBase = m.positions.length / 3;
-  for (let i = 0; i < count; i++) vertex(m, flat[i * 2]!, bottom, flat[i * 2 + 1]!);
+  for (let i = 0; i < count; i++) vertex(m, flat[i * 2]!, bottomZs[i]!, flat[i * 2 + 1]!);
   const triangles = Earcut.triangulate(flat, holes.length ? holes : undefined, 2);
   for (let i = 0; i < triangles.length; i += 3) {
     const [a, b, c] = [triangles[i], triangles[i + 1], triangles[i + 2]];
@@ -182,9 +192,14 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
   }
   for (const slab of p.slabs) {
     owner = { id: slab.id, kind: "slab" };
-    const elevation = (levelById.get(slab.levelId)?.elevation ?? lowest) + slab.offset, m: Mesh = { positions: [], indices: [] };
+    const levelElev = levelById.get(slab.levelId)?.elevation ?? lowest;
+    const elevation = levelElev + slab.offset;
+    const sloped = slabHasSlope(slab);
+    const topAt = sloped ? slabTopElevationAt(slab, levelElev) : undefined;
+    const bottomAt = topAt ? (pt: Point) => topAt(pt) - slab.thickness : undefined;
+    const m: Mesh = { positions: [], indices: [] };
     for (const polyRings of slabPolygonsWithVoids(slab, p)) {
-      extrude(m, polyRings, elevation - slab.thickness, elevation);
+      extrude(m, polyRings, elevation - slab.thickness, elevation, topAt, bottomAt);
     }
     part(`slab-${slab.id}`, "slab", slab.name, surfaceMaterialKey(slab.material), slab.levelId, levelOf(slab.levelId), m, `Authored slab ${slab.thickness} mm thick${slab.material ? `, ${slab.material}` : ""}.`);
   }

@@ -2,7 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { demonstration } from "../architect/model.ts";
 import { exportIfc } from "../architect/ifc.ts";
+import { designSyncSummary, ifcViewerCoverageForDesign } from "../architect/materialBridge.ts";
+import { createProjectMaterials, projectMaterialTotals } from "../construction/projectMaterials.ts";
 import { ifcToArchitectProject, parseIfc } from "./ifcImport.ts";
+import { buildIfcProjectMaterials, tagArchitectProjectWithIfcSource } from "./ifcMaterialBridge.ts";
 import { inspectRevitFile, isOle2CompoundFile } from "./rvtInspector.ts";
 import { parseLasPointCloud, parsePtsPointCloud, UNIVERSAL_MODEL_FORMATS } from "./universalModelLoader.ts";
 import { convertRasterPlanImageToPdf, isRasterPlanImageName } from "./rasterPlanToPdf.ts";
@@ -183,4 +186,36 @@ test(".ifczip and .zip archives containing an .ifc file auto-extract and parse f
     assert.equal(loaded.ifc.elementCounts.walls, demo.walls.length);
     assert.ok(loaded.stats.warnings.some((w) => w.includes("Extracted RP20_039_DA00_25.06.23.ifc")));
   }
+});
+
+test("#196 & #197 synthetic IFC double-import and Design coverage keep one source of truth", () => {
+  const demo = demonstration("synth-196");
+  const parsed = parseIfc(exportIfc(demo));
+  const source1 = { sha256: "1".repeat(64), name: "demo-v1.ifc", pageCount: 1, discipline: "Architectural" as const };
+  const source2 = { sha256: "2".repeat(64), name: "demo-v2.ifc", pageCount: 1, discipline: "Architectural" as const };
+
+  const first = buildIfcProjectMaterials(parsed, createProjectMaterials(demo.id), source1);
+  const count = first.next.materials.length;
+  assert.ok(count > 0);
+  const firstVol = projectMaterialTotals(first.next).materialVolume.value ?? 0;
+
+  // Double-import same SHA updates in place with 0 duplicates
+  const same = buildIfcProjectMaterials(parsed, first.next, source1);
+  assert.equal(same.next.materials.length, count);
+  assert.equal(same.added, 0);
+  assert.equal(same.updated, count);
+  assert.equal(projectMaterialTotals(same.next).materialVolume.value ?? 0, firstVol);
+
+  // Re-import different SHA retires all prior IFC lines and keeps exact count
+  const replaced = buildIfcProjectMaterials(parsed, same.next, source2);
+  assert.equal(replaced.retired, count);
+  assert.equal(replaced.next.materials.length, count);
+
+  // Open in Architect CAD tagged with IFC source reports 0 unsynced duplicates
+  const arch = tagArchitectProjectWithIfcSource(ifcToArchitectProject(parsed, demo.id), {
+    sha256: source2.sha256,
+    fileName: source2.name,
+  });
+  assert.equal(ifcViewerCoverageForDesign(arch, replaced.next)?.assemblyCount, count);
+  assert.equal(designSyncSummary(arch, replaced.next).add, 0);
 });

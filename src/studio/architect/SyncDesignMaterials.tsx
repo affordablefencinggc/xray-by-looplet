@@ -3,7 +3,14 @@ import { useDesignConfirmation } from "./useDesignConfirmation";
 import { restoreMaterialDatabase, saveMaterialDatabase } from "../projectMaterialsPersistence";
 import { inspectPlanBytes } from "../documents";
 import { useStudio } from "../store";
-import { designMaterialSyncBlockedReason, designSyncSummary, syncDesignMaterials } from "./materialBridge";
+import {
+  designMaterialSyncBlockedReason,
+  designSyncSummary,
+  ifcViewerCoverageForDesign,
+  syncDesignMaterials,
+} from "./materialBridge";
+import { parseIfcSourceModelTag } from "../formats/ifcMaterialBridge";
+import type { ProjectMaterials } from "../construction/projectMaterials";
 import { exportMaterialSnapshotPdf } from "./sheets";
 import type { ArchitectProject } from "./model";
 import type { AlterationBasis } from "./alterationStage";
@@ -50,11 +57,13 @@ export function designMaterialSyncScopeMatches(
 
 export function SyncDesignMaterials({
   project: p,
+  register,
   basis,
   onError,
   onSynced,
 }: {
   project: ArchitectProject;
+  register?: ProjectMaterials | null;
   basis?: AlterationBasis | null;
   onError: (s: string) => void;
   onSynced?: () => void;
@@ -64,7 +73,27 @@ export function SyncDesignMaterials({
     [message, setMessage] = useState(""),
     latest = useRef(p);
   latest.current = p;
+  const ifcCoverage = ifcViewerCoverageForDesign(p, register);
+  const awaitingIfcRegister = register === null && parseIfcSourceModelTag(p.notes) !== null;
   const blockedReason = designMaterialSyncBlockedReason(p, basis);
+  if (ifcCoverage) {
+    return (
+      <p
+        role="status"
+        className="arch-note"
+        data-testid="design-ifc-covered-badge"
+      >
+        <strong>{ifcCoverage.summary}</strong> · 0 unsynced duplicates (source: {ifcCoverage.sourceName} in Takeoff → Project material takeoff).
+      </p>
+    );
+  }
+  if (awaitingIfcRegister) {
+    return (
+      <p role="status" className="arch-note" data-testid="design-ifc-covered-loading">
+        Checking IFC Viewer takeoff coverage…
+      </p>
+    );
+  }
   return (
     <>
       <button
@@ -84,6 +113,11 @@ export function SyncDesignMaterials({
             if (session.blocked)
               throw Error(session.error ?? "Material register recovery required.");
             const counts = designSyncSummary(p, session.value, basis);
+            if (counts.ifcCovered) {
+              setMessage(`${counts.ifcCovered.summary} · 0 unsynced duplicates.`);
+              onSynced?.();
+              return;
+            }
             if (counts.blockedReason) throw Error(counts.blockedReason);
             if (!counts.add && !counts.update && !counts.retire) {
               setMessage("Material register already matches this design revision.");

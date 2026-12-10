@@ -1,5 +1,8 @@
 import {
+  area,
+  distance,
   emptyProject,
+  intersection,
   newWall,
   uuid,
   validateProject,
@@ -7,6 +10,7 @@ import {
   type Layer,
   type Point,
 } from "../architect/model.ts";
+import { designQuantities } from "../architect/geometry.ts";
 
 export interface IfcMeshPart {
   id: string;
@@ -1760,6 +1764,139 @@ function classifyImportedOpeningType(
   return "sliding-window";
 }
 
+/**
+ * #170: Extracts the true outer 2D boundary loop and per-vertex top-surface elevations (mm relative to
+ * storeyWorldElev) from a sloped IFC slab's upward-facing triangles so sloped driveways and ramps keep
+ * their real angled footprint and meet seamlessly along shared edges in Design 3D.
+ */
+function extractSlopedSlabTopLoop(
+  part: IfcMeshPart,
+  shiftX: number,
+  shiftY: number,
+  storeyWorldElev: number,
+): { points: Point[]; vertexElevationsMm: number[]; minZMm: number; maxZMm: number } | null {
+  const pos = part.positions;
+  const idx = part.indices;
+  if (pos.length < 9 || idx.length < 3) return null;
+  const round1 = (v: number) => Math.round(v * 10) / 10;
+  const keyOf = (xMm: number, yMm: number) => `${Math.round(xMm)},${Math.round(yMm)}`;
+  const verts = new Map<string, { x: number; y: number; z: number }>();
+  const edgeCounts = new Map<string, number>();
+
+  const addVert = (xM: number, yM: number, zM: number) => {
+    const x = round1(xM * 1000 + shiftX);
+    const y = round1(zM * 1000 + shiftY);
+    const z = round1(yM * 1000 - storeyWorldElev);
+    const k = keyOf(x, y);
+    const prev = verts.get(k);
+    if (!prev || z > prev.z) verts.set(k, { x, y, z });
+    return k;
+  };
+
+  for (let i = 0; i + 2 < idx.length; i += 3) {
+    const i0 = idx[i]! * 3, i1 = idx[i + 1]! * 3, i2 = idx[i + 2]! * 3;
+    const ax = pos[i0]!, ay = pos[i0 + 1]!, az = pos[i0 + 2]!;
+    const bx = pos[i1]!, by = pos[i1 + 1]!, bz = pos[i1 + 2]!;
+    const cx = pos[i2]!, cy = pos[i2 + 1]!, cz = pos[i2 + 2]!;
+    const ux = bx - ax, uy = by - ay, uz = bz - az;
+    const vx = cx - ax, vy = cy - ay, vz = cz - az;
+    const nx = uy * vz - uz * vy;
+    const ny = uz * vx - ux * vz;
+    const nz = ux * vy - uy * vx;
+    const nl = Math.hypot(nx, ny, nz);
+    if (nl < 1e-9 || ny / nl <= 0.5) continue;
+    const ka = addVert(ax, ay, az);
+    const kb = addVert(bx, by, bz);
+    const kc = addVert(cx, cy, cz);
+    if (ka === kb || kb === kc || kc === ka) continue;
+    for (const [u, v] of [[ka, kb], [kb, kc], [kc, ka]] as const) {
+      const rev = `${v}|${u}`;
+      const revCount = edgeCounts.get(rev) ?? 0;
+      if (revCount > 0) {
+        edgeCounts.set(rev, revCount - 1);
+      } else {
+        const fwd = `${u}|${v}`;
+        edgeCounts.set(fwd, (edgeCounts.get(fwd) ?? 0) + 1);
+      }
+    }
+  }
+
+  const dirEdges = new Map<string, string[]>();
+  for (const [edge, count] of edgeCounts) {
+    if (count <= 0) continue;
+    const [u, v] = edge.split("|");
+    if (!u || !v) continue;
+    const list = dirEdges.get(u);
+    if (list) list.push(v);
+    else dirEdges.set(u, [v]);
+  }
+
+  const visited = new Set<string>();
+  const loops: Array<{ pts: Array<{ x: number; y: number; z: number }>; areaMm2: number }> = [];
+  for (const [start, nexts] of dirEdges) {
+    for (const firstNext of nexts) {
+      const eKey = `${start}|${firstNext}`;
+      if (visited.has(eKey)) continue;
+      const chain: string[] = [start];
+      visited.add(eKey);
+      let cur = firstNext;
+      let guard = 0;
+      while (cur !== start && guard++ < 600) {
+        chain.push(cur);
+        const outs = dirEdges.get(cur) ?? [];
+        const next = outs.find((n) => !visited.has(`${cur}|${n}`));
+        if (!next) break;
+        visited.add(`${cur}|${next}`);
+        cur = next;
+      }
+      if (cur === start && chain.length >= 3) {
+        const pts = chain.map((k) => verts.get(k)!).filter(Boolean);
+        let signed2 = 0;
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i]!, q = pts[(i + 1) % pts.length]!;
+          signed2 += p.x * q.y - q.x * p.y;
+        }
+        loops.push({ pts, areaMm2: Math.abs(signed2) / 2 });
+      }
+    }
+  }
+  loops.sort((a, b) => b.areaMm2 - a.areaMm2);
+  const best = loops[0];
+  if (!best || best.areaMm2 < 1000) return null;
+
+  // Deduplicate any ultra-close consecutive vertices (< 2 mm) so validateProject accepts the boundary cleanly.
+  const cleaned: Array<{ x: number; y: number; z: number }> = [];
+  for (const v of best.pts) {
+    const prev = cleaned[cleaned.length - 1];
+    if (prev && Math.hypot(v.x - prev.x, v.y - prev.y) < 2) continue;
+    cleaned.push(v);
+  }
+  while (
+    cleaned.length > 3 &&
+    Math.hypot(cleaned[0]!.x - cleaned[cleaned.length - 1]!.x, cleaned[0]!.y - cleaned[cleaned.length - 1]!.y) < 2
+  ) {
+    cleaned.pop();
+  }
+  if (cleaned.length < 3 || cleaned.length > 200) return null;
+
+  const points: Point[] = cleaned.map((v) => [v.x, v.y]);
+  if (area(points) < 1000) return null;
+  for (let i = 0; i < points.length; i++) {
+    if (distance(points[i]!, points[(i + 1) % points.length]!) < 1) return null;
+    for (let j = i + 2; j < points.length; j++) {
+      if (i === 0 && j === points.length - 1) continue;
+      if (intersection(points[i]!, points[(i + 1) % points.length]!, points[j]!, points[(j + 1) % points.length]!)) {
+        return null;
+      }
+    }
+  }
+  const vertexElevationsMm = cleaned.map((v) => Math.max(-500000, Math.min(500000, v.z)));
+  const minZMm = Math.min(...vertexElevationsMm);
+  const maxZMm = Math.max(...vertexElevationsMm);
+  if (maxZMm - minZMm <= 1) return null;
+  return { points, vertexElevationsMm, minZMm, maxZMm };
+}
+
 /** Convert parsed IFC storeys, walls, openings, skylights, columns, railings, slabs, and roofs into an editable X-Ray ArchitectProject. */
 export function ifcToArchitectProject(parsed: ParsedIfcModel, projectId: string): ArchitectProject {
   const project = emptyProject(projectId);
@@ -1847,14 +1984,11 @@ export function ifcToArchitectProject(parsed: ParsedIfcModel, projectId: string)
       ];
       const wall = newWall(project, levelId, a, b, layers);
       wall.name = part.name.slice(0, 120) || wall.name;
-      // #168: For raked/sloped-top walls, derive effective rectangular height from IFC GrossSideArea / wallLen
-      // so net wall area (gross - hosted openings) matches IFC NetSideArea within < 1%!
+      // #168/#198: Initialize wall height to full 3D mesh height `dz` before Pass 2 attaches openings
+      // so real 2040–2060 mm doors are never clamped on Revit walls where GrossSideArea == NetSideArea.
+      // Pass 2b then reconciles each wall's effective height against IFC NetSideArea including 2D junctions.
       const wallLenM = Math.hypot(b[0] - a[0], b[1] - a[1]) / 1000;
-      const grossHeightMm =
-        part.grossAreaM2 && wallLenM > 0.2 ? (part.grossAreaM2 / wallLenM) * 1000 : dz;
-      const effectiveHeightMm =
-        grossHeightMm > 300 && grossHeightMm < dz * 0.98 ? grossHeightMm : dz;
-      wall.height = Math.min(20000, Math.max(300, round1(effectiveHeightMm)));
+      wall.height = Math.min(20000, Math.max(300, round1(dz)));
       if (hasRoof && /ext|scyon|clad|brick|block|facade/i.test(part.typeName)) {
         wall.attachTopToRoof = true;
       }
@@ -1873,6 +2007,12 @@ export function ifcToArchitectProject(parsed: ParsedIfcModel, projectId: string)
         areaRatio <= 0.88;
 
       let pts: Point[];
+      let vertexElevationsMm: number[] | undefined;
+      let relOffset = round1(maxZ - storeyWorldElev);
+      const slopedLoop =
+        !isRoundPier && part.slopeDeg && part.slopeDeg > 0.5
+          ? extractSlopedSlabTopLoop(part, shiftX, shiftY, storeyWorldElev)
+          : null;
       if (isRoundPier) {
         // #171: Generate an area-exact 32-sided circular pier footprint (Ø450 mm -> 0.159 m² exact!)
         const cx = round1((minX + maxX) / 2);
@@ -1885,9 +2025,13 @@ export function ifcToArchitectProject(parsed: ParsedIfcModel, projectId: string)
           const ang = (k / segs) * Math.PI * 2;
           pts.push([round1(cx + Math.cos(ang) * radius), round1(cy + Math.sin(ang) * radius)]);
         }
+      } else if (slopedLoop) {
+        // #170: True angled sloped slab footprint + per-vertex top elevations so driveways slope continuously!
+        pts = slopedLoop.points;
+        vertexElevationsMm = slopedLoop.vertexElevationsMm;
+        relOffset = round1((slopedLoop.minZMm + slopedLoop.maxZMm) / 2);
       } else if (areaRatio > 0.05 && areaRatio < 0.85 && part.takeoffAreaM2 > 0.5) {
-        // #170: Non-rectangular / sloped L-shaped slab (e.g. driveway) — scale rectangle footprint uniformly
-        // about its centre so its plan area matches the IFC NetArea (e.g. 92.7 m² total, not 220 m² bbox!).
+        // Non-rectangular flat slab fallback — scale rectangle footprint uniformly about centre to match IFC NetArea.
         const cx = (minX + maxX) / 2;
         const cy = (minY + maxY) / 2;
         const scale = Math.sqrt(areaRatio);
@@ -1919,7 +2063,6 @@ export function ifcToArchitectProject(parsed: ParsedIfcModel, projectId: string)
       const trueThicknessMm = part.thicknessM && part.thicknessM > 0.005
         ? Math.min(2000, Math.max(10, Math.round(part.thicknessM * 1000)))
         : Math.min(2000, Math.max(50, Math.round(dz)));
-      const relOffset = round1(maxZ - storeyWorldElev);
       const diamMm = Math.round(dx);
       const matLabel = isRoundPier
         ? `Concrete Pier Ø${diamMm} mm`
@@ -1936,6 +2079,7 @@ export function ifcToArchitectProject(parsed: ParsedIfcModel, projectId: string)
         offset: Math.max(-25000, Math.min(25000, relOffset)),
         material: matLabel.slice(0, 100),
         slabType,
+        ...(vertexElevationsMm ? { vertexElevationsMm } : {}),
       });
     } else if (part.ifcType === "IFCROOF" && dx >= 400 && dy >= 400) {
       const pts: Point[] = [
@@ -2168,20 +2312,37 @@ export function ifcToArchitectProject(parsed: ParsedIfcModel, projectId: string)
     });
   }
 
-  // Pass 2b (#168): Reconcile effective rectangular height of raked/sloped-top walls against IFC NetSideArea
-  // after hosted openings are attached, so Architect CAD net wall area (gross - openings) matches IFC NetSideArea (< 1% error)
-  // even when Revit's GrossSideArea omitted an opening on a raked wall.
-  for (const wall of project.walls) {
-    const meta = wallMetaById.get(wall.id);
-    if (!meta || meta.part.takeoffAreaM2 <= 0.1 || meta.wallLenM <= 0.2) continue;
-    const wallOpenings = project.openings.filter((o) => o.wallId === wall.id);
-    const opAreaM2 = wallOpenings.reduce((s, o) => s + (o.width * o.height) / 1_000_000, 0);
-    const targetGrossM2 = meta.part.takeoffAreaM2 + opAreaM2;
-    const targetH = (targetGrossM2 / meta.wallLenM) * 1000;
-    const minRequiredForOps = wallOpenings.reduce((m, o) => Math.max(m, o.sill + o.height + 15), 300);
-    if (targetH >= minRequiredForOps && targetH <= meta.dz * 1.05) {
-      wall.height = Math.min(20000, Math.max(minRequiredForOps, round1(targetH)));
+  // Pass 2b (#168/#198): Reconcile effective rectangular height of walls against IFC NetSideArea
+  // using actual junction-clipped net area from designQuantities so both external and internal walls
+  // match IFC NetSideArea within ±2% (accounting for hosted openings AND 2D T-junction overlap removal).
+  for (let pass = 0; pass < 2; pass++) {
+    const curRows = designQuantities(project).rows;
+    const areaByWallId = new Map<string, number>();
+    for (const row of curRows) {
+      if (row.layerId !== "slab" && row.layerId !== "roof" && row.layerId !== "fascia" && row.layerId !== "gutter") {
+        areaByWallId.set(row.wallId, (areaByWallId.get(row.wallId) ?? 0) + row.areaM2);
+      }
     }
+    let changed = false;
+    for (const wall of project.walls) {
+      const meta = wallMetaById.get(wall.id);
+      if (!meta || meta.part.takeoffAreaM2 <= 0.1 || meta.wallLenM <= 0.2) continue;
+      const wallOpenings = project.openings.filter((o) => o.wallId === wall.id);
+      const opAreaM2 = wallOpenings.reduce((s, o) => s + (o.width * o.height) / 1_000_000, 0);
+      const curAreaM2 = areaByWallId.get(wall.id) ?? 0;
+      const effectiveNetLenM = wall.height > 100 ? (curAreaM2 + opAreaM2) / (wall.height / 1000) : meta.wallLenM;
+      const denomLenM = effectiveNetLenM > 0.2 ? effectiveNetLenM : meta.wallLenM;
+      const targetGrossM2 = meta.part.takeoffAreaM2 + opAreaM2;
+      const targetH = (targetGrossM2 / denomLenM) * 1000;
+      const minRequiredForOps = wallOpenings.reduce((m, o) => Math.max(m, o.sill + o.height + 15), 300);
+      const maxAllowedH = Math.max(minRequiredForOps, meta.dz * 1.05);
+      const nextH = Math.min(20000, Math.max(minRequiredForOps, Math.min(maxAllowedH, round1(targetH))));
+      if (Math.abs(nextH - wall.height) > 0.5) {
+        wall.height = nextH;
+        changed = true;
+      }
+    }
+    if (!changed) break;
   }
 
   return validateProject(project);

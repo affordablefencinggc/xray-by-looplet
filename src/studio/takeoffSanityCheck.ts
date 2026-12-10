@@ -9,6 +9,7 @@
  */
 import { designQuantities } from "./architect/geometry.ts";
 import { area as polygonAreaMm2, type ArchitectProject } from "./architect/model.ts";
+import { projectMaterialTotals, type ProjectMaterials } from "./construction/projectMaterials.ts";
 import type { ParsedIfcModel } from "./formats/ifcImport.ts";
 
 export type SanitySeverity = "blocker" | "warning";
@@ -19,7 +20,8 @@ export interface TakeoffSanityIssue {
     | "site-pad-in-slabs"
     | "volume-exceeds-envelope"
     | "volume-impossible-residential"
-    | "area-mismatch-printed";
+    | "area-mismatch-printed"
+    | "duplicate-building-sources";
   severity: SanitySeverity;
   elementName?: string;
   message: string;
@@ -321,3 +323,138 @@ export function checkIfcTakeoffSanity(
 
   return { ok, blockers, warnings, totalMaterialVolumeM3, summary };
 }
+
+/**
+ * Whole-register Takeoff Sanity Check (#176 / #196).
+ *
+ * Audits the ENTIRE project material register (not just the latest import batch) so stale
+ * multi-hundred-m³ lines, site excavation pads, > 600 mm slabs, or mixed IFC + Design
+ * double-counted building lines are always blocked with plain-English reasons.
+ */
+export function checkProjectMaterialRegisterSanity(
+  register: ProjectMaterials,
+  options: TakeoffSanityOptions = {},
+): TakeoffSanityReport {
+  const maxSlabMm = options.maxSlabThicknessMm ?? 600;
+  const maxResVolM3 = options.maxResidentialVolumeM3 ?? 500;
+  const areaTol = options.printedAreaTolerance ?? 0.1;
+
+  const blockers: TakeoffSanityIssue[] = [];
+  const warnings: TakeoffSanityIssue[] = [];
+
+  const active = register.materials.filter((m) => m.stock.quantity !== 0);
+  const totals = projectMaterialTotals(register);
+  const totalMaterialVolumeM3 = round2(totals.materialVolume.value ?? 0);
+
+  let floorAreaM2 = 0;
+  let activeIfcCount = 0;
+  let activeDesignCount = 0;
+
+  for (const m of active) {
+    if (m.physicalKey.startsWith("ifc:")) activeIfcCount += 1;
+    else if (m.physicalKey.startsWith("design:")) activeDesignCount += 1;
+
+    const label = `${m.stock.description} ${m.specification} ${m.location} ${m.category}`;
+    const isFooting = FOOTING_OR_PIER_RE.test(label);
+    const isSitePad = SITE_PAD_RE.test(label) || m.category === "IfcSlab (Site Pad)";
+    const qty = m.stock.quantity ?? 0;
+    const volM3 =
+      m.stock.unit === "m3"
+        ? qty
+        : m.materialVolumePerUnitM3 !== null
+          ? qty * m.materialVolumePerUnitM3
+          : 0;
+
+    if (isSitePad) {
+      blockers.push({
+        code: "site-pad-in-slabs",
+        severity: "blocker",
+        elementName: m.stock.description,
+        message: `"${m.stock.description}" (${round2(volM3)} m³) is a Revit site excavation pad marker in the material register, not structural concrete. Retire stale model lines before quoting.`,
+        measuredValue: round2(volM3),
+        expectedLimit: 0,
+        unit: "m³",
+      });
+      continue;
+    }
+
+    const isSlabLike =
+      m.category === "IfcSlab" ||
+      m.category === "Slab" ||
+      /\b(slab|floor|driveway|decking)\b/i.test(label);
+    if (
+      isSlabLike &&
+      !isFooting &&
+      m.stock.unit === "m2" &&
+      m.materialVolumePerUnitM3 !== null
+    ) {
+      const impliedThickMm = Math.round(m.materialVolumePerUnitM3 * 1000);
+      if (impliedThickMm > maxSlabMm) {
+        blockers.push({
+          code: "slab-too-thick",
+          severity: "blocker",
+          elementName: m.stock.description,
+          message: `Register line "${m.stock.description}" implies a ${impliedThickMm} mm slab thickness (${round2(volM3)} m³), exceeding the ${maxSlabMm} mm sanity limit. Retire or replace stale model lines before quoting.`,
+          measuredValue: impliedThickMm,
+          expectedLimit: maxSlabMm,
+          unit: "mm",
+        });
+      }
+      const isThinFinish = impliedThickMm <= 30 || FINISH_OVERLAY_RE.test(label);
+      if (
+        !isThinFinish &&
+        !DRIVEWAY_OR_EXTERIOR_RE.test(label) &&
+        !/deck|verandah|alfresco|patio|generic\s*150/i.test(label) &&
+        qty > 0
+      ) {
+        floorAreaM2 += qty;
+      }
+    }
+  }
+
+  if (activeIfcCount > 0 && activeDesignCount > 0) {
+    blockers.push({
+      code: "duplicate-building-sources",
+      severity: "blocker",
+      message: `Material register mixes ${activeIfcCount} IFC Viewer assembly lines with ${activeDesignCount} Design/CAD building lines (${totalMaterialVolumeM3.toFixed(1)} m³ combined), which double-counts the same building. Retire stale model lines or re-import the IFC to keep one source of truth.`,
+      measuredValue: activeIfcCount + activeDesignCount,
+      expectedLimit: Math.max(activeIfcCount, activeDesignCount),
+      unit: "lines",
+    });
+  }
+
+  if (totalMaterialVolumeM3 > maxResVolM3 && (floorAreaM2 === 0 || floorAreaM2 < 450)) {
+    blockers.push({
+      code: "volume-impossible-residential",
+      severity: "blocker",
+      message: `Whole project material register volume (${totalMaterialVolumeM3.toFixed(1)} m³ across ${active.length} active lines) exceeds the ${maxResVolM3} m³ residential sanity limit. Retire or replace stale building-model lines before quoting or estimating.`,
+      measuredValue: totalMaterialVolumeM3,
+      expectedLimit: maxResVolM3,
+      unit: "m³",
+    });
+  }
+
+  if (options.printedFloorAreaM2 && options.printedFloorAreaM2 > 1 && floorAreaM2 > 0) {
+    const relErr = Math.abs(floorAreaM2 - options.printedFloorAreaM2) / options.printedFloorAreaM2;
+    if (relErr > areaTol) {
+      blockers.push({
+        code: "area-mismatch-printed",
+        severity: "blocker",
+        message: `Register floor area (${floorAreaM2.toFixed(2)} m²) differs by ${(relErr * 100).toFixed(1)}% from the printed drawing area (${options.printedFloorAreaM2.toFixed(2)} m²), exceeding ${(areaTol * 100).toFixed(0)}%.`,
+        measuredValue: round2(floorAreaM2),
+        expectedLimit: round2(options.printedFloorAreaM2),
+        unit: "m²",
+      });
+    }
+  }
+
+  const ok = blockers.length === 0;
+  const summary = ok
+    ? `Passed whole-register takeoff sanity check (${active.length} active lines, ${totalMaterialVolumeM3.toFixed(1)} m³ total, 0 blockers).`
+    : `Blocked by ${blockers.length} whole-register takeoff sanity issue${blockers.length === 1 ? "" : "s"}: ${blockers[0]!.message}`;
+
+  return { ok, blockers, warnings, totalMaterialVolumeM3, summary };
+}
+
+/** Alias for whole-register sanity checks across the entire project material register. */
+export const runTakeoffSanityCheck = checkProjectMaterialRegisterSanity;

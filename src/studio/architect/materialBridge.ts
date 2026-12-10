@@ -12,8 +12,82 @@ import type { AlterationBasis } from "./alterationStage.ts";
 import { calculateAlterationQuantities } from "./alterationQuantities.ts";
 import { calculateAlterationMaterialSchedule } from "./alterationSchedules.ts";
 import { checkArchitectTakeoffSanity } from "../takeoffSanityCheck.ts";
+import { parseIfcSourceModelTag } from "../formats/ifcMaterialBridge.ts";
 
 export const designPrefix = (p: ArchitectProject) => "design:" + p.id + ":";
+
+export interface IfcViewerTakeoffCoverage {
+  covered: true;
+  assemblyCount: number;
+  sourceName: string;
+  sha12: string;
+  totalVolumeM3: number;
+  summary: string;
+}
+
+const GENERIC_DESIGN_NAMES = new Set(["", "untitled project", "new project", "imported ifc project"]);
+
+/**
+ * #197: Detects when this Design's building is already synced in the project's Takeoff register
+ * by IFC Viewer assemblies (one source of truth — never double-count the same building).
+ */
+export function ifcViewerCoverageForDesign(
+  p: ArchitectProject,
+  register: ProjectMaterials | null | undefined,
+): IfcViewerTakeoffCoverage | null {
+  if (!register || register.projectId !== p.id) return null;
+  const activeIfcRows = register.materials.filter(
+    (m) => m.physicalKey.startsWith("ifc:") && (m.stock.quantity ?? 0) > 0,
+  );
+  if (activeIfcRows.length === 0) return null;
+
+  const sha12Of = (key: string) => key.split(":")[1]?.toLowerCase() ?? "";
+  const sumVolume = (rows: typeof activeIfcRows) =>
+    Math.round(
+      rows.reduce((sum, m) => {
+        const qty = m.stock.quantity ?? 0;
+        if (m.stock.unit === "m3") return sum + qty;
+        return sum + (m.materialVolumePerUnitM3 !== null ? qty * m.materialVolumePerUnitM3 : 0);
+      }, 0) * 100,
+    ) / 100;
+
+  const tag = parseIfcSourceModelTag(p.notes);
+  if (tag) {
+    const matched = activeIfcRows.filter((m) => sha12Of(m.physicalKey) === tag.sha12);
+    if (matched.length > 0) {
+      return {
+        covered: true,
+        assemblyCount: matched.length,
+        sourceName: tag.fileName,
+        sha12: tag.sha12,
+        totalVolumeM3: sumVolume(matched),
+        summary: `Already covered by IFC Viewer takeoff (${matched.length} assemblies synced)`,
+      };
+    }
+  }
+
+  // Fallback for IFC-converted ArchitectProjects matching the synced IFC building name in this project.
+  const designName = p.name.trim().toLowerCase();
+  const hasGeometry = p.walls.length + p.slabs.length + p.roofs.length > 0;
+  if (hasGeometry && !GENERIC_DESIGN_NAMES.has(designName)) {
+    const matched = activeIfcRows.filter((m) => m.building.trim().toLowerCase() === designName);
+    if (matched.length > 0) {
+      const sha12 = sha12Of(matched[0]!.physicalKey);
+      const sourceRecord = register.sources.find((s) => s.sha256.toLowerCase().startsWith(sha12));
+      const sourceName = sourceRecord?.name ?? matched[0]!.building;
+      return {
+        covered: true,
+        assemblyCount: matched.length,
+        sourceName,
+        sha12,
+        totalVolumeM3: sumVolume(matched),
+        summary: `Already covered by IFC Viewer takeoff (${matched.length} assemblies synced)`,
+      };
+    }
+  }
+
+  return null;
+}
 
 /** Classification requires phase-aware review before syncing new work materials. */
 export function designMaterialSyncBlockedReason(
@@ -49,7 +123,12 @@ export function designSyncSummary(
   update: number;
   retire: number;
   blockedReason?: string;
+  ifcCovered?: IfcViewerTakeoffCoverage;
 } {
+  const ifcCovered = ifcViewerCoverageForDesign(p, register);
+  if (ifcCovered) {
+    return { add: 0, update: 0, retire: 0, ifcCovered };
+  }
   const blockedReason = designMaterialSyncBlockedReason(p, basis);
   if (blockedReason) return { add: 0, update: 0, retire: 0, blockedReason };
 
@@ -101,6 +180,12 @@ export function syncDesignMaterials(
   source: MaterialSource,
   basis?: AlterationBasis | null,
 ) {
+  const ifcCovered = ifcViewerCoverageForDesign(p, register);
+  if (ifcCovered) {
+    throw Error(
+      `${ifcCovered.summary} from ${ifcCovered.sourceName}. No duplicate Design lines were synced.`,
+    );
+  }
   const blockedReason = designMaterialSyncBlockedReason(p, basis);
   if (blockedReason) throw Error(blockedReason);
   if (register.projectId !== p.id) throw Error("Design and register project differ.");

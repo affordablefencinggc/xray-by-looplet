@@ -311,6 +311,8 @@ const schema = z
             deckBoardThicknessMm: positive.max(200).optional(),
             deckBoardGapMm: z.number().finite().nonnegative().max(50).optional(),
             joistDirectionDeg: z.number().finite().min(0).max(360).optional(),
+            /** #170: Optional per-vertex top-surface elevations (mm relative to level FFL, matching `points`) for sloped slabs/driveways. */
+            vertexElevationsMm: z.array(n).min(3).max(200).optional(),
           })
           .strict(),
       )
@@ -635,6 +637,11 @@ export function validateProject(value: unknown): ArchitectProject {
         )
           throw Error("Boundary crosses itself.");
       }
+    }
+  }
+  for (const s of p.slabs) {
+    if (s.vertexElevationsMm && s.vertexElevationsMm.length !== s.points.length) {
+      throw Error("Slab vertex elevations must match the slab boundary vertex count.");
     }
   }
   for (const r of p.roofs) {
