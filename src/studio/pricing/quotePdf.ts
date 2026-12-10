@@ -356,16 +356,57 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
   }
   if (draft.issue) para(`Issued: ${localDay(draft.issue.issuedAt)}`);
   y -= 10;
-  const cols = [{ x: PAGE.margin, w: 250, label: "Description" }, { x: PAGE.margin + 255, w: 50, label: "Qty" }, { x: PAGE.margin + 310, w: 35, label: "Unit" },
-    { x: PAGE.margin + 350, w: 65, label: "Rate" }, { x: PAGE.margin + 420, w: 79, label: "Amount" }];
+  // #216: Whenever a quote includes tax-inclusive lines normalized into Subtotal (ex GST) / Subtotal (ex tax),
+  // print every line's ex-tax amount in an "Amount (ex GST)" column so the visible line amounts ALWAYS add up
+  // to the exact subtotal shown, while keeping pure tax-exclusive frozen/sealed PDFs byte-for-byte identical.
+  const normalizeLineColumn =
+    draft.lines.some((line) => line.taxBasis === "inclusive" && line.exGstAmount !== undefined) &&
+    draft.totals.some((t) => t.taxAmount !== null && t.totalWithTax !== null);
+  const allAud = draft.lines.length > 0 && draft.lines.every((l) => l.currency === "AUD");
+  const cols = normalizeLineColumn
+    ? [
+        { x: PAGE.margin, w: 242, label: "Description" },
+        { x: PAGE.margin + 248, w: 48, label: "Qty" },
+        { x: PAGE.margin + 300, w: 35, label: "Unit" },
+        { x: PAGE.margin + 340, w: 63, label: "Rate" },
+        { x: PAGE.margin + 408, w: 91, label: allAud ? "Amount (ex GST)" : "Amount (ex tax)" },
+      ]
+    : [
+        { x: PAGE.margin, w: 250, label: "Description" },
+        { x: PAGE.margin + 255, w: 50, label: "Qty" },
+        { x: PAGE.margin + 310, w: 35, label: "Unit" },
+        { x: PAGE.margin + 350, w: 65, label: "Rate" },
+        { x: PAGE.margin + 420, w: 79, label: "Amount" },
+      ];
   const header = () => { ensure(22); for (const c of cols) text(c.label, c.x, 9, bold); y -= 6; page.drawLine({ start: { x: PAGE.margin, y }, end: { x: PAGE.margin + width, y }, thickness: 0.7, color: grey }); y -= 14; };
   header();
   for (const line of draft.lines) {
     const desc = wrapText(regular, line.stockCode ? `${line.description} (${line.stockCode})` : line.description, 9, cols[0].w);
-    if (y - desc.length * 12 < PAGE.margin + 30) { newPage(); header(); }
-    text(desc[0], cols[0].x, 9); text(line.quantity, cols[1].x, 9); text(line.unit, cols[2].x, 9); text(formatMoney(quoteRate(line.rate)), cols[3].x, 9); text(`${line.currency} ${formatMoney(line.amount)}`, cols[4].x, 9);
+    if (!normalizeLineColumn) {
+      if (y - desc.length * 12 < PAGE.margin + 30) { newPage(); header(); }
+      text(desc[0], cols[0].x, 9); text(line.quantity, cols[1].x, 9); text(line.unit, cols[2].x, 9); text(formatMoney(quoteRate(line.rate)), cols[3].x, 9); text(`${line.currency} ${formatMoney(line.amount)}`, cols[4].x, 9);
+      for (const extra of desc.slice(1)) { y -= 12; text(extra, cols[0].x, 9); }
+      if (line.source === "entered") y -= 16; else { y -= 12; text(line.source, cols[0].x, 7, regular, grey); y -= 13; }
+      continue;
+    }
+    const shownAmount = line.exGstAmount ?? line.amount;
+    const taxWord = line.currency === "AUD" ? "GST" : "tax";
+    const taxDetail =
+      line.taxBasis === "inclusive" && line.exGstAmount
+        ? `Inc ${taxWord} ${line.currency} ${formatMoney(line.amount)} (${formatMoney(line.exGstAmount)} ex + ${formatMoney(line.gstAmount ?? "0.00")} ${taxWord})`
+        : line.taxBasis === "exclusive" && line.taxPercent === 0
+          ? `${taxWord === "GST" ? "GST-free" : "Tax-free"} (0%)`
+          : null;
+    const metaLine = [line.source !== "entered" ? line.source : null, taxDetail].filter(Boolean).join(" · ");
+    const neededHeight = desc.length * 12 + (metaLine ? 14 : 4);
+    if (y - neededHeight < PAGE.margin + 30) { newPage(); header(); }
+    text(desc[0], cols[0].x, 9);
+    text(line.quantity, cols[1].x, 9);
+    text(line.unit, cols[2].x, 9);
+    text(formatMoney(quoteRate(line.rate)), cols[3].x, 9);
+    text(`${line.currency} ${formatMoney(shownAmount)}`, cols[4].x, 9);
     for (const extra of desc.slice(1)) { y -= 12; text(extra, cols[0].x, 9); }
-    if (line.source === "entered") y -= 16; else { y -= 12; text(line.source, cols[0].x, 7, regular, grey); y -= 13; }
+    if (!metaLine) y -= 16; else { y -= 12; text(metaLine, cols[0].x, 7, regular, grey); y -= 13; }
   }
   // The rule over the totals. Under it comes the 10 pt Subtotal line of a quote printed with its line totals, or, with an estimate breakdown (a sealed
   // quote, or a draft given its composed estimate), the heading of that breakdown 8 pt lower than that, which leaves room already.

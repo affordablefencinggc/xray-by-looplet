@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { handleStudioKeyDown, shouldIgnoreShortcuts, type KeyboardShortcutActions } from "./shortcuts.ts";
+import { handleStudioKeyDown, isPlanCanvasFocused, isSingleCharShortcutEvent, shouldIgnoreShortcuts, type KeyboardShortcutActions } from "./shortcuts.ts";
 import type { Pane, Tool } from "./store.ts";
 
 const MOCK_PANES: { id: Pane; label: string }[] = [
@@ -216,6 +216,38 @@ describe("Keyboard Shortcuts Engine", () => {
       handleStudioKeyDown(event, actions, MOCK_PANES);
       assert.equal(prevented, false);
       assert.deepEqual(log, []);
+    });
+  });
+
+  describe("#220: single-character shortcut canvas focus gating", () => {
+    it("identifies single-character printable events separately from Escape/Ctrl shortcuts", () => {
+      assert.equal(isSingleCharShortcutEvent({ key: "l" }), true);
+      assert.equal(isSingleCharShortcutEvent({ key: "3" }), true);
+      assert.equal(isSingleCharShortcutEvent({ key: "Escape" }), false);
+      assert.equal(isSingleCharShortcutEvent({ key: "z", ctrlKey: true }), false);
+      assert.equal(isSingleCharShortcutEvent({ key: "k", metaKey: true }), false);
+    });
+
+    it("rejects body, html, panels, and forms, and allows only focused plan canvases", () => {
+      assert.equal(isPlanCanvasFocused(null), false);
+      assert.equal(isPlanCanvasFocused({ tagName: "BODY" } as any), false);
+      assert.equal(isPlanCanvasFocused({ tagName: "DIV", matches: () => false, closest: () => null } as any), false);
+      assert.equal(
+        isPlanCanvasFocused({
+          tagName: "CANVAS",
+          matches: (sel: string) => sel.includes("canvas.plan-keyboard-canvas"),
+          closest: () => null,
+        } as any),
+        true,
+      );
+      assert.equal(
+        isPlanCanvasFocused({
+          tagName: "CANVAS",
+          matches: () => true,
+          closest: (sel: string) => (sel.includes("form") ? ({} as Element) : null),
+        } as any),
+        false,
+      );
     });
   });
 });

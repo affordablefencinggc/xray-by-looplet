@@ -190,4 +190,29 @@ describe("review regressions", () => {
     const xs = new Set(Array.from(lw.points).filter((_, i) => i % 2 === 0).map(v => Math.round(v)));
     assert.deepEqual([...xs].sort((a, b) => a - b), [0, 50, 100]);
   });
+
+  it("#223: a circle drawn from 4 cubic Beziers snaps accurately onto its circumference without exposing chord vertices as endpoints", async () => {
+    const { buildLineIndex, resolveLinePoint } = await import("./linework.ts");
+    // Circle centred at (100, 100) with radius 50 in PDF space (k = 50 * 0.55228475 = 27.6142)
+    const cx = 100, cy = 100, r = 50, k = 27.6142375;
+    const circlePdf = [
+      `${cx + r} ${cy} m`,
+      `${cx + r} ${cy + k} ${cx + k} ${cy + r} ${cx} ${cy + r} c`,
+      `${cx - k} ${cy + r} ${cx - r} ${cy + k} ${cx - r} ${cy} c`,
+      `${cx - r} ${cy - k} ${cx - k} ${cy - r} ${cx} ${cy - r} c`,
+      `${cx + k} ${cy - r} ${cx + r} ${cy - k} ${cx + r} ${cy} c`,
+      `S`,
+    ].join(" ");
+    const lw = await lineworkOf({ content: circlePdf, width: 200, height: 200 });
+    assert.ok((lw.curveLines?.length ?? 0) >= 64 * 4, "circle curves flattened into edge chords");
+    const index = buildLineIndex(lw);
+    // Probe at 45 degrees just outside the circle edge (distance 4 units from rim, pick radius 10)
+    const angle = Math.PI / 4;
+    const probe = { x: cx + (r + 4) * Math.cos(angle), y: cy + (r + 4) * Math.sin(angle) };
+    const resolved = resolveLinePoint(index, probe, { radius: 10, snapEnabled: true });
+    assert.ok(resolved.snap, "snaps onto the drawn circle rim");
+    assert.equal(resolved.snap!.kind, "nearest", "snaps cleanly as nearest edge, not a false chord endpoint");
+    const distFromCenter = Math.hypot(resolved.point.x - cx, resolved.point.y - cy);
+    assert.ok(Math.abs(distFromCenter - r) < 0.25, `snapped point lies on r=50 rim (got ${distFromCenter.toFixed(3)})`);
+  });
 });

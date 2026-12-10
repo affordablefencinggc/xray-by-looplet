@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useStudio } from "./store";
 import { FENCING_JOB_STORAGE_KEY, loadFencingJob } from "./persistence";
+import { loadArchitect, saveArchitect } from "./architect/persistence";
+import { revise } from "./architect/model";
 import "./projectDetails.css";
 
 type ProjectRenameEdit = { projectId: string; name: string; jobText: string; stored: string | null };
@@ -31,6 +33,7 @@ export function ProjectDetails({ autoRename = false }: { autoRename?: boolean } 
   const persistenceError = useStudio(s => s.persistenceError);
   const savedRevision = useStudio(s => s.lastSavedJobRevision);
   const [edit, setEdit] = useState<ProjectRenameEdit | null>(null);
+  const [syncDesignName, setSyncDesignName] = useState(true);
   const [message, setMessage] = useState<ProjectScopedText | null>(null);
   const [error, setError] = useState<ProjectScopedText | null>(null);
   const visibleEdit = projectRenameEditForProject(edit, job.id);
@@ -75,15 +78,48 @@ export function ProjectDetails({ autoRename = false }: { autoRename?: boolean } 
         localStorage.getItem(FENCING_JOB_STORAGE_KEY) !== currentEdit.stored
       )
         throw Error("The project changed while you edited its name. Cancel and reopen the name editor to use the latest version.");
-      useStudio.getState().updateJobName(currentEdit.name.trim());
+      const trimmedName = currentEdit.name.trim();
+      useStudio.getState().updateJobName(trimmedName);
       const current = useStudio.getState();
       if (current.job.id !== currentEdit.projectId)
         throw Error("The project changed while you edited its name. Cancel and reopen the name editor to use the latest version.");
       if (current.persistenceError) throw Error(current.persistenceError);
       if (localStorage.getItem(FENCING_JOB_STORAGE_KEY) !== JSON.stringify(current.job))
         throw Error("The new name is in the open workspace but could not be verified in storage. Keep the app open and retry after resolving the save error.");
+      // #217: Keep the architectural design name (and its DXF/IFC/DWG export file names) in step with the project name.
+      if (syncDesignName) {
+        try {
+          const arch = loadArchitect(currentEdit.projectId, localStorage);
+          if (!arch.blocked && arch.raw !== null && arch.value.name !== trimmedName) {
+            const nextArch = revise(arch.value, { ...arch.value, name: trimmedName }, { ignoreLocks: true });
+            const savedArch = saveArchitect(arch, nextArch, localStorage, false, { prevalidated: true });
+            if (!savedArch.error) {
+              window.dispatchEvent(
+                new CustomEvent("xray-architect-name-synced", {
+                  detail: { projectId: currentEdit.projectId, name: trimmedName, session: savedArch },
+                }),
+              );
+            }
+          } else if (!arch.blocked && arch.raw === null) {
+            // No design has been persisted yet: notify a mounted Design workspace to rename its live session in place
+            // without creating a second emptyProject with a mismatched level UUID.
+            window.dispatchEvent(
+              new CustomEvent("xray-architect-name-synced", {
+                detail: { projectId: currentEdit.projectId, name: trimmedName },
+              }),
+            );
+          }
+        } catch {
+          // Do not block saving the project name if the optional architectural session could not be updated.
+        }
+      }
       setEdit(value => value?.projectId === currentEdit.projectId ? null : value);
-      setMessage({ projectId: currentEdit.projectId, text: "Project name saved on this device. New backups use this name." });
+      setMessage({
+        projectId: currentEdit.projectId,
+        text: syncDesignName
+          ? "Project and design names saved on this device. New exports and backups use this name."
+          : "Project name saved on this device. New backups use this name.",
+      });
       setError(null);
     } catch (failure) {
       setError({
@@ -101,6 +137,10 @@ export function ProjectDetails({ autoRename = false }: { autoRename?: boolean } 
     <button className="pill" disabled={!hydrated || Boolean(persistenceError)} onClick={begin}>Rename project</button>
     {visibleEdit && <form onSubmit={e => { e.preventDefault(); save(); }}>
       <label>Project name<input value={visibleEdit.name} maxLength={200} onChange={e => setEdit({ ...visibleEdit, name: e.target.value })} onFocus={e => e.currentTarget.select()} autoFocus /></label>
+      <label className="project-rename-sync" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13 }}>
+        <input type="checkbox" checked={syncDesignName} onChange={e => setSyncDesignName(e.target.checked)} />
+        Also rename the architectural design
+      </label>
       <button className="pill" disabled={!visibleEdit.name.trim()}>Save project name</button>
       <button className="pill" type="button" onClick={() => { setEdit(null); setError(null); }}>Cancel name edit</button>
     </form>}

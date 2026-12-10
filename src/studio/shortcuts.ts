@@ -38,6 +38,38 @@ export function shouldIgnoreShortcuts(activeElement: Element | null): boolean {
   return false;
 }
 
+/** #220: Single-character printable shortcuts (letters and digits without Ctrl/Cmd/Alt)
+ * must ONLY fire when the active plan/CAD canvas has focus and never when focus sits on
+ * the page body, a form, a panel or while a modal dialog is open. */
+export function isSingleCharShortcutEvent(e: {
+  key: string;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
+}): boolean {
+  return !e.ctrlKey && !e.metaKey && !e.altKey && typeof e.key === "string" && e.key.length === 1;
+}
+
+export function isPlanCanvasFocused(activeElement: Element | null): boolean {
+  if (!activeElement) return false;
+  if (shouldIgnoreShortcuts(activeElement)) return false;
+  const tagName = activeElement.tagName?.toUpperCase?.() ?? "";
+  if (!tagName || tagName === "BODY" || tagName === "HTML") return false;
+  const closest = typeof (activeElement as Element).closest === "function"
+    ? (sel: string) => (activeElement as Element).closest(sel)
+    : () => null;
+  if (closest('form, fieldset, dialog, [role="dialog"], [aria-modal="true"], aside, .settings-drawer')) {
+    return false;
+  }
+  const matches = typeof (activeElement as Element).matches === "function"
+    ? (sel: string) => (activeElement as Element).matches(sel)
+    : () => false;
+  return (
+    matches('[data-canvas-shortcut-scope="true"], canvas.plan-keyboard-canvas, svg.architect-plan, svg.arch-canvas') ||
+    Boolean(closest('[data-canvas-shortcut-scope="true"]'))
+  );
+}
+
 export function handleStudioKeyDown(
   e: { key: string; preventDefault: () => void; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; shiftKey?: boolean; code?: string },
   actions: KeyboardShortcutActions,

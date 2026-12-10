@@ -18,6 +18,8 @@ export type Point = { x: number; y: number };
 export type Linework = {
   lines: ArrayLike<number>;
   points: ArrayLike<number>;
+  /** Flattened chords of Bezier curves (circles and arcs) used for edge/ray snapping only — never offered as false endpoints or midpoints (#223). */
+  curveLines?: ArrayLike<number>;
   /** True when the source had more geometry than the cap; snapping is then partial. */
   truncated: boolean;
 };
@@ -54,6 +56,7 @@ export type LineIndex = {
   cols: number;
   rows: number;
   cells: Map<number, number[]>;
+  curveCells: Map<number, number[]>;
   pointCells: Map<number, number[]>;
   /** True when the grid stopped early, so some segments cannot be found by a query. */
   incomplete: boolean;
@@ -72,6 +75,7 @@ export function lineworkSegmentCount(linework: Linework): number {
 export function sanitizeLinework(input: {
   lines: ArrayLike<number>;
   points?: ArrayLike<number>;
+  curveLines?: ArrayLike<number>;
   truncated?: boolean;
 }): Linework {
   const lines: number[] = [];
@@ -89,24 +93,35 @@ export function sanitizeLinework(input: {
     if (Number.isFinite(raw[i]) && Number.isFinite(raw[i + 1])) points.push(raw[i], raw[i + 1]);
     if (points.length / 2 >= MAX_SEGMENTS) { truncated = true; break; }
   }
-  return { lines, points, truncated };
+  const curveLines: number[] = [];
+  const rawCurves = input.curveLines ?? [];
+  for (let i = 0; i + 3 < rawCurves.length; i += 4) {
+    const a = rawCurves[i], b = rawCurves[i + 1], c = rawCurves[i + 2], d = rawCurves[i + 3];
+    if (!(Number.isFinite(a) && Number.isFinite(b) && Number.isFinite(c) && Number.isFinite(d))) continue;
+    if (a === c && b === d) continue;
+    if (curveLines.length / 4 >= MAX_SEGMENTS) { truncated = true; break; }
+    curveLines.push(a, b, c, d);
+  }
+  return curveLines.length ? { lines, points, curveLines, truncated } : { lines, points, truncated };
 }
 
 /** A uniform grid. Queries touch only the cells around the pointer, so a sheet
  * with hundreds of thousands of segments still snaps instantly. */
 export function buildLineIndex(linework: Linework): LineIndex {
   const { lines, points } = linework;
+  const curveLines = linework.curveLines ?? [];
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   const grow = (x: number, y: number) => {
     if (x < minX) minX = x; if (y < minY) minY = y;
     if (x > maxX) maxX = x; if (y > maxY) maxY = y;
   };
   for (let i = 0; i + 3 < lines.length; i += 4) { grow(lines[i], lines[i + 1]); grow(lines[i + 2], lines[i + 3]); }
+  for (let i = 0; i + 3 < curveLines.length; i += 4) { grow(curveLines[i], curveLines[i + 1]); grow(curveLines[i + 2], curveLines[i + 3]); }
   for (let i = 0; i + 1 < points.length; i += 2) grow(points[i], points[i + 1]);
   if (!Number.isFinite(minX)) {
-    return { linework, cell: 1, minX: 0, minY: 0, cols: 1, rows: 1, cells: new Map(), pointCells: new Map(), incomplete: false };
+    return { linework, cell: 1, minX: 0, minY: 0, cols: 1, rows: 1, cells: new Map(), curveCells: new Map(), pointCells: new Map(), incomplete: false };
   }
-  const count = Math.floor(lines.length / 4) + Math.floor(points.length / 2);
+  const count = Math.floor(lines.length / 4) + Math.floor(curveLines.length / 4) + Math.floor(points.length / 2);
   const span = Math.max(maxX - minX, maxY - minY, 1e-6);
   // About 4 entries per cell on average, never more than 2048 cells a side.
   const side = Math.min(2048, Math.max(1, Math.ceil(Math.sqrt(count / 4))));
@@ -114,6 +129,7 @@ export function buildLineIndex(linework: Linework): LineIndex {
   const cols = Math.max(1, Math.ceil((maxX - minX) / cell) + 1);
   const rows = Math.max(1, Math.ceil((maxY - minY) / cell) + 1);
   const cells = new Map<number, number[]>();
+  const curveCells = new Map<number, number[]>();
   const pointCells = new Map<number, number[]>();
   let entries = 0;
   let incomplete = false;
@@ -124,28 +140,32 @@ export function buildLineIndex(linework: Linework): LineIndex {
     if (list) list.push(id); else map.set(key, [id]);
     entries += 1;
   };
-  for (let i = 0, id = 0; i + 3 < lines.length; i += 4, id += 1) {
-    const c0 = col(Math.min(lines[i], lines[i + 2])), c1 = col(Math.max(lines[i], lines[i + 2]));
-    const r0 = row(Math.min(lines[i + 1], lines[i + 3])), r1 = row(Math.max(lines[i + 1], lines[i + 3]));
-    if (entries > MAX_CELL_ENTRIES) { incomplete = true; break; }
-    const ax = lines[i], ay = lines[i + 1], bx = lines[i + 2], by = lines[i + 3];
-    if (c0 === c1 || r0 === r1 || (c1 - c0 + 1) * (r1 - r0 + 1) <= 256) {
-      for (let r = r0; r <= r1; r += 1) for (let c = c0; c <= c1; c += 1) add(cells, r * cols + c, id);
-    } else {
-      // A long diagonal: cover exactly the cells it crosses, one column at a time, so
-      // no cell it clips at a corner is missed.
-      const left = Math.min(ax, bx), right = Math.max(ax, bx);
-      const slope = (by - ay) / (bx - ax);
-      for (let c = c0; c <= c1; c += 1) {
-        const x0 = Math.max(left, minX + c * cell), x1 = Math.min(right, minX + (c + 1) * cell);
-        const y0 = ay + (x0 - ax) * slope, y1 = ay + (x1 - ax) * slope;
-        const rLo = row(Math.min(y0, y1)), rHi = row(Math.max(y0, y1));
-        for (let r = rLo; r <= rHi; r += 1) add(cells, r * cols + c, id);
+  const rasterizeSegments = (segArr: ArrayLike<number>, targetMap: Map<number, number[]>) => {
+    for (let i = 0, id = 0; i + 3 < segArr.length; i += 4, id += 1) {
+      const c0 = col(Math.min(segArr[i], segArr[i + 2])), c1 = col(Math.max(segArr[i], segArr[i + 2]));
+      const r0 = row(Math.min(segArr[i + 1], segArr[i + 3])), r1 = row(Math.max(segArr[i + 1], segArr[i + 3]));
+      if (entries > MAX_CELL_ENTRIES) { incomplete = true; break; }
+      const ax = segArr[i], ay = segArr[i + 1], bx = segArr[i + 2], by = segArr[i + 3];
+      if (c0 === c1 || r0 === r1 || (c1 - c0 + 1) * (r1 - r0 + 1) <= 256) {
+        for (let r = r0; r <= r1; r += 1) for (let c = c0; c <= c1; c += 1) add(targetMap, r * cols + c, id);
+      } else {
+        // A long diagonal: cover exactly the cells it crosses, one column at a time, so
+        // no cell it clips at a corner is missed.
+        const left = Math.min(ax, bx), right = Math.max(ax, bx);
+        const slope = (by - ay) / (bx - ax);
+        for (let c = c0; c <= c1; c += 1) {
+          const x0 = Math.max(left, minX + c * cell), x1 = Math.min(right, minX + (c + 1) * cell);
+          const y0 = ay + (x0 - ax) * slope, y1 = ay + (x1 - ax) * slope;
+          const rLo = row(Math.min(y0, y1)), rHi = row(Math.max(y0, y1));
+          for (let r = rLo; r <= rHi; r += 1) add(targetMap, r * cols + c, id);
+        }
       }
     }
-  }
+  };
+  rasterizeSegments(lines, cells);
+  rasterizeSegments(curveLines, curveCells);
   for (let i = 0, id = 0; i + 1 < points.length; i += 2, id += 1) add(pointCells, row(points[i + 1]) * cols + col(points[i]), id);
-  return { linework, cell, minX, minY, cols, rows, cells, pointCells, incomplete };
+  return { linework, cell, minX, minY, cols, rows, cells, curveCells, pointCells, incomplete };
 }
 
 function cellRange(index: LineIndex, p: Point, radius: number) {
@@ -158,19 +178,25 @@ function cellRange(index: LineIndex, p: Point, radius: number) {
 
 type Segment = { id: number; ax: number; ay: number; bx: number; by: number };
 
-function segmentsNear(index: LineIndex, p: Point, radius: number): Segment[] {
+function segmentsNearInMap(
+  index: LineIndex,
+  cellMap: Map<number, number[]>,
+  segArr: ArrayLike<number>,
+  p: Point,
+  radius: number,
+): Segment[] {
+  if (!segArr.length || !cellMap.size) return [];
   const { c0, c1, r0, r1 } = cellRange(index, p, radius);
   const seen = new Set<number>();
   const found: Array<Segment & { d: number }> = [];
-  const l = index.linework.lines;
   for (let r = r0; r <= r1; r += 1) {
     for (let c = c0; c <= c1; c += 1) {
-      const ids = index.cells.get(r * index.cols + c);
+      const ids = cellMap.get(r * index.cols + c);
       if (!ids) continue;
       for (const id of ids) {
         if (seen.has(id)) continue;
         seen.add(id);
-        const ax = l[id * 4], ay = l[id * 4 + 1], bx = l[id * 4 + 2], by = l[id * 4 + 3];
+        const ax = segArr[id * 4], ay = segArr[id * 4 + 1], bx = segArr[id * 4 + 2], by = segArr[id * 4 + 3];
         const d = distanceToSegment(p, ax, ay, bx, by);
         if (d <= radius) found.push({ id, ax, ay, bx, by, d });
       }
@@ -178,6 +204,16 @@ function segmentsNear(index: LineIndex, p: Point, radius: number): Segment[] {
   }
   found.sort((a, b) => a.d - b.d);
   return found.slice(0, MAX_FOUND_SEGMENTS);
+}
+
+function segmentsNear(index: LineIndex, p: Point, radius: number): Segment[] {
+  return segmentsNearInMap(index, index.cells, index.linework.lines, p, radius);
+}
+
+function curveSegmentsNear(index: LineIndex, p: Point, radius: number): Segment[] {
+  const curveLines = index.linework.curveLines;
+  if (!curveLines?.length) return [];
+  return segmentsNearInMap(index, index.curveCells, curveLines, p, radius);
 }
 
 export function distanceToSegment(p: Point, ax: number, ay: number, bx: number, by: number): number {
@@ -238,17 +274,18 @@ export function snapToLinework(index: LineIndex, p: Point, options: SnapOptions)
   const allowed = (kind: SnapKind) => !options.kinds || options.kinds.has(kind);
   let best: LineworkSnap | null = null;
   let bestScore = Infinity;
-  const offer = (point: Point, kind: SnapKind) => {
+  const offer = (point: Point, kind: SnapKind, fullNearestReach = false) => {
     if (!allowed(kind)) return;
     const distance = Math.hypot(point.x - p.x, point.y - p.y);
     if (distance > radius) return;
-    // Sliding onto a line only when clearly on it; real points keep the full reach.
-    if (kind === "nearest" && distance > radius * NEAREST_REACH) return;
+    // Sliding onto a straight line only when clearly on it; real points and curved circle/arc edges keep full reach (#223).
+    if (kind === "nearest" && !fullNearestReach && distance > radius * NEAREST_REACH) return;
     const score = distance + KIND_BIAS[kind] * radius;
     if (score < bestScore) { bestScore = score; best = { point: { x: point.x, y: point.y }, kind, distance }; }
   };
 
   const segments = segmentsNear(index, p, radius);
+  const curveSegments = curveSegmentsNear(index, p, radius);
   for (const s of segments) {
     offer({ x: s.ax, y: s.ay }, "endpoint");
     offer({ x: s.bx, y: s.by }, "endpoint");
@@ -283,15 +320,23 @@ export function snapToLinework(index: LineIndex, p: Point, options: SnapOptions)
     }
   }
   if (options.ray && allowed("intersection")) {
-    // Hold the angle and stop exactly where the ray meets a line.
+    // Hold the angle and stop exactly where the ray meets a line or curve edge.
     const origin = options.from;
-    if (origin) for (const s of segments) {
-      const hit = rayHit(origin, options.ray.ux, options.ray.uy, s);
-      if (hit) offer(hit, "intersection");
+    if (origin) {
+      for (const s of segments) {
+        const hit = rayHit(origin, options.ray.ux, options.ray.uy, s);
+        if (hit) offer(hit, "intersection");
+      }
+      for (const s of curveSegments) {
+        const hit = rayHit(origin, options.ray.ux, options.ray.uy, s);
+        if (hit) offer(hit, "intersection");
+      }
     }
   }
   if (allowed("nearest")) {
     for (const s of segments) offer(closestOnSegment(p, s.ax, s.ay, s.bx, s.by), "nearest");
+    // #223: Snap smoothly onto drawn circle and arc edges without exposing chord vertices as endpoints.
+    for (const s of curveSegments) offer(closestOnSegment(p, s.ax, s.ay, s.bx, s.by), "nearest", true);
   }
   return best;
 }

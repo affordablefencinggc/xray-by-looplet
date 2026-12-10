@@ -2,7 +2,8 @@ import type { Pane } from "./store";
 import { INDUSTRY_WORKSHEETS } from "./industries/industryChoice.ts";
 import type { IndustryDraftId } from "./industries/draftStorage.ts";
 
-export type CommandAction = { type: "pane"; pane: Pane } | { type: "worksheet"; industry: IndustryDraftId } | { type: "openPlan" } | { type: "settings" } | { type: "shortcuts" };
+export type ExportPaletteTarget = "dxf" | "ifc" | "takeoff-csv" | "takeoff-xlsx" | "quote-pdf" | "drawing-pdf" | "bcf";
+export type CommandAction = { type: "pane"; pane: Pane } | { type: "worksheet"; industry: IndustryDraftId } | { type: "export"; target: ExportPaletteTarget } | { type: "openPlan" } | { type: "settings" } | { type: "shortcuts" };
 /** Actions that go to something in the open project; CommandPalette carries them out itself. */
 export type ContentAction = { type: "document"; documentId: string } | { type: "sheet"; documentId: string; sheet: number } | { type: "run"; runId: string; sheet: number }
   | { type: "takeoffItem"; itemId: string; name: string };
@@ -24,6 +25,13 @@ export const PALETTE_COMMANDS: readonly PaletteCommand[] = [
   ...INDUSTRY_WORKSHEETS.map((worksheet): PaletteCommand => ({ id: `worksheet-${worksheet.id}`, label: `Estimate: ${worksheet.label} worksheet`, group: "Go to", keywords: `industry worksheet ${worksheet.keywords}`, action: { type: "worksheet", industry: worksheet.id } })),
   { id: "pane-review", label: "Checks: Review issues", group: "Go to", keywords: "checks issues review readiness", action: { type: "pane", pane: "review" } },
   { id: "pane-proof", label: "Checks: Evidence & exports", group: "Go to", keywords: "evidence export proof csv pdf", action: { type: "pane", pane: "proof" } },
+  { id: "export-dxf", label: "Export DXF (Design)", group: "Export", keywords: "export dxf cad drawing design download", action: { type: "export", target: "dxf" } },
+  { id: "export-ifc", label: "Export IFC (Design)", group: "Export", keywords: "export ifc bim 3d model design download", action: { type: "export", target: "ifc" } },
+  { id: "export-takeoff-csv", label: "Export Takeoff CSV", group: "Export", keywords: "export csv takeoff quantities measure summary spreadsheet download", action: { type: "export", target: "takeoff-csv" } },
+  { id: "export-takeoff-xlsx", label: "Export Takeoff XLSX", group: "Export", keywords: "export xlsx excel takeoff quantities measure spreadsheet download", action: { type: "export", target: "takeoff-xlsx" } },
+  { id: "export-quote-pdf", label: "Export Draft Quote PDF", group: "Export", keywords: "export quote pdf estimate draft download", action: { type: "export", target: "quote-pdf" } },
+  { id: "export-drawing-pdf", label: "Export Drawing Sheet PDF", group: "Export", keywords: "export drawing sheet pdf vector design download", action: { type: "export", target: "drawing-pdf" } },
+  { id: "export-bcf", label: "Export BCF issues", group: "Export", keywords: "export bcf issues coordination design download", action: { type: "export", target: "bcf" } },
   { id: "open-plan", label: "Open a drawing", group: "Do", keywords: "import upload plan pdf dxf svg", action: { type: "openPlan" } },
   { id: "settings", label: "Open Settings", group: "Do", keywords: "preferences account assistant theme skin appearance cream charcoal colour colours", action: { type: "settings" } },
   { id: "shortcuts", label: "Show keyboard shortcuts", group: "Help", keywords: "keys help hotkeys keyboard", action: { type: "shortcuts" } },

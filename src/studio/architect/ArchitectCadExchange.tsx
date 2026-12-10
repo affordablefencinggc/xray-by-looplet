@@ -82,6 +82,15 @@ export async function exportArchitectCadInScope<T>(
   }
 }
 
+/** #217: Use the real project name for CAD export file names when the design still carries a generic placeholder name. */
+function cadExportStem(project: Pick<ArchitectProject, "name">): string {
+  const isGeneric = (v: string | undefined | null) =>
+    !v || !v.trim() || /^(untitled project|new project|new architectural design|architectural design)$/i.test(v.trim());
+  const jobName = useStudio.getState().job.name;
+  const raw = !isGeneric(project.name) ? project.name : !isGeneric(jobName) ? jobName : project.name || "architect-design";
+  return raw.trim().replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "architect-design";
+}
+
 function download(data: BlobPart, name: string, type: string) {
   const url = URL.createObjectURL(new Blob([data], { type }));
   const a = document.createElement("a");
@@ -325,12 +334,12 @@ export function ArchitectCadExchange({
                 return exportDxf(project);
               },
               (dxf) => {
-                const dxfFileName = `${(project.name || "architect-design").trim().replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "architect-design"}.dxf`;
+                const dxfFileName = `${cadExportStem(project)}.dxf`;
                 download(dxf, dxfFileName, "application/dxf");
                 logExport("architect-dxf", project.id, dxfFileName, project.revision, dxf);
               },
               () => {
-                const dxfFileName = `${(project.name || "architect-design").trim().replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "architect-design"}.dxf`;
+                const dxfFileName = `${cadExportStem(project)}.dxf`;
                 writeNotice(scope, afterExport(dxfFileName, lossSummary(dxfReport(project))));
               },
               (error) => reportError(scope, error),
@@ -362,8 +371,9 @@ export function ArchitectCadExchange({
                 return result;
               },
               (result) => {
-                download(result.bytes, "architect-design.dwg", "application/acad");
-                logExport("architect-dwg", project.id, "architect-design.dwg", project.revision, result.bytes as BlobPart);
+                const dwgFileName = `${cadExportStem(project)}.dwg`;
+                download(result.bytes, dwgFileName, "application/acad");
+                logExport("architect-dwg", project.id, dwgFileName, project.revision, result.bytes as BlobPart);
               },
               () =>
                 writeNotice(
@@ -461,7 +471,7 @@ export function ArchitectCadExchange({
             assertOperationCurrent(scope, signal);
             const ifc = exportIfc(project);
             if (!operationIsCurrent(scope)) return;
-            const ifcFileName = `${(project.name || "architect-design").trim().replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "architect-design"}.ifc`;
+            const ifcFileName = `${cadExportStem(project)}.ifc`;
             download(ifc, ifcFileName, "application/x-step");
             logExport("architect-ifc", project.id, ifcFileName, project.revision, ifc);
             writeNotice(scope, afterExport(ifcFileName, lossSummary(ifcReport(project))));

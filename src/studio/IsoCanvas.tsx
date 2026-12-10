@@ -1308,6 +1308,7 @@ export function PlanCanvas({
       <canvas
         ref={ref}
         data-highlighted-entity={selectedAreaId ?? selectedRunId ?? undefined}
+        data-canvas-shortcut-scope="true"
         aria-label={calibrationCaptureActive ? "Select calibration points on plan" : "Plan drawing canvas"}
         tabIndex={0}
         aria-describedby={keyboardHelpId}
@@ -1344,6 +1345,7 @@ export function PlanCanvas({
         onPointerDown={(e) => {
           const canvas = ref.current;
           if (!canvas) return;
+          if (document.activeElement !== canvas) canvas.focus({ preventScroll: true });
           if(sourceMode === "overlay" && !sourceBounds)return;
           const rect = canvas.getBoundingClientRect();
           if (placingScope && e.button === 0) {

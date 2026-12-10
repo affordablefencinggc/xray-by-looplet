@@ -53,7 +53,7 @@ import { logExport } from "./exportLogBrowser";
 import { CommandPalette } from "./CommandPalette";
 import { landingPane, loadRolePreset } from "./rolePreset";
 import { isPaletteShortcut } from "./paletteCommands";
-import { handleStudioKeyDown, shouldIgnoreShortcuts } from "./shortcuts";
+import { handleStudioKeyDown, isPlanCanvasFocused, isSingleCharShortcutEvent, shouldIgnoreShortcuts } from "./shortcuts";
 import { WorkspaceDiagnostics } from "./WorkspaceDiagnostics.tsx";
 import { ProjectPlanSwitcher } from "./ProjectPlanSwitcher";
 import { ProjectLibrary } from "./ProjectLibrary";
@@ -464,9 +464,14 @@ function StudioContent() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (s.persistenceRecoveryBlocked) return;
+      const openDialog = Boolean(document.querySelector('dialog[open], [role="dialog"], [aria-modal="true"]'));
       // Ctrl+K (Cmd+K) opens the command list from anywhere, including while typing; it is not a drawing shortcut.
-      if (isPaletteShortcut(e) && !document.pointerLockElement && !document.querySelector("dialog[open]")) { e.preventDefault(); setPaletteOpen(true); return; }
-      if (document.pointerLockElement || document.querySelector("dialog[open]") || shouldIgnoreShortcuts(document.activeElement)) {
+      if (isPaletteShortcut(e) && !document.pointerLockElement && !openDialog) { e.preventDefault(); setPaletteOpen(true); return; }
+      if (document.pointerLockElement || openDialog || shouldIgnoreShortcuts(document.activeElement)) {
+        return;
+      }
+      // #220: Never fire single-letter or digit shortcuts when typing outside the plan canvas (for example on the page body or a panel).
+      if (isSingleCharShortcutEvent(e) && !isPlanCanvasFocused(document.activeElement)) {
         return;
       }
       handleStudioKeyDown(
@@ -1054,7 +1059,24 @@ function StudioContent() {
         </div>
       </header>
       </AdjustableTopRow>
-      {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} onRun={(action) => { if (action.type === "pane") s.setPane(action.pane); else if (action.type === "worksheet") { requestWorksheet(action.industry, window.localStorage, window); s.setPane("cost"); } else if (action.type === "openPlan") void openPlan(); else if (action.type === "settings") setSettingsOpen(true); }} />}
+      {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} onRun={(action) => {
+        if (action.type === "pane") s.setPane(action.pane);
+        else if (action.type === "worksheet") { requestWorksheet(action.industry, window.localStorage, window); s.setPane("cost"); }
+        else if (action.type === "export") {
+          // #218: Route export commands directly to the screen and section that owns that export.
+          if (action.target === "dxf" || action.target === "ifc" || action.target === "drawing-pdf" || action.target === "bcf") {
+            s.setPane("sketch");
+            window.dispatchEvent(new CustomEvent("xray:open-architect-workspace"));
+            setTimeout(() => window.dispatchEvent(new CustomEvent("xray-focus-export", { detail: { target: action.target } })), 80);
+          } else if (action.target === "takeoff-csv" || action.target === "takeoff-xlsx") {
+            s.setPane("measure");
+          } else if (action.target === "quote-pdf") {
+            s.setPane("cost");
+          }
+        }
+        else if (action.type === "openPlan") void openPlan();
+        else if (action.type === "settings") setSettingsOpen(true);
+      }} />}
       {projectMenuOpen && <WorkspaceDialog title="Project" onClose={() => { setProjectMenuOpen(false); setRenameOnOpen(false); }}>
         <div className="project-menu-content">
           <div className="flex flex-wrap items-center gap-2">

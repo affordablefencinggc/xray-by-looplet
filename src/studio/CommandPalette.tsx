@@ -86,15 +86,20 @@ export function CommandPalette({ onClose, onRun }: { onClose: () => void; onRun:
             else if (e.key === "Enter" && results[active]) { e.preventDefault(); run(results[active]); }
           }}
         />
-        <ul id="command-palette-list" role="listbox" aria-label="Commands">
-          {results.map((c, i) => (
-            <li key={c.id} id={"command-" + c.id} role="option" aria-selected={i === active} data-active={i === active ? "true" : undefined}
-              onMouseMove={() => { if (active !== i) setActive(i); }} onClick={() => run(c)}>
-              <span>{c.label}</span><small>{c.group}</small>
-            </li>
-          ))}
-        </ul>
-        {!results.length && <p role="status">Nothing matches "{query}". Try a tab name such as Takeoff, Estimate or Checks, or the name of a sheet, run or takeoff item.</p>}
+        {results.length > 0 ? (
+          <ul id="command-palette-list" role="listbox" aria-label="Commands">
+            {results.map((c, i) => (
+              <li key={c.id} id={"command-" + c.id} role="option" aria-selected={i === active} data-active={i === active ? "true" : undefined}
+                onMouseMove={() => { if (active !== i) setActive(i); }} onClick={() => run(c)}>
+                <span>{c.label}</span><small>{c.group}</small>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p role="status" className="command-palette-empty" data-testid="command-palette-empty">
+            No matches for "{query}". Try a screen name (Takeoff, Design, Estimate, Checks), an export (DXF, IFC, CSV, quote PDF), or a sheet, run or takeoff item.
+          </p>
+        )}
         <p className="command-palette-hint">Enter runs the highlighted command. Esc closes. Ctrl+K opens this from any screen.</p>
       </div>
     </WorkspaceDialog>

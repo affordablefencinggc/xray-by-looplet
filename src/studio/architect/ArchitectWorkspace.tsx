@@ -432,22 +432,36 @@ export function ArchitectWorkspace() {
     setPanel("draw");
     setViewBox([-1500, -1500, 12000, 9000]);
     const s = loadBrowserArchitect(jobId);
+    // #217: Default the architectural design name to the active project name whenever the design still holds a generic placeholder name.
+    const isGenericName = (v: string | undefined | null) =>
+      !v || !v.trim() || /^(untitled project|new project|new architectural design|architectural design)$/i.test(v.trim());
+    let loadedSession = s;
+    const activeJobName = useStudio.getState().job.name?.trim() ?? "";
+    if (!s.blocked && isGenericName(s.value.name) && activeJobName && !isGenericName(activeJobName)) {
+      try {
+        const renamed = revise(s.value, { ...s.value, name: activeJobName }, { ignoreLocks: true });
+        const saved = saveArchitect(s, renamed, localStorage, false, { prevalidated: true });
+        if (!saved.error) loadedSession = saved;
+      } catch {
+        // Keep the loaded design unchanged if auto-naming cannot be persisted.
+      }
+    }
     // Delayed callbacks must see the new session identity even before the
     // following state update has rendered.
-    sessionRef.current = s;
-    setSession(s);
-    const orderedLevels = sortLevelsByElevation(s.value.levels);
+    sessionRef.current = loadedSession;
+    setSession(loadedSession);
+    const orderedLevels = sortLevelsByElevation(loadedSession.value.levels);
     const primaryLevel = orderedLevels.reduce(
       (best, lvl) => {
-        const wc = s.value.walls.filter((w) => w.levelId === lvl.id).length;
+        const wc = loadedSession.value.walls.filter((w) => w.levelId === lvl.id).length;
         return wc > best.wc ? { id: lvl.id, wc } : best;
       },
       { id: orderedLevels[0]!.id, wc: 0 },
     );
     setLevelId(primaryLevel.id);
-    if (s.value.walls.length > 0) setFitToken((n) => n + 1);
-    setWallPresetId(loadProjectWallPresetId(window.localStorage, jobId, s.value));
-    const lastCol = (s.value.columns ?? []).at(-1);
+    if (loadedSession.value.walls.length > 0) setFitToken((n) => n + 1);
+    setWallPresetId(loadProjectWallPresetId(window.localStorage, jobId, loadedSession.value));
+    const lastCol = (loadedSession.value.columns ?? []).at(-1);
     const colFallback: {
       shape: "square" | "round" | "steel-shs" | "steel-uc";
       widthMm: number;
@@ -478,9 +492,64 @@ export function ArchitectWorkspace() {
       setColumnDefaults(colFallback);
     }
     setReady(true);
-    const restoredHistory = loadArchitectHistory(s.value, window.localStorage);
+    const restoredHistory = loadArchitectHistory(loadedSession.value, window.localStorage);
     undo.current = restoredHistory.undo;
     redo.current = restoredHistory.redo;
+  }, [jobId]);
+  // #217: Stay in sync when the user renames the project from the Project menu while Design is open.
+  useEffect(() => {
+    const onNameSynced = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ projectId?: string; name?: string; session?: ArchitectSession }>).detail;
+      if (!detail || detail.projectId !== jobId) return;
+      if (detail.session && detail.session.value.id === jobId) {
+        sessionRef.current = detail.session;
+        setSession(detail.session);
+        setLevelId((cur) =>
+          detail.session!.value.levels.some((l) => l.id === cur)
+            ? cur
+            : detail.session!.value.levels[0]!.id,
+        );
+      } else if (detail.name && sessionRef.current.value.id === jobId && !sessionRef.current.blocked) {
+        try {
+          const renamed = revise(
+            sessionRef.current.value,
+            { ...sessionRef.current.value, name: detail.name },
+            { ignoreLocks: true },
+          );
+          const saved = saveArchitect(sessionRef.current, renamed, localStorage, false, { prevalidated: true });
+          if (!saved.error) {
+            sessionRef.current = saved;
+            setSession(saved);
+          }
+        } catch {
+          const reloaded = loadBrowserArchitect(jobId);
+          sessionRef.current = reloaded;
+          setSession(reloaded);
+          setLevelId((cur) =>
+            reloaded.value.levels.some((l) => l.id === cur)
+              ? cur
+              : reloaded.value.levels[0]!.id,
+          );
+        }
+      }
+    };
+    const onFocusExport = (ev: Event) => {
+      const target = (ev as CustomEvent<{ target?: string }>).detail?.target;
+      if (target === "drawing-pdf") setPanel("sheets");
+      else if (target === "bcf") setPanel("bcf");
+      else if (target === "dxf" || target === "ifc") {
+        setPanel("draw");
+        requestAnimationFrame(() => {
+          document.querySelector(".arch-exchange")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        });
+      }
+    };
+    window.addEventListener("xray-architect-name-synced", onNameSynced);
+    window.addEventListener("xray-focus-export", onFocusExport);
+    return () => {
+      window.removeEventListener("xray-architect-name-synced", onNameSynced);
+      window.removeEventListener("xray-focus-export", onFocusExport);
+    };
   }, [jobId]);
   useEffect(() => {
     const listener = (e: StorageEvent) => {
@@ -1482,7 +1551,7 @@ export function ArchitectWorkspace() {
         } else if (e.key === "Enter" && tool === "note" && anchor) finishNote(null);
         else if (e.key === "Enter" && (tool === "slab" || tool === "roof")) completeBoundary();
         else if (e.key === "Enter" && (tool === "polyline" || tool === "spline")) completeCurve(false);
-        else if (e.key.toLowerCase() === "w") {
+        else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "w" && Boolean(target.closest?.('[data-canvas-shortcut-scope="true"], svg.architect-plan'))) {
           setView("plan");
           setTool("wall");
         }
@@ -2290,6 +2359,7 @@ export function ArchitectWorkspace() {
                 <svg
                   ref={svg}
                   className="architect-plan"
+                  data-canvas-shortcut-scope="true"
                   role="img"
                   aria-label="Editable architectural plan"
                   tabIndex={0}
@@ -2681,6 +2751,7 @@ export function ArchitectWorkspace() {
               onSelect={setSelected}
               onDelete={() => { void deleteSelected(); }}
               problem={error || session.error}
+              onProblem={setError}
               selection={selection}
               onSelection={setSelection}
               deleteRequest={deleteRequest}

@@ -125,6 +125,7 @@ export function lineworkFromOperatorList(
   optionalContent: OptionalContentVisibility | null = null,
 ): Linework {
   const lines: number[] = [];
+  const curveLines: number[] = [];
   const points: number[] = [];
   let truncated = false;
   let ctm: Matrix = IDENTITY;
@@ -209,6 +210,27 @@ export function lineworkFromOperatorList(
           // Only the true ends of a curve, and a joint where the direction really changes.
           if (!tangent || turnDeg(tangent[0], tangent[1], fx - cx, fy - cy) > TANGENT_BREAK_DEG) points.push(...map(cx, cy));
           tangent = [ex - lx, ey - ly];
+          // #223: Flatten Bezier curves into dedicated curve-edge chords so circle/arc tools snap cleanly
+          // to drawn circle and arc circumferences without adding false endpoint snaps along the curve.
+          const CHORDS = 24;
+          let [px, py] = map(cx, cy);
+          for (let step = 1; step <= CHORDS; step += 1) {
+            const t = step / CHORDS;
+            const u = 1 - t;
+            let qx: number, qy: number;
+            if (cubic) {
+              qx = u * u * u * cx + 3 * u * u * t * fx + 3 * u * t * t * lx + t * t * t * ex;
+              qy = u * u * u * cy + 3 * u * u * t * fy + 3 * u * t * t * ly + t * t * t * ey;
+            } else {
+              qx = u * u * cx + 2 * u * t * fx + t * t * ex;
+              qy = u * u * cy + 2 * u * t * fy + t * t * ey;
+            }
+            const [nx, ny] = map(qx, qy);
+            if (curveLines.length / 4 < 2_000_000) curveLines.push(px, py, nx, ny);
+            else truncated = true;
+            px = nx;
+            py = ny;
+          }
         }
         cx = ex; cy = ey; k += cubic ? 7 : 5;
       } else if (code === draw.closePath) {
@@ -225,7 +247,7 @@ export function lineworkFromOperatorList(
     if (lines.length / 4 > 2_000_000) { truncated = true; break; }
   }
   // Dashes are usually separate paths, so join across the page in drawing order.
-  return sanitizeLinework({ lines: joinCollinear(lines), points, truncated });
+  return sanitizeLinework({ lines: joinCollinear(lines), points, curveLines, truncated });
 }
 
 /** The pdf.js namespace members this module needs (kept loose so tests can

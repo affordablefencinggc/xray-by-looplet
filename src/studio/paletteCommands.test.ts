@@ -241,3 +241,16 @@ test("WorkspaceDialog captures the opener once, opens once, and returns focus on
   assert.ok(!/const old = document\.activeElement/.test(source), "no per-run capture of the active element");
   assert.ok(!/ref\.current\?\.close\(\)/.test(source), "no close() on a ref that React has already cleared");
 });
+
+test("#218: searching 'export' in the command palette finds DXF, IFC, Takeoff CSV/XLSX, Draft Quote PDF, Drawing PDF and BCF, and empty search shows 'No matches'", () => {
+  const exportHits = filterCommands("export").map((c) => c.id);
+  for (const id of ["export-dxf", "export-ifc", "export-takeoff-csv", "export-takeoff-xlsx", "export-quote-pdf", "export-drawing-pdf", "export-bcf", "pane-proof"]) {
+    assert.ok(exportHits.includes(id), `expected 'export' to find ${id}, got: ${exportHits.join(", ")}`);
+  }
+  assert.ok(filterCommands("dxf").some((c) => c.id === "export-dxf"));
+  assert.ok(filterCommands("ifc").some((c) => c.id === "export-ifc"));
+  assert.ok(filterCommands("quote pdf").some((c) => c.id === "export-quote-pdf"));
+  const paletteSrc = read("./CommandPalette.tsx");
+  assert.match(paletteSrc, /data-testid="command-palette-empty"/);
+  assert.match(paletteSrc, /No matches for/);
+});

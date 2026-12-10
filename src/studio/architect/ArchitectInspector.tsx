@@ -147,12 +147,18 @@ export function NumberField({
 }: {
   label: string;
   value: number;
-  onCommit: (n: number) => void;
+  onCommit: (n: number) => boolean | void;
   step?: number;
 }) {
   const { scope, text, setDraft, isHandlerCurrent } = useInspectorDraft(String(value));
   const fieldId = useId(), problem = useContext(InspectorProblemContext);
   const refusal = problem?.message && problem.owner === fieldId ? problem.message : null;
+  // #221: Whenever an edit is rejected, restore the last valid value into the input box so the stale rejected number does not stay behind.
+  useEffect(() => {
+    if (refusal) {
+      setDraft({ scope, text: String(value) });
+    }
+  }, [refusal, value, scope, setDraft]);
   return (
     <>
     <label className="arch-field">
@@ -171,8 +177,13 @@ export function NumberField({
           if (!isHandlerCurrent()) return;
           const entered = e.currentTarget.value;
           const n = Number(entered);
-          if (entered.trim() && Number.isFinite(n) && n !== value) { problem?.claim(fieldId); onCommit(n); }
-          else setDraft({ scope, text: String(value) });
+          if (entered.trim() && Number.isFinite(n) && n !== value) {
+            problem?.claim(fieldId);
+            const ok = onCommit(n);
+            if (ok === false) setDraft({ scope, text: String(value) });
+          } else {
+            setDraft({ scope, text: String(value) });
+          }
         }}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
@@ -182,7 +193,7 @@ export function NumberField({
         }}
       />
     </label>
-    {refusal ? <p id={fieldId + "-problem"} className="arch-field-problem">{refusal} What you typed is still in the box.</p> : null}
+    {refusal ? <p id={fieldId + "-problem"} className="arch-field-problem">{refusal} Restored {value}.</p> : null}
     </>
   );
 }
@@ -238,6 +249,7 @@ export function ArchitectInspector({
   onSelect,
   onDelete,
   problem = null,
+  onProblem,
   selection,
   onSelection,
   deleteRequest = 0,
@@ -251,6 +263,8 @@ export function ArchitectInspector({
   onDelete: () => void;
   /** The workspace's current refusal of an edit, in words, or null. Shown under the number field the person was editing. */
   problem?: string | null;
+  /** Report a client-side field refusal (such as negative wall length, #222) without mutating the design. */
+  onProblem?: (message: string) => void;
   /** C-07: every selected object when there are several; `selected` is the one object when there is exactly one. */
   selection?: readonly string[];
   onSelection?: (ids: string[]) => void;
@@ -289,7 +303,7 @@ export function ArchitectInspector({
       list.find((e) => e.id === id)!,
       patch,
     );
-    onChange(next);
+    return onChange(next);
   };
   const entity = w ?? o ?? slab ?? roof ?? skylight ?? stair ?? column ?? beam ?? balustrade ?? line ?? circle ?? grid ?? dimension ?? freeDimension ?? arc ?? block ?? curve?.object;
   const draftScope = createArchitectInspectorDraftScope(
@@ -491,8 +505,12 @@ export function ArchitectInspector({
             value={roundCoordMm(distance(w.a, w.b))}
             step={0.1}
             onCommit={(v) => {
+              if (!Number.isFinite(v) || v <= 0) {
+                onProblem?.("Wall length must be greater than 0 mm. The design was not changed.");
+                return false;
+              }
               const target = add(w.a, mul(unit(w.a, w.b), v));
-              change("walls", w.id, { b: [roundCoordMm(target[0]), roundCoordMm(target[1])] });
+              return change("walls", w.id, { b: [roundCoordMm(target[0]), roundCoordMm(target[1])] });
             }}
           />
           <NumberField

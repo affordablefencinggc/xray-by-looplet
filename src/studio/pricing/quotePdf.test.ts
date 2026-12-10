@@ -421,3 +421,40 @@ test("#126: two exclusive lines without per-line rate use project AU GST 10% in 
   assert.match(text, /GST \(10%\)\s+AUD 1,751\.46/);
   assert.match(text, /Total \(inc GST\)\s+AUD 19,266\.06/);
 });
+
+test("#216: mixed-tax quote PDF shows Amount (ex GST) column where visible line amounts sum exactly to Subtotal (ex GST)", async () => {
+  const bEx1 = "00000000-0000-4000-8000-000000000501";
+  const bEx2 = "00000000-0000-4000-8000-000000000502";
+  const bInc = "00000000-0000-4000-8000-000000000503";
+  const mk = (taxBasis: "exclusive" | "inclusive", taxPercent: number, desc: string, rate: number): PriceImport => ({
+    metadata: { supplier: "Round18 Supplier", currency: "AUD", amountDecimals: 2, taxBasis, taxPercent, effectiveDate: "2026-12-10", sourceReference: "R18" },
+    source: { ...rates.source, sha256: "a".repeat(64) },
+    rows: [{ sourceLine: 2, stockCode: "R18", description: desc, unit: "ea", rate }],
+  });
+  let lib = emptyPriceBookLibrary("job-r18-216");
+  lib = appendPriceBookRevision(lib, mk("exclusive", 10, "Timber framing", 1235), "Frame", null, () => bEx1, now);
+  lib = appendPriceBookRevision(lib, mk("exclusive", 0, "Council permit", 250), "Permit", null, () => bEx2, now);
+  lib = appendPriceBookRevision(lib, mk("inclusive", 10, "Door hardware", 599.97), "Hardware", null, () => bInc, now);
+  lib = addPricedLine(lib, bEx1, 1, 2, "1", makeId, now); // 1,235.00 ex
+  lib = addPricedLine(lib, bEx2, 1, 2, "1", makeId, now); // 250.00 ex (GST-free)
+  lib = addPricedLine(lib, bInc, 1, 2, "1", makeId, now); // 599.97 inc = 545.43 ex + 54.54 GST
+  const draft = buildQuoteDraft(lib, details, null, new Date(now));
+  const text = await quoteText(await quoteDraftPdf(draft));
+  assert.ok(text.includes("Amount (ex GST)"), "column header names Amount (ex GST)");
+  assert.ok(text.includes("AUD 1,235.00"), "ex GST line 1 printed");
+  assert.ok(text.includes("AUD 250.00"), "ex GST line 2 printed");
+  assert.ok(text.includes("AUD 545.43"), "tax-inclusive line prints ex GST amount 545.43 in Amount column so lines sum to 2,030.43");
+  assert.ok(text.includes("Inc GST AUD 599.97 (545.43 ex + 54.54 GST)"), "inclusive note explains the 599.97 -> 545.43 + 54.54 split");
+  assert.match(text, /Subtotal \(ex GST\)\s+AUD 2,030\.43/);
+  assert.match(text, /GST \(10%\)\s+AUD 178\.04/);
+  assert.match(text, /Total \(inc GST\)\s+AUD 2,208\.47/);
+});
+
+test("#219: PriceBookPanel marks required import fields and explains missing requirements beside Review import", () => {
+  const panel = readFileSync(new URL("./PriceBookPanel.tsx", import.meta.url), "utf8");
+  assert.match(panel, /Supplier \*/);
+  assert.match(panel, /Source reference \*/);
+  assert.match(panel, /Effective date \*/);
+  assert.match(panel, /data-testid="review-import-missing"/);
+  assert.match(panel, /Required before review:/);
+});
