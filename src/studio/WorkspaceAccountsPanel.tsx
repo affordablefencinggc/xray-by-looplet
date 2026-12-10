@@ -396,7 +396,7 @@ export function WorkspaceAccountsPanel() {
           </div>
         )}
         {csvPreview && (
-          <pre data-ws-csv-preview="true" style={{ fontSize: "11px", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{csvPreview}</pre>
+          <pre data-ws-csv-preview="true" style={{ fontSize: "12px", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{csvPreview}</pre>
         )}
 
         <div className="settings-actions" style={{ flexWrap: "wrap", gap: "6px" }}>

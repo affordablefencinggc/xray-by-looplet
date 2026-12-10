@@ -219,8 +219,8 @@ export async function generatePlanTrace(
   if (source.kind !== "pdf") throw Error("Automatic 3D plan tracing reads PDF drawings only.");
   if (source.bytes.length > MAX_LIVE_TRACE_SOURCE_BYTES) throw Error(pdfTooBigForTracingText(source.bytes.length));
   if (source.bytes.length === 0) throw Error("The drawing has no bytes to read.");
-  if (page !== null && (!Number.isInteger(page) || page < 1 || page > 100))
-    throw Error("Choose a supported source page (1–100).");
+  if (page !== null && (!Number.isInteger(page) || page < 1 || page > 2000))
+    throw Error("Choose a supported source page (1–2000).");
   const bytes = Uint8Array.from(source.bytes);
   const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (value) =>
     value.toString(16).padStart(2, "0"),
@@ -247,6 +247,12 @@ export async function generatePlanTrace(
   signal?.throwIfAborted();
   if (text.length > 14 * 1024 * 1024)
     throw Error("The automatic model exceeds its safe result size.");
+  const contentType = response.headers.get("content-type") ?? "";
+  if (contentType.includes("text/html") || /^\s*</.test(text)) {
+    throw Error(
+      "Automatic Python plan tracing is unavailable in standalone desktop mode because no local X-Ray web server is running on this page. Use the local X-Ray server or draft directly in Design.",
+    );
+  }
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -269,7 +275,7 @@ export async function generatePlanTrace(
   const scene = parseSourceBuilding(output.scene);
   if (
     scene.source.sha256 !== source.sha256 ||
-    scene.source.pageCount > 100 ||
+    scene.source.pageCount > 2000 ||
     !scene.sourceSheets.some((sheet) => sheet.page === output.selection.page) ||
     (storeyPages !== undefined && storeyPages.length >= 2
       ? output.selection.mode !== "stacked" || JSON.stringify(output.selection.storeyPages) !== JSON.stringify(storeyPages)

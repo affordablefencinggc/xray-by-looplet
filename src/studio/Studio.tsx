@@ -22,7 +22,8 @@ import "./workspacePanels.css";
 import "./surfaceContrast.css";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { summarizeProfessionalCoverage, type ProfessionalCoverageSummary } from "./professionalCoverageSummary";
-import { AlertTriangle, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Download, ExternalLink, FileUp, FolderOpen, HelpCircle, Pencil, Ruler, ScanLine, Search, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Download, ExternalLink, FileUp, FolderOpen, HelpCircle, Menu, Pencil, Ruler, ScanLine, Search, X } from "lucide-react";
+import { useReadOnlyWindow } from "./persistence/readOnlyWindow";
 import { HOUSE } from "./geometry";
 import { IsoCanvas, PlanCanvas } from "./IsoCanvas";
 import { detectHost, importIfcModelFile, importPlanFiles, pickAndImportPlans, PlanImportCancelledError, splitIfcPlanFiles } from "./engine";
@@ -236,6 +237,15 @@ function StudioContent() {
   }, [s.job.id, s.job.name, tabLibraryVersion]);
   const [projectMenuOpen, setProjectMenuOpen] = useState(false);
   const [renameOnOpen, setRenameOnOpen] = useState(false);
+  const [phoneMenuOpen, setPhoneMenuOpen] = useState(false);
+  const readOnlyWindow = useReadOnlyWindow();
+  // Mirror active theme skin onto <html> so portaled panels (Live Assistant, dialogs) share softened dark mode.
+  useEffect(() => {
+    document.documentElement.dataset.skin = s.skin;
+    return () => {
+      delete document.documentElement.dataset.skin;
+    };
+  }, [s.skin]);
   // U-13: the page never scrolls, the main panel does, so page keys with nothing focused go to it.
   useEffect(() => installPageKeyScroll(document, () => document.querySelector(".workspace-central-content")), []);
   useEffect(() => installUniversalFileDrop(), []);
@@ -808,9 +818,9 @@ function StudioContent() {
     <SourcePageRotationContext.Provider value={sourcePageRotationControls}>
     <div className="workbench flex h-dvh flex-col bg-bg text-ink" data-hydration-status={s.hydrationStatus} data-skin={s.skin} data-settings-open={settingsOpen}>
       <AdjustableTopRow id="header" label="Header" minHeight={54}>
-      <header className="studio-header flex flex-wrap items-center gap-2.5 border-b border-line bg-header px-3 py-2">
-        <div className="studio-brand flex min-w-0 items-center gap-2 font-mono text-[11px] tracking-[0.12em]">
-          <LoopletMark spinning={busy} />
+      <header className="studio-header flex flex-wrap items-center gap-2.5 border-b border-line bg-header px-3 py-2" data-phone-menu-open={phoneMenuOpen ? "true" : undefined}>
+        <div className="studio-brand flex min-w-0 items-center gap-2 font-mono text-xs tracking-[0.12em]">
+          <LoopletMark size={42} spinning={busy} />
           <span className="truncate font-semibold">X-RAY BY LOOPLET</span>
         </div>
         <div className="studio-nav-history flex items-center gap-1" role="group" aria-label="Workspace navigation history">
@@ -840,11 +850,22 @@ function StudioContent() {
         </div>
         <button type="button" className="pill project-menu-trigger" aria-haspopup="dialog" aria-expanded={projectMenuOpen} onClick={() => setProjectMenuOpen(true)}>Project <ChevronDown size={13} /></button>
         <div className="project-identity">
-          <button type="button" className="project-name" data-untitled={projectNameLabel(s.job.name).untitled ? "true" : undefined} title="Rename this project" aria-label={`Project name: ${displayProjectName(s.job.name)}. Click to rename.`} onClick={() => { setRenameOnOpen(true); setProjectMenuOpen(true); }}>
+          <button type="button" className="project-name" disabled={readOnlyWindow} data-untitled={projectNameLabel(s.job.name).untitled ? "true" : undefined} title={readOnlyWindow ? "Read-only view — click Switch editing here to rename" : "Rename this project"} aria-label={`Project name: ${displayProjectName(s.job.name)}. Click to rename.`} onClick={() => { if (readOnlyWindow) return; setRenameOnOpen(true); setProjectMenuOpen(true); }}>
             <span>{displayProjectName(s.job.name)}</span><Pencil size={12} aria-hidden="true" />
           </button>
           {(() => { const save = headerSaveState({ hydrated: s.persistenceHydrated, error: Boolean(s.persistenceError), savedRevision: s.lastSavedJobRevision, revision: s.job.revision, moduleFailures: moduleSaveFailures }); return <><small className="save-chip" role="status" data-save-state={save.state} title={save.title} {...saveChipFocusProps(save)}>{save.label}</small><SaveChipDetails save={save} /></>; })()}
         </div>
+        <button
+          type="button"
+          className="pill phone-header-menu-toggle"
+          data-testid="phone-header-menu-toggle"
+          aria-expanded={phoneMenuOpen}
+          aria-label={phoneMenuOpen ? "Close workspace menu" : "Open workspace menu"}
+          onClick={() => setPhoneMenuOpen((open) => !open)}
+        >
+          {phoneMenuOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
+          <span>{phoneMenuOpen ? "Close" : "Menu"}</span>
+        </button>
         {(() => {
           const tabIds = headerTabs.includes(s.job.id) ? headerTabs : [s.job.id, ...headerTabs];
           const resolvedTabs = resolveTabs(tabIds, headerRegistry, { id: s.job.id, name: s.job.name });
@@ -873,9 +894,9 @@ function StudioContent() {
                         type="button"
                         className="project-tab-close"
                         aria-label={`Close project tab ${labelInfo.text}`}
-                        title="Close tab (keeps project saved in library)"
-                        disabled={switchingTab || creatingProject}
-                        onClick={() => void closeProjectHeaderTab(tab.id)}
+                        title={readOnlyWindow ? "Read-only view — click Switch editing here to manage tabs" : "Close tab (keeps project saved in library)"}
+                        disabled={readOnlyWindow || switchingTab || creatingProject}
+                        onClick={() => { if (!readOnlyWindow) void closeProjectHeaderTab(tab.id); }}
                       >
                         <X size={13} aria-hidden="true" />
                       </button>
@@ -887,9 +908,9 @@ function StudioContent() {
                 type="button"
                 className="project-tab-add"
                 aria-label="New project tab"
-                title="Open a new project tab"
-                disabled={creatingProject || switchingTab || projectActivityBusy || s.persistenceRecoveryBlocked}
-                onClick={() => void startNewProject()}
+                title={readOnlyWindow ? "Read-only view — click Switch editing here to create a project" : "Open a new project tab"}
+                disabled={readOnlyWindow || creatingProject || switchingTab || projectActivityBusy || s.persistenceRecoveryBlocked}
+                onClick={() => { if (!readOnlyWindow) void startNewProject(); }}
               >
                 +
               </button>
@@ -1611,10 +1632,10 @@ function SourceSketchPane() {
           Manual layer
         </button>
         <button type="button" className="pill" disabled={!scopedSourceReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)} onClick={() => s.commitPending()}>
-          Commit trace <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">Enter</kbd>
+          Commit trace <kbd className="ml-1 text-xs opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">Enter</kbd>
         </button>
         <button type="button" className="pill" onClick={() => s.clearPending()}>
-          Cancel <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">Esc</kbd>
+          Cancel <kbd className="ml-1 text-xs opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">Esc</kbd>
         </button>
       </div>
       <p className="text-muted">Draw source-linked annotation paths on the original plan, then commit the trace.</p>
@@ -1746,7 +1767,7 @@ function ComponentInventoryPane() {
             <AlertTriangle className="size-4 text-amber-500 shrink-0" />
             <div>
               <p className="font-semibold">{s.inventoryPersistenceError}</p>
-              <p className="text-[11px] text-muted">
+              <p className="text-xs text-muted">
                 {s.inventoryRecoveryBlocked
                   ? "Saved data is protected. Restore it, or explicitly replace this project's inventory with an empty one."
                   : "Your latest edits are still in this session. Retry saving to keep them after reload."}
@@ -1781,7 +1802,7 @@ function ComponentInventoryPane() {
         <div>
           <div className="flex items-center gap-2">
             <span className="font-mono text-xs font-semibold uppercase tracking-wider text-muted">Component inventory</span>
-            <span className="rounded bg-navy/10 px-1.5 py-0.5 text-[10px] font-medium text-ink">{displayProjectName(s.job.name)}</span>
+            <span className="rounded bg-navy/10 px-1.5 py-0.5 text-xs font-medium text-ink">{displayProjectName(s.job.name)}</span>
           </div>
           <p className="mt-1 text-xs text-muted">
             Project-bound records only. Add components from this project's reviewed source evidence.
@@ -1794,22 +1815,22 @@ function ComponentInventoryPane() {
         <div className="rounded-2xl bg-card p-3">
           <span className="kicker">Total instances</span>
           <b className="mt-1 block text-2xl tracking-tight">{inventory.instances.length}</b>
-          <span className="text-[11px] text-muted">spatial entities</span>
+          <span className="text-xs text-muted">spatial entities</span>
         </div>
         <div className="rounded-2xl bg-card p-3">
           <span className="kicker">Root components</span>
           <b className="mt-1 block text-2xl tracking-tight">{connections.length}</b>
-          <span className="text-[11px] text-muted">Recorded in this project</span>
+          <span className="text-xs text-muted">Recorded in this project</span>
         </div>
         <div className="rounded-2xl bg-card p-3">
           <span className="kicker">Assembly children</span>
           <b className="mt-1 block text-2xl tracking-tight">{fasteners.length}</b>
-          <span className="text-[11px] text-muted">Recorded in this project</span>
+          <span className="text-xs text-muted">Recorded in this project</span>
         </div>
         <div className="rounded-2xl bg-card p-3">
           <span className="kicker">Evidence bindings</span>
           <b className="mt-1 block text-2xl tracking-tight">{inventory.evidence.length}</b>
-          <span className="text-[11px] text-muted">Source references attached</span>
+          <span className="text-xs text-muted">Source references attached</span>
         </div>
         <div className={`rounded-2xl p-3 border transition-colors ${
           totalUnresolved > 0 ? "bg-amber-500/10 border-amber-500/30" : "bg-card border-line"
@@ -1818,7 +1839,7 @@ function ComponentInventoryPane() {
           <b className={`mt-1 block text-2xl tracking-tight ${totalUnresolved > 0 ? "text-amber-600 dark:text-amber-400" : ""}`}>
             {totalUnresolved}
           </b>
-          <span className={`text-[11px] ${totalUnresolved > 0 ? "text-amber-700 dark:text-amber-300 font-medium" : "text-muted"}`}>
+          <span className={`text-xs ${totalUnresolved > 0 ? "text-amber-700 dark:text-amber-300 font-medium" : "text-muted"}`}>
             {totalUnresolved === 0 ? "No unresolved fields recorded" : `${unresolvedInstancesCount} item${unresolvedInstancesCount > 1 ? "s" : ""} pending`}
           </span>
         </div>
@@ -1937,14 +1958,14 @@ function ComponentInventoryPane() {
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <b className="font-mono text-sm tracking-tight">{conn.displayMark}</b>
-                        <span className="rounded bg-navy/10 dark:bg-white/10 px-2 py-0.5 text-[11px] font-medium">
+                        <span className="rounded bg-navy/10 dark:bg-white/10 px-2 py-0.5 text-xs font-medium">
                           {compType?.standardName ?? "Column Connection"}
                         </span>
-                        <span className="text-[11px] font-mono text-muted">
+                        <span className="text-xs font-mono text-muted">
                           Grid {conn.spatial.nearestGrid ?? "B-?"} &bull; EL +12.00m
                         </span>
                         {branchUnresolved > 0 && (
-                          <span className="rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 px-2 py-0.5 text-[10px] font-medium flex items-center gap-1">
+                          <span className="rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 px-2 py-0.5 text-xs font-medium flex items-center gap-1">
                             <AlertTriangle className="size-3 text-amber-500" />
                             {branchUnresolved} RFI{branchUnresolved > 1 ? "s" : ""}
                           </span>
@@ -1965,7 +1986,7 @@ function ComponentInventoryPane() {
                       return (
                         <span
                           key={eId}
-                          className="rounded-full border border-line bg-paper px-2.5 py-0.5 text-[11px] font-mono text-muted"
+                          className="rounded-full border border-line bg-paper px-2.5 py-0.5 text-xs font-mono text-muted"
                           title={ev.notes}
                         >
                           {ev.viewKind === "detail"
@@ -1974,7 +1995,7 @@ function ComponentInventoryPane() {
                         </span>
                       );
                     })}
-                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
                       conn.review.status === "verified"
                         ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                         : "bg-amber-500/15 text-amber-800 dark:text-amber-200"
@@ -1987,13 +2008,13 @@ function ComponentInventoryPane() {
                 {/* Child Bolts (1:N Expansion) */}
                 {isExpanded && (displayedChildBolts.length > 0 || (s.componentFilterCategory === "all" && childBolts.length > 0)) && (
                   <div className="border-t border-line/60 bg-paper/30 px-4 py-2.5 rounded-b-2xl">
-                    <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted flex items-center justify-between">
+                    <div className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted flex items-center justify-between">
                       <span>
                         {s.componentFilterCategory === "fastener"
                           ? `Filtered fasteners (${displayedChildBolts.length})`
                           : `Expanded assembly children (${childBolts.length})`}
                       </span>
-                      <span className="font-mono text-[10px] text-muted">Quantity Basis: DETAIL_RULE (1:N)</span>
+                      <span className="font-mono text-xs text-muted">Quantity Basis: DETAIL_RULE (1:N)</span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                       {(displayedChildBolts.length > 0 ? displayedChildBolts : childBolts).map((bolt) => {
@@ -2014,14 +2035,14 @@ function ComponentInventoryPane() {
                               <span className="font-mono text-xs font-bold text-ink">{bolt.displayMark}</span>
                               <span className="text-xs text-muted">{boltType?.standardName ?? "Unspecified component type"}</span>
                               {bolt.unresolvedProperties.length > 0 && (
-                                <span className="rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 text-[9px] font-medium flex items-center gap-0.5">
+                                <span className="rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 text-xs font-medium flex items-center gap-0.5">
                                   <AlertTriangle className="size-2.5" />
                                   {bolt.unresolvedProperties.length} RFI
                                 </span>
                               )}
                             </div>
                             <div className="flex items-center gap-1.5">
-                              <span className="rounded bg-navy/10 dark:bg-white/10 px-2 py-0.5 text-[10px] font-mono text-muted">
+                              <span className="rounded bg-navy/10 dark:bg-white/10 px-2 py-0.5 text-xs font-mono text-muted">
                                 Assembly child
                               </span>
                             </div>
@@ -2069,7 +2090,7 @@ function ComponentInventoryPane() {
               <li key={t.id} className="flex items-center justify-between rounded-xl bg-paper px-3 py-2 text-xs">
                 <div>
                   <b>{t.name}</b>
-                  <p className="text-muted text-[11px]">{t.note}</p>
+                  <p className="text-muted text-xs">{t.note}</p>
                 </div>
                 <button type="button" className="pill text-xs" onClick={() => s.removeTrade(t.id)}>
                   Remove
@@ -2222,7 +2243,7 @@ function Stage() {
       className={`stage relative h-full min-h-[320px] overflow-hidden rounded-[18px] ${s.skin === "paper" ? "paper bg-paper text-ink" : "bg-navy text-paper"}`}
     >
       {!s.chromeHidden && (
-        <div className="absolute inset-x-0 top-0 z-10 flex flex-wrap items-center gap-1.5 bg-gradient-to-b from-navy/90 to-transparent px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em]">
+        <div className="absolute inset-x-0 top-0 z-10 flex flex-wrap items-center gap-1.5 bg-gradient-to-b from-navy/90 to-transparent px-3 py-2 font-mono text-xs uppercase tracking-[0.12em]">
           <span className="text-cbar">Local presentation geometry</span>
           <span className="text-cbar">Presentation height (m)</span>
           <input
@@ -2339,10 +2360,10 @@ function Stage() {
       )}
       {!s.chromeHidden && (
         <>
-          <p className="pointer-events-none absolute top-16 left-3.5 z-[2] font-mono text-[10px] tracking-wider text-cbar">
+          <p className="pointer-events-none absolute top-16 left-3.5 z-[2] font-mono text-xs tracking-wider text-cbar">
             Presentation controls affect only this local wireframe. They never create quantities or source evidence.
           </p>
-          <div className="pointer-events-none absolute top-[86px] left-3.5 z-[2] font-mono text-[10px] uppercase tracking-[0.16em] text-cbar">
+          <div className="pointer-events-none absolute top-[86px] left-3.5 z-[2] font-mono text-xs uppercase tracking-[0.16em] text-cbar">
             <div>Local presentation geometry</div>
             <div>{s.pose === "standing" ? "3D wireframe · standing" : "Wireframe · laid flat"}</div>
             <div className="pointer-events-auto mt-2 flex gap-3 text-paper">
@@ -2471,12 +2492,12 @@ function ComponentsRightRail() {
               <span className="font-mono text-xs font-bold text-ink">{selected.displayMark}</span>
               <div className="flex items-center gap-1.5">
                 {selected.unresolvedProperties.length > 0 && (
-                  <span className="rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 px-2 py-0.5 text-[10px] font-medium flex items-center gap-1">
+                  <span className="rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 px-2 py-0.5 text-xs font-medium flex items-center gap-1">
                     <AlertTriangle className="size-2.5" />
                     {selected.unresolvedProperties.length} RFI
                   </span>
                 )}
-                <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${
+                <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${
                   selected.review.status === "verified"
                     ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                     : "bg-amber-500/20 text-amber-700 dark:text-amber-300"
@@ -2508,9 +2529,9 @@ function ComponentsRightRail() {
                   <AlertTriangle className="size-3.5 text-amber-500" />
                   Unresolved Properties ({selected.unresolvedProperties.length})
                 </span>
-                <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-mono font-medium">RFI Required</span>
+                <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-xs font-mono font-medium">RFI Required</span>
               </div>
-              <p className="text-[11px] text-muted">
+              <p className="text-xs text-muted">
                 This component has unresolved engineering parameters that require clarification:
               </p>
               <ul className="space-y-1">
@@ -2558,7 +2579,7 @@ function ComponentsRightRail() {
           <div className="rounded-2xl bg-card p-3 space-y-2">
             <div className="flex items-center justify-between">
               <span className="kicker">Drawing Evidence ({selected.evidenceIds.length})</span>
-              <span className="text-[10px] text-muted">Multi-view linked</span>
+              <span className="text-xs text-muted">Multi-view linked</span>
             </div>
             {selected.evidenceIds.map((eId) => {
               const ev = evidenceMap.get(eId);
@@ -2588,7 +2609,7 @@ function ComponentsRightRail() {
                               ? `Navigate to page ${ev.pageIndex + 1}`
                               : `Switch to '${targetDoc.name}' and open page ${ev.pageIndex + 1}`
                       }
-                      className={`pill text-[11px] flex items-center gap-1 ${
+                      className={`pill text-xs flex items-center gap-1 ${
                         canNavigate
                           ? "text-cyan hover:underline cursor-pointer"
                           : "text-muted/60 cursor-not-allowed opacity-60"
@@ -2610,12 +2631,12 @@ function ComponentsRightRail() {
                       {!targetDoc ? "Doc not imported" : !hashMatch ? "Hash mismatch" : "View in Sheets"}
                     </button>
                   </div>
-                  <p className="text-[11px] text-muted">{ev.notes}</p>
-                  <div className="text-[10px] font-mono text-muted/80 flex items-center justify-between">
+                  <p className="text-xs text-muted">{ev.notes}</p>
+                  <div className="text-xs font-mono text-muted/80 flex items-center justify-between">
                     <span>Page index: {ev.pageIndex + 1}</span>
                     <span>View: {ev.viewKind}</span>
                   </div>
-                  <div className="text-[9px] font-mono text-muted/60 truncate" title={`Document ID: ${ev.documentId}`}>
+                  <div className="text-xs font-mono text-muted/60 truncate" title={`Document ID: ${ev.documentId}`}>
                     Doc ID: {ev.documentId} {ev.sha256 ? `(${ev.sha256.slice(0, 8)}...)` : ""}
                   </div>
                 </div>
@@ -2988,8 +3009,9 @@ function ReviewPane() {
       return 0;
     }
   }, [s.job.id, s.job.revision]);
+  const [titleBlockIssueCount, setTitleBlockIssueCount] = useState(0);
   const readinessBlockerCount = noDrawing ? 0 : s.quoteReadiness.blockers.length;
-  const combinedBlockerCount = geometryCheckCount + readinessBlockerCount;
+  const combinedBlockerCount = geometryCheckCount + titleBlockIssueCount + readinessBlockerCount;
   const jumpToBlocker = (blocker: (typeof s.quoteReadiness.blockers)[number]) => {
     const run = blocker.entityId && s.job.runs.find((entry) => entry.id === blocker.entityId);
     const gate = blocker.entityId && s.job.gates.find((entry) => entry.id === blocker.entityId);
@@ -3013,7 +3035,7 @@ function ReviewPane() {
           </span>
         </div>
         <p className="text-xs text-muted">
-          (1) Design geometry check: <strong>{geometryCheckCount}</strong> · (2) Takeoff &amp; quote evidence readiness: <strong>{noDrawing ? "No drawing" : readinessBlockerCount}</strong>
+          (1) Design geometry check: <strong>{geometryCheckCount}</strong> · (2) Drawing-set title blocks: <strong>{titleBlockIssueCount}</strong> · (3) Takeoff &amp; quote evidence readiness: <strong>{noDrawing ? "No drawing" : readinessBlockerCount}</strong>
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
           <button type="button" className="pill" onClick={() => s.setPane("sketch")}>Open Design geometry</button>
@@ -3028,7 +3050,7 @@ function ReviewPane() {
           <span className="kicker">1. Design geometry check</span>
           <button type="button" className="pill" onClick={() => s.setPane("sketch")}>Fix in Design</button>
         </div>
-        <ModelCheckPanel />
+        <ModelCheckPanel onTitleBlockIssuesCount={setTitleBlockIssueCount} />
       </div>
       {noDrawing ? <section className="review-blockers" data-testid="review-no-drawing" data-check-group="takeoff-readiness">
         <div className="pane-heading-row"><div><span className="kicker">2. Takeoff &amp; quote evidence readiness</span><h1>No drawing yet</h1></div><span className="asset-state">not applicable</span></div>

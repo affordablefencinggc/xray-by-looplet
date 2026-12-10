@@ -41,7 +41,7 @@ export function ModelMeshTakeoffCard({ model, jurisdiction }: ModelMeshTakeoffCa
         }}
       >
         <div>
-          <div style={{ fontSize: "10px", letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-muted, #6b6256)", fontWeight: 700 }}>
+          <div style={{ fontSize: "12px", letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-muted, #6b6256)", fontWeight: 700 }}>
             3D Geometry Quantity Takeoff ({jurisdiction})
           </div>
           <strong style={{ fontSize: "12.5px", color: "var(--color-ink, #1c1812)" }}>
@@ -51,7 +51,7 @@ export function ModelMeshTakeoffCard({ model, jurisdiction }: ModelMeshTakeoffCa
         <button
           type="button"
           className="pill"
-          style={{ fontSize: "11px", padding: "3px 9px" }}
+          style={{ fontSize: "12px", padding: "3px 9px" }}
           onClick={() => dispatchOpenTakeoffPack(jurisdiction)}
         >
           All Takeoffs ↗
@@ -61,13 +61,13 @@ export function ModelMeshTakeoffCard({ model, jurisdiction }: ModelMeshTakeoffCa
       <div style={{ padding: "10px 11px", display: "grid", gap: "8px" }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "6px" }}>
           <div style={{ padding: "6px 8px", borderRadius: "7px", background: "var(--color-context-surface, #faf8f3)", border: "1px solid var(--color-line, #d4cbb8)" }}>
-            <div style={{ fontSize: "9.5px", textTransform: "uppercase", color: "var(--color-muted, #6b6256)", fontWeight: 600 }}>Envelope (W × D × H)</div>
+            <div style={{ fontSize: "12px", textTransform: "uppercase", color: "var(--color-muted, #6b6256)", fontWeight: 600 }}>Envelope (W × D × H)</div>
             <div style={{ fontSize: "12px", fontWeight: 700, color: "var(--color-ink, #1c1812)" }}>
               {summary.boundsWidthM} × {summary.boundsDepthM} × {summary.boundsHeightM} m
             </div>
           </div>
           <div style={{ padding: "6px 8px", borderRadius: "7px", background: "var(--color-context-surface, #faf8f3)", border: "1px solid var(--color-line, #d4cbb8)" }}>
-            <div style={{ fontSize: "9.5px", textTransform: "uppercase", color: "var(--color-muted, #6b6256)", fontWeight: 600 }}>Total Closed Mesh Vol.</div>
+            <div style={{ fontSize: "12px", textTransform: "uppercase", color: "var(--color-muted, #6b6256)", fontWeight: 600 }}>Total Closed Mesh Vol.</div>
             <div style={{ fontSize: "12px", fontWeight: 700, color: "var(--color-ink, #1c1812)" }}>
               {summary.totalClosedVolumeM3.toLocaleString()} m³
             </div>
@@ -75,7 +75,7 @@ export function ModelMeshTakeoffCard({ model, jurisdiction }: ModelMeshTakeoffCa
         </div>
 
         <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11px" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px" }}>
             <thead>
               <tr style={{ borderBottom: "1px solid var(--color-line, #d4cbb8)", textAlign: "left", color: "var(--color-muted, #6b6256)" }}>
                 <th style={{ padding: "4px 4px 5px 0" }}>Element / Takeoff</th>
@@ -88,7 +88,7 @@ export function ModelMeshTakeoffCard({ model, jurisdiction }: ModelMeshTakeoffCa
                 <tr key={row.code} style={{ borderBottom: "1px solid rgba(212,203,184,0.45)" }}>
                   <td style={{ padding: "5px 4px 5px 0", color: "var(--color-ink, #1c1812)" }}>
                     <div style={{ fontWeight: 600 }}>{row.item}</div>
-                    <div style={{ fontSize: "9.5px", color: "var(--color-muted, #6b6256)" }}>
+                    <div style={{ fontSize: "12px", color: "var(--color-muted, #6b6256)" }}>
                       {row.formulaBasis} · {row.standardRef}
                     </div>
                   </td>
@@ -112,7 +112,7 @@ export function ModelMeshTakeoffCard({ model, jurisdiction }: ModelMeshTakeoffCa
             border: "1px dashed var(--color-line, #d4cbb8)",
             borderRadius: "6px",
             padding: "5px 8px",
-            fontSize: "10.5px",
+            fontSize: "12px",
             color: "var(--color-ink, #1c1812)",
             cursor: "pointer",
             textAlign: "left",
@@ -123,7 +123,7 @@ export function ModelMeshTakeoffCard({ model, jurisdiction }: ModelMeshTakeoffCa
 
         {showMeshCategories && (
           <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "10.5px" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px" }}>
               <thead>
                 <tr style={{ borderBottom: "1px solid var(--color-line, #d4cbb8)", color: "var(--color-muted, #6b6256)", textAlign: "left" }}>
                   <th style={{ padding: "3px 4px 4px 0" }}>Category</th>
@@ -146,7 +146,7 @@ export function ModelMeshTakeoffCard({ model, jurisdiction }: ModelMeshTakeoffCa
           </div>
         )}
 
-        <p style={{ margin: 0, fontSize: "10px", lineHeight: 1.4, color: "var(--color-muted, #6b6256)" }}>
+        <p style={{ margin: 0, fontSize: "12px", lineHeight: 1.4, color: "var(--color-muted, #6b6256)" }}>
           {summary.basisNotice}
         </p>
       </div>

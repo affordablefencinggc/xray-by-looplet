@@ -127,7 +127,7 @@ export function parseLasPointCloud(bytes: Uint8Array): { positions: Float32Array
 
   const maxRecordsInFile = Math.floor((bytes.byteLength - offsetToPointData) / recordLength);
   const actualCount = Math.min(totalPoints || maxRecordsInFile, maxRecordsInFile);
-  const MAX_RENDER_POINTS = 250_000;
+  const MAX_RENDER_POINTS = 500_000;
   const stride = Math.max(1, Math.ceil(actualCount / MAX_RENDER_POINTS));
   const outCount = Math.ceil(actualCount / stride);
 
@@ -228,7 +228,7 @@ export function parseAsciiPointCloud(
     throw new Error(`No valid XYZ points were found in this ${formatLabel} point cloud file.`);
   }
 
-  const MAX_RENDER_POINTS = 250_000;
+  const MAX_RENDER_POINTS = 500_000;
   const stride = Math.max(1, Math.ceil(totalPoints / MAX_RENDER_POINTS));
   const outCount = Math.ceil(totalPoints / stride);
   const positions = new Float32Array(outCount * 3);

@@ -298,18 +298,113 @@
   }
 }
 
+.phone-header-menu-toggle {
+  display: none;
+}
+
 @media (max-width: 640px) {
-  .project-tabs-bar {
+  .workbench .studio-header {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    min-height: 50px;
+  }
+  .workbench .studio-header .looplet-mark {
+    width: 34px;
+    height: 34px;
+  }
+  .workbench .studio-header .project-identity {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .workbench .studio-header .project-identity .project-name {
+    max-width: 100%;
+    min-height: 36px;
+  }
+  .workbench .studio-header .project-identity .save-chip {
+    display: none;
+  }
+  .phone-header-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-left: auto;
+    flex-shrink: 0;
+    min-height: 40px;
+    min-width: 44px;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .workbench .studio-header:not([data-phone-menu-open="true"]) .studio-nav-history,
+  .workbench .studio-header:not([data-phone-menu-open="true"]) .project-menu-trigger,
+  .workbench .studio-header:not([data-phone-menu-open="true"]) .project-tabs-bar,
+  .workbench .studio-header:not([data-phone-menu-open="true"]) .studio-header-actions {
+    display: none !important;
+  }
+  .workbench .studio-header[data-phone-menu-open="true"] {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .workbench .studio-header[data-phone-menu-open="true"] .project-tabs-bar {
     order: 4;
     flex: 1 0 100%;
     max-width: 100%;
+    overflow-x: auto;
   }
-  .workbench .studio-header-actions {
+  .workbench .studio-header[data-phone-menu-open="true"] .studio-header-actions {
+    order: 5;
+    flex: 1 0 100%;
     flex-wrap: wrap;
     max-width: 100%;
+    margin-left: 0;
     gap: 6px;
   }
+  .workbench .studio-header[data-phone-menu-open="true"] .project-identity .save-chip {
+    display: block;
+  }
+  .workflow-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 8px;
+    min-height: 44px;
+    scrollbar-width: none;
+  }
+  .workflow-main-tabs {
+    flex-wrap: nowrap;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .workflow-main-tabs button {
+    font-size: 13px;
+    padding: 6px 10px;
+    min-height: 40px;
+  }
+  .workflow-nav .workflow-checks {
+    flex-shrink: 0;
+    margin-left: auto;
+    min-height: 40px;
+    padding: 6px 10px;
+  }
+  .workflow-context {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 40px;
+    padding: 2px 8px;
+  }
+  .workflow-context button {
+    min-height: 36px;
+    padding: 4px 10px;
+  }
+  .workflow-context-hint {
+    display: none;
+  }
   .trade-selector-select {
-    max-width: 112px;
+    max-width: 136px;
   }
 }

@@ -79,7 +79,7 @@ export function RetainingWallDetailSvg({
           padding: "6px 10px",
           background: "#faf8f3",
           borderBottom: "1px solid #d4cbb8",
-          fontSize: "11px",
+          fontSize: "12px",
           color: "#1c1812",
         }}
       >
@@ -98,7 +98,7 @@ export function RetainingWallDetailSvg({
               border: "1px solid #075985",
               background: "#075985",
               color: "#faf8f3",
-              fontSize: "10.5px",
+              fontSize: "12px",
               fontWeight: 600,
               cursor: "pointer",
             }}

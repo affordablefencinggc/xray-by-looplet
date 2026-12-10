@@ -585,7 +585,7 @@ export function LiveWireframeViewer({
                   useStudio.getState().setSheet(Number(event.target.value) - 1);
                 }}
               >
-                {Array.from({ length: Math.min(pageCount, 100) }, (_, i) => (
+                {Array.from({ length: Math.min(pageCount, 2000) }, (_, i) => (
                   <option key={i} value={i + 1}>
                     {i + 1}
                   </option>

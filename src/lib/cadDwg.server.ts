@@ -127,7 +127,7 @@ export function validateCadDwgBytes(action: "to-dwg" | "to-dxf", bytes: Buffer):
       throw new CadDwgError(
         400,
         "unsupported_signature",
-        `DWG import supports AutoCAD R14 through 2018 (${DWG_SIGNATURES.join(", ")}). Received unsupported signature '${header}'.`,
+        "This is not a valid DWG file. AutoCAD R14 through 2018 (.dwg) drawings are supported.",
       );
     }
     return { dwgSignature: header };

@@ -2264,7 +2264,7 @@ function CatalogBuildingViewer({
               style={{ marginTop: "12px", display: "flex", flexDirection: "column", gap: "8px" }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px" }}>
-                <b style={{ fontSize: "11px", letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--color-muted, #6b6256)" }}>
+                <b style={{ fontSize: "12px", letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--color-muted, #6b6256)" }}>
                   Standards Reference Check
                 </b>
                 <div role="group" aria-label="Model standards jurisdiction" style={{ display: "inline-flex", gap: "4px" }}>
@@ -2281,7 +2281,7 @@ function CatalogBuildingViewer({
                         border: "1px solid var(--color-line, #d4cbb8)",
                         background: standardsJurisdiction === code ? "var(--color-ink, #1c1812)" : "var(--color-card, #ffffff)",
                         color: standardsJurisdiction === code ? "var(--color-context-surface, #faf8f3)" : "var(--color-ink, #1c1812)",
-                        fontSize: "10.5px",
+                        fontSize: "12px",
                         fontWeight: 700,
                         cursor: "pointer",
                       }}

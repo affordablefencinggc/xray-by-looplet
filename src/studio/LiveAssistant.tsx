@@ -1456,8 +1456,8 @@ export function LiveAssistant() {
                           aspectRatio: "16 / 9",
                         }}
                       />
-                      <p style={{ margin: 0, fontSize: "11px" }}>{activeVideo.description}</p>
-                      <small style={{ fontSize: "11px", color: "var(--assistant-muted, #6b6256)" }}>
+                      <p style={{ margin: 0, fontSize: "12px" }}>{activeVideo.description}</p>
+                      <small style={{ fontSize: "12px", color: "var(--assistant-muted, #6b6256)" }}>
                         <strong>End result:</strong> {activeVideo.endResult}
                       </small>
                     </div>

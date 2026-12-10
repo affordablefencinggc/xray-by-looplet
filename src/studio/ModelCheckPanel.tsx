@@ -26,7 +26,11 @@ type State =
  * design was refused by the loader, every problem found in its stored text, named by element. The design is re-read every two seconds, but the
  * check only runs again when the stored text has changed.
  */
-export function ModelCheckPanel() {
+export function ModelCheckPanel({
+  onTitleBlockIssuesCount,
+}: {
+  onTitleBlockIssuesCount?: (count: number) => void;
+} = {}) {
   const projectId = useStudio(s => s.job.id);
   const projectName = useStudio(s => s.job.name);
   const activePlanBinary = useStudio(s => s.activePlanBinary);
@@ -44,6 +48,10 @@ export function ModelCheckPanel() {
     setReferenceDateIso(saved.referenceDateIso);
     setDismissedStateProposal(null);
   }, [projectId]);
+
+  useEffect(() => {
+    onTitleBlockIssuesCount?.(drawingAudit?.contradictions.length ?? 0);
+  }, [drawingAudit, onTitleBlockIssuesCount]);
 
   // #181 & #182: Audit every sheet of the active PDF for title-block area contradictions and state/jurisdiction
   useEffect(() => {

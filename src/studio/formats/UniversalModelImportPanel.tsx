@@ -554,7 +554,7 @@ export function UniversalModelImportPanel() {
                   height={224}
                   className="max-h-56 w-full rounded object-contain"
                 />
-                <span className="mt-2 text-[11px] text-muted">Embedded RevitPreview4.0 PNG extracted directly from file</span>
+                <span className="mt-2 text-xs text-muted">Embedded RevitPreview4.0 PNG extracted directly from file</span>
               </>
             ) : (
               <div className="py-8 text-center text-xs text-muted">
@@ -580,7 +580,7 @@ export function UniversalModelImportPanel() {
             {loaded.rvt.linkedFiles.length > 0 && (
               <div>
                 <p className="font-semibold text-muted">Linked External References ({loaded.rvt.linkedFiles.length})</p>
-                <ul className="mt-1 list-disc pl-4 font-mono text-[11px]">
+                <ul className="mt-1 list-disc pl-4 font-mono text-xs">
                   {loaded.rvt.linkedFiles.map((l) => <li key={l}>{l}</li>)}
                 </ul>
               </div>
@@ -592,7 +592,7 @@ export function UniversalModelImportPanel() {
                 {loaded.rvt.exportGuide.map((step) => <li key={step}>{step}</li>)}
               </ul>
               {rvtServerStatus && (
-                <p className="mt-2 font-mono text-[11px] opacity-80">
+                <p className="mt-2 font-mono text-xs opacity-80">
                   Host converter status: APS {rvtServerStatus.apsConfigured ? "configured" : "not configured"} · Local Revit {rvtServerStatus.localRevitAvailable ? "detected" : "not installed"}.
                 </p>
               )}
@@ -614,7 +614,7 @@ export function UniversalModelImportPanel() {
                   height={224}
                   className="max-h-56 w-full rounded object-contain"
                 />
-                <span className="mt-2 text-[11px] text-muted">Embedded preview thumbnail extracted directly from .skp binary</span>
+                <span className="mt-2 text-xs text-muted">Embedded preview thumbnail extracted directly from .skp binary</span>
               </>
             ) : (
               <div className="py-8 text-center text-xs text-muted">
@@ -807,13 +807,16 @@ export function UniversalModelImportPanel() {
                 </>
               )}
             </div>
-            <p className="text-[11px] text-muted">
-              {loaded.stats.meshCount} meshes · {loaded.stats.triangleCount.toLocaleString()} triangles · {loaded.stats.vertexCount.toLocaleString()} vertices
-              {loaded.stats.pointCount > 0 ? ` · ${loaded.stats.pointCount.toLocaleString()} scan points` : ""}
+            <p className="text-xs text-muted">
+              {loaded.stats.pointCount > 0 && loaded.stats.meshCount === 0
+                ? loaded.stats.vertexCount < loaded.stats.pointCount
+                  ? `Showing ${loaded.stats.vertexCount.toLocaleString()} of ${loaded.stats.pointCount.toLocaleString()} scan points`
+                  : `Drawing all ${loaded.stats.pointCount.toLocaleString()} scan points`
+                : `${loaded.stats.meshCount} meshes · ${loaded.stats.triangleCount.toLocaleString()} triangles · ${loaded.stats.vertexCount.toLocaleString()} vertices${loaded.stats.pointCount > 0 ? ` · ${loaded.stats.pointCount.toLocaleString()} scan points` : ""}`}
             </p>
             {sanity && (
               <div
-                className={`rounded-lg border px-2.5 py-2 text-[11px] ${
+                className={`rounded-lg border px-2.5 py-2 text-xs ${
                   sanity.ok
                     ? "border-emerald-300 bg-emerald-50/80 text-emerald-950"
                     : "border-red-300 bg-red-50 text-red-950"
@@ -823,14 +826,14 @@ export function UniversalModelImportPanel() {
                 <div className="font-semibold">
                   {sanity.ok ? "✓ Takeoff sanity check passed" : "✕ Takeoff sanity check blocked"}
                 </div>
-                <div className="mt-0.5 text-[10px]">
+                <div className="mt-0.5 text-xs">
                   {sanity.summary}
                   {sanity.ok && syncedMaterialCount > 0 ? ` · ${syncedMaterialCount} assemblies synced to Takeoff.` : ""}
                 </div>
               </div>
             )}
             {loaded.ifc && (
-              <div className="rounded-lg border border-line bg-paper p-2.5 text-[11px]" data-testid="ifc-element-summary">
+              <div className="rounded-lg border border-line bg-paper p-2.5 text-xs" data-testid="ifc-element-summary">
                 <div className="mb-1 font-semibold">
                   Levels ({loaded.ifc.elementCounts.levels}) &amp; Building Element Counts
                 </div>
@@ -845,7 +848,7 @@ export function UniversalModelImportPanel() {
                   {loaded.ifc.elementCounts.footings > 0 && <span className="pill">{loaded.ifc.elementCounts.footings} footings</span>}
                   {loaded.ifc.elementCounts.railings > 0 && <span className="pill">{loaded.ifc.elementCounts.railings} railings</span>}
                 </div>
-                <p className="mt-1.5 text-[10px] text-muted" data-testid="ifc-non-building-excluded">
+                <p className="mt-1.5 text-xs text-muted" data-testid="ifc-non-building-excluded">
                   Takeoff excludes non-building objects: <strong>0 furniture</strong> in quantities
                   {loaded.ifc.excludedNonBuilding.total > 0
                     ? ` (${loaded.ifc.excludedNonBuilding.furnitureCount} furniture, ${loaded.ifc.excludedNonBuilding.proxyAndOtherCount} proxy/other excluded)`
@@ -855,7 +858,7 @@ export function UniversalModelImportPanel() {
             )}
             {loaded.stats.categories.length > 0 && (
               <div className="overflow-x-auto rounded-lg border border-line bg-paper">
-                <table className="w-full text-left text-[11px]" data-testid="ifc-quantities-table">
+                <table className="w-full text-left text-xs" data-testid="ifc-quantities-table">
                   <thead className="border-b border-line bg-cream/50">
                     <tr>
                       <th className="px-2 py-1.5">Class / Category</th>
@@ -870,7 +873,7 @@ export function UniversalModelImportPanel() {
                       <tr key={cat.ifcClass ?? cat.category} className="border-b border-line/50 last:border-0">
                         <td className="px-2 py-1 font-medium">
                           {cat.category}
-                          {cat.ifcClass && <span className="ml-1 font-mono text-[10px] text-muted">({cat.ifcClass})</span>}
+                          {cat.ifcClass && <span className="ml-1 font-mono text-xs text-muted">({cat.ifcClass})</span>}
                         </td>
                         <td className="px-2 py-1 text-right">{cat.count}</td>
                         {loaded.ifc && <td className="px-2 py-1 text-right">{(cat.lengthM ?? 0) > 0 ? (cat.lengthM ?? 0).toFixed(2) : "—"}</td>}
@@ -884,11 +887,11 @@ export function UniversalModelImportPanel() {
             )}
             {loaded.ifc && loaded.ifc.typeQuantities.length > 0 && (
               <details open className="rounded-lg border border-line bg-paper" data-testid="ifc-type-breakdown">
-                <summary className="cursor-pointer border-b border-line bg-cream/50 px-2.5 py-1.5 text-[11px] font-semibold">
+                <summary className="cursor-pointer border-b border-line bg-cream/50 px-2.5 py-1.5 text-xs font-semibold">
                   Breakdown by Type / Assembly ({loaded.ifc.typeQuantities.length})
                 </summary>
                 <div className="max-h-64 overflow-auto">
-                  <table className="w-full text-left text-[11px]">
+                  <table className="w-full text-left text-xs">
                     <thead className="sticky top-0 border-b border-line bg-cream/90">
                       <tr>
                         <th className="px-2 py-1">Type / Assembly</th>
@@ -914,7 +917,7 @@ export function UniversalModelImportPanel() {
               </details>
             )}
             {loaded.stats.warnings.length > 0 && (
-              <ul className="list-disc space-y-1 pl-4 text-[11px] text-muted">
+              <ul className="list-disc space-y-1 pl-4 text-xs text-muted">
                 {loaded.stats.warnings.map((w, i) => <li key={i}>{w}</li>)}
               </ul>
             )}
@@ -930,12 +933,12 @@ export function UniversalModelImportPanel() {
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {groups.map((grp) => (
             <div key={grp} className="rounded-lg border border-line bg-paper p-2.5">
-              <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">{grp}</div>
+              <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">{grp}</div>
               <ul className="space-y-1">
                 {UNIVERSAL_MODEL_FORMATS.filter((f) => f.group === grp).map((f) => (
                   <li key={f.ext} className="flex items-baseline justify-between gap-2">
                     <span className="font-mono font-semibold text-ink">{f.ext}</span>
-                    <span className="truncate text-[11px] text-muted" title={f.notes}>{f.label}</span>
+                    <span className="truncate text-xs text-muted" title={f.notes}>{f.label}</span>
                   </li>
                 ))}
               </ul>

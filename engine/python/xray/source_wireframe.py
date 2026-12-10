@@ -27,7 +27,7 @@ from xray.dimension_strings import read_page_dimension_strings
 from xray.opening_tags import read_page_bare_marks, read_page_tags, read_wall_schedule
 
 MAX_BYTES = 30 * 1024 * 1024
-MAX_PAGES = 100
+MAX_PAGES = 2000
 MAX_OBJECTS = 250_000
 MAX_PATHS = 200_000
 MAX_SEGMENTS = 600_000

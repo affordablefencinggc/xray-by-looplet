@@ -91,7 +91,7 @@ export async function generateLiveWireframe(source: PlanBinary, page: number, si
   if (source.kind !== "pdf") throw Error("The 2D source lines read PDF drawings only.");
   if (source.bytes.length > MAX_LIVE_TRACE_SOURCE_BYTES) throw Error(pdfTooBigForOutlineText(source.bytes.length));
   if (source.bytes.length === 0) throw Error("The drawing has no bytes to read.");
-  if (!Number.isInteger(page) || page < 1 || page > 100) throw Error("Choose a supported source page (1–100).");
+  if (!Number.isInteger(page) || page < 1 || page > 2000) throw Error("Choose a supported source page (1–2000).");
   const bytes = Uint8Array.from(source.bytes);
   const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), n => n.toString(16).padStart(2, "0")).join("");
   if (digest !== source.sha256 || bytes.length !== source.sizeBytes) throw Error("Source bytes do not match the current document identity.");

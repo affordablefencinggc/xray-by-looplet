@@ -998,7 +998,7 @@ export function Roof3DViewport({
                 color: mode === id ? "#faf8f3" : "#1c1812",
                 fontWeight: mode === id ? 600 : 500,
                 cursor: "pointer",
-                fontSize: "11px",
+                fontSize: "12px",
               }}
             >
               {label}
@@ -1042,7 +1042,7 @@ export function Roof3DViewport({
               border: "1px solid #d4cbb8",
               background: "#ffffff",
               color: "#1c1812",
-              fontSize: "11px",
+              fontSize: "12px",
             }}
           >
             <option value="bluescope-tophat-40mm">
@@ -1060,7 +1060,7 @@ export function Roof3DViewport({
               border: "1px solid #d4cbb8",
               background: "#ffffff",
               color: "#1c1812",
-              fontSize: "11px",
+              fontSize: "12px",
             }}
           >
             <option value={900}>{isNz ? "@ 900mm max (MRM COP)" : "@ 900mm max (Colorbond)"}</option>
@@ -1077,7 +1077,7 @@ export function Roof3DViewport({
               border: "1px solid #d4cbb8",
               background: "#ffffff",
               color: "#1c1812",
-              fontSize: "11px",
+              fontSize: "12px",
             }}
           >
             <option value={450}>{isNz ? "Eaves 450mm (NZ Std)" : "Eaves 450mm (AU Std)"}</option>
@@ -1098,7 +1098,7 @@ export function Roof3DViewport({
                 background: "#ffffff",
                 color: "#1c1812",
                 cursor: "pointer",
-                fontSize: "11px",
+                fontSize: "12px",
                 textTransform: "capitalize",
               }}
             >
@@ -1132,7 +1132,7 @@ export function Roof3DViewport({
           background: "var(--color-context-surface, #faf8f3)",
           borderTop: "1px solid var(--color-line, #d4cbb8)",
           color: "var(--color-muted, #6b6256)",
-          fontSize: "11px",
+          fontSize: "12px",
         }}
       >
         <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", color: "var(--color-ink, #1c1812)" }}>

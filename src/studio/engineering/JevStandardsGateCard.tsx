@@ -121,7 +121,7 @@ export function JevStandardsGateCard({ auditInput, jurisdiction }: JevStandardsG
           </strong>
           <span
             style={{
-              fontSize: "11px",
+              fontSize: "12px",
               fontWeight: 700,
               color: verdictInk,
               background: "var(--color-card, #ffffff)",
@@ -145,7 +145,7 @@ export function JevStandardsGateCard({ auditInput, jurisdiction }: JevStandardsG
             border: "1px solid var(--color-navy, #26221c)",
             background: "var(--color-navy, #26221c)",
             color: "var(--color-on-navy, #faf8f3)",
-            fontSize: "11px",
+            fontSize: "12px",
             fontWeight: 600,
             cursor: loading ? "wait" : "pointer",
           }}
@@ -172,7 +172,7 @@ export function JevStandardsGateCard({ auditInput, jurisdiction }: JevStandardsG
                 borderRadius: "7px",
                 border: "1px solid var(--color-line, #d4cbb8)",
                 background: "var(--color-context-surface, #faf8f3)",
-                fontSize: "11.5px",
+                fontSize: "12px",
               }}
             >
               <div
@@ -189,7 +189,7 @@ export function JevStandardsGateCard({ auditInput, jurisdiction }: JevStandardsG
                 </span>
                 <span
                   style={{
-                    fontSize: "10.5px",
+                    fontSize: "12px",
                     fontWeight: 700,
                     textTransform: "uppercase",
                     color: badgeColor,
@@ -202,11 +202,11 @@ export function JevStandardsGateCard({ auditInput, jurisdiction }: JevStandardsG
                   {chk.status}
                 </span>
               </div>
-              <div style={{ color: "var(--color-muted, #5c5347)", fontSize: "11px" }}>
+              <div style={{ color: "var(--color-muted, #5c5347)", fontSize: "12px" }}>
                 <strong>Measured:</strong> {chk.measured} · <strong>Limit:</strong> {chk.threshold}
               </div>
               {chk.status !== "pass" && (
-                <div style={{ color: badgeColor, fontSize: "11px", fontWeight: 600 }}>
+                <div style={{ color: badgeColor, fontSize: "12px", fontWeight: 600 }}>
                   Action: {chk.remediation}
                 </div>
               )}
@@ -222,7 +222,7 @@ export function JevStandardsGateCard({ auditInput, jurisdiction }: JevStandardsG
               borderRadius: "7px",
               border: "1px solid var(--color-line, #d4cbb8)",
               background: "var(--color-header, #f3ece0)",
-              fontSize: "11px",
+              fontSize: "12px",
               color: "var(--color-ink, #1c1812)",
             }}
           >
@@ -245,7 +245,7 @@ export function JevStandardsGateCard({ auditInput, jurisdiction }: JevStandardsG
                   borderRadius: "5px",
                   background: "var(--color-card, #ffffff)",
                   border: "1px solid var(--color-line, #d4cbb8)",
-                  fontSize: "10.5px",
+                  fontSize: "12px",
                   overflowX: "auto",
                   color: "var(--color-ink, #1c1812)",
                 }}
@@ -257,12 +257,12 @@ export function JevStandardsGateCard({ auditInput, jurisdiction }: JevStandardsG
         )}
 
         {errorMsg && (
-          <div style={{ fontSize: "11px", color: "#b91c1c" }}>
+          <div style={{ fontSize: "12px", color: "#b91c1c" }}>
             Jev server check error: {errorMsg}
           </div>
         )}
 
-        <div style={{ fontSize: "10.5px", color: "var(--color-muted, #6b6256)", lineHeight: 1.4 }}>
+        <div style={{ fontSize: "12px", color: "var(--color-muted, #6b6256)", lineHeight: 1.4 }}>
           {localAudit.referenceNotice}
         </div>
       </div>

@@ -483,7 +483,7 @@ export function RenderStudio() {
         <button type="button" className="pill inline-flex items-center gap-1.5" onClick={handleCaptureCamera} disabled={!available || !!noteProblem} title={blockedReason ?? noteProblem ?? (available ? "Record the last source-matched Model camera" : "Open this source in Model first")}>
           <Camera className="size-3.5 text-blue" /> Record camera
         </button>
-        <span id="snapshot-note-count" data-testid="snapshot-note-count" className={`font-mono text-[11px] ${noteProblem ? "text-red-700" : "text-muted"}`} aria-live="polite">{annotationLength(snapshotNote)} / {ANNOTATION_MAX}</span>
+        <span id="snapshot-note-count" data-testid="snapshot-note-count" className={`font-mono text-xs ${noteProblem ? "text-red-700" : "text-muted"}`} aria-live="polite">{annotationLength(snapshotNote)} / {ANNOTATION_MAX}</span>
         {target?.designed && <p className="basis-full text-xs text-muted" data-testid="render-view-target">The model in Model is your authored design, {target.name}: its view is recorded and restored here, and kept on this device (one per project).</p>}
         {offReason && <p className="basis-full text-xs text-red-700" role="status" data-testid="record-blocked-reason">{offReason}</p>}
         {unreadable && !captured && <p className="basis-full text-xs text-red-700" role="status" data-testid="record-unreadable">The saved view for this drawing could not be read and was left in place. Recording a new view replaces it.</p>}
@@ -500,7 +500,7 @@ export function RenderStudio() {
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <section className="flex min-h-[260px] flex-col rounded-2xl border border-line bg-card p-3.5">
-          <div className="flex items-center justify-between border-b border-line pb-2 font-mono text-[11px]">
+          <div className="flex items-center justify-between border-b border-line pb-2 font-mono text-xs">
             <span className="uppercase tracking-wider text-muted">Model camera snapshot</span>
             <span className="text-blue">{captured ? "RECORDED" : available ? "AVAILABLE" : "UNAVAILABLE"}</span>
           </div>
@@ -514,20 +514,20 @@ export function RenderStudio() {
         </section>
 
         <section ref={renderRegionRef} tabIndex={-1} className="flex min-h-[260px] flex-col rounded-2xl border border-line bg-card p-3.5" aria-label="Latest AI render">
-          <div className="flex items-center justify-between border-b border-line pb-2 font-mono text-[11px]">
+          <div className="flex items-center justify-between border-b border-line pb-2 font-mono text-xs">
             <span className="uppercase tracking-wider text-muted">Latest AI render</span>
             <span className={renderMatches ? "text-blue" : "text-muted"}>{renderMatches ? "AI VISUALISATION" : latestRender ? "STALE SCOPE" : "NONE"}</span>
           </div>
           {latestRender && renderMatches ? (
             <div className="mt-2 flex flex-1 flex-col gap-2">
               <img className="max-h-[420px] w-full rounded-xl border border-line bg-paper object-contain" src={latestRender.imageDataUrl} alt="AI-generated visualisation of the captured 3D view" />
-              <p className="text-[11px] leading-relaxed text-muted">{latestRender.provenance}</p>
-              <p className="font-mono text-[11px] text-muted">
+              <p className="text-xs leading-relaxed text-muted">{latestRender.provenance}</p>
+              <p className="font-mono text-xs text-muted">
                 Model {latestRender.model} · captured {latestRender.view.target} {latestRender.width}×{latestRender.height} frame {latestRender.view.frame} · sheet {latestRender.view.sheet}
                 {" · "}{latestRender.sourceSha256 ? `source ${latestRender.sourceSha256.slice(0, 12)}` : latestRender.designRevision !== null ? `design revision ${latestRender.designRevision}` : "no source link"}
                 {" · "}{new Date(latestRender.at).toLocaleTimeString()} · session memory only
               </p>
-              <details className="text-[11px] text-muted">
+              <details className="text-xs text-muted">
                 <summary className="cursor-pointer">Prompt sent{latestRender.text ? " and model note" : ""}</summary>
                 <p className="mt-1 whitespace-pre-wrap break-words font-mono">{latestRender.promptUsed}</p>
                 {latestRender.text && <p className="mt-1 whitespace-pre-wrap break-words">{latestRender.text}</p>}
@@ -553,7 +553,7 @@ export function RenderStudio() {
 
       <section className="rounded-2xl border border-line bg-card p-3.5">
         <div className="kicker">Appearance direction</div>
-        <p className="mt-1 text-[11px] text-muted">These notes are saved only in the local brief. They do not change or verify geometry.</p>
+        <p className="mt-1 text-xs text-muted">These notes are saved only in the local brief. They do not change or verify geometry.</p>
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           <BriefField label="Roof" value={materials.roof} onChange={(value) => s.setRenderMaterial("roof", value)} />
           <BriefField label="Walls" value={materials.walls} onChange={(value) => s.setRenderMaterial("walls", value)} />
@@ -622,14 +622,14 @@ function StatusCard({ label, value, note }: { label: string; value: string; note
     <div className="rounded-xl border border-line bg-card p-3">
       <div className="kicker">{label}</div>
       <div className="mt-1 text-lg font-medium">{value}</div>
-      <div className="truncate text-[11px] text-muted" title={note}>{note}</div>
+      <div className="truncate text-xs text-muted" title={note}>{note}</div>
     </div>
   );
 }
 
 function BriefField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
   return (
-    <label className="block text-[10px] font-mono uppercase text-muted">
+    <label className="block text-xs font-mono uppercase text-muted">
       {label}
       <input className="mt-0.5 w-full rounded border border-line bg-paper px-2.5 py-2 text-xs text-ink outline-none focus:border-blue" type="text" value={value} onChange={(event) => onChange(event.target.value)} />
     </label>

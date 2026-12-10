@@ -106,7 +106,7 @@ export async function sourceGeometryCapabilityResponse(request: Request, options
 export const geometryRequestSchema = z.object({
   pdfBase64: z.string().min(4).max(40 * 1024 * 1024).regex(/^[A-Za-z0-9+/]*={0,2}$/),
   sha256: z.string().regex(/^[a-f0-9]{64}$/),
-  page: z.number().int().min(1).max(100),
+  page: z.number().int().min(1).max(2000),
   output: z.enum(['inspection', 'wireframe']).optional(),
   region: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1), z.number().positive().max(1), z.number().positive().max(1)])
     .refine(([x,y,w,h]) => x+w <= 1.000001 && y+h <= 1.000001).optional(),

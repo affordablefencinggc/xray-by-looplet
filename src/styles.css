@@ -66,42 +66,45 @@
 /* The reference workbench has two complete skins. The theme control changes
    every workbench surface, not only the drawing canvas. */
 .workbench[data-skin="navy"] {
-  --color-heading-line: #555555;
-  --color-context-surface: #262626;
-  --color-bg: #222222;
-  --color-paper: #262626;
-  --color-ink: #f2f2f2;
-  --color-muted: #b9b9b9;
-  --color-line: #404040;
-  --color-navy: #2e2a24;
-  --color-cyan: #52baf2;
-  --color-roof: #9f873e;
-  --color-manual: #9f873e;
-  --color-extrude: #6fc9b5;
-  --color-card: #303030;
-  --color-field: #2b2b2b;
-  --color-field-ink: #f2f2f2;
-  --color-field-muted: #b9b9b9;
-  --color-header: #262626;
-  --color-on-navy: #f2f2f2;
-  --color-cbar: #6e9bb8;
-  --color-grid: #33302c;
-  --color-blue: #64b5d4;
-  --color-selected: #243c46;
-  --color-danger: #e18d84;
-  --color-warn: #d6b967;
-  --color-model-canvas: #222725;
-  --color-model-part-one: #79a19c;
-  --color-model-part-two: #8aa0b2;
-  --color-model-part-three: #9aa28c;
-  --shadow-plane: 0 0 0 1px rgb(255 255 255 / 8%);
+  --color-heading-line: #4d5565;
+  --color-context-surface: #2a2f38;
+  --color-bg: #1e2126;
+  --color-paper: #272b33;
+  --color-ink: #eef2f6;
+  --color-muted: #b3bcc9;
+  --color-line: #3e4552;
+  --color-navy: #2d323b;
+  --color-cyan: #6ec4ec;
+  --color-roof: #b49c54;
+  --color-manual: #b49c54;
+  --color-extrude: #7acbb8;
+  --color-card: #303640;
+  --color-field: #3c4350;
+  --color-field-ink: #f1f4f8;
+  --color-field-muted: #adb6c4;
+  --color-header: #24282f;
+  --color-on-navy: #eef2f6;
+  --color-cbar: #7aa3be;
+  --color-grid: #383e49;
+  --color-blue: #7ab8de;
+  --color-action: #3f7aa1;
+  --color-action-hover: #4d8ab3;
+  --color-selected: #334756;
+  --color-danger: #e49a91;
+  --color-warn: #dcc278;
+  --color-model-canvas: #24292e;
+  --color-model-part-one: #7fa7a2;
+  --color-model-part-two: #8fa6b8;
+  --color-model-part-three: #a0a892;
+  --shadow-plane: 0 1px 3px rgb(0 0 0 / 22%), 0 0 0 1px rgb(255 255 255 / 6%);
   color-scheme: dark;
 }
 .workbench[data-skin="navy"] .pill[aria-pressed="true"],
 .workbench[data-skin="navy"] .pill.on {
-  background: var(--color-selected);
-  border-color: var(--color-blue);
+  background: color-mix(in srgb, var(--color-selected) 82%, var(--color-card));
+  border-color: color-mix(in srgb, var(--color-blue) 45%, var(--color-heading-line));
   color: var(--color-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 1px 3px rgb(0 0 0 / 18%);
 }
 
 @layer components {

@@ -88,7 +88,7 @@ export function GeospatialProfileSvg({
           padding: "7px 12px",
           background: "#faf8f3",
           borderBottom: "1px solid #d4cbb8",
-          fontSize: "11.5px",
+          fontSize: "12px",
           color: "#1c1812",
         }}
       >
@@ -97,7 +97,7 @@ export function GeospatialProfileSvg({
             ? "Geospatial Longitudinal Survey Profile D-D (Section Y = 18.0 m · NZGD2000 / NZTM2000 → NZVD2016)"
             : "Geospatial Longitudinal Survey Profile D-D (Section Y = 18.0 m · GDA2020 / MGA56 → AHD)"}
         </strong>
-        <span style={{ fontSize: "11px", color: "#075985", fontWeight: 600 }}>
+        <span style={{ fontSize: "12px", color: "#075985", fontWeight: 600 }}>
           Design Datum RL {datumZ.toFixed(2)} m · Max Cut +{maxCutM.toFixed(2)} m · Max Fill −{maxFillM.toFixed(2)} m
         </span>
       </div>

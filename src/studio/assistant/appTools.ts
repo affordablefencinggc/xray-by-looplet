@@ -599,20 +599,34 @@ export function createAppTools(port: AppToolPort): AppTool[] {
     }),
     tool("build_design_from_plan_trace", "Trace a floor-plan PDF sheet with the Python plan-trace engine and build its walls, hosted doors and windows (with schedule tags), room tags, perimeter slab and roof directly in Design (Sketch) in one step. Use this first when asked to rebuild or reconstruct an attached PDF floor plan in Design rather than looping over read_source_geometry. Pass the 1-based sheet page number (or omit to auto-detect the plan sheet) and optional wallThicknessMm (e.g. 90 for 90 mm stud walls).", objectSchema({
       expectedJobId: id,
-      page: { type: "integer", minimum: 1, maximum: 100 },
+      page: { type: "integer", minimum: 1, maximum: 2000 },
       wallThicknessMm: { type: "number", minimum: 60, maximum: 400 },
       wallHeightMm: { type: "number", minimum: 1800, maximum: 6000 },
       includeSlab: { type: "boolean" },
       includeRoof: { type: "boolean" },
     }, ["expectedJobId"]), async input => {
+      const normalizedInput =
+        input && typeof input === "object" && !Array.isArray(input)
+          ? Object.fromEntries(
+              Object.entries(input as Record<string, unknown>)
+                .filter(([, value]) => value !== null && value !== undefined && value !== "")
+                .map(([key, value]) => {
+                  if ((key === "page" || key === "wallThicknessMm" || key === "wallHeightMm") && typeof value === "string" && value.trim() !== "") {
+                    const num = Number(value);
+                    if (Number.isFinite(num)) return [key, num];
+                  }
+                  return [key, value];
+                }),
+            )
+          : input;
       const args = z.object({
         expectedJobId: idSchema,
-        page: z.number().int().min(1).max(100).optional(),
+        page: z.number().int().min(1).max(2000).optional(),
         wallThicknessMm: z.number().finite().min(60).max(400).optional(),
         wallHeightMm: z.number().finite().min(1800).max(6000).optional(),
         includeSlab: z.boolean().optional(),
         includeRoof: z.boolean().optional(),
-      }).strict().parse(input);
+      }).strict().parse(normalizedInput);
       const state = await port.getState();
       checkProject(state, args.expectedJobId);
       const binary = state.activePlanBinary ?? null;

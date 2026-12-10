@@ -86,12 +86,12 @@ export function CamPartDrawingSvg({
           padding: "7px 12px",
           background: "#faf8f3",
           borderBottom: "1px solid #d4cbb8",
-          fontSize: "11.5px",
+          fontSize: "12px",
           color: "#1c1812",
         }}
       >
         <strong>Orthographic Fabrication Drawing E-E — Top Plan &amp; Projected Section A-A (Third-Angle · mm)</strong>
-        <span style={{ fontSize: "11px", color: plate.ok ? "#166534" : "#8f352f", fontWeight: 600 }}>
+        <span style={{ fontSize: "12px", color: plate.ok ? "#166534" : "#8f352f", fontWeight: 600 }}>
           {plate.ok
             ? `${lengthMm} × ${widthMm} × ${thicknessMm} mm Mild Steel · Ø${holeDiameterMm} THRU · 4× R${filletRadiusMm}`
             : "Geometry Margin Violation"}

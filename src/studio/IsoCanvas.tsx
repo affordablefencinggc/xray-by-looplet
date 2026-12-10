@@ -1589,7 +1589,7 @@ export function PlanCanvas({
       {scopeEnabled && <p className="plan-scope-help" role="status">{placingScope ? "Click the plan to place the scope. This click will not draw." : "Place scope, then draw inside the lens. Wheel changes magnification."}</p>}
 
       {/* Centered Floating Premium PDF-style Toolbar Overlay */}
-      <div className="canvas-toolbar absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-navy/95 text-paper border border-white/10 backdrop-blur-md rounded-full shadow-xl px-4 py-1.5 pointer-events-auto select-none z-10 font-mono text-[11px]">
+      <div className="canvas-toolbar absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-navy/95 text-paper border border-white/10 backdrop-blur-md rounded-full shadow-xl px-4 py-1.5 pointer-events-auto select-none z-10 font-mono text-xs">
         {/* Page navigation */}
         <button
           onClick={() => s.setSheet(Math.max(0, s.sheet - 1))}
@@ -1651,7 +1651,7 @@ export function PlanCanvas({
           onClick={() => s.toggleSnapping(s.job.id)}
           aria-pressed={s.snappingEnabled}
           type="button"
-          className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all cursor-pointer ${
+          className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
             s.snappingEnabled ? "bg-amber-400 text-navy font-bold shadow-sm" : "text-white/70 hover:bg-white/10 hover:text-white"
           }`}
           title="Toggle Vector Snapping (S)"
@@ -1667,7 +1667,7 @@ export function PlanCanvas({
           onClick={() => s.toggle("showSrc", s.job.id)}
           aria-pressed={s.showSrc}
           type="button"
-          className={`px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all cursor-pointer ${
+          className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
             s.showSrc ? "bg-cyan text-navy" : "text-white/70 hover:bg-white/10 hover:text-white"
           }`}
           title="Toggle PDF Vector Layer"
@@ -1678,7 +1678,7 @@ export function PlanCanvas({
           onClick={() => s.toggle("showMan", s.job.id)}
           aria-pressed={s.showMan}
           type="button"
-          className={`px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all cursor-pointer ${
+          className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
             s.showMan ? "bg-manual text-navy" : "text-white/70 hover:bg-white/10 hover:text-white"
           }`}
           title="Toggle Manual Markup Layer"

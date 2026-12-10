@@ -149,7 +149,7 @@ def _decode_request(raw: object) -> tuple[bytes, str, str, int | None, dict[int,
     if not isinstance(name, str) or not name.strip() or len(name) > 300:
         raise ProtocolError("Source name is invalid.")
     if page is not None and (type(page) is not int or not 1 <= page <= MAX_PAGES):
-        raise ProtocolError("Choose a supported source page (1–100).")
+        raise ProtocolError(f"Choose a supported source page (1–{MAX_PAGES}).")
     try:
         content = base64.b64decode(encoded, validate=True)
     except (binascii.Error, ValueError) as error:

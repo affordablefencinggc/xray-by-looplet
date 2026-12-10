@@ -1,0 +1,185 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { planTraceRequestSchema } from "../lib/planTrace.server.ts";
+import { geometryRequestSchema } from "../lib/sourceGeometry.server.ts";
+import { CadDwgError, validateCadDwgBytes } from "../lib/cadDwg.server.ts";
+import { loadUniversalModelFile } from "./formats/universalModelLoader.ts";
+import {
+  isReadOnlyWindow,
+  setReadOnlyWindow,
+  subscribeReadOnlyWindow,
+} from "./persistence/readOnlyWindow.ts";
+
+const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
+
+test("#189 studio UI stylesheets and primary TSX components enforce >= 12px font size", () => {
+  const checkedCss = [
+    "./workspacePanels.css",
+    "./workspace-shell.css",
+    "./workflowNavigation.css",
+    "./architect/architect.css",
+    "./sourceBuilding.css",
+    "./sourceDrawingRegister.css",
+    "./assistantPanel.css",
+    "./liveAssistant.css",
+    "./sheetsLayout.css",
+  ];
+  for (const rel of checkedCss) {
+    const css = read(rel);
+    assert.doesNotMatch(
+      css,
+      /font-size:\s*(?:[89]|1[01])(?:\.[0-9]+)?px\b/,
+      `${rel} still contains a sub-12px font-size rule`,
+    );
+  }
+  const iso = read("./IsoCanvas.tsx");
+  assert.doesNotMatch(iso, /\btext-\[(?:[89]|1[01])px\]/, "IsoCanvas still has sub-12px Tailwind text classes");
+  const studio = read("./Studio.tsx");
+  assert.doesNotMatch(studio, /\btext-\[(?:[89]|1[01])px\]/, "Studio.tsx still has sub-12px Tailwind text classes");
+});
+
+test("#190 3D plan trace and source geometry lift the 100-page cap to 2000 pages (sheet 120 accepted)", () => {
+  const validSha = "a".repeat(64);
+  const parsedTrace = planTraceRequestSchema.parse({
+    pdfBase64: Buffer.from("%PDF-1.4\n").toString("base64"),
+    sha256: validSha,
+    name: "big-set-120.pdf",
+    page: 120,
+    scales: [{ page: 120, mmPerPt: 35.2777 }],
+  });
+  assert.equal(parsedTrace.page, 120);
+
+  const parsedGeom = geometryRequestSchema.parse({
+    pdfBase64: Buffer.from("%PDF-1.4\n").toString("base64"),
+    sha256: validSha,
+    page: 120,
+  });
+  assert.equal(parsedGeom.page, 120);
+
+  const pyWireframe = read("../../engine/python/xray/source_wireframe.py");
+  assert.match(pyWireframe, /MAX_PAGES\s*=\s*2000/);
+
+  const planTraceClient = read("./planTrace.ts");
+  assert.match(planTraceClient, /page > 2000/);
+  assert.match(planTraceClient, /pageCount > 2000/);
+  assert.match(planTraceClient, /contentType\.includes\("text\/html"\)/);
+
+  const appTools = read("./assistant/appTools.ts");
+  assert.match(appTools, /build_design_from_plan_trace[\s\S]*maximum:\s*2000/);
+});
+
+test("#191 Checks unified total includes drawing-set title-block contradictions", () => {
+  const modelCheckPanel = read("./ModelCheckPanel.tsx");
+  assert.match(modelCheckPanel, /onTitleBlockIssuesCount\?\.\(drawingAudit\?\.contradictions\.length \?\? 0\)/);
+
+  const studio = read("./Studio.tsx");
+  assert.match(studio, /const \[titleBlockIssueCount, setTitleBlockIssueCount\] = useState\(0\);/);
+  assert.match(studio, /combinedBlockerCount = geometryCheckCount \+ titleBlockIssueCount \+ readinessBlockerCount/);
+});
+
+test("#192 read-only window state notifies subscribers and WorkspaceStartup locks editing controls", () => {
+  let observed: boolean[] = [];
+  const unsubscribe = subscribeReadOnlyWindow(() => {
+    observed.push(isReadOnlyWindow());
+  });
+  try {
+    setReadOnlyWindow(false);
+    observed = [];
+    setReadOnlyWindow(true);
+    assert.equal(isReadOnlyWindow(), true);
+    assert.deepEqual(observed, [true]);
+    setReadOnlyWindow(false);
+    assert.equal(isReadOnlyWindow(), false);
+    assert.deepEqual(observed, [true, false]);
+  } finally {
+    unsubscribe();
+    setReadOnlyWindow(false);
+  }
+
+  const startup = read("./WorkspaceStartup.tsx");
+  assert.match(startup, /function ReadOnlyBodyGuard/);
+  assert.match(startup, /data-readonly-disabled/);
+  assert.match(startup, /add priced line/i);
+
+  const studio = read("./Studio.tsx");
+  assert.match(studio, /const readOnlyWindow = useReadOnlyWindow\(\)/);
+  assert.match(studio, /className="project-tab-add"[\s\S]*disabled=\{readOnlyWindow/);
+});
+
+test("#193 300,000-point scan draws all 300,000 points without silent halving", async () => {
+  const lines = new Array<string>(300_000);
+  for (let i = 0; i < 300_000; i++) {
+    const x = ((i % 100) / 99) * 12;
+    const y = ((((i / 100) | 0) % 100) / 99) * 8;
+    const z = (((i / 10_000) | 0) / 29) * 3.7;
+    lines[i] = `${x.toFixed(2)} ${y.toFixed(2)} ${z.toFixed(2)}`;
+  }
+  const file = new File([lines.join("\n")], "scan-300k.xyz", { type: "text/plain" });
+  const loaded = await loadUniversalModelFile(file);
+  assert.equal(loaded.kind, "three-scene");
+  assert.equal(loaded.stats.pointCount, 300_000);
+  assert.equal(loaded.stats.vertexCount, 300_000, "all 300,000 points should render without silent halving");
+
+  const panel = read("./formats/UniversalModelImportPanel.tsx");
+  assert.match(panel, /Showing .* of .* scan points/);
+  assert.match(panel, /Drawing all .* scan points/);
+});
+
+test("#194 invalid DWG returns plain English 'This is not a valid DWG file' message", () => {
+  const bogus = Buffer.from("NOT_A_DWG_BINARY_PAYLOAD");
+  assert.throws(
+    () => validateCadDwgBytes("to-dxf", bogus),
+    (error: unknown) => {
+      assert.ok(error instanceof CadDwgError);
+      assert.match(error.message, /This is not a valid DWG file/i);
+      assert.doesNotMatch(error.message, /unsupported signature/i);
+      return true;
+    },
+  );
+});
+
+test("#195 phone header collapses to one row with Menu toggle and horizontally scrollable workflow nav", () => {
+  const studio = read("./Studio.tsx");
+  assert.match(studio, /data-testid="phone-header-menu-toggle"/);
+  assert.match(studio, /data-phone-menu-open=\{phoneMenuOpen \? "true" : undefined\}/);
+
+  const navCss = read("./workflowNavigation.css");
+  assert.match(navCss, /@media \(max-width: 640px\)/);
+  assert.match(navCss, /\.phone-header-menu-toggle\s*\{/);
+  assert.match(navCss, /studio-header:not\(\[data-phone-menu-open="true"\]\) \.project-tabs-bar/);
+});
+
+test("Desktop MCP dialog safely handles HTML SPA responses without raw JSON syntax error", () => {
+  const mcp = read("./McpConnectionButton.tsx");
+  assert.match(mcp, /!ct\.includes\(['"]application\/json['"]\)/);
+  assert.match(mcp, /text\.trimStart\(\)\.startsWith\(['"]<['"]\)/);
+  assert.match(mcp, /Built-in AI \(MiniMax Live Assistant\) is already connected inside this desktop app/);
+});
+
+test("Dark mode softens selected states & inputs, themes Design/Assistant, and renders 42px chrome logo", () => {
+  const styles = read("../styles.css");
+  assert.match(styles, /\.workbench\[data-skin="navy"\]\s*\{[\s\S]*--color-field:\s*#3c4350;/);
+  assert.match(styles, /\.workbench\[data-skin="navy"\]\s*\{[\s\S]*--color-selected:\s*#334756;/);
+
+  const archCss = read("./architect/architect.css");
+  assert.match(archCss, /\.workbench\[data-skin="navy"\] \.architect-workspace/);
+  assert.match(archCss, /\.workbench\[data-skin="navy"\] \.arch-inspector/);
+
+  const assistantCss = read("./assistantPanel.css");
+  assert.match(assistantCss, /html\[data-skin="navy"\] \.live-assistant/);
+
+  const studio = read("./Studio.tsx");
+  assert.match(studio, /<LoopletMark size=\{42\}/);
+  assert.match(studio, /document\.documentElement\.dataset\.skin = s\.skin/);
+
+  const mark = read("./LoopletMark.tsx");
+  assert.match(mark, /looplet-mark-chrome-128\.png/);
+
+  for (const size of [64, 128, 192]) {
+    assert.ok(
+      existsSync(new URL(`../../public/looplet-mark-chrome-${size}.png`, import.meta.url)),
+      `public/looplet-mark-chrome-${size}.png exists`,
+    );
+  }
+});

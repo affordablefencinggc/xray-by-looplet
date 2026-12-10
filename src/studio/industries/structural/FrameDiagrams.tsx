@@ -101,13 +101,13 @@ export function FrameDiagrams({ result, heightM, axialLoadKn }: FrameDiagramsPro
           padding: "7px 12px",
           background: "#faf8f3",
           borderBottom: "1px solid #d4cbb8",
-          fontSize: "11.5px",
+          fontSize: "12px",
         }}
       >
         <strong style={{ color: "#1c1812" }}>
           {result.memberId} — Structural Engineering Diagrams (Deflected Shape, SFD &amp; BMD)
         </strong>
-        <span style={{ fontSize: "11px", color: "#6b6256" }}>
+        <span style={{ fontSize: "12px", color: "#6b6256" }}>
           Stability P / P_cr: <b style={{ color: ratioPct > 50 ? "#b45309" : "#0f766e" }}>{ratioPct.toFixed(2)}%</b> · B₂ ={" "}
           <b style={{ color: "#075985" }}>{result.amplificationFactor.toFixed(4)}</b>
         </span>

@@ -217,7 +217,7 @@ export function EngineeringThreeViewport({
         <div style={{ minWidth: 0 }}>
           <strong style={{ display: "block", fontSize: "13px" }}>{title}</strong>
           {subtitle && (
-            <span style={{ fontSize: "11px", color: "var(--color-muted, #6b6256)" }}>{subtitle}</span>
+            <span style={{ fontSize: "12px", color: "var(--color-muted, #6b6256)" }}>{subtitle}</span>
           )}
         </div>
 
@@ -243,7 +243,7 @@ export function EngineeringThreeViewport({
                 color: style === id ? "#faf8f3" : "#1c1812",
                 fontWeight: style === id ? 600 : 500,
                 cursor: "pointer",
-                fontSize: "11px",
+                fontSize: "12px",
               }}
             >
               {label}
@@ -262,7 +262,7 @@ export function EngineeringThreeViewport({
                 background: "#ffffff",
                 color: "#1c1812",
                 cursor: "pointer",
-                fontSize: "11px",
+                fontSize: "12px",
                 textTransform: "capitalize",
               }}
             >
@@ -293,7 +293,7 @@ export function EngineeringThreeViewport({
           background: "var(--color-context-surface, #faf8f3)",
           borderTop: "1px solid var(--color-line, #d4cbb8)",
           color: "var(--color-muted, #6b6256)",
-          fontSize: "11px",
+          fontSize: "12px",
         }}
       >
         <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", color: "var(--color-ink, #1c1812)" }}>

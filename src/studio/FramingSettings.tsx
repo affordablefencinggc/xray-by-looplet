@@ -77,7 +77,7 @@ function FieldRow({ spec, values }: { spec: FieldSpec; values: FramingDefaults }
           onKeyDown={(event) => { if (event.key === "Enter") commit((event.target as HTMLInputElement).value); if (event.key === "Escape") { setDraft(null); setProblem(""); } }}
         />
       )}
-      <span className={`inline-flex w-fit rounded-full border border-line px-2 py-1 font-mono text-[11px] ${spec.provenance === "your-rule" ? "font-semibold text-ink" : "text-muted"}`} data-testid={`framing-source-${spec.key}`} title={spec.basis}>{PROVENANCE_LABEL[spec.provenance]}</span>
+      <span className={`inline-flex w-fit rounded-full border border-line px-2 py-1 font-mono text-xs ${spec.provenance === "your-rule" ? "font-semibold text-ink" : "text-muted"}`} data-testid={`framing-source-${spec.key}`} title={spec.basis}>{PROVENANCE_LABEL[spec.provenance]}</span>
       {changed ? (
         <button type="button" className="pill" style={touch} onClick={() => { setDraft(null); setProblem(""); resetFramingDefault(spec.key); }} aria-label={`Put ${spec.label} back to ${String(researched)}`}>
           Reset
@@ -197,7 +197,7 @@ export function FramingSettingsSection() {
       {legacyMessage ? <p className="takeoff-muted" role="status">{legacyMessage}</p> : null}
       {GROUPS.map((group) => (
         <fieldset key={group} className="min-w-0 rounded-panel border border-line px-3 pb-3 pt-1">
-          <legend className="px-2 font-mono text-[11px] uppercase tracking-widest text-muted">{group}</legend>
+          <legend className="px-2 font-mono text-xs uppercase tracking-widest text-muted">{group}</legend>
           {FRAMING_FIELDS.filter((spec) => spec.group === group).map((spec) => <FieldRow key={spec.key} spec={spec} values={values} />)}
         </fieldset>
       ))}

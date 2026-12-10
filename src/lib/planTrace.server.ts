@@ -6,7 +6,7 @@ import type { ChildProcessWithoutNullStreams } from "node:child_process";
 /** A scale the person locked in Takeoff for one source page: millimetres per PDF point. Verified by the person, not guessed. */
 const lockedScaleSchema = z
   .object({
-    page: z.number().int().min(1).max(100),
+    page: z.number().int().min(1).max(2000),
     mmPerPt: z.number().min(0.01).max(5000),
     value: z.string().min(1).max(80).optional(),
   })
@@ -21,12 +21,12 @@ export const planTraceRequestSchema = z
       .regex(/^[A-Za-z0-9+/]*={0,2}$/),
     sha256: z.string().regex(/^[a-f0-9]{64}$/),
     name: z.string().min(1).max(300),
-    page: z.number().int().min(1).max(100).optional(),
-    scales: z.array(lockedScaleSchema).max(100).optional(),
+    page: z.number().int().min(1).max(2000).optional(),
+    scales: z.array(lockedScaleSchema).max(2000).optional(),
     /** How thick the walls are, for a sheet that draws them as single lines. Supplied by the person; never defaulted or read from a line weight. */
     wallThicknessMm: z.number().min(60).max(400).optional(),
     /** The pages the person says are floors, ground floor first (two to four different pages). Nothing is stacked without it. */
-    storeyPages: z.array(z.number().int().min(1).max(100)).min(2).max(4).refine((pages) => new Set(pages).size === pages.length).optional(),
+    storeyPages: z.array(z.number().int().min(1).max(2000)).min(2).max(4).refine((pages) => new Set(pages).size === pages.length).optional(),
   })
   .strict();
 const requestSchema = planTraceRequestSchema;
@@ -37,19 +37,19 @@ const outputSchema = z
     selection: z
       .object({
         mode: z.enum(["automatic", "selected", "stacked"]),
-        page: z.number().int().min(1).max(100),
+        page: z.number().int().min(1).max(2000),
         checkedPages: z.number().int().positive().max(20),
         traceablePages: z.number().int().positive().max(20),
         failedPages: z.number().int().nonnegative().max(20),
         /** How many sheets the drawing has and how many of them were not read for want of a verified or locked scale (absent in an older result). */
-        sheets: z.number().int().positive().max(100).optional(),
-        withoutScale: z.number().int().nonnegative().max(100).optional(),
+        sheets: z.number().int().positive().max(2000).optional(),
+        withoutScale: z.number().int().nonnegative().max(2000).optional(),
         /** Sheets that have a scale but were not checked, because the set was too big to read in one go (absent when every one was checked). */
-        notChecked: z.number().int().positive().max(100).optional(),
+        notChecked: z.number().int().positive().max(2000).optional(),
         /** The sheets that read as plans, in page order (absent in an older result): the ones the person can say are floors. */
-        planSheets: z.array(z.object({ page: z.number().int().min(1).max(100), wallRuns: z.number().int().nonnegative() }).strict()).max(8).optional(),
+        planSheets: z.array(z.object({ page: z.number().int().min(1).max(2000), wallRuns: z.number().int().nonnegative() }).strict()).max(8).optional(),
         /** Set for a stacked result: the pages the person said are the floors, ground floor first. */
-        storeyPages: z.array(z.number().int().min(1).max(100)).min(2).max(4).optional(),
+        storeyPages: z.array(z.number().int().min(1).max(2000)).min(2).max(4).optional(),
       })
       .strict(),
     scene: z.unknown(),

@@ -20,6 +20,84 @@ import { canMountStudio, WorkspaceRecoveryScreen } from "./workspaceRecoveryScre
 import { setReadOnlyWindow } from "./persistence/readOnlyWindow";
 import "./workspaceStartup.css";
 
+const READONLY_EDIT_TEXT_RE =
+  /^\+$|^(new|add|create|rename|delete|remove|clear|reset|save|edit|apply|import|upload|sync|issue|lock scale|unlock|set scale|open drawing|open plans|choose 3d|choose file|start new|duplicate|restore|take over|replace|merge|split|undo|redo|draw|wall|door|window|slab|roof|stair|column|beam|section|room tag|finish trace|record|confirm|accept|reject|generate)\b|\b(add priced line|add line|add item|new project|rename this project|close project tab|delete|remove|import|upload|sync to|save project|open drawing|open plans)\b/i;
+
+const READONLY_ALLOW_NAV_RE =
+  /^(drawings|takeoff|design|visualise|estimate|checks|measure|quantities|sketch|3d viewer|renders|costs|worksheets|solid|x-ray|wireframe|iso|plan|front|back|left|right|top|fit|zoom|orbit|fly|walk|close|back|forward|menu|help\?|settings|commands|mcp|show|hide|filter|all trades|export|download|report a problem|diagnostics|review|inspect)\b/i;
+
+function shouldDisableInReadOnly(el: HTMLElement): boolean {
+  if (el.closest(".workspace-readonly-banner")) return false;
+  const tag = el.tagName;
+  if (tag === "TEXTAREA") return true;
+  if (tag === "INPUT") {
+    const input = el as HTMLInputElement;
+    if (input.type === "search") return false;
+    // Allow view toggles (checkboxes inside viewbars/filters) only if clearly display-only
+    if (input.type === "checkbox" || input.type === "radio") {
+      const label = (input.getAttribute("aria-label") || input.closest("label")?.textContent || "").trim();
+      return /\b(include|entourage|tax|gst|lock|edit|auto|write|save|sync|delete)\b/i.test(label);
+    }
+    return true;
+  }
+  if (tag === "BUTTON") {
+    if (el.matches(".project-tab-add, .project-tab-close, .project-name, .source-ingest-action")) return true;
+    const role = el.getAttribute("role");
+    if (role === "tab" || el.hasAttribute("aria-current")) return false;
+    const label = (
+      el.getAttribute("aria-label") ||
+      el.getAttribute("title") ||
+      el.textContent ||
+      ""
+    ).replace(/\s+/g, " ").trim();
+    if (!label) return false;
+    if (READONLY_ALLOW_NAV_RE.test(label) && !READONLY_EDIT_TEXT_RE.test(label)) return false;
+    return READONLY_EDIT_TEXT_RE.test(label);
+  }
+  return false;
+}
+
+function applyReadOnlyControlLocks(container: HTMLElement) {
+  const controls = container.querySelectorAll<HTMLElement>("button, input, textarea");
+  for (const el of controls) {
+    if (shouldDisableInReadOnly(el)) {
+      if ("disabled" in el) {
+        (el as HTMLButtonElement | HTMLInputElement | HTMLTextAreaElement).disabled = true;
+      }
+      el.setAttribute("aria-disabled", "true");
+      el.setAttribute("data-readonly-disabled", "true");
+      if (!el.getAttribute("title") || !el.getAttribute("title")!.includes("read-only")) {
+        el.setAttribute("title", "Read-only view — click Switch editing here to make changes.");
+      }
+    }
+  }
+}
+
+function ReadOnlyBodyGuard({ children }: { children: ReactNode }) {
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = bodyRef.current;
+    if (!node) return;
+    applyReadOnlyControlLocks(node);
+    const observer = new MutationObserver(() => applyReadOnlyControlLocks(node));
+    observer.observe(node, { childList: true, subtree: true });
+    const blockEditClick = (event: MouseEvent) => {
+      const target = event.target instanceof HTMLElement ? event.target.closest<HTMLElement>("button, input, textarea") : null;
+      if (target && shouldDisableInReadOnly(target)) {
+        applyReadOnlyControlLocks(node);
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    node.addEventListener("click", blockEditClick, true);
+    return () => {
+      observer.disconnect();
+      node.removeEventListener("click", blockEditClick, true);
+    };
+  }, []);
+  return <div ref={bodyRef} className="workspace-readonly-body">{children}</div>;
+}
+
 function download(serialized: string, name: string) {
   const url = URL.createObjectURL(new Blob([serialized], { type: "application/json" }));
   const link = document.createElement("a"); link.href = url; link.download = `${name}.xray-backup.json`;
@@ -249,7 +327,7 @@ export function WorkspaceStartup({ children }: { children: ReactNode }) {
             </button>
           </div>
         </div>
-        <div className="workspace-readonly-body">{children}</div>
+        <ReadOnlyBodyGuard>{children}</ReadOnlyBodyGuard>
         {notice}
       </div>
     );

@@ -90,7 +90,7 @@ export function HighRiseSectionSvg({
             ? "New Zealand Multi-Storey High-Rise Section Detail F-F (NZBC B1 / C/AS2 / NZS 3101.1:2006)"
             : "Australian Multi-Storey High-Rise Section Detail F-F (NCC 2022 Vol 1 Type A / AS 3600:2018)"}
         </strong>
-        <span style={{ color: "#1d4ed8", fontWeight: 700, fontSize: "11px" }}>
+        <span style={{ color: "#1d4ed8", fontWeight: 700, fontSize: "12px" }}>
           {clampedStoreys} Storeys · Eff. Height {effectiveHeightM.toFixed(1)} m · FRL 120/120/120
         </span>
       </div>

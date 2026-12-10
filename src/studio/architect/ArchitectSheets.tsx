@@ -633,7 +633,7 @@ export function ArchitectSheets({
             <small>{issues.length ? `${issues.length} issue${issues.length === 1 ? "" : "s"}` : "No issues yet"}</small>
           </summary>
           {issues.length === 0 ? (
-            <p className="arch-sheet-empty" style={{ margin: "8px 0", fontSize: "11px", color: "#6c7a70" }}>
+            <p className="arch-sheet-empty" style={{ margin: "8px 0", fontSize: "12px", color: "#6c7a70" }}>
               No drawing sets have been issued yet for this project.
             </p>
           ) : (
@@ -727,7 +727,7 @@ export function ArchitectSheets({
             </small>
           </summary>
           {issues.length === 0 ? (
-            <p className="arch-sheet-empty" style={{ margin: "8px 0", fontSize: "11px", color: "#6c7a70" }}>
+            <p className="arch-sheet-empty" style={{ margin: "8px 0", fontSize: "12px", color: "#6c7a70" }}>
               Issue at least one drawing revision above to compare vector geometry and takeoff variance against revisions.
             </p>
           ) : (

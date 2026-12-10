@@ -62,14 +62,14 @@ export function RoadCorridorDetailSvg({
           padding: "7px 12px",
           background: "#faf8f3",
           borderBottom: "1px solid #d4cbb8",
-          fontSize: "11.5px",
+          fontSize: "12px",
           color: "#1c1812",
         }}
       >
         <strong>
           Civil Road Typical Cross-Section Detail C-C — CH 130 ({isCut ? "Cut Batter Section" : "Fill Embankment Section"})
         </strong>
-        <span style={{ fontSize: "11px", color: isCut ? "#b45309" : "#047857", fontWeight: 600 }}>
+        <span style={{ fontSize: "12px", color: isCut ? "#b45309" : "#047857", fontWeight: 600 }}>
           Carriageway {roadWidthM.toFixed(1)} m · Batter {batterSlopeHPerV.toFixed(1)}H:1V · Depth {cutFillDepthM.toFixed(1)} m
         </span>
       </div>

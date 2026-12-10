@@ -30,10 +30,10 @@ use xray_engine_host::{
     TransportError, TransportLimits, DEFAULT_LIMITS,
 };
 
-const MAX_PLAN_BYTES: u64 = 100 * 1024 * 1024;
+const MAX_PLAN_BYTES: u64 = 500 * 1024 * 1024;
 const MAX_PLAN_BASE64_BYTES: usize = (MAX_PLAN_BYTES as usize).div_ceil(3) * 4;
 const MAX_PLAN_BATCH_FILES: usize = 20;
-const MAX_PLAN_BATCH_BYTES: u64 = 250 * 1024 * 1024;
+const MAX_PLAN_BATCH_BYTES: u64 = 1000 * 1024 * 1024;
 const MAX_BOM_REQUEST_BYTES: usize = 1_048_576;
 const MAX_CAD_VIEW_BYTES: usize = 30 * 1024 * 1024;
 const MAX_CAD_VIEW_BASE64_BYTES: usize = MAX_CAD_VIEW_BYTES.div_ceil(3) * 4;

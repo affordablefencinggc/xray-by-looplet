@@ -325,7 +325,7 @@ function LiveDisciplineTakeoffCard({
     >
       <div className="engineering-takeoff-card-head">
         <div>
-          <div style={{ fontSize: "10px", letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-muted, #6b6256)", fontWeight: 700 }}>
+          <div style={{ fontSize: "12px", letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-muted, #6b6256)", fontWeight: 700 }}>
             Live Calculated Quantity Takeoff ({jurisdiction})
           </div>
           <strong>{title}</strong>
@@ -333,7 +333,7 @@ function LiveDisciplineTakeoffCard({
         <button
           type="button"
           className="pill"
-          style={{ fontSize: "11px", padding: "4px 10px" }}
+          style={{ fontSize: "12px", padding: "4px 10px" }}
           onClick={() => dispatchOpenTakeoffPack(jurisdiction)}
         >
           All Takeoffs &amp; CSV ↗
@@ -736,7 +736,7 @@ export function EngineeringStudio3D({
                   border: "1px solid " + (active ? "var(--color-ink, #1c1812)" : "transparent"),
                   background: active ? "var(--color-ink, #1c1812)" : "transparent",
                   color: active ? "var(--color-context-surface, #faf8f3)" : "var(--color-ink, #1c1812)",
-                  fontSize: "11px",
+                  fontSize: "12px",
                   fontWeight: active ? 700 : 500,
                   cursor: "pointer",
                   justifyContent: "center",
@@ -773,7 +773,7 @@ export function EngineeringStudio3D({
         <div
           data-demo-only-badge="true"
           style={{
-            fontSize: "10.5px",
+            fontSize: "12px",
             lineHeight: 1.35,
             padding: "6px 8px",
             borderRadius: "6px",
@@ -969,7 +969,7 @@ export function EngineeringStudio3D({
               />
             </div>
 
-            <div style={{ display: "grid", gap: "6px", fontSize: "11.5px", color: "#3b352c" }}>
+            <div style={{ display: "grid", gap: "6px", fontSize: "12px", color: "#3b352c" }}>
               <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
                 <input
                   type="checkbox"
@@ -1335,7 +1335,7 @@ export function EngineeringStudio3D({
             <div
               data-structural-demo-disclaimer="true"
               style={{
-                fontSize: "11px",
+                fontSize: "12px",
                 lineHeight: 1.4,
                 padding: "7px 9px",
                 borderRadius: "6px",
@@ -1368,7 +1368,7 @@ export function EngineeringStudio3D({
             <div
               data-structural-stiffness-basis="true"
               style={{
-                fontSize: "11px",
+                fontSize: "12px",
                 lineHeight: 1.4,
                 padding: "6px 8px",
                 borderRadius: "6px",
@@ -1629,7 +1629,7 @@ export function EngineeringStudio3D({
               </div>
             </div>
 
-            <details style={{ fontSize: "11.5px", border: "1px solid var(--color-line, #d4cbb8)", borderRadius: "8px", padding: "8px", background: "#faf8f3" }}>
+            <details style={{ fontSize: "12px", border: "1px solid var(--color-line, #d4cbb8)", borderRadius: "8px", padding: "8px", background: "#faf8f3" }}>
               <summary style={{ cursor: "pointer", fontWeight: 600 }}>Paste Custom ASCII LiDAR (.XYZ / .CSV)</summary>
               <textarea
                 aria-label="Paste ASCII XYZ or CSV LiDAR points"
@@ -1637,7 +1637,7 @@ export function EngineeringStudio3D({
                 value={customLidarText}
                 onChange={(e) => setCustomLidarText(e.target.value)}
                 placeholder="12.5 14.0 13.4 2 0.65&#10;18.0 16.0 15.8 6 0.85"
-                style={{ width: "100%", marginTop: "6px", fontFamily: "var(--font-mono)", fontSize: "11px", padding: "5px", borderRadius: "5px", border: "1px solid #d4cbb8", background: "#ffffff" }}
+                style={{ width: "100%", marginTop: "6px", fontFamily: "var(--font-mono)", fontSize: "12px", padding: "5px", borderRadius: "5px", border: "1px solid #d4cbb8", background: "#ffffff" }}
               />
               <div style={{ display: "flex", gap: "6px", marginTop: "6px" }}>
                 <button
@@ -1646,7 +1646,7 @@ export function EngineeringStudio3D({
                     const parsed = parseAsciiLidarPoints(customLidarText);
                     if (parsed.length > 0) setCustomLidarPoints(parsed);
                   }}
-                  style={{ padding: "4px 8px", borderRadius: "5px", border: "1px solid #1c1812", background: "#1c1812", color: "#faf8f3", fontSize: "11px", fontWeight: 600 }}
+                  style={{ padding: "4px 8px", borderRadius: "5px", border: "1px solid #1c1812", background: "#1c1812", color: "#faf8f3", fontSize: "12px", fontWeight: 600 }}
                 >
                   Index &amp; Plot XYZ
                 </button>
@@ -1657,7 +1657,7 @@ export function EngineeringStudio3D({
                       setCustomLidarPoints(null);
                       setCustomLidarText("");
                     }}
-                    style={{ padding: "4px 8px", borderRadius: "5px", border: "1px solid #d4cbb8", background: "#ffffff", color: "#1c1812", fontSize: "11px" }}
+                    style={{ padding: "4px 8px", borderRadius: "5px", border: "1px solid #d4cbb8", background: "#ffffff", color: "#1c1812", fontSize: "12px" }}
                   >
                     Restore Site Scan
                   </button>

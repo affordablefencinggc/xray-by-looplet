@@ -182,7 +182,7 @@ export function RoofAssemblyDetailSvg({
           padding: "7px 12px",
           background: "#faf8f3",
           borderBottom: "1px solid #d4cbb8",
-          fontSize: "11.5px",
+          fontSize: "12px",
           color: "#1c1812",
         }}
       >
@@ -191,7 +191,7 @@ export function RoofAssemblyDetailSvg({
             ? `New Zealand Roof, Birdsmouth & Ridge Detail B-B — ${isTopHat ? "40mm Steel Top-Hat Battens" : "Timber Purlins/Battens"} over SG8 Framing`
             : `Australian Roof, Birdsmouth & Ridge Detail B-B — ${isTopHat ? "BlueScope 40mm Steel Top-Hat Battens" : "Timber Battens"} over MGP10 Framing`}
         </strong>
-        <span style={{ fontSize: "11px", color: "#075985", fontWeight: 600 }}>
+        <span style={{ fontSize: "12px", color: "#075985", fontWeight: 600 }}>
           {isNz
             ? `MRM COP / NZS 3604 Span: ${battenSchedule.battenSpacingMm} mm (≤ 900 mm max) · Eave + Top Ridge Battens · Pitch ${pitchDegrees.toFixed(1)}°`
             : `Colorbond® Span: ${battenSchedule.battenSpacingMm} mm (≤ 900 mm max) · Eave + Top Ridge Battens · Pitch ${pitchDegrees.toFixed(1)}°`}

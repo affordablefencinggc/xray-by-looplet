@@ -68,7 +68,7 @@ test("the resize hint and the collapsed-row caption are not dimmed by opacity", 
 });
 
 test("the two hint texts keep their size and their muted ink", () => {
-  assert.match(ruleBody(css("./sheetsLayout.css"), ".size-handle-hint"), /font-size: 11px;/);
+  assert.match(ruleBody(css("./sheetsLayout.css"), ".size-handle-hint"), /font-size: 12px;/);
   assert.match(ruleBody(css("./adjustableTopRow.css"), ".top-row-contains"), /color: var\(--color-muted\);/);
 });
 
