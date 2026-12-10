@@ -27,20 +27,20 @@ export interface Env {
 
 const BUILD = {
   version: "0.1.0",
-  commit: "e4bceb87cbe2",
+  commit: "7a235626c58e",
   channel: "Eric's Early Access",
-  publishedDate: "9 December 2026",
+  publishedDate: "10 December 2026",
   aiProvider: "MiniMax (MiniMax-M2.7 via Looplet Edge Proxy)",
   exe: {
     key: "X-Ray-by-Looplet-0.1.0-x64-setup.exe",
-    sizeLabel: "252.33 MB",
-    sha256: "b90d333d2f49ebbe146736072ba5bb3205c614d119320c6ff58ee87d7fd29cdd",
+    sizeLabel: "252.32 MB",
+    sha256: "a6347709a0f5941511fd505514cc220319d7dcfcb4bf14e41f69fc7867d79fa7",
     contentType: "application/vnd.microsoft.portable-executable",
   },
   msi: {
     key: "X-Ray-by-Looplet-0.1.0-x64_en-US.msi",
-    sizeLabel: "252.55 MB",
-    sha256: "f0c08e52765a091e661a01d744921ef0dcb96d10e5f2c7a736da0562f93f4e39",
+    sizeLabel: "252.57 MB",
+    sha256: "51af8759b53b80588eeb6b6230f38bb650b236e0e83855c98917191eff2ca636",
     contentType: "application/x-msi",
   },
 } as const;
@@ -962,15 +962,19 @@ function renderPageHtml(): string {
 
       <div class="cta-row">
         <a class="btn-primary" href="/download/${BUILD.exe.key}" download="${BUILD.exe.key}">
-          <span>Download Windows Installer (.exe · ${BUILD.exe.sizeLabel})</span>
+          <span>Download for Windows PC — Recommended (.exe · ${BUILD.exe.sizeLabel})</span>
         </a>
         <a class="btn-secondary" href="/download/${BUILD.msi.key}" download="${BUILD.msi.key}">
-          <span>Alternative MSI Installer (.msi · ${BUILD.msi.sizeLabel})</span>
+          <span>Windows IT / Managed PC Installer (.msi · ${BUILD.msi.sizeLabel})</span>
         </a>
         <a class="btn-secondary" href="#screen-review">
           <span>Preview Screens &amp; Leave Comments &darr;</span>
         </a>
       </div>
+
+      <p class="subtitle" style="margin-top:12px;margin-bottom:0;font-size:13px;">
+        <strong>Which one do I pick?</strong> Both buttons install the exact same <strong>Windows 10/11 desktop &amp; laptop</strong> app (neither is for iPad or Android tablets). Click the red <strong>.exe</strong> button on almost all Windows PCs — only use <strong>.msi</strong> if your company IT policy blocks <code>.exe</code> installers.
+      </p>
 
       <div class="quick-note">
         <strong>Windows SmartScreen tip:</strong> Because this is an Early Access preview build, Windows Defender SmartScreen may show <em>"Windows protected your PC"</em> the first time you run the installer. Click <strong>More info</strong> &rarr; <strong>Run anyway</strong> to install cleanly.
@@ -1093,11 +1097,11 @@ function renderPageHtml(): string {
       <section class="card">
         <h2>What's been added <span class="tag-added">In ${BUILD.commit}</span></h2>
         <ul class="clean">
-          <li><strong>High-Rise &amp; Basement Design Engine (#151–#160):</strong> Up to <strong>250 levels</strong> with live level counter, FFL-sorted level picker, Delete level with element-count confirmation (1-click Undo), non-compounding slab copy naming, translucent FFL 0 grade plane with below-grade 3D orbiting, instant multi-select wall height edits on Enter, rectangular arrays (e.g. 6&times;6 pier grids) &amp; Select All for columns, remembered column sizes with live Material labels, and sub-150 ms commits on 100-storey / 1,000-element designs.</li>
-          <li><strong>Revit IFC4 BIM Importer &amp; Plan Trace Checks (#162–#163):</strong> Memory-safe 100 MB IFC4 parser reporting levels, building element counts, and class quantities (reading Revit <code>IfcElementQuantity</code> areas/lengths while keeping <code>IfcFurniture</code> &amp; <code>IfcBuildingElementProxy</code> strictly out of takeoff — <strong>0 furniture in takeoff</strong>), plus clear untraced-scope notes and traced-vs-scheduled opening count checks.</li>
-          <li><strong>Global Back &amp; Forward Navigation (<code>Alt+&larr;</code> / <code>Alt+&rarr;</code>):</strong> Step straight back through workspace screens from the top bar, plus obvious Back pills inside Live Assistant drawers, a click-only guard on walkthrough videos (#161), and a non-overlapping guided tour exit bar.</li>
-          <li><strong>MiniMax Live Assistant pre-wired:</strong> Connected securely via Looplet's cloud proxy (no raw keys on device) with one-step <code>build_design_from_plan_trace</code> plan reconstruction and locked conversation view while running.</li>
-          <li><strong>38 CAD, BIM, GIS &amp; LiDAR Formats + Clean AU Quotes &amp; Exports:</strong> PDF, DXF, DWG (ACadSharp), IFC, STEP/STP, IGES, Rhino <code>.3dm</code>, ASTM <code>.e57</code> &amp; <code>.laz</code> scans, KML, Shapefile, GeoTIFF, unified AUD Quote PDF (Subtotal ex GST, GST 10%, Total inc GST), zero-double-counting CSV, formula XLSX, AutoCAD-clean <code>ezdxf</code> DXF, and BCF with 480&times;360 plan snapshots.</li>
+          <li><strong>Revit LT 2026 IFC4 Importer, Terrain &amp; Takeoff Auto-Sync (#164–#174, P0 #1 &amp; #2):</strong> Exact IFC4 <code>NetArea</code> / <code>NetVolume</code> &amp; centroid volumes, sloping site terrain under piers with <code>Ground ON/OFF</code> and <code>Include entourage</code> toggles (<strong>0 furniture in takeoff</strong>), <code>150 mm</code> sloped driveways, <code>Ø450 mm</code> round piers, site pad exclusion, survey Z offset removal, <code>&lt;1%</code> Architect CAD net wall area transfer, <strong>Takeoff Sanity Check guardrail</strong> blocking impossible slabs (&gt;600 mm) or volumes (&gt;500 m&sup3;), automatic sync straight into <strong>Takeoff &rarr; Project material takeoff</strong>, and model persistence across tab switches.</li>
+          <li><strong>Drawing-Set Checks, State Detection &amp; Read-Only Browsing (#181–#189):</strong> Checks scans every sheet's title block to flag <code>0 m&sup2;</code> / cross-sheet area contradictions and proposes the detected Australian state from the drawing address; removed disabled Login chrome; second browser windows open a real <strong>Read-only view</strong> to browse drawings &amp; 3D freely; native Windows <code>XRayCad.exe</code> DWG translator resolves in bundled builds; <strong>300,000+ point clouds</strong> (<code>.xyz</code>/<code>.pts</code>/<code>.las</code>/<code>.laz</code>/<code>.e57</code>) render with true scan dimensions; corrupt IFCs fail cleanly; 2D DXFs offer one-click <strong>Open in Drawings</strong>; menu &amp; tab contrast raised to &ge;8.5:1 with 12 px minimum labels.</li>
+          <li><strong>500 MB Uploads, .IFCZIP / .ZIP Auto-Unwrap &amp; Universal Drag-and-Drop:</strong> Raised upload limits to <strong>500 MB</strong> (1 GB batch), added automatic extraction of zipped IFC/3D/Shapefile archives, and enabled drag-and-drop across every upload area in the app.</li>
+          <li><strong>Minimal Click-Through Help? Guided Tour:</strong> Stationary bottom dock (<code>Exit (Press ESC)</code>) with a tight glowing outline ring + single-line step pill on the exact control to click, advancing automatically on physical click and playing walkthrough videos in Live Assistant without closing the tour.</li>
+          <li><strong>High-Rise Engine (#151–#160), MiniMax Edge Proxy &amp; Clean AU Exports:</strong> Up to 250 levels with sub-150 ms edits, MiniMax-M2.7 securely pre-wired via Looplet's cloud proxy (zero raw keys on device), unified AUD Quote PDF (Subtotal ex GST, GST 10%, Total inc GST), zero-double-counting CSV, formula XLSX, AutoCAD-clean DXF, and BCF with 480&times;360 plan snapshots.</li>
         </ul>
       </section>
 
