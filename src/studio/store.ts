@@ -35,6 +35,7 @@ import { isReadOnlyWindow } from "./persistence/readOnlyWindow.ts";
 import { FENCING_JOB_STORAGE_KEY, loadOrCreateBrowserProject, saveFencingJob, type JobPersistenceResult } from "./persistence.ts";
 import type { ImportedPlan, PlanBinary, ProjectStoredPlanContent, StoredPlanContent } from "./documentContract.ts";
 import { polygonProblem } from "./polygon.ts";
+import { isRasterConvertedDocument } from "./formats/rasterPlanToPdf.ts";
 import { assignMeasurements, mergeTakeoff, TakeoffHistoryConflict, type MeasurementRef, type TakeoffSnapshot } from "./takeoffBulk.ts";
 import { GROUP_NOUN, reclassifyItems, type ReclassifyChange } from "./takeoffTrades.ts";
 import {
@@ -456,6 +457,8 @@ type StudioState = {
   /** T-02: lock a stretched sheet with one scale across and one down, from the two references that conflict. The person's explicit choice only. */
   lockCalibrationAxes: (candidateIds: [string, string]) => void;
   unlockCurrentCalibration: () => void;
+  /** #235: Remove runs, gates and annotations on the current sheet and unlock calibration in one action. */
+  unlockAndClearSheetMeasurements: () => void;
   setTool: (t: Tool) => void;
   setZoom2d: (zoom: number) => void;
   setPan2d: (pan: { x: number; y: number }) => void;
@@ -1782,6 +1785,9 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const document = state.job.documents.find(item => item.id === state.job.activeDocumentId);
       const loadedRef = assertLoadedSourceMatches(state, "applying its printed scale");
       if (!document || document.source === 'sample' || document.kind !== 'pdf' || !document.sha256 || !loadedRef || loadedRef.documentId !== document.id || loadedRef.sourceSha256 !== document.sha256) throw Error('Open the original PDF before applying its printed scale.');
+      if (isRasterConvertedDocument(document, state.activePlanBinary)) {
+        throw Error('Printed scale cannot be applied to a converted image because its original paper size is unknown. Use two-point calibration against a printed dimension or scale bar instead.');
+      }
       if (calibrationHasGeometry(state.job, state.sheet)) throw Error('This sheet already has measurements. They are preserved; a new scale cannot silently change them.');
       const prior = activeCalibration(state.job, state.sheet);
       const archive = readScaleRecovery(localStorage, recoveryKey) as { projectId?: unknown; revision?: unknown; sha256?: unknown; calibration?: unknown } | null;
@@ -1800,6 +1806,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       if (
         !document ||
         document.source === "sample" ||
+        isRasterConvertedDocument(document, state.activePlanBinary) ||
         document.id !== sourceDoc.documentId ||
         document.sha256 !== sourceDoc.sha256 ||
         state.activePlanBinary?.documentId !== document.id ||
@@ -1960,6 +1967,11 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       }
       const candidateId = input.candidateId ?? capture.candidateId ?? `manual-sheet-${state.sheet}`;
       const secondReference = !input.candidateId && capture.candidateId !== undefined;
+      const activeDoc = state.job.documents.find((d) => d.id === state.job.activeDocumentId) ?? null;
+      const rasterConverted = isRasterConvertedDocument(activeDoc, state.activePlanBinary);
+      const rawConfidence = input.confidence ?? 1;
+      // #234: Never report >50% calibration confidence on a raster-converted image (pixel dimensions without true sheet paper size).
+      const boundedConfidence = rasterConverted ? Math.min(rawConfidence, 0.5) : rawConfidence;
       const candidate = createTwoPointCalibrationCandidate({
         id: candidateId,
         pageRotationDeg: calibration.pageRotationDeg,
@@ -1967,7 +1979,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         points: [capture.points[0], capture.points[1]],
         distance: input.distance,
         transform: calibration.transform,
-        confidence: input.confidence ?? 1,
+        confidence: boundedConfidence,
         provenance: {
           ...(capture.sourceRef ? { ...input.provenance, sourceSha256: capture.sourceRef.sourceSha256 } : input.provenance),
           ...(secondReference ? { method: `${input.provenance.method} (second reference)`.slice(0, 120) } : {}),
@@ -2006,8 +2018,11 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       assertCalibrationCanChange(state.job, state.sheet);
       const calibration = activeCalibration(state.job, state.sheet);
       assertLoadedSourceMatches(state, "adding calibration evidence");
+      const activeDoc = state.job.documents.find((d) => d.id === state.job.activeDocumentId) ?? null;
+      const rasterConverted = isRasterConvertedDocument(activeDoc, state.activePlanBinary);
       const candidate = createScaleCalibrationCandidate({
         ...input,
+        confidence: rasterConverted ? Math.min(input.confidence ?? 0.5, 0.5) : input.confidence,
         pageRotationDeg: input.pageRotationDeg ?? calibration.pageRotationDeg,
       });
       assertCalibrationCandidateSourceBinding(state.job, candidate, state.sheet);
@@ -2161,6 +2176,41 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         calibrationError: null,
         pending: [],
         traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null,
+        traceRedoStack: [],
+      });
+    } catch (error) {
+      set(calibrationFailure(error instanceof Error ? error.message : String(error)));
+    }
+  },
+  unlockAndClearSheetMeasurements: () => {
+    try {
+      const state = get();
+      if (hasLegacySourceEvidence(state.job, state.sheet)) {
+        throw Error(
+          "Legacy source coordinates are preserved read-only. Export the current manifest in Proof before a reviewed retrace.",
+        );
+      }
+      const nextCal = unlockCalibration(activeCalibration(state.job, state.sheet));
+      const clearedJob: FencingJob = {
+        ...state.job,
+        runs: state.job.runs.filter((r) => r.sheet !== state.sheet),
+        gates: state.job.gates.filter((g) => g.sheet !== state.sheet),
+        annotations: (state.job.annotations ?? []).filter((a) => a.sheet !== state.sheet),
+      };
+      set({
+        job: revisedCalibration(
+          clearedJob,
+          nextCal,
+          `Cleared sheet ${state.sheet + 1} measurements and unlocked calibration.`,
+        ),
+        currentCalibration: nextCal,
+        scaleM: 1,
+        calibrationError: null,
+        pending: [],
+        selectedRunId: null,
+        selectedAreaId: null,
+        selectedGateId: null,
+        traceUndoStack: [], multiSelectedIds: [], historyNote: null,
         traceRedoStack: [],
       });
     } catch (error) {

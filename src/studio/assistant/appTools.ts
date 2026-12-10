@@ -1064,7 +1064,7 @@ export const appTools: AppTool[] = createAppTools({
       }
       await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
     }
-    throw Error("Model mounted, but the requested display mode was not confirmed. Inspect the viewer before retrying.");
+    throw Error("The design is saved, but the 3D viewer display mode was not confirmed automatically. Do not retry show_design_in_model repeatedly; report what is saved in Design and stop.");
   },
   mountDesignedModel: async (scene, expectedScope) => {
     studioModule ??= await import("../store.ts");

@@ -72,7 +72,7 @@ export function pathData(path: LivePath): string {
 /** The current source is the default; prepared and authored models are explicit alternatives. */
 export function currentModelKind(source: PlanBinary | null, activeDocumentId: string | null, catalogHashes: readonly string[], designed: boolean, preferred?: "live" | "catalog" | "designed") {
   if (source && source.documentId !== activeDocumentId) return "waiting" as const;
-  if (!source) return "waiting" as const;
+  if (!source) return designed ? ("designed" as const) : ("waiting" as const);
   if (preferred === "designed" && designed) return "designed" as const;
   if (preferred === "catalog" && catalogHashes.includes(source.sha256)) return "catalog" as const;
   return "live" as const;

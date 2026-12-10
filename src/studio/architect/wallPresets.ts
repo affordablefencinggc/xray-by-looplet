@@ -74,6 +74,16 @@ export const WALL_TYPE_PRESETS: readonly WallTypePreset[] = [
     ],
   },
   {
+    id: "curtain-wall-150",
+    label: "150 mm curtain wall (glazing)",
+    thicknessMm: 150,
+    summary: "24 mm double-glazed curtain wall + 126 mm aluminium mullion frame",
+    buildLayers: () => [
+      makeLayer("Curtain wall glazing", 24, "solid", "glass"),
+      makeLayer("Aluminium mullion frame", 126, "assembly", "none"),
+    ],
+  },
+  {
     id: "brick-veneer-260",
     label: "260 mm brick veneer",
     thicknessMm: 260,
@@ -170,6 +180,7 @@ export function layersForWallPreset(presetId: string): Layer[] {
 
 export function detectWallPresetId(layers: readonly Layer[]): string {
   const total = layers.reduce((sum, l) => sum + l.thickness, 0);
+  if (layers.some((l) => l.hatch === "glass" || /curtain\s*wall|glazing/i.test(l.name))) return "curtain-wall-150";
   if (Math.abs(total - 260) < 0.5 && (layers.length === 4 || layers[0]?.hatch === "brick")) return "brick-veneer-260";
   if (Math.abs(total - 230) < 0.5) return "double-brick-230";
   if (Math.abs(total - 90) < 0.5) return "timber-stud-90";

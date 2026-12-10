@@ -115,6 +115,11 @@ function designBackupSummary(project: ArchitectProject): DesignBackupSummary {
     { label: "issued drawing sets", count: project.issues?.length ?? 0, one: "issued drawing set" },
     { label: "alteration drafts", count: project.alterationDrafts?.length ?? 0, one: "alteration draft" },
     { label: "alteration issue sets", count: project.alterationIssues?.length ?? 0, one: "alteration issue set" },
+    ...((project.columns?.length ?? 0) > 0 ? [{ label: "columns", count: project.columns!.length, one: "column" }] : []),
+    ...((project.beams?.length ?? 0) > 0 ? [{ label: "beams", count: project.beams!.length, one: "beam" }] : []),
+    ...((project.stairs?.length ?? 0) > 0 ? [{ label: "stairs", count: project.stairs!.length, one: "stair" }] : []),
+    ...((project.balustrades?.length ?? 0) > 0 ? [{ label: "balustrades", count: project.balustrades!.length, one: "balustrade" }] : []),
+    ...((project.skylights?.length ?? 0) > 0 ? [{ label: "skylights", count: project.skylights!.length, one: "skylight" }] : []),
   ];
   return { name: project.name, revision: project.revision, holds: counts.map(({ label, count, one }) => ({ label, count, text: plural(count, one) })) };
 }

@@ -4,7 +4,7 @@ import type { FencingJob } from "./domain.ts";
 import { readJobSheetMetadata } from "./sheetLifecycle.ts";
 import { priceBookKey } from "./pricing/priceBooks.ts";
 import { referencePriceSheetKey } from "./pricing/referencePriceSheet.ts";
-import { architectKey } from "./architect/persistence.ts";
+import { readArchitectRawForBackup } from "./architect/architectIdb.ts";
 import { bomStorageKey } from "./bomPersistence.ts";
 import { inventoryStorageKey } from "./construction/inventoryPersistence.ts";
 import { fencingRecipeStorageKey } from "./fencingRecipePersistence.ts";
@@ -62,7 +62,7 @@ export async function readBackupRecords(jobId: string, job: FencingJob): Promise
   const materials = await restoreMaterialDatabase(jobId);
   if (materials.blocked || materials.error) throw Error(materials.error ?? "Material inventory is not readable.");
   return {
-    architecture: localStorage.getItem(architectKey(jobId)),
+    architecture: await readArchitectRawForBackup(jobId),
     bom: localStorage.getItem(bomStorageKey(jobId)),
     components: localStorage.getItem(inventoryStorageKey(jobId)),
     recipes: localStorage.getItem(fencingRecipeStorageKey(jobId)),

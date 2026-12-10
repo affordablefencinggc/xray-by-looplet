@@ -28,6 +28,47 @@ import { EMPTY_MODEL_VISIBILITY, alterationStageFacets, collectVisibilityFacets,
 import { createModelSection, modelSectionPlanes, readStoredModelSection, sectionCapSurfaces, threeSectionPlanes, writeStoredModelSection, type ModelBounds, type ModelSection } from "../modelSection.ts";
 import { ModelSectionControls } from "../ModelSectionControls.tsx";
 import { computeSunPosition, SITE_LATITUDE_PRESETS, type SunSkyInput } from "./sunSky.ts";
+import { buildDesignedScene } from "./designedScene.ts";
+
+/** #227: Inset a closed outer slab ring inward by `insetMm` for rendering only so slab edges never Z-fight stacked exterior walls. */
+function insetOuterSlabRing(ring: Point[], insetMm: number): Point[] {
+  if (ring.length < 3 || insetMm <= 0) return ring;
+  const open = ring.length > 1 && Math.hypot(ring[0]![0] - ring[ring.length - 1]![0], ring[0]![1] - ring[ring.length - 1]![1]) < 0.001
+    ? ring.slice(0, -1)
+    : ring;
+  if (open.length < 3) return ring;
+  const area = signedPlanArea(open);
+  if (Math.abs(area) < 1e5) return ring; // skip tiny polygons (< 0.1 m²)
+  const sign = area > 0 ? 1 : -1;
+  const n = open.length;
+  const out: Point[] = [];
+  for (let i = 0; i < n; i++) {
+    const prev = open[(i - 1 + n) % n]!;
+    const curr = open[i]!;
+    const next = open[(i + 1) % n]!;
+    const e1x = curr[0] - prev[0], e1y = curr[1] - prev[1];
+    const e2x = next[0] - curr[0], e2y = next[1] - curr[1];
+    const l1 = Math.hypot(e1x, e1y), l2 = Math.hypot(e2x, e2y);
+    if (l1 < 1 || l2 < 1) return ring;
+    // Inward unit normals for CCW (sign=1: (-dy, dx)) or CW (sign=-1: (dy, -dx))
+    const n1x = (-e1y / l1) * sign, n1y = (e1x / l1) * sign;
+    const n2x = (-e2y / l2) * sign, n2y = (e2x / l2) * sign;
+    const bx = n1x + n2x, by = n1y + n2y;
+    const bLen = Math.hypot(bx, by);
+    if (bLen < 1e-4) {
+      out.push([curr[0] + n1x * insetMm, curr[1] + n1y * insetMm]);
+      continue;
+    }
+    const ux = bx / bLen, uy = by / bLen;
+    const denom = Math.max(0.35, ux * n1x + uy * n1y);
+    const miter = Math.min(insetMm * 2.5, insetMm / denom);
+    out.push([curr[0] + ux * miter, curr[1] + uy * miter]);
+  }
+  // Guard against inversion on narrow slivers.
+  const newArea = signedPlanArea(out);
+  if (Math.sign(newArea) !== Math.sign(area) || Math.abs(newArea) < Math.abs(area) * 0.25) return ring;
+  return out;
+}
 
 type Architect3DScope = { projectId: string; revision: number; generation: number };
 type ProjectScoped<T> = { projectId: string; value: T };
@@ -387,8 +428,8 @@ export function Architect3D({
     // models only rebuild the single modified level instead of tearing down and re-extruding the entire building.
     const sharedMaterials = new Map<string, T.MeshStandardMaterial>();
     const sharedCreaseMaterial = new T.LineBasicMaterial({ color: "#b4bdbb", transparent: true, opacity: 0.55 });
-    const getSharedMaterial = (color: string, opacity: number, roughness: number, metalness: number) => {
-      const key = `${color}|${opacity}|${roughness}|${metalness}`;
+    const getSharedMaterial = (color: string, opacity: number, roughness: number, metalness: number, polygonOffset = false) => {
+      const key = `${color}|${opacity}|${roughness}|${metalness}|${polygonOffset ? 1 : 0}`;
       let mat = sharedMaterials.get(key);
       if (!mat) {
         mat = new T.MeshStandardMaterial({
@@ -399,6 +440,9 @@ export function Architect3D({
           transparent: opacity < 1,
           depthWrite: opacity === 1,
           side: T.DoubleSide,
+          polygonOffset,
+          polygonOffsetFactor: polygonOffset ? 2 : 0,
+          polygonOffsetUnits: polygonOffset ? 2 : 0,
         });
         sharedMaterials.set(key, mat);
       }
@@ -445,6 +489,17 @@ export function Architect3D({
         const moving = navigation && navigation.mode !== "orbit" ? navigation.tick() : controls.update();
         const doorMoving = doors?.tick(navigation?.mode === "walk" && renderer.domElement.dataset.navigationTransition === "idle");
         arm?.tick(navigation?.mode === "walk" ? currentDoorState : null);
+        // #227: Scale perspective camera near/far with orbit distance for maximum 24-bit depth precision on tall towers.
+        if (!navigation || navigation.mode === "orbit") {
+          const orbitDist = camera.position.distanceTo(controls.target);
+          const nextNear = Math.max(0.08, Math.min(2.5, orbitDist * 0.003));
+          const nextFar = Math.max(1200, orbitDist * 8);
+          if (Math.abs(camera.near - nextNear) > 0.02 || Math.abs(camera.far - nextFar) > 50) {
+            camera.near = nextNear;
+            camera.far = nextFar;
+            camera.updateProjectionMatrix();
+          }
+        }
         renderer.render(scene, camera);
         renderer.domElement.dataset.cameraPosition = camera.position.toArray().join(",");
         renderer.domElement.dataset.frameCount = String(
@@ -714,13 +769,13 @@ export function Architect3D({
           const lvRendered = new Set<string>();
           let lvMeshCount = 0;
 
-          const mesh = (g: T.BufferGeometry, id: string, color: string, opacity = 1, roughness = 0.7, metalness = opacity < 1 ? 0.1 : 0, lifecycleStatus?: LifecycleStatus | null) => {
+          const mesh = (g: T.BufferGeometry, id: string, color: string, opacity = 1, roughness = 0.7, metalness = opacity < 1 ? 0.1 : 0, lifecycleStatus?: LifecycleStatus | null, polygonOffset = false) => {
             const visibleColor = id === s
               ? "#bd7053"
               : showLifecycleColors && lifecycleStatus !== null
                 ? LIFECYCLE_APPEARANCE[lifecycleStatus ?? "unassigned"].color
                 : color;
-            const material = getSharedMaterial(visibleColor, opacity, roughness, metalness);
+            const material = getSharedMaterial(visibleColor, opacity, roughness, metalness, polygonOffset);
             const m = new T.Mesh(g, material);
             m.userData.entityId = id;
             m.visible = visibleEntityIds.has(id);
@@ -753,11 +808,44 @@ export function Architect3D({
             return mesh(g, id, color, opacity, 0.7, opacity < 1 ? 0.1 : 0, lifecycleStatus);
           };
 
-          for (const solid of solidsByLevel.get(lv.id) ?? [])
+          const curtainWallFrameDrawn = new Set<string>();
+          for (const solid of solidsByLevel.get(lv.id) ?? []) {
+            const wall = wallsById.get(solid.wallId);
+            const wallHasGlass = Boolean(wall?.layers.some((l) => l.hatch === "glass" || /curtain\s*wall|glazing/i.test(l.name)));
+            const isGlassLayer = solid.hatch === "glass" || /curtain\s*wall|glazing/i.test(solid.name);
+            // #228: On curtain walls, render the aluminium mullion frame assembly as open architectural mullions & transoms rather than an opaque backing block.
+            if (wallHasGlass && !isGlassLayer && /mullion|frame/i.test(solid.name)) {
+              if (wall && !curtainWallFrameDrawn.has(wall.id)) {
+                curtainWallFrameDrawn.add(wall.id);
+                const wLen = Math.hypot(wall.b[0] - wall.a[0], wall.b[1] - wall.a[1]);
+                const wDir = unit(wall.a, wall.b);
+                const mullThick = Math.min(110, Math.max(45, wallThickness(wall) * 0.72));
+                const mullWidth = 50;
+                const bays = Math.max(1, Math.round(wLen / 1500));
+                const bot = lv.elevation;
+                const h = wall.height;
+                // Bottom & top rails + mid transom
+                beam(wall.a, wall.b, bot, 55, mullThick, wall.id, "#2e3840", 1, wall.lifecycle?.status);
+                beam(wall.a, wall.b, bot + Math.max(0, h - 55), 55, mullThick, wall.id, "#2e3840", 1, wall.lifecycle?.status);
+                if (h > 1800) {
+                  beam(wall.a, wall.b, bot + Math.round(h * 0.5), 40, mullThick, wall.id, "#2e3840", 1, wall.lifecycle?.status);
+                }
+                // Vertical mullions at 1.5 m bays
+                for (let bi = 0; bi <= bays; bi++) {
+                  const pos = Math.min(wLen, Math.max(0, (wLen * bi) / bays));
+                  const p0 = add(wall.a, mul(wDir, Math.max(0, pos - mullWidth / 2)));
+                  const p1 = add(wall.a, mul(wDir, Math.min(wLen, pos + mullWidth / 2)));
+                  if (Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) >= 5) {
+                    beam(p0, p1, bot, h, mullThick, wall.id, "#2e3840", 1, wall.lifecycle?.status);
+                  }
+                }
+              }
+              continue;
+            }
             for (const poly of solid.polygons) {
-              const wall = wallsById.get(solid.wallId);
-              const layerColor =
-                solid.hatch === "brick"
+              const layerColor = isGlassLayer
+                ? "#74b9d8"
+                : solid.hatch === "brick"
                   ? "#a87058"
                   : solid.hatch === "timber"
                     ? "#c9b38f"
@@ -766,16 +854,20 @@ export function Architect3D({
                       : solid.hatch === "insulation"
                         ? "#d8d1a8"
                         : "#e6e2d8";
+              const opacity = isGlassLayer ? 0.42 : 1;
+              const roughness = isGlassLayer ? 0.08 : solid.hatch === "brick" ? 0.85 : 0.72;
+              const metalness = isGlassLayer ? 0.35 : 0;
               mesh(
                 extrude(poly, solid.bottom, solid.top, solid.topAt),
                 solid.wallId,
                 layerColor,
-                1,
-                solid.hatch === "brick" ? 0.85 : 0.72,
-                0,
-                wall?.lifecycle?.status,
+                opacity,
+                roughness,
+                metalness,
+                isGlassLayer ? null : wall?.lifecycle?.status,
               );
             }
+          }
           for (const slab of lvSlabs) {
             const levelElev = lv.elevation;
             const elevation = levelElev + slab.offset;
@@ -788,16 +880,22 @@ export function Architect3D({
                 : slab.slabType === "pool"
                   ? { color: "#4da3c4", opacity: 0.72, roughness: 0.15, metalness: 0.1 }
                   : SURFACE_APPEARANCES[surfaceMaterialKey(slab.material)];
+            const shouldInset = !sloped && slab.slabType !== "timber-deck" && slab.slabType !== "paving" && lvWalls.length > 0;
+            const zClear = !sloped && slab.thickness > 10 ? 0.5 : 0;
             for (const polyRings of slabPolygonsWithVoids(slab, p)) {
+              const renderRings = shouldInset && polyRings.length > 0
+                ? [insetOuterSlabRing(polyRings[0]!, 4), ...polyRings.slice(1)]
+                : polyRings;
               supports.push(
                 mesh(
-                  extrude(polyRings, elevation - slab.thickness, elevation, topAt, bottomAt),
+                  extrude(renderRings, elevation - slab.thickness + zClear, elevation - zClear, topAt, bottomAt),
                   slab.id,
                   appearance.color,
                   appearance.opacity,
                   appearance.roughness,
                   appearance.metalness,
                   slab.lifecycle?.status,
+                  true,
                 ),
               );
             }
@@ -1470,6 +1568,27 @@ export function Architect3D({
           }
         }}
       >4K viewport image</button>
+      <button
+        type="button"
+        disabled={!sceneReady || (!project.walls.length && !project.slabs.length && !project.roofs.length)}
+        data-testid="open-in-rich-3d-btn"
+        aria-label="Open design in Rich 3D viewer with materials, glazing and shadows"
+        title="Open this design in Visualise > 3D viewer with PBR materials, glass reflections, sky lighting and sun shadows"
+        onClick={() => {
+          try {
+            const scene = buildDesignedScene(project);
+            const studio = useStudio.getState();
+            studio.setDesignedBuilding(scene);
+            studio.setPane("model");
+            setNavigationErrorState(null);
+          } catch (err) {
+            setNavigationErrorState({
+              projectId: project.id,
+              value: err instanceof Error ? err.message : "Could not open design in the Rich 3D viewer.",
+            });
+          }
+        }}
+      >Rich 3D viewer</button>
       {mode !== "orbit" && capture === "drag" && <button onClick={() => {
         const scope = currentInteractionScope();
         if (scope) void api.current?.capture(scope);

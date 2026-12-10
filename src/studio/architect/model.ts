@@ -92,7 +92,7 @@ export const layerSchema = z
     name: z.string().min(1).max(120),
     thickness: positive,
     kind: z.enum(["solid", "assembly", "void"]),
-    hatch: z.enum(["brick", "concrete", "timber", "insulation", "none"]),
+    hatch: z.enum(["brick", "concrete", "timber", "insulation", "glass", "none"]),
     densityKgM3: positive.nullable(),
     rateM2: z.number().finite().nonnegative().max(1e7).nullable(),
     supplierReference: z.string().max(500),

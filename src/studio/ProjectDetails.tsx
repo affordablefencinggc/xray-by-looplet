@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useStudio } from "./store";
 import { FENCING_JOB_STORAGE_KEY, loadFencingJob } from "./persistence";
-import { loadArchitect, saveArchitect } from "./architect/persistence";
+import { loadArchitectSyncPreferred, saveArchitectPrimary } from "./architect/architectIdb";
 import { revise } from "./architect/model";
 import "./projectDetails.css";
 
@@ -89,10 +89,10 @@ export function ProjectDetails({ autoRename = false }: { autoRename?: boolean } 
       // #217: Keep the architectural design name (and its DXF/IFC/DWG export file names) in step with the project name.
       if (syncDesignName) {
         try {
-          const arch = loadArchitect(currentEdit.projectId, localStorage);
+          const arch = loadArchitectSyncPreferred(currentEdit.projectId);
           if (!arch.blocked && arch.raw !== null && arch.value.name !== trimmedName) {
             const nextArch = revise(arch.value, { ...arch.value, name: trimmedName }, { ignoreLocks: true });
-            const savedArch = saveArchitect(arch, nextArch, localStorage, false, { prevalidated: true });
+            const { session: savedArch } = saveArchitectPrimary(arch, nextArch, false, { prevalidated: true });
             if (!savedArch.error) {
               window.dispatchEvent(
                 new CustomEvent("xray-architect-name-synced", {

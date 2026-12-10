@@ -1177,7 +1177,7 @@ function StudioContent() {
                     Caroline Wireframe (2F)
                   </button>
                   <button type="button" className="sheet-btn" onClick={() => dispatchDemoTourAction({ type: "navigate-building", buildingId: "ruffles", jurisdiction: "AU" })}>
-                    Ruffles AU Residence
+                    Ruffles AU Residence (prepared sample)
                   </button>
                 </div>
                 <h2 className="kicker mt-4 mb-2">Live Calculations</h2>
@@ -1694,7 +1694,9 @@ function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = f
         onSelectCandidate={s.resolveCalibrationCandidate}
         onLock={() => s.lockCurrentCalibration()}
         onUnlock={s.unlockCurrentCalibration}
+        onUnlockAndClearSheet={s.unlockAndClearSheetMeasurements}
         onLockAxes={s.lockCalibrationAxes}
+        error={s.calibrationError}
       />
       <PrintedScaleAction part="apply" />
       {s.tool !== "none" ? <p className="text-xs text-muted" role="status">Drawing tool active; choose an edit mode to leave drawing.</p> : null}

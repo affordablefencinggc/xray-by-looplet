@@ -20,7 +20,7 @@ import type { AssistantContent } from './contract';
 import { assistantToolAllowed } from './skills';
 import { safeErrorText } from '../../lib/credentialShapes';
 import { gateToolCall, usePermissions } from './permissions';
-import { HANDOVER_CONTINUED_PREFIX, applyContextFloor, buildHandover, contextState, measureContext, readContextFloor, type ContextMeasure, type ContextState } from './contextBudget';
+import { CONTEXT_FULL_MESSAGE, HANDOVER_CONTINUED_PREFIX, applyContextFloor, buildHandover, contextState, measureContext, readContextFloor, type ContextMeasure, type ContextState } from './contextBudget';
 // [SC-22 context] begin
 import { beginGovernedWork, readLiveProjectSnapshot, shortInteraction } from './workPacketRuntime';
 import type { WorkPacket } from './workPacket';
@@ -269,6 +269,14 @@ export function useAssistantChat(jobId: string) {
   const sendWithinActivity = async (text: string, images: ChatImage[], allowProjectEdits = false, fileContext = '', onAccepted?: () => void, reviewOnly = false) => {
     if (isProjectAiOff(jobId)) {
       throw Error(AI_OFF_MESSAGE);
+    }
+    const currentBeforeSend = useChats.getState().records[jobId] || empty();
+    const tokensBeforeSend = applyContextFloor(
+      currentBeforeSend.estimate.tokens,
+      readContextFloor(typeof localStorage === 'undefined' ? null : localStorage),
+    );
+    if (contextState(tokensBeforeSend, { count: currentBeforeSend.estimate.count, bytes: currentBeforeSend.estimate.bytes }).level === 'full') {
+      throw Error(CONTEXT_FULL_MESSAGE);
     }
     const provider = useAssistantProvider.getState().provider;
     const developerMode = useDeveloperMode.getState().enabled;

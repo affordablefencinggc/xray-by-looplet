@@ -16,7 +16,7 @@ export const DEMO_FOLDER_GATE_COPY =
 export const DEMO_REFERENCE_MODELS = [
   { id: "crown-wharf", label: "Tower Demo" },
   { id: "caroline", label: "Caroline's Residence" },
-  { id: "ruffles", label: "Rafter Sample Residence" },
+  { id: "ruffles", label: "Ruffles house (prepared sample)" },
 ] as const;
 
 type ReadableStorage = Pick<Storage, "getItem">;

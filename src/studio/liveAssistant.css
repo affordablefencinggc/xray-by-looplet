@@ -254,6 +254,10 @@ h4.assistant-heading { font-size: 13px; }
 .assistant-tool-title { grid-column: 2; grid-row: 1; font-weight: 600; color: var(--assistant-ink, #1c1812); min-width: 0; white-space: normal; overflow-wrap: break-word; }
 .assistant-tool-summary { grid-column: 2; min-width: 0; color: var(--color-muted, #6b6256); white-space: normal; overflow-wrap: break-word; }
 .assistant-tool-row.is-failed .assistant-tool-summary { color: var(--color-danger, #8f352f); }
+.assistant-receipt-raw[hidden] { display: none !important; }
+.assistant-context-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 8px; font-size: 12px; line-height: 1.4; margin-bottom: 6px; border: 1px solid #d9b673; background: #fff8e6; color: #5c3d00; }
+.assistant-context-banner.is-full { border-color: #d9827e; background: #fff0ef; color: #7a1f1c; }
+.assistant-context-banner > span { flex: 1 1 180px; }
 .assistant-working { display: inline-flex; align-items: center; gap: 6px; color: var(--color-muted, #6b6256); font-size: 12px; }
 .is-spinning { animation: assistant-spin 900ms linear infinite; }
 @keyframes assistant-spin { to { transform: rotate(360deg); } }

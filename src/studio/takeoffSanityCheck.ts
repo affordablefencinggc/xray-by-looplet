@@ -144,19 +144,23 @@ export function checkArchitectTakeoffSanity(
     }
   }
 
-  // Bounding box across walls, slabs, and roofs to sanity-check total volume vs envelope
+  // Bounding box across walls, slabs, and roofs across ALL storeys to sanity-check total volume vs multi-storey envelope
+  const levelElevById = new Map(project.levels.map((l) => [l.id, l.elevation]));
   let minX = Infinity;
   let maxX = -Infinity;
   let minY = Infinity;
   let maxY = -Infinity;
-  let maxH = 0;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
 
   for (const w of project.walls) {
     minX = Math.min(minX, w.a[0], w.b[0]);
     maxX = Math.max(maxX, w.a[0], w.b[0]);
     minY = Math.min(minY, w.a[1], w.b[1]);
     maxY = Math.max(maxY, w.a[1], w.b[1]);
-    maxH = Math.max(maxH, w.height);
+    const elev = levelElevById.get(w.levelId) ?? 0;
+    minZ = Math.min(minZ, elev);
+    maxZ = Math.max(maxZ, elev + w.height);
   }
 
   for (const slab of project.slabs) {
@@ -173,7 +177,9 @@ export function checkArchitectTakeoffSanity(
       minY = Math.min(minY, pt[1]);
       maxY = Math.max(maxY, pt[1]);
     }
-    maxH = Math.max(maxH, slab.thickness);
+    const slabElev = (levelElevById.get(slab.levelId) ?? 0) + slab.offset;
+    minZ = Math.min(minZ, slabElev - slab.thickness);
+    maxZ = Math.max(maxZ, slabElev);
 
     if (isSitePad) {
       blockers.push({
@@ -215,9 +221,10 @@ export function checkArchitectTakeoffSanity(
   const dqVolM3 = dq.rows.reduce((sum, r) => sum + (r.materialVolumeM3 ?? 0), 0);
   const totalMaterialVolumeM3 = round2(Math.max(dqVolM3, totalSlabVolM3));
 
+  const totalHeightMm = Number.isFinite(minZ) && maxZ > minZ ? maxZ - minZ : 0;
   const envelopeVolM3 =
-    Number.isFinite(minX) && maxX > minX && maxY > minY && maxH > 0
-      ? ((maxX - minX) / 1000) * ((maxY - minY) / 1000) * (maxH / 1000)
+    Number.isFinite(minX) && maxX > minX && maxY > minY && totalHeightMm > 0
+      ? ((maxX - minX) / 1000) * ((maxY - minY) / 1000) * (totalHeightMm / 1000)
       : 0;
 
   const scaledLimitM3 = computeScaledVolumeLimitM3(floorSlabAreaM2, envelopeVolM3, options.maxResidentialVolumeM3);

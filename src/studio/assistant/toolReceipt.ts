@@ -121,9 +121,30 @@ function parse(text: string): Record<string, unknown> | null {
  */
 const looksStructured = (text: string) => {
   const trimmed = text.trim();
-  if (!trimmed.startsWith("[")) return false;
-  try { return Array.isArray(JSON.parse(trimmed)); } catch { return false; }
+  if (trimmed.startsWith("{") || trimmed.startsWith("[")) return true;
+  if (/^\s*"?[a-zA-Z0-9_]+"?\s*:\s*[{[\"]/.test(trimmed)) return true;
+  return false;
 };
+
+/** #230: Never allow raw JSON braces or key/value fragments into a visible tool-row summary. */
+function sanitisePlainSummary(summary: string, fallback = ""): string {
+  const clean = summary.replace(/\s+/g, " ").trim();
+  if (!clean) return fallback;
+  if (clean.includes("{") || clean.includes("}") || /^\[.*\]$/.test(clean) || /"[a-zA-Z0-9_]+":/.test(clean)) {
+    return fallback;
+  }
+  return clean.length > 200 ? clean.slice(0, 199) + "…" : clean;
+}
+
+/** Extract safe scalar details from a truncated JSON tool receipt without emitting any braces or raw JSON. */
+function summariseTruncatedJson(text: string): string {
+  const parts: string[] = [];
+  const rev = text.match(/"designRevision"\s*:\s*(\d+)/)?.[1] ?? text.match(/"revision"\s*:\s*(\d+)/)?.[1];
+  const projName = text.match(/"projectName"\s*:\s*"([^"\\]{1,60})"/)?.[1] ?? text.match(/"name"\s*:\s*"([^"\\]{1,60})"/)?.[1];
+  if (projName) parts.push(`"${projName}"`);
+  if (rev) parts.push(`revision ${rev}`);
+  return parts.join(" · ");
+}
 
 const DRAFT_RECEIPTS: Record<string, string> = {
   calculate_draft_roof_area: "draft-calculation",
@@ -233,12 +254,11 @@ export function summariseReceipt(toolName: string, text: string): string {
   text = receiptBody(text);
   const r = parse(text);
   if (!r) {
-    // Structured but unreadable: say so rather than emitting the data. The no-code rule in the
-    // operating manual applies to what the assistant surfaces, whatever produced it.
-    if (looksStructured(text)) return "";
+    // Structured or truncated JSON: never emit raw JSON into a visible tool row (#230).
+    if (looksStructured(text)) return sanitisePlainSummary(summariseTruncatedJson(text), "");
     // Plain-text results (errors, refusals, search answers): first sentence only, never a blob.
     const first = text.trim().split(/(?<=[.!?])\s|\n/)[0] ?? "";
-    return first.length > 160 ? first.slice(0, 159) + "…" : first;
+    return sanitisePlainSummary(first.length > 160 ? first.slice(0, 159) + "…" : first, "");
   }
   const calculation = draftSummary(toolName, r);
   if (calculation !== null) return calculation;
@@ -246,6 +266,20 @@ export function summariseReceipt(toolName: string, text: string): string {
   const num = (key: string) => (typeof r[key] === "number" ? (r[key] as number) : null);
   const arr = (key: string) => (Array.isArray(r[key]) ? (r[key] as unknown[]) : null);
   const str = (key: string) => (typeof r[key] === "string" ? (r[key] as string) : null);
+  // #230: Summarise nested read_architect_design payloads cleanly (levels, walls, openings, slabs, roofs, columns).
+  if (object(r.project)) {
+    const p = r.project;
+    if (typeof p.name === "string" && p.name.trim()) parts.push(`"${p.name.trim().slice(0, 60)}"`);
+    if (typeof p.revision === "number") parts.push(`design revision ${p.revision}`);
+    if (Array.isArray(p.levels)) parts.push(plural(p.levels.length, "level"));
+    if (Array.isArray(p.walls)) parts.push(plural(p.walls.length, "wall"));
+    if (Array.isArray(p.openings) && p.openings.length > 0) parts.push(plural(p.openings.length, "opening"));
+    if (Array.isArray(p.slabs) && p.slabs.length > 0) parts.push(plural(p.slabs.length, "slab"));
+    if (Array.isArray(p.roofs) && p.roofs.length > 0) parts.push(plural(p.roofs.length, "roof"));
+    if (Array.isArray(p.columns) && p.columns.length > 0) parts.push(plural(p.columns.length, "column"));
+    if (Array.isArray(p.beams) && p.beams.length > 0) parts.push(plural(p.beams.length, "beam"));
+    if (Array.isArray(p.stairs) && p.stairs.length > 0) parts.push(plural(p.stairs.length, "stair"));
+  }
   if (arr("created")) parts.push(`created ${plural(arr("created")!.length, "element")}`);
   if (arr("changed")) parts.push(`changed ${plural(arr("changed")!.length, "element")}`);
   if (arr("removed")) parts.push(`removed ${plural(arr("removed")!.length, "element")}`);
@@ -267,13 +301,20 @@ export function summariseReceipt(toolName: string, text: string): string {
   if (arr("blockers")) parts.push(plural(arr("blockers")!.length, "blocker"));
   if (arr("parts")) parts.push(plural(arr("parts")!.length, "part"));
   if (arr("sources")) parts.push(plural(arr("sources")!.length, "source"));
+  if (toolName === "read_source_geometry") {
+    if (num("page") !== null) parts.push(`sheet ${num("page")}`);
+    if (arr("segments")) parts.push(plural(arr("segments")!.length, "segment"));
+    if (num("totalSegments") !== null && !arr("segments")) parts.push(plural(num("totalSegments")!, "segment"));
+    if (arr("texts")) parts.push(plural(arr("texts")!.length, "text label"));
+    if (arr("dimensions")) parts.push(plural(arr("dimensions")!.length, "dimension"));
+  }
   if (num("matched") !== null && num("returned") !== null) parts.push(`${num("returned")} of ${num("matched")} matched`);
   if (str("name") && !str("fileName")) parts.push(`"${str("name")}"`);
   if (r.available === false && str("reason")) parts.push(str("reason")!.slice(0, 120));
   if (str("note") && !parts.length) parts.push(str("note")!.slice(0, 140));
   if (str("answer") && !parts.length) parts.push(str("answer")!.slice(0, 140));
   const summary = parts.join(" · ");
-  return summary.length > 200 ? summary.slice(0, 199) + "…" : summary;
+  return sanitisePlainSummary(summary.length > 200 ? summary.slice(0, 199) + "…" : summary, "");
 }
 
 /**
@@ -305,7 +346,7 @@ export function describeToolReceipt(entry: { toolName?: string; text: string; fa
       : r && typeof r.reason === "string"
         ? describeRefusal(r)
         : r || looksStructured(body) ? "This step failed." : body;
-    const line = message.trim().split("\n")[0];
+    const line = sanitisePlainSummary(message.trim().split("\n")[0] ?? "", "This step failed.");
     return { title: attempt, status: "failed", summary: line.length > 200 ? line.slice(0, 199) + "…" : line, detail: null };
   }
   return { title, status: "done", summary: summariseReceipt(name, body) || "Completed", detail: null };

@@ -2,8 +2,40 @@ import { PDFDocument } from "pdf-lib";
 
 const RASTER_EXT_RE = /\.(png|jpe?g|webp|bmp|gif|tiff?)$/i;
 
+export const RASTER_CONVERTED_PDF_MARKER = "xray-raster-converted-image";
+const RASTER_MARKER_UTF16_HEX = Array.from(RASTER_CONVERTED_PDF_MARKER)
+  .map((ch) => ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0"))
+  .join("");
+
 export function isRasterPlanImageName(name: string): boolean {
   return RASTER_EXT_RE.test(name.trim());
+}
+
+/**
+ * #234: Detect whether an active PDF sheet was converted by X-Ray from a raster image (PNG/JPEG/WebP).
+ * Raster screenshots have no reliable paper size, so printed scales ("1:100 @ A3") must be blocked
+ * and two-point calibration against a known dimension is required instead.
+ */
+export function isRasterConvertedDocument(
+  doc?: { name?: string | null; note?: string | null } | null,
+  binary?: { name?: string | null; bytes?: Uint8Array | null } | null,
+): boolean {
+  if (doc?.note && /converted raster image/i.test(doc.note)) return true;
+  if (doc?.name && isRasterPlanImageName(doc.name)) return true;
+  if (binary?.name && isRasterPlanImageName(binary.name)) return true;
+  const bytes = binary?.bytes;
+  if (bytes && bytes.length > 64) {
+    // Check both header and trailer where pdf-lib writes Producer / Subject strings (ASCII or UTF-16BE hex).
+    const decoder = new TextDecoder("latin1");
+    const head = decoder.decode(bytes.subarray(0, Math.min(bytes.length, 4096)));
+    const tail = bytes.length > 4096 ? decoder.decode(bytes.subarray(Math.max(0, bytes.length - 8192))) : "";
+    const hasMarker = (chunk: string) =>
+      chunk.includes(RASTER_CONVERTED_PDF_MARKER) || chunk.toUpperCase().includes(RASTER_MARKER_UTF16_HEX);
+    if (hasMarker(head) || hasMarker(tail)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function isPngBytes(b: Uint8Array): boolean {
@@ -50,6 +82,8 @@ export async function convertRasterPlanImageToPdf(
   mimeType = "",
 ): Promise<{ pdfName: string; pdfBytes: Uint8Array; pixelWidth: number; pixelHeight: number }> {
   const doc = await PDFDocument.create();
+  doc.setProducer("X-Ray Raster Image Converter");
+  doc.setSubject(RASTER_CONVERTED_PDF_MARKER);
   let embedded;
   if (isPngBytes(bytes)) {
     embedded = await doc.embedPng(bytes);
@@ -75,7 +109,7 @@ export async function convertRasterPlanImageToPdf(
     height: pageHeight,
   });
 
-  const pdfBytes = await doc.save();
+  const pdfBytes = await doc.save({ useObjectStreams: false });
   const baseName = fileName.replace(/\.[^.]+$/, "");
   return {
     pdfName: `${baseName}.pdf`,

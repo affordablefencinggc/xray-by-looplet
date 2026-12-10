@@ -1,7 +1,7 @@
 import { isDiscussionOnlyObjective } from './discussionOnly.ts';
 import { isConfirmedRejection } from './actionOutcome';
 import { useStudio } from '../store';
-import { loadArchitect } from '../architect/persistence';
+import { loadArchitectSyncPreferred } from '../architect/architectIdb';
 import { isAssistantEditTool } from './skills';
 import { createWorkPacket, refreshWorkPacket, assertWorkPacketSourceScope, awaitWorkPacketSourceScope, awaitWorkPacketActionScope, dispatchWorkPacketWithinSourceScope, executeWorkPacketSourceTool, persistWorkPacketToolResult, WorkPacketSourceScopeChangedError, checkPacketAction, checkPacketIntegrity, checkProfessionalAction, renderWorkPacket, type ProjectSnapshot, type WorkPacket } from './workPacket';
 import { listWorkPackets, saveWorkEvent, readWorkEvents, verifyWorkJournal } from './workPacketStore';
@@ -31,13 +31,16 @@ function routingContext(snapshot: ProjectSnapshot): RoutingContext {
 export function readLiveProjectSnapshot(projectId: string): ProjectSnapshot {
   const s = useStudio.getState();
   if (s.job.id !== projectId) throw Error('Project changed before work packet retrieval.');
-  const design = loadArchitect(projectId, localStorage);
+  const design = loadArchitectSyncPreferred(projectId);
   const activeDocument = s.job.documents.find(document => document.id === s.job.activeDocumentId) ?? null;
   const documentReadiness = s.assetReadiness.document.state;
-  const activePlanProjectId = s.activePlanProjectId ?? null;
-  const activePlanSha256 = s.activePlanBinary?.sha256 ?? null;
-  const activeSourceIdentityReady = s.job.activeDocumentId === null
-    ? s.activePlanBinary == null && activePlanProjectId === null && documentReadiness !== 'loading'
+  // #224: Never let a loaded binary from another project tab poison a blank project's source scope,
+  // and treat blank or sample-only projects as ready for authored drafting unless a file is mid-load.
+  const planBelongsHere = s.activePlanProjectId === s.job.id;
+  const activePlanProjectId = planBelongsHere ? s.activePlanProjectId : null;
+  const activePlanSha256 = planBelongsHere ? (s.activePlanBinary?.sha256 ?? null) : null;
+  const activeSourceIdentityReady = s.job.activeDocumentId === null || activeDocument?.source === 'sample'
+    ? documentReadiness !== 'loading'
     : Boolean(activeDocument?.sha256 && documentReadiness === 'ready' && activePlanProjectId === s.job.id
       && s.activePlanBinary?.documentId === activeDocument.id && s.activePlanBinary.sha256 === activeDocument.sha256);
   return { projectId, projectName: s.job.name, projectRevision: s.job.revision,

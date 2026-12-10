@@ -300,17 +300,26 @@ export async function importIfcModelFile(
     );
   }
   const text = await file.text();
-  const [{ formatIfcImportSummary, parseIfc, ifcToArchitectProject }, { loadArchitect, saveArchitect }, { buildDesignedScene }] =
+  const [{ formatIfcImportSummary, parseIfc, ifcToArchitectProject }, { loadArchitect, saveArchitect }, { loadArchitectSyncPreferred, saveArchitectPrimary }, { buildDesignedScene }] =
     await Promise.all([
       import("./formats/ifcImport.ts"),
       import("./architect/persistence.ts"),
+      import("./architect/architectIdb.ts"),
       import("./architect/designedScene.ts"),
     ]);
   const parsed = parseIfc(text);
   const archProject = ifcToArchitectProject(parsed, projectId);
   if (storage) {
-    const saved = saveArchitect(loadArchitect(projectId, storage), archProject, storage, true);
-    if (saved.error) throw new Error(saved.error);
+    const isBrowserLocalStorage = typeof window !== "undefined" && storage === window.localStorage;
+    if (isBrowserLocalStorage) {
+      const { session: saved, durable } = saveArchitectPrimary(loadArchitectSyncPreferred(projectId), archProject, true);
+      if (saved.error) throw new Error(saved.error);
+      const outcome = await durable;
+      if (!outcome.ok && outcome.error) throw new Error(outcome.error);
+    } else {
+      const saved = saveArchitect(loadArchitect(projectId, storage), archProject, storage, true);
+      if (saved.error) throw new Error(saved.error);
+    }
   }
   const scene = buildDesignedScene(archProject);
   return {

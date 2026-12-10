@@ -1,21 +1,35 @@
-import { useMemo, useState } from "react";
-import { loadArchitect } from "./architect/persistence";
+import { useEffect, useMemo, useState } from "react";
+import { loadArchitectFromIdb, loadArchitectSyncPreferred, subscribeCachedArchitect } from "./architect/architectIdb";
 import { hasArchitectController, requestArchitectTool } from "./assistant/architectBridge";
 import { activePlanForCurrentProject } from "./activePlanScope";
 import { savedDesignDigest, showDesignInViewer, showDesignOffered, type DesignRead } from "./showDesignInViewer";
 import { useStudio } from "./store";
 
-const deviceStorage = () => { try { return typeof localStorage === "undefined" ? null : localStorage; } catch { return null; } };
 const readSaved = (jobId: string): DesignRead => {
-  const storage = deviceStorage();
-  if (!storage) return { blocked: true, error: "This browser is not giving X-Ray any storage, so the design cannot be read." };
-  const session = loadArchitect(jobId, storage);
+  const session = loadArchitectSyncPreferred(jobId);
   return { project: session.value, blocked: session.blocked, error: session.error };
 };
 
-/** The revision digest of the design kept on this device for this project, re-read whenever the viewer shows another design or project. */
+/** The revision digest of the design kept on this device for this project, re-read whenever the viewer shows another design or project (IndexedDB-backed, #226). */
 export function useSavedDesignDigest(jobId: string, boundDesignDigest: string | null): string | null {
-  return useMemo(() => savedDesignDigest(readSaved(jobId)), [jobId, boundDesignDigest]);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    let active = true;
+    const unsub = subscribeCachedArchitect((changedId) => {
+      if (active && changedId === jobId) setTick((n) => n + 1);
+    });
+    void loadArchitectFromIdb(jobId).then(() => {
+      if (active) setTick((n) => n + 1);
+    });
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [jobId]);
+  return useMemo(() => {
+    void tick;
+    return savedDesignDigest(readSaved(jobId));
+  }, [jobId, boundDesignDigest, tick]);
 }
 
 /**

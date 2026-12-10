@@ -13,6 +13,7 @@ import { ArchitectCadExchange } from "./ArchitectCadExchange";
 import { ClashCheckPanel } from "./ClashCheckPanel";
 import { designBackupPreview } from "./importPreview.ts";
 import {
+  Fragment,
   useEffect,
   useId,
   useMemo,
@@ -70,12 +71,16 @@ import {
   type Point,
   type ArchitectProject,
 } from "./model";
-import { architectKey, loadArchitect, saveArchitect, type ArchitectSession } from "./persistence";
+import { type ArchitectSession } from "./persistence";
 import {
-  loadArchitectHistory,
-  saveArchitectHistory,
-  MAX_ARCHITECT_HISTORY_STEPS,
-} from "./history.ts";
+  flushPendingArchitectWrites,
+  loadArchitectFromIdb,
+  loadArchitectHistoryFromIdb,
+  loadArchitectSyncPreferred,
+  saveArchitectHistoryToIdb,
+  saveArchitectPrimary,
+} from "./architectIdb";
+import { MAX_IDB_HISTORY_STEPS } from "./history.ts";
 import { describeArchitectChange, roomBoundariesChanged, wallDeletionEffects } from "./editingFeedback.ts";
 import { combineSelection, describeSelection, entityLabel, rectOf, selectInRect } from "./selection.ts";
 import { anchorAt, dimensionsFollowing } from "./dimensionAnchors.ts";
@@ -203,7 +208,7 @@ async function downloadXlsx(sheets: { name: string; table: Table }[], name: stri
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function loadBrowserArchitect(jobId: string): ArchitectSession {
-  try { return loadArchitect(jobId, window.localStorage); }
+  try { return loadArchitectSyncPreferred(jobId); }
   catch (error) {
     return { value: emptyProject(jobId), raw: null, blocked: true,
       error: "Saved design storage is unavailable. Editing and autosave are blocked. " + (error instanceof Error ? error.message : String(error)) };
@@ -324,7 +329,9 @@ export function ArchitectWorkspace() {
     [activeViewport, setActiveViewport] = useState<"2d" | "3d" | null>(null),
     [zoomLinked, setZoomLinked] = useState(false),
     [zoom3dCommand, setZoom3dCommand] = useState<{ token: number; factor: number } | null>(null),
-    [snapshotsOpen, setSnapshotsOpen] = useState(false);
+    [snapshotsOpen, setSnapshotsOpen] = useState(false),
+    [materialsView, setMaterialsView] = useState<"rollup" | "detail">("rollup"),
+    [expandedMaterialGroups, setExpandedMaterialGroups] = useState<Record<string, boolean>>({});
   const projectSnapshots = useProjectSnapshots(jobId);
   const activeViewportRef = useRef(activeViewport);
   const zoomLinkedRef = useRef(zoomLinked);
@@ -352,7 +359,7 @@ export function ArchitectWorkspace() {
     if (!historySaveDirty.current) return;
     historySaveDirty.current = false;
     try {
-      saveArchitectHistory(sessionRef.current.value, undo.current, redo.current, window.localStorage);
+      void saveArchitectHistoryToIdb(sessionRef.current.value, undo.current, redo.current);
     } catch {
       /* ignore storage errors on unload */
     }
@@ -364,8 +371,8 @@ export function ArchitectWorkspace() {
       historySaveTimer.current = null;
       if (!historySaveDirty.current) return;
       historySaveDirty.current = false;
-      saveArchitectHistory(sessionRef.current.value, undo.current, redo.current, window.localStorage);
-    }, 350);
+      void saveArchitectHistoryToIdb(sessionRef.current.value, undo.current, redo.current);
+    }, 250);
   }
   function saveColumnDefaultsForProject(
     projectId: string,
@@ -412,10 +419,12 @@ export function ArchitectWorkspace() {
     if (hiddenNow.size) setSelection((current) => (current.some((id) => hiddenNow.has(id)) ? current.filter((id) => !hiddenNow.has(id)) : current));
   }, [hiddenNow]);
   useEffect(() => {
+    let cancelled = false;
     flushArchitectHistory();
     // A nested Project Library switch preserves this component instance. Clear
     // every in-progress drawing and visible status before the replacement
     // project becomes interactive.
+    setReady(false);
     setSelected(null);
     setError(null);
     setNotice("");
@@ -431,70 +440,78 @@ export function ArchitectWorkspace() {
     setView("plan");
     setPanel("draw");
     setViewBox([-1500, -1500, 12000, 9000]);
-    const s = loadBrowserArchitect(jobId);
-    // #217: Default the architectural design name to the active project name whenever the design still holds a generic placeholder name.
-    const isGenericName = (v: string | undefined | null) =>
-      !v || !v.trim() || /^(untitled project|new project|new architectural design|architectural design)$/i.test(v.trim());
-    let loadedSession = s;
-    const activeJobName = useStudio.getState().job.name?.trim() ?? "";
-    if (!s.blocked && isGenericName(s.value.name) && activeJobName && !isGenericName(activeJobName)) {
-      try {
-        const renamed = revise(s.value, { ...s.value, name: activeJobName }, { ignoreLocks: true });
-        const saved = saveArchitect(s, renamed, localStorage, false, { prevalidated: true });
-        if (!saved.error) loadedSession = saved;
-      } catch {
-        // Keep the loaded design unchanged if auto-naming cannot be persisted.
+    const hydrate = async () => {
+      const s = await loadArchitectFromIdb(jobId);
+      if (cancelled || useStudio.getState().job.id !== jobId) return;
+      // #217: Default the architectural design name to the active project name whenever the design still holds a generic placeholder name.
+      const isGenericName = (v: string | undefined | null) =>
+        !v || !v.trim() || /^(untitled project|new project|new architectural design|architectural design)$/i.test(v.trim());
+      let loadedSession = s;
+      const activeJobName = useStudio.getState().job.name?.trim() ?? "";
+      if (!s.blocked && isGenericName(s.value.name) && activeJobName && !isGenericName(activeJobName)) {
+        try {
+          const renamed = revise(s.value, { ...s.value, name: activeJobName }, { ignoreLocks: true });
+          const { session: saved } = saveArchitectPrimary(s, renamed, false, { prevalidated: true });
+          if (!saved.error) loadedSession = saved;
+        } catch {
+          // Keep the loaded design unchanged if auto-naming cannot be persisted.
+        }
       }
-    }
-    // Delayed callbacks must see the new session identity even before the
-    // following state update has rendered.
-    sessionRef.current = loadedSession;
-    setSession(loadedSession);
-    const orderedLevels = sortLevelsByElevation(loadedSession.value.levels);
-    const primaryLevel = orderedLevels.reduce(
-      (best, lvl) => {
-        const wc = loadedSession.value.walls.filter((w) => w.levelId === lvl.id).length;
-        return wc > best.wc ? { id: lvl.id, wc } : best;
-      },
-      { id: orderedLevels[0]!.id, wc: 0 },
-    );
-    setLevelId(primaryLevel.id);
-    if (loadedSession.value.walls.length > 0) setFitToken((n) => n + 1);
-    setWallPresetId(loadProjectWallPresetId(window.localStorage, jobId, loadedSession.value));
-    const lastCol = (loadedSession.value.columns ?? []).at(-1);
-    const colFallback: {
-      shape: "square" | "round" | "steel-shs" | "steel-uc";
-      widthMm: number;
-      depthMm: number;
-      material: string;
-    } = lastCol
-      ? { shape: lastCol.shape, widthMm: lastCol.widthMm, depthMm: lastCol.depthMm, material: lastCol.material }
-      : { shape: "steel-shs", widthMm: 90, depthMm: 90, material: formatColumnMaterial("steel-shs", 90, 90) };
-    try {
-      const rawCol = window.localStorage.getItem(`xray:architect:colDefaults:v1:${encodeURIComponent(jobId)}`);
-      if (rawCol) {
-        const parsed = JSON.parse(rawCol) as Partial<typeof colFallback>;
-        const shape =
-          parsed.shape === "square" || parsed.shape === "round" || parsed.shape === "steel-shs" || parsed.shape === "steel-uc"
-            ? parsed.shape
-            : colFallback.shape;
-        const widthMm = typeof parsed.widthMm === "number" && parsed.widthMm > 0 ? parsed.widthMm : colFallback.widthMm;
-        const depthMm = typeof parsed.depthMm === "number" && parsed.depthMm > 0 ? parsed.depthMm : colFallback.depthMm;
-        const material =
-          typeof parsed.material === "string" && parsed.material.trim()
-            ? parsed.material
-            : formatColumnMaterial(shape, widthMm, depthMm);
-        setColumnDefaults({ shape, widthMm, depthMm, material });
-      } else {
+      // Delayed callbacks must see the new session identity even before the
+      // following state update has rendered.
+      sessionRef.current = loadedSession;
+      setSession(loadedSession);
+      const orderedLevels = sortLevelsByElevation(loadedSession.value.levels);
+      const primaryLevel = orderedLevels.reduce(
+        (best, lvl) => {
+          const wc = loadedSession.value.walls.filter((w) => w.levelId === lvl.id).length;
+          return wc > best.wc ? { id: lvl.id, wc } : best;
+        },
+        { id: orderedLevels[0]!.id, wc: 0 },
+      );
+      setLevelId(primaryLevel.id);
+      if (loadedSession.value.walls.length > 0) setFitToken((n) => n + 1);
+      setWallPresetId(loadProjectWallPresetId(window.localStorage, jobId, loadedSession.value));
+      const lastCol = (loadedSession.value.columns ?? []).at(-1);
+      const colFallback: {
+        shape: "square" | "round" | "steel-shs" | "steel-uc";
+        widthMm: number;
+        depthMm: number;
+        material: string;
+      } = lastCol
+        ? { shape: lastCol.shape, widthMm: lastCol.widthMm, depthMm: lastCol.depthMm, material: lastCol.material }
+        : { shape: "steel-shs", widthMm: 90, depthMm: 90, material: formatColumnMaterial("steel-shs", 90, 90) };
+      try {
+        const rawCol = window.localStorage.getItem(`xray:architect:colDefaults:v1:${encodeURIComponent(jobId)}`);
+        if (rawCol) {
+          const parsed = JSON.parse(rawCol) as Partial<typeof colFallback>;
+          const shape =
+            parsed.shape === "square" || parsed.shape === "round" || parsed.shape === "steel-shs" || parsed.shape === "steel-uc"
+              ? parsed.shape
+              : colFallback.shape;
+          const widthMm = typeof parsed.widthMm === "number" && parsed.widthMm > 0 ? parsed.widthMm : colFallback.widthMm;
+          const depthMm = typeof parsed.depthMm === "number" && parsed.depthMm > 0 ? parsed.depthMm : colFallback.depthMm;
+          const material =
+            typeof parsed.material === "string" && parsed.material.trim()
+              ? parsed.material
+              : formatColumnMaterial(shape, widthMm, depthMm);
+          setColumnDefaults({ shape, widthMm, depthMm, material });
+        } else {
+          setColumnDefaults(colFallback);
+        }
+      } catch {
         setColumnDefaults(colFallback);
       }
-    } catch {
-      setColumnDefaults(colFallback);
-    }
-    setReady(true);
-    const restoredHistory = loadArchitectHistory(loadedSession.value, window.localStorage);
-    undo.current = restoredHistory.undo;
-    redo.current = restoredHistory.redo;
+      const restoredHistory = await loadArchitectHistoryFromIdb(loadedSession.value);
+      if (cancelled || useStudio.getState().job.id !== jobId) return;
+      undo.current = restoredHistory.undo;
+      redo.current = restoredHistory.redo;
+      setReady(true);
+    };
+    void hydrate();
+    return () => {
+      cancelled = true;
+    };
   }, [jobId]);
   // #217: Stay in sync when the user renames the project from the Project menu while Design is open.
   useEffect(() => {
@@ -516,7 +533,7 @@ export function ArchitectWorkspace() {
             { ...sessionRef.current.value, name: detail.name },
             { ignoreLocks: true },
           );
-          const saved = saveArchitect(sessionRef.current, renamed, localStorage, false, { prevalidated: true });
+          const { session: saved } = saveArchitectPrimary(sessionRef.current, renamed, false, { prevalidated: true });
           if (!saved.error) {
             sessionRef.current = saved;
             setSession(saved);
@@ -555,6 +572,7 @@ export function ArchitectWorkspace() {
     const listener = (e: StorageEvent) => {
       if (
         e.key === "xray:architect:v1:" + encodeURIComponent(jobId) &&
+        e.newValue !== null &&
         e.newValue !== sessionRef.current.raw
       )
         setSession((s) => ({
@@ -583,25 +601,28 @@ export function ArchitectWorkspace() {
       const value = revise(currentSession.value, draft, { ignoreLocks: !history || recovery || replace });
       if (value.id !== currentJobId)
         throw Error("The active architectural project changed. This design cannot be saved into another project.");
-      const saved = saveArchitect(currentSession, value, localStorage, recovery, { prevalidated: true });
+      const { session: saved, durable } = saveArchitectPrimary(currentSession, value, recovery, { prevalidated: true });
       if (saved.error) {
         sessionRef.current = saved;
         setSession(saved);
         throw Error(saved.error);
       }
-      try {
-        if (window.localStorage.getItem(architectKey(value.id)) !== saved.raw) throw Error("Saved design readback differed.");
-      } catch {
-        const rejected = { ...currentSession, blocked: true, error: "Design save could not be verified. Reload the saved design before editing; the open design has been retained." };
-        sessionRef.current = rejected;
-        setSession(rejected);
-        throw Error(rejected.error);
-      }
+      void durable.then((res) => {
+        if (!res.ok && sessionRef.current.value.id === value.id) {
+          const rejected = {
+            ...currentSession,
+            error: res.error || "Design save could not be verified in IndexedDB. Your open design has been retained.",
+          };
+          sessionRef.current = rejected;
+          setSession(rejected);
+          setError(rejected.error);
+        }
+      });
       sessionRef.current = saved;
       setSession(saved);
       if (history) {
         undo.current.push(currentSession.value);
-        if (undo.current.length > MAX_ARCHITECT_HISTORY_STEPS) undo.current.shift();
+        if (undo.current.length > MAX_IDB_HISTORY_STEPS) undo.current.shift();
         redo.current = [];
         scheduleArchitectHistorySave();
       }
@@ -1636,6 +1657,7 @@ export function ArchitectWorkspace() {
                 if (!accepted) return;
                 const q = { ...incoming, id: p.id };
                 if (commit(q, true, true)) {
+                  await flushPendingArchitectWrites();
                   setLevelId(q.levels[0].id);
                   setSelected(null);
                   resetDrawing();
@@ -1659,13 +1681,15 @@ export function ArchitectWorkspace() {
             <>
               <button
                 onClick={() => {
-                  const restored = loadBrowserArchitect(jobId);
-                  setSession(restored);
-                  setLevelId(restored.value.levels[0].id);
-                  setSelected(null);
-                  undo.current = [];
-                  redo.current = [];
-                  setError(null);
+                  void loadArchitectFromIdb(jobId).then((restored) => {
+                    sessionRef.current = restored;
+                    setSession(restored);
+                    setLevelId(restored.value.levels[0].id);
+                    setSelected(null);
+                    undo.current = [];
+                    redo.current = [];
+                    setError(null);
+                  });
                 }}
               >
                 Reload saved design
@@ -2926,46 +2950,205 @@ export function ArchitectWorkspace() {
             members are specified; roof cover thickness, packing and unspecified densities are not
             invented. Edit wall-layer rates with supplier reference and revision.
           </p>
-          <div className="arch-table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  {[
-                    "Material",
-                    "Net m²",
-                    "Material m³",
-                    "Weight kg",
-                    "Order m²",
-                    "Cost",
-                    "Rate source",
-                  ].map((s) => (
-                    <th key={s}>{s}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {quantities.rows.map((r) => (
-                  <tr
-                    key={r.id}
-                    onClick={() => {
-                      setSelected(r.wallId);
-                      setPanel("draw");
-                    }}
+          {(() => {
+            // #229: Group element rows by material name for clean builder/QS roll-ups (with click-to-expand element drill-down).
+            type RollupGroup = {
+              name: string;
+              rows: typeof quantities.rows;
+              areaM2: number;
+              orderAreaM2: number;
+              knownVolumeM3: number;
+              hasKnownVolume: boolean;
+              unknownVolumeCount: number;
+              knownWeightKg: number;
+              hasKnownWeight: boolean;
+              knownCost: number;
+              hasKnownCost: boolean;
+            };
+            const materialGroupName = (rawName: string): string => {
+              const slash = rawName.indexOf(" / ");
+              const mat = (slash >= 0 ? rawName.slice(slash + 3) : rawName).trim();
+              // Strip per-slab board-length suffix "(90×19 mm · 123.4 lm)" so decks with the same timber group cleanly
+              return mat.replace(/\s*\(\d+×\d+\s*mm\s*·[^)]+\)\s*$/, "").trim() || "Unspecified material";
+            };
+            const byName = new Map<string, RollupGroup>();
+            for (const r of quantities.rows) {
+              const key = materialGroupName(r.name);
+              let grp = byName.get(key);
+              if (!grp) {
+                grp = {
+                  name: key,
+                  rows: [],
+                  areaM2: 0,
+                  orderAreaM2: 0,
+                  knownVolumeM3: 0,
+                  hasKnownVolume: false,
+                  unknownVolumeCount: 0,
+                  knownWeightKg: 0,
+                  hasKnownWeight: false,
+                  knownCost: 0,
+                  hasKnownCost: false,
+                };
+                byName.set(key, grp);
+              }
+              grp.rows.push(r);
+              grp.areaM2 += r.areaM2;
+              grp.orderAreaM2 += r.orderAreaM2;
+              if (r.materialVolumeM3 !== null) {
+                grp.knownVolumeM3 += r.materialVolumeM3;
+                grp.hasKnownVolume = true;
+              } else {
+                grp.unknownVolumeCount += 1;
+              }
+              if (r.weightKg !== null) {
+                grp.knownWeightKg += r.weightKg;
+                grp.hasKnownWeight = true;
+              }
+              if (r.cost !== null) {
+                grp.knownCost += r.cost;
+                grp.hasKnownCost = true;
+              }
+            }
+            const rollupGroups = [...byName.values()].sort((a, b) => b.areaM2 - a.areaM2 || a.name.localeCompare(b.name));
+            return (
+              <>
+                <div className="flex flex-wrap items-center gap-2 mb-2" role="group" aria-label="Materials view mode">
+                  <button
+                    type="button"
+                    className="pill"
+                    data-testid="materials-view-rollup"
+                    aria-pressed={materialsView === "rollup"}
+                    onClick={() => setMaterialsView("rollup")}
                   >
-                    <td>{r.name}</td>
-                    <td>{r.areaM2.toFixed(3)}</td>
-                    <td>{r.materialVolumeM3?.toFixed(3) ?? "Unspecified"}</td>
-                    <td>{r.weightKg?.toFixed(1) ?? "Unspecified"}</td>
-                    <td>{r.orderAreaM2.toFixed(3)}</td>
-                    <td>{r.cost?.toFixed(2) ?? "Unpriced"}</td>
-                    <td>
-                      {r.supplierReference || "—"} {r.rateRevision}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    Roll-up by material ({rollupGroups.length})
+                  </button>
+                  <button
+                    type="button"
+                    className="pill"
+                    data-testid="materials-view-detail"
+                    aria-pressed={materialsView === "detail"}
+                    onClick={() => setMaterialsView("detail")}
+                  >
+                    Element detail ({quantities.rows.length} rows)
+                  </button>
+                </div>
+                <div className="arch-table-scroll">
+                  {materialsView === "rollup" ? (
+                    <table data-testid="materials-rollup-table">
+                      <thead>
+                        <tr>
+                          {[
+                            "Material",
+                            "Elements",
+                            "Total Net m²",
+                            "Total Material m³",
+                            "Total Weight kg",
+                            "Total Order m²",
+                            "Subtotal",
+                          ].map((s) => (
+                            <th key={s}>{s}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rollupGroups.map((g) => {
+                          const expanded = Boolean(expandedMaterialGroups[g.name]);
+                          return (
+                            <Fragment key={`group-${g.name}`}>
+                              <tr
+                                data-material-rollup-row={g.name}
+                                style={{ cursor: "pointer", fontWeight: 600 }}
+                                onClick={() =>
+                                  setExpandedMaterialGroups((prev) => ({ ...prev, [g.name]: !prev[g.name] }))
+                                }
+                              >
+                                <td>
+                                  <span aria-hidden="true" style={{ marginRight: 6 }}>{expanded ? "▾" : "▸"}</span>
+                                  {g.name}
+                                </td>
+                                <td>{g.rows.length}</td>
+                                <td>{g.areaM2.toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 3 })}</td>
+                                <td>
+                                  {g.hasKnownVolume
+                                    ? g.knownVolumeM3.toLocaleString("en-AU", { minimumFractionDigits: 3, maximumFractionDigits: 3 })
+                                    : "Unspecified"}
+                                </td>
+                                <td>
+                                  {g.hasKnownWeight
+                                    ? g.knownWeightKg.toLocaleString("en-AU", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+                                    : "Unspecified"}
+                                </td>
+                                <td>{g.orderAreaM2.toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 3 })}</td>
+                                <td>{g.hasKnownCost ? g.knownCost.toFixed(2) : "Unpriced"}</td>
+                              </tr>
+                              {expanded &&
+                                g.rows.map((r) => (
+                                  <tr
+                                    key={r.id}
+                                    style={{ opacity: 0.88 }}
+                                    onClick={() => {
+                                      setSelected(r.wallId);
+                                      setPanel("draw");
+                                    }}
+                                  >
+                                    <td style={{ paddingLeft: 26 }}>{r.name} · {r.wallId.slice(0, 12)}</td>
+                                    <td>1</td>
+                                    <td>{r.areaM2.toFixed(3)}</td>
+                                    <td>{r.materialVolumeM3?.toFixed(3) ?? "Unspecified"}</td>
+                                    <td>{r.weightKg?.toFixed(1) ?? "Unspecified"}</td>
+                                    <td>{r.orderAreaM2.toFixed(3)}</td>
+                                    <td>{r.cost?.toFixed(2) ?? "Unpriced"}</td>
+                                  </tr>
+                                ))}
+                            </Fragment>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  ) : (
+                    <table data-testid="materials-detail-table">
+                      <thead>
+                        <tr>
+                          {[
+                            "Material",
+                            "Net m²",
+                            "Material m³",
+                            "Weight kg",
+                            "Order m²",
+                            "Cost",
+                            "Rate source",
+                          ].map((s) => (
+                            <th key={s}>{s}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {quantities.rows.map((r) => (
+                          <tr
+                            key={r.id}
+                            onClick={() => {
+                              setSelected(r.wallId);
+                              setPanel("draw");
+                            }}
+                          >
+                            <td>{r.name}</td>
+                            <td>{r.areaM2.toFixed(3)}</td>
+                            <td>{r.materialVolumeM3?.toFixed(3) ?? "Unspecified"}</td>
+                            <td>{r.weightKg?.toFixed(1) ?? "Unspecified"}</td>
+                            <td>{r.orderAreaM2.toFixed(3)}</td>
+                            <td>{r.cost?.toFixed(2) ?? "Unpriced"}</td>
+                            <td>
+                              {r.supplierReference || "—"} {r.rateRevision}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              </>
+            );
+          })()}
           <section className="arch-assembly" aria-label="Assembly breakdown">
             <h3>Assembly breakdown</h3>
             <p className="arch-note">

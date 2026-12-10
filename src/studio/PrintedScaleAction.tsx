@@ -7,6 +7,7 @@ import { activePlanForCurrentProject } from './activePlanScope';
 import { reviewedPrintedScale } from './printedScale';
 import { printedScaleFoundNote, readSheetScales, verifySheetScaleAgainstDimensions, type FoundScale, type PrintedScaleCrossCheck } from './printedScaleText';
 import { readPrintedScale } from './units';
+import { isRasterConvertedDocument } from './formats/rasterPlanToPdf';
 
 /**
  * part "ready" is the Scale set card with its Measure a run button, which belongs above the plan; part "apply" is the card that asks for the
@@ -19,7 +20,9 @@ export function PrintedScaleAction({ part = "all" }: { part?: "all" | "apply" | 
   const [found, setFound] = useState<{ key: string; scales: FoundScale[]; failed: boolean } | null>(null);
   const [scaleCheck, setScaleCheck] = useState<{ key: string; result: PrintedScaleCrossCheck | null } | null>(null);
   const source = activePlanForCurrentProject(s);
-  const reviewed = source ? reviewedPrintedScale(source.sha256, s.sheet) : null;
+  const activeDoc = s.job.documents.find((d) => d.id === s.job.activeDocumentId) ?? null;
+  const rasterConverted = Boolean(source && isRasterConvertedDocument(activeDoc, source));
+  const reviewed = source && !rasterConverted ? reviewedPrintedScale(source.sha256, s.sheet) : null;
   const lookupKey = source ? `${source.sha256}:${s.sheet}` : '';
   const lockedPrinted = Boolean(
     source &&
@@ -91,6 +94,32 @@ export function PrintedScaleAction({ part = "all" }: { part?: "all" | "apply" | 
     </section>;
   }
   if (part === "ready") return null;
+  // #234: Block printed-scale shortcuts on raster-converted images (PNG/JPEG screenshots have no known paper size).
+  if (rasterConverted) {
+    return (
+      <section
+        className="integrity-notice printed-scale-action"
+        aria-label="Printed scale unavailable for imported image"
+        data-testid="raster-printed-scale-blocked"
+        role="status"
+      >
+        <strong>Printed scale is unavailable for an imported image</strong>
+        <span>
+          This sheet was converted from an image (PNG/JPEG), so its original paper size (such as A3 or A1) is unknown.
+          Applying a printed scale like 1:100 would produce wrong measurements. Use two-point calibration against a printed
+          dimension or scale bar above instead.
+        </span>
+        <button
+          className="pill"
+          type="button"
+          disabled
+          title="Printed scale cannot be applied to an image-converted sheet. Use two-point calibration instead."
+        >
+          Apply printed scale
+        </button>
+      </section>
+    );
+  }
   function apply() {
     try {
       const state = useStudio.getState();

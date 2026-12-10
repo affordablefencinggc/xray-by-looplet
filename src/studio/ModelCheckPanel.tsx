@@ -1,7 +1,7 @@
 import "./modelCheck.css";
 import { useEffect, useRef, useState } from "react";
 import { useStudio } from "./store";
-import { architectKey, loadArchitect } from "./architect/persistence";
+import { loadArchitectSyncPreferred, subscribeCachedArchitect } from "./architect/architectIdb";
 import { checkModel, explainRefusedDesign, type ModelIssue, type RefusalFinding } from "./architect/modelCheck";
 import type { ArchitectProject } from "./architect/model";
 import { InformationRequirementsPanel } from "./InformationRequirementsPanel";
@@ -92,10 +92,10 @@ export function ModelCheckPanel({
     last.current = undefined;
     const read = () => {
       try {
-        const stored = localStorage.getItem(architectKey(projectId));
-        if (stored === last.current) return;
-        last.current = stored;
-        const session = loadArchitect(projectId, localStorage);
+        const session = loadArchitectSyncPreferred(projectId);
+        const sig = session.blocked ? `blocked:${session.error ?? ""}` : session.raw;
+        if (sig === last.current) return;
+        last.current = sig;
         if (session.blocked) return setState({ kind: "blocked", findings: explainRefusedDesign(session.raw), error: session.error });
         if (session.raw === null) return setState({ kind: "none" });
         const d = session.value;
@@ -103,8 +103,12 @@ export function ModelCheckPanel({
       } catch { setState({ kind: "blocked", findings: [], error: null }); }
     };
     read();
+    const unsub = subscribeCachedArchitect((changedId) => { if (changedId === projectId) read(); });
     const timer = window.setInterval(read, 2000);
-    return () => window.clearInterval(timer);
+    return () => {
+      unsub();
+      window.clearInterval(timer);
+    };
   }, [projectId]);
   return (
     <section className="model-check" aria-label="Design model check">

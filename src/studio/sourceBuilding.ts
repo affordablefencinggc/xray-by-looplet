@@ -21,7 +21,7 @@ export const BUILDING_CATALOG = [
   },
   {
     id: "ruffles",
-    title: "Ruffles sample",
+    title: "Ruffles house (prepared sample)",
     sceneUrl: BUILDING_SCENE_URL,
     sourceUrl: BUILDING_SOURCE_URL,
     sha256: "7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33",

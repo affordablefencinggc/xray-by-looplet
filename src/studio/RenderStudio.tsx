@@ -9,7 +9,7 @@ import { renderDesignSha256, renderViewTarget } from "./renderViewTarget";
 import { clearLatestRender, currentRenderDisplayScope, latestRenderMatchesScope, requestRender, storedArchitectDesignRevision, useLatestRender } from "./assistant/renderTool";
 import { captureCanvasImage } from "./assistant/appTools";
 import { useLiveAssistant } from "./liveAssistantState";
-import { loadArchitect } from "./architect/persistence";
+import { loadArchitectSyncPreferred } from "./architect/architectIdb";
 import { BUILDING_CATALOG, fetchBuildingBytes, parseSourceBuilding, type SourceBuilding } from "./sourceBuilding";
 import { getLastPlanTrace } from "./planTrace";
 import { canvasIsBlank } from "./canvasBlank";
@@ -189,8 +189,8 @@ export function RenderStudio() {
         let stageTarget: "architect" | "source-building" = preferredCaptureTarget;
         let revision: number | null = storedDesignRevision;
 
-        if (typeof localStorage !== "undefined") {
-          const session = loadArchitect(s.job.id, localStorage);
+        {
+          const session = loadArchitectSyncPreferred(s.job.id);
           if (!session.blocked && session.raw !== null && session.value.walls.length > 0) {
             revision = session.value.revision;
             if (target?.designed || !source) {
@@ -220,8 +220,8 @@ export function RenderStudio() {
           }
         }
         // #145: Never mix unrelated Design workspace objects (e.g. test stairs or walls) into a source-building render stage.
-        if (!stageModel && stageTarget === "architect" && typeof localStorage !== "undefined") {
-          const session = loadArchitect(s.job.id, localStorage);
+        if (!stageModel && stageTarget === "architect") {
+          const session = loadArchitectSyncPreferred(s.job.id);
           if (!session.blocked && session.raw !== null && session.value.walls.length > 0) {
             revision = session.value.revision;
             const { buildDesignedScene } = await import("./architect/designedScene");
@@ -536,8 +536,8 @@ export function RenderStudio() {
 
         <section ref={renderRegionRef} tabIndex={-1} className="flex min-h-[260px] flex-col rounded-2xl border border-line bg-card p-3.5" aria-label="Latest AI render">
           <div className="flex items-center justify-between border-b border-line pb-2 font-mono text-xs">
-            <span className="uppercase tracking-wider text-muted">Latest AI render</span>
-            <span className={renderMatches ? "text-blue" : "text-muted"}>{renderMatches ? "AI VISUALISATION" : latestRender ? "STALE SCOPE" : "NONE"}</span>
+            <span className="uppercase tracking-wider text-muted">Latest AI illustration</span>
+            <span className={renderMatches ? "text-blue" : "text-muted"}>{renderMatches ? "AI ILLUSTRATION (NOT MEASURED GEOMETRY)" : latestRender ? "STALE SCOPE" : "NONE"}</span>
           </div>
           {latestRender && renderMatches ? (
             <div className="mt-2 flex flex-1 flex-col gap-2">

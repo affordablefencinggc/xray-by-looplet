@@ -348,7 +348,7 @@ export function ArchitectInspector({
           value={l.hatch}
           onChange={(e) => editLayer(l.id, { hatch: e.target.value as Layer["hatch"] })}
         >
-          {["brick", "concrete", "timber", "insulation", "none"].map((v) => (
+          {["brick", "concrete", "timber", "insulation", "glass", "none"].map((v) => (
             <option key={v}>{v}</option>
           ))}
         </select>

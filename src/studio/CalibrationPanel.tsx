@@ -19,6 +19,8 @@ export type CalibrationPanelProps = {
   onSelectCandidate: (candidateId: string) => void;
   onLock: () => void;
   onUnlock: () => void;
+  /** #235: One-click recovery when existing sheet measurements block unlocking a wrong scale. */
+  onUnlockAndClearSheet?: () => void;
   /** T-02: lock separate scales across and down from the two references that conflict. Without it, nothing of this is offered. */
   onLockAxes?: (candidateIds: [string, string]) => void;
   disabled?: boolean;
@@ -95,6 +97,7 @@ export function CalibrationPanel({
   onSelectCandidate,
   onLock,
   onUnlock,
+  onUnlockAndClearSheet,
   onLockAxes,
   disabled = false,
   compatibilityBlocked = false,
@@ -149,7 +152,23 @@ export function CalibrationPanel({
         </div> : null}
       </section> : null}
 
-      {error ? <div className="calibration-conflict" role="alert"><strong>Calibration needs attention</strong><span>{error}</span></div> : null}
+      {error ? (
+        <div className="calibration-conflict" role="alert" data-testid="calibration-panel-error">
+          <strong>Calibration needs attention</strong>
+          <span>{error}</span>
+          {calibration?.locked && onUnlockAndClearSheet && /remove measurements/i.test(error) ? (
+            <button
+              type="button"
+              className="button button-secondary calibration-action"
+              data-testid="unlock-clear-sheet-btn"
+              disabled={disabled}
+              onClick={onUnlockAndClearSheet}
+            >
+              Clear sheet measurements &amp; unlock
+            </button>
+          ) : null}
+        </div>
+      ) : null}
 
       {!calibration?.locked ? (
         <div className="calibration-capture" aria-label="Manual two-point calibration">

@@ -56,7 +56,7 @@ import { designMeasurementAccuracyMm, designMeasurementScale } from "./designMea
 import { DesignMeasureControls } from "./DesignMeasureControls";
 import { isAuthoredDesignExportName } from "./authoredExport";
 import { projectNameLabel } from "./projectIdentity";
-import { loadArchitect } from "./architect/persistence";
+import { loadArchitectSyncPreferred } from "./architect/architectIdb";
 import { buildDesignedScene } from "./architect/designedScene";
 import { designedFacetsFor } from "./designedFacets.ts";
 import { isTraceSceneId } from "./traceRecord";
@@ -218,6 +218,17 @@ function createBuildingScene(
     const doorChanging = doors?.tick(navigation?.mode === "walk" && renderer.domElement.dataset.navigationTransition === "idle");
     const draftsmanChanging = draftsman ? draftsman.tick(performance.now()) : false;
     arm?.tick(navigation?.mode === "walk" ? currentDoorState : null);
+    // #227 / #232: Scale perspective near/far with orbit distance for crisp 24-bit depth buffer precision on tall glass towers.
+    if (camera instanceof THREE.PerspectiveCamera && (!navigation || navigation.mode === "orbit")) {
+      const orbitDist = camera.position.distanceTo(controls.target);
+      const nextNear = Math.max(0.08, Math.min(2.5, orbitDist * 0.003));
+      const nextFar = Math.max(span * 12, orbitDist * 8);
+      if (Math.abs(camera.near - nextNear) > 0.02 || Math.abs(camera.far - nextFar) > 50) {
+        camera.near = nextNear;
+        camera.far = nextFar;
+        camera.updateProjectionMatrix();
+      }
+    }
     renderer.render(scene, camera);
     scope?.render();
     renderer.domElement.dataset.renderCalls = String(renderer.info.render.calls);
@@ -324,7 +335,8 @@ function createBuildingScene(
     selectedClippedWireMaterial = selectedWireMaterial.clone();
   for (const part of model.objects) {
     const spec = model.materials[part.material],
-      key = part.material + ":" + (WALL_CATEGORIES.has(part.category) ? "wall" : "solid");
+      isSlab = part.category === "slab",
+      key = part.material + ":" + (WALL_CATEGORIES.has(part.category) ? "wall" : isSlab ? "slab" : "solid");
     let material = materials.get(key);
     if (!material) {
       material = new THREE.MeshStandardMaterial({
@@ -335,6 +347,9 @@ function createBuildingScene(
         transparent: (spec.opacity ?? 1) < 1,
         depthWrite: (spec.opacity ?? 1) >= 1,
         side: THREE.DoubleSide,
+        polygonOffset: isSlab,
+        polygonOffsetFactor: isSlab ? 2 : 0,
+        polygonOffsetUnits: isSlab ? 2 : 0,
       });
       materials.set(key, material);
       material.userData.sourceAppearance = { color: material.color.clone(), metalness: material.metalness, roughness: material.roughness };
@@ -918,12 +933,23 @@ export function SourceBuildingViewer({
     const pending = pendingViewRestore();
     if (pending && pending.projectId === job.id) setSelection({ key: viewKey, kind: pending.documentId === "designed" ? "designed" : isTraceSceneId(pending.sceneId) ? "live" : "catalog" });
   }, [viewKey, job.id]);
+  // #233: When show_design_in_model or "Rich 3D viewer" mounts a fresh authored design on top of a project that also has a PDF/PNG, switch the active viewer selection to "designed" immediately.
+  const lastAutoDesignedSha = useRef<string | null>(null);
+  useEffect(() => {
+    const sha = boundDesign ? designed?.source.sha256 ?? null : null;
+    if (sha && sha !== lastAutoDesignedSha.current) {
+      lastAutoDesignedSha.current = sha;
+      setSelection({ key: viewKey, kind: "designed" });
+    } else if (!sha) {
+      lastAutoDesignedSha.current = null;
+    }
+  }, [boundDesign, designed?.source.sha256, viewKey]);
   // The open drawing is X-Ray's own export of the person's design: it is shown as the design (the Authored design model), never traced as if someone else had drawn it.
   const authoredExport = isAuthoredDesignExportName(binary?.name);
   useEffect(() => {
     if (!authoredExport || !hydrated || boundDesign || !binary) return;
     try {
-      const saved = loadArchitect(job.id, window.localStorage);
+      const saved = loadArchitectSyncPreferred(job.id);
       if (!saved.blocked && saved.value.walls.length) useStudio.getState().setDesignedBuilding(buildDesignedScene(saved.value));
     } catch { /* the notice below says the design could not be shown */ }
   }, [authoredExport, hydrated, boundDesign, binary, job.id]);
@@ -942,7 +968,12 @@ export function SourceBuildingViewer({
     explicitBuildingId && BUILDING_CATALOG.some((c) => c.id === explicitBuildingId),
   );
   if (!hydrated || blocked || (kind === "waiting" && !explicitCatalogRequested)) return <div className="source-building p-5" role="status">
-    <strong>{projectNameLabel(job.name).text}</strong><p>{safeErrorText(documentError, "") || (blocked ? "Project recovery is active; model generation is paused." : !hydrated ? "Loading the current project…" : "Select a saved plan or import your drawing into this project. No example building is shown as your job.")}</p>
+    <strong>{projectNameLabel(job.name).text}</strong><p>{safeErrorText(documentError, "") || (blocked ? "Project recovery is active; model generation is paused." : !hydrated ? "Loading the current project…" : designOffered ? "Your architectural design is ready to explore here with materials, glazing, sky lighting and sun shadows." : "Select a saved plan or import your drawing into this project. No example building is shown as your job.")}</p>
+    {hydrated && !blocked && kind === "waiting" && designOffered && (
+      <div style={{ marginTop: "12px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" }}>
+        <ShowDesignButton savedDigest={savedDesign} boundDesignDigest={boundDesignDigest} onShown={(sha) => setSelection({ key: `${key}:${sha}`, kind: "designed" })} />
+      </div>
+    )}
     {hydrated && !blocked && kind === "waiting" && (
       inDemoFolder ? (
         <div style={{ marginTop: "14px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" }}>
@@ -997,6 +1028,13 @@ export function SourceBuildingViewer({
           : !authoredExport && <span className="text-sm text-muted" role="status" data-testid="live-trace-source-unavailable">{binary?.kind === "pdf" && binary.sizeBytes > MAX_LIVE_TRACE_SOURCE_BYTES ? pdfTooBigForTracingText(binary.sizeBytes) : "Live model generation needs a matching PDF up to 30 MB in the local preview."}</span>}
         {catalog && <button type="button" className="pill" aria-pressed={kind === "catalog"} onClick={() => setSelection({ key: viewKey, kind: "catalog" })}>Prepared reconstruction · not a live engine run</button>}
         {boundDesign && <button type="button" className="pill" aria-pressed={showDesign} onClick={() => setSelection({ key: viewKey, kind: "designed" })}>Authored design · not measured from PDF</button>}
+        <ShowDesignButton savedDigest={savedDesign} boundDesignDigest={boundDesignDigest} onShown={(sha) => setSelection({ key: `${key}:${sha}`, kind: "designed" })} />
+      </div>
+    </AdjustableTopRow>}
+    {!binary && (boundDesign || designOffered) && <AdjustableTopRow id="model-source-selection-authored" label="Model source selection" minHeight={50}>
+      <div className="live-wireframe-controls p-3">
+        <strong>Project: {projectNameLabel(job.name).text}</strong>
+        {boundDesign && <button type="button" className="pill" aria-pressed={showDesign} onClick={() => setSelection({ key: viewKey, kind: "designed" })}>Authored design · materials, glazing &amp; shadows</button>}
         <ShowDesignButton savedDigest={savedDesign} boundDesignDigest={boundDesignDigest} onShown={(sha) => setSelection({ key: `${key}:${sha}`, kind: "designed" })} />
       </div>
     </AdjustableTopRow>}
@@ -1777,8 +1815,8 @@ function CatalogBuildingViewer({
                   <span className="building-dot" />
                   Original PDF matched / {model.source.pageCount} sheets
                 </>
-              ) : designed ? 'Editable design · compare against your source' : config.sample ? (
-                "Sample reconstruction - visual fidelity incomplete"
+              ) : designed ? 'Authored design · materials, glazing & shadows' : config.sample ? (
+                "Prepared sample — curated reconstruction (not automatic PDF-to-3D)"
               ) : (
                 "Curated from your architectural plans"
               )}

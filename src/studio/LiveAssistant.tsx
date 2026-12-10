@@ -17,7 +17,7 @@ import { ASSISTANT_FILE_ACCEPT, MAX_ASSISTANT_FILES, attachmentImagePreview, sto
 import { assertAssistantBatchStorable } from './assistant/assistantImportCleanup';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { latestRejectableChange } from "./assistant/rejectChange";
-import { loadArchitect } from "./architect/persistence";
+import { loadArchitectSyncPreferred } from "./architect/architectIdb";
 import { createPortal } from "react-dom";
 import {
   ArrowUp,
@@ -85,6 +85,14 @@ import { cornerCursor, cornerHitBoxes, type Corner } from "./assistant/panelCorn
 // Context budget + rich replies (pills, inline answers, handover to a new chat).
 import { PermissionControls } from "./assistant/PermissionControls";
 import { usePermissions } from "./assistant/permissions";
+import {
+  CONTEXT_FLOOR_KEY,
+  CONTEXT_FULL_MESSAGE,
+  applyContextFloor,
+  contextState,
+  describeContext,
+  readContextFloor,
+} from "./assistant/contextBudget";
 import { latestReplyImage, suggestionsFor } from "./assistant/richReply";
 import { hasArchitectController } from "./assistant/architectBridge";
 import { isNativeShell } from "./assistant/renderTool";
@@ -164,7 +172,7 @@ export function LiveAssistant() {
   const chatBusyRef = useRef(chat.busy);
   chatBusyRef.current = chat.busy;
   // X-12: the newest applied design change the person may still reject, given the design revision on disk now.
-  const rejectableChangeId = useMemo(() => { try { return latestRejectableChange(chat.entries, loadArchitect(jobId, localStorage).value.revision); } catch { return null; } }, [chat.entries, chat.busy, jobId]);
+  const rejectableChangeId = useMemo(() => { try { return latestRejectableChange(chat.entries, loadArchitectSyncPreferred(jobId).value.revision); } catch { return null; } }, [chat.entries, chat.busy, jobId]);
   // The Architectural workspace registers its controller after mount; re-render so the
   // "Select a shape to reference" pill appears as soon as the plan canvas is on screen.
   const [, setArchitectReady] = useState(0);
@@ -543,6 +551,14 @@ export function LiveAssistant() {
         setMenu(false);
         const command = text.trim().toLowerCase().replace(/\s+/g, " ");
         if (!command && !scopedAttachments.length && !scopedPendingFiles.length) return;
+        const liveTokens = applyContextFloor(
+          chat.tokens,
+          readContextFloor(typeof localStorage === "undefined" ? null : localStorage),
+        );
+        if (contextState(liveTokens, { count: chat.estimate?.count, bytes: chat.estimate?.bytes }).level === "full") {
+          setMessage(CONTEXT_FULL_MESSAGE);
+          return;
+        }
         const candidates=suggestSlashCommands(text);
         if(candidates.length&&!candidates.some(item=>item.command===command)&&!['/draft','/pencil','/magic-pencil','/mcp'].includes(command)) {
           setDismissedCommands(null);setMessage('Choose a suggested slash command, then send.');return;
@@ -716,8 +732,40 @@ export function LiveAssistant() {
     native: isNativeShell(),
     hasImages: latestReplyImage(chat.entries) !== null,
   });
-  // Interaction estimate only; the work-packet preflight budgets actual requests separately.
-  const meter = { label: `Interaction ≈${chat.tokens.toLocaleString()} tokens`, title: 'Estimated interaction text; work packets and source records are stored separately.' };
+  const [contextFloorTick, setContextFloorTick] = useState(0);
+  useEffect(() => {
+    const onStorage = (ev: StorageEvent) => {
+      if (!ev.key || ev.key === CONTEXT_FLOOR_KEY) setContextFloorTick((n) => n + 1);
+    };
+    const onFocus = () => setContextFloorTick((n) => n + 1);
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("focus", onFocus);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, []);
+  const effectiveContextTokens = useMemo(() => {
+    void contextFloorTick;
+    return applyContextFloor(
+      chat.tokens,
+      readContextFloor(typeof localStorage === "undefined" ? null : localStorage),
+    );
+  }, [chat.tokens, contextFloorTick]);
+  const effectiveContext = useMemo(
+    () => contextState(effectiveContextTokens, { count: chat.estimate?.count, bytes: chat.estimate?.bytes }),
+    [effectiveContextTokens, chat.estimate?.count, chat.estimate?.bytes],
+  );
+  const meter = useMemo(() => {
+    const described = describeContext(effectiveContextTokens);
+    return {
+      label: `Context ${effectiveContext.percent}%`,
+      title: described.title,
+      state: effectiveContext,
+    };
+  }, [effectiveContextTokens, effectiveContext]);
+  const contextWarn = meter.state.level === "warn";
+  const contextFull = meter.state.level === "full";
 
   const attachImages = async (
     files: FileList | File[] | null,
@@ -1752,6 +1800,28 @@ export function LiveAssistant() {
           </div>
           {/* [SC-18 composer chrome] begin: silver footer under a separation line; the composer stays white */}
           <div className="assistant-footer">
+          {(contextWarn || contextFull) && (
+            <div
+              className={`assistant-context-banner${contextFull ? " is-full" : ""}`}
+              role={contextFull ? "alert" : "status"}
+              data-testid={contextFull ? "assistant-context-full-banner" : "assistant-context-warn-banner"}
+            >
+              <span>
+                {contextFull
+                  ? CONTEXT_FULL_MESSAGE
+                  : `Context is at ${meter.state.percent}% (${meter.title}). Continue in a new chat soon to carry your work over cleanly.`}
+              </span>
+              <button
+                type="button"
+                className="assistant-pill"
+                data-testid="assistant-continue-new-chat"
+                disabled={chat.busy || readingImages || projectActivityBusy || switching}
+                onClick={() => void continueChat()}
+              >
+                Continue in new chat
+              </button>
+            </div>
+          )}
           {dismissedCommands!==draft&&suggestSlashCommands(draft).length>0&&<div className="assistant-command-suggestions" role="group" aria-label="Slash command suggestions">
             <small>{suggestSlashCommands(draft).some(item=>item.command.startsWith(draft.trim().toLowerCase()))?'Commands':'Did you mean?'}</small>
             {suggestSlashCommands(draft).map(item=><button type="button" key={item.command} disabled={chat.busy||switching} aria-label={`Use ${item.command}: ${item.label}`} onClick={()=>{choosePrompt(item.command);setDismissedCommands(item.command);}}><strong>{item.command}</strong><span>{item.label}</span></button>)}
@@ -1820,8 +1890,8 @@ export function LiveAssistant() {
               value={draft}
               maxLength={100000}
               rows={2}
-              placeholder="Ask anything about your project…"
-              disabled={switching || chat.busy || chat.loadingHistory || projectActivityBusy}
+              placeholder={contextFull ? "Context limit reached — continue in a new chat to keep working." : "Ask anything about your project…"}
+              disabled={switching || chat.busy || chat.loadingHistory || projectActivityBusy || contextFull}
               onPaste={(event) => {
                 const pasted = event.clipboardData.getData('text/plain');
                 const selected = event.currentTarget.selectionEnd - event.currentTarget.selectionStart;
@@ -1974,7 +2044,7 @@ export function LiveAssistant() {
                   type="submit"
                   className="assistant-composer-button assistant-send"
                   aria-label={nccScope ? "Find Australian NCC (per-PDF edition) references" : "Send assistant message"}
-                  disabled={switching || readingImages || chat.loadingHistory || projectActivityBusy || (!draft.trim() && !attachments.length && !pendingFiles.length)}
+                  disabled={switching || readingImages || chat.loadingHistory || projectActivityBusy || contextFull || (!draft.trim() && !attachments.length && !pendingFiles.length)}
                 >
                   <span>
                     <ArrowUp size={17} />
@@ -1986,7 +2056,7 @@ export function LiveAssistant() {
           <div className="assistant-footer-status">
             <span
               className="assistant-context-meter"
-              data-level="ok"
+              data-level={meter.state.level}
               title={meter.title}
               role="status"
               aria-label={`${meter.label} used, ${meter.title}`}

@@ -38,7 +38,7 @@ export interface TitleBlockAreaEntry {
 export interface DrawingSetContradiction {
   id: string;
   severity: "warning" | "error";
-  metricKey: TitleBlockAreaEntry["metricKey"];
+  metricKey: TitleBlockAreaEntry["metricKey"] | "dimension-conflict";
   metricLabel: string;
   summary: string;
   detail: string;
@@ -387,12 +387,221 @@ export function analyzeDrawingSetTitleBlocks(
     ...extraTexts,
   ]);
 
+  // Round 21 NEW CHECK: Flag dimension conflicts (within-sheet chain sum vs overall, and cross-sheet labelled feature conflicts).
+  const dimConflicts = detectDimensionConflicts(pages);
+  contradictions.push(...dimConflicts);
+
   return {
     pageCount: pages.length,
     areas,
     contradictions,
     proposedJurisdiction,
   };
+}
+
+interface DimToken {
+  valueMm: number;
+  raw: string;
+  x: number;
+  y: number;
+}
+
+function parseArchitecturalDimMm(raw: string): number | null {
+  const s = raw.trim();
+  // Match explicit millimetre integer strings like "3500", "3,500", "90", "21413", "6230 mm"
+  const mMm = s.match(/^(\d{2,5}(?:,\d{3})?)(?:\s*mm)?$/i);
+  if (mMm) {
+    const num = Number(mMm[1]!.replace(/,/g, ""));
+    // Ignore obvious calendar years (2020–2035) unless explicit "mm" suffix is present
+    if (!/mm$/i.test(s) && num >= 2020 && num <= 2035) return null;
+    if (Number.isFinite(num) && num >= 40 && num <= 150_000) return num;
+  }
+  return null;
+}
+
+/**
+ * Round 21 NEW CHECK (part 1): Within-sheet collinear dimension chain vs parallel overall dimension conflict.
+ * Example: chain 3,500 + 90 + 2,500 = 6,090 mm beside parallel overall 6,000 mm → flags 90 mm conflict.
+ */
+export function detectWithinSheetDimensionChainConflicts(page: DrawingPageTextInput): DrawingSetContradiction[] {
+  if (!page.items || page.items.length < 4) return [];
+  const sheetLabel = page.sheetLabel || `Sheet ${page.page}`;
+  const tokens: DimToken[] = [];
+  for (const item of page.items) {
+    const val = parseArchitecturalDimMm(item.str);
+    if (val !== null) tokens.push({ valueMm: val, raw: item.str.trim(), x: item.x, y: item.y });
+  }
+  if (tokens.length < 4) return [];
+
+  const conflicts: DrawingSetContradiction[] = [];
+  const seen = new Set<string>();
+
+  const checkAxis = (axis: "horizontal" | "vertical") => {
+    const perp = (t: DimToken) => (axis === "horizontal" ? t.y : t.x);
+    const along = (t: DimToken) => (axis === "horizontal" ? t.x : t.y);
+    // Cluster tokens into collinear tracks within ±10 pt along perpendicular axis
+    const sorted = [...tokens].sort((a, b) => perp(a) - perp(b) || along(a) - along(b));
+    const tracks: { center: number; items: DimToken[] }[] = [];
+    for (const tok of sorted) {
+      const last = tracks.at(-1);
+      if (last && Math.abs(perp(tok) - last.center) <= 10) {
+        last.items.push(tok);
+        last.center = last.items.reduce((s, it) => s + perp(it), 0) / last.items.length;
+      } else {
+        tracks.push({ center: perp(tok), items: [tok] });
+      }
+    }
+    for (const track of tracks) track.items.sort((a, b) => along(a) - along(b));
+
+    // Compare each multi-element chain track against nearby parallel overall tracks (8–120 pt perpendicular offset)
+    for (const chainTrack of tracks) {
+      if (chainTrack.items.length < 2) continue;
+      for (const overallTrack of tracks) {
+        if (overallTrack === chainTrack) continue;
+        const perpDist = Math.abs(overallTrack.center - chainTrack.center);
+        if (perpDist < 8 || perpDist > 120) continue;
+        for (const overall of overallTrack.items) {
+          if (overall.valueMm < 1000) continue;
+          // Test contiguous sub-chains of 2..8 items in chainTrack whose span encloses/aligns with `overall`
+          const items = chainTrack.items;
+          for (let i = 0; i < items.length; i++) {
+            let sum = 0;
+            for (let j = i; j < Math.min(items.length, i + 8); j++) {
+              sum += items[j]!.valueMm;
+              if (j - i + 1 < 2) continue;
+              const minAlong = along(items[i]!);
+              const maxAlong = along(items[j]!);
+              // Overall label sits near the midpoint of the sub-chain
+              if (along(overall) < minAlong - 45 || along(overall) > maxAlong + 45) continue;
+              // Require every sub-dimension to be strictly smaller than the overall
+              if (items.slice(i, j + 1).some((it) => it.valueMm >= overall.valueMm)) continue;
+              const diff = Math.abs(sum - overall.valueMm);
+              const maxTol = Math.max(300, overall.valueMm * 0.05);
+              if (diff >= 10 && diff <= maxTol) {
+                const subList = items.slice(i, j + 1).map((it) => it.valueMm.toLocaleString("en-AU"));
+                const key = `chain:${page.page}:${sum}:${overall.valueMm}:${subList.join("+")}`;
+                if (!seen.has(key)) {
+                  seen.add(key);
+                  const sumFmt = sum.toLocaleString("en-AU");
+                  const ovFmt = overall.valueMm.toLocaleString("en-AU");
+                  const diffFmt = diff.toLocaleString("en-AU");
+                  conflicts.push({
+                    id: `dim-chain-${page.page}-${conflicts.length + 1}`,
+                    severity: "warning",
+                    metricKey: "dimension-conflict",
+                    metricLabel: "Dimension chain conflict",
+                    summary: `${sheetLabel}: dimension chain ${subList.join(" + ")} = ${sumFmt} mm conflicts with overall ${ovFmt} mm (${diffFmt} mm difference).`,
+                    detail: `Sub-dimensions along the same ${axis} run add up to ${sumFmt} mm, disagreeing with the adjacent overall figure ${ovFmt} mm by ${diffFmt} mm. Confirm which figure governs before quoting or setting out.`,
+                    pages: [page.page],
+                  });
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  };
+
+  checkAxis("horizontal");
+  checkAxis("vertical");
+  return conflicts;
+}
+
+const FEATURE_DIM_PATTERNS: ReadonlyArray<{ key: string; label: string; re: RegExp }> = [
+  {
+    key: "gate-frontage",
+    label: "Gate frontage",
+    re: /\b(?:gate\s+frontage|entry\s+gate\s+(?:frontage|width|opening)|driveway\s+gate(?:\s+opening|\s+width)?|front\s+gate\s+width)\b[^0-9]{0,24}(\d+(?:,\d{3})*(?:\.\d+)?)\s*(mm|m)?\b/gi,
+  },
+  {
+    key: "overall-width",
+    label: "Overall width",
+    re: /\b(?:overall\s+(?:building\s+)?width|total\s+width)\b[^0-9]{0,20}(\d+(?:,\d{3})*(?:\.\d+)?)\s*(mm|m)?\b/gi,
+  },
+  {
+    key: "overall-length",
+    label: "Overall length",
+    re: /\b(?:overall\s+(?:building\s+)?length|total\s+length|boundary\s+total)\b[^0-9]{0,20}(\d+(?:,\d{3})*(?:\.\d+)?)\s*(mm|m)?\b/gi,
+  },
+  {
+    key: "ridge-height",
+    label: "Ridge height",
+    re: /\b(?:ridge\s+height|overall\s+height|max(?:imum)?\s+building\s+height)\b[^0-9]{0,20}(\d+(?:,\d{3})*(?:\.\d+)?)\s*(mm|m)?\b/gi,
+  },
+];
+
+function toMillimetres(rawNum: string, rawUnit?: string): number | null {
+  const num = Number(rawNum.replace(/,/g, ""));
+  if (!Number.isFinite(num) || num <= 0) return null;
+  const u = (rawUnit ?? "").toLowerCase();
+  if (u === "m") return Math.round(num * 1000);
+  if (u === "mm") return Math.round(num);
+  // Heuristic when unit is omitted: decimals < 200 are metres (e.g. 6.23), integers >= 300 are millimetres (e.g. 6230)
+  if (rawNum.includes(".") && num < 200) return Math.round(num * 1000);
+  if (num >= 300 && num <= 200_000) return Math.round(num);
+  return null;
+}
+
+/**
+ * Round 21 NEW CHECK (part 2): Cross-sheet labelled dimension conflicts (e.g. Plan vs Elevation gate frontage 6,230 vs 6,050 mm).
+ */
+export function detectCrossSheetDimensionConflicts(pages: readonly DrawingPageTextInput[]): DrawingSetContradiction[] {
+  if (pages.length < 2) return [];
+  type Reading = { page: number; sheetLabel: string; valueMm: number; raw: string };
+  const byFeature = new Map<string, { label: string; readings: Reading[] }>();
+
+  for (const p of pages) {
+    const sheetLabel = p.sheetLabel || `Sheet ${p.page}`;
+    for (const def of FEATURE_DIM_PATTERNS) {
+      def.re.lastIndex = 0;
+      let m: RegExpExecArray | null;
+      while ((m = def.re.exec(p.text)) !== null) {
+        const valueMm = toMillimetres(m[1]!, m[2]);
+        if (valueMm === null) continue;
+        let bucket = byFeature.get(def.key);
+        if (!bucket) byFeature.set(def.key, (bucket = { label: def.label, readings: [] }));
+        if (!bucket.readings.some((r) => r.page === p.page && r.valueMm === valueMm)) {
+          bucket.readings.push({ page: p.page, sheetLabel, valueMm, raw: m[0].trim() });
+        }
+      }
+    }
+  }
+
+  const conflicts: DrawingSetContradiction[] = [];
+  for (const [featureKey, { label, readings }] of byFeature) {
+    if (readings.length < 2) continue;
+    const distinctPages = new Set(readings.map((r) => r.page));
+    if (distinctPages.size < 2) continue;
+    let minR = readings[0]!;
+    let maxR = readings[0]!;
+    for (const r of readings) {
+      if (r.valueMm < minR.valueMm) minR = r;
+      if (r.valueMm > maxR.valueMm) maxR = r;
+    }
+    const diff = maxR.valueMm - minR.valueMm;
+    const rel = maxR.valueMm > 0 ? diff / maxR.valueMm : 0;
+    if (minR.page !== maxR.page && diff >= 15 && rel <= 0.15) {
+      conflicts.push({
+        id: `dim-cross-${featureKey}-${minR.page}-${maxR.page}`,
+        severity: "warning",
+        metricKey: "dimension-conflict",
+        metricLabel: `${label} conflict`,
+        summary: `${label} disagrees across sheets: ${maxR.sheetLabel} prints ${maxR.valueMm.toLocaleString("en-AU")} mm vs ${minR.sheetLabel} (${minR.valueMm.toLocaleString("en-AU")} mm — ${diff.toLocaleString("en-AU")} mm difference).`,
+        detail: `Cross-sheet discrepancy of ${diff.toLocaleString("en-AU")} mm between ${maxR.sheetLabel} ("${maxR.raw}") and ${minR.sheetLabel} ("${minR.raw}"). Confirm which view governs before ordering or fabricating.`,
+        pages: [minR.page, maxR.page].sort((a, b) => a - b),
+      });
+    }
+  }
+  return conflicts;
+}
+
+/** Combined within-sheet chain and cross-sheet labelled dimension conflict check. */
+export function detectDimensionConflicts(pages: readonly DrawingPageTextInput[]): DrawingSetContradiction[] {
+  const out: DrawingSetContradiction[] = [];
+  for (const p of pages) out.push(...detectWithinSheetDimensionChainConflicts(p));
+  out.push(...detectCrossSheetDimensionConflicts(pages));
+  return out;
 }
 
 const pdfAuditCache = new Map<string, DrawingSetAuditResult>();

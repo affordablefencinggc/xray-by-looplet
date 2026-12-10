@@ -11,7 +11,7 @@ export const WORKFLOWS = {
     'Read project context.',
     'Open Sketch when its architectural controller is absent.',
     'Read the current design and IDs.',
-    'For a PDF floor-plan rebuild, call build_design_from_plan_trace (which builds, validates, and saves Design directly — report its footprint, door/window schedule, and rooms without calling show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render); otherwise draw or edit a bounded batch through tools.',
+    'For a PDF floor-plan rebuild, call build_design_from_plan_trace (which builds, validates, and saves Design directly — report its footprint, door/window schedule, and rooms without calling show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render). Otherwise (including blank projects with no PDF and projects with an attached sketch/reference image), default directly to Design (Sketch) and draw or edit a bounded batch through draw_architect_elements / edit_architect_elements without asking "Sketch or Model?".',
     'Read back the new revision before another manual edit.',
     'For manual draw/edit batches (or when a 3D viewer render is explicitly requested), mount the current design in Model and capture actual pixels.',
     'Inspect any returned image; correct with tools or report limitations.',
@@ -30,6 +30,7 @@ export const workflowStateSchema = z.object({
   designChanged: z.boolean(), evidenceChanged: z.boolean(), mutationCount: z.number().int().nonnegative(),
   rendered: z.boolean(), exported: z.boolean(),
   failure: z.string().nullable(),
+  showDesignFailures: z.number().int().nonnegative().optional(),
 }).strict();
 export type WorkflowState = z.infer<typeof workflowStateSchema>;
 export type RoutingContext = {
@@ -95,7 +96,7 @@ export function nextToolStep(s: WorkflowState, tool: string, args: Record<string
   }
   if (s.designChanged && ((tool === 'capture_workspace_image' && args.target === 'source-building') || tool === 'export_design_file')) {
     if (s.designRead !== designKey(c)) return designStep(c);
-    if (s.mounted !== designKey(c) || s.sceneSha256 !== c.renderedSceneSha256 || c.pane !== 'model') {
+    if ((s.showDesignFailures ?? 0) < 2 && (s.mounted !== designKey(c) || s.sceneSha256 !== c.renderedSceneSha256 || c.pane !== 'model')) {
       return { tool: 'show_design_in_model', args: { ...bound(c), expectedRevision: c.designRevision, displayMode: 'solid' }, reason: 'Mount the current authored revision, not a catalog model or an older scene.' };
     }
     if (tool === 'export_design_file' && (s.captured !== captureKey(c) || s.captureView !== 'source-building')) {
@@ -111,7 +112,15 @@ function receipt(result: ToolResult): Record<string, unknown> {
 /** Only actual successful receipts advance prerequisites. Failed/rejected calls never do. */
 export function recordWorkflowResult(s: WorkflowState, tool: string, args: Record<string, unknown>, result: ToolResult, before: RoutingContext, after: RoutingContext): WorkflowState {
   const next = { ...s };
-  if (result.isError) return { ...next, failure: `${tool} failed; inspect its actual receipt. Do not claim this action completed.` };
+  if (result.isError) {
+    const showDesignFailures = tool === 'show_design_in_model'
+      ? (s.showDesignFailures ?? 0) + 1
+      : s.showDesignFailures;
+    const failureNote = tool === 'show_design_in_model' && (showDesignFailures ?? 0) >= 2
+      ? 'show_design_in_model failed twice; stop retrying the 3D viewer, report what is saved in Design, and finish.'
+      : `${tool} failed; inspect its actual receipt. Do not claim this action completed.`;
+    return { ...next, failure: failureNote, ...(showDesignFailures !== undefined ? { showDesignFailures } : {}) };
+  }
   if (next.failure?.startsWith(`${tool} `) || next.failure?.startsWith(`${tool}:`)) next.failure = null;
   const data = receipt(result);
   if (tool === 'read_workflow_route') {
@@ -181,5 +190,5 @@ export function completionStep(s: WorkflowState, c: RoutingContext): RouteStep |
 export function routingBrief(s: WorkflowState, c: RoutingContext): string {
   return '[xray:workflow-route]\n' + JSON.stringify({ version: WORKFLOW_VERSION, selected: s.selected, workflows: WORKFLOWS,
     nextRequired: completionStep(s, c), lastFailure: s.failure,
-    rules: 'Select read_workflow_route for the user’s task. Follow the declared process using actual tools throughout; a narrative is not an action. Route selection grants no permission. Read receipts and returned images, correct or report defects. Capture/readback establish inspection, not engineering approval. Do not invent a procedural, array or mesh tool; these are not implemented. If a tool is rejected, use the returned next step, then retry only when appropriate. Re-read revisions after changes. If required input or permission is missing, report it instead of retrying indefinitely.' });
+    rules: 'Select read_workflow_route for the user’s task. Follow the declared process using actual tools throughout; a narrative is not an action. Route selection grants no permission. When Design (Sketch) is open, no source PDF is bound, or the user asks to build/draw without asking questions, default straight to Sketch mode and draw directly using draw_architect_elements / edit_architect_elements (attached PNG/JPEG sketches are valid visual references for illustrative drafting — never ask "Sketch or Model?" or refuse for lack of a PDF). If drawing dimensions disagree (e.g. sub-dimensions do not add up to the overall dimension), report the exact conflict clearly rather than silently choosing one. If show_design_in_model fails, retry at most once, then report what is saved in Design and stop. Read receipts and returned images, correct or report defects. Capture/readback establish inspection, not engineering approval. Do not invent a procedural, array or mesh tool; these are not implemented. If a tool is rejected, use the returned next step, then retry only when appropriate. Re-read revisions after changes. If required input or permission is missing, report it instead of retrying indefinitely.' });
 }

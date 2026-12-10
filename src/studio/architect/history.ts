@@ -2,8 +2,11 @@ import type { ArchitectProject } from "./model.ts";
 import type { StorageLike } from "./persistence.ts";
 
 export const ARCHITECT_HISTORY_SCHEMA = "xray.architect.history/v1";
+export const ARCHITECT_HISTORY_DIFF_SCHEMA = "xray.architect.history-diff/v2";
 export const MAX_ARCHITECT_HISTORY_STEPS = 60;
 export const MAX_ARCHITECT_HISTORY_CHARS = 1_000_000;
+export const MAX_IDB_HISTORY_STEPS = 30;
+export const MAX_IDB_HISTORY_CHARS = 20_000_000;
 
 export type ArchitectHistory = {
   undo: ArchitectProject[];
@@ -21,6 +24,30 @@ type StoredHistory = {
   baseRevision: number;
   undo: ArchitectProject[];
   redo: ArchitectProject[];
+};
+
+type ArrayDelta = {
+  upserted: Record<string, unknown>[];
+  removedIds: string[];
+  order: string[];
+};
+
+export type ArchitectProjectDiff = {
+  /** Top-level scalar/object keys that changed (undefined values recorded in removedFields). */
+  fields: Record<string, unknown>;
+  removedFields: string[];
+  /** Entity-array deltas keyed by array property name (only modified/added items stored). */
+  arrays: Record<string, ArrayDelta>;
+};
+
+type StoredDiffHistory = {
+  schema: typeof ARCHITECT_HISTORY_DIFF_SCHEMA;
+  projectId: string;
+  baseRevision: number;
+  /** Undo diffs walk backwards from current -> undo[n-1] -> ... -> undo[0]. */
+  undoDiffs: ArchitectProjectDiff[];
+  /** Redo diffs walk forwards from current -> redo[n-1] -> ... -> redo[0]. */
+  redoDiffs: ArchitectProjectDiff[];
 };
 
 export const architectHistoryKey = (projectId: string) =>
@@ -44,6 +71,230 @@ const entityArrays = [
   "roomTags",
   "dimensions",
 ] as const;
+
+const ID_KEYED_ARRAY_FIELDS = new Set<string>([
+  "levels",
+  "walls",
+  "openings",
+  "slabs",
+  "roofs",
+  "skylights",
+  "stairs",
+  "columns",
+  "beams",
+  "balustrades",
+  "underlays",
+  "lines",
+  "circles",
+  "arcs",
+  "polylines",
+  "splines",
+  "grids",
+  "roomTags",
+  "dimensions",
+  "freeDimensions",
+  "placedNotes",
+  "blockDefinitions",
+  "blockInstances",
+  "parameters",
+  "constraints",
+  "authoredSheets",
+  "externalReferences",
+  "drawingLayers",
+  "coordinateSystems",
+]);
+
+function sameJsonValue(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (a === null || b === null || typeof a !== "object" || typeof b !== "object") return false;
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+function isIdKeyedArray(value: unknown): value is Record<string, unknown>[] {
+  return (
+    Array.isArray(value) &&
+    value.every((item) => !!item && typeof item === "object" && !Array.isArray(item) && typeof (item as { id?: unknown }).id === "string")
+  );
+}
+
+/** #226: Compute a compact reversible entity-level diff transforming `from` into `to`. */
+export function diffArchitectProjects(from: ArchitectProject, to: ArchitectProject): ArchitectProjectDiff {
+  const fromRec = from as unknown as Record<string, unknown>;
+  const toRec = to as unknown as Record<string, unknown>;
+  const keys = new Set([...Object.keys(fromRec), ...Object.keys(toRec)]);
+  const fields: Record<string, unknown> = {};
+  const removedFields: string[] = [];
+  const arrays: Record<string, ArrayDelta> = {};
+
+  for (const key of keys) {
+    const a = fromRec[key];
+    const b = toRec[key];
+    if (a === b) continue;
+    if (b === undefined) {
+      removedFields.push(key);
+      continue;
+    }
+    if (ID_KEYED_ARRAY_FIELDS.has(key) && (a === undefined || isIdKeyedArray(a)) && isIdKeyedArray(b)) {
+      const prevArr = a ?? [];
+      const prevById = new Map<string, string>();
+      for (const item of prevArr) prevById.set(item.id as string, JSON.stringify(item));
+      const nextIds = new Set<string>();
+      const upserted: Record<string, unknown>[] = [];
+      const order: string[] = [];
+      let orderChanged = prevArr.length !== b.length;
+      for (let i = 0; i < b.length; i++) {
+        const item = b[i]!;
+        const id = item.id as string;
+        nextIds.add(id);
+        order.push(id);
+        if (!orderChanged && (prevArr[i]?.id as string | undefined) !== id) orderChanged = true;
+        const nextJson = JSON.stringify(item);
+        if (prevById.get(id) !== nextJson) upserted.push(item);
+      }
+      const removedIds: string[] = [];
+      for (const item of prevArr) {
+        const id = item.id as string;
+        if (!nextIds.has(id)) removedIds.push(id);
+      }
+      if (upserted.length > 0 || removedIds.length > 0 || orderChanged || a === undefined) {
+        arrays[key] = { upserted, removedIds, order };
+      }
+      continue;
+    }
+    if (!sameJsonValue(a, b)) {
+      fields[key] = b;
+    }
+  }
+  return { fields, removedFields, arrays };
+}
+
+/** #226: Reconstruct the target project snapshot by applying `diff` on top of `base`. */
+export function applyArchitectProjectDiff(base: ArchitectProject, diff: ArchitectProjectDiff): ArchitectProject {
+  const next: Record<string, unknown> = structuredClone(base) as unknown as Record<string, unknown>;
+  for (const removed of diff.removedFields) {
+    delete next[removed];
+  }
+  for (const [key, val] of Object.entries(diff.fields)) {
+    next[key] = structuredClone(val);
+  }
+  for (const [key, delta] of Object.entries(diff.arrays)) {
+    const existing = Array.isArray(next[key]) ? (next[key] as Record<string, unknown>[]) : [];
+    const byId = new Map<string, Record<string, unknown>>();
+    for (const item of existing) {
+      if (typeof item.id === "string") byId.set(item.id, item);
+    }
+    for (const rid of delta.removedIds) byId.delete(rid);
+    for (const item of delta.upserted) {
+      if (typeof item.id === "string") byId.set(item.id, structuredClone(item));
+    }
+    const rebuilt: Record<string, unknown>[] = [];
+    for (const id of delta.order) {
+      const found = byId.get(id);
+      if (found) rebuilt.push(found);
+    }
+    next[key] = rebuilt;
+  }
+  return next as unknown as ArchitectProject;
+}
+
+/** #226: Serialize undo/redo stacks as compact chained diffs bounded by `maxSteps` and `maxChars`. */
+export function encodeArchitectHistoryDiff(
+  project: ArchitectProject,
+  undo: ArchitectProject[],
+  redo: ArchitectProject[],
+  limits: ArchitectHistoryLimits = {},
+): string | null {
+  const maxSteps = Math.max(1, Math.floor(limits.maxSteps ?? MAX_IDB_HISTORY_STEPS));
+  const maxChars = Math.max(1, Math.floor(limits.maxChars ?? MAX_IDB_HISTORY_CHARS));
+  const left = undo.filter((s) => isSnapshot(s, project.id)).slice(-maxSteps);
+  const right = redo.filter((s) => isSnapshot(s, project.id)).slice(-maxSteps);
+
+  // Build undo diffs walking backwards from `project` -> left[n-1] -> left[n-2] -> ...
+  const undoDiffs: ArchitectProjectDiff[] = [];
+  let cursor = project;
+  for (let i = left.length - 1; i >= 0; i--) {
+    const target = left[i]!;
+    undoDiffs.push(diffArchitectProjects(cursor, target));
+    cursor = target;
+  }
+  // Build redo diffs walking from `project` -> right[n-1] -> right[n-2] -> ...
+  const redoDiffs: ArchitectProjectDiff[] = [];
+  cursor = project;
+  for (let i = right.length - 1; i >= 0; i--) {
+    const target = right[i]!;
+    redoDiffs.push(diffArchitectProjects(cursor, target));
+    cursor = target;
+  }
+
+  // Drop oldest redo first, then oldest undo until within maxChars.
+  const keptUndo = [...undoDiffs];
+  const keptRedo = [...redoDiffs];
+  while (true) {
+    const payload = JSON.stringify({
+      schema: ARCHITECT_HISTORY_DIFF_SCHEMA,
+      projectId: project.id,
+      baseRevision: project.revision,
+      undoDiffs: keptUndo,
+      redoDiffs: keptRedo,
+    } satisfies StoredDiffHistory);
+    if (payload.length <= maxChars) return payload;
+    if (keptRedo.length > 0) keptRedo.pop();
+    else if (keptUndo.length > 0) keptUndo.pop();
+    else return null;
+  }
+}
+
+/** #226: Decode either v2 diff history or legacy v1 snapshot history against `project`. */
+export function decodeArchitectHistory(
+  raw: string | null,
+  project: ArchitectProject,
+  limits: ArchitectHistoryLimits = {},
+): ArchitectHistory {
+  if (!raw) return empty();
+  const maxSteps = Math.max(1, Math.floor(limits.maxSteps ?? MAX_IDB_HISTORY_STEPS));
+  try {
+    const data = JSON.parse(raw) as Record<string, unknown>;
+    if (data.projectId !== project.id || data.baseRevision !== project.revision) return empty();
+    if (data.schema === ARCHITECT_HISTORY_DIFF_SCHEMA && Array.isArray(data.undoDiffs) && Array.isArray(data.redoDiffs)) {
+      const undo: ArchitectProject[] = [];
+      let cursor = project;
+      for (const diff of (data.undoDiffs as ArchitectProjectDiff[]).slice(0, maxSteps)) {
+        const prev = applyArchitectProjectDiff(cursor, diff);
+        if (!isSnapshot(prev, project.id)) return empty();
+        undo.push(prev);
+        cursor = prev;
+      }
+      undo.reverse();
+      const redo: ArchitectProject[] = [];
+      cursor = project;
+      for (const diff of (data.redoDiffs as ArchitectProjectDiff[]).slice(0, maxSteps)) {
+        const next = applyArchitectProjectDiff(cursor, diff);
+        if (!isSnapshot(next, project.id)) return empty();
+        redo.push(next);
+        cursor = next;
+      }
+      redo.reverse();
+      return { undo, redo };
+    }
+    if (data.schema === ARCHITECT_HISTORY_SCHEMA && Array.isArray(data.undo) && Array.isArray(data.redo)) {
+      const undoArr = data.undo as unknown[];
+      const redoArr = data.redo as unknown[];
+      if (
+        !undoArr.every((snapshot) => isSnapshot(snapshot, project.id)) ||
+        !redoArr.every((snapshot) => isSnapshot(snapshot, project.id))
+      ) {
+        return empty();
+      }
+      return {
+        undo: (undoArr as ArchitectProject[]).slice(-maxSteps),
+        redo: (redoArr as ArchitectProject[]).slice(-maxSteps),
+      };
+    }
+    return empty();
+  } catch {
+    return empty();
+  }
+}
 
 function isSnapshot(value: unknown, projectId: string): value is ArchitectProject {
   if (!value || typeof value !== "object") return false;

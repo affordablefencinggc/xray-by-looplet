@@ -162,15 +162,24 @@ export function isAssistantActiveSourceTool(packet: WorkPacket, tool: string, ar
   return false;
 }
 
+const AUTHORED_DESIGN_TOOLS = new Set([
+  'read_architect_design', 'draw_architect_elements', 'edit_architect_elements', 'undo_architect_change',
+  'show_design_in_model', 'hide_designed_model',
+]);
+
+function isAuthoredDesignTool(tool: string, args: Record<string, unknown>): boolean {
+  return AUTHORED_DESIGN_TOOLS.has(tool) || (tool === 'export_design_file' && args.format !== 'sheet-register');
+}
+
 function requiresAssistantSourceScope(packet: WorkPacket, tool: string, args: Record<string, unknown>): boolean {
   return isAssistantEditTool(tool) || isAssistantActiveSourceTool(packet, tool, args);
 }
 
-function assertAssistantSourceScope(packet: WorkPacket, snapshot: ProjectSnapshot): void {
+function assertAssistantSourceScope(packet: WorkPacket, snapshot: ProjectSnapshot, allowSourceFree = false): void {
   if (!packet.actionSourceScope) throw Error('This saved work packet predates source-bound action checks. Start a new assistant task after reading the current project context.');
   if (snapshot.documentReadiness === 'loading') throw Error('The active drawing is still loading. Wait for it to finish, then start a fresh assistant task before using source-bound tools.');
   const hasActiveSource = snapshot.activeDocumentId !== null || snapshot.activePlanProjectId !== null || snapshot.activePlanSha256 !== null;
-  if (hasActiveSource && !snapshot.activeSourceIdentityReady) throw Error('The active drawing is not ready and bound to this project. Resolve its source state before using source-bound tools.');
+  if (!allowSourceFree && hasActiveSource && !snapshot.activeSourceIdentityReady) throw Error('The active drawing is not ready and bound to this project. Resolve its source state before using source-bound tools.');
   if (!packetSourceScopeMatches(packet, snapshot))
     throw Error('The active drawing, source identity or sheet changed during this assistant task. Refresh the task from the current source before continuing.');
 }
@@ -180,7 +189,7 @@ export function checkPacketIntegrity(packet: WorkPacket, tool: string, args: Rec
   if (packet.projectId !== snapshot.projectId || (args.expectedJobId !== undefined && args.expectedJobId !== packet.projectId)) throw Error('Work packet project identity mismatch.');
   if (snapshot.recoveryBlocked) throw Error('Project recovery blocks this action.');
   if (packet.pendingAction && isAssistantEditTool(tool)) throw Error('An earlier tool has no durable outcome. Reconcile its saved state before another action.');
-  if (requiresAssistantSourceScope(packet, tool, args)) assertAssistantSourceScope(packet, snapshot);
+  if (requiresAssistantSourceScope(packet, tool, args)) assertAssistantSourceScope(packet, snapshot, isAuthoredDesignTool(tool, args));
   if (packet.snapshot.projectRevision !== snapshot.projectRevision || packet.snapshot.designRevision !== snapshot.designRevision
     || JSON.stringify(packet.snapshot.sources) !== JSON.stringify(snapshot.sources)) throw Error('Work packet is stale. Refresh project and source revisions before acting.');
 }
@@ -271,6 +280,6 @@ export function renderWorkPacket(packet: WorkPacket): string {
     permittedScope: packet.permittedScope, professionalAuthority: packet.professionalAuthority, decisionOwner: packet.decisionOwner,
     sourceCandidates: sources, omittedSourceCount: packet.snapshot.sources.length - sources.length, governingSources: [],
     unresolved: packet.unresolved, acceptance: packet.acceptance, findings: packet.findings.slice(-12), nextAction: packet.nextAction,
-    note: 'Source candidates are not governing sources. Read current evidence with tools. Unknown acceptance fields are not universal execution blockers: calibration is required for verified measurement, governing revisions for verified source conclusions, professional authority for controlled approval/issue. Internal inspection and illustrative drafting remain permitted subject to tool permissions. Drafts and unreviewed findings cannot be certified or issued. Never treat a successful tool receipt as engineering validation.',
+    note: 'Source candidates are not governing sources. Read current evidence with tools. Unknown acceptance fields are not universal execution blockers: calibration is required for verified measurement, governing revisions for verified source conclusions, professional authority for controlled approval/issue. Authored design tools (draw_architect_elements, edit_architect_elements, undo_architect_change, show_design_in_model) work directly in blank projects with no PDF loaded and accept attached sketch or reference images as illustrative design input. Drafts and unreviewed findings cannot be certified or issued. Never treat a successful tool receipt as engineering validation.',
   });
 }

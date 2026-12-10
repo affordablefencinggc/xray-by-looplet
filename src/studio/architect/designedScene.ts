@@ -22,20 +22,64 @@ const STOREY_ID = /^[a-zA-Z0-9_-]{1,80}$/, RESERVED_STOREYS = new Set(["all", "g
 
 /** Display colours for the authored hatches (parity with Architect3D), never supplier specifications. */
 export const DESIGNED_MATERIALS: SourceBuilding["materials"] = {
-  brick: { color: "#bba58c", roughness: 0.7 },
-  timber: { color: "#bba581", roughness: 0.7 },
-  concrete: { color: "#dedbd1", roughness: 0.7 },
-  insulation: { color: "#dedbd1", roughness: 0.7 },
-  plaster: { color: "#dedbd1", roughness: 0.7 },
+  brick: { color: "#bba58c", roughness: 0.72 },
+  timber: { color: "#bba581", roughness: 0.72 },
+  concrete: { color: "#dedbd1", roughness: 0.74 },
+  insulation: { color: "#dedbd1", roughness: 0.74 },
+  plaster: { color: "#e6e2d8", roughness: 0.72 },
   ...SURFACE_APPEARANCES,
-  frame: { color: "#717e81", roughness: 0.6 },
-  glass: { color: "#aac6c9", opacity: 0.5, roughness: 0.2, metalness: 0.1 },
+  frame: { color: "#58666b", roughness: 0.5 },
+  mullion: { color: "#2e3840", roughness: 0.35, metalness: 0.62 },
+  steel: { color: "#586875", roughness: 0.42, metalness: 0.55 },
+  deck: { color: "#9c7248", roughness: 0.78 },
+  pool: { color: "#4da3c4", opacity: 0.72, roughness: 0.14, metalness: 0.15 },
+  glass: { color: "#7cc2de", opacity: 0.5, roughness: 0.08, metalness: 0.35 },
   leaf: { color: "#c6c1b6", roughness: 0.6 },
-  roof: { color: "#677175", roughness: 0.7 },
+  roof: { color: "#677175", roughness: 0.68 },
   fascia: { color: "#b4b8af", roughness: 0.6 },
   gutter: { color: "#617073", roughness: 0.5 },
 };
-const HATCH_MATERIAL: Record<string, string> = { brick: "brick", timber: "timber", concrete: "concrete", insulation: "insulation", none: "plaster" };
+const HATCH_MATERIAL: Record<string, string> = {
+  brick: "brick",
+  timber: "timber",
+  concrete: "concrete",
+  insulation: "insulation",
+  glass: "glass",
+  none: "plaster",
+};
+
+/** #227: Inset closed structural slab outer rings by 4 mm for rendering only so slab edges never Z-fight stacked facade walls. */
+function insetOuterSlabRing(ring: Point[], insetMm: number): Point[] {
+  const open = openRing(ring);
+  if (open.length < 3 || insetMm <= 0) return ring;
+  const area = signedArea(open);
+  if (Math.abs(area) < 1e5) return ring;
+  const sign = area > 0 ? 1 : -1;
+  const n = open.length;
+  const out: Point[] = [];
+  for (let i = 0; i < n; i++) {
+    const prev = open[(i - 1 + n) % n]!, curr = open[i]!, next = open[(i + 1) % n]!;
+    const e1x = curr[0] - prev[0], e1y = curr[1] - prev[1];
+    const e2x = next[0] - curr[0], e2y = next[1] - curr[1];
+    const l1 = Math.hypot(e1x, e1y), l2 = Math.hypot(e2x, e2y);
+    if (l1 < 1 || l2 < 1) return ring;
+    const n1x = (-e1y / l1) * sign, n1y = (e1x / l1) * sign;
+    const n2x = (-e2y / l2) * sign, n2y = (e2x / l2) * sign;
+    const bx = n1x + n2x, by = n1y + n2y;
+    const bLen = Math.hypot(bx, by);
+    if (bLen < 1e-4) {
+      out.push([curr[0] + n1x * insetMm, curr[1] + n1y * insetMm]);
+      continue;
+    }
+    const ux = bx / bLen, uy = by / bLen;
+    const denom = Math.max(0.35, ux * n1x + uy * n1y);
+    const miter = Math.min(insetMm * 2.5, insetMm / denom);
+    out.push([curr[0] + ux * miter, curr[1] + uy * miter]);
+  }
+  const newArea = signedArea(out);
+  if (Math.sign(newArea) !== Math.sign(area) || Math.abs(newArea) < Math.abs(area) * 0.25) return ring;
+  return out;
+}
 
 type Mesh = { positions: number[]; indices: number[] };
 const MM = 1 / 1000;
@@ -152,7 +196,17 @@ type Level = DesignedObject["level"];
 
 /** Deterministic Model-viewer scene for the design; throws when the design has nothing to show. Returns the parsed (validated) scene. */
 export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
-  if (!p.walls.length && !p.slabs.length && !p.roofs.length) throw Error("The design has no walls, slabs or roofs to show in Model yet. Draw in Sketch first.");
+  if (
+    !p.walls.length &&
+    !p.slabs.length &&
+    !p.roofs.length &&
+    !(p.columns?.length) &&
+    !(p.beams?.length) &&
+    !(p.stairs?.length) &&
+    !(p.balustrades?.length)
+  ) {
+    throw Error("The design has no walls, slabs or roofs to show in Model yet. Draw in Sketch first.");
+  }
   const levels = [...p.levels].sort((a, b) => a.elevation - b.elevation || a.id.localeCompare(b.id)),
     levelById = new Map(p.levels.map((level) => [level.id, level])),
     lowest = levels[0].elevation,
@@ -174,21 +228,74 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
       sourceRefs: [{ ...sourceRef }], evidenceState: "inferred", note,
     });
   };
-  // Walls: one part per wall and hatch, all height slices of every non-void layer merged (openings already subtracted).
-  const wallMeshes = new Map<string, { mesh: Mesh; wallId: string; hatch: string; levelId: string; layers: Set<string> }>();
+  const totalElements =
+    p.walls.length +
+    p.slabs.length +
+    p.openings.length +
+    (p.columns?.length ?? 0) +
+    (p.beams?.length ?? 0) +
+    (p.stairs?.length ?? 0) +
+    (p.balustrades?.length ?? 0);
+  // #232: Batch large multi-storey designs (e.g. 60-level glass towers) per (levelId, material) so they stay well under 5,000 objects and stay >=30 fps.
+  const batchByLevel = totalElements > 800;
+  const wallsById = new Map(p.walls.map((w) => [w.id, w]));
+  const wallCountByLevel = new Map<string, number>();
+  for (const w of p.walls) wallCountByLevel.set(w.levelId, (wallCountByLevel.get(w.levelId) ?? 0) + 1);
+
+  // Walls: one part per wall and hatch (or batched per level+material on massive towers), with curtain-wall glazing + aluminium mullions (#228, #232).
+  const wallMeshes = new Map<string, { mesh: Mesh; wallId: string; material: string; hatch: string; levelId: string; layers: Set<string>; count: number }>();
+  const mullionMeshes = new Map<string, { mesh: Mesh; wallId: string; levelId: string }>();
+  const mullionDrawn = new Set<string>();
   for (const solid of wallSolids(p)) {
     if (solid.kind === "void") continue;
-    const key = `${solid.wallId}/${solid.hatch}`;
+    const wall = wallsById.get(solid.wallId);
+    const wallHasGlass = Boolean(wall?.layers.some((l) => l.hatch === "glass" || /curtain\s*wall|glazing/i.test(l.name)));
+    const isGlassLayer = solid.hatch === "glass" || /curtain\s*wall|glazing/i.test(solid.name);
+    if (wallHasGlass && !isGlassLayer && /mullion|frame/i.test(solid.name)) {
+      if (wall && !mullionDrawn.has(wall.id)) {
+        mullionDrawn.add(wall.id);
+        const mKey = batchByLevel ? `lvl:${solid.levelId}` : wall.id;
+        let mEntry = mullionMeshes.get(mKey);
+        if (!mEntry) mullionMeshes.set(mKey, (mEntry = { mesh: { positions: [], indices: [] }, wallId: wall.id, levelId: solid.levelId }));
+        const wLen = distance(wall.a, wall.b);
+        const wDir = unit(wall.a, wall.b);
+        const mullThick = Math.min(110, Math.max(45, wallThickness(wall) * 0.72));
+        const bays = Math.max(1, Math.round(wLen / 1500));
+        const bot = levelById.get(wall.levelId)?.elevation ?? lowest;
+        const h = wall.height;
+        beam(mEntry.mesh, wall.a, wall.b, bot, 55, mullThick);
+        beam(mEntry.mesh, wall.a, wall.b, bot + Math.max(0, h - 55), 55, mullThick);
+        if (h > 1800) beam(mEntry.mesh, wall.a, wall.b, bot + Math.round(h * 0.5), 40, mullThick);
+        for (let bi = 0; bi <= bays; bi++) {
+          const pos = Math.min(wLen, Math.max(0, (wLen * bi) / bays));
+          const p0 = add(wall.a, mul(wDir, Math.max(0, pos - 25)));
+          const p1 = add(wall.a, mul(wDir, Math.min(wLen, pos + 25)));
+          if (distance(p0, p1) >= 5) beam(mEntry.mesh, p0, p1, bot, h, mullThick);
+        }
+      }
+      continue;
+    }
+    const matKey = isGlassLayer ? "glass" : (HATCH_MATERIAL[solid.hatch] ?? "plaster");
+    const key = batchByLevel ? `lvl-${solid.levelId}/${matKey}` : `${solid.wallId}/${solid.hatch}`;
     let entry = wallMeshes.get(key);
-    if (!entry) wallMeshes.set(key, (entry = { mesh: { positions: [], indices: [] }, wallId: solid.wallId, hatch: solid.hatch, levelId: solid.levelId, layers: new Set() }));
+    if (!entry) wallMeshes.set(key, (entry = { mesh: { positions: [], indices: [] }, wallId: solid.wallId, material: matKey, hatch: solid.hatch, levelId: solid.levelId, layers: new Set(), count: 0 }));
     entry.layers.add(solid.name);
+    entry.count += 1;
     for (const polygon of solid.polygons) extrude(entry.mesh, polygon, solid.bottom, solid.top, solid.topAt);
   }
   for (const [key, entry] of wallMeshes) {
     owner = { id: entry.wallId, kind: "wall" };
-    const wall = p.walls.find((w) => w.id === entry.wallId);
-    part(`wall-${key.replace("/", "-")}`, "wall", `${wall?.name ?? "Wall"} — ${[...entry.layers].join(", ")}`, HATCH_MATERIAL[entry.hatch] ?? "plaster", entry.levelId, levelOf(entry.levelId), entry.mesh,
-      `Authored wall assembly layer(s) hatched ${entry.hatch}; ${wall ? `${Math.round(distance(wall.a, wall.b))} mm long, ${Math.round(wall.height)} mm high` : "host wall removed"}.`);
+    const wall = wallsById.get(entry.wallId);
+    const label = batchByLevel
+      ? `${levelById.get(entry.levelId)?.name ?? "Level"} walls — ${[...entry.layers].join(", ")}`
+      : `${wall?.name ?? "Wall"} — ${[...entry.layers].join(", ")}`;
+    part(`wall-${key.replace("/", "-")}`, entry.material === "glass" ? "window" : "wall", label, entry.material, entry.levelId, levelOf(entry.levelId), entry.mesh,
+      `Authored wall assembly layer(s) hatched ${entry.hatch}; ${wall && !batchByLevel ? `${Math.round(distance(wall.a, wall.b))} mm long, ${Math.round(wall.height)} mm high` : `${entry.count} wall segments`}.`);
+  }
+  for (const [mKey, mEntry] of mullionMeshes) {
+    owner = { id: mEntry.wallId, kind: "wall" };
+    part(`mullion-${mKey.replace(/[^a-zA-Z0-9_-]/g, "-")}`, "trim", `${levelById.get(mEntry.levelId)?.name ?? "Level"} curtain wall mullions`, "mullion", mEntry.levelId, levelOf(mEntry.levelId), mEntry.mesh,
+      "Authored curtain-wall aluminium mullion & transom framing.");
   }
   for (const slab of p.slabs) {
     owner = { id: slab.id, kind: "slab" };
@@ -197,11 +304,21 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
     const sloped = slabHasSlope(slab);
     const topAt = sloped ? slabTopElevationAt(slab, levelElev) : undefined;
     const bottomAt = topAt ? (pt: Point) => topAt(pt) - slab.thickness : undefined;
+    const shouldInset = !sloped && slab.slabType !== "timber-deck" && slab.slabType !== "paving" && (wallCountByLevel.get(slab.levelId) ?? 0) > 0;
     const m: Mesh = { positions: [], indices: [] };
     for (const polyRings of slabPolygonsWithVoids(slab, p)) {
-      extrude(m, polyRings, elevation - slab.thickness, elevation, topAt, bottomAt);
+      const renderRings = shouldInset && polyRings.length > 0
+        ? [insetOuterSlabRing(polyRings[0]!, 4), ...polyRings.slice(1)]
+        : polyRings;
+      extrude(m, renderRings, elevation - slab.thickness, elevation, topAt, bottomAt);
     }
-    part(`slab-${slab.id}`, "slab", slab.name, surfaceMaterialKey(slab.material), slab.levelId, levelOf(slab.levelId), m, `Authored slab ${slab.thickness} mm thick${slab.material ? `, ${slab.material}` : ""}.`);
+    const slabMat =
+      slab.slabType === "timber-deck"
+        ? "deck"
+        : slab.slabType === "pool"
+          ? "pool"
+          : surfaceMaterialKey(slab.material);
+    part(`slab-${slab.id}`, "slab", slab.name, slabMat, slab.levelId, levelOf(slab.levelId), m, `Authored slab ${slab.thickness} mm thick${slab.material ? `, ${slab.material}` : ""}.`);
   }
   for (const o of p.openings) {
     if (o.kind === "void") continue; // Apertures are already cut from wall geometry; never invent a fixture.
@@ -271,18 +388,55 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
     }
     part(`stair-${st.id}`, "slab", st.name, "timber", st.levelId, levelOf(st.levelId), stairMesh, `${metrics.riserCount} risers @ ${metrics.riserHeightMm} mm, going ${metrics.goingMm} mm.`);
   }
+  const colBatches = new Map<string, { mesh: Mesh; levelId: string; material: string; count: number; sampleName: string }>();
   for (const col of p.columns ?? []) {
     const levelElev = levelById.get(col.levelId)?.elevation ?? lowest;
     const hw = col.widthMm / 2, hd = col.depthMm / 2;
-    const colMesh: Mesh = { positions: [], indices: [] };
-    extrude(colMesh, [[[col.center[0] - hw, col.center[1] - hd], [col.center[0] + hw, col.center[1] - hd], [col.center[0] + hw, col.center[1] + hd], [col.center[0] - hw, col.center[1] + hd]]], levelElev, levelElev + col.heightMm);
-    part(`column-${col.id}`, "wall", col.name, surfaceMaterialKey(col.material), col.levelId, levelOf(col.levelId), colMesh, `Column ${col.widthMm}×${col.depthMm}×${col.heightMm} mm.`);
+    const colMat = col.shape.startsWith("steel") ? "steel" : surfaceMaterialKey(col.material);
+    const ring: Point[] = col.shape === "round"
+      ? Array.from({ length: 16 }, (_, k) => {
+          const theta = (k / 16) * Math.PI * 2;
+          return [col.center[0] + Math.cos(theta) * hw, col.center[1] + Math.sin(theta) * hw] as Point;
+        })
+      : [
+          [col.center[0] - hw, col.center[1] - hd],
+          [col.center[0] + hw, col.center[1] - hd],
+          [col.center[0] + hw, col.center[1] + hd],
+          [col.center[0] - hw, col.center[1] + hd],
+        ];
+    if (batchByLevel) {
+      const bKey = `${col.levelId}/${colMat}`;
+      let batch = colBatches.get(bKey);
+      if (!batch) colBatches.set(bKey, (batch = { mesh: { positions: [], indices: [] }, levelId: col.levelId, material: colMat, count: 0, sampleName: col.name }));
+      extrude(batch.mesh, [ring], levelElev, levelElev + col.heightMm);
+      batch.count += 1;
+    } else {
+      const colMesh: Mesh = { positions: [], indices: [] };
+      extrude(colMesh, [ring], levelElev, levelElev + col.heightMm);
+      part(`column-${col.id}`, "column", col.name, colMat, col.levelId, levelOf(col.levelId), colMesh, `Column ${col.widthMm}×${col.depthMm}×${col.heightMm} mm (${col.shape}).`);
+    }
   }
+  for (const [bKey, batch] of colBatches) {
+    part(`columns-${bKey.replace(/[^a-zA-Z0-9_-]/g, "-")}`, "column", `${levelById.get(batch.levelId)?.name ?? "Level"} columns (${batch.count})`, batch.material, batch.levelId, levelOf(batch.levelId), batch.mesh, `${batch.count} authored columns.`);
+  }
+  const beamBatches = new Map<string, { mesh: Mesh; levelId: string; material: string; count: number }>();
   for (const bm of p.beams ?? []) {
     const levelElev = (levelById.get(bm.levelId)?.elevation ?? lowest) + bm.elevationMm;
-    const bmMesh: Mesh = { positions: [], indices: [] };
-    beam(bmMesh, bm.a, bm.b, levelElev, bm.depthMm, bm.widthMm);
-    part(`beam-${bm.id}`, "wall", bm.name, surfaceMaterialKey(bm.material), bm.levelId, levelOf(bm.levelId), bmMesh, `Beam ${bm.widthMm}×${bm.depthMm} mm.`);
+    const bmMat = /steel|ub|uc|pfc|shs|rhs/i.test(bm.material) ? "steel" : surfaceMaterialKey(bm.material);
+    if (batchByLevel) {
+      const bKey = `${bm.levelId}/${bmMat}`;
+      let batch = beamBatches.get(bKey);
+      if (!batch) beamBatches.set(bKey, (batch = { mesh: { positions: [], indices: [] }, levelId: bm.levelId, material: bmMat, count: 0 }));
+      beam(batch.mesh, bm.a, bm.b, levelElev, bm.depthMm, bm.widthMm);
+      batch.count += 1;
+    } else {
+      const bmMesh: Mesh = { positions: [], indices: [] };
+      beam(bmMesh, bm.a, bm.b, levelElev, bm.depthMm, bm.widthMm);
+      part(`beam-${bm.id}`, "wall", bm.name, bmMat, bm.levelId, levelOf(bm.levelId), bmMesh, `Beam ${bm.widthMm}×${bm.depthMm} mm.`);
+    }
+  }
+  for (const [bKey, batch] of beamBatches) {
+    part(`beams-${bKey.replace(/[^a-zA-Z0-9_-]/g, "-")}`, "wall", `${levelById.get(batch.levelId)?.name ?? "Level"} beams (${batch.count})`, batch.material, batch.levelId, levelOf(batch.levelId), batch.mesh, `${batch.count} authored beams.`);
   }
   for (const bal of p.balustrades ?? []) {
     const levelElev = (levelById.get(bal.levelId)?.elevation ?? lowest) + (bal.offsetMm ?? 0);
